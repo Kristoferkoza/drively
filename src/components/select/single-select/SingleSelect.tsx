@@ -92,7 +92,10 @@ export const SingleSelect = <T extends readonly string[]>({
                 <SelectTrigger
                     id={selectId}
                     ref={ref}
-                    className={cn('w-full', triggerClassName)}
+                    className={cn(
+                        'w-full min-w-0 max-w-full',
+                        triggerClassName,
+                    )}
                     aria-invalid={props['aria-invalid']}
                     aria-describedby={props['aria-describedby']}
                 >
@@ -101,7 +104,10 @@ export const SingleSelect = <T extends readonly string[]>({
                     </SelectValue>
                 </SelectTrigger>
 
-                <SelectContent>
+                <SelectContent
+                    position="popper"
+                    className="w-(--radix-select-trigger-width) max-w-[calc(100vw-2rem)]"
+                >
                     {showClearOption && !props.required && (
                         <SelectItem value={CLEAR_SELECT_VALUE}>
                             {clearOptionText}

@@ -66,7 +66,9 @@ Backend scheduling conflicts use a stable field-level shape:
 }
 ```
 
-`src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-errors.ts` maps those conflicts into `FormState.fieldErrors`, and `LessonScheduleDialog` renders them under the affected controls. The currently supported field keys are `enrollmentUuid`, `instructorUuid` and `vehicleUuid`.
+`src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-errors.ts` maps those conflicts into `FormState.fieldErrors`, and `LessonScheduleDialog` renders them under the affected controls. The same mapping is also used when the server action rejects malformed `FormData`, so controlled fields such as `DatePicker`, `SingleSelect` and the proposal checkbox get visible inline errors instead of only a generic toast. The supported field keys include source, instructor, vehicle, date, time, duration, topic and location fields.
+
+`useHookFormActionState` merges React Hook Form's validated values back into the submitted `FormData` before calling a server action. This keeps non-native controls reliable and avoids discrepancies where client validation succeeds but the server action receives an incomplete native form payload.
 
 ## Frontend contracts
 

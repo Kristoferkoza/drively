@@ -34,11 +34,11 @@ export const getLessonSourceSelectOptions = (
     const sourceOptions = [
         ...options.students.map((student) => ({
             value: buildCourseEnrollmentLessonSourceKey(student.uuid),
-            label: `Kurs · ${student.name} · kat. ${student.category} · ${student.email}`,
+            label: `Kurs · ${student.name} · kat. ${student.category}`,
         })),
         ...options.drivingHourBalances.map((balance) => ({
             value: buildDrivingHourBalanceLessonSourceKey(balance.uuid),
-            label: `Saldo · ${balance.studentName} · ${balance.serviceName} · ${balance.availableUnits} ${balance.unitLabel}`,
+            label: `Saldo · ${balance.studentName} · ${balance.availableUnits} ${balance.unitLabel}`,
         })),
     ];
 

@@ -72,14 +72,24 @@ export const LessonScheduleDialog = ({
 
     useEffect(() => {
         applyFieldErrors(form, state.fieldErrors, {
+            schoolUuid: 'schoolUuid',
+            lessonUuid: 'lessonUuid',
+            lessonSourceKey: 'lessonSourceKey',
             enrollmentUuid: 'lessonSourceKey',
             drivingHourBalanceUuid: 'lessonSourceKey',
             instructorUuid: 'instructorUuid',
             vehicleUuid: 'vehicleUuid',
+            category: 'category',
+            lessonDate: 'lessonDate',
+            startTime: 'startTime',
             startsAt: 'lessonDate',
+            durationMinutes: 'durationMinutes',
             endsAt: 'durationMinutes',
             practiceUnits: 'durationMinutes',
             topic: 'topic',
+            startLocation: 'startLocation',
+            startLocationNote: 'startLocationNote',
+            requiresStudentConfirmation: 'requiresStudentConfirmation',
         });
     }, [form, state.fieldErrors]);
 

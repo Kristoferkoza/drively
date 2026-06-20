@@ -16,6 +16,55 @@ const initialState: FormState = {
 };
 
 type FormSchema = z.ZodType<unknown, FieldValues>;
+type FormDataValue = Blob | boolean | number | string | null | undefined;
+
+const appendFormDataValue = (
+    formData: FormData,
+    name: string,
+    value: FormDataValue,
+) => {
+    if (value === null || value === undefined) return;
+
+    if (value instanceof Blob) {
+        formData.append(name, value);
+        return;
+    }
+
+    formData.append(name, String(value));
+};
+
+const mergeValidatedValuesIntoFormData = (
+    form: HTMLFormElement,
+    values: FieldValues,
+): FormData => {
+    const formData = new FormData(form);
+
+    Object.entries(values).forEach(([name, value]) => {
+        if (Array.isArray(value)) {
+            formData.delete(name);
+            value.forEach((item) => {
+                if (
+                    item instanceof Blob ||
+                    ['boolean', 'number', 'string'].includes(typeof item)
+                ) {
+                    appendFormDataValue(formData, name, item);
+                }
+            });
+            return;
+        }
+
+        if (
+            value instanceof Blob ||
+            ['boolean', 'number', 'string'].includes(typeof value) ||
+            value == null
+        ) {
+            formData.delete(name);
+            appendFormDataValue(formData, name, value as FormDataValue);
+        }
+    });
+
+    return formData;
+};
 
 interface Props<S extends FormSchema, TState extends FormState> {
     action: (
@@ -45,8 +94,19 @@ export const useHookFormActionState = <
         defaultValues: defaultFormValues,
     });
 
-    const runAction = () =>
-        startTransition(() => formAction(new FormData(formRef.current!)));
+    const runAction = (values: z.output<S>) => {
+        const formElement = formRef.current;
+        if (!formElement) return;
+
+        startTransition(() =>
+            formAction(
+                mergeValidatedValuesIntoFormData(
+                    formElement,
+                    values as FieldValues,
+                ),
+            ),
+        );
+    };
 
     const handleSubmit = form.handleSubmit(runAction);
 

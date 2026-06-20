@@ -2,16 +2,24 @@ import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
 import type { FormState } from '@/types/formState';
 
 export interface LessonFieldErrors {
+    schoolUuid?: string;
+    lessonUuid?: string;
+    lessonSourceKey?: string;
     enrollmentUuid?: string;
     drivingHourBalanceUuid?: string;
     instructorUuid?: string;
     vehicleUuid?: string;
+    category?: string;
+    lessonDate?: string;
+    startTime?: string;
     startsAt?: string;
+    durationMinutes?: string;
     endsAt?: string;
     practiceUnits?: string;
     topic?: string;
     startLocation?: string;
     startLocationNote?: string;
+    requiresStudentConfirmation?: string;
 }
 
 export interface LessonFormState extends FormState {
@@ -21,6 +29,9 @@ export interface LessonFormState extends FormState {
 type LessonFieldName = keyof LessonFieldErrors;
 
 const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
+    lessonSourceKey: 'lessonSourceKey',
+    schoolUuid: 'schoolUuid',
+    lessonUuid: 'lessonUuid',
     enrollmentUuid: 'enrollmentUuid',
     enrollment: 'enrollmentUuid',
     drivingHourBalanceUuid: 'drivingHourBalanceUuid',
@@ -30,6 +41,13 @@ const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
     instructor: 'instructorUuid',
     vehicleUuid: 'vehicleUuid',
     vehicle: 'vehicleUuid',
+    category: 'category',
+    lessonDate: 'lessonDate',
+    lesson_date: 'lessonDate',
+    startTime: 'startTime',
+    start_time: 'startTime',
+    durationMinutes: 'durationMinutes',
+    duration_minutes: 'durationMinutes',
     startsAt: 'startsAt',
     starts_at: 'startsAt',
     start: 'startsAt',
@@ -43,7 +61,30 @@ const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
     start_location: 'startLocation',
     startLocationNote: 'startLocationNote',
     start_location_note: 'startLocationNote',
+    requiresStudentConfirmation: 'requiresStudentConfirmation',
+    requires_student_confirmation: 'requiresStudentConfirmation',
 };
+
+export const lessonFieldErrorKeys = [
+    'schoolUuid',
+    'lessonUuid',
+    'lessonSourceKey',
+    'enrollmentUuid',
+    'drivingHourBalanceUuid',
+    'instructorUuid',
+    'vehicleUuid',
+    'category',
+    'lessonDate',
+    'startTime',
+    'startsAt',
+    'durationMinutes',
+    'endsAt',
+    'practiceUnits',
+    'topic',
+    'startLocation',
+    'startLocationNote',
+    'requiresStudentConfirmation',
+] as const satisfies readonly LessonFieldName[];
 
 export const getLessonErrorState = async (
     response: Response,

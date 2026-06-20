@@ -11,7 +11,11 @@ export const UNEXPECTED_SERVER_ERROR_MESSAGE =
 
 export type ValidationResult<TInput> =
     | { success: true; data: TInput }
-    | { success: false; message?: string };
+    | {
+          success: false;
+          message?: string;
+          fieldErrors?: Record<string, string>;
+      };
 
 type MaybePromise<T> = T | Promise<T>;
 
@@ -104,6 +108,9 @@ export const createMutationAction = <
         if (!validation.success) {
             return {
                 success: false,
+                ...(validation.fieldErrors
+                    ? { fieldErrors: validation.fieldErrors }
+                    : {}),
                 message: validation.message ?? invalidMessage,
             } as TState;
         }

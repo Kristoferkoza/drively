@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+
 import type { ValidationResult } from '@/lib/actions';
 
 import { parseLessonSourceKey } from './lesson-source';
@@ -8,6 +10,10 @@ import {
     type CancelLessonInput,
     type LessonScheduleFormData,
 } from './schemas';
+import {
+    lessonFieldErrorKeys,
+    type LessonFieldErrors,
+} from './lesson-action-errors';
 
 interface LessonPayload {
     enrollmentUuid?: string;
@@ -27,6 +33,39 @@ export interface LessonMutationInput {
     schoolUuid: string;
     payload: LessonPayload;
 }
+
+const INVALID_LESSON_FORM_MESSAGE = 'Sprawdź wyróżnione pola formularza.';
+const lessonFieldErrorKeySet = new Set<string>(lessonFieldErrorKeys);
+
+const hasFieldErrors = (fieldErrors: LessonFieldErrors): boolean =>
+    Object.keys(fieldErrors).length > 0;
+
+const buildValidationFailure = <TInput>(
+    fieldErrors: LessonFieldErrors,
+): ValidationResult<TInput> => ({
+    success: false,
+    message: INVALID_LESSON_FORM_MESSAGE,
+    ...(hasFieldErrors(fieldErrors)
+        ? { fieldErrors: fieldErrors as Record<string, string> }
+        : {}),
+});
+
+const getScheduleValidationFailure = <TInput>(
+    error: z.ZodError<unknown>,
+): ValidationResult<TInput> => {
+    const fieldErrors: LessonFieldErrors = {};
+
+    error.issues.forEach((issue) => {
+        const [fieldName] = issue.path;
+        if (typeof fieldName !== 'string') return;
+        if (!lessonFieldErrorKeySet.has(fieldName)) return;
+
+        const field = fieldName as keyof LessonFieldErrors;
+        fieldErrors[field] ??= issue.message;
+    });
+
+    return buildValidationFailure(fieldErrors);
+};
 
 export interface LessonRescheduleInput extends LessonMutationInput {
     lessonUuid: string;
@@ -91,10 +130,16 @@ export const getCreateLessonInput = (
     const parsed = lessonScheduleSchema.safeParse(
         getLessonScheduleFormInput(formData),
     );
-    if (!parsed.success) return { success: false };
+    if (!parsed.success) {
+        return getScheduleValidationFailure(parsed.error);
+    }
 
     const payload = buildLessonPayload(parsed.data);
-    if (!payload) return { success: false };
+    if (!payload) {
+        return buildValidationFailure({
+            lessonSourceKey: 'Wybierz poprawnego kursanta albo saldo godzin.',
+        });
+    }
 
     return {
         success: true,
@@ -108,10 +153,21 @@ export const getRescheduleLessonInput = (
     const parsed = lessonScheduleSchema.safeParse(
         getLessonScheduleFormInput(formData),
     );
-    if (!parsed.success || !parsed.data.lessonUuid) return { success: false };
+    if (!parsed.success) {
+        return getScheduleValidationFailure(parsed.error);
+    }
+    if (!parsed.data.lessonUuid) {
+        return buildValidationFailure({
+            lessonUuid: 'Nie można ustalić lekcji do przełożenia.',
+        });
+    }
 
     const payload = buildLessonPayload(parsed.data);
-    if (!payload) return { success: false };
+    if (!payload) {
+        return buildValidationFailure({
+            lessonSourceKey: 'Wybierz poprawnego kursanta albo saldo godzin.',
+        });
+    }
 
     return {
         success: true,
