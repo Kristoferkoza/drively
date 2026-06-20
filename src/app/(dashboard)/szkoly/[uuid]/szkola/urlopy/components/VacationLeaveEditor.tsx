@@ -72,7 +72,8 @@ interface VacationLeaveEditorProps {
     schoolUuid: string;
     exceptions: AvailabilityDateException[];
     weeklyAvailability: WeeklyAvailability;
-    action: (state: FormState, formData: FormData) => Promise<FormState>;
+    createAction: (state: FormState, formData: FormData) => Promise<FormState>;
+    deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
     previewAction: AvailabilityPreviewAction;
 }
 
@@ -84,12 +85,16 @@ export const VacationLeaveEditor = ({
     schoolUuid,
     exceptions,
     weeklyAvailability,
-    action,
+    createAction,
+    deleteAction,
     previewAction,
 }: VacationLeaveEditorProps) => {
     const router = useRouter();
     const formRef = useRef<HTMLFormElement>(null);
-    const [state, formAction, pending] = useActionState(action, initialState);
+    const [state, formAction, pending] = useActionState(
+        createAction,
+        initialState,
+    );
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
     const [note, setNote] = useState('');
@@ -97,7 +102,7 @@ export const VacationLeaveEditor = ({
     const [confirmation, setConfirmation] =
         useState<VacationConfirmation | null>(null);
     const [previewPending, setPreviewPending] = useState(false);
-    const [pendingExceptions, setPendingExceptions] =
+    const [pendingCreateExceptions, setPendingCreateExceptions] =
         useState<EditableAvailabilityDateException[] | null>(null);
 
     const normalizedExceptions = useMemo(
@@ -111,7 +116,7 @@ export const VacationLeaveEditor = ({
             ),
         [normalizedExceptions],
     );
-    const hiddenExceptions = pendingExceptions ?? normalizedExceptions;
+    const hiddenExceptions = pendingCreateExceptions ?? [];
 
     useFormStateToast(state, {
         onSuccess: () => {
@@ -120,7 +125,7 @@ export const VacationLeaveEditor = ({
             setNote('');
             setError(null);
             setConfirmation(null);
-            setPendingExceptions(null);
+            setPendingCreateExceptions(null);
             router.refresh();
         },
     });
@@ -161,12 +166,12 @@ export const VacationLeaveEditor = ({
         );
         setPreviewPending(false);
 
-        if (!previewResult.success) {
+        if (previewResult.success === false) {
             setError(previewResult.message);
             return;
         }
 
-        setPendingExceptions(nextExceptions);
+        setPendingCreateExceptions(vacationExceptions);
         setConfirmation({
             rangeLabel: getDateRangeLabel(startDate, endDate),
             calendarDaysCount: vacationDates.length,
@@ -268,6 +273,8 @@ export const VacationLeaveEditor = ({
                 emptyMessage="Nie ma jeszcze zaplanowanych urlopów ani niedostępności instruktora."
                 exceptions={plannedVacations}
                 badgeLabel="Niedostępność"
+                schoolUuid={schoolUuid}
+                deleteAction={deleteAction}
             />
 
             <AlertDialog
@@ -275,7 +282,7 @@ export const VacationLeaveEditor = ({
                 onOpenChange={(open) => {
                     if (open) return;
                     setConfirmation(null);
-                    setPendingExceptions(null);
+                    setPendingCreateExceptions(null);
                 }}
             >
                 <AlertDialogContent>

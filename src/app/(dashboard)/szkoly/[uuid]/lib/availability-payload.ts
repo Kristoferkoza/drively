@@ -17,6 +17,16 @@ interface AvailabilityMutationInput {
     payload: Record<string, unknown>;
 }
 
+interface AvailabilityDateExceptionCreateInput {
+    schoolUuid: string;
+    exceptions: AvailabilityDateExceptionPayload[];
+}
+
+interface AvailabilityDateExceptionDeleteInput {
+    schoolUuid: string;
+    exceptionUuid: string;
+}
+
 interface AvailabilityDateExceptionPayload {
     date: string;
     from: string;
@@ -25,7 +35,11 @@ interface AvailabilityDateExceptionPayload {
     note: string;
 }
 
-export type { AvailabilityMutationInput };
+export type {
+    AvailabilityDateExceptionCreateInput,
+    AvailabilityDateExceptionDeleteInput,
+    AvailabilityMutationInput,
+};
 
 const getStringValue = (formData: FormData, name: string): string => {
     const value = formData.get(name);
@@ -185,5 +199,61 @@ export const getDateExceptionsAvailabilityInput = (
             schoolUuid: parsed.data.schoolUuid,
             payload: { dateExceptions: toDateExceptionsPayload(parsed.data) },
         },
+    };
+};
+
+
+export const getCreateDateExceptionsInput = (
+    formData: FormData,
+): ValidationResult<AvailabilityDateExceptionCreateInput> => {
+    const input = buildDateExceptionsInput(formData);
+    if (!input.schoolUuid) {
+        return {
+            success: false,
+            message: 'Brakuje identyfikatora szkoły.',
+        };
+    }
+
+    const parsed = availabilityDateExceptionsFormSchema.safeParse(input);
+
+    if (!parsed.success || parsed.data.exceptions.length === 0) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy zakres wyjątków dostępności.',
+        };
+    }
+
+    return {
+        success: true,
+        data: {
+            schoolUuid: parsed.data.schoolUuid,
+            exceptions: toDateExceptionsPayload(parsed.data),
+        },
+    };
+};
+
+export const getDeleteDateExceptionInput = (
+    formData: FormData,
+): ValidationResult<AvailabilityDateExceptionDeleteInput> => {
+    const schoolUuid = getStringValue(formData, 'schoolUuid');
+    const exceptionUuid = getStringValue(formData, 'exceptionUuid');
+
+    if (!schoolUuid) {
+        return {
+            success: false,
+            message: 'Brakuje identyfikatora szkoły.',
+        };
+    }
+
+    if (!exceptionUuid) {
+        return {
+            success: false,
+            message: 'Brakuje identyfikatora wyjątku dostępności.',
+        };
+    }
+
+    return {
+        success: true,
+        data: { schoolUuid, exceptionUuid },
     };
 };

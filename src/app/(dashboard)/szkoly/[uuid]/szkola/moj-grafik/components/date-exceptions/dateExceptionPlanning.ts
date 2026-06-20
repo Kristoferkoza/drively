@@ -24,6 +24,7 @@ const dayOfWeekByJsDay: Record<number, DayOfWeek> = {
 };
 
 export interface PlannedDateExceptionSummary {
+    uuid?: string;
     date: string;
     from: string;
     to: string;
@@ -211,7 +212,13 @@ export const buildDateExceptionsFormData = (
 export const toPlannedDateExceptionSummary = (
     exceptions: EditableAvailabilityDateException[],
 ): PlannedDateExceptionSummary[] =>
-    exceptions.map(({ date, from, to, note }) => ({ date, from, to, note }));
+    exceptions.map(({ uuid, date, from, to, note }) => ({
+        ...(uuid ? { uuid } : {}),
+        date,
+        from,
+        to,
+        note,
+    }));
 
 export const getHoursBetween = (from: string, to: string) =>
     Math.max(0, timeToMinutes(to) - timeToMinutes(from)) / MINUTES_IN_HOUR;

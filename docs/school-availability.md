@@ -42,7 +42,7 @@ School availability is backed by:
 GET/PATCH /api/v1/schools/memberships/{school_uuid}/availability/
 ```
 
-The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`; vacation, extra availability and date-exception forms send only `dateExceptions`. Server actions keep this flow split into payload parsing, API call factory and route revalidation helpers, so `availability-actions.ts` stays a small composition module.
+The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`, while school-wide date exceptions still use `dateExceptions` replacement semantics. Instructor `Urlopy` and `Dodatkowa dostępność` use dedicated `POST/DELETE /availability/me/date-exceptions/` actions for individual rows, so adding or removing one entry no longer replaces the whole exception list. Server actions keep this flow split into payload parsing, API calls and route revalidation helpers, so `availability-actions.ts` stays a small composition module.
 
 ## Weekly availability
 
@@ -57,7 +57,7 @@ Instructor date exceptions are split into two business flows instead of one tech
 
 Both flows show a confirmation dialog before saving. The vacation dialog summarizes the date range, calendar day count and how many selected days are part of the instructor's weekly schedule. The extra availability dialog summarizes the date, time range and additional hours, and warns when the selected range overlaps the standard weekly schedule. If the overlap leaves a clean extra range, the dialog offers that corrected range as a suggestion.
 
-Both views show already planned entries below the form. Vacation entries and extra availability entries are filtered separately in the UI, but saving still sends the full `dateExceptions` replacement list so one view does not accidentally remove rows owned by the other view.
+Both views show already planned entries below the form. Vacation entries and extra availability entries are filtered separately in the UI. Adding a new entry sends only the new exception row or rows, and removing a planned row sends only that row UUID to the backend. Preview still uses the full proposed exception list so the backend can calculate lesson conflicts and weekly-schedule overlaps before the user confirms.
 
 ## School-wide date exceptions
 
@@ -71,7 +71,7 @@ Date exceptions are submitted as a full replacement list for the selected owner.
 
 ## Conflict handling
 
-The backend rejects availability changes that would invalidate future scheduled lessons. When this happens, the server action shows the backend `conflicts` message as a toast, and the user must first reschedule or cancel the conflicting lessons. The current vacation dialog warns about this consequence, but exact lesson counts should come from a dedicated backend conflict endpoint in the next implementation step.
+The backend rejects availability changes that would invalidate future scheduled lessons. Before confirmation, vacation and extra-availability dialogs call the backend preview endpoint to show lesson conflicts and weekly-schedule overlap suggestions. Final `POST/DELETE` actions remain protected by the backend conflict validation, so concurrent changes cannot bypass the server-side source of truth.
 
 ## Important files
 

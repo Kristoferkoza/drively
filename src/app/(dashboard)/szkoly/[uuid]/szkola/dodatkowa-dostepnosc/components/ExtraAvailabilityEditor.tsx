@@ -75,7 +75,8 @@ interface ExtraAvailabilityConfirmation {
 interface ExtraAvailabilityEditorProps {
     schoolUuid: string;
     exceptions: AvailabilityDateException[];
-    action: (state: FormState, formData: FormData) => Promise<FormState>;
+    createAction: (state: FormState, formData: FormData) => Promise<FormState>;
+    deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
     previewAction: AvailabilityPreviewAction;
 }
 
@@ -92,12 +93,16 @@ const formatHours = (hours: number) =>
 export const ExtraAvailabilityEditor = ({
     schoolUuid,
     exceptions,
-    action,
+    createAction,
+    deleteAction,
     previewAction,
 }: ExtraAvailabilityEditorProps) => {
     const router = useRouter();
     const formRef = useRef<HTMLFormElement>(null);
-    const [state, formAction, pending] = useActionState(action, initialState);
+    const [state, formAction, pending] = useActionState(
+        createAction,
+        initialState,
+    );
     const [date, setDate] = useState('');
     const [from, setFrom] = useState('08:00');
     const [to, setTo] = useState('16:00');
@@ -106,7 +111,7 @@ export const ExtraAvailabilityEditor = ({
     const [confirmation, setConfirmation] =
         useState<ExtraAvailabilityConfirmation | null>(null);
     const [previewPending, setPreviewPending] = useState(false);
-    const [pendingExceptions, setPendingExceptions] =
+    const [pendingCreateExceptions, setPendingCreateExceptions] =
         useState<EditableAvailabilityDateException[] | null>(null);
 
     const normalizedExceptions = useMemo(
@@ -120,7 +125,7 @@ export const ExtraAvailabilityEditor = ({
             ),
         [normalizedExceptions],
     );
-    const hiddenExceptions = pendingExceptions ?? normalizedExceptions;
+    const hiddenExceptions = pendingCreateExceptions ?? [];
 
     useFormStateToast(state, {
         onSuccess: () => {
@@ -130,7 +135,7 @@ export const ExtraAvailabilityEditor = ({
             setNote('');
             setError(null);
             setConfirmation(null);
-            setPendingExceptions(null);
+            setPendingCreateExceptions(null);
             router.refresh();
         },
     });
@@ -170,7 +175,7 @@ export const ExtraAvailabilityEditor = ({
         );
         setPreviewPending(false);
 
-        if (!previewResult.success) {
+        if (previewResult.success === false) {
             setError(previewResult.message);
             return;
         }
@@ -182,7 +187,7 @@ export const ExtraAvailabilityEditor = ({
                 overlap.requestedRange.to === to,
         );
 
-        setPendingExceptions(nextExceptions);
+        setPendingCreateExceptions([extraAvailabilityException]);
         setConfirmation({
             date,
             from,
@@ -211,7 +216,7 @@ export const ExtraAvailabilityEditor = ({
         setFrom(range.from);
         setTo(range.to);
         setConfirmation(null);
-        setPendingExceptions(null);
+        setPendingCreateExceptions(null);
     };
 
     return (
@@ -307,6 +312,8 @@ export const ExtraAvailabilityEditor = ({
                 emptyMessage="Nie ma jeszcze zaplanowanych dodatkowych terminów pracy."
                 exceptions={plannedExtraAvailability}
                 badgeLabel="Dodatkowa dostępność"
+                schoolUuid={schoolUuid}
+                deleteAction={deleteAction}
             />
 
             <AlertDialog
@@ -314,7 +321,7 @@ export const ExtraAvailabilityEditor = ({
                 onOpenChange={(open) => {
                     if (open) return;
                     setConfirmation(null);
-                    setPendingExceptions(null);
+                    setPendingCreateExceptions(null);
                 }}
             >
                 <AlertDialogContent>

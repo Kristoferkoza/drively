@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getMyInstructorAvailability } from '../../lib/api';
 import {
+    createMyAvailabilityDateExceptionsAction,
+    deleteMyAvailabilityDateExceptionAction,
     previewMyAvailabilityDateExceptionsAction,
-    updateMyAvailabilityDateExceptionsAction,
 } from '../../lib/availability-actions';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { VacationLeaveEditor } from './components/VacationLeaveEditor';
@@ -41,7 +42,8 @@ export default async function VacationsPage({
                     schoolUuid={uuid}
                     exceptions={availability.dateExceptions}
                     weeklyAvailability={availability.weeklyAvailability}
-                    action={updateMyAvailabilityDateExceptionsAction}
+                    createAction={createMyAvailabilityDateExceptionsAction}
+                    deleteAction={deleteMyAvailabilityDateExceptionAction}
                     previewAction={previewMyAvailabilityDateExceptionsAction}
                 />
             </div>
