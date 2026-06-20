@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 
 import { AlertTriangle, CalendarPlus, Save } from 'lucide-react';
 
+import { DatePicker } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
 import {
     AlertDialog,
@@ -25,7 +26,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -279,13 +279,12 @@ export const ExtraAvailabilityEditor = ({
                                 <Label htmlFor="extra-availability-date">
                                     Dzień
                                 </Label>
-                                <Input
+                                <DatePicker
                                     id="extra-availability-date"
-                                    type="date"
+                                    mode="single"
                                     value={date}
-                                    onChange={(event) =>
-                                        setDate(event.target.value)
-                                    }
+                                    onValueChange={setDate}
+                                    placeholder="Wybierz dzień"
                                     required
                                 />
                             </div>
@@ -373,13 +372,13 @@ export const ExtraAvailabilityEditor = ({
                     setPendingCreateExceptions(null);
                 }}
             >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
+                <AlertDialogContent className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-2xl">
+                    <AlertDialogHeader className="min-h-0">
                         <AlertDialogTitle>
                             Potwierdzić dodatkową dostępność?
                         </AlertDialogTitle>
                         <AlertDialogDescription asChild>
-                            <div className="space-y-4 text-left text-sm">
+                            <div className="max-h-[calc(100vh-12rem)] space-y-4 overflow-y-auto pr-1 text-left text-sm">
                                 {confirmation && (
                                     <>
                                         <div className="rounded-xl border p-4">
@@ -537,33 +536,6 @@ export const ExtraAvailabilityEditor = ({
                                                             </div>
                                                         </div>
                                                     )
-                                                )}
-                                            </div>
-                                        )}
-
-                                        {confirmation.preview
-                                            .hasLessonConflicts && (
-                                            <div className="bg-destructive/10 text-destructive space-y-2 rounded-xl p-4">
-                                                <p className="font-bold">
-                                                    Backend znalazł kolidujące
-                                                    lekcje.
-                                                </p>
-                                                {confirmation.preview.conflictingLessons.map(
-                                                    (lesson) => (
-                                                        <div
-                                                            key={lesson.uuid}
-                                                            className="bg-background/80 rounded-lg p-3"
-                                                        >
-                                                            <p className="font-bold">
-                                                                {lesson.summary}
-                                                            </p>
-                                                            <p className="text-xs">
-                                                                {
-                                                                    lesson.studentName
-                                                                }
-                                                            </p>
-                                                        </div>
-                                                    ),
                                                 )}
                                             </div>
                                         )}

@@ -12,6 +12,8 @@ import { useRouter } from 'next/navigation';
 
 import { AlertTriangle, CalendarOff, Save } from 'lucide-react';
 
+import { DatePicker, type DateRangeValue } from '@/components/date-picker';
+
 import {
     AlertDialog,
     AlertDialogAction,
@@ -24,7 +26,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -119,6 +120,11 @@ export const VacationLeaveEditor = ({
         [normalizedExceptions],
     );
     const hiddenExceptions = pendingCreateExceptions ?? [];
+
+    const handleVacationRangeChange = (range: DateRangeValue) => {
+        setStartDate(range.from ?? '');
+        setEndDate(range.to ?? '');
+    };
 
     useFormStateToast(state, {
         onSuccess: () => {
@@ -216,31 +222,18 @@ export const VacationLeaveEditor = ({
                             exceptions={hiddenExceptions}
                         />
 
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <div className="space-y-2">
-                                <Label htmlFor="vacation-start-date">Od</Label>
-                                <Input
-                                    id="vacation-start-date"
-                                    type="date"
-                                    value={startDate}
-                                    onChange={(event) =>
-                                        setStartDate(event.target.value)
-                                    }
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="vacation-end-date">Do</Label>
-                                <Input
-                                    id="vacation-end-date"
-                                    type="date"
-                                    value={endDate}
-                                    onChange={(event) =>
-                                        setEndDate(event.target.value)
-                                    }
-                                    required
-                                />
-                            </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="vacation-date-range">
+                                Zakres urlopu
+                            </Label>
+                            <DatePicker
+                                id="vacation-date-range"
+                                mode="range"
+                                value={{ from: startDate, to: endDate }}
+                                onValueChange={handleVacationRangeChange}
+                                placeholder="Wybierz zakres dat"
+                                required
+                            />
                         </div>
 
                         <div className="space-y-2">
@@ -297,11 +290,11 @@ export const VacationLeaveEditor = ({
                     setPendingCreateExceptions(null);
                 }}
             >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
+                <AlertDialogContent className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-2xl">
+                    <AlertDialogHeader className="min-h-0">
                         <AlertDialogTitle>Potwierdzić urlop?</AlertDialogTitle>
                         <AlertDialogDescription asChild>
-                            <div className="space-y-4 text-left text-sm">
+                            <div className="max-h-[calc(100vh-12rem)] space-y-4 overflow-y-auto pr-1 text-left text-sm">
                                 {confirmation && (
                                     <>
                                         <div className="rounded-xl border p-4">
