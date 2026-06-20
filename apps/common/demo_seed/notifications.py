@@ -40,6 +40,22 @@ def create_demo_notifications(
         },
         {
             "user": student,
+            "type": UserNotificationType.LESSON_PROPOSED,
+            "title": "Nowa propozycja terminu jazdy",
+            "message": (
+                f"{school.name} proponuje jazdę za 2 dni o 18:00. "
+                "Potwierdź termin najpóźniej 24 godziny przed startem."
+            ),
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.HIGH,
+            "school_name": school.name,
+            "action_url": "/moje-kursy",
+            "action_label": "Podejmij decyzję",
+            "created_at": now - timedelta(minutes=30),
+            "read_at": None,
+        },
+        {
+            "user": student,
             "type": UserNotificationType.ANNOUNCEMENT,
             "title": "Nowe ogłoszenie szkoły",
             "message": f"{school.name} opublikował informację o zmianie godzin pracy biura.",

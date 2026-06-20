@@ -1,5 +1,7 @@
 from datetime import date, time, timedelta
 
+from django.utils import timezone
+
 from apps.schools.models import InstructorAvailabilitySlot
 
 SCHOOL_WEEKLY_SLOTS = {
@@ -38,6 +40,28 @@ INSTRUCTOR_WEEKLY_SLOTS = {
         4: [("14:00", "20:00")],
     },
 }
+
+DEMO_LESSON_PROPOSAL_SLOT_OFFSET_DAYS = 2
+DEMO_STUDENT_BOOKING_SLOT_OFFSET_DAYS = 8
+
+
+def get_demo_slot_date(now, *, offset_days: int):
+    return timezone.localtime(now + timedelta(days=offset_days)).date()
+
+
+def get_demo_lesson_proposal_slot_date(now):
+    return get_demo_slot_date(
+        now,
+        offset_days=DEMO_LESSON_PROPOSAL_SLOT_OFFSET_DAYS,
+    )
+
+
+def get_demo_student_booking_slot_date(now):
+    return get_demo_slot_date(
+        now,
+        offset_days=DEMO_STUDENT_BOOKING_SLOT_OFFSET_DAYS,
+    )
+
 
 SECONDARY_SCHOOL_WEEKLY_SLOTS = {
     "instructor_two_schools_bulwar": {
@@ -109,6 +133,24 @@ def create_demo_availability(*, school, memberships, now):
         ends_at="18:00",
         note="Zamknięte biuro - szkolenie zespołu.",
     )
+    create_date_exception(
+        school=school,
+        instructor=None,
+        value=get_demo_lesson_proposal_slot_date(now),
+        starts_at="18:00",
+        ends_at="20:00",
+        note="Demo: okno na propozycję jazdy do potwierdzenia przez kursanta.",
+        is_available=True,
+    )
+    create_date_exception(
+        school=school,
+        instructor=None,
+        value=get_demo_student_booking_slot_date(now),
+        starts_at="08:00",
+        ends_at="10:00",
+        note="Demo: gwarantowany slot do samodzielnej rezerwacji jazdy.",
+        is_available=True,
+    )
 
     for membership_key, weekly_slots in INSTRUCTOR_WEEKLY_SLOTS.items():
         membership = memberships[membership_key]
@@ -161,6 +203,15 @@ def create_demo_availability(*, school, memberships, now):
         starts_at="17:00",
         ends_at="19:00",
         note="Dodatkowy popołudniowy dyżur dla kursantów przed egzaminem.",
+        is_available=True,
+    )
+    create_date_exception(
+        school=school,
+        instructor=memberships["instructor_two_schools"],
+        value=get_demo_lesson_proposal_slot_date(now),
+        starts_at="18:00",
+        ends_at="20:00",
+        note="Demo: instruktor wysyła kursantowi propozycję terminu jazdy.",
         is_available=True,
     )
     create_date_exception(

@@ -222,4 +222,4 @@ Wyjątek daty z `is_available=false` blokuje termin nawet wtedy, gdy tygodniowa 
 
 ## Seed demo
 
-Demo seed tworzy zarówno urlopy/niedostępności, jak i dodatkowe terminy pracy instruktorów. Dodatkowe terminy obejmują też przykład dwóch rozłącznych fragmentów jednego dnia, który odpowiada frontendowemu zapisowi skorygowanych sugestii z preview.
+Demo seed tworzy zarówno urlopy/niedostępności, jak i dodatkowe terminy pracy instruktorów. Dodatkowe terminy obejmują też przykład dwóch rozłącznych fragmentów jednego dnia, który odpowiada frontendowemu zapisowi skorygowanych sugestii z preview. AUTOWERA ma dodatkowo gwarantowany slot szkoły i przypisanego instruktora `08:00-10:00` osiem dni po uruchomieniu seeda, żeby `student@drively.com` mógł od razu sprawdzić samodzielną rezerwację jazdy.

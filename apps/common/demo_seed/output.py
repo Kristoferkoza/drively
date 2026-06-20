@@ -27,7 +27,7 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
     )
     stdout.write(
         f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "
-        "statystyki, aktywne błędy i panel AUTOWERA"
+        "statystyki, aktywne błędy, propozycję jazdy i panel AUTOWERA"
     )
     stdout.write(
         f"- {THEORY_HEAVY_USER_EMAIL} / {DEMO_PASSWORD} - 1400 poprawnych "
@@ -86,5 +86,9 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
         "\nAUTOWERA receives central course payment scenarios: successful "
         "payments, failed payment, pending retry, 3-D Secure action, refunds, "
         "complaints and provider-managed payouts."
+    )
+    stdout.write(
+        "\nAUTOWERA also includes a pending lesson proposal for student@drively.com "
+        "and a guaranteed self-service booking slot for the assigned instructor."
     )
     stdout.write("\nRun again any time to reset demo users and their progress.")

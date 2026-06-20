@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
@@ -11,6 +11,8 @@ from apps.schools.models import (
     SchoolVehicleStatus,
     VehicleTransmission,
 )
+
+from .availability import get_demo_lesson_proposal_slot_date
 
 LESSON_ENROLLMENT_KEYS = (
     "student_b",
@@ -29,6 +31,15 @@ def lesson_today_at(now, hour, minute=0):
         minute=minute,
         second=0,
         microsecond=0,
+    )
+
+
+def get_demo_lesson_proposal_start(now):
+    return timezone.make_aware(
+        datetime.combine(
+            get_demo_lesson_proposal_slot_date(now),
+            time(hour=18),
+        )
     )
 
 
@@ -131,6 +142,19 @@ def create_demo_lessons(
             topic=DrivingLessonTopic.CITY_TRAFFIC,
             start_location="OSK Drively Bemowo",
             start_location_note="Kursant czeka przy wejściu głównym.",
+        ),
+        lesson(
+            enrollments["student_b"],
+            instructor=instructor_two_schools_membership,
+            vehicle=automatic_b_vehicle,
+            category=category_b,
+            starts_at=get_demo_lesson_proposal_start(now),
+            status=DrivingLessonStatus.PROPOSED,
+            topic=DrivingLessonTopic.CITY_TRAFFIC,
+            start_location="Plac manewrowy AUTOWERA",
+            start_location_note=(
+                "Propozycja terminu do potwierdzenia przez kursanta w demo."
+            ),
         ),
         lesson(
             enrollments["student_b"],

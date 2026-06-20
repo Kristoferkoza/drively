@@ -103,14 +103,14 @@ The readiness package is split by responsibility:
 `seed_demo_data` creates a local AUTOWERA workflow that covers the main course states without generating public reviews or synthetic pass-rate history for the real school:
 
 - `new@drively.com` stays empty and has no enrollment,
-- `student@drively.com` has an active kat. B course in progress and a historical completed kat. A course,
+- `student@drively.com` has an active kat. B course in progress, a pending lesson proposal, a guaranteed self-service booking slot and a historical completed kat. A course,
 - `enrolled@drively.com` has a first kat. B enrollment with the first lesson planned and a failed demo payment to exercise finance/error states,
 - `paperwork@drively.com` has a kat. B automat enrollment blocked on missing PKK and medical certificate,
 - `exam-ready@drively.com` has completed theory, first aid, practice and internal readiness flags,
 - `failed-exam@drively.com` has an active extended kat. B course with a 10-hour refresher package,
 - `passed@drively.com` has a completed inactive kat. B course.
 
-The same demo seed now creates document rows across all document statuses and concrete internal/WORD exam rows for demo enrollments. These rows drive readiness states for the demo students only and do not update the public `pass_rate` of the real AUTOWERA profile.
+The same demo seed now creates document rows across all document statuses, concrete internal/WORD exam rows and an active lesson proposal for demo enrollments. These rows drive readiness states for the demo students only and do not update the public `pass_rate` of the real AUTOWERA profile.
 
 ## Saldo godzin na karcie kursanta
 

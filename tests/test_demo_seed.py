@@ -1,10 +1,12 @@
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.utils import timezone
+from rest_framework.test import APIClient
 
+from apps.common.demo_seed.availability import get_demo_student_booking_slot_date
 from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
@@ -68,6 +70,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
     DrivingHourBalance,
     DrivingLesson,
+    DrivingLessonStatus,
     DrivingSchool,
     InstructorAssignmentProposal,
     InstructorAvailabilitySlot,
@@ -81,6 +84,7 @@ from apps.schools.models import (
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.theory.services import get_theory_summary
+from apps.users.models import UserNotification, UserNotificationType
 
 pytestmark = pytest.mark.django_db
 
@@ -337,7 +341,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         == 20
     )
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
-    assert DrivingLesson.objects.filter(school=school).count() == 26
+    assert DrivingLesson.objects.filter(school=school).count() == 27
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
     assert (
         SchoolVehicle.objects.filter(
@@ -380,6 +384,55 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert school.rating == 0
     assert school.review_count == 0
     assert school.pass_rate == 0
+
+
+def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    enrollment = CourseEnrollment.objects.get(
+        school=school,
+        user=users["student"],
+        category="B",
+    )
+    proposal = DrivingLesson.objects.get(
+        enrollment=enrollment,
+        status=DrivingLessonStatus.PROPOSED,
+    )
+
+    assert proposal.starts_at > now + timedelta(hours=24)
+    assert proposal.instructor.user == users["instructor_two_schools"]
+    assert UserNotification.objects.filter(
+        user=users["student"],
+        type=UserNotificationType.LESSON_PROPOSED,
+        title="Nowa propozycja terminu jazdy",
+        read_at__isnull=True,
+    ).exists()
+
+    booking_date = get_demo_student_booking_slot_date(now)
+    client = APIClient()
+    client.force_authenticate(user=users["student"])
+
+    response = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {
+            "dateFrom": booking_date.isoformat(),
+            "dateTo": booking_date.isoformat(),
+            "durationMinutes": 90,
+            "stepMinutes": 30,
+        },
+    )
+
+    assert response.status_code == 200
+    [day] = response.data["days"]
+    assert day["date"] == booking_date.isoformat()
+    assert any(
+        slot["startTime"] == "08:00" and slot["endTime"] == "09:30"
+        for slot in day["slots"]
+    )
 
 
 def test_demo_school_data_covers_course_lifecycle_personas():
