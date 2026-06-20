@@ -41,6 +41,14 @@ export interface ExtraAvailabilityOverlapSummary {
     suggestedRanges: TimeRange[];
 }
 
+interface DateExceptionOverlapInput {
+    exceptions: EditableAvailabilityDateException[];
+    date: string;
+    from: string;
+    to: string;
+    isAvailable: boolean;
+}
+
 const parseIsoDate = (value: string): Date | null => {
     const [yearValue, monthValue, dayValue] = value.split('-');
     const year = Number(yearValue);
@@ -294,6 +302,24 @@ export const toGroupedVacationDateExceptionSummary = (
 
 export const getHoursBetween = (from: string, to: string) =>
     Math.max(0, timeToMinutes(to) - timeToMinutes(from)) / MINUTES_IN_HOUR;
+
+const rangesOverlap = (first: TimeRange, second: TimeRange) =>
+    timeToMinutes(first.from) < timeToMinutes(second.to) &&
+    timeToMinutes(second.from) < timeToMinutes(first.to);
+
+export const getOverlappingDateExceptions = ({
+    exceptions,
+    date,
+    from,
+    to,
+    isAvailable,
+}: DateExceptionOverlapInput): EditableAvailabilityDateException[] =>
+    exceptions.filter(
+        (exception) =>
+            exception.isAvailable === isAvailable &&
+            exception.date === date &&
+            rangesOverlap(exception, { from, to }),
+    );
 
 const toTimeRange = (fromMinutes: number, toMinutes: number): TimeRange => {
     const formatPart = (value: number) => value.toString().padStart(2, '0');

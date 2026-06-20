@@ -280,6 +280,10 @@ export const VacationLeaveEditor = ({
                 badgeLabel="Niedostępność"
                 schoolUuid={schoolUuid}
                 deleteAction={deleteAction}
+                singleDeleteLabel="Usuń dzień"
+                rangeDeleteLabel={(daysCount) =>
+                    `Usuń cały zakres (${daysCount} dni)`
+                }
             />
 
             <AlertDialog
@@ -358,9 +362,8 @@ export const VacationLeaveEditor = ({
                                                             }.
                                                         </p>
                                                         <p>
-                                                            Przed urlopem trzeba
-                                                            je przełożyć albo
-                                                            odwołać.
+                                                            Najpierw przełóż albo
+                                                            odwołaj te lekcje.
                                                         </p>
                                                     </div>
                                                 </div>

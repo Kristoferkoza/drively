@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     buildExtraAvailabilityDateExceptions,
     getExtraAvailabilityOverlapSummary,
+    getOverlappingDateExceptions,
     toGroupedVacationDateExceptionSummary,
 } from './dateExceptionPlanning';
 
@@ -74,6 +75,52 @@ describe('date exception planning', () => {
                 to: '23:59',
                 note: 'Urlop',
                 daysCount: 3,
+            },
+        ]);
+    });
+
+    it('finds overlapping date exceptions by date, type and time range', () => {
+        const overlaps = getOverlappingDateExceptions({
+            exceptions: [
+                {
+                    uuid: 'morning-extra',
+                    date: '2026-06-24',
+                    from: '08:00',
+                    to: '10:00',
+                    isAvailable: true,
+                    note: 'Poranek',
+                },
+                {
+                    uuid: 'afternoon-extra',
+                    date: '2026-06-24',
+                    from: '13:00',
+                    to: '15:00',
+                    isAvailable: true,
+                    note: 'Popołudnie',
+                },
+                {
+                    uuid: 'vacation',
+                    date: '2026-06-24',
+                    from: '00:00',
+                    to: '23:59',
+                    isAvailable: false,
+                    note: 'Urlop',
+                },
+            ],
+            date: '2026-06-24',
+            from: '09:30',
+            to: '12:00',
+            isAvailable: true,
+        });
+
+        assert.deepEqual(overlaps, [
+            {
+                uuid: 'morning-extra',
+                date: '2026-06-24',
+                from: '08:00',
+                to: '10:00',
+                isAvailable: true,
+                note: 'Poranek',
             },
         ]);
     });

@@ -50,6 +50,7 @@ import {
     buildExtraAvailabilityDateException,
     buildExtraAvailabilityDateExceptions,
     getHoursBetween,
+    getOverlappingDateExceptions,
     mergeDateExceptions,
     normalizeEditableDateExceptions,
     toPlannedDateExceptionSummary,
@@ -70,6 +71,13 @@ interface ExtraAvailabilityVacationConflict {
     from: string;
     to: string;
     vacations: EditableAvailabilityDateException[];
+}
+
+interface ExtraAvailabilityExistingTermConflict {
+    date: string;
+    from: string;
+    to: string;
+    existingTerms: EditableAvailabilityDateException[];
 }
 
 interface ExtraAvailabilityConfirmation {
@@ -101,9 +109,19 @@ const formatHours = (hours: number) =>
         minimumFractionDigits: Number.isInteger(hours) ? 0 : 1,
     }).format(hours);
 
-const rangesOverlap = (first: TimeRange, second: TimeRange) =>
-    timeToMinutes(first.from) < timeToMinutes(second.to) &&
-    timeToMinutes(second.from) < timeToMinutes(first.to);
+const getExtraAvailabilityErrorMessage = (message: string) => {
+    const normalizedMessage = message.toLowerCase();
+
+    if (
+        normalizedMessage.includes('nachodzi') ||
+        normalizedMessage.includes('nakłada') ||
+        normalizedMessage.includes('pokrywa')
+    ) {
+        return 'Wybrany termin pokrywa się z istniejącym wpisem. Zmień godziny albo usuń wcześniejszy wpis z listy.';
+    }
+
+    return message;
+};
 
 export const ExtraAvailabilityEditor = ({
     schoolUuid,
@@ -131,6 +149,8 @@ export const ExtraAvailabilityEditor = ({
     >(null);
     const [vacationConflict, setVacationConflict] =
         useState<ExtraAvailabilityVacationConflict | null>(null);
+    const [existingTermConflict, setExistingTermConflict] =
+        useState<ExtraAvailabilityExistingTermConflict | null>(null);
 
     const normalizedExceptions = useMemo(
         () => normalizeEditableDateExceptions(exceptions),
@@ -157,6 +177,7 @@ export const ExtraAvailabilityEditor = ({
             setConfirmation(null);
             setPendingCreateExceptions(null);
             setVacationConflict(null);
+            setExistingTermConflict(null);
             router.refresh();
         },
     });
@@ -180,12 +201,13 @@ export const ExtraAvailabilityEditor = ({
             return;
         }
 
-        const unavailableOverlaps = normalizedExceptions.filter(
-            (exception) =>
-                !exception.isAvailable &&
-                exception.date === date &&
-                rangesOverlap(exception, { from, to }),
-        );
+        const unavailableOverlaps = getOverlappingDateExceptions({
+            exceptions: normalizedExceptions,
+            date,
+            from,
+            to,
+            isAvailable: false,
+        });
 
         if (unavailableOverlaps.length > 0) {
             setVacationConflict({
@@ -193,6 +215,24 @@ export const ExtraAvailabilityEditor = ({
                 from,
                 to,
                 vacations: unavailableOverlaps,
+            });
+            return;
+        }
+
+        const availableOverlaps = getOverlappingDateExceptions({
+            exceptions: normalizedExceptions,
+            date,
+            from,
+            to,
+            isAvailable: true,
+        });
+
+        if (availableOverlaps.length > 0) {
+            setExistingTermConflict({
+                date,
+                from,
+                to,
+                existingTerms: availableOverlaps,
             });
             return;
         }
@@ -214,7 +254,7 @@ export const ExtraAvailabilityEditor = ({
         setPreviewPending(false);
 
         if (previewResult.success === false) {
-            setError(previewResult.message);
+            setError(getExtraAvailabilityErrorMessage(previewResult.message));
             return;
         }
 
@@ -319,6 +359,7 @@ export const ExtraAvailabilityEditor = ({
                                     onValueChange={(nextDate) => {
                                         setDate(nextDate);
                                         setVacationConflict(null);
+                                        setExistingTermConflict(null);
                                     }}
                                     placeholder="Wybierz dzień"
                                     required
@@ -334,6 +375,7 @@ export const ExtraAvailabilityEditor = ({
                                     onChange={(event) => {
                                         setFrom(event.target.value);
                                         setVacationConflict(null);
+                                        setExistingTermConflict(null);
                                     }}
                                     required
                                 />
@@ -348,6 +390,7 @@ export const ExtraAvailabilityEditor = ({
                                     onChange={(event) => {
                                         setTo(event.target.value);
                                         setVacationConflict(null);
+                                        setExistingTermConflict(null);
                                     }}
                                     required
                                 />
@@ -400,6 +443,7 @@ export const ExtraAvailabilityEditor = ({
                 badgeLabel="Dodatkowy termin"
                 schoolUuid={schoolUuid}
                 deleteAction={deleteAction}
+                singleDeleteLabel="Usuń termin"
             />
 
             <AlertDialog
@@ -494,6 +538,97 @@ export const ExtraAvailabilityEditor = ({
                                 Przejdź do urlopów
                             </Link>
                         </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog
+                open={existingTermConflict !== null}
+                onOpenChange={(open) => {
+                    if (open) return;
+                    setExistingTermConflict(null);
+                }}
+            >
+                <AlertDialogContent className="sm:max-w-2xl">
+                    <AlertDialogHeader className="justify-items-stretch text-left">
+                        <AlertDialogTitle>
+                            Ten termin już częściowo istnieje
+                        </AlertDialogTitle>
+                        <AlertDialogDescription asChild>
+                            <div className="w-full space-y-4 text-left text-sm">
+                                {existingTermConflict && (
+                                    <>
+                                        <div className="w-full rounded-xl border p-4">
+                                            <p className="font-bold">
+                                                {formatDate(
+                                                    existingTermConflict.date,
+                                                    { long: true },
+                                                )}
+                                            </p>
+                                            <p className="text-muted-foreground mt-1">
+                                                Wybrany zakres:{' '}
+                                                {existingTermConflict.from} -{' '}
+                                                {existingTermConflict.to}
+                                            </p>
+                                        </div>
+
+                                        <div className="bg-destructive/10 text-destructive w-full space-y-3 rounded-xl p-4">
+                                            <div className="flex gap-3">
+                                                <AlertTriangle
+                                                    className="mt-0.5 size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                <div className="space-y-1">
+                                                    <p className="font-bold">
+                                                        Wybrany zakres pokrywa
+                                                        się z innym dodatkowym
+                                                        terminem.
+                                                    </p>
+                                                    <p>
+                                                        Zmień godziny albo usuń
+                                                        wcześniejszy wpis z
+                                                        listy dodatkowych
+                                                        terminów. Dzięki temu w
+                                                        grafiku nie pojawią się
+                                                        zdublowane zakresy.
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                {existingTermConflict.existingTerms.map(
+                                                    (term) => (
+                                                        <div
+                                                            key={`${term.date}-${term.from}-${term.to}-${term.note}`}
+                                                            className="bg-background/80 w-full rounded-lg p-3"
+                                                        >
+                                                            <p className="font-bold">
+                                                                {formatDate(
+                                                                    term.date,
+                                                                    {
+                                                                        long: true,
+                                                                    },
+                                                                )}
+                                                            </p>
+                                                            <p className="text-xs">
+                                                                {term.from} -{' '}
+                                                                {term.to}
+                                                                {term.note
+                                                                    ? ` · ${term.note}`
+                                                                    : ''}
+                                                            </p>
+                                                        </div>
+                                                    ),
+                                                )}
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Wróć</AlertDialogCancel>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>

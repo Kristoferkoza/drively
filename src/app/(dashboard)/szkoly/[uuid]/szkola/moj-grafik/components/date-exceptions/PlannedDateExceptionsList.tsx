@@ -23,6 +23,8 @@ interface PlannedDateExceptionsListProps {
     badgeLabel: string;
     schoolUuid?: string;
     deleteAction?: (state: FormState, formData: FormData) => Promise<FormState>;
+    singleDeleteLabel?: string;
+    rangeDeleteLabel?: (daysCount: number) => string;
 }
 
 const initialState: FormState = {
@@ -40,6 +42,24 @@ const getExceptionDateLabel = (exception: PlannedDateExceptionSummary) => {
     )}`;
 };
 
+const getDeleteLabel = ({
+    exception,
+    singleDeleteLabel,
+    rangeDeleteLabel,
+}: {
+    exception: PlannedDateExceptionSummary;
+    singleDeleteLabel?: string;
+    rangeDeleteLabel?: (daysCount: number) => string;
+}) => {
+    if (exception.daysCount > 1) {
+        return rangeDeleteLabel
+            ? rangeDeleteLabel(exception.daysCount)
+            : `Usuń ${exception.daysCount} dni`;
+    }
+
+    return singleDeleteLabel ?? 'Usuń wpis';
+};
+
 export const PlannedDateExceptionsList = ({
     title,
     emptyMessage,
@@ -47,6 +67,8 @@ export const PlannedDateExceptionsList = ({
     badgeLabel,
     schoolUuid,
     deleteAction,
+    singleDeleteLabel,
+    rangeDeleteLabel,
 }: PlannedDateExceptionsListProps) => {
     const router = useRouter();
     const [state, formAction, pending] = useActionState(
@@ -150,9 +172,11 @@ export const PlannedDateExceptionsList = ({
                                                         aria-hidden="true"
                                                     />
                                                 )}
-                                                {exceptionUuids.length > 1
-                                                    ? 'Usuń zakres'
-                                                    : 'Usuń wpis'}
+                                                {getDeleteLabel({
+                                                    exception,
+                                                    singleDeleteLabel,
+                                                    rangeDeleteLabel,
+                                                })}
                                             </Button>
                                         </form>
                                     )}
