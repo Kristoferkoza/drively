@@ -12,7 +12,11 @@ from ..api.courses import (
 from ..api.documents import MyCourseDocumentUploadView
 from ..api.exams import MyCourseExamDetailView, MyCourseExamListCreateView
 from ..api.join_requests import SchoolStaffJoinRequestCreateView
-from ..api.lessons import MyUpcomingDrivingLessonListView
+from ..api.lessons import (
+    MyCourseLessonAvailableSlotListView,
+    MyCourseLessonReservationView,
+    MyUpcomingDrivingLessonListView,
+)
 from ..api.reviews import MyCourseReviewCreateView
 from ..api.service_orders import (
     MyDrivingHourBalanceListView,
@@ -47,6 +51,17 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/review/",
         MyCourseReviewCreateView.as_view(),
         name="my-course-review-create",
+    ),
+
+    path(
+        "my-courses/<uuid:course_uuid>/lessons/available-slots/",
+        MyCourseLessonAvailableSlotListView.as_view(),
+        name="my-course-lesson-available-slots",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/lessons/",
+        MyCourseLessonReservationView.as_view(),
+        name="my-course-lesson-reservation",
     ),
     path(
         "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",

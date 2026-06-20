@@ -1,3 +1,6 @@
+from datetime import timedelta
+from types import SimpleNamespace
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -10,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.licensing.models import LicenseCategory
 from apps.users.models import UserNotificationType
 
 from ..models import (
@@ -32,14 +36,21 @@ from ..serializers.lessons import (
     DrivingLessonNoShowSerializer,
     DrivingLessonSerializer,
     DrivingLessonWriteSerializer,
+    MyCourseLessonReservationSerializer,
+    MyCourseLessonSlotQuerySerializer,
+    MyCourseLessonSlotResponseSerializer,
     SchoolDrivingLessonListResponseSerializer,
 )
+from ..services.lesson_slots import build_student_course_lesson_slot_days
 from ..services.lessons import (
     build_lesson_serializer_context,
     build_lesson_time_label,
+    calculate_practice_units_from_time_range,
     can_complete_driving_lesson,
     can_mark_driving_lesson_no_show,
     create_lesson_notification,
+    create_staff_lesson_notification,
+    get_bookable_course_practice_units,
     get_bookable_driving_hour_units,
     resolve_scheduled_lesson_payload,
     update_enrollment_next_lesson,
@@ -66,6 +77,194 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
             )
             .order_by("starts_at")[:limit]
         )
+
+
+def _get_user_active_course_or_404(user, course_uuid, *, for_update=False):
+    queryset = CourseEnrollment.objects.select_related(
+        "school",
+        "assigned_instructor",
+        "assigned_instructor__user",
+    )
+    if for_update:
+        queryset = queryset.select_for_update(of=("self",))
+    return get_object_or_404(
+        queryset,
+        user=user,
+        uuid=course_uuid,
+        status=CourseEnrollmentStatus.ACTIVE,
+    )
+
+
+def _get_course_assigned_instructor(enrollment):
+    if enrollment.assigned_instructor_id and enrollment.assigned_instructor.is_active:
+        return enrollment.assigned_instructor
+    raise ValidationError(
+        "Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę."
+    )
+
+
+def _get_course_category(enrollment):
+    return get_object_or_404(
+        LicenseCategory,
+        code=enrollment.category,
+        is_active=True,
+    )
+
+
+def _get_student_booking_vehicle(
+    *,
+    school,
+    category,
+    starts_at,
+    ends_at,
+    vehicle_uuid=None,
+):
+    vehicles = SchoolVehicle.objects.select_for_update(of=("self",)).filter(
+        school=school,
+        license_category=category,
+        is_active=True,
+        status=SchoolVehicleStatus.ACTIVE,
+    )
+    if vehicle_uuid:
+        vehicles = vehicles.filter(uuid=vehicle_uuid)
+
+    for vehicle in vehicles.order_by("brand", "model", "id"):
+        conflict_exists = DrivingLesson.objects.filter(
+            school=school,
+            vehicle=vehicle,
+            status=DrivingLessonStatus.SCHEDULED,
+            starts_at__lt=ends_at,
+            ends_at__gt=starts_at,
+        ).exists()
+        if not conflict_exists:
+            return vehicle
+
+    if vehicle_uuid:
+        raise ValidationError(
+            {"vehicleUuid": "Wybrany pojazd nie jest już dostępny w tym terminie."}
+        )
+    raise ValidationError(
+        {"vehicleUuid": "Brak wolnego pojazdu dla wybranego terminu."}
+    )
+
+
+class MyCourseLessonAvailableSlotListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid):
+        enrollment = _get_user_active_course_or_404(request.user, course_uuid)
+        instructor = _get_course_assigned_instructor(enrollment)
+        category = _get_course_category(enrollment)
+        if not has_school_permission(instructor, "canTeachLessons"):
+            raise ValidationError("Przypisany pracownik nie ma uprawnień instruktora.")
+        if enrollment.category not in instructor.categories:
+            raise ValidationError(
+                "Przypisany instruktor nie prowadzi lekcji w kategorii tego kursu."
+            )
+
+        serializer = MyCourseLessonSlotQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        query = serializer.validated_data
+        duration_units = calculate_practice_units_from_time_range(
+            timezone.now(),
+            timezone.now() + timedelta(minutes=query["durationMinutes"]),
+        )
+        bookable_units = get_bookable_course_practice_units(enrollment)
+        days = []
+        if duration_units <= bookable_units:
+            days = build_student_course_lesson_slot_days(
+                school=enrollment.school,
+                instructor=instructor,
+                category=category,
+                student_user=request.user,
+                date_from=query["dateFrom"],
+                date_to=query["dateTo"],
+                duration_minutes=query["durationMinutes"],
+                step_minutes=query["stepMinutes"],
+            )
+
+        response_serializer = MyCourseLessonSlotResponseSerializer(
+            {
+                "courseUuid": enrollment.uuid,
+                "instructorUuid": instructor.user.uuid,
+                "category": enrollment.category,
+                "dateFrom": query["dateFrom"],
+                "dateTo": query["dateTo"],
+                "durationMinutes": query["durationMinutes"],
+                "stepMinutes": query["stepMinutes"],
+                "durationPracticeUnits": duration_units,
+                "bookablePracticeUnits": bookable_units,
+                "days": days,
+            }
+        )
+        return Response(response_serializer.data)
+
+
+class MyCourseLessonReservationView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, course_uuid):
+        enrollment = _get_user_active_course_or_404(
+            request.user,
+            course_uuid,
+            for_update=True,
+        )
+        instructor = _get_course_assigned_instructor(enrollment)
+        category = _get_course_category(enrollment)
+
+        serializer = MyCourseLessonReservationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        # Row locks make the final availability/conflict validation deterministic
+        # when two users try to reserve the same instructor or vehicle slot.
+        SchoolStaffMembership.objects.select_for_update(of=("self",)).get(
+            pk=instructor.pk
+        )
+        vehicle = _get_student_booking_vehicle(
+            school=enrollment.school,
+            category=category,
+            starts_at=data["startsAt"],
+            ends_at=data["endsAt"],
+            vehicle_uuid=data.get("vehicleUuid"),
+        )
+
+        payload = resolve_scheduled_lesson_payload(
+            SimpleNamespace(school=enrollment.school),
+            {
+                "enrollmentUuid": enrollment.uuid,
+                "instructorUuid": instructor.user.uuid,
+                "vehicleUuid": vehicle.uuid,
+                "category": enrollment.category,
+                "startsAt": data["startsAt"],
+                "endsAt": data["endsAt"],
+                "startLocation": data.get("startLocation", ""),
+                "startLocationNote": data.get("startLocationNote", ""),
+            },
+        )
+        lesson = DrivingLesson.objects.create(**payload)
+        update_enrollment_next_lesson(enrollment)
+        create_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_CONFIRMED,
+            "Zarezerwowano jazdę",
+            (
+                f"Twoja jazda w {lesson.school.name} została zarezerwowana "
+                f"na {build_lesson_time_label(lesson)}."
+            ),
+        )
+        create_staff_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_CONFIRMED,
+            "Kursant zarezerwował jazdę",
+            (
+                f"{get_user_display_name(request.user)} zarezerwował jazdę "
+                f"na {build_lesson_time_label(lesson)}."
+            ),
+        )
+        response_serializer = DrivingLessonSerializer(lesson)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
 class SchoolDrivingLessonOptionsView(APIView):

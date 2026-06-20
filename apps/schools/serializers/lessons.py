@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from ..presenters.users import get_user_display_name
 from .common import (
     DrivingLesson,
@@ -247,3 +249,88 @@ class DrivingLessonNoShowSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
+
+
+class MyCourseLessonSlotQuerySerializer(serializers.Serializer):
+    dateFrom = serializers.DateField(required=False)
+    dateTo = serializers.DateField(required=False)
+    durationMinutes = serializers.IntegerField(
+        min_value=30,
+        max_value=240,
+        required=False,
+        default=90,
+    )
+    stepMinutes = serializers.IntegerField(
+        min_value=15,
+        max_value=120,
+        required=False,
+        default=30,
+    )
+
+    def validate(self, attrs):
+        date_from = attrs.get("dateFrom") or timezone.localdate()
+        date_to = attrs.get("dateTo") or date_from + timedelta(days=13)
+        if date_to < date_from:
+            raise serializers.ValidationError(
+                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
+            )
+        if (date_to - date_from).days > 30:
+            raise serializers.ValidationError(
+                {"dateTo": "Zakres wyszukiwania może obejmować maksymalnie 31 dni."}
+            )
+        attrs["dateFrom"] = date_from
+        attrs["dateTo"] = date_to
+        return attrs
+
+
+class MyCourseLessonSlotSerializer(serializers.Serializer):
+    startsAt = serializers.DateTimeField()
+    endsAt = serializers.DateTimeField()
+    startTime = serializers.CharField()
+    endTime = serializers.CharField()
+    vehicleUuid = serializers.UUIDField()
+    vehicleName = serializers.CharField()
+
+
+class MyCourseLessonSlotDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    weekday = serializers.IntegerField(min_value=0, max_value=6)
+    slots = MyCourseLessonSlotSerializer(many=True)
+
+
+class MyCourseLessonSlotResponseSerializer(serializers.Serializer):
+    courseUuid = serializers.UUIDField()
+    instructorUuid = serializers.UUIDField()
+    category = serializers.CharField()
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
+    durationMinutes = serializers.IntegerField()
+    stepMinutes = serializers.IntegerField()
+    durationPracticeUnits = serializers.FloatField()
+    bookablePracticeUnits = serializers.FloatField()
+    days = MyCourseLessonSlotDaySerializer(many=True)
+
+
+class MyCourseLessonReservationSerializer(serializers.Serializer):
+    startsAt = serializers.DateTimeField()
+    endsAt = serializers.DateTimeField()
+    vehicleUuid = serializers.UUIDField(required=False)
+    startLocation = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+    startLocationNote = serializers.CharField(
+        max_length=1200,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+
+    def validate(self, attrs):
+        if attrs["endsAt"] <= attrs["startsAt"]:
+            raise serializers.ValidationError(
+                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
+            )
+        return attrs

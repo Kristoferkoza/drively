@@ -125,14 +125,58 @@ Response shape:
 
 The endpoint intersects school availability with instructor availability and removes scheduled lessons for that instructor. When `vehicleUuid` is provided, it also removes slots occupied by the selected active school vehicle. When `enrollmentUuid` or `drivingHourBalanceUuid` is provided, it removes slots occupied by other scheduled lessons of the same student. Final mutation validation still runs during save because form data can change after suggestions are fetched.
 
+## Student course lesson slots and reservation
+
+Assigned learners can reserve lessons from the same availability engine used by
+staff scheduling. This is intentionally limited to active course enrollments with
+an active assigned instructor; public booking, alternative instructors and
+confirmation/hold states remain future workflow steps.
+
+```text
+GET /api/v1/schools/my-courses/{course_uuid}/lessons/available-slots/
+POST /api/v1/schools/my-courses/{course_uuid}/lessons/
+```
+
+The `available-slots` endpoint accepts the same date-window controls as the
+staff slot endpoint: `dateFrom`, `dateTo`, `durationMinutes` and `stepMinutes`.
+It intersects school availability with assigned-instructor availability, removes
+slots blocked by the instructor's lessons or the learner's other scheduled
+lessons, and returns only slots that still have an active vehicle for the course
+category. Slot payloads include `vehicleUuid` and `vehicleName`, because the
+reservation endpoint stores a concrete vehicle at booking time.
+
+The response also returns `durationPracticeUnits` and `bookablePracticeUnits`.
+Course lessons now reserve remaining course practice hours at scheduling time,
+so a learner cannot book more scheduled practice than `practice_required -
+practice_done - already_scheduled`. The same capacity guard is used by staff
+scheduling and rescheduling.
+
+Reservation payload:
+
+```json
+{
+  "startsAt": "2026-06-22T11:00:00+02:00",
+  "endsAt": "2026-06-22T12:30:00+02:00",
+  "vehicleUuid": "...",
+  "startLocation": "Plac manewrowy AUTOWERA"
+}
+```
+
+The reservation runs inside a transaction and rechecks instructor availability,
+school availability, instructor conflicts, vehicle conflicts, student conflicts
+and course practice capacity before creating the lesson. A successful booking
+creates a scheduled lesson, updates `next_lesson_at`, notifies the learner and
+notifies the assigned instructor.
+
 ## Mutations
 
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson from either `enrollmentUuid` or `drivingHourBalanceUuid`.
+- `POST /api/v1/schools/my-courses/{course_uuid}/lessons/` - lets the active learner reserve a slot from the assigned instructor availability view.
 - `PATCH /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/` - reschedules a scheduled lesson by cancelling the original and creating a replacement.
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/cancel/` - cancels a scheduled lesson.
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/complete/` - completes a scheduled lesson.
 
-Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts, student conflicts and driving-hour balance capacity. Conflict responses use a stable field-level shape so the frontend can highlight the relevant control:
+Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts, student conflicts, course practice capacity and driving-hour balance capacity. Conflict responses use a stable field-level shape so the frontend can highlight the relevant control:
 
 ```json
 {

@@ -79,6 +79,49 @@ def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
     )
 
 
+def get_scheduled_course_practice_units(enrollment, *, excluded_lesson=None):
+    queryset = enrollment.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+    if excluded_lesson is not None and excluded_lesson.pk:
+        queryset = queryset.exclude(pk=excluded_lesson.pk)
+    return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
+
+
+def get_bookable_course_practice_units(enrollment, *, excluded_lesson=None):
+    return max(
+        enrollment.practice_required
+        - enrollment.practice_done
+        - get_scheduled_course_practice_units(
+            enrollment,
+            excluded_lesson=excluded_lesson,
+        ),
+        Decimal("0.00"),
+    )
+
+
+def validate_course_practice_capacity(
+    *,
+    enrollment,
+    practice_units,
+    excluded_lesson=None,
+):
+    if enrollment is None:
+        return
+
+    bookable_units = get_bookable_course_practice_units(
+        enrollment,
+        excluded_lesson=excluded_lesson,
+    )
+    if practice_units > bookable_units:
+        raise ValidationError(
+            {
+                "practiceUnits": (
+                    "Limit godzin praktyki w kursie nie wystarcza na zaplanowanie lekcji. "
+                    f"Dostępne do zaplanowania: {format_practice_units(bookable_units)}."
+                )
+            }
+        )
+
+
 def calculate_practice_units_from_time_range(starts_at, ends_at):
     duration_seconds = Decimal(str((ends_at - starts_at).total_seconds()))
     return (duration_seconds / Decimal("3600")).quantize(Decimal("0.01"))
@@ -109,6 +152,23 @@ def create_lesson_notification(lesson, notification_type, title, message):
         school_name=lesson.school.name,
         action_url=action_url,
         action_label=action_label,
+    )
+
+
+def create_staff_lesson_notification(lesson, notification_type, title, message):
+    if not lesson.instructor_id:
+        return
+
+    create_user_notification(
+        user=lesson.instructor.user,
+        notification_type=notification_type,
+        title=title,
+        message=message,
+        status=UserNotificationStatus.INFO,
+        priority=UserNotificationPriority.MEDIUM,
+        school_name=lesson.school.name,
+        action_url=f"/szkoly/{lesson.school.uuid}/lekcje/nadchodzace",
+        action_label="Zobacz plan",
     )
 
 
@@ -394,6 +454,11 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         )
 
     practice_units = calculate_practice_units_from_time_range(starts_at, ends_at)
+    validate_course_practice_capacity(
+        enrollment=enrollment,
+        practice_units=practice_units,
+        excluded_lesson=lesson,
+    )
     validate_driving_hour_balance_capacity(
         balance=driving_hour_balance,
         practice_units=practice_units,

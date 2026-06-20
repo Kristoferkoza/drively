@@ -147,7 +147,7 @@ Endpointy `preview` zwracają między innymi:
 }
 ```
 
-`conflictingLessons` pozwala pokazać instruktorowi, które zajęcia trzeba przełożyć albo odwołać przed urlopem. `extraAvailabilityOverlaps` pozwala frontendowi zapytać, czy użytkownik miał na myśli tylko część dodatkowego terminu poza standardowym grafikiem.
+`conflictingLessons` pozwala pokazać instruktorowi, które zajęcia trzeba przełożyć albo odwołać przed urlopem lub przed usunięciem dodatkowej dostępności. Frontend może symulować usunięcie wpisu przez wysłanie do preview listy `dateExceptions` bez usuwanych UUID-ów, a właściwy `DELETE` wykonać dopiero po bezkonfliktowym potwierdzeniu. `extraAvailabilityOverlaps` pozwala frontendowi zapytać, czy użytkownik miał na myśli tylko część dodatkowego terminu poza standardowym grafikiem.
 
 ## Walidacja zapisu dostępności
 
@@ -155,7 +155,7 @@ Przed zapisem backend symuluje nową dostępność i sprawdza przyszłe zaplanow
 
 Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana dostępności, więc walidacja obejmuje wszystkie przyszłe lekcje danej szkoły albo instruktora. Zmiana wyjątków dat jest węższa: dodanie niedostępności sprawdza tylko lekcje nachodzące na dodawany zakres, a usunięcie dodatkowej dostępności sprawdza tylko lekcje nachodzące na usuwany zakres. Dodanie dodatkowej dostępności i usunięcie niedostępności nie mogą unieważnić zaplanowanych lekcji, więc nie blokują zapisu przez niepowiązane konflikty z innych dni.
 
-Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz zakresową walidację konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków.
+Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz zakresową walidację konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków. UI powinno jednak używać preview również przed usunięciem, żeby użytkownik dostał listę lekcji zależnych od dodatkowej dostępności zanim wyśle destrukcyjną operację.
 
 ## Wolne sloty lekcji
 

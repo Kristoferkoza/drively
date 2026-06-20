@@ -579,6 +579,47 @@ def test_my_instructor_date_exception_can_be_deleted_without_replacing_others():
     ]
 
 
+def test_my_instructor_availability_preview_reports_conflict_after_extra_slot_removal():
+    from datetime import datetime, time, timedelta
+
+    from django.utils import timezone
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, instructor, lesson = (
+        create_lesson_fixture()
+    )
+    lesson_date = timezone.localdate() + timedelta(days=1)
+    while lesson_date.weekday() != 5:
+        lesson_date += timedelta(days=1)
+    lesson_start = timezone.make_aware(datetime.combine(lesson_date, time(10, 0)))
+    lesson.starts_at = lesson_start
+    lesson.ends_at = lesson_start + timedelta(minutes=90)
+    lesson.save(update_fields=["starts_at", "ends_at"])
+    extra_slot = InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=lesson_date,
+        starts_at=time(9, 0),
+        ends_at=time(12, 0),
+        is_available=True,
+        note="Dodatkowy termin",
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
+        {"dateExceptions": []},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["hasLessonConflicts"] is True
+    assert response.data["conflictingLessonsCount"] == 1
+    assert response.data["conflictingLessons"][0]["uuid"] == str(lesson.uuid)
+    assert InstructorAvailabilitySlot.objects.filter(id=extra_slot.id).exists()
+
+
 def test_my_instructor_date_exception_delete_rejects_if_lesson_depends_on_extra_availability():
     from datetime import datetime, time, timedelta
 

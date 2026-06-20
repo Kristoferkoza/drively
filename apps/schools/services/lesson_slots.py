@@ -7,6 +7,8 @@ from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
+    SchoolVehicle,
+    SchoolVehicleStatus,
 )
 
 DAY_END_MINUTES = 24 * 60 - 1
@@ -120,13 +122,84 @@ def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
     _, period_end = _local_day_bounds(date_to)
     return list(
         DrivingLesson.objects.filter(
-            Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user),
+            Q(enrollment__user=student_user)
+            | Q(driving_hour_balance__user=student_user),
             school=school,
             status=DrivingLessonStatus.SCHEDULED,
             starts_at__lt=period_end,
             ends_at__gt=period_start,
         ).order_by("starts_at", "id")
     )
+
+
+def _get_active_vehicles_for_category(school, category):
+    return list(
+        SchoolVehicle.objects.filter(
+            school=school,
+            license_category=category,
+            is_active=True,
+            status=SchoolVehicleStatus.ACTIVE,
+        )
+        .select_related("license_category")
+        .order_by("brand", "model", "id")
+    )
+
+
+def _get_scheduled_lessons_for_vehicles(school, vehicles, date_from, date_to):
+    if not vehicles:
+        return []
+
+    period_start, _ = _local_day_bounds(date_from)
+    _, period_end = _local_day_bounds(date_to)
+    return list(
+        DrivingLesson.objects.filter(
+            school=school,
+            vehicle__in=vehicles,
+            status=DrivingLessonStatus.SCHEDULED,
+            starts_at__lt=period_end,
+            ends_at__gt=period_start,
+        )
+        .select_related("vehicle")
+        .order_by("starts_at", "id")
+    )
+
+
+def _build_vehicle_ranges_by_date(lessons):
+    ranges = {}
+    for lesson in lessons:
+        local_start = timezone.localtime(lesson.starts_at)
+        local_end = timezone.localtime(lesson.ends_at)
+        if local_start.date() != local_end.date():
+            continue
+
+        key = (lesson.vehicle_id, local_start.date())
+        ranges.setdefault(key, []).append(
+            (_time_to_minutes(local_start.time()), _time_to_minutes(local_end.time()))
+        )
+    return ranges
+
+
+def _range_overlaps(start, end, ranges):
+    return any(
+        start < range_end and end > range_start
+        for range_start, range_end in ranges
+    )
+
+
+def _find_available_vehicle(vehicles, vehicle_ranges_by_date, date_value, start, end):
+    for vehicle in vehicles:
+        blocked_ranges = vehicle_ranges_by_date.get((vehicle.id, date_value), [])
+        if not _range_overlaps(start, end, blocked_ranges):
+            return vehicle
+    return None
+
+
+def _build_slot_payload_with_vehicle(date_value, start_minutes, end_minutes, vehicle):
+    return {
+        **_build_slot_payload(date_value, start_minutes, end_minutes),
+        "vehicleUuid": str(vehicle.uuid),
+        "vehicleName": f"{vehicle.brand} {vehicle.model}",
+    }
 
 
 def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
@@ -243,6 +316,95 @@ def build_instructor_lesson_slot_days(
                 )
                 if starts_at > now:
                     slots.append(_build_slot_payload(date_value, start, end))
+                start += step_minutes
+
+        days.append(
+            {
+                "date": date_value.isoformat(),
+                "weekday": date_value.weekday(),
+                "slots": slots,
+            }
+        )
+
+    return days
+
+
+def build_student_course_lesson_slot_days(
+    *,
+    school,
+    instructor,
+    category,
+    student_user,
+    date_from,
+    date_to,
+    duration_minutes,
+    step_minutes,
+):
+    vehicles = _get_active_vehicles_for_category(school, category)
+    school_slots = list(
+        InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
+    )
+    instructor_slots = list(
+        InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
+    )
+    scheduled_lessons = _get_scheduled_instructor_lessons(
+        school,
+        instructor,
+        date_from,
+        date_to,
+    )
+    scheduled_student_lessons = _get_scheduled_student_lessons(
+        school,
+        student_user,
+        date_from,
+        date_to,
+    )
+    scheduled_vehicle_lessons = _get_scheduled_lessons_for_vehicles(
+        school,
+        vehicles,
+        date_from,
+        date_to,
+    )
+    vehicle_ranges_by_date = _build_vehicle_ranges_by_date(scheduled_vehicle_lessons)
+    now = timezone.now()
+
+    days = []
+    for date_value in _iter_dates(date_from, date_to):
+        available_ranges = _intersect_ranges(
+            _availability_ranges_for_date(school_slots, date_value),
+            _availability_ranges_for_date(instructor_slots, date_value),
+        )
+        blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
+        blocked_ranges += _lesson_ranges_for_date(
+            scheduled_student_lessons,
+            date_value,
+        )
+        available_ranges = _subtract_ranges(available_ranges, blocked_ranges)
+
+        slots = []
+        for range_start, range_end in available_ranges:
+            start = _round_up_to_step(range_start, step_minutes)
+            while start + duration_minutes <= min(range_end, DAY_END_MINUTES):
+                end = start + duration_minutes
+                starts_at = timezone.make_aware(
+                    datetime.combine(date_value, _minutes_to_time(start))
+                )
+                vehicle = _find_available_vehicle(
+                    vehicles,
+                    vehicle_ranges_by_date,
+                    date_value,
+                    start,
+                    end,
+                )
+                if starts_at > now and vehicle is not None:
+                    slots.append(
+                        _build_slot_payload_with_vehicle(
+                            date_value,
+                            start,
+                            end,
+                            vehicle,
+                        )
+                    )
                 start += step_minutes
 
         days.append(
