@@ -75,6 +75,50 @@ Frontend scheduling dialogs should still filter options client-side after a stud
 
 Balances are returned in `drivingHourBalances` and include `availableUnits`, `scheduledUnits`, `usedUnits`, `unitLabel`, student details and service name. Only balances with at least one bookable unit are returned. A bookable unit is a purchased unit that is not already used and not already reserved by a scheduled lesson.
 
+## Available lesson slots
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/lessons/available-slots/
+```
+
+This endpoint returns bookable time suggestions for a selected instructor. It is intended for scheduling and rescheduling dialogs, so the frontend can show real slots instead of asking the user to manually compare weekly availability, vacations, extra terms and existing lessons.
+
+Query params:
+
+- `instructorUuid` - required user UUID of the instructor.
+- `dateFrom` - first date to scan, defaults to today.
+- `dateTo` - last date to scan, defaults to 13 days after `dateFrom`; the maximum range is 31 days.
+- `durationMinutes` - lesson duration, defaults to `90`.
+- `stepMinutes` - start-time granularity, defaults to `30`.
+
+Response shape:
+
+```json
+{
+  "instructorUuid": "...",
+  "dateFrom": "2026-06-22",
+  "dateTo": "2026-06-28",
+  "durationMinutes": 90,
+  "stepMinutes": 30,
+  "days": [
+    {
+      "date": "2026-06-22",
+      "weekday": 0,
+      "slots": [
+        {
+          "startsAt": "2026-06-22T11:00:00+02:00",
+          "endsAt": "2026-06-22T12:30:00+02:00",
+          "startTime": "11:00",
+          "endTime": "12:30"
+        }
+      ]
+    }
+  ]
+}
+```
+
+The endpoint intersects school availability with instructor availability and removes scheduled lessons for that instructor. It does not filter by vehicle or student conflicts yet; those remain part of the final lesson mutation validation.
+
 ## Mutations
 
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson from either `enrollmentUuid` or `drivingHourBalanceUuid`.

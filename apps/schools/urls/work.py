@@ -26,6 +26,7 @@ from ..api.exams import (
     SchoolCourseExamListCreateView,
     SchoolPracticalExamAttemptListView,
 )
+from ..api.lesson_slots import SchoolDrivingLessonAvailableSlotListView
 from ..api.lessons import (
     SchoolDrivingLessonCancelView,
     SchoolDrivingLessonCompleteView,
@@ -138,6 +139,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/lessons/options/",
         SchoolDrivingLessonOptionsView.as_view(),
         name="school-driving-lesson-options",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/available-slots/",
+        SchoolDrivingLessonAvailableSlotListView.as_view(),
+        name="school-driving-lesson-available-slots",
     ),
     path(
         "memberships/<uuid:school_uuid>/lessons/",

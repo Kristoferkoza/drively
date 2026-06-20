@@ -157,6 +157,48 @@ Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana dostępności, w
 
 Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz zakresową walidację konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków.
 
+## Wolne sloty lekcji
+
+`GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/`
+
+Endpoint zwraca dni i wolne sloty lekcji dla wskazanego instruktora. Korzysta jednocześnie z dostępności szkoły, dostępności instruktora, urlopów/niedostępności, dodatkowych terminów oraz już zaplanowanych lekcji instruktora. Jest to fundament pod wybieranie terminu w formularzu planowania i przekładania lekcji.
+
+Parametry query:
+
+- `instructorUuid` - wymagany UUID użytkownika instruktora,
+- `dateFrom` - pierwszy dzień zakresu, domyślnie dzisiaj,
+- `dateTo` - ostatni dzień zakresu, domyślnie 13 dni po `dateFrom`, maksymalnie 31 dni zakresu,
+- `durationMinutes` - długość lekcji w minutach, domyślnie `90`,
+- `stepMinutes` - odstęp między proponowanymi godzinami startu, domyślnie `30`.
+
+Przykładowa odpowiedź:
+
+```json
+{
+  "instructorUuid": "...",
+  "dateFrom": "2026-06-22",
+  "dateTo": "2026-06-28",
+  "durationMinutes": 90,
+  "stepMinutes": 30,
+  "days": [
+    {
+      "date": "2026-06-22",
+      "weekday": 0,
+      "slots": [
+        {
+          "startsAt": "2026-06-22T09:00:00+02:00",
+          "endsAt": "2026-06-22T10:30:00+02:00",
+          "startTime": "09:00",
+          "endTime": "10:30"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Instruktor bez `canManageLessons` może pobrać tylko własne sloty. Osoba z `canManageLessons` może pobierać sloty dowolnego aktywnego instruktora w szkole. Endpoint nie uwzględnia jeszcze dostępności pojazdu ani kursanta, bo te zależą od wyborów w formularzu lekcji i nadal są walidowane przy zapisie lekcji.
+
 ## Walidacja planowania lekcji
 
 Podczas tworzenia i przekładania lekcji backend sprawdza kolejno:

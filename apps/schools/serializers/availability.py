@@ -1,5 +1,7 @@
+from datetime import timedelta
+
 from ..presenters.availability import WEEKDAY_KEYS
-from .common import serializers, time
+from .common import serializers, time, timezone
 
 
 class AvailabilityWriteSerializer(serializers.Serializer):
@@ -132,3 +134,58 @@ class MyInstructorAvailabilitySerializer(serializers.Serializer):
     categories = serializers.ListField(child=serializers.CharField())
     weeklyAvailability = serializers.DictField()
     dateExceptions = serializers.ListField(child=serializers.DictField())
+
+
+class InstructorLessonSlotQuerySerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField()
+    dateFrom = serializers.DateField(required=False)
+    dateTo = serializers.DateField(required=False)
+    durationMinutes = serializers.IntegerField(
+        min_value=30,
+        max_value=240,
+        required=False,
+        default=90,
+    )
+    stepMinutes = serializers.IntegerField(
+        min_value=15,
+        max_value=120,
+        required=False,
+        default=30,
+    )
+
+    def validate(self, attrs):
+        date_from = attrs.get("dateFrom") or timezone.localdate()
+        date_to = attrs.get("dateTo") or date_from + timedelta(days=13)
+        if date_to < date_from:
+            raise serializers.ValidationError(
+                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
+            )
+        if (date_to - date_from).days > 30:
+            raise serializers.ValidationError(
+                {"dateTo": "Zakres wyszukiwania może obejmować maksymalnie 31 dni."}
+            )
+        attrs["dateFrom"] = date_from
+        attrs["dateTo"] = date_to
+        return attrs
+
+
+class InstructorLessonSlotSerializer(serializers.Serializer):
+    startsAt = serializers.DateTimeField()
+    endsAt = serializers.DateTimeField()
+    startTime = serializers.CharField()
+    endTime = serializers.CharField()
+
+
+class InstructorLessonSlotDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    weekday = serializers.IntegerField(min_value=0, max_value=6)
+    slots = InstructorLessonSlotSerializer(many=True)
+
+
+class InstructorLessonSlotResponseSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField()
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
+    durationMinutes = serializers.IntegerField()
+    stepMinutes = serializers.IntegerField()
+    days = InstructorLessonSlotDaySerializer(many=True)
