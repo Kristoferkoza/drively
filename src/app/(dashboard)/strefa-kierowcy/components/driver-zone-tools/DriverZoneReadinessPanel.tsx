@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 
 import type { ReadinessInput } from './data';
+import { DriverZoneToolSurface } from './DriverZoneToolSurface';
 import { getReadinessSummary, parseAmount } from './utils';
 
 interface DriverZoneReadinessPanelProps {
@@ -67,7 +68,7 @@ const DriverZoneReadinessPanel = ({
                         );
                     })}
                 </div>
-                <div className="rounded-xl border p-4">
+                <DriverZoneToolSurface>
                     <div className="mb-3 flex items-center justify-between gap-3">
                         <Badge variant={readinessSummary.variant}>
                             {readinessSummary.label}
@@ -80,7 +81,7 @@ const DriverZoneReadinessPanel = ({
                     <p className="text-muted-foreground mt-3 text-sm">
                         {readinessSummary.description}
                     </p>
-                </div>
+                </DriverZoneToolSurface>
             </CardContent>
         </Card>
     );

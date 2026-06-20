@@ -2,11 +2,14 @@ import { BookOpenCheck } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { theoryTopics } from './data';
+import {
+    DriverZoneToolOption,
+    DriverZoneToolSurface,
+} from './DriverZoneToolSurface';
 import { buildTheoryStudyPlan, parseAmount } from './utils';
 
 interface DriverZoneTheoryPlanPanelProps {
@@ -84,14 +87,14 @@ const DriverZoneTheoryPlanPanel = ({
                     </div>
                 </div>
 
-                <div className="rounded-xl border p-4">
+                <DriverZoneToolSurface>
                     <p className="text-muted-foreground text-sm">
                         Szacowany budżet nauki
                     </p>
                     <p className="text-2xl font-bold">
                         {totalStudyMinutes} min w całym planie
                     </p>
-                </div>
+                </DriverZoneToolSurface>
 
                 <div className="space-y-3">
                     <h3 className="font-bold">Tematy do wzmocnienia</h3>
@@ -100,24 +103,15 @@ const DriverZoneTheoryPlanPanel = ({
                             const checkboxId = `driver-zone-theory-topic-${topic.id}`;
 
                             return (
-                                <Label
+                                <DriverZoneToolOption
                                     key={topic.id}
-                                    htmlFor={checkboxId}
-                                    className="flex cursor-pointer items-start gap-3 rounded-lg border p-3"
+                                    id={checkboxId}
+                                    checked={selectedTopicIds.includes(topic.id)}
+                                    onCheckedChange={(checked) =>
+                                        onTopicChange(topic.id, checked)
+                                    }
+                                    checkboxClassName="mt-1"
                                 >
-                                    <Checkbox
-                                        id={checkboxId}
-                                        checked={selectedTopicIds.includes(
-                                            topic.id,
-                                        )}
-                                        onCheckedChange={(value) =>
-                                            onTopicChange(
-                                                topic.id,
-                                                value === true,
-                                            )
-                                        }
-                                        className="mt-1"
-                                    />
                                     <span className="space-y-1">
                                         <span className="block font-bold">
                                             {topic.label}
@@ -126,7 +120,7 @@ const DriverZoneTheoryPlanPanel = ({
                                             {topic.description}
                                         </span>
                                     </span>
-                                </Label>
+                                </DriverZoneToolOption>
                             );
                         })}
                     </div>
@@ -134,7 +128,7 @@ const DriverZoneTheoryPlanPanel = ({
 
                 <div className="space-y-4">
                     {studyPlan.map((step) => (
-                        <div key={step.id} className="rounded-xl border p-4">
+                        <DriverZoneToolSurface key={step.id}>
                             <h3 className="font-bold">{step.title}</h3>
                             <p className="text-muted-foreground mt-1 text-sm">
                                 {step.description}
@@ -144,7 +138,7 @@ const DriverZoneTheoryPlanPanel = ({
                                     <li key={task}>{task}</li>
                                 ))}
                             </ul>
-                        </div>
+                        </DriverZoneToolSurface>
                     ))}
                 </div>
             </CardContent>

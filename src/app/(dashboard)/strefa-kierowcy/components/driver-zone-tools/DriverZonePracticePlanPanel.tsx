@@ -3,10 +3,12 @@ import { HelpCircle, ListChecks, Route } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 
 import { practiceTopics } from './data';
+import {
+    DriverZoneToolOption,
+    DriverZoneToolSurface,
+} from './DriverZoneToolSurface';
 
 interface DriverZonePracticePlanPanelProps {
     selectedTopicIds: string[];
@@ -42,49 +44,38 @@ const DriverZonePracticePlanPanel = ({
                             const checkboxId = `driver-zone-topic-${topic.id}`;
 
                             return (
-                                <Label
+                                <DriverZoneToolOption
                                     key={topic.id}
-                                    htmlFor={checkboxId}
-                                    className="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
+                                    id={checkboxId}
+                                    checked={selectedTopicIds.includes(topic.id)}
+                                    onCheckedChange={(checked) =>
+                                        onTopicChange(topic.id, checked)
+                                    }
+                                    className="items-center"
                                 >
-                                    <Checkbox
-                                        id={checkboxId}
-                                        checked={selectedTopicIds.includes(
-                                            topic.id,
-                                        )}
-                                        onCheckedChange={(value) =>
-                                            onTopicChange(
-                                                topic.id,
-                                                value === true,
-                                            )
-                                        }
-                                    />
                                     <span className="font-bold">
                                         {topic.label}
                                     </span>
-                                </Label>
+                                </DriverZoneToolOption>
                             );
                         })}
                     </div>
                     <div className="space-y-4">
                         {selectedTopics.map((topic) => (
-                            <div
-                                key={topic.id}
-                                className="rounded-xl border p-4"
-                            >
+                            <DriverZoneToolSurface key={topic.id}>
                                 <h3 className="font-bold">{topic.label}</h3>
                                 <ol className="text-muted-foreground mt-3 list-decimal space-y-2 pl-5 text-sm">
                                     {topic.plan.map((item) => (
                                         <li key={item}>{item}</li>
                                     ))}
                                 </ol>
-                            </div>
+                            </DriverZoneToolSurface>
                         ))}
                         {selectedTopics.length === 0 && (
-                            <p className="text-muted-foreground rounded-xl border p-4 text-sm">
+                            <DriverZoneToolSurface className="text-muted-foreground text-sm">
                                 Zaznacz minimum jeden temat, żeby zobaczyć
                                 propozycję jazdy kontrolnej.
-                            </p>
+                            </DriverZoneToolSurface>
                         )}
                     </div>
                 </CardContent>
@@ -105,7 +96,7 @@ const DriverZonePracticePlanPanel = ({
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {selectedTopics.map((topic) => (
-                        <div key={topic.id} className="rounded-xl border p-4">
+                        <DriverZoneToolSurface key={topic.id}>
                             <IconText
                                 icon={ListChecks}
                                 iconTone="primary"
@@ -119,13 +110,13 @@ const DriverZonePracticePlanPanel = ({
                                     <li key={question}>{question}</li>
                                 ))}
                             </ul>
-                        </div>
+                        </DriverZoneToolSurface>
                     ))}
                     {selectedTopics.length === 0 && (
-                        <p className="text-muted-foreground rounded-xl border p-4 text-sm">
+                        <DriverZoneToolSurface className="text-muted-foreground text-sm">
                             Pytania pojawią się po wybraniu tematów w planie
                             jazd.
-                        </p>
+                        </DriverZoneToolSurface>
                     )}
                 </CardContent>
             </Card>
