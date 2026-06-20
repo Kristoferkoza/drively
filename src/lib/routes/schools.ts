@@ -5,12 +5,8 @@ export const schoolRoutes = {
     dashboard: routePath('/szkoly/{schoolUuid}'),
     school: routePath('/szkoly/{schoolUuid}/szkola'),
     schoolData: routePath('/szkoly/{schoolUuid}/szkola/dane'),
-    schoolWorkingHours: routePath(
-        '/szkoly/{schoolUuid}/szkola/godziny-pracy',
-    ),
-    schoolOrganization: routePath(
-        '/szkoly/{schoolUuid}/szkola/organizacja',
-    ),
+    schoolWorkingHours: routePath('/szkoly/{schoolUuid}/szkola/godziny-pracy'),
+    schoolOrganization: routePath('/szkoly/{schoolUuid}/szkola/organizacja'),
     schoolPreferences: routePath('/szkoly/{schoolUuid}/szkola/preferencje'),
     operations: routePath('/szkoly/{schoolUuid}/operacje'),
     operationsTab: routePath('/szkoly/{schoolUuid}/operacje/{tab}'),
@@ -25,9 +21,7 @@ export const schoolRoutes = {
     financeOfferTab: routePath('/szkoly/{schoolUuid}/finanse/oferta/{tab}'),
     pricing: routePath('/szkoly/{schoolUuid}/finanse/oferta/cennik'),
     services: routePath('/szkoly/{schoolUuid}/finanse/oferta/uslugi'),
-    serviceOrders: routePath(
-        '/szkoly/{schoolUuid}/finanse/oferta/zamowienia',
-    ),
+    serviceOrders: routePath('/szkoly/{schoolUuid}/finanse/oferta/zamowienia'),
     students: routePath('/szkoly/{schoolUuid}/kursanci'),
     studentsWaitingInstructor: routePath(
         '/szkoly/{schoolUuid}/kursanci/oczekujacy',

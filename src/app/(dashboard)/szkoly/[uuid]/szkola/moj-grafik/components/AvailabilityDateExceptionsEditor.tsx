@@ -16,12 +16,12 @@ import {
     availabilityDateExceptionsFormSchema,
     type AvailabilityDateExceptionsFormInput,
 } from '../../../lib/availability-schemas';
+import type { AvailabilityDateExceptionRowLabels } from './date-exceptions/AvailabilityDateExceptionRow';
 import {
     AvailabilityDateExceptionsActions,
     type AvailabilityDateExceptionPreset,
 } from './date-exceptions/AvailabilityDateExceptionsActions';
 import { AvailabilityDateExceptionsList } from './date-exceptions/AvailabilityDateExceptionsList';
-import type { AvailabilityDateExceptionRowLabels } from './date-exceptions/AvailabilityDateExceptionRow';
 import {
     normalizeDateException,
     sortDateExceptions,

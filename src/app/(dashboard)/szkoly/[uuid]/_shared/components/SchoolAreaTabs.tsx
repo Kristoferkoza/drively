@@ -57,8 +57,14 @@ export const SchoolOperationsTabs = createSchoolAreaTabs(
     getAccessibleOperationTabs,
 );
 export const SchoolLessonsTabs = createSchoolAreaTabs(getAccessibleLessonTabs);
-export const SchoolStudentsTabs = createSchoolAreaTabs(getAccessibleStudentTabs);
+export const SchoolStudentsTabs = createSchoolAreaTabs(
+    getAccessibleStudentTabs,
+);
 export const SchoolStaffTabs = createSchoolAreaTabs(getAccessibleStaffTabs);
-export const SchoolVehiclesTabs = createSchoolAreaTabs(getAccessibleVehicleTabs);
-export const SchoolFinancesTabs = createSchoolAreaTabs(getAccessibleFinanceTabs);
+export const SchoolVehiclesTabs = createSchoolAreaTabs(
+    getAccessibleVehicleTabs,
+);
+export const SchoolFinancesTabs = createSchoolAreaTabs(
+    getAccessibleFinanceTabs,
+);
 export const SchoolQualityTabs = createSchoolAreaTabs(getAccessibleQualityTabs);

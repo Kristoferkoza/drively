@@ -4,8 +4,6 @@ import { drivingLessonsSchema } from '@/lib/lesson/schemas';
 import { createRawSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 
-import { announcementsPreviewSchema } from '../szkola/ogloszenia/lib/preview-schemas';
-import { monthlyIncomeSchema } from '../finanse/lib/monthly-income-schema';
 import { staffStatsSchema } from '../(staff)/lib/schemas';
 import {
     firstLessonPlanningStudentSchema,
@@ -15,7 +13,9 @@ import {
     studentsCardStatsSchema,
 } from '../(students)/lib/schemas';
 import { vehiclesPreviewStatsSchema } from '../(vehicles)/lib/schemas';
+import { monthlyIncomeSchema } from '../finanse/lib/monthly-income-schema';
 import { schoolReviewSchema } from '../opinie/lib/schemas';
+import { announcementsPreviewSchema } from '../szkola/ogloszenia/lib/preview-schemas';
 
 export const reviewsStatsSchema = z.object({
     averageRating: z.number(),

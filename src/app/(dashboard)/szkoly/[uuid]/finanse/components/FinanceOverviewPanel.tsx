@@ -1,8 +1,8 @@
-import { FinancesChart } from './FinancesChart';
 import type { FinanceOverview } from '../lib/schemas';
 import { FinanceCategoryTotals } from './FinanceCategoryTotals';
 import { FinanceSettlementCard } from './FinanceSettlementCard';
 import { FinanceSummaryCards } from './FinanceSummaryCards';
+import { FinancesChart } from './FinancesChart';
 
 interface FinanceOverviewPanelProps {
     finances: FinanceOverview;

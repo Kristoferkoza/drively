@@ -3,7 +3,10 @@
 import { Plus, Save, Trash2 } from 'lucide-react';
 import type { FieldPath, UseFormReturn } from 'react-hook-form';
 
-import { CheckboxFormField, TimeRangeFormFields } from '@/components/form-fields';
+import {
+    CheckboxFormField,
+    TimeRangeFormFields,
+} from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -129,9 +132,7 @@ const AvailabilityDaySlotsEditor = ({
 
     const addRange = () => setRanges([...ranges, getFallbackRange(ranges)]);
     const removeRange = (indexToRemove: number) =>
-        setRanges(
-            ranges.filter((_range, index) => index !== indexToRemove),
-        );
+        setRanges(ranges.filter((_range, index) => index !== indexToRemove));
 
     return (
         <div className="space-y-3 rounded-xl border p-3">
@@ -205,8 +206,8 @@ const AvailabilityDaySlotsEditor = ({
 
                     {ranges.length === 0 && (
                         <div className="text-muted-foreground rounded-lg border border-dashed p-3 text-sm">
-                            Dodaj przynajmniej jeden slot albo odznacz dzień jako
-                            niedostępny.
+                            Dodaj przynajmniej jeden slot albo odznacz dzień
+                            jako niedostępny.
                         </div>
                     )}
                 </div>

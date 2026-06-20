@@ -202,7 +202,6 @@ export const getDateExceptionsAvailabilityInput = (
     };
 };
 
-
 export const getCreateDateExceptionsInput = (
     formData: FormData,
 ): ValidationResult<AvailabilityDateExceptionCreateInput> => {

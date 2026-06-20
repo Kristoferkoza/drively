@@ -8,7 +8,6 @@ import {
     useState,
 } from 'react';
 import type { FormEvent } from 'react';
-
 import { useRouter } from 'next/navigation';
 
 import { AlertTriangle, CalendarOff, Save } from 'lucide-react';
@@ -102,8 +101,9 @@ export const VacationLeaveEditor = ({
     const [confirmation, setConfirmation] =
         useState<VacationConfirmation | null>(null);
     const [previewPending, setPreviewPending] = useState(false);
-    const [pendingCreateExceptions, setPendingCreateExceptions] =
-        useState<EditableAvailabilityDateException[] | null>(null);
+    const [pendingCreateExceptions, setPendingCreateExceptions] = useState<
+        EditableAvailabilityDateException[] | null
+    >(null);
 
     const normalizedExceptions = useMemo(
         () => normalizeEditableDateExceptions(exceptions),
@@ -112,7 +112,9 @@ export const VacationLeaveEditor = ({
     const plannedVacations = useMemo(
         () =>
             toPlannedDateExceptionSummary(
-                normalizedExceptions.filter((exception) => !exception.isAvailable),
+                normalizedExceptions.filter(
+                    (exception) => !exception.isAvailable,
+                ),
             ),
         [normalizedExceptions],
     );
@@ -205,8 +207,14 @@ export const VacationLeaveEditor = ({
                         className="space-y-4"
                         onSubmit={handleSubmit}
                     >
-                        <input type="hidden" name="schoolUuid" value={schoolUuid} />
-                        <DateExceptionsHiddenFields exceptions={hiddenExceptions} />
+                        <input
+                            type="hidden"
+                            name="schoolUuid"
+                            value={schoolUuid}
+                        />
+                        <DateExceptionsHiddenFields
+                            exceptions={hiddenExceptions}
+                        />
 
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="space-y-2">
@@ -227,7 +235,9 @@ export const VacationLeaveEditor = ({
                                     id="vacation-end-date"
                                     type="date"
                                     value={endDate}
-                                    onChange={(event) => setEndDate(event.target.value)}
+                                    onChange={(event) =>
+                                        setEndDate(event.target.value)
+                                    }
                                     required
                                 />
                             </div>
@@ -238,7 +248,9 @@ export const VacationLeaveEditor = ({
                             <Textarea
                                 id="vacation-note"
                                 value={note}
-                                onChange={(event) => setNote(event.target.value)}
+                                onChange={(event) =>
+                                    setNote(event.target.value)
+                                }
                                 placeholder="Np. urlop wypoczynkowy, sprawy prywatne"
                             />
                         </div>
@@ -301,17 +313,20 @@ export const VacationLeaveEditor = ({
                                                 {confirmation.calendarDaysCount}
                                             </p>
                                             <p className="text-muted-foreground">
-                                                Dni z grafiku instruktora do pominięcia:{' '}
+                                                Dni z grafiku instruktora do
+                                                pominięcia:{' '}
                                                 {
                                                     confirmation.skippedWorkingDaysCount
                                                 }
                                             </p>
                                         </div>
 
-                                        {confirmation.skippedWorkingDates.length > 0 && (
+                                        {confirmation.skippedWorkingDates
+                                            .length > 0 && (
                                             <div className="rounded-xl border p-4">
                                                 <p className="mb-2 font-bold">
-                                                    Dni robocze w wybranym zakresie
+                                                    Dni robocze w wybranym
+                                                    zakresie
                                                 </p>
                                                 <div className="flex flex-wrap gap-2">
                                                     {confirmation.skippedWorkingDates.map(
@@ -320,7 +335,9 @@ export const VacationLeaveEditor = ({
                                                                 key={date}
                                                                 className="bg-muted rounded-md px-2 py-1 text-xs"
                                                             >
-                                                                {formatDate(date)}
+                                                                {formatDate(
+                                                                    date,
+                                                                )}
                                                             </span>
                                                         ),
                                                     )}
@@ -328,7 +345,8 @@ export const VacationLeaveEditor = ({
                                             </div>
                                         )}
 
-                                        {confirmation.preview.hasLessonConflicts ? (
+                                        {confirmation.preview
+                                            .hasLessonConflicts ? (
                                             <div className="bg-destructive/10 text-destructive space-y-3 rounded-xl p-4">
                                                 <div className="flex gap-3">
                                                     <AlertTriangle
@@ -339,14 +357,16 @@ export const VacationLeaveEditor = ({
                                                         <p className="font-bold">
                                                             Backend znalazł{' '}
                                                             {
-                                                                confirmation.preview
+                                                                confirmation
+                                                                    .preview
                                                                     .conflictingLessonsCount
                                                             }{' '}
                                                             kolidujących lekcji.
                                                         </p>
                                                         <p>
-                                                            Przed urlopem trzeba je
-                                                            przełożyć albo odwołać.
+                                                            Przed urlopem trzeba
+                                                            je przełożyć albo
+                                                            odwołać.
                                                         </p>
                                                     </div>
                                                 </div>
@@ -354,14 +374,20 @@ export const VacationLeaveEditor = ({
                                                     {confirmation.preview.conflictingLessons.map(
                                                         (lesson) => (
                                                             <div
-                                                                key={lesson.uuid}
+                                                                key={
+                                                                    lesson.uuid
+                                                                }
                                                                 className="bg-background/80 rounded-lg p-3"
                                                             >
                                                                 <p className="font-bold">
-                                                                    {lesson.summary}
+                                                                    {
+                                                                        lesson.summary
+                                                                    }
                                                                 </p>
                                                                 <p className="text-xs">
-                                                                    {lesson.studentName}
+                                                                    {
+                                                                        lesson.studentName
+                                                                    }
                                                                 </p>
                                                             </div>
                                                         ),
@@ -370,8 +396,9 @@ export const VacationLeaveEditor = ({
                                             </div>
                                         ) : (
                                             <div className="text-muted-foreground rounded-xl border p-4">
-                                                Backend nie znalazł przyszłych lekcji
-                                                kolidujących z tym urlopem.
+                                                Backend nie znalazł przyszłych
+                                                lekcji kolidujących z tym
+                                                urlopem.
                                             </div>
                                         )}
                                     </>
@@ -383,8 +410,15 @@ export const VacationLeaveEditor = ({
                         <AlertDialogCancel disabled={pending}>
                             Wróć
                         </AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirm} disabled={pending}>
-                            {pending ? <Spinner /> : <Save className="size-4" />}
+                        <AlertDialogAction
+                            onClick={handleConfirm}
+                            disabled={pending}
+                        >
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <Save className="size-4" />
+                            )}
                             Potwierdź urlop
                         </AlertDialogAction>
                     </AlertDialogFooter>

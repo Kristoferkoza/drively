@@ -401,8 +401,7 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
         value: 'ogloszenia',
         label: 'Ogłoszenia',
         icon: Megaphone,
-        href: (schoolUuid) =>
-            schoolRoutes.announcements.format({ schoolUuid }),
+        href: (schoolUuid) => schoolRoutes.announcements.format({ schoolUuid }),
         canAccess: canAccessSchoolProfileArea,
     },
     {

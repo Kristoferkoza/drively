@@ -8,7 +8,6 @@ import {
     useState,
 } from 'react';
 import type { FormEvent } from 'react';
-
 import { useRouter } from 'next/navigation';
 
 import { AlertTriangle, CalendarPlus, Save } from 'lucide-react';
@@ -111,8 +110,9 @@ export const ExtraAvailabilityEditor = ({
     const [confirmation, setConfirmation] =
         useState<ExtraAvailabilityConfirmation | null>(null);
     const [previewPending, setPreviewPending] = useState(false);
-    const [pendingCreateExceptions, setPendingCreateExceptions] =
-        useState<EditableAvailabilityDateException[] | null>(null);
+    const [pendingCreateExceptions, setPendingCreateExceptions] = useState<
+        EditableAvailabilityDateException[] | null
+    >(null);
 
     const normalizedExceptions = useMemo(
         () => normalizeEditableDateExceptions(exceptions),
@@ -121,7 +121,9 @@ export const ExtraAvailabilityEditor = ({
     const plannedExtraAvailability = useMemo(
         () =>
             toPlannedDateExceptionSummary(
-                normalizedExceptions.filter((exception) => exception.isAvailable),
+                normalizedExceptions.filter(
+                    (exception) => exception.isAvailable,
+                ),
             ),
         [normalizedExceptions],
     );
@@ -180,12 +182,13 @@ export const ExtraAvailabilityEditor = ({
             return;
         }
 
-        const overlapPreview = previewResult.preview.extraAvailabilityOverlaps.find(
-            (overlap) =>
-                overlap.date === date &&
-                overlap.requestedRange.from === from &&
-                overlap.requestedRange.to === to,
-        );
+        const overlapPreview =
+            previewResult.preview.extraAvailabilityOverlaps.find(
+                (overlap) =>
+                    overlap.date === date &&
+                    overlap.requestedRange.from === from &&
+                    overlap.requestedRange.to === to,
+            );
 
         setPendingCreateExceptions([extraAvailabilityException]);
         setConfirmation({
@@ -225,9 +228,9 @@ export const ExtraAvailabilityEditor = ({
                 <CardHeader>
                     <CardTitle>Dodaj dodatkową dostępność</CardTitle>
                     <p className="text-muted-foreground text-sm">
-                        Użyj tego formularza tylko dla jednorazowego terminu poza
-                        standardowym grafikiem. Dla zwykłego tygodniowego planu
-                        pracy użyj zakładki Mój grafik.
+                        Użyj tego formularza tylko dla jednorazowego terminu
+                        poza standardowym grafikiem. Dla zwykłego tygodniowego
+                        planu pracy użyj zakładki Mój grafik.
                     </p>
                 </CardHeader>
                 <CardContent>
@@ -236,8 +239,14 @@ export const ExtraAvailabilityEditor = ({
                         className="space-y-4"
                         onSubmit={prepareSubmission}
                     >
-                        <input type="hidden" name="schoolUuid" value={schoolUuid} />
-                        <DateExceptionsHiddenFields exceptions={hiddenExceptions} />
+                        <input
+                            type="hidden"
+                            name="schoolUuid"
+                            value={schoolUuid}
+                        />
+                        <DateExceptionsHiddenFields
+                            exceptions={hiddenExceptions}
+                        />
 
                         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_10rem_10rem]">
                             <div className="space-y-2">
@@ -248,36 +257,50 @@ export const ExtraAvailabilityEditor = ({
                                     id="extra-availability-date"
                                     type="date"
                                     value={date}
-                                    onChange={(event) => setDate(event.target.value)}
+                                    onChange={(event) =>
+                                        setDate(event.target.value)
+                                    }
                                     required
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="extra-availability-from">Od</Label>
+                                <Label htmlFor="extra-availability-from">
+                                    Od
+                                </Label>
                                 <TimeInput
                                     id="extra-availability-from"
                                     value={from}
-                                    onChange={(event) => setFrom(event.target.value)}
+                                    onChange={(event) =>
+                                        setFrom(event.target.value)
+                                    }
                                     required
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="extra-availability-to">Do</Label>
+                                <Label htmlFor="extra-availability-to">
+                                    Do
+                                </Label>
                                 <TimeInput
                                     id="extra-availability-to"
                                     value={to}
-                                    onChange={(event) => setTo(event.target.value)}
+                                    onChange={(event) =>
+                                        setTo(event.target.value)
+                                    }
                                     required
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="extra-availability-note">Opis</Label>
+                            <Label htmlFor="extra-availability-note">
+                                Opis
+                            </Label>
                             <Textarea
                                 id="extra-availability-note"
                                 value={note}
-                                onChange={(event) => setNote(event.target.value)}
+                                onChange={(event) =>
+                                    setNote(event.target.value)
+                                }
                                 placeholder="Np. sobotni dyżur, dodatkowy termin po południu"
                             />
                         </div>
@@ -345,7 +368,10 @@ export const ExtraAvailabilityEditor = ({
                                             </p>
                                             <p className="text-muted-foreground">
                                                 Dodatkowy czas:{' '}
-                                                {formatHours(confirmation.hours)} h
+                                                {formatHours(
+                                                    confirmation.hours,
+                                                )}{' '}
+                                                h
                                             </p>
                                         </div>
 
@@ -358,14 +384,15 @@ export const ExtraAvailabilityEditor = ({
                                                     />
                                                     <div className="space-y-1">
                                                         <p className="font-bold">
-                                                            Backend wykrył, że ten
-                                                            zakres nachodzi na
-                                                            standardowy grafik.
+                                                            Backend wykrył, że
+                                                            ten zakres nachodzi
+                                                            na standardowy
+                                                            grafik.
                                                         </p>
                                                         <p>
-                                                            Po pominięciu zwykłej
-                                                            dostępności realnie
-                                                            zostaje{' '}
+                                                            Po pominięciu
+                                                            zwykłej dostępności
+                                                            realnie zostaje{' '}
                                                             {formatHours(
                                                                 getSuggestedHours(
                                                                     confirmation
@@ -380,7 +407,8 @@ export const ExtraAvailabilityEditor = ({
 
                                                 <div className="space-y-2">
                                                     <p className="font-bold">
-                                                        Standardowe zakresy pokrycia
+                                                        Standardowe zakresy
+                                                        pokrycia
                                                     </p>
                                                     <div className="flex flex-wrap gap-2">
                                                         {confirmation.overlapPreview.overlappingWeeklyRanges.map(
@@ -389,26 +417,30 @@ export const ExtraAvailabilityEditor = ({
                                                                     key={`${range.from}-${range.to}`}
                                                                     className="bg-background/80 rounded-md px-2 py-1 text-xs"
                                                                 >
-                                                                    {range.from} -{' '}
-                                                                    {range.to}
+                                                                    {range.from}{' '}
+                                                                    - {range.to}
                                                                 </span>
                                                             ),
                                                         )}
                                                     </div>
                                                 </div>
 
-                                                {confirmation.overlapPreview.isFullyCovered ? (
+                                                {confirmation.overlapPreview
+                                                    .isFullyCovered ? (
                                                     <p className="font-bold">
-                                                        Cały wybrany zakres mieści się
-                                                        już w standardowym grafiku.
+                                                        Cały wybrany zakres
+                                                        mieści się już w
+                                                        standardowym grafiku.
                                                     </p>
                                                 ) : (
                                                     confirmation.overlapPreview
-                                                        .suggestedRanges.length > 0 && (
+                                                        .suggestedRanges
+                                                        .length > 0 && (
                                                         <div className="space-y-2">
                                                             <p className="font-bold">
-                                                                Czy chodziło o jeden z
-                                                                tych zakresów?
+                                                                Czy chodziło o
+                                                                jeden z tych
+                                                                zakresów?
                                                             </p>
                                                             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                                                                 {confirmation.overlapPreview.suggestedRanges.map(
@@ -424,8 +456,13 @@ export const ExtraAvailabilityEditor = ({
                                                                                 )
                                                                             }
                                                                         >
-                                                                            {range.from}{' '}
-                                                                            - {range.to}
+                                                                            {
+                                                                                range.from
+                                                                            }{' '}
+                                                                            -{' '}
+                                                                            {
+                                                                                range.to
+                                                                            }
                                                                         </Button>
                                                                     ),
                                                                 )}
@@ -436,10 +473,12 @@ export const ExtraAvailabilityEditor = ({
                                             </div>
                                         )}
 
-                                        {confirmation.preview.hasLessonConflicts && (
+                                        {confirmation.preview
+                                            .hasLessonConflicts && (
                                             <div className="bg-destructive/10 text-destructive space-y-2 rounded-xl p-4">
                                                 <p className="font-bold">
-                                                    Backend znalazł kolidujące lekcje.
+                                                    Backend znalazł kolidujące
+                                                    lekcje.
                                                 </p>
                                                 {confirmation.preview.conflictingLessons.map(
                                                     (lesson) => (
@@ -451,7 +490,9 @@ export const ExtraAvailabilityEditor = ({
                                                                 {lesson.summary}
                                                             </p>
                                                             <p className="text-xs">
-                                                                {lesson.studentName}
+                                                                {
+                                                                    lesson.studentName
+                                                                }
                                                             </p>
                                                         </div>
                                                     ),
@@ -467,8 +508,15 @@ export const ExtraAvailabilityEditor = ({
                         <AlertDialogCancel disabled={pending}>
                             Wróć
                         </AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirm} disabled={pending}>
-                            {pending ? <Spinner /> : <Save className="size-4" />}
+                        <AlertDialogAction
+                            onClick={handleConfirm}
+                            disabled={pending}
+                        >
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <Save className="size-4" />
+                            )}
                             Zapisz termin
                         </AlertDialogAction>
                     </AlertDialogFooter>

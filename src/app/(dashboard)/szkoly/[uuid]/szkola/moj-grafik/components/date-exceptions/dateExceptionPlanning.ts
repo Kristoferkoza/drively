@@ -1,8 +1,8 @@
 import type { AvailabilityDateException } from '@/lib/availability';
 import { formatDate, formatIsoDate } from '@/lib/formatters/date';
 import type { TimeRange, WeeklyAvailability } from '@/lib/time';
-import { getDayAvailability, timeToMinutes } from '@/lib/time/utils';
 import type { DayOfWeek } from '@/lib/time/constants';
+import { getDayAvailability, timeToMinutes } from '@/lib/time/utils';
 
 import type { EditableAvailabilityDateException } from './dateExceptionHelpers';
 import {
@@ -45,7 +45,11 @@ const parseIsoDate = (value: string): Date | null => {
     const day = Number(dayValue);
 
     if (!yearValue || !monthValue || !dayValue) return null;
-    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+    if (
+        !Number.isInteger(year) ||
+        !Number.isInteger(month) ||
+        !Number.isInteger(day)
+    ) {
         return null;
     }
 
@@ -119,7 +123,8 @@ export const getWeeklyRangesForDate = (
     if (!availability?.enabled) return [];
 
     return [...availability.ranges].sort(
-        (first, second) => timeToMinutes(first.from) - timeToMinutes(second.from),
+        (first, second) =>
+            timeToMinutes(first.from) - timeToMinutes(second.from),
     );
 };
 
@@ -270,7 +275,10 @@ export const getExtraAvailabilityOverlapSummary = ({
             hasOverlap = true;
 
             if (range.from < overlapStart) {
-                nextRemainingRanges.push({ from: range.from, to: overlapStart });
+                nextRemainingRanges.push({
+                    from: range.from,
+                    to: overlapStart,
+                });
             }
 
             if (overlapEnd < range.to) {
@@ -278,7 +286,11 @@ export const getExtraAvailabilityOverlapSummary = ({
             }
         }
 
-        remainingRanges.splice(0, remainingRanges.length, ...nextRemainingRanges);
+        remainingRanges.splice(
+            0,
+            remainingRanges.length,
+            ...nextRemainingRanges,
+        );
     }
 
     const suggestedRanges = remainingRanges

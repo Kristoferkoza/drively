@@ -20,7 +20,6 @@ For the profile-side implementation details, see [Profile preferences](profile-p
 
 The dashboard navigation includes one user-facing entry named `Strefa kierowcy` that points to `/strefa-kierowcy`. Keep it as one sidebar item while the module groups educational materials, legal updates and job offers under a single hub. The hub should show cards that link to `/strefa-kierowcy/materialy`, `/strefa-kierowcy/aktualnosci` and `/strefa-kierowcy/praca`. Do not split those areas into separate sidebar items until one of them becomes a standalone product surface.
 
-
 ## School dashboard areas
 
 The school dashboard at `/szkoly/[uuid]` is a compact area map. The `Szkoła` card opens the first accessible top-level school tab, usually `/szkoly/[uuid]/szkola/dane`. School profile data, working hours, organization, preferences, announcements, instructor schedule and leave are grouped under one route-backed tab area. Avoid reintroducing standalone root routes or nested settings tabs for this work; keep those flows inside top-level `/szkoly/[uuid]/szkola/*` tabs so the school profile context stays consistent.

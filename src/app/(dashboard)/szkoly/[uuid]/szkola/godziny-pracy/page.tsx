@@ -36,8 +36,8 @@ export default async function SchoolWorkingHoursPage({
                     <h2 className="text-lg font-bold">Godziny pracy</h2>
                     <p className="text-muted-foreground text-sm">
                         Skonfiguruj tygodniowe godziny szkoły jako jeden lub
-                        wiele slotów w ciągu dnia oraz dni, w których szkoła jest
-                        zamknięta albo wyjątkowo dostępna.
+                        wiele slotów w ciągu dnia oraz dni, w których szkoła
+                        jest zamknięta albo wyjątkowo dostępna.
                     </p>
                 </div>
 

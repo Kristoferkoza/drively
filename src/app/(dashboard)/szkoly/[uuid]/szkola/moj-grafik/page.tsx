@@ -31,9 +31,9 @@ export default async function MySchedulePage({
                 <div className="space-y-1">
                     <h2 className="text-lg font-bold">Mój grafik</h2>
                     <p className="text-muted-foreground text-sm">
-                        Ustaw stałą tygodniową dostępność instruktora jako
-                        wiele slotów w ciągu dnia. Urlopy i jednorazowe
-                        wyjątki są dostępne w osobnej zakładce.
+                        Ustaw stałą tygodniową dostępność instruktora jako wiele
+                        slotów w ciągu dnia. Urlopy i jednorazowe wyjątki są
+                        dostępne w osobnej zakładce.
                     </p>
                 </div>
 

@@ -30,13 +30,12 @@ export default async function ExtraAvailabilityPage({
         >
             <div className="space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-lg font-bold">
-                        Dodatkowa dostępność
-                    </h2>
+                    <h2 className="text-lg font-bold">Dodatkowa dostępność</h2>
                     <p className="text-muted-foreground text-sm">
-                        Dodaj pojedynczy termin pracy poza standardowym grafikiem
-                        instruktora. Formularz pokaże podsumowanie i ostrzeże,
-                        jeśli wybrany zakres nachodzi na zwykłą dostępność.
+                        Dodaj pojedynczy termin pracy poza standardowym
+                        grafikiem instruktora. Formularz pokaże podsumowanie i
+                        ostrzeże, jeśli wybrany zakres nachodzi na zwykłą
+                        dostępność.
                     </p>
                 </div>
 

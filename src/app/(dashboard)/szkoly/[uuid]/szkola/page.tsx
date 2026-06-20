@@ -11,7 +11,5 @@ export default async function SchoolProfilePage({
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid);
 
-    redirect(
-        getDefaultSchoolProfileAreaHref(uuid, schoolDetails.permissions),
-    );
+    redirect(getDefaultSchoolProfileAreaHref(uuid, schoolDetails.permissions));
 }

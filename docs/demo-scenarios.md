@@ -28,10 +28,10 @@ The current demo accounts use the `drively.com` domain. Old `@drively.local` acc
 | `new@drively.com`          | Account without course or theory progress, with a paid standalone AUTOWERA service cart.                 | `/strona-glowna`, `/wyszukiwarka/szkoly`, `/moje-kursy/uslugi`, `/moje-kursy/jazdy-doszkalajace`, `/platnosci` |
 | `enrolled@drively.com`     | First active category B course, first lesson scheduled, failed first payment and retry checkout pending. | `/moje-kursy`, `/moje-kursy/[uuid]`, `/platnosci`, `/powiadomienia`                                            |
 | `student@drively.com`      | Active category B course, historical category A course and broad demo access to AUTOWERA panel.          | `/moje-kursy`, `/teoria`, `/szkoly`, `/szkoly/[uuid]`                                                          |
-| `paperwork@drively.com`    | Category B automatic course blocked by document problems.                                                | `/moje-kursy/[uuid]`, `/szkoly/[uuid]/kursanci/dokumenty`, `/powiadomienia`                                             |
+| `paperwork@drively.com`    | Category B automatic course blocked by document problems.                                                | `/moje-kursy/[uuid]`, `/szkoly/[uuid]/kursanci/dokumenty`, `/powiadomienia`                                    |
 | `theory-heavy@drively.com` | Heavy theory-learning history: about 1400 correct answers and 50 wrong answers.                          | `/teoria`, `/teoria/kategorie`, `/teoria/szybka-powtorka`, `/teoria/twoje-bledy`, `/teoria/historia-egzaminow` |
-| `exam-ready@drively.com`   | Course ready for WORD: internal exams completed, WORD theory passed, WORD practice scheduled.            | `/moje-kursy/[uuid]`, `/szkoly/[uuid]/kursanci/egzaminy`, `/szkoly/[uuid]/opinie/zdawalnosc`                            |
-| `failed-exam@drively.com`  | Failed practical WORD exam and package of 10 additional driving lessons.                                 | `/moje-kursy/[uuid]`, `/teoria/twoje-bledy`, `/szkoly/[uuid]/kursanci/egzaminy`, `/platnosci`                           |
+| `exam-ready@drively.com`   | Course ready for WORD: internal exams completed, WORD theory passed, WORD practice scheduled.            | `/moje-kursy/[uuid]`, `/szkoly/[uuid]/kursanci/egzaminy`, `/szkoly/[uuid]/opinie/zdawalnosc`                   |
+| `failed-exam@drively.com`  | Failed practical WORD exam and package of 10 additional driving lessons.                                 | `/moje-kursy/[uuid]`, `/teoria/twoje-bledy`, `/szkoly/[uuid]/kursanci/egzaminy`, `/platnosci`                  |
 | `passed@drively.com`       | Completed category B course and passed exam flow.                                                        | `/moje-kursy`, `/moje-kursy/[uuid]`, `/profil/platnosci`                                                       |
 | `candidate@drively.com`    | Candidate with a pending school staff request.                                                           | `/szkoly`, `/profil/konto`                                                                                     |
 
@@ -39,15 +39,15 @@ Use `[uuid]` from the list item opened in the UI. The backend returns stable rec
 
 ## School operations accounts
 
-| Account                              | Main scenario                                                      | First routes to check                                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `owner@drively.com`                  | AUTOWERA owner with full school-panel access.                      | `/szkoly`, `/szkoly/[uuid]`, `/szkoly/[uuid]/szkola/dane`, `/szkoly/[uuid]/finanse/rozliczenia`              |
+| Account                              | Main scenario                                                      | First routes to check                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `owner@drively.com`                  | AUTOWERA owner with full school-panel access.                      | `/szkoly`, `/szkoly/[uuid]`, `/szkoly/[uuid]/szkola/dane`, `/szkoly/[uuid]/finanse/rozliczenia`                      |
 | `manager@drively.com`                | AUTOWERA manager for daily operations.                             | `/szkoly/[uuid]/kursanci`, `/szkoly/[uuid]/lekcje`, `/szkoly/[uuid]/kursanci/dokumenty`, `/szkoly/[uuid]/pracownicy` |
-| `instructor@drively.com`             | AUTOWERA instructor with scheduled and completed lessons.          | `/szkoly`, `/szkoly/[uuid]/lekcje`, `/szkoly/[uuid]/szkola/moj-grafik`                                             |
-| `instructor-two-schools@drively.com` | Instructor working in AUTOWERA and OSK Bulwar.                   | `/szkoly`, both school dashboards, `/szkoly/[uuid]/lekcje`                                                  |
-| `school-office@drively.com`          | Office worker handling documents, course data, exams and vehicles. | `/szkoly/[uuid]/kursanci/dokumenty`, `/szkoly/[uuid]/kursanci/egzaminy`, `/szkoly/[uuid]/pojazdy`                             |
-| `payments-staff@drively.com`         | Platform staff account for payment operations and complaints.      | `/platnosci/operacje`, `/platnosci/reklamacje`                                                              |
-| `admin@drively.com`                  | Optional admin account created only with `--with-admin`.           | Staff-only routes and Django/admin-side checks outside the frontend                                         |
+| `instructor@drively.com`             | AUTOWERA instructor with scheduled and completed lessons.          | `/szkoly`, `/szkoly/[uuid]/lekcje`, `/szkoly/[uuid]/szkola/moj-grafik`                                               |
+| `instructor-two-schools@drively.com` | Instructor working in AUTOWERA and OSK Bulwar.                   | `/szkoly`, both school dashboards, `/szkoly/[uuid]/lekcje`                                                           |
+| `school-office@drively.com`          | Office worker handling documents, course data, exams and vehicles. | `/szkoly/[uuid]/kursanci/dokumenty`, `/szkoly/[uuid]/kursanci/egzaminy`, `/szkoly/[uuid]/pojazdy`                    |
+| `payments-staff@drively.com`         | Platform staff account for payment operations and complaints.      | `/platnosci/operacje`, `/platnosci/reklamacje`                                                                       |
+| `admin@drively.com`                  | Optional admin account created only with `--with-admin`.           | Staff-only routes and Django/admin-side checks outside the frontend                                                  |
 
 Use `owner@drively.com` or `manager@drively.com` for most school-panel screenshots, because both accounts can see the widest AUTOWERA workflow. Use `instructor-two-schools@drively.com` specifically when verifying the school switcher and memberships list.
 

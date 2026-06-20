@@ -9,7 +9,9 @@ export const DateExceptionsHiddenFields = ({
 }: DateExceptionsHiddenFieldsProps) => (
     <>
         {exceptions.map((exception, index) => (
-            <div key={`${exception.date}-${exception.from}-${exception.to}-${index}`}>
+            <div
+                key={`${exception.date}-${exception.from}-${exception.to}-${index}`}
+            >
                 {exception.uuid && (
                     <input
                         type="hidden"
