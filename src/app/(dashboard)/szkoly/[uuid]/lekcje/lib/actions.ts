@@ -64,6 +64,7 @@ const lessonAvailableSlotsActionSchema = z
         lessonDate: z.iso.date(),
         dateTo: z.iso.date().optional(),
         durationMinutes: z.coerce.number().int().min(30).max(240),
+        vehicleUuid: z.uuid().optional(),
     })
     .superRefine((input, ctx) => {
         const dateTo = input.dateTo ?? input.lessonDate;
@@ -108,6 +109,7 @@ const buildEmptySlotsResponse = (
 
     return {
         instructorUuid: input.instructorUuid,
+        vehicleUuid: input.vehicleUuid ?? null,
         dateFrom: input.lessonDate,
         dateTo,
         durationMinutes: input.durationMinutes,
@@ -140,6 +142,7 @@ export async function getLessonAvailableSlotsAction(
                 dateTo: parsed.data.dateTo ?? parsed.data.lessonDate,
                 durationMinutes: parsed.data.durationMinutes,
                 stepMinutes: 30,
+                vehicleUuid: parsed.data.vehicleUuid,
             },
         );
 

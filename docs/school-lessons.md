@@ -50,13 +50,13 @@ The today, tomorrow, settlement and past lessons pages also use shared paginatio
 
 The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Student detail pages reuse the same dialog with options narrowed to the current course enrollment and with the assigned instructor passed as the preferred default.
 
-After selecting an instructor, date and lesson duration, `LessonAvailableSlotsPicker` calls `getLessonAvailableSlotsAction()`, which reads:
+After selecting an instructor, vehicle, date and lesson duration, `LessonAvailableSlotsPicker` calls `getLessonAvailableSlotsAction()`, which reads:
 
 ```text
 GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/
 ```
 
-The picker fetches a short seven-day window starting from the selected date. It keeps the selected day visible and additionally shows the nearest following days that have free start times. Clicking a suggested slot writes both `lessonDate` and `startTime` back into the form, so staff can quickly move to the next available day without closing the dialog. Manual time entry remains available because the endpoint currently checks instructor and school availability only; student and vehicle conflicts are still validated when the lesson is saved.
+The action sends `instructorUuid`, `dateFrom`, `dateTo`, `durationMinutes`, `stepMinutes` and, when a vehicle is selected, `vehicleUuid`. The picker fetches a short seven-day window starting from the selected date. It keeps the selected day visible and additionally shows the nearest following days that have free start times. Clicking a suggested slot writes both `lessonDate` and `startTime` back into the form, so staff can quickly move to the next available day without closing the dialog. Manual time entry remains available because the list is a scheduling aid; final validation still happens when the lesson is saved, especially for course/student-specific conflicts.
 
 Backend scheduling conflicts use a stable field-level shape:
 

@@ -51,6 +51,12 @@ const INITIAL_SLOTS_STATE: SlotsState = {
     message: 'Wybierz instruktora, datę i długość jazdy, aby zobaczyć wolne godziny.',
 };
 
+const isUuidString = (value: unknown): value is string =>
+    typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        value,
+    );
+
 const normalizeDuration = (value: unknown): number | null => {
     const duration = typeof value === 'number' ? value : Number(value);
 
@@ -77,6 +83,10 @@ export const LessonAvailableSlotsPicker = ({
     const durationValue = useWatch({
         control: form.control,
         name: 'durationMinutes',
+    });
+    const vehicleUuid = useWatch({
+        control: form.control,
+        name: 'vehicleUuid',
     });
     const selectedStartTime = useWatch({
         control: form.control,
@@ -112,6 +122,7 @@ export const LessonAvailableSlotsPicker = ({
             lessonDate,
             dateTo,
             durationMinutes,
+            vehicleUuid: isUuidString(vehicleUuid) ? vehicleUuid : undefined,
         })
             .then((result) => {
                 if (!active) return;
@@ -149,7 +160,7 @@ export const LessonAvailableSlotsPicker = ({
         return () => {
             active = false;
         };
-    }, [durationMinutes, instructorUuid, lessonDate, schoolUuid]);
+    }, [durationMinutes, instructorUuid, lessonDate, schoolUuid, vehicleUuid]);
 
     const visibleDays = useMemo(
         () =>
@@ -258,8 +269,9 @@ export const LessonAvailableSlotsPicker = ({
             )}
 
             <p className="text-xs text-gray-500">
-                Kliknięcie w godzinę uzupełni datę i pole rozpoczęcia. W razie
-                potrzeby nadal możesz wpisać godzinę ręcznie.
+                Lista uwzględnia wybranego instruktora i pojazd. Kliknięcie w
+                godzinę uzupełni datę i pole rozpoczęcia. W razie potrzeby nadal
+                możesz wpisać godzinę ręcznie.
             </p>
         </section>
     );
