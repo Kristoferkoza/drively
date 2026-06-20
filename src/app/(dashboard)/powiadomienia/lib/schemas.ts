@@ -16,9 +16,11 @@ import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
  */
 export const notificationTypeSchema = z.enum([
     'lesson_reminder',
+    'lesson_proposed',
     'lesson_confirmed',
     'lesson_rescheduled',
     'lesson_cancelled',
+    'lesson_proposal_expired',
     'availability_request',
     'new_student_assigned',
     'requirement_missing',

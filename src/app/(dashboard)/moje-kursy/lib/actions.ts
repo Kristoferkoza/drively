@@ -10,16 +10,19 @@ import {
     createMyCourseStateExam,
     reserveMyCourseLesson,
     respondToMyCourseInstructorProposal,
+    respondToMyCourseLessonProposal,
     uploadMyCourseDocumentFile,
 } from './api';
 import {
     createMyCourseReviewSchema,
     createMyCourseStateExamSchema,
     myCourseInstructorProposalResponseSchema,
+    myCourseLessonProposalResponseSchema,
     reserveMyCourseLessonSchema,
     type CreateMyCourseReview,
     type CreateMyCourseStateExam,
     type MyCourseInstructorProposalResponse,
+    type MyCourseLessonProposalResponse,
     type ReserveMyCourseLesson,
 } from './schemas';
 
@@ -104,6 +107,20 @@ const getLessonReservationInput = (
     return { success: true, data: parsed.data };
 };
 
+const getLessonProposalResponseInput = (
+    formData: FormData,
+): ValidationResult<MyCourseLessonProposalResponse> => {
+    const parsed = myCourseLessonProposalResponseSchema.safeParse({
+        courseUuid: String(formData.get('courseUuid') ?? ''),
+        lessonUuid: String(formData.get('lessonUuid') ?? ''),
+        accepted: String(formData.get('accepted') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
 export const reserveMyCourseLessonAction = async (
     _prev: FormState,
     formData: FormData,
@@ -127,6 +144,35 @@ export const reserveMyCourseLessonAction = async (
         invalidMessage: 'Nieprawidłowy termin jazdy.',
         errorMessage: 'Nie udało się zarezerwować jazdy.',
         logLabel: 'reserveMyCourseLessonAction',
+    });
+
+    return mutation(_prev, formData);
+};
+
+export const respondToMyCourseLessonProposalAction = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getLessonProposalResponseInput,
+        mutate: respondToMyCourseLessonProposal,
+        isSuccess: (result) => Boolean(result.lesson),
+        failure: ({ result }) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się zapisać odpowiedzi na propozycję jazdy.',
+        }),
+        revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
+        success: ({ input }) => ({
+            success: true,
+            message: input.accepted
+                ? 'Termin jazdy został potwierdzony.'
+                : 'Propozycja terminu została odrzucona.',
+        }),
+        invalidMessage: 'Nieprawidłowa odpowiedź na propozycję jazdy.',
+        errorMessage: 'Nie udało się zapisać odpowiedzi na propozycję jazdy.',
+        logLabel: 'respondToMyCourseLessonProposalAction',
     });
 
     return mutation(_prev, formData);

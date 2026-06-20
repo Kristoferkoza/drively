@@ -39,11 +39,13 @@ const LessonActionsPopover = ({
     schoolUuid,
     schedulingOptions,
 }: UpcomingLessonItemProps) => {
+    const canManagePlannedLesson =
+        lesson.status === 'scheduled' || lesson.status === 'proposed';
     const canReschedule =
-        lesson.status === 'scheduled' &&
+        canManagePlannedLesson &&
         lesson.canReschedule &&
         Boolean(schedulingOptions);
-    const canCancel = lesson.status === 'scheduled' && lesson.canCancel;
+    const canCancel = canManagePlannedLesson && lesson.canCancel;
     const canMarkNoShow = lesson.status === 'scheduled' && lesson.canMarkNoShow;
     const canComplete = lesson.status === 'scheduled' && lesson.canComplete;
     const hasActions =
@@ -177,6 +179,12 @@ export const UpcomingLessonItem = ({
                 {lesson.startLocationNote ? (
                     <p className="text-muted-foreground text-xs">
                         Dojazd: {lesson.startLocationNote}
+                    </p>
+                ) : null}
+                {lesson.status === 'proposed' ? (
+                    <p className="text-muted-foreground text-xs">
+                        Kursant musi potwierdzić termin najpóźniej 24 godziny
+                        przed startem.
                     </p>
                 ) : null}
                 {lesson.status === 'completed' && lesson.completionNote ? (

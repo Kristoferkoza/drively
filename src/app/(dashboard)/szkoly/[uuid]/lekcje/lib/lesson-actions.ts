@@ -24,6 +24,11 @@ import {
 import { completeLessonSchema, noShowLessonSchema } from './schemas';
 import type { CancelLessonInput } from './schemas';
 
+const LESSON_PROPOSAL_SUCCESS_DESCRIPTION = [
+    'Termin rezerwuje slot instruktora do czasu decyzji kursanta albo',
+    'wygaśnięcia propozycji.',
+].join(' ');
+
 const getLessonPaths = (schoolUuid: string, courseUuid?: string) => {
     const paths = [
         myCourseRoutes.list.format(),
@@ -56,9 +61,14 @@ const createLessonMutation = createMutationAction<
         getLessonErrorState(result, 'Nie udało się zaplanować lekcji.'),
     revalidate: ({ input }) =>
         getLessonPaths(input.schoolUuid, input.payload.enrollmentUuid),
-    success: () => ({
+    success: ({ input }) => ({
         success: true,
-        message: 'Lekcja została zaplanowana.',
+        message: input.payload.requiresStudentConfirmation
+            ? 'Propozycja lekcji została wysłana do kursanta.'
+            : 'Lekcja została zaplanowana.',
+        description: input.payload.requiresStudentConfirmation
+            ? LESSON_PROPOSAL_SUCCESS_DESCRIPTION
+            : undefined,
     }),
     invalidMessage: 'Uzupełnij poprawnie dane lekcji.',
     errorMessage: 'Nie udało się zaplanować lekcji.',

@@ -36,6 +36,10 @@ interface CourseDetailsProps {
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
+    respondToLessonProposalAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
     availableLessonSlots: MyCourseLessonSlots | null;
     selectedLessonDurationMinutes: number;
     reserveLessonAction: (
@@ -51,6 +55,7 @@ export const CourseDetails = ({
     uploadDocumentAction,
     createReviewAction,
     respondToInstructorProposalAction,
+    respondToLessonProposalAction,
     availableLessonSlots,
     selectedLessonDurationMinutes,
     reserveLessonAction,
@@ -84,7 +89,13 @@ export const CourseDetails = ({
                         createReviewAction={createReviewAction}
                     />
 
-                    <CourseNextLessonCard lesson={course.nextLesson} />
+                    <CourseNextLessonCard
+                        courseUuid={course.uuid}
+                        lesson={course.nextLesson}
+                        respondToLessonProposalAction={
+                            respondToLessonProposalAction
+                        }
+                    />
 
                     <CourseLessonBookingCard
                         course={course}

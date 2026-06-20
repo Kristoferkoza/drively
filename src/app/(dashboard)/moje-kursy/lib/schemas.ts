@@ -73,6 +73,17 @@ export const reserveMyCourseLessonSchema = z.object({
     vehicleUuid: z.uuid(),
 });
 
+export const myCourseLessonProposalResponseSchema = z
+    .object({
+        courseUuid: z.uuid(),
+        lessonUuid: z.uuid(),
+        accepted: z.enum(['true', 'false']),
+    })
+    .transform(({ accepted, ...value }) => ({
+        ...value,
+        accepted: accepted === 'true',
+    }));
+
 const myCourseLessonSlotSchema = z.object({
     startsAt: z.iso.datetime({ offset: true }),
     endsAt: z.iso.datetime({ offset: true }),
@@ -231,6 +242,9 @@ export type CreateMyCourseStateExam = z.output<
 export type CreateMyCourseReview = z.output<typeof createMyCourseReviewSchema>;
 export type ReserveMyCourseLesson = z.output<
     typeof reserveMyCourseLessonSchema
+>;
+export type MyCourseLessonProposalResponse = z.output<
+    typeof myCourseLessonProposalResponseSchema
 >;
 export type CourseStatus = z.output<typeof courseStatusSchema>;
 export type CoursePaymentStatus = z.output<typeof coursePaymentStatusSchema>;

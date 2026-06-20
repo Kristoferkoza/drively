@@ -48,7 +48,7 @@ The today, tomorrow, settlement and past lessons pages also use shared paginatio
 
 `getSchoolLessonSchedulingOptions()` fetches the scheduling options used by the lesson dialog. The backend can optionally filter options by category, but the current dialog fetches the full payload and `LessonScheduleFields` filters instructors and vehicles client-side after a student is selected. This lets staff switch students without a second request and prevents sending an instructor or vehicle that does not support the selected course category. Defaults and category-derived identifiers live in `lesson-schedule-defaults.ts`, while select filtering and option labels live in `lesson-schedule-options.ts`, so `LessonScheduleDialog` stays focused on open state, form wiring, submit handling and field composition.
 
-The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Student detail pages reuse the same dialog with options narrowed to the current course enrollment and with the assigned instructor passed as the preferred default.
+The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Student detail pages reuse the same dialog with options narrowed to the current course enrollment and with the assigned instructor passed as the preferred default. On create, staff can also mark the lesson as `Wyślij jako propozycję terminu`. That sends `requiresStudentConfirmation=true`, changes the submit label to `Wyślij propozycję` and creates a lesson that waits for the learner's decision instead of being immediately scheduled. Backend validation rejects proposals starting within 24 hours, because the learner would no longer have a valid confirmation window.
 
 After selecting a lesson source, instructor, vehicle, date and lesson duration, `LessonAvailableSlotsPicker` calls `getLessonAvailableSlotsAction()`, which reads:
 
@@ -85,12 +85,13 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/searchParams.ts` - URL pagination/filter loader.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/UpcomingLessons.tsx` - shared list renderer for upcoming and past lessons.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware dialog shell for lesson scheduling.
-- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleFields.tsx` - field composition and selected-student resource synchronization.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleFields.tsx` - field composition, selected-student resource synchronization and the optional proposal checkbox for new lessons.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonAvailableSlotsPicker.tsx` - client-side free-slot suggestions that update the manual start-time field.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-defaults.ts` - default values derived from the edited lesson and scheduling options.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-options.ts` - option filtering and select-label mapping.
 - `src/app/(dashboard)/moje-kursy/components/CourseLessonBookingCard.tsx` - student-side slot list and reservation forms.
-- `src/app/(dashboard)/moje-kursy/lib/api.ts` - `getMyCourseAvailableLessonSlots` and `reserveMyCourseLesson` helpers.
+- `src/app/(dashboard)/moje-kursy/components/CourseLessonProposalResponseForm.tsx` - accept/decline forms for proposed lessons shown on the next-lesson card.
+- `src/app/(dashboard)/moje-kursy/lib/api.ts` - `getMyCourseAvailableLessonSlots`, `reserveMyCourseLesson` and `respondToMyCourseLessonProposal` helpers.
 
 The list renderer receives `totalCount` separately from grouped page items so pagination remains correct even when the current page is grouped by date.
 
@@ -125,6 +126,22 @@ available slots of the actually assigned instructor, lets the learner choose a
 backend is still authoritative: it revalidates school/instructor availability,
 student/instructor/vehicle conflicts and remaining course practice hours before
 creating a scheduled lesson.
+
+`CourseNextLessonCard` also handles lessons with
+`requiresStudentConfirmation=true`. It shows the proposal deadline, renders the
+`Do potwierdzenia` status badge and exposes `Potwierdź termin` /
+`Odrzuć propozycję` actions when the backend marks the current user as allowed
+to respond. The action calls:
+
+```text
+PATCH /api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/response/
+```
+
+Accepted proposals become scheduled lessons and rejected proposals are removed
+from the learner's active plan. Active proposals still reserve the same
+instructor, student, vehicle and practice capacity as scheduled lessons, so
+free-slot suggestions and practice-balance summaries do not overbook a pending
+decision.
 
 ## Lesson topic and start location
 

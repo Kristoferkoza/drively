@@ -35,7 +35,14 @@ export type DrivingLessonTopic = z.infer<typeof drivingLessonTopicSchema>;
 export const workLessonStatusSchema = z.preprocess(
     (value: unknown) =>
         typeof value === 'string' ? value.toLowerCase() : value,
-    z.enum(['scheduled', 'completed', 'cancelled', 'no_show']),
+    z.enum([
+        'proposed',
+        'scheduled',
+        'completed',
+        'cancelled',
+        'expired',
+        'no_show',
+    ]),
 );
 
 export type WorkLessonStatus = z.infer<typeof workLessonStatusSchema>;
@@ -79,6 +86,10 @@ export const drivingLessonSchema = z.object({
     canMarkNoShow: z.boolean().default(false),
     canReschedule: z.boolean().default(false),
     canCancel: z.boolean().default(false),
+    requiresStudentConfirmation: z.boolean().default(false),
+    confirmationDeadlineAt: dateTimeSchema.nullable().optional(),
+    canAcceptProposal: z.boolean().default(false),
+    canDeclineProposal: z.boolean().default(false),
 });
 
 export const drivingLessonsSchema = z.array(drivingLessonSchema);

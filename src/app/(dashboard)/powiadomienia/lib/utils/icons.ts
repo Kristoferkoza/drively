@@ -27,6 +27,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
         case 'lesson_reminder':
             return CalendarClock;
 
+        case 'lesson_proposed':
+            return CalendarClock;
+
         case 'lesson_confirmed':
             return CalendarCheck;
 
@@ -34,6 +37,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
             return CalendarSync;
 
         case 'lesson_cancelled':
+            return CalendarX;
+
+        case 'lesson_proposal_expired':
             return CalendarX;
 
         case 'availability_request':

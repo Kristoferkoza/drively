@@ -31,6 +31,7 @@ import {
     type CourseReview,
     type MyCourse,
     type MyCourseInstructorProposalResponse,
+    type MyCourseLessonProposalResponse,
     type MyCourseLessonSlots,
     type ReserveMyCourseLesson,
 } from './schemas';
@@ -145,6 +146,8 @@ export interface MyCourseLessonReservationMutationResult {
 }
 
 const LESSON_RESERVATION_ERROR_MESSAGE = 'Nie udało się zarezerwować jazdy.';
+const LESSON_PROPOSAL_RESPONSE_ERROR_MESSAGE =
+    'Nie udało się zapisać odpowiedzi na propozycję jazdy.';
 
 export const reserveMyCourseLesson = async (
     input: ReserveMyCourseLesson,
@@ -175,6 +178,38 @@ export const reserveMyCourseLesson = async (
     }
     if (!response.ok) {
         throw new Error('MY_COURSE_LESSON_RESERVATION_FAILED');
+    }
+
+    const raw = await response.json();
+    return { lesson: rawDrivingLessonSchema.parse(raw) };
+};
+
+export const respondToMyCourseLessonProposal = async (
+    input: MyCourseLessonProposalResponse,
+): Promise<MyCourseLessonReservationMutationResult> => {
+    const response = await api.patch(
+        myCoursesApiPaths.lessonProposalResponse.format({
+            courseUuid: input.courseUuid,
+            lessonUuid: input.lessonUuid,
+        }),
+        { accepted: input.accepted },
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return {
+            lesson: null,
+            errorMessage: await parseApiErrorMessage(
+                response,
+                LESSON_PROPOSAL_RESPONSE_ERROR_MESSAGE,
+            ),
+        };
+    }
+    if (!response.ok) {
+        throw new Error('MY_COURSE_LESSON_PROPOSAL_RESPONSE_FAILED');
     }
 
     const raw = await response.json();

@@ -4,6 +4,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
 
 import {
+    CheckboxFormField,
     DatePickerFormField,
     InputFormField,
     SingleSelectFormField,
@@ -179,6 +180,23 @@ export const LessonScheduleFields = ({
                     label="Lokalizacja startu"
                     placeholder="np. plac manewrowy, WORD albo ustalony punkt"
                 />
+
+                {!lesson ? (
+                    <CheckboxFormField
+                        control={form.control}
+                        name="requiresStudentConfirmation"
+                        label="Wyślij jako propozycję terminu"
+                        description={
+                            <>
+                                Kursant dostanie powiadomienie i musi
+                                potwierdzić jazdę najpóźniej 24 godziny przed
+                                startem. Do tego czasu termin rezerwuje
+                                instruktora, kursanta i pojazd.
+                            </>
+                        }
+                        className="border-0 bg-muted/40 sm:col-span-2"
+                    />
+                ) : null}
             </div>
 
             <TextareaFormField

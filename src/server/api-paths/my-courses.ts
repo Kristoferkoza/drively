@@ -11,6 +11,9 @@ export const myCoursesApiPaths = {
         '/api/v1/schools/my-courses/{courseUuid}/lessons/available-slots/',
     ),
     lessonReservations: path('/api/v1/schools/my-courses/{courseUuid}/lessons/'),
+    lessonProposalResponse: path(
+        '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/response/',
+    ),
     instructorProposalResponse: path(
         '/api/v1/schools/my-courses/{courseUuid}/instructor-proposals/{proposalUuid}/response/',
     ),

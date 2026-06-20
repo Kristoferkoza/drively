@@ -20,6 +20,7 @@ interface LessonPayload {
     topic: string;
     startLocation: string;
     startLocationNote: string;
+    requiresStudentConfirmation?: boolean;
 }
 
 export interface LessonMutationInput {
@@ -52,6 +53,10 @@ const getLessonScheduleFormInput = (formData: FormData) => {
         topic: getStringValue(formData, 'topic'),
         startLocation: getStringValue(formData, 'startLocation'),
         startLocationNote: getStringValue(formData, 'startLocationNote'),
+        requiresStudentConfirmation: getStringValue(
+            formData,
+            'requiresStudentConfirmation',
+        ),
     };
 };
 
@@ -76,6 +81,7 @@ const buildLessonPayload = (
         topic: input.topic,
         startLocation: input.startLocation,
         startLocationNote: input.startLocationNote,
+        requiresStudentConfirmation: input.requiresStudentConfirmation,
     };
 };
 

@@ -12,6 +12,7 @@ import {
     createMyCourseStateExamAction,
     reserveMyCourseLessonAction,
     respondToMyCourseInstructorProposalAction,
+    respondToMyCourseLessonProposalAction,
     uploadMyCourseDocumentAction,
 } from '../lib/actions';
 import {
@@ -79,6 +80,9 @@ export default async function MyCourseDetailsPage({
                 createReviewAction={createMyCourseReviewAction.bind(null, uuid)}
                 respondToInstructorProposalAction={
                     respondToMyCourseInstructorProposalAction
+                }
+                respondToLessonProposalAction={
+                    respondToMyCourseLessonProposalAction
                 }
                 availableLessonSlots={availableLessonSlots}
                 selectedLessonDurationMinutes={lessonDurationMinutes}

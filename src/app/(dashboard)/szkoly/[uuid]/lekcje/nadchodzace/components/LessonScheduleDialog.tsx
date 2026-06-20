@@ -89,6 +89,9 @@ export const LessonScheduleDialog = ({
         onSuccess: closeDialogOnSuccess,
     });
 
+    const requiresStudentConfirmation =
+        form.watch('requiresStudentConfirmation') === true;
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -136,7 +139,11 @@ export const LessonScheduleDialog = ({
                                         disabled={pending || !canSubmit}
                                     >
                                         {pending && <Spinner />}
-                                        {lesson ? 'Zmień termin' : 'Zaplanuj'}
+                                        {lesson
+                                            ? 'Zmień termin'
+                                            : requiresStudentConfirmation
+                                              ? 'Wyślij propozycję'
+                                              : 'Zaplanuj'}
                                     </Button>
                                 </DialogFooter>
                             )}

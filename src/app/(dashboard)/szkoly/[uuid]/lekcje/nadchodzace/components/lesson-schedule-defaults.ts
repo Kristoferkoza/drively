@@ -144,5 +144,6 @@ export const getDefaultLessonScheduleValues = (
         topic: lesson?.topic ?? DEFAULT_LESSON_TOPIC,
         startLocation: lesson?.startLocation ?? '',
         startLocationNote: lesson?.startLocationNote ?? '',
+        requiresStudentConfirmation: false,
     };
 };

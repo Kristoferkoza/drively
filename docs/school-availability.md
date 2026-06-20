@@ -75,7 +75,9 @@ assigned instructor from the course payload, lets the learner switch between
 selected `startsAt`, `endsAt` and `vehicleUuid` to the reservation action. The
 backend still performs the final conflict and course-practice-capacity checks,
 so the frontend treats the slot list as a convenience view, not as a guarantee.
-Public booking, confirmation holds and automatic expiry remain backlog items.
+Active lesson proposals created by the school also block availability until the
+learner accepts, declines or the proposal expires 24 hours before start. Public
+booking and a full cancellation policy remain backlog items.
 
 ## School-wide date exceptions
 

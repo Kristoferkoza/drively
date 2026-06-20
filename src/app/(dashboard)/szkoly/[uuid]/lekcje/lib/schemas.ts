@@ -53,6 +53,11 @@ const durationMinutesSchema = z.coerce
     .min(30, { error: 'Jazda musi trwać przynajmniej 30 minut.' })
     .max(240, { error: 'Jazda może trwać maksymalnie 240 minut.' });
 
+const booleanFormSchema = z.preprocess(
+    (value) => value === true || value === 'true',
+    z.boolean(),
+);
+
 const padTimePart = (value: number): string =>
     value.toString().padStart(2, '0');
 
@@ -117,6 +122,7 @@ export const lessonScheduleSchema = z
                 error: 'Notatka lokalizacji może mieć maksymalnie 1200 znaków.',
             })
             .default(''),
+        requiresStudentConfirmation: booleanFormSchema,
     })
     .superRefine((value, ctx) => {
         if (buildLessonDateTimeRange(value)) return;
