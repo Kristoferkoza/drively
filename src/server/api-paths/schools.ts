@@ -30,6 +30,9 @@ export const schoolsApiPaths = {
     membershipOwnAvailability: path(
         '/api/v1/schools/memberships/{schoolUuid}/availability/me/',
     ),
+    membershipOwnAvailabilityPreview: path(
+        '/api/v1/schools/memberships/{schoolUuid}/availability/me/preview/',
+    ),
     membershipCourseOffers: path(
         '/api/v1/schools/memberships/{schoolUuid}/course-offers/',
     ),

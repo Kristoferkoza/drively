@@ -32,9 +32,12 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
-import type { AvailabilityDateException } from '@/lib/availability';
+import type {
+    AvailabilityChangePreview,
+    AvailabilityDateException,
+} from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
-import type { TimeRange, WeeklyAvailability } from '@/lib/time';
+import type { TimeRange } from '@/lib/time';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
 import type { FormState } from '@/types/formState';
 
@@ -42,30 +45,38 @@ import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exc
 import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
 import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/dateExceptionHelpers';
 import {
+    buildDateExceptionsFormData,
     buildExtraAvailabilityDateException,
-    getExtraAvailabilityOverlapSummary,
     getHoursBetween,
-    getWeeklyRangesForDate,
     mergeDateExceptions,
     normalizeEditableDateExceptions,
     toPlannedDateExceptionSummary,
 } from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
+
+type AvailabilityPreviewAction = (
+    formData: FormData,
+) => Promise<
+    | { success: true; preview: AvailabilityChangePreview }
+    | { success: false; message: string }
+>;
+
+type ExtraAvailabilityOverlapPreview =
+    AvailabilityChangePreview['extraAvailabilityOverlaps'][number];
 
 interface ExtraAvailabilityConfirmation {
     date: string;
     from: string;
     to: string;
     hours: number;
-    hasOverlap: boolean;
-    effectiveExtraHours: number;
-    suggestedRanges: TimeRange[];
+    preview: AvailabilityChangePreview;
+    overlapPreview?: ExtraAvailabilityOverlapPreview;
 }
 
 interface ExtraAvailabilityEditorProps {
     schoolUuid: string;
     exceptions: AvailabilityDateException[];
-    weeklyAvailability: WeeklyAvailability;
     action: (state: FormState, formData: FormData) => Promise<FormState>;
+    previewAction: AvailabilityPreviewAction;
 }
 
 const initialState: FormState = {
@@ -81,8 +92,8 @@ const formatHours = (hours: number) =>
 export const ExtraAvailabilityEditor = ({
     schoolUuid,
     exceptions,
-    weeklyAvailability,
     action,
+    previewAction,
 }: ExtraAvailabilityEditorProps) => {
     const router = useRouter();
     const formRef = useRef<HTMLFormElement>(null);
@@ -94,6 +105,7 @@ export const ExtraAvailabilityEditor = ({
     const [error, setError] = useState<string | null>(null);
     const [confirmation, setConfirmation] =
         useState<ExtraAvailabilityConfirmation | null>(null);
+    const [previewPending, setPreviewPending] = useState(false);
     const [pendingExceptions, setPendingExceptions] =
         useState<EditableAvailabilityDateException[] | null>(null);
 
@@ -123,7 +135,7 @@ export const ExtraAvailabilityEditor = ({
         },
     });
 
-    const prepareSubmission = (event: FormEvent<HTMLFormElement>) => {
+    const prepareSubmission = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);
 
@@ -142,12 +154,6 @@ export const ExtraAvailabilityEditor = ({
             return;
         }
 
-        const weeklyRanges = getWeeklyRangesForDate(weeklyAvailability, date);
-        const overlapSummary = getExtraAvailabilityOverlapSummary({
-            from,
-            to,
-            weeklyRanges,
-        });
         const extraAvailabilityException = buildExtraAvailabilityDateException({
             date,
             from,
@@ -158,15 +164,32 @@ export const ExtraAvailabilityEditor = ({
             extraAvailabilityException,
         ]);
 
+        setPreviewPending(true);
+        const previewResult = await previewAction(
+            buildDateExceptionsFormData(schoolUuid, nextExceptions),
+        );
+        setPreviewPending(false);
+
+        if (!previewResult.success) {
+            setError(previewResult.message);
+            return;
+        }
+
+        const overlapPreview = previewResult.preview.extraAvailabilityOverlaps.find(
+            (overlap) =>
+                overlap.date === date &&
+                overlap.requestedRange.from === from &&
+                overlap.requestedRange.to === to,
+        );
+
         setPendingExceptions(nextExceptions);
         setConfirmation({
             date,
             from,
             to,
             hours: getHoursBetween(from, to),
-            hasOverlap: overlapSummary.hasOverlap,
-            effectiveExtraHours: overlapSummary.effectiveExtraHours,
-            suggestedRanges: overlapSummary.suggestedRanges,
+            preview: previewResult.preview,
+            overlapPreview,
         });
     };
 
@@ -177,6 +200,12 @@ export const ExtraAvailabilityEditor = ({
             formAction(new FormData(formRef.current!));
         });
     };
+
+    const getSuggestedHours = (ranges: TimeRange[]) =>
+        ranges.reduce(
+            (total, range) => total + getHoursBetween(range.from, range.to),
+            0,
+        );
 
     const applySuggestedRange = (range: TimeRange) => {
         setFrom(range.from);
@@ -257,9 +286,9 @@ export const ExtraAvailabilityEditor = ({
                         <Button
                             type="submit"
                             className="w-full sm:w-auto"
-                            disabled={pending}
+                            disabled={pending || previewPending}
                         >
-                            {pending ? (
+                            {pending || previewPending ? (
                                 <Spinner />
                             ) : (
                                 <CalendarPlus
@@ -313,7 +342,7 @@ export const ExtraAvailabilityEditor = ({
                                             </p>
                                         </div>
 
-                                        {confirmation.hasOverlap && (
+                                        {confirmation.overlapPreview && (
                                             <div className="bg-destructive/10 text-destructive space-y-3 rounded-xl p-4">
                                                 <div className="flex gap-3">
                                                     <AlertTriangle
@@ -322,7 +351,8 @@ export const ExtraAvailabilityEditor = ({
                                                     />
                                                     <div className="space-y-1">
                                                         <p className="font-bold">
-                                                            Ten zakres nachodzi na
+                                                            Backend wykrył, że ten
+                                                            zakres nachodzi na
                                                             standardowy grafik.
                                                         </p>
                                                         <p>
@@ -330,41 +360,94 @@ export const ExtraAvailabilityEditor = ({
                                                             dostępności realnie
                                                             zostaje{' '}
                                                             {formatHours(
-                                                                confirmation.effectiveExtraHours,
+                                                                getSuggestedHours(
+                                                                    confirmation
+                                                                        .overlapPreview
+                                                                        .suggestedRanges,
+                                                                ),
                                                             )}{' '}
                                                             h dodatkowego czasu.
                                                         </p>
                                                     </div>
                                                 </div>
 
-                                                {confirmation.suggestedRanges.length >
-                                                    0 && (
-                                                    <div className="space-y-2">
-                                                        <p className="font-bold">
-                                                            Czy chodziło o jeden z
-                                                            tych zakresów?
-                                                        </p>
-                                                        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                                                            {confirmation.suggestedRanges.map(
-                                                                (range) => (
-                                                                    <Button
-                                                                        key={`${range.from}-${range.to}`}
-                                                                        type="button"
-                                                                        variant="outline"
-                                                                        className="w-full sm:w-auto"
-                                                                        onClick={() =>
-                                                                            applySuggestedRange(
-                                                                                range,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        {range.from} -{' '}
-                                                                        {range.to}
-                                                                    </Button>
-                                                                ),
-                                                            )}
-                                                        </div>
+                                                <div className="space-y-2">
+                                                    <p className="font-bold">
+                                                        Standardowe zakresy pokrycia
+                                                    </p>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {confirmation.overlapPreview.overlappingWeeklyRanges.map(
+                                                            (range) => (
+                                                                <span
+                                                                    key={`${range.from}-${range.to}`}
+                                                                    className="bg-background/80 rounded-md px-2 py-1 text-xs"
+                                                                >
+                                                                    {range.from} -{' '}
+                                                                    {range.to}
+                                                                </span>
+                                                            ),
+                                                        )}
                                                     </div>
+                                                </div>
+
+                                                {confirmation.overlapPreview.isFullyCovered ? (
+                                                    <p className="font-bold">
+                                                        Cały wybrany zakres mieści się
+                                                        już w standardowym grafiku.
+                                                    </p>
+                                                ) : (
+                                                    confirmation.overlapPreview
+                                                        .suggestedRanges.length > 0 && (
+                                                        <div className="space-y-2">
+                                                            <p className="font-bold">
+                                                                Czy chodziło o jeden z
+                                                                tych zakresów?
+                                                            </p>
+                                                            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                                                                {confirmation.overlapPreview.suggestedRanges.map(
+                                                                    (range) => (
+                                                                        <Button
+                                                                            key={`${range.from}-${range.to}`}
+                                                                            type="button"
+                                                                            variant="outline"
+                                                                            className="w-full sm:w-auto"
+                                                                            onClick={() =>
+                                                                                applySuggestedRange(
+                                                                                    range,
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            {range.from}{' '}
+                                                                            - {range.to}
+                                                                        </Button>
+                                                                    ),
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    )
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {confirmation.preview.hasLessonConflicts && (
+                                            <div className="bg-destructive/10 text-destructive space-y-2 rounded-xl p-4">
+                                                <p className="font-bold">
+                                                    Backend znalazł kolidujące lekcje.
+                                                </p>
+                                                {confirmation.preview.conflictingLessons.map(
+                                                    (lesson) => (
+                                                        <div
+                                                            key={lesson.uuid}
+                                                            className="bg-background/80 rounded-lg p-3"
+                                                        >
+                                                            <p className="font-bold">
+                                                                {lesson.summary}
+                                                            </p>
+                                                            <p className="text-xs">
+                                                                {lesson.studentName}
+                                                            </p>
+                                                        </div>
+                                                    ),
                                                 )}
                                             </div>
                                         )}

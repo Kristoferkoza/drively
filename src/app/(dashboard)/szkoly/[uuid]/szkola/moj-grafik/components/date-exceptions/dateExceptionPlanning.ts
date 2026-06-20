@@ -184,6 +184,30 @@ export const mergeDateExceptions = (
     return sortDateExceptions(merged);
 };
 
+export const buildDateExceptionsFormData = (
+    schoolUuid: string,
+    exceptions: EditableAvailabilityDateException[],
+): FormData => {
+    const formData = new FormData();
+    formData.set('schoolUuid', schoolUuid);
+
+    exceptions.forEach((exception, index) => {
+        if (exception.uuid) {
+            formData.set(`exceptions.${index}.uuid`, exception.uuid);
+        }
+        formData.set(`exceptions.${index}.date`, exception.date);
+        formData.set(`exceptions.${index}.from`, exception.from);
+        formData.set(`exceptions.${index}.to`, exception.to);
+        formData.set(
+            `exceptions.${index}.isAvailable`,
+            exception.isAvailable ? 'true' : 'false',
+        );
+        formData.set(`exceptions.${index}.note`, exception.note);
+    });
+
+    return formData;
+};
+
 export const toPlannedDateExceptionSummary = (
     exceptions: EditableAvailabilityDateException[],
 ): PlannedDateExceptionSummary[] =>

@@ -2,7 +2,10 @@ import { notFound } from 'next/navigation';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getMyInstructorAvailability } from '../../lib/api';
-import { updateMyAvailabilityDateExceptionsAction } from '../../lib/availability-actions';
+import {
+    previewMyAvailabilityDateExceptionsAction,
+    updateMyAvailabilityDateExceptionsAction,
+} from '../../lib/availability-actions';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { ExtraAvailabilityEditor } from './components/ExtraAvailabilityEditor';
 
@@ -39,8 +42,8 @@ export default async function ExtraAvailabilityPage({
                 <ExtraAvailabilityEditor
                     schoolUuid={uuid}
                     exceptions={availability.dateExceptions}
-                    weeklyAvailability={availability.weeklyAvailability}
                     action={updateMyAvailabilityDateExceptionsAction}
+                    previewAction={previewMyAvailabilityDateExceptionsAction}
                 />
             </div>
         </SchoolProfileAreaShell>

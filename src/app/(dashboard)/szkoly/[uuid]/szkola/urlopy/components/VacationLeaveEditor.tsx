@@ -31,7 +31,10 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
-import type { AvailabilityDateException } from '@/lib/availability';
+import type {
+    AvailabilityChangePreview,
+    AvailabilityDateException,
+} from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
 import type { WeeklyAvailability } from '@/lib/time';
 import type { FormState } from '@/types/formState';
@@ -40,6 +43,7 @@ import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exc
 import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
 import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/dateExceptionHelpers';
 import {
+    buildDateExceptionsFormData,
     buildVacationDateExceptions,
     getDateRange,
     getDateRangeLabel,
@@ -49,11 +53,19 @@ import {
     toPlannedDateExceptionSummary,
 } from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
 
+type AvailabilityPreviewAction = (
+    formData: FormData,
+) => Promise<
+    | { success: true; preview: AvailabilityChangePreview }
+    | { success: false; message: string }
+>;
+
 interface VacationConfirmation {
     rangeLabel: string;
     calendarDaysCount: number;
     skippedWorkingDaysCount: number;
     skippedWorkingDates: string[];
+    preview: AvailabilityChangePreview;
 }
 
 interface VacationLeaveEditorProps {
@@ -61,6 +73,7 @@ interface VacationLeaveEditorProps {
     exceptions: AvailabilityDateException[];
     weeklyAvailability: WeeklyAvailability;
     action: (state: FormState, formData: FormData) => Promise<FormState>;
+    previewAction: AvailabilityPreviewAction;
 }
 
 const initialState: FormState = {
@@ -72,6 +85,7 @@ export const VacationLeaveEditor = ({
     exceptions,
     weeklyAvailability,
     action,
+    previewAction,
 }: VacationLeaveEditorProps) => {
     const router = useRouter();
     const formRef = useRef<HTMLFormElement>(null);
@@ -82,6 +96,7 @@ export const VacationLeaveEditor = ({
     const [error, setError] = useState<string | null>(null);
     const [confirmation, setConfirmation] =
         useState<VacationConfirmation | null>(null);
+    const [previewPending, setPreviewPending] = useState(false);
     const [pendingExceptions, setPendingExceptions] =
         useState<EditableAvailabilityDateException[] | null>(null);
 
@@ -110,7 +125,7 @@ export const VacationLeaveEditor = ({
         },
     });
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);
 
@@ -140,12 +155,24 @@ export const VacationLeaveEditor = ({
             vacationDates,
         );
 
+        setPreviewPending(true);
+        const previewResult = await previewAction(
+            buildDateExceptionsFormData(schoolUuid, nextExceptions),
+        );
+        setPreviewPending(false);
+
+        if (!previewResult.success) {
+            setError(previewResult.message);
+            return;
+        }
+
         setPendingExceptions(nextExceptions);
         setConfirmation({
             rangeLabel: getDateRangeLabel(startDate, endDate),
             calendarDaysCount: vacationDates.length,
             skippedWorkingDaysCount: skippedWorkingDates.length,
             skippedWorkingDates,
+            preview: previewResult.preview,
         });
     };
 
@@ -220,9 +247,9 @@ export const VacationLeaveEditor = ({
                         <Button
                             type="submit"
                             className="w-full sm:w-auto"
-                            disabled={pending}
+                            disabled={pending || previewPending}
                         >
-                            {pending ? (
+                            {pending || previewPending ? (
                                 <Spinner />
                             ) : (
                                 <CalendarOff
@@ -294,21 +321,52 @@ export const VacationLeaveEditor = ({
                                             </div>
                                         )}
 
-                                        <div className="bg-destructive/10 text-destructive flex gap-3 rounded-xl p-4">
-                                            <AlertTriangle
-                                                className="mt-0.5 size-4 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                            <p>
-                                                Jeśli instruktor ma już zaplanowane
-                                                lekcje w tych dniach, użytkownik musi
-                                                zostać poinformowany, że zajęcia
-                                                zostaną odwołane albo wymagają
-                                                przeplanowania. Obecnie backend
-                                                pozostaje źródłem prawdy dla blokady
-                                                zapisu przy konflikcie.
-                                            </p>
-                                        </div>
+                                        {confirmation.preview.hasLessonConflicts ? (
+                                            <div className="bg-destructive/10 text-destructive space-y-3 rounded-xl p-4">
+                                                <div className="flex gap-3">
+                                                    <AlertTriangle
+                                                        className="mt-0.5 size-4 shrink-0"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <div className="space-y-1">
+                                                        <p className="font-bold">
+                                                            Backend znalazł{' '}
+                                                            {
+                                                                confirmation.preview
+                                                                    .conflictingLessonsCount
+                                                            }{' '}
+                                                            kolidujących lekcji.
+                                                        </p>
+                                                        <p>
+                                                            Przed urlopem trzeba je
+                                                            przełożyć albo odwołać.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    {confirmation.preview.conflictingLessons.map(
+                                                        (lesson) => (
+                                                            <div
+                                                                key={lesson.uuid}
+                                                                className="bg-background/80 rounded-lg p-3"
+                                                            >
+                                                                <p className="font-bold">
+                                                                    {lesson.summary}
+                                                                </p>
+                                                                <p className="text-xs">
+                                                                    {lesson.studentName}
+                                                                </p>
+                                                            </div>
+                                                        ),
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="text-muted-foreground rounded-xl border p-4">
+                                                Backend nie znalazł przyszłych lekcji
+                                                kolidujących z tym urlopem.
+                                            </div>
+                                        )}
                                     </>
                                 )}
                             </div>
