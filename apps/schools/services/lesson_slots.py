@@ -1,5 +1,6 @@
 from datetime import datetime, time, timedelta
 
+from django.db.models import Q
 from django.utils import timezone
 
 from ..models import (
@@ -111,6 +112,23 @@ def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
     )
 
 
+def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
+    if student_user is None:
+        return []
+
+    period_start, _ = _local_day_bounds(date_from)
+    _, period_end = _local_day_bounds(date_to)
+    return list(
+        DrivingLesson.objects.filter(
+            Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user),
+            school=school,
+            status=DrivingLessonStatus.SCHEDULED,
+            starts_at__lt=period_end,
+            ends_at__gt=period_start,
+        ).order_by("starts_at", "id")
+    )
+
+
 def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
     if vehicle is None:
         return []
@@ -170,6 +188,7 @@ def build_instructor_lesson_slot_days(
     duration_minutes,
     step_minutes,
     vehicle=None,
+    student_user=None,
 ):
     school_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
@@ -189,6 +208,12 @@ def build_instructor_lesson_slot_days(
         date_from,
         date_to,
     )
+    scheduled_student_lessons = _get_scheduled_student_lessons(
+        school,
+        student_user,
+        date_from,
+        date_to,
+    )
     now = timezone.now()
 
     days = []
@@ -200,6 +225,10 @@ def build_instructor_lesson_slot_days(
         blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
         blocked_ranges += _lesson_ranges_for_date(
             scheduled_vehicle_lessons,
+            date_value,
+        )
+        blocked_ranges += _lesson_ranges_for_date(
+            scheduled_student_lessons,
             date_value,
         )
         available_ranges = _subtract_ranges(available_ranges, blocked_ranges)

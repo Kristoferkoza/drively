@@ -189,6 +189,75 @@ def test_school_lesson_available_slots_skip_scheduled_vehicle_lessons_when_vehic
     assert "11:00" in labels_with_vehicle
 
 
+def test_school_lesson_available_slots_skip_scheduled_student_lessons_when_source_selected():
+    manager, _instructor_user, school, enrollment, instructor, vehicle, category = (
+        _create_slot_fixture()
+    )
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=create_user("slot-student-instructor@example.com"),
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(
+        school,
+        other_instructor,
+        start=time(9, 0),
+        end=time(14, 0),
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2).replace(
+        hour=10,
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=other_instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=1),
+        practice_units=1,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    base_params = {
+        "instructorUuid": str(instructor.user.uuid),
+        "dateFrom": starts_at.date().isoformat(),
+        "dateTo": starts_at.date().isoformat(),
+        "durationMinutes": 90,
+        "stepMinutes": 30,
+    }
+    response_without_source = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
+        base_params,
+    )
+    response_with_source = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
+        base_params | {"enrollmentUuid": str(enrollment.uuid)},
+    )
+
+    assert response_without_source.status_code == 200
+    assert response_with_source.status_code == 200
+    assert response_with_source.data["enrollmentUuid"] == str(enrollment.uuid)
+    labels_without_source = [
+        item["startTime"]
+        for item in response_without_source.data["days"][0]["slots"]
+    ]
+    labels_with_source = [
+        item["startTime"] for item in response_with_source.data["days"][0]["slots"]
+    ]
+    assert "09:00" in labels_without_source
+    assert "10:30" in labels_without_source
+    assert "09:00" not in labels_with_source
+    assert "10:30" not in labels_with_source
+    assert "11:00" in labels_with_source
+
+
 def test_school_lesson_available_slots_respect_instructor_vacation():
     manager, _instructor_user, school, _enrollment, instructor, _vehicle, _category = (
         _create_slot_fixture()

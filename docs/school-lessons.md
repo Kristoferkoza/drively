@@ -81,12 +81,14 @@ Balances are returned in `drivingHourBalances` and include `availableUnits`, `sc
 GET /api/v1/schools/memberships/{school_uuid}/lessons/available-slots/
 ```
 
-This endpoint returns bookable time suggestions for a selected instructor. It is intended for scheduling and rescheduling dialogs, so the frontend can show real slots instead of asking the user to manually compare weekly availability, vacations, extra terms, existing instructor lessons and, when `vehicleUuid` is provided, existing lessons for the selected vehicle.
+This endpoint returns bookable time suggestions for a selected instructor. It is intended for scheduling and rescheduling dialogs, so the frontend can show real slots instead of asking the user to manually compare weekly availability, vacations, extra terms, existing instructor lessons and, when `vehicleUuid` is provided, existing lessons for the selected vehicle, and when `enrollmentUuid` or `drivingHourBalanceUuid` is provided, existing lessons for the selected student.
 
 Query params:
 
 - `instructorUuid` - required user UUID of the instructor.
 - `vehicleUuid` - optional vehicle UUID; when present, slots occupied by that active school vehicle are removed.
+- `enrollmentUuid` - optional course enrollment UUID; when present, slots occupied by the same student are removed.
+- `drivingHourBalanceUuid` - optional driving-hour balance UUID; when present, slots occupied by the same student are removed. It cannot be sent together with `enrollmentUuid`.
 - `dateFrom` - first date to scan, defaults to today.
 - `dateTo` - last date to scan, defaults to 13 days after `dateFrom`; the maximum range is 31 days.
 - `durationMinutes` - lesson duration, defaults to `90`.
@@ -98,6 +100,8 @@ Response shape:
 {
   "instructorUuid": "...",
   "vehicleUuid": "...",
+  "enrollmentUuid": "...",
+  "drivingHourBalanceUuid": null,
   "dateFrom": "2026-06-22",
   "dateTo": "2026-06-28",
   "durationMinutes": 90,
@@ -119,7 +123,7 @@ Response shape:
 }
 ```
 
-The endpoint intersects school availability with instructor availability and removes scheduled lessons for that instructor. When `vehicleUuid` is provided, it also removes slots occupied by the selected active school vehicle. Student conflicts remain part of the final lesson mutation validation.
+The endpoint intersects school availability with instructor availability and removes scheduled lessons for that instructor. When `vehicleUuid` is provided, it also removes slots occupied by the selected active school vehicle. When `enrollmentUuid` or `drivingHourBalanceUuid` is provided, it removes slots occupied by other scheduled lessons of the same student. Final mutation validation still runs during save because form data can change after suggestions are fetched.
 
 ## Mutations
 

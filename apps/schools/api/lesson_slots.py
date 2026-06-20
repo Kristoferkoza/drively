@@ -4,7 +4,14 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import SchoolVehicle, SchoolVehicleStatus
+from ..models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    DrivingHourBalance,
+    DrivingHourBalanceStatus,
+    SchoolVehicle,
+    SchoolVehicleStatus,
+)
 from ..permissions import has_school_permission
 from ..selectors.availability import get_instructor_availability_profile
 from ..serializers.availability import (
@@ -37,6 +44,25 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
                 "Możesz przeglądać tylko własne wolne terminy lekcji."
             )
 
+        student_source = None
+        student_user = None
+        if data.get("enrollmentUuid"):
+            student_source = get_object_or_404(
+                CourseEnrollment.objects.select_related("user"),
+                school=membership.school,
+                uuid=data["enrollmentUuid"],
+                status=CourseEnrollmentStatus.ACTIVE,
+            )
+            student_user = student_source.user
+        elif data.get("drivingHourBalanceUuid"):
+            student_source = get_object_or_404(
+                DrivingHourBalance.objects.select_related("user"),
+                school=membership.school,
+                uuid=data["drivingHourBalanceUuid"],
+                status=DrivingHourBalanceStatus.ACTIVE,
+            )
+            student_user = student_source.user
+
         vehicle = None
         if data.get("vehicleUuid"):
             vehicle = get_object_or_404(
@@ -50,6 +76,16 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
         payload = {
             "instructorUuid": instructor.user.uuid,
             "vehicleUuid": vehicle.uuid if vehicle else None,
+            "enrollmentUuid": (
+                student_source.uuid
+                if isinstance(student_source, CourseEnrollment)
+                else None
+            ),
+            "drivingHourBalanceUuid": (
+                student_source.uuid
+                if isinstance(student_source, DrivingHourBalance)
+                else None
+            ),
             "dateFrom": data["dateFrom"],
             "dateTo": data["dateTo"],
             "durationMinutes": data["durationMinutes"],
@@ -62,6 +98,7 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
                 duration_minutes=data["durationMinutes"],
                 step_minutes=data["stepMinutes"],
                 vehicle=vehicle,
+                student_user=student_user,
             ),
         }
         response_serializer = InstructorLessonSlotResponseSerializer(payload)

@@ -139,6 +139,8 @@ class MyInstructorAvailabilitySerializer(serializers.Serializer):
 class InstructorLessonSlotQuerySerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
     vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
+    enrollmentUuid = serializers.UUIDField(required=False, allow_null=True)
+    drivingHourBalanceUuid = serializers.UUIDField(required=False, allow_null=True)
     dateFrom = serializers.DateField(required=False)
     dateTo = serializers.DateField(required=False)
     durationMinutes = serializers.IntegerField(
@@ -155,6 +157,11 @@ class InstructorLessonSlotQuerySerializer(serializers.Serializer):
     )
 
     def validate(self, attrs):
+        if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
+            raise serializers.ValidationError(
+                {"fields": "Wybierz kurs albo saldo godzin, nie oba źródła jednocześnie."}
+            )
+
         date_from = attrs.get("dateFrom") or timezone.localdate()
         date_to = attrs.get("dateTo") or date_from + timedelta(days=13)
         if date_to < date_from:
@@ -186,6 +193,8 @@ class InstructorLessonSlotDaySerializer(serializers.Serializer):
 class InstructorLessonSlotResponseSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
     vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
+    enrollmentUuid = serializers.UUIDField(required=False, allow_null=True)
+    drivingHourBalanceUuid = serializers.UUIDField(required=False, allow_null=True)
     dateFrom = serializers.DateField()
     dateTo = serializers.DateField()
     durationMinutes = serializers.IntegerField()
