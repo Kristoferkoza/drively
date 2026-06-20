@@ -214,3 +214,91 @@ def test_instructor_date_exception_can_add_available_range():
         date=date(2026, 7, 4),
         is_available=True,
     ).exists()
+
+
+def test_my_instructor_availability_preview_reports_lesson_conflicts():
+    from datetime import timedelta
+
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
+        {
+            "dateExceptions": [
+                {
+                    "date": lesson.starts_at.date().isoformat(),
+                    "from": (lesson.starts_at - timedelta(minutes=15)).strftime("%H:%M"),
+                    "to": (lesson.ends_at + timedelta(minutes=15)).strftime("%H:%M"),
+                    "isAvailable": False,
+                    "note": "Urlop instruktora",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["hasLessonConflicts"] is True
+    assert response.data["conflictingLessonsCount"] == 1
+    assert response.data["conflictingLessons"][0]["uuid"] == str(lesson.uuid)
+    assert response.data["conflictingLessons"][0]["studentName"] == "Lena Kursantka"
+    assert not InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__user=instructor_user,
+        note="Urlop instruktora",
+    ).exists()
+
+
+def test_my_instructor_availability_preview_suggests_extra_range_after_weekly_overlap():
+    from datetime import date, time
+
+    from tests.helpers.schools import create_weekly_availability
+
+    instructor_user = create_user("availability-preview-extra@example.com")
+    school = create_school("OSK Preview Dodatkowy Termin")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(
+        school,
+        membership,
+        start=time(9, 0),
+        end=time(12, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
+        {
+            "dateExceptions": [
+                {
+                    "date": date(2026, 6, 1).isoformat(),
+                    "from": "10:00",
+                    "to": "14:00",
+                    "isAvailable": True,
+                    "note": "Dodatkowy termin",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["hasLessonConflicts"] is False
+    assert response.data["extraAvailabilityOverlaps"] == [
+        {
+            "date": "2026-06-01",
+            "requestedRange": {"from": "10:00", "to": "14:00"},
+            "overlappingWeeklyRanges": [{"from": "09:00", "to": "12:00"}],
+            "suggestedRanges": [{"from": "12:00", "to": "14:00"}],
+            "isFullyCovered": False,
+        }
+    ]

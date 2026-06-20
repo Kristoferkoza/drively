@@ -14,7 +14,10 @@ from ..serializers.availability import (
     MyInstructorAvailabilitySerializer,
     SchoolAvailabilitySerializer,
 )
-from ..services.availability import replace_availability_slots
+from ..services.availability import (
+    build_availability_change_preview,
+    replace_availability_slots,
+)
 from .memberships import (
     get_instructor_availability_management_membership,
     get_school_availability_management_membership,
@@ -47,6 +50,25 @@ class SchoolAvailabilityView(APIView):
         return Response(response_serializer.data)
 
 
+class SchoolAvailabilityPreviewView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        serializer = AvailabilityWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(
+            build_availability_change_preview(
+                membership.school,
+                None,
+                serializer.validated_data,
+            )
+        )
+
+
 class MyInstructorAvailabilityView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -77,6 +99,25 @@ class MyInstructorAvailabilityView(APIView):
             build_instructor_availability_profile(membership)
         )
         return Response(response_serializer.data)
+
+
+class MyInstructorAvailabilityPreviewView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid):
+        membership = get_instructor_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        serializer = AvailabilityWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(
+            build_availability_change_preview(
+                membership.school,
+                membership,
+                serializer.validated_data,
+            )
+        )
 
 
 class InstructorAvailabilityDetailView(APIView):
@@ -114,3 +155,26 @@ class InstructorAvailabilityDetailView(APIView):
             build_instructor_availability_profile(instructor)
         )
         return Response(response_serializer.data)
+
+
+class InstructorAvailabilityPreviewView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, instructor_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        instructor = get_instructor_availability_profile(
+            membership.school,
+            instructor_uuid,
+        )
+        serializer = AvailabilityWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(
+            build_availability_change_preview(
+                membership.school,
+                instructor,
+                serializer.validated_data,
+            )
+        )

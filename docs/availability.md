@@ -25,6 +25,10 @@ Zwraca tygodniową dostępność szkoły, wyjątki szkoły oraz listę instrukto
 
 Aktualizuje dostępność szkoły. Wymaga uprawnień `canManageAvailability` albo `canEditSchoolSettings`. Endpoint przyjmuje częściowe aktualizacje: można wysłać samo `weeklyAvailability` albo samo `dateExceptions`.
 
+`POST /api/v1/schools/memberships/{schoolUuid}/availability/preview/`
+
+Symuluje zmianę dostępności szkoły bez zapisu. Przyjmuje ten sam payload co `PATCH` i zwraca listę przyszłych lekcji, które po zmianie wypadłyby poza dostępność.
+
 ### Moja dostępność instruktora
 
 `GET /api/v1/schools/memberships/{schoolUuid}/availability/me/`
@@ -35,6 +39,10 @@ Zwraca dostępność aktualnie zalogowanego instruktora.
 
 Aktualizuje dostępność aktualnie zalogowanego instruktora. Instruktor może zarządzać własnym grafikiem, a osoba z `canManageAvailability` może korzystać z tego samego kontraktu dla własnego profilu. Endpoint przyjmuje częściowe aktualizacje: można wysłać samo `weeklyAvailability` albo samo `dateExceptions`.
 
+`POST /api/v1/schools/memberships/{schoolUuid}/availability/me/preview/`
+
+Symuluje zmianę dostępności aktualnie zalogowanego instruktora bez zapisu. Frontend używa go przed potwierdzeniem urlopu albo dodatkowej dostępności, żeby pokazać kolidujące lekcje i ostrzec przed zakresem pokrywającym się ze standardowym grafikiem.
+
 ### Dostępność wskazanego instruktora
 
 `GET /api/v1/schools/memberships/{schoolUuid}/availability/instructors/{instructorUuid}/`
@@ -44,6 +52,10 @@ Zwraca dostępność konkretnego instruktora. Wymaga uprawnień do podglądu dos
 `PATCH /api/v1/schools/memberships/{schoolUuid}/availability/instructors/{instructorUuid}/`
 
 Aktualizuje dostępność konkretnego instruktora. Wymaga uprawnień `canManageAvailability` albo `canEditSchoolSettings`.
+
+`POST /api/v1/schools/memberships/{schoolUuid}/availability/instructors/{instructorUuid}/preview/`
+
+Symuluje zmianę dostępności wskazanego instruktora bez zapisu. Endpoint jest przeznaczony dla widoków administracyjnych zarządzających grafikiem kadry.
 
 ## Format zapisu tygodniowego
 
@@ -78,6 +90,38 @@ Aktualizuje dostępność konkretnego instruktora. Wymaga uprawnień `canManageA
 ```
 
 `isAvailable=false` oznacza niedostępność. `isAvailable=true` oznacza dodatkową dostępność w konkretnej dacie, na przykład jednorazowy dyżur poza standardowym tygodniowym grafikiem. Zakres `00:00-23:59` jest używany jako całodniowy urlop albo całodzienne zamknięcie szkoły.
+
+## Format odpowiedzi preview
+
+Endpointy `preview` zwracają między innymi:
+
+```json
+{
+  "hasLessonConflicts": true,
+  "conflictingLessonsCount": 1,
+  "conflictingLessons": [
+    {
+      "uuid": "...",
+      "date": "2026-06-01",
+      "from": "10:00",
+      "to": "11:30",
+      "studentName": "Jan Kursant",
+      "summary": "01.06.2026 10:00-11:30 (Jan Kursant)"
+    }
+  ],
+  "extraAvailabilityOverlaps": [
+    {
+      "date": "2026-06-01",
+      "requestedRange": { "from": "10:00", "to": "14:00" },
+      "overlappingWeeklyRanges": [{ "from": "09:00", "to": "12:00" }],
+      "suggestedRanges": [{ "from": "12:00", "to": "14:00" }],
+      "isFullyCovered": false
+    }
+  ]
+}
+```
+
+`conflictingLessons` pozwala pokazać instruktorowi, które zajęcia trzeba przełożyć albo odwołać przed urlopem. `extraAvailabilityOverlaps` pozwala frontendowi zapytać, czy użytkownik miał na myśli tylko część dodatkowego terminu poza standardowym grafikiem.
 
 ## Walidacja zapisu dostępności
 

@@ -1,6 +1,9 @@
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from ..presenters.dates import format_availability_time
+from ..presenters.users import get_user_display_name
+
 from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
@@ -178,22 +181,45 @@ def build_proposed_availability_slots(school, instructor, validated_data):
 def _format_lesson_conflict(lesson):
     starts_at = timezone.localtime(lesson.starts_at)
     ends_at = timezone.localtime(lesson.ends_at)
-    student = lesson.enrollment.user
-    student_name = f"{student.first_name} {student.last_name}".strip() or student.email
+    student_name = _get_student_name(lesson)
     return f"{starts_at:%d.%m.%Y} {starts_at:%H:%M}-{ends_at:%H:%M} ({student_name})"
 
 
-def validate_availability_change_conflicts(school, instructor, validated_data):
-    proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
+def _get_student_name(lesson):
+    student = lesson.get_student()
+    if student is None:
+        return "Kursant nieprzypisany"
+    return get_user_display_name(student)
+
+
+def _format_lesson_preview(lesson):
+    starts_at = timezone.localtime(lesson.starts_at)
+    ends_at = timezone.localtime(lesson.ends_at)
+    return {
+        "uuid": str(lesson.uuid),
+        "date": starts_at.date().isoformat(),
+        "from": starts_at.strftime("%H:%M"),
+        "to": ends_at.strftime("%H:%M"),
+        "studentName": _get_student_name(lesson),
+        "summary": _format_lesson_conflict(lesson),
+    }
+
+
+def get_availability_conflicting_lessons(school, instructor, proposed_slots):
     lessons = DrivingLesson.objects.filter(
         school=school,
         status=DrivingLessonStatus.SCHEDULED,
         starts_at__gt=timezone.now(),
-    ).select_related("enrollment", "enrollment__user")
+    ).select_related(
+        "driving_hour_balance",
+        "driving_hour_balance__user",
+        "enrollment",
+        "enrollment__user",
+    )
     if instructor is not None:
         lessons = lessons.filter(instructor=instructor)
 
-    conflicting_lessons = [
+    return [
         lesson
         for lesson in lessons.order_by("starts_at", "id")
         if not is_lesson_within_availability_slots(
@@ -202,6 +228,123 @@ def validate_availability_change_conflicts(school, instructor, validated_data):
             lesson.ends_at,
         )
     ]
+
+
+def _time_to_minutes(value):
+    return value.hour * 60 + value.minute
+
+
+def _minutes_to_time_label(value):
+    hours, minutes = divmod(value, 60)
+    return f"{hours:02d}:{minutes:02d}"
+
+
+def _subtract_ranges(base_range, overlapping_ranges):
+    remaining = [base_range]
+    for overlap_start, overlap_end in sorted(overlapping_ranges):
+        next_remaining = []
+        for start, end in remaining:
+            if overlap_end <= start or overlap_start >= end:
+                next_remaining.append((start, end))
+                continue
+            if overlap_start > start:
+                next_remaining.append((start, overlap_start))
+            if overlap_end < end:
+                next_remaining.append((overlap_end, end))
+        remaining = next_remaining
+    return [item for item in remaining if item[1] > item[0]]
+
+
+def _format_range(start, end):
+    return {
+        "from": _minutes_to_time_label(start),
+        "to": _minutes_to_time_label(end),
+    }
+
+
+def build_extra_availability_overlap_previews(proposed_slots, validated_data):
+    date_exceptions = validated_data.get("dateExceptions", [])
+    weekly_available_slots = [
+        slot
+        for slot in proposed_slots
+        if _slot_date(slot) is None and _slot_is_available(slot)
+    ]
+    previews = []
+
+    for exception in date_exceptions:
+        if not exception["is_available"]:
+            continue
+
+        requested_start = _time_to_minutes(exception["starts_at"])
+        requested_end = _time_to_minutes(exception["ends_at"])
+        overlapping_slots = []
+        overlapping_ranges = []
+        for weekly_slot in weekly_available_slots:
+            if _slot_weekday(weekly_slot) != exception["date"].weekday():
+                continue
+            weekly_start = _time_to_minutes(_slot_starts_at(weekly_slot))
+            weekly_end = _time_to_minutes(_slot_ends_at(weekly_slot))
+            overlap_start = max(requested_start, weekly_start)
+            overlap_end = min(requested_end, weekly_end)
+            if overlap_start >= overlap_end:
+                continue
+            overlapping_slots.append(weekly_slot)
+            overlapping_ranges.append((overlap_start, overlap_end))
+
+        if not overlapping_ranges:
+            continue
+
+        suggested_ranges = _subtract_ranges(
+            (requested_start, requested_end),
+            overlapping_ranges,
+        )
+        previews.append(
+            {
+                "date": exception["date"].isoformat(),
+                "requestedRange": _format_range(requested_start, requested_end),
+                "overlappingWeeklyRanges": [
+                    {
+                        "from": format_availability_time(_slot_starts_at(slot)),
+                        "to": format_availability_time(_slot_ends_at(slot)),
+                    }
+                    for slot in overlapping_slots
+                ],
+                "suggestedRanges": [
+                    _format_range(start, end) for start, end in suggested_ranges
+                ],
+                "isFullyCovered": not suggested_ranges,
+            }
+        )
+
+    return previews
+
+
+def build_availability_change_preview(school, instructor, validated_data):
+    proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
+    conflicting_lessons = get_availability_conflicting_lessons(
+        school,
+        instructor,
+        proposed_slots,
+    )
+    lesson_payloads = [_format_lesson_preview(lesson) for lesson in conflicting_lessons]
+    return {
+        "conflictingLessons": lesson_payloads,
+        "conflictingLessonsCount": len(lesson_payloads),
+        "hasLessonConflicts": bool(lesson_payloads),
+        "extraAvailabilityOverlaps": build_extra_availability_overlap_previews(
+            proposed_slots,
+            validated_data,
+        ),
+    }
+
+
+def validate_availability_change_conflicts(school, instructor, validated_data):
+    proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
+    conflicting_lessons = get_availability_conflicting_lessons(
+        school,
+        instructor,
+        proposed_slots,
+    )
     if not conflicting_lessons:
         return
 

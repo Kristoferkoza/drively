@@ -4,7 +4,10 @@ from django.urls import path
 
 from ..api.availability import (
     InstructorAvailabilityDetailView,
+    InstructorAvailabilityPreviewView,
+    MyInstructorAvailabilityPreviewView,
     MyInstructorAvailabilityView,
+    SchoolAvailabilityPreviewView,
     SchoolAvailabilityView,
 )
 from ..api.documents import (
@@ -34,6 +37,11 @@ urlpatterns = [
         name="school-availability",
     ),
     path(
+        "memberships/<uuid:school_uuid>/availability/preview/",
+        SchoolAvailabilityPreviewView.as_view(),
+        name="school-availability-preview",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/reviews/",
         SchoolReviewListView.as_view(),
         name="school-review-list",
@@ -49,9 +57,19 @@ urlpatterns = [
         name="my-instructor-availability",
     ),
     path(
+        "memberships/<uuid:school_uuid>/availability/me/preview/",
+        MyInstructorAvailabilityPreviewView.as_view(),
+        name="my-instructor-availability-preview",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/availability/instructors/<uuid:instructor_uuid>/",
         InstructorAvailabilityDetailView.as_view(),
         name="instructor-availability",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/instructors/<uuid:instructor_uuid>/preview/",
+        InstructorAvailabilityPreviewView.as_view(),
+        name="instructor-availability-preview",
     ),
     path(
         "memberships/<uuid:school_uuid>/exams/",
