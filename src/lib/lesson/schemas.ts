@@ -142,10 +142,43 @@ export const rawLessonSchedulingOptionsSchema = createRawSchema(
     lessonSchedulingOptionsSchema,
 );
 
+const lessonAvailableSlotSchema = z.object({
+    startsAt: z.iso.datetime({ offset: true }),
+    endsAt: z.iso.datetime({ offset: true }),
+    startTime: timeSchema,
+    endTime: timeSchema,
+});
+
+const lessonAvailableSlotDaySchema = z.object({
+    date: z.iso.date(),
+    weekday: z.number().int().min(0).max(6),
+    slots: z.array(lessonAvailableSlotSchema),
+});
+
+export const lessonAvailableSlotsResponseSchema = z.object({
+    instructorUuid: z.uuid(),
+    dateFrom: z.iso.date(),
+    dateTo: z.iso.date(),
+    durationMinutes: z.number().int().min(30),
+    stepMinutes: z.number().int().min(15),
+    days: z.array(lessonAvailableSlotDaySchema),
+});
+
+export const rawLessonAvailableSlotsResponseSchema = createRawSchema(
+    lessonAvailableSlotsResponseSchema,
+);
+
 export type DrivingLesson = z.infer<typeof drivingLessonSchema>;
 export type DrivingLessonListResponse = z.infer<
     typeof drivingLessonListResponseSchema
 >;
 export type LessonSchedulingOptions = z.infer<
     typeof lessonSchedulingOptionsSchema
+>;
+export type LessonAvailableSlot = z.infer<typeof lessonAvailableSlotSchema>;
+export type LessonAvailableSlotDay = z.infer<
+    typeof lessonAvailableSlotDaySchema
+>;
+export type LessonAvailableSlotsResponse = z.infer<
+    typeof lessonAvailableSlotsResponseSchema
 >;

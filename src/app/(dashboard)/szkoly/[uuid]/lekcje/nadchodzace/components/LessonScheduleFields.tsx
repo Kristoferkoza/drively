@@ -21,6 +21,7 @@ import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
 } from '../../lib/schemas';
+import { LessonAvailableSlotsPicker } from './LessonAvailableSlotsPicker';
 import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
 import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';
 import { getLessonSourceCategory } from './lesson-schedule-defaults';
@@ -41,6 +42,7 @@ interface LessonScheduleFieldsState {
 
 interface LessonScheduleFieldsProps {
     form: LessonScheduleForm;
+    schoolUuid: string;
     options: LessonSchedulingOptions;
     lesson?: DrivingLesson;
     children?: (state: LessonScheduleFieldsState) => ReactNode;
@@ -48,6 +50,7 @@ interface LessonScheduleFieldsProps {
 
 export const LessonScheduleFields = ({
     form,
+    schoolUuid,
     options,
     lesson,
     children,
@@ -139,20 +142,25 @@ export const LessonScheduleFields = ({
 
                 <InputFormField
                     control={form.control}
-                    name="startTime"
-                    label="Godzina rozpoczęcia"
-                    inputComponent={TimeInput}
-                    required
-                />
-
-                <InputFormField
-                    control={form.control}
                     name="durationMinutes"
                     label="Długość jazdy"
                     type="number"
                     min={30}
                     max={240}
                     step={15}
+                    required
+                />
+
+                <LessonAvailableSlotsPicker
+                    form={form}
+                    schoolUuid={schoolUuid}
+                />
+
+                <InputFormField
+                    control={form.control}
+                    name="startTime"
+                    label="Godzina rozpoczęcia"
+                    inputComponent={TimeInput}
                     required
                 />
 

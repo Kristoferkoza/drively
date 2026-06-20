@@ -48,7 +48,17 @@ The today, tomorrow, settlement and past lessons pages also use shared paginatio
 
 `getSchoolLessonSchedulingOptions()` fetches the scheduling options used by the lesson dialog. The backend can optionally filter options by category, but the current dialog fetches the full payload and `LessonScheduleFields` filters instructors and vehicles client-side after a student is selected. This lets staff switch students without a second request and prevents sending an instructor or vehicle that does not support the selected course category. Defaults and category-derived identifiers live in `lesson-schedule-defaults.ts`, while select filtering and option labels live in `lesson-schedule-options.ts`, so `LessonScheduleDialog` stays focused on open state, form wiring, submit handling and field composition.
 
-The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Student detail pages reuse the same dialog with options narrowed to the current course enrollment and with the assigned instructor passed as the preferred default. Backend scheduling conflicts use a stable field-level shape:
+The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Student detail pages reuse the same dialog with options narrowed to the current course enrollment and with the assigned instructor passed as the preferred default.
+
+After selecting an instructor, date and lesson duration, `LessonAvailableSlotsPicker` calls `getLessonAvailableSlotsAction()`, which reads:
+
+```text
+GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/
+```
+
+The picker displays free start times for that single day and writes the selected `startTime` back into the form. Manual time entry remains available because the endpoint currently checks instructor and school availability only; student and vehicle conflicts are still validated when the lesson is saved.
+
+Backend scheduling conflicts use a stable field-level shape:
 
 ```ts
 {
@@ -63,10 +73,10 @@ The dialog disables submit when the selected category has no matching instructor
 Relevant files:
 
 - `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema`, scheduling options and related types.
-- `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons` and `getSchoolLessonSchedulingOptions` fetchers.
+- `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons`, `getSchoolLessonSchedulingOptions` and `getSchoolLessonAvailableSlots` fetchers.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/page.tsx` - lesson area overview with counters fetched from the membership lessons API.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/components/LessonsOverview.tsx` - overview summary cards and shortcuts to route-backed lesson tabs.
-- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` - stable server-action entrypoint re-exporting lesson mutations.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` - stable server-action entrypoint re-exporting lesson mutations and reading available lesson slots for the client dialog.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-actions.ts` - action composition in the `parse -> call API -> revalidate` shape.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-payload.ts` - `FormData` parsing and backend payload mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-errors.ts` - backend conflict and field-error mapping.
@@ -75,6 +85,7 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/UpcomingLessons.tsx` - shared list renderer for upcoming and past lessons.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware dialog shell for lesson scheduling.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleFields.tsx` - field composition and selected-student resource synchronization.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonAvailableSlotsPicker.tsx` - client-side free-slot suggestions that update the manual start-time field.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-defaults.ts` - default values derived from the edited lesson and scheduling options.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-options.ts` - option filtering and select-label mapping.
 

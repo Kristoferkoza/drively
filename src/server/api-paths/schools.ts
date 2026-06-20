@@ -12,6 +12,9 @@ export const schoolsApiPaths = {
     membershipLessonOptions: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/options/',
     ),
+    membershipLessonAvailableSlots: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/',
+    ),
     membershipLesson: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/',
     ),

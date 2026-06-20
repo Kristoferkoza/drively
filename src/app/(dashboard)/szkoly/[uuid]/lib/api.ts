@@ -8,8 +8,10 @@ import {
 } from '@/lib/availability';
 import {
     rawDrivingLessonListResponseSchema,
+    rawLessonAvailableSlotsResponseSchema,
     rawLessonSchedulingOptionsSchema,
     type DrivingLessonListResponse,
+    type LessonAvailableSlotsResponse,
     type LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 import { query, type QueryParamValue } from '@/server';
@@ -58,6 +60,14 @@ interface SchoolLessonsParams {
     offset?: number;
 }
 
+interface SchoolLessonAvailableSlotsParams {
+    instructorUuid: string;
+    dateFrom: string;
+    dateTo?: string;
+    durationMinutes?: number;
+    stepMinutes?: number;
+}
+
 const buildLessonParams = (params: SchoolLessonsParams) =>
     ({
         status: params.status,
@@ -97,6 +107,22 @@ export const getSchoolLessonSchedulingOptions = async (
         rawLessonSchedulingOptionsSchema,
         {
             params: category ? { category } : undefined,
+            nullableStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getSchoolLessonAvailableSlots = async (
+    uuid: string,
+    params: SchoolLessonAvailableSlotsParams,
+): Promise<LessonAvailableSlotsResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonAvailableSlots.format({
+            schoolUuid: uuid,
+        }),
+        rawLessonAvailableSlotsResponseSchema,
+        {
+            params,
             nullableStatuses: [401, 403, 404],
         },
     );

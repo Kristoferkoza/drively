@@ -125,6 +125,7 @@ export const LessonScheduleDialog = ({
                     >
                         <LessonScheduleFields
                             form={form}
+                            schoolUuid={schoolUuid}
                             options={options}
                             lesson={lesson}
                         >
