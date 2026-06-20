@@ -10,6 +10,7 @@ import {
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
+import { DatePicker } from '@/components/date-picker';
 import { SingleSelect } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -99,12 +100,7 @@ const ReminderCreateForm = () => (
                     />
                     <div className="space-y-2">
                         <Label htmlFor="dueDate">Termin</Label>
-                        <Input
-                            id="dueDate"
-                            name="dueDate"
-                            type="date"
-                            required
-                        />
+                        <DatePicker id="dueDate" name="dueDate" required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="notifyDaysBefore">

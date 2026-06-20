@@ -5,6 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import { FormSection } from '@/components/form-controls';
 import {
     CheckboxFormField,
+    DatePickerFormField,
     InputFormField,
     SingleSelectFormField,
 } from '@/components/form-fields';
@@ -109,12 +110,11 @@ export const JobOfferWorkConditionsSection = ({
                     min="0"
                     inputMode="numeric"
                 />
-                <InputFormField
+                <DatePickerFormField
                     control={control}
                     name="jobApplicationDeadline"
                     label="Termin aplikowania"
                     description="Opcjonalna data widoczna przy ofercie."
-                    type="date"
                 />
                 <CheckboxFormField
                     control={control}

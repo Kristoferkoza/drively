@@ -62,3 +62,11 @@ src/components/date-picker/
 `DatePicker.tsx`, `SingleDatePicker.tsx`, and `RangeDatePicker.tsx` are client components. Keep reusable parsing, formatting, styles, and prop types outside those files so future DatePicker variants can reuse them without growing one monolithic component file again.
 
 Do not import internal files from route components. Route code should import from `@/components/date-picker` so internal DatePicker files can be reorganized without touching feature code.
+
+## Plain server-action forms
+
+Forms that submit plain `FormData` should render `DatePicker` with `id`, `name` and, when needed, `required`. The component writes the selected ISO date into a hidden input, so server actions receive the same `yyyy-MM-dd` value without reintroducing native `input type="date"` controls in route code.
+
+## React Hook Form forms
+
+React Hook Form screens should use `DatePickerFormField` from `src/components/form-fields` for single-date fields. This keeps labels, descriptions, validation messages and ARIA wiring aligned with other shared field adapters.
