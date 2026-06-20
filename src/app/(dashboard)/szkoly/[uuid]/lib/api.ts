@@ -81,6 +81,17 @@ const buildLessonParams = (params: SchoolLessonsParams) =>
         offset: params.offset,
     }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
 
+const buildLessonAvailableSlotsParams = (
+    params: SchoolLessonAvailableSlotsParams,
+) =>
+    ({
+        instructorUuid: params.instructorUuid,
+        dateFrom: params.dateFrom,
+        dateTo: params.dateTo,
+        durationMinutes: params.durationMinutes,
+        stepMinutes: params.stepMinutes,
+    }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
+
 export const getSchoolLessons = async (
     uuid: string,
     params: SchoolLessonsParams = {},
@@ -122,7 +133,7 @@ export const getSchoolLessonAvailableSlots = async (
         }),
         rawLessonAvailableSlotsResponseSchema,
         {
-            params,
+            params: buildLessonAvailableSlotsParams(params),
             nullableStatuses: [401, 403, 404],
         },
     );
