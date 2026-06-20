@@ -26,7 +26,13 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -101,6 +107,21 @@ interface ExtraAvailabilityEditorProps {
 
 const initialState: FormState = {
     success: false,
+};
+
+const getExtraAvailabilitySummaryLabel = (itemsCount: number) => {
+    if (itemsCount === 1) return '1 termin';
+
+    const lastDigit = itemsCount % 10;
+    const lastTwoDigits = itemsCount % 100;
+    const plural =
+        lastDigit >= 2 &&
+        lastDigit <= 4 &&
+        (lastTwoDigits < 12 || lastTwoDigits > 14)
+            ? 'terminy'
+            : 'terminów';
+
+    return `${itemsCount} ${plural}`;
 };
 
 const formatHours = (hours: number) =>
@@ -326,11 +347,11 @@ export const ExtraAvailabilityEditor = ({
             <Card>
                 <CardHeader>
                     <CardTitle>Dodaj dodatkowy termin</CardTitle>
-                    <p className="text-muted-foreground text-sm">
-                        Użyj tego formularza tylko dla jednorazowego terminu
-                        pracy poza standardowym grafikiem. Dla urlopów i innych
-                        niedostępności użyj zakładki Urlopy.
-                    </p>
+                    <CardDescription>
+                        Wybierz dzień i godziny pracy poza standardowym
+                        grafikiem instruktora. Jeśli część zakresu jest już w
+                        grafiku, zapiszemy tylko realnie dodatkowy fragment.
+                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form
@@ -437,12 +458,14 @@ export const ExtraAvailabilityEditor = ({
             </Card>
 
             <PlannedDateExceptionsList
-                title="Zaplanowane dodatkowe terminy"
-                emptyMessage="Nie ma jeszcze zaplanowanych dodatkowych terminów pracy."
+                title="Dodatkowe terminy"
+                description="Jednorazowe godziny pracy poza standardowym grafikiem instruktora."
+                emptyMessage="Brak zaplanowanych dodatkowych terminów pracy."
                 exceptions={plannedExtraAvailability}
                 badgeLabel="Dodatkowy termin"
                 schoolUuid={schoolUuid}
                 deleteAction={deleteAction}
+                summaryLabel={getExtraAvailabilitySummaryLabel}
                 singleDeleteLabel="Usuń termin"
             />
 

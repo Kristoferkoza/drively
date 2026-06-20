@@ -16,8 +16,8 @@ The area uses one route-backed `TabNav`. It does not render a separate overview 
 - `Preferencje` (`/szkoly/[uuid]/szkola/preferencje`) contains school-level preferences.
 - `Ogłoszenia` (`/szkoly/[uuid]/szkola/ogloszenia`) contains the full announcement management list. Cards use a full-width list on smaller screens and two columns on wide screens.
 - `Mój grafik` (`/szkoly/[uuid]/szkola/moj-grafik`) edits the instructor recurring weekly schedule with multiple availability slots per day. The weekly preview is shown under the editor.
-- `Urlopy` (`/szkoly/[uuid]/szkola/urlopy`) adds full-day instructor leave from a date range and lists already planned unavailable periods below the form.
-- `Dodatkowe terminy` (`/szkoly/[uuid]/szkola/dodatkowa-dostepnosc`) adds a one-off extra work slot for a single day and lists already planned extra availability below the form.
+- `Urlopy` (`/szkoly/[uuid]/szkola/urlopy`) adds full-day instructor leave from a date range and lists already planned unavailable periods as grouped, full-width rows below the form.
+- `Dodatkowe terminy` (`/szkoly/[uuid]/szkola/dodatkowa-dostepnosc`) adds a one-off extra work slot for a single day and lists already planned extra availability as operational rows below the form.
 
 ## Access rules
 

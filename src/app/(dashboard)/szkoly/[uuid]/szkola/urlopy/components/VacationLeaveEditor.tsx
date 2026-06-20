@@ -25,7 +25,13 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -79,6 +85,21 @@ interface VacationLeaveEditorProps {
 
 const initialState: FormState = {
     success: false,
+};
+
+const getVacationSummaryLabel = (itemsCount: number) => {
+    if (itemsCount === 1) return '1 zakres';
+
+    const lastDigit = itemsCount % 10;
+    const lastTwoDigits = itemsCount % 100;
+    const plural =
+        lastDigit >= 2 &&
+        lastDigit <= 4 &&
+        (lastTwoDigits < 12 || lastTwoDigits > 14)
+            ? 'zakresy'
+            : 'zakresów';
+
+    return `${itemsCount} ${plural}`;
 };
 
 export const VacationLeaveEditor = ({
@@ -201,11 +222,12 @@ export const VacationLeaveEditor = ({
         <div className="space-y-4">
             <Card>
                 <CardHeader>
-                    <CardTitle>Dodaj urlop</CardTitle>
-                    <p className="text-muted-foreground text-sm">
-                        Wybierz zakres dni. Na liście urlopy z kolejnych dni
-                        będą pokazane jako jeden zakres.
-                    </p>
+                    <CardTitle>Zaplanuj urlop</CardTitle>
+                    <CardDescription>
+                        Wybierz dni, w których instruktor nie prowadzi zajęć.
+                        Kolejne całodniowe wpisy z tym samym opisem pokażemy
+                        jako jeden zakres.
+                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form
@@ -274,12 +296,14 @@ export const VacationLeaveEditor = ({
             </Card>
 
             <PlannedDateExceptionsList
-                title="Zaplanowane urlopy i niedostępności"
-                emptyMessage="Nie ma jeszcze zaplanowanych urlopów ani niedostępności instruktora."
+                title="Urlopy"
+                description="Kolejne całodniowe urlopy z tym samym opisem są pokazane jako jeden zakres."
+                emptyMessage="Brak zaplanowanych urlopów instruktora."
                 exceptions={plannedVacations}
-                badgeLabel="Niedostępność"
+                badgeLabel="Urlop"
                 schoolUuid={schoolUuid}
                 deleteAction={deleteAction}
+                summaryLabel={getVacationSummaryLabel}
                 singleDeleteLabel="Usuń dzień"
                 rangeDeleteLabel={(daysCount) =>
                     `Usuń cały zakres (${daysCount} dni)`

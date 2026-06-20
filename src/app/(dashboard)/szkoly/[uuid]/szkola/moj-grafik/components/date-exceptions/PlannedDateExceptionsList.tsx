@@ -7,7 +7,13 @@ import { CalendarDays, Clock3, Trash2 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
@@ -18,11 +24,13 @@ import type { PlannedDateExceptionSummary } from './dateExceptionPlanning';
 
 interface PlannedDateExceptionsListProps {
     title: string;
+    description?: string;
     emptyMessage: string;
     exceptions: PlannedDateExceptionSummary[];
     badgeLabel: string;
     schoolUuid?: string;
     deleteAction?: (state: FormState, formData: FormData) => Promise<FormState>;
+    summaryLabel?: (itemsCount: number) => string;
     singleDeleteLabel?: string;
     rangeDeleteLabel?: (daysCount: number) => string;
 }
@@ -40,6 +48,20 @@ const getExceptionDateLabel = (exception: PlannedDateExceptionSummary) => {
         exception.dateTo,
         { long: true },
     )}`;
+};
+
+const getExceptionTimeLabel = (exception: PlannedDateExceptionSummary) => {
+    if (exception.from === '00:00' && exception.to === '23:59') {
+        return 'Cały dzień';
+    }
+
+    return `${exception.from} - ${exception.to}`;
+};
+
+const getDefaultSummaryLabel = (itemsCount: number) => {
+    if (itemsCount === 1) return '1 wpis';
+
+    return `${itemsCount} wpisów`;
 };
 
 const getDeleteLabel = ({
@@ -62,11 +84,13 @@ const getDeleteLabel = ({
 
 export const PlannedDateExceptionsList = ({
     title,
+    description,
     emptyMessage,
     exceptions,
     badgeLabel,
     schoolUuid,
     deleteAction,
+    summaryLabel,
     singleDeleteLabel,
     rangeDeleteLabel,
 }: PlannedDateExceptionsListProps) => {
@@ -84,66 +108,84 @@ export const PlannedDateExceptionsList = ({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>{title}</CardTitle>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                        <CardTitle>{title}</CardTitle>
+                        {description && (
+                            <CardDescription>{description}</CardDescription>
+                        )}
+                    </div>
+                    <Badge className="w-fit">
+                        {summaryLabel
+                            ? summaryLabel(exceptions.length)
+                            : getDefaultSummaryLabel(exceptions.length)}
+                    </Badge>
+                </div>
             </CardHeader>
             <CardContent>
                 {exceptions.length === 0 ? (
-                    <div className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
+                    <div className="bg-muted/30 text-muted-foreground rounded-xl border border-dashed p-5 text-sm">
                         {emptyMessage}
                     </div>
                 ) : (
-                    <div className="grid gap-3 lg:grid-cols-2">
+                    <ul className="divide-y overflow-hidden rounded-xl border">
                         {exceptions.map((exception, index) => {
                             const exceptionUuids = exception.uuids;
                             const canDeleteException =
                                 canDelete && exceptionUuids.length > 0;
 
                             return (
-                                <div
+                                <li
                                     key={
                                         exceptionUuids.join('|') ||
                                         `${exception.date}-${exception.dateTo ?? ''}-${exception.from}-${exception.to}-${index}`
                                     }
-                                    className="space-y-3 rounded-xl border p-4"
+                                    className="bg-background flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between"
                                 >
-                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                        <div className="space-y-1">
-                                            <p className="flex items-center gap-2 font-bold">
+                                    <div className="min-w-0 space-y-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="flex min-w-0 items-center gap-2 font-bold">
                                                 <CalendarDays
                                                     className="size-4 shrink-0"
                                                     aria-hidden="true"
                                                 />
-                                                {getExceptionDateLabel(
-                                                    exception,
-                                                )}
+                                                <span className="truncate">
+                                                    {getExceptionDateLabel(
+                                                        exception,
+                                                    )}
+                                                </span>
                                             </p>
-                                            <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                                                <Clock3
-                                                    className="size-4 shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                {exception.from} - {exception.to}
-                                            </p>
-                                            {exception.daysCount > 1 && (
-                                                <p className="text-muted-foreground text-sm">
-                                                    {exception.daysCount} dni
-                                                    kalendarzowych
-                                                </p>
-                                            )}
+                                            <Badge className="shrink-0">
+                                                {badgeLabel}
+                                            </Badge>
                                         </div>
-                                        <Badge className="w-fit shrink-0">
-                                            {badgeLabel}
-                                        </Badge>
+
+                                        <p className="text-muted-foreground flex items-center gap-2 text-sm">
+                                            <Clock3
+                                                className="size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            {getExceptionTimeLabel(exception)}
+                                            {exception.daysCount > 1 && (
+                                                <span>
+                                                    · {exception.daysCount} dni
+                                                    kalendarzowych
+                                                </span>
+                                            )}
+                                        </p>
+
+                                        {exception.note && (
+                                            <p className="text-muted-foreground text-sm">
+                                                {exception.note}
+                                            </p>
+                                        )}
                                     </div>
 
-                                    {exception.note && (
-                                        <p className="text-muted-foreground text-sm">
-                                            {exception.note}
-                                        </p>
-                                    )}
-
                                     {canDeleteException && (
-                                        <form action={formAction}>
+                                        <form
+                                            action={formAction}
+                                            className="shrink-0"
+                                        >
                                             <input
                                                 type="hidden"
                                                 name="schoolUuid"
@@ -180,10 +222,10 @@ export const PlannedDateExceptionsList = ({
                                             </Button>
                                         </form>
                                     )}
-                                </div>
+                                </li>
                             );
                         })}
-                    </div>
+                    </ul>
                 )}
             </CardContent>
         </Card>
