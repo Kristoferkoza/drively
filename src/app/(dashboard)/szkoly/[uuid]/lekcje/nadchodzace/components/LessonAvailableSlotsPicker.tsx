@@ -7,7 +7,18 @@ import { useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/cn';
-import type { LessonAvailableSlot } from '@/lib/lesson/schemas';
+import {
+    formatLessonSlotDayLabel,
+    formatLessonSlotsCount,
+    getLessonAvailableSlotsMessage,
+    getLessonSlotsDateTo,
+    getVisibleLessonAvailableSlotDays,
+    isIsoDateString,
+} from '@/lib/lesson/available-slots';
+import type {
+    LessonAvailableSlot,
+    LessonAvailableSlotDay,
+} from '@/lib/lesson/schemas';
 
 import { getLessonAvailableSlotsAction } from '../../lib/actions';
 import type {
@@ -30,18 +41,15 @@ type SlotsStatus = 'idle' | 'loading' | 'success' | 'error';
 
 interface SlotsState {
     status: SlotsStatus;
-    slots: LessonAvailableSlot[];
+    days: LessonAvailableSlotDay[];
     message: string;
 }
 
 const INITIAL_SLOTS_STATE: SlotsState = {
     status: 'idle',
-    slots: [],
+    days: [],
     message: 'Wybierz instruktora, datę i długość jazdy, aby zobaczyć wolne godziny.',
 };
-
-const isIsoDate = (value: unknown): value is string =>
-    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 const normalizeDuration = (value: unknown): number | null => {
     const duration = typeof value === 'number' ? value : Number(value);
@@ -51,21 +59,6 @@ const normalizeDuration = (value: unknown): number | null => {
     }
 
     return duration;
-};
-
-const getAvailableSlotsMessage = (
-    slots: LessonAvailableSlot[],
-    durationMinutes: number,
-): string => {
-    if (slots.length === 0) {
-        return 'Brak wolnych godzin dla wybranego dnia. Możesz zmienić datę, instruktora albo wpisać godzinę ręcznie.';
-    }
-
-    if (slots.length === 1) {
-        return `Znaleziono 1 wolną godzinę dla jazdy ${durationMinutes} min.`;
-    }
-
-    return `Znaleziono ${slots.length} wolnych godzin dla jazdy ${durationMinutes} min.`;
 };
 
 export const LessonAvailableSlotsPicker = ({
@@ -96,15 +89,20 @@ export const LessonAvailableSlotsPicker = ({
     );
 
     useEffect(() => {
-        if (!instructorUuid || !isIsoDate(lessonDate) || !durationMinutes) {
+        if (
+            !instructorUuid ||
+            !isIsoDateString(lessonDate) ||
+            !durationMinutes
+        ) {
             setState(INITIAL_SLOTS_STATE);
             return;
         }
 
+        const dateTo = getLessonSlotsDateTo(lessonDate);
         let active = true;
         setState({
             status: 'loading',
-            slots: [],
+            days: [],
             message: 'Szukam wolnych godzin...',
         });
 
@@ -112,6 +110,7 @@ export const LessonAvailableSlotsPicker = ({
             schoolUuid,
             instructorUuid,
             lessonDate,
+            dateTo,
             durationMinutes,
         })
             .then((result) => {
@@ -120,17 +119,21 @@ export const LessonAvailableSlotsPicker = ({
                 if (!result.success) {
                     setState({
                         status: 'error',
-                        slots: [],
+                        days: [],
                         message: result.message,
                     });
                     return;
                 }
 
-                const slots = result.data.days[0]?.slots ?? [];
+                const days = result.data.days;
                 setState({
                     status: 'success',
-                    slots,
-                    message: getAvailableSlotsMessage(slots, durationMinutes),
+                    days,
+                    message: getLessonAvailableSlotsMessage(
+                        days,
+                        durationMinutes,
+                        lessonDate,
+                    ),
                 });
             })
             .catch(() => {
@@ -138,7 +141,7 @@ export const LessonAvailableSlotsPicker = ({
 
                 setState({
                     status: 'error',
-                    slots: [],
+                    days: [],
                     message: 'Nie udało się pobrać wolnych terminów.',
                 });
             });
@@ -148,7 +151,23 @@ export const LessonAvailableSlotsPicker = ({
         };
     }, [durationMinutes, instructorUuid, lessonDate, schoolUuid]);
 
-    const selectSlot = (slot: LessonAvailableSlot) => {
+    const visibleDays = useMemo(
+        () =>
+            isIsoDateString(lessonDate)
+                ? getVisibleLessonAvailableSlotDays(state.days, lessonDate)
+                : [],
+        [lessonDate, state.days],
+    );
+
+    const selectSlot = (
+        slot: LessonAvailableSlot,
+        day: LessonAvailableSlotDay,
+    ) => {
+        form.setValue('lessonDate', day.date, {
+            shouldDirty: true,
+            shouldTouch: true,
+            shouldValidate: true,
+        });
         form.setValue('startTime', slot.startTime, {
             shouldDirty: true,
             shouldTouch: true,
@@ -174,37 +193,73 @@ export const LessonAvailableSlotsPicker = ({
                 </div>
             </div>
 
-            {state.slots.length > 0 && (
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {state.slots.map((slot) => {
-                        const selected = selectedStartTime === slot.startTime;
-
-                        return (
-                            <Button
-                                key={`${slot.startsAt}-${slot.endsAt}`}
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className={cn(
-                                    'w-full justify-between px-4',
-                                    selected &&
-                                        'border-blue-600 bg-blue-50 text-blue-700',
-                                )}
-                                onClick={() => selectSlot(slot)}
-                            >
-                                <span>{slot.startTime}</span>
-                                <span className="text-gray-500">
-                                    do {slot.endTime}
+            {visibleDays.length > 0 && (
+                <div className="space-y-3">
+                    {visibleDays.map((day) => (
+                        <div
+                            key={day.date}
+                            className="space-y-3 rounded-lg border border-gray-200 bg-white p-3"
+                        >
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="space-y-1">
+                                    <p className="font-bold text-gray-950">
+                                        {formatLessonSlotDayLabel(day.date)}
+                                    </p>
+                                    <p className="text-xs text-gray-500">
+                                        {day.date === lessonDate
+                                            ? 'Wybrana data'
+                                            : 'Najbliższy dzień z wolnymi godzinami'}
+                                    </p>
+                                </div>
+                                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
+                                    {formatLessonSlotsCount(day.slots.length)}
                                 </span>
-                            </Button>
-                        );
-                    })}
+                            </div>
+
+                            {day.slots.length > 0 ? (
+                                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                    {day.slots.map((slot) => {
+                                        const selected =
+                                            selectedStartTime ===
+                                                slot.startTime &&
+                                            lessonDate === day.date;
+
+                                        return (
+                                            <Button
+                                                key={`${day.date}-${slot.startsAt}-${slot.endsAt}`}
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className={cn(
+                                                    'w-full justify-between px-4',
+                                                    selected &&
+                                                        'border-blue-600 bg-blue-50 text-blue-700',
+                                                )}
+                                                onClick={() =>
+                                                    selectSlot(slot, day)
+                                                }
+                                            >
+                                                <span>{slot.startTime}</span>
+                                                <span className="text-gray-500">
+                                                    do {slot.endTime}
+                                                </span>
+                                            </Button>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <p className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">
+                                    Brak wolnych godzin w tym dniu.
+                                </p>
+                            )}
+                        </div>
+                    ))}
                 </div>
             )}
 
             <p className="text-xs text-gray-500">
-                Kliknięcie w godzinę uzupełni pole rozpoczęcia. W razie potrzeby
-                nadal możesz wpisać godzinę ręcznie.
+                Kliknięcie w godzinę uzupełni datę i pole rozpoczęcia. W razie
+                potrzeby nadal możesz wpisać godzinę ręcznie.
             </p>
         </section>
     );

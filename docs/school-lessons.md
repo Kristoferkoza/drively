@@ -56,7 +56,7 @@ After selecting an instructor, date and lesson duration, `LessonAvailableSlotsPi
 GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/
 ```
 
-The picker displays free start times for that single day and writes the selected `startTime` back into the form. Manual time entry remains available because the endpoint currently checks instructor and school availability only; student and vehicle conflicts are still validated when the lesson is saved.
+The picker fetches a short seven-day window starting from the selected date. It keeps the selected day visible and additionally shows the nearest following days that have free start times. Clicking a suggested slot writes both `lessonDate` and `startTime` back into the form, so staff can quickly move to the next available day without closing the dialog. Manual time entry remains available because the endpoint currently checks instructor and school availability only; student and vehicle conflicts are still validated when the lesson is saved.
 
 Backend scheduling conflicts use a stable field-level shape:
 
@@ -73,6 +73,7 @@ Backend scheduling conflicts use a stable field-level shape:
 Relevant files:
 
 - `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema`, scheduling options and related types.
+- `src/lib/lesson/available-slots.ts` - date-window, message and visible-day helpers for free lesson slot suggestions.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons`, `getSchoolLessonSchedulingOptions` and `getSchoolLessonAvailableSlots` fetchers.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/page.tsx` - lesson area overview with counters fetched from the membership lessons API.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/components/LessonsOverview.tsx` - overview summary cards and shortcuts to route-backed lesson tabs.
