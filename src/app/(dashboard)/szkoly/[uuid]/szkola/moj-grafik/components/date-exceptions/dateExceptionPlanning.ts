@@ -163,6 +163,24 @@ export const buildExtraAvailabilityDateException = ({
     note: note.trim() || 'Dodatkowa dostępność',
 });
 
+export const buildExtraAvailabilityDateExceptions = ({
+    date,
+    ranges,
+    note,
+}: {
+    date: string;
+    ranges: TimeRange[];
+    note: string;
+}): EditableAvailabilityDateException[] =>
+    ranges.map((range) =>
+        buildExtraAvailabilityDateException({
+            date,
+            from: range.from,
+            to: range.to,
+            note,
+        }),
+    );
+
 const getExceptionKey = (exception: EditableAvailabilityDateException) =>
     [
         exception.date,

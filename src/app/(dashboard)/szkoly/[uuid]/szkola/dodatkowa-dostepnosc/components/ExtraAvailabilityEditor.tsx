@@ -46,6 +46,7 @@ import type { EditableAvailabilityDateException } from '../../moj-grafik/compone
 import {
     buildDateExceptionsFormData,
     buildExtraAvailabilityDateException,
+    buildExtraAvailabilityDateExceptions,
     getHoursBetween,
     mergeDateExceptions,
     normalizeEditableDateExceptions,
@@ -64,9 +65,11 @@ type ExtraAvailabilityOverlapPreview =
 
 interface ExtraAvailabilityConfirmation {
     date: string;
-    from: string;
-    to: string;
-    hours: number;
+    requestedFrom: string;
+    requestedTo: string;
+    requestedHours: number;
+    savedRanges: TimeRange[];
+    savedHours: number;
     preview: AvailabilityChangePreview;
     overlapPreview?: ExtraAvailabilityOverlapPreview;
 }
@@ -189,20 +192,43 @@ export const ExtraAvailabilityEditor = ({
                     overlap.requestedRange.from === from &&
                     overlap.requestedRange.to === to,
             );
+        const suggestedRanges = overlapPreview?.suggestedRanges ?? [];
+        let exceptionsToCreate: EditableAvailabilityDateException[] = [
+            extraAvailabilityException,
+        ];
 
-        setPendingCreateExceptions([extraAvailabilityException]);
-        setConfirmation({
-            date,
+        if (suggestedRanges.length > 0) {
+            exceptionsToCreate = buildExtraAvailabilityDateExceptions({
+                date,
+                ranges: suggestedRanges,
+                note,
+            });
+        }
+
+        if (overlapPreview?.isFullyCovered) {
+            exceptionsToCreate = [];
+        }
+
+        const savedRanges = exceptionsToCreate.map(({ from, to }) => ({
             from,
             to,
-            hours: getHoursBetween(from, to),
+        }));
+
+        setPendingCreateExceptions(exceptionsToCreate);
+        setConfirmation({
+            date,
+            requestedFrom: from,
+            requestedTo: to,
+            requestedHours: getHoursBetween(from, to),
+            savedRanges,
+            savedHours: getSuggestedHours(savedRanges),
             preview: previewResult.preview,
             overlapPreview,
         });
     };
 
     const handleConfirm = () => {
-        if (!formRef.current) return;
+        if (!formRef.current || !pendingCreateExceptions?.length) return;
 
         startTransition(() => {
             formAction(new FormData(formRef.current!));
@@ -363,16 +389,53 @@ export const ExtraAvailabilityEditor = ({
                                                 })}
                                             </p>
                                             <p className="text-muted-foreground mt-1">
-                                                {confirmation.from} -{' '}
-                                                {confirmation.to}
-                                            </p>
-                                            <p className="text-muted-foreground">
-                                                Dodatkowy czas:{' '}
+                                                Wybrany zakres:{' '}
+                                                {confirmation.requestedFrom} -{' '}
+                                                {confirmation.requestedTo}
+                                                {' · '}
                                                 {formatHours(
-                                                    confirmation.hours,
+                                                    confirmation.requestedHours,
                                                 )}{' '}
                                                 h
                                             </p>
+
+                                            {confirmation.savedRanges.length > 0 ? (
+                                                <div className="mt-3 space-y-2">
+                                                    <p className="font-bold">
+                                                        Do zapisu:{' '}
+                                                        {confirmation.savedRanges
+                                                            .length > 1
+                                                            ? `${confirmation.savedRanges.length} osobne zakresy`
+                                                            : '1 zakres'}
+                                                    </p>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {confirmation.savedRanges.map(
+                                                            (range) => (
+                                                                <span
+                                                                    key={`${range.from}-${range.to}`}
+                                                                    className="bg-muted rounded-md px-2 py-1 text-xs"
+                                                                >
+                                                                    {range.from}{' '}
+                                                                    - {range.to}
+                                                                </span>
+                                                            ),
+                                                        )}
+                                                    </div>
+                                                    <p className="text-muted-foreground">
+                                                        Realny dodatkowy czas:{' '}
+                                                        {formatHours(
+                                                            confirmation.savedHours,
+                                                        )}{' '}
+                                                        h
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <p className="text-destructive mt-3 font-bold">
+                                                    Brak dodatkowych godzin do
+                                                    zapisania poza standardowym
+                                                    grafikiem.
+                                                </p>
+                                            )}
                                         </div>
 
                                         {confirmation.overlapPreview && (
@@ -401,6 +464,9 @@ export const ExtraAvailabilityEditor = ({
                                                                 ),
                                                             )}{' '}
                                                             h dodatkowego czasu.
+                                                            Formularz zapisze
+                                                            tylko skorygowane
+                                                            fragmenty.
                                                         </p>
                                                     </div>
                                                 </div>
@@ -430,7 +496,9 @@ export const ExtraAvailabilityEditor = ({
                                                     <p className="font-bold">
                                                         Cały wybrany zakres
                                                         mieści się już w
-                                                        standardowym grafiku.
+                                                        standardowym grafiku,
+                                                        więc nie zostanie
+                                                        utworzony duplikat.
                                                     </p>
                                                 ) : (
                                                     confirmation.overlapPreview
@@ -438,9 +506,9 @@ export const ExtraAvailabilityEditor = ({
                                                         .length > 0 && (
                                                         <div className="space-y-2">
                                                             <p className="font-bold">
-                                                                Czy chodziło o
-                                                                jeden z tych
-                                                                zakresów?
+                                                                Możesz zawęzić
+                                                                formularz do
+                                                                jednego zakresu
                                                             </p>
                                                             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                                                                 {confirmation.overlapPreview.suggestedRanges.map(
@@ -510,7 +578,7 @@ export const ExtraAvailabilityEditor = ({
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleConfirm}
-                            disabled={pending}
+                            disabled={pending || !confirmation?.savedRanges.length}
                         >
                             {pending ? (
                                 <Spinner />
