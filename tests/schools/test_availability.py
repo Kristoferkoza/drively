@@ -1,4 +1,7 @@
+from datetime import datetime, time, timedelta
+
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import InstructorAvailabilitySlot, SchoolStaffMembership
@@ -6,6 +9,20 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
+
+
+def _next_local_date_for_weekday(weekday):
+    target_date = timezone.localdate() + timedelta(days=1)
+    while target_date.weekday() != weekday:
+        target_date += timedelta(days=1)
+    return target_date
+
+
+def _move_lesson_to_date(lesson, date_value, start=time(10, 0)):
+    starts_at = timezone.make_aware(datetime.combine(date_value, start))
+    lesson.starts_at = starts_at
+    lesson.ends_at = starts_at + timedelta(minutes=90)
+    lesson.save(update_fields=["starts_at", "ends_at"])
 
 
 def test_my_instructor_availability_can_be_updated():
@@ -349,6 +366,132 @@ def test_my_instructor_date_exception_create_preserves_existing_exceptions():
         "2026-07-04",
         "2026-07-05",
     ]
+
+
+def test_my_instructor_unavailable_date_exception_create_rejects_overlapping_lesson():
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    local_start = timezone.localtime(lesson.starts_at)
+    local_end = timezone.localtime(lesson.ends_at)
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
+        {
+            "date": local_start.date().isoformat(),
+            "from": (local_start - timedelta(minutes=15)).strftime("%H:%M"),
+            "to": (local_end + timedelta(minutes=15)).strftime("%H:%M"),
+            "isAvailable": False,
+            "note": "Urlop instruktora",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "conflicts" in response.data
+
+
+def test_my_instructor_available_date_exception_create_ignores_unrelated_invalid_lesson():
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    unrelated_date = _next_local_date_for_weekday(5)
+    target_date = unrelated_date + timedelta(days=2)
+    _move_lesson_to_date(lesson, unrelated_date)
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
+        {
+            "date": target_date.isoformat(),
+            "from": "17:00",
+            "to": "19:00",
+            "isAvailable": True,
+            "note": "Dodatkowy termin",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__user=instructor_user,
+        date=target_date,
+        is_available=True,
+    ).exists()
+
+
+def test_my_instructor_unavailable_date_exception_create_ignores_unrelated_invalid_lesson():
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    unrelated_date = _next_local_date_for_weekday(5)
+    target_date = unrelated_date + timedelta(days=2)
+    _move_lesson_to_date(lesson, unrelated_date)
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
+        {
+            "date": target_date.isoformat(),
+            "from": "00:00",
+            "to": "23:59",
+            "isAvailable": False,
+            "note": "Urlop instruktora",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__user=instructor_user,
+        date=target_date,
+        is_available=False,
+    ).exists()
+
+
+def test_my_instructor_availability_preview_ignores_unrelated_invalid_lesson():
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    unrelated_date = _next_local_date_for_weekday(5)
+    target_date = unrelated_date + timedelta(days=2)
+    _move_lesson_to_date(lesson, unrelated_date)
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
+        {
+            "dateExceptions": [
+                {
+                    "date": target_date.isoformat(),
+                    "from": "00:00",
+                    "to": "23:59",
+                    "isAvailable": False,
+                    "note": "Urlop instruktora",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["hasLessonConflicts"] is False
+    assert response.data["conflictingLessons"] == []
 
 
 def test_my_instructor_date_exception_create_rejects_overlapping_exception():

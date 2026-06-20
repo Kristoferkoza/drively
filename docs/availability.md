@@ -151,9 +151,11 @@ Endpointy `preview` zwracają między innymi:
 
 ## Walidacja zapisu dostępności
 
-Przed zapisem backend symuluje nową dostępność i sprawdza wszystkie przyszłe zaplanowane lekcje. Zapis zostanie odrzucony z polem `conflicts`, jeżeli nowy grafik, urlop instruktora albo zamknięcie szkoły spowodowałyby, że istniejąca lekcja wypadnie poza dostępność szkoły lub instruktora. Najpierw trzeba przełożyć albo odwołać kolidujące lekcje.
+Przed zapisem backend symuluje nową dostępność i sprawdza przyszłe zaplanowane lekcje, na które dana zmiana realnie może wpłynąć. Zapis zostanie odrzucony z polem `conflicts`, jeżeli nowy grafik, urlop instruktora albo zamknięcie szkoły spowodowałyby, że istniejąca lekcja wypadnie poza dostępność szkoły lub instruktora. Najpierw trzeba przełożyć albo odwołać kolidujące lekcje.
 
-Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków.
+Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana dostępności, więc walidacja obejmuje wszystkie przyszłe lekcje danej szkoły albo instruktora. Zmiana wyjątków dat jest węższa: dodanie niedostępności sprawdza tylko lekcje nachodzące na dodawany zakres, a usunięcie dodatkowej dostępności sprawdza tylko lekcje nachodzące na usuwany zakres. Dodanie dodatkowej dostępności i usunięcie niedostępności nie mogą unieważnić zaplanowanych lekcji, więc nie blokują zapisu przez niepowiązane konflikty z innych dni.
+
+Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz zakresową walidację konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków.
 
 ## Walidacja planowania lekcji
 
@@ -164,3 +166,7 @@ Podczas tworzenia i przekładania lekcji backend sprawdza kolejno:
 3. czy kursant, instruktor lub pojazd nie mają konfliktu w tym czasie.
 
 Wyjątek daty z `is_available=false` blokuje termin nawet wtedy, gdy tygodniowa dostępność normalnie pozwalałaby zaplanować lekcję.
+
+## Seed demo
+
+Demo seed tworzy zarówno urlopy/niedostępności, jak i dodatkowe terminy pracy instruktorów. Dodatkowe terminy obejmują też przykład dwóch rozłącznych fragmentów jednego dnia, który odpowiada frontendowemu zapisowi skorygowanych sugestii z preview.

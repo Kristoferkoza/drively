@@ -74,6 +74,7 @@ def create_date_exception(
     starts_at: str,
     ends_at: str,
     note: str,
+    is_available: bool = False,
 ):
     InstructorAvailabilitySlot.objects.create(
         school=school,
@@ -81,7 +82,7 @@ def create_date_exception(
         date=value,
         starts_at=parse_time(starts_at),
         ends_at=parse_time(ends_at),
-        is_available=False,
+        is_available=is_available,
         note=note,
     )
 
@@ -134,6 +135,33 @@ def create_demo_availability(*, school, memberships, now):
         starts_at="09:00",
         ends_at="13:00",
         note="Urlop instruktora - termin niedostępny do zapisów.",
+    )
+    create_date_exception(
+        school=school,
+        instructor=memberships["instructor"],
+        value=(now + timedelta(days=8)).date(),
+        starts_at="08:00",
+        ends_at="10:00",
+        note="Dodatkowy termin po odjęciu standardowego grafiku.",
+        is_available=True,
+    )
+    create_date_exception(
+        school=school,
+        instructor=memberships["instructor"],
+        value=(now + timedelta(days=8)).date(),
+        starts_at="13:00",
+        ends_at="15:00",
+        note="Dodatkowy termin po odjęciu standardowego grafiku.",
+        is_available=True,
+    )
+    create_date_exception(
+        school=school,
+        instructor=memberships["manager"],
+        value=(now + timedelta(days=9)).date(),
+        starts_at="17:00",
+        ends_at="19:00",
+        note="Dodatkowy popołudniowy dyżur dla kursantów przed egzaminem.",
+        is_available=True,
     )
     create_date_exception(
         school=school,
