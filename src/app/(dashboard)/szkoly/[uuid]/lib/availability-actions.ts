@@ -90,13 +90,23 @@ const createMyAvailabilityDateExceptionsMutation = createMutationAction({
 
 const deleteMyAvailabilityDateExceptionMutation = createMutationAction({
     parse: getDeleteDateExceptionInput,
-    mutate: ({ schoolUuid, exceptionUuid }) =>
-        api.del(
-            schoolsApiPaths.membershipOwnAvailabilityDateException.format({
-                schoolUuid,
-                exceptionUuid,
-            }),
-        ),
+    mutate: async ({ schoolUuid, exceptionUuids }) => {
+        let lastResponse: Response | null = null;
+
+        for (const exceptionUuid of exceptionUuids) {
+            const response = await api.del(
+                schoolsApiPaths.membershipOwnAvailabilityDateException.format({
+                    schoolUuid,
+                    exceptionUuid,
+                }),
+            );
+
+            lastResponse = response;
+            if (!response.ok) return response;
+        }
+
+        return lastResponse ?? new Response(null, { status: 204 });
+    },
     isSuccess: responseSucceeded,
     failure: async ({ result }) => ({
         success: false,
@@ -106,9 +116,12 @@ const deleteMyAvailabilityDateExceptionMutation = createMutationAction({
         ),
     }),
     revalidate: ({ input }) => getAvailabilityPaths(input.schoolUuid),
-    success: () => ({
+    success: ({ input }) => ({
         success: true,
-        message: 'Wyjątek dostępności został usunięty.',
+        message:
+            input.exceptionUuids.length > 1
+                ? 'Zakres niedostępności został usunięty.'
+                : 'Wyjątek dostępności został usunięty.',
     }),
     errorMessage: DELETE_DATE_EXCEPTION_ERROR_MESSAGE,
     logLabel: 'deleteMyAvailabilityDateExceptionAction',

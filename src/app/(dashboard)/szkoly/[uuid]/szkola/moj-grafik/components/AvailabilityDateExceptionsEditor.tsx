@@ -38,7 +38,7 @@ const defaultRowLabels: AvailabilityDateExceptionRowLabels = {
     to: 'Do',
     type: 'Typ',
     unavailable: 'Niedostępność',
-    available: 'Dodatkowa dostępność',
+    available: 'Dodatkowy termin',
     note: 'Notatka',
     notePlaceholder:
         'Np. urlop instruktora, zamknięcie szkoły, dodatkowy dyżur',

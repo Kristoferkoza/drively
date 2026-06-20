@@ -29,6 +29,17 @@ const initialState: FormState = {
     success: false,
 };
 
+const getExceptionDateLabel = (exception: PlannedDateExceptionSummary) => {
+    if (!exception.dateTo || exception.dateTo === exception.date) {
+        return formatDate(exception.date, { long: true });
+    }
+
+    return `${formatDate(exception.date, { long: true })} - ${formatDate(
+        exception.dateTo,
+        { long: true },
+    )}`;
+};
+
 export const PlannedDateExceptionsList = ({
     title,
     emptyMessage,
@@ -60,77 +71,94 @@ export const PlannedDateExceptionsList = ({
                     </div>
                 ) : (
                     <div className="grid gap-3 lg:grid-cols-2">
-                        {exceptions.map((exception, index) => (
-                            <div
-                                key={
-                                    exception.uuid ??
-                                    `${exception.date}-${exception.from}-${exception.to}-${index}`
-                                }
-                                className="space-y-3 rounded-xl border p-4"
-                            >
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="space-y-1">
-                                        <p className="flex items-center gap-2 font-bold">
-                                            <CalendarDays
-                                                className="size-4 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                            {formatDate(exception.date, {
-                                                long: true,
-                                            })}
-                                        </p>
-                                        <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                                            <Clock3
-                                                className="size-4 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                            {exception.from} - {exception.to}
-                                        </p>
-                                    </div>
-                                    <Badge className="w-fit shrink-0">
-                                        {badgeLabel}
-                                    </Badge>
-                                </div>
+                        {exceptions.map((exception, index) => {
+                            const exceptionUuids = exception.uuids;
+                            const canDeleteException =
+                                canDelete && exceptionUuids.length > 0;
 
-                                {exception.note && (
-                                    <p className="text-muted-foreground text-sm">
-                                        {exception.note}
-                                    </p>
-                                )}
-
-                                {canDelete && exception.uuid && (
-                                    <form action={formAction}>
-                                        <input
-                                            type="hidden"
-                                            name="schoolUuid"
-                                            value={schoolUuid}
-                                        />
-                                        <input
-                                            type="hidden"
-                                            name="exceptionUuid"
-                                            value={exception.uuid}
-                                        />
-                                        <Button
-                                            type="submit"
-                                            variant="outline"
-                                            size="sm"
-                                            className="w-full sm:w-auto"
-                                            disabled={pending}
-                                        >
-                                            {pending ? (
-                                                <Spinner />
-                                            ) : (
-                                                <Trash2
+                            return (
+                                <div
+                                    key={
+                                        exceptionUuids.join('|') ||
+                                        `${exception.date}-${exception.dateTo ?? ''}-${exception.from}-${exception.to}-${index}`
+                                    }
+                                    className="space-y-3 rounded-xl border p-4"
+                                >
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                        <div className="space-y-1">
+                                            <p className="flex items-center gap-2 font-bold">
+                                                <CalendarDays
                                                     className="size-4 shrink-0"
                                                     aria-hidden="true"
                                                 />
+                                                {getExceptionDateLabel(
+                                                    exception,
+                                                )}
+                                            </p>
+                                            <p className="text-muted-foreground flex items-center gap-2 text-sm">
+                                                <Clock3
+                                                    className="size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                {exception.from} - {exception.to}
+                                            </p>
+                                            {exception.daysCount > 1 && (
+                                                <p className="text-muted-foreground text-sm">
+                                                    {exception.daysCount} dni
+                                                    kalendarzowych
+                                                </p>
                                             )}
-                                            Usuń wpis
-                                        </Button>
-                                    </form>
-                                )}
-                            </div>
-                        ))}
+                                        </div>
+                                        <Badge className="w-fit shrink-0">
+                                            {badgeLabel}
+                                        </Badge>
+                                    </div>
+
+                                    {exception.note && (
+                                        <p className="text-muted-foreground text-sm">
+                                            {exception.note}
+                                        </p>
+                                    )}
+
+                                    {canDeleteException && (
+                                        <form action={formAction}>
+                                            <input
+                                                type="hidden"
+                                                name="schoolUuid"
+                                                value={schoolUuid}
+                                            />
+                                            {exceptionUuids.map((uuid) => (
+                                                <input
+                                                    key={uuid}
+                                                    type="hidden"
+                                                    name="exceptionUuids"
+                                                    value={uuid}
+                                                />
+                                            ))}
+                                            <Button
+                                                type="submit"
+                                                variant="outline"
+                                                size="sm"
+                                                className="w-full sm:w-auto"
+                                                disabled={pending}
+                                            >
+                                                {pending ? (
+                                                    <Spinner />
+                                                ) : (
+                                                    <Trash2
+                                                        className="size-4 shrink-0"
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
+                                                {exceptionUuids.length > 1
+                                                    ? 'Usuń zakres'
+                                                    : 'Usuń wpis'}
+                                            </Button>
+                                        </form>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 )}
             </CardContent>

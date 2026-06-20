@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     buildExtraAvailabilityDateExceptions,
     getExtraAvailabilityOverlapSummary,
+    toGroupedVacationDateExceptionSummary,
 } from './dateExceptionPlanning';
 
 describe('date exception planning', () => {
@@ -31,6 +32,48 @@ describe('date exception planning', () => {
                 to: '14:00',
                 isAvailable: true,
                 note: 'Sobotni dyżur',
+            },
+        ]);
+    });
+
+    it('groups adjacent full-day vacation exceptions into one summary', () => {
+        const summaries = toGroupedVacationDateExceptionSummary([
+            {
+                uuid: 'first-day',
+                date: '2026-06-24',
+                from: '00:00',
+                to: '23:59',
+                isAvailable: false,
+                note: 'Urlop',
+            },
+            {
+                uuid: 'second-day',
+                date: '2026-06-25',
+                from: '00:00',
+                to: '23:59',
+                isAvailable: false,
+                note: 'Urlop',
+            },
+            {
+                uuid: 'third-day',
+                date: '2026-06-26',
+                from: '00:00',
+                to: '23:59',
+                isAvailable: false,
+                note: 'Urlop',
+            },
+        ]);
+
+        assert.deepEqual(summaries, [
+            {
+                uuid: 'first-day',
+                uuids: ['first-day', 'second-day', 'third-day'],
+                date: '2026-06-24',
+                dateTo: '2026-06-26',
+                from: '00:00',
+                to: '23:59',
+                note: 'Urlop',
+                daysCount: 3,
             },
         ]);
     });

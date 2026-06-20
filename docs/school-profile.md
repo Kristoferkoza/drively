@@ -17,7 +17,7 @@ The area uses one route-backed `TabNav`. It does not render a separate overview 
 - `Ogłoszenia` (`/szkoly/[uuid]/szkola/ogloszenia`) contains the full announcement management list. Cards use a full-width list on smaller screens and two columns on wide screens.
 - `Mój grafik` (`/szkoly/[uuid]/szkola/moj-grafik`) edits the instructor recurring weekly schedule with multiple availability slots per day. The weekly preview is shown under the editor.
 - `Urlopy` (`/szkoly/[uuid]/szkola/urlopy`) adds full-day instructor leave from a date range and lists already planned unavailable periods below the form.
-- `Dodatkowa dostępność` (`/szkoly/[uuid]/szkola/dodatkowa-dostepnosc`) adds a one-off extra work slot for a single day and lists already planned extra availability below the form.
+- `Dodatkowe terminy` (`/szkoly/[uuid]/szkola/dodatkowa-dostepnosc`) adds a one-off extra work slot for a single day and lists already planned extra availability below the form.
 
 ## Access rules
 
@@ -27,7 +27,7 @@ The area uses one route-backed `TabNav`. It does not render a separate overview 
 
 `Godziny pracy` requires the school availability management group.
 
-`Mój grafik`, `Urlopy` and `Dodatkowa dostępność` are visible when the membership can edit instructor availability through `canTeachLessons` or `canManageAvailability`.
+`Mój grafik`, `Urlopy` and `Dodatkowe terminy` are visible when the membership can edit instructor availability through `canTeachLessons` or `canManageAvailability`.
 
 ## Routing notes
 

@@ -16,7 +16,7 @@ Instructor vacation and one-off unavailability:
 /szkoly/[uuid]/szkola/urlopy
 ```
 
-Instructor extra one-off availability:
+Instructor extra one-off work slots:
 
 ```text
 /szkoly/[uuid]/szkola/dodatkowa-dostepnosc
@@ -42,7 +42,7 @@ School availability is backed by:
 GET/PATCH /api/v1/schools/memberships/{school_uuid}/availability/
 ```
 
-The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`, while school-wide date exceptions still use `dateExceptions` replacement semantics. Instructor `Urlopy` and `Dodatkowa dostępność` use dedicated `POST/DELETE /availability/me/date-exceptions/` actions for individual rows, so adding or removing one entry no longer replaces the whole exception list. Server actions keep this flow split into payload parsing, API calls and route revalidation helpers, so `availability-actions.ts` stays a small composition module.
+The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`, while school-wide date exceptions still use `dateExceptions` replacement semantics. Instructor `Urlopy` and `Dodatkowe terminy` use dedicated `POST/DELETE /availability/me/date-exceptions/` actions for individual rows, so adding or removing one entry no longer replaces the whole exception list. Server actions keep this flow split into payload parsing, API calls and route revalidation helpers, so `availability-actions.ts` stays a small composition module.
 
 ## Weekly availability
 
@@ -53,11 +53,11 @@ The same endpoint accepts partial updates. The weekly form sends only `weeklyAva
 Instructor date exceptions are split into two business flows instead of one technical exception editor:
 
 - `Urlopy` creates full-day unavailable ranges from a date range `od-do` and stores them as `isAvailable=false` rows with `00:00-23:59` hours.
-- `Dodatkowa dostępność` creates a single-day extra work slot and stores it as an `isAvailable=true` row with the selected time range.
+- `Dodatkowe terminy` creates a single-day extra work slot and stores it as an `isAvailable=true` row with the selected time range.
 
-Both flows show a confirmation dialog before saving. The dialogs use the shared project `DatePicker` components instead of native date inputs. Their content is scrollable, so long lesson-conflict or overlap summaries stay usable on smaller screens. The vacation dialog summarizes the date range, calendar day count, how many selected days are part of the instructor's weekly schedule and lesson conflicts returned by backend preview. The extra availability dialog summarizes the date, time range and additional hours, and warns when the selected range overlaps the standard weekly schedule. It does not show lesson-conflict warnings, because adding available time cannot invalidate existing lessons and preview conflicts may come from unrelated already planned unavailability rows. If the overlap leaves corrected ranges, the dialog saves only those effective extra fragments after confirmation. A single selected range can therefore create several date exception rows when the standard weekly schedule splits the real extra availability into separate parts.
+Both flows show a confirmation dialog before saving. The dialogs use the shared project `DatePicker` components instead of native date inputs. Their content is scrollable, so long lesson-conflict or overlap summaries stay usable on smaller screens. The vacation dialog summarizes the date range, calendar day count, how many selected days are part of the instructor's weekly schedule and lesson conflicts returned by backend preview. The extra work-slot dialog summarizes the date, time range and additional hours, and warns when the selected range overlaps the standard weekly schedule. It does not show lesson-conflict warnings, because adding available time cannot invalidate existing lessons and preview conflicts may come from unrelated already planned unavailability rows. If the chosen day already has a vacation or another unavailable range, the UI blocks the flow before preview and opens a dialog that sends the user to `Urlopy` to remove that unavailable period first. If the overlap leaves corrected ranges, the dialog saves only those effective extra fragments after confirmation. A single selected range can therefore create several date exception rows when the standard weekly schedule splits the real extra availability into separate parts.
 
-Both views show already planned entries below the form. Vacation entries and extra availability entries are filtered separately in the UI. Adding a new entry sends only the new exception row or rows, and removing a planned row sends only that row UUID to the backend. Extra availability can send multiple rows from one confirmation when backend overlap suggestions contain several disjoint fragments. Preview still uses the full proposed exception list so the backend can calculate lesson conflicts and weekly-schedule overlaps before the user confirms.
+Both views show already planned entries below the form. Vacation entries and extra availability entries are filtered separately in the UI. Adjacent full-day vacation rows with the same note are grouped visually into one date range, and deleting that grouped range sends all row UUIDs to the backend. Adding a new entry sends only the new exception row or rows. Extra availability can send multiple rows from one confirmation when backend overlap suggestions contain several disjoint fragments. Preview still uses the full proposed exception list so the backend can calculate lesson conflicts and weekly-schedule overlaps before the user confirms.
 
 ## School-wide date exceptions
 

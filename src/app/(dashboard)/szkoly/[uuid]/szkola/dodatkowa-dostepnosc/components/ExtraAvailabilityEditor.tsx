@@ -8,6 +8,7 @@ import {
     useState,
 } from 'react';
 import type { FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { AlertTriangle, CalendarPlus, Save } from 'lucide-react';
@@ -36,6 +37,7 @@ import type {
     AvailabilityDateException,
 } from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
+import { schoolRoutes } from '@/lib/routes';
 import type { TimeRange } from '@/lib/time';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
 import type { FormState } from '@/types/formState';
@@ -62,6 +64,13 @@ type AvailabilityPreviewAction = (
 
 type ExtraAvailabilityOverlapPreview =
     AvailabilityChangePreview['extraAvailabilityOverlaps'][number];
+
+interface ExtraAvailabilityVacationConflict {
+    date: string;
+    from: string;
+    to: string;
+    vacations: EditableAvailabilityDateException[];
+}
 
 interface ExtraAvailabilityConfirmation {
     date: string;
@@ -92,6 +101,10 @@ const formatHours = (hours: number) =>
         minimumFractionDigits: Number.isInteger(hours) ? 0 : 1,
     }).format(hours);
 
+const rangesOverlap = (first: TimeRange, second: TimeRange) =>
+    timeToMinutes(first.from) < timeToMinutes(second.to) &&
+    timeToMinutes(second.from) < timeToMinutes(first.to);
+
 export const ExtraAvailabilityEditor = ({
     schoolUuid,
     exceptions,
@@ -116,6 +129,8 @@ export const ExtraAvailabilityEditor = ({
     const [pendingCreateExceptions, setPendingCreateExceptions] = useState<
         EditableAvailabilityDateException[] | null
     >(null);
+    const [vacationConflict, setVacationConflict] =
+        useState<ExtraAvailabilityVacationConflict | null>(null);
 
     const normalizedExceptions = useMemo(
         () => normalizeEditableDateExceptions(exceptions),
@@ -141,6 +156,7 @@ export const ExtraAvailabilityEditor = ({
             setError(null);
             setConfirmation(null);
             setPendingCreateExceptions(null);
+            setVacationConflict(null);
             router.refresh();
         },
     });
@@ -150,7 +166,7 @@ export const ExtraAvailabilityEditor = ({
         setError(null);
 
         if (!date) {
-            setError('Wybierz dzień dodatkowej dostępności.');
+            setError('Wybierz dzień dodatkowego terminu.');
             return;
         }
 
@@ -161,6 +177,23 @@ export const ExtraAvailabilityEditor = ({
 
         if (timeToMinutes(from) >= timeToMinutes(to)) {
             setError('Godzina końca musi być późniejsza niż godzina początku.');
+            return;
+        }
+
+        const unavailableOverlaps = normalizedExceptions.filter(
+            (exception) =>
+                !exception.isAvailable &&
+                exception.date === date &&
+                rangesOverlap(exception, { from, to }),
+        );
+
+        if (unavailableOverlaps.length > 0) {
+            setVacationConflict({
+                date,
+                from,
+                to,
+                vacations: unavailableOverlaps,
+            });
             return;
         }
 
@@ -252,11 +285,11 @@ export const ExtraAvailabilityEditor = ({
         <div className="space-y-4">
             <Card>
                 <CardHeader>
-                    <CardTitle>Dodaj dodatkową dostępność</CardTitle>
+                    <CardTitle>Dodaj dodatkowy termin</CardTitle>
                     <p className="text-muted-foreground text-sm">
                         Użyj tego formularza tylko dla jednorazowego terminu
-                        poza standardowym grafikiem. Dla zwykłego tygodniowego
-                        planu pracy użyj zakładki Mój grafik.
+                        pracy poza standardowym grafikiem. Dla urlopów i innych
+                        niedostępności użyj zakładki Urlopy.
                     </p>
                 </CardHeader>
                 <CardContent>
@@ -283,7 +316,10 @@ export const ExtraAvailabilityEditor = ({
                                     id="extra-availability-date"
                                     mode="single"
                                     value={date}
-                                    onValueChange={setDate}
+                                    onValueChange={(nextDate) => {
+                                        setDate(nextDate);
+                                        setVacationConflict(null);
+                                    }}
                                     placeholder="Wybierz dzień"
                                     required
                                 />
@@ -295,9 +331,10 @@ export const ExtraAvailabilityEditor = ({
                                 <TimeInput
                                     id="extra-availability-from"
                                     value={from}
-                                    onChange={(event) =>
-                                        setFrom(event.target.value)
-                                    }
+                                    onChange={(event) => {
+                                        setFrom(event.target.value);
+                                        setVacationConflict(null);
+                                    }}
                                     required
                                 />
                             </div>
@@ -308,9 +345,10 @@ export const ExtraAvailabilityEditor = ({
                                 <TimeInput
                                     id="extra-availability-to"
                                     value={to}
-                                    onChange={(event) =>
-                                        setTo(event.target.value)
-                                    }
+                                    onChange={(event) => {
+                                        setTo(event.target.value);
+                                        setVacationConflict(null);
+                                    }}
                                     required
                                 />
                             </div>
@@ -356,13 +394,109 @@ export const ExtraAvailabilityEditor = ({
             </Card>
 
             <PlannedDateExceptionsList
-                title="Zaplanowane dodatkowe dostępności"
+                title="Zaplanowane dodatkowe terminy"
                 emptyMessage="Nie ma jeszcze zaplanowanych dodatkowych terminów pracy."
                 exceptions={plannedExtraAvailability}
-                badgeLabel="Dodatkowa dostępność"
+                badgeLabel="Dodatkowy termin"
                 schoolUuid={schoolUuid}
                 deleteAction={deleteAction}
             />
+
+            <AlertDialog
+                open={vacationConflict !== null}
+                onOpenChange={(open) => {
+                    if (open) return;
+                    setVacationConflict(null);
+                }}
+            >
+                <AlertDialogContent className="sm:max-w-2xl">
+                    <AlertDialogHeader className="justify-items-stretch text-left">
+                        <AlertDialogTitle>Najpierw usuń urlop</AlertDialogTitle>
+                        <AlertDialogDescription asChild>
+                            <div className="w-full space-y-4 text-left text-sm">
+                                {vacationConflict && (
+                                    <>
+                                        <div className="w-full rounded-xl border p-4">
+                                            <p className="font-bold">
+                                                {formatDate(
+                                                    vacationConflict.date,
+                                                    { long: true },
+                                                )}
+                                            </p>
+                                            <p className="text-muted-foreground mt-1">
+                                                Wybrany zakres:{' '}
+                                                {vacationConflict.from} -{' '}
+                                                {vacationConflict.to}
+                                            </p>
+                                        </div>
+
+                                        <div className="bg-destructive/10 text-destructive w-full space-y-3 rounded-xl p-4">
+                                            <div className="flex gap-3">
+                                                <AlertTriangle
+                                                    className="mt-0.5 size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                <div className="space-y-1">
+                                                    <p className="font-bold">
+                                                        Ten termin wypada w
+                                                        czasie zaplanowanego
+                                                        urlopu.
+                                                    </p>
+                                                    <p>
+                                                        Usuń najpierw urlop albo
+                                                        niedostępność z tego
+                                                        dnia, a potem dodaj
+                                                        dodatkowy termin pracy.
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                {vacationConflict.vacations.map(
+                                                    (vacation) => (
+                                                        <div
+                                                            key={`${vacation.date}-${vacation.from}-${vacation.to}-${vacation.note}`}
+                                                            className="bg-background/80 w-full rounded-lg p-3"
+                                                        >
+                                                            <p className="font-bold">
+                                                                {formatDate(
+                                                                    vacation.date,
+                                                                    {
+                                                                        long: true,
+                                                                    },
+                                                                )}
+                                                            </p>
+                                                            <p className="text-xs">
+                                                                {vacation.from} -{' '}
+                                                                {vacation.to}
+                                                                {vacation.note
+                                                                    ? ` · ${vacation.note}`
+                                                                    : ''}
+                                                            </p>
+                                                        </div>
+                                                    ),
+                                                )}
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Wróć</AlertDialogCancel>
+                        <Button asChild size="sm">
+                            <Link
+                                href={schoolRoutes.vacations.format({
+                                    schoolUuid,
+                                })}
+                            >
+                                Przejdź do urlopów
+                            </Link>
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             <AlertDialog
                 open={confirmation !== null}
@@ -373,15 +507,15 @@ export const ExtraAvailabilityEditor = ({
                 }}
             >
                 <AlertDialogContent className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-2xl">
-                    <AlertDialogHeader className="min-h-0">
+                    <AlertDialogHeader className="min-h-0 justify-items-stretch text-left">
                         <AlertDialogTitle>
-                            Potwierdzić dodatkową dostępność?
+                            Potwierdzić dodatkowy termin?
                         </AlertDialogTitle>
                         <AlertDialogDescription asChild>
-                            <div className="max-h-[calc(100vh-12rem)] space-y-4 overflow-y-auto pr-1 text-left text-sm">
+                            <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                                 {confirmation && (
                                     <>
-                                        <div className="rounded-xl border p-4">
+                                        <div className="w-full rounded-xl border p-4">
                                             <p className="font-bold">
                                                 {formatDate(confirmation.date, {
                                                     long: true,
@@ -438,7 +572,7 @@ export const ExtraAvailabilityEditor = ({
                                         </div>
 
                                         {confirmation.overlapPreview && (
-                                            <div className="bg-destructive/10 text-destructive space-y-3 rounded-xl p-4">
+                                            <div className="bg-destructive/10 text-destructive w-full space-y-3 rounded-xl p-4">
                                                 <div className="flex gap-3">
                                                     <AlertTriangle
                                                         className="mt-0.5 size-4 shrink-0"
@@ -446,10 +580,9 @@ export const ExtraAvailabilityEditor = ({
                                                     />
                                                     <div className="space-y-1">
                                                         <p className="font-bold">
-                                                            Backend wykrył, że
-                                                            ten zakres nachodzi
-                                                            na standardowy
-                                                            grafik.
+                                                            Wybrany zakres
+                                                            nachodzi na
+                                                            standardowy grafik.
                                                         </p>
                                                         <p>
                                                             Po pominięciu

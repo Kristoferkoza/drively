@@ -24,7 +24,7 @@ interface AvailabilityDateExceptionCreateInput {
 
 interface AvailabilityDateExceptionDeleteInput {
     schoolUuid: string;
-    exceptionUuid: string;
+    exceptionUuids: string[];
 }
 
 interface AvailabilityDateExceptionPayload {
@@ -235,7 +235,11 @@ export const getDeleteDateExceptionInput = (
     formData: FormData,
 ): ValidationResult<AvailabilityDateExceptionDeleteInput> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
-    const exceptionUuid = getStringValue(formData, 'exceptionUuid');
+    const exceptionUuids = formData
+        .getAll('exceptionUuids')
+        .filter((value): value is string => typeof value === 'string')
+        .map((value) => value.trim())
+        .filter(Boolean);
 
     if (!schoolUuid) {
         return {
@@ -244,7 +248,7 @@ export const getDeleteDateExceptionInput = (
         };
     }
 
-    if (!exceptionUuid) {
+    if (exceptionUuids.length === 0) {
         return {
             success: false,
             message: 'Brakuje identyfikatora wyjątku dostępności.',
@@ -253,6 +257,6 @@ export const getDeleteDateExceptionInput = (
 
     return {
         success: true,
-        data: { schoolUuid, exceptionUuid },
+        data: { schoolUuid, exceptionUuids },
     };
 };

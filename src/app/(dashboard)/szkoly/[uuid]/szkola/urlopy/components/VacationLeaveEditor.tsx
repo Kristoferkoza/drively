@@ -50,7 +50,7 @@ import {
     getWorkingDatesInRange,
     mergeDateExceptions,
     normalizeEditableDateExceptions,
-    toPlannedDateExceptionSummary,
+    toGroupedVacationDateExceptionSummary,
 } from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
 
 type AvailabilityPreviewAction = (
@@ -112,7 +112,7 @@ export const VacationLeaveEditor = ({
     );
     const plannedVacations = useMemo(
         () =>
-            toPlannedDateExceptionSummary(
+            toGroupedVacationDateExceptionSummary(
                 normalizedExceptions.filter(
                     (exception) => !exception.isAvailable,
                 ),
@@ -203,8 +203,8 @@ export const VacationLeaveEditor = ({
                 <CardHeader>
                     <CardTitle>Dodaj urlop</CardTitle>
                     <p className="text-muted-foreground text-sm">
-                        Wybierz zakres dni. Każdy dzień w zakresie zostanie
-                        zapisany jako całodniowa niedostępność instruktora.
+                        Wybierz zakres dni. Na liście urlopy z kolejnych dni
+                        będą pokazane jako jeden zakres.
                     </p>
                 </CardHeader>
                 <CardContent>
@@ -291,13 +291,13 @@ export const VacationLeaveEditor = ({
                 }}
             >
                 <AlertDialogContent className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-2xl">
-                    <AlertDialogHeader className="min-h-0">
+                    <AlertDialogHeader className="min-h-0 justify-items-stretch text-left">
                         <AlertDialogTitle>Potwierdzić urlop?</AlertDialogTitle>
                         <AlertDialogDescription asChild>
-                            <div className="max-h-[calc(100vh-12rem)] space-y-4 overflow-y-auto pr-1 text-left text-sm">
+                            <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                                 {confirmation && (
                                     <>
-                                        <div className="rounded-xl border p-4">
+                                        <div className="w-full rounded-xl border p-4">
                                             <p className="font-bold">
                                                 {confirmation.rangeLabel}
                                             </p>
@@ -316,7 +316,7 @@ export const VacationLeaveEditor = ({
 
                                         {confirmation.skippedWorkingDates
                                             .length > 0 && (
-                                            <div className="rounded-xl border p-4">
+                                            <div className="w-full rounded-xl border p-4">
                                                 <p className="mb-2 font-bold">
                                                     Dni robocze w wybranym
                                                     zakresie
@@ -340,7 +340,7 @@ export const VacationLeaveEditor = ({
 
                                         {confirmation.preview
                                             .hasLessonConflicts ? (
-                                            <div className="bg-destructive/10 text-destructive space-y-3 rounded-xl p-4">
+                                            <div className="bg-destructive/10 text-destructive w-full space-y-3 rounded-xl p-4">
                                                 <div className="flex gap-3">
                                                     <AlertTriangle
                                                         className="mt-0.5 size-4 shrink-0"
@@ -348,13 +348,14 @@ export const VacationLeaveEditor = ({
                                                     />
                                                     <div className="space-y-1">
                                                         <p className="font-bold">
-                                                            Backend znalazł{' '}
+                                                            W wybranym urlopie
+                                                            są zaplanowane
+                                                            lekcje:{' '}
                                                             {
                                                                 confirmation
                                                                     .preview
                                                                     .conflictingLessonsCount
-                                                            }{' '}
-                                                            kolidujących lekcji.
+                                                            }.
                                                         </p>
                                                         <p>
                                                             Przed urlopem trzeba
@@ -388,10 +389,9 @@ export const VacationLeaveEditor = ({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="text-muted-foreground rounded-xl border p-4">
-                                                Backend nie znalazł przyszłych
-                                                lekcji kolidujących z tym
-                                                urlopem.
+                                            <div className="text-muted-foreground w-full rounded-xl border p-4">
+                                                Nie znaleziono przyszłych lekcji
+                                                kolidujących z tym urlopem.
                                             </div>
                                         )}
                                     </>

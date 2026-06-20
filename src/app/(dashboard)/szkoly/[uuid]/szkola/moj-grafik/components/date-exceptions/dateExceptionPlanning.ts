@@ -25,10 +25,13 @@ const dayOfWeekByJsDay: Record<number, DayOfWeek> = {
 
 export interface PlannedDateExceptionSummary {
     uuid?: string;
+    uuids: string[];
     date: string;
+    dateTo?: string;
     from: string;
     to: string;
     note: string;
+    daysCount: number;
 }
 
 export interface ExtraAvailabilityOverlapSummary {
@@ -160,7 +163,7 @@ export const buildExtraAvailabilityDateException = ({
     from,
     to,
     isAvailable: true,
-    note: note.trim() || 'Dodatkowa dostępność',
+    note: note.trim() || 'Dodatkowy termin',
 });
 
 export const buildExtraAvailabilityDateExceptions = ({
@@ -237,11 +240,57 @@ export const toPlannedDateExceptionSummary = (
 ): PlannedDateExceptionSummary[] =>
     exceptions.map(({ uuid, date, from, to, note }) => ({
         ...(uuid ? { uuid } : {}),
+        uuids: uuid ? [uuid] : [],
         date,
         from,
         to,
         note,
+        daysCount: 1,
     }));
+
+const isAllDayUnavailableException = (
+    exception: EditableAvailabilityDateException,
+) =>
+    !exception.isAvailable &&
+    exception.from === '00:00' &&
+    exception.to === '23:59';
+
+const getNextIsoDate = (date: string): string | null => {
+    const parsedDate = parseIsoDate(date);
+    if (!parsedDate) return null;
+
+    return formatIsoDate(addDays(parsedDate, 1));
+};
+
+export const toGroupedVacationDateExceptionSummary = (
+    exceptions: EditableAvailabilityDateException[],
+): PlannedDateExceptionSummary[] => {
+    const grouped: PlannedDateExceptionSummary[] = [];
+
+    for (const exception of sortDateExceptions(exceptions)) {
+        const [summary] = toPlannedDateExceptionSummary([exception]);
+        const lastSummary = grouped.at(-1);
+        const lastDate = lastSummary?.dateTo ?? lastSummary?.date;
+        const canMerge =
+            lastSummary &&
+            isAllDayUnavailableException(exception) &&
+            lastSummary.from === exception.from &&
+            lastSummary.to === exception.to &&
+            lastSummary.note === exception.note &&
+            (lastDate ? getNextIsoDate(lastDate) === exception.date : false);
+
+        if (!canMerge) {
+            grouped.push(summary);
+            continue;
+        }
+
+        lastSummary.dateTo = exception.date;
+        lastSummary.daysCount += 1;
+        lastSummary.uuids.push(...summary.uuids);
+    }
+
+    return grouped;
+};
 
 export const getHoursBetween = (from: string, to: string) =>
     Math.max(0, timeToMinutes(to) - timeToMinutes(from)) / MINUTES_IN_HOUR;
