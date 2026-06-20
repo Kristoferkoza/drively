@@ -53,9 +53,11 @@ class SchoolStaffJoinRequestStatus(models.TextChoices):
 
 
 class DrivingLessonStatus(models.TextChoices):
+    PROPOSED = "PROPOSED", "Oczekuje na potwierdzenie"
     SCHEDULED = "SCHEDULED", "Zaplanowana"
     COMPLETED = "COMPLETED", "Zakończona"
     CANCELLED = "CANCELLED", "Odwołana"
+    EXPIRED = "EXPIRED", "Wygasła"
     NO_SHOW = "NO_SHOW", "Nieobecność"
 
 

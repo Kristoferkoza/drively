@@ -1,5 +1,7 @@
+from datetime import timedelta
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -9,6 +11,7 @@ from apps.licensing.models import LicenseCategory
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
+    UserNotificationType,
 )
 from apps.users.services.notifications import create_user_notification
 
@@ -25,7 +28,26 @@ from ..models import (
     SchoolVehicleStatus,
 )
 from ..permissions import has_school_permission
+from ..presenters.users import get_user_display_name
 from .availability import is_lesson_within_availability
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+
+LESSON_PROPOSAL_CONFIRMATION_WINDOW = timedelta(hours=24)
+
+
+def get_lesson_confirmation_deadline(lesson):
+    return lesson.starts_at - LESSON_PROPOSAL_CONFIRMATION_WINDOW
+
+
+def get_student_response_lesson_statuses():
+    return ACTIVE_LESSON_PROPOSAL_STATUSES
+
+
+def validate_lesson_proposal_start(starts_at):
+    if starts_at <= timezone.now() + LESSON_PROPOSAL_CONFIRMATION_WINDOW:
+        raise ValidationError(
+            "Propozycja jazdy musi zaczynać się później niż 24 godziny od teraz."
+        )
 
 
 def can_complete_driving_lesson(membership, lesson):
@@ -61,8 +83,71 @@ def update_enrollment_next_lesson(enrollment):
     enrollment.save(update_fields=["next_lesson_at", "updated_at"])
 
 
+@transaction.atomic
+def expire_unconfirmed_lesson_proposals(*, now=None):
+    now = now or timezone.now()
+    cutoff = now + LESSON_PROPOSAL_CONFIRMATION_WINDOW
+    lessons = list(
+        DrivingLesson.objects.select_for_update(of=("self",))
+        .select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "driving_hour_balance",
+            "driving_hour_balance__user",
+            "instructor",
+            "instructor__user",
+            "school",
+        )
+        .filter(
+            status=DrivingLessonStatus.PROPOSED,
+            starts_at__lte=cutoff,
+        )
+        .order_by("starts_at", "id")
+    )
+
+    for lesson in lessons:
+        lesson.status = DrivingLessonStatus.EXPIRED
+        lesson.cancellation_reason = (
+            "Propozycja wygasła, bo nie została potwierdzona przez kursanta "
+            "do 24 godzin przed startem."
+        )
+        lesson.cancelled_at = now
+        lesson.save(
+            update_fields=[
+                "status",
+                "cancellation_reason",
+                "cancelled_at",
+                "updated_at",
+            ]
+        )
+        create_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_PROPOSAL_EXPIRED,
+            "Propozycja jazdy wygasła",
+            (
+                f"Propozycja jazdy w {lesson.school.name} na "
+                f"{build_lesson_time_label(lesson)} wygasła, bo nie została "
+                "potwierdzona na czas."
+            ),
+        )
+        create_staff_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_PROPOSAL_EXPIRED,
+            "Propozycja jazdy wygasła",
+            (
+                f"Kursant nie potwierdził propozycji jazdy na "
+                f"{build_lesson_time_label(lesson)}."
+            ),
+        )
+
+    return lessons
+
+
 def get_scheduled_driving_hour_units(balance, *, excluded_lesson=None):
-    queryset = balance.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+    queryset = balance.driving_lessons.filter(
+        status__in=ACTIVE_LESSON_PROPOSAL_STATUSES
+    )
     if excluded_lesson is not None and excluded_lesson.pk:
         queryset = queryset.exclude(pk=excluded_lesson.pk)
     return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
@@ -80,7 +165,9 @@ def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
 
 
 def get_scheduled_course_practice_units(enrollment, *, excluded_lesson=None):
-    queryset = enrollment.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+    queryset = enrollment.driving_lessons.filter(
+        status__in=ACTIVE_LESSON_PROPOSAL_STATUSES
+    )
     if excluded_lesson is not None and excluded_lesson.pk:
         queryset = queryset.exclude(pk=excluded_lesson.pk)
     return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
@@ -199,7 +286,7 @@ def get_lesson_conflict_errors(
 ):
     queryset = DrivingLesson.objects.filter(
         school=school,
-        status=DrivingLessonStatus.SCHEDULED,
+        status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
         starts_at__lt=ends_at,
         ends_at__gt=starts_at,
     )
@@ -498,6 +585,75 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         "start_location": start_location,
         "start_location_note": start_location_note,
     }
+
+
+def respond_to_lesson_proposal(lesson, *, accepted, responded_by):
+    if lesson.status != DrivingLessonStatus.PROPOSED:
+        raise ValidationError("Ta propozycja jazdy nie oczekuje już na decyzję.")
+
+    now = timezone.now()
+    if get_lesson_confirmation_deadline(lesson) <= now:
+        raise ValidationError(
+            "Ta propozycja jazdy wygasła, bo nie została potwierdzona na czas."
+        )
+
+    if accepted:
+        lesson.status = DrivingLessonStatus.SCHEDULED
+        lesson.save(update_fields=["status", "updated_at"])
+        update_enrollment_next_lesson(lesson.enrollment)
+        create_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_CONFIRMED,
+            "Potwierdzono jazdę",
+            (
+                f"Potwierdzono Twoją jazdę w {lesson.school.name} "
+                f"na {build_lesson_time_label(lesson)}."
+            ),
+        )
+        create_staff_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_CONFIRMED,
+            "Kursant potwierdził jazdę",
+            (
+                f"{get_user_display_name(responded_by)} potwierdził jazdę "
+                f"na {build_lesson_time_label(lesson)}."
+            ),
+        )
+        return lesson
+
+    lesson.status = DrivingLessonStatus.CANCELLED
+    lesson.cancellation_reason = "Kursant odrzucił zaproponowany termin."
+    lesson.cancelled_by = responded_by
+    lesson.cancelled_at = now
+    lesson.save(
+        update_fields=[
+            "status",
+            "cancellation_reason",
+            "cancelled_by",
+            "cancelled_at",
+            "updated_at",
+        ]
+    )
+    update_enrollment_next_lesson(lesson.enrollment)
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.LESSON_CANCELLED,
+        "Odrzucono propozycję jazdy",
+        (
+            f"Odrzucono propozycję jazdy w {lesson.school.name} "
+            f"na {build_lesson_time_label(lesson)}."
+        ),
+    )
+    create_staff_lesson_notification(
+        lesson,
+        UserNotificationType.LESSON_CANCELLED,
+        "Kursant odrzucił propozycję jazdy",
+        (
+            f"{get_user_display_name(responded_by)} odrzucił propozycję jazdy "
+            f"na {build_lesson_time_label(lesson)}."
+        ),
+    )
+    return lesson
 
 
 def build_lesson_serializer_context(membership):

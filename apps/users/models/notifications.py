@@ -10,9 +10,14 @@ class UserNotificationType(models.TextChoices):
     """Supported categories for in-app notifications."""
 
     LESSON_REMINDER = "lesson_reminder", "Przypomnienie o jeździe"
+    LESSON_PROPOSED = "lesson_proposed", "Propozycja jazdy"
     LESSON_CONFIRMED = "lesson_confirmed", "Jazda potwierdzona"
     LESSON_RESCHEDULED = "lesson_rescheduled", "Zmiana terminu jazdy"
     LESSON_CANCELLED = "lesson_cancelled", "Jazda odwołana"
+    LESSON_PROPOSAL_EXPIRED = (
+        "lesson_proposal_expired",
+        "Propozycja jazdy wygasła",
+    )
     AVAILABILITY_REQUEST = "availability_request", "Prośba o dostępność"
     INSTRUCTOR_ASSIGNED = "instructor_assigned", "Instruktor przypisany"
     INSTRUCTOR_PROPOSAL = "instructor_proposal", "Propozycja instruktora"

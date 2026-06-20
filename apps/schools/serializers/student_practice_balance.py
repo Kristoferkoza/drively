@@ -44,7 +44,12 @@ def _sum_practice_units(queryset):
 
 def _build_additional_balance_payload(balance) -> dict:
     scheduled_units = _sum_practice_units(
-        balance.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+        balance.driving_lessons.filter(
+            status__in=(
+                DrivingLessonStatus.PROPOSED,
+                DrivingLessonStatus.SCHEDULED,
+            )
+        )
     )
     available_units = max(balance.available_units - scheduled_units, Decimal("0.00"))
     return {
@@ -62,7 +67,12 @@ def _build_additional_balance_payload(balance) -> dict:
 def build_school_student_practice_balance(enrollment) -> dict:
     lessons = enrollment.driving_lessons
     scheduled_units = _sum_practice_units(
-        lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+        lessons.filter(
+            status__in=(
+                DrivingLessonStatus.PROPOSED,
+                DrivingLessonStatus.SCHEDULED,
+            )
+        )
     )
     cancelled_units = _sum_practice_units(
         lessons.filter(status=DrivingLessonStatus.CANCELLED)

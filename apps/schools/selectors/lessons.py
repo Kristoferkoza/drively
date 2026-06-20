@@ -27,9 +27,11 @@ def get_driving_lesson_queryset():
 def get_lesson_status_filters(request):
     raw_statuses = request.query_params.getlist("status")
     status_aliases = {
+        "proposed": DrivingLessonStatus.PROPOSED,
         "scheduled": DrivingLessonStatus.SCHEDULED,
         "completed": DrivingLessonStatus.COMPLETED,
         "cancelled": DrivingLessonStatus.CANCELLED,
+        "expired": DrivingLessonStatus.EXPIRED,
         "no_show": DrivingLessonStatus.NO_SHOW,
         "no-show": DrivingLessonStatus.NO_SHOW,
     }
@@ -107,6 +109,7 @@ def apply_school_lesson_filters(queryset, request):
                 status__in=[
                     DrivingLessonStatus.COMPLETED,
                     DrivingLessonStatus.CANCELLED,
+                    DrivingLessonStatus.EXPIRED,
                     DrivingLessonStatus.NO_SHOW,
                 ]
             )

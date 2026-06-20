@@ -3,6 +3,7 @@ from datetime import timedelta
 from ..presenters.users import get_user_display_name
 from .common import (
     DrivingLesson,
+    DrivingLessonStatus,
     serializers,
     timezone,
 )
@@ -46,6 +47,10 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     canMarkNoShow = serializers.SerializerMethodField()
     canReschedule = serializers.SerializerMethodField()
     canCancel = serializers.SerializerMethodField()
+    requiresStudentConfirmation = serializers.SerializerMethodField()
+    confirmationDeadlineAt = serializers.SerializerMethodField()
+    canAcceptProposal = serializers.SerializerMethodField()
+    canDeclineProposal = serializers.SerializerMethodField()
 
     class Meta:
         model = DrivingLesson
@@ -85,6 +90,10 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "canMarkNoShow",
             "canReschedule",
             "canCancel",
+            "requiresStudentConfirmation",
+            "confirmationDeadlineAt",
+            "canAcceptProposal",
+            "canDeclineProposal",
         )
 
     def _local_start(self, lesson):
@@ -160,24 +169,64 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
         return ""
 
     def get_canComplete(self, lesson):
+        if lesson.status != DrivingLessonStatus.SCHEDULED:
+            return False
         can_complete = self.context.get("can_complete_lesson")
         if can_complete is None:
             return False
         return can_complete(lesson)
 
     def get_canMarkNoShow(self, lesson):
+        if lesson.status != DrivingLessonStatus.SCHEDULED:
+            return False
         can_mark_no_show = self.context.get("can_mark_no_show_lesson")
         if can_mark_no_show is None:
             return False
         return can_mark_no_show(lesson)
 
     def get_canReschedule(self, lesson):
+        if lesson.status not in (
+            DrivingLessonStatus.PROPOSED,
+            DrivingLessonStatus.SCHEDULED,
+        ):
+            return False
         can_manage = self.context.get("can_manage_lesson")
         return bool(can_manage and can_manage(lesson))
 
     def get_canCancel(self, lesson):
+        if lesson.status not in (
+            DrivingLessonStatus.PROPOSED,
+            DrivingLessonStatus.SCHEDULED,
+        ):
+            return False
         can_manage = self.context.get("can_manage_lesson")
         return bool(can_manage and can_manage(lesson))
+
+    def get_requiresStudentConfirmation(self, lesson):
+        return lesson.status == DrivingLessonStatus.PROPOSED
+
+    def get_confirmationDeadlineAt(self, lesson):
+        if lesson.status != DrivingLessonStatus.PROPOSED:
+            return None
+        return lesson.starts_at - timedelta(hours=24)
+
+    def _can_current_user_respond(self, lesson):
+        if lesson.status != DrivingLessonStatus.PROPOSED:
+            return False
+
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user is None or not getattr(user, "is_authenticated", False):
+            return False
+
+        student = lesson.get_student()
+        return bool(student and student.pk == user.pk)
+
+    def get_canAcceptProposal(self, lesson):
+        return self._can_current_user_respond(lesson)
+
+    def get_canDeclineProposal(self, lesson):
+        return self._can_current_user_respond(lesson)
 
 
 class SchoolDrivingLessonListResponseSerializer(serializers.Serializer):
@@ -209,6 +258,7 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
+    requiresStudentConfirmation = serializers.BooleanField(required=False, default=False)
 
     def validate(self, attrs):
         starts_at = attrs.get("startsAt")
@@ -249,6 +299,10 @@ class DrivingLessonNoShowSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
+
+
+class MyCourseLessonProposalResponseSerializer(serializers.Serializer):
+    accepted = serializers.BooleanField()
 
 
 class MyCourseLessonSlotQuerySerializer(serializers.Serializer):
@@ -327,7 +381,6 @@ class MyCourseLessonReservationSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
-
     def validate(self, attrs):
         if attrs["endsAt"] <= attrs["startsAt"]:
             raise serializers.ValidationError(

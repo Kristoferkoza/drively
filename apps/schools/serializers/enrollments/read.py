@@ -89,7 +89,10 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
                 )
                 .filter(
                     enrollment=enrollment,
-                    status=DrivingLessonStatus.SCHEDULED,
+                    status__in=(
+                        DrivingLessonStatus.PROPOSED,
+                        DrivingLessonStatus.SCHEDULED,
+                    ),
                     ends_at__gte=timezone.now(),
                 )
                 .order_by("starts_at", "id")

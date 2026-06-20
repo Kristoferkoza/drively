@@ -193,15 +193,19 @@ def _append_lesson_events(events, enrollment):
         ).order_by("-starts_at", "-id")
 
     status_to_type = {
+        DrivingLessonStatus.PROPOSED: "LESSON_PROPOSED",
         DrivingLessonStatus.SCHEDULED: "LESSON_SCHEDULED",
         DrivingLessonStatus.COMPLETED: "LESSON_COMPLETED",
         DrivingLessonStatus.CANCELLED: "LESSON_CANCELLED",
+        DrivingLessonStatus.EXPIRED: "LESSON_EXPIRED",
         DrivingLessonStatus.NO_SHOW: "LESSON_NO_SHOW",
     }
     status_to_title = {
+        DrivingLessonStatus.PROPOSED: "Propozycja lekcji",
         DrivingLessonStatus.SCHEDULED: "Lekcja zaplanowana",
         DrivingLessonStatus.COMPLETED: "Lekcja odbyta",
         DrivingLessonStatus.CANCELLED: "Lekcja odwołana",
+        DrivingLessonStatus.EXPIRED: "Propozycja lekcji wygasła",
         DrivingLessonStatus.NO_SHOW: "Nieobecność na lekcji",
     }
 
@@ -217,7 +221,10 @@ def _append_lesson_events(events, enrollment):
             actor_name = _get_actor_name(lesson.completed_by)
             if lesson.completion_note:
                 description = f"{description} · {lesson.completion_note}"
-        elif lesson.status == DrivingLessonStatus.CANCELLED:
+        elif lesson.status in (
+            DrivingLessonStatus.CANCELLED,
+            DrivingLessonStatus.EXPIRED,
+        ):
             actor_name = _get_actor_name(lesson.cancelled_by)
             occurred_at = lesson.cancelled_at or lesson.updated_at
             if lesson.cancellation_reason:

@@ -2,14 +2,10 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from ..models import DrivingLesson, InstructorAvailabilitySlot
 from ..presenters.dates import format_availability_time
 from ..presenters.users import get_user_display_name
-
-from ..models import (
-    DrivingLesson,
-    DrivingLessonStatus,
-    InstructorAvailabilitySlot,
-)
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
 
 def normalize_local_time(value):
@@ -214,7 +210,7 @@ def get_availability_conflicting_lessons(
 ):
     lessons = DrivingLesson.objects.filter(
         school=school,
-        status=DrivingLessonStatus.SCHEDULED,
+        status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
         starts_at__gt=timezone.now(),
     ).select_related(
         "driving_hour_balance",

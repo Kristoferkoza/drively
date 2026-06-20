@@ -18,7 +18,10 @@ def get_user_course_enrollments(user):
     upcoming_lessons = (
         get_driving_lesson_queryset()
         .filter(
-            status=DrivingLessonStatus.SCHEDULED,
+            status__in=(
+                DrivingLessonStatus.PROPOSED,
+                DrivingLessonStatus.SCHEDULED,
+            ),
             ends_at__gte=timezone.now(),
         )
         .order_by("starts_at", "id")

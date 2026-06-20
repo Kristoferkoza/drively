@@ -17,6 +17,7 @@ from ..services.instructor_proposals import (
     expire_user_instructor_assignment_proposals,
     respond_to_instructor_assignment_proposal,
 )
+from ..services.lessons import expire_unconfirmed_lesson_proposals
 from ..services.readiness import build_readiness_payload
 
 
@@ -26,6 +27,7 @@ class MyCourseEnrollmentListView(generics.ListAPIView):
 
     def get_queryset(self):
         expire_user_instructor_assignment_proposals(self.request.user)
+        expire_unconfirmed_lesson_proposals()
         return get_user_course_enrollments(self.request.user)
 
 
@@ -37,6 +39,7 @@ class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         expire_user_instructor_assignment_proposals(self.request.user)
+        expire_unconfirmed_lesson_proposals()
         return get_user_course_enrollments(self.request.user)
 
 

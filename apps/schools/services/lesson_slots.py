@@ -5,11 +5,11 @@ from django.utils import timezone
 
 from ..models import (
     DrivingLesson,
-    DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
 DAY_END_MINUTES = 24 * 60 - 1
 
@@ -107,7 +107,7 @@ def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
         DrivingLesson.objects.filter(
             school=school,
             instructor=instructor,
-            status=DrivingLessonStatus.SCHEDULED,
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             starts_at__lt=period_end,
             ends_at__gt=period_start,
         ).order_by("starts_at", "id")
@@ -125,7 +125,7 @@ def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
             Q(enrollment__user=student_user)
             | Q(driving_hour_balance__user=student_user),
             school=school,
-            status=DrivingLessonStatus.SCHEDULED,
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             starts_at__lt=period_end,
             ends_at__gt=period_start,
         ).order_by("starts_at", "id")
@@ -155,7 +155,7 @@ def _get_scheduled_lessons_for_vehicles(school, vehicles, date_from, date_to):
         DrivingLesson.objects.filter(
             school=school,
             vehicle__in=vehicles,
-            status=DrivingLessonStatus.SCHEDULED,
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             starts_at__lt=period_end,
             ends_at__gt=period_start,
         )
@@ -212,7 +212,7 @@ def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
         DrivingLesson.objects.filter(
             school=school,
             vehicle=vehicle,
-            status=DrivingLessonStatus.SCHEDULED,
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             starts_at__lt=period_end,
             ends_at__gt=period_start,
         ).order_by("starts_at", "id")

@@ -14,6 +14,7 @@ from ..api.exams import MyCourseExamDetailView, MyCourseExamListCreateView
 from ..api.join_requests import SchoolStaffJoinRequestCreateView
 from ..api.lessons import (
     MyCourseLessonAvailableSlotListView,
+    MyCourseLessonProposalResponseView,
     MyCourseLessonReservationView,
     MyUpcomingDrivingLessonListView,
 )
@@ -62,6 +63,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/lessons/",
         MyCourseLessonReservationView.as_view(),
         name="my-course-lesson-reservation",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/lessons/<uuid:lesson_uuid>/response/",
+        MyCourseLessonProposalResponseView.as_view(),
+        name="my-course-lesson-proposal-response",
     ),
     path(
         "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",

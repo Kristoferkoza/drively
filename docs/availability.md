@@ -147,11 +147,11 @@ Endpointy `preview` zwracają między innymi:
 }
 ```
 
-`conflictingLessons` pozwala pokazać instruktorowi, które zajęcia trzeba przełożyć albo odwołać przed urlopem lub przed usunięciem dodatkowej dostępności. Frontend może symulować usunięcie wpisu przez wysłanie do preview listy `dateExceptions` bez usuwanych UUID-ów, a właściwy `DELETE` wykonać dopiero po bezkonfliktowym potwierdzeniu. `extraAvailabilityOverlaps` pozwala frontendowi zapytać, czy użytkownik miał na myśli tylko część dodatkowego terminu poza standardowym grafikiem.
+`conflictingLessons` pozwala pokazać instruktorowi, które zajęcia trzeba przełożyć albo odwołać przed urlopem lub przed usunięciem dodatkowej dostępności. Aktywne propozycje lekcji są traktowane jak konflikty, bo rezerwują instruktora, kursanta, pojazd i saldo praktyki do czasu akceptacji, odrzucenia albo wygaśnięcia. Frontend może symulować usunięcie wpisu przez wysłanie do preview listy `dateExceptions` bez usuwanych UUID-ów, a właściwy `DELETE` wykonać dopiero po bezkonfliktowym potwierdzeniu. `extraAvailabilityOverlaps` pozwala frontendowi zapytać, czy użytkownik miał na myśli tylko część dodatkowego terminu poza standardowym grafikiem.
 
 ## Walidacja zapisu dostępności
 
-Przed zapisem backend symuluje nową dostępność i sprawdza przyszłe zaplanowane lekcje, na które dana zmiana realnie może wpłynąć. Zapis zostanie odrzucony z polem `conflicts`, jeżeli nowy grafik, urlop instruktora albo zamknięcie szkoły spowodowałyby, że istniejąca lekcja wypadnie poza dostępność szkoły lub instruktora. Najpierw trzeba przełożyć albo odwołać kolidujące lekcje.
+Przed zapisem backend symuluje nową dostępność i sprawdza przyszłe zaplanowane lekcje oraz aktywne propozycje lekcji, na które dana zmiana realnie może wpłynąć. Zapis zostanie odrzucony z polem `conflicts`, jeżeli nowy grafik, urlop instruktora albo zamknięcie szkoły spowodowałyby, że istniejąca lekcja wypadnie poza dostępność szkoły lub instruktora. Najpierw trzeba przełożyć albo odwołać kolidujące lekcje.
 
 Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana dostępności, więc walidacja obejmuje wszystkie przyszłe lekcje danej szkoły albo instruktora. Zmiana wyjątków dat jest węższa: dodanie niedostępności sprawdza tylko lekcje nachodzące na dodawany zakres, a usunięcie dodatkowej dostępności sprawdza tylko lekcje nachodzące na usuwany zakres. Dodanie dodatkowej dostępności i usunięcie niedostępności nie mogą unieważnić zaplanowanych lekcji, więc nie blokują zapisu przez niepowiązane konflikty z innych dni.
 
@@ -161,7 +161,7 @@ Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy
 
 `GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/`
 
-Endpoint zwraca dni i wolne sloty lekcji dla wskazanego instruktora. Korzysta jednocześnie z dostępności szkoły, dostępności instruktora, urlopów/niedostępności, dodatkowych terminów oraz już zaplanowanych lekcji instruktora. Jeśli frontend przekaże `vehicleUuid`, endpoint odfiltruje też terminy, w których wybrany pojazd ma już zaplanowaną lekcję. Jeśli przekaże `enrollmentUuid` albo `drivingHourBalanceUuid`, endpoint odfiltruje również terminy, w których ten sam kursant ma już inną zaplanowaną jazdę. Jest to fundament pod wybieranie terminu w formularzu planowania i przekładania lekcji.
+Endpoint zwraca dni i wolne sloty lekcji dla wskazanego instruktora. Korzysta jednocześnie z dostępności szkoły, dostępności instruktora, urlopów/niedostępności, dodatkowych terminów oraz zaplanowanych lekcji i aktywnych propozycji instruktora. Jeśli frontend przekaże `vehicleUuid`, endpoint odfiltruje też terminy, w których wybrany pojazd ma zaplanowaną lekcję albo aktywną propozycję. Jeśli przekaże `enrollmentUuid` albo `drivingHourBalanceUuid`, endpoint odfiltruje również terminy, w których ten sam kursant ma inną zaplanowaną jazdę albo propozycję oczekującą na decyzję. Jest to fundament pod wybieranie terminu w formularzu planowania i przekładania lekcji.
 
 Parametry query:
 
@@ -203,7 +203,7 @@ Przykładowa odpowiedź:
 }
 ```
 
-Instruktor bez `canManageLessons` może pobrać tylko własne sloty. Osoba z `canManageLessons` może pobierać sloty dowolnego aktywnego instruktora w szkole. `vehicleUuid` jest opcjonalne: bez niego endpoint pokazuje wolne terminy instruktora, a z nim dodatkowo usuwa sloty zajęte przez wybrany aktywny pojazd. `enrollmentUuid` i `drivingHourBalanceUuid` również są opcjonalne. Gdy jedno z tych pól jest przekazane, endpoint ustala kursanta z wybranego źródła lekcji i usuwa sloty zajęte przez jego inne zaplanowane jazdy. Finalna walidacja zapisu lekcji nadal pozostaje obowiązkowa, bo formularz może zmienić dane między pobraniem slotów a zapisem.
+Instruktor bez `canManageLessons` może pobrać tylko własne sloty. Osoba z `canManageLessons` może pobierać sloty dowolnego aktywnego instruktora w szkole. `vehicleUuid` jest opcjonalne: bez niego endpoint pokazuje wolne terminy instruktora, a z nim dodatkowo usuwa sloty zajęte przez wybrany aktywny pojazd. `enrollmentUuid` i `drivingHourBalanceUuid` również są opcjonalne. Gdy jedno z tych pól jest przekazane, endpoint ustala kursanta z wybranego źródła lekcji i usuwa sloty zajęte przez jego inne zaplanowane jazdy albo aktywne propozycje. Finalna walidacja zapisu lekcji nadal pozostaje obowiązkowa, bo formularz może zmienić dane między pobraniem slotów a zapisem.
 
 ## Walidacja planowania lekcji
 
@@ -212,6 +212,11 @@ Podczas tworzenia i przekładania lekcji backend sprawdza kolejno:
 1. czy termin mieści się w dostępności szkoły,
 2. czy termin mieści się w dostępności instruktora,
 3. czy kursant, instruktor lub pojazd nie mają konfliktu w tym czasie.
+
+Aktywna propozycja lekcji (`PROPOSED`) jest traktowana tak samo jak
+zaplanowana lekcja przy walidacji konfliktów, preview urlopów, wolnych slotach i
+rezerwowaniu godzin praktyki. Dzięki temu termin nie pojawia się innym
+użytkownikom do czasu decyzji kursanta albo automatycznego wygaśnięcia.
 
 Wyjątek daty z `is_available=false` blokuje termin nawet wtedy, gdy tygodniowa dostępność normalnie pozwalałaby zaplanować lekcję.
 

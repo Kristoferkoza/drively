@@ -16,7 +16,7 @@ GET /api/v1/schools/memberships/{school_uuid}/lessons/
 
 Supported query params:
 
-- `status` - one or more lesson statuses (`SCHEDULED`, `COMPLETED`, `CANCELLED`) or lowercase aliases (`scheduled`, `completed`, `cancelled`).
+- `status` - one or more lesson statuses (`PROPOSED`, `SCHEDULED`, `COMPLETED`, `CANCELLED`, `EXPIRED`, `NO_SHOW`) or lowercase aliases (`proposed`, `scheduled`, `completed`, `cancelled`, `expired`, `no_show`).
 - `search` / `szukaj` - searches by student first name, last name or e-mail.
 - `category` / `kategoria` - filters by license category code.
 - `enrollmentUuid` / `courseUuid` / `course` - filters course lessons to one course enrollment. Student detail views should use this instead of client-side slicing when they need a full lesson list.
@@ -53,8 +53,13 @@ Response shape:
       "practiceUnits": 1.5,
       "cancellationReason": "",
       "canComplete": true,
+      "canMarkNoShow": true,
       "canReschedule": true,
-      "canCancel": true
+      "canCancel": true,
+      "requiresStudentConfirmation": false,
+      "confirmationDeadlineAt": null,
+      "canAcceptProposal": false,
+      "canDeclineProposal": false
     }
   ],
   "totalCount": 1
@@ -73,7 +78,7 @@ The options endpoint returns active course enrollments, active driving-hour bala
 
 Frontend scheduling dialogs should still filter options client-side after a student or balance is selected, because one unfiltered options payload is enough for switching between rows without an extra request. The backend filter is available for category-specific screens and future autocomplete flows.
 
-Balances are returned in `drivingHourBalances` and include `availableUnits`, `scheduledUnits`, `usedUnits`, `unitLabel`, student details and service name. Only balances with at least one bookable unit are returned. A bookable unit is a purchased unit that is not already used and not already reserved by a scheduled lesson.
+Balances are returned in `drivingHourBalances` and include `availableUnits`, `scheduledUnits`, `usedUnits`, `unitLabel`, student details and service name. Only balances with at least one bookable unit are returned. A bookable unit is a purchased unit that is not already used and not already reserved by a scheduled lesson or an active lesson proposal.
 
 ## Available lesson slots
 
@@ -123,14 +128,14 @@ Response shape:
 }
 ```
 
-The endpoint intersects school availability with instructor availability and removes scheduled lessons for that instructor. When `vehicleUuid` is provided, it also removes slots occupied by the selected active school vehicle. When `enrollmentUuid` or `drivingHourBalanceUuid` is provided, it removes slots occupied by other scheduled lessons of the same student. Final mutation validation still runs during save because form data can change after suggestions are fetched.
+The endpoint intersects school availability with instructor availability and removes scheduled lessons plus active lesson proposals for that instructor. When `vehicleUuid` is provided, it also removes slots occupied by the selected active school vehicle. When `enrollmentUuid` or `drivingHourBalanceUuid` is provided, it removes slots occupied by other scheduled lessons or active proposals of the same student. Final mutation validation still runs during save because form data can change after suggestions are fetched.
 
 ## Student course lesson slots and reservation
 
 Assigned learners can reserve lessons from the same availability engine used by
 staff scheduling. This is intentionally limited to active course enrollments with
-an active assigned instructor; public booking, alternative instructors and
-confirmation/hold states remain future workflow steps.
+an active assigned instructor; public booking and alternative instructors remain
+future workflow steps.
 
 ```text
 GET /api/v1/schools/my-courses/{course_uuid}/lessons/available-slots/
@@ -140,16 +145,17 @@ POST /api/v1/schools/my-courses/{course_uuid}/lessons/
 The `available-slots` endpoint accepts the same date-window controls as the
 staff slot endpoint: `dateFrom`, `dateTo`, `durationMinutes` and `stepMinutes`.
 It intersects school availability with assigned-instructor availability, removes
-slots blocked by the instructor's lessons or the learner's other scheduled
-lessons, and returns only slots that still have an active vehicle for the course
+slots blocked by the instructor's scheduled lessons, active proposals or the
+learner's other scheduled lessons and active proposals, and returns only slots
+that still have an active vehicle for the course
 category. Slot payloads include `vehicleUuid` and `vehicleName`, because the
 reservation endpoint stores a concrete vehicle at booking time.
 
 The response also returns `durationPracticeUnits` and `bookablePracticeUnits`.
 Course lessons now reserve remaining course practice hours at scheduling time,
-so a learner cannot book more scheduled practice than `practice_required -
-practice_done - already_scheduled`. The same capacity guard is used by staff
-scheduling and rescheduling.
+so a learner cannot book more scheduled or proposed practice than
+`practice_required - practice_done - already_scheduled_or_proposed`. The same
+capacity guard is used by staff scheduling and rescheduling.
 
 Reservation payload:
 
@@ -168,13 +174,51 @@ and course practice capacity before creating the lesson. A successful booking
 creates a scheduled lesson, updates `next_lesson_at`, notifies the learner and
 notifies the assigned instructor.
 
+## Lesson proposals and confirmation
+
+Staff can create a lesson as a proposal by sending
+`requiresStudentConfirmation: true` to the school lesson creation endpoint:
+
+```json
+{
+  "enrollmentUuid": "...",
+  "instructorUuid": "...",
+  "vehicleUuid": "...",
+  "category": "B",
+  "startsAt": "2026-06-22T11:00:00+02:00",
+  "endsAt": "2026-06-22T12:30:00+02:00",
+  "requiresStudentConfirmation": true
+}
+```
+
+The lesson is stored with status `PROPOSED`. It blocks the instructor, student,
+vehicle and remaining practice units, but it does not update `next_lesson_at`
+until the learner accepts it. A proposed lesson must start later than 24 hours
+from the creation or rescheduling request, because the learner needs a real
+confirmation window. The learner responds through:
+
+```text
+PATCH /api/v1/schools/my-courses/{course_uuid}/lessons/{lesson_uuid}/response/
+```
+
+with `{ "accepted": true }` or `{ "accepted": false }`. Accepted proposals move
+to `SCHEDULED`, update `next_lesson_at` and notify both sides. Declined proposals
+move to `CANCELLED` and release the slot. Unconfirmed proposals expire 24 hours
+before lesson start and move to `EXPIRED`; the same cleanup runs opportunistically
+on course and lesson endpoints and can be triggered explicitly with:
+
+```text
+python manage.py expire_lesson_proposals
+```
+
 ## Mutations
 
-- `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson from either `enrollmentUuid` or `drivingHourBalanceUuid`.
+- `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson from either `enrollmentUuid` or `drivingHourBalanceUuid`; `requiresStudentConfirmation=true` creates an active proposal instead of an immediately scheduled lesson.
 - `POST /api/v1/schools/my-courses/{course_uuid}/lessons/` - lets the active learner reserve a slot from the assigned instructor availability view.
-- `PATCH /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/` - reschedules a scheduled lesson by cancelling the original and creating a replacement.
-- `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/cancel/` - cancels a scheduled lesson.
-- `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/complete/` - completes a scheduled lesson.
+- `PATCH /api/v1/schools/my-courses/{course_uuid}/lessons/{lesson_uuid}/response/` - lets the learner accept or decline a proposed lesson.
+- `PATCH /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/` - reschedules a scheduled lesson or active proposal by cancelling the original and creating a replacement with the same status.
+- `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/cancel/` - cancels a scheduled lesson or active proposal.
+- `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/complete/` - completes a scheduled lesson. Lessons marked as no-show stay non-completable and return the dedicated validation message `Nieobecności nie można oznaczyć jako zakończonej.` instead of the generic scheduled-only message.
 
 Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts, student conflicts, course practice capacity and driving-hour balance capacity. Conflict responses use a stable field-level shape so the frontend can highlight the relevant control:
 
@@ -211,7 +255,7 @@ Standalone refresher lessons should not create fake `CourseEnrollment` records. 
 }
 ```
 
-The backend derives `practiceUnits` from `startsAt` and `endsAt`, so a 90-minute lesson reserves and later consumes 1.5 hours. The balance is not consumed at scheduling time. Scheduled lessons reserve hours so the school cannot overbook a package. Hours are consumed only when the lesson is completed. Cancelling or rescheduling a scheduled balance lesson releases the reservation because the original lesson is marked `CANCELLED`.
+The backend derives `practiceUnits` from `startsAt` and `endsAt`, so a 90-minute lesson reserves and later consumes 1.5 hours. The balance is not consumed at scheduling time. Scheduled lessons and active proposals reserve hours so the school cannot overbook a package. Hours are consumed only when the lesson is completed. Cancelling or rescheduling a scheduled balance lesson releases the reservation because the original lesson is marked `CANCELLED`.
 
 Students can list their balances with:
 
