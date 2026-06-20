@@ -13,6 +13,10 @@ import {
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
 import {
+    rawDrivingLessonSchema,
+    type DrivingLesson,
+} from '@/lib/lesson/schemas';
+import {
     rawDrivingHourBalancesSchema,
     type DrivingHourBalance,
 } from '@/lib/school-services';
@@ -21,11 +25,14 @@ import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
 import {
     rawCourseReviewSchema,
+    rawMyCourseLessonSlotsSchema,
     rawMyCourseSchema,
     rawMyCoursesSchema,
     type CourseReview,
     type MyCourse,
     type MyCourseInstructorProposalResponse,
+    type MyCourseLessonSlots,
+    type ReserveMyCourseLesson,
 } from './schemas';
 import type { MyServiceOrderParams } from './service-order-params';
 import {
@@ -103,6 +110,75 @@ export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
         rawMyCourseSchema,
         { nullableStatuses: [401, 403, 404] },
     );
+};
+
+interface MyCourseAvailableLessonSlotsParams {
+    durationMinutes?: number;
+    stepMinutes?: number;
+}
+
+const buildMyCourseAvailableLessonSlotsParams = ({
+    durationMinutes,
+    stepMinutes,
+}: MyCourseAvailableLessonSlotsParams): QueryParams => ({
+    durationMinutes,
+    stepMinutes,
+});
+
+export const getMyCourseAvailableLessonSlots = async (
+    uuid: string,
+    params: MyCourseAvailableLessonSlotsParams = {},
+): Promise<MyCourseLessonSlots | null> => {
+    return query(
+        myCoursesApiPaths.availableLessonSlots.format({ courseUuid: uuid }),
+        rawMyCourseLessonSlotsSchema,
+        {
+            params: buildMyCourseAvailableLessonSlotsParams(params),
+            nullableStatuses: [400, 401, 403, 404],
+        },
+    );
+};
+
+export interface MyCourseLessonReservationMutationResult {
+    lesson: DrivingLesson | null;
+    errorMessage?: string;
+}
+
+const LESSON_RESERVATION_ERROR_MESSAGE = 'Nie udało się zarezerwować jazdy.';
+
+export const reserveMyCourseLesson = async (
+    input: ReserveMyCourseLesson,
+): Promise<MyCourseLessonReservationMutationResult> => {
+    const response = await api.post(
+        myCoursesApiPaths.lessonReservations.format({
+            courseUuid: input.courseUuid,
+        }),
+        {
+            startsAt: input.startsAt,
+            endsAt: input.endsAt,
+            vehicleUuid: input.vehicleUuid,
+        },
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return {
+            lesson: null,
+            errorMessage: await parseApiErrorMessage(
+                response,
+                LESSON_RESERVATION_ERROR_MESSAGE,
+            ),
+        };
+    }
+    if (!response.ok) {
+        throw new Error('MY_COURSE_LESSON_RESERVATION_FAILED');
+    }
+
+    const raw = await response.json();
+    return { lesson: rawDrivingLessonSchema.parse(raw) };
 };
 
 export interface MyCourseInstructorProposalMutationResult {

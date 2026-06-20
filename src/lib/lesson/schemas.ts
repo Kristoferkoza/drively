@@ -88,6 +88,7 @@ export const drivingLessonListResponseSchema = z.object({
     totalCount: z.number().int().min(0),
 });
 
+export const rawDrivingLessonSchema = createRawSchema(drivingLessonSchema);
 export const rawDrivingLessonsSchema = createRawSchema(drivingLessonsSchema);
 export const rawDrivingLessonListResponseSchema = createRawSchema(
     drivingLessonListResponseSchema,

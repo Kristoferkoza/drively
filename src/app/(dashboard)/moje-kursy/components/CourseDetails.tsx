@@ -4,11 +4,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
 
-import type { MyCourse } from '../lib/schemas';
+import type { MyCourse, MyCourseLessonSlots } from '../lib/schemas';
 import { CourseDetailsHeader } from './CourseDetailsHeader';
 import { CourseExamsCard } from './CourseExamsCard';
 import { CourseInstructorCard } from './CourseInstructorCard';
 import { CourseInstructorProposalsCard } from './CourseInstructorProposalsCard';
+import { CourseLessonBookingCard } from './CourseLessonBookingCard';
 import { CourseNextLessonCard } from './CourseNextLessonCard';
 import { CoursePaymentCard } from './CoursePaymentCard';
 import { CourseProgressCard } from './CourseProgressCard';
@@ -35,6 +36,12 @@ interface CourseDetailsProps {
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
+    availableLessonSlots: MyCourseLessonSlots | null;
+    selectedLessonDurationMinutes: number;
+    reserveLessonAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
 }
 
 export const CourseDetails = ({
@@ -44,6 +51,9 @@ export const CourseDetails = ({
     uploadDocumentAction,
     createReviewAction,
     respondToInstructorProposalAction,
+    availableLessonSlots,
+    selectedLessonDurationMinutes,
+    reserveLessonAction,
 }: CourseDetailsProps) => {
     const paymentStatus = course.payment?.status ?? 'MISSING';
 
@@ -75,6 +85,13 @@ export const CourseDetails = ({
                     />
 
                     <CourseNextLessonCard lesson={course.nextLesson} />
+
+                    <CourseLessonBookingCard
+                        course={course}
+                        slots={availableLessonSlots}
+                        selectedDurationMinutes={selectedLessonDurationMinutes}
+                        reserveAction={reserveLessonAction}
+                    />
                 </CardContent>
             </Card>
 

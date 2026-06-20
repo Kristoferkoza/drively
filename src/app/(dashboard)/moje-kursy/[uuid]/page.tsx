@@ -10,20 +10,44 @@ import { CourseDetails } from '../components/CourseDetails';
 import {
     createMyCourseReviewAction,
     createMyCourseStateExamAction,
+    reserveMyCourseLessonAction,
     respondToMyCourseInstructorProposalAction,
     uploadMyCourseDocumentAction,
 } from '../lib/actions';
-import { getMyCourse, getMyCourseReadiness } from '../lib/api';
+import {
+    getMyCourse,
+    getMyCourseAvailableLessonSlots,
+    getMyCourseReadiness,
+} from '../lib/api';
+
+const LESSON_DURATION_OPTIONS = [60, 90, 120] as const;
+const DEFAULT_LESSON_DURATION = 90;
+
+const getLessonDurationMinutes = (value: string | undefined): number => {
+    const parsed = Number(value);
+    return LESSON_DURATION_OPTIONS.some((option) => option === parsed)
+        ? parsed
+        : DEFAULT_LESSON_DURATION;
+};
 
 export default async function MyCourseDetailsPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ uuid: string }>;
+    searchParams?: Promise<{ czas?: string }>;
 }) {
     const { uuid } = await params;
-    const [course, readiness] = await Promise.all([
+    const resolvedSearchParams = searchParams ? await searchParams : {};
+    const lessonDurationMinutes = getLessonDurationMinutes(
+        resolvedSearchParams.czas,
+    );
+    const [course, readiness, availableLessonSlots] = await Promise.all([
         getMyCourse(uuid),
         getMyCourseReadiness(uuid),
+        getMyCourseAvailableLessonSlots(uuid, {
+            durationMinutes: lessonDurationMinutes,
+        }),
     ]);
     if (!course || !readiness) notFound();
 
@@ -56,6 +80,9 @@ export default async function MyCourseDetailsPage({
                 respondToInstructorProposalAction={
                     respondToMyCourseInstructorProposalAction
                 }
+                availableLessonSlots={availableLessonSlots}
+                selectedLessonDurationMinutes={lessonDurationMinutes}
+                reserveLessonAction={reserveMyCourseLessonAction}
             />
         </div>
     );

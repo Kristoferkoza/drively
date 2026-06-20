@@ -8,6 +8,7 @@ import type { FormState } from '@/types/formState';
 import {
     createMyCourseReview,
     createMyCourseStateExam,
+    reserveMyCourseLesson,
     respondToMyCourseInstructorProposal,
     uploadMyCourseDocumentFile,
 } from './api';
@@ -15,9 +16,11 @@ import {
     createMyCourseReviewSchema,
     createMyCourseStateExamSchema,
     myCourseInstructorProposalResponseSchema,
+    reserveMyCourseLessonSchema,
     type CreateMyCourseReview,
     type CreateMyCourseStateExam,
     type MyCourseInstructorProposalResponse,
+    type ReserveMyCourseLesson,
 } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
@@ -84,6 +87,49 @@ const getInstructorProposalResponseInput = (
     if (!parsed.success) return { success: false };
 
     return { success: true, data: parsed.data };
+};
+
+const getLessonReservationInput = (
+    formData: FormData,
+): ValidationResult<ReserveMyCourseLesson> => {
+    const parsed = reserveMyCourseLessonSchema.safeParse({
+        courseUuid: String(formData.get('courseUuid') ?? ''),
+        startsAt: String(formData.get('startsAt') ?? ''),
+        endsAt: String(formData.get('endsAt') ?? ''),
+        vehicleUuid: String(formData.get('vehicleUuid') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const reserveMyCourseLessonAction = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getLessonReservationInput,
+        mutate: reserveMyCourseLesson,
+        isSuccess: (result) => Boolean(result.lesson),
+        failure: ({ result }) => ({
+            success: false,
+            message:
+                result.errorMessage ?? 'Nie udało się zarezerwować jazdy.',
+        }),
+        revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Jazda została zarezerwowana.',
+            description:
+                'Termin trafił do Twojego kursu oraz planu instruktora.',
+        }),
+        invalidMessage: 'Nieprawidłowy termin jazdy.',
+        errorMessage: 'Nie udało się zarezerwować jazdy.',
+        logLabel: 'reserveMyCourseLessonAction',
+    });
+
+    return mutation(_prev, formData);
 };
 
 export const respondToMyCourseInstructorProposalAction = async (

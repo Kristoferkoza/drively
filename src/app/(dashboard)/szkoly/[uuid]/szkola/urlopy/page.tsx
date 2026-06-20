@@ -1,7 +1,11 @@
 import { notFound } from 'next/navigation';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { getMyInstructorAvailability } from '../../lib/api';
+import {
+    getMyInstructorAvailability,
+    getSchoolLessonSchedulingOptions,
+    getSchoolLessons,
+} from '../../lib/api';
 import {
     createMyAvailabilityDateExceptionsAction,
     deleteMyAvailabilityDateExceptionAction,
@@ -20,7 +24,16 @@ export default async function VacationsPage({
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['instructorAvailabilityManage'],
     });
-    const availability = await getMyInstructorAvailability(uuid);
+    const [availability, schedulingOptions, upcomingLessons] =
+        await Promise.all([
+            getMyInstructorAvailability(uuid),
+            getSchoolLessonSchedulingOptions(uuid),
+            getSchoolLessons(uuid, {
+                status: 'SCHEDULED',
+                scope: 'upcoming',
+                limit: 200,
+            }),
+        ]);
     if (!availability) notFound();
 
     return (
@@ -42,6 +55,8 @@ export default async function VacationsPage({
                     schoolUuid={uuid}
                     exceptions={availability.dateExceptions}
                     weeklyAvailability={availability.weeklyAvailability}
+                    upcomingLessons={upcomingLessons.items}
+                    schedulingOptions={schedulingOptions}
                     createAction={createMyAvailabilityDateExceptionsAction}
                     deleteAction={deleteMyAvailabilityDateExceptionAction}
                     previewAction={previewMyAvailabilityDateExceptionsAction}

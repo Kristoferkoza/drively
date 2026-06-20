@@ -219,6 +219,20 @@ export const mergeDateExceptions = (
     return sortDateExceptions(merged);
 };
 
+export const removeDateExceptionsByUuid = (
+    exceptions: EditableAvailabilityDateException[],
+    removedUuids: string[],
+): EditableAvailabilityDateException[] => {
+    const removedUuidSet = new Set(removedUuids);
+
+    return sortDateExceptions(
+        exceptions.filter(
+            (exception) =>
+                !exception.uuid || !removedUuidSet.has(exception.uuid),
+        ),
+    );
+};
+
 export const buildDateExceptionsFormData = (
     schoolUuid: string,
     exceptions: EditableAvailabilityDateException[],

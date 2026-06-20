@@ -8,9 +8,10 @@ import {
     useState,
 } from 'react';
 import type { FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { AlertTriangle, CalendarOff, Save } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarOff, Save } from 'lucide-react';
 
 import { DatePicker, type DateRangeValue } from '@/components/date-picker';
 
@@ -42,9 +43,16 @@ import type {
     AvailabilityDateException,
 } from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
+import type {
+    DrivingLesson,
+    LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
+import { schoolRoutes } from '@/lib/routes';
 import type { WeeklyAvailability } from '@/lib/time';
 import type { FormState } from '@/types/formState';
 
+import { CancelLessonDialog } from '../../../lekcje/nadchodzace/components/CancelLessonDialog';
+import { LessonScheduleDialog } from '../../../lekcje/nadchodzace/components/LessonScheduleDialog';
 import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exceptions/DateExceptionsHiddenFields';
 import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
 import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/dateExceptionHelpers';
@@ -78,6 +86,8 @@ interface VacationLeaveEditorProps {
     schoolUuid: string;
     exceptions: AvailabilityDateException[];
     weeklyAvailability: WeeklyAvailability;
+    upcomingLessons: DrivingLesson[];
+    schedulingOptions: LessonSchedulingOptions | null;
     createAction: (state: FormState, formData: FormData) => Promise<FormState>;
     deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
     previewAction: AvailabilityPreviewAction;
@@ -86,6 +96,110 @@ interface VacationLeaveEditorProps {
 const initialState: FormState = {
     success: false,
 };
+
+type VacationConflictLesson =
+    AvailabilityChangePreview['conflictingLessons'][number];
+
+const getUpcomingLessonsHref = (schoolUuid: string, studentName: string) =>
+    `${schoolRoutes.lessonTab.format({
+        schoolUuid,
+        tab: 'nadchodzace',
+    })}?szukaj=${encodeURIComponent(studentName)}`;
+
+const getLessonDateTimeLabel = (lesson: VacationConflictLesson) =>
+    `${formatDate(lesson.date)}, ${lesson.from}–${lesson.to}`;
+
+interface VacationConflictActionsProps {
+    schoolUuid: string;
+    previewLesson: VacationConflictLesson;
+    lesson: DrivingLesson | undefined;
+    schedulingOptions: LessonSchedulingOptions | null;
+}
+
+const VacationConflictActions = ({
+    schoolUuid,
+    previewLesson,
+    lesson,
+    schedulingOptions,
+}: VacationConflictActionsProps) => {
+    const canReschedule = Boolean(lesson?.canReschedule && schedulingOptions);
+    const canCancel = Boolean(lesson?.canCancel);
+    const showFallbackLink = !canReschedule && !canCancel;
+
+    return (
+        <div className="flex flex-wrap gap-2">
+            {lesson?.canReschedule && schedulingOptions ? (
+                <LessonScheduleDialog
+                    schoolUuid={schoolUuid}
+                    options={schedulingOptions}
+                    lesson={lesson}
+                    triggerClassName="w-full justify-start sm:w-auto"
+                />
+            ) : null}
+
+            {lesson?.canCancel ? (
+                <CancelLessonDialog
+                    schoolUuid={schoolUuid}
+                    lessonUuid={lesson.uuid}
+                    triggerClassName="w-full justify-start sm:w-auto"
+                />
+            ) : null}
+
+            {showFallbackLink ? (
+                <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="w-full justify-start sm:w-auto"
+                >
+                    <Link
+                        href={getUpcomingLessonsHref(
+                            schoolUuid,
+                            previewLesson.studentName,
+                        )}
+                    >
+                        <ArrowRight
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        Otwórz lekcje
+                    </Link>
+                </Button>
+            ) : null}
+        </div>
+    );
+};
+
+interface VacationConflictItemProps {
+    schoolUuid: string;
+    previewLesson: VacationConflictLesson;
+    lesson: DrivingLesson | undefined;
+    schedulingOptions: LessonSchedulingOptions | null;
+}
+
+const VacationConflictItem = ({
+    schoolUuid,
+    previewLesson,
+    lesson,
+    schedulingOptions,
+}: VacationConflictItemProps) => (
+    <div className="bg-background/80 space-y-3 rounded-lg p-3">
+        <div className="space-y-1">
+            <p className="font-bold">{previewLesson.summary}</p>
+            <p className="text-xs">{previewLesson.studentName}</p>
+            <p className="text-muted-foreground text-xs">
+                {getLessonDateTimeLabel(previewLesson)}
+            </p>
+        </div>
+
+        <VacationConflictActions
+            schoolUuid={schoolUuid}
+            previewLesson={previewLesson}
+            lesson={lesson}
+            schedulingOptions={schedulingOptions}
+        />
+    </div>
+);
 
 const getVacationSummaryLabel = (itemsCount: number) => {
     if (itemsCount === 1) return '1 zakres';
@@ -106,6 +220,8 @@ export const VacationLeaveEditor = ({
     schoolUuid,
     exceptions,
     weeklyAvailability,
+    upcomingLessons,
+    schedulingOptions,
     createAction,
     deleteAction,
     previewAction,
@@ -141,6 +257,13 @@ export const VacationLeaveEditor = ({
         [normalizedExceptions],
     );
     const hiddenExceptions = pendingCreateExceptions ?? [];
+    const lessonByUuid = useMemo(
+        () => new Map(upcomingLessons.map((lesson) => [lesson.uuid, lesson])),
+        [upcomingLessons],
+    );
+    const confirmationHasLessonConflicts = Boolean(
+        confirmation?.preview.hasLessonConflicts,
+    );
 
     const handleVacationRangeChange = (range: DateRangeValue) => {
         setStartDate(range.from ?? '');
@@ -303,6 +426,8 @@ export const VacationLeaveEditor = ({
                 badgeLabel="Urlop"
                 schoolUuid={schoolUuid}
                 deleteAction={deleteAction}
+                previewAction={previewAction}
+                allDateExceptions={normalizedExceptions}
                 summaryLabel={getVacationSummaryLabel}
                 singleDeleteLabel="Usuń dzień"
                 rangeDeleteLabel={(daysCount) =>
@@ -388,32 +513,40 @@ export const VacationLeaveEditor = ({
                                                         <p>
                                                             Najpierw przełóż albo
                                                             odwołaj te lekcje.
+                                                            Potem uruchom
+                                                            podgląd urlopu
+                                                            ponownie.
                                                         </p>
                                                     </div>
                                                 </div>
                                                 <div className="space-y-2">
                                                     {confirmation.preview.conflictingLessons.map(
                                                         (lesson) => (
-                                                            <div
+                                                            <VacationConflictItem
                                                                 key={
                                                                     lesson.uuid
                                                                 }
-                                                                className="bg-background/80 rounded-lg p-3"
-                                                            >
-                                                                <p className="font-bold">
-                                                                    {
-                                                                        lesson.summary
-                                                                    }
-                                                                </p>
-                                                                <p className="text-xs">
-                                                                    {
-                                                                        lesson.studentName
-                                                                    }
-                                                                </p>
-                                                            </div>
+                                                                schoolUuid={
+                                                                    schoolUuid
+                                                                }
+                                                                previewLesson={
+                                                                    lesson
+                                                                }
+                                                                lesson={lessonByUuid.get(
+                                                                    lesson.uuid,
+                                                                )}
+                                                                schedulingOptions={
+                                                                    schedulingOptions
+                                                                }
+                                                            />
                                                         ),
                                                     )}
                                                 </div>
+                                                <p className="text-xs font-bold">
+                                                    Potwierdzenie urlopu jest
+                                                    zablokowane, dopóki preview
+                                                    zwraca kolizje lekcji.
+                                                </p>
                                             </div>
                                         ) : (
                                             <div className="text-muted-foreground w-full rounded-xl border p-4">
@@ -432,7 +565,7 @@ export const VacationLeaveEditor = ({
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleConfirm}
-                            disabled={pending}
+                            disabled={pending || confirmationHasLessonConflicts}
                         >
                             {pending ? (
                                 <Spinner />

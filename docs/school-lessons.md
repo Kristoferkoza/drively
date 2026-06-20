@@ -72,7 +72,7 @@ Backend scheduling conflicts use a stable field-level shape:
 
 Relevant files:
 
-- `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema`, scheduling options and related types.
+- `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema`, `rawDrivingLessonSchema`, scheduling options and related types.
 - `src/lib/lesson/available-slots.ts` - date-window, message and visible-day helpers for free lesson slot suggestions.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons`, `getSchoolLessonSchedulingOptions` and `getSchoolLessonAvailableSlots` fetchers.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/page.tsx` - lesson area overview with counters fetched from the membership lessons API.
@@ -89,6 +89,8 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonAvailableSlotsPicker.tsx` - client-side free-slot suggestions that update the manual start-time field.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-defaults.ts` - default values derived from the edited lesson and scheduling options.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-options.ts` - option filtering and select-label mapping.
+- `src/app/(dashboard)/moje-kursy/components/CourseLessonBookingCard.tsx` - student-side slot list and reservation forms.
+- `src/app/(dashboard)/moje-kursy/lib/api.ts` - `getMyCourseAvailableLessonSlots` and `reserveMyCourseLesson` helpers.
 
 The list renderer receives `totalCount` separately from grouped page items so pagination remains correct even when the current page is grouped by date.
 
@@ -104,6 +106,25 @@ The backend still receives explicit source fields, but the UI avoids rendering t
 `LessonSchedulingOptions` includes `drivingHourBalances` next to `students`, `instructors` and `vehicles`. The source selector merges active course enrollments and bookable balances. When editing an existing lesson, the current source is preserved as an option even if the balance has no extra units available beyond the already scheduled lesson.
 
 Lessons returned by the API expose `sourceType`, optional `courseEnrollmentUuid`, optional `drivingHourBalanceUuid` and optional `serviceName`. Upcoming lesson rows show a `Saldo godzin` badge for standalone balance lessons, while course lessons keep the existing visual treatment.
+
+
+## Student course booking
+
+Student course details reuse the instructor availability engine through
+student-scoped endpoints:
+
+```text
+GET /api/v1/schools/my-courses/{courseUuid}/lessons/available-slots/
+POST /api/v1/schools/my-courses/{courseUuid}/lessons/
+```
+
+`CourseLessonBookingCard` renders only for active courses. It shows the next
+available slots of the actually assigned instructor, lets the learner choose a
+60, 90 or 120 minute duration via the `czas` query param and submits the slot's
+`startsAt`, `endsAt` and `vehicleUuid` to `reserveMyCourseLessonAction`. The
+backend is still authoritative: it revalidates school/instructor availability,
+student/instructor/vehicle conflicts and remaining course practice hours before
+creating a scheduled lesson.
 
 ## Lesson topic and start location
 

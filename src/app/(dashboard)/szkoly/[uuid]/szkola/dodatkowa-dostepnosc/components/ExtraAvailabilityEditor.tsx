@@ -465,6 +465,8 @@ export const ExtraAvailabilityEditor = ({
                 badgeLabel="Dodatkowy termin"
                 schoolUuid={schoolUuid}
                 deleteAction={deleteAction}
+                previewAction={previewAction}
+                allDateExceptions={normalizedExceptions}
                 summaryLabel={getExtraAvailabilitySummaryLabel}
                 singleDeleteLabel="Usuń termin"
             />

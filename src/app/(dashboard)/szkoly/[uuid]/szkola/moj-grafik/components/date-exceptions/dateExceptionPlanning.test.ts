@@ -5,6 +5,7 @@ import {
     buildExtraAvailabilityDateExceptions,
     getExtraAvailabilityOverlapSummary,
     getOverlappingDateExceptions,
+    removeDateExceptionsByUuid,
     toGroupedVacationDateExceptionSummary,
 } from './dateExceptionPlanning';
 
@@ -121,6 +122,55 @@ describe('date exception planning', () => {
                 to: '10:00',
                 isAvailable: true,
                 note: 'Poranek',
+            },
+        ]);
+    });
+
+    it('removes date exceptions by uuid and keeps unsaved rows', () => {
+        const exceptions = removeDateExceptionsByUuid(
+            [
+                {
+                    uuid: 'first-extra',
+                    date: '2026-06-24',
+                    from: '08:00',
+                    to: '10:00',
+                    isAvailable: true,
+                    note: 'Poranek',
+                },
+                {
+                    uuid: 'vacation',
+                    date: '2026-06-25',
+                    from: '00:00',
+                    to: '23:59',
+                    isAvailable: false,
+                    note: 'Urlop',
+                },
+                {
+                    date: '2026-06-26',
+                    from: '12:00',
+                    to: '14:00',
+                    isAvailable: true,
+                    note: 'Roboczy wpis',
+                },
+            ],
+            ['first-extra'],
+        );
+
+        assert.deepEqual(exceptions, [
+            {
+                uuid: 'vacation',
+                date: '2026-06-25',
+                from: '00:00',
+                to: '23:59',
+                isAvailable: false,
+                note: 'Urlop',
+            },
+            {
+                date: '2026-06-26',
+                from: '12:00',
+                to: '14:00',
+                isAvailable: true,
+                note: 'Roboczy wpis',
             },
         ]);
     });
