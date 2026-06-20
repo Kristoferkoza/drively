@@ -67,6 +67,8 @@ interface SchoolLessonAvailableSlotsParams {
     durationMinutes?: number;
     stepMinutes?: number;
     vehicleUuid?: string;
+    enrollmentUuid?: string;
+    drivingHourBalanceUuid?: string;
 }
 
 const buildLessonParams = (params: SchoolLessonsParams) =>
@@ -92,6 +94,8 @@ const buildLessonAvailableSlotsParams = (
         durationMinutes: params.durationMinutes,
         stepMinutes: params.stepMinutes,
         vehicleUuid: params.vehicleUuid,
+        enrollmentUuid: params.enrollmentUuid,
+        drivingHourBalanceUuid: params.drivingHourBalanceUuid,
     }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
 
 export const getSchoolLessons = async (

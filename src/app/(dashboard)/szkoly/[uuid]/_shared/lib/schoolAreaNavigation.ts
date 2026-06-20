@@ -423,7 +423,7 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
     {
         key: 'extraAvailability',
         value: 'dodatkowa-dostepnosc',
-        label: 'Dodatkowe terminy',
+        label: 'Dod. dostępność',
         icon: CalendarPlus,
         href: (schoolUuid) =>
             schoolRoutes.extraAvailability.format({ schoolUuid }),

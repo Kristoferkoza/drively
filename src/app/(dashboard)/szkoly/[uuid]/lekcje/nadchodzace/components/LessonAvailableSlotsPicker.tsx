@@ -21,6 +21,7 @@ import type {
 } from '@/lib/lesson/schemas';
 
 import { getLessonAvailableSlotsAction } from '../../lib/actions';
+import { parseLessonSourceKey } from '../../lib/lesson-source';
 import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
@@ -84,6 +85,10 @@ export const LessonAvailableSlotsPicker = ({
         control: form.control,
         name: 'durationMinutes',
     });
+    const lessonSourceKey = useWatch({
+        control: form.control,
+        name: 'lessonSourceKey',
+    });
     const vehicleUuid = useWatch({
         control: form.control,
         name: 'vehicleUuid',
@@ -97,6 +102,22 @@ export const LessonAvailableSlotsPicker = ({
         () => normalizeDuration(durationValue),
         [durationValue],
     );
+
+    const lessonSource = useMemo(
+        () =>
+            typeof lessonSourceKey === 'string'
+                ? parseLessonSourceKey(lessonSourceKey)
+                : null,
+        [lessonSourceKey],
+    );
+    const enrollmentUuid =
+        lessonSource?.type === 'course' && isUuidString(lessonSource.uuid)
+            ? lessonSource.uuid
+            : undefined;
+    const drivingHourBalanceUuid =
+        lessonSource?.type === 'balance' && isUuidString(lessonSource.uuid)
+            ? lessonSource.uuid
+            : undefined;
 
     useEffect(() => {
         if (
@@ -123,6 +144,8 @@ export const LessonAvailableSlotsPicker = ({
             dateTo,
             durationMinutes,
             vehicleUuid: isUuidString(vehicleUuid) ? vehicleUuid : undefined,
+            enrollmentUuid,
+            drivingHourBalanceUuid,
         })
             .then((result) => {
                 if (!active) return;
@@ -160,7 +183,15 @@ export const LessonAvailableSlotsPicker = ({
         return () => {
             active = false;
         };
-    }, [durationMinutes, instructorUuid, lessonDate, schoolUuid, vehicleUuid]);
+    }, [
+        drivingHourBalanceUuid,
+        durationMinutes,
+        enrollmentUuid,
+        instructorUuid,
+        lessonDate,
+        schoolUuid,
+        vehicleUuid,
+    ]);
 
     const visibleDays = useMemo(
         () =>
@@ -269,9 +300,9 @@ export const LessonAvailableSlotsPicker = ({
             )}
 
             <p className="text-xs text-gray-500">
-                Lista uwzględnia wybranego instruktora i pojazd. Kliknięcie w
-                godzinę uzupełni datę i pole rozpoczęcia. W razie potrzeby nadal
-                możesz wpisać godzinę ręcznie.
+                Lista uwzględnia wybranego instruktora, kursanta i pojazd.
+                Kliknięcie w godzinę uzupełni datę i pole rozpoczęcia. W razie
+                potrzeby nadal możesz wpisać godzinę ręcznie.
             </p>
         </section>
     );

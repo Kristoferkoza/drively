@@ -65,8 +65,18 @@ const lessonAvailableSlotsActionSchema = z
         dateTo: z.iso.date().optional(),
         durationMinutes: z.coerce.number().int().min(30).max(240),
         vehicleUuid: z.uuid().optional(),
+        enrollmentUuid: z.uuid().optional(),
+        drivingHourBalanceUuid: z.uuid().optional(),
     })
     .superRefine((input, ctx) => {
+        if (input.enrollmentUuid && input.drivingHourBalanceUuid) {
+            ctx.addIssue({
+                code: 'custom',
+                message: 'Wybierz kurs albo saldo godzin.',
+                path: ['enrollmentUuid'],
+            });
+        }
+
         const dateTo = input.dateTo ?? input.lessonDate;
         const dates = getIsoDateRange(input.lessonDate, dateTo);
 
@@ -110,6 +120,8 @@ const buildEmptySlotsResponse = (
     return {
         instructorUuid: input.instructorUuid,
         vehicleUuid: input.vehicleUuid ?? null,
+        enrollmentUuid: input.enrollmentUuid ?? null,
+        drivingHourBalanceUuid: input.drivingHourBalanceUuid ?? null,
         dateFrom: input.lessonDate,
         dateTo,
         durationMinutes: input.durationMinutes,
@@ -143,6 +155,8 @@ export async function getLessonAvailableSlotsAction(
                 durationMinutes: parsed.data.durationMinutes,
                 stepMinutes: 30,
                 vehicleUuid: parsed.data.vehicleUuid,
+                enrollmentUuid: parsed.data.enrollmentUuid,
+                drivingHourBalanceUuid: parsed.data.drivingHourBalanceUuid,
             },
         );
 

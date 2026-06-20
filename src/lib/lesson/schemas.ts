@@ -158,6 +158,8 @@ const lessonAvailableSlotDaySchema = z.object({
 export const lessonAvailableSlotsResponseSchema = z.object({
     instructorUuid: z.uuid(),
     vehicleUuid: z.uuid().nullable().default(null),
+    enrollmentUuid: z.uuid().nullable().default(null),
+    drivingHourBalanceUuid: z.uuid().nullable().default(null),
     dateFrom: z.iso.date(),
     dateTo: z.iso.date(),
     durationMinutes: z.number().int().min(30),
