@@ -81,11 +81,12 @@ Balances are returned in `drivingHourBalances` and include `availableUnits`, `sc
 GET /api/v1/schools/memberships/{school_uuid}/lessons/available-slots/
 ```
 
-This endpoint returns bookable time suggestions for a selected instructor. It is intended for scheduling and rescheduling dialogs, so the frontend can show real slots instead of asking the user to manually compare weekly availability, vacations, extra terms and existing lessons.
+This endpoint returns bookable time suggestions for a selected instructor. It is intended for scheduling and rescheduling dialogs, so the frontend can show real slots instead of asking the user to manually compare weekly availability, vacations, extra terms, existing instructor lessons and, when `vehicleUuid` is provided, existing lessons for the selected vehicle.
 
 Query params:
 
 - `instructorUuid` - required user UUID of the instructor.
+- `vehicleUuid` - optional vehicle UUID; when present, slots occupied by that active school vehicle are removed.
 - `dateFrom` - first date to scan, defaults to today.
 - `dateTo` - last date to scan, defaults to 13 days after `dateFrom`; the maximum range is 31 days.
 - `durationMinutes` - lesson duration, defaults to `90`.
@@ -96,6 +97,7 @@ Response shape:
 ```json
 {
   "instructorUuid": "...",
+  "vehicleUuid": "...",
   "dateFrom": "2026-06-22",
   "dateTo": "2026-06-28",
   "durationMinutes": 90,
@@ -117,7 +119,7 @@ Response shape:
 }
 ```
 
-The endpoint intersects school availability with instructor availability and removes scheduled lessons for that instructor. It does not filter by vehicle or student conflicts yet; those remain part of the final lesson mutation validation.
+The endpoint intersects school availability with instructor availability and removes scheduled lessons for that instructor. When `vehicleUuid` is provided, it also removes slots occupied by the selected active school vehicle. Student conflicts remain part of the final lesson mutation validation.
 
 ## Mutations
 

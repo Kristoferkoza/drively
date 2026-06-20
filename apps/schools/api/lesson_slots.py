@@ -1,8 +1,10 @@
+from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ..models import SchoolVehicle, SchoolVehicleStatus
 from ..permissions import has_school_permission
 from ..selectors.availability import get_instructor_availability_profile
 from ..serializers.availability import (
@@ -35,8 +37,19 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
                 "Możesz przeglądać tylko własne wolne terminy lekcji."
             )
 
+        vehicle = None
+        if data.get("vehicleUuid"):
+            vehicle = get_object_or_404(
+                SchoolVehicle,
+                school=membership.school,
+                uuid=data["vehicleUuid"],
+                status=SchoolVehicleStatus.ACTIVE,
+                is_active=True,
+            )
+
         payload = {
             "instructorUuid": instructor.user.uuid,
+            "vehicleUuid": vehicle.uuid if vehicle else None,
             "dateFrom": data["dateFrom"],
             "dateTo": data["dateTo"],
             "durationMinutes": data["durationMinutes"],
@@ -48,6 +61,7 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
                 date_to=data["dateTo"],
                 duration_minutes=data["durationMinutes"],
                 step_minutes=data["stepMinutes"],
+                vehicle=vehicle,
             ),
         }
         response_serializer = InstructorLessonSlotResponseSerializer(payload)

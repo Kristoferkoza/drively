@@ -161,11 +161,12 @@ Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy
 
 `GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/`
 
-Endpoint zwraca dni i wolne sloty lekcji dla wskazanego instruktora. Korzysta jednocześnie z dostępności szkoły, dostępności instruktora, urlopów/niedostępności, dodatkowych terminów oraz już zaplanowanych lekcji instruktora. Jest to fundament pod wybieranie terminu w formularzu planowania i przekładania lekcji.
+Endpoint zwraca dni i wolne sloty lekcji dla wskazanego instruktora. Korzysta jednocześnie z dostępności szkoły, dostępności instruktora, urlopów/niedostępności, dodatkowych terminów oraz już zaplanowanych lekcji instruktora. Jeśli frontend przekaże `vehicleUuid`, endpoint odfiltruje też terminy, w których wybrany pojazd ma już zaplanowaną lekcję. Jest to fundament pod wybieranie terminu w formularzu planowania i przekładania lekcji.
 
 Parametry query:
 
 - `instructorUuid` - wymagany UUID użytkownika instruktora,
+- `vehicleUuid` - opcjonalny UUID pojazdu, który ma zostać uwzględniony przy odfiltrowywaniu zajętych terminów,
 - `dateFrom` - pierwszy dzień zakresu, domyślnie dzisiaj,
 - `dateTo` - ostatni dzień zakresu, domyślnie 13 dni po `dateFrom`, maksymalnie 31 dni zakresu,
 - `durationMinutes` - długość lekcji w minutach, domyślnie `90`,
@@ -176,6 +177,7 @@ Przykładowa odpowiedź:
 ```json
 {
   "instructorUuid": "...",
+  "vehicleUuid": "...",
   "dateFrom": "2026-06-22",
   "dateTo": "2026-06-28",
   "durationMinutes": 90,
@@ -197,7 +199,7 @@ Przykładowa odpowiedź:
 }
 ```
 
-Instruktor bez `canManageLessons` może pobrać tylko własne sloty. Osoba z `canManageLessons` może pobierać sloty dowolnego aktywnego instruktora w szkole. Endpoint nie uwzględnia jeszcze dostępności pojazdu ani kursanta, bo te zależą od wyborów w formularzu lekcji i nadal są walidowane przy zapisie lekcji.
+Instruktor bez `canManageLessons` może pobrać tylko własne sloty. Osoba z `canManageLessons` może pobierać sloty dowolnego aktywnego instruktora w szkole. `vehicleUuid` jest opcjonalne: bez niego endpoint pokazuje wolne terminy instruktora, a z nim dodatkowo usuwa sloty zajęte przez wybrany aktywny pojazd. Endpoint nadal nie uwzględnia konfliktów kursanta, bo te zależą od wyboru źródła lekcji i pozostają częścią finalnej walidacji zapisu lekcji.
 
 ## Walidacja planowania lekcji
 

@@ -111,6 +111,23 @@ def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
     )
 
 
+def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
+    if vehicle is None:
+        return []
+
+    period_start, _ = _local_day_bounds(date_from)
+    _, period_end = _local_day_bounds(date_to)
+    return list(
+        DrivingLesson.objects.filter(
+            school=school,
+            vehicle=vehicle,
+            status=DrivingLessonStatus.SCHEDULED,
+            starts_at__lt=period_end,
+            ends_at__gt=period_start,
+        ).order_by("starts_at", "id")
+    )
+
+
 def _lesson_ranges_for_date(lessons, date_value):
     ranges = []
     for lesson in lessons:
@@ -152,6 +169,7 @@ def build_instructor_lesson_slot_days(
     date_to,
     duration_minutes,
     step_minutes,
+    vehicle=None,
 ):
     school_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
@@ -165,6 +183,12 @@ def build_instructor_lesson_slot_days(
         date_from,
         date_to,
     )
+    scheduled_vehicle_lessons = _get_scheduled_vehicle_lessons(
+        school,
+        vehicle,
+        date_from,
+        date_to,
+    )
     now = timezone.now()
 
     days = []
@@ -173,10 +197,12 @@ def build_instructor_lesson_slot_days(
             _availability_ranges_for_date(school_slots, date_value),
             _availability_ranges_for_date(instructor_slots, date_value),
         )
-        available_ranges = _subtract_ranges(
-            available_ranges,
-            _lesson_ranges_for_date(scheduled_lessons, date_value),
+        blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
+        blocked_ranges += _lesson_ranges_for_date(
+            scheduled_vehicle_lessons,
+            date_value,
         )
+        available_ranges = _subtract_ranges(available_ranges, blocked_ranges)
 
         slots = []
         for range_start, range_end in available_ranges:

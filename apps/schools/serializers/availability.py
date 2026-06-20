@@ -138,6 +138,7 @@ class MyInstructorAvailabilitySerializer(serializers.Serializer):
 
 class InstructorLessonSlotQuerySerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
+    vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
     dateFrom = serializers.DateField(required=False)
     dateTo = serializers.DateField(required=False)
     durationMinutes = serializers.IntegerField(
@@ -184,6 +185,7 @@ class InstructorLessonSlotDaySerializer(serializers.Serializer):
 
 class InstructorLessonSlotResponseSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
+    vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
     dateFrom = serializers.DateField()
     dateTo = serializers.DateField()
     durationMinutes = serializers.IntegerField()

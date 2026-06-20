@@ -111,6 +111,84 @@ def test_school_lesson_available_slots_skip_scheduled_instructor_lessons():
     assert "12:30" in slot_labels
 
 
+def test_school_lesson_available_slots_skip_scheduled_vehicle_lessons_when_vehicle_selected():
+    manager, _instructor_user, school, _enrollment, instructor, vehicle, category = (
+        _create_slot_fixture()
+    )
+    other_student = create_user("slot-vehicle-student@example.com")
+    other_enrollment = CourseEnrollment.objects.create(
+        user=other_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=create_user("slot-vehicle-instructor@example.com"),
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(
+        school,
+        other_instructor,
+        start=time(9, 0),
+        end=time(14, 0),
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2).replace(
+        hour=10,
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+    DrivingLesson.objects.create(
+        enrollment=other_enrollment,
+        school=school,
+        instructor=other_instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=1),
+        practice_units=1,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    base_params = {
+        "instructorUuid": str(instructor.user.uuid),
+        "dateFrom": starts_at.date().isoformat(),
+        "dateTo": starts_at.date().isoformat(),
+        "durationMinutes": 90,
+        "stepMinutes": 30,
+    }
+    response_without_vehicle = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
+        base_params,
+    )
+    response_with_vehicle = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
+        base_params | {"vehicleUuid": str(vehicle.uuid)},
+    )
+
+    assert response_without_vehicle.status_code == 200
+    assert response_with_vehicle.status_code == 200
+    assert response_with_vehicle.data["vehicleUuid"] == str(vehicle.uuid)
+    labels_without_vehicle = [
+        item["startTime"]
+        for item in response_without_vehicle.data["days"][0]["slots"]
+    ]
+    labels_with_vehicle = [
+        item["startTime"] for item in response_with_vehicle.data["days"][0]["slots"]
+    ]
+    assert "09:00" in labels_without_vehicle
+    assert "10:30" in labels_without_vehicle
+    assert "09:00" not in labels_with_vehicle
+    assert "10:30" not in labels_with_vehicle
+    assert "11:00" in labels_with_vehicle
+
+
 def test_school_lesson_available_slots_respect_instructor_vacation():
     manager, _instructor_user, school, _enrollment, instructor, _vehicle, _category = (
         _create_slot_fixture()
