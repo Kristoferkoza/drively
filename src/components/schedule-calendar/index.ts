@@ -21,6 +21,7 @@ export type {
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventMode,
     ScheduleCalendarEventTone,
+    ScheduleCalendarEventSummary,
     ScheduleCalendarLegendItem,
     ScheduleCalendarRenderOptions,
 } from './types';

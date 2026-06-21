@@ -73,7 +73,7 @@ export const ScheduleCalendarDayColumn = <
                         event={event}
                         mode="absolute"
                         details={getEventDetails?.(event)}
-                        actions={renderEventActions?.(event, 'absolute')}
+                        actions={renderEventActions?.(event, 'list')}
                     />
                 ))}
             </div>

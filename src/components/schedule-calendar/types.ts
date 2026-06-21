@@ -17,6 +17,29 @@ export type ScheduleCalendarEventTone =
     | 'info';
 
 /**
+ * Serializable event summary passed to interactive calendar overlays.
+ *
+ * The full `ScheduleCalendarEvent` may contain Date instances used by server
+ * components to position events. Drawer and sheet components run on the client,
+ * so they receive this string-only summary to keep the component boundary safe
+ * and easy to reuse across Next.js routes.
+ */
+export interface ScheduleCalendarEventSummary {
+    uuid: string;
+    type: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    title: string;
+    subtitle?: string;
+    status?: string;
+    statusLabel?: string;
+    tone: ScheduleCalendarEventTone;
+    note?: string;
+    instructorName?: string;
+}
+
+/**
  * Minimum event contract required by the schedule calendar.
  *
  * Domain read models may pass richer objects. The generic calendar only relies

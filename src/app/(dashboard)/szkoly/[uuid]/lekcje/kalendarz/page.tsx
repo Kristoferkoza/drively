@@ -132,7 +132,6 @@ export default async function LessonCalendarPage({
             </div>
 
             <InstructorCalendarToolbar
-                selectedDate={selectedDate}
                 selectedInstructorUuid={selectedInstructorUuid}
                 instructors={calendar.instructors}
             />

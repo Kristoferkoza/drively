@@ -2,6 +2,7 @@ import { formatScheduleCalendarDateParam } from './date';
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
+    ScheduleCalendarEventSummary,
 } from './types';
 
 /** Builds a stable key for event cards rendered in list and timeline modes. */
@@ -39,7 +40,8 @@ export const getScheduleCalendarEventsForDate = <
  *
  * Feature pages can override this with `getEventDetails` when their calendar
  * needs richer domain fields. The defaults cover the most common Drively case:
- * instructor name and an optional note.
+ * instructor name. Notes are displayed as a dedicated section in the details
+ * sheet.
  */
 export const getDefaultScheduleCalendarEventDetails = (
     event: ScheduleCalendarEvent,
@@ -50,13 +52,29 @@ export const getDefaultScheduleCalendarEventDetails = (
         details.push({ label: 'Instruktor', value: event.instructorName });
     }
 
-    if (event.note) {
-        details.push({
-            label: 'Notatka',
-            value: event.note,
-            className: 'hidden md:flex',
-        });
-    }
-
     return details;
 };
+
+/**
+ * Converts a full event into a string-only summary for client overlays.
+ *
+ * The timeline uses Date instances to calculate placement, but the details sheet
+ * only needs labels and copy. Keeping the sheet payload serializable prevents
+ * accidental leakage of server-only data across the client component boundary.
+ */
+export const getScheduleCalendarEventSummary = (
+    event: ScheduleCalendarEvent,
+): ScheduleCalendarEventSummary => ({
+    uuid: event.uuid,
+    type: event.type,
+    date: event.date,
+    startTime: event.startTime,
+    endTime: event.endTime,
+    title: event.title,
+    subtitle: event.subtitle,
+    status: event.status,
+    statusLabel: event.statusLabel,
+    tone: event.tone,
+    note: event.note,
+    instructorName: event.instructorName,
+});

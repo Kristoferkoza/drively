@@ -9,7 +9,6 @@ import {
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
-import { SchoolCalendarToolbar } from '../../_calendar/components/SchoolCalendarToolbar';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
@@ -95,8 +94,6 @@ export default async function SchoolCalendarPage({
                         {schoolEvents.length} wpisów w wybranym tygodniu
                     </p>
                 </div>
-
-                <SchoolCalendarToolbar selectedDate={selectedDate} />
 
                 <ScheduleCalendarLegend legend={schoolLegend} />
 

@@ -1,9 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
-import {
-    formatScheduleCalendarDateParam,
-    formatScheduleCalendarWeekRange,
-} from '../date';
+import { formatScheduleCalendarDateParam } from '../date';
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarRenderOptions,
@@ -18,7 +15,6 @@ interface ScheduleCalendarDesktopWeekViewProps<
     days: readonly Date[];
     groupedEvents: Map<string, TEvent[]>;
     selectedDate: string;
-    title?: string;
 }
 
 /**
@@ -34,14 +30,10 @@ export const ScheduleCalendarDesktopWeekView = <
     days,
     groupedEvents,
     selectedDate,
-    title = formatScheduleCalendarWeekRange(days),
     renderEventActions,
     getEventDetails,
 }: ScheduleCalendarDesktopWeekViewProps<TEvent>) => (
     <Card className="hidden overflow-hidden md:block">
-        <CardHeader>
-            <CardTitle>{title}</CardTitle>
-        </CardHeader>
         <CardContent className="p-0">
             <ScheduleCalendarTimeline columnsClassName="grid grid-cols-[72px_repeat(7,minmax(120px,1fr))]">
                 {days.map((day) => (
