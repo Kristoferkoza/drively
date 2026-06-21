@@ -20,7 +20,7 @@ export type ScheduleCalendarEventTone =
  * Serializable event summary passed to interactive calendar overlays.
  *
  * The full `ScheduleCalendarEvent` may contain Date instances used by server
- * components to position events. Drawer and sheet components run on the client,
+ * components to position events. Drawer details run on the client,
  * so they receive this string-only summary to keep the component boundary safe
  * and easy to reuse across Next.js routes.
  */

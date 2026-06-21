@@ -6,14 +6,14 @@ import { CalendarDays, Clock3, Info, UserRound } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetFooter,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/components/ui/sheet';
+    Drawer,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 
 import { cn } from '@/lib/cn';
 
@@ -52,13 +52,13 @@ interface ScheduleCalendarEventDisclosureProps {
 }
 
 /**
- * Opens a drawer-like details panel for one calendar event.
+ * Opens a Drawer with full details for one calendar event.
  *
  * Timeline rectangles are intentionally compact and can become very narrow on
  * laptops and tablets. Rendering every detail directly inside the rectangle
  * makes text overlap and forces aggressive truncation. This client component
  * keeps the timeline card minimal, then exposes the complete event information
- * inside a bottom sheet that behaves like a drawer on small and large screens.
+ * inside a Drawer optimized for bottom-up inspection on mobile screens.
  */
 export const ScheduleCalendarEventDisclosure = ({
     event,
@@ -69,8 +69,8 @@ export const ScheduleCalendarEventDisclosure = ({
     style,
     title,
 }: ScheduleCalendarEventDisclosureProps) => (
-    <Sheet>
-        <SheetTrigger asChild>
+    <Drawer>
+        <DrawerTrigger asChild>
             <button
                 type="button"
                 className={cn(
@@ -115,12 +115,9 @@ export const ScheduleCalendarEventDisclosure = ({
                     ) : null}
                 </span>
             </button>
-        </SheetTrigger>
-        <SheetContent
-            side="bottom"
-            className="mx-auto max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl px-4 pb-5 sm:px-6"
-        >
-            <SheetHeader className="pr-10">
+        </DrawerTrigger>
+        <DrawerContent className="mx-auto max-h-[88vh] w-full max-w-2xl overflow-y-auto px-4 pb-5 sm:px-6">
+            <DrawerHeader className="px-0 text-left">
                 <div className="flex flex-wrap items-center gap-2">
                     {event.statusLabel ? (
                         <Badge
@@ -134,11 +131,11 @@ export const ScheduleCalendarEventDisclosure = ({
                         {event.startTime}-{event.endTime}
                     </Badge>
                 </div>
-                <SheetTitle>{event.title}</SheetTitle>
+                <DrawerTitle>{event.title}</DrawerTitle>
                 {event.subtitle ? (
-                    <SheetDescription>{event.subtitle}</SheetDescription>
+                    <DrawerDescription>{event.subtitle}</DrawerDescription>
                 ) : null}
-            </SheetHeader>
+            </DrawerHeader>
 
             <div className="grid gap-3 py-4">
                 <div className="grid gap-2 rounded-2xl border bg-muted/30 p-3 text-sm">
@@ -215,10 +212,10 @@ export const ScheduleCalendarEventDisclosure = ({
             </div>
 
             {children ? (
-                <SheetFooter className="border-t px-0 pt-4 pb-0">
+                <DrawerFooter className="border-t px-0 pt-4 pb-0">
                     {children}
-                </SheetFooter>
+                </DrawerFooter>
             ) : null}
-        </SheetContent>
-    </Sheet>
+        </DrawerContent>
+    </Drawer>
 );
