@@ -11,68 +11,19 @@ from ..models import (
     SchoolVehicleStatus,
 )
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .time_ranges import (
+    intersect_ranges,
+    merge_ranges,
+    minutes_to_label,
+    minutes_to_time,
+    range_is_inside_ranges,
+    range_overlaps,
+    round_up_to_step,
+    subtract_ranges,
+    time_to_minutes,
+)
 
 DAY_END_MINUTES = 24 * 60 - 1
-
-
-def _time_to_minutes(value):
-    return value.hour * 60 + value.minute
-
-
-def _minutes_to_time(value):
-    hours, minutes = divmod(value, 60)
-    return time(hours, minutes)
-
-
-def _minutes_to_label(value):
-    hours, minutes = divmod(value, 60)
-    return f"{hours:02d}:{minutes:02d}"
-
-
-def _round_up_to_step(value, step):
-    remainder = value % step
-    if remainder == 0:
-        return value
-    return value + step - remainder
-
-
-def _merge_ranges(ranges):
-    merged = []
-    for start, end in sorted(ranges):
-        if end <= start:
-            continue
-        if not merged or start > merged[-1][1]:
-            merged.append([start, end])
-            continue
-        merged[-1][1] = max(merged[-1][1], end)
-    return [(start, end) for start, end in merged]
-
-
-def _subtract_ranges(base_ranges, blocked_ranges):
-    remaining = list(base_ranges)
-    for blocked_start, blocked_end in sorted(blocked_ranges):
-        next_remaining = []
-        for start, end in remaining:
-            if blocked_end <= start or blocked_start >= end:
-                next_remaining.append((start, end))
-                continue
-            if blocked_start > start:
-                next_remaining.append((start, blocked_start))
-            if blocked_end < end:
-                next_remaining.append((blocked_end, end))
-        remaining = next_remaining
-    return [(start, end) for start, end in remaining if end > start]
-
-
-def _intersect_ranges(left_ranges, right_ranges):
-    intersections = []
-    for left_start, left_end in left_ranges:
-        for right_start, right_end in right_ranges:
-            start = max(left_start, right_start)
-            end = min(left_end, right_end)
-            if end > start:
-                intersections.append((start, end))
-    return _merge_ranges(intersections)
 
 
 def _availability_ranges_for_date(slots, date_value):
@@ -86,13 +37,13 @@ def _availability_ranges_for_date(slots, date_value):
         if slot.date is not None and slot.date != date_value:
             continue
 
-        time_range = (_time_to_minutes(slot.starts_at), _time_to_minutes(slot.ends_at))
+        time_range = (time_to_minutes(slot.starts_at), time_to_minutes(slot.ends_at))
         if slot.is_available:
             available_ranges.append(time_range)
         else:
             blocked_ranges.append(time_range)
 
-    return _subtract_ranges(_merge_ranges(available_ranges), blocked_ranges)
+    return subtract_ranges(merge_ranges(available_ranges), blocked_ranges)
 
 
 def _local_day_bounds(date_value):
@@ -174,19 +125,15 @@ def _build_vehicle_ranges_by_date(lessons):
 
         key = (lesson.vehicle_id, local_start.date())
         ranges.setdefault(key, []).append(
-            (_time_to_minutes(local_start.time()), _time_to_minutes(local_end.time()))
+            (time_to_minutes(local_start.time()), time_to_minutes(local_end.time()))
         )
     return ranges
-
-
-def _range_overlaps(start, end, ranges):
-    return any(start < range_end and end > range_start for range_start, range_end in ranges)
 
 
 def _find_available_vehicle(vehicles, vehicle_ranges_by_date, date_value, start, end):
     for vehicle in vehicles:
         blocked_ranges = vehicle_ranges_by_date.get((vehicle.id, date_value), [])
-        if not _range_overlaps(start, end, blocked_ranges):
+        if not range_overlaps(start, end, blocked_ranges):
             return vehicle
     return None
 
@@ -235,21 +182,21 @@ def _lesson_ranges_for_date(lessons, date_value):
             continue
         ranges.append(
             (
-                _time_to_minutes(local_start.time()),
-                _time_to_minutes(local_end.time()),
+                time_to_minutes(local_start.time()),
+                time_to_minutes(local_end.time()),
             )
         )
     return ranges
 
 
 def _build_slot_payload(date_value, start_minutes, end_minutes):
-    starts_at = timezone.make_aware(datetime.combine(date_value, _minutes_to_time(start_minutes)))
-    ends_at = timezone.make_aware(datetime.combine(date_value, _minutes_to_time(end_minutes)))
+    starts_at = timezone.make_aware(datetime.combine(date_value, minutes_to_time(start_minutes)))
+    ends_at = timezone.make_aware(datetime.combine(date_value, minutes_to_time(end_minutes)))
     return {
         "startsAt": starts_at.isoformat(),
         "endsAt": ends_at.isoformat(),
-        "startTime": _minutes_to_label(start_minutes),
-        "endTime": _minutes_to_label(end_minutes),
+        "startTime": minutes_to_label(start_minutes),
+        "endTime": minutes_to_label(end_minutes),
     }
 
 
@@ -297,7 +244,7 @@ def build_instructor_lesson_slot_days(
 
     days = []
     for date_value in _iter_dates(date_from, date_to):
-        available_ranges = _intersect_ranges(
+        available_ranges = intersect_ranges(
             _availability_ranges_for_date(school_slots, date_value),
             _availability_ranges_for_date(instructor_slots, date_value),
         )
@@ -310,15 +257,15 @@ def build_instructor_lesson_slot_days(
             scheduled_student_lessons,
             date_value,
         )
-        available_ranges = _subtract_ranges(available_ranges, blocked_ranges)
+        available_ranges = subtract_ranges(available_ranges, blocked_ranges)
 
         slots = []
         for range_start, range_end in available_ranges:
-            start = _round_up_to_step(range_start, step_minutes)
+            start = round_up_to_step(range_start, step_minutes)
             while start + duration_minutes <= min(range_end, DAY_END_MINUTES):
                 end = start + duration_minutes
                 starts_at = timezone.make_aware(
-                    datetime.combine(date_value, _minutes_to_time(start))
+                    datetime.combine(date_value, minutes_to_time(start))
                 )
                 if starts_at > now:
                     slots.append(_build_slot_payload(date_value, start, end))
@@ -333,13 +280,6 @@ def build_instructor_lesson_slot_days(
         )
 
     return days
-
-
-def _range_is_inside_available_ranges(start, end, available_ranges):
-    return any(
-        start >= available_start and end <= available_end
-        for available_start, available_end in available_ranges
-    )
 
 
 def _get_active_bookable_lesson_slots(school, instructor, date_from, date_to):
@@ -402,7 +342,7 @@ def build_student_course_lesson_slot_days(
 
     days = []
     for date_value in _iter_dates(date_from, date_to):
-        available_ranges = _intersect_ranges(
+        available_ranges = intersect_ranges(
             _availability_ranges_for_date(school_slots, date_value),
             _availability_ranges_for_date(instructor_slots, date_value),
         )
@@ -414,16 +354,16 @@ def build_student_course_lesson_slot_days(
 
         slots = []
         for bookable_slot in bookable_slots_by_date.get(date_value, []):
-            start = _time_to_minutes(bookable_slot.starts_at)
-            end = _time_to_minutes(bookable_slot.ends_at)
+            start = time_to_minutes(bookable_slot.starts_at)
+            end = time_to_minutes(bookable_slot.ends_at)
             if end - start != duration_minutes:
                 continue
-            if not _range_is_inside_available_ranges(start, end, available_ranges):
+            if not range_is_inside_ranges(start, end, available_ranges):
                 continue
-            if _range_overlaps(start, end, blocked_ranges):
+            if range_overlaps(start, end, blocked_ranges):
                 continue
 
-            starts_at = timezone.make_aware(datetime.combine(date_value, _minutes_to_time(start)))
+            starts_at = timezone.make_aware(datetime.combine(date_value, minutes_to_time(start)))
             vehicle = _find_available_vehicle(
                 vehicles,
                 vehicle_ranges_by_date,

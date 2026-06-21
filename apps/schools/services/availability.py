@@ -6,6 +6,7 @@ from ..models import DrivingLesson, InstructorAvailabilitySlot
 from ..presenters.dates import format_availability_time
 from ..presenters.users import get_user_display_name
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .time_ranges import minutes_to_label, subtract_range, time_to_minutes
 
 
 def normalize_local_time(value):
@@ -355,35 +356,10 @@ def _build_conflict_windows_for_deleted_date_exception(slot):
     ]
 
 
-def _time_to_minutes(value):
-    return value.hour * 60 + value.minute
-
-
-def _minutes_to_time_label(value):
-    hours, minutes = divmod(value, 60)
-    return f"{hours:02d}:{minutes:02d}"
-
-
-def _subtract_ranges(base_range, overlapping_ranges):
-    remaining = [base_range]
-    for overlap_start, overlap_end in sorted(overlapping_ranges):
-        next_remaining = []
-        for start, end in remaining:
-            if overlap_end <= start or overlap_start >= end:
-                next_remaining.append((start, end))
-                continue
-            if overlap_start > start:
-                next_remaining.append((start, overlap_start))
-            if overlap_end < end:
-                next_remaining.append((overlap_end, end))
-        remaining = next_remaining
-    return [item for item in remaining if item[1] > item[0]]
-
-
 def _format_range(start, end):
     return {
-        "from": _minutes_to_time_label(start),
-        "to": _minutes_to_time_label(end),
+        "from": minutes_to_label(start),
+        "to": minutes_to_label(end),
     }
 
 
@@ -398,15 +374,15 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
         if not exception["is_available"]:
             continue
 
-        requested_start = _time_to_minutes(exception["starts_at"])
-        requested_end = _time_to_minutes(exception["ends_at"])
+        requested_start = time_to_minutes(exception["starts_at"])
+        requested_end = time_to_minutes(exception["ends_at"])
         overlapping_slots = []
         overlapping_ranges = []
         for weekly_slot in weekly_available_slots:
             if _slot_weekday(weekly_slot) != exception["date"].weekday():
                 continue
-            weekly_start = _time_to_minutes(_slot_starts_at(weekly_slot))
-            weekly_end = _time_to_minutes(_slot_ends_at(weekly_slot))
+            weekly_start = time_to_minutes(_slot_starts_at(weekly_slot))
+            weekly_end = time_to_minutes(_slot_ends_at(weekly_slot))
             overlap_start = max(requested_start, weekly_start)
             overlap_end = min(requested_end, weekly_end)
             if overlap_start >= overlap_end:
@@ -417,7 +393,7 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
         if not overlapping_ranges:
             continue
 
-        suggested_ranges = _subtract_ranges(
+        suggested_ranges = subtract_range(
             (requested_start, requested_end),
             overlapping_ranges,
         )

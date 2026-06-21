@@ -130,6 +130,8 @@ Response shape:
 
 The endpoint intersects school availability with instructor availability and removes scheduled lessons plus active lesson proposals for that instructor. When `vehicleUuid` is provided, it also removes slots occupied by the selected active school vehicle. When `enrollmentUuid` or `drivingHourBalanceUuid` is provided, it removes slots occupied by other scheduled lessons or active proposals of the same student. Final mutation validation still runs during save because form data can change after suggestions are fetched.
 
+Range math is centralized in `apps/schools/services/time_ranges.py`. Lesson-slot generation, student booking suggestions and availability previews should reuse these helpers for minute conversion, range merging, intersections, subtraction and overlap checks instead of keeping local variants in endpoint or service files.
+
 ## Student course lesson slots and reservation
 
 Assigned learners can reserve lessons from the same availability engine used by

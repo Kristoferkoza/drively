@@ -157,6 +157,8 @@ Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana dostępności, w
 
 Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz zakresową walidację konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków. UI powinno jednak używać preview również przed usunięciem, żeby użytkownik dostał listę lekcji zależnych od dodatkowej dostępności zanim wyśle destrukcyjną operację.
 
+Obliczenia zakresów godzinowych używają wspólnego modułu `apps/schools/services/time_ranges.py`. Ten sam zestaw helperów obsługuje odejmowanie urlopów, sugerowanie zakresów dodatkowej dostępności i wyliczanie slotów lekcji, dlatego nowa logika kalendarzowa nie powinna dodawać lokalnych kopii `time_to_minutes`, merge/intersection/subtract zakresów ani ręcznych testów overlapów.
+
 
 
 ## Read model kalendarza
