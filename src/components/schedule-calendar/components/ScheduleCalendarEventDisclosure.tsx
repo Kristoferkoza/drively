@@ -59,6 +59,11 @@ interface ScheduleCalendarEventDisclosureProps {
  * makes text overlap and forces aggressive truncation. This client component
  * keeps the timeline card minimal, then exposes the complete event information
  * inside a Drawer optimized for bottom-up inspection on mobile screens.
+ *
+ * The scroll container is intentionally placed inside the drawer content, not
+ * on the Vaul content element itself. Vaul measures and animates the outer
+ * content node, so adding overflow directly there can create a tall empty
+ * scroll area even when the event details are short.
  */
 export const ScheduleCalendarEventDisclosure = ({
     event,
@@ -116,106 +121,110 @@ export const ScheduleCalendarEventDisclosure = ({
                 </span>
             </button>
         </DrawerTrigger>
-        <DrawerContent className="mx-auto max-h-[88vh] w-full max-w-2xl overflow-y-auto px-4 pb-5 sm:px-6">
-            <DrawerHeader className="px-0 text-left">
-                <div className="flex flex-wrap items-center gap-2">
-                    {event.statusLabel ? (
-                        <Badge
-                            variant={getBadgeVariant(event)}
-                            showIcon={false}
-                        >
-                            {event.statusLabel}
+        <DrawerContent className="mx-auto w-full max-w-2xl overflow-hidden px-0">
+            <div className="max-h-[calc(80vh-2rem)] overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
+                <DrawerHeader className="px-0 text-left">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {event.statusLabel ? (
+                            <Badge
+                                variant={getBadgeVariant(event)}
+                                showIcon={false}
+                            >
+                                {event.statusLabel}
+                            </Badge>
+                        ) : null}
+                        <Badge variant="secondary" showIcon={false}>
+                            {event.startTime}-{event.endTime}
                         </Badge>
+                    </div>
+                    <DrawerTitle>{event.title}</DrawerTitle>
+                    {event.subtitle ? (
+                        <DrawerDescription>{event.subtitle}</DrawerDescription>
                     ) : null}
-                    <Badge variant="secondary" showIcon={false}>
-                        {event.startTime}-{event.endTime}
-                    </Badge>
-                </div>
-                <DrawerTitle>{event.title}</DrawerTitle>
-                {event.subtitle ? (
-                    <DrawerDescription>{event.subtitle}</DrawerDescription>
-                ) : null}
-            </DrawerHeader>
+                </DrawerHeader>
 
-            <div className="grid gap-3 py-4">
-                <div className="grid gap-2 rounded-2xl border bg-muted/30 p-3 text-sm">
-                    <div className="flex items-start gap-2">
-                        <Clock3
-                            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                            aria-hidden="true"
-                        />
-                        <div>
-                            <p className="font-bold">Godzina</p>
-                            <p className="text-muted-foreground">
-                                {event.startTime}-{event.endTime}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-2">
-                        <CalendarDays
-                            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                            aria-hidden="true"
-                        />
-                        <div>
-                            <p className="font-bold">Dzień</p>
-                            <p className="text-muted-foreground">
-                                {event.date}
-                            </p>
-                        </div>
-                    </div>
-                    {event.instructorName ? (
+                <div className="grid gap-3 py-4">
+                    <div className="grid gap-2 rounded-2xl border bg-muted/30 p-3 text-sm">
                         <div className="flex items-start gap-2">
-                            <UserRound
+                            <Clock3
                                 className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                                 aria-hidden="true"
                             />
                             <div>
-                                <p className="font-bold">Instruktor</p>
+                                <p className="font-bold">Godzina</p>
                                 <p className="text-muted-foreground">
-                                    {event.instructorName}
+                                    {event.startTime}-{event.endTime}
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-2">
+                            <CalendarDays
+                                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            <div>
+                                <p className="font-bold">Dzień</p>
+                                <p className="text-muted-foreground">
+                                    {event.date}
+                                </p>
+                            </div>
+                        </div>
+                        {event.instructorName ? (
+                            <div className="flex items-start gap-2">
+                                <UserRound
+                                    className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <div>
+                                    <p className="font-bold">Instruktor</p>
+                                    <p className="text-muted-foreground">
+                                        {event.instructorName}
+                                    </p>
+                                </div>
+                            </div>
+                        ) : null}
+                    </div>
+
+                    {details.length > 0 ? (
+                        <dl className="grid gap-2 rounded-2xl border p-3 text-sm">
+                            {details.map((detail) => (
+                                <div
+                                    key={`${detail.label}-${detail.value}`}
+                                    className="grid gap-0.5"
+                                >
+                                    <dt className="font-bold">
+                                        {detail.label}
+                                    </dt>
+                                    <dd className="text-muted-foreground wrap-break-word">
+                                        {detail.value}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    ) : null}
+
+                    {event.note ? (
+                        <div className="flex gap-2 rounded-2xl border p-3 text-sm">
+                            <Info
+                                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            <div>
+                                <p className="font-bold">Notatka</p>
+                                <p className="text-muted-foreground wrap-break-word">
+                                    {event.note}
                                 </p>
                             </div>
                         </div>
                     ) : null}
                 </div>
 
-                {details.length > 0 ? (
-                    <dl className="grid gap-2 rounded-2xl border p-3 text-sm">
-                        {details.map((detail) => (
-                            <div
-                                key={`${detail.label}-${detail.value}`}
-                                className="grid gap-0.5"
-                            >
-                                <dt className="font-bold">{detail.label}</dt>
-                                <dd className="text-muted-foreground wrap-break-word">
-                                    {detail.value}
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
-                ) : null}
-
-                {event.note ? (
-                    <div className="flex gap-2 rounded-2xl border p-3 text-sm">
-                        <Info
-                            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                            aria-hidden="true"
-                        />
-                        <div>
-                            <p className="font-bold">Notatka</p>
-                            <p className="text-muted-foreground wrap-break-word">
-                                {event.note}
-                            </p>
-                        </div>
-                    </div>
+                {children ? (
+                    <DrawerFooter className="border-t px-0 pt-4 pb-0">
+                        {children}
+                    </DrawerFooter>
                 ) : null}
             </div>
-
-            {children ? (
-                <DrawerFooter className="border-t px-0 pt-4 pb-0">
-                    {children}
-                </DrawerFooter>
-            ) : null}
         </DrawerContent>
     </Drawer>
 );
