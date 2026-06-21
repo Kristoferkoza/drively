@@ -157,9 +157,7 @@ export const reserveMyCourseLesson = async (
             courseUuid: input.courseUuid,
         }),
         {
-            startsAt: input.startsAt,
-            endsAt: input.endsAt,
-            vehicleUuid: input.vehicleUuid,
+            bookableSlotUuid: input.bookableSlotUuid,
         },
     );
 

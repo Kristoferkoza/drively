@@ -70,14 +70,15 @@ POST /api/v1/schools/my-courses/{courseUuid}/lessons/
 ```
 
 `CourseLessonBookingCard` is shown on active course details. It uses the
-assigned instructor from the course payload, lets the learner switch between
-60, 90 and 120 minute suggestions through the `czas` query param and submits the
-selected `startsAt`, `endsAt` and `vehicleUuid` to the reservation action. The
-backend still performs the final conflict and course-practice-capacity checks,
-so the frontend treats the slot list as a convenience view, not as a guarantee.
-Active lesson proposals created by the school also block availability until the
-learner accepts, declines or the proposal expires 24 hours before start. Public
-booking and a full cancellation policy remain backlog items.
+assigned instructor from the course payload and shows only materialized slots
+prepared by the instructor or school. The learner can switch between 60, 90 and
+120 minute slot lengths through the `czas` query param, but the reservation
+action submits only `bookableSlotUuid`. The backend resolves the exact start,
+end and vehicle from the current slot state, so learners cannot create arbitrary
+start times inside a broad availability window. Active lesson proposals created
+by the school also block availability until the learner accepts, declines or the
+proposal expires 24 hours before start. Public booking, slot-management UI and a
+full cancellation policy remain backlog items.
 
 ## School-wide date exceptions
 

@@ -86,9 +86,11 @@ const SlotReservationForm = ({
     return (
         <form action={formAction} className="h-full">
             <input type="hidden" name="courseUuid" value={courseUuid} />
-            <input type="hidden" name="startsAt" value={slot.startsAt} />
-            <input type="hidden" name="endsAt" value={slot.endsAt} />
-            <input type="hidden" name="vehicleUuid" value={slot.vehicleUuid} />
+            <input
+                type="hidden"
+                name="bookableSlotUuid"
+                value={slot.bookableSlotUuid}
+            />
 
             <Button
                 type="submit"
@@ -160,7 +162,7 @@ export const CourseLessonBookingCard = ({
                         Umów jazdę
                     </IconText>
                     <p className="text-muted-foreground text-sm">
-                        Wybierz wolny termin z grafiku przypisanego instruktora.
+Rezerwujesz konkretny slot przygotowany przez instruktora, bez ręcznego wybierania godziny.
                     </p>
                 </div>
 
@@ -202,8 +204,8 @@ export const CourseLessonBookingCard = ({
                     </BookingHint>
                 ) : visibleSlots.length === 0 ? (
                     <BookingHint>
-                        Brak wolnych terminów w najbliższym okresie. Zmień długość
-                        jazdy albo poproś szkołę o dodatkową dostępność instruktora.
+Brak przygotowanych terminów w najbliższym okresie. Zmień długość
+                        jazdy albo poproś szkołę o wystawienie dodatkowych slotów.
                     </BookingHint>
                 ) : (
                     <>
@@ -222,7 +224,7 @@ export const CourseLessonBookingCard = ({
                         <div className="grid gap-3 md:grid-cols-2">
                             {visibleSlots.map((visibleSlot) => (
                                 <SlotReservationForm
-                                    key={`${visibleSlot.slot.startsAt}-${visibleSlot.slot.vehicleUuid}`}
+                                    key={visibleSlot.slot.bookableSlotUuid}
                                     courseUuid={course.uuid}
                                     visibleSlot={visibleSlot}
                                     pending={pending}

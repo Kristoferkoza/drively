@@ -121,13 +121,13 @@ GET /api/v1/schools/my-courses/{courseUuid}/lessons/available-slots/
 POST /api/v1/schools/my-courses/{courseUuid}/lessons/
 ```
 
-`CourseLessonBookingCard` renders only for active courses. It shows the next
-available slots of the actually assigned instructor, lets the learner choose a
-60, 90 or 120 minute duration via the `czas` query param and submits the slot's
-`startsAt`, `endsAt` and `vehicleUuid` to `reserveMyCourseLessonAction`. The
-backend is still authoritative: it revalidates school/instructor availability,
-student/instructor/vehicle conflicts and remaining course practice hours before
-creating a scheduled lesson.
+`CourseLessonBookingCard` renders only for active courses. It shows prepared
+bookable slots of the actually assigned instructor, lets the learner filter them
+by 60, 90 or 120 minute duration via the `czas` query param and submits only the
+selected `bookableSlotUuid` to `reserveMyCourseLessonAction`. The backend
+resolves the exact time range and vehicle from the current slot state, then
+revalidates school/instructor availability, student/instructor/vehicle conflicts
+and remaining course practice hours before creating a scheduled lesson.
 
 `CourseNextLessonCard` also handles lessons with
 `requiresStudentConfirmation=true`. It shows the proposal deadline, renders the

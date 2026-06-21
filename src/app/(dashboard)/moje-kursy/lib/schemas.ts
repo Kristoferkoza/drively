@@ -68,9 +68,7 @@ export const myCourseInstructorProposalResponseSchema = z
 
 export const reserveMyCourseLessonSchema = z.object({
     courseUuid: z.uuid(),
-    startsAt: z.iso.datetime({ offset: true }),
-    endsAt: z.iso.datetime({ offset: true }),
-    vehicleUuid: z.uuid(),
+    bookableSlotUuid: z.uuid(),
 });
 
 export const myCourseLessonProposalResponseSchema = z
@@ -85,6 +83,7 @@ export const myCourseLessonProposalResponseSchema = z
     }));
 
 const myCourseLessonSlotSchema = z.object({
+    bookableSlotUuid: z.uuid(),
     startsAt: z.iso.datetime({ offset: true }),
     endsAt: z.iso.datetime({ offset: true }),
     startTime: timeSchema,

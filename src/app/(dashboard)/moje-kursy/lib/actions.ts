@@ -97,9 +97,7 @@ const getLessonReservationInput = (
 ): ValidationResult<ReserveMyCourseLesson> => {
     const parsed = reserveMyCourseLessonSchema.safeParse({
         courseUuid: String(formData.get('courseUuid') ?? ''),
-        startsAt: String(formData.get('startsAt') ?? ''),
-        endsAt: String(formData.get('endsAt') ?? ''),
-        vehicleUuid: String(formData.get('vehicleUuid') ?? ''),
+        bookableSlotUuid: String(formData.get('bookableSlotUuid') ?? ''),
     });
 
     if (!parsed.success) return { success: false };
@@ -141,7 +139,7 @@ export const reserveMyCourseLessonAction = async (
             description:
                 'Termin trafił do Twojego kursu oraz planu instruktora.',
         }),
-        invalidMessage: 'Nieprawidłowy termin jazdy.',
+        invalidMessage: 'Wybierz dostępny termin jazdy.',
         errorMessage: 'Nie udało się zarezerwować jazdy.',
         logLabel: 'reserveMyCourseLessonAction',
     });
