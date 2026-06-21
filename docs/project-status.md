@@ -105,4 +105,6 @@ The theory module now scopes dashboard counts, quick review, mistake review, cat
 
 ## Kalendarze szkoły i instruktorów
 
+The reusable visual calendar lives in `src/components/schedule-calendar`. It contains the generic day/week renderer, timeline math, event styling, legend rendering, shared date helpers, `hooks/useScheduleCalendarEvents.ts` and typed extension points for feature-specific actions. The implementation uses English JSDoc because the component is expected to become a cross-product primitive and should be understandable without reading any school-domain code first. School and lesson pages now pass normalized calendar events into this global component instead of keeping timeline rendering inside the school feature folder.
+
 Zakładka `Szkoła -> Kalendarz` pokazuje wyłącznie godziny pracy szkoły i ogólnoszkolne niedostępności; w przyszłości trafią tam wspólne wydarzenia, np. spotkania zespołu. Kalendarz instruktora został przeniesiony do `Lekcje -> Kalendarz`, gdzie instruktor widzi własny dzień/tydzień, a osoba zarządzająca może wybrać konkretnego instruktora. Widok instruktora korzysta z read modelu `calendar/range`, pokazuje lekcje, propozycje, sloty rezerwacyjne, dostępność i urlopy oraz pozwala dzielić czas na sloty 60/90/120 minut i ukrywać aktywne sloty.

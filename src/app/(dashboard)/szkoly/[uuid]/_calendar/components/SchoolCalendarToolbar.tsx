@@ -5,14 +5,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 
 import { DatePicker } from '@/components/date-picker';
+import {
+    addScheduleCalendarDays,
+    formatScheduleCalendarDateParam,
+    parseScheduleCalendarDate,
+} from '@/components/schedule-calendar/date';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-
-import {
-    addCalendarDays,
-    formatCalendarDateParam,
-    parseCalendarDate,
-} from '../lib/calendar-date';
 
 interface SchoolCalendarToolbarProps {
     selectedDate: string;
@@ -31,8 +30,12 @@ export const SchoolCalendarToolbar = ({
     };
 
     const moveSelectedDate = (days: number) => {
-        const date = parseCalendarDate(selectedDate);
-        setDateParam(formatCalendarDateParam(addCalendarDays(date, days)));
+        const date = parseScheduleCalendarDate(selectedDate);
+        setDateParam(
+            formatScheduleCalendarDateParam(
+                addScheduleCalendarDays(date, days),
+            ),
+        );
     };
 
     return (
@@ -64,7 +67,9 @@ export const SchoolCalendarToolbar = ({
                     variant="outline"
                     size="sm"
                     onClick={() =>
-                        setDateParam(formatCalendarDateParam(new Date()))
+                        setDateParam(
+                            formatScheduleCalendarDateParam(new Date()),
+                        )
                     }
                 >
                     <RotateCcw className="size-4" aria-hidden="true" />

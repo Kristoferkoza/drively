@@ -2,14 +2,14 @@ import { notFound } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
 
-import { CalendarLegend } from '../../_calendar/components/CalendarLegend';
-import { InstructorCalendarView } from '../../_calendar/components/InstructorCalendarView';
-import { SchoolCalendarToolbar } from '../../_calendar/components/SchoolCalendarToolbar';
 import {
-    formatCalendarDateParam,
-    getCalendarWeekDays,
-    parseCalendarDate,
-} from '../../_calendar/lib/calendar-date';
+    ScheduleCalendar,
+    ScheduleCalendarLegend,
+    formatScheduleCalendarDateParam,
+    getScheduleCalendarWeekDays,
+    parseScheduleCalendarDate,
+} from '@/components/schedule-calendar';
+import { SchoolCalendarToolbar } from '../../_calendar/components/SchoolCalendarToolbar';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
@@ -43,19 +43,19 @@ export default async function SchoolCalendarPage({
         requireAny: ['canManageAvailability'],
     });
 
-    const selectedDay = parseCalendarDate(
+    const selectedDay = parseScheduleCalendarDate(
         getSearchParam(resolvedSearchParams.dzien),
     );
-    const selectedDate = formatCalendarDateParam(selectedDay);
-    const weekDays = getCalendarWeekDays(selectedDay);
+    const selectedDate = formatScheduleCalendarDateParam(selectedDay);
+    const weekDays = getScheduleCalendarWeekDays(selectedDay);
     const [weekStart] = weekDays;
     const weekEnd = weekDays.at(-1);
 
     if (!weekStart || !weekEnd) notFound();
 
     const calendar = await getSchoolCalendarRange(uuid, {
-        dateFrom: formatCalendarDateParam(weekStart),
-        dateTo: formatCalendarDateParam(weekEnd),
+        dateFrom: formatScheduleCalendarDateParam(weekStart),
+        dateTo: formatScheduleCalendarDateParam(weekEnd),
     });
 
     if (!calendar) notFound();
@@ -98,15 +98,15 @@ export default async function SchoolCalendarPage({
 
                 <SchoolCalendarToolbar selectedDate={selectedDate} />
 
-                <CalendarLegend legend={schoolLegend} />
+                <ScheduleCalendarLegend legend={schoolLegend} />
 
-                <InstructorCalendarView
-                    schoolUuid={uuid}
+                <ScheduleCalendar
                     selectedDay={selectedDay}
                     weekDays={weekDays}
                     selectedDate={selectedDate}
                     events={schoolEvents}
-                    canManageBookableSlots={false}
+                    emptyTitle="Brak godzin pracy tego dnia"
+                    emptyDescription="W wybranym dniu nie ma godzin pracy szkoły ani ogólnoszkolnych niedostępności."
                 />
             </div>
         </SchoolProfileAreaShell>

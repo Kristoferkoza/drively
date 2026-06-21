@@ -10,16 +10,16 @@ import {
 } from 'lucide-react';
 
 import { DatePicker } from '@/components/date-picker';
+import {
+    addScheduleCalendarDays,
+    formatScheduleCalendarDateParam,
+    parseScheduleCalendarDate,
+} from '@/components/schedule-calendar/date';
 import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
-import {
-    addCalendarDays,
-    formatCalendarDateParam,
-    parseCalendarDate,
-} from '../lib/calendar-date';
 
 interface InstructorCalendarToolbarProps {
     selectedDate: string;
@@ -55,9 +55,11 @@ export const InstructorCalendarToolbar = ({
     };
 
     const moveSelectedDate = (days: number) => {
-        const date = parseCalendarDate(selectedDate);
+        const date = parseScheduleCalendarDate(selectedDate);
         setParams({
-            date: formatCalendarDateParam(addCalendarDays(date, days)),
+            date: formatScheduleCalendarDateParam(
+                addScheduleCalendarDays(date, days),
+            ),
         });
     };
 
@@ -116,7 +118,7 @@ export const InstructorCalendarToolbar = ({
                     variant="outline"
                     size="sm"
                     onClick={() =>
-                        setParams({ date: formatCalendarDateParam(new Date()) })
+                        setParams({ date: formatScheduleCalendarDateParam(new Date()) })
                     }
                 >
                     <RotateCcw className="size-4" aria-hidden="true" />

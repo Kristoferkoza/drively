@@ -1,6 +1,15 @@
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+import type { ScheduleCalendarEvent } from './types';
 
-export const getCalendarEventClassName = (event: SchoolCalendarEvent) => {
+/**
+ * Resolves event card classes from semantic calendar event data.
+ *
+ * The special cases support Drively's first calendar domains, but the fallback
+ * uses the event tone so other modules can reuse the component without adding a
+ * new event type for every feature.
+ */
+export const getScheduleCalendarEventClassName = (
+    event: ScheduleCalendarEvent,
+): string => {
     if (event.type === 'bookable_slot') {
         return 'border-green-600/20 bg-green-600/10 text-green-600';
     }
@@ -37,7 +46,10 @@ export const getCalendarEventClassName = (event: SchoolCalendarEvent) => {
     }
 };
 
-export const getCalendarLegendDotClassName = (type: string) => {
+/** Maps backend legend item types to the small visual dots shown in legends. */
+export const getScheduleCalendarLegendDotClassName = (
+    type: string,
+): string => {
     switch (type) {
         case 'lesson':
             return 'bg-blue-600';
