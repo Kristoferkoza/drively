@@ -29,6 +29,10 @@ School domain models live in `apps/schools/models/` and are grouped by domain:
 
 Import models from `apps.schools.models` in serializers, selectors, services and tests. Treat concrete files inside `apps/schools/models/` as package internals to keep future reorganizations localized.
 
+### Migration hygiene
+
+Keep migrations deterministic and focused on schema or data changes. Do not add generator or provenance comments to migration files; if a migration needs context, document the product or technical reason in the surrounding feature documentation instead.
+
 ### Django admin
 
 School admin registrations are split by domain under `apps/schools/admin/`:
