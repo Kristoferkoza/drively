@@ -187,7 +187,7 @@ export const ScheduleCalendarEventDisclosure = ({
                                 className="grid gap-0.5"
                             >
                                 <dt className="font-bold">{detail.label}</dt>
-                                <dd className="text-muted-foreground break-words">
+                                <dd className="text-muted-foreground wrap-break-word">
                                     {detail.value}
                                 </dd>
                             </div>
@@ -203,7 +203,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         />
                         <div>
                             <p className="font-bold">Notatka</p>
-                            <p className="text-muted-foreground break-words">
+                            <p className="text-muted-foreground wrap-break-word">
                                 {event.note}
                             </p>
                         </div>
