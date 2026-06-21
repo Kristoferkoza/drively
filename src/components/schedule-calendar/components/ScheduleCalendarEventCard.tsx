@@ -70,6 +70,7 @@ export const ScheduleCalendarEventCard = <
             )}
             style={style}
             title={`${event.startTime}-${event.endTime} · ${event.title}`}
+            hideInlineContent={mode === 'absolute' && isAvailabilityBackground}
         >
             {actions}
         </ScheduleCalendarEventDisclosure>

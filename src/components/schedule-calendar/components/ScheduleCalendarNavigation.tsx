@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { pl } from 'date-fns/locale';
 import {
@@ -30,7 +30,8 @@ interface ScheduleCalendarNavigationProps {
     selectedDayLabel: string;
     weekRangeLabel: string;
     dateParamName?: string;
-    stepDays?: number;
+    desktopStepDays?: number;
+    mobileStepDays?: number;
 }
 
 const getNavigationUnitLabel = (stepDays: number) =>
@@ -50,14 +51,31 @@ export const ScheduleCalendarNavigation = ({
     selectedDayLabel,
     weekRangeLabel,
     dateParamName = 'dzien',
-    stepDays = 7,
+    desktopStepDays = 7,
+    mobileStepDays = 1,
 }: ScheduleCalendarNavigationProps) => {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const [open, setOpen] = useState(false);
+    const [isMobileTimeline, setIsMobileTimeline] = useState(false);
     const selectedDay = parseScheduleCalendarDate(selectedDate);
+    const stepDays = isMobileTimeline ? mobileStepDays : desktopStepDays;
     const navigationUnitLabel = getNavigationUnitLabel(stepDays);
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(max-width: 767px)');
+        const syncTimelineMode = () => {
+            setIsMobileTimeline(mediaQuery.matches);
+        };
+
+        syncTimelineMode();
+        mediaQuery.addEventListener('change', syncTimelineMode);
+
+        return () => {
+            mediaQuery.removeEventListener('change', syncTimelineMode);
+        };
+    }, []);
 
     const updateSelectedDate = (date: Date) => {
         const params = new URLSearchParams(searchParams.toString());

@@ -35,6 +35,7 @@ const getLessonPaths = (schoolUuid: string, courseUuid?: string) => {
         schoolRoutes.dashboard.format({ schoolUuid }),
         schoolRoutes.lessonTab.format({ schoolUuid, tab: 'nadchodzace' }),
         schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
+        schoolRoutes.lessonCalendar.format({ schoolUuid }),
         myCourseRoutes.drivingHourBalances.format(),
     ];
 

@@ -13,38 +13,61 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
 import { BookableSlotsForm } from './BookableSlotsForm';
+import { CalendarLessonProposalForm } from './CalendarLessonProposalForm';
 
 interface BookableSlotEmptyCellActionProps {
     schoolUuid: string;
     slot: ScheduleCalendarEmptySlot;
     selectedInstructorUuid?: string;
     instructors: SchoolCalendarInstructor[];
+    canManageBookableSlots: boolean;
+    lessonSchedulingOptions?: LessonSchedulingOptions | null;
 }
 
 const stopTimelineEventPropagation = (event: SyntheticEvent) => {
     event.stopPropagation();
 };
 
+const hasLessonProposalOptions = (
+    options?: LessonSchedulingOptions | null,
+): options is LessonSchedulingOptions =>
+    Boolean(
+        options &&
+            (options.students.length > 0 ||
+                options.drivingHourBalances.length > 0) &&
+            options.instructors.length > 0 &&
+            options.vehicles.length > 0,
+    );
+
 /**
- * Opens the bookable-slot form from an empty calendar hour cell.
+ * Opens the calendar creation dialog from an empty hour cell.
  *
- * The generic schedule calendar only exposes the clicked date and hour range.
- * This domain component turns that empty visual cell into a concrete instructor
- * slot creation workflow without coupling the global calendar to school lessons.
- * The dialog is controlled explicitly because the trigger sits inside an
- * absolutely positioned timeline layer, where relying on Radix trigger cloning
- * can be fragile once multiple interactive overlays overlap.
+ * The global schedule calendar only exposes a date and a time range. This
+ * domain component turns that context into school workflows: creating a
+ * bookable student slot or proposing a concrete lesson to one learner.
  */
 export const BookableSlotEmptyCellAction = ({
     schoolUuid,
     slot,
     selectedInstructorUuid,
     instructors,
+    canManageBookableSlots,
+    lessonSchedulingOptions,
 }: BookableSlotEmptyCellActionProps) => {
     const [isOpen, setIsOpen] = useState(false);
+    const canProposeLesson = hasLessonProposalOptions(lessonSchedulingOptions);
+    const defaultTab = canManageBookableSlots ? 'slot' : 'lesson';
+    const closeDialogOnSuccess = useCloseDialogOnSuccess({
+        setOpen: setIsOpen,
+    });
+
+    if (!canManageBookableSlots && !canProposeLesson) return null;
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -60,21 +83,54 @@ export const BookableSlotEmptyCellAction = ({
                 <DialogHeader>
                     <DialogTitle>Dodaj wpis do kalendarza</DialogTitle>
                     <DialogDescription>
-                        Uzupełnij szczegóły slotu rezerwacyjnego dla wybranego
-                        instruktora. Kursanci zobaczą tylko przygotowane przez
-                        Ciebie bloki czasu.
+                        Wybierz, czy chcesz wystawić kursantom slot do
+                        rezerwacji, czy wysłać konkretnemu kursantowi
+                        propozycję lekcji w tym terminie.
                     </DialogDescription>
                 </DialogHeader>
-                <BookableSlotsForm
-                    schoolUuid={schoolUuid}
-                    selectedDate={slot.date}
-                    selectedInstructorUuid={selectedInstructorUuid}
-                    instructors={instructors}
-                    defaultStartTime={slot.startTime}
-                    defaultEndTime={slot.endTime}
-                    submitLabel="Dodaj wpis"
-                    layout="dialog"
-                />
+
+                <Tabs defaultValue={defaultTab} className="gap-4">
+                    <TabsList>
+                        {canManageBookableSlots ? (
+                            <TabsTrigger value="slot">
+                                Slot rezerwacyjny
+                            </TabsTrigger>
+                        ) : null}
+                        {canProposeLesson ? (
+                            <TabsTrigger value="lesson">
+                                Propozycja lekcji
+                            </TabsTrigger>
+                        ) : null}
+                    </TabsList>
+
+                    {canManageBookableSlots ? (
+                        <TabsContent value="slot" className="mt-0">
+                            <BookableSlotsForm
+                                schoolUuid={schoolUuid}
+                                selectedDate={slot.date}
+                                selectedInstructorUuid={selectedInstructorUuid}
+                                instructors={instructors}
+                                defaultStartTime={slot.startTime}
+                                defaultEndTime={slot.endTime}
+                                submitLabel="Dodaj slot"
+                                layout="dialog"
+                                onSuccess={closeDialogOnSuccess}
+                            />
+                        </TabsContent>
+                    ) : null}
+
+                    {canProposeLesson ? (
+                        <TabsContent value="lesson" className="mt-0">
+                            <CalendarLessonProposalForm
+                                schoolUuid={schoolUuid}
+                                slot={slot}
+                                selectedInstructorUuid={selectedInstructorUuid}
+                                options={lessonSchedulingOptions}
+                                onSuccess={closeDialogOnSuccess}
+                            />
+                        </TabsContent>
+                    ) : null}
+                </Tabs>
             </DialogContent>
         </Dialog>
     );

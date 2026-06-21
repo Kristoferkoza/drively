@@ -12,7 +12,10 @@ import { createBookableSlotCalendarRenderers } from '../../_calendar/components/
 import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { getSchoolCalendarRange } from '../../lib/api';
+import {
+    getSchoolCalendarRange,
+    getSchoolLessonSchedulingOptions,
+} from '../../lib/api';
 
 interface LessonCalendarSearchParams {
     dzien?: string | string[];
@@ -76,11 +79,20 @@ export default async function LessonCalendarPage({
 
     if (!weekStart || !weekEnd) notFound();
 
-    const calendar = await getSchoolCalendarRange(uuid, {
-        dateFrom: formatScheduleCalendarDateParam(weekStart),
-        dateTo: formatScheduleCalendarDateParam(weekEnd),
-        instructorUuid: requestedInstructorUuid,
-    });
+    const canManageBookableSlots =
+        access.permissions.canManageAvailability ||
+        access.permissions.canTeachLessons;
+    const canProposeLessons = access.canManageLessons || access.canTeachLessons;
+    const [calendar, lessonSchedulingOptions] = await Promise.all([
+        getSchoolCalendarRange(uuid, {
+            dateFrom: formatScheduleCalendarDateParam(weekStart),
+            dateTo: formatScheduleCalendarDateParam(weekEnd),
+            instructorUuid: requestedInstructorUuid,
+        }),
+        canProposeLessons
+            ? getSchoolLessonSchedulingOptions(uuid)
+            : Promise.resolve(null),
+    ]);
 
     if (!calendar) notFound();
 
@@ -97,15 +109,13 @@ export default async function LessonCalendarPage({
             item.type,
         ),
     );
-    const canManageBookableSlots =
-        access.permissions.canManageAvailability ||
-        access.permissions.canTeachLessons;
     const { renderEventActions, renderEmptySlotAction } =
         createBookableSlotCalendarRenderers({
             schoolUuid: uuid,
             canManageBookableSlots,
             selectedInstructorUuid,
             instructors: calendar.instructors,
+            lessonSchedulingOptions,
         });
 
     return (

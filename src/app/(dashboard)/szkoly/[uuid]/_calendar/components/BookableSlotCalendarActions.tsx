@@ -4,6 +4,8 @@ import type {
     ScheduleCalendarRenderOptions,
 } from '@/components/schedule-calendar';
 
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
@@ -52,6 +54,7 @@ interface CreateBookableSlotRenderersInput {
     canManageBookableSlots: boolean;
     selectedInstructorUuid?: string;
     instructors: SchoolCalendarInstructor[];
+    lessonSchedulingOptions?: LessonSchedulingOptions | null;
 }
 
 /**
@@ -66,6 +69,7 @@ export const createBookableSlotCalendarRenderers = ({
     canManageBookableSlots,
     selectedInstructorUuid,
     instructors,
+    lessonSchedulingOptions,
 }: CreateBookableSlotRenderersInput): Pick<
     ScheduleCalendarRenderOptions<SchoolCalendarEvent>,
     'renderEventActions' | 'renderEmptySlotAction'
@@ -83,14 +87,14 @@ export const createBookableSlotCalendarRenderers = ({
     );
 
     const renderEmptySlotAction = (slot: ScheduleCalendarEmptySlot) => {
-        if (!canManageBookableSlots) return null;
-
         return (
             <BookableSlotEmptyCellAction
                 schoolUuid={schoolUuid}
                 slot={slot}
                 selectedInstructorUuid={selectedInstructorUuid}
                 instructors={instructors}
+                canManageBookableSlots={canManageBookableSlots}
+                lessonSchedulingOptions={lessonSchedulingOptions}
             />
         );
     };

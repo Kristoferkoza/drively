@@ -46,6 +46,7 @@ interface LessonScheduleFieldsProps {
     schoolUuid: string;
     options: LessonSchedulingOptions;
     lesson?: DrivingLesson;
+    forceStudentConfirmation?: boolean;
     children?: (state: LessonScheduleFieldsState) => ReactNode;
 }
 
@@ -54,6 +55,7 @@ export const LessonScheduleFields = ({
     schoolUuid,
     options,
     lesson,
+    forceStudentConfirmation = false,
     children,
 }: LessonScheduleFieldsProps) => {
     const selectedLessonSourceKey =
@@ -87,6 +89,10 @@ export const LessonScheduleFields = ({
     useEffect(() => {
         form.setValue('category', selectedCategory);
 
+        if (forceStudentConfirmation) {
+            form.setValue('requiresStudentConfirmation', true);
+        }
+
         if (!lesson) {
             const currentInstructorUuid = form.getValues('instructorUuid');
             if (
@@ -114,7 +120,14 @@ export const LessonScheduleFields = ({
                 shouldValidate: true,
             });
         }
-    }, [form, instructorOptions, lesson, selectedCategory, vehicleOptions]);
+    }, [
+        forceStudentConfirmation,
+        form,
+        instructorOptions,
+        lesson,
+        selectedCategory,
+        vehicleOptions,
+    ]);
 
     return (
         <>
@@ -181,7 +194,7 @@ export const LessonScheduleFields = ({
                     placeholder="np. plac manewrowy, WORD albo ustalony punkt"
                 />
 
-                {!lesson ? (
+                {!lesson && !forceStudentConfirmation ? (
                     <CheckboxFormField
                         control={form.control}
                         name="requiresStudentConfirmation"
@@ -196,6 +209,14 @@ export const LessonScheduleFields = ({
                         }
                         className="border-0 bg-muted/40 sm:col-span-2"
                     />
+                ) : null}
+
+                {!lesson && forceStudentConfirmation ? (
+                    <div className="rounded-2xl bg-muted/40 p-3 text-sm text-muted-foreground sm:col-span-2">
+                        Kursant dostanie powiadomienie i musi potwierdzić jazdę
+                        najpóźniej 24 godziny przed startem. Do tego czasu
+                        termin rezerwuje instruktora, kursanta i pojazd.
+                    </div>
                 ) : null}
             </div>
 

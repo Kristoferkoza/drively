@@ -57,6 +57,7 @@ export const getBookableSlotSummary = (
 };
 
 interface BookableSlotsFormProps {
+    onSuccess?: () => void;
     schoolUuid: string;
     selectedDate: string;
     selectedInstructorUuid?: string;
@@ -83,6 +84,7 @@ export const BookableSlotsForm = ({
     defaultEndTime = '10:00',
     submitLabel = 'Dodaj sloty',
     layout = 'card',
+    onSuccess,
 }: BookableSlotsFormProps) => {
     const defaultInstructorUuid =
         selectedInstructorUuid ??
@@ -99,7 +101,7 @@ export const BookableSlotsForm = ({
         initialState,
     );
 
-    useFormStateToast(state);
+    useFormStateToast(state, { onSuccess });
 
     const instructorOptions = useMemo(
         () =>

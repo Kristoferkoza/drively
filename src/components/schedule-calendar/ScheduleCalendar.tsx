@@ -70,7 +70,7 @@ export const ScheduleCalendar = <
                 selectedDayLabel={formatScheduleCalendarDayLabel(selectedDay)}
                 weekRangeLabel={weekRangeLabel}
                 dateParamName={dateParamName}
-                stepDays={navigationStepDays}
+                desktopStepDays={navigationStepDays}
             />
             <ScheduleCalendarMobileDayView
                 selectedDay={selectedDay}

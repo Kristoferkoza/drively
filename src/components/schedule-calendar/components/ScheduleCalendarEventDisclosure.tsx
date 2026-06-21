@@ -49,6 +49,7 @@ interface ScheduleCalendarEventDisclosureProps {
     className?: string;
     style?: CSSProperties;
     title?: string;
+    hideInlineContent?: boolean;
 }
 
 /**
@@ -73,6 +74,7 @@ export const ScheduleCalendarEventDisclosure = ({
     className,
     style,
     title,
+    hideInlineContent = false,
 }: ScheduleCalendarEventDisclosureProps) => (
     <Drawer>
         <DrawerTrigger asChild>
@@ -86,7 +88,12 @@ export const ScheduleCalendarEventDisclosure = ({
                 title={title}
                 aria-label={`Otwórz szczegóły: ${event.startTime}-${event.endTime}, ${event.title}`}
             >
-                <span className="block min-w-0">
+                <span
+                    className={cn(
+                        'block min-w-0',
+                        hideInlineContent && 'sr-only',
+                    )}
+                >
                     <span
                         className={cn(
                             'block font-bold tracking-tight',
