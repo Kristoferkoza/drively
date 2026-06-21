@@ -9,6 +9,7 @@ import {
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
@@ -58,8 +59,8 @@ export default async function SchoolCalendarPage({
 
     if (!calendar) notFound();
 
-    const schoolEvents = calendar.events.filter((event) =>
-        schoolEventTypes.has(event.type),
+    const schoolEvents = withSchoolScheduleCalendarVisualRoles(
+        calendar.events.filter((event) => schoolEventTypes.has(event.type)),
     );
     const schoolLegend = calendar.legend.filter((item) =>
         ['availability', 'unavailable'].includes(item.type),

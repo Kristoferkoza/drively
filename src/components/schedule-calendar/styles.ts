@@ -1,50 +1,41 @@
-import type { ScheduleCalendarEvent } from './types';
+import type {
+    ScheduleCalendarEvent,
+    ScheduleCalendarEventTone,
+} from './types';
+
+const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
+    primary: 'border-blue-600/20 bg-blue-600 text-white',
+    secondary: 'border-purple-700/20 bg-purple-700 text-white',
+    success: 'border-green-600/20 bg-green-600 text-white',
+    warning: 'border-yellow-500/30 bg-yellow-100 text-yellow-700',
+    destructive: 'border-red-600/20 bg-red-100 text-red-600',
+    info: 'border-blue-600/15 bg-blue-100/70 text-blue-600',
+    muted: 'border-gray-200 bg-gray-100 text-gray-600',
+};
+
+const backgroundToneClasses: Record<ScheduleCalendarEventTone, string> = {
+    primary: 'border-blue-600/15 bg-blue-100/60 text-blue-600',
+    secondary: 'border-purple-700/15 bg-purple-100/60 text-purple-700',
+    success: 'border-green-600/15 bg-green-100/60 text-green-700',
+    warning: 'border-yellow-500/25 bg-yellow-100/60 text-yellow-700',
+    destructive: 'border-red-600/15 bg-red-100/60 text-red-600',
+    info: 'border-blue-600/15 bg-blue-100/60 text-blue-600',
+    muted: 'border-gray-200 bg-gray-100/70 text-gray-600',
+};
 
 /**
- * Resolves event card classes from semantic calendar event data.
+ * Resolves event classes from semantic calendar event data.
  *
- * The special cases support Drively's first calendar domains, but the fallback
- * uses the event tone so other modules can reuse the component without adding a
- * new event type for every feature.
+ * The shared calendar does not inspect domain event types. Feature pages choose
+ * the tone and visual role while this helper maps those generic semantics to the
+ * actual Tailwind classes used by the timeline.
  */
 export const getScheduleCalendarEventClassName = (
     event: ScheduleCalendarEvent,
-): string => {
-    if (event.type === 'bookable_slot') {
-        return 'border-green-600/20 bg-green-600/10 text-green-600';
-    }
-
-    if (
-        event.type === 'school_unavailable' ||
-        event.type === 'instructor_unavailable'
-    ) {
-        return 'border-red-600/20 bg-red-100 text-red-600';
-    }
-
-    if (
-        event.type === 'school_availability' ||
-        event.type === 'instructor_availability'
-    ) {
-        return 'border-blue-600/15 bg-blue-100/70 text-blue-600';
-    }
-
-    switch (event.tone) {
-        case 'primary':
-            return 'border-blue-600/20 bg-blue-600 text-white';
-        case 'secondary':
-            return 'border-purple-700/20 bg-purple-700 text-white';
-        case 'success':
-            return 'border-green-600/20 bg-green-600 text-white';
-        case 'warning':
-            return 'border-yellow-500/30 bg-yellow-100 text-yellow-700';
-        case 'destructive':
-            return 'border-red-600/20 bg-red-100 text-red-600';
-        case 'info':
-            return 'border-blue-600/15 bg-blue-100/70 text-blue-600';
-        case 'muted':
-            return 'border-gray-200 bg-gray-100 text-gray-600';
-    }
-};
+): string =>
+    event.visualRole === 'background'
+        ? backgroundToneClasses[event.tone]
+        : eventToneClasses[event.tone];
 
 /** Maps backend legend item types to the small visual dots shown in legends. */
 export const getScheduleCalendarLegendDotClassName = (

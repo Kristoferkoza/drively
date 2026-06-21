@@ -30,9 +30,10 @@ interface ScheduleCalendarEventCardProps<
 /**
  * Renders a compact clickable calendar event.
  *
- * The visible timeline rectangle only shows the time and title so it remains
- * readable in narrow columns. All secondary metadata is moved into the details
- * drawer rendered by `ScheduleCalendarEventDisclosure`.
+ * Foreground events show time and title in the timeline. Background events keep
+ * the same clickable surface for accessibility and details, but hide inline text
+ * in absolute timeline mode so availability ranges do not compete with concrete
+ * lessons, slots or unavailable blocks rendered above them.
  */
 export const ScheduleCalendarEventCard = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -49,9 +50,7 @@ export const ScheduleCalendarEventCard = <
                   height: `${getScheduleCalendarEventHeight(event)}%`,
               }
             : undefined;
-    const isAvailabilityBackground =
-        event.type === 'school_availability' ||
-        event.type === 'instructor_availability';
+    const isBackground = event.visualRole === 'background';
 
     return (
         <ScheduleCalendarEventDisclosure
@@ -64,13 +63,13 @@ export const ScheduleCalendarEventCard = <
                 mode === 'absolute'
                     ? cn(
                           'absolute right-1 left-1 min-h-10 hover:shadow-md',
-                          isAvailabilityBackground ? 'z-10' : 'z-20',
+                          isBackground ? 'z-10' : 'z-20',
                       )
                     : 'block w-full min-h-0 hover:shadow-md',
             )}
             style={style}
             title={`${event.startTime}-${event.endTime} · ${event.title}`}
-            hideInlineContent={mode === 'absolute' && isAvailabilityBackground}
+            hideInlineContent={mode === 'absolute' && isBackground}
         >
             {actions}
         </ScheduleCalendarEventDisclosure>

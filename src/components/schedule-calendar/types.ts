@@ -17,6 +17,15 @@ export type ScheduleCalendarEventTone =
     | 'info';
 
 /**
+ * Layout role used by the visual timeline.
+ *
+ * Regular events are clickable foreground cards. Background events are quieter
+ * availability-style ranges that still open details, but should not compete
+ * visually with concrete lessons, slots or unavailable blocks.
+ */
+export type ScheduleCalendarEventVisualRole = 'event' | 'background';
+
+/**
  * Serializable event summary passed to interactive calendar overlays.
  *
  * The full `ScheduleCalendarEvent` may contain Date instances used by server
@@ -39,6 +48,8 @@ export interface ScheduleCalendarEventSummary {
     instructorName?: string;
     /** Whether this event reserves time in the timeline grid. */
     isBlocking?: boolean;
+    /** How this event should be layered in the visual timeline. */
+    visualRole?: ScheduleCalendarEventVisualRole;
 }
 
 /**
@@ -72,6 +83,12 @@ export interface ScheduleCalendarEvent {
      * create actions from appearing over occupied time.
      */
     isBlocking?: boolean;
+    /**
+     * Controls whether the event is rendered as a foreground card or a quiet
+     * timeline background. Domain pages map their own event types to this
+     * generic visual role before passing events into the shared calendar.
+     */
+    visualRole?: ScheduleCalendarEventVisualRole;
 }
 
 /**

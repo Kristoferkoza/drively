@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { createBookableSlotCalendarRenderers } from '../../_calendar/components/BookableSlotCalendarActions';
 import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
     getSchoolCalendarRange,
@@ -100,9 +101,8 @@ export default async function LessonCalendarPage({
         calendar.instructors,
         requestedInstructorUuid,
     );
-    const events = getInstructorCalendarEvents(
-        calendar.events,
-        selectedInstructorUuid,
+    const events = withSchoolScheduleCalendarVisualRoles(
+        getInstructorCalendarEvents(calendar.events, selectedInstructorUuid),
     );
     const legend = calendar.legend.filter((item) =>
         ['lesson', 'bookable_slot', 'availability', 'unavailable'].includes(
@@ -146,7 +146,6 @@ export default async function LessonCalendarPage({
                 selectedInstructorUuid={selectedInstructorUuid}
                 instructors={calendar.instructors}
             />
-
 
             <ScheduleCalendar
                 selectedDay={selectedDay}
