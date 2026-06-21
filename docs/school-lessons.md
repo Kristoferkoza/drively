@@ -69,6 +69,8 @@ Backend scheduling conflicts use a stable field-level shape:
 
 `useHookFormActionState` merges React Hook Form's validated values back into the submitted `FormData` before calling a server action. This keeps non-native controls reliable and avoids discrepancies where client validation succeeds but the server action receives an incomplete native form payload.
 
+Instructor-created bookable slot ranges use the shared `TimeInput` control for both boundaries and shared `src/lib/time` validation before showing the slot-count summary. This keeps the calendar dialog aligned with the rest of the scheduling UI and avoids native time inputs.
+
 ## Frontend contracts
 
 Relevant files:
@@ -88,6 +90,7 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware dialog shell for lesson scheduling.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleFields.tsx` - field composition, selected-student resource synchronization and the optional proposal checkbox for new lessons.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonAvailableSlotsPicker.tsx` - client-side free-slot suggestions that update the manual start-time field.
+- `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/BookableSlotsForm.tsx` - instructor-side bookable slot creation form used from empty calendar cells.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-defaults.ts` - default values derived from the edited lesson and scheduling options.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-options.ts` - option filtering and select-label mapping.
 - `src/app/(dashboard)/moje-kursy/components/CourseLessonBookingCard.tsx` - student-side slot list and reservation forms.

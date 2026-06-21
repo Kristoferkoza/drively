@@ -5,12 +5,15 @@ import { useActionState, useMemo, useState } from 'react';
 import { PlusCircle } from 'lucide-react';
 
 import { DatePicker } from '@/components/date-picker';
+import { TimeInput } from '@/components/inputs/TimeInput';
 import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+
+import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
 import { createBookableSlotsAction } from '../lib/actions';
@@ -23,22 +26,22 @@ const durationOptions = [
 
 const initialState = { success: false };
 
-const timeToMinutes = (value: string): number | null => {
-    const [hour, minute] = value.split(':').map(Number);
-    if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null;
-    return hour * 60 + minute;
-};
-
 export const getBookableSlotSummary = (
     startTime: string,
     endTime: string,
     durationMinutes: string,
 ) => {
-    const start = timeToMinutes(startTime);
-    const end = timeToMinutes(endTime);
+    const isValidRangeInput = isTimeHHmm(startTime) && isTimeHHmm(endTime);
     const duration = Number(durationMinutes);
 
-    if (start === null || end === null || end <= start || !duration) {
+    if (!isValidRangeInput || !duration) {
+        return 'Wybierz poprawny zakres godzin.';
+    }
+
+    const start = timeToMinutes(startTime);
+    const end = timeToMinutes(endTime);
+
+    if (end <= start) {
         return 'Wybierz poprawny zakres godzin.';
     }
 
@@ -150,10 +153,9 @@ export const BookableSlotsForm = ({
 
             <div className="grid gap-2">
                 <Label htmlFor="bookable-slot-start">Od</Label>
-                <Input
+                <TimeInput
                     id="bookable-slot-start"
                     name="startTime"
-                    type="time"
                     value={startTime}
                     onChange={(event) => setStartTime(event.target.value)}
                     required
@@ -162,10 +164,9 @@ export const BookableSlotsForm = ({
 
             <div className="grid gap-2">
                 <Label htmlFor="bookable-slot-end">Do</Label>
-                <Input
+                <TimeInput
                     id="bookable-slot-end"
                     name="endTime"
-                    type="time"
                     value={endTime}
                     onChange={(event) => setEndTime(event.target.value)}
                     required
