@@ -101,3 +101,13 @@ The main backend-backed user flows are now documented in dedicated domain files.
 The theory module now scopes dashboard counts, quick review, mistake review, category practice and trial exam sessions by the selected driving license category. The frontend uses the `licenseCategory` query param and the backend receives it as `license_category`.
 
 - Driver Zone staff moderation now has a separate pending-submission queue at `/strefa-kierowcy/moderacja/oczekujace`. Staff can publish submitted materials/job offers or reject them with a normalized rejection reason and moderator note, while reported-content moderation remains at `/strefa-kierowcy/moderacja/zgloszenia`.
+
+
+## Kalendarz szkoły
+
+Panel szkoły ma pierwszy interaktywny widok kalendarza instruktora: read model
+`calendar/range`, dzienny widok mobilny, tygodniową siatkę na większych
+ekranach, legendę zdarzeń oraz formularz dzielenia czasu instruktora na sloty
+rezerwacyjne 60/90/120 minut. Aktywne sloty można ukrywać z poziomu kalendarza.
+Kolejne kroki to przeciąganie zakresu bezpośrednio na siatce i edycja
+istniejącego slotu.

@@ -88,7 +88,7 @@ export const InstructorCalendarToolbar = ({
                 <SingleSelect
                     label="Instruktor"
                     value={selectedInstructorUuid ?? ALL_INSTRUCTORS_VALUE}
-                    onValueChange={(value) =>
+                    onValueChange={(value: string) =>
                         setParams({
                             instructorUuid:
                                 value === ALL_INSTRUCTORS_VALUE ? null : value,

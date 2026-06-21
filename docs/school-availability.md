@@ -124,3 +124,14 @@ The backend rejects availability changes that would invalidate future scheduled 
 - `src/app/(dashboard)/moje-kursy/components/CourseLessonBookingCard.tsx` - student course slot reservation card.
 - `src/app/(dashboard)/moje-kursy/lib/actions.ts` - `reserveMyCourseLessonAction` mutation for student reservations.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-schemas.ts` - validates enabled days, per-day slots and overlapping ranges.
+
+
+## Kalendarz i sloty rezerwacyjne
+
+Zakładka `Szkoła -> Kalendarz` pokazuje dzienny widok na telefonie i tygodniowy
+widok na większych ekranach. Oprócz lekcji, dostępności i urlopów zawiera
+formularz `Podziel czas na sloty`, który pozwala wystawić kursantom konkretne
+bloki 60/90/120 minut. Formularz wymaga, żeby zakres dzielił się równo na
+wybraną długość slotu, dzięki czemu instruktor nie traci krótkich fragmentów
+dnia pracy przez przypadkowe rezerwacje. Aktywny slot można ukryć bezpośrednio
+z jego karty w kalendarzu; po ukryciu nie będzie już dostępny dla kursantów.

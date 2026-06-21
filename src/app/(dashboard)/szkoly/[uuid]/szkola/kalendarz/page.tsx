@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
+import { BookableSlotsManager } from './components/BookableSlotsManager';
 import { CalendarLegend } from './components/CalendarLegend';
 import { InstructorCalendarToolbar } from './components/InstructorCalendarToolbar';
 import { InstructorCalendarView } from './components/InstructorCalendarView';
@@ -63,6 +64,9 @@ export default async function SchoolCalendarPage({
 
     if (!calendar) notFound();
 
+    const canManageBookableSlots =
+        access.canTeachLessons || access.canManageAvailability;
+
     return (
         <SchoolProfileAreaShell
             schoolUuid={uuid}
@@ -97,13 +101,24 @@ export default async function SchoolCalendarPage({
                     instructors={calendar.instructors}
                 />
 
+                {canManageBookableSlots ? (
+                    <BookableSlotsManager
+                        schoolUuid={uuid}
+                        selectedDate={selectedDate}
+                        selectedInstructorUuid={selectedInstructorUuid}
+                        instructors={calendar.instructors}
+                    />
+                ) : null}
+
                 <CalendarLegend legend={calendar.legend} />
 
                 <InstructorCalendarView
+                    schoolUuid={uuid}
                     selectedDay={selectedDay}
                     weekDays={weekDays}
                     selectedDate={selectedDate}
                     events={calendar.events}
+                    canManageBookableSlots={canManageBookableSlots}
                 />
             </div>
         </SchoolProfileAreaShell>

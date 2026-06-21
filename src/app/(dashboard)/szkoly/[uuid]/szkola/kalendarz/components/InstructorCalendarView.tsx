@@ -44,9 +44,17 @@ interface DayColumnProps {
     day: Date;
     events: SchoolCalendarEvent[];
     selectedDate: string;
+    schoolUuid: string;
+    canManageBookableSlots: boolean;
 }
 
-const DayColumn = ({ day, events, selectedDate }: DayColumnProps) => {
+const DayColumn = ({
+    day,
+    events,
+    selectedDate,
+    schoolUuid,
+    canManageBookableSlots,
+}: DayColumnProps) => {
     const dayParam = formatCalendarDateParam(day);
     const isSelected = dayParam === selectedDate;
 
@@ -83,6 +91,8 @@ const DayColumn = ({ day, events, selectedDate }: DayColumnProps) => {
                         key={getCalendarEventKey(event)}
                         event={event}
                         mode="absolute"
+                        schoolUuid={schoolUuid}
+                        canManageBookableSlots={canManageBookableSlots}
                     />
                 ))}
             </div>
@@ -122,9 +132,16 @@ const CalendarTimeline = ({
 interface MobileDayViewProps {
     selectedDay: Date;
     events: SchoolCalendarEvent[];
+    schoolUuid: string;
+    canManageBookableSlots: boolean;
 }
 
-const MobileDayView = ({ selectedDay, events }: MobileDayViewProps) => (
+const MobileDayView = ({
+    selectedDay,
+    events,
+    schoolUuid,
+    canManageBookableSlots,
+}: MobileDayViewProps) => (
     <Card className="md:hidden">
         <CardHeader>
             <CardTitle>{formatCalendarDayLabel(selectedDay)}</CardTitle>
@@ -136,6 +153,8 @@ const MobileDayView = ({ selectedDay, events }: MobileDayViewProps) => (
                         key={getCalendarEventKey(event)}
                         event={event}
                         mode="list"
+                        schoolUuid={schoolUuid}
+                        canManageBookableSlots={canManageBookableSlots}
                     />
                 ))
             ) : (
@@ -154,12 +173,16 @@ interface DesktopWeekViewProps {
     days: Date[];
     groupedEvents: Map<string, SchoolCalendarEvent[]>;
     selectedDate: string;
+    schoolUuid: string;
+    canManageBookableSlots: boolean;
 }
 
 const DesktopWeekView = ({
     days,
     groupedEvents,
     selectedDate,
+    schoolUuid,
+    canManageBookableSlots,
 }: DesktopWeekViewProps) => (
     <Card className="hidden overflow-hidden md:block">
         <CardHeader>
@@ -173,6 +196,8 @@ const DesktopWeekView = ({
                         day={day}
                         events={getEventsForDate(groupedEvents, day)}
                         selectedDate={selectedDate}
+                        schoolUuid={schoolUuid}
+                        canManageBookableSlots={canManageBookableSlots}
                     />
                 ))}
             </CalendarTimeline>
@@ -181,17 +206,21 @@ const DesktopWeekView = ({
 );
 
 interface InstructorCalendarViewProps {
+    schoolUuid: string;
     selectedDay: Date;
     weekDays: Date[];
     selectedDate: string;
     events: SchoolCalendarEvent[];
+    canManageBookableSlots: boolean;
 }
 
 export const InstructorCalendarView = ({
+    schoolUuid,
     selectedDay,
     weekDays,
     selectedDate,
     events,
+    canManageBookableSlots,
 }: InstructorCalendarViewProps) => {
     const groupedEvents = groupEventsByDate(events);
     const selectedDayEvents = getEventsForDate(groupedEvents, selectedDay);
@@ -201,11 +230,15 @@ export const InstructorCalendarView = ({
             <MobileDayView
                 selectedDay={selectedDay}
                 events={selectedDayEvents}
+                schoolUuid={schoolUuid}
+                canManageBookableSlots={canManageBookableSlots}
             />
             <DesktopWeekView
                 days={weekDays}
                 groupedEvents={groupedEvents}
                 selectedDate={selectedDate}
+                schoolUuid={schoolUuid}
+                canManageBookableSlots={canManageBookableSlots}
             />
         </div>
     );

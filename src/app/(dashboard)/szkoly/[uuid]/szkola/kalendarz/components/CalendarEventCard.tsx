@@ -8,6 +8,7 @@ import {
     getCalendarEventHeight,
     getCalendarEventTop,
 } from '../lib/calendar-layout';
+import { HideBookableSlotButton } from './HideBookableSlotButton';
 
 const getBadgeVariant = (event: SchoolCalendarEvent) => {
     switch (event.tone) {
@@ -30,9 +31,16 @@ const getBadgeVariant = (event: SchoolCalendarEvent) => {
 interface CalendarEventCardProps {
     event: SchoolCalendarEvent;
     mode: 'absolute' | 'list';
+    schoolUuid?: string;
+    canManageBookableSlots?: boolean;
 }
 
-export const CalendarEventCard = ({ event, mode }: CalendarEventCardProps) => {
+export const CalendarEventCard = ({
+    event,
+    mode,
+    schoolUuid,
+    canManageBookableSlots = false,
+}: CalendarEventCardProps) => {
     const style =
         mode === 'absolute'
             ? {
@@ -67,15 +75,27 @@ export const CalendarEventCard = ({ event, mode }: CalendarEventCardProps) => {
                         </p>
                     ) : null}
                 </div>
-                {event.statusLabel ? (
-                    <Badge
-                        variant={getBadgeVariant(event)}
-                        className="hidden max-w-32 bg-white/80 text-current sm:flex"
-                        showIcon={false}
-                    >
-                        <span className="truncate">{event.statusLabel}</span>
-                    </Badge>
-                ) : null}
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                    {event.statusLabel ? (
+                        <Badge
+                            variant={getBadgeVariant(event)}
+                            className="hidden max-w-32 bg-white/80 text-current sm:flex"
+                            showIcon={false}
+                        >
+                            <span className="truncate">{event.statusLabel}</span>
+                        </Badge>
+                    ) : null}
+                    {schoolUuid &&
+                    canManageBookableSlots &&
+                    event.type === 'bookable_slot' &&
+                    event.status === 'active' ? (
+                        <HideBookableSlotButton
+                            schoolUuid={schoolUuid}
+                            slotUuid={event.uuid}
+                            compact={mode === 'absolute'}
+                        />
+                    ) : null}
+                </div>
             </div>
             <dl className="mt-1 grid gap-0.5 text-xs opacity-90">
                 {event.instructorName ? (
