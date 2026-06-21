@@ -1,0 +1,71 @@
+from datetime import timedelta
+
+from rest_framework import serializers
+
+
+class SchoolCalendarRangeQuerySerializer(serializers.Serializer):
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
+    instructorUuid = serializers.UUIDField(required=False)
+
+    def validate(self, attrs):
+        date_from = attrs["dateFrom"]
+        date_to = attrs["dateTo"]
+        if date_to < date_from:
+            raise serializers.ValidationError(
+                "Data końcowa nie może być wcześniejsza niż data początkowa."
+            )
+        if date_to - date_from > timedelta(days=31):
+            raise serializers.ValidationError(
+                "Wybierz zakres nie dłuższy niż 31 dni."
+            )
+        return attrs
+
+
+class SchoolCalendarInstructorSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    email = serializers.EmailField()
+    categories = serializers.ListField(child=serializers.CharField())
+    isCurrentUser = serializers.BooleanField()
+
+
+class SchoolCalendarEventSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    uuid = serializers.CharField(allow_blank=True)
+    date = serializers.DateField()
+    startsAt = serializers.DateTimeField()
+    endsAt = serializers.DateTimeField()
+    startTime = serializers.CharField()
+    endTime = serializers.CharField()
+    title = serializers.CharField()
+    subtitle = serializers.CharField(allow_blank=True)
+    status = serializers.CharField(allow_blank=True)
+    statusLabel = serializers.CharField(allow_blank=True)
+    tone = serializers.CharField()
+    note = serializers.CharField(allow_blank=True)
+    isBlocking = serializers.BooleanField()
+    source = serializers.CharField(allow_blank=True)
+    instructorUuid = serializers.UUIDField(allow_null=True)
+    instructorName = serializers.CharField()
+    studentName = serializers.CharField(required=False)
+    vehicleName = serializers.CharField(required=False)
+    category = serializers.CharField(required=False)
+    courseEnrollmentUuid = serializers.UUIDField(required=False, allow_null=True)
+    drivingHourBalanceUuid = serializers.UUIDField(required=False, allow_null=True)
+
+
+class SchoolCalendarLegendItemSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    label = serializers.CharField()
+
+
+class SchoolCalendarRangeResponseSerializer(serializers.Serializer):
+    schoolUuid = serializers.UUIDField()
+    schoolName = serializers.CharField()
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
+    timezone = serializers.CharField()
+    instructors = SchoolCalendarInstructorSerializer(many=True)
+    events = SchoolCalendarEventSerializer(many=True)
+    legend = SchoolCalendarLegendItemSerializer(many=True)

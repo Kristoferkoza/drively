@@ -1,0 +1,206 @@
+from datetime import date, time, timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    InstructorAvailabilitySlot,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.schools import (
+    create_bookable_lesson_slot,
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+    get_next_available_lesson_start,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def _create_calendar_fixture():
+    manager = create_user("calendar-manager@example.com")
+    instructor_user = create_user(
+        "calendar-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    student = create_user(
+        "calendar-student@example.com",
+        first_name="Julia",
+        last_name="Nowak",
+    )
+    school = create_school("OSK Kalendarz")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    category = get_category("B")
+    create_weekly_availability(school, start=time(8, 0), end=time(16, 0))
+    create_weekly_availability(
+        school,
+        instructor,
+        start=time(8, 0),
+        end=time(16, 0),
+    )
+    target_start = get_next_available_lesson_start(days_ahead=3)
+    target_date = target_start.date()
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=target_date,
+        starts_at=time(12, 0),
+        ends_at=time(13, 0),
+        is_available=False,
+        note="Przerwa w pracy",
+    )
+    bookable_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(8, 0),
+        end=time(9, 30),
+        note="Poranny slot",
+    )
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor,
+        started_at=date(2026, 1, 10),
+        practice_done=4,
+        practice_required=30,
+    )
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.PROPOSED,
+        starts_at=target_start,
+        ends_at=target_start + timedelta(minutes=90),
+        practice_units=1.5,
+    )
+    return manager, instructor_user, school, instructor, target_date, bookable_slot, lesson
+
+
+def test_school_calendar_range_returns_calendar_layers():
+    manager, _instructor_user, school, instructor, target_date, bookable_slot, lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["schoolUuid"] == str(school.uuid)
+    assert response.data["dateFrom"] == target_date.isoformat()
+    assert response.data["dateTo"] == target_date.isoformat()
+    assert response.data["instructors"] == [
+        {
+            "uuid": str(instructor.user.uuid),
+            "name": "Adam Instruktor",
+            "email": instructor.user.email,
+            "categories": ["B"],
+            "isCurrentUser": False,
+        }
+    ]
+    event_types = {event["type"] for event in response.data["events"]}
+    assert {
+        "school_availability",
+        "instructor_availability",
+        "instructor_unavailable",
+        "bookable_slot",
+        "lesson",
+    }.issubset(event_types)
+    bookable_event = next(
+        event for event in response.data["events"] if event["type"] == "bookable_slot"
+    )
+    assert bookable_event["uuid"] == str(bookable_slot.uuid)
+    assert bookable_event["startTime"] == "08:00"
+    assert bookable_event["statusLabel"] == "Dostępny dla kursantów"
+
+    lesson_event = next(
+        event for event in response.data["events"] if event["uuid"] == str(lesson.uuid)
+    )
+    assert lesson_event["type"] == "lesson"
+    assert lesson_event["status"] == "proposed"
+    assert lesson_event["statusLabel"] == "Oczekuje na potwierdzenie"
+    assert lesson_event["studentName"] == "Julia Nowak"
+
+
+def test_instructor_calendar_defaults_to_own_calendar():
+    _manager, instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructors"][0]["uuid"] == str(instructor.user.uuid)
+    assert response.data["instructors"][0]["isCurrentUser"] is True
+    assert any(event["type"] == "lesson" for event in response.data["events"])
+
+
+def test_calendar_range_rejects_too_long_period():
+    manager = create_user("calendar-range-manager@example.com")
+    school = create_school("OSK Długi Kalendarz")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    date_from = timezone.localdate()
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": date_from.isoformat(),
+            "dateTo": (date_from + timedelta(days=32)).isoformat(),
+        },
+    )
+
+    assert response.status_code == 400
+    assert "31 dni" in str(response.data)

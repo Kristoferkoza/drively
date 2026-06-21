@@ -158,6 +158,50 @@ Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana dostępności, w
 Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz zakresową walidację konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków. UI powinno jednak używać preview również przed usunięciem, żeby użytkownik dostał listę lekcji zależnych od dodatkowej dostępności zanim wyśle destrukcyjną operację.
 
 
+
+## Read model kalendarza
+
+`GET /api/v1/schools/memberships/{schoolUuid}/calendar/range/`
+
+Endpoint jest backendowym fundamentem pod rozbudowany kalendarz szkoły i instruktora.
+Zwraca jeden spójny read model dla zakresu dat zamiast zmuszać frontend do
+składania osobno lekcji, stałego grafiku, urlopów, dodatkowej dostępności i
+slotów rezerwacyjnych. Zakres może mieć maksymalnie 31 dni, więc widok mobilny
+może pobierać pojedynczy dzień, a tablet/laptop/monitor tydzień albo kilka
+tyodni do szybszej nawigacji.
+
+Parametry query:
+
+- `dateFrom` - pierwszy dzień zakresu, wymagany,
+- `dateTo` - ostatni dzień zakresu, wymagany,
+- `instructorUuid` - opcjonalny UUID użytkownika instruktora.
+
+Pracownik z uprawnieniami do zarządzania dostępnością, lekcjami albo kadrą może
+pobrać kalendarz wybranego instruktora lub wszystkich instruktorów prowadzących
+jazdy. Instruktor bez takich uprawnień domyślnie dostaje własny kalendarz i nie
+może podejrzeć kalendarza innego instruktora.
+
+Odpowiedź zawiera:
+
+- `instructors` - instruktorów objętych zakresem,
+- `events` - posortowane zdarzenia kalendarza,
+- `legend` - typy warstw, które frontend może pokazać jako legendę kolorów.
+
+`events` ma warstwy:
+
+- `lesson` - jazdy i propozycje terminów, w tym statusy `scheduled`,
+  `proposed`, `completed`, `cancelled`, `expired` i `no_show`,
+- `bookable_slot` - konkretne sloty wystawione kursantom do rezerwacji,
+- `school_availability` i `instructor_availability` - stały grafik albo
+  dodatkowe okna dostępności,
+- `school_unavailable` i `instructor_unavailable` - zamknięcie szkoły, urlop
+  albo niedostępność instruktora.
+
+Każde zdarzenie ma `startsAt`, `endsAt`, `startTime`, `endTime`, `title`,
+`subtitle`, `statusLabel`, `tone`, `isBlocking` oraz dane instruktora. Dzięki
+temu frontend może od razu wyrenderować prostokąty kalendarza i panel
+szczegółów bez używania technicznych nazw modeli.
+
 ## Sloty rezerwacyjne instruktora
 
 `InstructorAvailabilitySlot` nadal opisuje szeroką dostępność szkoły i

@@ -98,6 +98,7 @@ Good service responsibilities:
 - schedule or update a lesson,
 - update vehicle status,
 - replace availability slots,
+- build calendar read models that combine lessons, availability and booking slots,
 - synchronize readiness after document or exam changes,
 - build finance CSV output,
 - create in-app notifications.

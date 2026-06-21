@@ -213,6 +213,15 @@ def get_school_availability_membership(user, school_uuid):
     )
 
 
+def get_school_calendar_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        (*AVAILABILITY_VIEW_PERMISSION_KEYS, *LESSON_VIEW_PERMISSION_KEYS),
+        "Nie masz uprawnień do przeglądania kalendarza tej szkoły.",
+    )
+
+
 def get_instructor_availability_management_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,
