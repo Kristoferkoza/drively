@@ -74,18 +74,16 @@ def build_school_student_practice_balance(enrollment) -> dict:
             )
         )
     )
-    cancelled_units = _sum_practice_units(
-        lessons.filter(status=DrivingLessonStatus.CANCELLED)
-    )
-    no_show_units = _sum_practice_units(
-        lessons.filter(status=DrivingLessonStatus.NO_SHOW)
-    )
+    cancelled_units = _sum_practice_units(lessons.filter(status=DrivingLessonStatus.CANCELLED))
+    no_show_units = _sum_practice_units(lessons.filter(status=DrivingLessonStatus.NO_SHOW))
     required_units = enrollment.practice_required
     completed_units = min(enrollment.practice_done, required_units)
     remaining_units = max(required_units - completed_units, Decimal("0.00"))
     remaining_after_scheduled_units = max(remaining_units - scheduled_units, Decimal("0.00"))
-    completion_percent = 100 if required_units == 0 else round(
-        min(completed_units, required_units) / required_units * 100
+    completion_percent = (
+        100
+        if required_units == 0
+        else round(min(completed_units, required_units) / required_units * 100)
     )
     balances = [
         _build_additional_balance_payload(balance)
@@ -109,15 +107,9 @@ def build_school_student_practice_balance(enrollment) -> dict:
         "remainingAfterScheduledUnits": remaining_after_scheduled_units,
         "lateCancellationLostUnits": 0,
         "completionPercent": completion_percent,
-        "additionalPurchasedUnits": sum(
-            balance["purchasedUnits"] for balance in balances
-        ),
+        "additionalPurchasedUnits": sum(balance["purchasedUnits"] for balance in balances),
         "additionalUsedUnits": sum(balance["usedUnits"] for balance in balances),
-        "additionalScheduledUnits": sum(
-            balance["scheduledUnits"] for balance in balances
-        ),
-        "additionalAvailableUnits": sum(
-            balance["availableUnits"] for balance in balances
-        ),
+        "additionalScheduledUnits": sum(balance["scheduledUnits"] for balance in balances),
+        "additionalAvailableUnits": sum(balance["availableUnits"] for balance in balances),
         "additionalBalances": balances,
     }

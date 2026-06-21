@@ -69,8 +69,6 @@ def create_weekly_availability(
         )
 
 
-
-
 def create_bookable_lesson_slot(
     school,
     instructor,
@@ -90,6 +88,7 @@ def create_bookable_lesson_slot(
         ends_at=end,
         note=note,
     )
+
 
 def get_next_available_lesson_start(days_ahead=1):
     """Return a weekday-aware lesson start timestamp."""

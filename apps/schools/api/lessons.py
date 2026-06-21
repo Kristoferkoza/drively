@@ -105,9 +105,7 @@ def _get_user_active_course_or_404(user, course_uuid, *, for_update=False):
 def _get_course_assigned_instructor(enrollment):
     if enrollment.assigned_instructor_id and enrollment.assigned_instructor.is_active:
         return enrollment.assigned_instructor
-    raise ValidationError(
-        "Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę."
-    )
+    raise ValidationError("Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę.")
 
 
 def _get_course_category(enrollment):
@@ -143,9 +141,7 @@ def _get_student_booking_vehicle(
         if not conflict_exists:
             return vehicle
 
-    raise ValidationError(
-        {"vehicleUuid": "Brak wolnego pojazdu dla wybranego terminu."}
-    )
+    raise ValidationError({"vehicleUuid": "Brak wolnego pojazdu dla wybranego terminu."})
 
 
 def _get_student_booking_slot(*, school, instructor, slot_uuid):
@@ -244,9 +240,7 @@ class MyCourseLessonReservationView(APIView):
 
         # Row locks make the final availability/conflict validation deterministic
         # when two users try to reserve the same instructor or vehicle slot.
-        SchoolStaffMembership.objects.select_for_update(of=("self",)).get(
-            pk=instructor.pk
-        )
+        SchoolStaffMembership.objects.select_for_update(of=("self",)).get(pk=instructor.pk)
         _bookable_slot, starts_at, ends_at = _get_student_booking_slot(
             school=enrollment.school,
             instructor=instructor,
@@ -338,9 +332,7 @@ class SchoolDrivingLessonOptionsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
-        category = request.query_params.get("category") or request.query_params.get(
-            "kategoria"
-        )
+        category = request.query_params.get("category") or request.query_params.get("kategoria")
         enrollments = (
             CourseEnrollment.objects.filter(
                 school=membership.school,
@@ -515,10 +507,7 @@ class SchoolDrivingLessonListView(APIView):
                 lesson,
                 UserNotificationType.LESSON_PROPOSED,
                 "Wysłano propozycję jazdy",
-                (
-                    f"Wysłano kursantowi propozycję jazdy na "
-                    f"{build_lesson_time_label(lesson)}."
-                ),
+                (f"Wysłano kursantowi propozycję jazdy na {build_lesson_time_label(lesson)}."),
             )
         response_serializer = DrivingLessonSerializer(
             lesson,
@@ -619,9 +608,7 @@ class SchoolDrivingLessonCancelView(APIView):
             uuid=lesson_uuid,
         )
         if lesson.status not in get_student_response_lesson_statuses():
-            raise ValidationError(
-                "Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję."
-            )
+            raise ValidationError("Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję.")
 
         serializer = DrivingLessonCancelSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -675,14 +662,10 @@ class SchoolDrivingLessonCompleteView(APIView):
         )
 
         if not can_complete_driving_lesson(membership, lesson):
-            raise PermissionDenied(
-                "Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej."
-            )
+            raise PermissionDenied("Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej.")
 
         if lesson.status == DrivingLessonStatus.NO_SHOW:
-            raise ValidationError(
-                "Nieobecności nie można oznaczyć jako zakończonej."
-            )
+            raise ValidationError("Nieobecności nie można oznaczyć jako zakończonej.")
 
         if lesson.status != DrivingLessonStatus.SCHEDULED:
             raise ValidationError("Można zakończyć tylko zaplanowaną lekcję.")
@@ -726,9 +709,7 @@ class SchoolDrivingLessonNoShowView(APIView):
             raise PermissionDenied("Nie masz uprawnień do oznaczenia nieobecności.")
 
         if lesson.status != DrivingLessonStatus.SCHEDULED:
-            raise ValidationError(
-                "Nieobecność można oznaczyć tylko dla zaplanowanej lekcji."
-            )
+            raise ValidationError("Nieobecność można oznaczyć tylko dla zaplanowanej lekcji.")
 
         serializer = DrivingLessonNoShowSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

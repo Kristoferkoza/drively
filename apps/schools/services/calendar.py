@@ -144,9 +144,7 @@ def _build_lesson_event(lesson):
         "category": lesson.category.code,
         "courseEnrollmentUuid": str(lesson.enrollment.uuid) if lesson.enrollment_id else None,
         "drivingHourBalanceUuid": (
-            str(lesson.driving_hour_balance.uuid)
-            if lesson.driving_hour_balance_id
-            else None
+            str(lesson.driving_hour_balance.uuid) if lesson.driving_hour_balance_id else None
         ),
     }
 
@@ -263,9 +261,7 @@ def get_calendar_teaching_instructors(school, instructor_uuid=None):
         .order_by("user__last_name", "user__first_name", "user__email")
     )
     instructors = [
-        membership
-        for membership in queryset
-        if membership.permissions.get("canTeachLessons")
+        membership for membership in queryset if membership.permissions.get("canTeachLessons")
     ]
     if instructor_uuid:
         return [
@@ -291,13 +287,10 @@ def build_school_calendar_range(school, membership, date_from, date_to, instruct
         .select_related("instructor", "instructor__user")
     )
     if instructor_ids:
-        instructor_availability_slots = (
-            InstructorAvailabilitySlot.objects.filter(
-                school=school,
-                instructor_id__in=instructor_ids,
-            )
-            .select_related("instructor", "instructor__user")
-        )
+        instructor_availability_slots = InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor_id__in=instructor_ids,
+        ).select_related("instructor", "instructor__user")
         availability_slots = list(availability_slots) + list(instructor_availability_slots)
     else:
         availability_slots = list(availability_slots)

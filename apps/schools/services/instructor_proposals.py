@@ -60,9 +60,7 @@ def expire_instructor_assignment_proposal(proposal):
         proposal.status = InstructorAssignmentProposalStatus.EXPIRED
         proposal.responded_at = timezone.now()
         proposal.response_note = "Propozycja wygasła automatycznie po upływie terminu."
-        proposal.save(
-            update_fields=["status", "response_note", "responded_at", "updated_at"]
-        )
+        proposal.save(update_fields=["status", "response_note", "responded_at", "updated_at"])
         create_assignment_history_entry(
             proposal.enrollment,
             previous_instructor=proposal.previous_assigned_instructor,
@@ -99,9 +97,7 @@ def validate_proposed_instructor(enrollment, instructor):
     if instructor is None:
         raise ValidationError({"instructorUuid": "Wybierz instruktora do propozycji."})
     if enrollment.assigned_instructor_id == instructor.id:
-        raise ValidationError(
-            {"instructorUuid": "Ten instruktor jest już przypisany do kursanta."}
-        )
+        raise ValidationError({"instructorUuid": "Ten instruktor jest już przypisany do kursanta."})
     if get_pending_instructor_proposals(enrollment).exists():
         raise ValidationError(
             {
@@ -153,9 +149,7 @@ def create_instructor_assignment_proposal(
     return proposal
 
 
-def cancel_instructor_assignment_proposal(
-    proposal, *, cancelled_by=None, note: str = ""
-):
+def cancel_instructor_assignment_proposal(proposal, *, cancelled_by=None, note: str = ""):
     if proposal.status != InstructorAssignmentProposalStatus.PENDING:
         raise ValidationError({"status": "Tę propozycję już zamknięto."})
 
@@ -164,9 +158,7 @@ def cancel_instructor_assignment_proposal(
         proposal.status = InstructorAssignmentProposalStatus.CANCELLED
         proposal.response_note = normalized_note
         proposal.responded_at = timezone.now()
-        proposal.save(
-            update_fields=["status", "response_note", "responded_at", "updated_at"]
-        )
+        proposal.save(update_fields=["status", "response_note", "responded_at", "updated_at"])
         create_assignment_history_entry(
             proposal.enrollment,
             previous_instructor=proposal.previous_assigned_instructor,
@@ -200,9 +192,7 @@ def respond_to_instructor_assignment_proposal(
         )
         proposal.response_note = normalized_note
         proposal.responded_at = timezone.now()
-        proposal.save(
-            update_fields=["status", "response_note", "responded_at", "updated_at"]
-        )
+        proposal.save(update_fields=["status", "response_note", "responded_at", "updated_at"])
 
         create_assignment_history_entry(
             proposal.enrollment,

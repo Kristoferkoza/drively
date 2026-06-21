@@ -16,9 +16,7 @@ class SchoolCalendarRangeQuerySerializer(serializers.Serializer):
                 "Data końcowa nie może być wcześniejsza niż data początkowa."
             )
         if date_to - date_from > timedelta(days=31):
-            raise serializers.ValidationError(
-                "Wybierz zakres nie dłuższy niż 31 dni."
-            )
+            raise serializers.ValidationError("Wybierz zakres nie dłuższy niż 31 dni.")
         return attrs
 
 
@@ -74,20 +72,20 @@ class SchoolCalendarRangeResponseSerializer(serializers.Serializer):
 class SchoolCalendarBookableSlotCreateSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField(required=False)
     date = serializers.DateField()
-    startTime = serializers.TimeField(format='%H:%M', input_formats=['%H:%M'])
-    endTime = serializers.TimeField(format='%H:%M', input_formats=['%H:%M'])
+    startTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
+    endTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
     durationMinutes = serializers.IntegerField(min_value=1)
     note = serializers.CharField(required=False, allow_blank=True, max_length=255)
 
 
 class SchoolCalendarBookableSlotSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
-    instructorUuid = serializers.UUIDField(source='instructor.user.uuid')
-    instructorName = serializers.CharField(source='instructor.user.get_full_name')
+    instructorUuid = serializers.UUIDField(source="instructor.user.uuid")
+    instructorName = serializers.CharField(source="instructor.user.get_full_name")
     date = serializers.DateField()
-    startTime = serializers.TimeField(source='starts_at', format='%H:%M')
-    endTime = serializers.TimeField(source='ends_at', format='%H:%M')
-    isActive = serializers.BooleanField(source='is_active')
+    startTime = serializers.TimeField(source="starts_at", format="%H:%M")
+    endTime = serializers.TimeField(source="ends_at", format="%H:%M")
+    isActive = serializers.BooleanField(source="is_active")
     note = serializers.CharField(allow_blank=True)
 
 

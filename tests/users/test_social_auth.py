@@ -50,9 +50,7 @@ def get_redirect_query(response):
 def start_google_flow(client):
     response = client.get("/api/v1/auth/oauth/google/login/")
     assert response.status_code == 302
-    assert response["Location"].startswith(
-        "https://accounts.google.com/o/oauth2/v2/auth"
-    )
+    assert response["Location"].startswith("https://accounts.google.com/o/oauth2/v2/auth")
     return get_redirect_query(response)["state"][0]
 
 
@@ -91,9 +89,7 @@ def finish_google_callback(client, state):
 def start_facebook_flow(client):
     response = client.get("/api/v1/auth/oauth/facebook/login/")
     assert response.status_code == 302
-    assert response["Location"].startswith(
-        "https://www.facebook.com/v25.0/dialog/oauth"
-    )
+    assert response["Location"].startswith("https://www.facebook.com/v25.0/dialog/oauth")
     query = get_redirect_query(response)
     assert query["scope"] == ["email,public_profile"]
     return query["state"][0]
@@ -160,6 +156,7 @@ def test_google_exchange_rejects_inconsistent_email(settings, monkeypatch):
             "provider-code",
         )
 
+
 def test_social_oauth_start_redirects_to_google_with_state_cookie(settings):
     configure_social_auth(settings)
     client = APIClient()
@@ -183,9 +180,7 @@ def test_google_callback_creates_onboarding_token_without_partial_user(settings,
     assert response["Location"].startswith(
         "http://frontend.test/rejestracja/social/uzupelnij/start?token="
     )
-    assert not get_user_model().objects.filter(
-        email="social-driver@example.com"
-    ).exists()
+    assert not get_user_model().objects.filter(email="social-driver@example.com").exists()
     token = SocialAuthToken.objects.get(email="social-driver@example.com")
     assert token.kind == SocialAuthTokenKind.ONBOARDING
     assert token.provider == SocialAuthProvider.GOOGLE
@@ -204,9 +199,7 @@ def test_facebook_callback_creates_onboarding_token_without_partial_user(setting
     assert response["Location"].startswith(
         "http://frontend.test/rejestracja/social/uzupelnij/start?token="
     )
-    assert not get_user_model().objects.filter(
-        email="facebook-driver@example.com"
-    ).exists()
+    assert not get_user_model().objects.filter(email="facebook-driver@example.com").exists()
     token = SocialAuthToken.objects.get(email="facebook-driver@example.com")
     assert token.kind == SocialAuthTokenKind.ONBOARDING
     assert token.provider == SocialAuthProvider.FACEBOOK
@@ -334,10 +327,7 @@ def test_social_callback_rejects_existing_email_without_social_link(settings, mo
     response = finish_google_callback(client, state)
 
     assert response.status_code == 302
-    assert (
-        response["Location"]
-        == "http://frontend.test/logowanie?socialAuthError=email_exists"
-    )
+    assert response["Location"] == "http://frontend.test/logowanie?socialAuthError=email_exists"
     assert not SocialAuthToken.objects.filter(provider_user_id="google-new").exists()
 
 
@@ -353,8 +343,5 @@ def test_social_callback_rejects_invalid_state(settings, monkeypatch):
     )
 
     assert response.status_code == 302
-    assert (
-        response["Location"]
-        == "http://frontend.test/logowanie?socialAuthError=invalid_state"
-    )
+    assert response["Location"] == "http://frontend.test/logowanie?socialAuthError=invalid_state"
     assert SocialAuthToken.objects.count() == 0

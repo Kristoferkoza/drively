@@ -4,7 +4,12 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from ..models import DrivingLesson, InstructorAvailabilitySlot, InstructorBookableLessonSlot, SchoolStaffMembership
+from ..models import (
+    DrivingLesson,
+    InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
+    SchoolStaffMembership,
+)
 from ..permissions import has_school_permission
 from .lesson_slots import (
     _availability_ranges_for_date,
@@ -41,13 +46,13 @@ def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):
     if membership.permissions.get("canTeachLessons"):
         return membership
 
-    raise ValidationError({"instructorUuid": "Wybierz instruktora, dla którego chcesz dodać sloty."})
+    raise ValidationError(
+        {"instructorUuid": "Wybierz instruktora, dla którego chcesz dodać sloty."}
+    )
 
 
 def _get_available_ranges_for_slot_window(school, instructor, date_value):
-    school_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
-    )
+    school_slots = list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=None))
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
@@ -84,9 +89,7 @@ def _get_active_bookable_slot_ranges_for_date(school, instructor, date_value):
 
 def _validate_slot_window(*, date_value, starts_at, ends_at, duration_minutes):
     if duration_minutes not in SLOT_DURATION_CHOICES:
-        raise ValidationError(
-            {"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."}
-        )
+        raise ValidationError({"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."})
 
     start_minutes = _time_to_minutes(starts_at)
     end_minutes = _time_to_minutes(ends_at)
@@ -153,9 +156,7 @@ def create_bookable_lesson_slots(*, school, membership, data):
         date_value,
     )
     if _range_overlaps(start_minutes, end_minutes, blocked_ranges):
-        raise ValidationError(
-            {"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."}
-        )
+        raise ValidationError({"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."})
     if _range_overlaps(start_minutes, end_minutes, existing_slot_ranges):
         raise ValidationError(
             {"startTime": "Ten zakres koliduje z już wystawionym slotem rezerwacyjnym."}

@@ -239,9 +239,7 @@ def test_school_waiting_instructor_list_returns_queue_context():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/students/waiting-instructor/"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/waiting-instructor/")
 
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
@@ -363,9 +361,7 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         str(first_enrollment.uuid),
         str(second_enrollment.uuid),
     ]
-    assert response.data["items"][0]["preferredInstructorUuid"] == str(
-        preferred_instructor.uuid
-    )
+    assert response.data["items"][0]["preferredInstructorUuid"] == str(preferred_instructor.uuid)
     assert response.data["items"][0]["waitEstimate"]["queuePosition"] == 1
     assert response.data["items"][1]["waitEstimate"]["queuePosition"] == 2
 
@@ -406,9 +402,7 @@ def test_school_student_detail_returns_recent_lessons():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
     assert response.status_code == 200
     assert response.data["uuid"] == str(enrollment.uuid)
@@ -427,8 +421,6 @@ def test_school_student_detail_returns_recent_lessons():
     assert response.data["recentLessons"][0]["completedByName"] == manager.email
     assert response.data["waitEstimate"]["level"] == "UNKNOWN"
     assert response.data["waitEstimate"]["label"] == "Do decyzji biura"
-
-
 
 
 def test_school_student_detail_returns_practice_balance():
@@ -474,9 +466,7 @@ def test_school_student_detail_returns_practice_balance():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
     assert response.status_code == 200
     assert response.data["practiceBalance"] == {
@@ -723,8 +713,7 @@ def test_school_can_create_instructor_assignment_proposal():
     assert proposal.expires_at > timezone.now()
     assert response.data["instructorAssignmentProposals"][0]["status"] == "PENDING"
     assert (
-        response.data["instructorAssignmentProposals"][0]["proposedInstructorName"]
-        == "Ewa Szybka"
+        response.data["instructorAssignmentProposals"][0]["proposedInstructorName"] == "Ewa Szybka"
     )
     assert response.data["instructorAssignmentHistory"][0]["action"] == "PROPOSAL_SENT"
     assert UserNotification.objects.filter(
@@ -914,13 +903,17 @@ def test_school_can_create_new_proposal_after_previous_one_expired():
     expired_proposal.refresh_from_db()
     assert expired_proposal.status == "EXPIRED"
     assert expired_proposal.responded_at is not None
-    assert InstructorAssignmentProposal.objects.filter(
-        enrollment=enrollment,
-        status="PENDING",
-    ).count() == 1
-    assert [
-        item["status"] for item in response.data["instructorAssignmentProposals"]
-    ] == ["PENDING", "EXPIRED"]
+    assert (
+        InstructorAssignmentProposal.objects.filter(
+            enrollment=enrollment,
+            status="PENDING",
+        ).count()
+        == 1
+    )
+    assert [item["status"] for item in response.data["instructorAssignmentProposals"]] == [
+        "PENDING",
+        "EXPIRED",
+    ]
     assert response.data["instructorAssignmentProposals"][0]["isActive"] is True
     assert response.data["instructorAssignmentProposals"][1]["isActive"] is False
     assert CourseInstructorAssignmentHistory.objects.filter(
@@ -1060,9 +1053,7 @@ def test_school_student_detail_returns_operational_timeline():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
     assert response.status_code == 200
     timeline = response.data["timeline"]
@@ -1074,21 +1065,15 @@ def test_school_student_detail_returns_operational_timeline():
     assert "LESSON_SCHEDULED" in timeline_types
     assert "LESSON_COMPLETED" in timeline_types
     assert "EXAM_SCHEDULED" in timeline_types
-    lesson_event = next(
-        item for item in timeline if item["type"] == "LESSON_SCHEDULED"
-    )
+    lesson_event = next(item for item in timeline if item["type"] == "LESSON_SCHEDULED")
     assert lesson_event["relatedObjectUuid"] == str(lesson.uuid)
     assert lesson_event["category"] == "LESSON"
     assert lesson_event["title"] == "Lekcja zaplanowana"
     assert "Trasy egzaminacyjne" in lesson_event["description"]
     assert "Start: Plac manewrowy przy szkole" in lesson_event["description"]
-    completed_lesson_event = next(
-        item for item in timeline if item["type"] == "LESSON_COMPLETED"
-    )
+    completed_lesson_event = next(item for item in timeline if item["type"] == "LESSON_COMPLETED")
     assert completed_lesson_event["relatedObjectUuid"] == str(completed_lesson.uuid)
-    assert "Kursant poprawił kontrolę sprzęgła na placu." in completed_lesson_event[
-        "description"
-    ]
+    assert "Kursant poprawił kontrolę sprzęgła na placu." in completed_lesson_event["description"]
     assert completed_lesson_event["actorName"] == "Ewa Instruktorka"
     assert [item["occurredAt"] for item in timeline] == sorted(
         [item["occurredAt"] for item in timeline],
@@ -1178,9 +1163,7 @@ def test_school_student_detail_returns_operational_risks():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
     assert response.status_code == 200
     risk_codes = {risk["code"] for risk in response.data["risks"]}

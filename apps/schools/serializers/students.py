@@ -274,9 +274,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
 
         return {
             "uuid": proposal.uuid,
-            "proposedInstructorName": get_membership_display_name(
-                proposal.proposed_instructor
-            ),
+            "proposedInstructorName": get_membership_display_name(proposal.proposed_instructor),
             "reason": proposal.reason,
             "reasonLabel": proposal.get_reason_display(),
             "expiresAt": proposal.expires_at,

@@ -357,11 +357,14 @@ def test_my_instructor_date_exception_create_preserves_existing_exceptions():
     )
 
     assert response.status_code == 200
-    assert InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor=membership,
-        date__isnull=False,
-    ).count() == 2
+    assert (
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=membership,
+            date__isnull=False,
+        ).count()
+        == 2
+    )
     assert [item["date"] for item in response.data["dateExceptions"]] == [
         "2026-07-04",
         "2026-07-05",
@@ -371,9 +374,7 @@ def test_my_instructor_date_exception_create_preserves_existing_exceptions():
 def test_my_instructor_unavailable_date_exception_create_rejects_overlapping_lesson():
     from tests.helpers.schools import create_lesson_fixture
 
-    _student, instructor_user, school, _enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     local_start = timezone.localtime(lesson.starts_at)
     local_end = timezone.localtime(lesson.ends_at)
     client = APIClient()
@@ -398,9 +399,7 @@ def test_my_instructor_unavailable_date_exception_create_rejects_overlapping_les
 def test_my_instructor_available_date_exception_create_ignores_unrelated_invalid_lesson():
     from tests.helpers.schools import create_lesson_fixture
 
-    _student, instructor_user, school, _enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     unrelated_date = _next_local_date_for_weekday(5)
     target_date = unrelated_date + timedelta(days=2)
     _move_lesson_to_date(lesson, unrelated_date)
@@ -431,9 +430,7 @@ def test_my_instructor_available_date_exception_create_ignores_unrelated_invalid
 def test_my_instructor_unavailable_date_exception_create_ignores_unrelated_invalid_lesson():
     from tests.helpers.schools import create_lesson_fixture
 
-    _student, instructor_user, school, _enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     unrelated_date = _next_local_date_for_weekday(5)
     target_date = unrelated_date + timedelta(days=2)
     _move_lesson_to_date(lesson, unrelated_date)
@@ -464,9 +461,7 @@ def test_my_instructor_unavailable_date_exception_create_ignores_unrelated_inval
 def test_my_instructor_availability_preview_ignores_unrelated_invalid_lesson():
     from tests.helpers.schools import create_lesson_fixture
 
-    _student, instructor_user, school, _enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     unrelated_date = _next_local_date_for_weekday(5)
     target_date = unrelated_date + timedelta(days=2)
     _move_lesson_to_date(lesson, unrelated_date)
@@ -574,9 +569,7 @@ def test_my_instructor_date_exception_can_be_deleted_without_replacing_others():
     assert response.status_code == 200
     assert not InstructorAvailabilitySlot.objects.filter(id=removed_slot.id).exists()
     assert InstructorAvailabilitySlot.objects.filter(id=kept_slot.id).exists()
-    assert [item["uuid"] for item in response.data["dateExceptions"]] == [
-        str(kept_slot.uuid)
-    ]
+    assert [item["uuid"] for item in response.data["dateExceptions"]] == [str(kept_slot.uuid)]
 
 
 def test_my_instructor_availability_preview_reports_conflict_after_extra_slot_removal():
@@ -585,9 +578,7 @@ def test_my_instructor_availability_preview_reports_conflict_after_extra_slot_re
     from django.utils import timezone
     from tests.helpers.schools import create_lesson_fixture
 
-    _student, instructor_user, school, _enrollment, instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     lesson_date = timezone.localdate() + timedelta(days=1)
     while lesson_date.weekday() != 5:
         lesson_date += timedelta(days=1)

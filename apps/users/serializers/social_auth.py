@@ -211,7 +211,9 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
             provider_user_id=token.provider_user_id,
             email=token.email,
             display_name=" ".join(
-                part for part in (self.validated_data["first_name"], self.validated_data["last_name"]) if part
+                part
+                for part in (self.validated_data["first_name"], self.validated_data["last_name"])
+                if part
             ),
             avatar_url=token.avatar_url,
             last_login_at=now,

@@ -80,6 +80,7 @@ class InstructorAvailabilitySlotAdmin(admin.ModelAdmin):
     readonly_fields = ("uuid", "created_at", "updated_at")
     autocomplete_fields = ("school", "instructor")
 
+
 @admin.register(InstructorBookableLessonSlot)
 class InstructorBookableLessonSlotAdmin(admin.ModelAdmin):
     list_display = (

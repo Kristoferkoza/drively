@@ -155,7 +155,6 @@ class CourseRequirementStatus(models.Model):
         return f"Requirements for {self.enrollment}"
 
 
-
 class InstructorAssignmentProposal(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(

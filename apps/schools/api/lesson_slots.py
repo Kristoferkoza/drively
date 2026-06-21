@@ -36,13 +36,9 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
             data["instructorUuid"],
         )
         if not has_school_permission(instructor, "canTeachLessons"):
-            raise ValidationError(
-                {"instructorUuid": "Wybrany pracownik nie prowadzi lekcji."}
-            )
+            raise ValidationError({"instructorUuid": "Wybrany pracownik nie prowadzi lekcji."})
         if not has_school_permission(membership, "canManageLessons") and instructor != membership:
-            raise PermissionDenied(
-                "Możesz przeglądać tylko własne wolne terminy lekcji."
-            )
+            raise PermissionDenied("Możesz przeglądać tylko własne wolne terminy lekcji.")
 
         student_source = None
         student_user = None
@@ -77,14 +73,10 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
             "instructorUuid": instructor.user.uuid,
             "vehicleUuid": vehicle.uuid if vehicle else None,
             "enrollmentUuid": (
-                student_source.uuid
-                if isinstance(student_source, CourseEnrollment)
-                else None
+                student_source.uuid if isinstance(student_source, CourseEnrollment) else None
             ),
             "drivingHourBalanceUuid": (
-                student_source.uuid
-                if isinstance(student_source, DrivingHourBalance)
-                else None
+                student_source.uuid if isinstance(student_source, DrivingHourBalance) else None
             ),
             "dateFrom": data["dateFrom"],
             "dateTo": data["dateTo"],

@@ -67,13 +67,17 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
         )
     ).count()
     queue_position = older_waiting_students_count + 1
-    instructor_active_students_count = CourseEnrollment.objects.filter(
-        school=enrollment.school,
-        status=CourseEnrollmentStatus.ACTIVE,
-    ).filter(
-        Q(instructor_name=preferred_instructor.name)
-        | Q(preferred_instructor=preferred_instructor, assigned_instructor__isnull=False)
-    ).count()
+    instructor_active_students_count = (
+        CourseEnrollment.objects.filter(
+            school=enrollment.school,
+            status=CourseEnrollmentStatus.ACTIVE,
+        )
+        .filter(
+            Q(instructor_name=preferred_instructor.name)
+            | Q(preferred_instructor=preferred_instructor, assigned_instructor__isnull=False)
+        )
+        .count()
+    )
 
     if waiting_days >= 21 or queue_position >= 6 or instructor_active_students_count >= 10:
         return SchoolStudentWaitEstimate(

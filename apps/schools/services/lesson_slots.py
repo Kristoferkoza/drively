@@ -123,8 +123,7 @@ def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
     _, period_end = _local_day_bounds(date_to)
     return list(
         DrivingLesson.objects.filter(
-            Q(enrollment__user=student_user)
-            | Q(driving_hour_balance__user=student_user),
+            Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user),
             school=school,
             status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             starts_at__lt=period_end,
@@ -181,10 +180,7 @@ def _build_vehicle_ranges_by_date(lessons):
 
 
 def _range_overlaps(start, end, ranges):
-    return any(
-        start < range_end and end > range_start
-        for range_start, range_end in ranges
-    )
+    return any(start < range_end and end > range_start for range_start, range_end in ranges)
 
 
 def _find_available_vehicle(vehicles, vehicle_ranges_by_date, date_value, start, end):
@@ -247,12 +243,8 @@ def _lesson_ranges_for_date(lessons, date_value):
 
 
 def _build_slot_payload(date_value, start_minutes, end_minutes):
-    starts_at = timezone.make_aware(
-        datetime.combine(date_value, _minutes_to_time(start_minutes))
-    )
-    ends_at = timezone.make_aware(
-        datetime.combine(date_value, _minutes_to_time(end_minutes))
-    )
+    starts_at = timezone.make_aware(datetime.combine(date_value, _minutes_to_time(start_minutes)))
+    ends_at = timezone.make_aware(datetime.combine(date_value, _minutes_to_time(end_minutes)))
     return {
         "startsAt": starts_at.isoformat(),
         "endsAt": ends_at.isoformat(),
@@ -279,9 +271,7 @@ def build_instructor_lesson_slot_days(
     vehicle=None,
     student_user=None,
 ):
-    school_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
-    )
+    school_slots = list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=None))
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
@@ -376,9 +366,7 @@ def build_student_course_lesson_slot_days(
     step_minutes,
 ):
     vehicles = _get_active_vehicles_for_category(school, category)
-    school_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
-    )
+    school_slots = list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=None))
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
@@ -435,9 +423,7 @@ def build_student_course_lesson_slot_days(
             if _range_overlaps(start, end, blocked_ranges):
                 continue
 
-            starts_at = timezone.make_aware(
-                datetime.combine(date_value, _minutes_to_time(start))
-            )
+            starts_at = timezone.make_aware(datetime.combine(date_value, _minutes_to_time(start)))
             vehicle = _find_available_vehicle(
                 vehicles,
                 vehicle_ranges_by_date,

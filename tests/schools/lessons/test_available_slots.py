@@ -176,8 +176,7 @@ def test_school_lesson_available_slots_skip_scheduled_vehicle_lessons_when_vehic
     assert response_with_vehicle.status_code == 200
     assert response_with_vehicle.data["vehicleUuid"] == str(vehicle.uuid)
     labels_without_vehicle = [
-        item["startTime"]
-        for item in response_without_vehicle.data["days"][0]["slots"]
+        item["startTime"] for item in response_without_vehicle.data["days"][0]["slots"]
     ]
     labels_with_vehicle = [
         item["startTime"] for item in response_with_vehicle.data["days"][0]["slots"]
@@ -245,8 +244,7 @@ def test_school_lesson_available_slots_skip_scheduled_student_lessons_when_sourc
     assert response_with_source.status_code == 200
     assert response_with_source.data["enrollmentUuid"] == str(enrollment.uuid)
     labels_without_source = [
-        item["startTime"]
-        for item in response_without_source.data["days"][0]["slots"]
+        item["startTime"] for item in response_without_source.data["days"][0]["slots"]
     ]
     labels_with_source = [
         item["startTime"] for item in response_with_source.data["days"][0]["slots"]

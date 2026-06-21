@@ -155,7 +155,6 @@ def test_my_course_detail_is_limited_to_current_user():
     assert response.data["uuid"] == str(enrollment.uuid)
 
 
-
 def test_my_course_detail_includes_instructor_assignment_proposals():
     user = create_user("my-course-proposal-student@example.com")
     manager = create_user("my-course-proposal-manager@example.com")

@@ -323,10 +323,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         last_lesson_at__isnull=True,
         next_lesson_at__isnull=True,
     ).exists()
-    assert (
-        InstructorAssignmentProposal.objects.filter(school=school, status="PENDING").count()
-        == 1
-    )
+    assert InstructorAssignmentProposal.objects.filter(school=school, status="PENDING").count() == 1
     assert (
         CourseDocument.objects.filter(
             enrollment__school=school,

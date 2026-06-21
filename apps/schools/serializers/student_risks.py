@@ -161,8 +161,7 @@ def _append_payment_risks(risks, enrollment):
             category="PAYMENT",
             title="Brak płatności dla kursu",
             description=(
-                "Kurs nie ma powiązanej płatności, więc biuro powinno "
-                "sprawdzić rozliczenie."
+                "Kurs nie ma powiązanej płatności, więc biuro powinno sprawdzić rozliczenie."
             ),
             action_label="Sprawdź płatność",
         )
@@ -175,10 +174,7 @@ def _append_payment_risks(risks, enrollment):
             severity="HIGH",
             category="PAYMENT",
             title="Płatność odrzucona",
-            description=(
-                "Płatność za kurs zakończyła się błędem i wymaga kontaktu "
-                "z kursantem."
-            ),
+            description=("Płatność za kurs zakończyła się błędem i wymaga kontaktu z kursantem."),
             action_label="Przypomnij o płatności",
         )
 
@@ -214,8 +210,7 @@ def _append_lesson_risks(risks, enrollment):
             category="LESSON",
             title="Brak zaplanowanej pierwszej jazdy",
             description=(
-                "Instruktor jest przypisany, ale kursant nie ma jeszcze żadnej "
-                "zaplanowanej jazdy."
+                "Instruktor jest przypisany, ale kursant nie ma jeszcze żadnej zaplanowanej jazdy."
             ),
             action_label="Zaplanuj pierwszą jazdę",
         )
@@ -228,8 +223,7 @@ def _append_lesson_risks(risks, enrollment):
             category="LESSON",
             title="Wiele odwołanych jazd",
             description=(
-                f"Ten kurs ma już {cancelled_count} odwołane jazdy. "
-                "Warto sprawdzić przyczynę."
+                f"Ten kurs ma już {cancelled_count} odwołane jazdy. Warto sprawdzić przyczynę."
             ),
             action_label="Przejrzyj lekcje",
         )

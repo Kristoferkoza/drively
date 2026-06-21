@@ -53,7 +53,6 @@ urlpatterns = [
         MyCourseReviewCreateView.as_view(),
         name="my-course-review-create",
     ),
-
     path(
         "my-courses/<uuid:course_uuid>/lessons/available-slots/",
         MyCourseLessonAvailableSlotListView.as_view(),

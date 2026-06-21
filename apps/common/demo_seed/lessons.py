@@ -128,9 +128,7 @@ def create_demo_lessons(
             topic=DrivingLessonTopic.MANEUVERS,
             start_location="Plac manewrowy Drively, ul. Radarowa 12",
             start_location_note="Spotkanie przy bramie od strony biura.",
-            completion_note=(
-                "Pierwsza jazda po placu, do powtórzenia ruszanie pod górkę."
-            ),
+            completion_note=("Pierwsza jazda po placu, do powtórzenia ruszanie pod górkę."),
         ),
         lesson(
             enrollments["student_b"],
@@ -152,9 +150,7 @@ def create_demo_lessons(
             status=DrivingLessonStatus.PROPOSED,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
             start_location="Plac manewrowy AUTOWERA",
-            start_location_note=(
-                "Propozycja terminu do potwierdzenia przez kursanta w demo."
-            ),
+            start_location_note=("Propozycja terminu do potwierdzenia przez kursanta w demo."),
         ),
         lesson(
             enrollments["student_b"],
@@ -185,9 +181,7 @@ def create_demo_lessons(
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.MANEUVERS,
             start_location="Plac manewrowy Drively, ul. Radarowa 12",
-            start_location_note=(
-                "Zaległa jazda testowa widoczna jako zadanie do rozliczenia."
-            ),
+            start_location_note=("Zaległa jazda testowa widoczna jako zadanie do rozliczenia."),
         ),
         lesson(
             enrollments["enrolled_b"],
@@ -270,9 +264,7 @@ def create_demo_lessons(
             starts_at=now - timedelta(days=5, hours=2),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.INTERNAL_EXAM,
-            completion_note=(
-                "Egzamin wewnętrzny niezaliczony przez błędy przy zmianie pasa."
-            ),
+            completion_note=("Egzamin wewnętrzny niezaliczony przez błędy przy zmianie pasa."),
         ),
         lesson(
             enrollments["failed_exam_b"],

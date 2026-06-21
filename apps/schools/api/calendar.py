@@ -69,13 +69,9 @@ class SchoolCalendarRangeView(APIView):
                 is_active=True,
             )
             if not instructor.permissions.get("canTeachLessons"):
-                raise ValidationError(
-                    "Wybrany pracownik nie prowadzi jazd w tej szkole."
-                )
+                raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
             if not can_view_all and instructor.id != membership.id:
-                raise PermissionDenied(
-                    "Możesz przeglądać tylko swój kalendarz instruktora."
-                )
+                raise PermissionDenied("Możesz przeglądać tylko swój kalendarz instruktora.")
             return [instructor]
 
         if can_view_all:
@@ -84,9 +80,7 @@ class SchoolCalendarRangeView(APIView):
         if membership.permissions.get("canTeachLessons"):
             return [membership]
 
-        raise PermissionDenied(
-            "Wybierz instruktora, którego kalendarz chcesz wyświetlić."
-        )
+        raise PermissionDenied("Wybierz instruktora, którego kalendarz chcesz wyświetlić.")
 
 
 class SchoolCalendarBookableSlotListCreateView(APIView):

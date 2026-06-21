@@ -45,9 +45,7 @@ def get_student_response_lesson_statuses():
 
 def validate_lesson_proposal_start(starts_at):
     if starts_at <= timezone.now() + LESSON_PROPOSAL_CONFIRMATION_WINDOW:
-        raise ValidationError(
-            "Propozycja jazdy musi zaczynać się później niż 24 godziny od teraz."
-        )
+        raise ValidationError("Propozycja jazdy musi zaczynać się później niż 24 godziny od teraz.")
 
 
 def can_complete_driving_lesson(membership, lesson):
@@ -135,19 +133,14 @@ def expire_unconfirmed_lesson_proposals(*, now=None):
             lesson,
             UserNotificationType.LESSON_PROPOSAL_EXPIRED,
             "Propozycja jazdy wygasła",
-            (
-                f"Kursant nie potwierdził propozycji jazdy na "
-                f"{build_lesson_time_label(lesson)}."
-            ),
+            (f"Kursant nie potwierdził propozycji jazdy na {build_lesson_time_label(lesson)}."),
         )
 
     return lessons
 
 
 def get_scheduled_driving_hour_units(balance, *, excluded_lesson=None):
-    queryset = balance.driving_lessons.filter(
-        status__in=ACTIVE_LESSON_PROPOSAL_STATUSES
-    )
+    queryset = balance.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES)
     if excluded_lesson is not None and excluded_lesson.pk:
         queryset = queryset.exclude(pk=excluded_lesson.pk)
     return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
@@ -165,9 +158,7 @@ def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
 
 
 def get_scheduled_course_practice_units(enrollment, *, excluded_lesson=None):
-    queryset = enrollment.driving_lessons.filter(
-        status__in=ACTIVE_LESSON_PROPOSAL_STATUSES
-    )
+    queryset = enrollment.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES)
     if excluded_lesson is not None and excluded_lesson.pk:
         queryset = queryset.exclude(pk=excluded_lesson.pk)
     return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
@@ -445,12 +436,15 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         lesson,
         lambda item: item.ends_at,
     )
-    topic = get_schedule_payload_value(
-        data,
-        "topic",
-        lesson,
-        lambda item: item.topic,
-    ) or DrivingLessonTopic.GENERAL
+    topic = (
+        get_schedule_payload_value(
+            data,
+            "topic",
+            lesson,
+            lambda item: item.topic,
+        )
+        or DrivingLessonTopic.GENERAL
+    )
     start_location = (
         get_schedule_payload_value(
             data,
@@ -593,9 +587,7 @@ def respond_to_lesson_proposal(lesson, *, accepted, responded_by):
 
     now = timezone.now()
     if get_lesson_confirmation_deadline(lesson) <= now:
-        raise ValidationError(
-            "Ta propozycja jazdy wygasła, bo nie została potwierdzona na czas."
-        )
+        raise ValidationError("Ta propozycja jazdy wygasła, bo nie została potwierdzona na czas.")
 
     if accepted:
         lesson.status = DrivingLessonStatus.SCHEDULED

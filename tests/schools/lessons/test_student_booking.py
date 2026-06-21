@@ -76,7 +76,9 @@ def _create_student_booking_fixture(**enrollment_kwargs):
         instructor,
         date_value=starts_at.date(),
         start=starts_at.time().replace(second=0, microsecond=0),
-        end=(starts_at + timedelta(minutes=90)).time().replace(
+        end=(starts_at + timedelta(minutes=90))
+        .time()
+        .replace(
             second=0,
             microsecond=0,
         ),

@@ -288,12 +288,8 @@ def _signature_to_conflict_window(signature):
 
 
 def _build_date_exception_conflict_windows(existing_slots, proposed_slots):
-    existing_signatures = [
-        _date_exception_signature(slot) for slot in existing_slots
-    ]
-    proposed_signatures = [
-        _date_exception_signature(slot) for slot in proposed_slots
-    ]
+    existing_signatures = [_date_exception_signature(slot) for slot in existing_slots]
+    proposed_signatures = [_date_exception_signature(slot) for slot in proposed_slots]
 
     added_signatures = _subtract_slot_signatures(
         proposed_signatures,
@@ -305,13 +301,8 @@ def _build_date_exception_conflict_windows(existing_slots, proposed_slots):
     )
 
     risky_signatures = [signature for signature in added_signatures if not signature[3]]
-    risky_signatures.extend(
-        signature for signature in removed_signatures if signature[3]
-    )
-    return [
-        _signature_to_conflict_window(signature)
-        for signature in risky_signatures
-    ]
+    risky_signatures.extend(signature for signature in removed_signatures if signature[3])
+    return [_signature_to_conflict_window(signature) for signature in risky_signatures]
 
 
 def _build_conflict_windows_for_validated_data(school, instructor, validated_data):
@@ -399,9 +390,7 @@ def _format_range(start, end):
 def build_extra_availability_overlap_previews(proposed_slots, validated_data):
     date_exceptions = validated_data.get("dateExceptions", [])
     weekly_available_slots = [
-        slot
-        for slot in proposed_slots
-        if _slot_date(slot) is None and _slot_is_available(slot)
+        slot for slot in proposed_slots if _slot_date(slot) is None and _slot_is_available(slot)
     ]
     previews = []
 
@@ -443,9 +432,7 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
                     }
                     for slot in overlapping_slots
                 ],
-                "suggestedRanges": [
-                    _format_range(start, end) for start, end in suggested_ranges
-                ],
+                "suggestedRanges": [_format_range(start, end) for start, end in suggested_ranges],
                 "isFullyCovered": not suggested_ranges,
             }
         )
@@ -520,11 +507,7 @@ def _get_date_exception_slots(school, instructor):
 
 
 def _slot_overlaps_date_exception(slot, date_value, starts_at, ends_at):
-    return (
-        slot.date == date_value
-        and slot.starts_at < ends_at
-        and slot.ends_at > starts_at
-    )
+    return slot.date == date_value and slot.starts_at < ends_at and slot.ends_at > starts_at
 
 
 def _validate_date_exception_overlap(
@@ -541,11 +524,7 @@ def _validate_date_exception_overlap(
             continue
         if _slot_overlaps_date_exception(slot, date_value, starts_at, ends_at):
             raise ValidationError(
-                {
-                    "dateExceptions": [
-                        "Zakres wyjątku dostępności nachodzi na istniejący wpis."
-                    ]
-                }
+                {"dateExceptions": ["Zakres wyjątku dostępności nachodzi na istniejący wpis."]}
             )
 
 

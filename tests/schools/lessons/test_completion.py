@@ -53,11 +53,7 @@ def test_school_lesson_completion_updates_enrollment_progress():
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
-        {
-            "completionNote": (
-                "Kursant ćwiczył parkowanie i wymaga jeszcze pracy nad lusterkami."
-            )
-        },
+        {"completionNote": ("Kursant ćwiczył parkowanie i wymaga jeszcze pracy nad lusterkami.")},
         format="json",
     )
 

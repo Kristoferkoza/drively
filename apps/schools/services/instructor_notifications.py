@@ -57,10 +57,7 @@ def notify_student_about_instructor_assignment(enrollment, *, instructor):
         user=enrollment.user,
         notification_type=UserNotificationType.INSTRUCTOR_ASSIGNED,
         title="Przypisano instruktora",
-        message=(
-            f"Szkoła {enrollment.school.name} przypisała Ci instruktora: "
-            f"{instructor_name}."
-        ),
+        message=(f"Szkoła {enrollment.school.name} przypisała Ci instruktora: {instructor_name}."),
         status=UserNotificationStatus.SUCCESS,
         priority=UserNotificationPriority.MEDIUM,
         school_name=enrollment.school.name,

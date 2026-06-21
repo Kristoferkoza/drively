@@ -8,8 +8,4 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         expired_lessons = expire_unconfirmed_lesson_proposals()
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Expired {len(expired_lessons)} lesson proposal(s)."
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(f"Expired {len(expired_lessons)} lesson proposal(s)."))
