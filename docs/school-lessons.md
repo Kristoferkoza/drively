@@ -171,14 +171,17 @@ Reservation payload:
 }
 ```
 
-The reservation runs inside a transaction and locks the chosen bookable slot. It
-then rechecks school availability, instructor availability, instructor
-conflicts, vehicle conflicts, student conflicts and course practice capacity
-before creating the lesson. A successful booking creates a scheduled lesson,
-updates `next_lesson_at`, notifies the learner and notifies the assigned
-instructor. If the instructor hides the slot, the slot is already in the past or
-another lesson takes the same time, the learner receives a normal booking error
-instead of reserving a different automatic start time.
+The reservation runs inside `apps/schools/services/student_lesson_booking.py`.
+The API view only validates the request payload, delegates the final mutation to
+that service and serializes the created lesson. The service opens the
+transaction, locks the active enrollment, assigned instructor, chosen bookable
+slot and candidate vehicle rows, then rechecks school availability, instructor
+availability, instructor conflicts, vehicle conflicts, student conflicts and
+course practice capacity before creating the lesson. A successful booking
+creates a scheduled lesson, updates `next_lesson_at`, notifies the learner and
+notifies the assigned instructor. If the instructor hides the slot, the slot is
+already in the past or another lesson takes the same time, the learner receives
+a normal booking error instead of reserving a different automatic start time.
 
 ## Lesson proposals and confirmation
 
