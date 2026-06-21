@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+
+import { cn } from '@/lib/cn';
 
 import { scheduleCalendarHours } from '../constants';
 import { formatScheduleCalendarDateParam } from '../date';
@@ -24,7 +26,11 @@ interface ScheduleCalendarEmptySlotLayerProps<
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
 }
 
-interface ScheduleCalendarEmptySlotTriggerProps {
+interface ScheduleCalendarEmptySlotTriggerProps
+    extends Omit<
+        ComponentProps<typeof Button>,
+        'aria-label' | 'children' | 'size' | 'variant'
+    > {
     label?: string;
 }
 
@@ -81,13 +87,19 @@ const isEmptySlotOccupied = (
  */
 export const ScheduleCalendarEmptySlotTrigger = ({
     label = 'Dodaj wpis w tym miejscu',
+    className,
+    ...props
 }: ScheduleCalendarEmptySlotTriggerProps) => (
     <Button
         type="button"
         variant="secondary"
         size="circle"
-        className="pointer-events-auto absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-1/2 border border-dashed border-primary/40 bg-background/95 text-primary opacity-0 shadow-sm backdrop-blur transition group-hover/empty-slot:opacity-100 group-focus-within/empty-slot:opacity-100 hover:bg-primary hover:text-primary-foreground"
+        className={cn(
+            'pointer-events-auto absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-1/2 border border-dashed border-primary/40 bg-background/95 text-primary opacity-0 shadow-sm backdrop-blur transition group-hover/empty-slot:opacity-100 group-focus-within/empty-slot:opacity-100 hover:bg-primary hover:text-primary-foreground',
+            className,
+        )}
         aria-label={label}
+        {...props}
     >
         <Plus className="size-4" aria-hidden="true" />
     </Button>
