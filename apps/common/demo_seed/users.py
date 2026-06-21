@@ -3,6 +3,8 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from apps.users.models import SocialAccount, SocialAuthProvider
+
 from .constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
@@ -24,6 +26,20 @@ from .constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
+
+DEMO_SOCIAL_ACCOUNT_SPECS = {
+    "student": {
+        "provider": SocialAuthProvider.GOOGLE,
+        "provider_user_id": "demo-google-student",
+        "avatar_url": "https://lh3.googleusercontent.com/a/demo-student",
+    },
+    "candidate": {
+        "provider": SocialAuthProvider.FACEBOOK,
+        "provider_user_id": "demo-facebook-candidate",
+        "avatar_url": "https://graph.facebook.com/demo-facebook-candidate/picture",
+    },
+}
+
 
 DEMO_USER_SPECS = (
     {
@@ -181,8 +197,23 @@ def create_demo_user(
     )
 
 
+def create_demo_social_accounts(users):
+    now = timezone.now()
+    for user_key, social_spec in DEMO_SOCIAL_ACCOUNT_SPECS.items():
+        user = users[user_key]
+        SocialAccount.objects.create(
+            user=user,
+            provider=social_spec["provider"],
+            provider_user_id=social_spec["provider_user_id"],
+            email=user.email,
+            display_name=f"{user.first_name} {user.last_name}",
+            avatar_url=social_spec["avatar_url"],
+            last_login_at=now,
+        )
+
+
 def create_demo_users():
-    return {
+    users = {
         spec["key"]: create_demo_user(
             email=spec["email"],
             first_name=spec["first_name"],
@@ -193,6 +224,8 @@ def create_demo_users():
         )
         for spec in DEMO_USER_SPECS
     }
+    create_demo_social_accounts(users)
+    return users
 
 
 def create_demo_admin_user(*, now):

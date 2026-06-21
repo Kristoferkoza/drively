@@ -27,7 +27,8 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
     )
     stdout.write(
         f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "
-        "statystyki, aktywne błędy, propozycję jazdy i panel AUTOWERA"
+        "statystyki, aktywne błędy, propozycję jazdy, panel AUTOWERA "
+        "i przykładowe powiązanie Google"
     )
     stdout.write(
         f"- {THEORY_HEAVY_USER_EMAIL} / {DEMO_PASSWORD} - 1400 poprawnych "
@@ -75,7 +76,8 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
         "do reklamacji i ręcznych dostępów"
     )
     stdout.write(
-        f"- {CANDIDATE_USER_EMAIL} / {DEMO_PASSWORD} - konto z oczekującym zgłoszeniem do szkoły"
+        f"- {CANDIDATE_USER_EMAIL} / {DEMO_PASSWORD} - konto z oczekującym "
+        "zgłoszeniem do szkoły i przykładowym powiązaniem Facebook"
     )
     if with_admin:
         stdout.write(f"- {ADMIN_USER_EMAIL} / {DEMO_PASSWORD} - konto administratora Django")

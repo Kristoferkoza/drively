@@ -26,6 +26,13 @@ from apps.users.api.profile import (
     MeView,
     ProfileSecurityView,
 )
+from apps.users.api.social_auth import (
+    SocialAuthOnboardingCompleteView,
+    SocialAuthOnboardingPreviewView,
+    SocialAuthSessionView,
+    SocialOAuthCallbackView,
+    SocialOAuthStartView,
+)
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="auth-register"),
@@ -36,6 +43,31 @@ urlpatterns = [
         name="token-refresh",
     ),
     path("logout/", LogoutView.as_view(), name="auth-logout"),
+    path(
+        "oauth/<str:provider>/login/",
+        SocialOAuthStartView.as_view(),
+        name="auth-oauth-login",
+    ),
+    path(
+        "oauth/<str:provider>/callback/",
+        SocialOAuthCallbackView.as_view(),
+        name="auth-oauth-callback",
+    ),
+    path(
+        "oauth/session/",
+        SocialAuthSessionView.as_view(),
+        name="auth-oauth-session",
+    ),
+    path(
+        "oauth/onboarding/preview/",
+        SocialAuthOnboardingPreviewView.as_view(),
+        name="auth-oauth-onboarding-preview",
+    ),
+    path(
+        "oauth/onboarding/complete/",
+        SocialAuthOnboardingCompleteView.as_view(),
+        name="auth-oauth-onboarding-complete",
+    ),
     path("me/", MeView.as_view(), name="auth-me"),
     path("account/", AccountOverviewView.as_view(), name="auth-account"),
     path(

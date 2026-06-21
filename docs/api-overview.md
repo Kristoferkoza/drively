@@ -16,6 +16,11 @@ Important endpoints:
 - `POST token/` - logs in with email and password.
 - `POST token/refresh/` - refreshes an access token.
 - `POST logout/` - blacklists a refresh token.
+- `GET oauth/{provider}/login/` - starts Google or Facebook OAuth login by setting a signed state cookie and redirecting to the provider.
+- `GET oauth/{provider}/callback/` - handles the provider authorization code, creates a one-time frontend exchange token and redirects either to social login callback or social onboarding.
+- `POST oauth/session/` - exchanges a one-time social login token for Drively JWT tokens.
+- `POST oauth/onboarding/preview/` - returns provider-supplied locked fields for the extra registration form.
+- `POST oauth/onboarding/complete/` - completes social registration, creates the verified user and linked social account, and returns JWT tokens.
 - `GET/PATCH me/` - reads or updates current user profile fields.
 - `GET account/` and `DELETE account/` - account overview and account deactivation.
 - `GET profile/security/` - recent login history.

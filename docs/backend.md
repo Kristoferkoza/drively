@@ -157,6 +157,7 @@ Keep staff membership DTOs separate from join request payloads, and keep documen
 User serializers are split into `apps/users/serializers/`:
 
 - `auth.py` keeps registration, JWT, logout, password reset and e-mail verification serializers,
+- `social_auth.py` keeps OAuth exchange, one-time token and social onboarding serializers,
 - `profile.py` keeps the user profile, account overview, deactivation and login history serializers,
 - `notifications.py` keeps notification inbox and notification preference serializers,
 - `common.py` keeps login audit helpers shared by authentication serializers.
@@ -166,6 +167,7 @@ Keep authentication write payloads, profile DTOs and notification DTOs separate 
 User API views are split into `apps/users/api/` with the same responsibility boundaries as serializers:
 
 - `auth.py` keeps registration, JWT token and logout views,
+- `social_auth.py` keeps Google/Facebook OAuth start, callback, session exchange and onboarding views,
 - `email_verification.py` keeps email verification request and confirmation views,
 - `password.py` keeps password change and reset views,
 - `profile.py` keeps current-user, account overview/deactivation and login history views,
@@ -177,6 +179,7 @@ User API views are split into `apps/users/api/` with the same responsibility bou
 User models are split into `apps/users/models/`:
 
 - `users.py` keeps `User`, `UserManager` and profile/preference data,
+- `social_auth.py` keeps linked provider identities and short-lived one-time OAuth exchange tokens,
 - `audit.py` keeps login audit events,
 - `notifications.py` keeps notification inbox enums, logical notifications and delivery rows.
 
@@ -186,6 +189,7 @@ Import user models from `apps.users.models` in app code, tests and migrations. C
 User admin registrations follow the same split under `apps/users/admin/`:
 
 - `users.py` keeps user and notification preference admin configuration,
+- `social_auth.py` keeps social account and social auth token admin configuration,
 - `audit.py` keeps login event admin configuration,
 - `notifications.py` keeps notification inbox and delivery admin configuration.
 
@@ -211,7 +215,7 @@ The `seed_demo_data` command is owned by `apps.common` and implemented with doma
 
 The public search seed command `seed_school_course_offers` also reuses `apps/common/demo_seed/` for static school data. The default school dataset is real-only, includes researched Warsaw schools such as AUTOWERA, TARVO and OSK Bulwar, and lives in `school_profiles/real_warsaw.py`; reusable database writes for the command live in `apps/schools/services/seed_course_offers.py`, while the management command should stay focused on argument handling and orchestration.
 
-`seed_demo_data` now attaches `student@drively.com` to one real Warsaw school, `AUTOWERA`, as a manager. It reuses real course offers and fleet from `seed_school_course_offers`, adds local workflow data such as enrollments, payments, documents, course exams, announcements, availability, vehicles and lessons, and removes deprecated fictional schools (`OSK AutoStart Warszawa` and `Ośrodek Szkolenia Kierowców V-Max`) when the demo seed runs. Demo accounts use the `drively.com` domain and include named personas for a new user, an enrolled learner, a theory-heavy learner, paperwork and exam states, school roles and payment staff. AUTOWERA receives a broader course lifecycle: a new paid/failed-payment enrollment, formalities blocked on PKK and medical-certificate corrections, an automatic-transmission course, a ready-for-WORD learner, a failed-practical-WORD/refresher-hours learner and a completed course. The school also receives a fuller operational week: owner, manager, instructor, instructor-in-two-schools and office memberships, active/service/retired vehicle states, multi-day availability and 27 lessons across proposed, scheduled, completed, no-show and cancelled states, plus a guaranteed student self-booking slot. Course payments now seed central checkout sessions for success, failure, pending retry and 3-D Secure action states, plus course refunds, complaints and provider-managed payouts for the AUTOWERA seller account. `instructor-two-schools@drively.com` is attached to both AUTOWERA and OSK Bulwar to validate the multi-school staff switcher. Demo course exams and document rows are tied only to local demo enrollments; synthetic reviews and public WORD pass-rate history are not generated for real schools.
+`seed_demo_data` now attaches `student@drively.com` to one real Warsaw school, `AUTOWERA`, as a manager. It reuses real course offers and fleet from `seed_school_course_offers`, adds local workflow data such as enrollments, payments, documents, course exams, announcements, availability, vehicles and lessons, and removes deprecated fictional schools (`OSK AutoStart Warszawa` and `Ośrodek Szkolenia Kierowców V-Max`) when the demo seed runs. Demo accounts use the `drively.com` domain and include named personas for a new user, an enrolled learner, a theory-heavy learner, paperwork and exam states, school roles and payment staff. AUTOWERA receives a broader course lifecycle: a new paid/failed-payment enrollment, formalities blocked on PKK and medical-certificate corrections, an automatic-transmission course, a ready-for-WORD learner, a failed-practical-WORD/refresher-hours learner and a completed course. The school also receives a fuller operational week: owner, manager, instructor, instructor-in-two-schools and office memberships, active/service/retired vehicle states, multi-day availability and 27 lessons across proposed, scheduled, completed, no-show and cancelled states, plus a guaranteed student self-booking slot. Course payments now seed central checkout sessions for success, failure, pending retry and 3-D Secure action states, plus course refunds, complaints and provider-managed payouts for the AUTOWERA seller account. `student@drively.com` has a demo Google social account link and `candidate@drively.com` has a demo Facebook social account link, so local data can demonstrate linked-provider state without real OAuth credentials. `instructor-two-schools@drively.com` is attached to both AUTOWERA and OSK Bulwar to validate the multi-school staff switcher. Demo course exams and document rows are tied only to local demo enrollments; synthetic reviews and public WORD pass-rate history are not generated for real schools.
 
 The demo theory seed creates differentiated learning states for the `drively.com` personas: `new@drively.com` remains empty, `enrolled@drively.com` has early practice progress, `theory-heavy@drively.com` has 1400 correct and 50 wrong practice answers, `exam-ready@drively.com` has passing exam attempts, `failed-exam@drively.com` has failed attempts and active mistakes, and `passed@drively.com` has a latest perfect exam attempt that resolves earlier mistakes.
 

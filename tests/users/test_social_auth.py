@@ -1,0 +1,352 @@
+from urllib.parse import parse_qs, urlparse
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.users.models import (
+    SocialAccount,
+    SocialAuthProvider,
+    SocialAuthToken,
+    SocialAuthTokenKind,
+)
+from apps.users.services import social_auth as social_auth_service
+from apps.users.services.social_auth import (
+    SocialOAuthError,
+    SocialProfile,
+    SocialProviderConfig,
+)
+from tests.helpers.users import create_user
+
+pytestmark = pytest.mark.django_db
+
+
+def configure_social_auth(settings):
+    settings.DEBUG = True
+    settings.FRONTEND_APP_URL = "http://frontend.test"
+    settings.GOOGLE_OAUTH_CLIENT_ID = "google-client-id"
+    settings.GOOGLE_OAUTH_CLIENT_SECRET = "google-client-secret"
+    settings.GOOGLE_OAUTH_REDIRECT_URI = ""
+    settings.FACEBOOK_OAUTH_CLIENT_ID = "facebook-client-id"
+    settings.FACEBOOK_OAUTH_CLIENT_SECRET = "facebook-client-secret"
+    settings.FACEBOOK_OAUTH_REDIRECT_URI = ""
+    settings.SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES = 10
+    settings.OAUTH_STATE_MAX_AGE_SECONDS = 300
+
+
+def get_redirect_query(response):
+    return parse_qs(urlparse(response["Location"]).query)
+
+
+def start_google_flow(client):
+    response = client.get("/api/v1/auth/oauth/google/login/")
+    assert response.status_code == 302
+    assert response["Location"].startswith(
+        "https://accounts.google.com/o/oauth2/v2/auth"
+    )
+    return get_redirect_query(response)["state"][0]
+
+
+def mock_google_profile(
+    monkeypatch,
+    *,
+    email="social-driver@example.com",
+    provider_user_id="google-123",
+):
+    def exchange_code_for_social_profile(*, provider, code, redirect_uri):
+        assert provider == SocialAuthProvider.GOOGLE
+        assert code == "provider-code"
+        assert redirect_uri.endswith("/api/v1/auth/oauth/google/callback/")
+        return SocialProfile(
+            provider=SocialAuthProvider.GOOGLE,
+            provider_user_id=provider_user_id,
+            email=email,
+            first_name="Anna",
+            last_name="Google",
+            avatar_url="https://example.com/google-avatar.png",
+        )
+
+    monkeypatch.setattr(
+        "apps.users.api.social_auth.exchange_code_for_social_profile",
+        exchange_code_for_social_profile,
+    )
+
+
+def finish_google_callback(client, state):
+    return client.get(
+        "/api/v1/auth/oauth/google/callback/",
+        {"code": "provider-code", "state": state},
+    )
+
+
+def start_facebook_flow(client):
+    response = client.get("/api/v1/auth/oauth/facebook/login/")
+    assert response.status_code == 302
+    assert response["Location"].startswith(
+        "https://www.facebook.com/v25.0/dialog/oauth"
+    )
+    query = get_redirect_query(response)
+    assert query["scope"] == ["email,public_profile"]
+    return query["state"][0]
+
+
+def mock_facebook_profile(monkeypatch):
+    def exchange_code_for_social_profile(*, provider, code, redirect_uri):
+        assert provider == SocialAuthProvider.FACEBOOK
+        assert code == "provider-code"
+        assert redirect_uri.endswith("/api/v1/auth/oauth/facebook/callback/")
+        return SocialProfile(
+            provider=SocialAuthProvider.FACEBOOK,
+            provider_user_id="facebook-123",
+            email="facebook-driver@example.com",
+            first_name="Filip",
+            last_name="Facebook",
+            avatar_url="https://example.com/facebook-avatar.png",
+        )
+
+    monkeypatch.setattr(
+        "apps.users.api.social_auth.exchange_code_for_social_profile",
+        exchange_code_for_social_profile,
+    )
+
+
+def finish_facebook_callback(client, state):
+    return client.get(
+        "/api/v1/auth/oauth/facebook/callback/",
+        {"code": "provider-code", "state": state},
+    )
+
+
+def test_google_exchange_rejects_inconsistent_email(settings, monkeypatch):
+    configure_social_auth(settings)
+
+    def request_json(url, **kwargs):
+        if url == social_auth_service.GOOGLE_TOKEN_URL:
+            return {"access_token": "access-token", "id_token": "id-token"}
+        return {
+            "sub": "google-123",
+            "email": "userinfo@example.com",
+            "email_verified": True,
+        }
+
+    monkeypatch.setattr(social_auth_service, "request_json", request_json)
+    monkeypatch.setattr(
+        social_auth_service,
+        "verify_google_id_token",
+        lambda token, client_id: {
+            "sub": "google-123",
+            "email": "claims@example.com",
+            "email_verified": True,
+        },
+    )
+
+    with pytest.raises(SocialOAuthError, match="niespójny adres"):
+        social_auth_service.exchange_google_code(
+            SocialProviderConfig(
+                provider=SocialAuthProvider.GOOGLE,
+                client_id="google-client-id",
+                client_secret="google-client-secret",
+                redirect_uri="http://testserver/api/v1/auth/oauth/google/callback/",
+            ),
+            "provider-code",
+        )
+
+def test_social_oauth_start_redirects_to_google_with_state_cookie(settings):
+    configure_social_auth(settings)
+    client = APIClient()
+
+    state = start_google_flow(client)
+
+    assert state
+    assert settings.OAUTH_STATE_COOKIE_NAME in client.cookies
+    assert client.cookies[settings.OAUTH_STATE_COOKIE_NAME]["httponly"]
+
+
+def test_google_callback_creates_onboarding_token_without_partial_user(settings, monkeypatch):
+    configure_social_auth(settings)
+    mock_google_profile(monkeypatch)
+    client = APIClient()
+    state = start_google_flow(client)
+
+    response = finish_google_callback(client, state)
+
+    assert response.status_code == 302
+    assert response["Location"].startswith(
+        "http://frontend.test/rejestracja/social/uzupelnij/start?token="
+    )
+    assert not get_user_model().objects.filter(
+        email="social-driver@example.com"
+    ).exists()
+    token = SocialAuthToken.objects.get(email="social-driver@example.com")
+    assert token.kind == SocialAuthTokenKind.ONBOARDING
+    assert token.provider == SocialAuthProvider.GOOGLE
+    assert token.used_at is None
+
+
+def test_facebook_callback_creates_onboarding_token_without_partial_user(settings, monkeypatch):
+    configure_social_auth(settings)
+    mock_facebook_profile(monkeypatch)
+    client = APIClient()
+    state = start_facebook_flow(client)
+
+    response = finish_facebook_callback(client, state)
+
+    assert response.status_code == 302
+    assert response["Location"].startswith(
+        "http://frontend.test/rejestracja/social/uzupelnij/start?token="
+    )
+    assert not get_user_model().objects.filter(
+        email="facebook-driver@example.com"
+    ).exists()
+    token = SocialAuthToken.objects.get(email="facebook-driver@example.com")
+    assert token.kind == SocialAuthTokenKind.ONBOARDING
+    assert token.provider == SocialAuthProvider.FACEBOOK
+    assert token.used_at is None
+
+
+def test_social_onboarding_preview_and_complete_creates_verified_user(settings, monkeypatch):
+    configure_social_auth(settings)
+    mock_google_profile(monkeypatch)
+    client = APIClient()
+    state = start_google_flow(client)
+    callback_response = finish_google_callback(client, state)
+    raw_token = get_redirect_query(callback_response)["token"][0]
+
+    preview_response = client.post(
+        "/api/v1/auth/oauth/onboarding/preview/",
+        {"token": raw_token},
+        format="json",
+    )
+
+    assert preview_response.status_code == 200
+    assert preview_response.data == {
+        "provider": SocialAuthProvider.GOOGLE,
+        "email": "social-driver@example.com",
+        "firstName": "Anna",
+        "lastName": "Google",
+        "avatarUrl": "https://example.com/google-avatar.png",
+        "lockedFields": ["email", "firstName", "lastName"],
+    }
+
+    complete_response = client.post(
+        "/api/v1/auth/oauth/onboarding/complete/",
+        {
+            "token": raw_token,
+            "firstName": "Ignored",
+            "lastName": "Ignored",
+            "birthDate": "2000-01-20",
+            "phone": "+48 600 700 800",
+            "confirmData": True,
+            "acceptTerms": True,
+            "acceptPrivacy": True,
+        },
+        format="json",
+    )
+
+    assert complete_response.status_code == 200
+    assert complete_response.data["access"]
+    assert complete_response.data["refresh"]
+    assert complete_response.data["user"]["email"] == "social-driver@example.com"
+    assert complete_response.data["user"]["firstName"] == "Anna"
+    assert complete_response.data["user"]["lastName"] == "Google"
+
+    user = get_user_model().objects.get(email="social-driver@example.com")
+    assert user.email_verified_at is not None
+    assert user.has_usable_password() is False
+    assert str(user.birth_date) == "2000-01-20"
+    assert SocialAccount.objects.get(user=user).provider_user_id == "google-123"
+
+    token = SocialAuthToken.objects.get(email="social-driver@example.com")
+    assert token.used_at is not None
+
+
+def test_social_login_for_existing_linked_account_uses_one_time_session(settings, monkeypatch):
+    configure_social_auth(settings)
+    mock_google_profile(monkeypatch, email="driver@example.com")
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        first_name="Jan",
+        last_name="Kierowca",
+        email_verified_at=timezone.now(),
+    )
+    SocialAccount.objects.create(
+        user=user,
+        provider=SocialAuthProvider.GOOGLE,
+        provider_user_id="google-123",
+        email="driver@example.com",
+    )
+    client = APIClient()
+    state = start_google_flow(client)
+
+    callback_response = finish_google_callback(client, state)
+
+    assert callback_response.status_code == 302
+    assert callback_response["Location"].startswith(
+        "http://frontend.test/logowanie/social/callback?token="
+    )
+    raw_token = get_redirect_query(callback_response)["token"][0]
+
+    session_response = client.post(
+        "/api/v1/auth/oauth/session/",
+        {"token": raw_token},
+        format="json",
+    )
+
+    assert session_response.status_code == 200
+    assert session_response.data["access"]
+    assert session_response.data["refresh"]
+    assert session_response.data["user"]["email"] == "driver@example.com"
+    assert SocialAuthToken.objects.get(user=user).used_at is not None
+
+    second_response = client.post(
+        "/api/v1/auth/oauth/session/",
+        {"token": raw_token},
+        format="json",
+    )
+    assert second_response.status_code == 401
+
+
+def test_social_callback_rejects_existing_email_without_social_link(settings, monkeypatch):
+    configure_social_auth(settings)
+    mock_google_profile(
+        monkeypatch,
+        email="driver@example.com",
+        provider_user_id="google-new",
+    )
+    create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        email_verified_at=timezone.now(),
+    )
+    client = APIClient()
+    state = start_google_flow(client)
+
+    response = finish_google_callback(client, state)
+
+    assert response.status_code == 302
+    assert (
+        response["Location"]
+        == "http://frontend.test/logowanie?socialAuthError=email_exists"
+    )
+    assert not SocialAuthToken.objects.filter(provider_user_id="google-new").exists()
+
+
+def test_social_callback_rejects_invalid_state(settings, monkeypatch):
+    configure_social_auth(settings)
+    mock_google_profile(monkeypatch)
+    client = APIClient()
+    start_google_flow(client)
+
+    response = client.get(
+        "/api/v1/auth/oauth/google/callback/",
+        {"code": "provider-code", "state": "invalid"},
+    )
+
+    assert response.status_code == 302
+    assert (
+        response["Location"]
+        == "http://frontend.test/logowanie?socialAuthError=invalid_state"
+    )
+    assert SocialAuthToken.objects.count() == 0

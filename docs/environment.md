@@ -39,6 +39,28 @@ The backend uses PostgreSQL. Docker Compose passes the same database variables t
 | `ACCESS_TOKEN_LIFETIME_MINUTES` | `15` | JWT access token lifetime. |
 | `REFRESH_TOKEN_LIFETIME_DAYS` | `7` | JWT refresh token lifetime. |
 
+## OAuth social login
+
+Google and Facebook login use backend-owned OAuth redirect flows. Secrets must stay only in backend environment variables, and production redirect URIs should use HTTPS domains owned by the project. Register the backend callback URLs in the Google Cloud Console and Meta for Developers, for example:
+
+```text
+http://localhost:8000/api/v1/auth/oauth/google/callback/
+http://localhost:8000/api/v1/auth/oauth/facebook/callback/
+```
+
+| Variable | Default in settings | Purpose |
+| --- | --- | --- |
+| `OAUTH_HTTP_TIMEOUT_SECONDS` | `8` | Timeout for provider token/profile HTTP calls. |
+| `OAUTH_STATE_MAX_AGE_SECONDS` | `300` | Lifetime of the signed CSRF state cookie used during provider redirects. |
+| `SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES` | `10` | Lifetime of one-time frontend exchange tokens after provider callback. |
+| `GOOGLE_OAUTH_CLIENT_ID` | empty | Google OAuth web client ID. |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | empty | Google OAuth web client secret. |
+| `GOOGLE_OAUTH_REDIRECT_URI` | empty | Optional explicit Google callback URI. When empty, the backend builds it from the current request. |
+| `FACEBOOK_OAUTH_CLIENT_ID` | empty | Meta/Facebook app ID. |
+| `FACEBOOK_OAUTH_CLIENT_SECRET` | empty | Meta/Facebook app secret. |
+| `FACEBOOK_OAUTH_REDIRECT_URI` | empty | Optional explicit Facebook callback URI. When empty, the backend builds it from the current request. |
+| `FACEBOOK_GRAPH_API_VERSION` | `v25.0` | Graph API version used for Facebook OAuth and profile requests. |
+
 ## E-mail
 
 Local development defaults to Django's console e-mail backend.
