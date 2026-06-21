@@ -7,6 +7,12 @@ Availability pages manage the real working calendar used when staff schedule dri
 Instructor calendar read view:
 
 ```text
+/szkoly/[uuid]/lekcje/kalendarz
+```
+
+School working-hours calendar:
+
+```text
 /szkoly/[uuid]/szkola/kalendarz
 ```
 
@@ -36,7 +42,9 @@ School-wide working hours and school date exceptions:
 
 ## Calendar view
 
-`/szkola/kalendarz` is the first frontend layer for the school calendar read model. It reads `GET /api/v1/schools/memberships/{schoolUuid}/calendar/range/` and shows a mobile day view plus a desktop/tablet week view. The page has a shared toolbar with the project `DatePicker`, an instructor filter and previous/current/next week navigation. It renders the backend legend and event layers as calendar blocks: lessons, proposals, bookable slots, weekly availability, extra availability and unavailable periods. This page is intentionally read-only for now; creating, splitting and hiding bookable slots directly from the calendar remains the next implementation step.
+`/lekcje/kalendarz` is the instructor-facing calendar built on `GET /api/v1/schools/memberships/{schoolUuid}/calendar/range/`. It shows one day on mobile and a week timeline on larger screens. Instructors see their own lessons, proposals, bookable slots, availability and unavailable periods. Staff with broader lesson/availability permissions can switch to a selected instructor; the view no longer offers a combined all-instructors mode because day planning needs one concrete instructor context.
+
+`/szkola/kalendarz` is limited to school-wide working hours and school unavailability. It intentionally hides instructor lessons, instructor availability and bookable lesson slots. Future school-wide events such as team meetings or integration events should be added to this view, not to the instructor calendar.
 
 ## Backend endpoints
 
@@ -106,8 +114,9 @@ The backend rejects availability changes that would invalidate future scheduled 
 
 ## Important files
 
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/kalendarz/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/kalendarz/page.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/kalendarz/components/*`
+- `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/*`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/components/VacationLeaveEditor.tsx`
@@ -128,10 +137,4 @@ The backend rejects availability changes that would invalidate future scheduled 
 
 ## Kalendarz i sloty rezerwacyjne
 
-Zakładka `Szkoła -> Kalendarz` pokazuje dzienny widok na telefonie i tygodniowy
-widok na większych ekranach. Oprócz lekcji, dostępności i urlopów zawiera
-formularz `Podziel czas na sloty`, który pozwala wystawić kursantom konkretne
-bloki 60/90/120 minut. Formularz wymaga, żeby zakres dzielił się równo na
-wybraną długość slotu, dzięki czemu instruktor nie traci krótkich fragmentów
-dnia pracy przez przypadkowe rezerwacje. Aktywny slot można ukryć bezpośrednio
-z jego karty w kalendarzu; po ukryciu nie będzie już dostępny dla kursantów.
+Zakładka `Lekcje -> Kalendarz` pokazuje dzienny widok instruktora na telefonie i tygodniowy widok na większych ekranach. Oprócz lekcji, dostępności i urlopów zawiera formularz `Podziel czas na sloty`, który pozwala wystawić kursantom konkretne bloki 60/90/120 minut. Formularz wymaga, żeby zakres dzielił się równo na wybraną długość slotu, dzięki czemu instruktor nie traci krótkich fragmentów dnia pracy przez przypadkowe rezerwacje. Aktywny slot można ukryć bezpośrednio z jego karty w kalendarzu; po ukryciu nie będzie już dostępny dla kursantów. Zakładka `Szkoła -> Kalendarz` pozostaje widokiem godzin pracy szkoły i przyszłych wydarzeń ogólnoszkolnych.

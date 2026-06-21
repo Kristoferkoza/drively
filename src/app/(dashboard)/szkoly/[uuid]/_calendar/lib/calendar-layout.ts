@@ -1,4 +1,4 @@
-import type { SchoolCalendarEvent } from '../../../lib/calendar-schemas';
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 
 export const CALENDAR_DAY_START_HOUR = 6;
 export const CALENDAR_DAY_END_HOUR = 22;

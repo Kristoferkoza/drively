@@ -6,6 +6,7 @@ import { EMPTY_WORK_PERMISSIONS } from '@/lib/work-permissions';
 
 import {
     getAccessibleFinanceTabs,
+    getAccessibleLessonTabs,
     getAccessibleSchoolAreas,
     getAccessibleSchoolProfileTabs,
 } from './schoolAreaNavigation';
@@ -38,7 +39,7 @@ describe('school area navigation', () => {
         );
     });
 
-    it('opens the calendar when school settings are unavailable for an instructor', () => {
+    it('opens my schedule when school settings are unavailable for an instructor', () => {
         const permissions = {
             ...EMPTY_WORK_PERMISSIONS,
             canTeachLessons: true,
@@ -55,17 +56,29 @@ describe('school area navigation', () => {
         assert.ok(schoolArea);
         assert.equal(
             schoolArea.href(schoolUuid, permissions),
-            schoolRoutes.schoolCalendar.format({ schoolUuid }),
+            schoolRoutes.mySchedule.format({ schoolUuid }),
         );
         assert.deepEqual(
             schoolTabs.map((tab) => tab.value),
-            [
-                'kalendarz',
-                'ogloszenia',
-                'moj-grafik',
-                'urlopy',
-                'dodatkowa-dostepnosc',
-            ],
+            ['ogloszenia', 'moj-grafik', 'urlopy', 'dodatkowa-dostepnosc'],
+        );
+    });
+
+    it('adds instructor calendar to the lessons area without today and tomorrow tabs', () => {
+        const permissions = {
+            ...EMPTY_WORK_PERMISSIONS,
+            canViewLessons: true,
+        };
+
+        const lessonTabs = getAccessibleLessonTabs(schoolUuid, permissions);
+
+        assert.deepEqual(
+            lessonTabs.map((tab) => tab.value),
+            ['', 'nadchodzace', 'kalendarz', 'przeszle'],
+        );
+        assert.equal(
+            lessonTabs.find((tab) => tab.value === 'kalendarz')?.href,
+            schoolRoutes.lessonCalendar.format({ schoolUuid }),
         );
     });
 

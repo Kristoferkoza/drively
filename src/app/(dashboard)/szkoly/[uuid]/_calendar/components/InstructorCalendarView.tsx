@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 
-import type { SchoolCalendarEvent } from '../../../lib/calendar-schemas';
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import {
     formatCalendarDateParam,
     formatCalendarDayHeader,

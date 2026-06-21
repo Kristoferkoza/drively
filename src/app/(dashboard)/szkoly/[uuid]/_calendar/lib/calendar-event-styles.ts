@@ -1,4 +1,4 @@
-import type { SchoolCalendarEvent } from '../../../lib/calendar-schemas';
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 
 export const getCalendarEventClassName = (event: SchoolCalendarEvent) => {
     if (event.type === 'bookable_slot') {

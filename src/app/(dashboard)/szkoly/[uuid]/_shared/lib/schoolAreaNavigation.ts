@@ -66,8 +66,7 @@ export type SchoolOperationTabKey =
 export type SchoolLessonTabKey =
     | 'overview'
     | 'upcoming'
-    | 'today'
-    | 'tomorrow'
+    | 'calendar'
     | 'settlements'
     | 'history';
 
@@ -190,9 +189,7 @@ export const canAccessMyAvailability = (permissions: WorkPermissions) =>
     permissions.canTeachLessons || permissions.canManageAvailability;
 
 export const canAccessSchoolCalendar = (permissions: WorkPermissions) =>
-    canAccessMyAvailability(permissions) ||
-    canAccessLessonArea(permissions) ||
-    canAccessStaffArea(permissions);
+    canAccessSchoolWorkingHours(permissions);
 
 export const canAccessStudentList = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students');
@@ -470,21 +467,12 @@ export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
         canAccess: canAccessLessonArea,
     },
     {
-        key: 'today',
-        value: 'dzisiaj',
-        label: 'Dzisiaj',
-        icon: Clock,
+        key: 'calendar',
+        value: 'kalendarz',
+        label: 'Kalendarz',
+        icon: CalendarRange,
         href: (schoolUuid) =>
-            schoolRoutes.lessonTab.format({ schoolUuid, tab: 'dzisiaj' }),
-        canAccess: canAccessLessonArea,
-    },
-    {
-        key: 'tomorrow',
-        value: 'jutro',
-        label: 'Jutro',
-        icon: CalendarDays,
-        href: (schoolUuid) =>
-            schoolRoutes.lessonTab.format({ schoolUuid, tab: 'jutro' }),
+            schoolRoutes.lessonCalendar.format({ schoolUuid }),
         canAccess: canAccessLessonArea,
     },
     {

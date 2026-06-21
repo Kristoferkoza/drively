@@ -67,7 +67,7 @@ The main backend-backed user flows are now documented in dedicated domain files.
 - School reviews now use real backend data through `/api/v1/schools/memberships/{school_uuid}/reviews/` and no longer render a WIP placeholder. The staff reviews area under `/szkoly/[uuid]/opinie` uses route-backed tabs for reviews, pending review handling and practical WORD pass-rate. Rating filtering is exposed in the main review list through the shared `RatingStarsFilter`, while the advanced filters keep the remaining status, category and sorting controls.
 - Course details now include a student review card with the shared five-star input, an active-course booking card that lists prepared bookable slots of the assigned instructor and accept/decline actions for lessons proposed by the school. New reviews are published immediately; schools can review feedback but cannot hide negative opinions.
 - Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability. Deleting instructor vacations or extra work slots now opens the same preview-based confirmation flow as creation, so conflicts with future lessons are visible before the destructive action is sent.
-- School instructor calendar now has a frontend read-only view at `/szkoly/[uuid]/szkola/kalendarz`: mobile shows one selected day, while wider screens show a weekly timeline with lessons, proposals, bookable slots, availability and unavailable periods from the backend calendar read model. Slot creation/splitting from the calendar remains the next step.
+- School instructor calendar lives at `/szkoly/[uuid]/lekcje/kalendarz`: mobile shows one selected day, while wider screens show a weekly timeline with lessons, proposals, bookable slots, availability and unavailable periods from the backend calendar read model. `/szkola/kalendarz` is limited to school-wide working hours and future school events.
 - Notifications no longer use a local mock file. The page reads platform inbox data from `/api/v1/auth/notifications/`, while the backend contract already exposes delivery-channel metadata for future e-mail, SMS and push support.
 - Checkout no longer depends on mock payment terminology. Demo/test payment behavior is represented as optional `paymentScenario`, while normal UI submissions rely on the backend provider abstraction.
 - Theory paywall checkout moved from `/teoria` to the dedicated `/platnosci/cennik` page. The pricing page exposes `#teoria` and `#premium` anchors, starts directly with friendly plan sections and keeps the theory dashboard focused on learning content.
@@ -103,11 +103,6 @@ The theory module now scopes dashboard counts, quick review, mistake review, cat
 - Driver Zone staff moderation now has a separate pending-submission queue at `/strefa-kierowcy/moderacja/oczekujace`. Staff can publish submitted materials/job offers or reject them with a normalized rejection reason and moderator note, while reported-content moderation remains at `/strefa-kierowcy/moderacja/zgloszenia`.
 
 
-## Kalendarz szkoły
+## Kalendarze szkoły i instruktorów
 
-Panel szkoły ma pierwszy interaktywny widok kalendarza instruktora: read model
-`calendar/range`, dzienny widok mobilny, tygodniową siatkę na większych
-ekranach, legendę zdarzeń oraz formularz dzielenia czasu instruktora na sloty
-rezerwacyjne 60/90/120 minut. Aktywne sloty można ukrywać z poziomu kalendarza.
-Kolejne kroki to przeciąganie zakresu bezpośrednio na siatce i edycja
-istniejącego slotu.
+Zakładka `Szkoła -> Kalendarz` pokazuje wyłącznie godziny pracy szkoły i ogólnoszkolne niedostępności; w przyszłości trafią tam wspólne wydarzenia, np. spotkania zespołu. Kalendarz instruktora został przeniesiony do `Lekcje -> Kalendarz`, gdzie instruktor widzi własny dzień/tydzień, a osoba zarządzająca może wybrać konkretnego instruktora. Widok instruktora korzysta z read modelu `calendar/range`, pokazuje lekcje, propozycje, sloty rezerwacyjne, dostępność i urlopy oraz pozwala dzielić czas na sloty 60/90/120 minut i ukrywać aktywne sloty.

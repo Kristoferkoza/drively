@@ -14,14 +14,12 @@ import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
-import type { SchoolCalendarInstructor } from '../../../lib/calendar-schemas';
+import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
 import {
     addCalendarDays,
     formatCalendarDateParam,
     parseCalendarDate,
 } from '../lib/calendar-date';
-
-const ALL_INSTRUCTORS_VALUE = 'all';
 
 interface InstructorCalendarToolbarProps {
     selectedDate: string;
@@ -63,13 +61,17 @@ export const InstructorCalendarToolbar = ({
         });
     };
 
-    const instructorOptions = [
-        { value: ALL_INSTRUCTORS_VALUE, label: 'Wszyscy instruktorzy' },
-        ...instructors.map((instructor) => ({
-            value: instructor.uuid,
-            label: instructor.name,
-        })),
-    ];
+    const defaultInstructorUuid =
+        selectedInstructorUuid ??
+        instructors.find((instructor) => instructor.isCurrentUser)?.uuid ??
+        instructors[0]?.uuid ??
+        '';
+    const instructorOptions = instructors.map((instructor) => ({
+        value: instructor.uuid,
+        label: instructor.isCurrentUser
+            ? `${instructor.name} · mój grafik`
+            : instructor.name,
+    }));
 
     return (
         <div className="bg-card flex flex-col gap-3 rounded-2xl p-4 shadow-sm lg:flex-row lg:items-end lg:justify-between">
@@ -87,12 +89,9 @@ export const InstructorCalendarToolbar = ({
 
                 <SingleSelect
                     label="Instruktor"
-                    value={selectedInstructorUuid ?? ALL_INSTRUCTORS_VALUE}
+                    value={defaultInstructorUuid}
                     onValueChange={(value: string) =>
-                        setParams({
-                            instructorUuid:
-                                value === ALL_INSTRUCTORS_VALUE ? null : value,
-                        })
+                        setParams({ instructorUuid: value })
                     }
                     options={instructorOptions}
                     showClearOption={false}

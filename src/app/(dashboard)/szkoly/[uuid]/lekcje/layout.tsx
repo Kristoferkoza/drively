@@ -32,7 +32,7 @@ export default async function LessonsLayout({
         <div className="space-y-6">
             <DashboardHeader
                 title="Lekcje"
-                description="Plan jazd, najbliższe dni, rozliczenia i historia zajęć"
+                description="Plan jazd, kalendarz instruktorów, rozliczenia i historia zajęć"
                 icon={Calendar}
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolUuid: uuid,

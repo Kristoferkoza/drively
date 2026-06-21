@@ -59,6 +59,12 @@ describe('application route builders', () => {
             '/szkoly/school-uuid/szkola/kalendarz',
         );
         assert.equal(
+            schoolRoutes.lessonCalendar.format({
+                schoolUuid: 'school-uuid',
+            }),
+            '/szkoly/school-uuid/lekcje/kalendarz',
+        );
+        assert.equal(
             schoolRoutes.mySchedule.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/szkola/moj-grafik',
         );
@@ -90,9 +96,9 @@ describe('application route builders', () => {
         assert.equal(
             schoolRoutes.lessonTab.format({
                 schoolUuid: 'school-uuid',
-                tab: 'dzisiaj',
+                tab: 'nadchodzace',
             }),
-            '/szkoly/school-uuid/lekcje/dzisiaj',
+            '/szkoly/school-uuid/lekcje/nadchodzace',
         );
         assert.equal(
             schoolRoutes.studentsWaitingInstructor.format({

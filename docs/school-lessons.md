@@ -22,9 +22,8 @@ The response follows the shared list shape:
 The school lessons area uses route-backed tabs:
 
 - `/szkoly/{schoolUuid}/lekcje` - overview with counters and shortcuts to the operational lesson tabs.
-- `/szkoly/{schoolUuid}/lekcje/nadchodzace` - filterable upcoming lessons list.
-- `/szkoly/{schoolUuid}/lekcje/dzisiaj` - scheduled lessons for the current day.
-- `/szkoly/{schoolUuid}/lekcje/jutro` - scheduled lessons for the next day.
+- `/szkoly/{schoolUuid}/lekcje/nadchodzace` - filterable upcoming lessons list, including today/tomorrow filters.
+- `/szkoly/{schoolUuid}/lekcje/kalendarz` - instructor calendar. Instructors see their own schedule; staff with broader permissions can pick one instructor.
 - `/szkoly/{schoolUuid}/lekcje/rozliczenia` - past scheduled lessons that still require completion or no-show settlement. This tab is shown only to instructors and staff who can manage lessons.
 - `/szkoly/{schoolUuid}/lekcje/przeszle` - completed, cancelled, no-show and older scheduled lessons history.
 
@@ -42,7 +41,7 @@ The upcoming lessons page fetches license categories from the backend and stores
 
 Changing a filter resets `page` to `0`, so the page never remains on an out-of-range offset after narrowing the result set.
 
-The today, tomorrow, settlement and past lessons pages also use shared pagination params but do not currently expose extra filters. Student-context fetches can additionally pass `enrollmentUuid` to narrow the backend list to one course, and standalone-hour-balance views can pass `drivingHourBalanceUuid`.
+The settlement and past lessons pages also use shared pagination params but do not currently expose extra filters. Student-context fetches can additionally pass `enrollmentUuid` to narrow the backend list to one course, and standalone-hour-balance views can pass `drivingHourBalanceUuid`.
 
 ## Scheduling options and conflicts
 

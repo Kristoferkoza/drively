@@ -85,16 +85,13 @@ export const LessonsOverview = ({
                     icon={CalendarDays}
                 />
                 <LessonsOverviewCard
-                    title="Dzisiaj i jutro"
-                    description="Szybki operacyjny podgląd najbliższych dni bez dodatkowych filtrów."
+                    title="Kalendarz instruktora"
+                    description="Dzienny i tygodniowy widok zajęć, propozycji, dostępności, niedostępności oraz slotów rezerwacyjnych."
                     countLabel={[
                         `${getLessonCountLabel(counts.today)} dzisiaj`,
                         `${getLessonCountLabel(counts.tomorrow)} jutro`,
                     ].join(' · ')}
-                    href={schoolRoutes.lessonTab.format({
-                        schoolUuid,
-                        tab: 'dzisiaj',
-                    })}
+                    href={schoolRoutes.lessonCalendar.format({ schoolUuid })}
                     icon={CalendarClock}
                 />
                 {showSettlements && (

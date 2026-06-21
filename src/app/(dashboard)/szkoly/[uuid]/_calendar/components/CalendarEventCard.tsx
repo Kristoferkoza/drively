@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
 
-import type { SchoolCalendarEvent } from '../../../lib/calendar-schemas';
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { getCalendarEventClassName } from '../lib/calendar-event-styles';
 import {
     getCalendarEventHeight,

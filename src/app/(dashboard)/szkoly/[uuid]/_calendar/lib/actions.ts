@@ -26,7 +26,7 @@ const CREATE_SLOT_ERROR_MESSAGE = 'Nie udało się dodać slotów rezerwacyjnych
 const HIDE_SLOT_ERROR_MESSAGE = 'Nie udało się ukryć slotu rezerwacyjnego.';
 
 const getCalendarPaths = (schoolUuid: string) => [
-    schoolRoutes.schoolCalendar.format({ schoolUuid }),
+    schoolRoutes.lessonCalendar.format({ schoolUuid }),
 ];
 
 const getRequiredString = (formData: FormData, key: string) => {

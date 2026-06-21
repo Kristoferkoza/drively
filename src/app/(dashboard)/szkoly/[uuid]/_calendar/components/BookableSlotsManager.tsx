@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
-import type { SchoolCalendarInstructor } from '../../../lib/calendar-schemas';
+import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
 import { createBookableSlotsAction } from '../lib/actions';
 
 const durationOptions = [
