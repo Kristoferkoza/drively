@@ -53,6 +53,12 @@ describe('application route builders', () => {
             '/szkoly/school-uuid/szkola/preferencje',
         );
         assert.equal(
+            schoolRoutes.schoolCalendar.format({
+                schoolUuid: 'school-uuid',
+            }),
+            '/szkoly/school-uuid/szkola/kalendarz',
+        );
+        assert.equal(
             schoolRoutes.mySchedule.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/szkola/moj-grafik',
         );

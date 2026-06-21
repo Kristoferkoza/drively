@@ -18,6 +18,10 @@ import { query, type QueryParamValue } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    rawSchoolCalendarRangeSchema,
+    type SchoolCalendarRange,
+} from './calendar-schemas';
+import {
     rawSchoolDashboardSchema,
     type SchoolDashboardData,
 } from './dashboard-schemas';
@@ -48,6 +52,12 @@ export const getSchoolDashboard = async (
     );
 };
 
+interface SchoolCalendarRangeParams {
+    dateFrom: string;
+    dateTo: string;
+    instructorUuid?: string;
+}
+
 interface SchoolLessonsParams {
     status?: string | string[];
     scope?: 'upcoming' | 'past';
@@ -70,6 +80,13 @@ interface SchoolLessonAvailableSlotsParams {
     enrollmentUuid?: string;
     drivingHourBalanceUuid?: string;
 }
+
+const buildCalendarRangeParams = (params: SchoolCalendarRangeParams) =>
+    ({
+        dateFrom: params.dateFrom,
+        dateTo: params.dateTo,
+        instructorUuid: params.instructorUuid,
+    }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
 
 const buildLessonParams = (params: SchoolLessonsParams) =>
     ({
@@ -97,6 +114,20 @@ const buildLessonAvailableSlotsParams = (
         enrollmentUuid: params.enrollmentUuid,
         drivingHourBalanceUuid: params.drivingHourBalanceUuid,
     }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
+
+export const getSchoolCalendarRange = async (
+    uuid: string,
+    params: SchoolCalendarRangeParams,
+): Promise<SchoolCalendarRange | null> => {
+    return query(
+        schoolsApiPaths.membershipCalendarRange.format({ schoolUuid: uuid }),
+        rawSchoolCalendarRangeSchema,
+        {
+            params: buildCalendarRangeParams(params),
+            nullableStatuses: [401, 403, 404],
+        },
+    );
+};
 
 export const getSchoolLessons = async (
     uuid: string,

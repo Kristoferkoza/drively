@@ -38,7 +38,7 @@ describe('school area navigation', () => {
         );
     });
 
-    it('opens instructor schedule when school settings are unavailable', () => {
+    it('opens the calendar when school settings are unavailable for an instructor', () => {
         const permissions = {
             ...EMPTY_WORK_PERMISSIONS,
             canTeachLessons: true,
@@ -55,11 +55,17 @@ describe('school area navigation', () => {
         assert.ok(schoolArea);
         assert.equal(
             schoolArea.href(schoolUuid, permissions),
-            schoolRoutes.mySchedule.format({ schoolUuid }),
+            schoolRoutes.schoolCalendar.format({ schoolUuid }),
         );
         assert.deepEqual(
             schoolTabs.map((tab) => tab.value),
-            ['ogloszenia', 'moj-grafik', 'urlopy', 'dodatkowa-dostepnosc'],
+            [
+                'kalendarz',
+                'ogloszenia',
+                'moj-grafik',
+                'urlopy',
+                'dodatkowa-dostepnosc',
+            ],
         );
     });
 

@@ -2,6 +2,7 @@ import {
     BookOpenCheck,
     Building2,
     CalendarDays,
+    CalendarRange,
     CalendarOff,
     CalendarPlus,
     CarFront,
@@ -49,6 +50,7 @@ export type SchoolProfileTabKey =
     | 'workingHours'
     | 'organization'
     | 'preferences'
+    | 'calendar'
     | 'announcements'
     | 'mySchedule'
     | 'vacations'
@@ -187,6 +189,11 @@ export const canAccessSchoolWorkingHours = (permissions: WorkPermissions) =>
 export const canAccessMyAvailability = (permissions: WorkPermissions) =>
     permissions.canTeachLessons || permissions.canManageAvailability;
 
+export const canAccessSchoolCalendar = (permissions: WorkPermissions) =>
+    canAccessMyAvailability(permissions) ||
+    canAccessLessonArea(permissions) ||
+    canAccessStaffArea(permissions);
+
 export const canAccessStudentList = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students');
 
@@ -245,6 +252,10 @@ export const getDefaultSchoolProfileAreaHref = (
 
     if (canAccessSchoolWorkingHours(permissions)) {
         return schoolRoutes.schoolWorkingHours.format({ schoolUuid });
+    }
+
+    if (canAccessSchoolCalendar(permissions)) {
+        return schoolRoutes.schoolCalendar.format({ schoolUuid });
     }
 
     if (canAccessMyAvailability(permissions)) {
@@ -395,6 +406,14 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
         href: (schoolUuid) =>
             schoolRoutes.schoolPreferences.format({ schoolUuid }),
         canAccess: canAccessSchoolSettings,
+    },
+    {
+        key: 'calendar',
+        value: 'kalendarz',
+        label: 'Kalendarz',
+        icon: CalendarRange,
+        href: (schoolUuid) => schoolRoutes.schoolCalendar.format({ schoolUuid }),
+        canAccess: canAccessSchoolCalendar,
     },
     {
         key: 'announcements',

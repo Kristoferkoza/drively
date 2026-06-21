@@ -109,6 +109,12 @@ describe('api path builders', () => {
 
     it('formats school membership paths', () => {
         assert.equal(
+            schoolsApiPaths.membershipCalendarRange.format({
+                schoolUuid: 'school-uuid',
+            }),
+            '/api/v1/schools/memberships/school-uuid/calendar/range/',
+        );
+        assert.equal(
             schoolsApiPaths.membershipLesson.format({
                 schoolUuid: 'school-uuid',
                 lessonUuid: 'lesson-uuid',

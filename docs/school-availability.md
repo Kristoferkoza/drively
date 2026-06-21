@@ -4,6 +4,12 @@ Availability pages manage the real working calendar used when staff schedule dri
 
 ## Routes
 
+Instructor calendar read view:
+
+```text
+/szkoly/[uuid]/szkola/kalendarz
+```
+
 Instructor recurring schedule:
 
 ```text
@@ -27,6 +33,10 @@ School-wide working hours and school date exceptions:
 ```text
 /szkoly/[uuid]/szkola/godziny-pracy
 ```
+
+## Calendar view
+
+`/szkola/kalendarz` is the first frontend layer for the school calendar read model. It reads `GET /api/v1/schools/memberships/{schoolUuid}/calendar/range/` and shows a mobile day view plus a desktop/tablet week view. The page has a shared toolbar with the project `DatePicker`, an instructor filter and previous/current/next week navigation. It renders the backend legend and event layers as calendar blocks: lessons, proposals, bookable slots, weekly availability, extra availability and unavailable periods. This page is intentionally read-only for now; creating, splitting and hiding bookable slots directly from the calendar remains the next implementation step.
 
 ## Backend endpoints
 
@@ -96,6 +106,8 @@ The backend rejects availability changes that would invalidate future scheduled 
 
 ## Important files
 
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/kalendarz/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/kalendarz/components/*`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/components/VacationLeaveEditor.tsx`
