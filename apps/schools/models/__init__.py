@@ -5,7 +5,7 @@ The domain models are split into small modules, but existing imports should use
 """
 
 from .announcements import SchoolAnnouncement
-from .availability import InstructorAvailabilitySlot
+from .availability import InstructorAvailabilitySlot, InstructorBookableLessonSlot
 from .choices import (
     AvailabilityWeekday,
     CourseDocumentStatus,
@@ -91,6 +91,7 @@ __all__ = [
     "InstructorAssignmentProposalReason",
     "InstructorAssignmentProposalStatus",
     "InstructorAvailabilitySlot",
+    "InstructorBookableLessonSlot",
     "SCHOOL_JOIN_CODE_LENGTH",
     "SchoolAnnouncement",
     "SchoolAnnouncementVisibility",

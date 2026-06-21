@@ -1,6 +1,10 @@
 from django.contrib import admin
 
-from ..models import DrivingLesson, InstructorAvailabilitySlot
+from ..models import (
+    DrivingLesson,
+    InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
+)
 
 
 @admin.register(DrivingLesson)
@@ -73,5 +77,26 @@ class InstructorAvailabilitySlotAdmin(admin.ModelAdmin):
         "note",
     )
     list_filter = ("is_available", "weekday", "date", "school__city")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    autocomplete_fields = ("school", "instructor")
+
+@admin.register(InstructorBookableLessonSlot)
+class InstructorBookableLessonSlotAdmin(admin.ModelAdmin):
+    list_display = (
+        "school",
+        "instructor",
+        "date",
+        "starts_at",
+        "ends_at",
+        "is_active",
+    )
+    search_fields = (
+        "school__name",
+        "instructor__user__email",
+        "instructor__user__first_name",
+        "instructor__user__last_name",
+        "note",
+    )
+    list_filter = ("is_active", "date", "school__city")
     readonly_fields = ("uuid", "created_at", "updated_at")
     autocomplete_fields = ("school", "instructor")

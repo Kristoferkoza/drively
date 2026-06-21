@@ -2,7 +2,7 @@ from datetime import date, time, timedelta
 
 from django.utils import timezone
 
-from apps.schools.models import InstructorAvailabilitySlot
+from apps.schools.models import InstructorAvailabilitySlot, InstructorBookableLessonSlot
 
 SCHOOL_WEEKLY_SLOTS = {
     0: [("08:00", "12:00"), ("13:00", "18:00")],
@@ -113,6 +113,7 @@ def create_date_exception(
 
 def create_demo_availability(*, school, memberships, now):
     InstructorAvailabilitySlot.objects.filter(school=school).delete()
+    InstructorBookableLessonSlot.objects.filter(school=school).delete()
     InstructorAvailabilitySlot.objects.filter(
         school=memberships["instructor_two_schools_bulwar"].school,
         instructor=memberships["instructor_two_schools_bulwar"],
@@ -195,6 +196,15 @@ def create_demo_availability(*, school, memberships, now):
         ends_at="15:00",
         note="Dodatkowy termin po odjęciu standardowego grafiku.",
         is_available=True,
+    )
+
+    InstructorBookableLessonSlot.objects.create(
+        school=school,
+        instructor=memberships["instructor"],
+        date=get_demo_student_booking_slot_date(now),
+        starts_at=parse_time("08:00"),
+        ends_at=parse_time("09:30"),
+        note="Demo: przygotowany slot do samodzielnej rezerwacji jazdy.",
     )
     create_date_exception(
         school=school,

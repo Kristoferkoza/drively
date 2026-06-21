@@ -6,13 +6,13 @@ from rest_framework.test import APIClient
 from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
-    DrivingLessonStatus,
     SchoolStaffMembership,
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import (
+    create_bookable_lesson_slot,
     create_school,
     create_user,
     create_weekly_availability,
@@ -70,11 +70,22 @@ def _create_student_booking_fixture(**enrollment_kwargs):
     }
     enrollment_defaults.update(enrollment_kwargs)
     enrollment = CourseEnrollment.objects.create(**enrollment_defaults)
-    return student, school, enrollment, instructor, vehicle, category
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+    bookable_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=starts_at.date(),
+        start=starts_at.time().replace(second=0, microsecond=0),
+        end=(starts_at + timedelta(minutes=90)).time().replace(
+            second=0,
+            microsecond=0,
+        ),
+    )
+    return student, school, enrollment, instructor, vehicle, category, bookable_slot
 
 
 def test_my_course_available_slots_include_assigned_instructor_and_vehicle():
-    student, _school, enrollment, instructor, vehicle, _category = (
+    student, _school, enrollment, instructor, vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
@@ -99,25 +110,22 @@ def test_my_course_available_slots_include_assigned_instructor_and_vehicle():
     assert response.data["durationPracticeUnits"] == 1.5
     assert response.data["days"][0]["date"] == starts_at.date().isoformat()
     [first_slot] = response.data["days"][0]["slots"][:1]
+    assert first_slot["bookableSlotUuid"] == str(bookable_slot.uuid)
     assert first_slot["vehicleUuid"] == str(vehicle.uuid)
     assert first_slot["vehicleName"] == "Toyota Yaris"
 
 
 def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():
-    student, school, enrollment, instructor, vehicle, category = (
+    student, school, enrollment, instructor, vehicle, category, bookable_slot = (
         _create_student_booking_fixture()
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
-    ends_at = starts_at + timedelta(minutes=90)
-
     client = APIClient()
     client.force_authenticate(user=student)
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
         {
-            "startsAt": starts_at.isoformat(),
-            "endsAt": ends_at.isoformat(),
-            "vehicleUuid": str(vehicle.uuid),
+            "bookableSlotUuid": str(bookable_slot.uuid),
             "startLocation": "Plac manewrowy AUTOWERA",
         },
         format="json",
@@ -147,8 +155,30 @@ def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():
     ).exists()
 
 
+def test_my_course_available_slots_do_not_split_broad_availability_without_bookable_slot():
+    student, _school, enrollment, _instructor, _vehicle, _category, _bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+
+    client = APIClient()
+    client.force_authenticate(user=student)
+    response = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {
+            "dateFrom": starts_at.date().isoformat(),
+            "dateTo": starts_at.date().isoformat(),
+            "durationMinutes": 60,
+            "stepMinutes": 30,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["days"][0]["slots"] == []
+
+
 def test_my_course_lesson_booking_requires_assigned_instructor():
-    student, _school, enrollment, _instructor, _vehicle, _category = (
+    student, _school, enrollment, _instructor, _vehicle, _category, _bookable_slot = (
         _create_student_booking_fixture(assigned_instructor=None, instructor_name="")
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
@@ -168,15 +198,13 @@ def test_my_course_lesson_booking_requires_assigned_instructor():
 
 
 def test_my_course_lesson_reservation_respects_course_practice_capacity():
-    student, _school, enrollment, _instructor, vehicle, _category = (
+    student, _school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture(
             practice_done=29,
             practice_required=30,
         )
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
-    ends_at = starts_at + timedelta(minutes=90)
-
     client = APIClient()
     client.force_authenticate(user=student)
     slots_response = client.get(
@@ -190,9 +218,7 @@ def test_my_course_lesson_reservation_respects_course_practice_capacity():
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
         {
-            "startsAt": starts_at.isoformat(),
-            "endsAt": ends_at.isoformat(),
-            "vehicleUuid": str(vehicle.uuid),
+            "bookableSlotUuid": str(bookable_slot.uuid),
         },
         format="json",
     )

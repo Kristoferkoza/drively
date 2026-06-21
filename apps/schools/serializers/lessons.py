@@ -338,6 +338,7 @@ class MyCourseLessonSlotQuerySerializer(serializers.Serializer):
 
 
 class MyCourseLessonSlotSerializer(serializers.Serializer):
+    bookableSlotUuid = serializers.UUIDField()
     startsAt = serializers.DateTimeField()
     endsAt = serializers.DateTimeField()
     startTime = serializers.CharField()
@@ -366,9 +367,7 @@ class MyCourseLessonSlotResponseSerializer(serializers.Serializer):
 
 
 class MyCourseLessonReservationSerializer(serializers.Serializer):
-    startsAt = serializers.DateTimeField()
-    endsAt = serializers.DateTimeField()
-    vehicleUuid = serializers.UUIDField(required=False)
+    bookableSlotUuid = serializers.UUIDField()
     startLocation = serializers.CharField(
         max_length=255,
         required=False,
@@ -381,9 +380,3 @@ class MyCourseLessonReservationSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
-    def validate(self, attrs):
-        if attrs["endsAt"] <= attrs["startsAt"]:
-            raise serializers.ValidationError(
-                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
-            )
-        return attrs

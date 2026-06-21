@@ -157,6 +157,23 @@ Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana dostępności, w
 
 Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz zakresową walidację konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków. UI powinno jednak używać preview również przed usunięciem, żeby użytkownik dostał listę lekcji zależnych od dodatkowej dostępności zanim wyśle destrukcyjną operację.
 
+
+## Sloty rezerwacyjne instruktora
+
+`InstructorAvailabilitySlot` nadal opisuje szeroką dostępność szkoły i
+instruktora: stały grafik, urlopy, niedostępności i dodatkowe okna pracy.
+Samodzielna rezerwacja kursanta nie dzieli już jednak takiego okna na dowolne
+godziny startu. Kursant widzi tylko aktywne `InstructorBookableLessonSlot` -
+konkretne fragmenty dnia wystawione przez instruktora lub szkołę.
+
+Taki slot ma jedną datę, godzinę rozpoczęcia i zakończenia. Przed pokazaniem go
+kursantowi backend nadal sprawdza, czy slot mieści się w bieżącej dostępności
+szkoły i instruktora, czy nie koliduje z lekcjami lub aktywnymi propozycjami
+oraz czy istnieje wolny pojazd dla kategorii kursu. Dzięki temu instruktor może
+pracować np. `08:00-16:00`, ale wystawić tylko równe bloki `08:00-09:30`,
+`09:30-11:00`, `11:15-12:45` itd. i nie tracić półgodzinnych fragmentów dnia
+przez przypadkowe rezerwacje o `08:30` albo `14:30`.
+
 ## Wolne sloty lekcji
 
 `GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/`
@@ -222,4 +239,4 @@ Wyjątek daty z `is_available=false` blokuje termin nawet wtedy, gdy tygodniowa 
 
 ## Seed demo
 
-Demo seed tworzy zarówno urlopy/niedostępności, jak i dodatkowe terminy pracy instruktorów. Dodatkowe terminy obejmują też przykład dwóch rozłącznych fragmentów jednego dnia, który odpowiada frontendowemu zapisowi skorygowanych sugestii z preview. AUTOWERA ma dodatkowo gwarantowany slot szkoły i przypisanego instruktora `08:00-10:00` osiem dni po uruchomieniu seeda, żeby `student@drively.com` mógł od razu sprawdzić samodzielną rezerwację jazdy.
+Demo seed tworzy zarówno urlopy/niedostępności, jak i dodatkowe terminy pracy instruktorów. Dodatkowe terminy obejmują też przykład dwóch rozłącznych fragmentów jednego dnia, który odpowiada frontendowemu zapisowi skorygowanych sugestii z preview. AUTOWERA ma dodatkowo gwarantowane okno dostępności szkoły i instruktora `08:00-10:00` oraz materializowany slot rezerwacyjny `08:00-09:30` osiem dni po uruchomieniu seeda, żeby `student@drively.com` mógł od razu sprawdzić samodzielną rezerwację jazdy bez ręcznego przygotowania danych.

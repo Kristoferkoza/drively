@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -70,6 +70,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
     DrivingHourBalance,
     DrivingLesson,
+    InstructorBookableLessonSlot,
     DrivingLessonStatus,
     DrivingSchool,
     InstructorAssignmentProposal,
@@ -413,6 +414,14 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
     ).exists()
 
     booking_date = get_demo_student_booking_slot_date(now)
+    bookable_slot = InstructorBookableLessonSlot.objects.get(
+        school=school,
+        instructor=enrollment.assigned_instructor,
+        date=booking_date,
+        starts_at=time(8, 0),
+        ends_at=time(9, 30),
+    )
+
     client = APIClient()
     client.force_authenticate(user=users["student"])
 
@@ -430,7 +439,9 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
     [day] = response.data["days"]
     assert day["date"] == booking_date.isoformat()
     assert any(
-        slot["startTime"] == "08:00" and slot["endTime"] == "09:30"
+        slot["bookableSlotUuid"] == str(bookable_slot.uuid)
+        and slot["startTime"] == "08:00"
+        and slot["endTime"] == "09:30"
         for slot in day["slots"]
     )
 

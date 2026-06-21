@@ -6,6 +6,7 @@ from django.utils import timezone
 from ..models import (
     DrivingLesson,
     InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -194,12 +195,22 @@ def _find_available_vehicle(vehicles, vehicle_ranges_by_date, date_value, start,
     return None
 
 
-def _build_slot_payload_with_vehicle(date_value, start_minutes, end_minutes, vehicle):
-    return {
+def _build_slot_payload_with_vehicle(
+    date_value,
+    start_minutes,
+    end_minutes,
+    vehicle,
+    *,
+    bookable_slot=None,
+):
+    payload = {
         **_build_slot_payload(date_value, start_minutes, end_minutes),
         "vehicleUuid": str(vehicle.uuid),
         "vehicleName": f"{vehicle.brand} {vehicle.model}",
     }
+    if bookable_slot is not None:
+        payload["bookableSlotUuid"] = str(bookable_slot.uuid)
+    return payload
 
 
 def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
@@ -226,7 +237,12 @@ def _lesson_ranges_for_date(lessons, date_value):
         local_end = timezone.localtime(lesson.ends_at)
         if local_start.date() != date_value or local_end.date() != date_value:
             continue
-        ranges.append((_time_to_minutes(local_start.time()), _time_to_minutes(local_end.time())))
+        ranges.append(
+            (
+                _time_to_minutes(local_start.time()),
+                _time_to_minutes(local_end.time()),
+            )
+        )
     return ranges
 
 
@@ -329,6 +345,25 @@ def build_instructor_lesson_slot_days(
     return days
 
 
+def _range_is_inside_available_ranges(start, end, available_ranges):
+    return any(
+        start >= available_start and end <= available_end
+        for available_start, available_end in available_ranges
+    )
+
+
+def _get_active_bookable_lesson_slots(school, instructor, date_from, date_to):
+    return list(
+        InstructorBookableLessonSlot.objects.filter(
+            school=school,
+            instructor=instructor,
+            date__gte=date_from,
+            date__lte=date_to,
+            is_active=True,
+        ).order_by("date", "starts_at", "id")
+    )
+
+
 def build_student_course_lesson_slot_days(
     *,
     school,
@@ -346,6 +381,12 @@ def build_student_course_lesson_slot_days(
     )
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
+    )
+    bookable_slots = _get_active_bookable_lesson_slots(
+        school,
+        instructor,
+        date_from,
+        date_to,
     )
     scheduled_lessons = _get_scheduled_instructor_lessons(
         school,
@@ -367,6 +408,9 @@ def build_student_course_lesson_slot_days(
     )
     vehicle_ranges_by_date = _build_vehicle_ranges_by_date(scheduled_vehicle_lessons)
     now = timezone.now()
+    bookable_slots_by_date = {}
+    for bookable_slot in bookable_slots:
+        bookable_slots_by_date.setdefault(bookable_slot.date, []).append(bookable_slot)
 
     days = []
     for date_value in _iter_dates(date_from, date_to):
@@ -379,33 +423,38 @@ def build_student_course_lesson_slot_days(
             scheduled_student_lessons,
             date_value,
         )
-        available_ranges = _subtract_ranges(available_ranges, blocked_ranges)
 
         slots = []
-        for range_start, range_end in available_ranges:
-            start = _round_up_to_step(range_start, step_minutes)
-            while start + duration_minutes <= min(range_end, DAY_END_MINUTES):
-                end = start + duration_minutes
-                starts_at = timezone.make_aware(
-                    datetime.combine(date_value, _minutes_to_time(start))
-                )
-                vehicle = _find_available_vehicle(
-                    vehicles,
-                    vehicle_ranges_by_date,
-                    date_value,
-                    start,
-                    end,
-                )
-                if starts_at > now and vehicle is not None:
-                    slots.append(
-                        _build_slot_payload_with_vehicle(
-                            date_value,
-                            start,
-                            end,
-                            vehicle,
-                        )
+        for bookable_slot in bookable_slots_by_date.get(date_value, []):
+            start = _time_to_minutes(bookable_slot.starts_at)
+            end = _time_to_minutes(bookable_slot.ends_at)
+            if end - start != duration_minutes:
+                continue
+            if not _range_is_inside_available_ranges(start, end, available_ranges):
+                continue
+            if _range_overlaps(start, end, blocked_ranges):
+                continue
+
+            starts_at = timezone.make_aware(
+                datetime.combine(date_value, _minutes_to_time(start))
+            )
+            vehicle = _find_available_vehicle(
+                vehicles,
+                vehicle_ranges_by_date,
+                date_value,
+                start,
+                end,
+            )
+            if starts_at > now and vehicle is not None:
+                slots.append(
+                    _build_slot_payload_with_vehicle(
+                        date_value,
+                        start,
+                        end,
+                        vehicle,
+                        bookable_slot=bookable_slot,
                     )
-                start += step_minutes
+                )
 
         days.append(
             {

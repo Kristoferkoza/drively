@@ -142,14 +142,17 @@ GET /api/v1/schools/my-courses/{course_uuid}/lessons/available-slots/
 POST /api/v1/schools/my-courses/{course_uuid}/lessons/
 ```
 
-The `available-slots` endpoint accepts the same date-window controls as the
-staff slot endpoint: `dateFrom`, `dateTo`, `durationMinutes` and `stepMinutes`.
-It intersects school availability with assigned-instructor availability, removes
-slots blocked by the instructor's scheduled lessons, active proposals or the
-learner's other scheduled lessons and active proposals, and returns only slots
-that still have an active vehicle for the course
-category. Slot payloads include `vehicleUuid` and `vehicleName`, because the
-reservation endpoint stores a concrete vehicle at booking time.
+The `available-slots` endpoint accepts `dateFrom`, `dateTo` and
+`durationMinutes`. It does not split a broad instructor availability window into
+arbitrary start times for learners. Instead, learner booking is based on
+materialized `InstructorBookableLessonSlot` rows prepared by the instructor or
+school. A returned slot must have the requested duration, still fit the current
+school and instructor availability after vacations and extra availability, avoid
+active scheduled lessons/proposals for the instructor and learner, and have an
+active vehicle for the course category. Slot payloads include
+`bookableSlotUuid`, `vehicleUuid` and `vehicleName`; the reservation endpoint
+accepts the slot UUID and resolves the exact time and vehicle again inside the
+final transaction.
 
 The response also returns `durationPracticeUnits` and `bookablePracticeUnits`.
 Course lessons now reserve remaining course practice hours at scheduling time,
@@ -161,18 +164,19 @@ Reservation payload:
 
 ```json
 {
-  "startsAt": "2026-06-22T11:00:00+02:00",
-  "endsAt": "2026-06-22T12:30:00+02:00",
-  "vehicleUuid": "...",
+  "bookableSlotUuid": "...",
   "startLocation": "Plac manewrowy AUTOWERA"
 }
 ```
 
-The reservation runs inside a transaction and rechecks instructor availability,
-school availability, instructor conflicts, vehicle conflicts, student conflicts
-and course practice capacity before creating the lesson. A successful booking
-creates a scheduled lesson, updates `next_lesson_at`, notifies the learner and
-notifies the assigned instructor.
+The reservation runs inside a transaction and locks the chosen bookable slot. It
+then rechecks school availability, instructor availability, instructor
+conflicts, vehicle conflicts, student conflicts and course practice capacity
+before creating the lesson. A successful booking creates a scheduled lesson,
+updates `next_lesson_at`, notifies the learner and notifies the assigned
+instructor. If the instructor hides the slot, the slot is already in the past or
+another lesson takes the same time, the learner receives a normal booking error
+instead of reserving a different automatic start time.
 
 ## Lesson proposals and confirmation
 
@@ -214,7 +218,7 @@ python manage.py expire_lesson_proposals
 ## Mutations
 
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson from either `enrollmentUuid` or `drivingHourBalanceUuid`; `requiresStudentConfirmation=true` creates an active proposal instead of an immediately scheduled lesson.
-- `POST /api/v1/schools/my-courses/{course_uuid}/lessons/` - lets the active learner reserve a slot from the assigned instructor availability view.
+- `POST /api/v1/schools/my-courses/{course_uuid}/lessons/` - lets the active learner reserve a concrete `InstructorBookableLessonSlot` prepared by the assigned instructor or school.
 - `PATCH /api/v1/schools/my-courses/{course_uuid}/lessons/{lesson_uuid}/response/` - lets the learner accept or decline a proposed lesson.
 - `PATCH /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/` - reschedules a scheduled lesson or active proposal by cancelling the original and creating a replacement with the same status.
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/cancel/` - cancels a scheduled lesson or active proposal.
@@ -267,4 +271,4 @@ GET /api/v1/schools/my-driving-hour-balances/
 
 ## Demo data
 
-`seed_demo_data` gives AUTOWERA 27 local demo lessons across the main course lifecycle personas. The seeded lessons include scheduled, proposed, completed, cancelled and no-show rows, manual and automatic category B lessons, historical motorcycle category A lessons, refresher lessons after a failed practical WORD attempt and completed lessons for an inactive/passed enrollment. `student@drively.com` has an active lesson proposal that can be accepted or declined from the learner course page and a guaranteed free instructor slot eight days after seeding for checking self-service booking. `instructor-two-schools@drively.com` appears on AUTOWERA lessons and also has an active OSK Bulwar membership, which is useful for checking the staff school switcher and instructor-scoped lesson filters.
+`seed_demo_data` gives AUTOWERA 27 local demo lessons across the main course lifecycle personas. The seeded lessons include scheduled, proposed, completed, cancelled and no-show rows, manual and automatic category B lessons, historical motorcycle category A lessons, refresher lessons after a failed practical WORD attempt and completed lessons for an inactive/passed enrollment. `student@drively.com` has an active lesson proposal that can be accepted or declined from the learner course page and a materialized instructor bookable slot eight days after seeding for checking self-service booking. `instructor-two-schools@drively.com` appears on AUTOWERA lessons and also has an active OSK Bulwar membership, which is useful for checking the staff school switcher and instructor-scoped lesson filters.

@@ -17,6 +17,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
     DrivingSchool,
     InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -67,6 +68,28 @@ def create_weekly_availability(
             is_available=True,
         )
 
+
+
+
+def create_bookable_lesson_slot(
+    school,
+    instructor,
+    *,
+    date_value=None,
+    start=time(10, 0),
+    end=time(11, 30),
+    note="",
+):
+    if date_value is None:
+        date_value = get_next_available_lesson_start().date()
+    return InstructorBookableLessonSlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=date_value,
+        starts_at=start,
+        ends_at=end,
+        note=note,
+    )
 
 def get_next_available_lesson_start(days_ahead=1):
     """Return a weekday-aware lesson start timestamp."""

@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -23,6 +23,7 @@ from ..models import (
     DrivingHourBalanceStatus,
     DrivingLesson,
     DrivingLessonStatus,
+    InstructorBookableLessonSlot,
     SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
@@ -123,7 +124,6 @@ def _get_student_booking_vehicle(
     category,
     starts_at,
     ends_at,
-    vehicle_uuid=None,
 ):
     vehicles = SchoolVehicle.objects.select_for_update(of=("self",)).filter(
         school=school,
@@ -131,8 +131,6 @@ def _get_student_booking_vehicle(
         is_active=True,
         status=SchoolVehicleStatus.ACTIVE,
     )
-    if vehicle_uuid:
-        vehicles = vehicles.filter(uuid=vehicle_uuid)
 
     for vehicle in vehicles.order_by("brand", "model", "id"):
         conflict_exists = DrivingLesson.objects.filter(
@@ -145,13 +143,34 @@ def _get_student_booking_vehicle(
         if not conflict_exists:
             return vehicle
 
-    if vehicle_uuid:
-        raise ValidationError(
-            {"vehicleUuid": "Wybrany pojazd nie jest już dostępny w tym terminie."}
-        )
     raise ValidationError(
         {"vehicleUuid": "Brak wolnego pojazdu dla wybranego terminu."}
     )
+
+
+def _get_student_booking_slot(*, school, instructor, slot_uuid):
+    slot = (
+        InstructorBookableLessonSlot.objects.select_for_update(of=("self",))
+        .filter(
+            school=school,
+            instructor=instructor,
+            uuid=slot_uuid,
+            is_active=True,
+        )
+        .first()
+    )
+    if slot is None:
+        raise ValidationError(
+            {"bookableSlotUuid": "Ten termin nie jest już dostępny. Wybierz inny slot."}
+        )
+
+    starts_at = timezone.make_aware(datetime.combine(slot.date, slot.starts_at))
+    ends_at = timezone.make_aware(datetime.combine(slot.date, slot.ends_at))
+    if starts_at <= timezone.now():
+        raise ValidationError(
+            {"bookableSlotUuid": "Ten termin już się rozpoczął. Wybierz inny slot."}
+        )
+    return slot, starts_at, ends_at
 
 
 class MyCourseLessonAvailableSlotListView(APIView):
@@ -228,12 +247,16 @@ class MyCourseLessonReservationView(APIView):
         SchoolStaffMembership.objects.select_for_update(of=("self",)).get(
             pk=instructor.pk
         )
+        _bookable_slot, starts_at, ends_at = _get_student_booking_slot(
+            school=enrollment.school,
+            instructor=instructor,
+            slot_uuid=data["bookableSlotUuid"],
+        )
         vehicle = _get_student_booking_vehicle(
             school=enrollment.school,
             category=category,
-            starts_at=data["startsAt"],
-            ends_at=data["endsAt"],
-            vehicle_uuid=data.get("vehicleUuid"),
+            starts_at=starts_at,
+            ends_at=ends_at,
         )
 
         payload = resolve_scheduled_lesson_payload(
@@ -243,8 +266,8 @@ class MyCourseLessonReservationView(APIView):
                 "instructorUuid": instructor.user.uuid,
                 "vehicleUuid": vehicle.uuid,
                 "category": enrollment.category,
-                "startsAt": data["startsAt"],
-                "endsAt": data["endsAt"],
+                "startsAt": starts_at,
+                "endsAt": ends_at,
                 "startLocation": data.get("startLocation", ""),
                 "startLocationNote": data.get("startLocationNote", ""),
             },

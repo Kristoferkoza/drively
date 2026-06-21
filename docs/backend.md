@@ -36,7 +36,7 @@ School admin registrations are split by domain under `apps/schools/admin/`:
 - `schools.py` keeps driving school and announcement admin configuration,
 - `courses.py` keeps course offers, enrollments, readiness status and payments,
 - `services.py` keeps the school service catalog admin,
-- `lessons.py` keeps driving lessons and instructor availability slots,
+- `lessons.py` keeps driving lessons, instructor availability slots and bookable lesson slots,
 - `documents.py`, `exams.py`, `staff.py`, `vehicles.py` and `reviews.py` keep their matching operational resources.
 
 `apps/schools/admin/__init__.py` imports those modules for Django autodiscovery. Add new admin configuration to a focused domain module instead of growing a single app-level admin file.
