@@ -6,7 +6,11 @@ from ..api.announcements import (
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
 )
-from ..api.calendar import SchoolCalendarRangeView
+from ..api.calendar import (
+    SchoolCalendarBookableSlotDetailView,
+    SchoolCalendarBookableSlotListCreateView,
+    SchoolCalendarRangeView,
+)
 from ..api.dashboard import (
     SchoolDashboardView,
     SchoolMembershipDetailView,
@@ -74,6 +78,16 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/calendar/range/",
         SchoolCalendarRangeView.as_view(),
         name="school-calendar-range",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/bookable-slots/",
+        SchoolCalendarBookableSlotListCreateView.as_view(),
+        name="school-calendar-bookable-slot-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/bookable-slots/<uuid:slot_uuid>/",
+        SchoolCalendarBookableSlotDetailView.as_view(),
+        name="school-calendar-bookable-slot-detail",
     ),
     path(
         "memberships/<uuid:school_uuid>/settings/",

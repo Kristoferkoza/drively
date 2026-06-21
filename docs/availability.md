@@ -218,6 +218,31 @@ pracować np. `08:00-16:00`, ale wystawić tylko równe bloki `08:00-09:30`,
 `09:30-11:00`, `11:15-12:45` itd. i nie tracić półgodzinnych fragmentów dnia
 przez przypadkowe rezerwacje o `08:30` albo `14:30`.
 
+
+## Zarządzanie slotami rezerwacyjnymi
+
+`POST /api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/`
+
+Endpoint dzieli wskazany zakres czasu na konkretne sloty rezerwacyjne instruktora.
+Przyjmuje `instructorUuid`, `date`, `startTime`, `endTime`, `durationMinutes`
+(`60`, `90` albo `120`) i opcjonalną `note`. Zakres musi dzielić się równo
+na wybraną długość slotu. Jeśli `08:00-16:00` zostanie podzielone na sloty
+60-minutowe, powstanie osiem bloków. Jeśli zakres zostawiałby pustą końcówkę,
+np. `08:00-15:30` przy slotach 60-minutowych, backend odrzuca zapis
+przyjaznym komunikatem zamiast tworzyć grafik z ukrytą stratą czasu.
+
+Przed zapisem backend sprawdza, czy cały zakres mieści się w aktualnej
+dostępności szkoły i instruktora, nie nachodzi na zaplanowane lekcje lub
+aktywne propozycje i nie koliduje z już wystawionymi slotami. Instruktor może
+zarządzać własnymi slotami, a osoba z `canManageAvailability` może zarządzać
+slotami dowolnego instruktora w szkole.
+
+`DELETE /api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/{slotUuid}/`
+
+Ukrywa slot przed kursantami przez ustawienie `is_active=false`. Slot pozostaje
+w historii kalendarza jako zdarzenie `bookable_slot` ze statusem `hidden`, co
+ułatwia późniejszy audyt zmian w grafiku.
+
 ## Wolne sloty lekcji
 
 `GET /api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/`

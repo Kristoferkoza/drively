@@ -69,3 +69,29 @@ class SchoolCalendarRangeResponseSerializer(serializers.Serializer):
     instructors = SchoolCalendarInstructorSerializer(many=True)
     events = SchoolCalendarEventSerializer(many=True)
     legend = SchoolCalendarLegendItemSerializer(many=True)
+
+
+class SchoolCalendarBookableSlotCreateSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField(required=False)
+    date = serializers.DateField()
+    startTime = serializers.TimeField(format='%H:%M', input_formats=['%H:%M'])
+    endTime = serializers.TimeField(format='%H:%M', input_formats=['%H:%M'])
+    durationMinutes = serializers.IntegerField(min_value=1)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=255)
+
+
+class SchoolCalendarBookableSlotSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    instructorUuid = serializers.UUIDField(source='instructor.user.uuid')
+    instructorName = serializers.CharField(source='instructor.user.get_full_name')
+    date = serializers.DateField()
+    startTime = serializers.TimeField(source='starts_at', format='%H:%M')
+    endTime = serializers.TimeField(source='ends_at', format='%H:%M')
+    isActive = serializers.BooleanField(source='is_active')
+    note = serializers.CharField(allow_blank=True)
+
+
+class SchoolCalendarBookableSlotCreateResponseSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField()
+    createdCount = serializers.IntegerField()
+    slots = SchoolCalendarBookableSlotSerializer(many=True)

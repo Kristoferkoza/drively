@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -7,8 +8,15 @@ from rest_framework.views import APIView
 from ..models import SchoolStaffMembership
 from ..permissions import has_any_school_permission
 from ..serializers.calendar import (
+    SchoolCalendarBookableSlotCreateResponseSerializer,
+    SchoolCalendarBookableSlotCreateSerializer,
+    SchoolCalendarBookableSlotSerializer,
     SchoolCalendarRangeQuerySerializer,
     SchoolCalendarRangeResponseSerializer,
+)
+from ..services.bookable_slots import (
+    create_bookable_lesson_slots,
+    hide_bookable_lesson_slot,
 )
 from ..services.calendar import (
     build_school_calendar_range,
@@ -79,3 +87,39 @@ class SchoolCalendarRangeView(APIView):
         raise PermissionDenied(
             "Wybierz instruktora, którego kalendarz chcesz wyświetlić."
         )
+
+
+class SchoolCalendarBookableSlotListCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid):
+        membership = get_school_calendar_membership(request.user, school_uuid)
+        serializer = SchoolCalendarBookableSlotCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        instructor, slots = create_bookable_lesson_slots(
+            school=membership.school,
+            membership=membership,
+            data=serializer.validated_data,
+        )
+        response_serializer = SchoolCalendarBookableSlotCreateResponseSerializer(
+            {
+                "instructorUuid": instructor.user.uuid,
+                "createdCount": len(slots),
+                "slots": slots,
+            }
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolCalendarBookableSlotDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def delete(self, request, school_uuid, slot_uuid):
+        membership = get_school_calendar_membership(request.user, school_uuid)
+        slot = hide_bookable_lesson_slot(
+            school=membership.school,
+            membership=membership,
+            slot_uuid=slot_uuid,
+        )
+        response_serializer = SchoolCalendarBookableSlotSerializer(slot)
+        return Response(response_serializer.data)

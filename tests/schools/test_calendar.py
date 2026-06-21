@@ -204,3 +204,90 @@ def test_calendar_range_rejects_too_long_period():
 
     assert response.status_code == 400
     assert "31 dni" in str(response.data)
+
+
+def test_manager_can_create_bookable_lesson_slots_from_calendar():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "13:00",
+            "endTime": "15:00",
+            "durationMinutes": 60,
+            "note": "Sloty z kalendarza",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["createdCount"] == 2
+    assert [slot["startTime"] for slot in response.data["slots"]] == ["13:00", "14:00"]
+
+
+def test_bookable_slot_creation_rejects_window_with_leftover_time():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "13:00",
+            "endTime": "15:30",
+            "durationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "nie zostawiać pustej przerwy" in str(response.data)
+
+
+def test_instructor_cannot_hide_another_instructors_bookable_slot():
+    manager, instructor_user, school, _instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    other_user = create_user("calendar-other-instructor@example.com")
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other_slot = create_bookable_lesson_slot(
+        school,
+        other_instructor,
+        date_value=target_date,
+        start=time(14, 0),
+        end=time(15, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.delete(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{other_slot.uuid}/"
+    )
+
+    assert response.status_code == 403
+    other_slot.refresh_from_db()
+    assert other_slot.is_active is True
+
+    client.force_authenticate(user=manager)
+    manager_response = client.delete(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{other_slot.uuid}/"
+    )
+
+    assert manager_response.status_code == 200
+    other_slot.refresh_from_db()
+    assert other_slot.is_active is False
