@@ -2,14 +2,12 @@ import { notFound } from 'next/navigation';
 
 import {
     ScheduleCalendar,
-    ScheduleCalendarLegend,
     formatScheduleCalendarDateParam,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
-import { BookableSlotsManager } from '../../_calendar/components/BookableSlotsManager';
 import { createBookableSlotCalendarRenderers } from '../../_calendar/components/BookableSlotCalendarActions';
 import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
@@ -139,16 +137,6 @@ export default async function LessonCalendarPage({
                 instructors={calendar.instructors}
             />
 
-            {canManageBookableSlots ? (
-                <BookableSlotsManager
-                    schoolUuid={uuid}
-                    selectedDate={selectedDate}
-                    selectedInstructorUuid={selectedInstructorUuid}
-                    instructors={calendar.instructors}
-                />
-            ) : null}
-
-            <ScheduleCalendarLegend legend={legend} />
 
             <ScheduleCalendar
                 selectedDay={selectedDay}
@@ -157,6 +145,7 @@ export default async function LessonCalendarPage({
                 events={events}
                 emptyTitle="Brak wpisów tego dnia"
                 emptyDescription="Wybrany instruktor nie ma jeszcze lekcji, slotów ani wyjątków dostępności w tym dniu."
+                legend={legend}
                 renderEventActions={renderEventActions}
                 renderEmptySlotAction={renderEmptySlotAction}
             />

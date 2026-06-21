@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 
 import {
     ScheduleCalendar,
-    ScheduleCalendarLegend,
     formatScheduleCalendarDateParam,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
@@ -95,13 +94,12 @@ export default async function SchoolCalendarPage({
                     </p>
                 </div>
 
-                <ScheduleCalendarLegend legend={schoolLegend} />
-
                 <ScheduleCalendar
                     selectedDay={selectedDay}
                     weekDays={weekDays}
                     selectedDate={selectedDate}
                     events={schoolEvents}
+                    legend={schoolLegend}
                     emptyTitle="Brak godzin pracy tego dnia"
                     emptyDescription="W wybranym dniu nie ma godzin pracy szkoły ani ogólnoszkolnych niedostępności."
                 />

@@ -14,7 +14,7 @@ interface ScheduleCalendarLegendProps {
 export const ScheduleCalendarLegend = ({
     legend,
 }: ScheduleCalendarLegendProps) => (
-    <div className="bg-card flex flex-wrap gap-3 rounded-2xl p-4 text-sm shadow-sm">
+    <div className="flex flex-wrap gap-x-4 gap-y-2 px-1 text-xs sm:text-sm">
         {legend.map((item) => (
             <div key={item.type} className="flex items-center gap-2">
                 <span

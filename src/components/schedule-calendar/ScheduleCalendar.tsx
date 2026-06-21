@@ -1,5 +1,6 @@
 import type {
     ScheduleCalendarEvent,
+    ScheduleCalendarLegendItem,
     ScheduleCalendarRenderOptions,
 } from './types';
 import {
@@ -13,6 +14,7 @@ import {
 import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
 import { ScheduleCalendarMobileDayView } from './components/ScheduleCalendarMobileDayView';
 import { ScheduleCalendarNavigation } from './components/ScheduleCalendarNavigation';
+import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 
 interface ScheduleCalendarProps<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -21,6 +23,7 @@ interface ScheduleCalendarProps<
     weekDays: readonly Date[];
     selectedDate: string;
     events: readonly TEvent[];
+    legend?: readonly ScheduleCalendarLegendItem[];
     emptyTitle?: string;
     emptyDescription?: string;
     dateParamName?: string;
@@ -30,8 +33,9 @@ interface ScheduleCalendarProps<
 /**
  * Reusable responsive schedule calendar.
  *
- * The component renders shared date navigation, a mobile day timeline and a
- * desktop week timeline from the same normalized event array. It is
+ * The component renders shared date navigation, a mobile day timeline, a
+ * desktop week timeline and an optional bottom legend from the same normalized
+ * event array. It is
  * domain-agnostic: school, lesson, instructor or future vehicle calendars can
  * reuse it by passing events that follow the `ScheduleCalendarEvent` contract
  * and optional render hooks for feature-specific actions.
@@ -43,6 +47,7 @@ export const ScheduleCalendar = <
     weekDays,
     selectedDate,
     events,
+    legend,
     emptyTitle,
     emptyDescription,
     dateParamName,
@@ -85,6 +90,7 @@ export const ScheduleCalendar = <
                 renderEmptySlotAction={renderEmptySlotAction}
                 getEventDetails={getEventDetails}
             />
+            {legend?.length ? <ScheduleCalendarLegend legend={legend} /> : null}
         </div>
     );
 };

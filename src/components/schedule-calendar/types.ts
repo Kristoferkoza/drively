@@ -113,7 +113,7 @@ export interface ScheduleCalendarEventDetail {
     className?: string;
 }
 
-/** Legend item contract rendered above schedule views. */
+/** Legend item contract rendered below visual schedule grids. */
 export interface ScheduleCalendarLegendItem {
     type: string;
     label: string;
