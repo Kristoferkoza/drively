@@ -33,13 +33,17 @@ interface ScheduleCalendarNavigationProps {
     stepDays?: number;
 }
 
+const getNavigationUnitLabel = (stepDays: number) =>
+    Math.abs(stepDays) === 1 ? 'dzień' : 'zakres';
+
 /**
  * URL-aware date navigation embedded in the reusable schedule calendar.
  *
  * Calendar pages use server components to load events for the selected range.
  * This client component changes only the date query parameter and preserves all
- * other filters, such as the selected instructor. The surrounding route then
- * reloads the correct server-side calendar range.
+ * other filters, such as the selected instructor. The selected day and week are
+ * rendered between icon-only chevrons so users can immediately understand what
+ * the previous and next actions affect without extra helper copy.
  */
 export const ScheduleCalendarNavigation = ({
     selectedDate,
@@ -53,6 +57,7 @@ export const ScheduleCalendarNavigation = ({
     const searchParams = useSearchParams();
     const [open, setOpen] = useState(false);
     const selectedDay = parseScheduleCalendarDate(selectedDate);
+    const navigationUnitLabel = getNavigationUnitLabel(stepDays);
 
     const updateSelectedDate = (date: Date) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -67,26 +72,41 @@ export const ScheduleCalendarNavigation = ({
 
     return (
         <div className="rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="space-y-0.5">
-                    <p className="text-sm font-bold">{weekRangeLabel}</p>
-                    <p className="text-muted-foreground text-xs">
-                        Na telefonie pokazujemy wybrany dzień:{' '}
-                        {selectedDayLabel}.
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2 sm:flex sm:items-center sm:justify-end">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:max-w-xl sm:flex-1">
                     <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="circle"
+                        className="size-10 shrink-0"
                         onClick={() => moveSelectedDate(-stepDays)}
-                        aria-label="Poprzedni zakres"
+                        aria-label={`Poprzedni ${navigationUnitLabel}`}
                     >
                         <ChevronLeft className="size-4" aria-hidden="true" />
-                        <span className="hidden sm:inline">Poprzedni</span>
                     </Button>
+
+                    <div className="min-w-0 text-center">
+                        <p className="truncate text-sm font-bold sm:text-base">
+                            {weekRangeLabel}
+                        </p>
+                        <p className="text-muted-foreground truncate text-xs sm:text-sm">
+                            {selectedDayLabel}
+                        </p>
+                    </div>
+
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="circle"
+                        className="size-10 shrink-0"
+                        onClick={() => moveSelectedDate(stepDays)}
+                        aria-label={`Następny ${navigationUnitLabel}`}
+                    >
+                        <ChevronRight className="size-4" aria-hidden="true" />
+                    </Button>
+                </div>
+
+                <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center sm:justify-end">
                     <Button
                         type="button"
                         variant="outline"
@@ -101,16 +121,14 @@ export const ScheduleCalendarNavigation = ({
                             <Button
                                 type="button"
                                 variant="outline"
-                                size="sm"
+                                size="circle"
+                                className="size-10"
                                 aria-label="Wybierz dzień z kalendarza"
                             >
                                 <CalendarDays
                                     className="size-4"
                                     aria-hidden="true"
                                 />
-                                <span className="hidden sm:inline">
-                                    Wybierz dzień
-                                </span>
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent
@@ -129,16 +147,6 @@ export const ScheduleCalendarNavigation = ({
                             />
                         </PopoverContent>
                     </Popover>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => moveSelectedDate(stepDays)}
-                        aria-label="Następny zakres"
-                    >
-                        <span className="hidden sm:inline">Następny</span>
-                        <ChevronRight className="size-4" aria-hidden="true" />
-                    </Button>
                 </div>
             </div>
         </div>

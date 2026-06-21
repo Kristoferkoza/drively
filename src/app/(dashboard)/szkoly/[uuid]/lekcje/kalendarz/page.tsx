@@ -122,8 +122,8 @@ export default async function LessonCalendarPage({
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         Ten widok pokazuje lekcje, propozycje, dostępność,
                         niedostępności oraz sloty rezerwacyjne wybranego
-                        instruktora. Na telefonie pokazujemy jeden dzień, a na
-                        większym ekranie cały tydzień.
+                        instruktora. Zakres dat zmienisz bezpośrednio w
+                        nagłówku kalendarza.
                     </p>
                 </div>
                 <p className="text-muted-foreground text-sm md:text-right">
