@@ -15,18 +15,18 @@ import {
     parseCalendarDate,
 } from './lib/calendar-date';
 
-interface SchoolCalendarPageProps {
-    params: Promise<{ uuid: string }>;
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
+interface SchoolCalendarSearchParams {
+    dzien?: string | string[];
+    instruktor?: string | string[];
 }
 
-const getSearchParam = (
-    searchParams: Record<string, string | string[] | undefined>,
-    key: string,
-): string | undefined => {
-    const value = searchParams[key];
-    return Array.isArray(value) ? value.at(0) : value;
-};
+interface SchoolCalendarPageProps {
+    params: Promise<{ uuid: string }>;
+    searchParams: Promise<SchoolCalendarSearchParams>;
+}
+
+const getSearchParam = (value: string | string[] | undefined): string | undefined =>
+    Array.isArray(value) ? value.at(0) : value;
 
 export default async function SchoolCalendarPage({
     params,
@@ -39,13 +39,10 @@ export default async function SchoolCalendarPage({
     });
 
     const selectedDay = parseCalendarDate(
-        getSearchParam(resolvedSearchParams, 'dzien'),
+        getSearchParam(resolvedSearchParams.dzien),
     );
     const selectedDate = formatCalendarDateParam(selectedDay);
-    const rawInstructorUuid = getSearchParam(
-        resolvedSearchParams,
-        'instruktor',
-    );
+    const rawInstructorUuid = getSearchParam(resolvedSearchParams.instruktor);
     const selectedInstructorUuid =
         rawInstructorUuid && rawInstructorUuid !== 'all'
             ? rawInstructorUuid
