@@ -333,7 +333,7 @@ def get_valid_social_auth_token(
 ) -> SocialAuthToken:
     queryset = SocialAuthToken.objects.select_related("user")
     if lock:
-        queryset = queryset.select_for_update()
+        queryset = queryset.select_for_update(of=("self",))
 
     try:
         token = queryset.get(token_hash=hash_social_auth_token(raw_token))
