@@ -26,11 +26,10 @@ interface ScheduleCalendarEmptySlotLayerProps<
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
 }
 
-interface ScheduleCalendarEmptySlotTriggerProps
-    extends Omit<
-        ComponentProps<typeof Button>,
-        'aria-label' | 'children' | 'size' | 'variant'
-    > {
+interface ScheduleCalendarEmptySlotTriggerProps extends Omit<
+    ComponentProps<typeof Button>,
+    'aria-label' | 'children' | 'size' | 'variant'
+> {
     label?: string;
 }
 
@@ -95,7 +94,7 @@ export const ScheduleCalendarEmptySlotTrigger = ({
         variant="secondary"
         size="circle"
         className={cn(
-            'pointer-events-auto absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-1/2 border border-dashed border-primary/40 bg-background/95 text-primary opacity-0 shadow-sm backdrop-blur transition group-hover/empty-slot:opacity-100 group-focus-within/empty-slot:opacity-100 hover:bg-primary hover:text-primary-foreground',
+            'border-primary/40 bg-background/95 text-primary hover:bg-primary hover:text-primary-foreground pointer-events-auto absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-1/2 border border-dashed opacity-0 shadow-sm backdrop-blur transition group-focus-within/empty-slot:opacity-100 group-hover/empty-slot:opacity-100',
             className,
         )}
         aria-label={label}

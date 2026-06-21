@@ -266,7 +266,8 @@ export const PlannedDateExceptionsList = ({
                                     rangeDeleteLabel,
                                 });
                                 const deletePending =
-                                    pending || previewPendingKey === exceptionKey;
+                                    pending ||
+                                    previewPendingKey === exceptionKey;
                                 const deleteDisabled =
                                     pending || previewPendingKey !== null;
 
@@ -397,7 +398,9 @@ export const PlannedDateExceptionsList = ({
             >
                 <AlertDialogContent className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-2xl">
                     <AlertDialogHeader className="min-h-0 justify-items-stretch text-left">
-                        <AlertDialogTitle>Potwierdzić usunięcie?</AlertDialogTitle>
+                        <AlertDialogTitle>
+                            Potwierdzić usunięcie?
+                        </AlertDialogTitle>
                         <AlertDialogDescription asChild>
                             <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                                 {deleteConfirmation && (
@@ -438,10 +441,10 @@ export const PlannedDateExceptionsList = ({
                                                             .
                                                         </p>
                                                         <p>
-                                                            Najpierw przełóż albo
-                                                            odwołaj te lekcje,
-                                                            potem wróć do
-                                                            usuwania wpisu.
+                                                            Najpierw przełóż
+                                                            albo odwołaj te
+                                                            lekcje, potem wróć
+                                                            do usuwania wpisu.
                                                         </p>
                                                     </div>
                                                 </div>
@@ -471,7 +474,7 @@ export const PlannedDateExceptionsList = ({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="bg-green-600/10 text-green-600 flex w-full gap-3 rounded-xl p-4">
+                                            <div className="flex w-full gap-3 rounded-xl bg-green-600/10 p-4 text-green-600">
                                                 <CheckCircle2
                                                     className="mt-0.5 size-4 shrink-0"
                                                     aria-hidden="true"
@@ -482,10 +485,11 @@ export const PlannedDateExceptionsList = ({
                                                         zależnych od tego wpisu.
                                                     </p>
                                                     <p>
-                                                        Po potwierdzeniu usuniemy
-                                                        tylko wskazany wpis albo
-                                                        zakres, bez nadpisywania
-                                                        pozostałych wyjątków.
+                                                        Po potwierdzeniu
+                                                        usuniemy tylko wskazany
+                                                        wpis albo zakres, bez
+                                                        nadpisywania pozostałych
+                                                        wyjątków.
                                                     </p>
                                                 </div>
                                             </div>

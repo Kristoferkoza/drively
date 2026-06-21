@@ -5,11 +5,11 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { theoryTopics } from './data';
 import {
     DriverZoneToolOption,
     DriverZoneToolSurface,
 } from './DriverZoneToolSurface';
+import { theoryTopics } from './data';
 import { buildTheoryStudyPlan, parseAmount } from './utils';
 
 interface DriverZoneTheoryPlanPanelProps {
@@ -106,7 +106,9 @@ const DriverZoneTheoryPlanPanel = ({
                                 <DriverZoneToolOption
                                     key={topic.id}
                                     id={checkboxId}
-                                    checked={selectedTopicIds.includes(topic.id)}
+                                    checked={selectedTopicIds.includes(
+                                        topic.id,
+                                    )}
                                     onCheckedChange={(checked) =>
                                         onTopicChange(topic.id, checked)
                                     }

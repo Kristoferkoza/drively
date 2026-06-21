@@ -42,7 +42,9 @@ interface SocialOnboardingFormProps {
     preview: SocialOnboardingPreview;
 }
 
-export const SocialOnboardingForm = ({ preview }: SocialOnboardingFormProps) => {
+export const SocialOnboardingForm = ({
+    preview,
+}: SocialOnboardingFormProps) => {
     const defaultValues: SocialOnboardingFormValues = {
         firstName: preview.firstName,
         lastName: preview.lastName,
@@ -89,7 +91,8 @@ export const SocialOnboardingForm = ({ preview }: SocialOnboardingFormProps) => 
                     />
                     <div className="min-w-0 space-y-1">
                         <p className="text-sm font-bold text-gray-950">
-                            Dane pobrane z konta {getProviderLabel(preview.provider)}
+                            Dane pobrane z konta{' '}
+                            {getProviderLabel(preview.provider)}
                         </p>
                         <p className="text-muted-foreground text-sm">
                             Uzupełnij brakujące informacje, aby aktywować konto

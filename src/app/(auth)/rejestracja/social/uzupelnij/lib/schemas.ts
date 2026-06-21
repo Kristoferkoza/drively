@@ -51,9 +51,7 @@ export const socialOnboardingSchema = z.object({
 export type SocialOnboardingPreview = z.infer<
     typeof socialOnboardingPreviewSchema
 >;
-export type SocialOnboardingFormValues = z.infer<
-    typeof socialOnboardingSchema
->;
+export type SocialOnboardingFormValues = z.infer<typeof socialOnboardingSchema>;
 export type SocialOnboardingApiPayload = Omit<
     SocialOnboardingFormValues,
     'email'

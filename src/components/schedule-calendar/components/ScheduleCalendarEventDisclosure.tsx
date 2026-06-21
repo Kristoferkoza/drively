@@ -81,7 +81,7 @@ export const ScheduleCalendarEventDisclosure = ({
             <button
                 type="button"
                 className={cn(
-                    'group text-left transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden',
+                    'group focus-visible:ring-ring text-left transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
                     className,
                 )}
                 style={style}
@@ -111,7 +111,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         {event.title}
                     </span>
                     {mode === 'list' && event.subtitle ? (
-                        <span className="mt-1 block line-clamp-2 text-xs opacity-80">
+                        <span className="mt-1 line-clamp-2 block text-xs opacity-80">
                             {event.subtitle}
                         </span>
                     ) : null}
@@ -151,10 +151,10 @@ export const ScheduleCalendarEventDisclosure = ({
                 </DrawerHeader>
 
                 <div className="grid gap-3 py-4">
-                    <div className="grid gap-2 rounded-2xl border bg-muted/30 p-3 text-sm">
+                    <div className="bg-muted/30 grid gap-2 rounded-2xl border p-3 text-sm">
                         <div className="flex items-start gap-2">
                             <Clock3
-                                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                 aria-hidden="true"
                             />
                             <div>
@@ -166,7 +166,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         </div>
                         <div className="flex items-start gap-2">
                             <CalendarDays
-                                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                 aria-hidden="true"
                             />
                             <div>
@@ -179,7 +179,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         {event.instructorName ? (
                             <div className="flex items-start gap-2">
                                 <UserRound
-                                    className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                    className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"
                                 />
                                 <div>
@@ -213,7 +213,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     {event.note ? (
                         <div className="flex gap-2 rounded-2xl border p-3 text-sm">
                             <Info
-                                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                 aria-hidden="true"
                             />
                             <div>

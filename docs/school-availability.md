@@ -77,7 +77,6 @@ Both flows show a confirmation dialog before saving. The dialogs use the shared 
 
 Both views show already planned entries below the form. Vacation entries and extra availability entries are filtered separately in the UI and use a full-width operational list instead of nested cards. The list header shows a short description and item count, full-day vacation rows display `Cały dzień` instead of technical `00:00-23:59` hours, and each row keeps the delete action next to the affected date range. Adjacent full-day vacation rows with the same note are grouped visually into one date range, and deleting that grouped range sends all row UUIDs to the backend. Delete buttons are domain-specific: extra work slots use `Usuń termin`, a single unavailable day uses `Usuń dzień`, and grouped vacations use `Usuń cały zakres (N dni)`. Before a delete is submitted, the list calls availability preview with the proposed exception list after removal. If removing an extra work slot would make a future lesson fall outside availability, the confirmation dialog lists the affected lessons and blocks the destructive action until the lesson is moved or cancelled. Adding a new entry sends only the new exception row or rows. Extra availability can send multiple rows from one confirmation when backend overlap suggestions contain several disjoint fragments. Preview still uses the full proposed exception list so the backend can calculate lesson conflicts, delete consequences and weekly-schedule overlaps before the user confirms.
 
-
 ## Student booking from instructor availability
 
 Course details now consume the student-facing availability endpoints:
@@ -133,7 +132,6 @@ The backend rejects availability changes that would invalidate future scheduled 
 - `src/app/(dashboard)/moje-kursy/components/CourseLessonBookingCard.tsx` - student course slot reservation card.
 - `src/app/(dashboard)/moje-kursy/lib/actions.ts` - `reserveMyCourseLessonAction` mutation for student reservations.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-schemas.ts` - validates enabled days, per-day slots and overlapping ranges.
-
 
 ## Kalendarz i sloty rezerwacyjne
 

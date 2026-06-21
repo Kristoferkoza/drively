@@ -2,9 +2,9 @@ import {
     BookOpenCheck,
     Building2,
     CalendarDays,
-    CalendarRange,
     CalendarOff,
     CalendarPlus,
+    CalendarRange,
     CarFront,
     ClipboardCheck,
     ClipboardList,
@@ -409,7 +409,8 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
         value: 'kalendarz',
         label: 'Kalendarz',
         icon: CalendarRange,
-        href: (schoolUuid) => schoolRoutes.schoolCalendar.format({ schoolUuid }),
+        href: (schoolUuid) =>
+            schoolRoutes.schoolCalendar.format({ schoolUuid }),
         canAccess: canAccessSchoolCalendar,
     },
     {

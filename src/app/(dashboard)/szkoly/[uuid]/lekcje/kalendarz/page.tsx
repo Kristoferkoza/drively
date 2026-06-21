@@ -10,13 +10,13 @@ import { Badge } from '@/components/ui/badge';
 
 import { createBookableSlotCalendarRenderers } from '../../_calendar/components/BookableSlotCalendarActions';
 import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
-import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
     getSchoolCalendarRange,
     getSchoolLessonSchedulingOptions,
 } from '../../lib/api';
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 
 interface LessonCalendarSearchParams {
     dzien?: string | string[];
@@ -133,8 +133,8 @@ export default async function LessonCalendarPage({
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         Ten widok pokazuje lekcje, propozycje, dostępność,
                         niedostępności oraz sloty rezerwacyjne wybranego
-                        instruktora. Zakres dat zmienisz bezpośrednio w
-                        nagłówku kalendarza.
+                        instruktora. Zakres dat zmienisz bezpośrednio w nagłówku
+                        kalendarza.
                     </p>
                 </div>
                 <p className="text-muted-foreground text-sm md:text-right">

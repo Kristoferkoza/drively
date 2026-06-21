@@ -109,7 +109,6 @@ The backend still receives explicit source fields, but the UI avoids rendering t
 
 Lessons returned by the API expose `sourceType`, optional `courseEnrollmentUuid`, optional `drivingHourBalanceUuid` and optional `serviceName`. Upcoming lesson rows show a `Saldo godzin` badge for standalone balance lessons, while course lessons keep the existing visual treatment.
 
-
 ## Student course booking
 
 The reusable visual calendar lives in `src/components/schedule-calendar`. It contains the generic day/week renderer, timeline math, event styling, legend rendering, shared date helpers, visual event roles and typed extension points for feature-specific actions. The implementation uses English JSDoc because the component is expected to become a cross-product primitive and should be understandable without reading any school-domain code first. School and lesson pages now pass normalized calendar events into this global component instead of keeping timeline rendering inside the school feature folder.

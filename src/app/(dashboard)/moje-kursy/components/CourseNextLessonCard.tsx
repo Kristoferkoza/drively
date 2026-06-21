@@ -29,7 +29,7 @@ export const CourseNextLessonCard = ({
     const isProposal = lesson.requiresStudentConfirmation;
 
     return (
-        <div className="space-y-4 rounded-xl bg-muted/40 p-4">
+        <div className="bg-muted/40 space-y-4 rounded-xl p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
                     <h2 className="text-sm font-bold">Najbliższa lekcja</h2>
@@ -69,20 +69,19 @@ export const CourseNextLessonCard = ({
             </div>
 
             {isProposal ? (
-                <div className="space-y-3 rounded-xl bg-card p-4 shadow-xs">
+                <div className="bg-card space-y-3 rounded-xl p-4 shadow-xs">
                     <div className="flex items-start gap-3 text-sm">
                         <Clock3
-                            className="text-yellow-500 mt-0.5 size-4 shrink-0"
+                            className="mt-0.5 size-4 shrink-0 text-yellow-500"
                             aria-hidden="true"
                         />
                         <div className="space-y-1">
                             <p className="font-bold">Czeka na Twoją decyzję</p>
                             <p className="text-muted-foreground">
                                 Potwierdź lub odrzuć propozycję najpóźniej do{' '}
-                                {formatDateTime(
-                                    lesson.confirmationDeadlineAt,
-                                    { fallback: '24 godzin przed startem' },
-                                )}
+                                {formatDateTime(lesson.confirmationDeadlineAt, {
+                                    fallback: '24 godzin przed startem',
+                                })}
                                 . Po tym czasie propozycja wygaśnie.
                             </p>
                         </div>

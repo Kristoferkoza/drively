@@ -6,6 +6,7 @@ import { useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+
 import { cn } from '@/lib/cn';
 import {
     formatLessonSlotDayLabel,
@@ -49,7 +50,8 @@ interface SlotsState {
 const INITIAL_SLOTS_STATE: SlotsState = {
     status: 'idle',
     days: [],
-    message: 'Wybierz instruktora, datę i długość jazdy, aby zobaczyć wolne godziny.',
+    message:
+        'Wybierz instruktora, datę i długość jazdy, aby zobaczyć wolne godziny.',
 };
 
 const isUuidString = (value: unknown): value is string =>

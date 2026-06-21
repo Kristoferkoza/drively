@@ -1,7 +1,4 @@
-import type {
-    ScheduleCalendarEvent,
-    ScheduleCalendarEventTone,
-} from './types';
+import type { ScheduleCalendarEvent, ScheduleCalendarEventTone } from './types';
 
 const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-blue-600/20 bg-blue-600 text-white',
@@ -38,9 +35,7 @@ export const getScheduleCalendarEventClassName = (
         : eventToneClasses[event.tone];
 
 /** Maps backend legend item types to the small visual dots shown in legends. */
-export const getScheduleCalendarLegendDotClassName = (
-    type: string,
-): string => {
+export const getScheduleCalendarLegendDotClassName = (type: string): string => {
     switch (type) {
         case 'lesson':
             return 'bg-blue-600';

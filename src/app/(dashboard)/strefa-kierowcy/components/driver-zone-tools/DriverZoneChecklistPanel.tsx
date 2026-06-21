@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
-import { checklistItems, type ChecklistItem } from './data';
 import { DriverZoneToolOption } from './DriverZoneToolSurface';
+import { checklistItems, type ChecklistItem } from './data';
 
 interface DriverZoneChecklistPanelProps {
     checkedItems: string[];

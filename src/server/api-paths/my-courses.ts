@@ -10,7 +10,9 @@ export const myCoursesApiPaths = {
     availableLessonSlots: path(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/available-slots/',
     ),
-    lessonReservations: path('/api/v1/schools/my-courses/{courseUuid}/lessons/'),
+    lessonReservations: path(
+        '/api/v1/schools/my-courses/{courseUuid}/lessons/',
+    ),
     lessonProposalResponse: path(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/response/',
     ),

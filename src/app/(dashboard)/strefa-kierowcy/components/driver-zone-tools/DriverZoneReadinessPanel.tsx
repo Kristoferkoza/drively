@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 
-import type { ReadinessInput } from './data';
 import { DriverZoneToolSurface } from './DriverZoneToolSurface';
+import type { ReadinessInput } from './data';
 import { getReadinessSummary, parseAmount } from './utils';
 
 interface DriverZoneReadinessPanelProps {

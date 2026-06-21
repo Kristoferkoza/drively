@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { pl } from 'date-fns/locale';
 import {
@@ -9,7 +10,6 @@ import {
     ChevronRight,
     RotateCcw,
 } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -89,7 +89,7 @@ export const ScheduleCalendarNavigation = ({
     };
 
     return (
-        <div className="rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
+        <div className="bg-card rounded-2xl border p-3 shadow-sm sm:p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:max-w-xl sm:flex-1">
                     <Button

@@ -65,7 +65,7 @@ export const ScheduleCalendarEventCard = <
                           'absolute right-1 left-1 min-h-10 hover:shadow-md',
                           isBackground ? 'z-10' : 'z-20',
                       )
-                    : 'block w-full min-h-0 hover:shadow-md',
+                    : 'block min-h-0 w-full hover:shadow-md',
             )}
             style={style}
             title={`${event.startTime}-${event.endTime} · ${event.title}`}

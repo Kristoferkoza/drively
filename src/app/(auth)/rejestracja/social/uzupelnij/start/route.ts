@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
 import {
     SOCIAL_ONBOARDING_TOKEN_COOKIE,
@@ -14,7 +14,10 @@ const buildRedirect = (request: NextRequest, path: string): NextResponse =>
 export function GET(request: NextRequest) {
     const token = request.nextUrl.searchParams.get('token')?.trim();
     if (!token) {
-        return buildRedirect(request, '/logowanie?socialAuthError=invalid_session');
+        return buildRedirect(
+            request,
+            '/logowanie?socialAuthError=invalid_session',
+        );
     }
 
     const response = buildRedirect(request, '/rejestracja/social/uzupelnij');

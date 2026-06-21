@@ -207,12 +207,12 @@ export const LessonScheduleFields = ({
                                 instruktora, kursanta i pojazd.
                             </>
                         }
-                        className="border-0 bg-muted/40 sm:col-span-2"
+                        className="bg-muted/40 border-0 sm:col-span-2"
                     />
                 ) : null}
 
                 {!lesson && forceStudentConfirmation ? (
-                    <div className="rounded-2xl bg-muted/40 p-3 text-sm text-muted-foreground sm:col-span-2">
+                    <div className="bg-muted/40 text-muted-foreground rounded-2xl p-3 text-sm sm:col-span-2">
                         Kursant dostanie powiadomienie i musi potwierdzić jazdę
                         najpóźniej 24 godziny przed startem. Do tego czasu
                         termin rezerwuje instruktora, kursanta i pojazd.

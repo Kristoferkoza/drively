@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
 import { BookableSlotsForm } from './BookableSlotsForm';
 import { CalendarLessonProposalForm } from './CalendarLessonProposalForm';
@@ -39,10 +40,10 @@ const hasLessonProposalOptions = (
 ): options is LessonSchedulingOptions =>
     Boolean(
         options &&
-            (options.students.length > 0 ||
-                options.drivingHourBalances.length > 0) &&
-            options.instructors.length > 0 &&
-            options.vehicles.length > 0,
+        (options.students.length > 0 ||
+            options.drivingHourBalances.length > 0) &&
+        options.instructors.length > 0 &&
+        options.vehicles.length > 0,
     );
 
 /**
@@ -84,8 +85,8 @@ export const BookableSlotEmptyCellAction = ({
                     <DialogTitle>Dodaj wpis do kalendarza</DialogTitle>
                     <DialogDescription>
                         Wybierz, czy chcesz wystawić kursantom slot do
-                        rezerwacji, czy wysłać konkretnemu kursantowi
-                        propozycję lekcji w tym terminie.
+                        rezerwacji, czy wysłać konkretnemu kursantowi propozycję
+                        lekcji w tym terminie.
                     </DialogDescription>
                 </DialogHeader>
 

@@ -65,7 +65,10 @@ const getDurationHref = (courseUuid: string, durationMinutes: number) =>
 
 const BookingHint = ({ children }: { children: React.ReactNode }) => (
     <div className="bg-muted/40 text-muted-foreground flex gap-3 rounded-xl p-4 text-sm">
-        <Info className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <Info
+            className="text-primary mt-0.5 size-4 shrink-0"
+            aria-hidden="true"
+        />
         <p>{children}</p>
     </div>
 );
@@ -155,14 +158,15 @@ export const CourseLessonBookingCard = ({
         : true;
 
     return (
-        <div className="rounded-xl bg-muted/40 p-4">
+        <div className="bg-muted/40 rounded-xl p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
                     <IconText icon={CalendarClock} className="font-bold">
                         Umów jazdę
                     </IconText>
                     <p className="text-muted-foreground text-sm">
-Rezerwujesz konkretny slot przygotowany przez instruktora, bez ręcznego wybierania godziny.
+                        Rezerwujesz konkretny slot przygotowany przez
+                        instruktora, bez ręcznego wybierania godziny.
                     </p>
                 </div>
 
@@ -187,8 +191,8 @@ Rezerwujesz konkretny slot przygotowany przez instruktora, bez ręcznego wybiera
             <div className="mt-4 space-y-4">
                 {!instructorAssigned ? (
                     <BookingHint>
-                        Szkoła musi najpierw przypisać instruktora do kursu.
-                        Gdy tylko to zrobi, zobaczysz tutaj wolne terminy jazd.
+                        Szkoła musi najpierw przypisać instruktora do kursu. Gdy
+                        tylko to zrobi, zobaczysz tutaj wolne terminy jazd.
                     </BookingHint>
                 ) : !slots ? (
                     <BookingHint>
@@ -197,15 +201,17 @@ Rezerwujesz konkretny slot przygotowany przez instruktora, bez ręcznego wybiera
                     </BookingHint>
                 ) : !hasEnoughPracticeUnits ? (
                     <BookingHint>
-                        Pozostało {formatPracticeUnits(slots.bookablePracticeUnits)}
+                        Pozostało{' '}
+                        {formatPracticeUnits(slots.bookablePracticeUnits)}
                         jazd w kursie, a wybrana długość wymaga{' '}
-                        {formatPracticeUnits(slots.durationPracticeUnits)}. Wybierz
-                        krótszą jazdę albo skontaktuj się ze szkołą.
+                        {formatPracticeUnits(slots.durationPracticeUnits)}.
+                        Wybierz krótszą jazdę albo skontaktuj się ze szkołą.
                     </BookingHint>
                 ) : visibleSlots.length === 0 ? (
                     <BookingHint>
-Brak przygotowanych terminów w najbliższym okresie. Zmień długość
-                        jazdy albo poproś szkołę o wystawienie dodatkowych slotów.
+                        Brak przygotowanych terminów w najbliższym okresie.
+                        Zmień długość jazdy albo poproś szkołę o wystawienie
+                        dodatkowych slotów.
                     </BookingHint>
                 ) : (
                     <>
@@ -217,7 +223,8 @@ Brak przygotowanych terminów w najbliższym okresie. Zmień długość
                                 {availableSlotsCount} terminów
                             </span>
                             <span className="text-muted-foreground">
-                                dla jazdy {formatDuration(selectedDurationMinutes)}
+                                dla jazdy{' '}
+                                {formatDuration(selectedDurationMinutes)}
                             </span>
                         </div>
 

@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
 import { z } from 'zod';
 
@@ -61,10 +61,14 @@ export async function GET(request: NextRequest) {
     });
 
     if (tokens.data.refresh) {
-        redirectResponse.cookies.set(REFRESH_TOKEN_COOKIE, tokens.data.refresh, {
-            ...authCookieOptions,
-            maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
-        });
+        redirectResponse.cookies.set(
+            REFRESH_TOKEN_COOKIE,
+            tokens.data.refresh,
+            {
+                ...authCookieOptions,
+                maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
+            },
+        );
     }
 
     return redirectResponse;

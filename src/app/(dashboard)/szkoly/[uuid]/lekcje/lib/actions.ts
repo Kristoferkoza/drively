@@ -2,15 +2,11 @@
 
 import { z } from 'zod';
 
-import {
-    getIsoDateRange,
-    getIsoWeekday,
-} from '@/lib/lesson/available-slots';
+import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
 
 import { getSchoolLessonAvailableSlots } from '../../lib/api';
-
 import type { LessonFormState } from './lesson-action-errors';
 import {
     cancelLessonAction as cancelLesson,
@@ -92,7 +88,8 @@ const lessonAvailableSlotsActionSchema = z
         if (dates.length > 14) {
             ctx.addIssue({
                 code: 'custom',
-                message: 'Zakres wolnych terminów może mieć maksymalnie 14 dni.',
+                message:
+                    'Zakres wolnych terminów może mieć maksymalnie 14 dni.',
                 path: ['dateTo'],
             });
         }

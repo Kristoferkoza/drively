@@ -93,7 +93,7 @@ export const SingleSelect = <T extends readonly string[]>({
                     id={selectId}
                     ref={ref}
                     className={cn(
-                        'w-full min-w-0 max-w-full',
+                        'w-full max-w-full min-w-0',
                         triggerClassName,
                     )}
                     aria-invalid={props['aria-invalid']}

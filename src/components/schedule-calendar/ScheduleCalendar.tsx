@@ -1,20 +1,20 @@
+import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
+import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
+import { ScheduleCalendarMobileDayView } from './components/ScheduleCalendarMobileDayView';
+import { ScheduleCalendarNavigation } from './components/ScheduleCalendarNavigation';
+import {
+    formatScheduleCalendarDayLabel,
+    formatScheduleCalendarWeekRange,
+} from './date';
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarLegendItem,
     ScheduleCalendarRenderOptions,
 } from './types';
 import {
-    formatScheduleCalendarDayLabel,
-    formatScheduleCalendarWeekRange,
-} from './date';
-import {
     getScheduleCalendarEventsForDate,
     groupScheduleCalendarEventsByDate,
 } from './utils';
-import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
-import { ScheduleCalendarMobileDayView } from './components/ScheduleCalendarMobileDayView';
-import { ScheduleCalendarNavigation } from './components/ScheduleCalendarNavigation';
-import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 
 interface ScheduleCalendarProps<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,

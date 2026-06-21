@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { LessonAvailableSlotDay } from './schemas';
 import {
     addDaysToIsoDate,
     countLessonAvailableSlots,
@@ -10,6 +9,7 @@ import {
     getLessonSlotsDateTo,
     getVisibleLessonAvailableSlotDays,
 } from './available-slots';
+import type { LessonAvailableSlotDay } from './schemas';
 
 const createDay = (
     date: string,

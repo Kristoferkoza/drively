@@ -2,6 +2,10 @@ import type { z } from 'zod';
 
 import type { ValidationResult } from '@/lib/actions';
 
+import {
+    lessonFieldErrorKeys,
+    type LessonFieldErrors,
+} from './lesson-action-errors';
 import { parseLessonSourceKey } from './lesson-source';
 import {
     buildLessonDateTimeRange,
@@ -10,10 +14,6 @@ import {
     type CancelLessonInput,
     type LessonScheduleFormData,
 } from './schemas';
-import {
-    lessonFieldErrorKeys,
-    type LessonFieldErrors,
-} from './lesson-action-errors';
 
 interface LessonPayload {
     enrollmentUuid?: string;

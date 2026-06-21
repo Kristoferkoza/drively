@@ -5,10 +5,7 @@ import { authApiPaths } from '@/server/api-paths/auth';
 import { FacebookIcon } from './FacebookIcon';
 
 const getFacebookLoginUrl = () =>
-    new URL(
-        authApiPaths.facebookLogin.format(),
-        getPublicApiUrl(),
-    ).toString();
+    new URL(authApiPaths.facebookLogin.format(), getPublicApiUrl()).toString();
 
 const baseStyles = `
     relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5

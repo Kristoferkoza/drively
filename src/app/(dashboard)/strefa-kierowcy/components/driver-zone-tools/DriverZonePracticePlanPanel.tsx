@@ -4,11 +4,11 @@ import { BgIcon } from '@/components/BgIcon';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import { practiceTopics } from './data';
 import {
     DriverZoneToolOption,
     DriverZoneToolSurface,
 } from './DriverZoneToolSurface';
+import { practiceTopics } from './data';
 
 interface DriverZonePracticePlanPanelProps {
     selectedTopicIds: string[];
@@ -47,7 +47,9 @@ const DriverZonePracticePlanPanel = ({
                                 <DriverZoneToolOption
                                     key={topic.id}
                                     id={checkboxId}
-                                    checked={selectedTopicIds.includes(topic.id)}
+                                    checked={selectedTopicIds.includes(
+                                        topic.id,
+                                    )}
                                     onCheckedChange={(checked) =>
                                         onTopicChange(topic.id, checked)
                                     }

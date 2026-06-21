@@ -64,7 +64,8 @@ const parseCreateBookableSlotsInput = (
         success: true,
         data: {
             schoolUuid,
-            instructorUuid: getRequiredString(formData, 'instructorUuid') || undefined,
+            instructorUuid:
+                getRequiredString(formData, 'instructorUuid') || undefined,
             date,
             startTime,
             endTime,

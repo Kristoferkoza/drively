@@ -1,17 +1,17 @@
 import { notFound } from 'next/navigation';
 
-import { Badge } from '@/components/ui/badge';
-
 import {
     ScheduleCalendar,
     formatScheduleCalendarDateParam,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
-import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
+import { Badge } from '@/components/ui/badge';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 
 interface SchoolCalendarSearchParams {

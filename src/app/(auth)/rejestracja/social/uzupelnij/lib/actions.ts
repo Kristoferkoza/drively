@@ -8,8 +8,8 @@ import type { FormState } from '@/types/formState';
 import { getSocialOnboardingTokenCookie } from './cookies';
 import { socialOnboardingSchema } from './schemas';
 import {
-    completeSocialOnboardingService,
     SocialOnboardingValidationError,
+    completeSocialOnboardingService,
 } from './service';
 
 export const completeSocialOnboarding = async (

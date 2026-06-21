@@ -129,8 +129,7 @@ export const reserveMyCourseLessonAction = async (
         isSuccess: (result) => Boolean(result.lesson),
         failure: ({ result }) => ({
             success: false,
-            message:
-                result.errorMessage ?? 'Nie udało się zarezerwować jazdy.',
+            message: result.errorMessage ?? 'Nie udało się zarezerwować jazdy.',
         }),
         revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
         success: () => ({

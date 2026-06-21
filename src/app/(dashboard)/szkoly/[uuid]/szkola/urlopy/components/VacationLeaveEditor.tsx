@@ -14,7 +14,6 @@ import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowRight, CalendarOff, Save } from 'lucide-react';
 
 import { DatePicker, type DateRangeValue } from '@/components/date-picker';
-
 import {
     AlertDialog,
     AlertDialogAction,
@@ -508,14 +507,15 @@ export const VacationLeaveEditor = ({
                                                                 confirmation
                                                                     .preview
                                                                     .conflictingLessonsCount
-                                                            }.
+                                                            }
+                                                            .
                                                         </p>
                                                         <p>
-                                                            Najpierw przełóż albo
-                                                            odwołaj te lekcje.
-                                                            Potem uruchom
-                                                            podgląd urlopu
-                                                            ponownie.
+                                                            Najpierw przełóż
+                                                            albo odwołaj te
+                                                            lekcje. Potem
+                                                            uruchom podgląd
+                                                            urlopu ponownie.
                                                         </p>
                                                     </div>
                                                 </div>

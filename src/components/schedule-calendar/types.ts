@@ -152,7 +152,5 @@ export interface ScheduleCalendarRenderOptions<
         mode: ScheduleCalendarEventMode,
     ) => ReactNode;
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
-    getEventDetails?: (
-        event: TEvent,
-    ) => readonly ScheduleCalendarEventDetail[];
+    getEventDetails?: (event: TEvent) => readonly ScheduleCalendarEventDetail[];
 }

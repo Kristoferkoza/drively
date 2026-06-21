@@ -102,7 +102,6 @@ The theory module now scopes dashboard counts, quick review, mistake review, cat
 
 - Driver Zone staff moderation now has a separate pending-submission queue at `/strefa-kierowcy/moderacja/oczekujace`. Staff can publish submitted materials/job offers or reject them with a normalized rejection reason and moderator note, while reported-content moderation remains at `/strefa-kierowcy/moderacja/zgloszenia`.
 
-
 ## Kalendarze szkoły i instruktorów
 
 The reusable visual calendar lives in `src/components/schedule-calendar`. It contains the generic day/week renderer, embedded date navigation, bottom legend rendering, timeline math, event styling, shared date helpers, visual event roles and typed extension points for feature-specific actions. The implementation uses English JSDoc because the component is expected to become a cross-product primitive and should be understandable without reading any school-domain code first. School and lesson pages now pass normalized calendar events into this global component instead of keeping timeline rendering inside the school feature folder.

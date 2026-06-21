@@ -7,8 +7,7 @@ import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
 
-const driverZoneToolSurfaceClassName =
-    'rounded-xl bg-muted/40 p-4 shadow-xs';
+const driverZoneToolSurfaceClassName = 'rounded-xl bg-muted/40 p-4 shadow-xs';
 
 const driverZoneToolOptionClassName =
     'rounded-xl bg-card p-3 shadow-xs transition-[background-color,box-shadow] hover:bg-muted/40 hover:shadow-sm';
@@ -17,10 +16,7 @@ export const DriverZoneToolSurface = ({
     className,
     ...props
 }: ComponentProps<'div'>) => (
-    <div
-        className={cn(driverZoneToolSurfaceClassName, className)}
-        {...props}
-    />
+    <div className={cn(driverZoneToolSurfaceClassName, className)} {...props} />
 );
 
 interface DriverZoneToolOptionProps {

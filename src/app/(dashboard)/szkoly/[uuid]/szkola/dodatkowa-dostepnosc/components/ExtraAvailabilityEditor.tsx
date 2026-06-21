@@ -536,8 +536,8 @@ export const ExtraAvailabilityEditor = ({
                                                                 )}
                                                             </p>
                                                             <p className="text-xs">
-                                                                {vacation.from} -{' '}
-                                                                {vacation.to}
+                                                                {vacation.from}{' '}
+                                                                - {vacation.to}
                                                                 {vacation.note
                                                                     ? ` · ${vacation.note}`
                                                                     : ''}
@@ -692,11 +692,13 @@ export const ExtraAvailabilityEditor = ({
                                                 h
                                             </p>
 
-                                            {confirmation.savedRanges.length > 0 ? (
+                                            {confirmation.savedRanges.length >
+                                            0 ? (
                                                 <div className="mt-3 space-y-2">
                                                     <p className="font-bold">
                                                         Do zapisu:{' '}
-                                                        {confirmation.savedRanges
+                                                        {confirmation
+                                                            .savedRanges
                                                             .length > 1
                                                             ? `${confirmation.savedRanges.length} osobne zakresy`
                                                             : '1 zakres'}
@@ -843,7 +845,9 @@ export const ExtraAvailabilityEditor = ({
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleConfirm}
-                            disabled={pending || !confirmation?.savedRanges.length}
+                            disabled={
+                                pending || !confirmation?.savedRanges.length
+                            }
                         >
                             {pending ? (
                                 <Spinner />
