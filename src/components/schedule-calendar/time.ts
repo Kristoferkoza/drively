@@ -26,6 +26,24 @@ export const parseScheduleTimeToMinutes = (value: string): number => {
     return hour * 60 + minute;
 };
 
+/** Formats a full-hour value as the `HH:mm` label used by empty slots. */
+export const formatScheduleCalendarHour = (hour: number): string =>
+    `${String(hour).padStart(2, '0')}:00`;
+
+/** Returns a top offset percentage for a full-hour row in the visible day. */
+export const getScheduleCalendarHourTop = (hour: number): number => {
+    const clampedHour = Math.max(
+        SCHEDULE_CALENDAR_DAY_START_HOUR,
+        Math.min(hour, SCHEDULE_CALENDAR_DAY_END_HOUR),
+    );
+
+    return (
+        ((clampedHour * 60 - SCHEDULE_CALENDAR_DAY_START_MINUTES) /
+            SCHEDULE_CALENDAR_DAY_MINUTES) *
+        100
+    );
+};
+
 /** Returns event top offset as a percentage of the visible day. */
 export const getScheduleCalendarEventTop = (
     event: ScheduleCalendarEvent,
@@ -60,7 +78,7 @@ export const getScheduleCalendarEventHeight = (
     return (durationMinutes / SCHEDULE_CALENDAR_DAY_MINUTES) * 100;
 };
 
-/** Returns the fixed body height used by the desktop timeline. */
+/** Returns the fixed body height used by the schedule timeline. */
 export const getScheduleCalendarBodyHeight = (): number =>
     (SCHEDULE_CALENDAR_DAY_END_HOUR - SCHEDULE_CALENDAR_DAY_START_HOUR) *
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;

@@ -10,7 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 import { BookableSlotsManager } from '../../_calendar/components/BookableSlotsManager';
-import { createBookableSlotActionRenderer } from '../../_calendar/components/BookableSlotCalendarActions';
+import { createBookableSlotCalendarRenderers } from '../../_calendar/components/BookableSlotCalendarActions';
 import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -102,10 +102,13 @@ export default async function LessonCalendarPage({
     const canManageBookableSlots =
         access.permissions.canManageAvailability ||
         access.permissions.canTeachLessons;
-    const renderEventActions = createBookableSlotActionRenderer({
-        schoolUuid: uuid,
-        canManageBookableSlots,
-    });
+    const { renderEventActions, renderEmptySlotAction } =
+        createBookableSlotCalendarRenderers({
+            schoolUuid: uuid,
+            canManageBookableSlots,
+            selectedInstructorUuid,
+            instructors: calendar.instructors,
+        });
 
     return (
         <div className="space-y-4">
@@ -155,6 +158,7 @@ export default async function LessonCalendarPage({
                 emptyTitle="Brak wpisów tego dnia"
                 emptyDescription="Wybrany instruktor nie ma jeszcze lekcji, slotów ani wyjątków dostępności w tym dniu."
                 renderEventActions={renderEventActions}
+                renderEmptySlotAction={renderEmptySlotAction}
             />
         </div>
     );

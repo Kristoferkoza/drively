@@ -21,8 +21,8 @@ interface ScheduleCalendarDesktopWeekViewProps<
  * Desktop and tablet week view for schedule-style calendars.
  *
  * The grid is horizontally scrollable and keeps the hour rail aligned with all
- * date columns. It intentionally starts at `md` width; mobile devices use the
- * dedicated day view instead.
+ * date columns. Mobile devices use the same spatial timeline idea, but with a
+ * single selected day column instead of the whole week.
  */
 export const ScheduleCalendarDesktopWeekView = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -31,6 +31,7 @@ export const ScheduleCalendarDesktopWeekView = <
     groupedEvents,
     selectedDate,
     renderEventActions,
+    renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarDesktopWeekViewProps<TEvent>) => (
     <Card className="hidden overflow-hidden md:block">
@@ -46,6 +47,7 @@ export const ScheduleCalendarDesktopWeekView = <
                         )}
                         selectedDate={selectedDate}
                         renderEventActions={renderEventActions}
+                        renderEmptySlotAction={renderEmptySlotAction}
                         getEventDetails={getEventDetails}
                     />
                 ))}

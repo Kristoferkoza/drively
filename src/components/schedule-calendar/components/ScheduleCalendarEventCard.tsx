@@ -49,6 +49,9 @@ export const ScheduleCalendarEventCard = <
                   height: `${getScheduleCalendarEventHeight(event)}%`,
               }
             : undefined;
+    const isAvailabilityBackground =
+        event.type === 'school_availability' ||
+        event.type === 'instructor_availability';
 
     return (
         <ScheduleCalendarEventDisclosure
@@ -59,7 +62,10 @@ export const ScheduleCalendarEventCard = <
                 'overflow-hidden rounded-xl border p-2 shadow-xs',
                 getScheduleCalendarEventClassName(event),
                 mode === 'absolute'
-                    ? 'absolute right-1 left-1 min-h-10 hover:shadow-md'
+                    ? cn(
+                          'absolute right-1 left-1 min-h-10 hover:shadow-md',
+                          isAvailabilityBackground ? 'z-10' : 'z-20',
+                      )
                     : 'block w-full min-h-0 hover:shadow-md',
             )}
             style={style}

@@ -1,9 +1,14 @@
 import type {
+    ScheduleCalendarEmptySlot,
     ScheduleCalendarEventMode,
     ScheduleCalendarRenderOptions,
 } from '@/components/schedule-calendar';
 
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+import type {
+    SchoolCalendarEvent,
+    SchoolCalendarInstructor,
+} from '../../lib/calendar-schemas';
+import { BookableSlotEmptyCellAction } from './BookableSlotEmptyCellAction';
 import { HideBookableSlotButton } from './HideBookableSlotButton';
 
 interface BookableSlotCalendarActionsProps {
@@ -42,12 +47,58 @@ export const BookableSlotCalendarActions = ({
     );
 };
 
+interface CreateBookableSlotRenderersInput {
+    schoolUuid: string;
+    canManageBookableSlots: boolean;
+    selectedInstructorUuid?: string;
+    instructors: SchoolCalendarInstructor[];
+}
+
 /**
- * Creates a typed action renderer for the shared schedule calendar.
+ * Creates typed renderers for the shared schedule calendar.
  *
  * Keeping this small factory in the school feature folder prevents the global
- * component from importing application-specific server actions.
+ * component from importing application-specific server actions or instructor
+ * selection rules.
  */
+export const createBookableSlotCalendarRenderers = ({
+    schoolUuid,
+    canManageBookableSlots,
+    selectedInstructorUuid,
+    instructors,
+}: CreateBookableSlotRenderersInput): Pick<
+    ScheduleCalendarRenderOptions<SchoolCalendarEvent>,
+    'renderEventActions' | 'renderEmptySlotAction'
+> => {
+    const renderEventActions = (
+        event: SchoolCalendarEvent,
+        mode: ScheduleCalendarEventMode,
+    ) => (
+        <BookableSlotCalendarActions
+            schoolUuid={schoolUuid}
+            event={event}
+            mode={mode}
+            canManageBookableSlots={canManageBookableSlots}
+        />
+    );
+
+    const renderEmptySlotAction = (slot: ScheduleCalendarEmptySlot) => {
+        if (!canManageBookableSlots) return null;
+
+        return (
+            <BookableSlotEmptyCellAction
+                schoolUuid={schoolUuid}
+                slot={slot}
+                selectedInstructorUuid={selectedInstructorUuid}
+                instructors={instructors}
+            />
+        );
+    };
+
+    return { renderEventActions, renderEmptySlotAction };
+};
+
+/** Backward-compatible alias for older call sites kept during calendar rollout. */
 export const createBookableSlotActionRenderer = ({
     schoolUuid,
     canManageBookableSlots,

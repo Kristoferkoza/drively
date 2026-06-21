@@ -8,23 +8,27 @@ import { getScheduleCalendarBodyHeight } from '../time';
 interface ScheduleCalendarTimelineProps {
     children: ReactNode;
     columnsClassName: string;
+    minWidthClassName?: string;
+    hourRailClassName?: string;
 }
 
 /**
- * Shared desktop timeline scaffold.
+ * Shared timeline scaffold for both mobile and desktop schedule views.
  *
  * The first column contains hour labels and each child is expected to render one
- * date column. Keeping this component small makes it possible to reuse the same
- * grid for school, instructor and future resource calendars.
+ * date column. Mobile pages pass a single day column with no large minimum
+ * width, while desktop pages pass seven day columns and keep horizontal scroll.
  */
 export const ScheduleCalendarTimeline = ({
     children,
     columnsClassName,
+    minWidthClassName = 'min-w-[960px]',
+    hourRailClassName,
 }: ScheduleCalendarTimelineProps) => (
     <div className="overflow-x-auto">
-        <div className={cn('min-w-[960px]', columnsClassName)}>
-            <div className="border-r border-gray-100">
-                <div className="bg-card sticky top-0 z-10 h-[57px] border-b border-gray-100" />
+        <div className={cn(minWidthClassName, columnsClassName)}>
+            <div className={cn('border-r border-gray-100', hourRailClassName)}>
+                <div className="bg-card sticky top-0 z-20 h-[57px] border-b border-gray-100" />
                 <div style={{ height: `${getScheduleCalendarBodyHeight()}px` }}>
                     {scheduleCalendarHours.slice(0, -1).map((hour) => (
                         <div

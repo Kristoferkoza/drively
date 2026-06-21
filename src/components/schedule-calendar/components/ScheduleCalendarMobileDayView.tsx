@@ -1,64 +1,76 @@
 import { CalendarX2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 import { formatScheduleCalendarDayLabel } from '../date';
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarRenderOptions,
 } from '../types';
-import { getScheduleCalendarEventKey } from '../utils';
-import { ScheduleCalendarEventCard } from './ScheduleCalendarEventCard';
+import { ScheduleCalendarDayColumn } from './ScheduleCalendarDayColumn';
+import { ScheduleCalendarTimeline } from './ScheduleCalendarTimeline';
 
 interface ScheduleCalendarMobileDayViewProps<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 > extends ScheduleCalendarRenderOptions<TEvent> {
     selectedDay: Date;
+    selectedDate: string;
     events: readonly TEvent[];
     emptyTitle?: string;
     emptyDescription?: string;
 }
 
 /**
- * Mobile-first day view for the schedule calendar.
+ * Mobile day timeline for the schedule calendar.
  *
- * Small screens do not have enough space for a precise week grid, so the same
- * events are rendered as readable cards for a single selected day.
+ * Earlier versions rendered the selected day as a plain list, but that removed
+ * the main benefit of a calendar: users could not visually compare where a block
+ * starts, ends and how long it lasts. The mobile view now keeps the hour rail and
+ * a single day column so event height still communicates duration on narrow
+ * screens.
  */
 export const ScheduleCalendarMobileDayView = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({
     selectedDay,
+    selectedDate,
     events,
     emptyTitle = 'Brak zdarzeń tego dnia',
     emptyDescription = 'Nie ma jeszcze wpisów w wybranym dniu.',
     renderEventActions,
+    renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarMobileDayViewProps<TEvent>) => (
-    <Card className="md:hidden">
-        <CardHeader>
-            <CardTitle>{formatScheduleCalendarDayLabel(selectedDay)}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-            {events.length > 0 ? (
-                events.map((event) => (
-                    <ScheduleCalendarEventCard
-                        key={getScheduleCalendarEventKey(event)}
-                        event={event}
-                        mode="list"
-                        details={getEventDetails?.(event)}
-                        actions={renderEventActions?.(event, 'list')}
-                    />
-                ))
-            ) : (
-                <EmptyState
-                    variant="compact"
-                    icon={CalendarX2}
-                    title={emptyTitle}
-                    description={emptyDescription}
+    <Card className="overflow-hidden md:hidden">
+        <CardContent className="p-0">
+            <ScheduleCalendarTimeline
+                columnsClassName="grid grid-cols-[56px_minmax(0,1fr)]"
+                minWidthClassName="min-w-0"
+                hourRailClassName="text-[11px]"
+            >
+                <ScheduleCalendarDayColumn
+                    day={selectedDay}
+                    events={events}
+                    selectedDate={selectedDate}
+                    renderEventActions={renderEventActions}
+                    renderEmptySlotAction={renderEmptySlotAction}
+                    getEventDetails={getEventDetails}
                 />
-            )}
+            </ScheduleCalendarTimeline>
+            {events.length === 0 ? (
+                <div className="border-t p-4">
+                    <EmptyState
+                        variant="compact"
+                        icon={CalendarX2}
+                        title={emptyTitle}
+                        description={emptyDescription}
+                    />
+                </div>
+            ) : null}
+            <p className="sr-only">
+                {formatScheduleCalendarDayLabel(selectedDay)}
+            </p>
         </CardContent>
     </Card>
 );

@@ -66,11 +66,26 @@ export interface ScheduleCalendarEvent {
 /**
  * Rendering mode used by event cards.
  *
- * `absolute` is used inside the desktop timeline where event position and height
- * are calculated from time. `list` is used for mobile day views where the main
- * concern is readability rather than spatial placement.
+ * `absolute` is used inside the timeline where event position and height are
+ * calculated from time. `list` is kept for integrations that still want a plain
+ * stacked event list instead of a spatial day grid.
  */
 export type ScheduleCalendarEventMode = 'absolute' | 'list';
+
+/**
+ * Empty one-hour segment rendered behind events in the visual schedule grid.
+ *
+ * Feature modules can use this contract to attach domain-specific create
+ * actions to the empty background of the calendar. The global component only
+ * knows about the date and time range; it does not decide whether the action
+ * creates a lesson, bookable slot, room booking or future school event.
+ */
+export interface ScheduleCalendarEmptySlot {
+    date: string;
+    day: Date;
+    startTime: string;
+    endTime: string;
+}
 
 /**
  * Small event detail displayed under a schedule card.
@@ -94,9 +109,10 @@ export interface ScheduleCalendarLegendItem {
 /**
  * Optional extension points for domain actions and metadata.
  *
- * Actions are rendered inside an event card. This keeps the generic card reusable
- * while allowing pages such as instructor calendars to inject actions like
- * hiding a bookable lesson slot.
+ * Actions are rendered inside an event drawer, while empty-slot actions are
+ * rendered behind the hour grid and usually expose a compact plus button. This
+ * keeps the generic calendar reusable while allowing feature pages to inject
+ * domain workflows such as creating bookable lesson slots.
  */
 export interface ScheduleCalendarRenderOptions<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -105,6 +121,7 @@ export interface ScheduleCalendarRenderOptions<
         event: TEvent,
         mode: ScheduleCalendarEventMode,
     ) => ReactNode;
+    renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
     getEventDetails?: (
         event: TEvent,
     ) => readonly ScheduleCalendarEventDetail[];

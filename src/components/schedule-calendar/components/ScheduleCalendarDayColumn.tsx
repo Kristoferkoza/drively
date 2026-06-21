@@ -11,6 +11,7 @@ import type {
     ScheduleCalendarRenderOptions,
 } from '../types';
 import { getScheduleCalendarEventKey } from '../utils';
+import { ScheduleCalendarEmptySlotLayer } from './ScheduleCalendarEmptySlotLayer';
 import { ScheduleCalendarEventCard } from './ScheduleCalendarEventCard';
 
 interface ScheduleCalendarDayColumnProps<
@@ -22,10 +23,12 @@ interface ScheduleCalendarDayColumnProps<
 }
 
 /**
- * Renders one day column in the desktop week grid.
+ * Renders one day column in a schedule timeline.
  *
  * Events are placed absolutely inside the column, so the parent grid can remain
- * simple while each card still reflects its real start time and duration.
+ * simple while each card still reflects its real start time and duration. Empty
+ * hour cells expose a hover-only action layer that feature modules can use to
+ * open creation dialogs without polluting the generic calendar with domain code.
  */
 export const ScheduleCalendarDayColumn = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -34,6 +37,7 @@ export const ScheduleCalendarDayColumn = <
     events,
     selectedDate,
     renderEventActions,
+    renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarDayColumnProps<TEvent>) => {
     const dayParam = formatScheduleCalendarDateParam(day);
@@ -43,7 +47,7 @@ export const ScheduleCalendarDayColumn = <
         <div className="min-w-0 border-l border-gray-100 first:border-l-0">
             <div
                 className={cn(
-                    'bg-card sticky top-0 z-10 border-b border-gray-100 px-3 py-2',
+                    'bg-card sticky top-0 z-20 border-b border-gray-100 px-3 py-2',
                     isSelected && 'text-primary',
                 )}
             >
@@ -58,7 +62,7 @@ export const ScheduleCalendarDayColumn = <
                 className="relative"
                 style={{ height: `${getScheduleCalendarBodyHeight()}px` }}
             >
-                <div className="pointer-events-none absolute inset-0">
+                <div className="pointer-events-none absolute inset-0 z-0">
                     {scheduleCalendarHours.slice(0, -1).map((hour) => (
                         <div
                             key={hour}
@@ -67,13 +71,18 @@ export const ScheduleCalendarDayColumn = <
                     ))}
                 </div>
 
+                <ScheduleCalendarEmptySlotLayer
+                    day={day}
+                    renderEmptySlotAction={renderEmptySlotAction}
+                />
+
                 {events.map((event) => (
                     <ScheduleCalendarEventCard
                         key={getScheduleCalendarEventKey(event)}
                         event={event}
                         mode="absolute"
                         details={getEventDetails?.(event)}
-                        actions={renderEventActions?.(event, 'list')}
+                        actions={renderEventActions?.(event, 'absolute')}
                     />
                 ))}
             </div>

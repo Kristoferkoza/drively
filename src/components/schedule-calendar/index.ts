@@ -1,5 +1,6 @@
 export { ScheduleCalendar } from './ScheduleCalendar';
 export { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
+export { ScheduleCalendarEmptySlotTrigger } from './components/ScheduleCalendarEmptySlotLayer';
 export {
     addScheduleCalendarDays,
     formatScheduleCalendarDateParam,
@@ -11,12 +12,15 @@ export {
     parseScheduleCalendarDate,
 } from './date';
 export {
+    formatScheduleCalendarHour,
     getScheduleCalendarBodyHeight,
     getScheduleCalendarEventHeight,
     getScheduleCalendarEventTop,
+    getScheduleCalendarHourTop,
     parseScheduleTimeToMinutes,
 } from './time';
 export type {
+    ScheduleCalendarEmptySlot,
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventMode,

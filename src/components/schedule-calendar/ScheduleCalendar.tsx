@@ -30,8 +30,8 @@ interface ScheduleCalendarProps<
 /**
  * Reusable responsive schedule calendar.
  *
- * The component renders shared date navigation, a mobile day list and a desktop
- * week timeline from the same normalized event array. It is intentionally
+ * The component renders shared date navigation, a mobile day timeline and a
+ * desktop week timeline from the same normalized event array. It is
  * domain-agnostic: school, lesson, instructor or future vehicle calendars can
  * reuse it by passing events that follow the `ScheduleCalendarEvent` contract
  * and optional render hooks for feature-specific actions.
@@ -48,6 +48,7 @@ export const ScheduleCalendar = <
     dateParamName,
     navigationStepDays,
     renderEventActions,
+    renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarProps<TEvent>) => {
     const groupedEvents = groupScheduleCalendarEventsByDate(events);
@@ -68,10 +69,12 @@ export const ScheduleCalendar = <
             />
             <ScheduleCalendarMobileDayView
                 selectedDay={selectedDay}
+                selectedDate={selectedDate}
                 events={selectedDayEvents}
                 emptyTitle={emptyTitle}
                 emptyDescription={emptyDescription}
                 renderEventActions={renderEventActions}
+                renderEmptySlotAction={renderEmptySlotAction}
                 getEventDetails={getEventDetails}
             />
             <ScheduleCalendarDesktopWeekView
@@ -79,6 +82,7 @@ export const ScheduleCalendar = <
                 groupedEvents={groupedEvents}
                 selectedDate={selectedDate}
                 renderEventActions={renderEventActions}
+                renderEmptySlotAction={renderEmptySlotAction}
                 getEventDetails={getEventDetails}
             />
         </div>
