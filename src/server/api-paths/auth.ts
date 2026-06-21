@@ -3,8 +3,11 @@ import { path } from '@/server/path';
 export const authApiPaths = {
     token: path('/api/v1/auth/token/'),
     tokenRefresh: path('/api/v1/auth/token/refresh/'),
-    googleLogin: path('/api/v1/auth/google/login'),
-    facebookLogin: path('/api/v1/auth/facebook/login'),
+    googleLogin: path('/api/v1/auth/oauth/google/login/'),
+    facebookLogin: path('/api/v1/auth/oauth/facebook/login/'),
+    socialSession: path('/api/v1/auth/oauth/session/'),
+    socialOnboardingPreview: path('/api/v1/auth/oauth/onboarding/preview/'),
+    socialOnboardingComplete: path('/api/v1/auth/oauth/onboarding/complete/'),
     logout: path('/api/v1/auth/logout/'),
     register: path('/api/v1/auth/register/'),
     me: path('/api/v1/auth/me/'),

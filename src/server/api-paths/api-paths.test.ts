@@ -88,6 +88,18 @@ describe('api path builders', () => {
     it('formats auth paths', () => {
         assert.equal(authApiPaths.me.format(), '/api/v1/auth/me/');
         assert.equal(
+            authApiPaths.googleLogin.format(),
+            '/api/v1/auth/oauth/google/login/',
+        );
+        assert.equal(
+            authApiPaths.facebookLogin.format(),
+            '/api/v1/auth/oauth/facebook/login/',
+        );
+        assert.equal(
+            authApiPaths.socialOnboardingComplete.format(),
+            '/api/v1/auth/oauth/onboarding/complete/',
+        );
+        assert.equal(
             authApiPaths.notificationRead.format({
                 notificationUuid: 'notification-uuid',
             }),

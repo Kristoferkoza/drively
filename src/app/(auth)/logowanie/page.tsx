@@ -1,13 +1,48 @@
 import Link from 'next/link';
 
+import { ErrorBox } from '@/components/ErrorBox';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
 
-// import { FacebookButton } from './components/FacebookButton';
-// import { GoogleButton } from './components/GoogleButton';
+import { FacebookButton } from './components/FacebookButton';
+import { GoogleButton } from './components/GoogleButton';
 import { LoginForm } from './components/LoginForm';
 
-export default function LoginPage() {
+const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
+    [
+        'email_exists',
+        'Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem.',
+    ],
+    ['inactive_account', 'To konto jest nieaktywne.'],
+    ['invalid_provider', 'Wybrany dostawca logowania nie jest obsługiwany.'],
+    ['invalid_session', 'Sesja logowania wygasła. Spróbuj ponownie.'],
+    ['invalid_state', 'Sesja logowania wygasła. Spróbuj ponownie.'],
+    ['missing_code', 'Dostawca nie zwrócił kodu autoryzacyjnego.'],
+    [
+        'missing_email',
+        'Dostawca nie przekazał adresu e-mail. Udostępnij e-mail i spróbuj ponownie.',
+    ],
+    ['provider_cancelled', 'Logowanie zostało przerwane u dostawcy.'],
+    ['provider_error', 'Nie udało się potwierdzić logowania u dostawcy.'],
+    [
+        'provider_not_configured',
+        'Logowanie społecznościowe nie jest jeszcze skonfigurowane.',
+    ],
+]);
+
+type LoginPageProps = {
+    searchParams: Promise<{ socialAuthError?: string }>;
+};
+
+const getSocialAuthErrorMessage = (code?: string): string | null => {
+    if (!code) return null;
+    return SOCIAL_AUTH_ERROR_MESSAGES.get(code) ?? 'Nie udało się zalogować.';
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+    const { socialAuthError } = await searchParams;
+    const socialAuthErrorMessage = getSocialAuthErrorMessage(socialAuthError);
+
     return (
         <div className="flex flex-col justify-center space-y-8 p-6 sm:p-10">
             <div className="flex justify-center">
@@ -23,14 +58,18 @@ export default function LoginPage() {
                     </p>
                 </div>
 
+                {socialAuthErrorMessage && (
+                    <ErrorBox>{socialAuthErrorMessage}</ErrorBox>
+                )}
+
                 <LoginForm />
 
                 <SeparatorWithText text="lub" />
 
-                {/* <div className="space-y-3">
+                <div className="space-y-3">
                     <GoogleButton />
                     <FacebookButton />
-                </div> */}
+                </div>
 
                 <p className="text-muted-foreground text-center text-sm">
                     Nie masz jeszcze konta?{' '}

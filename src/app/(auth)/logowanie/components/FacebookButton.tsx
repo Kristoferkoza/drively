@@ -4,11 +4,11 @@ import { authApiPaths } from '@/server/api-paths/auth';
 
 import { FacebookIcon } from './FacebookIcon';
 
-const PUBLIC_API_URL = getPublicApiUrl();
-const FACEBOOK_LOGIN_URL = new URL(
-    authApiPaths.facebookLogin.format(),
-    PUBLIC_API_URL,
-).toString();
+const getFacebookLoginUrl = () =>
+    new URL(
+        authApiPaths.facebookLogin.format(),
+        getPublicApiUrl(),
+    ).toString();
 
 const baseStyles = `
     relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5
@@ -36,7 +36,7 @@ const focusStyles = `
 
 export const FacebookButton = () => (
     <a
-        href={FACEBOOK_LOGIN_URL}
+        href={getFacebookLoginUrl()}
         className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
     >
         <FacebookIcon className="size-5 shrink-0" aria-hidden="true" />

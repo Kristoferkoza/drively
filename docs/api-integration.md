@@ -77,7 +77,7 @@ drively_access
 drively_refresh
 ```
 
-Token handling is centralized in `src/server/auth/` and shared cookie constants live in `src/lib/auth/cookies.ts`. Login writes both cookies, refresh updates the access token, and logout clears them.
+Token handling is centralized in `src/server/auth/` and shared cookie constants live in `src/lib/auth/cookies.ts`. Regular login, social login callback exchange and social onboarding completion all write both cookies, refresh updates the access token, and logout clears them. Social OAuth route handlers never expose backend JWTs to browser JavaScript; they exchange short-lived one-time social tokens server-side and then set the same HTTP-only cookies as the standard login flow. Social onboarding stores its one-time token in an HTTP-only, path-scoped cookie before rendering the completion form, so the token is removed from the visible URL.
 
 Protected dashboard routes are also guarded by `src/middleware.ts`. If a request reaches a dashboard page or authenticated frontend API route with only `drively_refresh`, middleware refreshes the access token before the server component tree reads cookies, writes the updated cookies to the response, and forwards the refreshed access token to the current request. This prevents users from being redirected to `/logowanie` when the 15-minute access token expires but the 7-day refresh token is still valid.
 
@@ -91,7 +91,7 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 const url = schoolsApiPaths.membershipLessons.format({ schoolUuid });
 ```
 
-Add new repeated endpoints to the closest domain file instead of composing `/api/v1/...` strings inside route-level `lib/api.ts` or `lib/actions.ts`. The current domain builders cover auth, dashboard, licensing, my courses, schools and theory endpoints. One-off backend contracts can stay local only when introducing a new domain builder would add more indirection than value.
+Add new repeated endpoints to the closest domain file instead of composing `/api/v1/...` strings inside route-level `lib/api.ts` or `lib/actions.ts`. Social OAuth endpoints live in `src/server/api-paths/auth.ts` next to regular token and profile endpoints. The current domain builders cover auth, dashboard, licensing, my courses, schools and theory endpoints. One-off backend contracts can stay local only when introducing a new domain builder would add more indirection than value.
 
 ## Request validation
 

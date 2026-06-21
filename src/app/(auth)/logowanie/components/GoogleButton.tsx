@@ -4,11 +4,11 @@ import { authApiPaths } from '@/server/api-paths/auth';
 
 import { GoogleIcon } from './GoogleIcon';
 
-const PUBLIC_API_URL = getPublicApiUrl();
-const GOOGLE_LOGIN_URL = new URL(
-    authApiPaths.googleLogin.format(),
-    PUBLIC_API_URL,
-).toString();
+const getGoogleLoginUrl = () =>
+    new URL(
+        authApiPaths.googleLogin.format(),
+        getPublicApiUrl(),
+    ).toString();
 
 const baseStyles = `
     relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5
@@ -36,7 +36,7 @@ const focusStyles = `
 
 export const GoogleButton = () => (
     <a
-        href={GOOGLE_LOGIN_URL}
+        href={getGoogleLoginUrl()}
         className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
     >
         <GoogleIcon className="size-5 shrink-0" aria-hidden="true" />

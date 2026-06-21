@@ -12,7 +12,10 @@ The authenticated dashboard session is backed by HTTP-only cookies and the backe
 
 ```text
 /logowanie                         Login form
+/logowanie/social/callback         One-time token exchange after backend OAuth callback
 /rejestracja                       Registration wizard
+/rejestracja/social/uzupelnij/start One-time onboarding-token cookie bootstrap
+/rejestracja/social/uzupelnij      Extra social-registration onboarding form
 /sprawdz-email                     Email-verification request and resend screen
 /potwierdz-email/[uid]/[token]     Email-verification confirmation
 /zapomnialem-hasla                 Password-reset request
@@ -90,6 +93,64 @@ If the backend returns an `email_not_verified` code, the service redirects to:
 ```
 
 Other invalid credential responses return the standard invalid-data form message.
+
+## Social login and social registration
+
+The login page renders provider buttons from:
+
+```text
+src/app/(auth)/logowanie/components/GoogleButton.tsx
+src/app/(auth)/logowanie/components/FacebookButton.tsx
+```
+
+The buttons link to public backend OAuth start endpoints through `PUBLIC_API_URL`:
+
+```text
+GET /api/v1/auth/oauth/google/login/
+GET /api/v1/auth/oauth/facebook/login/
+```
+
+The backend owns the provider redirect, signed state cookie, authorization-code exchange and provider profile validation. The frontend never receives provider access tokens or provider secrets. After the provider callback the backend redirects to one of two frontend routes:
+
+```text
+/logowanie/social/callback?token={oneTimeLoginToken}
+/rejestracja/social/uzupelnij/start?token={oneTimeOnboardingToken}
+```
+
+Existing linked accounts use `src/app/(auth)/logowanie/social/callback/route.ts`. The route handler posts the one-time token to:
+
+```text
+POST /api/v1/auth/oauth/session/
+```
+
+On success it stores Drively `access` and `refresh` JWTs in HTTP-only cookies and redirects to `/strona-glowna`. The one-time token is not stored client-side and is removed from the visible URL by the redirect. Invalid or expired tokens redirect back to `/logowanie?socialAuthError=invalid_session`.
+
+New social accounts first hit `src/app/(auth)/rejestracja/social/uzupelnij/start/route.ts`, which stores the one-time onboarding token in an HTTP-only cookie and redirects to a clean `/rejestracja/social/uzupelnij` URL. They must then complete the additional onboarding form before they can enter the dashboard. The form is implemented by:
+
+```text
+src/app/(auth)/rejestracja/social/uzupelnij/start/route.ts
+src/app/(auth)/rejestracja/social/uzupelnij/page.tsx
+src/app/(auth)/rejestracja/social/uzupelnij/components/SocialOnboardingForm.tsx
+src/app/(auth)/rejestracja/social/uzupelnij/lib/api.ts
+src/app/(auth)/rejestracja/social/uzupelnij/lib/actions.ts
+src/app/(auth)/rejestracja/social/uzupelnij/lib/cookies.ts
+src/app/(auth)/rejestracja/social/uzupelnij/lib/service.ts
+src/app/(auth)/rejestracja/social/uzupelnij/lib/schemas.ts
+```
+
+The page previews locked provider-supplied fields through:
+
+```text
+POST /api/v1/auth/oauth/onboarding/preview/
+```
+
+`email` is always shown as a disabled field because the backend treats the provider e-mail as authoritative. `firstName` and `lastName` are also disabled when the provider supplied them. The user must provide the missing Drively onboarding data: `birthDate`, `phone`, `confirmData`, `acceptTerms` and `acceptPrivacy`. Submitting the form calls:
+
+```text
+POST /api/v1/auth/oauth/onboarding/complete/
+```
+
+A successful response creates a fully onboarded, e-mail-verified Drively user with an unusable local password, links the social provider account, stores Drively JWTs in HTTP-only cookies and redirects to `/strona-glowna`. There is no frontend path that lets a social-registration user access the platform before this completion step succeeds.
 
 ## Registration
 
@@ -237,14 +298,7 @@ The backend receives the refresh token in the request body and the access token 
 
 ## Social login buttons
 
-The login page contains Google and Facebook buttons with dedicated icon/button components:
-
-```text
-src/app/(auth)/logowanie/components/GoogleButton.tsx
-src/app/(auth)/logowanie/components/FacebookButton.tsx
-```
-
-These buttons are the only auth UI exceptions allowed to follow provider-specific visual requirements, including font-weight requirements.
+Google and Facebook buttons are the only auth UI exceptions allowed to follow provider-specific visual requirements, including font-weight requirements. Keep them pointed at `authApiPaths.googleLogin` and `authApiPaths.facebookLogin` so backend path changes stay centralized.
 
 ## Maintenance rules
 
