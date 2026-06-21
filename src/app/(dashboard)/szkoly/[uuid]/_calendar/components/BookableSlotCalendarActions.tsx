@@ -101,28 +101,3 @@ export const createBookableSlotCalendarRenderers = ({
 
     return { renderEventActions, renderEmptySlotAction };
 };
-
-/** Backward-compatible alias for older call sites kept during calendar rollout. */
-export const createBookableSlotActionRenderer = ({
-    schoolUuid,
-    canManageBookableSlots,
-}: {
-    schoolUuid: string;
-    canManageBookableSlots: boolean;
-}): NonNullable<
-    ScheduleCalendarRenderOptions<SchoolCalendarEvent>['renderEventActions']
-> => {
-    const renderBookableSlotActions = (
-        event: SchoolCalendarEvent,
-        mode: ScheduleCalendarEventMode,
-    ) => (
-        <BookableSlotCalendarActions
-            schoolUuid={schoolUuid}
-            event={event}
-            mode={mode}
-            canManageBookableSlots={canManageBookableSlots}
-        />
-    );
-
-    return renderBookableSlotActions;
-};

@@ -64,16 +64,14 @@ interface BookableSlotsFormProps {
     instructors: SchoolCalendarInstructor[];
     defaultStartTime?: string;
     defaultEndTime?: string;
-    submitLabel?: string;
-    layout?: 'card' | 'dialog';
 }
 
 /**
  * Shared form for creating instructor bookable lesson slots.
  *
- * The same workflow is available from the management card and from empty cells
- * in the visual calendar. Keeping the state and server action in one component
- * prevents the two entry points from drifting apart as slot validation evolves.
+ * The form is now used only inside the empty-cell creation dialog. Keeping
+ * the state and server action in one component prevents slot validation and
+ * success handling from drifting across future calendar entry points.
  */
 export const BookableSlotsForm = ({
     schoolUuid,
@@ -82,8 +80,6 @@ export const BookableSlotsForm = ({
     instructors,
     defaultStartTime = '08:00',
     defaultEndTime = '10:00',
-    submitLabel = 'Dodaj sloty',
-    layout = 'card',
     onSuccess,
 }: BookableSlotsFormProps) => {
     const defaultInstructorUuid =
@@ -120,14 +116,7 @@ export const BookableSlotsForm = ({
     );
 
     return (
-        <form
-            action={formAction}
-            className={
-                layout === 'dialog'
-                    ? 'grid gap-4'
-                    : 'grid gap-4 lg:grid-cols-2 xl:grid-cols-6 xl:items-end'
-            }
-        >
+        <form action={formAction} className="grid gap-4">
             <input type="hidden" name="schoolUuid" value={schoolUuid} />
             <input type="hidden" name="instructorUuid" value={instructorUuid} />
             <input type="hidden" name="date" value={date} />
@@ -138,9 +127,9 @@ export const BookableSlotsForm = ({
             />
 
             <div className="grid gap-2">
-                <Label htmlFor={`bookable-slot-date-${layout}`}>Dzień</Label>
+                <Label htmlFor="bookable-slot-date">Dzień</Label>
                 <DatePicker
-                    id={`bookable-slot-date-${layout}`}
+                    id="bookable-slot-date"
                     value={date}
                     onValueChange={setDate}
                     placeholder="Wybierz dzień"
@@ -159,9 +148,9 @@ export const BookableSlotsForm = ({
             />
 
             <div className="grid gap-2">
-                <Label htmlFor={`bookable-slot-start-${layout}`}>Od</Label>
+                <Label htmlFor="bookable-slot-start">Od</Label>
                 <Input
-                    id={`bookable-slot-start-${layout}`}
+                    id="bookable-slot-start"
                     name="startTime"
                     type="time"
                     value={startTime}
@@ -171,9 +160,9 @@ export const BookableSlotsForm = ({
             </div>
 
             <div className="grid gap-2">
-                <Label htmlFor={`bookable-slot-end-${layout}`}>Do</Label>
+                <Label htmlFor="bookable-slot-end">Do</Label>
                 <Input
-                    id={`bookable-slot-end-${layout}`}
+                    id="bookable-slot-end"
                     name="endTime"
                     type="time"
                     value={endTime}
@@ -191,23 +180,23 @@ export const BookableSlotsForm = ({
             />
 
             <div className="grid gap-2">
-                <Label htmlFor={`bookable-slot-note-${layout}`}>Notatka</Label>
+                <Label htmlFor="bookable-slot-note">Notatka</Label>
                 <Input
-                    id={`bookable-slot-note-${layout}`}
+                    id="bookable-slot-note"
                     name="note"
                     placeholder="np. poranny blok"
                 />
             </div>
 
-            <div className="space-y-2 xl:col-span-2">
+            <div className="space-y-2">
                 <p className="text-muted-foreground text-sm">{slotSummary}</p>
                 <Button
                     type="submit"
                     disabled={pending || !instructorUuid}
-                    className="w-full xl:w-auto"
+                    className="w-full sm:w-auto"
                 >
                     <PlusCircle className="size-4" aria-hidden="true" />
-                    {submitLabel}
+                    Dodaj slot
                 </Button>
             </div>
         </form>

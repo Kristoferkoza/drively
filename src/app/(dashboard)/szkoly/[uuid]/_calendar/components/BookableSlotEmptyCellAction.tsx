@@ -112,8 +112,6 @@ export const BookableSlotEmptyCellAction = ({
                                 instructors={instructors}
                                 defaultStartTime={slot.startTime}
                                 defaultEndTime={slot.endTime}
-                                submitLabel="Dodaj slot"
-                                layout="dialog"
                                 onSuccess={closeDialogOnSuccess}
                             />
                         </TabsContent>

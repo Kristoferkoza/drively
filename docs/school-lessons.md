@@ -112,7 +112,7 @@ Lessons returned by the API expose `sourceType`, optional `courseEnrollmentUuid`
 
 ## Student course booking
 
-The reusable visual calendar lives in `src/components/schedule-calendar`. It contains the generic day/week renderer, timeline math, event styling, legend rendering, shared date helpers, `hooks/useScheduleCalendarEvents.ts` and typed extension points for feature-specific actions. The implementation uses English JSDoc because the component is expected to become a cross-product primitive and should be understandable without reading any school-domain code first. School and lesson pages now pass normalized calendar events into this global component instead of keeping timeline rendering inside the school feature folder.
+The reusable visual calendar lives in `src/components/schedule-calendar`. It contains the generic day/week renderer, timeline math, event styling, legend rendering, shared date helpers and typed extension points for feature-specific actions. The implementation uses English JSDoc because the component is expected to become a cross-product primitive and should be understandable without reading any school-domain code first. School and lesson pages now pass normalized calendar events into this global component instead of keeping timeline rendering inside the school feature folder.
 
 Student course details reuse the instructor availability engine through
 student-scoped endpoints:
