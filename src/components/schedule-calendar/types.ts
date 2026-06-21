@@ -37,6 +37,8 @@ export interface ScheduleCalendarEventSummary {
     tone: ScheduleCalendarEventTone;
     note?: string;
     instructorName?: string;
+    /** Whether this event reserves time in the timeline grid. */
+    isBlocking?: boolean;
 }
 
 /**
@@ -61,6 +63,15 @@ export interface ScheduleCalendarEvent {
     tone: ScheduleCalendarEventTone;
     note?: string;
     instructorName?: string;
+    /**
+     * Marks events that should reserve time on the grid.
+     *
+     * Availability backgrounds usually set this to false, so users can still
+     * create slots inside available working hours. Lessons, unavailable blocks
+     * and existing bookable slots should keep it true to prevent duplicate
+     * create actions from appearing over occupied time.
+     */
+    isBlocking?: boolean;
 }
 
 /**
@@ -85,6 +96,8 @@ export interface ScheduleCalendarEmptySlot {
     day: Date;
     startTime: string;
     endTime: string;
+    /** Whether a blocking event already occupies this exact visual segment. */
+    isOccupied?: boolean;
 }
 
 /**

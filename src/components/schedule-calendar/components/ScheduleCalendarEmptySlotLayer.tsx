@@ -9,11 +9,18 @@ import { formatScheduleCalendarDateParam } from '../date';
 import {
     formatScheduleCalendarHour,
     getScheduleCalendarHourTop,
+    parseScheduleTimeToMinutes,
 } from '../time';
-import type { ScheduleCalendarEmptySlot } from '../types';
+import type {
+    ScheduleCalendarEmptySlot,
+    ScheduleCalendarEvent,
+} from '../types';
 
-interface ScheduleCalendarEmptySlotLayerProps {
+interface ScheduleCalendarEmptySlotLayerProps<
+    TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
+> {
     day: Date;
+    events: readonly TEvent[];
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
 }
 
@@ -21,15 +28,49 @@ interface ScheduleCalendarEmptySlotTriggerProps {
     label?: string;
 }
 
+const minutesFromHour = (hour: number): number => hour * 60;
+
 const getEmptySlotContext = (
     day: Date,
     hour: number,
+    isOccupied: boolean,
 ): ScheduleCalendarEmptySlot => ({
     day,
     date: formatScheduleCalendarDateParam(day),
     startTime: formatScheduleCalendarHour(hour),
     endTime: formatScheduleCalendarHour(hour + 1),
+    isOccupied,
 });
+
+const isBlockingCalendarEvent = (event: ScheduleCalendarEvent): boolean =>
+    event.isBlocking !== false;
+
+const doesEventOverlapSlot = (
+    event: ScheduleCalendarEvent,
+    slotStartMinutes: number,
+    slotEndMinutes: number,
+): boolean => {
+    const eventStartMinutes = parseScheduleTimeToMinutes(event.startTime);
+    const eventEndMinutes = parseScheduleTimeToMinutes(event.endTime);
+
+    return (
+        eventStartMinutes < slotEndMinutes && eventEndMinutes > slotStartMinutes
+    );
+};
+
+const isEmptySlotOccupied = (
+    events: readonly ScheduleCalendarEvent[],
+    hour: number,
+): boolean => {
+    const slotStartMinutes = minutesFromHour(hour);
+    const slotEndMinutes = minutesFromHour(hour + 1);
+
+    return events.some(
+        (event) =>
+            isBlockingCalendarEvent(event) &&
+            doesEventOverlapSlot(event, slotStartMinutes, slotEndMinutes),
+    );
+};
 
 /**
  * Compact trigger intended for empty timeline cells.
@@ -56,19 +97,27 @@ export const ScheduleCalendarEmptySlotTrigger = ({
  * Interactive background layer for empty hour cells.
  *
  * Event cards sit above this layer, so the plus button appears only where the
- * user points at unused grid space. The layer intentionally works in both the
- * single-day mobile timeline and the wider desktop week timeline.
+ * user points at unused grid space. The layer additionally skips any hour that
+ * overlaps a blocking event. Availability backgrounds are not blocking, which
+ * lets instructors create slots inside their working hours while still hiding
+ * the create affordance over lessons, unavailable blocks and existing slots.
  */
-export const ScheduleCalendarEmptySlotLayer = ({
+export const ScheduleCalendarEmptySlotLayer = <
+    TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
+>({
     day,
+    events,
     renderEmptySlotAction,
-}: ScheduleCalendarEmptySlotLayerProps) => {
+}: ScheduleCalendarEmptySlotLayerProps<TEvent>) => {
     if (!renderEmptySlotAction) return null;
 
     return (
         <div className="absolute inset-0 z-[15]">
             {scheduleCalendarHours.slice(0, -1).map((hour) => {
-                const slot = getEmptySlotContext(day, hour);
+                const isOccupied = isEmptySlotOccupied(events, hour);
+                const slot = getEmptySlotContext(day, hour, isOccupied);
+
+                if (isOccupied) return null;
 
                 return (
                     <div
@@ -76,7 +125,10 @@ export const ScheduleCalendarEmptySlotLayer = ({
                         className="group/empty-slot absolute inset-x-1 rounded-xl"
                         style={{
                             top: `${getScheduleCalendarHourTop(hour)}%`,
-                            height: `${getScheduleCalendarHourTop(hour + 1) - getScheduleCalendarHourTop(hour)}%`,
+                            height: `${
+                                getScheduleCalendarHourTop(hour + 1) -
+                                getScheduleCalendarHourTop(hour)
+                            }%`,
                         }}
                     >
                         {renderEmptySlotAction(slot)}

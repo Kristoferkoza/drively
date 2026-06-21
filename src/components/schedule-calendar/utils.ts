@@ -77,4 +77,5 @@ export const getScheduleCalendarEventSummary = (
     tone: event.tone,
     note: event.note,
     instructorName: event.instructorName,
+    isBlocking: event.isBlocking,
 });

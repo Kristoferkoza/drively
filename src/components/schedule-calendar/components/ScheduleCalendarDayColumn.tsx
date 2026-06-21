@@ -73,6 +73,7 @@ export const ScheduleCalendarDayColumn = <
 
                 <ScheduleCalendarEmptySlotLayer
                     day={day}
+                    events={events}
                     renderEmptySlotAction={renderEmptySlotAction}
                 />
 
