@@ -22,7 +22,6 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
-    CourseOfferVariantType,
     CourseTheoryMode,
     DrivingHourBalance,
     DrivingLesson,
@@ -41,7 +40,6 @@ from apps.schools.models import (
 from apps.users.models import User
 
 SEED_REGISTRY_PREFIX = "DRIVELY-SEED"
-LEGACY_ELEARNING_VARIANT_TYPE = "E_LEARNING"
 
 
 def get_seed_registry_number(school_key: str) -> str:
@@ -90,12 +88,6 @@ def delete_deprecated_seed_schools() -> int:
 class SchoolCourseOfferSeedResult:
     schools_count: int
     offers_count: int
-
-
-@dataclass(frozen=True)
-class CourseVariantSeedResult:
-    variants: list[dict[str, Any]]
-    theory_options: list[dict[str, Any]]
 
 
 def delete_seed_schools() -> int:
@@ -213,12 +205,11 @@ def upsert_school_assets(
             },
         )
         offers_count += 1
-        variant_seed_result = upsert_course_variants(offer_object, offer_data)
+        normalized_variants = upsert_course_variants(offer_object, offer_data)
         upsert_course_theory_options(
             offer_object,
             offer_data,
-            variant_seed_result.variants,
-            variant_seed_result.theory_options,
+            normalized_variants,
         )
     upsert_school_services(school, school_data.get("services", []), categories)
     upsert_instructors(school, school_data["instructors"])
@@ -288,7 +279,7 @@ def normalize_course_variant_data(
 def upsert_course_variants(
     offer_object: SchoolCourseOffer,
     offer_data: dict[str, Any],
-) -> CourseVariantSeedResult:
+) -> list[dict[str, Any]]:
     variants_data = offer_data.get("variants")
     if not variants_data:
         variants_data = [build_default_course_variant(offer_object)]
@@ -301,16 +292,6 @@ def upsert_course_variants(
         )
         for index, variant_data in enumerate(variants_data)
     ]
-    seed_result = collapse_theory_delivery_variants(
-        normalized_variants,
-        collapse_enabled=offer_data.get("theory_options") is None,
-    )
-    normalized_variants = seed_result.variants
-
-    for variant_data in normalized_variants:
-        if variant_data["variant_type"] == LEGACY_ELEARNING_VARIANT_TYPE:
-            variant_data["variant_type"] = CourseOfferVariantType.STANDARD
-
     if not any(variant_data["is_default"] for variant_data in normalized_variants):
         normalized_variants[0]["is_default"] = True
 
@@ -340,110 +321,7 @@ def upsert_course_variants(
         seen_ids.append(variant_object.id)
 
     offer_object.variants.exclude(id__in=seen_ids).delete()
-    return CourseVariantSeedResult(
-        variants=normalized_variants,
-        theory_options=seed_result.theory_options,
-    )
-
-
-def find_matching_on_site_variant(
-    theory_variant: dict[str, Any],
-    variants: list[dict[str, Any]],
-) -> dict[str, Any] | None:
-    matches = [
-        variant
-        for variant in variants
-        if variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE
-        and variant["theory_hours"] == theory_variant["theory_hours"]
-        and variant["practice_hours"] == theory_variant["practice_hours"]
-        and variant["is_active"] == theory_variant["is_active"]
-        and variant["accepts_enrollments"] == theory_variant["accepts_enrollments"]
-        and variant["theory_hours"] > 0
-    ]
-    if not matches:
-        return None
-    return next(
-        (variant for variant in matches if variant["price"] == theory_variant["price"]),
-        next(
-            (variant for variant in matches if variant["is_default"]),
-            matches[0],
-        ),
-    )
-
-
-def collapse_theory_delivery_variants(
-    variants: list[dict[str, Any]],
-    *,
-    collapse_enabled: bool,
-) -> CourseVariantSeedResult:
-    if not collapse_enabled:
-        return CourseVariantSeedResult(variants=variants, theory_options=[])
-
-    collapsed_options: list[dict[str, Any]] = []
-    kept_variants: list[dict[str, Any]] = []
-    online_price_delta: int | None = None
-    should_keep_theory_variants = False
-
-    for variant in variants:
-        if variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE:
-            continue
-
-        matching_variant = find_matching_on_site_variant(variant, variants)
-        if matching_variant is None:
-            should_keep_theory_variants = True
-            break
-
-        variant_price_delta = variant["price"] - matching_variant["price"]
-        if online_price_delta is None:
-            online_price_delta = variant_price_delta
-        elif online_price_delta != variant_price_delta:
-            should_keep_theory_variants = True
-            break
-
-    if should_keep_theory_variants or online_price_delta is None:
-        return CourseVariantSeedResult(variants=variants, theory_options=[])
-
-    had_default_theory_variant = False
-    for variant in variants:
-        if variant["variant_type"] == LEGACY_ELEARNING_VARIANT_TYPE:
-            had_default_theory_variant = had_default_theory_variant or variant["is_default"]
-            continue
-        kept_variants.append(variant)
-
-    if had_default_theory_variant and not any(variant["is_default"] for variant in kept_variants):
-        kept_variants[0]["is_default"] = True
-
-    collapsed_options.append(
-        {
-            "mode": CourseTheoryMode.ONLINE,
-            "name": CourseTheoryMode.ONLINE.label,
-            "description": ("Teoria realizowana zdalnie zamiast osobnego wariantu e-learning."),
-            "price_delta": online_price_delta,
-            "sort_order": 1,
-            "is_default": False,
-            "is_active": True,
-        }
-    )
-    return CourseVariantSeedResult(
-        variants=kept_variants,
-        theory_options=collapsed_options,
-    )
-
-
-def merge_course_theory_options(
-    base_options: list[dict[str, Any]],
-    extra_options: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    options_by_mode = {option["mode"]: option for option in base_options}
-    for option in extra_options:
-        options_by_mode.setdefault(option["mode"], option)
-    options = sorted(
-        options_by_mode.values(),
-        key=lambda option: option.get("sort_order", 0),
-    )
-    if options and not any(option.get("is_default", False) for option in options):
-        options[0]["is_default"] = True
-    return options
+    return normalized_variants
 
 
 def build_default_course_theory_options(
@@ -468,16 +346,16 @@ def build_default_course_theory_options(
     has_online_variant = any(
         variant["theory_hours"] > 0
         and (
-            variant["variant_type"] == LEGACY_ELEARNING_VARIANT_TYPE
-            or "e-learning" in variant["name"].lower()
+            "e-learning" in variant["name"].lower()
+            or "online" in variant["name"].lower()
+            or "zdal" in variant["name"].lower()
             or "online" in variant["description"].lower()
             or "zdal" in variant["description"].lower()
         )
         for variant in normalized_variants
     )
     has_on_site_variant = any(
-        variant["theory_hours"] > 0 and variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE
-        for variant in normalized_variants
+        variant["theory_hours"] > 0 for variant in normalized_variants
     )
 
     options = []
@@ -512,16 +390,12 @@ def upsert_course_theory_options(
     offer_object: SchoolCourseOffer,
     offer_data: dict[str, Any],
     normalized_variants: list[dict[str, Any]],
-    extra_theory_options: list[dict[str, Any]] | None = None,
 ) -> None:
     options_data = offer_data.get("theory_options")
     if options_data is None:
-        options_data = merge_course_theory_options(
-            build_default_course_theory_options(
-                offer_object,
-                normalized_variants,
-            ),
-            extra_theory_options or [],
+        options_data = build_default_course_theory_options(
+            offer_object,
+            normalized_variants,
         )
 
     normalized_options = [

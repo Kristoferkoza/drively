@@ -187,7 +187,7 @@ def test_seed_school_course_offers_is_idempotent():
     )
 
 
-def test_seed_school_course_offers_collapses_theory_delivery_variants():
+def test_seed_school_course_offers_uses_theory_options_without_legacy_variants():
     call_command("seed_school_course_offers", verbosity=0)
 
     offer = SchoolCourseOffer.objects.get(
@@ -202,6 +202,7 @@ def test_seed_school_course_offers_collapses_theory_delivery_variants():
         variant_type="E_LEARNING",
     ).exists()
     assert offer.variants.filter(name="Kurs B programowy").exists()
+    assert not offer.variants.filter(name__icontains="e-learning").exists()
     assert offer.theory_options.filter(
         mode=CourseTheoryMode.ON_SITE,
         price_delta=0,
