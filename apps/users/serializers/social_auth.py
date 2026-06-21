@@ -1,7 +1,7 @@
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import SocialAccount, SocialAuthTokenKind
@@ -13,6 +13,12 @@ from apps.users.services.social_auth import (
 
 from .common import User, record_login_event
 from .profile import UserSerializer
+
+
+class SocialAuthSessionFailed(APIException):
+    status_code = 401
+    default_detail = "Sesja logowania wygasła albo jest nieprawidłowa."
+    default_code = "social_auth_invalid"
 
 
 def build_social_auth_response(user, request) -> dict:
@@ -37,16 +43,16 @@ class SocialAuthSessionSerializer(SocialAuthTokenInputSerializer):
                 kind=SocialAuthTokenKind.LOGIN,
             )
         except SocialOAuthError as exc:
-            raise AuthenticationFailed(str(exc), code="social_auth_invalid") from exc
+            raise SocialAuthSessionFailed(str(exc), code="social_auth_invalid") from exc
 
         if not token.user or not token.user.is_active:
-            raise AuthenticationFailed(
+            raise SocialAuthSessionFailed(
                 "Nie znaleziono aktywnego konta dla tej sesji logowania.",
                 code="user_not_found",
             )
 
         if not token.user.email_verified_at:
-            raise AuthenticationFailed(
+            raise SocialAuthSessionFailed(
                 {
                     "detail": "Potwierdź adres e-mail przed zalogowaniem.",
                     "code": "email_not_verified",
@@ -66,7 +72,7 @@ class SocialAuthSessionSerializer(SocialAuthTokenInputSerializer):
                 kind=SocialAuthTokenKind.LOGIN,
             )
         except SocialOAuthError as exc:
-            raise AuthenticationFailed(str(exc), code="social_auth_invalid") from exc
+            raise SocialAuthSessionFailed(str(exc), code="social_auth_invalid") from exc
         SocialAccount.objects.filter(
             provider=token.provider,
             provider_user_id=token.provider_user_id,
