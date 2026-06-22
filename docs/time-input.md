@@ -36,7 +36,7 @@ For paired start/end inputs, prefer `TimeRangeFormFields`. It uses `TimeInput` i
 
 ## Accessibility rules
 
-`TimeInput` intentionally uses a text input with a small popover for hour/minute stepping instead of relying on inconsistent native browser time pickers. Arrow keys and minute-step buttons move by 15 minutes by default; forms can pass `minuteStep` when they need a different cadence. Manual typing still accepts compact and spaced values such as `1330` or `13 : 30`, but commits them as `13:30`.
+`TimeInput` intentionally uses a text input with a small popover for hour/minute stepping instead of relying on inconsistent native browser time pickers. Arrow keys and minute-step buttons move by 15 minutes by default; forms can pass `minuteStep` when they need a different cadence. Manual typing still accepts compact and spaced values such as `1330` or `13 : 30`, but commits them as `13:30`. Shared time schemas also strip visual whitespace before validation, so React Hook Form dialogs and server actions remain defensive even if a browser submits a manually typed value with spaces.
 
 The clock icon is decorative and hidden from assistive technologies. Labels should be provided by `FormLabel` through `InputFormField`, or by a normal `<label htmlFor="...">` when the component is used outside React Hook Form. If a visible label is not present, pass an explicit `aria-label` to the component.
 

@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
 import { WEEKDAYS } from './constants';
-import { hasOverlapsInSortedRanges, isTimeHHmm, timeToMinutes } from './utils';
+import {
+    hasOverlapsInSortedRanges,
+    isTimeHHmm,
+    normalizeTimeHHmmInput,
+    timeToMinutes,
+} from './utils';
 
 /**
  * Days of week (Zod enum).
@@ -11,9 +16,13 @@ export const dayOfWeekSchema = z.enum(WEEKDAYS);
 /**
  * Validate "HH:mm" without regex (security-friendly).
  */
-export const timeHHmmSchema = z.string().trim().refine(isTimeHHmm, {
-    error: 'Invalid time. Expected format "HH:mm".',
-});
+export const timeHHmmSchema = z.preprocess(
+    (value) =>
+        typeof value === 'string' ? normalizeTimeHHmmInput(value) : value,
+    z.string().refine(isTimeHHmm, {
+        error: 'Invalid time. Expected format "HH:mm".',
+    }),
+);
 
 /**
  * Single time range in a day (e.g. 09:00–13:00).

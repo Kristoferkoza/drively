@@ -11,6 +11,9 @@ import type { DayAvailability, TimeRange, WeeklyAvailability } from './schemas';
 /**
  * Validate "HH:mm" without regex (security-friendly).
  */
+export const normalizeTimeHHmmInput = (value: string) =>
+    value.trim().replace(/\s/g, '');
+
 export const isTimeHHmm = (s: string) => {
     if (s.length !== 5) return false;
 

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { drivingLessonTopicSchema } from '@/lib/lesson/schemas';
+import { normalizeTimeHHmmInput } from '@/lib/time';
 
 export const cancelLessonSchema = z.object({
     schoolUuid: z.uuid(),
@@ -33,12 +34,13 @@ export const noShowLessonSchema = z.object({
         .default(''),
 });
 
-const timeInputSchema = z
-    .string()
-    .trim()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+const timeInputSchema = z.preprocess(
+    (value) =>
+        typeof value === 'string' ? normalizeTimeHHmmInput(value) : value,
+    z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
         error: 'Podaj poprawną godzinę rozpoczęcia.',
-    });
+    }),
+);
 
 const lessonDateSchema = z
     .string()
