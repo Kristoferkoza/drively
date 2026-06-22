@@ -65,6 +65,11 @@ export const LessonScheduleFields = ({
             control: form.control,
             name: 'lessonSourceKey',
         }) ?? '';
+    const selectedInstructorUuid =
+        useWatch({
+            control: form.control,
+            name: 'instructorUuid',
+        }) ?? '';
 
     const selectedCategory = getLessonSourceCategory(
         options,
@@ -80,9 +85,16 @@ export const LessonScheduleFields = ({
         () => getMatchingLessonVehicles(options, selectedCategory),
         [options, selectedCategory],
     );
+    const lockedInstructor = lockInstructor
+        ? options.instructors.find(
+              (instructor) => instructor.uuid === selectedInstructorUuid,
+          )
+        : undefined;
     const hasInstructor = lesson
         ? Boolean(lesson.instructorUuid)
-        : instructorOptions.length > 0;
+        : lockInstructor
+          ? Boolean(lockedInstructor?.categories.includes(selectedCategory))
+          : instructorOptions.length > 0;
     const canSubmit =
         Boolean(selectedLessonSourceKey) &&
         hasInstructor &&
@@ -95,7 +107,7 @@ export const LessonScheduleFields = ({
             form.setValue('requiresStudentConfirmation', true);
         }
 
-        if (!lesson) {
+        if (!lesson && !lockInstructor) {
             const currentInstructorUuid = form.getValues('instructorUuid');
             if (
                 !instructorOptions.some(
@@ -127,6 +139,7 @@ export const LessonScheduleFields = ({
         form,
         instructorOptions,
         lesson,
+        lockInstructor,
         selectedCategory,
         vehicleOptions,
     ]);
@@ -147,6 +160,7 @@ export const LessonScheduleFields = ({
                     vehicleOptions={vehicleOptions}
                     lesson={lesson}
                     lockInstructor={lockInstructor}
+                    lockedInstructor={lockedInstructor}
                 />
 
                 <DatePickerFormField

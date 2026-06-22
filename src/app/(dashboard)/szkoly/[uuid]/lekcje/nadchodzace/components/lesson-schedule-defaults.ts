@@ -85,6 +85,48 @@ const getInstructorUuid = (
     return matchingInstructors[0]?.uuid ?? '';
 };
 
+const getInstructorCategories = (
+    options: LessonSchedulingOptions,
+    instructorUuid?: string | null,
+): LicenseCategoryCode[] =>
+    options.instructors.find((instructor) => instructor.uuid === instructorUuid)
+        ?.categories ?? [];
+
+const getDefaultLessonSourceKey = (
+    options: LessonSchedulingOptions,
+    lesson?: DrivingLesson,
+    preferredInstructorUuid?: string | null,
+): string => {
+    const lessonSourceKey = getLessonSourceKey(lesson);
+    if (lessonSourceKey) return lessonSourceKey;
+
+    const preferredCategories = getInstructorCategories(
+        options,
+        preferredInstructorUuid,
+    );
+    const isPreferredCategory = (category: LicenseCategoryCode): boolean =>
+        preferredCategories.length === 0 ||
+        preferredCategories.includes(category);
+
+    const matchingStudent =
+        options.students.find((student) =>
+            isPreferredCategory(student.category),
+        ) ?? options.students[0];
+    if (matchingStudent) {
+        return buildCourseEnrollmentLessonSourceKey(matchingStudent.uuid);
+    }
+
+    const matchingBalance =
+        options.drivingHourBalances.find((balance) =>
+            isPreferredCategory(balance.category),
+        ) ?? options.drivingHourBalances[0];
+    if (matchingBalance) {
+        return buildDrivingHourBalanceLessonSourceKey(matchingBalance.uuid);
+    }
+
+    return '';
+};
+
 const getVehicleUuid = (
     options: LessonSchedulingOptions,
     category: LicenseCategoryCode,
@@ -110,15 +152,11 @@ export const getDefaultLessonScheduleValues = (
     lesson?: DrivingLesson,
     defaultInstructorUuid?: string | null,
 ): LessonScheduleFormInput => {
-    const lessonSourceKey =
-        getLessonSourceKey(lesson) ||
-        (options.students[0]?.uuid
-            ? buildCourseEnrollmentLessonSourceKey(options.students[0].uuid)
-            : options.drivingHourBalances[0]?.uuid
-              ? buildDrivingHourBalanceLessonSourceKey(
-                    options.drivingHourBalances[0].uuid,
-                )
-              : '');
+    const lessonSourceKey = getDefaultLessonSourceKey(
+        options,
+        lesson,
+        defaultInstructorUuid,
+    );
     const category = getLessonSourceCategory(
         options,
         lessonSourceKey,

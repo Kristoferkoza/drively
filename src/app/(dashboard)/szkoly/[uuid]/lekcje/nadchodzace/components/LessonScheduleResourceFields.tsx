@@ -33,6 +33,7 @@ interface LessonScheduleResourceFieldsProps {
     vehicleOptions: LessonVehicleOption[];
     lesson?: DrivingLesson;
     lockInstructor?: boolean;
+    lockedInstructor?: LessonInstructorOption;
 }
 
 export const LessonScheduleResourceFields = ({
@@ -42,10 +43,12 @@ export const LessonScheduleResourceFields = ({
     vehicleOptions,
     lesson,
     lockInstructor = false,
+    lockedInstructor,
 }: LessonScheduleResourceFieldsProps) => {
     const hasMatchingInstructor = instructorOptions.length > 0;
     const hasMatchingVehicle = vehicleOptions.length > 0;
-    const lockedInstructor = lockInstructor ? instructorOptions[0] : undefined;
+    const lockedInstructorSupportsCategory =
+        lockedInstructor?.categories.includes(selectedCategory) ?? false;
 
     return (
         <>
@@ -67,9 +70,9 @@ export const LessonScheduleResourceFields = ({
                             `Brak instruktora dla kat. ${selectedCategory}`
                         }
                         description={
-                            lockedInstructor
+                            lockedInstructorSupportsCategory
                                 ? 'Instruktor jest zgodny z aktualnym kontekstem kalendarza.'
-                                : `Wybrany w kalendarzu instruktor nie obsługuje kat. ${selectedCategory}.`
+                                : `Nie obsługuje kat. ${selectedCategory}. Zmień kursanta albo filtr instruktora.`
                         }
                     />
                 </>
