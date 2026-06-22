@@ -110,6 +110,8 @@ GET /api/v1/auth/oauth/google/login/
 GET /api/v1/auth/oauth/facebook/login/
 ```
 
+`PUBLIC_API_URL` must be a full absolute backend URL, for example `http://localhost:8000` in local development. If it is missing or malformed, the login page must still render and the social buttons are shown as unavailable instead of throwing a runtime `Invalid URL` error.
+
 The backend owns the provider redirect, signed state cookie, authorization-code exchange and provider profile validation. The frontend never receives provider access tokens or provider secrets. After the provider callback the backend redirects to one of two frontend routes:
 
 ```text

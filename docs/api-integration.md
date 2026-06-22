@@ -10,7 +10,7 @@ Server helpers read the backend URL from:
 INTERNAL_API_URL
 ```
 
-`PUBLIC_API_URL` is available for cases where browser-visible URLs are needed, but most dashboard data should use `INTERNAL_API_URL` through server code.
+`PUBLIC_API_URL` is available for cases where browser-visible URLs are needed, but most dashboard data should use `INTERNAL_API_URL` through server code. Browser-visible URLs must be full absolute URLs with protocol, for example `http://localhost:8000`, because they are used directly in links such as social OAuth provider buttons.
 
 ## Authenticated requests
 

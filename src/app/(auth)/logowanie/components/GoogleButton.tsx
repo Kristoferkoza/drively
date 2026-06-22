@@ -3,9 +3,11 @@ import { getPublicApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { GoogleIcon } from './GoogleIcon';
+import { SocialLoginButton } from './SocialLoginButton';
+import { getSocialLoginUrl } from './socialLoginUrl';
 
 const getGoogleLoginUrl = () =>
-    new URL(authApiPaths.googleLogin.format(), getPublicApiUrl()).toString();
+    getSocialLoginUrl(authApiPaths.googleLogin.format(), getPublicApiUrl());
 
 const baseStyles = `
     relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5
@@ -32,11 +34,11 @@ const focusStyles = `
 `;
 
 export const GoogleButton = () => (
-    <a
+    <SocialLoginButton
         href={getGoogleLoginUrl()}
         className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
+        icon={<GoogleIcon className="size-5 shrink-0" aria-hidden="true" />}
     >
-        <GoogleIcon className="size-5 shrink-0" aria-hidden="true" />
         Kontynuuj przy użyciu konta Google
-    </a>
+    </SocialLoginButton>
 );

@@ -3,9 +3,11 @@ import { getPublicApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { FacebookIcon } from './FacebookIcon';
+import { SocialLoginButton } from './SocialLoginButton';
+import { getSocialLoginUrl } from './socialLoginUrl';
 
 const getFacebookLoginUrl = () =>
-    new URL(authApiPaths.facebookLogin.format(), getPublicApiUrl()).toString();
+    getSocialLoginUrl(authApiPaths.facebookLogin.format(), getPublicApiUrl());
 
 const baseStyles = `
     relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5
@@ -32,11 +34,11 @@ const focusStyles = `
 `;
 
 export const FacebookButton = () => (
-    <a
+    <SocialLoginButton
         href={getFacebookLoginUrl()}
         className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
+        icon={<FacebookIcon className="size-5 shrink-0" aria-hidden="true" />}
     >
-        <FacebookIcon className="size-5 shrink-0" aria-hidden="true" />
         Kontynuuj przy użyciu konta Facebook
-    </a>
+    </SocialLoginButton>
 );
