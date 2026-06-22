@@ -80,7 +80,6 @@ def build_student_course_lesson_slot_response(*, student_user, course_uuid, quer
     }
 
 
-@transaction.atomic
 def respond_to_student_course_lesson_proposal(
     *,
     student_user,
@@ -89,20 +88,21 @@ def respond_to_student_course_lesson_proposal(
     accepted,
 ):
     expire_unconfirmed_lesson_proposals()
-    enrollment = get_user_active_course_or_404(
-        student_user,
-        course_uuid,
-        for_update=True,
-    )
-    lesson = get_object_or_404(
-        get_driving_lesson_queryset().select_for_update(of=("self",)),
-        uuid=lesson_uuid,
-        enrollment=enrollment,
-        school=enrollment.school,
-    )
-    respond_to_lesson_proposal(
-        lesson,
-        accepted=accepted,
-        responded_by=student_user,
-    )
+    with transaction.atomic():
+        enrollment = get_user_active_course_or_404(
+            student_user,
+            course_uuid,
+            for_update=True,
+        )
+        lesson = get_object_or_404(
+            get_driving_lesson_queryset().select_for_update(of=("self",)),
+            uuid=lesson_uuid,
+            enrollment=enrollment,
+            school=enrollment.school,
+        )
+        respond_to_lesson_proposal(
+            lesson,
+            accepted=accepted,
+            responded_by=student_user,
+        )
     return lesson
