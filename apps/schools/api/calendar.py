@@ -10,9 +10,14 @@ from ..permissions import has_any_school_permission
 from ..serializers.calendar import (
     SchoolCalendarBookableSlotCreateResponseSerializer,
     SchoolCalendarBookableSlotCreateSerializer,
+    SchoolCalendarBookableSlotGenerationPreviewRequestSerializer,
+    SchoolCalendarBookableSlotGenerationPreviewResponseSerializer,
     SchoolCalendarBookableSlotSerializer,
     SchoolCalendarRangeQuerySerializer,
     SchoolCalendarRangeResponseSerializer,
+)
+from ..services.bookable_slot_generation import (
+    generate_instructor_bookable_slot_preview,
 )
 from ..services.bookable_slots import (
     create_bookable_lesson_slots,
@@ -31,6 +36,36 @@ CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS = (
     "canViewStaff",
     "canManageStaff",
 )
+
+
+def resolve_calendar_teaching_instructor(
+    membership,
+    instructor_uuid=None,
+    permission_message="Możesz zarządzać tylko swoim kalendarzem instruktora.",
+):
+    can_view_all = has_any_school_permission(
+        membership,
+        CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS,
+    )
+    if instructor_uuid:
+        instructor = get_object_or_404(
+            SchoolStaffMembership.objects.select_related("user"),
+            school=membership.school,
+            user__uuid=instructor_uuid,
+            is_active=True,
+        )
+        if not instructor.permissions.get("canTeachLessons"):
+            raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
+        if not can_view_all and instructor.id != membership.id:
+            raise PermissionDenied(permission_message)
+        return instructor
+
+    if membership.permissions.get("canTeachLessons"):
+        return membership
+
+    raise ValidationError(
+        {"instructorUuid": "Wybierz instruktora do wygenerowania slotów."}
+    )
 
 
 class SchoolCalendarRangeView(APIView):
@@ -62,17 +97,15 @@ class SchoolCalendarRangeView(APIView):
             CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS,
         )
         if instructor_uuid:
-            instructor = get_object_or_404(
-                SchoolStaffMembership.objects.select_related("user"),
-                school=membership.school,
-                user__uuid=instructor_uuid,
-                is_active=True,
-            )
-            if not instructor.permissions.get("canTeachLessons"):
-                raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
-            if not can_view_all and instructor.id != membership.id:
-                raise PermissionDenied("Możesz przeglądać tylko swój kalendarz instruktora.")
-            return [instructor]
+            return [
+                resolve_calendar_teaching_instructor(
+                    membership,
+                    instructor_uuid,
+                    permission_message=(
+                        "Możesz przeglądać tylko swój kalendarz instruktora."
+                    ),
+                )
+            ]
 
         if can_view_all:
             return get_calendar_teaching_instructors(membership.school)
@@ -103,6 +136,35 @@ class SchoolCalendarBookableSlotListCreateView(APIView):
             }
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid):
+        membership = get_school_calendar_membership(request.user, school_uuid)
+        serializer = SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
+            data=request.data,
+        )
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        instructor = resolve_calendar_teaching_instructor(
+            membership,
+            data.get("instructorUuid"),
+        )
+        payload = generate_instructor_bookable_slot_preview(
+            school=membership.school,
+            instructor=instructor,
+            week_start=data["weekStart"],
+            preferred_duration_minutes=data["preferredDurationMinutes"],
+            replace_existing_free_slots=data["replaceExistingFreeSlots"],
+        )
+        response_serializer = (
+            SchoolCalendarBookableSlotGenerationPreviewResponseSerializer(
+                payload,
+            )
+        )
+        return Response(response_serializer.data)
 
 
 class SchoolCalendarBookableSlotDetailView(APIView):

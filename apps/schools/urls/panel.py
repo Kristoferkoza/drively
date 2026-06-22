@@ -8,6 +8,7 @@ from ..api.announcements import (
 )
 from ..api.calendar import (
     SchoolCalendarBookableSlotDetailView,
+    SchoolCalendarBookableSlotGenerationPreviewView,
     SchoolCalendarBookableSlotListCreateView,
     SchoolCalendarRangeView,
 )
@@ -83,6 +84,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/calendar/bookable-slots/",
         SchoolCalendarBookableSlotListCreateView.as_view(),
         name="school-calendar-bookable-slot-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/bookable-slots/generate-preview/",
+        SchoolCalendarBookableSlotGenerationPreviewView.as_view(),
+        name="school-calendar-bookable-slot-generate-preview",
     ),
     path(
         "memberships/<uuid:school_uuid>/calendar/bookable-slots/<uuid:slot_uuid>/",

@@ -134,11 +134,28 @@ Range math is centralized in `apps/schools/services/time_ranges.py`. Lesson-slot
 
 ### Bookable slot generation preview
 
-The backend slot generator starts as a pure service in `apps/schools/services/bookable_slot_generation.py`. It does not save database rows yet. The service accepts one instructor, a week start date, a preferred lesson duration and a `replace_existing_free_slots` flag, then returns proposed `60`, `90` and `120` minute bookable slots grouped by day.
+```text
+POST /api/v1/schools/memberships/{school_uuid}/calendar/bookable-slots/generate-preview/
+```
+
+The backend slot generator is exposed as a preview endpoint and is implemented in `apps/schools/services/bookable_slot_generation.py`. It does not save database rows yet. The request accepts one instructor, a week start date, a preferred lesson duration and a `replaceExistingFreeSlots` flag, then returns proposed `60`, `90` and `120` minute bookable slots grouped by day.
+
+Request shape:
+
+```json
+{
+  "instructorUuid": "...",
+  "weekStart": "2026-07-06",
+  "preferredDurationMinutes": 90,
+  "replaceExistingFreeSlots": false
+}
+```
+
+`instructorUuid` is optional for instructors generating their own calendar. Managers and other staff with access to multiple calendars should pass the instructor explicitly. The response is preview-only: it returns `days` with proposed slots and `existingSlotUuidsToHide` for a future replace flow, but it does not create or hide any slot rows.
 
 The preview algorithm intersects school availability with instructor availability, subtracts vacations and unavailable exceptions, subtracts scheduled lessons and active proposals, and then splits the remaining ranges into allowed slot lengths. It prioritizes the instructor's preferred duration, but it avoids dead time by falling back to another allowed duration when the preferred duration would leave an unusable gap. For example, a two-hour range with a `90` minute preference becomes one `120` minute slot, while a four-hour range can become `90 + 90 + 60`.
 
-When `replace_existing_free_slots` is false, active existing bookable slots are treated as blocking ranges. When it is true, free future existing slots can be listed in `existingSlotUuidsToHide` for a future replace flow, but slots that overlap an already scheduled lesson are treated as occupied and are not marked for removal. Vehicles are intentionally ignored at slot-generation time because the vehicle is reserved only when a learner books a concrete lesson for a concrete category.
+When `replaceExistingFreeSlots` is false, active existing bookable slots are treated as blocking ranges. When it is true, free future existing slots can be listed in `existingSlotUuidsToHide` for a future replace flow, but slots that overlap an already scheduled lesson are treated as occupied and are not marked for removal. Vehicles are intentionally ignored at slot-generation time because the vehicle is reserved only when a learner books a concrete lesson for a concrete category.
 
 ## Student course lesson slots and reservation
 

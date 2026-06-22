@@ -3,15 +3,20 @@ from datetime import date, datetime, time, timedelta
 import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
+from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
     SchoolStaffMembership,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
 from apps.schools.services.bookable_slot_generation import (
     generate_instructor_bookable_slot_preview,
 )
@@ -23,6 +28,13 @@ from tests.helpers.schools import (
 )
 
 pytestmark = pytest.mark.django_db
+
+
+def _bookable_slot_generation_url(school):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}"
+        "/calendar/bookable-slots/generate-preview/"
+    )
 
 
 def _next_date_for_weekday(weekday):
@@ -263,3 +275,100 @@ def test_bookable_slot_generation_rejects_unsupported_preferred_duration():
         )
 
     assert "preferredDurationMinutes" in exc_info.value.detail
+
+
+def test_bookable_slot_generation_preview_api_returns_preview_without_saving_slots():
+    target_date = _next_date_for_weekday(0)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    manager = create_user("slot-generator-preview-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        _bookable_slot_generation_url(school),
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "weekStart": target_date.isoformat(),
+            "preferredDurationMinutes": 90,
+            "replaceExistingFreeSlots": False,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructorUuid"] == str(instructor.user.uuid)
+    assert response.data["dateFrom"] == target_date.isoformat()
+    assert response.data["dateTo"] == (target_date + timedelta(days=6)).isoformat()
+    assert response.data["days"][0]["slots"] == [
+        {"startTime": "08:00", "endTime": "09:30", "durationMinutes": 90},
+        {"startTime": "09:30", "endTime": "11:00", "durationMinutes": 90},
+        {"startTime": "11:00", "endTime": "12:00", "durationMinutes": 60},
+    ]
+    assert InstructorBookableLessonSlot.objects.filter(school=school).count() == 0
+
+
+def test_bookable_slot_generation_preview_api_defaults_to_current_instructor():
+    target_date = _next_date_for_weekday(1)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(9, 0),
+        school_end=time(11, 0),
+        instructor_start=time(9, 0),
+        instructor_end=time(11, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_url(school),
+        {
+            "weekStart": target_date.isoformat(),
+            "preferredDurationMinutes": 90,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructorUuid"] == str(instructor.user.uuid)
+    assert response.data["days"][0]["slots"] == [
+        {"startTime": "09:00", "endTime": "11:00", "durationMinutes": 120},
+    ]
+
+
+def test_bookable_slot_generation_preview_api_rejects_other_instructor():
+    target_date = _next_date_for_weekday(2)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+    )
+    other_user = create_user("slot-generator-other-instructor@example.com")
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_url(school),
+        {
+            "instructorUuid": str(other_instructor.user.uuid),
+            "weekStart": target_date.isoformat(),
+            "preferredDurationMinutes": 90,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 403

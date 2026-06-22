@@ -78,6 +78,46 @@ class SchoolCalendarBookableSlotCreateSerializer(serializers.Serializer):
     note = serializers.CharField(required=False, allow_blank=True, max_length=255)
 
 
+class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
+    serializers.Serializer,
+):
+    instructorUuid = serializers.UUIDField(required=False)
+    weekStart = serializers.DateField()
+    preferredDurationMinutes = serializers.IntegerField()
+    replaceExistingFreeSlots = serializers.BooleanField(required=False, default=False)
+
+    def validate_preferredDurationMinutes(self, value):
+        if value not in (60, 90, 120):
+            raise serializers.ValidationError(
+                "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut."
+            )
+        return value
+
+
+class SchoolCalendarGeneratedBookableSlotSerializer(serializers.Serializer):
+    startTime = serializers.CharField()
+    endTime = serializers.CharField()
+    durationMinutes = serializers.IntegerField()
+
+
+class SchoolCalendarGeneratedBookableSlotDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    weekday = serializers.IntegerField()
+    slots = SchoolCalendarGeneratedBookableSlotSerializer(many=True)
+
+
+class SchoolCalendarBookableSlotGenerationPreviewResponseSerializer(
+    serializers.Serializer,
+):
+    instructorUuid = serializers.UUIDField()
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
+    preferredDurationMinutes = serializers.IntegerField()
+    replaceExistingFreeSlots = serializers.BooleanField()
+    existingSlotUuidsToHide = serializers.ListField(child=serializers.UUIDField())
+    days = SchoolCalendarGeneratedBookableSlotDaySerializer(many=True)
+
+
 class SchoolCalendarBookableSlotSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     instructorUuid = serializers.UUIDField(source="instructor.user.uuid")
