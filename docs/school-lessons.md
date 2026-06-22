@@ -145,8 +145,11 @@ POST /api/v1/schools/my-courses/{course_uuid}/lessons/
 ```
 
 The `available-slots` endpoint accepts `dateFrom`, `dateTo` and
-`durationMinutes`. It does not split a broad instructor availability window into
-arbitrary start times for learners. Instead, learner booking is based on
+`durationMinutes`. The learner-facing slot response is built in
+`apps/schools/services/student_lesson_portal.py`; the API view only validates
+query params and serializes the read model. It does not split a broad instructor
+availability window into arbitrary start times for learners. Instead, learner
+booking is based on
 materialized `InstructorBookableLessonSlot` rows prepared by the instructor or
 school. A returned slot must have the requested duration, still fit the current
 school and instructor availability after vacations and extra availability, avoid
@@ -210,11 +213,14 @@ confirmation window. The learner responds through:
 PATCH /api/v1/schools/my-courses/{course_uuid}/lessons/{lesson_uuid}/response/
 ```
 
-with `{ "accepted": true }` or `{ "accepted": false }`. Accepted proposals move
-to `SCHEDULED`, update `next_lesson_at` and notify both sides. Declined proposals
-move to `CANCELLED` and release the slot. Unconfirmed proposals expire 24 hours
-before lesson start and move to `EXPIRED`; the same cleanup runs opportunistically
-on course and lesson endpoints and can be triggered explicitly with:
+with `{ "accepted": true }` or `{ "accepted": false }`. The response mutation
+is handled by `apps/schools/services/student_lesson_portal.py`, so the API view
+only validates the learner payload and serializes the updated lesson. Accepted
+proposals move to `SCHEDULED`, update `next_lesson_at` and notify both sides.
+Declined proposals move to `CANCELLED` and release the slot. Unconfirmed
+proposals expire 24 hours before lesson start and move to `EXPIRED`; the same
+cleanup runs opportunistically on course and lesson endpoints and can be
+triggered explicitly with:
 
 ```text
 python manage.py expire_lesson_proposals
