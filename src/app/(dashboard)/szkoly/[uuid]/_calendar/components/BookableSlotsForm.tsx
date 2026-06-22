@@ -15,14 +15,13 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
+import {
+    bookableSlotDurationOptions,
+    getDefaultBookableSlotDuration,
+} from './bookable-slot-duration';
+
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
 import { createBookableSlotsAction } from '../lib/actions';
-
-const durationOptions = [
-    { value: '60', label: '60 minut' },
-    { value: '90', label: '90 minut' },
-    { value: '120', label: '120 minut' },
-];
 
 const initialState = { success: false };
 
@@ -95,7 +94,9 @@ export const BookableSlotsForm = ({
     const [instructorUuid, setInstructorUuid] = useState(defaultInstructorUuid);
     const [startTime, setStartTime] = useState(defaultStartTime);
     const [endTime, setEndTime] = useState(defaultEndTime);
-    const [durationMinutes, setDurationMinutes] = useState('60');
+    const [durationMinutes, setDurationMinutes] = useState(() =>
+        getDefaultBookableSlotDuration(defaultStartTime, defaultEndTime),
+    );
     const [state, formAction, pending] = useActionState(
         createBookableSlotsAction,
         initialState,
@@ -177,7 +178,7 @@ export const BookableSlotsForm = ({
                 label="Długość"
                 value={durationMinutes}
                 onValueChange={setDurationMinutes}
-                options={durationOptions}
+                options={bookableSlotDurationOptions}
                 showClearOption={false}
             />
 

@@ -8,7 +8,7 @@ export const SCHEDULE_CALENDAR_DAY_END_HOUR = 22;
 export const SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES = 30;
 
 /** Default suggested range for create actions opened from an empty cell. */
-export const SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES = 60;
+export const SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES = 90;
 
 /**
  * Pixel height of one hour row.
