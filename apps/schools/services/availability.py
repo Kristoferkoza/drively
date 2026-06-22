@@ -33,6 +33,38 @@ def _slot_is_available(slot):
     return slot.get("is_available") if isinstance(slot, dict) else slot.is_available
 
 
+def _slot_scope(slot):
+    date_value = _slot_date(slot)
+    if date_value is not None:
+        return "dateExceptions", date_value
+    return "weeklyAvailability", _slot_weekday(slot)
+
+
+def _format_availability_overlap_message(field):
+    if field == "weeklyAvailability":
+        return "Zakresy tygodniowej dostępności nie mogą na siebie nachodzić."
+    return "Zakresy wyjątków dostępności nie mogą na siebie nachodzić."
+
+
+def validate_availability_slot_overlaps(slots):
+    grouped_slots = {}
+    for slot in slots:
+        field, scope_value = _slot_scope(slot)
+        grouped_slots.setdefault((field, scope_value), []).append(slot)
+
+    for (field, _scope_value), group in grouped_slots.items():
+        ordered_slots = sorted(group, key=_slot_starts_at)
+        previous_slot = None
+        for slot in ordered_slots:
+            if previous_slot is not None and _slot_starts_at(slot) < _slot_ends_at(
+                previous_slot
+            ):
+                raise ValidationError(
+                    {field: [_format_availability_overlap_message(field)]}
+                )
+            previous_slot = slot
+
+
 def _slot_overlaps_range(slot, slot_date, start_time, end_time):
     return (
         _slot_date(slot) == slot_date
@@ -418,6 +450,7 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
 
 def build_availability_change_preview(school, instructor, validated_data):
     proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
+    validate_availability_slot_overlaps(proposed_slots)
     conflict_windows = _build_conflict_windows_for_validated_data(
         school,
         instructor,
@@ -457,6 +490,7 @@ def _raise_availability_conflict_error(conflicting_lessons):
 
 def validate_availability_change_conflicts(school, instructor, validated_data):
     proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
+    validate_availability_slot_overlaps(proposed_slots)
     conflict_windows = _build_conflict_windows_for_validated_data(
         school,
         instructor,
@@ -470,38 +504,6 @@ def validate_availability_change_conflicts(school, instructor, validated_data):
     )
     if conflicting_lessons:
         _raise_availability_conflict_error(conflicting_lessons)
-
-
-def _get_date_exception_slots(school, instructor):
-    return list(
-        InstructorAvailabilitySlot.objects.filter(
-            school=school,
-            instructor=instructor,
-            date__isnull=False,
-        ).order_by("date", "starts_at", "id")
-    )
-
-
-def _slot_overlaps_date_exception(slot, date_value, starts_at, ends_at):
-    return slot.date == date_value and slot.starts_at < ends_at and slot.ends_at > starts_at
-
-
-def _validate_date_exception_overlap(
-    school,
-    instructor,
-    date_value,
-    starts_at,
-    ends_at,
-    exclude_uuid=None,
-):
-    conflicting_slots = _get_date_exception_slots(school, instructor)
-    for slot in conflicting_slots:
-        if exclude_uuid is not None and slot.uuid == exclude_uuid:
-            continue
-        if _slot_overlaps_date_exception(slot, date_value, starts_at, ends_at):
-            raise ValidationError(
-                {"dateExceptions": ["Zakres wyjątku dostępności nachodzi na istniejący wpis."]}
-            )
 
 
 def _build_proposed_slots_with_created_date_exception(
@@ -541,13 +543,6 @@ def create_availability_date_exception(school, instructor, validated_data):
     is_available = validated_data["is_available"]
     note = validated_data["note"]
 
-    _validate_date_exception_overlap(
-        school,
-        instructor,
-        date_value,
-        starts_at,
-        ends_at,
-    )
     proposed_slots = _build_proposed_slots_with_created_date_exception(
         school,
         instructor,
@@ -557,6 +552,7 @@ def create_availability_date_exception(school, instructor, validated_data):
         is_available,
         note,
     )
+    validate_availability_slot_overlaps(proposed_slots)
     conflict_windows = _build_conflict_windows_for_created_date_exception(
         date_value,
         starts_at,

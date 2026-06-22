@@ -2,10 +2,15 @@ from datetime import datetime, time, timedelta
 
 import pytest
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.schools.models import InstructorAvailabilitySlot, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.services.availability import (
+    create_availability_date_exception,
+    replace_availability_slots,
+)
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -23,6 +28,95 @@ def _move_lesson_to_date(lesson, date_value, start=time(10, 0)):
     lesson.starts_at = starts_at
     lesson.ends_at = starts_at + timedelta(minutes=90)
     lesson.save(update_fields=["starts_at", "ends_at"])
+
+
+def _empty_weekly_availability():
+    return {
+        "MONDAY": {"enabled": False, "ranges": []},
+        "TUESDAY": {"enabled": False, "ranges": []},
+        "WEDNESDAY": {"enabled": False, "ranges": []},
+        "THURSDAY": {"enabled": False, "ranges": []},
+        "FRIDAY": {"enabled": False, "ranges": []},
+        "SATURDAY": {"enabled": False, "ranges": []},
+        "SUNDAY": {"enabled": False, "ranges": []},
+    }
+
+
+def test_availability_service_rejects_overlapping_weekly_ranges():
+    instructor_user = create_user("availability-service-weekly-overlap@example.com")
+    school = create_school("OSK Walidacja Tygodnia")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    weekly_availability = _empty_weekly_availability()
+    weekly_availability["MONDAY"] = {
+        "enabled": True,
+        "ranges": [
+            {"from": time(9, 0), "to": time(12, 0)},
+            {"from": time(11, 30), "to": time(14, 0)},
+        ],
+    }
+
+    with pytest.raises(ValidationError) as exc_info:
+        replace_availability_slots(
+            school,
+            membership,
+            {"weeklyAvailability": weekly_availability},
+        )
+
+    assert "weeklyAvailability" in exc_info.value.detail
+    assert not InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=membership,
+    ).exists()
+
+
+def test_availability_service_rejects_overlapping_date_exceptions():
+    from datetime import date
+
+    instructor_user = create_user("availability-service-date-overlap@example.com")
+    school = create_school("OSK Walidacja Wyjątków")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=membership,
+        date=date(2026, 7, 4),
+        starts_at=time(9, 0),
+        ends_at=time(12, 0),
+        is_available=True,
+        note="Dodatkowy termin",
+    )
+
+    with pytest.raises(ValidationError) as exc_info:
+        create_availability_date_exception(
+            school,
+            membership,
+            {
+                "date": date(2026, 7, 4),
+                "starts_at": time(11, 30),
+                "ends_at": time(14, 0),
+                "is_available": False,
+                "note": "Niedostępność",
+            },
+        )
+
+    assert "dateExceptions" in exc_info.value.detail
+    assert (
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=membership,
+            date=date(2026, 7, 4),
+        ).count()
+        == 1
+    )
 
 
 def test_my_instructor_availability_can_be_updated():
