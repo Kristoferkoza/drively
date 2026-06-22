@@ -7,28 +7,14 @@ from typing import Any
 from django.core.management.base import CommandError
 from django.utils import timezone
 
-from apps.common.demo_seed.reviews import (
-    NEGATIVE_REVIEW_COMMENTS,
-    NEUTRAL_REVIEW_COMMENTS,
-    POSITIVE_REVIEW_COMMENTS,
-    REVIEW_TEMPLATES,
-)
 from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
-    CourseEnrollmentStatus,
-    CourseExam,
-    CourseExamKind,
-    CourseExamStatus,
-    CourseExamType,
     DrivingHourBalance,
     DrivingLesson,
     DrivingSchool,
     SchoolCourseOffer,
     SchoolInstructor,
-    SchoolReview,
-    SchoolReviewStatus,
     SchoolServiceOrder,
     SchoolVehicle,
     SchoolVehicleStatus,
@@ -38,7 +24,14 @@ from apps.schools.services.seed_school_catalog import (
     upsert_course_variants,
     upsert_school_services,
 )
-from apps.users.models import User
+from apps.schools.services.seed_school_exam_attempts import (
+    delete_generated_practical_exam_attempts,
+    upsert_practical_exam_attempts,
+)
+from apps.schools.services.seed_school_reviews import (
+    delete_generated_school_reviews,
+    upsert_reviews,
+)
 
 SEED_REGISTRY_PREFIX = "DRIVELY-SEED"
 
@@ -244,7 +237,6 @@ def upsert_instructors(school: DrivingSchool, instructors: list[dict[str, Any]])
             },
         )
 
-
 def upsert_vehicles(
     school: DrivingSchool,
     fleet_specs: list[dict[str, Any]],
@@ -272,247 +264,6 @@ def upsert_vehicles(
                 },
             )
             vehicle_number += 1
-
-
-def delete_generated_school_reviews(school: DrivingSchool) -> None:
-    SchoolReview.objects.filter(school=school).delete()
-
-
-def delete_generated_practical_exam_attempts(school: DrivingSchool) -> None:
-    CourseEnrollment.objects.filter(
-        school=school,
-        user__email__startswith=f"seed-{school.slug}-word-",
-        user__email__endswith="@drively.test",
-    ).delete()
-
-
-def upsert_reviews(
-    school: DrivingSchool,
-    school_data: dict[str, Any],
-    categories: dict[str, LicenseCategory],
-) -> None:
-    offer_categories = [categories[offer_data["category"]] for offer_data in school_data["offers"]]
-    expected_public_reviews = []
-    target_review_count = school_data["review_count"]
-
-    for index in range(target_review_count):
-        expected_public_reviews.append(
-            build_review_seed_data(index, offer_categories, school_data["rating"])
-        )
-
-    for review_data in expected_public_reviews:
-        SchoolReview.objects.update_or_create(
-            school=school,
-            author_name=review_data["author_name"],
-            category=review_data["category"],
-            date=review_data["date"],
-            defaults={
-                "rating": review_data["rating"],
-                "comment": review_data["comment"],
-                "status": SchoolReviewStatus.PUBLIC,
-            },
-        )
-
-    SchoolReview.objects.update_or_create(
-        school=school,
-        author_name="Ukryta Opinia Testowa",
-        category=offer_categories[0],
-        date=date(2026, 1, 1),
-        defaults={
-            "rating": 1,
-            "comment": "Ta opinia nie powinna być widoczna publicznie.",
-            "status": SchoolReviewStatus.HIDDEN,
-        },
-    )
-
-
-def build_review_seed_data(
-    index: int,
-    offer_categories: list[LicenseCategory],
-    school_rating: str,
-) -> dict[str, Any]:
-    if index < len(REVIEW_TEMPLATES):
-        template = REVIEW_TEMPLATES[index]
-        return {
-            **template,
-            "category": offer_categories[index % len(offer_categories)],
-        }
-
-    author_number = index + 1
-    rating = get_generated_review_rating(index, school_rating)
-    return {
-        "author_name": f"Kursant Drively {author_number:03d}",
-        "category": offer_categories[index % len(offer_categories)],
-        "rating": rating,
-        "date": date(2026, 1, 29) - timedelta(days=index - len(REVIEW_TEMPLATES)),
-        "comment": get_generated_review_comment(index, rating),
-    }
-
-
-def get_generated_review_rating(index: int, school_rating: str) -> int:
-    rating_value = float(school_rating)
-    if rating_value >= 4.8:
-        pattern = (
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            4,
-            5,
-            5,
-            4,
-            5,
-            3,
-            5,
-            4,
-            5,
-            2,
-            5,
-            1,
-        )
-    elif rating_value >= 4.6:
-        pattern = (5, 5, 5, 4, 5, 4, 5, 3, 5, 4, 2, 5, 4, 1)
-    elif rating_value >= 4.3:
-        pattern = (5, 4, 5, 4, 3, 5, 4, 2, 5, 4, 3, 1)
-    else:
-        pattern = (5, 4, 3, 4, 2, 5, 3, 4, 1, 3, 2, 4)
-    return pattern[index % len(pattern)]
-
-
-def get_generated_review_comment(index: int, rating: int) -> str:
-    if index % 9 == 0:
-        return ""
-    if rating >= 4:
-        return POSITIVE_REVIEW_COMMENTS[index % len(POSITIVE_REVIEW_COMMENTS)]
-    if rating == 3:
-        return NEUTRAL_REVIEW_COMMENTS[index % len(NEUTRAL_REVIEW_COMMENTS)]
-    return NEGATIVE_REVIEW_COMMENTS[index % len(NEGATIVE_REVIEW_COMMENTS)]
-
-
-def upsert_practical_exam_attempts(
-    school: DrivingSchool,
-    school_data: dict[str, Any],
-) -> None:
-    active_offers = list(
-        school.course_offers.filter(
-            is_active=True,
-            accepts_enrollments=True,
-            category__is_active=True,
-        ).select_related("category")
-    )
-    if not active_offers:
-        return
-
-    finalized_attempts = 64 if school.is_active else 8
-    scheduled_attempts = 10 if school.is_active else 1
-    cancelled_attempts = 6 if school.is_active else 1
-    target_pass_rate = int(school_data["pass_rate"])
-    passed_attempts = round(finalized_attempts * target_pass_rate / 100)
-
-    statuses = (
-        [CourseExamStatus.PASSED] * passed_attempts
-        + [CourseExamStatus.FAILED] * (finalized_attempts - passed_attempts)
-        + [CourseExamStatus.SCHEDULED] * scheduled_attempts
-        + [CourseExamStatus.CANCELLED] * cancelled_attempts
-    )
-
-    for index, status in enumerate(statuses, start=1):
-        offer = active_offers[(index - 1) % len(active_offers)]
-        user = upsert_seed_exam_user(school_data, index)
-        enrollment, _ = CourseEnrollment.objects.update_or_create(
-            user=user,
-            school=school,
-            category=offer.category.code,
-            defaults={
-                "course_offer": offer,
-                "course_label": offer.display_name,
-                "status": (
-                    CourseEnrollmentStatus.INACTIVE
-                    if status in {CourseExamStatus.PASSED, CourseExamStatus.FAILED}
-                    else CourseEnrollmentStatus.ACTIVE
-                ),
-                "instructor_name": "Instruktor Drively",
-                "instructor_phone": school.phone,
-                "selected_service_addons": [],
-                "total_price": offer.base_price,
-                "started_at": date(2025, 1, 1) + timedelta(days=index % 180),
-                "last_lesson_at": timezone.make_aware(timezone.datetime(2026, 1, 1, 12, 0))
-                + timedelta(days=index),
-                "next_lesson_at": None,
-                "theory_done": 30,
-                "theory_required": 30,
-                "first_aid_done": 6,
-                "first_aid_required": 6,
-                "practice_done": 30,
-                "practice_required": 30,
-            },
-        )
-        scheduled_at = timezone.make_aware(timezone.datetime(2026, 1, 15, 9, 0)) + timedelta(
-            days=index * 3, hours=index % 5
-        )
-        if status == CourseExamStatus.SCHEDULED:
-            scheduled_at = timezone.make_aware(timezone.datetime(2026, 9, 1, 9, 0)) + timedelta(
-                days=index, hours=index % 5
-            )
-
-        CourseExam.objects.update_or_create(
-            enrollment=enrollment,
-            school=school,
-            kind=CourseExamKind.STATE,
-            type=CourseExamType.PRACTICAL,
-            scheduled_at=scheduled_at,
-            defaults={
-                "status": status,
-                "theory_points": None,
-                "practice_passed": (
-                    True
-                    if status == CourseExamStatus.PASSED
-                    else False
-                    if status == CourseExamStatus.FAILED
-                    else None
-                ),
-                "result_note": get_practical_attempt_seed_note(index, status),
-            },
-        )
-
-
-def upsert_seed_exam_user(school_data: dict[str, Any], index: int):
-    email = f"seed-{school_data['key']}-word-{index:03d}@drively.test"
-    user, created = User.objects.update_or_create(
-        email=email,
-        defaults={
-            "first_name": f"Kursant {index:03d}",
-            "last_name": school_data["city"],
-            "is_active": True,
-            "birth_date": date(1998, 1, 1) + timedelta(days=index),
-        },
-    )
-    if created:
-        user.set_unusable_password()
-        user.save(update_fields=["password"])
-    return user
-
-
-def get_practical_attempt_seed_note(index: int, status: str) -> str:
-    if status == CourseExamStatus.PASSED:
-        return "Egzamin praktyczny WORD zaliczony w seedzie publicznym."
-    if status == CourseExamStatus.FAILED:
-        reason = (
-            "plac manewrowy",
-            "wymuszenie pierwszeństwa",
-            "zgaśnięcie silnika na skrzyżowaniu",
-            "nieprawidłowa obserwacja",
-        )[index % 4]
-        return f"Egzamin praktyczny WORD niezaliczony: {reason}."
-    if status == CourseExamStatus.CANCELLED:
-        return "Termin odwołany przed rozpoczęciem egzaminu."
-    return "Zaplanowany termin egzaminu praktycznego WORD."
 
 
 def create_inactive_offer_variant(
