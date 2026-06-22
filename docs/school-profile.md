@@ -10,7 +10,7 @@ The area uses one route-backed `TabNav`. It does not render a separate overview 
 
 ## Tabs
 
-- `Dane szkoły` (`/szkoly/[uuid]/szkola/dane`) contains the public profile data form: name, description, address, phone, coordinates, contact data, links and multiline opening-hours/contact-hours copy.
+- `Dane szkoły` (`/szkoly/[uuid]/szkola/dane`) contains the public profile data form: name, description, address, phone, coordinates, contact data, links and multiline opening-hours/contact-hours copy. Public school profiles render this copy as separate contact-hour rows, splitting new lines and legacy semicolon-separated entries.
 - `Godziny pracy` (`/szkoly/[uuid]/szkola/godziny-pracy`) configures school-wide recurring working hours with multiple slots per day and school-wide date exceptions. The weekly preview is shown under the editor to avoid a wide side layout.
 - `Organizacja` (`/szkoly/[uuid]/szkola/organizacja`) contains registry and organization metadata.
 - `Preferencje` (`/szkoly/[uuid]/szkola/preferencje`) contains school-level preferences.
@@ -48,4 +48,6 @@ src/app/(dashboard)/szkoly/[uuid]/szkola/dodatkowa-dostepnosc/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/components/SchoolProfileAreaShell.tsx
 src/app/(dashboard)/szkoly/[uuid]/_shared/components/SchoolAreaTabs.tsx
 src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts
+src/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/components/SchoolContactHours.tsx
+src/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/lib/contact-hours.ts
 ```

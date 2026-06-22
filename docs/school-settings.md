@@ -80,7 +80,7 @@ Current editable preference:
 - Data fields are split into public, address, phone, coordinates, contact-hours and links sections under `components/school-data-settings/*`.
 - Organization metadata, counters and editable registry fields live under `components/school-organization-settings/*`.
 - The data form sends latitude and longitude as numbers or `null`; both coordinate fields must be filled or cleared together and are rendered as one two-column coordinates row.
-- The opening-hours field is a multiline contact-hours textarea with quick templates for office, hotline, driving-hours and appointment-only descriptions. The backend still stores it as one `openingHours` string.
+- The opening-hours field is a multiline contact-hours textarea with quick templates for office, hotline, driving-hours and appointment-only descriptions. The backend still stores it as one `openingHours` string. Public rendering parses new lines and legacy semicolon-separated values into readable contact-hour rows.
 - The action sends a partial nested payload to the backend, based on the edited tab.
 - After successful save, the school dashboard and all top-level school settings tabs are revalidated.
 - Toasts show success or backend validation errors.

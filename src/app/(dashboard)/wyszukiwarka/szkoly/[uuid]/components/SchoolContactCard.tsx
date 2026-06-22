@@ -1,9 +1,11 @@
-import { Clock, Globe, Mail, MapPin, Phone } from 'lucide-react';
+import { Globe, Mail, MapPin, Phone } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { normalizeWebsiteHref } from '@/utils/href';
+
+import { SchoolContactHours } from './SchoolContactHours';
 
 import type { DrivingSchoolDetails } from '../lib/schemas';
 
@@ -65,11 +67,7 @@ export const SchoolContactCard = ({
                     </IconText>
                 )}
 
-                <IconText icon={Clock} iconClassName="size-4">
-                    <span className="text-muted-foreground text-sm">
-                        {school.openingHours}
-                    </span>
-                </IconText>
+                <SchoolContactHours openingHours={school.openingHours} />
             </CardContent>
         </Card>
     );
