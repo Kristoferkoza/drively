@@ -129,6 +129,53 @@ class SchoolCalendarBookableSlotSerializer(serializers.Serializer):
     note = serializers.CharField(allow_blank=True)
 
 
+class SchoolCalendarGeneratedBookableSlotCommitItemSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    startTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
+    endTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
+    durationMinutes = serializers.IntegerField()
+
+    def validate_durationMinutes(self, value):
+        if value not in (60, 90, 120):
+            raise serializers.ValidationError(
+                "Wybierz długość slotu: 60, 90 albo 120 minut."
+            )
+        return value
+
+
+class SchoolCalendarBookableSlotGenerationCommitRequestSerializer(
+    serializers.Serializer,
+):
+    instructorUuid = serializers.UUIDField(required=False)
+    existingSlotUuidsToHide = serializers.ListField(
+        child=serializers.UUIDField(),
+        required=False,
+        default=list,
+    )
+    slots = SchoolCalendarGeneratedBookableSlotCommitItemSerializer(many=True)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=255)
+
+    def validate_slots(self, value):
+        if not value:
+            raise serializers.ValidationError(
+                "Wybierz co najmniej jeden slot do zapisania."
+            )
+        if len(value) > 120:
+            raise serializers.ValidationError(
+                "Jednorazowo możesz zapisać maksymalnie 120 slotów."
+            )
+        return value
+
+
+class SchoolCalendarBookableSlotGenerationCommitResponseSerializer(
+    serializers.Serializer,
+):
+    instructorUuid = serializers.UUIDField()
+    createdCount = serializers.IntegerField()
+    hiddenCount = serializers.IntegerField()
+    slots = SchoolCalendarBookableSlotSerializer(many=True)
+
+
 class SchoolCalendarBookableSlotCreateResponseSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
     createdCount = serializers.IntegerField()

@@ -10,6 +10,8 @@ from ..permissions import has_any_school_permission
 from ..serializers.calendar import (
     SchoolCalendarBookableSlotCreateResponseSerializer,
     SchoolCalendarBookableSlotCreateSerializer,
+    SchoolCalendarBookableSlotGenerationCommitRequestSerializer,
+    SchoolCalendarBookableSlotGenerationCommitResponseSerializer,
     SchoolCalendarBookableSlotGenerationPreviewRequestSerializer,
     SchoolCalendarBookableSlotGenerationPreviewResponseSerializer,
     SchoolCalendarBookableSlotSerializer,
@@ -20,6 +22,7 @@ from ..services.bookable_slot_generation import (
     generate_instructor_bookable_slot_preview,
 )
 from ..services.bookable_slots import (
+    commit_generated_bookable_lesson_slots,
     create_bookable_lesson_slots,
     hide_bookable_lesson_slot,
 )
@@ -165,6 +168,31 @@ class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
             )
         )
         return Response(response_serializer.data)
+
+
+class SchoolCalendarBookableSlotGenerationCommitView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid):
+        membership = get_school_calendar_membership(request.user, school_uuid)
+        serializer = SchoolCalendarBookableSlotGenerationCommitRequestSerializer(
+            data=request.data,
+        )
+        serializer.is_valid(raise_exception=True)
+        instructor, slots, hidden_count = commit_generated_bookable_lesson_slots(
+            school=membership.school,
+            membership=membership,
+            data=serializer.validated_data,
+        )
+        response_serializer = SchoolCalendarBookableSlotGenerationCommitResponseSerializer(
+            {
+                "instructorUuid": instructor.user.uuid,
+                "createdCount": len(slots),
+                "hiddenCount": hidden_count,
+                "slots": slots,
+            }
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
 class SchoolCalendarBookableSlotDetailView(APIView):

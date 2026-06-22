@@ -372,3 +372,208 @@ def test_bookable_slot_generation_preview_api_rejects_other_instructor():
     )
 
     assert response.status_code == 403
+
+
+def _bookable_slot_generation_commit_url(school):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}"
+        "/calendar/bookable-slots/generate-commit/"
+    )
+
+
+def test_bookable_slot_generation_commit_api_creates_slots_and_hides_free_slots():
+    target_date = _next_date_for_weekday(0)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    existing_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(8, 0),
+        end=time(9, 30),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_commit_url(school),
+        {
+            "existingSlotUuidsToHide": [str(existing_slot.uuid)],
+            "slots": [
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "08:00",
+                    "endTime": "09:30",
+                    "durationMinutes": 90,
+                },
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "09:30",
+                    "endTime": "11:00",
+                    "durationMinutes": 90,
+                },
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "11:00",
+                    "endTime": "12:00",
+                    "durationMinutes": 60,
+                },
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["instructorUuid"] == str(instructor.user.uuid)
+    assert response.data["createdCount"] == 3
+    assert response.data["hiddenCount"] == 1
+    existing_slot.refresh_from_db()
+    assert existing_slot.is_active is False
+    assert InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        instructor=instructor,
+        is_active=True,
+    ).count() == 3
+
+
+def test_bookable_slot_generation_commit_api_refuses_to_hide_occupied_slot():
+    target_date = _next_date_for_weekday(1)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    occupied_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(10, 0),
+        end=time(11, 30),
+    )
+    student = create_user("slot-generator-commit-student@example.com")
+    category = get_category("B")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor,
+        started_at=date(2026, 1, 10),
+        practice_required=30,
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=_aware(target_date, time(10, 0)),
+        ends_at=_aware(target_date, time(11, 30)),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_commit_url(school),
+        {
+            "existingSlotUuidsToHide": [str(occupied_slot.uuid)],
+            "slots": [
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "08:00",
+                    "endTime": "09:30",
+                    "durationMinutes": 90,
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    occupied_slot.refresh_from_db()
+    assert occupied_slot.is_active is True
+    assert InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        instructor=instructor,
+        starts_at=time(8, 0),
+        ends_at=time(9, 30),
+    ).count() == 0
+
+
+def test_bookable_slot_generation_commit_api_rejects_overlapping_payload_slots():
+    target_date = _next_date_for_weekday(2)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_commit_url(school),
+        {
+            "slots": [
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "08:00",
+                    "endTime": "09:30",
+                    "durationMinutes": 90,
+                },
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "09:00",
+                    "endTime": "10:30",
+                    "durationMinutes": 90,
+                },
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert InstructorBookableLessonSlot.objects.filter(school=school).count() == 0
+
+
+def test_bookable_slot_generation_commit_api_rejects_other_instructor():
+    target_date = _next_date_for_weekday(3)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+    )
+    other_user = create_user("slot-generator-commit-other-instructor@example.com")
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_commit_url(school),
+        {
+            "instructorUuid": str(other_instructor.user.uuid),
+            "slots": [
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "08:00",
+                    "endTime": "09:30",
+                    "durationMinutes": 90,
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 403
