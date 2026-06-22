@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 
 export const MINUTES_IN_DAY = 24 * 60;
 const MINUTES_IN_HOUR = 60;
-const DEFAULT_MINUTE_STEP = 10;
+const DEFAULT_MINUTE_STEP = 15;
 
 const strictTimeRegex = /^(\d{1,2}):(\d{2})$/;
 const compactTimeRegex = /^(\d{2})(\d{2})$/;
@@ -101,7 +101,7 @@ export const formatTimeForDisplay = (value: string | undefined | null) => {
 
     if (!parsedValue) return '';
 
-    return `${padTimePart(parsedValue.hours)} : ${padTimePart(parsedValue.minutes)}`;
+    return `${padTimePart(parsedValue.hours)}:${padTimePart(parsedValue.minutes)}`;
 };
 
 export const getConstrainedMinutes = ({

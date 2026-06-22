@@ -46,7 +46,7 @@ export const TimeInput = ({
         minuteStep ??
         (Number.isFinite(nativeStep) && nativeStep > 0
             ? Math.max(1, Math.floor(nativeStep / 60))
-            : 10);
+            : 15);
     const {
         canEdit,
         displayValue,
@@ -99,7 +99,7 @@ export const TimeInput = ({
                         onBlur={handleInputBlur}
                         onKeyDown={handleInputKeyDown}
                         inputMode="numeric"
-                        pattern="[0-9 :]*"
+                        pattern="[0-9:]*"
                         placeholder="--:--"
                         autoComplete="off"
                         disabled={disabled}

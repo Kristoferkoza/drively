@@ -1,6 +1,6 @@
 # Time input
 
-Use the shared `TimeInput` from `src/components/inputs/TimeInput.tsx` for time-of-day fields instead of rendering native `input type="time"` directly in feature forms. The component keeps time fields visually aligned with `Input`, grouped icon inputs and the DatePicker trigger while preserving the browser's native time semantics.
+Use the shared `TimeInput` from `src/components/inputs/TimeInput.tsx` for time-of-day fields instead of rendering native `input type="time"` directly in feature forms. The component keeps time fields visually aligned with `Input`, grouped icon inputs and the DatePicker trigger while preserving submit-safe `HH:mm` values.
 
 ## Public API
 
@@ -10,7 +10,7 @@ Import the component directly from the input component file:
 import { TimeInput } from '@/components/inputs/TimeInput';
 ```
 
-`TimeInput` accepts regular input props, forwards form-related attributes to the underlying native time input and always renders `type="time"`. Values should stay in `HH:mm` format unless a specific backend contract documents a different shape.
+`TimeInput` accepts regular input props and forwards form-related attributes to the underlying text input. Values should stay in `HH:mm` format unless a specific backend contract documents a different shape. The visible value is also kept as `HH:mm`, so server actions reading `FormData` do not receive visual-only strings such as `13 : 00`.
 
 ```tsx
 <TimeInput name="startTime" value={startTime} onChange={handleChange} />
@@ -36,10 +36,10 @@ For paired start/end inputs, prefer `TimeRangeFormFields`. It uses `TimeInput` i
 
 ## Accessibility rules
 
-`TimeInput` intentionally keeps the native `input type="time"` control instead of replacing it with custom buttons or a popover. This preserves keyboard editing, platform time pickers, native `min`/`max`/`step` validation and predictable screen-reader semantics.
+`TimeInput` intentionally uses a text input with a small popover for hour/minute stepping instead of relying on inconsistent native browser time pickers. Arrow keys and minute-step buttons move by 15 minutes by default; forms can pass `minuteStep` when they need a different cadence. Manual typing still accepts compact and spaced values such as `1330` or `13 : 30`, but commits them as `13:30`.
 
 The clock icon is decorative and hidden from assistive technologies. Labels should be provided by `FormLabel` through `InputFormField`, or by a normal `<label htmlFor="...">` when the component is used outside React Hook Form. If a visible label is not present, pass an explicit `aria-label` to the component.
 
 ## Usage rules
 
-Do not duplicate low-level Tailwind input classes in feature forms for time fields. Use `TimeInput` for single time inputs and `TimeRangeFormFields` for repeated from/to pairs. Forms that need both date and time should submit separate date/time fields and merge them in a schema or action layer; do not use native `input type="datetime-local"` in route code. `pnpm lint` blocks feature-code usage of native `input type="time"` and `input type="datetime-local"`; the direct native time input is allowed only inside this shared component. Keep time parsing and backend payload conversion in schema or action layers; the component is only responsible for accessible input rendering and visual consistency.
+Do not duplicate low-level Tailwind input classes in feature forms for time fields. Use `TimeInput` for single time inputs and `TimeRangeFormFields` for repeated from/to pairs. Forms that need both date and time should submit separate date/time fields and merge them in a schema or action layer; do not use native `input type="datetime-local"` in route code. `pnpm lint` blocks feature-code usage of native `input type="time"` and `input type="datetime-local"`. Keep time parsing and backend payload conversion in schema or action layers; the component is responsible for accessible input rendering, visual consistency and preserving submit-safe `HH:mm` values.

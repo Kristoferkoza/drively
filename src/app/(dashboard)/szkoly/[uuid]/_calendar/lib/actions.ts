@@ -34,6 +34,9 @@ const getRequiredString = (formData: FormData, key: string) => {
     return typeof value === 'string' ? value.trim() : '';
 };
 
+const getRequiredTimeString = (formData: FormData, key: string) =>
+    getRequiredString(formData, key).replace(/\s/g, '');
+
 const parseCreateBookableSlotsInput = (
     formData: FormData,
 ):
@@ -41,8 +44,8 @@ const parseCreateBookableSlotsInput = (
     | { success: false; message: string } => {
     const schoolUuid = getRequiredString(formData, 'schoolUuid');
     const date = getRequiredString(formData, 'date');
-    const startTime = getRequiredString(formData, 'startTime');
-    const endTime = getRequiredString(formData, 'endTime');
+    const startTime = getRequiredTimeString(formData, 'startTime');
+    const endTime = getRequiredTimeString(formData, 'endTime');
     const durationValue = getRequiredString(formData, 'durationMinutes');
     const durationMinutes = Number(durationValue);
 

@@ -69,7 +69,7 @@ Backend scheduling conflicts use a stable field-level shape:
 
 `useHookFormActionState` merges React Hook Form's validated values back into the submitted `FormData` before calling a server action. This keeps non-native controls reliable and avoids discrepancies where client validation succeeds but the server action receives an incomplete native form payload.
 
-Instructor-created bookable slot ranges use the shared `TimeInput` control for both boundaries and shared `src/lib/time` validation before showing the slot-count summary. Empty cells in the instructor calendar expose create actions every 30 minutes while still pre-filling a one-hour range, so staff can start slots or lesson proposals at natural times such as `16:00` and `16:30` without producing odd minute values. This keeps the calendar dialog aligned with the rest of the scheduling UI and avoids native time inputs.
+Instructor-created bookable slot ranges use the shared `TimeInput` control for both boundaries and shared `src/lib/time` validation before showing the slot-count summary. Empty cells in the instructor calendar expose create actions every 30 minutes while still pre-filling a one-hour range, so staff can start slots or lesson proposals at natural times such as `16:00` and `16:30` without producing odd minute values. `TimeInput` submits normalized `HH:mm` values and its arrow/minute controls move by 15 minutes by default, so server actions do not receive display-only values such as `13 : 00`. This keeps the calendar dialog aligned with the rest of the scheduling UI and avoids native time inputs.
 
 ## Frontend contracts
 
