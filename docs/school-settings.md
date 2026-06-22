@@ -34,7 +34,7 @@ The endpoint returns one settings payload split into three sections:
     "email": "kontakt@szkola.example",
     "website": "https://autowera.example/",
     "imageUrl": "https://example.com/school.jpg",
-    "openingHours": "Pon-Pt 8:00-18:00"
+    "openingHours": "Biuro: Pon-Pt 8:00-18:00\nInfolinia: Pon-Pt 8:00-20:00"
   },
   "organization": {
     "joinCode": "ABC1234567",
@@ -107,7 +107,7 @@ Read-only fields:
 
 The frontend settings area maps the same payload into tabs:
 
-- `Dane` edits the public profile, address, precise coordinates and contact details.
+- `Dane` edits the public profile, address, precise coordinates and contact details. It stores `openingHours` as a free multiline contact-hours description for the public profile, for example office, hotline and driving-hour notes in separate rows.
 - `Organizacja` edits registry metadata and shows join code plus operational counters.
 - `Preferencje` edits the school active/public visibility flag.
 - `Godziny pracy` remains backed by the availability endpoint, not the settings endpoint.
