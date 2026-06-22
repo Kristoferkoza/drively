@@ -1,0 +1,241 @@
+from datetime import datetime, timedelta
+
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from ..models import (
+    DrivingLesson,
+    InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
+)
+from .lesson_slots import (
+    _availability_ranges_for_date,
+    _lesson_ranges_for_date,
+    _local_day_bounds,
+)
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .time_ranges import (
+    intersect_ranges,
+    minutes_to_label,
+    minutes_to_time,
+    range_overlaps,
+    subtract_ranges,
+    time_to_minutes,
+)
+
+SLOT_GENERATION_DURATIONS = (60, 90, 120)
+SLOT_GENERATION_WEEK_DAYS = 7
+
+
+def _iter_dates(date_from, date_to):
+    current = date_from
+    while current <= date_to:
+        yield current
+        current += timedelta(days=1)
+
+
+def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
+    period_start, _ = _local_day_bounds(date_from)
+    _, period_end = _local_day_bounds(date_to)
+    return list(
+        DrivingLesson.objects.filter(
+            school=school,
+            instructor=instructor,
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
+            starts_at__lt=period_end,
+            ends_at__gt=period_start,
+        ).order_by("starts_at", "id")
+    )
+
+
+def _get_active_bookable_slots(school, instructor, date_from, date_to):
+    return list(
+        InstructorBookableLessonSlot.objects.filter(
+            school=school,
+            instructor=instructor,
+            date__gte=date_from,
+            date__lte=date_to,
+            is_active=True,
+        ).order_by("date", "starts_at", "id")
+    )
+
+
+def _lesson_ranges_by_date(lessons, date_from, date_to):
+    ranges_by_date = {}
+    for date_value in _iter_dates(date_from, date_to):
+        ranges_by_date[date_value] = _lesson_ranges_for_date(lessons, date_value)
+    return ranges_by_date
+
+
+def _slot_range(slot):
+    return (time_to_minutes(slot.starts_at), time_to_minutes(slot.ends_at))
+
+
+def _slot_ranges_by_date(slots):
+    ranges_by_date = {}
+    for slot in slots:
+        ranges_by_date.setdefault(slot.date, []).append(_slot_range(slot))
+    return ranges_by_date
+
+
+def _is_exactly_composable(total_minutes):
+    if total_minutes == 0:
+        return True
+    if total_minutes < min(SLOT_GENERATION_DURATIONS):
+        return False
+    reachable = {0}
+    while True:
+        next_reachable = set(reachable)
+        for value in reachable:
+            for duration in SLOT_GENERATION_DURATIONS:
+                candidate = value + duration
+                if candidate == total_minutes:
+                    return True
+                if candidate < total_minutes:
+                    next_reachable.add(candidate)
+        if next_reachable == reachable:
+            return False
+        reachable = next_reachable
+
+
+def _pick_next_duration(remaining_minutes, preferred_duration_minutes):
+    if (
+        preferred_duration_minutes <= remaining_minutes
+        and _is_exactly_composable(remaining_minutes - preferred_duration_minutes)
+    ):
+        return preferred_duration_minutes
+
+    for duration in sorted(SLOT_GENERATION_DURATIONS, reverse=True):
+        if duration <= remaining_minutes and _is_exactly_composable(
+            remaining_minutes - duration
+        ):
+            return duration
+    return None
+
+
+def _split_range_into_generated_slots(range_start, range_end, preferred_duration_minutes):
+    slots = []
+    current = range_start
+    while current < range_end:
+        duration = _pick_next_duration(range_end - current, preferred_duration_minutes)
+        if duration is None:
+            break
+        slots.append((current, current + duration))
+        current += duration
+    return slots
+
+
+def _build_generated_slot_payload(start_minutes, end_minutes):
+    return {
+        "startTime": minutes_to_label(start_minutes),
+        "endTime": minutes_to_label(end_minutes),
+        "durationMinutes": end_minutes - start_minutes,
+    }
+
+
+def _slot_starts_in_future(slot, now):
+    starts_at = timezone.make_aware(datetime.combine(slot.date, slot.starts_at))
+    return starts_at > now
+
+
+def _get_removable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, now):
+    slot_uuids = []
+    for slot in existing_slots:
+        if not _slot_starts_in_future(slot, now):
+            continue
+        if range_overlaps(
+            *_slot_range(slot),
+            lesson_ranges_by_date.get(slot.date, []),
+        ):
+            continue
+        slot_uuids.append(str(slot.uuid))
+    return slot_uuids
+
+
+def generate_instructor_bookable_slot_preview(
+    *,
+    school,
+    instructor,
+    week_start,
+    preferred_duration_minutes,
+    replace_existing_free_slots=False,
+    now=None,
+):
+    if preferred_duration_minutes not in SLOT_GENERATION_DURATIONS:
+        raise ValidationError(
+            {
+                "preferredDurationMinutes": (
+                    "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut."
+                )
+            }
+        )
+
+    now = now or timezone.now()
+    date_from = week_start
+    date_to = week_start + timedelta(days=SLOT_GENERATION_WEEK_DAYS - 1)
+    school_slots = list(
+        InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
+    )
+    instructor_slots = list(
+        InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
+    )
+    existing_slots = _get_active_bookable_slots(school, instructor, date_from, date_to)
+    scheduled_lessons = _get_scheduled_instructor_lessons(
+        school,
+        instructor,
+        date_from,
+        date_to,
+    )
+    lesson_ranges_by_date = _lesson_ranges_by_date(scheduled_lessons, date_from, date_to)
+    existing_slot_ranges_by_date = _slot_ranges_by_date(existing_slots)
+    existing_slot_uuids_to_hide = (
+        _get_removable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, now)
+        if replace_existing_free_slots
+        else []
+    )
+
+    days = []
+    for date_value in _iter_dates(date_from, date_to):
+        available_ranges = intersect_ranges(
+            _availability_ranges_for_date(school_slots, date_value),
+            _availability_ranges_for_date(instructor_slots, date_value),
+        )
+        blocked_ranges = lesson_ranges_by_date.get(date_value, [])
+        if not replace_existing_free_slots:
+            blocked_ranges = [
+                *blocked_ranges,
+                *existing_slot_ranges_by_date.get(date_value, []),
+            ]
+        available_ranges = subtract_ranges(available_ranges, blocked_ranges)
+
+        slots = []
+        for range_start, range_end in available_ranges:
+            for start_minutes, end_minutes in _split_range_into_generated_slots(
+                range_start,
+                range_end,
+                preferred_duration_minutes,
+            ):
+                starts_at = timezone.make_aware(
+                    datetime.combine(date_value, minutes_to_time(start_minutes))
+                )
+                if starts_at <= now:
+                    continue
+                slots.append(_build_generated_slot_payload(start_minutes, end_minutes))
+
+        days.append(
+            {
+                "date": date_value.isoformat(),
+                "weekday": date_value.weekday(),
+                "slots": slots,
+            }
+        )
+
+    return {
+        "instructorUuid": str(instructor.user.uuid),
+        "dateFrom": date_from.isoformat(),
+        "dateTo": date_to.isoformat(),
+        "preferredDurationMinutes": preferred_duration_minutes,
+        "replaceExistingFreeSlots": replace_existing_free_slots,
+        "existingSlotUuidsToHide": existing_slot_uuids_to_hide,
+        "days": days,
+    }

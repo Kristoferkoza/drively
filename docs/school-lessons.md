@@ -132,6 +132,14 @@ The endpoint intersects school availability with instructor availability and rem
 
 Range math is centralized in `apps/schools/services/time_ranges.py`. Lesson-slot generation, student booking suggestions and availability previews should reuse these helpers for minute conversion, range merging, intersections, subtraction and overlap checks instead of keeping local variants in endpoint or service files.
 
+### Bookable slot generation preview
+
+The backend slot generator starts as a pure service in `apps/schools/services/bookable_slot_generation.py`. It does not save database rows yet. The service accepts one instructor, a week start date, a preferred lesson duration and a `replace_existing_free_slots` flag, then returns proposed `60`, `90` and `120` minute bookable slots grouped by day.
+
+The preview algorithm intersects school availability with instructor availability, subtracts vacations and unavailable exceptions, subtracts scheduled lessons and active proposals, and then splits the remaining ranges into allowed slot lengths. It prioritizes the instructor's preferred duration, but it avoids dead time by falling back to another allowed duration when the preferred duration would leave an unusable gap. For example, a two-hour range with a `90` minute preference becomes one `120` minute slot, while a four-hour range can become `90 + 90 + 60`.
+
+When `replace_existing_free_slots` is false, active existing bookable slots are treated as blocking ranges. When it is true, free future existing slots can be listed in `existingSlotUuidsToHide` for a future replace flow, but slots that overlap an already scheduled lesson are treated as occupied and are not marked for removal. Vehicles are intentionally ignored at slot-generation time because the vehicle is reserved only when a learner books a concrete lesson for a concrete category.
+
 ## Student course lesson slots and reservation
 
 Assigned learners can reserve lessons from the same availability engine used by
