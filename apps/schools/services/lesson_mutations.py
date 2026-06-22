@@ -1,0 +1,223 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied, ValidationError
+
+from apps.users.models import UserNotificationType
+
+from ..models import DrivingLesson, DrivingLessonStatus
+from .lessons import (
+    build_lesson_time_label,
+    can_complete_driving_lesson,
+    can_mark_driving_lesson_no_show,
+    create_lesson_notification,
+    create_staff_lesson_notification,
+    get_student_response_lesson_statuses,
+    resolve_scheduled_lesson_payload,
+    update_enrollment_next_lesson,
+    validate_lesson_proposal_start,
+)
+
+
+def _get_school_lesson_for_update(membership, lesson_uuid):
+    return get_object_or_404(
+        DrivingLesson.objects.select_for_update(of=("self",)).select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "school",
+        ),
+        school=membership.school,
+        uuid=lesson_uuid,
+    )
+
+
+@transaction.atomic
+def create_school_driving_lesson(*, membership, data):
+    payload = resolve_scheduled_lesson_payload(membership, data)
+    requires_confirmation = data.get("requiresStudentConfirmation", False)
+    if requires_confirmation:
+        validate_lesson_proposal_start(payload["starts_at"])
+        payload["status"] = DrivingLessonStatus.PROPOSED
+
+    lesson = DrivingLesson.objects.create(**payload)
+    if lesson.status == DrivingLessonStatus.SCHEDULED:
+        update_enrollment_next_lesson(lesson.enrollment)
+        create_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_CONFIRMED,
+            "Zaplanowano jazdę",
+            (
+                f"Twoja jazda w {lesson.school.name} została zaplanowana "
+                f"na {build_lesson_time_label(lesson)}."
+            ),
+        )
+    else:
+        create_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_PROPOSED,
+            "Potwierdź termin jazdy",
+            (
+                f"{lesson.school.name} proponuje jazdę "
+                f"na {build_lesson_time_label(lesson)}. Potwierdź termin "
+                "najpóźniej 24 godziny przed startem."
+            ),
+        )
+        create_staff_lesson_notification(
+            lesson,
+            UserNotificationType.LESSON_PROPOSED,
+            "Wysłano propozycję jazdy",
+            (
+                "Wysłano kursantowi propozycję jazdy na "
+                f"{build_lesson_time_label(lesson)}."
+            ),
+        )
+    return lesson
+
+
+@transaction.atomic
+def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled_by):
+    lesson = _get_school_lesson_for_update(membership, lesson_uuid)
+    if lesson.status not in get_student_response_lesson_statuses():
+        raise ValidationError(
+            "Można przełożyć tylko zaplanowaną lekcję albo aktywną propozycję."
+        )
+
+    payload = resolve_scheduled_lesson_payload(
+        membership,
+        data,
+        lesson=lesson,
+    )
+
+    old_enrollment = lesson.enrollment
+    replacement_status = lesson.status
+    if replacement_status == DrivingLessonStatus.PROPOSED:
+        validate_lesson_proposal_start(payload["starts_at"])
+
+    lesson.status = DrivingLessonStatus.CANCELLED
+    lesson.cancellation_reason = "Lekcja przełożona na inny termin."
+    lesson.cancelled_by = cancelled_by
+    lesson.cancelled_at = timezone.now()
+    lesson.save(
+        update_fields=[
+            "status",
+            "cancellation_reason",
+            "cancelled_by",
+            "cancelled_at",
+            "updated_at",
+        ]
+    )
+
+    new_lesson = DrivingLesson.objects.create(
+        **payload,
+        status=replacement_status,
+        rescheduled_from=lesson,
+    )
+    update_enrollment_next_lesson(old_enrollment)
+    if new_lesson.enrollment_id and (
+        old_enrollment is None or new_lesson.enrollment_id != old_enrollment.id
+    ):
+        update_enrollment_next_lesson(new_lesson.enrollment)
+    create_lesson_notification(
+        new_lesson,
+        UserNotificationType.LESSON_RESCHEDULED,
+        "Zmieniono termin jazdy",
+        (
+            f"Twoja jazda w {new_lesson.school.name} została przełożona "
+            f"na {build_lesson_time_label(new_lesson)}."
+        ),
+    )
+    return new_lesson
+
+
+@transaction.atomic
+def cancel_school_driving_lesson(*, membership, lesson_uuid, reason, cancelled_by):
+    lesson = _get_school_lesson_for_update(membership, lesson_uuid)
+    if lesson.status not in get_student_response_lesson_statuses():
+        raise ValidationError(
+            "Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję."
+        )
+
+    lesson.status = DrivingLessonStatus.CANCELLED
+    lesson.cancellation_reason = reason
+    lesson.cancelled_by = cancelled_by
+    lesson.cancelled_at = timezone.now()
+    lesson.save(
+        update_fields=[
+            "status",
+            "cancellation_reason",
+            "cancelled_by",
+            "cancelled_at",
+            "updated_at",
+        ]
+    )
+    update_enrollment_next_lesson(lesson.enrollment)
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.LESSON_CANCELLED,
+        "Odwołano jazdę",
+        (
+            f"Twoja jazda w {lesson.school.name} zaplanowana "
+            f"na {build_lesson_time_label(lesson)} została odwołana. "
+            f"Powód: {lesson.cancellation_reason}"
+        ),
+    )
+    return lesson
+
+
+@transaction.atomic
+def complete_school_driving_lesson(
+    *,
+    membership,
+    lesson_uuid,
+    completed_by,
+    completion_note,
+):
+    lesson = _get_school_lesson_for_update(membership, lesson_uuid)
+    if not can_complete_driving_lesson(membership, lesson):
+        raise PermissionDenied(
+            "Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej."
+        )
+
+    if lesson.status == DrivingLessonStatus.NO_SHOW:
+        raise ValidationError("Nieobecności nie można oznaczyć jako zakończonej.")
+
+    if lesson.status != DrivingLessonStatus.SCHEDULED:
+        raise ValidationError("Można zakończyć tylko zaplanowaną lekcję.")
+
+    try:
+        lesson.complete(
+            completed_by=completed_by,
+            completion_note=completion_note,
+        )
+    except DjangoValidationError as exc:
+        raise ValidationError(exc.messages) from exc
+    return lesson
+
+
+@transaction.atomic
+def mark_school_driving_lesson_no_show(*, membership, lesson_uuid, marked_by, note):
+    lesson = _get_school_lesson_for_update(membership, lesson_uuid)
+    if not can_mark_driving_lesson_no_show(membership, lesson):
+        raise PermissionDenied("Nie masz uprawnień do oznaczenia nieobecności.")
+
+    if lesson.status != DrivingLessonStatus.SCHEDULED:
+        raise ValidationError(
+            "Nieobecność można oznaczyć tylko dla zaplanowanej lekcji."
+        )
+
+    lesson.mark_no_show(
+        marked_by=marked_by,
+        note=note,
+    )
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.SYSTEM,
+        "Oznaczono nieobecność na jeździe",
+        (
+            f"Szkoła {lesson.school.name} oznaczyła nieobecność na jeździe "
+            f"zaplanowanej na {build_lesson_time_label(lesson)}."
+        ),
+    )
+    return lesson

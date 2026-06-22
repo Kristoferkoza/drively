@@ -229,6 +229,8 @@ python manage.py expire_lesson_proposals
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/cancel/` - cancels a scheduled lesson or active proposal.
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/complete/` - completes a scheduled lesson. Lessons marked as no-show stay non-completable and return the dedicated validation message `Nieobecności nie można oznaczyć jako zakończonej.` instead of the generic scheduled-only message.
 
+Staff lesson mutations are delegated from `apps/schools/api/lessons.py` to `apps/schools/services/lesson_mutations.py`. The API layer validates serializers, resolves the membership and serializes the response, while the service owns the transaction, row locks, status changes, `next_lesson_at` updates and lesson notifications. Keep new staff-side create, reschedule, cancel, complete and no-show behavior in that service instead of growing the API view file.
+
 Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts, student conflicts, course practice capacity and driving-hour balance capacity. Conflict responses use a stable field-level shape so the frontend can highlight the relevant control:
 
 ```json
@@ -247,7 +249,6 @@ Lesson mutations run scheduling validation for instructor availability, school a
 ```
 
 Supported conflict fields currently include `enrollmentUuid`, `drivingHourBalanceUuid`, `instructorUuid` and `vehicleUuid`.
-
 
 ## Lessons without a course
 
