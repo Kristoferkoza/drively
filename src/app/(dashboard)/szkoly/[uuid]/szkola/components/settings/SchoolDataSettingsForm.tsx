@@ -24,7 +24,9 @@ import {
 import { SettingsFormNotice } from './SettingsFormNotice';
 import { SchoolDataAddressFields } from './school-data-settings/SchoolDataAddressFields';
 import { SchoolDataContactFields } from './school-data-settings/SchoolDataContactFields';
+import { SchoolDataCoordinatesFields } from './school-data-settings/SchoolDataCoordinatesFields';
 import { SchoolDataLinksFields } from './school-data-settings/SchoolDataLinksFields';
+import { SchoolDataPhoneField } from './school-data-settings/SchoolDataPhoneField';
 import { SchoolDataPublicFields } from './school-data-settings/SchoolDataPublicFields';
 import { getSchoolDataDefaultValues } from './school-data-settings/schoolDataFormDefaults';
 
@@ -86,6 +88,14 @@ export const SchoolDataSettingsForm = ({
                                 disabled={fieldsDisabled}
                             />
                             <SchoolDataAddressFields
+                                control={form.control}
+                                disabled={fieldsDisabled}
+                            />
+                            <SchoolDataPhoneField
+                                control={form.control}
+                                disabled={fieldsDisabled}
+                            />
+                            <SchoolDataCoordinatesFields
                                 control={form.control}
                                 disabled={fieldsDisabled}
                             />

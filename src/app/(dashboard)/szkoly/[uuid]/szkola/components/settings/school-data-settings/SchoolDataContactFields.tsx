@@ -3,6 +3,7 @@ import type { Control } from 'react-hook-form';
 import { InputFormField } from '@/components/form-fields';
 
 import type { SchoolSettingsDataUpdateInput } from '../../../lib/settings/schemas';
+import { SchoolDataOpeningHoursField } from './SchoolDataOpeningHoursField';
 
 interface SchoolDataContactFieldsProps {
     control: Control<SchoolSettingsDataUpdateInput>;
@@ -13,28 +14,16 @@ export const SchoolDataContactFields = ({
     control,
     disabled,
 }: SchoolDataContactFieldsProps) => (
-    <>
-        <InputFormField
-            control={control}
-            name="phone"
-            label="Telefon"
-            disabled={disabled}
-        />
-
+    <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
         <InputFormField
             control={control}
             name="email"
             label="E-mail"
             type="email"
             disabled={disabled}
+            className="sm:col-span-2"
         />
 
-        <InputFormField
-            control={control}
-            name="openingHours"
-            label="Godziny otwarcia"
-            disabled={disabled}
-            placeholder="np. Pon-Pt 8:00-18:00"
-        />
-    </>
+        <SchoolDataOpeningHoursField control={control} disabled={disabled} />
+    </div>
 );

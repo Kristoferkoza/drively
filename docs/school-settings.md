@@ -25,12 +25,12 @@ This tab edits the `data` section of the settings payload:
 - city,
 - street,
 - postal code,
-- latitude and longitude,
 - phone,
+- latitude and longitude,
 - email,
 - website,
 - image URL,
-- opening hours.
+- opening hours / contact hours.
 
 ### Organizacja
 
@@ -77,9 +77,10 @@ Current editable preference:
 - Pages fetch settings on the server with `getSchoolSettings()`.
 - Client forms submit through `updateSchoolSettingsAction()`.
 - Data, organization and preference forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action.
-- Data fields are split into public, address/location, contact and links sections under `components/school-data-settings/*`.
+- Data fields are split into public, address, phone, coordinates, contact-hours and links sections under `components/school-data-settings/*`.
 - Organization metadata, counters and editable registry fields live under `components/school-organization-settings/*`.
-- The data form sends latitude and longitude as numbers or `null`; both coordinate fields must be filled or cleared together.
+- The data form sends latitude and longitude as numbers or `null`; both coordinate fields must be filled or cleared together and are rendered as one two-column coordinates row.
+- The opening-hours field is a multiline contact-hours textarea with quick templates for office, hotline, driving-hours and appointment-only descriptions. The backend still stores it as one `openingHours` string.
 - The action sends a partial nested payload to the backend, based on the edited tab.
 - After successful save, the school dashboard and all top-level school settings tabs are revalidated.
 - Toasts show success or backend validation errors.

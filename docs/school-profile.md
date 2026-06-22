@@ -10,7 +10,7 @@ The area uses one route-backed `TabNav`. It does not render a separate overview 
 
 ## Tabs
 
-- `Dane szkoły` (`/szkoly/[uuid]/szkola/dane`) contains the public profile data form: name, description, address, contact data, links and opening-hours copy.
+- `Dane szkoły` (`/szkoly/[uuid]/szkola/dane`) contains the public profile data form: name, description, address, phone, coordinates, contact data, links and multiline opening-hours/contact-hours copy.
 - `Godziny pracy` (`/szkoly/[uuid]/szkola/godziny-pracy`) configures school-wide recurring working hours with multiple slots per day and school-wide date exceptions. The weekly preview is shown under the editor to avoid a wide side layout.
 - `Organizacja` (`/szkoly/[uuid]/szkola/organizacja`) contains registry and organization metadata.
 - `Preferencje` (`/szkoly/[uuid]/szkola/preferencje`) contains school-level preferences.
