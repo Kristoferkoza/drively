@@ -27,6 +27,17 @@ Dashboard preview cards should exist only when they are rendered on an area over
 
 Area roots should render useful overview pages when the dashboard card points to them. For example `/szkoly/[uuid]/lekcje` shows counters and shortcuts instead of redirecting immediately to `/lekcje/nadchodzace`, while detailed lists remain in route-backed tabs. Top-level school areas with multiple pages should keep the `DashboardHeader` and route-backed tabs in an area shell component, such as `StudentsAreaShell`, `VehiclesAreaShell`, `ReviewsAreaShell` or `StaffAreaShell`, instead of duplicating wrapper markup in every page. Area-specific tab wrappers should come from `src/app/(dashboard)/szkoly/[uuid]/_shared/components/SchoolAreaTabs.tsx`; do not add another local `TabNav` wrapper unless the area needs a second-level tab set, like `Finanse → Oferta` or `Szkoła → Ustawienia`.
 
+## School area navigation config
+
+School-panel area cards, route-backed tabs and permission checks share the navigation modules in `src/app/(dashboard)/szkoly/[uuid]/_shared/lib`:
+
+- `schoolAreaNavigationTypes.ts` stores area and tab keys plus the shared tab definition type,
+- `schoolAreaNavigationAccess.ts` stores permission predicates and default destination helpers,
+- `schoolAreaNavigationDefinitions.ts` stores area cards and tab definitions,
+- `schoolAreaNavigation.ts` keeps the public API used by pages and shell components.
+
+Keep new school areas and tabs in these shared modules instead of defining local `TabNav` arrays inside pages. When adding a tab, update the definition and the related permission predicate together so direct route guards and visible tabs stay aligned.
+
 ## Finance and settlement copy
 
 Finance and settlement views should use business-facing labels for schools. Prefer `wypłaty`, `koszt obsługi płatności`, `konto rozliczeniowe` and `środki szkoły` over implementation-oriented wording such as provider payouts or operator internals. Shared settlement status labels live in `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts` and are reused by both the finance overview and `/szkoly/[uuid]/finanse/rozliczenia`.
