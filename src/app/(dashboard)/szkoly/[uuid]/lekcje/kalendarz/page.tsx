@@ -35,7 +35,9 @@ const getSearchParam = (
 const lessonCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
     'lesson',
     'bookable_slot',
+    'school_availability',
     'instructor_availability',
+    'school_unavailable',
     'instructor_unavailable',
 ]);
 
@@ -54,7 +56,9 @@ const getInstructorCalendarEvents = (
     events.filter(
         (event) =>
             lessonCalendarEventTypes.has(event.type) &&
-            (!instructorUuid || event.instructorUuid === instructorUuid),
+            (!instructorUuid ||
+                event.instructorUuid === instructorUuid ||
+                event.instructorUuid === null),
     );
 
 export default async function LessonCalendarPage({
@@ -115,6 +119,7 @@ export default async function LessonCalendarPage({
             canManageBookableSlots,
             selectedInstructorUuid,
             instructors: calendar.instructors,
+            calendarEvents: events,
             lessonSchedulingOptions,
         });
 

@@ -18,7 +18,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
-import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
+import type {
+    SchoolCalendarEvent,
+    SchoolCalendarInstructor,
+} from '../../lib/calendar-schemas';
 import { BookableSlotsForm } from './BookableSlotsForm';
 import { CalendarLessonProposalForm } from './CalendarLessonProposalForm';
 
@@ -27,6 +30,8 @@ interface BookableSlotEmptyCellActionProps {
     slot: ScheduleCalendarEmptySlot;
     selectedInstructorUuid?: string;
     instructors: SchoolCalendarInstructor[];
+    calendarEvents?: readonly SchoolCalendarEvent[];
+    calendarInstructorUuid?: string;
     canManageBookableSlots: boolean;
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
 }
@@ -58,6 +63,8 @@ export const BookableSlotEmptyCellAction = ({
     slot,
     selectedInstructorUuid,
     instructors,
+    calendarEvents,
+    calendarInstructorUuid,
     canManageBookableSlots,
     lessonSchedulingOptions,
 }: BookableSlotEmptyCellActionProps) => {
@@ -111,6 +118,8 @@ export const BookableSlotEmptyCellAction = ({
                                 selectedDate={slot.date}
                                 selectedInstructorUuid={selectedInstructorUuid}
                                 instructors={instructors}
+                                calendarEvents={calendarEvents}
+                                calendarInstructorUuid={calendarInstructorUuid}
                                 defaultStartTime={slot.startTime}
                                 defaultEndTime={slot.endTime}
                                 onSuccess={closeDialogOnSuccess}

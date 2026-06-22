@@ -54,6 +54,7 @@ interface CreateBookableSlotRenderersInput {
     canManageBookableSlots: boolean;
     selectedInstructorUuid?: string;
     instructors: SchoolCalendarInstructor[];
+    calendarEvents?: readonly SchoolCalendarEvent[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
 }
 
@@ -69,6 +70,7 @@ export const createBookableSlotCalendarRenderers = ({
     canManageBookableSlots,
     selectedInstructorUuid,
     instructors,
+    calendarEvents,
     lessonSchedulingOptions,
 }: CreateBookableSlotRenderersInput): Pick<
     ScheduleCalendarRenderOptions<SchoolCalendarEvent>,
@@ -93,6 +95,8 @@ export const createBookableSlotCalendarRenderers = ({
                 slot={slot}
                 selectedInstructorUuid={selectedInstructorUuid}
                 instructors={instructors}
+                calendarEvents={calendarEvents}
+                calendarInstructorUuid={selectedInstructorUuid}
                 canManageBookableSlots={canManageBookableSlots}
                 lessonSchedulingOptions={lessonSchedulingOptions}
             />

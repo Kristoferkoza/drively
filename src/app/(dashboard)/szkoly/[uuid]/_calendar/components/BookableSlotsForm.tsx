@@ -13,17 +13,35 @@ import { Label } from '@/components/ui/label';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 
+import { cn } from '@/lib/cn';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
 import {
     bookableSlotDurationOptions,
     getDefaultBookableSlotDuration,
 } from './bookable-slot-duration';
+import {
+    getBookableSlotAvailabilityStatus,
+    type BookableSlotAvailabilityStatusKind,
+} from './bookable-slot-availability';
 
-import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
+import type {
+    SchoolCalendarEvent,
+    SchoolCalendarInstructor,
+} from '../../lib/calendar-schemas';
 import { createBookableSlotsAction } from '../lib/actions';
 
 const initialState = { success: false };
+
+const availabilityStatusStyles: Record<
+    BookableSlotAvailabilityStatusKind,
+    string
+> = {
+    success: 'border-green-200 bg-green-50 text-green-900',
+    warning: 'border-yellow-200 bg-yellow-50 text-yellow-900',
+    destructive: 'border-red-200 bg-red-50 text-red-900',
+    muted: 'border-gray-200 bg-gray-50 text-muted-foreground',
+};
 
 export const getBookableSlotSummary = (
     startTime: string,
@@ -65,6 +83,8 @@ interface BookableSlotsFormProps {
     selectedDate: string;
     selectedInstructorUuid?: string;
     instructors: SchoolCalendarInstructor[];
+    calendarEvents?: readonly SchoolCalendarEvent[];
+    calendarInstructorUuid?: string;
     defaultStartTime?: string;
     defaultEndTime?: string;
 }
@@ -81,6 +101,8 @@ export const BookableSlotsForm = ({
     selectedDate,
     selectedInstructorUuid,
     instructors,
+    calendarEvents = [],
+    calendarInstructorUuid,
     defaultStartTime = '08:00',
     defaultEndTime = '10:00',
     onSuccess,
@@ -119,6 +141,14 @@ export const BookableSlotsForm = ({
         endTime,
         durationMinutes,
     );
+    const availabilityStatus = getBookableSlotAvailabilityStatus({
+        calendarEvents,
+        calendarInstructorUuid,
+        selectedInstructorUuid: instructorUuid,
+        date,
+        startTime,
+        endTime,
+    });
 
     return (
         <form action={formAction} className="grid gap-4">
@@ -181,6 +211,16 @@ export const BookableSlotsForm = ({
                 options={bookableSlotDurationOptions}
                 showClearOption={false}
             />
+
+            <div
+                className={cn(
+                    'rounded-xl border px-4 py-3 text-sm',
+                    availabilityStatusStyles[availabilityStatus.kind],
+                )}
+            >
+                <p className="font-bold">{availabilityStatus.title}</p>
+                <p>{availabilityStatus.description}</p>
+            </div>
 
             <div className="grid gap-2">
                 <Label htmlFor="bookable-slot-note">Notatka</Label>
