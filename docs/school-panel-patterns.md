@@ -8,14 +8,14 @@ Interactive list filters should use the shared filter primitives from `src/compo
 
 - `EntitySearchFilters` renders the common layout: search input, inline primary filters and optional `FiltersSheet` button with the active filters count.
 - `FilterSheetField` wraps non-select controls, such as `DatePicker`, inside the filters sheet with a consistent label.
-- `createFilterValueSetter`, `createNullableFilterSetter`, `setDateRangeFilter` and `setFiltersWithPageReset` update paginated `useQueryStates` filters and reset `page` to `0` in one place.
+- `createFilterValueSetter`, `createNullableFilterSetter`, `setDateRangeFilter`, `setFiltersWithPageReset` and `createClearFiltersHandler` update paginated `useQueryStates` filters and reset `page` to `0` in one place.
 - `useUrlStringFilter` creates a single string `nuqs` filter with `shallow: false`; keep it for simple non-paginated filters.
 
 Keep the most frequently changed filters inline, for example search, category and sorting. Put secondary filters, such as statuses, date ranges and detailed flags, inside the sheet. The active count should include only filters hidden in the sheet. School-panel list filters should let inline controls stack on mobile and return to a horizontal layout from `sm`, usually by passing `inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"` to `EntitySearchFilters` and `w-full sm:w-*` widths to sorting/select controls.
 
 ## URL state
 
-List filters should keep their state in URL search params. Search inputs should use debounced updates. Filters that affect paginated lists must reset the page through the shared helpers from `src/components/entity/filters`; do not hand-write `{ page: 0 }` in every filter callback.
+List filters should keep their state in URL search params. Search inputs should use debounced updates. Filters that affect paginated lists must reset the page through the shared helpers from `src/components/entity/filters`; do not hand-write `{ page: 0 }` in every filter callback. Simple sheet reset buttons should use `createClearFiltersHandler(setFilters, patch)` so route components only declare which secondary filters are cleared.
 
 Avoid creating route-specific copies of the same search + sheet markup. Route filter components should primarily define query keys, option lists and clear/reset behavior.
 

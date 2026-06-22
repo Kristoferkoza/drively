@@ -64,6 +64,17 @@ export const setFiltersWithPageReset = <KeyMap extends PaginatedQueryStates>(
     void setFilters({ ...patch, page: 0 } as FilterPatch<KeyMap>);
 };
 
+export const createClearFiltersHandler = <
+    KeyMap extends PaginatedQueryStates,
+>(
+    setFilters: SetValues<KeyMap>,
+    patch: FilterPatch<KeyMap>,
+) => {
+    return () => {
+        setFiltersWithPageReset(setFilters, patch);
+    };
+};
+
 export const setFilterValue = <
     KeyMap extends PaginatedQueryStates,
     Key extends keyof Values<KeyMap> & string,

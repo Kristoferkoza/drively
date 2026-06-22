@@ -1,4 +1,5 @@
 import { revalidatePaths } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/formData';
 
 import {
     createJobAlertService,
@@ -7,11 +8,6 @@ import {
     type DriverZoneJobAlertInput,
 } from '../api';
 import { getJobAlertRevalidationPaths } from './revalidationPaths';
-
-const getStringValue = (formData: FormData, key: string): string => {
-    const value = formData.get(key);
-    return typeof value === 'string' ? value.trim() : '';
-};
 
 const getJobAlertInput = (formData: FormData): DriverZoneJobAlertInput => ({
     name: getStringValue(formData, 'name'),

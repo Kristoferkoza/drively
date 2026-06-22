@@ -6,8 +6,8 @@ import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import {
     EntitySearchFilters,
+    createClearFiltersHandler,
     createFilterValueSetter,
-    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -66,14 +66,12 @@ export const StudentListFilters = ({
         Boolean,
     ).length;
 
-    const clearSheetFilters = () => {
-        setFiltersWithPageReset(setFilters, {
-            status: '',
-            instruktor: '',
-            platnosc: '',
-            postep: '',
-        });
-    };
+    const clearSheetFilters = createClearFiltersHandler(setFilters, {
+        status: '',
+        instruktor: '',
+        platnosc: '',
+        postep: '',
+    });
 
     return (
         <EntitySearchFilters

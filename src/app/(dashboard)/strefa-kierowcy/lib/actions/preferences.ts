@@ -1,4 +1,5 @@
 import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
+import { getStringArrayValue, getStringValue } from '@/lib/forms/formData';
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
@@ -6,18 +7,6 @@ import {
     updateDriverZoneUserPreferencesService,
     type DriverZoneUserPreferencesInput,
 } from '../api';
-
-const getStringValue = (formData: FormData, key: string): string => {
-    const value = formData.get(key);
-    return typeof value === 'string' ? value.trim() : '';
-};
-
-const getStringList = (formData: FormData, key: string): string[] =>
-    formData
-        .getAll(key)
-        .filter((value): value is string => typeof value === 'string')
-        .map((value) => value.trim())
-        .filter(Boolean);
 
 const getBooleanValue = (
     formData: FormData,
@@ -39,10 +28,10 @@ const getPreferencesInput = (
 ): DriverZoneUserPreferencesInput => ({
     city: getStringValue(formData, 'city'),
     courseStage: getStringValue(formData, 'courseStage'),
-    licenseCategories: getStringList(formData, 'licenseCategories'),
-    topics: getStringList(formData, 'topics'),
-    learningCategories: getStringList(formData, 'learningCategories'),
-    jobOfferTypes: getStringList(formData, 'jobOfferTypes'),
+    licenseCategories: getStringArrayValue(formData, 'licenseCategories'),
+    topics: getStringArrayValue(formData, 'topics'),
+    learningCategories: getStringArrayValue(formData, 'learningCategories'),
+    jobOfferTypes: getStringArrayValue(formData, 'jobOfferTypes'),
     interestedInJobOffers: getBooleanValue(
         formData,
         'interestedInJobOffers',

@@ -6,9 +6,9 @@ import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import {
     EntitySearchFilters,
+    createClearFiltersHandler,
     createFilterValueSetter,
     createNullableFilterSetter,
-    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
 import { SingleSelect, type SelectOption } from '@/components/select';
@@ -59,12 +59,10 @@ export const ReviewsFilters = ({
 
     const activeFiltersCount = [status, kategoria].filter(Boolean).length;
 
-    const clearSheetFilters = () => {
-        setFiltersWithPageReset(setFilters, {
-            status: null,
-            kategoria: null,
-        });
-    };
+    const clearSheetFilters = createClearFiltersHandler(setFilters, {
+        status: null,
+        kategoria: null,
+    });
 
     return (
         <EntitySearchFilters

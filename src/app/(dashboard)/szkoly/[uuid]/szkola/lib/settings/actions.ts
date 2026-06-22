@@ -2,6 +2,7 @@
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { getBooleanValue, getStringValue } from '@/lib/forms/formData';
 import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -12,15 +13,6 @@ import {
     schoolSettingsOrganizationUpdateSchema,
     schoolSettingsPreferencesUpdateSchema,
 } from './schemas';
-
-const getStringValue = (formData: FormData, name: string): string => {
-    const value = formData.get(name);
-    return typeof value === 'string' ? value.trim() : '';
-};
-
-const getBooleanValue = (formData: FormData, name: string): boolean => {
-    return formData.get(name) === 'true' || formData.get(name) === 'on';
-};
 
 const getCoordinateValue = (value: string): number | null => {
     return value === '' ? null : Number(value);

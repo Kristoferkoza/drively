@@ -21,6 +21,12 @@ The helper supports custom state shapes that extend `FormState`, for example les
 
 Use `runMutationAction` for imperative mutations that do not receive `FormData`, such as notification read-state changes, public auth requests, practice-answer submissions, delete, deactivate, complete or approve actions.
 
+## FormData parsing helpers
+
+Server actions that parse plain `FormData` should use `src/lib/forms/formData.ts` instead of route-local copies of the same helpers. Use `getStringValue` for trimmed string fields, `getOptionalStringValue` for optional identifiers, `getStringArrayValue` for repeated checkbox/select values, `getBooleanValue` for checkbox or explicit `true` values, and `getFormArrayIndexes` for dynamic rows such as course variants, service discount rules or availability ranges.
+
+Keep custom parsers only when the field has route-specific semantics, for example a boolean value with a default fallback or a field that must preserve whitespace exactly. Otherwise avoid one-off `formData.get(...)` wrappers in action files.
+
 ## Backend error responses
 
 Shared API error parsing lives in `src/lib/api-errors.ts`.

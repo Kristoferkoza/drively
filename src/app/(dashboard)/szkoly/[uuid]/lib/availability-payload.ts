@@ -1,4 +1,9 @@
 import type { ValidationResult } from '@/lib/actions';
+import {
+    getBooleanValue,
+    getFormArrayIndexes,
+    getStringValue,
+} from '@/lib/forms/formData';
 import type {
     DayAvailability,
     DayOfWeek,
@@ -41,42 +46,11 @@ export type {
     AvailabilityMutationInput,
 };
 
-const getStringValue = (formData: FormData, name: string): string => {
-    const value = formData.get(name);
-    return typeof value === 'string' ? value.trim() : '';
-};
-
 const getTimeValue = (
     formData: FormData,
     name: string,
     fallback: string,
 ): string => getStringValue(formData, name) || fallback;
-
-const getBooleanValue = (formData: FormData, name: string): boolean => {
-    const value = formData.get(name);
-    return value === 'true' || value === 'on';
-};
-
-const getFormArrayIndexes = (
-    formData: FormData,
-    fieldName: string,
-): number[] => {
-    const indexes = new Set<number>();
-    const prefix = `${fieldName}.`;
-
-    for (const key of formData.keys()) {
-        if (!key.startsWith(prefix)) continue;
-
-        const [index] = key.slice(prefix.length).split('.');
-        const numericIndex = Number(index);
-
-        if (!Number.isInteger(numericIndex) || numericIndex < 0) continue;
-
-        indexes.add(numericIndex);
-    }
-
-    return [...indexes].sort((first, second) => first - second);
-};
 
 const buildAvailabilityDayInput = (formData: FormData, day: DayOfWeek) => ({
     enabled: getBooleanValue(formData, `${day}.enabled`),

@@ -1,4 +1,5 @@
 import { revalidatePaths } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/formData';
 
 import {
     createReminderService,
@@ -7,11 +8,6 @@ import {
     type DriverZoneReminderInput,
 } from '../api';
 import { getReminderRevalidationPaths } from './revalidationPaths';
-
-const getStringValue = (formData: FormData, key: string): string => {
-    const value = formData.get(key);
-    return typeof value === 'string' ? value.trim() : '';
-};
 
 const getOptionalNumberValue = (
     formData: FormData,

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type { ValidationResult } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/formData';
 
 import {
     lessonFieldErrorKeys,
@@ -132,11 +133,6 @@ const getScheduleValidationFailure = <TInput>(
 export interface LessonRescheduleInput extends LessonMutationInput {
     lessonUuid: string;
 }
-
-const getStringValue = (formData: FormData, name: string): string => {
-    const value = formData.get(name);
-    return typeof value === 'string' ? value.trim() : '';
-};
 
 const getLessonScheduleFormInput = (formData: FormData) => {
     const lessonUuid = getStringValue(formData, 'lessonUuid');

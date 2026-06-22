@@ -6,8 +6,8 @@ import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import {
     EntitySearchFilters,
+    createClearFiltersHandler,
     createFilterValueSetter,
-    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -54,12 +54,10 @@ export const ServiceOrderFilters = ({
         Boolean,
     ).length;
 
-    const clearSheetFilters = () => {
-        setFiltersWithPageReset(setFilters, {
-            status: '',
-            sposob: '',
-        });
-    };
+    const clearSheetFilters = createClearFiltersHandler(setFilters, {
+        status: '',
+        sposob: '',
+    });
 
     return (
         <EntitySearchFilters

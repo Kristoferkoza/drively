@@ -8,9 +8,9 @@ import { DatePicker } from '@/components/date-picker';
 import {
     EntitySearchFilters,
     FilterSheetField,
+    createClearFiltersHandler,
     createFilterValueSetter,
     setDateRangeFilter,
-    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -58,13 +58,11 @@ export const FinanceFilters = ({
         Boolean,
     ).length;
 
-    const clearSheetFilters = () => {
-        setFiltersWithPageReset(setFilters, {
-            status: '',
-            od: '',
-            do: '',
-        });
-    };
+    const clearSheetFilters = createClearFiltersHandler(setFilters, {
+        status: '',
+        od: '',
+        do: '',
+    });
 
     return (
         <EntitySearchFilters

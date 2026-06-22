@@ -1,4 +1,5 @@
 import { revalidatePaths } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/formData';
 
 import {
     resolveDriverZoneReportsService,
@@ -8,7 +9,6 @@ import type {
     DriverZoneModerationAction,
     DriverZoneSubmissionModerationAction,
 } from '../schemas';
-import { getStringValue } from './formData';
 import { getSubmissionModerationInput } from './parsers';
 import {
     getReportModerationRevalidationPaths,

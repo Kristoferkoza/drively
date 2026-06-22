@@ -8,9 +8,9 @@ import { DatePicker } from '@/components/date-picker';
 import {
     EntitySearchFilters,
     FilterSheetField,
+    createClearFiltersHandler,
     createFilterValueSetter,
     setDateRangeFilter,
-    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -75,15 +75,13 @@ export const ExamFilters = ({
         filters.do,
     ].filter(Boolean).length;
 
-    const clearSheetFilters = () => {
-        setFiltersWithPageReset(setFilters, {
-            rodzaj: '',
-            typ: '',
-            status: '',
-            od: '',
-            do: '',
-        });
-    };
+    const clearSheetFilters = createClearFiltersHandler(setFilters, {
+        rodzaj: '',
+        typ: '',
+        status: '',
+        od: '',
+        do: '',
+    });
 
     return (
         <EntitySearchFilters

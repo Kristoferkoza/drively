@@ -6,8 +6,8 @@ import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import {
     EntitySearchFilters,
+    createClearFiltersHandler,
     createFilterValueSetter,
-    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -48,12 +48,10 @@ export const StaffListFilters = ({
 
     const activeFiltersCount = [status, dostep].filter(Boolean).length;
 
-    const clearSheetFilters = () => {
-        setFiltersWithPageReset(setFilters, {
-            status: '',
-            dostep: '',
-        });
-    };
+    const clearSheetFilters = createClearFiltersHandler(setFilters, {
+        status: '',
+        dostep: '',
+    });
 
     return (
         <EntitySearchFilters

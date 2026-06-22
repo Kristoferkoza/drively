@@ -1,4 +1,9 @@
 import type { ValidationResult } from '@/lib/actions';
+import {
+    getBooleanValue,
+    getStringArrayValue,
+    getStringValue,
+} from '@/lib/forms/formData';
 
 import {
     contentReportFormSchema,
@@ -12,11 +17,6 @@ import {
     type MaterialRatingFormData,
     type SubmissionModerationFormData,
 } from '../schemas';
-import {
-    getBooleanValue,
-    getStringArrayValue,
-    getStringValue,
-} from './formData';
 
 export const getEducationalMaterialSubmissionInput = (
     formData: FormData,

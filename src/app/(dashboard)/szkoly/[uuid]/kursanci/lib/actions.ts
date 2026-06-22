@@ -6,6 +6,7 @@ import {
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
 import { createFieldGetter } from '@/lib/form';
+import { getBooleanValue } from '@/lib/forms/formData';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
@@ -25,9 +26,6 @@ import {
 } from './schemas';
 
 const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
-
-const getBooleanValue = (formData: FormData, name: string): boolean =>
-    formData.get(name) === 'true';
 
 const getReadinessInput = (
     formData: FormData,

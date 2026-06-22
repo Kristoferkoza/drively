@@ -5,6 +5,12 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import {
+    getFormArrayIndexes,
+    getOptionalStringValue,
+    getStringArrayValue,
+    getStringValue,
+} from '@/lib/forms/formData';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
@@ -22,44 +28,6 @@ import type { SchoolServiceMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane usługi.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
-
-const getStringValue = (formData: FormData, name: string): string => {
-    const value = formData.get(name);
-    return typeof value === 'string' ? value.trim() : '';
-};
-
-const getOptionalStringValue = (
-    formData: FormData,
-    name: string,
-): string | undefined => getStringValue(formData, name) || undefined;
-
-const getStringArrayValue = (formData: FormData, name: string): string[] =>
-    formData
-        .getAll(name)
-        .filter((value): value is string => typeof value === 'string')
-        .map((value) => value.trim())
-        .filter(Boolean);
-
-const getFormArrayIndexes = (
-    formData: FormData,
-    fieldName: string,
-): number[] => {
-    const indexes = new Set<number>();
-    const prefix = `${fieldName}.`;
-
-    for (const key of formData.keys()) {
-        if (!key.startsWith(prefix)) continue;
-
-        const [index] = key.slice(prefix.length).split('.');
-        const numericIndex = Number(index);
-
-        if (!Number.isInteger(numericIndex) || numericIndex < 0) continue;
-
-        indexes.add(numericIndex);
-    }
-
-    return [...indexes].sort((first, second) => first - second);
-};
 
 const getServiceDiscountRulesInput = (
     formData: FormData,
