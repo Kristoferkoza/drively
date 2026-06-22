@@ -4,6 +4,12 @@ export const SCHEDULE_CALENDAR_DAY_START_HOUR = 6;
 /** Last hour displayed by the day and week schedule grid. */
 export const SCHEDULE_CALENDAR_DAY_END_HOUR = 22;
 
+/** Minutes between empty-cell create affordances on the calendar timeline. */
+export const SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES = 30;
+
+/** Default suggested range for create actions opened from an empty cell. */
+export const SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES = 60;
+
 /**
  * Pixel height of one hour row.
  *

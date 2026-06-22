@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
-import { scheduleCalendarHours } from '../constants';
 import { formatScheduleCalendarDateParam } from '../date';
 import {
-    formatScheduleCalendarHour,
-    getScheduleCalendarHourTop,
+    getScheduleCalendarEmptySlotRanges,
+    getScheduleCalendarMinuteTop,
     parseScheduleTimeToMinutes,
+    type ScheduleCalendarEmptySlotRange,
 } from '../time';
 import type {
     ScheduleCalendarEmptySlot,
@@ -26,24 +26,23 @@ interface ScheduleCalendarEmptySlotLayerProps<
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
 }
 
-interface ScheduleCalendarEmptySlotTriggerProps extends Omit<
-    ComponentProps<typeof Button>,
-    'aria-label' | 'children' | 'size' | 'variant'
-> {
+interface ScheduleCalendarEmptySlotTriggerProps
+    extends Omit<
+        ComponentProps<typeof Button>,
+        'aria-label' | 'children' | 'size' | 'variant'
+    > {
     label?: string;
 }
 
-const minutesFromHour = (hour: number): number => hour * 60;
-
 const getEmptySlotContext = (
     day: Date,
-    hour: number,
+    range: ScheduleCalendarEmptySlotRange,
     isOccupied: boolean,
 ): ScheduleCalendarEmptySlot => ({
     day,
     date: formatScheduleCalendarDateParam(day),
-    startTime: formatScheduleCalendarHour(hour),
-    endTime: formatScheduleCalendarHour(hour + 1),
+    startTime: range.startTime,
+    endTime: range.endTime,
     isOccupied,
 });
 
@@ -65,15 +64,12 @@ const doesEventOverlapSlot = (
 
 const isEmptySlotOccupied = (
     events: readonly ScheduleCalendarEvent[],
-    hour: number,
+    range: ScheduleCalendarEmptySlotRange,
 ): boolean => {
-    const slotStartMinutes = minutesFromHour(hour);
-    const slotEndMinutes = minutesFromHour(hour + 1);
-
     return events.some(
         (event) =>
             isBlockingCalendarEvent(event) &&
-            doesEventOverlapSlot(event, slotStartMinutes, slotEndMinutes),
+            doesEventOverlapSlot(event, range.startMinutes, range.endMinutes),
     );
 };
 
@@ -105,13 +101,14 @@ export const ScheduleCalendarEmptySlotTrigger = ({
 );
 
 /**
- * Interactive background layer for empty hour cells.
+ * Interactive background layer for empty timeline cells.
  *
  * Event cards sit above this layer, so the plus button appears only where the
- * user points at unused grid space. The layer additionally skips any hour that
- * overlaps a blocking event. Availability backgrounds are not blocking, which
- * lets instructors create slots inside their working hours while still hiding
- * the create affordance over lessons, unavailable blocks and existing slots.
+ * user points at unused grid space. The layer additionally skips any suggested
+ * one-hour range that overlaps a blocking event. Availability backgrounds are
+ * not blocking, which lets instructors create slots inside their working hours
+ * while still hiding the create affordance over lessons, unavailable blocks and
+ * existing slots.
  */
 export const ScheduleCalendarEmptySlotLayer = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -124,9 +121,9 @@ export const ScheduleCalendarEmptySlotLayer = <
 
     return (
         <div className="absolute inset-0 z-[15]">
-            {scheduleCalendarHours.slice(0, -1).map((hour) => {
-                const isOccupied = isEmptySlotOccupied(events, hour);
-                const slot = getEmptySlotContext(day, hour, isOccupied);
+            {getScheduleCalendarEmptySlotRanges().map((range) => {
+                const isOccupied = isEmptySlotOccupied(events, range);
+                const slot = getEmptySlotContext(day, range, isOccupied);
 
                 if (isOccupied) return null;
 
@@ -135,10 +132,14 @@ export const ScheduleCalendarEmptySlotLayer = <
                         key={`${slot.date}-${slot.startTime}`}
                         className="group/empty-slot absolute inset-x-1 rounded-xl"
                         style={{
-                            top: `${getScheduleCalendarHourTop(hour)}%`,
+                            top: `${getScheduleCalendarMinuteTop(
+                                range.startMinutes,
+                            )}%`,
                             height: `${
-                                getScheduleCalendarHourTop(hour + 1) -
-                                getScheduleCalendarHourTop(hour)
+                                getScheduleCalendarMinuteTop(
+                                    range.visualEndMinutes,
+                                ) -
+                                getScheduleCalendarMinuteTop(range.startMinutes)
                             }%`,
                         }}
                     >

@@ -1,6 +1,8 @@
 import {
     SCHEDULE_CALENDAR_DAY_END_HOUR,
     SCHEDULE_CALENDAR_DAY_START_HOUR,
+    SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES,
+    SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES,
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX,
 } from './constants';
 import type { ScheduleCalendarEvent } from './types';
@@ -10,6 +12,14 @@ const SCHEDULE_CALENDAR_DAY_START_MINUTES =
 const SCHEDULE_CALENDAR_DAY_END_MINUTES = SCHEDULE_CALENDAR_DAY_END_HOUR * 60;
 const SCHEDULE_CALENDAR_DAY_MINUTES =
     SCHEDULE_CALENDAR_DAY_END_MINUTES - SCHEDULE_CALENDAR_DAY_START_MINUTES;
+
+export interface ScheduleCalendarEmptySlotRange {
+    startMinutes: number;
+    endMinutes: number;
+    visualEndMinutes: number;
+    startTime: string;
+    endTime: string;
+}
 
 /**
  * Converts `HH:mm` into minutes since midnight.
@@ -26,32 +36,26 @@ export const parseScheduleTimeToMinutes = (value: string): number => {
     return hour * 60 + minute;
 };
 
-/** Formats a full-hour value as the `HH:mm` label used by empty slots. */
-export const formatScheduleCalendarHour = (hour: number): string =>
-    `${String(hour).padStart(2, '0')}:00`;
+/** Formats minutes since midnight as an `HH:mm` time label. */
+export const formatScheduleCalendarMinutes = (minutes: number): string => {
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
 
-/** Returns a top offset percentage for a full-hour row in the visible day. */
-export const getScheduleCalendarHourTop = (hour: number): number => {
-    const clampedHour = Math.max(
-        SCHEDULE_CALENDAR_DAY_START_HOUR,
-        Math.min(hour, SCHEDULE_CALENDAR_DAY_END_HOUR),
-    );
-
-    return (
-        ((clampedHour * 60 - SCHEDULE_CALENDAR_DAY_START_MINUTES) /
-            SCHEDULE_CALENDAR_DAY_MINUTES) *
-        100
-    );
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(
+        2,
+        '0',
+    )}`;
 };
 
-/** Returns event top offset as a percentage of the visible day. */
-export const getScheduleCalendarEventTop = (
-    event: ScheduleCalendarEvent,
-): number => {
-    const rawMinutes = parseScheduleTimeToMinutes(event.startTime);
+/** Formats a full-hour value as the `HH:mm` label used by the time rail. */
+export const formatScheduleCalendarHour = (hour: number): string =>
+    formatScheduleCalendarMinutes(hour * 60);
+
+/** Returns a top offset percentage for a minute value in the visible day. */
+export const getScheduleCalendarMinuteTop = (minutes: number): number => {
     const clampedMinutes = Math.max(
         SCHEDULE_CALENDAR_DAY_START_MINUTES,
-        Math.min(rawMinutes, SCHEDULE_CALENDAR_DAY_END_MINUTES),
+        Math.min(minutes, SCHEDULE_CALENDAR_DAY_END_MINUTES),
     );
 
     return (
@@ -60,6 +64,16 @@ export const getScheduleCalendarEventTop = (
         100
     );
 };
+
+/** Returns a top offset percentage for a full-hour row in the visible day. */
+export const getScheduleCalendarHourTop = (hour: number): number =>
+    getScheduleCalendarMinuteTop(hour * 60);
+
+/** Returns event top offset as a percentage of the visible day. */
+export const getScheduleCalendarEventTop = (
+    event: ScheduleCalendarEvent,
+): number =>
+    getScheduleCalendarMinuteTop(parseScheduleTimeToMinutes(event.startTime));
 
 /** Returns event height as a percentage of the visible day. */
 export const getScheduleCalendarEventHeight = (
@@ -82,3 +96,35 @@ export const getScheduleCalendarEventHeight = (
 export const getScheduleCalendarBodyHeight = (): number =>
     (SCHEDULE_CALENDAR_DAY_END_HOUR - SCHEDULE_CALENDAR_DAY_START_HOUR) *
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
+
+/** Returns empty-cell ranges offered by the timeline create layer. */
+export const getScheduleCalendarEmptySlotRanges =
+    (): ScheduleCalendarEmptySlotRange[] => {
+        const latestStartMinutes =
+            SCHEDULE_CALENDAR_DAY_END_MINUTES -
+            SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES;
+        const ranges: ScheduleCalendarEmptySlotRange[] = [];
+
+        for (
+            let startMinutes = SCHEDULE_CALENDAR_DAY_START_MINUTES;
+            startMinutes <= latestStartMinutes;
+            startMinutes += SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES
+        ) {
+            const endMinutes =
+                startMinutes + SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES;
+            const visualEndMinutes = Math.min(
+                startMinutes + SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES,
+                SCHEDULE_CALENDAR_DAY_END_MINUTES,
+            );
+
+            ranges.push({
+                startMinutes,
+                endMinutes,
+                visualEndMinutes,
+                startTime: formatScheduleCalendarMinutes(startMinutes),
+                endTime: formatScheduleCalendarMinutes(endMinutes),
+            });
+        }
+
+        return ranges;
+    };
