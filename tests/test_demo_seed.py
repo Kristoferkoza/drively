@@ -70,9 +70,9 @@ from apps.schools.models import (
     CourseRequirementStatus,
     DrivingHourBalance,
     DrivingLesson,
-    InstructorBookableLessonSlot,
     DrivingLessonStatus,
     DrivingSchool,
+    InstructorBookableLessonSlot,
     InstructorAssignmentProposal,
     InstructorAvailabilitySlot,
     SchoolAnnouncement,
@@ -441,6 +441,25 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
         and slot["endTime"] == "09:30"
         for slot in day["slots"]
     )
+
+
+def test_demo_school_data_uses_standard_lesson_times():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    lessons = DrivingLesson.objects.filter(school=school)
+
+    assert lessons.count() == 27
+    for lesson in lessons:
+        local_start = timezone.localtime(lesson.starts_at)
+        local_end = timezone.localtime(lesson.ends_at)
+
+        assert local_start.minute in {0, 30}
+        assert local_end.minute in {0, 30}
+        assert 8 <= local_start.hour <= 18
 
 
 def test_demo_school_data_covers_course_lifecycle_personas():

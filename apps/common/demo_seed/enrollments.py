@@ -3,6 +3,7 @@ from datetime import timedelta
 from apps.schools.models import CourseEnrollment, CourseOfferVariantType
 
 from .offers import get_active_service_addon_selections
+from .time_helpers import demo_datetime_at
 
 DEMO_COURSE_SCENARIOS = (
     "student_b",
@@ -115,8 +116,8 @@ def create_demo_enrollments(
         instructor_name="",
         instructor_phone="",
         started_at=(now - timedelta(days=45)).date(),
-        last_lesson_at=now - timedelta(days=2, hours=3),
-        next_lesson_at=now + timedelta(days=3, hours=2),
+        last_lesson_at=demo_datetime_at(now, days_offset=-2, hour=16),
+        next_lesson_at=demo_datetime_at(now, days_offset=3, hour=16, minute=30),
         theory_done=24,
         first_aid_done=6,
         first_aid_required=6,
@@ -134,7 +135,7 @@ def create_demo_enrollments(
         instructor_name="",
         instructor_phone="",
         started_at=(now - timedelta(days=365)).date(),
-        last_lesson_at=now - timedelta(days=70),
+        last_lesson_at=demo_datetime_at(now, days_offset=-70, hour=9),
         next_lesson_at=None,
         theory_done=(
             standard_a_variant.theory_hours if standard_a_variant else a_offer.theory_hours or 30
@@ -197,8 +198,8 @@ def create_demo_enrollments(
         instructor_name="",
         instructor_phone="",
         started_at=(now - timedelta(days=72)).date(),
-        last_lesson_at=now - timedelta(days=3, hours=1),
-        next_lesson_at=now + timedelta(days=4, hours=3),
+        last_lesson_at=demo_datetime_at(now, days_offset=-3, hour=10, minute=30),
+        next_lesson_at=demo_datetime_at(now, days_offset=4, hour=15),
         theory_done=30,
         first_aid_done=6,
         first_aid_required=6,
@@ -216,8 +217,8 @@ def create_demo_enrollments(
         instructor_name="",
         instructor_phone="",
         started_at=(now - timedelta(days=95)).date(),
-        last_lesson_at=now - timedelta(days=5, hours=2),
-        next_lesson_at=now + timedelta(days=1, hours=6),
+        last_lesson_at=demo_datetime_at(now, days_offset=-5, hour=13, minute=30),
+        next_lesson_at=demo_datetime_at(now, days_offset=1, hour=16),
         theory_done=30,
         first_aid_done=6,
         first_aid_required=6,
@@ -235,7 +236,7 @@ def create_demo_enrollments(
         instructor_name="",
         instructor_phone="",
         started_at=(now - timedelta(days=140)).date(),
-        last_lesson_at=now - timedelta(days=28),
+        last_lesson_at=demo_datetime_at(now, days_offset=-28, hour=15),
         next_lesson_at=None,
         theory_done=30,
         first_aid_done=6,

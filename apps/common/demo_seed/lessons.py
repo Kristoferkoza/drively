@@ -1,6 +1,4 @@
-from datetime import datetime, time, timedelta
-
-from django.utils import timezone
+from datetime import timedelta
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -13,6 +11,7 @@ from apps.schools.models import (
 )
 
 from .availability import get_demo_lesson_proposal_slot_date
+from .time_helpers import demo_datetime_at, demo_datetime_on_date
 
 LESSON_ENROLLMENT_KEYS = (
     "student_b",
@@ -25,21 +24,10 @@ LESSON_ENROLLMENT_KEYS = (
 )
 
 
-def lesson_today_at(now, hour, minute=0):
-    return timezone.localtime(now).replace(
-        hour=hour,
-        minute=minute,
-        second=0,
-        microsecond=0,
-    )
-
-
 def get_demo_lesson_proposal_start(now):
-    return timezone.make_aware(
-        datetime.combine(
-            get_demo_lesson_proposal_slot_date(now),
-            time(hour=18),
-        )
+    return demo_datetime_on_date(
+        get_demo_lesson_proposal_slot_date(now),
+        hour=18,
     )
 
 
@@ -123,7 +111,7 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=2, hours=3),
+            starts_at=demo_datetime_at(now, days_offset=-2, hour=16),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.MANEUVERS,
             start_location="Plac manewrowy Drively, ul. Radarowa 12",
@@ -135,7 +123,7 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=3, hours=2),
+            starts_at=demo_datetime_at(now, days_offset=3, hour=16, minute=30),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
             start_location="OSK Drively Bemowo",
@@ -157,7 +145,7 @@ def create_demo_lessons(
             instructor=owner_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=6, hours=1),
+            starts_at=demo_datetime_at(now, days_offset=6, hour=11),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.PARKING,
         ),
@@ -166,7 +154,7 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=lesson_today_at(now, 10),
+            starts_at=demo_datetime_at(now, days_offset=0, hour=10),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
             start_location="OSK Drively Bemowo",
@@ -177,7 +165,7 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=1, hours=4),
+            starts_at=demo_datetime_at(now, days_offset=-1, hour=15, minute=30),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.MANEUVERS,
             start_location="Plac manewrowy Drively, ul. Radarowa 12",
@@ -188,7 +176,7 @@ def create_demo_lessons(
             instructor=instructor_two_schools_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=4, hours=2),
+            starts_at=demo_datetime_at(now, days_offset=4, hour=13),
             status=DrivingLessonStatus.SCHEDULED,
         ),
         lesson(
@@ -196,7 +184,7 @@ def create_demo_lessons(
             instructor=student_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=5, hours=1),
+            starts_at=demo_datetime_at(now, days_offset=5, hour=17),
             status=DrivingLessonStatus.CANCELLED,
             cancellation_reason="Kursant poprosił o zmianę terminu.",
         ),
@@ -205,7 +193,7 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=1, hours=2),
+            starts_at=demo_datetime_at(now, days_offset=-1, hour=18),
             status=DrivingLessonStatus.NO_SHOW,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
             start_location="Metro Bemowo, wyjście północne",
@@ -216,7 +204,7 @@ def create_demo_lessons(
             instructor=instructor_two_schools_membership,
             vehicle=automatic_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=2, hours=1),
+            starts_at=demo_datetime_at(now, days_offset=2, hour=9, minute=30),
             status=DrivingLessonStatus.CANCELLED,
             cancellation_reason="Lekcja anulowana do czasu dostarczenia PKK.",
         ),
@@ -225,7 +213,7 @@ def create_demo_lessons(
             instructor=manager_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=8, hours=1),
+            starts_at=demo_datetime_at(now, days_offset=-8, hour=8),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.EXAM_ROUTES,
             completion_note=(
@@ -237,7 +225,7 @@ def create_demo_lessons(
             instructor=manager_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=3, hours=1),
+            starts_at=demo_datetime_at(now, days_offset=-3, hour=10, minute=30),
             status=DrivingLessonStatus.COMPLETED,
         ),
         lesson(
@@ -245,7 +233,7 @@ def create_demo_lessons(
             instructor=owner_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=4, hours=3),
+            starts_at=demo_datetime_at(now, days_offset=4, hour=15),
             status=DrivingLessonStatus.SCHEDULED,
         ),
         lesson(
@@ -253,7 +241,7 @@ def create_demo_lessons(
             instructor=instructor_two_schools_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=7, hours=4),
+            starts_at=demo_datetime_at(now, days_offset=7, hour=16, minute=30),
             status=DrivingLessonStatus.SCHEDULED,
         ),
         lesson(
@@ -261,7 +249,7 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=5, hours=2),
+            starts_at=demo_datetime_at(now, days_offset=-5, hour=13, minute=30),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.INTERNAL_EXAM,
             completion_note=("Egzamin wewnętrzny niezaliczony przez błędy przy zmianie pasa."),
@@ -271,7 +259,7 @@ def create_demo_lessons(
             instructor=instructor_two_schools_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=1, hours=6),
+            starts_at=demo_datetime_at(now, days_offset=1, hour=16),
             status=DrivingLessonStatus.SCHEDULED,
         ),
         lesson(
@@ -279,7 +267,7 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=2, hours=5),
+            starts_at=demo_datetime_at(now, days_offset=2, hour=10, minute=30),
             status=DrivingLessonStatus.SCHEDULED,
         ),
         lesson(
@@ -287,7 +275,7 @@ def create_demo_lessons(
             instructor=manager_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=9, hours=2),
+            starts_at=demo_datetime_at(now, days_offset=9, hour=17),
             status=DrivingLessonStatus.SCHEDULED,
         ),
         lesson(
@@ -295,7 +283,7 @@ def create_demo_lessons(
             instructor=student_membership,
             vehicle=a_vehicle,
             category=category_a,
-            starts_at=now - timedelta(days=70),
+            starts_at=demo_datetime_at(now, days_offset=-70, hour=9),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.MANEUVERS,
         ),
@@ -304,7 +292,7 @@ def create_demo_lessons(
             instructor=owner_membership,
             vehicle=a_vehicle,
             category=category_a,
-            starts_at=now - timedelta(days=68),
+            starts_at=demo_datetime_at(now, days_offset=-68, hour=11),
             status=DrivingLessonStatus.COMPLETED,
         ),
         lesson(
@@ -312,7 +300,7 @@ def create_demo_lessons(
             instructor=student_membership,
             vehicle=a_vehicle,
             category=category_a,
-            starts_at=now - timedelta(days=65),
+            starts_at=demo_datetime_at(now, days_offset=-65, hour=14),
             status=DrivingLessonStatus.CANCELLED,
             cancellation_reason="Złe warunki pogodowe.",
         ),
@@ -321,7 +309,7 @@ def create_demo_lessons(
             instructor=manager_membership,
             vehicle=a_vehicle,
             category=category_a,
-            starts_at=now - timedelta(days=60),
+            starts_at=demo_datetime_at(now, days_offset=-60, hour=16, minute=30),
             status=DrivingLessonStatus.COMPLETED,
         ),
         lesson(
@@ -329,7 +317,7 @@ def create_demo_lessons(
             instructor=manager_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=50),
+            starts_at=demo_datetime_at(now, days_offset=-50, hour=8),
             status=DrivingLessonStatus.COMPLETED,
         ),
         lesson(
@@ -337,7 +325,7 @@ def create_demo_lessons(
             instructor=owner_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=44),
+            starts_at=demo_datetime_at(now, days_offset=-44, hour=10),
             status=DrivingLessonStatus.COMPLETED,
         ),
         lesson(
@@ -345,7 +333,7 @@ def create_demo_lessons(
             instructor=manager_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=36),
+            starts_at=demo_datetime_at(now, days_offset=-36, hour=12, minute=30),
             status=DrivingLessonStatus.COMPLETED,
         ),
         lesson(
@@ -353,7 +341,7 @@ def create_demo_lessons(
             instructor=instructor_two_schools_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=28),
+            starts_at=demo_datetime_at(now, days_offset=-28, hour=15),
             status=DrivingLessonStatus.COMPLETED,
         ),
         lesson(
@@ -361,7 +349,7 @@ def create_demo_lessons(
             instructor=manager_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now - timedelta(days=20),
+            starts_at=demo_datetime_at(now, days_offset=-20, hour=17, minute=30),
             status=DrivingLessonStatus.CANCELLED,
             cancellation_reason="Kursant zdał egzamin wcześniej niż planowano.",
         ),

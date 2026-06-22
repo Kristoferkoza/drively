@@ -26,6 +26,7 @@ from .exams import create_demo_course_exams
 from .lessons import create_demo_lessons
 from .notifications import create_demo_notifications
 from .payments import create_demo_payments
+from .time_helpers import demo_datetime_at
 from .vehicles import create_demo_vehicle_operations
 
 DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
@@ -329,7 +330,7 @@ def create_demo_staff_memberships(
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
             "active_students_count": 37,
-            "next_lesson_at": now + timedelta(hours=6),
+            "next_lesson_at": demo_datetime_at(now, days_offset=0, hour=17),
             "is_active": True,
         },
     )
@@ -341,7 +342,7 @@ def create_demo_staff_memberships(
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
             "active_students_count": 54,
-            "next_lesson_at": now + timedelta(days=1, hours=2),
+            "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=10),
             "is_active": True,
         },
     )
@@ -353,7 +354,7 @@ def create_demo_staff_memberships(
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
             "active_students_count": 42,
-            "next_lesson_at": now + timedelta(days=2, hours=5),
+            "next_lesson_at": demo_datetime_at(now, days_offset=2, hour=13, minute=30),
             "is_active": True,
         },
     )
@@ -365,7 +366,7 @@ def create_demo_staff_memberships(
             "categories": ["B"],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "active_students_count": 18,
-            "next_lesson_at": now + timedelta(days=1, hours=4),
+            "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=15),
             "is_active": True,
         },
     )
@@ -377,7 +378,7 @@ def create_demo_staff_memberships(
             "categories": ["B"],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "active_students_count": 21,
-            "next_lesson_at": now + timedelta(days=1, hours=6),
+            "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=16, minute=30),
             "is_active": True,
         },
     )
@@ -390,7 +391,7 @@ def create_demo_staff_memberships(
                 "categories": ["B"],
                 "permissions": INSTRUCTOR_WORK_PERMISSIONS,
                 "active_students_count": 7,
-                "next_lesson_at": now + timedelta(days=3, hours=4),
+                "next_lesson_at": demo_datetime_at(now, days_offset=3, hour=17),
                 "is_active": True,
             },
         )
