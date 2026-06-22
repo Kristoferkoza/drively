@@ -11,16 +11,15 @@ from ..models import (
     SchoolStaffMembership,
 )
 from ..permissions import has_school_permission
-from .lesson_slots import (
-    _availability_ranges_for_date,
-    _intersect_ranges,
-    _lesson_ranges_for_date,
-    _range_is_inside_available_ranges,
-    _range_overlaps,
-    _time_to_minutes,
-    _minutes_to_time,
-)
+from .lesson_slots import _availability_ranges_for_date, _lesson_ranges_for_date
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .time_ranges import (
+    intersect_ranges,
+    minutes_to_time,
+    range_is_inside_ranges,
+    range_overlaps,
+    time_to_minutes,
+)
 
 SLOT_DURATION_CHOICES = (60, 90, 120)
 
@@ -56,7 +55,7 @@ def _get_available_ranges_for_slot_window(school, instructor, date_value):
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
-    return _intersect_ranges(
+    return intersect_ranges(
         _availability_ranges_for_date(school_slots, date_value),
         _availability_ranges_for_date(instructor_slots, date_value),
     )
@@ -77,7 +76,7 @@ def _get_instructor_lesson_ranges_for_date(school, instructor, date_value):
 
 def _get_active_bookable_slot_ranges_for_date(school, instructor, date_value):
     return [
-        (_time_to_minutes(slot.starts_at), _time_to_minutes(slot.ends_at))
+        (time_to_minutes(slot.starts_at), time_to_minutes(slot.ends_at))
         for slot in InstructorBookableLessonSlot.objects.filter(
             school=school,
             instructor=instructor,
@@ -91,8 +90,8 @@ def _validate_slot_window(*, date_value, starts_at, ends_at, duration_minutes):
     if duration_minutes not in SLOT_DURATION_CHOICES:
         raise ValidationError({"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."})
 
-    start_minutes = _time_to_minutes(starts_at)
-    end_minutes = _time_to_minutes(ends_at)
+    start_minutes = time_to_minutes(starts_at)
+    end_minutes = time_to_minutes(ends_at)
     if end_minutes <= start_minutes:
         raise ValidationError({"endTime": "Godzina zakończenia musi być późniejsza niż początek."})
 
@@ -139,7 +138,7 @@ def create_bookable_lesson_slots(*, school, membership, data):
         instructor,
         date_value,
     )
-    if not _range_is_inside_available_ranges(start_minutes, end_minutes, available_ranges):
+    if not range_is_inside_ranges(start_minutes, end_minutes, available_ranges):
         raise ValidationError(
             {
                 "startTime": (
@@ -155,9 +154,9 @@ def create_bookable_lesson_slots(*, school, membership, data):
         instructor,
         date_value,
     )
-    if _range_overlaps(start_minutes, end_minutes, blocked_ranges):
+    if range_overlaps(start_minutes, end_minutes, blocked_ranges):
         raise ValidationError({"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."})
-    if _range_overlaps(start_minutes, end_minutes, existing_slot_ranges):
+    if range_overlaps(start_minutes, end_minutes, existing_slot_ranges):
         raise ValidationError(
             {"startTime": "Ten zakres koliduje z już wystawionym slotem rezerwacyjnym."}
         )
@@ -170,8 +169,8 @@ def create_bookable_lesson_slots(*, school, membership, data):
                 school=school,
                 instructor=instructor,
                 date=date_value,
-                starts_at=_minutes_to_time(current),
-                ends_at=_minutes_to_time(current + duration_minutes),
+                starts_at=minutes_to_time(current),
+                ends_at=minutes_to_time(current + duration_minutes),
                 note=data.get("note", ""),
             )
         )
