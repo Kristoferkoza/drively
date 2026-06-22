@@ -2,7 +2,6 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -15,18 +14,10 @@ from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.users.models import UserNotificationType
 
 from ..models import (
-    CourseEnrollment,
-    CourseEnrollmentStatus,
-    DrivingHourBalance,
-    DrivingHourBalanceStatus,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
-    SchoolVehicleStatus,
 )
 from ..permissions import has_school_permission
-from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,
@@ -40,6 +31,7 @@ from ..serializers.lessons import (
     MyCourseLessonSlotResponseSerializer,
     SchoolDrivingLessonListResponseSerializer,
 )
+from ..services.lesson_options import build_school_driving_lesson_options
 from ..services.lesson_slots import build_student_course_lesson_slot_days
 from ..services.lessons import (
     build_lesson_serializer_context,
@@ -51,7 +43,6 @@ from ..services.lessons import (
     create_staff_lesson_notification,
     expire_unconfirmed_lesson_proposals,
     get_bookable_course_practice_units,
-    get_bookable_driving_hour_units,
     get_student_response_lesson_statuses,
     resolve_scheduled_lesson_payload,
     respond_to_lesson_proposal,
@@ -201,106 +192,11 @@ class SchoolDrivingLessonOptionsView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
         category = request.query_params.get("category") or request.query_params.get("kategoria")
-        enrollments = (
-            CourseEnrollment.objects.filter(
-                school=membership.school,
-                status=CourseEnrollmentStatus.ACTIVE,
-            )
-            .select_related("user")
-            .order_by("user__last_name", "user__first_name", "user__email")
-        )
-        if category:
-            enrollments = enrollments.filter(category=category)
-
-        instructors = (
-            SchoolStaffMembership.objects.filter(
-                school=membership.school,
-                is_active=True,
-            )
-            .select_related("user")
-            .order_by("user__last_name", "user__first_name", "user__email")
-        )
-        instructor_options = [
-            instructor
-            for instructor in instructors
-            if has_school_permission(instructor, "canTeachLessons")
-            and (not category or category in instructor.categories)
-        ]
-
-        vehicles = (
-            SchoolVehicle.objects.filter(
-                school=membership.school,
-                is_active=True,
-                status=SchoolVehicleStatus.ACTIVE,
-            )
-            .select_related("license_category")
-            .order_by("license_category__display_order", "brand", "model")
-        )
-        if category:
-            vehicles = vehicles.filter(license_category__code=category)
-
-        balances = (
-            DrivingHourBalance.objects.filter(
-                school=membership.school,
-                status=DrivingHourBalanceStatus.ACTIVE,
-            )
-            .select_related("user", "service", "category")
-            .prefetch_related("service__categories")
-            .order_by("user__last_name", "user__first_name", "user__email")
-        )
-        if category:
-            balances = balances.filter(
-                Q(category__code=category)
-                | Q(category__isnull=True, service__categories__code=category)
-                | Q(category__isnull=True, service__categories__isnull=True)
-            ).distinct()
-
         return Response(
-            {
-                "students": [
-                    {
-                        "uuid": str(enrollment.uuid),
-                        "name": get_user_display_name(enrollment.user),
-                        "email": enrollment.user.email,
-                        "category": enrollment.category,
-                    }
-                    for enrollment in enrollments
-                ],
-                "instructors": [
-                    {
-                        "uuid": str(instructor.user.uuid),
-                        "name": get_user_display_name(instructor.user),
-                        "email": instructor.user.email,
-                        "categories": instructor.categories,
-                    }
-                    for instructor in instructor_options
-                ],
-                "drivingHourBalances": [
-                    {
-                        "uuid": str(balance.uuid),
-                        "studentName": get_user_display_name(balance.user),
-                        "studentEmail": balance.user.email,
-                        "serviceName": balance.service.name,
-                        "category": balance.category.code if balance.category_id else None,
-                        "purchasedUnits": balance.purchased_units,
-                        "usedUnits": balance.used_units,
-                        "scheduledUnits": balance.available_units
-                        - get_bookable_driving_hour_units(balance),
-                        "availableUnits": get_bookable_driving_hour_units(balance),
-                        "unitLabel": balance.unit_label,
-                    }
-                    for balance in balances
-                    if get_bookable_driving_hour_units(balance) > 0
-                ],
-                "vehicles": [
-                    {
-                        "uuid": str(vehicle.uuid),
-                        "name": f"{vehicle.brand} {vehicle.model}",
-                        "category": vehicle.license_category.code,
-                    }
-                    for vehicle in vehicles
-                ],
-            }
+            build_school_driving_lesson_options(
+                membership.school,
+                category=category,
+            )
         )
 
 

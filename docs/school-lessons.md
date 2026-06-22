@@ -74,7 +74,7 @@ Response shape:
 GET /api/v1/schools/memberships/{school_uuid}/lessons/options/
 ```
 
-The options endpoint returns active course enrollments, active driving-hour balances, instructors with lesson teaching permission, and active vehicles. It accepts an optional `category` / `kategoria` query param. When a category is provided, the response is narrowed to enrollments, balances, instructors and vehicles that can be used for that license category.
+The options endpoint returns active course enrollments, active driving-hour balances, instructors with lesson teaching permission, and active vehicles. It accepts an optional `category` / `kategoria` query param. When a category is provided, the response is narrowed to enrollments, balances, instructors and vehicles that can be used for that license category. The read model is built in `apps/schools/services/lesson_options.py`, while the API view only resolves the membership and query params.
 
 Frontend scheduling dialogs should still filter options client-side after a student or balance is selected, because one unfiltered options payload is enough for switching between rows without an extra request. The backend filter is available for category-specific screens and future autocomplete flows.
 
