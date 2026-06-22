@@ -112,6 +112,7 @@ export const CalendarLessonProposalForm = ({
                     schoolUuid={schoolUuid}
                     options={options}
                     forceStudentConfirmation
+                    lockInstructor={Boolean(selectedInstructorUuid)}
                 >
                     {({ canSubmit }) => (
                         <Button

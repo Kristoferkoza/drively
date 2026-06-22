@@ -47,6 +47,7 @@ interface LessonScheduleFieldsProps {
     options: LessonSchedulingOptions;
     lesson?: DrivingLesson;
     forceStudentConfirmation?: boolean;
+    lockInstructor?: boolean;
     children?: (state: LessonScheduleFieldsState) => ReactNode;
 }
 
@@ -56,6 +57,7 @@ export const LessonScheduleFields = ({
     options,
     lesson,
     forceStudentConfirmation = false,
+    lockInstructor = false,
     children,
 }: LessonScheduleFieldsProps) => {
     const selectedLessonSourceKey =
@@ -144,6 +146,7 @@ export const LessonScheduleFields = ({
                     instructorOptions={instructorOptions}
                     vehicleOptions={vehicleOptions}
                     lesson={lesson}
+                    lockInstructor={lockInstructor}
                 />
 
                 <DatePickerFormField

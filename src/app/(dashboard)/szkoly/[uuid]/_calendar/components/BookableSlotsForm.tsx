@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useState } from 'react';
 
-import { PlusCircle } from 'lucide-react';
+import { Info, PlusCircle } from 'lucide-react';
 
 import { DatePicker } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
@@ -20,6 +20,7 @@ import {
     bookableSlotDurationOptions,
     getDefaultBookableSlotDuration,
 } from './bookable-slot-duration';
+import { getCalendarInstructorName } from './calendar-instructor-context';
 import {
     getBookableSlotAvailabilityStatus,
     type BookableSlotAvailabilityStatusKind,
@@ -136,6 +137,17 @@ export const BookableSlotsForm = ({
             })),
         [instructors],
     );
+    const lockedInstructorName = getCalendarInstructorName(
+        instructors,
+        selectedInstructorUuid,
+    );
+    const isInstructorLocked = Boolean(
+        selectedInstructorUuid && lockedInstructorName,
+    );
+    const selectedInstructorName =
+        lockedInstructorName ||
+        getCalendarInstructorName(instructors, instructorUuid) ||
+        'Wybrany instruktor';
     const slotSummary = getBookableSlotSummary(
         startTime,
         endTime,
@@ -172,15 +184,36 @@ export const BookableSlotsForm = ({
                 />
             </div>
 
-            <SingleSelect
-                label="Instruktor"
-                value={instructorUuid}
-                onValueChange={setInstructorUuid}
-                options={instructorOptions}
-                showClearOption={false}
-                containerClassName="min-w-0"
-                triggerClassName="min-w-0 overflow-hidden"
-            />
+            {isInstructorLocked ? (
+                <div className="bg-muted/40 rounded-2xl border px-4 py-3 text-sm">
+                    <div className="flex items-start gap-3">
+                        <Info
+                            className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <div className="min-w-0 space-y-1">
+                            <p className="font-bold">Instruktor</p>
+                            <p className="truncate">{selectedInstructorName}</p>
+                            <p className="text-muted-foreground">
+                                Slot zostanie dodany do grafiku instruktora
+                                aktualnie wybranego w kalendarzu. Zmień filtr
+                                nad kalendarzem, żeby pracować na innym
+                                instruktorze.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <SingleSelect
+                    label="Instruktor"
+                    value={instructorUuid}
+                    onValueChange={setInstructorUuid}
+                    options={instructorOptions}
+                    showClearOption={false}
+                    containerClassName="min-w-0"
+                    triggerClassName="min-w-0 overflow-hidden"
+                />
+            )}
 
             <div className="grid gap-2">
                 <Label htmlFor="bookable-slot-start">Od</Label>

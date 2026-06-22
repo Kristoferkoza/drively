@@ -32,6 +32,7 @@ interface LessonScheduleResourceFieldsProps {
     instructorOptions: LessonInstructorOption[];
     vehicleOptions: LessonVehicleOption[];
     lesson?: DrivingLesson;
+    lockInstructor?: boolean;
 }
 
 export const LessonScheduleResourceFields = ({
@@ -40,9 +41,11 @@ export const LessonScheduleResourceFields = ({
     instructorOptions,
     vehicleOptions,
     lesson,
+    lockInstructor = false,
 }: LessonScheduleResourceFieldsProps) => {
     const hasMatchingInstructor = instructorOptions.length > 0;
     const hasMatchingVehicle = vehicleOptions.length > 0;
+    const lockedInstructor = lockInstructor ? instructorOptions[0] : undefined;
 
     return (
         <>
@@ -52,6 +55,22 @@ export const LessonScheduleResourceFields = ({
                     <LessonScheduleReadOnlyField
                         label="Instruktor"
                         value={lesson.instructorName}
+                    />
+                </>
+            ) : lockInstructor ? (
+                <>
+                    <input type="hidden" {...form.register('instructorUuid')} />
+                    <LessonScheduleReadOnlyField
+                        label="Instruktor"
+                        value={
+                            lockedInstructor?.name ??
+                            `Brak instruktora dla kat. ${selectedCategory}`
+                        }
+                        description={
+                            lockedInstructor
+                                ? 'Instruktor jest zgodny z aktualnym kontekstem kalendarza.'
+                                : `Wybrany w kalendarzu instruktor nie obsługuje kat. ${selectedCategory}.`
+                        }
                     />
                 </>
             ) : (

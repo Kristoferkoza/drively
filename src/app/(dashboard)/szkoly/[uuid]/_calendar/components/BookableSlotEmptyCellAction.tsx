@@ -24,6 +24,10 @@ import type {
 } from '../../lib/calendar-schemas';
 import { BookableSlotsForm } from './BookableSlotsForm';
 import { CalendarLessonProposalForm } from './CalendarLessonProposalForm';
+import {
+    getLessonSchedulingOptionsForCalendarInstructor,
+    hasCalendarLessonProposalOptions,
+} from './calendar-instructor-context';
 
 interface BookableSlotEmptyCellActionProps {
     schoolUuid: string;
@@ -39,17 +43,6 @@ interface BookableSlotEmptyCellActionProps {
 const stopTimelineEventPropagation = (event: SyntheticEvent) => {
     event.stopPropagation();
 };
-
-const hasLessonProposalOptions = (
-    options?: LessonSchedulingOptions | null,
-): options is LessonSchedulingOptions =>
-    Boolean(
-        options &&
-        (options.students.length > 0 ||
-            options.drivingHourBalances.length > 0) &&
-        options.instructors.length > 0 &&
-        options.vehicles.length > 0,
-    );
 
 /**
  * Opens the calendar creation dialog from an empty hour cell.
@@ -69,7 +62,14 @@ export const BookableSlotEmptyCellAction = ({
     lessonSchedulingOptions,
 }: BookableSlotEmptyCellActionProps) => {
     const [isOpen, setIsOpen] = useState(false);
-    const canProposeLesson = hasLessonProposalOptions(lessonSchedulingOptions);
+    const calendarLessonSchedulingOptions =
+        getLessonSchedulingOptionsForCalendarInstructor(
+            lessonSchedulingOptions,
+            selectedInstructorUuid,
+        );
+    const canProposeLesson = hasCalendarLessonProposalOptions(
+        calendarLessonSchedulingOptions,
+    );
     const defaultTab = canManageBookableSlots ? 'slot' : 'lesson';
     const closeDialogOnSuccess = useCloseDialogOnSuccess({
         setOpen: setIsOpen,
@@ -127,13 +127,13 @@ export const BookableSlotEmptyCellAction = ({
                         </TabsContent>
                     ) : null}
 
-                    {canProposeLesson ? (
+                    {canProposeLesson && calendarLessonSchedulingOptions ? (
                         <TabsContent value="lesson" className="mt-0">
                             <CalendarLessonProposalForm
                                 schoolUuid={schoolUuid}
                                 slot={slot}
                                 selectedInstructorUuid={selectedInstructorUuid}
-                                options={lessonSchedulingOptions}
+                                options={calendarLessonSchedulingOptions}
                                 onSuccess={closeDialogOnSuccess}
                             />
                         </TabsContent>
