@@ -545,6 +545,47 @@ def test_bookable_slot_generation_commit_api_rejects_overlapping_payload_slots()
     assert InstructorBookableLessonSlot.objects.filter(school=school).count() == 0
 
 
+def test_bookable_slot_generation_commit_api_rejects_existing_slot_overlap():
+    target_date = _next_date_for_weekday(2)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    existing_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(9, 30),
+        end=time(11, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_commit_url(school),
+        {
+            "slots": [
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "10:00",
+                    "endTime": "11:00",
+                    "durationMinutes": 60,
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "już wystawionym" in str(response.data)
+    existing_slot.refresh_from_db()
+    assert existing_slot.is_active is True
+    assert InstructorBookableLessonSlot.objects.filter(school=school).count() == 1
+
+
 def test_bookable_slot_generation_commit_api_rejects_other_instructor():
     target_date = _next_date_for_weekday(3)
     school, instructor = _create_instructor_with_availability(

@@ -51,6 +51,10 @@ def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):
     )
 
 
+def _lock_bookable_slot_instructor(instructor):
+    SchoolStaffMembership.objects.select_for_update(of=("self",)).get(pk=instructor.pk)
+
+
 def _get_available_ranges_for_slot_window(school, instructor, date_value):
     school_slots = list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=None))
     instructor_slots = list(
@@ -245,6 +249,7 @@ def create_bookable_lesson_slots(*, school, membership, data):
         membership=membership,
         instructor_uuid=data.get("instructorUuid"),
     )
+    _lock_bookable_slot_instructor(instructor)
     date_value = data["date"]
     duration_minutes = data["durationMinutes"]
     start_minutes, end_minutes = _validate_slot_window(
@@ -309,7 +314,7 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
         membership=membership,
         instructor_uuid=data.get("instructorUuid"),
     )
-    SchoolStaffMembership.objects.select_for_update(of=("self",)).get(pk=instructor.pk)
+    _lock_bookable_slot_instructor(instructor)
 
     slot_payloads = data["slots"]
     slot_uuids_to_hide = data.get("existingSlotUuidsToHide", [])

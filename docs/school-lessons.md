@@ -212,7 +212,7 @@ Request shape:
 }
 ```
 
-The endpoint allows only `60`, `90` and `120` minute slots. Submitted slots cannot overlap each other. Existing slots listed in `existingSlotUuidsToHide` are hidden only when they are still active, still future and still free. If any slot has already been occupied by a lesson, the whole transaction is rejected and the occupied slot remains visible. This keeps the future frontend editor safe even when calendar state changes between preview and commit.
+The endpoint allows only `60`, `90` and `120` minute slots. Submitted slots cannot overlap each other. Existing slots listed in `existingSlotUuidsToHide` are hidden only when they are still active, still future and still free. If any slot has already been occupied by a lesson, the whole transaction is rejected and the occupied slot remains visible. Manual slot creation and generator commit both serialize writes on the selected instructor membership before checking active bookable slots, so overlapping slots for one instructor cannot be saved by racing requests. This keeps the future frontend editor safe even when calendar state changes between preview and commit.
 
 ## Student course lesson slots and reservation
 

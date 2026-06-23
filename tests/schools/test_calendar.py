@@ -9,6 +9,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -252,6 +253,37 @@ def test_bookable_slot_creation_rejects_window_with_leftover_time():
 
     assert response.status_code == 400
     assert "nie zostawiać pustej przerwy" in str(response.data)
+
+
+def test_bookable_slot_creation_rejects_range_overlapping_existing_slot():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "09:00",
+            "endTime": "10:00",
+            "durationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "już wystawionym slotem rezerwacyjnym" in str(response.data)
+    assert not InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        instructor=instructor,
+        date=target_date,
+        starts_at=time(9, 0),
+        ends_at=time(10, 0),
+        is_active=True,
+    ).exists()
 
 
 def test_instructor_cannot_hide_another_instructors_bookable_slot():
