@@ -100,7 +100,8 @@ def test_bookable_slot_generation_prefers_configured_duration_without_dead_time(
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
-        week_start=target_date,
+        date_from=target_date,
+        date_to=target_date,
         preferred_duration_minutes=90,
         now=_aware(target_date - timedelta(days=1), time(12, 0)),
     )
@@ -127,13 +128,81 @@ def test_bookable_slot_generation_uses_two_hour_slot_when_preferred_duration_lea
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
-        week_start=target_date,
+        date_from=target_date,
+        date_to=target_date,
         preferred_duration_minutes=90,
         now=_aware(target_date - timedelta(days=1), time(12, 0)),
     )
 
     assert preview["days"][0]["slots"] == [
         {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
+    ]
+
+
+def test_bookable_slot_generation_uses_instructor_availability_without_school_hours():
+    target_date = _next_date_for_weekday(1)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(10, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+
+    preview = generate_instructor_bookable_slot_preview(
+        school=school,
+        instructor=instructor,
+        date_from=target_date,
+        date_to=target_date,
+        preferred_duration_minutes=120,
+        now=_aware(target_date - timedelta(days=1), time(12, 0)),
+    )
+
+    assert preview["days"][0]["slots"] == [
+        {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
+        {"startTime": "10:00", "endTime": "12:00", "durationMinutes": 120},
+    ]
+
+
+def test_bookable_slot_generation_preview_accepts_custom_date_range():
+    date_from = _next_date_for_weekday(0)
+    date_to = date_from + timedelta(days=1)
+    school, instructor = _create_instructor_with_availability(
+        weekday=date_from.weekday(),
+        school_start=time(8, 0),
+        school_end=time(16, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(10, 0),
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        weekday=date_to.weekday(),
+        starts_at=time(13, 0),
+        ends_at=time(15, 0),
+        is_available=True,
+    )
+
+    preview = generate_instructor_bookable_slot_preview(
+        school=school,
+        instructor=instructor,
+        date_from=date_from,
+        date_to=date_to,
+        preferred_duration_minutes=120,
+        now=_aware(date_from - timedelta(days=1), time(12, 0)),
+    )
+
+    assert preview["dateFrom"] == date_from.isoformat()
+    assert preview["dateTo"] == date_to.isoformat()
+    assert [day["date"] for day in preview["days"]] == [
+        date_from.isoformat(),
+        date_to.isoformat(),
+    ]
+    assert preview["days"][0]["slots"] == [
+        {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
+    ]
+    assert preview["days"][1]["slots"] == [
+        {"startTime": "13:00", "endTime": "15:00", "durationMinutes": 120},
     ]
 
 
@@ -187,7 +256,8 @@ def test_bookable_slot_generation_respects_availability_lessons_and_existing_slo
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
-        week_start=target_date,
+        date_from=target_date,
+        date_to=target_date,
         preferred_duration_minutes=90,
         now=_aware(target_date - timedelta(days=1), time(12, 0)),
     )
@@ -246,7 +316,8 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
-        week_start=target_date,
+        date_from=target_date,
+        date_to=target_date,
         preferred_duration_minutes=90,
         replace_existing_free_slots=True,
         now=_aware(target_date - timedelta(days=1), time(12, 0)),
@@ -270,7 +341,8 @@ def test_bookable_slot_generation_rejects_unsupported_preferred_duration():
         generate_instructor_bookable_slot_preview(
             school=school,
             instructor=instructor,
-            week_start=target_date,
+            date_from=target_date,
+            date_to=target_date,
             preferred_duration_minutes=45,
         )
 
@@ -299,7 +371,8 @@ def test_bookable_slot_generation_preview_api_returns_preview_without_saving_slo
         _bookable_slot_generation_url(school),
         {
             "instructorUuid": str(instructor.user.uuid),
-            "weekStart": target_date.isoformat(),
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
             "preferredDurationMinutes": 90,
             "replaceExistingFreeSlots": False,
         },
@@ -309,7 +382,7 @@ def test_bookable_slot_generation_preview_api_returns_preview_without_saving_slo
     assert response.status_code == 200
     assert response.data["instructorUuid"] == str(instructor.user.uuid)
     assert response.data["dateFrom"] == target_date.isoformat()
-    assert response.data["dateTo"] == (target_date + timedelta(days=6)).isoformat()
+    assert response.data["dateTo"] == target_date.isoformat()
     assert response.data["days"][0]["slots"] == [
         {"startTime": "08:00", "endTime": "09:30", "durationMinutes": 90},
         {"startTime": "09:30", "endTime": "11:00", "durationMinutes": 90},
@@ -333,7 +406,8 @@ def test_bookable_slot_generation_preview_api_defaults_to_current_instructor():
     response = client.post(
         _bookable_slot_generation_url(school),
         {
-            "weekStart": target_date.isoformat(),
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
             "preferredDurationMinutes": 90,
         },
         format="json",
@@ -365,7 +439,8 @@ def test_bookable_slot_generation_preview_api_rejects_other_instructor():
         _bookable_slot_generation_url(school),
         {
             "instructorUuid": str(other_instructor.user.uuid),
-            "weekStart": target_date.isoformat(),
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
             "preferredDurationMinutes": 90,
         },
         format="json",
@@ -507,6 +582,40 @@ def test_bookable_slot_generation_commit_api_refuses_to_delete_occupied_slot():
         starts_at=time(8, 0),
         ends_at=time(9, 30),
     ).count() == 0
+
+
+def test_bookable_slot_generation_commit_api_validates_against_instructor_availability_only():
+    target_date = _next_date_for_weekday(1)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(10, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_commit_url(school),
+        {
+            "slots": [
+                {
+                    "date": target_date.isoformat(),
+                    "startTime": "08:00",
+                    "endTime": "10:00",
+                    "durationMinutes": 120,
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["createdCount"] == 1
+    slot = InstructorBookableLessonSlot.objects.get(school=school)
+    assert slot.starts_at == time(8, 0)
+    assert slot.ends_at == time(10, 0)
 
 
 def test_bookable_slot_generation_commit_api_rejects_overlapping_payload_slots():
@@ -680,7 +789,8 @@ def test_bookable_slot_generation_preview_api_uses_instructor_preferred_duration
     response = client.post(
         _bookable_slot_generation_url(school),
         {
-            "weekStart": target_date.isoformat(),
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
         },
         format="json",
     )

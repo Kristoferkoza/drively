@@ -1,11 +1,13 @@
 from datetime import date, time, timedelta
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
+    InstructorAvailabilitySlot,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -115,6 +117,58 @@ def test_my_course_available_slots_include_assigned_instructor_and_vehicle():
     assert first_slot["bookableSlotUuid"] == str(bookable_slot.uuid)
     assert first_slot["vehicleUuid"] == str(vehicle.uuid)
     assert first_slot["vehicleName"] == "Toyota Yaris"
+
+
+def test_my_course_bookable_slots_use_instructor_availability_without_school_hours():
+    student, school, enrollment, instructor, vehicle, _category, _bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+    target_date = starts_at.date()
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=target_date,
+        starts_at=time(8, 0),
+        ends_at=time(9, 0),
+        is_available=True,
+    )
+    early_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(8, 0),
+        end=time(9, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=student)
+
+    slots_response = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "durationMinutes": 60,
+            "stepMinutes": 30,
+        },
+    )
+    reserve_response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
+        {"bookableSlotUuid": str(early_slot.uuid)},
+        format="json",
+    )
+
+    assert slots_response.status_code == 200
+    assert slots_response.data["days"][0]["slots"][0]["bookableSlotUuid"] == str(
+        early_slot.uuid
+    )
+    assert slots_response.data["days"][0]["slots"][0]["vehicleUuid"] == str(
+        vehicle.uuid
+    )
+    assert reserve_response.status_code == 201
+    lesson = DrivingLesson.objects.get(uuid=reserve_response.data["uuid"])
+    assert timezone.localtime(lesson.starts_at).time() == time(8, 0)
+    assert timezone.localtime(lesson.ends_at).time() == time(9, 0)
 
 
 def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():

@@ -15,7 +15,6 @@ from ..permissions import has_school_permission
 from .lesson_slots import _availability_ranges_for_date, _lesson_ranges_for_date
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
-    intersect_ranges,
     minutes_to_time,
     range_is_inside_ranges,
     range_overlaps,
@@ -56,14 +55,10 @@ def _lock_bookable_slot_instructor(instructor):
 
 
 def _get_available_ranges_for_slot_window(school, instructor, date_value):
-    school_slots = list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=None))
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
-    return intersect_ranges(
-        _availability_ranges_for_date(school_slots, date_value),
-        _availability_ranges_for_date(instructor_slots, date_value),
-    )
+    return _availability_ranges_for_date(instructor_slots, date_value)
 
 
 def _get_instructor_lesson_ranges_for_date(school, instructor, date_value):
@@ -267,7 +262,7 @@ def create_bookable_lesson_slots(*, school, membership, data):
         raise ValidationError(
             {
                 "startTime": (
-                    "Wybrany zakres musi mieścić się w dostępności szkoły i instruktora. "
+                    "Wybrany zakres musi mieścić się w dostępności instruktora. "
                     "Sprawdź grafik albo dodaj dodatkową dostępność."
                 )
             }
@@ -368,7 +363,7 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
             raise ValidationError(
                 {
                     "slots": (
-                        "Każdy slot musi mieścić się w dostępności szkoły i instruktora. "
+                        "Każdy slot musi mieścić się w dostępności instruktora. "
                         "Odśwież podgląd generatora i spróbuj ponownie."
                     )
                 }

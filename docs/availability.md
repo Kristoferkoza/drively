@@ -234,8 +234,9 @@ np. `08:00-15:30` przy slotach 60-minutowych, backend odrzuca zapis
 przyjaznym komunikatem zamiast tworzyć grafik z ukrytą stratą czasu.
 
 Przed zapisem backend sprawdza, czy cały zakres mieści się w aktualnej
-dostępności szkoły i instruktora, nie nachodzi na zaplanowane lekcje lub
-aktywne propozycje i nie koliduje z już wystawionymi slotami. Instruktor może
+dostępności instruktora, nie nachodzi na zaplanowane lekcje lub aktywne
+propozycje i nie koliduje z już wystawionymi slotami. Godziny pracy szkoły nie
+ograniczają slotów rezerwacyjnych, bo liczy się grafik prowadzącego. Instruktor może
 zarządzać własnymi slotami, a osoba z `canManageAvailability` może zarządzać
 slotami dowolnego instruktora w szkole.
 
@@ -310,4 +311,4 @@ Wyjątek daty z `is_available=false` blokuje termin nawet wtedy, gdy tygodniowa 
 
 ## Seed demo
 
-Demo seed tworzy zarówno urlopy/niedostępności, jak i dodatkowe terminy pracy instruktorów. Dodatkowe terminy obejmują też przykład dwóch rozłącznych fragmentów jednego dnia, który odpowiada frontendowemu zapisowi skorygowanych sugestii z preview. AUTOWERA ma dodatkowo gwarantowane okno dostępności szkoły i instruktora `08:00-10:00` oraz materializowany slot rezerwacyjny `08:00-09:30` osiem dni po uruchomieniu seeda, żeby `student@drively.com` mógł od razu sprawdzić samodzielną rezerwację jazdy bez ręcznego przygotowania danych.
+Demo seed tworzy zarówno urlopy/niedostępności, jak i dodatkowe terminy pracy instruktorów. Dodatkowe terminy obejmują też przykład dwóch rozłącznych fragmentów jednego dnia, który odpowiada frontendowemu zapisowi skorygowanych sugestii z preview. AUTOWERA ma dodatkowo gwarantowane okno dostępności instruktora `08:00-10:00` oraz materializowany slot rezerwacyjny `08:00-09:30` osiem dni po uruchomieniu seeda, żeby `student@drively.com` mógł od razu sprawdzić samodzielną rezerwację jazdy bez ręcznego przygotowania danych.

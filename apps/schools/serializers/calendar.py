@@ -3,6 +3,7 @@ from datetime import timedelta
 from rest_framework import serializers
 
 SLOT_DURATION_CHOICES = (60, 90, 120)
+SLOT_GENERATION_MAX_RANGE_DAYS = 31
 
 
 def validate_slot_duration_choice(value, message):
@@ -91,7 +92,8 @@ class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
     serializers.Serializer,
 ):
     instructorUuid = serializers.UUIDField(required=False)
-    weekStart = serializers.DateField()
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
     preferredDurationMinutes = serializers.IntegerField(required=False)
     replaceExistingFreeSlots = serializers.BooleanField(required=False, default=False)
 
@@ -100,6 +102,19 @@ class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
             value,
             "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut.",
         )
+
+    def validate(self, attrs):
+        date_from = attrs["dateFrom"]
+        date_to = attrs["dateTo"]
+        if date_to < date_from:
+            raise serializers.ValidationError(
+                "Data końcowa nie może być wcześniejsza niż data początkowa."
+            )
+        if (date_to - date_from).days + 1 > SLOT_GENERATION_MAX_RANGE_DAYS:
+            raise serializers.ValidationError(
+                "Wybierz zakres generowania nie dłuższy niż 31 dni."
+            )
+        return attrs
 
 
 class SchoolCalendarGeneratedBookableSlotSerializer(serializers.Serializer):

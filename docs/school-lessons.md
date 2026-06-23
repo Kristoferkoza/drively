@@ -138,14 +138,15 @@ Range math is centralized in `apps/schools/services/time_ranges.py`. Lesson-slot
 POST /api/v1/schools/memberships/{school_uuid}/calendar/bookable-slots/generate-preview/
 ```
 
-The backend slot generator is exposed as a preview endpoint and is implemented in `apps/schools/services/bookable_slot_generation.py`. The preview request does not save database rows. It accepts one instructor, a week start date, an optional preferred lesson duration and a `replaceExistingFreeSlots` flag, then returns proposed `60`, `90` and `120` minute bookable slots grouped by day.
+The backend slot generator is exposed as a preview endpoint and is implemented in `apps/schools/services/bookable_slot_generation.py`. The preview request does not save database rows. It accepts one instructor, a date range of up to 31 days, an optional preferred lesson duration and a `replaceExistingFreeSlots` flag, then returns proposed `60`, `90` and `120` minute bookable slots grouped by day.
 
 Request shape:
 
 ```json
 {
   "instructorUuid": "...",
-  "weekStart": "2026-07-06",
+  "dateFrom": "2026-07-06",
+  "dateTo": "2026-07-31",
   "preferredDurationMinutes": 90,
   "replaceExistingFreeSlots": false
 }
@@ -153,7 +154,7 @@ Request shape:
 
 `instructorUuid` is optional for instructors generating their own calendar. Managers and other staff with access to multiple calendars should pass the instructor explicitly. `preferredDurationMinutes` is optional; when it is omitted, the backend uses the instructor's `preferred_lesson_duration_minutes` setting, which defaults to `90`. The response is preview-only: it returns `days` with proposed slots and `existingSlotUuidsToDelete`, but it does not create or delete any slot rows.
 
-The preview algorithm intersects school availability with instructor availability, subtracts vacations and unavailable exceptions, subtracts scheduled lessons and active proposals, and then splits the remaining ranges into allowed slot lengths. It prioritizes the instructor's preferred duration, but it avoids dead time by falling back to another allowed duration when the preferred duration would leave an unusable gap. For example, a two-hour range with a `90` minute preference becomes one `120` minute slot, while a four-hour range can become `90 + 90 + 60`.
+The preview algorithm uses instructor availability as the source of truth. School opening hours are not intersected with generated slots because the practical lesson is organized around the instructor's work plan, while the vehicle is assigned only when a learner reserves a concrete slot for a concrete category. The generator subtracts instructor vacations and unavailable exceptions, scheduled lessons, active proposals and, unless replacement mode is enabled, existing active bookable slots. It then splits the remaining ranges into allowed slot lengths. It prioritizes the instructor's preferred duration, but it avoids dead time by falling back to another allowed duration when the preferred duration would leave an unusable gap. For example, a two-hour range with a `90` minute preference becomes one `120` minute slot, while a four-hour range can become `90 + 90 + 60`.
 
 When `replaceExistingFreeSlots` is false, active existing bookable slots are
 treated as blocking ranges. When it is true, free future existing slots can be
@@ -201,7 +202,7 @@ Response shape:
 POST /api/v1/schools/memberships/{school_uuid}/calendar/bookable-slots/generate-commit/
 ```
 
-The commit endpoint saves the edited preview result in one transaction. It accepts the instructor, a list of generated slot rows and an optional `existingSlotUuidsToDelete` list returned by preview when the user chose to replace existing free slots. It revalidates every submitted slot against current school and instructor availability, scheduled lessons, active lesson proposals and active bookable slots before writing anything.
+The commit endpoint saves the edited preview result in one transaction. It accepts the instructor, a list of generated slot rows and an optional `existingSlotUuidsToDelete` list returned by preview when the user chose to replace existing free slots. It revalidates every submitted slot against current instructor availability, scheduled lessons, active lesson proposals and active bookable slots before writing anything.
 
 Request shape:
 
@@ -243,9 +244,9 @@ availability window into arbitrary start times for learners. Instead, learner
 booking is based on
 materialized `InstructorBookableLessonSlot` rows prepared by the instructor or
 school. A returned slot must have the requested duration, still fit the current
-school and instructor availability after vacations and extra availability, avoid
-active scheduled lessons/proposals for the instructor and learner, and have an
-active vehicle for the course category. Slot payloads include
+instructor availability after vacations and extra availability, avoid active
+scheduled lessons/proposals for the instructor and learner, and have an active
+vehicle for the course category. Slot payloads include
 `bookableSlotUuid`, `vehicleUuid` and `vehicleName`; the reservation endpoint
 accepts the slot UUID and resolves the exact time and vehicle again inside the
 final transaction.

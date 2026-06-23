@@ -392,7 +392,13 @@ def validate_driving_hour_balance_capacity(
         )
 
 
-def resolve_scheduled_lesson_payload(membership, data, lesson=None):
+def resolve_scheduled_lesson_payload(
+    membership,
+    data,
+    lesson=None,
+    *,
+    require_school_availability=True,
+):
     school = membership.school
     enrollment_uuid = get_schedule_payload_value(
         data,
@@ -546,7 +552,12 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         excluded_lesson=lesson,
     )
 
-    if not is_lesson_within_availability(school, None, starts_at, ends_at):
+    if require_school_availability and not is_lesson_within_availability(
+        school,
+        None,
+        starts_at,
+        ends_at,
+    ):
         raise ValidationError("Termin lekcji jest poza dostępnością szkoły.")
     if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
         raise ValidationError("Termin lekcji jest poza dostępnością instruktora.")

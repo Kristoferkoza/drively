@@ -15,7 +15,6 @@ from .lesson_slots import (
 )
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
-    intersect_ranges,
     minutes_to_label,
     minutes_to_time,
     range_overlaps,
@@ -24,7 +23,7 @@ from .time_ranges import (
 )
 
 SLOT_GENERATION_DURATIONS = (60, 90, 120)
-SLOT_GENERATION_WEEK_DAYS = 7
+SLOT_GENERATION_MAX_RANGE_DAYS = 31
 
 
 def _iter_dates(date_from, date_to):
@@ -152,11 +151,23 @@ def _get_deletable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, no
     return slot_uuids
 
 
+def _validate_generation_date_range(date_from, date_to):
+    if date_to < date_from:
+        raise ValidationError(
+            {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
+        )
+    if (date_to - date_from).days + 1 > SLOT_GENERATION_MAX_RANGE_DAYS:
+        raise ValidationError(
+            {"dateTo": "Wybierz zakres generowania nie dłuższy niż 31 dni."}
+        )
+
+
 def generate_instructor_bookable_slot_preview(
     *,
     school,
     instructor,
-    week_start,
+    date_from,
+    date_to,
     preferred_duration_minutes,
     replace_existing_free_slots=False,
     now=None,
@@ -170,12 +181,9 @@ def generate_instructor_bookable_slot_preview(
             }
         )
 
+    _validate_generation_date_range(date_from, date_to)
+
     now = now or timezone.now()
-    date_from = week_start
-    date_to = week_start + timedelta(days=SLOT_GENERATION_WEEK_DAYS - 1)
-    school_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=None)
-    )
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
@@ -196,10 +204,7 @@ def generate_instructor_bookable_slot_preview(
 
     days = []
     for date_value in _iter_dates(date_from, date_to):
-        available_ranges = intersect_ranges(
-            _availability_ranges_for_date(school_slots, date_value),
-            _availability_ranges_for_date(instructor_slots, date_value),
-        )
+        available_ranges = _availability_ranges_for_date(instructor_slots, date_value)
         blocked_ranges = lesson_ranges_by_date.get(date_value, [])
         if not replace_existing_free_slots:
             blocked_ranges = [

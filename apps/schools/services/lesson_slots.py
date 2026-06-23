@@ -306,7 +306,6 @@ def build_student_course_lesson_slot_days(
     step_minutes,
 ):
     vehicles = _get_active_vehicles_for_category(school, category)
-    school_slots = list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=None))
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
@@ -342,10 +341,7 @@ def build_student_course_lesson_slot_days(
 
     days = []
     for date_value in _iter_dates(date_from, date_to):
-        available_ranges = intersect_ranges(
-            _availability_ranges_for_date(school_slots, date_value),
-            _availability_ranges_for_date(instructor_slots, date_value),
-        )
+        available_ranges = _availability_ranges_for_date(instructor_slots, date_value)
         blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
         blocked_ranges += _lesson_ranges_for_date(
             scheduled_student_lessons,
