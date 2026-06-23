@@ -528,7 +528,8 @@ describe('bookable slot generation helpers', () => {
                         ],
                         blockedRanges: [
                             {
-                                source: 'existing_slot',
+                                source: 'existing_bookable_slot',
+                                sourceLabel: 'Istniejący slot',
                                 label: 'Istniejący slot',
                                 startTime: '08:00',
                                 endTime: '09:00',
@@ -560,14 +561,16 @@ describe('bookable slot generation helpers', () => {
                         replacementRanges: [],
                         blockedRanges: [
                             {
-                                source: 'lesson',
+                                source: 'scheduled_lesson',
+                                sourceLabel: 'Lekcja',
                                 label: 'Lekcja',
                                 startTime: '09:00',
                                 endTime: '10:30',
                                 durationMinutes: 90,
                             },
                             {
-                                source: 'unavailable',
+                                source: 'instructor_unavailability',
+                                sourceLabel: 'Niedostępność',
                                 label: 'Niedostępność',
                                 startTime: '10:30',
                                 endTime: '11:00',
@@ -587,6 +590,9 @@ describe('bookable slot generation helpers', () => {
             warningDayCount: 1,
             blockedDayCount: 2,
             blockedRangeCount: 3,
+            scheduledLessonBlockCount: 1,
+            instructorUnavailabilityBlockCount: 1,
+            existingBookableSlotBlockCount: 1,
             replacementSlotCount: 2,
             generatedSlotCount: 3,
         });
@@ -634,11 +640,28 @@ describe('bookable slot generation helpers', () => {
                         ],
                         blockedRanges: [
                             {
-                                source: 'lesson',
+                                source: 'scheduled_lesson',
+                                sourceLabel: 'Lekcja',
                                 label: 'Lekcja',
                                 startTime: '09:30',
                                 endTime: '11:00',
                                 durationMinutes: 90,
+                            },
+                            {
+                                source: 'instructor_unavailability',
+                                sourceLabel: 'Niedostępność',
+                                label: 'Niedostępność',
+                                startTime: '11:00',
+                                endTime: '11:30',
+                                durationMinutes: 30,
+                            },
+                            {
+                                source: 'existing_bookable_slot',
+                                sourceLabel: 'Istniejący slot',
+                                label: 'Istniejący slot',
+                                startTime: '12:00',
+                                endTime: '13:00',
+                                durationMinutes: 60,
                             },
                         ],
                     },
@@ -657,7 +680,21 @@ describe('bookable slot generation helpers', () => {
                     count: 1,
                     tone: 'warning',
                 },
-                { type: 'blocked', count: 1, tone: 'default' },
+                {
+                    type: 'blocked_scheduled_lesson',
+                    count: 1,
+                    tone: 'default',
+                },
+                {
+                    type: 'blocked_instructor_unavailability',
+                    count: 1,
+                    tone: 'default',
+                },
+                {
+                    type: 'blocked_existing_bookable_slot',
+                    count: 1,
+                    tone: 'default',
+                },
                 { type: 'replacement', count: 1, tone: 'default' },
             ],
         );
@@ -706,7 +743,16 @@ describe('bookable slot generation helpers', () => {
                         availabilityRanges: [],
                         remainingRanges: [],
                         replacementRanges: [],
-                        blockedRanges: [],
+                        blockedRanges: [
+                            {
+                                source: 'scheduled_lesson',
+                                sourceLabel: 'Lekcja',
+                                label: 'Lekcja',
+                                startTime: '10:00',
+                                endTime: '11:30',
+                                durationMinutes: 90,
+                            },
+                        ],
                     },
                 },
                 {
@@ -753,6 +799,15 @@ describe('bookable slot generation helpers', () => {
                 ),
             ),
             [true, false, false],
+        );
+        assert.deepEqual(
+            preview.days.map((day) =>
+                isGeneratedBookableSlotPreviewDayMatchingAttentionFilter(
+                    day,
+                    'blocked_scheduled_lesson',
+                ),
+            ),
+            [false, true, false],
         );
         assert.deepEqual(
             preview.days.map((day) =>

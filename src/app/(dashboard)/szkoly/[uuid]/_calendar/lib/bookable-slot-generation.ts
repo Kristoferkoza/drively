@@ -29,7 +29,12 @@ export const rawBookableSlotGenerationRangeSchema = z.object({
 
 export const rawBookableSlotGenerationBlockedRangeSchema =
     rawBookableSlotGenerationRangeSchema.extend({
-        source: z.enum(['unavailable', 'lesson', 'existing_slot']),
+        source: z.enum([
+            'instructor_unavailability',
+            'scheduled_lesson',
+            'existing_bookable_slot',
+        ]),
+        sourceLabel: z.string(),
         label: z.string(),
     });
 
@@ -92,6 +97,8 @@ export type BookableSlotGenerationWarning = z.infer<
 >;
 export type BookableSlotGenerationWarningCode =
     BookableSlotGenerationWarning['code'];
+export type BookableSlotGenerationBlockedRangeSource =
+    BookableSlotGenerationBlockedRange['source'];
 export type BookableSlotGenerationDiagnostics = z.infer<
     typeof rawBookableSlotGenerationDiagnosticsSchema
 >;
@@ -115,7 +122,9 @@ export type GeneratedBookableSlotPreviewDayBadgeType =
     | 'fully_blocked'
     | 'past_day'
     | 'too_short_remaining_range'
-    | 'blocked'
+    | 'blocked_scheduled_lesson'
+    | 'blocked_instructor_unavailability'
+    | 'blocked_existing_bookable_slot'
     | 'replacement';
 
 export type GeneratedBookableSlotPreviewDayBadgeTone =
@@ -126,7 +135,10 @@ export type GeneratedBookableSlotPreviewDayBadgeTone =
 export type GeneratedBookableSlotPreviewAttentionFilter =
     | 'all'
     | 'no_slots'
-    | BookableSlotGenerationWarningCode;
+    | BookableSlotGenerationWarningCode
+    | 'blocked_scheduled_lesson'
+    | 'blocked_instructor_unavailability'
+    | 'blocked_existing_bookable_slot';
 
 export interface GeneratedBookableSlotPreviewDayBadge {
     type: GeneratedBookableSlotPreviewDayBadgeType;
@@ -167,6 +179,52 @@ const addWarningBadge = (
     });
 };
 
+const countBlockedRangesBySource = (
+    day: GeneratedBookableSlotDay,
+    source: BookableSlotGenerationBlockedRangeSource,
+) =>
+    day.diagnostics.blockedRanges.filter((range) => range.source === source)
+        .length;
+
+const getBlockedRangeBadgeType = (
+    source: BookableSlotGenerationBlockedRangeSource,
+): GeneratedBookableSlotPreviewDayBadgeType => {
+    if (source === 'scheduled_lesson') return 'blocked_scheduled_lesson';
+    if (source === 'instructor_unavailability') {
+        return 'blocked_instructor_unavailability';
+    }
+    return 'blocked_existing_bookable_slot';
+};
+
+const addBlockedRangeBadge = (
+    badges: GeneratedBookableSlotPreviewDayBadge[],
+    day: GeneratedBookableSlotDay,
+    source: BookableSlotGenerationBlockedRangeSource,
+) => {
+    const count = countBlockedRangesBySource(day, source);
+
+    if (count === 0) return;
+
+    badges.push({
+        type: getBlockedRangeBadgeType(source),
+        count,
+        tone: 'default',
+    });
+};
+
+const getBlockedRangeSourceFromAttentionFilter = (
+    filter: GeneratedBookableSlotPreviewAttentionFilter,
+): BookableSlotGenerationBlockedRangeSource | null => {
+    if (filter === 'blocked_scheduled_lesson') return 'scheduled_lesson';
+    if (filter === 'blocked_instructor_unavailability') {
+        return 'instructor_unavailability';
+    }
+    if (filter === 'blocked_existing_bookable_slot') {
+        return 'existing_bookable_slot';
+    }
+    return null;
+};
+
 export const getGeneratedBookableSlotPreviewDayBadges = (
     day: GeneratedBookableSlotDay,
 ): GeneratedBookableSlotPreviewDayBadge[] => {
@@ -181,13 +239,9 @@ export const getGeneratedBookableSlotPreviewDayBadges = (
     addWarningBadge(badges, day, 'past_day');
     addWarningBadge(badges, day, 'too_short_remaining_range');
 
-    if (day.diagnostics.blockedRanges.length > 0) {
-        badges.push({
-            type: 'blocked',
-            count: day.diagnostics.blockedRanges.length,
-            tone: 'default',
-        });
-    }
+    addBlockedRangeBadge(badges, day, 'scheduled_lesson');
+    addBlockedRangeBadge(badges, day, 'instructor_unavailability');
+    addBlockedRangeBadge(badges, day, 'existing_bookable_slot');
 
     if (day.diagnostics.replacementRanges.length > 0) {
         badges.push({
@@ -212,6 +266,14 @@ export const isGeneratedBookableSlotPreviewDayMatchingAttentionFilter = (
         return day.slots.length === 0;
     }
 
+    const blockedRangeSource = getBlockedRangeSourceFromAttentionFilter(filter);
+
+    if (blockedRangeSource) {
+        return day.diagnostics.blockedRanges.some(
+            (range) => range.source === blockedRangeSource,
+        );
+    }
+
     return day.diagnostics.warnings.some((warning) => warning.code === filter);
 };
 
@@ -223,6 +285,9 @@ export interface GeneratedBookableSlotPreviewSummary {
     warningDayCount: number;
     blockedDayCount: number;
     blockedRangeCount: number;
+    scheduledLessonBlockCount: number;
+    instructorUnavailabilityBlockCount: number;
+    existingBookableSlotBlockCount: number;
     replacementSlotCount: number;
     generatedSlotCount: number;
 }
@@ -251,6 +316,20 @@ export const getGeneratedBookableSlotPreviewSummary = (
         (count, day) => count + day.slots.length,
         0,
     );
+    const scheduledLessonBlockCount = preview.days.reduce(
+        (count, day) => count + countBlockedRangesBySource(day, 'scheduled_lesson'),
+        0,
+    );
+    const instructorUnavailabilityBlockCount = preview.days.reduce(
+        (count, day) =>
+            count + countBlockedRangesBySource(day, 'instructor_unavailability'),
+        0,
+    );
+    const existingBookableSlotBlockCount = preview.days.reduce(
+        (count, day) =>
+            count + countBlockedRangesBySource(day, 'existing_bookable_slot'),
+        0,
+    );
 
     return {
         totalDayCount,
@@ -260,6 +339,9 @@ export const getGeneratedBookableSlotPreviewSummary = (
         warningDayCount,
         blockedDayCount,
         blockedRangeCount,
+        scheduledLessonBlockCount,
+        instructorUnavailabilityBlockCount,
+        existingBookableSlotBlockCount,
         replacementSlotCount: preview.existingSlotUuidsToDelete.length,
         generatedSlotCount,
     };

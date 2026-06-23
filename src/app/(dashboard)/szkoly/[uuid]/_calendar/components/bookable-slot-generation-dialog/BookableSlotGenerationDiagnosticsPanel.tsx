@@ -56,6 +56,27 @@ const formatBlockedRangeCount = (count: number) =>
         many: 'blokad',
     });
 
+const formatScheduledLessonBlockCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'blokada lekcją',
+        few: 'blokady lekcjami',
+        many: 'blokad lekcjami',
+    });
+
+const formatInstructorUnavailabilityBlockCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'blokada niedostępnością',
+        few: 'blokady niedostępnościami',
+        many: 'blokad niedostępnościami',
+    });
+
+const formatExistingBookableSlotBlockCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'blokada istniejącym slotem',
+        few: 'blokady istniejącymi slotami',
+        many: 'blokad istniejącymi slotami',
+    });
+
 const formatAttentionDayCount = (count: number) =>
     formatCountPl(count, {
         one: 'dzień wymagający uwagi',
@@ -149,7 +170,15 @@ const formatDiagnosticsBadgeLabel = (
     if (badge.type === 'too_short_remaining_range') {
         return formatTooShortRemainingRangeWarningCount(badge.count);
     }
-    if (badge.type === 'blocked') return formatBlockedRangeCount(badge.count);
+    if (badge.type === 'blocked_scheduled_lesson') {
+        return formatScheduledLessonBlockCount(badge.count);
+    }
+    if (badge.type === 'blocked_instructor_unavailability') {
+        return formatInstructorUnavailabilityBlockCount(badge.count);
+    }
+    if (badge.type === 'blocked_existing_bookable_slot') {
+        return formatExistingBookableSlotBlockCount(badge.count);
+    }
     return formatReplacementSlotCount(badge.count);
 };
 
@@ -163,6 +192,12 @@ const attentionFilters: {
     { label: 'Całość zablokowana', value: 'fully_blocked' },
     { label: 'Przeszły dzień', value: 'past_day' },
     { label: 'Za krótki zakres', value: 'too_short_remaining_range' },
+    { label: 'Blokady: lekcje', value: 'blocked_scheduled_lesson' },
+    {
+        label: 'Blokady: niedostępności',
+        value: 'blocked_instructor_unavailability',
+    },
+    { label: 'Blokady: sloty', value: 'blocked_existing_bookable_slot' },
 ];
 
 const getDaySummary = (day: GeneratedBookableSlotDay) =>
@@ -224,7 +259,13 @@ const BlockedRangeList = ({
                     key={`${range.source}-${range.startTime}-${range.endTime}`}
                     className="rounded-xl border bg-muted/30 px-3 py-2"
                 >
-                    <span className="font-bold">{range.label}</span>{' '}
+                    <span className="font-bold">{range.sourceLabel}</span>
+                    {range.label !== range.sourceLabel && (
+                        <span className="text-muted-foreground">
+                            {' '}
+                            · {range.label}
+                        </span>
+                    )}{' '}
                     <span className="text-muted-foreground">
                         {formatRange(range)}
                     </span>
@@ -325,7 +366,13 @@ const DiagnosticsSummary = ({
                 value={summary.blockedRangeCount}
                 description={`${formatBlockedDayCount(
                     summary.blockedDayCount,
-                )} w wybranym zakresie.`}
+                )}: ${formatScheduledLessonBlockCount(
+                    summary.scheduledLessonBlockCount,
+                )}, ${formatInstructorUnavailabilityBlockCount(
+                    summary.instructorUnavailabilityBlockCount,
+                )}, ${formatExistingBookableSlotBlockCount(
+                    summary.existingBookableSlotBlockCount,
+                )}.`}
             />
             <DiagnosticsSummaryCard
                 label="Do zastąpienia"
@@ -490,8 +537,8 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                         })}
                     </div>
                     <p className="text-muted-foreground text-sm">
-                        Filtr korzysta z kodów diagnostycznych z backendu, więc
-                        nie zależy od treści komunikatów.
+                        Filtr korzysta z kodów ostrzeżeń i typów blokad z backendu,
+                        więc nie zależy od treści komunikatów.
                     </p>
                 </div>
             )}
