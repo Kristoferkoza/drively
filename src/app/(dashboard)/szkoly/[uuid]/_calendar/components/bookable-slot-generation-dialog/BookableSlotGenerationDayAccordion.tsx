@@ -22,22 +22,32 @@ interface BookableSlotGenerationDayAccordionProps {
     defaultValue: string[];
 }
 
-const itemToneClassNames: Record<
-    BookableSlotGenerationDayAccordionTone,
-    string
-> = {
-    default: 'border-border bg-card',
-    danger: 'border-destructive/40 bg-destructive/5',
-    warning: 'border-yellow-300 bg-yellow-50/60',
+const getItemToneClassName = (
+    tone: BookableSlotGenerationDayAccordionTone,
+) => {
+    if (tone === 'danger') {
+        return 'border-destructive/40 bg-destructive/5';
+    }
+
+    if (tone === 'warning') {
+        return 'border-yellow-300 bg-yellow-50/60';
+    }
+
+    return 'border-border bg-card';
 };
 
-const pillToneClassNames: Record<
-    BookableSlotGenerationDayAccordionTone,
-    string
-> = {
-    default: 'border-border bg-background text-muted-foreground',
-    danger: 'border-destructive/30 bg-destructive/10 text-destructive',
-    warning: 'border-yellow-300 bg-yellow-100 text-yellow-900',
+const getPillToneClassName = (
+    tone: BookableSlotGenerationDayAccordionTone,
+) => {
+    if (tone === 'danger') {
+        return 'border-destructive/30 bg-destructive/10 text-destructive';
+    }
+
+    if (tone === 'warning') {
+        return 'border-yellow-300 bg-yellow-100 text-yellow-900';
+    }
+
+    return 'border-border bg-background text-muted-foreground';
 };
 
 export const BookableSlotGenerationDayAccordion = ({
@@ -75,7 +85,7 @@ export const BookableSlotGenerationDayAccordionItem = ({
         value={value}
         className={cn(
             'rounded-2xl px-0 shadow-sm transition-colors',
-            itemToneClassNames[tone],
+            getItemToneClassName(tone),
         )}
     >
         <AccordionTrigger className="border-b border-transparent bg-muted/20 px-4 py-3 hover:bg-muted/40 hover:no-underline data-[state=open]:border-border/70 data-[state=open]:bg-muted/30">
@@ -109,7 +119,7 @@ export const BookableSlotGenerationDayAccordionPill = ({
     <span
         className={cn(
             'rounded-full border px-2 py-0.5 text-xs font-bold',
-            pillToneClassNames[tone],
+            getPillToneClassName(tone),
         )}
     >
         {children}

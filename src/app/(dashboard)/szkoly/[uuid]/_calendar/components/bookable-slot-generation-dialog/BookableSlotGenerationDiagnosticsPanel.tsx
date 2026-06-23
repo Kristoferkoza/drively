@@ -215,13 +215,18 @@ interface DiagnosticsSummaryCardProps {
     value: string | number;
 }
 
-const diagnosticsSummaryCardToneClassNames: Record<
-    DiagnosticsSummaryTone,
-    string
-> = {
-    default: 'border-border bg-muted/30',
-    success: 'border-green-200 bg-green-50 text-green-950',
-    warning: 'border-yellow-200 bg-yellow-50 text-yellow-950',
+const getDiagnosticsSummaryCardToneClassName = (
+    tone: DiagnosticsSummaryTone,
+) => {
+    if (tone === 'success') {
+        return 'border-green-200 bg-green-50 text-green-950';
+    }
+
+    if (tone === 'warning') {
+        return 'border-yellow-200 bg-yellow-50 text-yellow-950';
+    }
+
+    return 'border-border bg-muted/30';
 };
 
 const DiagnosticsSummaryCard = ({
@@ -233,7 +238,7 @@ const DiagnosticsSummaryCard = ({
     <div
         className={cn(
             'rounded-2xl border px-4 py-3',
-            diagnosticsSummaryCardToneClassNames[tone],
+            getDiagnosticsSummaryCardToneClassName(tone),
         )}
     >
         <p className="text-muted-foreground text-xs font-bold uppercase tracking-wide">
