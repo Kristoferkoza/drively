@@ -103,16 +103,17 @@ export const BookableSlotGenerationDialog = ({
                             onPreviewSubmit={dialog.resetPreviewBeforeSubmit}
                         />
 
-                        {dialog.visiblePreview && dialog.previewState.message ? (
-                            <p
-                                className="text-muted-foreground text-sm"
-                                aria-live="polite"
-                            >
-                                {dialog.previewState.message}
-                            </p>
-                        ) : null}
+                        {dialog.visiblePreview &&
+                            dialog.previewState.message && (
+                                <p
+                                    className="text-muted-foreground text-sm"
+                                    aria-live="polite"
+                                >
+                                    {dialog.previewState.message}
+                                </p>
+                            )}
 
-                        {dialog.visiblePreview ? (
+                        {dialog.visiblePreview && (
                             <BookableSlotGenerationDraftReview
                                 schoolUuid={schoolUuid}
                                 selectedInstructorUuid={selectedInstructorUuid}
@@ -145,7 +146,7 @@ export const BookableSlotGenerationDialog = ({
                                 }
                                 onRemoveDraftSlot={dialog.removeDraftSlot}
                             />
-                        ) : null}
+                        )}
                     </div>
                 ) : (
                     <div className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900">

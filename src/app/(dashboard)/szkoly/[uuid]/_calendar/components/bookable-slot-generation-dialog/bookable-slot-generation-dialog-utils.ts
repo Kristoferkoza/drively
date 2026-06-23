@@ -31,6 +31,21 @@ export const formatDeletedFreeSlotCount = (count: number) =>
         many: 'wolnych slotów',
     });
 
+export const formatBookableSlotDraftSummary = (
+    draftCount: number,
+    deletedFreeSlotCount: number,
+) => {
+    const proposalCountLabel = formatProposalCount(draftCount);
+
+    if (deletedFreeSlotCount === 0) {
+        return proposalCountLabel;
+    }
+
+    return `${proposalCountLabel} · ${formatDeletedFreeSlotCount(
+        deletedFreeSlotCount,
+    )} do usunięcia`;
+};
+
 export const addBookableSlotDraftIds = (slots: BookableSlotDraft[]) =>
     slots.map((slot, index) => ({ ...slot, id: `${slot.id}-${index}` }));
 

@@ -99,19 +99,19 @@ export const BookableSlotEmptyCellAction = ({
 
                 <Tabs defaultValue={defaultTab} className="gap-4">
                     <TabsList>
-                        {canManageBookableSlots ? (
+                        {canManageBookableSlots && (
                             <TabsTrigger value="slot">
                                 Slot rezerwacyjny
                             </TabsTrigger>
-                        ) : null}
-                        {canProposeLesson ? (
+                        )}
+                        {canProposeLesson && (
                             <TabsTrigger value="lesson">
                                 Propozycja lekcji
                             </TabsTrigger>
-                        ) : null}
+                        )}
                     </TabsList>
 
-                    {canManageBookableSlots ? (
+                    {canManageBookableSlots && (
                         <TabsContent value="slot" className="mt-0">
                             <BookableSlotsForm
                                 schoolUuid={schoolUuid}
@@ -125,9 +125,9 @@ export const BookableSlotEmptyCellAction = ({
                                 onSuccess={closeDialogOnSuccess}
                             />
                         </TabsContent>
-                    ) : null}
+                    )}
 
-                    {canProposeLesson && calendarLessonSchedulingOptions ? (
+                    {canProposeLesson && calendarLessonSchedulingOptions && (
                         <TabsContent value="lesson" className="mt-0">
                             <CalendarLessonProposalForm
                                 schoolUuid={schoolUuid}
@@ -137,7 +137,7 @@ export const BookableSlotEmptyCellAction = ({
                                 onSuccess={closeDialogOnSuccess}
                             />
                         </TabsContent>
-                    ) : null}
+                    )}
                 </Tabs>
             </DialogContent>
         </Dialog>

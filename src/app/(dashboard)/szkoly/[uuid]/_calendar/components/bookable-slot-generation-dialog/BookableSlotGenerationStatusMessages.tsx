@@ -35,9 +35,9 @@ export const BookableSlotGenerationStatusMessages = ({
                     <div className="grid gap-1">
                         <p className="font-bold">Nie udało się zapisać slotów</p>
                         <p>{commitErrorNotice.message}</p>
-                        {commitErrorNotice.description ? (
+                        {commitErrorNotice.description && (
                             <p>{commitErrorNotice.description}</p>
-                        ) : null}
+                        )}
                     </div>
                 </div>
             </div>

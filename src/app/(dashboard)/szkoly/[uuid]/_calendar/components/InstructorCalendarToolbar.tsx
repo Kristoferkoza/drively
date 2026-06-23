@@ -65,7 +65,7 @@ export const InstructorCalendarToolbar = ({
                 />
             </div>
 
-            {canManageBookableSlots ? (
+            {canManageBookableSlots && (
                 <BookableSlotGenerationDialog
                     schoolUuid={schoolUuid}
                     selectedInstructorUuid={defaultInstructorUuid}
@@ -74,7 +74,7 @@ export const InstructorCalendarToolbar = ({
                     instructors={instructors}
                     calendarEvents={calendarEvents}
                 />
-            ) : null}
+            )}
         </div>
     );
 };

@@ -59,7 +59,8 @@ export const BookableSlotDraftAccordion = ({
             const hasInvalidSlots = group.slots.some((slot) =>
                 invalidDraftSlotIds.has(slot.id),
             );
-            const hasGapWarning = draftGapWarningDates.has(group.date);
+            const hasWarningOnly =
+                !hasInvalidSlots && draftGapWarningDates.has(group.date);
 
             return (
                 <AccordionItem
@@ -67,10 +68,8 @@ export const BookableSlotDraftAccordion = ({
                     value={group.date}
                     className={cn(
                         'overflow-hidden rounded-2xl px-0',
-                        hasInvalidSlots ? 'border-destructive/50' : '',
-                        !hasInvalidSlots && hasGapWarning
-                            ? 'border-yellow-200'
-                            : '',
+                        hasInvalidSlots && 'border-destructive/50',
+                        hasWarningOnly && 'border-yellow-200',
                     )}
                 >
                     <AccordionTrigger className="bg-muted/40 px-4 py-3 hover:no-underline">
@@ -86,16 +85,16 @@ export const BookableSlotDraftAccordion = ({
                                 <span className="text-muted-foreground">
                                     {formatBookableSlotCount(group.slots.length)}
                                 </span>
-                                {hasInvalidSlots ? (
+                                {hasInvalidSlots && (
                                     <span className="border-destructive/30 bg-destructive/5 text-destructive rounded-full border px-2 py-0.5 text-xs font-bold">
                                         błąd
                                     </span>
-                                ) : null}
-                                {!hasInvalidSlots && hasGapWarning ? (
+                                )}
+                                {hasWarningOnly && (
                                     <span className="rounded-full border border-yellow-200 bg-yellow-50 px-2 py-0.5 text-xs font-bold text-yellow-900">
                                         luka
                                     </span>
-                                ) : null}
+                                )}
                             </div>
                         </div>
                     </AccordionTrigger>

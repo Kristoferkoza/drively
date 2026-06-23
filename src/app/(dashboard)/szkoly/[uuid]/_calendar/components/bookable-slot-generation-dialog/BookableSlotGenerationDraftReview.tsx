@@ -15,8 +15,7 @@ import type {
 import { BookableSlotDraftAccordion } from './BookableSlotDraftAccordion';
 import { BookableSlotGenerationStatusMessages } from './BookableSlotGenerationStatusMessages';
 import {
-    formatDeletedFreeSlotCount,
-    formatProposalCount,
+    formatBookableSlotDraftSummary,
     type BookableSlotCommitErrorNotice,
 } from './bookable-slot-generation-dialog-utils';
 
@@ -88,12 +87,10 @@ export const BookableSlotGenerationDraftReview = ({
                 </div>
                 <div className="grid gap-2 md:justify-items-end">
                     <p className="text-muted-foreground text-sm md:text-right">
-                        {formatProposalCount(draftSlots.length)}
-                        {existingSlotUuidsToDelete.length
-                            ? ` · ${formatDeletedFreeSlotCount(
-                                  existingSlotUuidsToDelete.length,
-                              )} do usunięcia`
-                            : ''}
+                        {formatBookableSlotDraftSummary(
+                            draftSlots.length,
+                            existingSlotUuidsToDelete.length,
+                        )}
                     </p>
                     <Button
                         type="button"
