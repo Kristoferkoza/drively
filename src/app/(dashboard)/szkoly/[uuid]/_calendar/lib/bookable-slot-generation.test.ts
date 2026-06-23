@@ -8,7 +8,10 @@ import {
     countBookableSlotDraftsByDate,
     duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
+    getBookableSlotDraftGapWarnings,
+    groupBookableSlotDraftsByDate,
     rawBookableSlotGenerationPreviewSchema,
+    sortBookableSlotDraftsChronologically,
     validateBookableSlotDrafts,
 } from './bookable-slot-generation';
 
@@ -216,6 +219,111 @@ describe('bookable slot generation helpers', () => {
             [
                 { date: '2026-07-06', count: 2 },
                 { date: '2026-07-07', count: 1 },
+            ],
+        );
+    });
+
+    it('sorts editable drafts chronologically', () => {
+        assert.deepEqual(
+            sortBookableSlotDraftsChronologically([
+                {
+                    id: 'late',
+                    date: '2026-07-07',
+                    startTime: '12:00',
+                    endTime: '13:00',
+                    durationMinutes: '60',
+                },
+                {
+                    id: 'early',
+                    date: '2026-07-06',
+                    startTime: '08:00',
+                    endTime: '09:30',
+                    durationMinutes: '90',
+                },
+                {
+                    id: 'middle',
+                    date: '2026-07-06',
+                    startTime: '09:30',
+                    endTime: '11:00',
+                    durationMinutes: '90',
+                },
+            ]).map((slot) => slot.id),
+            ['early', 'middle', 'late'],
+        );
+    });
+
+    it('groups editable drafts by date after chronological sorting', () => {
+        assert.deepEqual(
+            groupBookableSlotDraftsByDate([
+                {
+                    id: 'second-day',
+                    date: '2026-07-07',
+                    startTime: '08:00',
+                    endTime: '09:00',
+                    durationMinutes: '60',
+                },
+                {
+                    id: 'first-day-late',
+                    date: '2026-07-06',
+                    startTime: '10:00',
+                    endTime: '11:00',
+                    durationMinutes: '60',
+                },
+                {
+                    id: 'first-day-early',
+                    date: '2026-07-06',
+                    startTime: '08:00',
+                    endTime: '09:00',
+                    durationMinutes: '60',
+                },
+            ]).map((group) => ({
+                date: group.date,
+                slotIds: group.slots.map((slot) => slot.id),
+            })),
+            [
+                {
+                    date: '2026-07-06',
+                    slotIds: ['first-day-early', 'first-day-late'],
+                },
+                { date: '2026-07-07', slotIds: ['second-day'] },
+            ],
+        );
+    });
+
+    it('warns about gaps between draft slots on the same day', () => {
+        assert.deepEqual(
+            getBookableSlotDraftGapWarnings([
+                {
+                    id: 'one',
+                    date: '2026-07-06',
+                    startTime: '08:00',
+                    endTime: '09:30',
+                    durationMinutes: '90',
+                },
+                {
+                    id: 'two',
+                    date: '2026-07-06',
+                    startTime: '10:00',
+                    endTime: '11:00',
+                    durationMinutes: '60',
+                },
+                {
+                    id: 'other-day',
+                    date: '2026-07-07',
+                    startTime: '08:00',
+                    endTime: '09:00',
+                    durationMinutes: '60',
+                },
+            ]),
+            [
+                {
+                    date: '2026-07-06',
+                    startTime: '09:30',
+                    endTime: '10:00',
+                    durationMinutes: 30,
+                    message:
+                        '2026-07-06: przerwa 30 min między 09:30 a 10:00.',
+                },
             ],
         );
     });

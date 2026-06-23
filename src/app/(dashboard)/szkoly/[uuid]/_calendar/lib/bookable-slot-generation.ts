@@ -77,6 +77,19 @@ export interface BookableSlotDraftValidationResult {
     issues: BookableSlotDraftValidationIssue[];
 }
 
+export interface BookableSlotDraftGroup {
+    date: string;
+    slots: BookableSlotDraft[];
+}
+
+export interface BookableSlotDraftGapWarning {
+    date: string;
+    startTime: string;
+    endTime: string;
+    durationMinutes: number;
+    message: string;
+}
+
 interface NormalizedDraftSlot {
     id: string;
     label: string;
@@ -138,6 +151,51 @@ const addDaysToIsoDate = (date: string, days: number) => {
         String(nextDate.getUTCMonth() + 1).padStart(2, '0'),
         String(nextDate.getUTCDate()).padStart(2, '0'),
     ].join('-');
+};
+
+const getSortableDate = (date: string) =>
+    dateSchema.safeParse(date).success ? date : '9999-12-31';
+
+const getSortableStartMinutes = (startTime: string) => {
+    const normalizedStartTime = normalizeTimeHHmmInput(startTime);
+    return isTimeHHmm(normalizedStartTime)
+        ? timeToMinutes(normalizedStartTime)
+        : Number.MAX_SAFE_INTEGER;
+};
+
+export const sortBookableSlotDraftsChronologically = (
+    slots: readonly BookableSlotDraft[],
+): BookableSlotDraft[] =>
+    [...slots].sort((a, b) => {
+        const dateComparison = getSortableDate(a.date).localeCompare(
+            getSortableDate(b.date),
+        );
+        if (dateComparison !== 0) return dateComparison;
+
+        const startComparison =
+            getSortableStartMinutes(a.startTime) -
+            getSortableStartMinutes(b.startTime);
+        if (startComparison !== 0) return startComparison;
+
+        return a.id.localeCompare(b.id);
+    });
+
+export const groupBookableSlotDraftsByDate = (
+    slots: readonly BookableSlotDraft[],
+): BookableSlotDraftGroup[] => {
+    const groups: BookableSlotDraftGroup[] = [];
+
+    sortBookableSlotDraftsChronologically(slots).forEach((slot) => {
+        const currentGroup = groups.at(-1);
+        if (currentGroup?.date === slot.date) {
+            currentGroup.slots.push(slot);
+            return;
+        }
+
+        groups.push({ date: slot.date, slots: [slot] });
+    });
+
+    return groups;
 };
 
 const getLastValidDraftSlot = (slots: readonly BookableSlotDraft[]) => {
@@ -254,15 +312,11 @@ export const getBookableSlotGenerationSlotLabel = (
 
 export const countBookableSlotDraftsByDate = (
     slots: readonly BookableSlotDraft[],
-): { date: string; count: number }[] => {
-    const counts = new Map<string, number>();
-
-    slots.forEach((slot) => {
-        counts.set(slot.date, (counts.get(slot.date) ?? 0) + 1);
-    });
-
-    return [...counts.entries()].map(([date, count]) => ({ date, count }));
-};
+): { date: string; count: number }[] =>
+    groupBookableSlotDraftsByDate(slots).map((group) => ({
+        date: group.date,
+        count: group.slots.length,
+    }));
 
 const getDraftSlotLabel = (slot: BookableSlotDraft) =>
     getBookableSlotGenerationSlotLabel(slot);
@@ -338,6 +392,54 @@ const validateSingleDraftSlot = (
         startMinutes,
         endMinutes,
     };
+};
+
+export const getBookableSlotDraftGapWarnings = (
+    slots: readonly BookableSlotDraft[],
+): BookableSlotDraftGapWarning[] => {
+    const normalizedSlots: NormalizedDraftSlot[] = [];
+    const ignoredIssues: BookableSlotDraftValidationIssue[] = [];
+
+    slots.forEach((slot) => {
+        const normalizedSlot = validateSingleDraftSlot(slot, ignoredIssues);
+        if (normalizedSlot) normalizedSlots.push(normalizedSlot);
+    });
+
+    const slotsByDate = new Map<string, NormalizedDraftSlot[]>();
+    normalizedSlots.forEach((slot) => {
+        slotsByDate.set(slot.date, [
+            ...(slotsByDate.get(slot.date) ?? []),
+            slot,
+        ]);
+    });
+
+    const warnings: BookableSlotDraftGapWarning[] = [];
+
+    [...slotsByDate.entries()]
+        .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+        .forEach(([date, dateSlots]) => {
+            const sortedSlots = [...dateSlots].sort(
+                (a, b) => a.startMinutes - b.startMinutes,
+            );
+
+            sortedSlots.forEach((slot, index) => {
+                const previousSlot = sortedSlots[index - 1];
+                if (!previousSlot) return;
+
+                const gapDuration = slot.startMinutes - previousSlot.endMinutes;
+                if (gapDuration <= 0) return;
+
+                warnings.push({
+                    date,
+                    startTime: previousSlot.endTime,
+                    endTime: slot.startTime,
+                    durationMinutes: gapDuration,
+                    message: `${date}: przerwa ${gapDuration} min między ${previousSlot.endTime} a ${slot.startTime}.`,
+                });
+            });
+        });
+
+    return warnings;
 };
 
 const validateDraftSlotOverlaps = (

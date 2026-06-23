@@ -2,7 +2,14 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 
-import { AlertTriangle, CalendarPlus, Copy, Plus, Trash2 } from 'lucide-react';
+import {
+    AlertTriangle,
+    CalendarPlus,
+    CheckCircle2,
+    Copy,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 
 import { DatePicker, type DateRangeValue } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
@@ -21,6 +28,8 @@ import { Label } from '@/components/ui/label';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 
+import { cn } from '@/lib/cn';
+
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
@@ -34,10 +43,12 @@ import {
     buildNextBookableSlotDraft,
     calculateBookableSlotDraftEndTime,
     copyBookableSlotDraftToNextDay,
-    countBookableSlotDraftsByDate,
     duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
+    getBookableSlotDraftGapWarnings,
     getBookableSlotGenerationSlotLabel,
+    groupBookableSlotDraftsByDate,
+    sortBookableSlotDraftsChronologically,
     validateBookableSlotDrafts,
     type BookableSlotDraft,
 } from '../lib/bookable-slot-generation';
@@ -93,7 +104,7 @@ const buildCommitPayload = (
 ) =>
     JSON.stringify({
         existingSlotUuidsToDelete,
-        slots: drafts.map((slot) => ({
+        slots: sortBookableSlotDraftsChronologically(drafts).map((slot) => ({
             date: slot.date,
             startTime: slot.startTime,
             endTime: slot.endTime,
@@ -191,13 +202,26 @@ export const BookableSlotGenerationDialog = ({
     const hasInstructorContext = Boolean(
         selectedInstructorUuid && instructorName,
     );
-    const dayCounts = useMemo(
-        () => countBookableSlotDraftsByDate(draftSlots),
+    const draftGroups = useMemo(
+        () => groupBookableSlotDraftsByDate(draftSlots),
         [draftSlots],
     );
     const visiblePreview = hasVisiblePreview ? previewState.preview : undefined;
     const draftValidation = useMemo(
         () => validateBookableSlotDrafts(draftSlots),
+        [draftSlots],
+    );
+    const invalidDraftSlotIds = useMemo(
+        () =>
+            new Set(
+                draftValidation.issues
+                    .map((issue) => issue.slotId)
+                    .filter((slotId): slotId is string => Boolean(slotId)),
+            ),
+        [draftValidation.issues],
+    );
+    const draftGapWarnings = useMemo(
+        () => getBookableSlotDraftGapWarnings(draftSlots),
         [draftSlots],
     );
     const existingSlotUuidsToDelete =
@@ -474,62 +498,6 @@ export const BookableSlotGenerationDialog = ({
                                     value={commitPayload}
                                 />
 
-                                {commitErrorNotice ? (
-                                    <div
-                                        className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
-                                        aria-live="polite"
-                                    >
-                                        <div className="flex items-start gap-2">
-                                            <AlertTriangle
-                                                className="mt-0.5 size-4 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                            <div className="grid gap-1">
-                                                <p className="font-bold">
-                                                    Nie udało się zapisać slotów
-                                                </p>
-                                                <p>{commitErrorNotice.message}</p>
-                                                {commitErrorNotice.description ? (
-                                                    <p>
-                                                        {commitErrorNotice.description}
-                                                    </p>
-                                                ) : null}
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : null}
-
-                                {!draftValidation.isValid ? (
-                                    <div
-                                        className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
-                                        aria-live="polite"
-                                    >
-                                        <div className="flex items-start gap-2">
-                                            <AlertTriangle
-                                                className="mt-0.5 size-4 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                            <div className="grid gap-2">
-                                                <p className="font-bold">
-                                                    Popraw propozycje przed
-                                                    zapisem
-                                                </p>
-                                                <ul className="grid list-disc gap-1 pl-4">
-                                                    {draftValidation.issues.map(
-                                                        (issue) => (
-                                                            <li
-                                                                key={`${issue.slotId ?? 'global'}-${issue.message}`}
-                                                            >
-                                                                {issue.message}
-                                                            </li>
-                                                        ),
-                                                    )}
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : null}
-
                                 <div className="rounded-2xl border p-4">
                                     <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                                         <div>
@@ -568,22 +536,6 @@ export const BookableSlotGenerationDialog = ({
                                         </div>
                                     </div>
 
-                                    {draftSlots.length > 0 ? (
-                                        <div className="mt-4 grid gap-2">
-                                            {dayCounts.map((item) => (
-                                                <p
-                                                    key={item.date}
-                                                    className="text-muted-foreground text-sm"
-                                                >
-                                                    {item.date}:{' '}
-                                                    {formatBookableSlotCount(
-                                                        item.count,
-                                                    )}
-                                                </p>
-                                            ))}
-                                        </div>
-                                    ) : null}
-
                                     {draftSlots.length === 0 ? (
                                         <div className="mt-4 rounded-2xl border border-dashed px-4 py-6 text-sm text-muted-foreground">
                                             Lista propozycji jest pusta. Dodaj
@@ -591,152 +543,205 @@ export const BookableSlotGenerationDialog = ({
                                             ponownie z innymi ustawieniami.
                                         </div>
                                     ) : (
-                                        <div className="mt-4 grid gap-3">
-                                            {draftSlots.map((slot) => (
-                                                <div
-                                                    key={slot.id}
-                                                    className="grid gap-3 rounded-2xl border p-3 md:grid-cols-[1.1fr_1fr_1fr_1fr_minmax(0,1.2fr)] md:items-end"
+                                        <div className="mt-4 grid gap-4">
+                                            {draftGroups.map((group) => (
+                                                <section
+                                                    key={group.date}
+                                                    className="overflow-hidden rounded-2xl border"
                                                 >
-                                                    <div className="grid gap-2">
-                                                        <Label
-                                                            htmlFor={`slot-date-${slot.id}`}
-                                                        >
-                                                            Dzień
-                                                        </Label>
-                                                        <DatePicker
-                                                            id={`slot-date-${slot.id}`}
-                                                            value={slot.date}
-                                                            onValueChange={(date) =>
-                                                                updateDraftSlot(
-                                                                    slot.id,
-                                                                    { date },
-                                                                )
-                                                            }
-                                                            triggerClassName="w-full"
-                                                        />
+                                                    <div className="bg-muted/40 flex flex-col gap-1 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                                        <h4 className="font-bold">
+                                                            {group.date}
+                                                        </h4>
+                                                        <p className="text-muted-foreground text-sm">
+                                                            {formatBookableSlotCount(
+                                                                group.slots
+                                                                    .length,
+                                                            )}
+                                                        </p>
                                                     </div>
 
-                                                    <div className="grid gap-2">
-                                                        <Label
-                                                            htmlFor={`slot-start-${slot.id}`}
-                                                        >
-                                                            Od
-                                                        </Label>
-                                                        <TimeInput
-                                                            id={`slot-start-${slot.id}`}
-                                                            value={slot.startTime}
-                                                            onChange={(event) =>
-                                                                updateDraftSlotStartTime(
-                                                                    slot,
-                                                                    event.target.value,
-                                                                )
-                                                            }
-                                                        />
-                                                    </div>
+                                                    <div className="grid gap-3 p-3">
+                                                        {group.slots.map(
+                                                            (slot) => (
+                                                                <div
+                                                                    key={
+                                                                        slot.id
+                                                                    }
+                                                                    className={cn(
+                                                                        'grid gap-3 rounded-2xl border p-3 md:grid-cols-[1.1fr_1fr_1fr_1fr_minmax(0,1.2fr)] md:items-end',
+                                                                        invalidDraftSlotIds.has(
+                                                                            slot.id,
+                                                                        )
+                                                                            ? 'border-destructive/50 bg-destructive/5'
+                                                                            : 'bg-background',
+                                                                    )}
+                                                                >
+                                                                    <div className="grid gap-2">
+                                                                        <Label
+                                                                            htmlFor={`slot-date-${slot.id}`}
+                                                                        >
+                                                                            Dzień
+                                                                        </Label>
+                                                                        <DatePicker
+                                                                            id={`slot-date-${slot.id}`}
+                                                                            value={
+                                                                                slot.date
+                                                                            }
+                                                                            onValueChange={(
+                                                                                date,
+                                                                            ) =>
+                                                                                updateDraftSlot(
+                                                                                    slot.id,
+                                                                                    {
+                                                                                        date,
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                            triggerClassName="w-full"
+                                                                        />
+                                                                    </div>
 
-                                                    <div className="grid gap-2">
-                                                        <Label
-                                                            htmlFor={`slot-end-${slot.id}`}
-                                                        >
-                                                            Do
-                                                        </Label>
-                                                        <TimeInput
-                                                            id={`slot-end-${slot.id}`}
-                                                            value={slot.endTime}
-                                                            onChange={(event) =>
-                                                                updateDraftSlot(
-                                                                    slot.id,
-                                                                    {
-                                                                        endTime:
-                                                                            event
-                                                                                .target
-                                                                                .value,
-                                                                    },
-                                                                )
-                                                            }
-                                                        />
-                                                    </div>
+                                                                    <div className="grid gap-2">
+                                                                        <Label
+                                                                            htmlFor={`slot-start-${slot.id}`}
+                                                                        >
+                                                                            Od
+                                                                        </Label>
+                                                                        <TimeInput
+                                                                            id={`slot-start-${slot.id}`}
+                                                                            value={
+                                                                                slot.startTime
+                                                                            }
+                                                                            onChange={(
+                                                                                event,
+                                                                            ) =>
+                                                                                updateDraftSlotStartTime(
+                                                                                    slot,
+                                                                                    event
+                                                                                        .target
+                                                                                        .value,
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                    </div>
 
-                                                    <SingleSelect
-                                                        label="Długość"
-                                                        value={slot.durationMinutes}
-                                                        onValueChange={(
-                                                            value: string,
-                                                        ) =>
-                                                            updateDraftSlotDuration(
-                                                                slot,
-                                                                value,
-                                                            )
-                                                        }
-                                                        options={
-                                                            bookableSlotDurationOptions
-                                                        }
-                                                        showClearOption={false}
-                                                    />
+                                                                    <div className="grid gap-2">
+                                                                        <Label
+                                                                            htmlFor={`slot-end-${slot.id}`}
+                                                                        >
+                                                                            Do
+                                                                        </Label>
+                                                                        <TimeInput
+                                                                            id={`slot-end-${slot.id}`}
+                                                                            value={
+                                                                                slot.endTime
+                                                                            }
+                                                                            onChange={(
+                                                                                event,
+                                                                            ) =>
+                                                                                updateDraftSlot(
+                                                                                    slot.id,
+                                                                                    {
+                                                                                        endTime:
+                                                                                            event
+                                                                                                .target
+                                                                                                .value,
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                    </div>
 
-                                                    <div className="flex flex-wrap gap-2 md:justify-end">
-                                                        <Button
-                                                            type="button"
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() =>
-                                                                duplicateDraftSlot(
-                                                                    slot,
-                                                                )
-                                                            }
-                                                            aria-label={`Duplikuj slot ${getBookableSlotGenerationSlotLabel(
-                                                                slot,
-                                                            )}`}
-                                                        >
-                                                            <Copy
-                                                                className="size-4"
-                                                                aria-hidden="true"
-                                                            />
-                                                            Duplikuj
-                                                        </Button>
-                                                        <Button
-                                                            type="button"
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() =>
-                                                                copyDraftSlotToNextDay(
-                                                                    slot,
-                                                                )
-                                                            }
-                                                            aria-label={`Skopiuj slot ${getBookableSlotGenerationSlotLabel(
-                                                                slot,
-                                                            )} na kolejny dzień`}
-                                                        >
-                                                            <CalendarPlus
-                                                                className="size-4"
-                                                                aria-hidden="true"
-                                                            />
-                                                            +1 dzień
-                                                        </Button>
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            onClick={() =>
-                                                                removeDraftSlot(
-                                                                    slot.id,
-                                                                )
-                                                            }
-                                                            aria-label={`Usuń slot ${getBookableSlotGenerationSlotLabel(
-                                                                slot,
-                                                            )}`}
-                                                        >
-                                                            <Trash2
-                                                                className="size-4"
-                                                                aria-hidden="true"
-                                                            />
-                                                            Usuń
-                                                        </Button>
+                                                                    <SingleSelect
+                                                                        label="Długość"
+                                                                        value={
+                                                                            slot.durationMinutes
+                                                                        }
+                                                                        onValueChange={(
+                                                                            value: string,
+                                                                        ) =>
+                                                                            updateDraftSlotDuration(
+                                                                                slot,
+                                                                                value,
+                                                                            )
+                                                                        }
+                                                                        options={
+                                                                            bookableSlotDurationOptions
+                                                                        }
+                                                                        showClearOption={
+                                                                            false
+                                                                        }
+                                                                    />
+
+                                                                    <div className="flex flex-wrap gap-2 md:justify-end">
+                                                                        <Button
+                                                                            type="button"
+                                                                            variant="outline"
+                                                                            size="sm"
+                                                                            onClick={() =>
+                                                                                duplicateDraftSlot(
+                                                                                    slot,
+                                                                                )
+                                                                            }
+                                                                            aria-label={`Duplikuj slot ${getBookableSlotGenerationSlotLabel(
+                                                                                slot,
+                                                                            )}`}
+                                                                        >
+                                                                            <Copy
+                                                                                className="size-4"
+                                                                                aria-hidden="true"
+                                                                            />
+                                                                            Duplikuj
+                                                                        </Button>
+                                                                        <Button
+                                                                            type="button"
+                                                                            variant="outline"
+                                                                            size="sm"
+                                                                            onClick={() =>
+                                                                                copyDraftSlotToNextDay(
+                                                                                    slot,
+                                                                                )
+                                                                            }
+                                                                            aria-label={`Skopiuj slot ${getBookableSlotGenerationSlotLabel(
+                                                                                slot,
+                                                                            )} na kolejny dzień`}
+                                                                        >
+                                                                            <CalendarPlus
+                                                                                className="size-4"
+                                                                                aria-hidden="true"
+                                                                            />
+                                                                            +1 dzień
+                                                                        </Button>
+                                                                        <Button
+                                                                            type="button"
+                                                                            variant="ghost"
+                                                                            size="sm"
+                                                                            onClick={() =>
+                                                                                removeDraftSlot(
+                                                                                    slot.id,
+                                                                                )
+                                                                            }
+                                                                            aria-label={`Usuń slot ${getBookableSlotGenerationSlotLabel(
+                                                                                slot,
+                                                                            )}`}
+                                                                        >
+                                                                            <Trash2
+                                                                                className="size-4"
+                                                                                aria-hidden="true"
+                                                                            />
+                                                                            Usuń
+                                                                        </Button>
+                                                                    </div>
+                                                                </div>
+                                                            ),
+                                                        )}
                                                     </div>
-                                                </div>
+                                                </section>
                                             ))}
                                         </div>
                                     )}
+
                                 </div>
 
                                 <div className="grid gap-2">
@@ -748,6 +753,143 @@ export const BookableSlotGenerationDialog = ({
                                         name="note"
                                         placeholder="np. automatycznie wygenerowany tydzień"
                                     />
+                                </div>
+
+                                <div className="grid gap-3">
+                                    {commitErrorNotice ? (
+                                        <div
+                                            className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+                                            aria-live="polite"
+                                        >
+                                            <div className="flex items-start gap-2">
+                                                <AlertTriangle
+                                                    className="mt-0.5 size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                <div className="grid gap-1">
+                                                    <p className="font-bold">
+                                                        Nie udało się zapisać
+                                                        slotów
+                                                    </p>
+                                                    <p>
+                                                        {commitErrorNotice.message}
+                                                    </p>
+                                                    {commitErrorNotice.description ? (
+                                                        <p>
+                                                            {commitErrorNotice.description}
+                                                        </p>
+                                                    ) : null}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : null}
+
+                                    {!commitErrorNotice &&
+                                    !draftValidation.isValid ? (
+                                        <div
+                                            className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+                                            aria-live="polite"
+                                        >
+                                            <div className="flex items-start gap-2">
+                                                <AlertTriangle
+                                                    className="mt-0.5 size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                <div className="grid gap-2">
+                                                    <p className="font-bold">
+                                                        Popraw propozycje przed
+                                                        zapisem
+                                                    </p>
+                                                    <ul className="grid list-disc gap-1 pl-4">
+                                                        {draftValidation.issues.map(
+                                                            (issue) => (
+                                                                <li
+                                                                    key={`${issue.slotId ?? 'global'}-${issue.message}`}
+                                                                >
+                                                                    {
+                                                                        issue.message
+                                                                    }
+                                                                </li>
+                                                            ),
+                                                        )}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : null}
+
+                                    {!commitErrorNotice &&
+                                    draftValidation.isValid &&
+                                    draftGapWarnings.length > 0 ? (
+                                        <div
+                                            className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+                                            aria-live="polite"
+                                        >
+                                            <div className="flex items-start gap-2">
+                                                <AlertTriangle
+                                                    className="mt-0.5 size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                <div className="grid gap-2">
+                                                    <p className="font-bold">
+                                                        Sloty są poprawne, ale
+                                                        mają przerwy
+                                                    </p>
+                                                    <p>
+                                                        Sprawdź, czy te luki są
+                                                        zamierzone. Jeśli nie,
+                                                        dopasuj godziny albo
+                                                        długości slotów przed
+                                                        zapisem.
+                                                    </p>
+                                                    <ul className="grid list-disc gap-1 pl-4">
+                                                        {draftGapWarnings.map(
+                                                            (warning) => (
+                                                                <li
+                                                                    key={`${warning.date}-${warning.startTime}-${warning.endTime}`}
+                                                                >
+                                                                    {
+                                                                        warning.message
+                                                                    }
+                                                                </li>
+                                                            ),
+                                                        )}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : null}
+
+                                    {!commitErrorNotice &&
+                                    draftValidation.isValid &&
+                                    draftGapWarnings.length === 0 &&
+                                    draftSlots.length > 0 ? (
+                                        <div
+                                            className="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900"
+                                            aria-live="polite"
+                                        >
+                                            <div className="flex items-start gap-2">
+                                                <CheckCircle2
+                                                    className="mt-0.5 size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                <div className="grid gap-1">
+                                                    <p className="font-bold">
+                                                        Propozycje są gotowe do
+                                                        zapisu
+                                                    </p>
+                                                    <p>
+                                                        Sloty są ułożone
+                                                        chronologicznie, nie
+                                                        nachodzą na siebie i nie
+                                                        mają przerw między
+                                                        kolejnymi terminami w
+                                                        ramach dnia.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : null}
                                 </div>
 
                                 <Button
