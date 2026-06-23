@@ -1,0 +1,133 @@
+'use client';
+
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+
+import type {
+    BookableSlotDraftGapWarning,
+    BookableSlotDraftValidationResult,
+} from '../../lib/bookable-slot-generation';
+import type { BookableSlotCommitErrorNotice } from './bookable-slot-generation-dialog-utils';
+
+interface BookableSlotGenerationStatusMessagesProps {
+    commitErrorNotice: BookableSlotCommitErrorNotice | null;
+    draftValidation: BookableSlotDraftValidationResult;
+    draftGapWarnings: BookableSlotDraftGapWarning[];
+    draftCount: number;
+}
+
+export const BookableSlotGenerationStatusMessages = ({
+    commitErrorNotice,
+    draftValidation,
+    draftGapWarnings,
+    draftCount,
+}: BookableSlotGenerationStatusMessagesProps) => {
+    if (commitErrorNotice) {
+        return (
+            <div
+                className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+                aria-live="polite"
+            >
+                <div className="flex items-start gap-2">
+                    <AlertTriangle
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <div className="grid gap-1">
+                        <p className="font-bold">Nie udało się zapisać slotów</p>
+                        <p>{commitErrorNotice.message}</p>
+                        {commitErrorNotice.description ? (
+                            <p>{commitErrorNotice.description}</p>
+                        ) : null}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (!draftValidation.isValid) {
+        return (
+            <div
+                className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+                aria-live="polite"
+            >
+                <div className="flex items-start gap-2">
+                    <AlertTriangle
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <div className="grid gap-2">
+                        <p className="font-bold">Popraw propozycje przed zapisem</p>
+                        <ul className="grid list-disc gap-1 pl-4">
+                            {draftValidation.issues.map((issue) => (
+                                <li key={`${issue.slotId ?? 'global'}-${issue.message}`}>
+                                    {issue.message}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (draftGapWarnings.length > 0) {
+        return (
+            <div
+                className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+                aria-live="polite"
+            >
+                <div className="flex items-start gap-2">
+                    <AlertTriangle
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <div className="grid gap-2">
+                        <p className="font-bold">
+                            Sloty są poprawne, ale mają luki w dostępności
+                        </p>
+                        <p>
+                            Sprawdź, czy te luki w zadeklarowanej dostępności
+                            instruktora są zamierzone. Jeśli nie, dopasuj
+                            godziny albo długości slotów przed zapisem.
+                        </p>
+                        <ul className="grid list-disc gap-1 pl-4">
+                            {draftGapWarnings.map((warning) => (
+                                <li
+                                    key={`${warning.date}-${warning.startTime}-${warning.endTime}`}
+                                >
+                                    {warning.message}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (draftCount > 0) {
+        return (
+            <div
+                className="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900"
+                aria-live="polite"
+            >
+                <div className="flex items-start gap-2">
+                    <CheckCircle2
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <div className="grid gap-1">
+                        <p className="font-bold">Propozycje są gotowe do zapisu</p>
+                        <p>
+                            Sloty są ułożone chronologicznie, nie nachodzą na
+                            siebie i nie mają luk w widocznej dostępności
+                            instruktora.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    return null;
+};

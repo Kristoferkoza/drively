@@ -8,6 +8,7 @@ import {
     countBookableSlotDraftsByDate,
     duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
+    getBookableSlotDraftAvailabilityRangesFromEvents,
     getBookableSlotDraftGapWarnings,
     groupBookableSlotDraftsByDate,
     rawBookableSlotGenerationPreviewSchema,
@@ -290,31 +291,40 @@ describe('bookable slot generation helpers', () => {
         );
     });
 
-    it('warns about gaps between draft slots on the same day', () => {
+    it('warns about draft gaps inside instructor availability only', () => {
         assert.deepEqual(
-            getBookableSlotDraftGapWarnings([
-                {
-                    id: 'one',
-                    date: '2026-07-06',
-                    startTime: '08:00',
-                    endTime: '09:30',
-                    durationMinutes: '90',
-                },
-                {
-                    id: 'two',
-                    date: '2026-07-06',
-                    startTime: '10:00',
-                    endTime: '11:00',
-                    durationMinutes: '60',
-                },
-                {
-                    id: 'other-day',
-                    date: '2026-07-07',
-                    startTime: '08:00',
-                    endTime: '09:00',
-                    durationMinutes: '60',
-                },
-            ]),
+            getBookableSlotDraftGapWarnings(
+                [
+                    {
+                        id: 'one',
+                        date: '2026-07-06',
+                        startTime: '08:00',
+                        endTime: '09:30',
+                        durationMinutes: '90',
+                    },
+                    {
+                        id: 'two',
+                        date: '2026-07-06',
+                        startTime: '10:00',
+                        endTime: '11:00',
+                        durationMinutes: '60',
+                    },
+                    {
+                        id: 'other-day',
+                        date: '2026-07-07',
+                        startTime: '08:00',
+                        endTime: '09:00',
+                        durationMinutes: '60',
+                    },
+                ],
+                [
+                    {
+                        date: '2026-07-06',
+                        startTime: '08:00',
+                        endTime: '12:00',
+                    },
+                ],
+            ),
             [
                 {
                     date: '2026-07-06',
@@ -322,7 +332,84 @@ describe('bookable slot generation helpers', () => {
                     endTime: '10:00',
                     durationMinutes: 30,
                     message:
-                        '2026-07-06: przerwa 30 min między 09:30 a 10:00.',
+                        '2026-07-06: przerwa 30 min w dostępności instruktora między 09:30 a 10:00.',
+                },
+            ],
+        );
+    });
+
+    it('does not warn about gaps between separate instructor availability ranges', () => {
+        assert.deepEqual(
+            getBookableSlotDraftGapWarnings(
+                [
+                    {
+                        id: 'morning',
+                        date: '2026-07-14',
+                        startTime: '07:00',
+                        endTime: '11:00',
+                        durationMinutes: '120',
+                    },
+                    {
+                        id: 'afternoon',
+                        date: '2026-07-14',
+                        startTime: '13:00',
+                        endTime: '15:00',
+                        durationMinutes: '120',
+                    },
+                ],
+                [
+                    {
+                        date: '2026-07-14',
+                        startTime: '07:00',
+                        endTime: '11:00',
+                    },
+                    {
+                        date: '2026-07-14',
+                        startTime: '13:00',
+                        endTime: '17:00',
+                    },
+                ],
+            ),
+            [],
+        );
+    });
+
+    it('extracts instructor availability ranges from calendar events', () => {
+        assert.deepEqual(
+            getBookableSlotDraftAvailabilityRangesFromEvents(
+                [
+                    {
+                        type: 'instructor_availability',
+                        date: '2026-07-14',
+                        startTime: '07:00',
+                        endTime: '11:00',
+                        instructorUuid:
+                            '11111111-1111-4111-8111-111111111111',
+                    },
+                    {
+                        type: 'bookable_slot',
+                        date: '2026-07-14',
+                        startTime: '08:00',
+                        endTime: '09:00',
+                        instructorUuid:
+                            '11111111-1111-4111-8111-111111111111',
+                    },
+                    {
+                        type: 'instructor_availability',
+                        date: '2026-07-14',
+                        startTime: '13:00',
+                        endTime: '17:00',
+                        instructorUuid:
+                            '22222222-2222-4222-8222-222222222222',
+                    },
+                ],
+                '11111111-1111-4111-8111-111111111111',
+            ),
+            [
+                {
+                    date: '2026-07-14',
+                    startTime: '07:00',
+                    endTime: '11:00',
                 },
             ],
         );

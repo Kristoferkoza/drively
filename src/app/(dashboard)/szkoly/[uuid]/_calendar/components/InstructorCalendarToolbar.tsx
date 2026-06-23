@@ -4,7 +4,10 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { SingleSelect } from '@/components/select';
 
-import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
+import type {
+    SchoolCalendarEvent,
+    SchoolCalendarInstructor,
+} from '../../lib/calendar-schemas';
 import { BookableSlotGenerationDialog } from './BookableSlotGenerationDialog';
 
 interface InstructorCalendarToolbarProps {
@@ -13,6 +16,7 @@ interface InstructorCalendarToolbarProps {
     selectedDateFrom: string;
     selectedDateTo: string;
     instructors: SchoolCalendarInstructor[];
+    calendarEvents: SchoolCalendarEvent[];
     canManageBookableSlots: boolean;
 }
 
@@ -22,6 +26,7 @@ export const InstructorCalendarToolbar = ({
     selectedDateFrom,
     selectedDateTo,
     instructors,
+    calendarEvents,
     canManageBookableSlots,
 }: InstructorCalendarToolbarProps) => {
     const router = useRouter();
@@ -67,6 +72,7 @@ export const InstructorCalendarToolbar = ({
                     selectedDateFrom={selectedDateFrom}
                     selectedDateTo={selectedDateTo}
                     instructors={instructors}
+                    calendarEvents={calendarEvents}
                 />
             ) : null}
         </div>

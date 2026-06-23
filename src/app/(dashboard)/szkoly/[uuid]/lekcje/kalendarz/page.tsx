@@ -155,6 +155,7 @@ export default async function LessonCalendarPage({
                 selectedDateFrom={formatScheduleCalendarDateParam(weekStart)}
                 selectedDateTo={formatScheduleCalendarDateParam(weekEnd)}
                 instructors={calendar.instructors}
+                calendarEvents={events}
                 canManageBookableSlots={canManageBookableSlots}
             />
 

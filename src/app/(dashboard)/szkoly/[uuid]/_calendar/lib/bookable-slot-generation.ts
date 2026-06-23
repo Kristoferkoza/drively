@@ -90,6 +90,20 @@ export interface BookableSlotDraftGapWarning {
     message: string;
 }
 
+export interface BookableSlotDraftAvailabilityRange {
+    date: string;
+    startTime: string;
+    endTime: string;
+}
+
+export interface BookableSlotDraftAvailabilityEvent {
+    type: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    instructorUuid: string | null;
+}
+
 interface NormalizedDraftSlot {
     id: string;
     label: string;
@@ -323,6 +337,44 @@ const getDraftSlotLabel = (slot: BookableSlotDraft) =>
 
 const getNormalizedTime = (value: string) => normalizeTimeHHmmInput(value);
 
+interface NormalizedAvailabilityRange {
+    date: string;
+    startMinutes: number;
+    endMinutes: number;
+}
+
+const normalizeAvailabilityRange = (
+    range: BookableSlotDraftAvailabilityRange,
+): NormalizedAvailabilityRange | null => {
+    const startTime = getNormalizedTime(range.startTime);
+    const endTime = getNormalizedTime(range.endTime);
+
+    if (!dateSchema.safeParse(range.date).success) return null;
+    if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) return null;
+
+    const startMinutes = timeToMinutes(startTime);
+    const endMinutes = timeToMinutes(endTime);
+    if (endMinutes <= startMinutes) return null;
+
+    return { date: range.date, startMinutes, endMinutes };
+};
+
+export const getBookableSlotDraftAvailabilityRangesFromEvents = (
+    events: readonly BookableSlotDraftAvailabilityEvent[],
+    instructorUuid?: string,
+): BookableSlotDraftAvailabilityRange[] =>
+    events
+        .filter((event) => event.type === 'instructor_availability')
+        .filter(
+            (event) =>
+                !instructorUuid || event.instructorUuid === instructorUuid,
+        )
+        .map((event) => ({
+            date: event.date,
+            startTime: event.startTime,
+            endTime: event.endTime,
+        }));
+
 const validateSingleDraftSlot = (
     slot: BookableSlotDraft,
     issues: BookableSlotDraftValidationIssue[],
@@ -396,6 +448,7 @@ const validateSingleDraftSlot = (
 
 export const getBookableSlotDraftGapWarnings = (
     slots: readonly BookableSlotDraft[],
+    availabilityRanges: readonly BookableSlotDraftAvailabilityRange[],
 ): BookableSlotDraftGapWarning[] => {
     const normalizedSlots: NormalizedDraftSlot[] = [];
     const ignoredIssues: BookableSlotDraftValidationIssue[] = [];
@@ -403,6 +456,21 @@ export const getBookableSlotDraftGapWarnings = (
     slots.forEach((slot) => {
         const normalizedSlot = validateSingleDraftSlot(slot, ignoredIssues);
         if (normalizedSlot) normalizedSlots.push(normalizedSlot);
+    });
+
+    const availabilityRangesByDate = new Map<
+        string,
+        NormalizedAvailabilityRange[]
+    >();
+
+    availabilityRanges.forEach((range) => {
+        const normalizedRange = normalizeAvailabilityRange(range);
+        if (!normalizedRange) return;
+
+        availabilityRangesByDate.set(normalizedRange.date, [
+            ...(availabilityRangesByDate.get(normalizedRange.date) ?? []),
+            normalizedRange,
+        ]);
     });
 
     const slotsByDate = new Map<string, NormalizedDraftSlot[]>();
@@ -421,20 +489,41 @@ export const getBookableSlotDraftGapWarnings = (
             const sortedSlots = [...dateSlots].sort(
                 (a, b) => a.startMinutes - b.startMinutes,
             );
+            const dateAvailabilityRanges = availabilityRangesByDate.get(date);
+            if (!dateAvailabilityRanges?.length) return;
 
             sortedSlots.forEach((slot, index) => {
                 const previousSlot = sortedSlots[index - 1];
                 if (!previousSlot) return;
 
-                const gapDuration = slot.startMinutes - previousSlot.endMinutes;
-                if (gapDuration <= 0) return;
+                const gapStartMinutes = previousSlot.endMinutes;
+                const gapEndMinutes = slot.startMinutes;
+                if (gapEndMinutes <= gapStartMinutes) return;
 
-                warnings.push({
-                    date,
-                    startTime: previousSlot.endTime,
-                    endTime: slot.startTime,
-                    durationMinutes: gapDuration,
-                    message: `${date}: przerwa ${gapDuration} min między ${previousSlot.endTime} a ${slot.startTime}.`,
+                dateAvailabilityRanges.forEach((availabilityRange) => {
+                    const warningStartMinutes = Math.max(
+                        gapStartMinutes,
+                        availabilityRange.startMinutes,
+                    );
+                    const warningEndMinutes = Math.min(
+                        gapEndMinutes,
+                        availabilityRange.endMinutes,
+                    );
+                    const warningDuration =
+                        warningEndMinutes - warningStartMinutes;
+
+                    if (warningDuration <= 0) return;
+
+                    const startTime = formatMinutesAsTime(warningStartMinutes);
+                    const endTime = formatMinutesAsTime(warningEndMinutes);
+
+                    warnings.push({
+                        date,
+                        startTime,
+                        endTime,
+                        durationMinutes: warningDuration,
+                        message: `${date}: przerwa ${warningDuration} min w dostępności instruktora między ${startTime} a ${endTime}.`,
+                    });
                 });
             });
         });
