@@ -5,15 +5,22 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { SingleSelect } from '@/components/select';
 
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
+import { BookableSlotGenerationDialog } from './BookableSlotGenerationDialog';
 
 interface InstructorCalendarToolbarProps {
+    schoolUuid: string;
     selectedInstructorUuid?: string;
+    selectedWeekStart: string;
     instructors: SchoolCalendarInstructor[];
+    canManageBookableSlots: boolean;
 }
 
 export const InstructorCalendarToolbar = ({
+    schoolUuid,
     selectedInstructorUuid,
+    selectedWeekStart,
     instructors,
+    canManageBookableSlots,
 }: InstructorCalendarToolbarProps) => {
     const router = useRouter();
     const pathname = usePathname();
@@ -38,16 +45,27 @@ export const InstructorCalendarToolbar = ({
     }));
 
     return (
-        <div className="max-w-sm">
-            <SingleSelect
-                label="Instruktor"
-                value={defaultInstructorUuid}
-                onValueChange={(value: string) => setInstructorParam(value)}
-                options={instructorOptions}
-                showClearOption={false}
-                containerClassName="min-w-0"
-                triggerClassName="min-w-0 overflow-hidden"
-            />
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div className="w-full max-w-sm">
+                <SingleSelect
+                    label="Instruktor"
+                    value={defaultInstructorUuid}
+                    onValueChange={(value: string) => setInstructorParam(value)}
+                    options={instructorOptions}
+                    showClearOption={false}
+                    containerClassName="min-w-0"
+                    triggerClassName="min-w-0 overflow-hidden"
+                />
+            </div>
+
+            {canManageBookableSlots ? (
+                <BookableSlotGenerationDialog
+                    schoolUuid={schoolUuid}
+                    selectedInstructorUuid={defaultInstructorUuid}
+                    selectedWeekStart={selectedWeekStart}
+                    instructors={instructors}
+                />
+            ) : null}
         </div>
     );
 };

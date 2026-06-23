@@ -1,11 +1,21 @@
 'use server';
 
+import { z } from 'zod';
+
 import { createMutationAction, responseSucceeded } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { schoolRoutes } from '@/lib/routes/schools';
+import { timeHHmmSchema } from '@/lib/time/schemas';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
+
+import {
+    rawBookableSlotGenerationPreviewSchema,
+    rawGeneratedBookableSlotCommitResponseSchema,
+    type BookableSlotGenerationPreview,
+    type GeneratedBookableSlotCommitResponse,
+} from './bookable-slot-generation';
 
 interface CreateBookableSlotsInput {
     schoolUuid: string;
@@ -22,8 +32,58 @@ interface HideBookableSlotInput {
     slotUuid: string;
 }
 
+interface GenerateBookableSlotsPreviewInput {
+    schoolUuid: string;
+    instructorUuid?: string;
+    weekStart: string;
+    preferredDurationMinutes: number;
+    replaceExistingFreeSlots: boolean;
+}
+
+interface GeneratedBookableSlotCommitInput {
+    schoolUuid: string;
+    instructorUuid?: string;
+    existingSlotUuidsToHide: string[];
+    slots: {
+        date: string;
+        startTime: string;
+        endTime: string;
+        durationMinutes: number;
+    }[];
+    note: string;
+}
+
+export interface BookableSlotGenerationPreviewState extends FormState {
+    preview?: BookableSlotGenerationPreview;
+}
+
+export interface BookableSlotGenerationCommitState extends FormState {
+    result?: GeneratedBookableSlotCommitResponse;
+}
+
+const generatedBookableSlotCommitPayloadSchema = z.object({
+    existingSlotUuidsToHide: z.array(z.uuid()).default([]),
+    slots: z
+        .array(
+            z.object({
+                date: z.iso.date(),
+                startTime: timeHHmmSchema,
+                endTime: timeHHmmSchema,
+                durationMinutes: z.union([
+                    z.literal(60),
+                    z.literal(90),
+                    z.literal(120),
+                ]),
+            }),
+        )
+        .min(1),
+});
+
 const CREATE_SLOT_ERROR_MESSAGE = 'Nie udało się dodać slotów rezerwacyjnych.';
 const HIDE_SLOT_ERROR_MESSAGE = 'Nie udało się ukryć slotu rezerwacyjnego.';
+const GENERATE_PREVIEW_ERROR_MESSAGE =
+    'Nie udało się wygenerować podglądu slotów.';
+const GENERATE_COMMIT_ERROR_MESSAGE = 'Nie udało się zapisać wygenerowanych slotów.';
 
 const getCalendarPaths = (schoolUuid: string) => [
     schoolRoutes.lessonCalendar.format({ schoolUuid }),
@@ -34,8 +94,20 @@ const getRequiredString = (formData: FormData, key: string) => {
     return typeof value === 'string' ? value.trim() : '';
 };
 
+const getOptionalString = (formData: FormData, key: string) =>
+    getRequiredString(formData, key) || undefined;
+
 const getRequiredTimeString = (formData: FormData, key: string) =>
     getRequiredString(formData, key).replace(/\s/g, '');
+
+const parseBooleanString = (value: string) => value === 'true' || value === 'on';
+
+const parseDurationMinutes = (value: string) => Number(value);
+
+const validateDurationMinutes = (durationMinutes: number, message: string) => {
+    if ([60, 90, 120].includes(durationMinutes)) return null;
+    return { success: false as const, message };
+};
 
 const parseCreateBookableSlotsInput = (
     formData: FormData,
@@ -46,8 +118,9 @@ const parseCreateBookableSlotsInput = (
     const date = getRequiredString(formData, 'date');
     const startTime = getRequiredTimeString(formData, 'startTime');
     const endTime = getRequiredTimeString(formData, 'endTime');
-    const durationValue = getRequiredString(formData, 'durationMinutes');
-    const durationMinutes = Number(durationValue);
+    const durationMinutes = parseDurationMinutes(
+        getRequiredString(formData, 'durationMinutes'),
+    );
 
     if (!schoolUuid || !date || !startTime || !endTime) {
         return {
@@ -56,19 +129,17 @@ const parseCreateBookableSlotsInput = (
         };
     }
 
-    if (![60, 90, 120].includes(durationMinutes)) {
-        return {
-            success: false,
-            message: 'Wybierz długość slotu: 60, 90 albo 120 minut.',
-        };
-    }
+    const durationError = validateDurationMinutes(
+        durationMinutes,
+        'Wybierz długość slotu: 60, 90 albo 120 minut.',
+    );
+    if (durationError) return durationError;
 
     return {
         success: true,
         data: {
             schoolUuid,
-            instructorUuid:
-                getRequiredString(formData, 'instructorUuid') || undefined,
+            instructorUuid: getOptionalString(formData, 'instructorUuid'),
             date,
             startTime,
             endTime,
@@ -94,6 +165,91 @@ const parseHideBookableSlotInput = (
     }
 
     return { success: true, data: { schoolUuid, slotUuid } };
+};
+
+const parseGenerateBookableSlotsPreviewInput = (
+    formData: FormData,
+):
+    | { success: true; data: GenerateBookableSlotsPreviewInput }
+    | { success: false; message: string } => {
+    const schoolUuid = getRequiredString(formData, 'schoolUuid');
+    const weekStart = getRequiredString(formData, 'weekStart');
+    const durationMinutes = parseDurationMinutes(
+        getRequiredString(formData, 'preferredDurationMinutes'),
+    );
+
+    if (!schoolUuid || !weekStart) {
+        return {
+            success: false,
+            message: 'Wybierz tydzień, dla którego chcesz wygenerować sloty.',
+        };
+    }
+
+    const durationError = validateDurationMinutes(
+        durationMinutes,
+        'Wybierz preferowaną długość slotu: 60, 90 albo 120 minut.',
+    );
+    if (durationError) return durationError;
+
+    return {
+        success: true,
+        data: {
+            schoolUuid,
+            instructorUuid: getOptionalString(formData, 'instructorUuid'),
+            weekStart,
+            preferredDurationMinutes: durationMinutes,
+            replaceExistingFreeSlots: parseBooleanString(
+                getRequiredString(formData, 'replaceExistingFreeSlots'),
+            ),
+        },
+    };
+};
+
+const parseGeneratedBookableSlotsCommitInput = (
+    formData: FormData,
+):
+    | { success: true; data: GeneratedBookableSlotCommitInput }
+    | { success: false; message: string } => {
+    const schoolUuid = getRequiredString(formData, 'schoolUuid');
+    const payloadJson = getRequiredString(formData, 'payload');
+
+    if (!schoolUuid || !payloadJson) {
+        return {
+            success: false,
+            message: 'Brakuje danych wygenerowanych slotów do zapisania.',
+        };
+    }
+
+    let rawPayload: unknown;
+    try {
+        rawPayload = JSON.parse(payloadJson) as unknown;
+    } catch {
+        return {
+            success: false,
+            message: 'Nie udało się odczytać wygenerowanych slotów.',
+        };
+    }
+
+    const parsedPayload =
+        generatedBookableSlotCommitPayloadSchema.safeParse(rawPayload);
+
+    if (!parsedPayload.success) {
+        return {
+            success: false,
+            message: 'Sprawdź wygenerowane sloty przed zapisem.',
+        };
+    }
+
+    return {
+        success: true,
+        data: {
+            schoolUuid,
+            instructorUuid: getOptionalString(formData, 'instructorUuid'),
+            existingSlotUuidsToHide: parsedPayload.data.existingSlotUuidsToHide,
+            slots: parsedPayload.data.slots,
+            note: getRequiredString(formData, 'note'),
+        },
+    };
 };
 
 const createBookableSlotsMutation = createMutationAction<
@@ -158,6 +314,91 @@ const hideBookableSlotMutation = createMutationAction<
     logLabel: 'hideBookableSlotAction',
 });
 
+const generateBookableSlotsPreviewMutation = createMutationAction<
+    GenerateBookableSlotsPreviewInput,
+    Response,
+    BookableSlotGenerationPreviewState
+>({
+    parse: parseGenerateBookableSlotsPreviewInput,
+    mutate: ({ schoolUuid, ...payload }) =>
+        api.post(
+            schoolsApiPaths.membershipCalendarBookableSlotsGeneratePreview.format(
+                { schoolUuid },
+            ),
+            payload,
+        ),
+    isSuccess: responseSucceeded,
+    failure: async ({ result }) => ({
+        success: false,
+        message: await parseApiErrorMessage(
+            result,
+            GENERATE_PREVIEW_ERROR_MESSAGE,
+        ),
+    }),
+    success: async ({ result }) => {
+        const raw = await result.json();
+        const preview = rawBookableSlotGenerationPreviewSchema.parse(raw);
+        const slotCount = preview.days.reduce(
+            (count, day) => count + day.slots.length,
+            0,
+        );
+
+        return {
+            success: true,
+            preview,
+            message:
+                slotCount === 1
+                    ? 'Wygenerowano 1 proponowany slot.'
+                    : `Wygenerowano ${slotCount} proponowanych slotów.`,
+        };
+    },
+    errorMessage: GENERATE_PREVIEW_ERROR_MESSAGE,
+    logLabel: 'generateBookableSlotsPreviewAction',
+});
+
+const commitGeneratedBookableSlotsMutation = createMutationAction<
+    GeneratedBookableSlotCommitInput,
+    Response,
+    BookableSlotGenerationCommitState
+>({
+    parse: parseGeneratedBookableSlotsCommitInput,
+    mutate: ({ schoolUuid, ...payload }) =>
+        api.post(
+            schoolsApiPaths.membershipCalendarBookableSlotsGenerateCommit.format(
+                { schoolUuid },
+            ),
+            payload,
+        ),
+    isSuccess: responseSucceeded,
+    failure: async ({ result }) => ({
+        success: false,
+        message: await parseApiErrorMessage(
+            result,
+            GENERATE_COMMIT_ERROR_MESSAGE,
+        ),
+    }),
+    revalidate: ({ input }) => getCalendarPaths(input.schoolUuid),
+    success: async ({ result }) => {
+        const raw = await result.json();
+        const parsed = rawGeneratedBookableSlotCommitResponseSchema.parse(raw);
+        const createdLabel =
+            parsed.createdCount === 1
+                ? 'Dodano 1 slot'
+                : `Dodano ${parsed.createdCount} slotów`;
+        const hiddenLabel = parsed.hiddenCount
+            ? ` Ukryto ${parsed.hiddenCount} wolnych slotów.`
+            : '';
+
+        return {
+            success: true,
+            result: parsed,
+            message: `${createdLabel}.${hiddenLabel}`,
+        };
+    },
+    errorMessage: GENERATE_COMMIT_ERROR_MESSAGE,
+    logLabel: 'commitGeneratedBookableSlotsAction',
+});
+
 export const createBookableSlotsAction = async (
     previousState: FormState,
     formData: FormData,
@@ -167,3 +408,15 @@ export const hideBookableSlotAction = async (
     previousState: FormState,
     formData: FormData,
 ): Promise<FormState> => hideBookableSlotMutation(previousState, formData);
+
+export const generateBookableSlotsPreviewAction = async (
+    previousState: BookableSlotGenerationPreviewState,
+    formData: FormData,
+): Promise<BookableSlotGenerationPreviewState> =>
+    generateBookableSlotsPreviewMutation(previousState, formData);
+
+export const commitGeneratedBookableSlotsAction = async (
+    previousState: BookableSlotGenerationCommitState,
+    formData: FormData,
+): Promise<BookableSlotGenerationCommitState> =>
+    commitGeneratedBookableSlotsMutation(previousState, formData);

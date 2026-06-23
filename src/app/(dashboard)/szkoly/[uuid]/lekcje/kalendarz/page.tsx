@@ -85,8 +85,7 @@ export default async function LessonCalendarPage({
     if (!weekStart || !weekEnd) notFound();
 
     const canManageBookableSlots =
-        access.permissions.canManageAvailability ||
-        access.permissions.canTeachLessons;
+        access.permissions.canManageAvailability || access.canTeachLessons;
     const canProposeLessons = access.canManageLessons || access.canTeachLessons;
     const [calendar, lessonSchedulingOptions] = await Promise.all([
         getSchoolCalendarRange(uuid, {
@@ -148,8 +147,11 @@ export default async function LessonCalendarPage({
             </div>
 
             <InstructorCalendarToolbar
+                schoolUuid={uuid}
                 selectedInstructorUuid={selectedInstructorUuid}
+                selectedWeekStart={formatScheduleCalendarDateParam(weekStart)}
                 instructors={calendar.instructors}
+                canManageBookableSlots={canManageBookableSlots}
             />
 
             <ScheduleCalendar

@@ -117,8 +117,10 @@ const getDefaultLessonSourceKey = (
     }
 
     const matchingBalance =
-        options.drivingHourBalances.find((balance) =>
-            isPreferredCategory(balance.category),
+        options.drivingHourBalances.find(
+            (balance) =>
+                balance.category !== null &&
+                isPreferredCategory(balance.category),
         ) ?? options.drivingHourBalances[0];
     if (matchingBalance) {
         return buildDrivingHourBalanceLessonSourceKey(matchingBalance.uuid);

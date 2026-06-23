@@ -12,6 +12,12 @@ export const schoolsApiPaths = {
     membershipCalendarBookableSlots: path(
         '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/',
     ),
+    membershipCalendarBookableSlotsGeneratePreview: path(
+        '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/generate-preview/',
+    ),
+    membershipCalendarBookableSlotsGenerateCommit: path(
+        '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/generate-commit/',
+    ),
     membershipCalendarBookableSlot: path(
         '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/{slotUuid}/',
     ),

@@ -115,6 +115,22 @@ describe('api path builders', () => {
             '/api/v1/schools/memberships/school-uuid/calendar/range/',
         );
         assert.equal(
+            schoolsApiPaths.membershipCalendarBookableSlotsGeneratePreview.format(
+                {
+                    schoolUuid: 'school-uuid',
+                },
+            ),
+            '/api/v1/schools/memberships/school-uuid/calendar/bookable-slots/generate-preview/',
+        );
+        assert.equal(
+            schoolsApiPaths.membershipCalendarBookableSlotsGenerateCommit.format(
+                {
+                    schoolUuid: 'school-uuid',
+                },
+            ),
+            '/api/v1/schools/memberships/school-uuid/calendar/bookable-slots/generate-commit/',
+        );
+        assert.equal(
             schoolsApiPaths.membershipLesson.format({
                 schoolUuid: 'school-uuid',
                 lessonUuid: 'lesson-uuid',

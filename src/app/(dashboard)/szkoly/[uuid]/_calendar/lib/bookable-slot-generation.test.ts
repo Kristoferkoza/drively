@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+    countBookableSlotDraftsByDate,
+    flattenBookableSlotGenerationPreview,
+    rawBookableSlotGenerationPreviewSchema,
+} from './bookable-slot-generation';
+
+describe('bookable slot generation helpers', () => {
+    it('parses and flattens generated preview days into editable drafts', () => {
+        const preview = rawBookableSlotGenerationPreviewSchema.parse({
+            instructorUuid: '11111111-1111-4111-8111-111111111111',
+            dateFrom: '2026-07-06',
+            dateTo: '2026-07-12',
+            preferredDurationMinutes: 90,
+            replaceExistingFreeSlots: false,
+            existingSlotUuidsToHide: [],
+            days: [
+                {
+                    date: '2026-07-06',
+                    weekday: 0,
+                    slots: [
+                        {
+                            startTime: '08:00',
+                            endTime: '09:30',
+                            durationMinutes: 90,
+                        },
+                        {
+                            startTime: '09 : 30',
+                            endTime: '10:30',
+                            durationMinutes: 60,
+                        },
+                    ],
+                },
+            ],
+        });
+
+        assert.deepEqual(flattenBookableSlotGenerationPreview(preview), [
+            {
+                id: '2026-07-06-08:00-09:30-0',
+                date: '2026-07-06',
+                startTime: '08:00',
+                endTime: '09:30',
+                durationMinutes: '90',
+            },
+            {
+                id: '2026-07-06-09:30-10:30-1',
+                date: '2026-07-06',
+                startTime: '09:30',
+                endTime: '10:30',
+                durationMinutes: '60',
+            },
+        ]);
+    });
+
+    it('counts editable drafts by day', () => {
+        assert.deepEqual(
+            countBookableSlotDraftsByDate([
+                {
+                    id: 'one',
+                    date: '2026-07-06',
+                    startTime: '08:00',
+                    endTime: '09:00',
+                    durationMinutes: '60',
+                },
+                {
+                    id: 'two',
+                    date: '2026-07-06',
+                    startTime: '09:00',
+                    endTime: '10:30',
+                    durationMinutes: '90',
+                },
+                {
+                    id: 'three',
+                    date: '2026-07-07',
+                    startTime: '12:00',
+                    endTime: '14:00',
+                    durationMinutes: '120',
+                },
+            ]),
+            [
+                { date: '2026-07-06', count: 2 },
+                { date: '2026-07-07', count: 1 },
+            ],
+        );
+    });
+});
