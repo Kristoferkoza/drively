@@ -58,7 +58,7 @@ const buttonVariants = cva(baseButton, {
             ),
 
             link: cn(
-                'bg-transparent text-blue-600 font-normal outline-none',
+                'bg-transparent text-blue-600 font-normal',
                 'underline-offset-4 hover:underline',
                 'active:text-primary-active',
                 'disabled:no-underline',

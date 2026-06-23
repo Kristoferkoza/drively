@@ -78,6 +78,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     return (
         <th
             data-slot="table-head"
+            scope="col"
             className={cn(
                 'text-foreground bg-table-header h-12 px-4 text-left align-middle font-bold whitespace-nowrap first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
                 className,

@@ -6,14 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StepRow } from './components/StepRow';
 import { SuccessActions } from './components/SuccessActions';
 
-export default async function CoursePaymentSuccessPage({
-    searchParams,
-}: {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-    const { payment } = await searchParams;
-    const paymentReference = Array.isArray(payment) ? payment[0] : payment;
-
+export default function CoursePaymentSuccessPage() {
     return (
         <div className="mx-auto flex w-full flex-col items-center justify-center gap-6 px-4 py-6">
             <BgIcon
@@ -32,20 +25,6 @@ export default async function CoursePaymentSuccessPage({
                     rozpocząć dalszą obsługę zgłoszenia.
                 </p>
             </div>
-
-            {paymentReference && (
-                <Card className="w-full">
-                    <CardHeader>
-                        <CardTitle>Płatność testowa</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-1 pt-4">
-                        <p className="text-muted-foreground text-sm">
-                            Backend zapisał testową referencję płatności.
-                        </p>
-                        <p className="text-sm font-bold">{paymentReference}</p>
-                    </CardContent>
-                </Card>
-            )}
 
             {/* Next steps */}
             <Card className="w-full">

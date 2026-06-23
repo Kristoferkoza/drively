@@ -35,6 +35,7 @@ const getTheoryMediaRemotePatterns = (): RemotePattern[] => {
 
 const nextConfig: NextConfig = {
     output: 'standalone',
+    poweredByHeader: false,
     experimental: {
         serverActions: {
             bodySizeLimit: '5mb',

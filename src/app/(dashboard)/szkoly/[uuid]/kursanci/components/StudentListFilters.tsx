@@ -2,7 +2,7 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import {
     EntitySearchFilters,
@@ -49,7 +49,7 @@ export const StudentListFilters = ({
             postep: parseAsString.withDefault(''),
             page: parseAsIndex.withDefault(0),
         },
-        { shallow: false, startTransition },
+        { shallow: false, startTransition, limitUrlUpdates: debounce(200) },
     );
 
     const setSearch = createFilterValueSetter(setFilters, 'szukaj');

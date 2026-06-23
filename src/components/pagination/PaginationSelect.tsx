@@ -30,10 +30,7 @@ export const PaginationSelect = ({
                 value={pageSize.toString()}
                 onValueChange={onValueChange}
             >
-                <SelectTrigger
-                    id={id}
-                    aria-description="Wybierz liczbę elementów wyświetlanych w tabelce"
-                >
+                <SelectTrigger id={id}>
                     <SelectValue>{pageSize}</SelectValue>
                 </SelectTrigger>
 
