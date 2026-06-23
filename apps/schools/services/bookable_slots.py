@@ -169,14 +169,14 @@ def _get_existing_slots_for_commit(
     instructor,
     date_from,
     date_to,
-    slot_uuids_to_hide,
+    slot_uuids_to_delete,
 ):
     date_range_query = Q(date__gte=date_from, date__lte=date_to)
-    hide_query = Q(uuid__in=slot_uuids_to_hide)
+    delete_query = Q(uuid__in=slot_uuids_to_delete)
     return list(
         InstructorBookableLessonSlot.objects.select_for_update(of=("self",))
         .filter(
-            date_range_query | hide_query,
+            date_range_query | delete_query,
             school=school,
             instructor=instructor,
             is_active=True,
@@ -185,15 +185,15 @@ def _get_existing_slots_for_commit(
     )
 
 
-def _get_requested_slots_to_hide(*, existing_slots, slot_uuids_to_hide):
-    requested_uuids = {str(slot_uuid) for slot_uuid in slot_uuids_to_hide}
+def _get_requested_slots_to_delete(*, existing_slots, slot_uuids_to_delete):
+    requested_uuids = {str(slot_uuid) for slot_uuid in slot_uuids_to_delete}
     slots_by_uuid = {str(slot.uuid): slot for slot in existing_slots}
     missing_uuids = requested_uuids - set(slots_by_uuid)
     if missing_uuids:
         raise ValidationError(
             {
-                "existingSlotUuidsToHide": (
-                    "Nie znaleziono jednego z aktywnych slotów do ukrycia. "
+                "existingSlotUuidsToDelete": (
+                    "Nie znaleziono jednego z aktywnych slotów do usunięcia. "
                     "Odśwież podgląd generatora i spróbuj ponownie."
                 )
             }
@@ -201,12 +201,12 @@ def _get_requested_slots_to_hide(*, existing_slots, slot_uuids_to_hide):
     return [slots_by_uuid[slot_uuid] for slot_uuid in requested_uuids]
 
 
-def _validate_slots_to_hide_are_free(slots_to_hide, lesson_ranges_by_date):
-    for slot in slots_to_hide:
+def _validate_slots_to_delete_are_free(slots_to_delete, lesson_ranges_by_date):
+    for slot in slots_to_delete:
         starts_at = timezone.make_aware(datetime.combine(slot.date, slot.starts_at))
         if starts_at <= timezone.now():
             raise ValidationError(
-                {"existingSlotUuidsToHide": "Nie można ukrywać slotów z przeszłości."}
+                {"existingSlotUuidsToDelete": "Nie można usuwać slotów z przeszłości."}
             )
         if range_overlaps(
             time_to_minutes(slot.starts_at),
@@ -215,8 +215,8 @@ def _validate_slots_to_hide_are_free(slots_to_hide, lesson_ranges_by_date):
         ):
             raise ValidationError(
                 {
-                    "existingSlotUuidsToHide": (
-                        "Nie można ukryć slotu, który został już zajęty przez lekcję."
+                    "existingSlotUuidsToDelete": (
+                        "Nie można usunąć slotu, który został już zajęty przez lekcję."
                     )
                 }
             )
@@ -317,7 +317,7 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
     _lock_bookable_slot_instructor(instructor)
 
     slot_payloads = data["slots"]
-    slot_uuids_to_hide = data.get("existingSlotUuidsToHide", [])
+    slot_uuids_to_delete = data.get("existingSlotUuidsToDelete", [])
     note = data.get("note", "")
     _validate_generated_slots_do_not_overlap(slot_payloads)
     date_from, date_to = _get_slot_date_range(slot_payloads)
@@ -326,19 +326,19 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
         instructor,
         date_from,
         date_to,
-        slot_uuids_to_hide,
+        slot_uuids_to_delete,
     )
-    slots_to_hide = _get_requested_slots_to_hide(
+    slots_to_delete = _get_requested_slots_to_delete(
         existing_slots=existing_slots,
-        slot_uuids_to_hide=slot_uuids_to_hide,
+        slot_uuids_to_delete=slot_uuids_to_delete,
     )
-    slots_to_hide_by_id = {slot.id: slot for slot in slots_to_hide}
+    slots_to_delete_by_id = {slot.id: slot for slot in slots_to_delete}
     active_existing_ranges_by_date = _build_ranges_by_date(
-        slot for slot in existing_slots if slot.id not in slots_to_hide_by_id
+        slot for slot in existing_slots if slot.id not in slots_to_delete_by_id
     )
 
     dates_to_validate = {slot_payload["date"] for slot_payload in slot_payloads} | {
-        slot.date for slot in slots_to_hide
+        slot.date for slot in slots_to_delete
     }
     lesson_ranges_by_date = {
         date_value: _get_instructor_lesson_ranges_for_date(
@@ -348,7 +348,7 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
         )
         for date_value in sorted(dates_to_validate)
     }
-    _validate_slots_to_hide_are_free(slots_to_hide, lesson_ranges_by_date)
+    _validate_slots_to_delete_are_free(slots_to_delete, lesson_ranges_by_date)
 
     slots = []
     for slot_payload in slot_payloads:
@@ -405,12 +405,12 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
             )
         )
 
-    if slots_to_hide:
+    if slots_to_delete:
         InstructorBookableLessonSlot.objects.filter(
-            pk__in=[slot.pk for slot in slots_to_hide],
-        ).update(is_active=False, updated_at=timezone.now())
+            pk__in=[slot.pk for slot in slots_to_delete],
+        ).delete()
     created_slots = InstructorBookableLessonSlot.objects.bulk_create(slots)
-    return instructor, created_slots, len(slots_to_hide)
+    return instructor, created_slots, len(slots_to_delete)
 
 
 @transaction.atomic

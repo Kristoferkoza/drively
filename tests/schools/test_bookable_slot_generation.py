@@ -198,7 +198,7 @@ def test_bookable_slot_generation_respects_availability_lessons_and_existing_slo
     ]
 
 
-def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to_hide():
+def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to_delete():
     target_date = _next_date_for_weekday(3)
     school, instructor = _create_instructor_with_availability(
         weekday=target_date.weekday(),
@@ -253,8 +253,8 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
     )
 
     assert preview["replaceExistingFreeSlots"] is True
-    assert preview["existingSlotUuidsToHide"] == [str(free_slot.uuid)]
-    assert str(occupied_slot.uuid) not in preview["existingSlotUuidsToHide"]
+    assert preview["existingSlotUuidsToDelete"] == [str(free_slot.uuid)]
+    assert str(occupied_slot.uuid) not in preview["existingSlotUuidsToDelete"]
     assert preview["days"][0]["slots"] == [
         {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
     ]
@@ -381,7 +381,7 @@ def _bookable_slot_generation_commit_url(school):
     )
 
 
-def test_bookable_slot_generation_commit_api_creates_slots_and_hides_free_slots():
+def test_bookable_slot_generation_commit_api_creates_slots_and_deletes_free_slots():
     target_date = _next_date_for_weekday(0)
     school, instructor = _create_instructor_with_availability(
         weekday=target_date.weekday(),
@@ -403,7 +403,7 @@ def test_bookable_slot_generation_commit_api_creates_slots_and_hides_free_slots(
     response = client.post(
         _bookable_slot_generation_commit_url(school),
         {
-            "existingSlotUuidsToHide": [str(existing_slot.uuid)],
+            "existingSlotUuidsToDelete": [str(existing_slot.uuid)],
             "slots": [
                 {
                     "date": target_date.isoformat(),
@@ -431,9 +431,10 @@ def test_bookable_slot_generation_commit_api_creates_slots_and_hides_free_slots(
     assert response.status_code == 201
     assert response.data["instructorUuid"] == str(instructor.user.uuid)
     assert response.data["createdCount"] == 3
-    assert response.data["hiddenCount"] == 1
-    existing_slot.refresh_from_db()
-    assert existing_slot.is_active is False
+    assert response.data["deletedCount"] == 1
+    assert not InstructorBookableLessonSlot.objects.filter(
+        pk=existing_slot.pk
+    ).exists()
     assert InstructorBookableLessonSlot.objects.filter(
         school=school,
         instructor=instructor,
@@ -441,7 +442,7 @@ def test_bookable_slot_generation_commit_api_creates_slots_and_hides_free_slots(
     ).count() == 3
 
 
-def test_bookable_slot_generation_commit_api_refuses_to_hide_occupied_slot():
+def test_bookable_slot_generation_commit_api_refuses_to_delete_occupied_slot():
     target_date = _next_date_for_weekday(1)
     school, instructor = _create_instructor_with_availability(
         weekday=target_date.weekday(),
@@ -484,7 +485,7 @@ def test_bookable_slot_generation_commit_api_refuses_to_hide_occupied_slot():
     response = client.post(
         _bookable_slot_generation_commit_url(school),
         {
-            "existingSlotUuidsToHide": [str(occupied_slot.uuid)],
+            "existingSlotUuidsToDelete": [str(occupied_slot.uuid)],
             "slots": [
                 {
                     "date": target_date.isoformat(),

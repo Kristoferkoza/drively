@@ -139,6 +139,13 @@ def test_school_calendar_range_returns_calendar_layers():
             "preferredLessonDurationMinutes": 90,
         }
     ]
+    assert response.data["legend"] == [
+        {"type": "lesson", "label": "Jazdy i propozycje terminów"},
+        {"type": "bookable_slot", "label": "Sloty dostępne do rezerwacji"},
+        {"type": "school_availability", "label": "Grafik szkoły"},
+        {"type": "instructor_availability", "label": "Grafik instruktora"},
+        {"type": "unavailable", "label": "Urlopy i niedostępność"},
+    ]
     event_types = {event["type"] for event in response.data["events"]}
     assert {
         "school_availability",
@@ -147,6 +154,20 @@ def test_school_calendar_range_returns_calendar_layers():
         "bookable_slot",
         "lesson",
     }.issubset(event_types)
+    school_availability_event = next(
+        event
+        for event in response.data["events"]
+        if event["type"] == "school_availability"
+    )
+    instructor_availability_event = next(
+        event
+        for event in response.data["events"]
+        if event["type"] == "instructor_availability"
+    )
+    assert school_availability_event["title"] == "Grafik szkoły"
+    assert school_availability_event["tone"] == "info"
+    assert instructor_availability_event["title"] == "Grafik instruktora"
+    assert instructor_availability_event["tone"] == "secondary"
     bookable_event = next(
         event for event in response.data["events"] if event["type"] == "bookable_slot"
     )
@@ -161,6 +182,30 @@ def test_school_calendar_range_returns_calendar_layers():
     assert lesson_event["status"] == "proposed"
     assert lesson_event["statusLabel"] == "Oczekuje na potwierdzenie"
     assert lesson_event["studentName"] == "Julia Nowak"
+
+
+def test_school_calendar_range_hides_inactive_bookable_slots():
+    manager, _instructor_user, school, instructor, target_date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    bookable_slot.is_active = False
+    bookable_slot.save(update_fields=["is_active", "updated_at"])
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    assert all(
+        event["type"] != "bookable_slot" for event in response.data["events"]
+    )
 
 
 def test_instructor_calendar_defaults_to_own_calendar():

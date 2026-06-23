@@ -151,18 +151,20 @@ Request shape:
 }
 ```
 
-`instructorUuid` is optional for instructors generating their own calendar. Managers and other staff with access to multiple calendars should pass the instructor explicitly. `preferredDurationMinutes` is optional; when it is omitted, the backend uses the instructor's `preferred_lesson_duration_minutes` setting, which defaults to `90`. The response is preview-only: it returns `days` with proposed slots and `existingSlotUuidsToHide`, but it does not create or hide any slot rows.
+`instructorUuid` is optional for instructors generating their own calendar. Managers and other staff with access to multiple calendars should pass the instructor explicitly. `preferredDurationMinutes` is optional; when it is omitted, the backend uses the instructor's `preferred_lesson_duration_minutes` setting, which defaults to `90`. The response is preview-only: it returns `days` with proposed slots and `existingSlotUuidsToDelete`, but it does not create or delete any slot rows.
 
 The preview algorithm intersects school availability with instructor availability, subtracts vacations and unavailable exceptions, subtracts scheduled lessons and active proposals, and then splits the remaining ranges into allowed slot lengths. It prioritizes the instructor's preferred duration, but it avoids dead time by falling back to another allowed duration when the preferred duration would leave an unusable gap. For example, a two-hour range with a `90` minute preference becomes one `120` minute slot, while a four-hour range can become `90 + 90 + 60`.
 
 When `replaceExistingFreeSlots` is false, active existing bookable slots are
 treated as blocking ranges. When it is true, free future existing slots can be
-listed in `existingSlotUuidsToHide`, but slots that overlap an already scheduled
-lesson are treated as occupied and are not marked for removal. A learner
-reservation hides the consumed bookable slot automatically, so ordinary bookings
-stop showing as active free slots in the calendar and future generator runs.
-Vehicles are intentionally ignored at slot-generation time because the vehicle is
-reserved only when a learner books a concrete lesson for a concrete category.
+listed in `existingSlotUuidsToDelete`, but slots that overlap an already
+scheduled lesson are treated as occupied and are not marked for removal. During
+commit those free slots are deleted instead of hidden, so regenerated weeks do
+not leave inactive bookable-slot noise in the calendar. A learner reservation
+still hides the consumed bookable slot automatically, but inactive bookable slots
+are excluded from the calendar read model and future generator runs. Vehicles are
+intentionally ignored at slot-generation time because the vehicle is reserved
+only when a learner books a concrete lesson for a concrete category.
 
 ### Instructor slot generation preferences
 
@@ -199,14 +201,14 @@ Response shape:
 POST /api/v1/schools/memberships/{school_uuid}/calendar/bookable-slots/generate-commit/
 ```
 
-The commit endpoint saves the edited preview result in one transaction. It accepts the instructor, a list of generated slot rows and an optional `existingSlotUuidsToHide` list returned by preview when the user chose to replace existing free slots. It revalidates every submitted slot against current school and instructor availability, scheduled lessons, active lesson proposals and active bookable slots before writing anything.
+The commit endpoint saves the edited preview result in one transaction. It accepts the instructor, a list of generated slot rows and an optional `existingSlotUuidsToDelete` list returned by preview when the user chose to replace existing free slots. It revalidates every submitted slot against current school and instructor availability, scheduled lessons, active lesson proposals and active bookable slots before writing anything.
 
 Request shape:
 
 ```json
 {
   "instructorUuid": "...",
-  "existingSlotUuidsToHide": ["..."],
+  "existingSlotUuidsToDelete": ["..."],
   "slots": [
     {
       "date": "2026-07-06",
@@ -219,7 +221,7 @@ Request shape:
 }
 ```
 
-The endpoint allows only `60`, `90` and `120` minute slots. Submitted slots cannot overlap each other. Existing slots listed in `existingSlotUuidsToHide` are hidden only when they are still active, still future and still free. If any slot has already been occupied by a lesson, the whole transaction is rejected and the occupied slot remains visible. Manual slot creation and generator commit both serialize writes on the selected instructor membership before checking active bookable slots, so overlapping slots for one instructor cannot be saved by racing requests. This keeps the future frontend editor safe even when calendar state changes between preview and commit.
+The endpoint allows only `60`, `90` and `120` minute slots. Submitted slots cannot overlap each other. Existing slots listed in `existingSlotUuidsToDelete` are deleted only when they are still active, still future and still free. If any slot has already been occupied by a lesson, the whole transaction is rejected and the occupied slot remains active. Manual slot creation and generator commit both serialize writes on the selected instructor membership before checking active bookable slots, so overlapping slots for one instructor cannot be saved by racing requests. This keeps the future frontend editor safe even when calendar state changes between preview and commit.
 
 ## Student course lesson slots and reservation
 

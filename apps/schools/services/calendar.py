@@ -179,19 +179,19 @@ def _availability_event_type(slot):
 
 def _availability_title(slot):
     if slot.instructor_id and slot.is_available:
-        return "Dostępność instruktora"
+        return "Grafik instruktora"
     if slot.instructor_id:
         return "Niedostępność instruktora"
     if slot.is_available:
-        return "Dostępność szkoły"
+        return "Grafik szkoły"
     return "Szkoła niedostępna"
 
 
 def _availability_tone(slot):
     if not slot.is_available:
         return "destructive"
-    if slot.date is not None:
-        return "success"
+    if slot.instructor_id:
+        return "secondary"
     return "info"
 
 
@@ -315,6 +315,7 @@ def build_school_calendar_range(school, membership, date_from, date_to, instruct
                 instructor_id__in=instructor_ids,
                 date__gte=date_from,
                 date__lte=date_to,
+                is_active=True,
             )
             .select_related("instructor", "instructor__user")
             .order_by("date", "starts_at", "id")
@@ -365,8 +366,12 @@ def build_school_calendar_range(school, membership, date_from, date_to, instruct
                 "label": "Sloty dostępne do rezerwacji",
             },
             {
-                "type": "availability",
-                "label": "Stała i dodatkowa dostępność",
+                "type": "school_availability",
+                "label": "Grafik szkoły",
+            },
+            {
+                "type": "instructor_availability",
+                "label": "Grafik instruktora",
             },
             {
                 "type": "unavailable",

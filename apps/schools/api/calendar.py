@@ -236,7 +236,7 @@ class SchoolCalendarBookableSlotGenerationCommitView(APIView):
             data=request.data,
         )
         serializer.is_valid(raise_exception=True)
-        instructor, slots, hidden_count = commit_generated_bookable_lesson_slots(
+        instructor, slots, deleted_count = commit_generated_bookable_lesson_slots(
             school=membership.school,
             membership=membership,
             data=serializer.validated_data,
@@ -245,7 +245,7 @@ class SchoolCalendarBookableSlotGenerationCommitView(APIView):
             {
                 "instructorUuid": instructor.user.uuid,
                 "createdCount": len(slots),
-                "hiddenCount": hidden_count,
+                "deletedCount": deleted_count,
                 "slots": slots,
             }
         )

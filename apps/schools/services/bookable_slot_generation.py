@@ -138,7 +138,7 @@ def _slot_starts_in_future(slot, now):
     return starts_at > now
 
 
-def _get_removable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, now):
+def _get_deletable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, now):
     slot_uuids = []
     for slot in existing_slots:
         if not _slot_starts_in_future(slot, now):
@@ -188,8 +188,8 @@ def generate_instructor_bookable_slot_preview(
     )
     lesson_ranges_by_date = _lesson_ranges_by_date(scheduled_lessons, date_from, date_to)
     existing_slot_ranges_by_date = _slot_ranges_by_date(existing_slots)
-    existing_slot_uuids_to_hide = (
-        _get_removable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, now)
+    existing_slot_uuids_to_delete = (
+        _get_deletable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, now)
         if replace_existing_free_slots
         else []
     )
@@ -236,6 +236,6 @@ def generate_instructor_bookable_slot_preview(
         "dateTo": date_to.isoformat(),
         "preferredDurationMinutes": preferred_duration_minutes,
         "replaceExistingFreeSlots": replace_existing_free_slots,
-        "existingSlotUuidsToHide": existing_slot_uuids_to_hide,
+        "existingSlotUuidsToDelete": existing_slot_uuids_to_delete,
         "days": days,
     }

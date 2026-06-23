@@ -122,7 +122,7 @@ class SchoolCalendarBookableSlotGenerationPreviewResponseSerializer(
     dateTo = serializers.DateField()
     preferredDurationMinutes = serializers.IntegerField()
     replaceExistingFreeSlots = serializers.BooleanField()
-    existingSlotUuidsToHide = serializers.ListField(child=serializers.UUIDField())
+    existingSlotUuidsToDelete = serializers.ListField(child=serializers.UUIDField())
     days = SchoolCalendarGeneratedBookableSlotDaySerializer(many=True)
 
 
@@ -154,7 +154,7 @@ class SchoolCalendarBookableSlotGenerationCommitRequestSerializer(
     serializers.Serializer,
 ):
     instructorUuid = serializers.UUIDField(required=False)
-    existingSlotUuidsToHide = serializers.ListField(
+    existingSlotUuidsToDelete = serializers.ListField(
         child=serializers.UUIDField(),
         required=False,
         default=list,
@@ -179,7 +179,7 @@ class SchoolCalendarBookableSlotGenerationCommitResponseSerializer(
 ):
     instructorUuid = serializers.UUIDField()
     createdCount = serializers.IntegerField()
-    hiddenCount = serializers.IntegerField()
+    deletedCount = serializers.IntegerField()
     slots = SchoolCalendarBookableSlotSerializer(many=True)
 
 

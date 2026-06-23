@@ -241,9 +241,9 @@ slotami dowolnego instruktora w szkole.
 
 `DELETE /api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/{slotUuid}/`
 
-Ukrywa slot przed kursantami przez ustawienie `is_active=false`. Slot pozostaje
-w historii kalendarza jako zdarzenie `bookable_slot` ze statusem `hidden`, co
-ułatwia późniejszy audyt zmian w grafiku.
+Ukrywa slot przed kursantami przez ustawienie `is_active=false`. Nieaktywny slot
+nie jest zwracany w read modelu kalendarza instruktora, dzięki czemu kalendarz
+nie miesza realnie wolnych terminów z usuniętymi lub zużytymi slotami.
 
 ## Wolne sloty lekcji
 
