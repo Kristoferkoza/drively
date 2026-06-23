@@ -2,6 +2,14 @@ from datetime import timedelta
 
 from rest_framework import serializers
 
+SLOT_DURATION_CHOICES = (60, 90, 120)
+
+
+def validate_slot_duration_choice(value, message):
+    if value not in SLOT_DURATION_CHOICES:
+        raise serializers.ValidationError(message)
+    return value
+
 
 class SchoolCalendarRangeQuerySerializer(serializers.Serializer):
     dateFrom = serializers.DateField()
@@ -26,6 +34,7 @@ class SchoolCalendarInstructorSerializer(serializers.Serializer):
     email = serializers.EmailField()
     categories = serializers.ListField(child=serializers.CharField())
     isCurrentUser = serializers.BooleanField()
+    preferredLessonDurationMinutes = serializers.IntegerField()
 
 
 class SchoolCalendarEventSerializer(serializers.Serializer):
@@ -83,15 +92,14 @@ class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
 ):
     instructorUuid = serializers.UUIDField(required=False)
     weekStart = serializers.DateField()
-    preferredDurationMinutes = serializers.IntegerField()
+    preferredDurationMinutes = serializers.IntegerField(required=False)
     replaceExistingFreeSlots = serializers.BooleanField(required=False, default=False)
 
     def validate_preferredDurationMinutes(self, value):
-        if value not in (60, 90, 120):
-            raise serializers.ValidationError(
-                "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut."
-            )
-        return value
+        return validate_slot_duration_choice(
+            value,
+            "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut.",
+        )
 
 
 class SchoolCalendarGeneratedBookableSlotSerializer(serializers.Serializer):
@@ -136,11 +144,10 @@ class SchoolCalendarGeneratedBookableSlotCommitItemSerializer(serializers.Serial
     durationMinutes = serializers.IntegerField()
 
     def validate_durationMinutes(self, value):
-        if value not in (60, 90, 120):
-            raise serializers.ValidationError(
-                "Wybierz długość slotu: 60, 90 albo 120 minut."
-            )
-        return value
+        return validate_slot_duration_choice(
+            value,
+            "Wybierz długość slotu: 60, 90 albo 120 minut.",
+        )
 
 
 class SchoolCalendarBookableSlotGenerationCommitRequestSerializer(
@@ -174,6 +181,22 @@ class SchoolCalendarBookableSlotGenerationCommitResponseSerializer(
     createdCount = serializers.IntegerField()
     hiddenCount = serializers.IntegerField()
     slots = SchoolCalendarBookableSlotSerializer(many=True)
+
+
+class SchoolCalendarInstructorPreferencesRequestSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField(required=False)
+    preferredLessonDurationMinutes = serializers.IntegerField()
+
+    def validate_preferredLessonDurationMinutes(self, value):
+        return validate_slot_duration_choice(
+            value,
+            "Wybierz preferowaną długość zajęć: 60, 90 albo 120 minut.",
+        )
+
+
+class SchoolCalendarInstructorPreferencesResponseSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField()
+    preferredLessonDurationMinutes = serializers.IntegerField()
 
 
 class SchoolCalendarBookableSlotCreateResponseSerializer(serializers.Serializer):

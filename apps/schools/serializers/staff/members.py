@@ -22,6 +22,9 @@ class SchoolStaffMemberSerializer(
     status = serializers.SerializerMethodField()
     joinDate = serializers.SerializerMethodField()
     schoolUuid = serializers.UUIDField(source="school.uuid")
+    preferredLessonDurationMinutes = serializers.IntegerField(
+        source="preferred_lesson_duration_minutes",
+    )
 
     class Meta:
         model = SchoolStaffMembership
@@ -31,6 +34,7 @@ class SchoolStaffMemberSerializer(
             "lastName",
             "email",
             "position",
+            "preferredLessonDurationMinutes",
             "status",
             "joinDate",
             "permissions",

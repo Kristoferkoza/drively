@@ -29,6 +29,11 @@ class SchoolInstructor(models.Model):
 
 
 class SchoolStaffMembership(models.Model):
+    class PreferredLessonDuration(models.IntegerChoices):
+        SIXTY = 60, "60 minut"
+        NINETY = 90, "90 minut"
+        ONE_TWENTY = 120, "120 minut"
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="school_staff_memberships",
@@ -43,6 +48,10 @@ class SchoolStaffMembership(models.Model):
     categories = models.JSONField(default=list, blank=True)
     permissions = models.JSONField(default=dict, blank=True)
     active_students_count = models.PositiveIntegerField(default=0)
+    preferred_lesson_duration_minutes = models.PositiveSmallIntegerField(
+        choices=PreferredLessonDuration.choices,
+        default=PreferredLessonDuration.NINETY,
+    )
     next_lesson_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
 

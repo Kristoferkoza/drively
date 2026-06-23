@@ -577,3 +577,174 @@ def test_bookable_slot_generation_commit_api_rejects_other_instructor():
     )
 
     assert response.status_code == 403
+
+
+def _bookable_slot_instructor_preferences_url(school):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}"
+        "/calendar/instructor-preferences/"
+    )
+
+
+def _calendar_range_url(school):
+    return f"/api/v1/schools/memberships/{school.uuid}/calendar/range/"
+
+
+def test_calendar_range_exposes_instructor_preferred_lesson_duration():
+    target_date = _next_date_for_weekday(0)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+    )
+    instructor.preferred_lesson_duration_minutes = 120
+    instructor.save(update_fields=["preferred_lesson_duration_minutes"])
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.get(
+        _calendar_range_url(school),
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructors"] == [
+        {
+            "uuid": str(instructor.user.uuid),
+            "name": "Adam Instruktor",
+            "email": instructor.user.email,
+            "categories": ["B"],
+            "isCurrentUser": True,
+            "preferredLessonDurationMinutes": 120,
+        }
+    ]
+
+
+def test_bookable_slot_generation_preview_api_uses_instructor_preferred_duration_by_default():
+    target_date = _next_date_for_weekday(1)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    instructor.preferred_lesson_duration_minutes = 120
+    instructor.save(update_fields=["preferred_lesson_duration_minutes"])
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.post(
+        _bookable_slot_generation_url(school),
+        {
+            "weekStart": target_date.isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["preferredDurationMinutes"] == 120
+    assert response.data["days"][0]["slots"] == [
+        {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
+        {"startTime": "10:00", "endTime": "12:00", "durationMinutes": 120},
+    ]
+
+
+def test_instructor_can_update_own_bookable_slot_generation_preferences():
+    target_date = _next_date_for_weekday(2)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.patch(
+        _bookable_slot_instructor_preferences_url(school),
+        {"preferredLessonDurationMinutes": 60},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data == {
+        "instructorUuid": str(instructor.user.uuid),
+        "preferredLessonDurationMinutes": 60,
+    }
+    instructor.refresh_from_db()
+    assert instructor.preferred_lesson_duration_minutes == 60
+
+
+def test_manager_can_update_instructor_bookable_slot_generation_preferences():
+    target_date = _next_date_for_weekday(3)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+    )
+    manager = create_user("slot-generator-preferences-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.patch(
+        _bookable_slot_instructor_preferences_url(school),
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "preferredLessonDurationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    instructor.refresh_from_db()
+    assert instructor.preferred_lesson_duration_minutes == 60
+
+
+def test_instructor_cannot_update_other_instructor_generation_preferences():
+    target_date = _next_date_for_weekday(4)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+    )
+    other_user = create_user("slot-generator-preferences-other@example.com")
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.patch(
+        _bookable_slot_instructor_preferences_url(school),
+        {
+            "instructorUuid": str(other_instructor.user.uuid),
+            "preferredLessonDurationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 403
+    other_instructor.refresh_from_db()
+    assert other_instructor.preferred_lesson_duration_minutes == 90
+
+
+def test_generation_preferences_reject_unsupported_duration():
+    target_date = _next_date_for_weekday(5)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+
+    response = client.patch(
+        _bookable_slot_instructor_preferences_url(school),
+        {"preferredLessonDurationMinutes": 45},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    instructor.refresh_from_db()
+    assert instructor.preferred_lesson_duration_minutes == 90

@@ -138,7 +138,7 @@ Range math is centralized in `apps/schools/services/time_ranges.py`. Lesson-slot
 POST /api/v1/schools/memberships/{school_uuid}/calendar/bookable-slots/generate-preview/
 ```
 
-The backend slot generator is exposed as a preview endpoint and is implemented in `apps/schools/services/bookable_slot_generation.py`. The preview request does not save database rows. It accepts one instructor, a week start date, a preferred lesson duration and a `replaceExistingFreeSlots` flag, then returns proposed `60`, `90` and `120` minute bookable slots grouped by day.
+The backend slot generator is exposed as a preview endpoint and is implemented in `apps/schools/services/bookable_slot_generation.py`. The preview request does not save database rows. It accepts one instructor, a week start date, an optional preferred lesson duration and a `replaceExistingFreeSlots` flag, then returns proposed `60`, `90` and `120` minute bookable slots grouped by day.
 
 Request shape:
 
@@ -151,11 +151,40 @@ Request shape:
 }
 ```
 
-`instructorUuid` is optional for instructors generating their own calendar. Managers and other staff with access to multiple calendars should pass the instructor explicitly. The response is preview-only: it returns `days` with proposed slots and `existingSlotUuidsToHide`, but it does not create or hide any slot rows.
+`instructorUuid` is optional for instructors generating their own calendar. Managers and other staff with access to multiple calendars should pass the instructor explicitly. `preferredDurationMinutes` is optional; when it is omitted, the backend uses the instructor's `preferred_lesson_duration_minutes` setting, which defaults to `90`. The response is preview-only: it returns `days` with proposed slots and `existingSlotUuidsToHide`, but it does not create or hide any slot rows.
 
 The preview algorithm intersects school availability with instructor availability, subtracts vacations and unavailable exceptions, subtracts scheduled lessons and active proposals, and then splits the remaining ranges into allowed slot lengths. It prioritizes the instructor's preferred duration, but it avoids dead time by falling back to another allowed duration when the preferred duration would leave an unusable gap. For example, a two-hour range with a `90` minute preference becomes one `120` minute slot, while a four-hour range can become `90 + 90 + 60`.
 
 When `replaceExistingFreeSlots` is false, active existing bookable slots are treated as blocking ranges. When it is true, free future existing slots can be listed in `existingSlotUuidsToHide`, but slots that overlap an already scheduled lesson are treated as occupied and are not marked for removal. Vehicles are intentionally ignored at slot-generation time because the vehicle is reserved only when a learner books a concrete lesson for a concrete category.
+
+### Instructor slot generation preferences
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/calendar/instructor-preferences/
+PATCH /api/v1/schools/memberships/{school_uuid}/calendar/instructor-preferences/
+```
+
+Each teaching staff membership stores `preferred_lesson_duration_minutes`, limited to `60`, `90` or `120` minutes and defaulting to `90`. The calendar range response exposes it for every returned instructor as `preferredLessonDurationMinutes`, so the frontend can initialize the generator with the instructor's own preference.
+
+An instructor can read and update their own preference without sending `instructorUuid`. Staff with availability or staff-management permissions can read and update another instructor by passing `instructorUuid`.
+
+PATCH request shape:
+
+```json
+{
+  "instructorUuid": "...",
+  "preferredLessonDurationMinutes": 90
+}
+```
+
+Response shape:
+
+```json
+{
+  "instructorUuid": "...",
+  "preferredLessonDurationMinutes": 90
+}
+```
 
 ### Bookable slot generation commit
 

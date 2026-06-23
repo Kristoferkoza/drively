@@ -14,7 +14,14 @@ class SchoolInstructorAdmin(admin.ModelAdmin):
 
 @admin.register(SchoolStaffMembership)
 class SchoolStaffMembershipAdmin(admin.ModelAdmin):
-    list_display = ("user", "school", "position", "is_active", "active_students_count")
+    list_display = (
+        "user",
+        "school",
+        "position",
+        "preferred_lesson_duration_minutes",
+        "is_active",
+        "active_students_count",
+    )
     search_fields = ("user__email", "school__name", "position")
     list_filter = ("is_active", "school__city")
     readonly_fields = ("created_at", "updated_at")

@@ -248,6 +248,7 @@ def _build_instructor_payload(instructor, current_membership):
         "email": instructor.user.email,
         "categories": instructor.categories,
         "isCurrentUser": instructor.id == current_membership.id,
+        "preferredLessonDurationMinutes": instructor.preferred_lesson_duration_minutes,
     }
 
 

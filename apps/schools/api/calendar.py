@@ -15,6 +15,8 @@ from ..serializers.calendar import (
     SchoolCalendarBookableSlotGenerationPreviewRequestSerializer,
     SchoolCalendarBookableSlotGenerationPreviewResponseSerializer,
     SchoolCalendarBookableSlotSerializer,
+    SchoolCalendarInstructorPreferencesRequestSerializer,
+    SchoolCalendarInstructorPreferencesResponseSerializer,
     SchoolCalendarRangeQuerySerializer,
     SchoolCalendarRangeResponseSerializer,
 )
@@ -37,6 +39,11 @@ CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS = (
     "canManageAvailability",
     "canManageLessons",
     "canViewStaff",
+    "canManageStaff",
+)
+
+CALENDAR_INSTRUCTOR_PREFERENCES_MANAGE_PERMISSION_KEYS = (
+    "canManageAvailability",
     "canManageStaff",
 )
 
@@ -68,6 +75,53 @@ def resolve_calendar_teaching_instructor(
 
     raise ValidationError(
         {"instructorUuid": "Wybierz instruktora do wygenerowania slotów."}
+    )
+
+
+def _build_instructor_preferences_payload(instructor):
+    return {
+        "instructorUuid": instructor.user.uuid,
+        "preferredLessonDurationMinutes": (
+            instructor.preferred_lesson_duration_minutes
+        ),
+    }
+
+
+def resolve_calendar_instructor_preferences_target(
+    membership,
+    instructor_uuid=None,
+    *,
+    for_update=False,
+):
+    if instructor_uuid:
+        instructor = get_object_or_404(
+            SchoolStaffMembership.objects.select_related("user"),
+            school=membership.school,
+            user__uuid=instructor_uuid,
+            is_active=True,
+        )
+        if not instructor.permissions.get("canTeachLessons"):
+            raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
+        if instructor.id == membership.id:
+            return instructor
+
+        allowed_permission_keys = (
+            CALENDAR_INSTRUCTOR_PREFERENCES_MANAGE_PERMISSION_KEYS
+            if for_update
+            else CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS
+        )
+        if not has_any_school_permission(membership, allowed_permission_keys):
+            action = "zmieniać" if for_update else "przeglądać"
+            raise PermissionDenied(
+                f"Możesz {action} tylko własne preferencje generatora slotów."
+            )
+        return instructor
+
+    if membership.permissions.get("canTeachLessons"):
+        return membership
+
+    raise ValidationError(
+        {"instructorUuid": "Wybierz instruktora do ustawienia preferencji."}
     )
 
 
@@ -159,7 +213,10 @@ class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
             school=membership.school,
             instructor=instructor,
             week_start=data["weekStart"],
-            preferred_duration_minutes=data["preferredDurationMinutes"],
+            preferred_duration_minutes=data.get(
+                "preferredDurationMinutes",
+                instructor.preferred_lesson_duration_minutes,
+            ),
             replace_existing_free_slots=data["replaceExistingFreeSlots"],
         )
         response_serializer = (
@@ -193,6 +250,47 @@ class SchoolCalendarBookableSlotGenerationCommitView(APIView):
             }
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolCalendarInstructorPreferencesView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_calendar_membership(request.user, school_uuid)
+        instructor = resolve_calendar_instructor_preferences_target(
+            membership,
+            request.query_params.get("instructorUuid"),
+        )
+        response_serializer = SchoolCalendarInstructorPreferencesResponseSerializer(
+            _build_instructor_preferences_payload(instructor),
+        )
+        return Response(response_serializer.data)
+
+    def patch(self, request, school_uuid):
+        membership = get_school_calendar_membership(request.user, school_uuid)
+        serializer = SchoolCalendarInstructorPreferencesRequestSerializer(
+            data=request.data,
+        )
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        instructor = resolve_calendar_instructor_preferences_target(
+            membership,
+            data.get("instructorUuid"),
+            for_update=True,
+        )
+        instructor.preferred_lesson_duration_minutes = data[
+            "preferredLessonDurationMinutes"
+        ]
+        instructor.save(
+            update_fields=[
+                "preferred_lesson_duration_minutes",
+                "updated_at",
+            ],
+        )
+        response_serializer = SchoolCalendarInstructorPreferencesResponseSerializer(
+            _build_instructor_preferences_payload(instructor),
+        )
+        return Response(response_serializer.data)
 
 
 class SchoolCalendarBookableSlotDetailView(APIView):

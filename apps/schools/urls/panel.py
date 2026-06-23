@@ -11,6 +11,7 @@ from ..api.calendar import (
     SchoolCalendarBookableSlotGenerationCommitView,
     SchoolCalendarBookableSlotGenerationPreviewView,
     SchoolCalendarBookableSlotListCreateView,
+    SchoolCalendarInstructorPreferencesView,
     SchoolCalendarRangeView,
 )
 from ..api.dashboard import (
@@ -85,6 +86,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/calendar/bookable-slots/",
         SchoolCalendarBookableSlotListCreateView.as_view(),
         name="school-calendar-bookable-slot-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/instructor-preferences/",
+        SchoolCalendarInstructorPreferencesView.as_view(),
+        name="school-calendar-instructor-preferences",
     ),
     path(
         "memberships/<uuid:school_uuid>/calendar/bookable-slots/generate-preview/",
