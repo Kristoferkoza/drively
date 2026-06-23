@@ -32,6 +32,8 @@ const schoolEventTypes = new Set<SchoolCalendarEvent['type']>([
     'school_unavailable',
 ]);
 
+const schoolLegendTypes = new Set(['school_availability', 'unavailable']);
+
 export default async function SchoolCalendarPage({
     params,
     searchParams,
@@ -63,7 +65,7 @@ export default async function SchoolCalendarPage({
         calendar.events.filter((event) => schoolEventTypes.has(event.type)),
     );
     const schoolLegend = calendar.legend.filter((item) =>
-        ['availability', 'unavailable'].includes(item.type),
+        schoolLegendTypes.has(item.type),
     );
 
     return (

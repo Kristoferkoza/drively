@@ -44,7 +44,7 @@ interface GenerateBookableSlotsPreviewInput {
 interface GeneratedBookableSlotCommitInput {
     schoolUuid: string;
     instructorUuid?: string;
-    existingSlotUuidsToHide: string[];
+    existingSlotUuidsToDelete: string[];
     slots: {
         date: string;
         startTime: string;
@@ -63,7 +63,7 @@ export interface BookableSlotGenerationCommitState extends FormState {
 }
 
 const generatedBookableSlotCommitPayloadSchema = z.object({
-    existingSlotUuidsToHide: z.array(z.uuid()).default([]),
+    existingSlotUuidsToDelete: z.array(z.uuid()).default([]),
     slots: z
         .array(
             z.object({
@@ -268,7 +268,8 @@ const parseGeneratedBookableSlotsCommitInput = (
         data: {
             schoolUuid,
             instructorUuid: getOptionalString(formData, 'instructorUuid'),
-            existingSlotUuidsToHide: parsedPayload.data.existingSlotUuidsToHide,
+            existingSlotUuidsToDelete:
+                parsedPayload.data.existingSlotUuidsToDelete,
             slots: parsedPayload.data.slots,
             note: getRequiredString(formData, 'note'),
         },
@@ -412,14 +413,14 @@ const commitGeneratedBookableSlotsMutation = createMutationAction<
             parsed.createdCount === 1
                 ? 'Dodano 1 slot'
                 : `Dodano ${parsed.createdCount} slotów`;
-        const hiddenLabel = parsed.hiddenCount
-            ? ` Ukryto ${parsed.hiddenCount} wolnych slotów.`
+        const deletedLabel = parsed.deletedCount
+            ? ` Usunięto ${parsed.deletedCount} wolnych slotów.`
             : '';
 
         return {
             success: true,
             result: parsed,
-            message: `${createdLabel}.${hiddenLabel}`,
+            message: `${createdLabel}.${deletedLabel}`,
         };
     },
     errorMessage: GENERATE_COMMIT_ERROR_MESSAGE,

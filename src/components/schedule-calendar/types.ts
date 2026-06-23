@@ -23,7 +23,10 @@ export type ScheduleCalendarEventTone =
  * availability-style ranges that still open details, but should not compete
  * visually with concrete lessons, slots or unavailable blocks.
  */
-export type ScheduleCalendarEventVisualRole = 'event' | 'background';
+export type ScheduleCalendarEventVisualRole =
+    | 'event'
+    | 'background'
+    | 'background-overlay';
 
 /**
  * Serializable event summary passed to interactive calendar overlays.
@@ -84,9 +87,10 @@ export interface ScheduleCalendarEvent {
      */
     isBlocking?: boolean;
     /**
-     * Controls whether the event is rendered as a foreground card or a quiet
-     * timeline background. Domain pages map their own event types to this
-     * generic visual role before passing events into the shared calendar.
+     * Controls whether the event is rendered as a foreground card, a quiet
+     * timeline background or a narrower background overlay. Domain pages map
+     * their own event types to this generic visual role before passing events
+     * into the shared calendar.
      */
     visualRole?: ScheduleCalendarEventVisualRole;
 }

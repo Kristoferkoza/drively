@@ -62,10 +62,10 @@ const addDraftIds = (slots: BookableSlotDraft[]) =>
 
 const buildCommitPayload = (
     drafts: readonly BookableSlotDraft[],
-    existingSlotUuidsToHide: readonly string[],
+    existingSlotUuidsToDelete: readonly string[],
 ) =>
     JSON.stringify({
-        existingSlotUuidsToHide,
+        existingSlotUuidsToDelete,
         slots: drafts.map((slot) => ({
             date: slot.date,
             startTime: slot.startTime,
@@ -150,11 +150,11 @@ export const BookableSlotGenerationDialog = ({
         () => validateBookableSlotDrafts(draftSlots),
         [draftSlots],
     );
-    const existingSlotUuidsToHide =
-        visiblePreview?.existingSlotUuidsToHide ?? [];
+    const existingSlotUuidsToDelete =
+        visiblePreview?.existingSlotUuidsToDelete ?? [];
     const commitPayload = buildCommitPayload(
         draftSlots,
-        existingSlotUuidsToHide,
+        existingSlotUuidsToDelete,
     );
 
     const clearPreviewDraft = () => {
@@ -320,9 +320,10 @@ export const BookableSlotGenerationDialog = ({
                                         tygodniu
                                     </span>
                                     <span className="text-muted-foreground">
-                                        Zajęte sloty nie zostaną ruszone.
-                                        Backend ponownie sprawdzi to przy
-                                        zapisie.
+                                        Wolne sloty zostaną usunięte przy
+                                        zapisie, żeby nie zostawiać szumu w
+                                        kalendarzu. Zajęte sloty nie zostaną
+                                        ruszone.
                                     </span>
                                 </Label>
                             </div>
@@ -401,8 +402,8 @@ export const BookableSlotGenerationDialog = ({
                                         <div className="grid gap-2 md:justify-items-end">
                                             <p className="text-muted-foreground text-sm md:text-right">
                                                 {draftSlots.length} propozycji
-                                                {existingSlotUuidsToHide.length
-                                                    ? ` · ${existingSlotUuidsToHide.length} wolnych slotów do ukrycia`
+                                                {existingSlotUuidsToDelete.length
+                                                    ? ` · ${existingSlotUuidsToDelete.length} wolnych slotów do usunięcia`
                                                     : ''}
                                             </p>
                                             <Button

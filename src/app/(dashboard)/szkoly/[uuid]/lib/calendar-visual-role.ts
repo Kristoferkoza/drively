@@ -4,8 +4,11 @@ import type { SchoolCalendarEvent } from './calendar-schemas';
 
 const backgroundCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
     'school_availability',
-    'instructor_availability',
 ]);
+
+const backgroundOverlayCalendarEventTypes = new Set<
+    SchoolCalendarEvent['type']
+>(['instructor_availability']);
 
 /**
  * Maps school-domain calendar event types to generic schedule-calendar layers.
@@ -17,7 +20,11 @@ const backgroundCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
 export const getSchoolScheduleCalendarVisualRole = (
     event: Pick<SchoolCalendarEvent, 'type'>,
 ): ScheduleCalendarEventVisualRole =>
-    backgroundCalendarEventTypes.has(event.type) ? 'background' : 'event';
+    backgroundCalendarEventTypes.has(event.type)
+        ? 'background'
+        : backgroundOverlayCalendarEventTypes.has(event.type)
+          ? 'background-overlay'
+          : 'event';
 
 /** Adds visual roles expected by the global schedule calendar. */
 export const withSchoolScheduleCalendarVisualRoles = <

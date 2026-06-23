@@ -33,14 +33,14 @@ export const rawBookableSlotGenerationPreviewSchema = z.object({
     dateTo: z.iso.date(),
     preferredDurationMinutes: generatedBookableSlotDurationSchema,
     replaceExistingFreeSlots: z.boolean(),
-    existingSlotUuidsToHide: z.array(z.uuid()),
+    existingSlotUuidsToDelete: z.array(z.uuid()),
     days: z.array(rawGeneratedBookableSlotDaySchema),
 });
 
 export const rawGeneratedBookableSlotCommitResponseSchema = z.object({
     instructorUuid: z.uuid(),
     createdCount: z.number().int().nonnegative(),
-    hiddenCount: z.number().int().nonnegative(),
+    deletedCount: z.number().int().nonnegative(),
 });
 
 export type GeneratedBookableSlotDuration = z.infer<

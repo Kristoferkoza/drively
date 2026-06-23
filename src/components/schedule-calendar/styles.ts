@@ -41,8 +41,10 @@ export const getScheduleCalendarLegendDotClassName = (type: string): string => {
             return 'bg-blue-600';
         case 'bookable_slot':
             return 'bg-green-600';
-        case 'availability':
+        case 'school_availability':
             return 'bg-blue-100 ring-1 ring-blue-600/30';
+        case 'instructor_availability':
+            return 'bg-purple-100 ring-1 ring-purple-700/30';
         case 'unavailable':
             return 'bg-red-100 ring-1 ring-red-600/30';
         default:

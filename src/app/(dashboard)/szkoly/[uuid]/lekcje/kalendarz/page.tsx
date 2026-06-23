@@ -41,6 +41,14 @@ const lessonCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
     'instructor_unavailable',
 ]);
 
+const lessonCalendarLegendTypes = new Set([
+    'lesson',
+    'bookable_slot',
+    'school_availability',
+    'instructor_availability',
+    'unavailable',
+]);
+
 const getDefaultInstructorUuid = (
     calendarInstructors: readonly { uuid: string; isCurrentUser: boolean }[],
     selectedInstructorUuid?: string,
@@ -108,9 +116,7 @@ export default async function LessonCalendarPage({
         getInstructorCalendarEvents(calendar.events, selectedInstructorUuid),
     );
     const legend = calendar.legend.filter((item) =>
-        ['lesson', 'bookable_slot', 'availability', 'unavailable'].includes(
-            item.type,
-        ),
+        lessonCalendarLegendTypes.has(item.type),
     );
     const { renderEventActions, renderEmptySlotAction } =
         createBookableSlotCalendarRenderers({

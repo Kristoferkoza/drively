@@ -17,7 +17,7 @@ describe('bookable slot generation helpers', () => {
             dateTo: '2026-07-12',
             preferredDurationMinutes: 90,
             replaceExistingFreeSlots: false,
-            existingSlotUuidsToHide: [],
+            existingSlotUuidsToDelete: [],
             days: [
                 {
                     date: '2026-07-06',

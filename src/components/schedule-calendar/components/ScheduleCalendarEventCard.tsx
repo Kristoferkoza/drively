@@ -50,7 +50,10 @@ export const ScheduleCalendarEventCard = <
                   height: `${getScheduleCalendarEventHeight(event)}%`,
               }
             : undefined;
-    const isBackground = event.visualRole === 'background';
+    const isBackground =
+        event.visualRole === 'background' ||
+        event.visualRole === 'background-overlay';
+    const isBackgroundOverlay = event.visualRole === 'background-overlay';
 
     return (
         <ScheduleCalendarEventDisclosure
@@ -62,8 +65,12 @@ export const ScheduleCalendarEventCard = <
                 getScheduleCalendarEventClassName(event),
                 mode === 'absolute'
                     ? cn(
-                          'absolute right-1 left-1 min-h-10 hover:shadow-md',
-                          isBackground ? 'z-10' : 'z-20',
+                          'absolute min-h-10 hover:shadow-md',
+                          isBackgroundOverlay
+                              ? 'right-3 left-3 z-[15] border-dashed'
+                              : 'right-1 left-1',
+                          isBackground && !isBackgroundOverlay ? 'z-10' : '',
+                          !isBackground ? 'z-20' : '',
                       )
                     : 'block min-h-0 w-full hover:shadow-md',
             )}
