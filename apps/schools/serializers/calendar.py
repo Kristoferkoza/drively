@@ -2,6 +2,8 @@ from datetime import timedelta
 
 from rest_framework import serializers
 
+from ..services.bookable_slot_generation import SLOT_GENERATION_BLOCK_SOURCE_CHOICES
+
 SLOT_DURATION_CHOICES = (60, 90, 120)
 SLOT_GENERATION_MAX_RANGE_DAYS = 31
 
@@ -132,7 +134,8 @@ class SchoolCalendarBookableSlotGenerationRangeSerializer(serializers.Serializer
 class SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
     SchoolCalendarBookableSlotGenerationRangeSerializer,
 ):
-    source = serializers.CharField()
+    source = serializers.ChoiceField(choices=SLOT_GENERATION_BLOCK_SOURCE_CHOICES)
+    sourceLabel = serializers.CharField()
     label = serializers.CharField()
 
 

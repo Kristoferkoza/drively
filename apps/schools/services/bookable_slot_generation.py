@@ -31,6 +31,15 @@ SLOT_GENERATION_WARNING_FULLY_BLOCKED = "fully_blocked"
 SLOT_GENERATION_WARNING_PAST_DAY = "past_day"
 SLOT_GENERATION_WARNING_TOO_SHORT_REMAINING_RANGE = "too_short_remaining_range"
 
+SLOT_GENERATION_BLOCK_SOURCE_INSTRUCTOR_UNAVAILABILITY = "instructor_unavailability"
+SLOT_GENERATION_BLOCK_SOURCE_SCHEDULED_LESSON = "scheduled_lesson"
+SLOT_GENERATION_BLOCK_SOURCE_EXISTING_BOOKABLE_SLOT = "existing_bookable_slot"
+SLOT_GENERATION_BLOCK_SOURCE_CHOICES = (
+    SLOT_GENERATION_BLOCK_SOURCE_INSTRUCTOR_UNAVAILABILITY,
+    SLOT_GENERATION_BLOCK_SOURCE_SCHEDULED_LESSON,
+    SLOT_GENERATION_BLOCK_SOURCE_EXISTING_BOOKABLE_SLOT,
+)
+
 
 def _build_warning(code, message):
     return {"code": code, "message": message}
@@ -146,10 +155,18 @@ def _build_generated_slot_payload(start_minutes, end_minutes):
     return _build_range_payload(start_minutes, end_minutes)
 
 
-def _build_blocked_range_payload(start_minutes, end_minutes, *, source, label):
+def _build_blocked_range_payload(
+    start_minutes,
+    end_minutes,
+    *,
+    source,
+    source_label,
+    label,
+):
     return {
         **_build_range_payload(start_minutes, end_minutes),
         "source": source,
+        "sourceLabel": source_label,
         "label": label,
     }
 
@@ -187,7 +204,8 @@ def _build_preview_diagnostics(
         _build_blocked_range_payload(
             start,
             end,
-            source="unavailable",
+            source=SLOT_GENERATION_BLOCK_SOURCE_INSTRUCTOR_UNAVAILABILITY,
+            source_label="Niedostępność",
             label="Niedostępność instruktora",
         )
         for start, end in unavailable_ranges
@@ -196,7 +214,8 @@ def _build_preview_diagnostics(
         _build_blocked_range_payload(
             start,
             end,
-            source="lesson",
+            source=SLOT_GENERATION_BLOCK_SOURCE_SCHEDULED_LESSON,
+            source_label="Lekcja",
             label="Zaplanowana lekcja",
         )
         for start, end in lesson_ranges
@@ -207,7 +226,8 @@ def _build_preview_diagnostics(
             _build_blocked_range_payload(
                 start,
                 end,
-                source="existing_slot",
+                source=SLOT_GENERATION_BLOCK_SOURCE_EXISTING_BOOKABLE_SLOT,
+                source_label="Istniejący slot",
                 label="Istniejący wolny slot",
             )
             for start, end in existing_slot_ranges
