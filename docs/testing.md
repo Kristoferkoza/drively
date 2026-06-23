@@ -8,7 +8,7 @@ Run the suite with:
 pnpm test
 ```
 
-The `test` script uses Node's built-in `node:test` runner. Because the application source is written in TypeScript and uses the `@/` import alias, the script first compiles `tests/**/*.test.ts` and the imported source subset with `tsc -p tsconfig.test.json` into `.tmp/unit-tests`, rewrites compiled `@/` imports to relative paths inside that temporary directory, and then executes the compiled `*.test.js` files with `node --test`.
+The `test` script uses Node's built-in `node:test` runner. Because the application source is written in TypeScript and uses the `@/` import alias, the script first runs the local TypeScript compiler through the active Node process, compiles `tests/**/*.test.ts` and the imported source subset with `tsconfig.test.json` into `.tmp/unit-tests`, rewrites compiled `@/` imports to relative paths inside that temporary directory, and then executes the compiled `*.test.js` files with `node --test`. The alias rewrite supports both direct files such as `@/lib/api-errors` and directory index modules such as `@/lib/time`. Running TypeScript through Node keeps the script portable on Windows, macOS and Linux without spawning platform-specific `tsc.cmd` wrappers.
 
 The temporary `.tmp/` directory is ignored by Git and can be removed safely.
 

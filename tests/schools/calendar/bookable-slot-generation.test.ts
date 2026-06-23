@@ -754,6 +754,13 @@ describe('bookable slot generation helpers', () => {
                 endTime: '09:00',
                 durationMinutes: '60',
             },
+            {
+                id: 'two',
+                date: '2026-06-23',
+                startTime: '10:00',
+                endTime: '09:00',
+                durationMinutes: '60',
+            },
         ]);
 
         assert.equal(result.isValid, false);
@@ -763,9 +770,9 @@ describe('bookable slot generation helpers', () => {
                 message: 'Slot 2026-13-99, 10:00-09:00 ma niepoprawną datę.',
             },
             {
-                slotId: 'one',
+                slotId: 'two',
                 message:
-                    'Slot 2026-13-99, 10:00-09:00 musi kończyć się po godzinie rozpoczęcia.',
+                    'Slot 2026-06-23, 10:00-09:00 musi kończyć się po godzinie rozpoczęcia.',
             },
         ]);
     });

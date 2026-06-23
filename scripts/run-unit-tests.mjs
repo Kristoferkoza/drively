@@ -30,8 +30,24 @@ const walkFiles = (directory) => {
     });
 };
 
+const getCompiledAliasTarget = (aliasTarget) => {
+    const fileTarget = path.join(compiledSrcDir, `${aliasTarget}.js`);
+
+    if (statSync(fileTarget, { throwIfNoEntry: false })?.isFile()) {
+        return fileTarget;
+    }
+
+    const indexTarget = path.join(compiledSrcDir, aliasTarget, 'index.js');
+
+    if (statSync(indexTarget, { throwIfNoEntry: false })?.isFile()) {
+        return indexTarget;
+    }
+
+    return fileTarget;
+};
+
 const resolveAliasImport = (fromFile, aliasTarget) => {
-    const absoluteTarget = path.join(compiledSrcDir, `${aliasTarget}.js`);
+    const absoluteTarget = getCompiledAliasTarget(aliasTarget);
     let relativeTarget = toPosixPath(
         path.relative(path.dirname(fromFile), absoluteTarget),
     );
@@ -68,9 +84,9 @@ const findTestFiles = () =>
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
-const tscCommand = process.platform === 'win32' ? 'tsc.cmd' : 'tsc';
+const tscBinPath = path.join(rootDir, 'node_modules', 'typescript', 'bin', 'tsc');
 
-execFileSync(tscCommand, ['-p', 'tsconfig.test.json'], {
+execFileSync(process.execPath, [tscBinPath, '-p', 'tsconfig.test.json'], {
     cwd: rootDir,
     stdio: 'inherit',
 });
