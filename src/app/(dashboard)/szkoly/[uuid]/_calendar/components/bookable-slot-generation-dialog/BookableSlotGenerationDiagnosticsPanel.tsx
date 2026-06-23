@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import {
+    getBookableSlotGenerationBlockedRangeGroups,
     getGeneratedBookableSlotPreviewDayBadges,
     getGeneratedBookableSlotPreviewSummary,
     isGeneratedBookableSlotPreviewDayMatchingAttentionFilter,
@@ -76,6 +77,29 @@ const formatExistingBookableSlotBlockCount = (count: number) =>
         few: 'blokady istniejącymi slotami',
         many: 'blokad istniejącymi slotami',
     });
+
+const formatBlockedRangeGroupCount = (
+    source: BookableSlotGenerationBlockedRange['source'],
+    count: number,
+) => {
+    if (source === 'scheduled_lesson') {
+        return formatScheduledLessonBlockCount(count);
+    }
+
+    if (source === 'instructor_unavailability') {
+        return formatInstructorUnavailabilityBlockCount(count);
+    }
+
+    return formatExistingBookableSlotBlockCount(count);
+};
+
+const getBlockedRangeGroupTitle = (
+    source: BookableSlotGenerationBlockedRange['source'],
+) => {
+    if (source === 'scheduled_lesson') return 'Lekcje';
+    if (source === 'instructor_unavailability') return 'Niedostępności';
+    return 'Istniejące sloty';
+};
 
 const formatAttentionDayCount = (count: number) =>
     formatCountPl(count, {
@@ -252,26 +276,51 @@ const BlockedRangeList = ({
         );
     }
 
+    const groups = getBookableSlotGenerationBlockedRangeGroups(ranges);
+
     return (
-        <ul className="grid gap-2 text-sm">
-            {ranges.map((range) => (
-                <li
-                    key={`${range.source}-${range.startTime}-${range.endTime}`}
-                    className="rounded-xl border bg-muted/30 px-3 py-2"
+        <div className="grid gap-3 text-sm">
+            {groups.map((group) => (
+                <section
+                    key={group.source}
+                    className="rounded-2xl border bg-muted/20 px-3 py-3"
                 >
-                    <span className="font-bold">{range.sourceLabel}</span>
-                    {range.label !== range.sourceLabel && (
-                        <span className="text-muted-foreground">
-                            {' '}
-                            · {range.label}
-                        </span>
-                    )}{' '}
-                    <span className="text-muted-foreground">
-                        {formatRange(range)}
-                    </span>
-                </li>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-bold">
+                            {getBlockedRangeGroupTitle(group.source)}
+                        </p>
+                        <BookableSlotGenerationDayAccordionPill tone="default">
+                            {formatBlockedRangeGroupCount(
+                                group.source,
+                                group.ranges.length,
+                            )}
+                        </BookableSlotGenerationDayAccordionPill>
+                    </div>
+
+                    <ul className="mt-3 grid gap-2">
+                        {group.ranges.map((range) => (
+                            <li
+                                key={`${range.source}-${range.startTime}-${range.endTime}-${range.label}`}
+                                className="rounded-xl border bg-background px-3 py-2"
+                            >
+                                <span className="font-bold">
+                                    {range.sourceLabel}
+                                </span>
+                                {range.label !== range.sourceLabel && (
+                                    <span className="text-muted-foreground">
+                                        {' '}
+                                        · {range.label}
+                                    </span>
+                                )}{' '}
+                                <span className="text-muted-foreground">
+                                    {formatRange(range)}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             ))}
-        </ul>
+        </div>
     );
 };
 

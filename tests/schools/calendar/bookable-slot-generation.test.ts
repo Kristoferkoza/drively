@@ -9,6 +9,7 @@ import {
     duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
     getBookableSlotDraftAvailabilityRangesFromEvents,
+    getBookableSlotGenerationBlockedRangeGroups,
     getGeneratedBookableSlotPreviewDayBadges,
     getGeneratedBookableSlotPreviewSummary,
     getBookableSlotDraftGapWarnings,
@@ -596,6 +597,92 @@ describe('bookable slot generation helpers', () => {
             replacementSlotCount: 2,
             generatedSlotCount: 3,
         });
+    });
+
+    it('groups diagnostic blocked ranges by stable source order', () => {
+        const blockedRanges = rawBookableSlotGenerationPreviewSchema.parse({
+            instructorUuid: '11111111-1111-4111-8111-111111111111',
+            dateFrom: '2026-07-06',
+            dateTo: '2026-07-06',
+            preferredDurationMinutes: 90,
+            replaceExistingFreeSlots: false,
+            existingSlotUuidsToDelete: [],
+            days: [
+                {
+                    date: '2026-07-06',
+                    weekday: 0,
+                    slots: [],
+                    diagnostics: {
+                        message: 'Generator nie znalazł propozycji.',
+                        warnings: [],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [
+                            {
+                                source: 'existing_bookable_slot',
+                                sourceLabel: 'Istniejący slot',
+                                label: 'Istniejący slot',
+                                startTime: '12:00',
+                                endTime: '13:00',
+                                durationMinutes: 60,
+                            },
+                            {
+                                source: 'scheduled_lesson',
+                                sourceLabel: 'Lekcja',
+                                label: 'Lekcja z kursantem',
+                                startTime: '08:00',
+                                endTime: '09:30',
+                                durationMinutes: 90,
+                            },
+                            {
+                                source: 'instructor_unavailability',
+                                sourceLabel: 'Niedostępność',
+                                label: 'Urlop',
+                                startTime: '10:00',
+                                endTime: '11:00',
+                                durationMinutes: 60,
+                            },
+                            {
+                                source: 'scheduled_lesson',
+                                sourceLabel: 'Lekcja',
+                                label: 'Lekcja z kursantem',
+                                startTime: '14:00',
+                                endTime: '15:30',
+                                durationMinutes: 90,
+                            },
+                        ],
+                    },
+                },
+            ],
+        }).days[0].diagnostics.blockedRanges;
+
+        assert.deepEqual(
+            getBookableSlotGenerationBlockedRangeGroups(blockedRanges).map(
+                (group) => ({
+                    source: group.source,
+                    sourceLabel: group.sourceLabel,
+                    rangeCount: group.ranges.length,
+                }),
+            ),
+            [
+                {
+                    source: 'scheduled_lesson',
+                    sourceLabel: 'Lekcja',
+                    rangeCount: 2,
+                },
+                {
+                    source: 'instructor_unavailability',
+                    sourceLabel: 'Niedostępność',
+                    rangeCount: 1,
+                },
+                {
+                    source: 'existing_bookable_slot',
+                    sourceLabel: 'Istniejący slot',
+                    rangeCount: 1,
+                },
+            ],
+        );
     });
 
     it('builds preview day diagnostics badges from typed warning codes', () => {

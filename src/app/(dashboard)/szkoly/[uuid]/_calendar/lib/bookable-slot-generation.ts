@@ -99,6 +99,12 @@ export type BookableSlotGenerationWarningCode =
     BookableSlotGenerationWarning['code'];
 export type BookableSlotGenerationBlockedRangeSource =
     BookableSlotGenerationBlockedRange['source'];
+
+export interface BookableSlotGenerationBlockedRangeGroup {
+    source: BookableSlotGenerationBlockedRangeSource;
+    sourceLabel: string;
+    ranges: BookableSlotGenerationBlockedRange[];
+}
 export type BookableSlotGenerationDiagnostics = z.infer<
     typeof rawBookableSlotGenerationDiagnosticsSchema
 >;
@@ -145,6 +151,32 @@ export interface GeneratedBookableSlotPreviewDayBadge {
     count: number;
     tone: GeneratedBookableSlotPreviewDayBadgeTone;
 }
+
+export const getBookableSlotGenerationBlockedRangeGroups = (
+    ranges: BookableSlotGenerationBlockedRange[],
+): BookableSlotGenerationBlockedRangeGroup[] => {
+    const groups: BookableSlotGenerationBlockedRangeGroup[] = [];
+
+    const addGroup = (source: BookableSlotGenerationBlockedRangeSource) => {
+        const sourceRanges = ranges.filter((range) => range.source === source);
+
+        if (sourceRanges.length === 0) return;
+
+        const [firstRange] = sourceRanges;
+
+        groups.push({
+            source,
+            sourceLabel: firstRange.sourceLabel,
+            ranges: sourceRanges,
+        });
+    };
+
+    addGroup('scheduled_lesson');
+    addGroup('instructor_unavailability');
+    addGroup('existing_bookable_slot');
+
+    return groups;
+};
 
 const countWarningsByCode = (
     day: GeneratedBookableSlotDay,
