@@ -9,6 +9,7 @@ import {
     duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
     getBookableSlotDraftAvailabilityRangesFromEvents,
+    getGeneratedBookableSlotPreviewDayBadges,
     getBookableSlotDraftGapWarnings,
     groupBookableSlotDraftsByDate,
     isGeneratedBookableSlotPreviewDayRequiringAttention,
@@ -463,6 +464,58 @@ describe('bookable slot generation helpers', () => {
                 isGeneratedBookableSlotPreviewDayRequiringAttention,
             ),
             [false, true, true],
+        );
+    });
+
+    it('builds preview day diagnostics badges from slots and diagnostics', () => {
+        const preview = rawBookableSlotGenerationPreviewSchema.parse({
+            instructorUuid: '11111111-1111-4111-8111-111111111111',
+            dateFrom: '2026-07-06',
+            dateTo: '2026-07-07',
+            preferredDurationMinutes: 90,
+            replaceExistingFreeSlots: true,
+            existingSlotUuidsToDelete: [
+                '22222222-2222-4222-8222-222222222222',
+            ],
+            days: [
+                {
+                    date: '2026-07-06',
+                    weekday: 0,
+                    slots: [],
+                    diagnostics: {
+                        message: 'Generator nie znalazł propozycji.',
+                        warnings: ['Pozostał zakres krótszy niż 60 minut.'],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [
+                            {
+                                startTime: '08:00',
+                                endTime: '09:30',
+                                durationMinutes: 90,
+                            },
+                        ],
+                        blockedRanges: [
+                            {
+                                source: 'lesson',
+                                label: 'Lekcja',
+                                startTime: '09:30',
+                                endTime: '11:00',
+                                durationMinutes: 90,
+                            },
+                        ],
+                    },
+                },
+            ],
+        });
+
+        assert.deepEqual(
+            getGeneratedBookableSlotPreviewDayBadges(preview.days[0]),
+            [
+                { type: 'empty', count: 0, tone: 'danger' },
+                { type: 'warning', count: 1, tone: 'warning' },
+                { type: 'blocked', count: 1, tone: 'default' },
+                { type: 'replacement', count: 1, tone: 'default' },
+            ],
         );
     });
 

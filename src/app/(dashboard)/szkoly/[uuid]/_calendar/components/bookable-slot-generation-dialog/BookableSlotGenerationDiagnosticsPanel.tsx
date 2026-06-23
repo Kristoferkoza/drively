@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import {
+    getGeneratedBookableSlotPreviewDayBadges,
     isGeneratedBookableSlotPreviewDayRequiringAttention,
     type BookableSlotGenerationBlockedRange,
     type BookableSlotGenerationPreview,
@@ -18,6 +19,7 @@ import {
 import {
     BookableSlotGenerationDayAccordion,
     BookableSlotGenerationDayAccordionItem,
+    BookableSlotGenerationDayAccordionPill,
 } from './BookableSlotGenerationDayAccordion';
 import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils';
 
@@ -60,6 +62,29 @@ const formatHiddenDayCount = (count: number) =>
         few: 'dni bez problemów',
         many: 'dni bez problemów',
     });
+
+const formatWarningCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'ostrzeżenie',
+        few: 'ostrzeżenia',
+        many: 'ostrzeżeń',
+    });
+
+const formatReplacementSlotCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'slot do zastąpienia',
+        few: 'sloty do zastąpienia',
+        many: 'slotów do zastąpienia',
+    });
+
+const formatDiagnosticsBadgeLabel = (
+    badge: ReturnType<typeof getGeneratedBookableSlotPreviewDayBadges>[number],
+) => {
+    if (badge.type === 'empty') return 'brak slotów';
+    if (badge.type === 'warning') return formatWarningCount(badge.count);
+    if (badge.type === 'blocked') return formatBlockedRangeCount(badge.count);
+    return formatReplacementSlotCount(badge.count);
+};
 
 const getDaySummary = (day: GeneratedBookableSlotDay) =>
     `${formatBookableSlotCount(day.slots.length)} · ${formatFreeRangeCount(
@@ -127,6 +152,24 @@ const BlockedRangeList = ({
                 </li>
             ))}
         </ul>
+    );
+};
+
+const DiagnosticsDaySummary = ({ day }: { day: GeneratedBookableSlotDay }) => {
+    const badges = getGeneratedBookableSlotPreviewDayBadges(day);
+
+    return (
+        <div className="flex flex-wrap items-center gap-2 text-sm font-normal">
+            <span className="text-muted-foreground">{getDaySummary(day)}</span>
+            {badges.map((badge) => (
+                <BookableSlotGenerationDayAccordionPill
+                    key={badge.type}
+                    tone={badge.tone}
+                >
+                    {formatDiagnosticsBadgeLabel(badge)}
+                </BookableSlotGenerationDayAccordionPill>
+            ))}
+        </div>
     );
 };
 
@@ -260,9 +303,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                             description={day.diagnostics.message}
                             tone={getDayAccordionTone(day)}
                             summary={
-                                <span className="text-muted-foreground text-sm font-normal">
-                                    {getDaySummary(day)}
-                                </span>
+                                <DiagnosticsDaySummary day={day} />
                             }
                         >
                             <DiagnosticsDayContent day={day} />

@@ -94,6 +94,59 @@ export const isGeneratedBookableSlotPreviewDayRequiringAttention = (
     day: GeneratedBookableSlotDay,
 ) => day.slots.length === 0 || day.diagnostics.warnings.length > 0;
 
+export type GeneratedBookableSlotPreviewDayBadgeType =
+    | 'empty'
+    | 'warning'
+    | 'blocked'
+    | 'replacement';
+
+export type GeneratedBookableSlotPreviewDayBadgeTone =
+    | 'default'
+    | 'danger'
+    | 'warning';
+
+export interface GeneratedBookableSlotPreviewDayBadge {
+    type: GeneratedBookableSlotPreviewDayBadgeType;
+    count: number;
+    tone: GeneratedBookableSlotPreviewDayBadgeTone;
+}
+
+export const getGeneratedBookableSlotPreviewDayBadges = (
+    day: GeneratedBookableSlotDay,
+): GeneratedBookableSlotPreviewDayBadge[] => {
+    const badges: GeneratedBookableSlotPreviewDayBadge[] = [];
+
+    if (day.slots.length === 0) {
+        badges.push({ type: 'empty', count: 0, tone: 'danger' });
+    }
+
+    if (day.diagnostics.warnings.length > 0) {
+        badges.push({
+            type: 'warning',
+            count: day.diagnostics.warnings.length,
+            tone: 'warning',
+        });
+    }
+
+    if (day.diagnostics.blockedRanges.length > 0) {
+        badges.push({
+            type: 'blocked',
+            count: day.diagnostics.blockedRanges.length,
+            tone: 'default',
+        });
+    }
+
+    if (day.diagnostics.replacementRanges.length > 0) {
+        badges.push({
+            type: 'replacement',
+            count: day.diagnostics.replacementRanges.length,
+            tone: 'default',
+        });
+    }
+
+    return badges;
+};
+
 export interface BookableSlotDraft {
     id: string;
     date: string;
