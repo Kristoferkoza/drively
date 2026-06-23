@@ -6,7 +6,10 @@ from django.core.management import call_command
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.common.demo_seed.availability import get_demo_student_booking_slot_date
+from apps.common.demo_seed.availability import (
+    get_demo_slot_generator_showcase_start_date,
+    get_demo_student_booking_slot_date,
+)
 from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
@@ -443,6 +446,67 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
     )
 
 
+def test_demo_school_data_seeds_slot_generator_showcase():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    generator_start = get_demo_slot_generator_showcase_start_date(now)
+    instructor = SchoolStaffMembership.objects.get(
+        school=school,
+        user=users["instructor"],
+    )
+    manager = SchoolStaffMembership.objects.get(
+        school=school,
+        user=users["manager"],
+    )
+    mobile_instructor = SchoolStaffMembership.objects.get(
+        school=school,
+        user=users["instructor_two_schools"],
+    )
+
+    assert instructor.preferred_lesson_duration_minutes == 90
+    assert manager.preferred_lesson_duration_minutes == 60
+    assert mobile_instructor.preferred_lesson_duration_minutes == 120
+
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__in=[instructor, manager, mobile_instructor],
+        date__gte=generator_start,
+        date__lte=generator_start + timedelta(days=2),
+        note__startswith="Demo generatora:",
+        is_available=True,
+    ).count() == 3
+    assert InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        is_active=True,
+    ).count() == 8
+    assert InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        instructor=instructor,
+        date=generator_start,
+        starts_at=time(7, 0),
+        ends_at=time(8, 30),
+        note__contains="trybie nadpisywania",
+    ).exists()
+    assert InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        instructor=manager,
+        date=generator_start + timedelta(days=1),
+        starts_at=time(10, 0),
+        ends_at=time(11, 0),
+    ).exists()
+    assert InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        instructor=mobile_instructor,
+        date=generator_start + timedelta(days=2),
+        starts_at=time(14, 0),
+        ends_at=time(16, 0),
+    ).exists()
+
+
 def test_demo_school_data_uses_standard_lesson_times():
     users = create_users()
     now = timezone.now()
@@ -743,6 +807,9 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
         ).count(),
         "announcements": SchoolAnnouncement.objects.filter(school=school).count(),
         "availability": InstructorAvailabilitySlot.objects.filter(school=school).count(),
+        "bookable_slots": InstructorBookableLessonSlot.objects.filter(
+            school=school,
+        ).count(),
         "lessons": DrivingLesson.objects.filter(school=school).count(),
         "join_requests": SchoolStaffJoinRequest.objects.filter(school=school).count(),
         "documents": CourseDocument.objects.filter(
@@ -808,6 +875,10 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     assert (
         InstructorAvailabilitySlot.objects.filter(school=school).count()
         == first_counts["availability"]
+    )
+    assert (
+        InstructorBookableLessonSlot.objects.filter(school=school).count()
+        == first_counts["bookable_slots"]
     )
     assert DrivingLesson.objects.filter(school=school).count() == first_counts["lessons"]
     assert (

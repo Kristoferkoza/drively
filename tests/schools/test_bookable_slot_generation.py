@@ -611,7 +611,7 @@ def test_bookable_slot_generation_commit_api_validates_against_instructor_availa
         format="json",
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert response.data["createdCount"] == 1
     slot = InstructorBookableLessonSlot.objects.get(school=school)
     assert slot.starts_at == time(8, 0)

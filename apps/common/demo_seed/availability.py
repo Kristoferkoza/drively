@@ -43,6 +43,7 @@ INSTRUCTOR_WEEKLY_SLOTS = {
 
 DEMO_LESSON_PROPOSAL_SLOT_OFFSET_DAYS = 2
 DEMO_STUDENT_BOOKING_SLOT_OFFSET_DAYS = 8
+DEMO_SLOT_GENERATOR_SHOWCASE_OFFSET_DAYS = 12
 
 
 def get_demo_slot_date(now, *, offset_days: int):
@@ -60,6 +61,13 @@ def get_demo_student_booking_slot_date(now):
     return get_demo_slot_date(
         now,
         offset_days=DEMO_STUDENT_BOOKING_SLOT_OFFSET_DAYS,
+    )
+
+
+def get_demo_slot_generator_showcase_start_date(now):
+    return get_demo_slot_date(
+        now,
+        offset_days=DEMO_SLOT_GENERATOR_SHOWCASE_OFFSET_DAYS,
     )
 
 
@@ -109,6 +117,96 @@ def create_date_exception(
         is_available=is_available,
         note=note,
     )
+
+
+def create_bookable_slot(
+    *,
+    school,
+    instructor,
+    value: date,
+    starts_at: str,
+    ends_at: str,
+    note: str,
+):
+    InstructorBookableLessonSlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=value,
+        starts_at=parse_time(starts_at),
+        ends_at=parse_time(ends_at),
+        note=note,
+    )
+
+
+def create_demo_slot_generator_showcase(*, school, memberships, now):
+    start_date = get_demo_slot_generator_showcase_start_date(now)
+
+    instructor_date = start_date
+    create_date_exception(
+        school=school,
+        instructor=memberships["instructor"],
+        value=instructor_date,
+        starts_at="07:00",
+        ends_at="11:30",
+        note=(
+            "Demo generatora: poranny dyżur poza godzinami szkoły, "
+            "oparty wyłącznie o dostępność instruktora."
+        ),
+        is_available=True,
+    )
+    for starts_at, ends_at in (("07:00", "08:30"), ("08:30", "10:00")):
+        create_bookable_slot(
+            school=school,
+            instructor=memberships["instructor"],
+            value=instructor_date,
+            starts_at=starts_at,
+            ends_at=ends_at,
+            note="Demo generatora: wolny slot do zastąpienia w trybie nadpisywania.",
+        )
+
+    manager_date = start_date + timedelta(days=1)
+    create_date_exception(
+        school=school,
+        instructor=memberships["manager"],
+        value=manager_date,
+        starts_at="08:00",
+        ends_at="12:00",
+        note="Demo generatora: krótkie godzinne sloty kierownika szkolenia.",
+        is_available=True,
+    )
+    for starts_at, ends_at in (
+        ("08:00", "09:00"),
+        ("09:00", "10:00"),
+        ("10:00", "11:00"),
+    ):
+        create_bookable_slot(
+            school=school,
+            instructor=memberships["manager"],
+            value=manager_date,
+            starts_at=starts_at,
+            ends_at=ends_at,
+            note="Demo generatora: godzinny wolny slot kierownika.",
+        )
+
+    mobile_instructor_date = start_date + timedelta(days=2)
+    create_date_exception(
+        school=school,
+        instructor=memberships["instructor_two_schools"],
+        value=mobile_instructor_date,
+        starts_at="14:00",
+        ends_at="20:00",
+        note="Demo generatora: długie bloki jazd doszkalających instruktora mobilnego.",
+        is_available=True,
+    )
+    for starts_at, ends_at in (("14:00", "16:00"), ("16:00", "18:00")):
+        create_bookable_slot(
+            school=school,
+            instructor=memberships["instructor_two_schools"],
+            value=mobile_instructor_date,
+            starts_at=starts_at,
+            ends_at=ends_at,
+            note="Demo generatora: dwugodzinny wolny slot do zastąpienia.",
+        )
 
 
 def create_demo_availability(*, school, memberships, now):
@@ -198,12 +296,12 @@ def create_demo_availability(*, school, memberships, now):
         is_available=True,
     )
 
-    InstructorBookableLessonSlot.objects.create(
+    create_bookable_slot(
         school=school,
         instructor=memberships["instructor"],
-        date=get_demo_student_booking_slot_date(now),
-        starts_at=parse_time("08:00"),
-        ends_at=parse_time("09:30"),
+        value=get_demo_student_booking_slot_date(now),
+        starts_at="08:00",
+        ends_at="09:30",
         note="Demo: przygotowany slot do samodzielnej rezerwacji jazdy.",
     )
     create_date_exception(
@@ -231,4 +329,10 @@ def create_demo_availability(*, school, memberships, now):
         starts_at="17:00",
         ends_at="20:00",
         note="Dyżur przeniesiony do OSK Bulwar.",
+    )
+
+    create_demo_slot_generator_showcase(
+        school=school,
+        memberships=memberships,
+        now=now,
     )
