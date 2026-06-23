@@ -141,7 +141,7 @@ def reserve_student_course_lesson(*, student_user, course_uuid, data):
     SchoolStaffMembership.objects.select_for_update(of=("self",)).get(
         pk=instructor.pk
     )
-    _, starts_at, ends_at = _get_student_booking_slot(
+    slot, starts_at, ends_at = _get_student_booking_slot(
         school=enrollment.school,
         instructor=instructor,
         slot_uuid=data["bookableSlotUuid"],
@@ -167,6 +167,8 @@ def reserve_student_course_lesson(*, student_user, course_uuid, data):
         },
     )
     lesson = DrivingLesson.objects.create(**payload)
+    slot.is_active = False
+    slot.save(update_fields=["is_active", "updated_at"])
     update_enrollment_next_lesson(enrollment)
     create_lesson_notification(
         lesson,

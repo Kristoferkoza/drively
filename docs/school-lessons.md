@@ -155,7 +155,14 @@ Request shape:
 
 The preview algorithm intersects school availability with instructor availability, subtracts vacations and unavailable exceptions, subtracts scheduled lessons and active proposals, and then splits the remaining ranges into allowed slot lengths. It prioritizes the instructor's preferred duration, but it avoids dead time by falling back to another allowed duration when the preferred duration would leave an unusable gap. For example, a two-hour range with a `90` minute preference becomes one `120` minute slot, while a four-hour range can become `90 + 90 + 60`.
 
-When `replaceExistingFreeSlots` is false, active existing bookable slots are treated as blocking ranges. When it is true, free future existing slots can be listed in `existingSlotUuidsToHide`, but slots that overlap an already scheduled lesson are treated as occupied and are not marked for removal. Vehicles are intentionally ignored at slot-generation time because the vehicle is reserved only when a learner books a concrete lesson for a concrete category.
+When `replaceExistingFreeSlots` is false, active existing bookable slots are
+treated as blocking ranges. When it is true, free future existing slots can be
+listed in `existingSlotUuidsToHide`, but slots that overlap an already scheduled
+lesson are treated as occupied and are not marked for removal. A learner
+reservation hides the consumed bookable slot automatically, so ordinary bookings
+stop showing as active free slots in the calendar and future generator runs.
+Vehicles are intentionally ignored at slot-generation time because the vehicle is
+reserved only when a learner books a concrete lesson for a concrete category.
 
 ### Instructor slot generation preferences
 
@@ -263,10 +270,14 @@ transaction, locks the active enrollment, assigned instructor, chosen bookable
 slot and candidate vehicle rows, then rechecks school availability, instructor
 availability, instructor conflicts, vehicle conflicts, student conflicts and
 course practice capacity before creating the lesson. A successful booking
-creates a scheduled lesson, updates `next_lesson_at`, notifies the learner and
-notifies the assigned instructor. If the instructor hides the slot, the slot is
-already in the past or another lesson takes the same time, the learner receives
-a normal booking error instead of reserving a different automatic start time.
+creates a scheduled lesson, hides the consumed `InstructorBookableLessonSlot`,
+updates `next_lesson_at`, notifies the learner and notifies the assigned
+instructor. Hiding the consumed slot removes it from future learner suggestions,
+keeps the staff calendar from showing the same time as still free and leaves the
+scheduled lesson as the authoritative occupied range for generator preview and
+commit validation. If the instructor hides the slot, the slot is already in the
+past or another lesson takes the same time, the learner receives a normal
+booking error instead of reserving a different automatic start time.
 
 ## Lesson proposals and confirmation
 

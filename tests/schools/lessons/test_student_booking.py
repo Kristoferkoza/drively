@@ -145,6 +145,18 @@ def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():
     assert float(lesson.practice_units) == response.data["practiceUnits"]
     assert response.data["status"] == "scheduled"
     assert response.data["startLocation"] == "Plac manewrowy AUTOWERA"
+    bookable_slot.refresh_from_db()
+    assert bookable_slot.is_active is False
+
+    second_response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
+        {"bookableSlotUuid": str(bookable_slot.uuid)},
+        format="json",
+    )
+
+    assert second_response.status_code == 400
+    assert "Ten termin nie jest już dostępny" in str(second_response.data)
+    assert DrivingLesson.objects.filter(enrollment=enrollment).count() == 1
     assert UserNotification.objects.filter(
         user=student,
         type=UserNotificationType.LESSON_CONFIRMED,
