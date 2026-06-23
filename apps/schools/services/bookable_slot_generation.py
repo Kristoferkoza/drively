@@ -15,7 +15,6 @@ from .lesson_slots import (
 )
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
-    merge_ranges,
     minutes_to_label,
     minutes_to_time,
     range_overlaps,
@@ -62,7 +61,13 @@ def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
             status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             starts_at__lt=period_end,
             ends_at__gt=period_start,
-        ).order_by("starts_at", "id")
+        )
+        .select_related(
+            "category",
+            "driving_hour_balance__user",
+            "enrollment__user",
+        )
+        .order_by("starts_at", "id")
     )
 
 
@@ -162,12 +167,14 @@ def _build_blocked_range_payload(
     source,
     source_label,
     label,
+    description,
 ):
     return {
         **_build_range_payload(start_minutes, end_minutes),
         "source": source,
         "sourceLabel": source_label,
         "label": label,
+        "description": description,
     }
 
 
@@ -179,12 +186,116 @@ def _slot_matches_date(slot, date_value):
     return True
 
 
-def _unavailable_ranges_for_date(slots, date_value):
-    return merge_ranges(
-        (time_to_minutes(slot.starts_at), time_to_minutes(slot.ends_at))
+def _get_user_label(user):
+    if user is None:
+        return "Nieznany kursant"
+
+    full_name = user.get_full_name().strip()
+    if full_name:
+        return full_name
+    if user.email:
+        return user.email
+    return "Nieznany kursant"
+
+
+def _build_lesson_block_label(lesson):
+    student = _get_user_label(lesson.get_student())
+    return f"Lekcja: {student}"
+
+
+def _build_lesson_block_description(lesson):
+    details = [lesson.get_topic_display(), f"kategoria {lesson.category.code}"]
+
+    if lesson.vehicle_id:
+        details.append(f"pojazd {lesson.vehicle}")
+
+    return " · ".join(details)
+
+
+def _build_unavailability_block_label(slot):
+    note = slot.note.strip()
+    if note:
+        return f"Niedostępność: {note}"
+    return "Niedostępność instruktora"
+
+
+def _build_unavailability_block_description(slot):
+    if slot.date is not None:
+        return "Jednorazowa niedostępność instruktora."
+    return "Cykliczna niedostępność instruktora."
+
+
+def _build_existing_slot_block_label(slot):
+    note = slot.note.strip()
+    if note:
+        return f"Istniejący wolny slot: {note}"
+    return "Istniejący wolny slot"
+
+
+def _build_existing_slot_block_description():
+    return "Blokuje generator, bo tryb zastępowania wolnych slotów jest wyłączony."
+
+
+def _availability_block_payloads_for_date(slots, date_value):
+    return [
+        _build_blocked_range_payload(
+            time_to_minutes(slot.starts_at),
+            time_to_minutes(slot.ends_at),
+            source=SLOT_GENERATION_BLOCK_SOURCE_INSTRUCTOR_UNAVAILABILITY,
+            source_label="Niedostępność",
+            label=_build_unavailability_block_label(slot),
+            description=_build_unavailability_block_description(slot),
+        )
         for slot in slots
         if _slot_matches_date(slot, date_value) and not slot.is_available
-    )
+    ]
+
+
+def _lesson_block_payloads_for_date(lessons, date_value):
+    payloads = []
+    for lesson in lessons:
+        local_start = timezone.localtime(lesson.starts_at)
+        local_end = timezone.localtime(lesson.ends_at)
+        if local_start.date() != date_value or local_end.date() != date_value:
+            continue
+
+        payloads.append(
+            _build_blocked_range_payload(
+                time_to_minutes(local_start.time()),
+                time_to_minutes(local_end.time()),
+                source=SLOT_GENERATION_BLOCK_SOURCE_SCHEDULED_LESSON,
+                source_label="Lekcja",
+                label=_build_lesson_block_label(lesson),
+                description=_build_lesson_block_description(lesson),
+            )
+        )
+    return payloads
+
+
+def _existing_slot_block_payloads_for_date(
+    slots,
+    date_value,
+    *,
+    replace_existing_free_slots,
+    existing_slot_uuids_to_delete,
+):
+    if replace_existing_free_slots:
+        return []
+
+    deleted_uuid_set = set(existing_slot_uuids_to_delete)
+
+    return [
+        _build_blocked_range_payload(
+            time_to_minutes(slot.starts_at),
+            time_to_minutes(slot.ends_at),
+            source=SLOT_GENERATION_BLOCK_SOURCE_EXISTING_BOOKABLE_SLOT,
+            source_label="Istniejący slot",
+            label=_build_existing_slot_block_label(slot),
+            description=_build_existing_slot_block_description(),
+        )
+        for slot in slots
+        if slot.date == date_value and str(slot.uuid) not in deleted_uuid_set
+    ]
 
 
 def _build_preview_diagnostics(
@@ -193,46 +304,10 @@ def _build_preview_diagnostics(
     slots,
     availability_ranges,
     remaining_ranges,
-    unavailable_ranges,
-    lesson_ranges,
-    existing_slot_ranges,
     existing_slot_ranges_to_delete,
-    replace_existing_free_slots,
+    blocked_ranges,
     now,
 ):
-    blocked_ranges = [
-        _build_blocked_range_payload(
-            start,
-            end,
-            source=SLOT_GENERATION_BLOCK_SOURCE_INSTRUCTOR_UNAVAILABILITY,
-            source_label="Niedostępność",
-            label="Niedostępność instruktora",
-        )
-        for start, end in unavailable_ranges
-    ]
-    blocked_ranges.extend(
-        _build_blocked_range_payload(
-            start,
-            end,
-            source=SLOT_GENERATION_BLOCK_SOURCE_SCHEDULED_LESSON,
-            source_label="Lekcja",
-            label="Zaplanowana lekcja",
-        )
-        for start, end in lesson_ranges
-    )
-
-    if not replace_existing_free_slots:
-        blocked_ranges.extend(
-            _build_blocked_range_payload(
-                start,
-                end,
-                source=SLOT_GENERATION_BLOCK_SOURCE_EXISTING_BOOKABLE_SLOT,
-                source_label="Istniejący slot",
-                label="Istniejący wolny slot",
-            )
-            for start, end in existing_slot_ranges
-        )
-
     warnings = []
     if not availability_ranges:
         message = "Brak dostępności instruktora w tym dniu."
@@ -398,14 +473,23 @@ def generate_instructor_bookable_slot_preview(
                     slots=slots,
                     availability_ranges=availability_ranges,
                     remaining_ranges=remaining_ranges,
-                    unavailable_ranges=_unavailable_ranges_for_date(
-                        instructor_slots,
-                        date_value,
-                    ),
-                    lesson_ranges=lesson_ranges,
-                    existing_slot_ranges=existing_slot_ranges,
                     existing_slot_ranges_to_delete=existing_slot_ranges_to_delete,
-                    replace_existing_free_slots=replace_existing_free_slots,
+                    blocked_ranges=[
+                        *_availability_block_payloads_for_date(
+                            instructor_slots,
+                            date_value,
+                        ),
+                        *_lesson_block_payloads_for_date(
+                            scheduled_lessons,
+                            date_value,
+                        ),
+                        *_existing_slot_block_payloads_for_date(
+                            existing_slots,
+                            date_value,
+                            replace_existing_free_slots=replace_existing_free_slots,
+                            existing_slot_uuids_to_delete=existing_slot_uuids_to_delete,
+                        ),
+                    ],
                     now=now,
                 ),
             }

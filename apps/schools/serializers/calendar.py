@@ -137,6 +137,7 @@ class SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
     source = serializers.ChoiceField(choices=SLOT_GENERATION_BLOCK_SOURCE_CHOICES)
     sourceLabel = serializers.CharField()
     label = serializers.CharField()
+    description = serializers.CharField()
 
 
 class SchoolCalendarBookableSlotGenerationWarningSerializer(serializers.Serializer):

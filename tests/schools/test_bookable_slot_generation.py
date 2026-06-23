@@ -345,7 +345,8 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
             "durationMinutes": 60,
             "source": "scheduled_lesson",
             "sourceLabel": "Lekcja",
-            "label": "Zaplanowana lekcja",
+            "label": "Lekcja: slot-generator-diagnostics-student@example.com",
+            "description": "Praktyka ogólna · kategoria B",
         },
         {
             "startTime": "12:00",
@@ -353,7 +354,8 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
             "durationMinutes": 60,
             "source": "instructor_unavailability",
             "sourceLabel": "Niedostępność",
-            "label": "Niedostępność instruktora",
+            "label": "Niedostępność: Przerwa",
+            "description": "Jednorazowa niedostępność instruktora.",
         },
         {
             "startTime": "14:00",
@@ -362,6 +364,10 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
             "source": "existing_bookable_slot",
             "sourceLabel": "Istniejący slot",
             "label": "Istniejący wolny slot",
+            "description": (
+                "Blokuje generator, bo tryb zastępowania wolnych slotów jest "
+                "wyłączony."
+            ),
         },
     ]
     assert diagnostics["message"] == "Generator znalazł propozycje dla tego dnia."
