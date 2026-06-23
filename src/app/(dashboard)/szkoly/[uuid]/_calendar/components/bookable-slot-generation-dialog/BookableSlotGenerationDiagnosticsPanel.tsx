@@ -303,18 +303,17 @@ const BlockedRangeList = ({
                                 key={`${range.source}-${range.startTime}-${range.endTime}-${range.label}`}
                                 className="rounded-xl border bg-background px-3 py-2"
                             >
-                                <span className="font-bold">
-                                    {range.sourceLabel}
-                                </span>
-                                {range.label !== range.sourceLabel && (
-                                    <span className="text-muted-foreground">
-                                        {' '}
-                                        · {range.label}
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                    <span className="font-bold">
+                                        {range.label}
                                     </span>
-                                )}{' '}
-                                <span className="text-muted-foreground">
-                                    {formatRange(range)}
-                                </span>
+                                    <span className="text-muted-foreground">
+                                        {formatRange(range)}
+                                    </span>
+                                </div>
+                                <p className="text-muted-foreground mt-1">
+                                    {range.description}
+                                </p>
                             </li>
                         ))}
                     </ul>

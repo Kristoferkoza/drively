@@ -36,6 +36,7 @@ export const rawBookableSlotGenerationBlockedRangeSchema =
         ]),
         sourceLabel: z.string(),
         label: z.string(),
+        description: z.string(),
     });
 
 export const rawBookableSlotGenerationWarningSchema = z.object({
