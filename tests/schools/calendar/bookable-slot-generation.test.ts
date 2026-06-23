@@ -12,6 +12,7 @@ import {
     getGeneratedBookableSlotPreviewDayBadges,
     getGeneratedBookableSlotPreviewSummary,
     getBookableSlotDraftGapWarnings,
+    isGeneratedBookableSlotPreviewDayMatchingAttentionFilter,
     groupBookableSlotDraftsByDate,
     isGeneratedBookableSlotPreviewDayRequiringAttention,
     rawBookableSlotGenerationPreviewSchema,
@@ -591,7 +592,7 @@ describe('bookable slot generation helpers', () => {
         });
     });
 
-    it('builds preview day diagnostics badges from slots and diagnostics', () => {
+    it('builds preview day diagnostics badges from typed warning codes', () => {
         const preview = rawBookableSlotGenerationPreviewSchema.parse({
             instructorUuid: '11111111-1111-4111-8111-111111111111',
             dateFrom: '2026-07-06',
@@ -609,6 +610,14 @@ describe('bookable slot generation helpers', () => {
                     diagnostics: {
                         message: 'Generator nie znalazł propozycji.',
                         warnings: [
+                            {
+                                code: 'no_availability',
+                                message: 'Brak dostępności instruktora.',
+                            },
+                            {
+                                code: 'fully_blocked',
+                                message: 'Cała dostępność jest zablokowana.',
+                            },
                             {
                                 code: 'too_short_remaining_range',
                                 message: 'Pozostał zakres krótszy niż 60 minut.',
@@ -640,11 +649,119 @@ describe('bookable slot generation helpers', () => {
         assert.deepEqual(
             getGeneratedBookableSlotPreviewDayBadges(preview.days[0]),
             [
-                { type: 'empty', count: 0, tone: 'danger' },
-                { type: 'warning', count: 1, tone: 'warning' },
+                { type: 'no_slots', count: 0, tone: 'danger' },
+                { type: 'no_availability', count: 1, tone: 'danger' },
+                { type: 'fully_blocked', count: 1, tone: 'danger' },
+                {
+                    type: 'too_short_remaining_range',
+                    count: 1,
+                    tone: 'warning',
+                },
                 { type: 'blocked', count: 1, tone: 'default' },
                 { type: 'replacement', count: 1, tone: 'default' },
             ],
+        );
+    });
+
+    it('filters preview days by typed attention reasons', () => {
+        const preview = rawBookableSlotGenerationPreviewSchema.parse({
+            instructorUuid: '11111111-1111-4111-8111-111111111111',
+            dateFrom: '2026-07-06',
+            dateTo: '2026-07-08',
+            preferredDurationMinutes: 90,
+            replaceExistingFreeSlots: false,
+            existingSlotUuidsToDelete: [],
+            days: [
+                {
+                    date: '2026-07-06',
+                    weekday: 0,
+                    slots: [],
+                    diagnostics: {
+                        message: 'Brak dostępności instruktora.',
+                        warnings: [
+                            {
+                                code: 'no_availability',
+                                message: 'Brak dostępności instruktora.',
+                            },
+                        ],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
+                },
+                {
+                    date: '2026-07-07',
+                    weekday: 1,
+                    slots: [
+                        {
+                            startTime: '08:00',
+                            endTime: '09:30',
+                            durationMinutes: 90,
+                        },
+                    ],
+                    diagnostics: {
+                        message: 'Generator znalazł propozycje.',
+                        warnings: [],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
+                },
+                {
+                    date: '2026-07-08',
+                    weekday: 2,
+                    slots: [
+                        {
+                            startTime: '08:00',
+                            endTime: '09:30',
+                            durationMinutes: 90,
+                        },
+                    ],
+                    diagnostics: {
+                        message: 'Pozostał za krótki zakres.',
+                        warnings: [
+                            {
+                                code: 'too_short_remaining_range',
+                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                            },
+                        ],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
+                },
+            ],
+        });
+
+        assert.deepEqual(
+            preview.days.map((day) =>
+                isGeneratedBookableSlotPreviewDayMatchingAttentionFilter(
+                    day,
+                    'all',
+                ),
+            ),
+            [true, false, true],
+        );
+        assert.deepEqual(
+            preview.days.map((day) =>
+                isGeneratedBookableSlotPreviewDayMatchingAttentionFilter(
+                    day,
+                    'no_slots',
+                ),
+            ),
+            [true, false, false],
+        );
+        assert.deepEqual(
+            preview.days.map((day) =>
+                isGeneratedBookableSlotPreviewDayMatchingAttentionFilter(
+                    day,
+                    'too_short_remaining_range',
+                ),
+            ),
+            [false, false, true],
         );
     });
 

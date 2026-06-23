@@ -90,6 +90,8 @@ export type BookableSlotGenerationBlockedRange = z.infer<
 export type BookableSlotGenerationWarning = z.infer<
     typeof rawBookableSlotGenerationWarningSchema
 >;
+export type BookableSlotGenerationWarningCode =
+    BookableSlotGenerationWarning['code'];
 export type BookableSlotGenerationDiagnostics = z.infer<
     typeof rawBookableSlotGenerationDiagnosticsSchema
 >;
@@ -108,8 +110,11 @@ export const isGeneratedBookableSlotPreviewDayRequiringAttention = (
 ) => day.slots.length === 0 || day.diagnostics.warnings.length > 0;
 
 export type GeneratedBookableSlotPreviewDayBadgeType =
-    | 'empty'
-    | 'warning'
+    | 'no_slots'
+    | 'no_availability'
+    | 'fully_blocked'
+    | 'past_day'
+    | 'too_short_remaining_range'
     | 'blocked'
     | 'replacement';
 
@@ -118,11 +123,49 @@ export type GeneratedBookableSlotPreviewDayBadgeTone =
     | 'danger'
     | 'warning';
 
+export type GeneratedBookableSlotPreviewAttentionFilter =
+    | 'all'
+    | 'no_slots'
+    | BookableSlotGenerationWarningCode;
+
 export interface GeneratedBookableSlotPreviewDayBadge {
     type: GeneratedBookableSlotPreviewDayBadgeType;
     count: number;
     tone: GeneratedBookableSlotPreviewDayBadgeTone;
 }
+
+const countWarningsByCode = (
+    day: GeneratedBookableSlotDay,
+    code: BookableSlotGenerationWarningCode,
+) =>
+    day.diagnostics.warnings.filter((warning) => warning.code === code)
+        .length;
+
+const getWarningBadgeTone = (
+    code: BookableSlotGenerationWarningCode,
+): GeneratedBookableSlotPreviewDayBadgeTone => {
+    if (code === 'too_short_remaining_range') {
+        return 'warning';
+    }
+
+    return 'danger';
+};
+
+const addWarningBadge = (
+    badges: GeneratedBookableSlotPreviewDayBadge[],
+    day: GeneratedBookableSlotDay,
+    code: BookableSlotGenerationWarningCode,
+) => {
+    const count = countWarningsByCode(day, code);
+
+    if (count === 0) return;
+
+    badges.push({
+        type: code,
+        count,
+        tone: getWarningBadgeTone(code),
+    });
+};
 
 export const getGeneratedBookableSlotPreviewDayBadges = (
     day: GeneratedBookableSlotDay,
@@ -130,16 +173,13 @@ export const getGeneratedBookableSlotPreviewDayBadges = (
     const badges: GeneratedBookableSlotPreviewDayBadge[] = [];
 
     if (day.slots.length === 0) {
-        badges.push({ type: 'empty', count: 0, tone: 'danger' });
+        badges.push({ type: 'no_slots', count: 0, tone: 'danger' });
     }
 
-    if (day.diagnostics.warnings.length > 0) {
-        badges.push({
-            type: 'warning',
-            count: day.diagnostics.warnings.length,
-            tone: 'warning',
-        });
-    }
+    addWarningBadge(badges, day, 'no_availability');
+    addWarningBadge(badges, day, 'fully_blocked');
+    addWarningBadge(badges, day, 'past_day');
+    addWarningBadge(badges, day, 'too_short_remaining_range');
 
     if (day.diagnostics.blockedRanges.length > 0) {
         badges.push({
@@ -160,6 +200,20 @@ export const getGeneratedBookableSlotPreviewDayBadges = (
     return badges;
 };
 
+export const isGeneratedBookableSlotPreviewDayMatchingAttentionFilter = (
+    day: GeneratedBookableSlotDay,
+    filter: GeneratedBookableSlotPreviewAttentionFilter,
+) => {
+    if (filter === 'all') {
+        return isGeneratedBookableSlotPreviewDayRequiringAttention(day);
+    }
+
+    if (filter === 'no_slots') {
+        return day.slots.length === 0;
+    }
+
+    return day.diagnostics.warnings.some((warning) => warning.code === filter);
+};
 
 export interface GeneratedBookableSlotPreviewSummary {
     totalDayCount: number;

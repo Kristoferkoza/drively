@@ -12,11 +12,13 @@ import { formatCountPl } from '@/utils/pluralizePl';
 import {
     getGeneratedBookableSlotPreviewDayBadges,
     getGeneratedBookableSlotPreviewSummary,
+    isGeneratedBookableSlotPreviewDayMatchingAttentionFilter,
     isGeneratedBookableSlotPreviewDayRequiringAttention,
     type BookableSlotGenerationBlockedRange,
     type BookableSlotGenerationPreview,
     type BookableSlotGenerationRange,
     type GeneratedBookableSlotDay,
+    type GeneratedBookableSlotPreviewAttentionFilter,
 } from '../../lib/bookable-slot-generation';
 import {
     BookableSlotGenerationDayAccordion,
@@ -63,9 +65,9 @@ const formatAttentionDayCount = (count: number) =>
 
 const formatHiddenDayCount = (count: number) =>
     formatCountPl(count, {
-        one: 'dzień bez problemów',
-        few: 'dni bez problemów',
-        many: 'dni bez problemów',
+        one: 'ukryty dzień',
+        few: 'ukryte dni',
+        many: 'ukrytych dni',
     });
 
 const formatReadyDayCount = (count: number) =>
@@ -96,11 +98,32 @@ const formatBlockedDayCount = (count: number) =>
         many: 'dni z blokadami',
     });
 
-const formatWarningCount = (count: number) =>
+const formatNoAvailabilityWarningCount = (count: number) =>
     formatCountPl(count, {
-        one: 'ostrzeżenie',
-        few: 'ostrzeżenia',
-        many: 'ostrzeżeń',
+        one: 'brak dostępności',
+        few: 'braki dostępności',
+        many: 'braków dostępności',
+    });
+
+const formatFullyBlockedWarningCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'całość zablokowana',
+        few: 'dni w całości zablokowane',
+        many: 'dni w całości zablokowanych',
+    });
+
+const formatPastDayWarningCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'przeszły dzień',
+        few: 'przeszłe dni',
+        many: 'przeszłych dni',
+    });
+
+const formatTooShortRemainingRangeWarningCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'za krótki zakres',
+        few: 'za krótkie zakresy',
+        many: 'za krótkich zakresów',
     });
 
 const formatReplacementSlotCount = (count: number) =>
@@ -113,11 +136,34 @@ const formatReplacementSlotCount = (count: number) =>
 const formatDiagnosticsBadgeLabel = (
     badge: ReturnType<typeof getGeneratedBookableSlotPreviewDayBadges>[number],
 ) => {
-    if (badge.type === 'empty') return 'brak slotów';
-    if (badge.type === 'warning') return formatWarningCount(badge.count);
+    if (badge.type === 'no_slots') return 'brak slotów';
+    if (badge.type === 'no_availability') {
+        return formatNoAvailabilityWarningCount(badge.count);
+    }
+    if (badge.type === 'fully_blocked') {
+        return formatFullyBlockedWarningCount(badge.count);
+    }
+    if (badge.type === 'past_day') {
+        return formatPastDayWarningCount(badge.count);
+    }
+    if (badge.type === 'too_short_remaining_range') {
+        return formatTooShortRemainingRangeWarningCount(badge.count);
+    }
     if (badge.type === 'blocked') return formatBlockedRangeCount(badge.count);
     return formatReplacementSlotCount(badge.count);
 };
+
+const attentionFilters: {
+    label: string;
+    value: GeneratedBookableSlotPreviewAttentionFilter;
+}[] = [
+    { label: 'Wszystkie', value: 'all' },
+    { label: 'Brak slotów', value: 'no_slots' },
+    { label: 'Brak dostępności', value: 'no_availability' },
+    { label: 'Całość zablokowana', value: 'fully_blocked' },
+    { label: 'Przeszły dzień', value: 'past_day' },
+    { label: 'Za krótki zakres', value: 'too_short_remaining_range' },
+];
 
 const getDaySummary = (day: GeneratedBookableSlotDay) =>
     `${formatBookableSlotCount(day.slots.length)} · ${formatFreeRangeCount(
@@ -346,6 +392,8 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
     preview,
 }: BookableSlotGenerationDiagnosticsPanelProps) => {
     const [showOnlyAttentionDays, setShowOnlyAttentionDays] = useState(false);
+    const [attentionFilter, setAttentionFilter] =
+        useState<GeneratedBookableSlotPreviewAttentionFilter>('all');
 
     const attentionDays = useMemo(
         () =>
@@ -354,7 +402,19 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
             ),
         [preview.days],
     );
-    const visibleDays = showOnlyAttentionDays ? attentionDays : preview.days;
+    const filteredAttentionDays = useMemo(
+        () =>
+            preview.days.filter((day) =>
+                isGeneratedBookableSlotPreviewDayMatchingAttentionFilter(
+                    day,
+                    attentionFilter,
+                ),
+            ),
+        [attentionFilter, preview.days],
+    );
+    const visibleDays = showOnlyAttentionDays
+        ? filteredAttentionDays
+        : preview.days;
     const hiddenDayCount = preview.days.length - visibleDays.length;
 
     return (
@@ -382,7 +442,11 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                         id="bookable-slot-generation-attention-days-only"
                         checked={showOnlyAttentionDays}
                         onCheckedChange={(checked) => {
-                            setShowOnlyAttentionDays(checked === true);
+                            const shouldShowAttentionDays = checked === true;
+                            setShowOnlyAttentionDays(shouldShowAttentionDays);
+                            if (!shouldShowAttentionDays) {
+                                setAttentionFilter('all');
+                            }
                         }}
                     />
                     <span className="grid gap-1 leading-none">
@@ -399,21 +463,58 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
 
             <DiagnosticsSummary preview={preview} />
 
+            {showOnlyAttentionDays && (
+                <div className="mt-4 grid gap-2 rounded-2xl border bg-muted/30 px-4 py-3">
+                    <p className="text-sm font-bold">Typ uwagi</p>
+                    <div className="flex flex-wrap gap-2">
+                        {attentionFilters.map((filter) => {
+                            const isActive = filter.value === attentionFilter;
+
+                            return (
+                                <button
+                                    key={filter.value}
+                                    type="button"
+                                    className={cn(
+                                        'rounded-full border px-3 py-1 text-sm font-bold transition-colors',
+                                        isActive
+                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            : 'border-border bg-background text-muted-foreground hover:bg-muted',
+                                    )}
+                                    onClick={() => {
+                                        setAttentionFilter(filter.value);
+                                    }}
+                                >
+                                    {filter.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <p className="text-muted-foreground text-sm">
+                        Filtr korzysta z kodów diagnostycznych z backendu, więc
+                        nie zależy od treści komunikatów.
+                    </p>
+                </div>
+            )}
+
             {showOnlyAttentionDays && hiddenDayCount > 0 && (
-                <p className="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
-                    Ukryto {formatHiddenDayCount(hiddenDayCount)}. Te dni mają
-                    propozycje bez ostrzeżeń diagnostycznych.
+                <p className="mt-4 rounded-2xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+                    Ukryto {formatHiddenDayCount(hiddenDayCount)}. Te dni nie
+                    pasują do aktualnego filtra diagnostyki.
                 </p>
             )}
 
             {visibleDays.length === 0 ? (
                 <p className="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
-                    Brak dni wymagających uwagi. Wszystkie dni w podglądzie mają
-                    poprawne propozycje bez ostrzeżeń diagnostycznych.
+                    Brak dni pasujących do aktualnego filtra diagnostyki.
+                    Zmień typ uwagi albo pokaż pełną listę dni.
                 </p>
             ) : (
                 <BookableSlotGenerationDayAccordion
-                    key={showOnlyAttentionDays ? 'attention' : 'all'}
+                    key={
+                        showOnlyAttentionDays
+                            ? `attention-${attentionFilter}`
+                            : 'all'
+                    }
                     defaultValue={getDefaultOpenDays(visibleDays)}
                 >
                     {visibleDays.map((day) => (
@@ -423,9 +524,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                             title={day.date}
                             description={day.diagnostics.message}
                             tone={getDayAccordionTone(day)}
-                            summary={
-                                <DiagnosticsDaySummary day={day} />
-                            }
+                            summary={<DiagnosticsDaySummary day={day} />}
                         >
                             <DiagnosticsDayContent day={day} />
                         </BookableSlotGenerationDayAccordionItem>
