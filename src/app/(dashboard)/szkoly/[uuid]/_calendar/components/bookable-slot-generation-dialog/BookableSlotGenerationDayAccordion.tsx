@@ -1,0 +1,117 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from '@/components/ui/accordion';
+
+import { cn } from '@/lib/cn';
+
+export type BookableSlotGenerationDayAccordionTone =
+    | 'default'
+    | 'danger'
+    | 'warning';
+
+interface BookableSlotGenerationDayAccordionProps {
+    children: ReactNode;
+    className?: string;
+    defaultValue: string[];
+}
+
+const itemToneClassNames: Record<
+    BookableSlotGenerationDayAccordionTone,
+    string
+> = {
+    default: 'border-border bg-card',
+    danger: 'border-destructive/40 bg-destructive/5',
+    warning: 'border-yellow-300 bg-yellow-50/60',
+};
+
+const pillToneClassNames: Record<
+    BookableSlotGenerationDayAccordionTone,
+    string
+> = {
+    default: 'border-border bg-background text-muted-foreground',
+    danger: 'border-destructive/30 bg-destructive/10 text-destructive',
+    warning: 'border-yellow-300 bg-yellow-100 text-yellow-900',
+};
+
+export const BookableSlotGenerationDayAccordion = ({
+    children,
+    className,
+    defaultValue,
+}: BookableSlotGenerationDayAccordionProps) => (
+    <Accordion
+        type="multiple"
+        defaultValue={defaultValue}
+        className={cn('mt-4 grid gap-3', className)}
+    >
+        {children}
+    </Accordion>
+);
+
+interface BookableSlotGenerationDayAccordionItemProps {
+    children: ReactNode;
+    description?: string;
+    summary: ReactNode;
+    title: string;
+    tone?: BookableSlotGenerationDayAccordionTone;
+    value: string;
+}
+
+export const BookableSlotGenerationDayAccordionItem = ({
+    children,
+    description,
+    summary,
+    title,
+    tone = 'default',
+    value,
+}: BookableSlotGenerationDayAccordionItemProps) => (
+    <AccordionItem
+        value={value}
+        className={cn(
+            'rounded-2xl px-0 shadow-sm transition-colors',
+            itemToneClassNames[tone],
+        )}
+    >
+        <AccordionTrigger className="border-b border-transparent bg-muted/20 px-4 py-3 hover:bg-muted/40 hover:no-underline data-[state=open]:border-border/70 data-[state=open]:bg-muted/30">
+            <div className="flex flex-1 flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between">
+                <div className="grid gap-1">
+                    <span>{title}</span>
+                    {description && (
+                        <span className="text-muted-foreground text-xs font-normal leading-snug">
+                            {description}
+                        </span>
+                    )}
+                </div>
+                {summary}
+            </div>
+        </AccordionTrigger>
+        <AccordionContent className="bg-background/80 p-0">
+            {children}
+        </AccordionContent>
+    </AccordionItem>
+);
+
+interface BookableSlotGenerationDayAccordionPillProps {
+    children: ReactNode;
+    tone?: BookableSlotGenerationDayAccordionTone;
+}
+
+export const BookableSlotGenerationDayAccordionPill = ({
+    children,
+    tone = 'default',
+}: BookableSlotGenerationDayAccordionPillProps) => (
+    <span
+        className={cn(
+            'rounded-full border px-2 py-0.5 text-xs font-bold',
+            pillToneClassNames[tone],
+        )}
+    >
+        {children}
+    </span>
+);

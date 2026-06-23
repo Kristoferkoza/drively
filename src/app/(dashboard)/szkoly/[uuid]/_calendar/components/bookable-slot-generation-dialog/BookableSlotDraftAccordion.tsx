@@ -5,12 +5,6 @@ import { CalendarPlus, Copy, Trash2 } from 'lucide-react';
 import { DatePicker } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
 import { SingleSelect } from '@/components/select';
-import {
-    Accordion,
-    AccordionContent,
-    AccordionItem,
-    AccordionTrigger,
-} from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
@@ -21,6 +15,11 @@ import {
     type BookableSlotDraft,
     type BookableSlotDraftGroup,
 } from '../../lib/bookable-slot-generation';
+import {
+    BookableSlotGenerationDayAccordion,
+    BookableSlotGenerationDayAccordionItem,
+    BookableSlotGenerationDayAccordionPill,
+} from './BookableSlotGenerationDayAccordion';
 import { bookableSlotDurationOptions } from '../bookable-slot-duration';
 import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils';
 
@@ -50,10 +49,8 @@ export const BookableSlotDraftAccordion = ({
     onCopyDraftSlotToNextDay,
     onRemoveDraftSlot,
 }: BookableSlotDraftAccordionProps) => (
-    <Accordion
-        type="multiple"
+    <BookableSlotGenerationDayAccordion
         defaultValue={groups.map((group) => group.date)}
-        className="mt-4 grid gap-3"
     >
         {groups.map((group) => {
             const hasInvalidSlots = group.slots.some((slot) =>
@@ -63,42 +60,37 @@ export const BookableSlotDraftAccordion = ({
                 !hasInvalidSlots && draftGapWarningDates.has(group.date);
 
             return (
-                <AccordionItem
+                <BookableSlotGenerationDayAccordionItem
                     key={group.date}
                     value={group.date}
-                    className={cn(
-                        'overflow-hidden rounded-2xl px-0',
-                        hasInvalidSlots && 'border-destructive/50',
-                        hasWarningOnly && 'border-yellow-200',
-                    )}
-                >
-                    <AccordionTrigger className="bg-muted/40 px-4 py-3 hover:no-underline">
-                        <div className="flex flex-1 flex-col gap-1 text-left sm:flex-row sm:items-center sm:justify-between">
-                            <div className="grid gap-1">
-                                <span>{group.date}</span>
-                                <span className="text-muted-foreground text-xs font-normal">
-                                    Kliknij, żeby zwinąć albo rozwinąć sloty
-                                    tego dnia.
-                                </span>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 text-sm font-normal">
-                                <span className="text-muted-foreground">
-                                    {formatBookableSlotCount(group.slots.length)}
-                                </span>
-                                {hasInvalidSlots && (
-                                    <span className="border-destructive/30 bg-destructive/5 text-destructive rounded-full border px-2 py-0.5 text-xs font-bold">
-                                        błąd
-                                    </span>
-                                )}
-                                {hasWarningOnly && (
-                                    <span className="rounded-full border border-yellow-200 bg-yellow-50 px-2 py-0.5 text-xs font-bold text-yellow-900">
-                                        luka
-                                    </span>
-                                )}
-                            </div>
+                    title={group.date}
+                    description="Kliknij, żeby zwinąć albo rozwinąć sloty tego dnia."
+                    tone={
+                        hasInvalidSlots
+                            ? 'danger'
+                            : hasWarningOnly
+                              ? 'warning'
+                              : 'default'
+                    }
+                    summary={
+                        <div className="flex flex-wrap items-center gap-2 text-sm font-normal">
+                            <span className="text-muted-foreground">
+                                {formatBookableSlotCount(group.slots.length)}
+                            </span>
+                            {hasInvalidSlots && (
+                                <BookableSlotGenerationDayAccordionPill tone="danger">
+                                    błąd
+                                </BookableSlotGenerationDayAccordionPill>
+                            )}
+                            {hasWarningOnly && (
+                                <BookableSlotGenerationDayAccordionPill tone="warning">
+                                    luka
+                                </BookableSlotGenerationDayAccordionPill>
+                            )}
                         </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="grid gap-3 p-3">
+                    }
+                >
+                    <div className="grid gap-3 p-3">
                         {group.slots.map((slot) => (
                             <BookableSlotDraftRow
                                 key={slot.id}
@@ -118,11 +110,11 @@ export const BookableSlotDraftAccordion = ({
                                 onRemoveDraftSlot={onRemoveDraftSlot}
                             />
                         ))}
-                    </AccordionContent>
-                </AccordionItem>
+                    </div>
+                </BookableSlotGenerationDayAccordionItem>
             );
         })}
-    </Accordion>
+    </BookableSlotGenerationDayAccordion>
 );
 
 interface BookableSlotDraftRowProps {

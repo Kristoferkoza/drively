@@ -4,12 +4,6 @@ import { useMemo, useState } from 'react';
 
 import { Info } from 'lucide-react';
 
-import {
-    Accordion,
-    AccordionContent,
-    AccordionItem,
-    AccordionTrigger,
-} from '@/components/ui/accordion';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { formatCountPl } from '@/utils/pluralizePl';
@@ -21,6 +15,10 @@ import {
     type BookableSlotGenerationRange,
     type GeneratedBookableSlotDay,
 } from '../../lib/bookable-slot-generation';
+import {
+    BookableSlotGenerationDayAccordion,
+    BookableSlotGenerationDayAccordionItem,
+} from './BookableSlotGenerationDayAccordion';
 import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils';
 
 interface BookableSlotGenerationDiagnosticsPanelProps {
@@ -67,6 +65,18 @@ const getDaySummary = (day: GeneratedBookableSlotDay) =>
     `${formatBookableSlotCount(day.slots.length)} · ${formatFreeRangeCount(
         day.diagnostics.remainingRanges.length,
     )} · ${formatBlockedRangeCount(day.diagnostics.blockedRanges.length)}`;
+
+const getDayAccordionTone = (day: GeneratedBookableSlotDay) => {
+    if (day.slots.length === 0) {
+        return 'danger';
+    }
+
+    if (day.diagnostics.warnings.length > 0) {
+        return 'warning';
+    }
+
+    return 'default';
+};
 
 const RangeList = ({
     emptyLabel,
@@ -238,37 +248,27 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                     poprawne propozycje bez ostrzeżeń diagnostycznych.
                 </p>
             ) : (
-                <Accordion
+                <BookableSlotGenerationDayAccordion
                     key={showOnlyAttentionDays ? 'attention' : 'all'}
-                    type="multiple"
                     defaultValue={getDefaultOpenDays(visibleDays)}
-                    className="mt-4 grid gap-3"
                 >
                     {visibleDays.map((day) => (
-                        <AccordionItem
+                        <BookableSlotGenerationDayAccordionItem
                             key={day.date}
                             value={day.date}
-                            className="overflow-hidden rounded-2xl px-0"
+                            title={day.date}
+                            description={day.diagnostics.message}
+                            tone={getDayAccordionTone(day)}
+                            summary={
+                                <span className="text-muted-foreground text-sm font-normal">
+                                    {getDaySummary(day)}
+                                </span>
+                            }
                         >
-                            <AccordionTrigger className="bg-muted/40 px-4 py-3 hover:no-underline">
-                                <div className="flex flex-1 flex-col gap-1 text-left sm:flex-row sm:items-center sm:justify-between">
-                                    <div className="grid gap-1">
-                                        <span>{day.date}</span>
-                                        <span className="text-muted-foreground text-xs font-normal">
-                                            {day.diagnostics.message}
-                                        </span>
-                                    </div>
-                                    <span className="text-muted-foreground text-sm font-normal">
-                                        {getDaySummary(day)}
-                                    </span>
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent>
-                                <DiagnosticsDayContent day={day} />
-                            </AccordionContent>
-                        </AccordionItem>
+                            <DiagnosticsDayContent day={day} />
+                        </BookableSlotGenerationDayAccordionItem>
                     ))}
-                </Accordion>
+                </BookableSlotGenerationDayAccordion>
             )}
         </div>
     );
