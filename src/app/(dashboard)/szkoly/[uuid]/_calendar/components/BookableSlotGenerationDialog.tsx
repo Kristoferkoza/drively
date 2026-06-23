@@ -21,6 +21,8 @@ import { Label } from '@/components/ui/label';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 
+import { formatCountPl } from '@/utils/pluralizePl';
+
 import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
 import {
     commitGeneratedBookableSlotsAction,
@@ -57,6 +59,27 @@ const previewInitialState: BookableSlotGenerationPreviewState = {
 const commitInitialState: BookableSlotGenerationCommitState = {
     success: false,
 };
+
+const formatBookableSlotCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'slot',
+        few: 'sloty',
+        many: 'slotów',
+    });
+
+const formatProposalCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'propozycja',
+        few: 'propozycje',
+        many: 'propozycji',
+    });
+
+const formatDeletedFreeSlotCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'wolny slot',
+        few: 'wolne sloty',
+        many: 'wolnych slotów',
+    });
 
 const addDraftIds = (slots: BookableSlotDraft[]) =>
     slots.map((slot, index) => ({ ...slot, id: `${slot.id}-${index}` }));
@@ -416,9 +439,13 @@ export const BookableSlotGenerationDialog = ({
                                         </div>
                                         <div className="grid gap-2 md:justify-items-end">
                                             <p className="text-muted-foreground text-sm md:text-right">
-                                                {draftSlots.length} propozycji
+                                                {formatProposalCount(
+                                                    draftSlots.length,
+                                                )}
                                                 {existingSlotUuidsToDelete.length
-                                                    ? ` · ${existingSlotUuidsToDelete.length} wolnych slotów do usunięcia`
+                                                    ? ` · ${formatDeletedFreeSlotCount(
+                                                          existingSlotUuidsToDelete.length,
+                                                      )} do usunięcia`
                                                     : ''}
                                             </p>
                                             <Button
@@ -443,10 +470,10 @@ export const BookableSlotGenerationDialog = ({
                                                     key={item.date}
                                                     className="text-muted-foreground text-sm"
                                                 >
-                                                    {item.date}: {item.count}{' '}
-                                                    {item.count === 1
-                                                        ? 'slot'
-                                                        : 'sloty'}
+                                                    {item.date}:{' '}
+                                                    {formatBookableSlotCount(
+                                                        item.count,
+                                                    )}
                                                 </p>
                                             ))}
                                         </div>
