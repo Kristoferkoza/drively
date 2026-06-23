@@ -136,6 +136,7 @@ def test_school_calendar_range_returns_calendar_layers():
             "email": instructor.user.email,
             "categories": ["B"],
             "isCurrentUser": False,
+            "preferredLessonDurationMinutes": 90,
         }
     ]
     event_types = {event["type"] for event in response.data["events"]}

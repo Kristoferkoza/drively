@@ -256,7 +256,7 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
     assert preview["existingSlotUuidsToHide"] == [str(free_slot.uuid)]
     assert str(occupied_slot.uuid) not in preview["existingSlotUuidsToHide"]
     assert preview["days"][0]["slots"] == [
-        {"startTime": "08:00", "endTime": "09:30", "durationMinutes": 90},
+        {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
     ]
 
 
