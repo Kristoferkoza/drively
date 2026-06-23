@@ -140,6 +140,14 @@ class SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
     description = serializers.CharField()
 
 
+class SchoolCalendarBookableSlotGenerationReplacementRangeSerializer(
+    SchoolCalendarBookableSlotGenerationRangeSerializer,
+):
+    uuid = serializers.UUIDField()
+    label = serializers.CharField()
+    description = serializers.CharField()
+
+
 class SchoolCalendarBookableSlotGenerationWarningSerializer(serializers.Serializer):
     code = serializers.ChoiceField(
         choices=[
@@ -159,7 +167,9 @@ class SchoolCalendarBookableSlotGenerationDiagnosticsSerializer(
     warnings = SchoolCalendarBookableSlotGenerationWarningSerializer(many=True)
     availabilityRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
     remainingRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
-    replacementRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
+    replacementRanges = SchoolCalendarBookableSlotGenerationReplacementRangeSerializer(
+        many=True,
+    )
     blockedRanges = SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
         many=True,
     )

@@ -236,6 +236,32 @@ def _build_existing_slot_block_description():
     return "Blokuje generator, bo tryb zastępowania wolnych slotów jest wyłączony."
 
 
+def _build_replacement_slot_label(slot):
+    note = slot.note.strip()
+    if note:
+        return f"Wolny slot: {note}"
+    return "Wolny slot"
+
+
+def _build_replacement_slot_description():
+    return (
+        "Zostanie usunięty przy zapisie, bo jest aktywny, zaczyna się "
+        "w przyszłości i nie koliduje z zaplanowaną lekcją."
+    )
+
+
+def _build_replacement_slot_payload(slot):
+    return {
+        **_build_range_payload(
+            time_to_minutes(slot.starts_at),
+            time_to_minutes(slot.ends_at),
+        ),
+        "uuid": str(slot.uuid),
+        "label": _build_replacement_slot_label(slot),
+        "description": _build_replacement_slot_description(),
+    }
+
+
 def _availability_block_payloads_for_date(slots, date_value):
     return [
         _build_blocked_range_payload(
@@ -304,7 +330,7 @@ def _build_preview_diagnostics(
     slots,
     availability_ranges,
     remaining_ranges,
-    existing_slot_ranges_to_delete,
+    existing_slots_to_delete,
     blocked_ranges,
     now,
 ):
@@ -350,8 +376,7 @@ def _build_preview_diagnostics(
             _build_range_payload(start, end) for start, end in remaining_ranges
         ],
         "replacementRanges": [
-            _build_range_payload(start, end)
-            for start, end in existing_slot_ranges_to_delete
+            _build_replacement_slot_payload(slot) for slot in existing_slots_to_delete
         ],
         "blockedRanges": sorted(
             blocked_ranges,
@@ -442,8 +467,8 @@ def generate_instructor_bookable_slot_preview(
         if not replace_existing_free_slots:
             blocked_ranges = [*blocked_ranges, *existing_slot_ranges]
         remaining_ranges = subtract_ranges(availability_ranges, blocked_ranges)
-        existing_slot_ranges_to_delete = [
-            _slot_range(slot)
+        existing_slots_to_delete = [
+            slot
             for slot in existing_slots
             if slot.date == date_value
             and str(slot.uuid) in existing_slot_uuids_to_delete
@@ -473,7 +498,7 @@ def generate_instructor_bookable_slot_preview(
                     slots=slots,
                     availability_ranges=availability_ranges,
                     remaining_ranges=remaining_ranges,
-                    existing_slot_ranges_to_delete=existing_slot_ranges_to_delete,
+                    existing_slots_to_delete=existing_slots_to_delete,
                     blocked_ranges=[
                         *_availability_block_payloads_for_date(
                             instructor_slots,

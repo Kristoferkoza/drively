@@ -423,6 +423,7 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
         date_value=target_date,
         start=time(8, 0),
         end=time(9, 30),
+        note="Poranny slot demo",
     )
     occupied_slot = create_bookable_lesson_slot(
         school,
@@ -468,6 +469,19 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
     assert str(occupied_slot.uuid) not in preview["existingSlotUuidsToDelete"]
     assert preview["days"][0]["slots"] == [
         {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
+    ]
+    assert preview["days"][0]["diagnostics"]["replacementRanges"] == [
+        {
+            "uuid": str(free_slot.uuid),
+            "startTime": "08:00",
+            "endTime": "09:30",
+            "durationMinutes": 90,
+            "label": "Wolny slot: Poranny slot demo",
+            "description": (
+                "Zostanie usunięty przy zapisie, bo jest aktywny, zaczyna się "
+                "w przyszłości i nie koliduje z zaplanowaną lekcją."
+            ),
+        }
     ]
 
 
