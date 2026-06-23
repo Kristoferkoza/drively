@@ -15,6 +15,7 @@ from .lesson_slots import (
 )
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
+    merge_ranges,
     minutes_to_label,
     minutes_to_time,
     range_overlaps,
@@ -124,11 +125,122 @@ def _split_range_into_generated_slots(range_start, range_end, preferred_duration
     return slots
 
 
-def _build_generated_slot_payload(start_minutes, end_minutes):
+def _build_range_payload(start_minutes, end_minutes):
     return {
         "startTime": minutes_to_label(start_minutes),
         "endTime": minutes_to_label(end_minutes),
         "durationMinutes": end_minutes - start_minutes,
+    }
+
+
+def _build_generated_slot_payload(start_minutes, end_minutes):
+    return _build_range_payload(start_minutes, end_minutes)
+
+
+def _build_blocked_range_payload(start_minutes, end_minutes, *, source, label):
+    return {
+        **_build_range_payload(start_minutes, end_minutes),
+        "source": source,
+        "label": label,
+    }
+
+
+def _slot_matches_date(slot, date_value):
+    if slot.date is None and slot.weekday != date_value.weekday():
+        return False
+    if slot.date is not None and slot.date != date_value:
+        return False
+    return True
+
+
+def _unavailable_ranges_for_date(slots, date_value):
+    return merge_ranges(
+        (time_to_minutes(slot.starts_at), time_to_minutes(slot.ends_at))
+        for slot in slots
+        if _slot_matches_date(slot, date_value) and not slot.is_available
+    )
+
+
+def _build_preview_diagnostics(
+    *,
+    date_value,
+    slots,
+    availability_ranges,
+    remaining_ranges,
+    unavailable_ranges,
+    lesson_ranges,
+    existing_slot_ranges,
+    existing_slot_ranges_to_delete,
+    replace_existing_free_slots,
+    now,
+):
+    blocked_ranges = [
+        _build_blocked_range_payload(
+            start,
+            end,
+            source="unavailable",
+            label="Niedostępność instruktora",
+        )
+        for start, end in unavailable_ranges
+    ]
+    blocked_ranges.extend(
+        _build_blocked_range_payload(
+            start,
+            end,
+            source="lesson",
+            label="Zaplanowana lekcja",
+        )
+        for start, end in lesson_ranges
+    )
+
+    if not replace_existing_free_slots:
+        blocked_ranges.extend(
+            _build_blocked_range_payload(
+                start,
+                end,
+                source="existing_slot",
+                label="Istniejący wolny slot",
+            )
+            for start, end in existing_slot_ranges
+        )
+
+    warnings = []
+    if not availability_ranges:
+        message = "Brak dostępności instruktora w tym dniu."
+    elif not remaining_ranges:
+        message = "Dostępność instruktora jest w całości zajęta przez blokady."
+    elif not slots:
+        day_end = timezone.make_aware(
+            datetime.combine(date_value, datetime.max.time())
+        )
+        if day_end <= now:
+            message = "Ten dzień jest już w przeszłości."
+        else:
+            message = (
+                "Pozostałe zakresy są za krótkie albo nie dają się pociąć "
+                "na sloty 60, 90 lub 120 minut."
+            )
+            warnings.append(message)
+    else:
+        message = "Generator znalazł propozycje dla tego dnia."
+
+    return {
+        "message": message,
+        "warnings": warnings,
+        "availabilityRanges": [
+            _build_range_payload(start, end) for start, end in availability_ranges
+        ],
+        "remainingRanges": [
+            _build_range_payload(start, end) for start, end in remaining_ranges
+        ],
+        "replacementRanges": [
+            _build_range_payload(start, end)
+            for start, end in existing_slot_ranges_to_delete
+        ],
+        "blockedRanges": sorted(
+            blocked_ranges,
+            key=lambda item: (item["startTime"], item["endTime"], item["source"]),
+        ),
     }
 
 
@@ -204,17 +316,25 @@ def generate_instructor_bookable_slot_preview(
 
     days = []
     for date_value in _iter_dates(date_from, date_to):
-        available_ranges = _availability_ranges_for_date(instructor_slots, date_value)
-        blocked_ranges = lesson_ranges_by_date.get(date_value, [])
+        availability_ranges = _availability_ranges_for_date(
+            instructor_slots,
+            date_value,
+        )
+        lesson_ranges = lesson_ranges_by_date.get(date_value, [])
+        existing_slot_ranges = existing_slot_ranges_by_date.get(date_value, [])
+        blocked_ranges = lesson_ranges
         if not replace_existing_free_slots:
-            blocked_ranges = [
-                *blocked_ranges,
-                *existing_slot_ranges_by_date.get(date_value, []),
-            ]
-        available_ranges = subtract_ranges(available_ranges, blocked_ranges)
+            blocked_ranges = [*blocked_ranges, *existing_slot_ranges]
+        remaining_ranges = subtract_ranges(availability_ranges, blocked_ranges)
+        existing_slot_ranges_to_delete = [
+            _slot_range(slot)
+            for slot in existing_slots
+            if slot.date == date_value
+            and str(slot.uuid) in existing_slot_uuids_to_delete
+        ]
 
         slots = []
-        for range_start, range_end in available_ranges:
+        for range_start, range_end in remaining_ranges:
             for start_minutes, end_minutes in _split_range_into_generated_slots(
                 range_start,
                 range_end,
@@ -232,6 +352,21 @@ def generate_instructor_bookable_slot_preview(
                 "date": date_value.isoformat(),
                 "weekday": date_value.weekday(),
                 "slots": slots,
+                "diagnostics": _build_preview_diagnostics(
+                    date_value=date_value,
+                    slots=slots,
+                    availability_ranges=availability_ranges,
+                    remaining_ranges=remaining_ranges,
+                    unavailable_ranges=_unavailable_ranges_for_date(
+                        instructor_slots,
+                        date_value,
+                    ),
+                    lesson_ranges=lesson_ranges,
+                    existing_slot_ranges=existing_slot_ranges,
+                    existing_slot_ranges_to_delete=existing_slot_ranges_to_delete,
+                    replace_existing_free_slots=replace_existing_free_slots,
+                    now=now,
+                ),
             }
         )
 

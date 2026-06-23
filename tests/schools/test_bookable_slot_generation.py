@@ -268,6 +268,101 @@ def test_bookable_slot_generation_respects_availability_lessons_and_existing_slo
     ]
 
 
+def test_bookable_slot_generation_preview_includes_day_diagnostics():
+    target_date = _next_date_for_weekday(2)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(16, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(16, 0),
+    )
+    student = create_user("slot-generator-diagnostics-student@example.com")
+    category = get_category("B")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor,
+        started_at=date(2026, 1, 10),
+        practice_required=30,
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=_aware(target_date, time(10, 0)),
+        ends_at=_aware(target_date, time(11, 0)),
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=target_date,
+        starts_at=time(12, 0),
+        ends_at=time(13, 0),
+        is_available=False,
+        note="Przerwa",
+    )
+    create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(14, 0),
+        end=time(15, 0),
+    )
+
+    preview = generate_instructor_bookable_slot_preview(
+        school=school,
+        instructor=instructor,
+        date_from=target_date,
+        date_to=target_date,
+        preferred_duration_minutes=60,
+        now=_aware(target_date - timedelta(days=1), time(12, 0)),
+    )
+
+    diagnostics = preview["days"][0]["diagnostics"]
+
+    assert diagnostics["availabilityRanges"] == [
+        {"startTime": "08:00", "endTime": "12:00", "durationMinutes": 240},
+        {"startTime": "13:00", "endTime": "16:00", "durationMinutes": 180},
+    ]
+    assert diagnostics["remainingRanges"] == [
+        {"startTime": "08:00", "endTime": "10:00", "durationMinutes": 120},
+        {"startTime": "11:00", "endTime": "12:00", "durationMinutes": 60},
+        {"startTime": "13:00", "endTime": "14:00", "durationMinutes": 60},
+        {"startTime": "15:00", "endTime": "16:00", "durationMinutes": 60},
+    ]
+    assert diagnostics["replacementRanges"] == []
+    assert diagnostics["blockedRanges"] == [
+        {
+            "startTime": "10:00",
+            "endTime": "11:00",
+            "durationMinutes": 60,
+            "source": "lesson",
+            "label": "Zaplanowana lekcja",
+        },
+        {
+            "startTime": "12:00",
+            "endTime": "13:00",
+            "durationMinutes": 60,
+            "source": "unavailable",
+            "label": "Niedostępność instruktora",
+        },
+        {
+            "startTime": "14:00",
+            "endTime": "15:00",
+            "durationMinutes": 60,
+            "source": "existing_slot",
+            "label": "Istniejący wolny slot",
+        },
+    ]
+    assert diagnostics["message"] == "Generator znalazł propozycje dla tego dnia."
+
+
 def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to_delete():
     target_date = _next_date_for_weekday(3)
     school, instructor = _create_instructor_with_availability(

@@ -123,10 +123,37 @@ class SchoolCalendarGeneratedBookableSlotSerializer(serializers.Serializer):
     durationMinutes = serializers.IntegerField()
 
 
+class SchoolCalendarBookableSlotGenerationRangeSerializer(serializers.Serializer):
+    startTime = serializers.CharField()
+    endTime = serializers.CharField()
+    durationMinutes = serializers.IntegerField()
+
+
+class SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
+    SchoolCalendarBookableSlotGenerationRangeSerializer,
+):
+    source = serializers.CharField()
+    label = serializers.CharField()
+
+
+class SchoolCalendarBookableSlotGenerationDiagnosticsSerializer(
+    serializers.Serializer,
+):
+    message = serializers.CharField()
+    warnings = serializers.ListField(child=serializers.CharField())
+    availabilityRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
+    remainingRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
+    replacementRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
+    blockedRanges = SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
+        many=True,
+    )
+
+
 class SchoolCalendarGeneratedBookableSlotDaySerializer(serializers.Serializer):
     date = serializers.DateField()
     weekday = serializers.IntegerField()
     slots = SchoolCalendarGeneratedBookableSlotSerializer(many=True)
+    diagnostics = SchoolCalendarBookableSlotGenerationDiagnosticsSerializer()
 
 
 class SchoolCalendarBookableSlotGenerationPreviewResponseSerializer(
