@@ -32,6 +32,7 @@ import {
 } from '../lib/actions';
 import {
     buildNextBookableSlotDraft,
+    calculateBookableSlotDraftEndTime,
     countBookableSlotDraftsByDate,
     flattenBookableSlotGenerationPreview,
     getBookableSlotGenerationSlotLabel,
@@ -236,6 +237,30 @@ export const BookableSlotGenerationDialog = ({
                 slot.id === id ? { ...slot, ...patch } : slot,
             ),
         );
+    };
+
+    const updateDraftSlotStartTime = (slot: BookableSlotDraft, value: string) => {
+        const nextEndTime = calculateBookableSlotDraftEndTime(
+            value,
+            slot.durationMinutes,
+        );
+
+        updateDraftSlot(slot.id, {
+            startTime: value,
+            ...(nextEndTime ? { endTime: nextEndTime } : {}),
+        });
+    };
+
+    const updateDraftSlotDuration = (slot: BookableSlotDraft, value: string) => {
+        const nextEndTime = calculateBookableSlotDraftEndTime(
+            slot.startTime,
+            value,
+        );
+
+        updateDraftSlot(slot.id, {
+            durationMinutes: value,
+            ...(nextEndTime ? { endTime: nextEndTime } : {}),
+        });
     };
 
     const addDraftSlot = () => {
@@ -566,14 +591,9 @@ export const BookableSlotGenerationDialog = ({
                                                             id={`slot-start-${slot.id}`}
                                                             value={slot.startTime}
                                                             onChange={(event) =>
-                                                                updateDraftSlot(
-                                                                    slot.id,
-                                                                    {
-                                                                        startTime:
-                                                                            event
-                                                                                .target
-                                                                                .value,
-                                                                    },
+                                                                updateDraftSlotStartTime(
+                                                                    slot,
+                                                                    event.target.value,
                                                                 )
                                                             }
                                                         />
@@ -608,12 +628,9 @@ export const BookableSlotGenerationDialog = ({
                                                         onValueChange={(
                                                             value: string,
                                                         ) =>
-                                                            updateDraftSlot(
-                                                                slot.id,
-                                                                {
-                                                                    durationMinutes:
-                                                                        value,
-                                                                },
+                                                            updateDraftSlotDuration(
+                                                                slot,
+                                                                value,
                                                             )
                                                         }
                                                         options={

@@ -178,6 +178,22 @@ export const buildNextBookableSlotDraft = (
     };
 };
 
+export const calculateBookableSlotDraftEndTime = (
+    startTime: string,
+    durationMinutesValue: string | number,
+): string | null => {
+    const normalizedStartTime = normalizeTimeHHmmInput(startTime);
+    if (!isTimeHHmm(normalizedStartTime)) return null;
+
+    const durationMinutes = Number(durationMinutesValue);
+    if (!isGeneratedBookableSlotDuration(durationMinutes)) return null;
+
+    const endMinutes = timeToMinutes(normalizedStartTime) + durationMinutes;
+    if (endMinutes > 24 * 60) return null;
+
+    return formatMinutesAsTime(endMinutes);
+};
+
 export const flattenBookableSlotGenerationPreview = (
     preview: BookableSlotGenerationPreview,
 ): BookableSlotDraft[] => {

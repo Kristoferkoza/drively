@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     buildNextBookableSlotDraft,
+    calculateBookableSlotDraftEndTime,
     countBookableSlotDraftsByDate,
     flattenBookableSlotGenerationPreview,
     rawBookableSlotGenerationPreviewSchema,
@@ -106,6 +107,23 @@ describe('bookable slot generation helpers', () => {
                 durationMinutes: '120',
             },
         );
+    });
+
+    it('calculates draft end time from start time and selected duration', () => {
+        assert.equal(
+            calculateBookableSlotDraftEndTime('08:15', '90'),
+            '09:45',
+        );
+        assert.equal(
+            calculateBookableSlotDraftEndTime('08 : 15', 120),
+            '10:15',
+        );
+    });
+
+    it('does not calculate draft end time for invalid input', () => {
+        assert.equal(calculateBookableSlotDraftEndTime('24:00', '90'), null);
+        assert.equal(calculateBookableSlotDraftEndTime('23:30', '60'), null);
+        assert.equal(calculateBookableSlotDraftEndTime('08:00', '45'), null);
     });
 
     it('counts editable drafts by day', () => {
