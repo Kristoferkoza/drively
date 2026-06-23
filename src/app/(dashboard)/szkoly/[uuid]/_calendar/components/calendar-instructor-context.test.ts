@@ -5,6 +5,7 @@ import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import {
     getCalendarInstructorName,
+    getCalendarInstructorPreferredLessonDuration,
     getLessonSchedulingOptionsForCalendarInstructor,
     hasCalendarLessonProposalOptions,
 } from './calendar-instructor-context';
@@ -20,6 +21,7 @@ const instructors: SchoolCalendarInstructor[] = [
         name: 'Adam Instruktor',
         email: 'adam@example.com',
         categories: ['B'],
+        preferredLessonDurationMinutes: 120,
         isCurrentUser: true,
     },
     {
@@ -27,6 +29,7 @@ const instructors: SchoolCalendarInstructor[] = [
         name: 'Ewa Instruktor',
         email: 'ewa@example.com',
         categories: ['B'],
+        preferredLessonDurationMinutes: 60,
         isCurrentUser: false,
     },
 ];
@@ -61,6 +64,23 @@ describe('calendar instructor context', () => {
         assert.equal(
             getCalendarInstructorName(instructors, otherInstructorUuid),
             'Ewa Instruktor',
+        );
+    });
+
+    it('returns the selected instructor preferred lesson duration', () => {
+        assert.equal(
+            getCalendarInstructorPreferredLessonDuration(
+                instructors,
+                otherInstructorUuid,
+            ),
+            '60',
+        );
+    });
+
+    it('falls back to the default generator duration without instructor context', () => {
+        assert.equal(
+            getCalendarInstructorPreferredLessonDuration(instructors),
+            '90',
         );
     });
 

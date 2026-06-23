@@ -7,6 +7,8 @@ import {
 } from '@/lib/time/utils';
 import { timeHHmmSchema } from '@/lib/time/schemas';
 
+export const BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION = 90;
+
 export const generatedBookableSlotDurationSchema = z.union([
     z.literal(60),
     z.literal(90),
@@ -85,7 +87,96 @@ interface NormalizedDraftSlot {
     endMinutes: number;
 }
 
+interface BuildNextBookableSlotDraftOptions {
+    id: string;
+    fallbackDate: string;
+    preferredDurationMinutes: string | number;
+}
+
+interface NextDraftSlotCandidate {
+    date: string;
+    startMinutes: number;
+    endMinutes: number;
+}
+
 const dateSchema = z.iso.date();
+
+export const isGeneratedBookableSlotDuration = (
+    value: unknown,
+): value is GeneratedBookableSlotDuration =>
+    generatedBookableSlotDurationSchema.safeParse(value).success;
+
+const getGeneratedBookableSlotDuration = (
+    value: string | number,
+): GeneratedBookableSlotDuration => {
+    const duration = Number(value);
+    if (isGeneratedBookableSlotDuration(duration)) return duration;
+    return BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION;
+};
+
+const formatMinutesAsTime = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    return `${String(hours).padStart(2, '0')}:${String(remainingMinutes).padStart(
+        2,
+        '0',
+    )}`;
+};
+
+const getLastValidDraftSlot = (slots: readonly BookableSlotDraft[]) => {
+    const normalizedSlots = slots
+        .map((slot) => {
+            const startTime = normalizeTimeHHmmInput(slot.startTime);
+            const endTime = normalizeTimeHHmmInput(slot.endTime);
+
+            if (!dateSchema.safeParse(slot.date).success) return null;
+            if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) return null;
+
+            const startMinutes = timeToMinutes(startTime);
+            const endMinutes = timeToMinutes(endTime);
+            if (endMinutes <= startMinutes) return null;
+
+            return {
+                date: slot.date,
+                startMinutes,
+                endMinutes,
+            };
+        })
+        .filter((slot): slot is NextDraftSlotCandidate => Boolean(slot))
+        .sort((a, b) => {
+            if (a.date !== b.date) return a.date.localeCompare(b.date);
+            return a.startMinutes - b.startMinutes;
+        });
+
+    return normalizedSlots.at(-1);
+};
+
+export const buildNextBookableSlotDraft = (
+    slots: readonly BookableSlotDraft[],
+    options: BuildNextBookableSlotDraftOptions,
+): BookableSlotDraft => {
+    const durationMinutes = getGeneratedBookableSlotDuration(
+        options.preferredDurationMinutes,
+    );
+    const lastSlot = getLastValidDraftSlot(slots);
+    const date = lastSlot?.date ?? options.fallbackDate;
+    const defaultStartMinutes = 8 * 60;
+    const latestStartMinutes = 24 * 60 - durationMinutes;
+    const preferredStartMinutes = lastSlot?.endMinutes ?? defaultStartMinutes;
+    const startMinutes =
+        preferredStartMinutes <= latestStartMinutes
+            ? preferredStartMinutes
+            : defaultStartMinutes;
+    const endMinutes = startMinutes + durationMinutes;
+
+    return {
+        id: options.id,
+        date,
+        startTime: formatMinutesAsTime(startMinutes),
+        endTime: formatMinutesAsTime(endMinutes),
+        durationMinutes: String(durationMinutes),
+    };
+};
 
 export const flattenBookableSlotGenerationPreview = (
     preview: BookableSlotGenerationPreview,

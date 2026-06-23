@@ -27,6 +27,11 @@ export const rawSchoolCalendarInstructorSchema = z.object({
     name: z.string(),
     email: z.email(),
     categories: z.array(licenseCategoryCodeSchema),
+    preferredLessonDurationMinutes: z.union([
+        z.literal(60),
+        z.literal(90),
+        z.literal(120),
+    ]),
     isCurrentUser: z.boolean(),
 });
 

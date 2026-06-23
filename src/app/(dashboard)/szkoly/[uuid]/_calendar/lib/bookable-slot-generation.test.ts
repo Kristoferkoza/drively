@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    buildNextBookableSlotDraft,
     countBookableSlotDraftsByDate,
     flattenBookableSlotGenerationPreview,
     rawBookableSlotGenerationPreviewSchema,
@@ -53,6 +54,58 @@ describe('bookable slot generation helpers', () => {
                 durationMinutes: '60',
             },
         ]);
+    });
+
+    it('builds the next manual draft after the last valid generated slot', () => {
+        assert.deepEqual(
+            buildNextBookableSlotDraft(
+                [
+                    {
+                        id: 'one',
+                        date: '2026-07-06',
+                        startTime: '08:00',
+                        endTime: '09:30',
+                        durationMinutes: '90',
+                    },
+                    {
+                        id: 'two',
+                        date: '2026-07-06',
+                        startTime: '09:30',
+                        endTime: '11:00',
+                        durationMinutes: '90',
+                    },
+                ],
+                {
+                    id: 'manual-one',
+                    fallbackDate: '2026-07-07',
+                    preferredDurationMinutes: '60',
+                },
+            ),
+            {
+                id: 'manual-one',
+                date: '2026-07-06',
+                startTime: '11:00',
+                endTime: '12:00',
+                durationMinutes: '60',
+            },
+        );
+    });
+
+    it('builds the first manual draft from the selected week and preferred duration', () => {
+        assert.deepEqual(
+            buildNextBookableSlotDraft([], {
+                id: 'manual-one',
+                fallbackDate: '2026-07-07',
+                preferredDurationMinutes: '120',
+            }),
+            {
+                id: 'manual-one',
+                date: '2026-07-07',
+                startTime: '08:00',
+                endTime: '10:00',
+                durationMinutes: '120',
+            },
+        );
     });
 
     it('counts editable drafts by day', () => {
