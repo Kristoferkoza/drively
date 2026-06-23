@@ -24,7 +24,6 @@ interface GetBookableSlotAvailabilityStatusInput {
 }
 
 const availabilityEventTypes = new Set<SchoolCalendarEvent['type']>([
-    'school_availability',
     'instructor_availability',
 ]);
 
@@ -135,7 +134,7 @@ export const getBookableSlotAvailabilityStatus = ({
             kind: 'warning',
             title: 'Brak dostępności w tym dniu',
             description:
-                'Nie znaleziono dostępności instruktora lub szkoły dla tego dnia. Backend może odrzucić taki slot.',
+                'Nie znaleziono dostępności instruktora dla tego dnia. Backend może odrzucić taki slot.',
         };
     }
 

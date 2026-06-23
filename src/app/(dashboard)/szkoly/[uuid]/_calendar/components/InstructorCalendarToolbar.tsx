@@ -10,7 +10,8 @@ import { BookableSlotGenerationDialog } from './BookableSlotGenerationDialog';
 interface InstructorCalendarToolbarProps {
     schoolUuid: string;
     selectedInstructorUuid?: string;
-    selectedWeekStart: string;
+    selectedDateFrom: string;
+    selectedDateTo: string;
     instructors: SchoolCalendarInstructor[];
     canManageBookableSlots: boolean;
 }
@@ -18,7 +19,8 @@ interface InstructorCalendarToolbarProps {
 export const InstructorCalendarToolbar = ({
     schoolUuid,
     selectedInstructorUuid,
-    selectedWeekStart,
+    selectedDateFrom,
+    selectedDateTo,
     instructors,
     canManageBookableSlots,
 }: InstructorCalendarToolbarProps) => {
@@ -62,7 +64,8 @@ export const InstructorCalendarToolbar = ({
                 <BookableSlotGenerationDialog
                     schoolUuid={schoolUuid}
                     selectedInstructorUuid={defaultInstructorUuid}
-                    selectedWeekStart={selectedWeekStart}
+                    selectedDateFrom={selectedDateFrom}
+                    selectedDateTo={selectedDateTo}
                     instructors={instructors}
                 />
             ) : null}

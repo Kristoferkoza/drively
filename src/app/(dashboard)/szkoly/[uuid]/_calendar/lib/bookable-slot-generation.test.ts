@@ -91,7 +91,7 @@ describe('bookable slot generation helpers', () => {
         );
     });
 
-    it('builds the first manual draft from the selected week and preferred duration', () => {
+    it('builds the first manual draft from the selected range start and preferred duration', () => {
         assert.deepEqual(
             buildNextBookableSlotDraft([], {
                 id: 'manual-one',

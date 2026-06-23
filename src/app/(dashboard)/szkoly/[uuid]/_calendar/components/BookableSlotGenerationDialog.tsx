@@ -4,7 +4,7 @@ import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AlertTriangle, CalendarPlus, Plus, Trash2 } from 'lucide-react';
 
-import { DatePicker } from '@/components/date-picker';
+import { DatePicker, type DateRangeValue } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
 import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
@@ -45,7 +45,8 @@ import {
 interface BookableSlotGenerationDialogProps {
     schoolUuid: string;
     selectedInstructorUuid?: string;
-    selectedWeekStart: string;
+    selectedDateFrom: string;
+    selectedDateTo: string;
     instructors: SchoolCalendarInstructor[];
 }
 
@@ -77,7 +78,8 @@ const buildCommitPayload = (
 export const BookableSlotGenerationDialog = ({
     schoolUuid,
     selectedInstructorUuid,
-    selectedWeekStart,
+    selectedDateFrom,
+    selectedDateTo,
     instructors,
 }: BookableSlotGenerationDialogProps) => {
     const [open, setOpen] = useState(false);
@@ -89,7 +91,8 @@ export const BookableSlotGenerationDialog = ({
             ),
         [instructors, selectedInstructorUuid],
     );
-    const [weekStart, setWeekStart] = useState(selectedWeekStart);
+    const [dateFrom, setDateFrom] = useState(selectedDateFrom);
+    const [dateTo, setDateTo] = useState(selectedDateTo);
     const [preferredDurationMinutes, setPreferredDurationMinutes] = useState(
         selectedInstructorPreferredDuration,
     );
@@ -118,11 +121,17 @@ export const BookableSlotGenerationDialog = ({
 
     useEffect(() => {
         if (!open) return;
-        setWeekStart(selectedWeekStart);
+        setDateFrom(selectedDateFrom);
+        setDateTo(selectedDateTo);
         setPreferredDurationMinutes(selectedInstructorPreferredDuration);
         setHasVisiblePreview(false);
         setDraftSlots([]);
-    }, [open, selectedInstructorPreferredDuration, selectedWeekStart]);
+    }, [
+        open,
+        selectedDateFrom,
+        selectedDateTo,
+        selectedInstructorPreferredDuration,
+    ]);
 
     useEffect(() => {
         if (!previewState.preview) return;
@@ -162,8 +171,9 @@ export const BookableSlotGenerationDialog = ({
         setDraftSlots([]);
     };
 
-    const updateWeekStart = (value: string) => {
-        setWeekStart(value);
+    const updateDateRange = (value: DateRangeValue) => {
+        setDateFrom(value.from ?? '');
+        setDateTo(value.to ?? '');
         clearPreviewDraft();
     };
 
@@ -196,7 +206,7 @@ export const BookableSlotGenerationDialog = ({
             ...slots,
             buildNextBookableSlotDraft(slots, {
                 id,
-                fallbackDate: visiblePreview?.dateFrom ?? weekStart,
+                fallbackDate: visiblePreview?.dateFrom ?? dateFrom,
                 preferredDurationMinutes,
             }),
         ]);
@@ -222,8 +232,9 @@ export const BookableSlotGenerationDialog = ({
                 <DialogHeader>
                     <DialogTitle>Wygeneruj sloty rezerwacyjne</DialogTitle>
                     <DialogDescription>
-                        Wygeneruj propozycję slotów dla tygodnia, sprawdź ją i
-                        zapisz dopiero po ewentualnych zmianach.
+                        Wygeneruj propozycję slotów dla wybranego zakresu
+                        dat, sprawdź ją i zapisz dopiero po ewentualnych
+                        zmianach.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -269,16 +280,20 @@ export const BookableSlotGenerationDialog = ({
                                 value={String(replaceExistingFreeSlots)}
                             />
 
-                            <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                            <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-end">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="bookable-slot-generation-week">
-                                        Tydzień od
+                                    <Label htmlFor="bookable-slot-generation-date-range">
+                                        Zakres dat
                                     </Label>
                                     <DatePicker
-                                        id="bookable-slot-generation-week"
-                                        name="weekStart"
-                                        value={weekStart}
-                                        onValueChange={updateWeekStart}
+                                        id="bookable-slot-generation-date-range"
+                                        mode="range"
+                                        value={{ from: dateFrom, to: dateTo }}
+                                        onValueChange={updateDateRange}
+                                        names={{
+                                            from: 'dateFrom',
+                                            to: 'dateTo',
+                                        }}
                                         triggerClassName="w-full"
                                         required
                                     />
@@ -317,7 +332,7 @@ export const BookableSlotGenerationDialog = ({
                                 >
                                     <span className="font-bold">
                                         Zastąp wolne istniejące sloty w tym
-                                        tygodniu
+                                        zakresie
                                     </span>
                                     <span className="text-muted-foreground">
                                         Wolne sloty zostaną usunięte przy

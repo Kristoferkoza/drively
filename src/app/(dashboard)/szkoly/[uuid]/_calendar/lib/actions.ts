@@ -36,7 +36,8 @@ interface HideBookableSlotInput {
 interface GenerateBookableSlotsPreviewInput {
     schoolUuid: string;
     instructorUuid?: string;
-    weekStart: string;
+    dateFrom: string;
+    dateTo: string;
     preferredDurationMinutes: number;
     replaceExistingFreeSlots: boolean;
 }
@@ -61,6 +62,18 @@ export interface BookableSlotGenerationPreviewState extends FormState {
 export interface BookableSlotGenerationCommitState extends FormState {
     result?: GeneratedBookableSlotCommitResponse;
 }
+
+const BOOKABLE_SLOT_GENERATION_MAX_RANGE_DAYS = 31;
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+const getInclusiveIsoDateRangeDays = (dateFrom: string, dateTo: string) => {
+    const fromTime = Date.parse(`${dateFrom}T00:00:00.000Z`);
+    const toTime = Date.parse(`${dateTo}T00:00:00.000Z`);
+
+    if (Number.isNaN(fromTime) || Number.isNaN(toTime)) return null;
+
+    return Math.floor((toTime - fromTime) / DAY_IN_MS) + 1;
+};
 
 const generatedBookableSlotCommitPayloadSchema = z.object({
     existingSlotUuidsToDelete: z.array(z.uuid()).default([]),
@@ -176,15 +189,34 @@ const parseGenerateBookableSlotsPreviewInput = (
     | { success: true; data: GenerateBookableSlotsPreviewInput }
     | { success: false; message: string } => {
     const schoolUuid = getRequiredString(formData, 'schoolUuid');
-    const weekStart = getRequiredString(formData, 'weekStart');
+    const dateFrom = getRequiredString(formData, 'dateFrom');
+    const dateTo = getRequiredString(formData, 'dateTo');
     const durationMinutes = parseDurationMinutes(
         getRequiredString(formData, 'preferredDurationMinutes'),
     );
 
-    if (!schoolUuid || !weekStart) {
+    if (!schoolUuid || !dateFrom || !dateTo) {
         return {
             success: false,
-            message: 'Wybierz tydzień, dla którego chcesz wygenerować sloty.',
+            message: 'Wybierz zakres dat, dla którego chcesz wygenerować sloty.',
+        };
+    }
+
+    if (dateTo < dateFrom) {
+        return {
+            success: false,
+            message: 'Data końcowa nie może być wcześniejsza niż początkowa.',
+        };
+    }
+
+    const rangeDays = getInclusiveIsoDateRangeDays(dateFrom, dateTo);
+    if (
+        rangeDays === null ||
+        rangeDays > BOOKABLE_SLOT_GENERATION_MAX_RANGE_DAYS
+    ) {
+        return {
+            success: false,
+            message: 'Wybierz zakres generowania nie dłuższy niż 31 dni.',
         };
     }
 
@@ -199,7 +231,8 @@ const parseGenerateBookableSlotsPreviewInput = (
         data: {
             schoolUuid,
             instructorUuid: getOptionalString(formData, 'instructorUuid'),
-            weekStart,
+            dateFrom,
+            dateTo,
             preferredDurationMinutes: durationMinutes,
             replaceExistingFreeSlots: parseBooleanString(
                 getRequiredString(formData, 'replaceExistingFreeSlots'),

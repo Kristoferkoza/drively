@@ -12,7 +12,7 @@ const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
 
 const backgroundToneClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-blue-600/15 bg-blue-100/60 text-blue-600',
-    secondary: 'border-purple-700/15 bg-purple-100/60 text-purple-700',
+    secondary: 'border-secondary/20 bg-secondary/10 text-secondary',
     success: 'border-green-600/15 bg-green-100/60 text-green-700',
     warning: 'border-yellow-500/25 bg-yellow-100/60 text-yellow-700',
     destructive: 'border-red-600/15 bg-red-100/60 text-red-600',
@@ -30,7 +30,8 @@ const backgroundToneClasses: Record<ScheduleCalendarEventTone, string> = {
 export const getScheduleCalendarEventClassName = (
     event: ScheduleCalendarEvent,
 ): string =>
-    event.visualRole === 'background'
+    event.visualRole === 'background' ||
+    event.visualRole === 'background-overlay'
         ? backgroundToneClasses[event.tone]
         : eventToneClasses[event.tone];
 
@@ -44,7 +45,7 @@ export const getScheduleCalendarLegendDotClassName = (type: string): string => {
         case 'school_availability':
             return 'bg-blue-100 ring-1 ring-blue-600/30';
         case 'instructor_availability':
-            return 'bg-purple-100 ring-1 ring-purple-700/30';
+            return 'bg-secondary/10 ring-1 ring-secondary/30';
         case 'unavailable':
             return 'bg-red-100 ring-1 ring-red-600/30';
         default:

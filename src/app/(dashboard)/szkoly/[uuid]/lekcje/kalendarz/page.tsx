@@ -35,16 +35,13 @@ const getSearchParam = (
 const lessonCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
     'lesson',
     'bookable_slot',
-    'school_availability',
     'instructor_availability',
-    'school_unavailable',
     'instructor_unavailable',
 ]);
 
 const lessonCalendarLegendTypes = new Set([
     'lesson',
     'bookable_slot',
-    'school_availability',
     'instructor_availability',
     'unavailable',
 ]);
@@ -155,7 +152,8 @@ export default async function LessonCalendarPage({
             <InstructorCalendarToolbar
                 schoolUuid={uuid}
                 selectedInstructorUuid={selectedInstructorUuid}
-                selectedWeekStart={formatScheduleCalendarDateParam(weekStart)}
+                selectedDateFrom={formatScheduleCalendarDateParam(weekStart)}
+                selectedDateTo={formatScheduleCalendarDateParam(weekEnd)}
                 instructors={calendar.instructors}
                 canManageBookableSlots={canManageBookableSlots}
             />
