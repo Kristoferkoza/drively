@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
-
 import {
     getPreferredLessonDurationLabel,
     preferredLessonDurationOptions,

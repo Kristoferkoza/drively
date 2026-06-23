@@ -15,12 +15,12 @@ import {
     type BookableSlotDraft,
     type BookableSlotDraftGroup,
 } from '../../lib/bookable-slot-generation';
+import { bookableSlotDurationOptions } from '../bookable-slot-duration';
 import {
     BookableSlotGenerationDayAccordion,
     BookableSlotGenerationDayAccordionItem,
     BookableSlotGenerationDayAccordionPill,
 } from './BookableSlotGenerationDayAccordion';
-import { bookableSlotDurationOptions } from '../bookable-slot-duration';
 import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils';
 
 interface BookableSlotDraftAccordionProps {
@@ -31,7 +31,10 @@ interface BookableSlotDraftAccordionProps {
         id: string,
         patch: Partial<Omit<BookableSlotDraft, 'id'>>,
     ) => void;
-    onDraftSlotStartTimeChange: (slot: BookableSlotDraft, value: string) => void;
+    onDraftSlotStartTimeChange: (
+        slot: BookableSlotDraft,
+        value: string,
+    ) => void;
     onDraftSlotDurationChange: (slot: BookableSlotDraft, value: string) => void;
     onDuplicateDraftSlot: (slot: BookableSlotDraft) => void;
     onCopyDraftSlotToNextDay: (slot: BookableSlotDraft) => void;
@@ -124,7 +127,10 @@ interface BookableSlotDraftRowProps {
         id: string,
         patch: Partial<Omit<BookableSlotDraft, 'id'>>,
     ) => void;
-    onDraftSlotStartTimeChange: (slot: BookableSlotDraft, value: string) => void;
+    onDraftSlotStartTimeChange: (
+        slot: BookableSlotDraft,
+        value: string,
+    ) => void;
     onDraftSlotDurationChange: (slot: BookableSlotDraft, value: string) => void;
     onDuplicateDraftSlot: (slot: BookableSlotDraft) => void;
     onCopyDraftSlotToNextDay: (slot: BookableSlotDraft) => void;

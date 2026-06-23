@@ -9,12 +9,12 @@ import {
     duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
     getBookableSlotDraftAvailabilityRangesFromEvents,
+    getBookableSlotDraftGapWarnings,
     getBookableSlotGenerationBlockedRangeGroups,
     getGeneratedBookableSlotPreviewDayBadges,
     getGeneratedBookableSlotPreviewSummary,
-    getBookableSlotDraftGapWarnings,
-    isGeneratedBookableSlotPreviewDayMatchingAttentionFilter,
     groupBookableSlotDraftsByDate,
+    isGeneratedBookableSlotPreviewDayMatchingAttentionFilter,
     isGeneratedBookableSlotPreviewDayRequiringAttention,
     rawBookableSlotGenerationPreviewSchema,
     sortBookableSlotDraftsChronologically,
@@ -201,10 +201,7 @@ describe('bookable slot generation helpers', () => {
     });
 
     it('calculates draft end time from start time and selected duration', () => {
-        assert.equal(
-            calculateBookableSlotDraftEndTime('08:15', '90'),
-            '09:45',
-        );
+        assert.equal(calculateBookableSlotDraftEndTime('08:15', '90'), '09:45');
         assert.equal(
             calculateBookableSlotDraftEndTime('08 : 15', 120),
             '10:15',
@@ -455,7 +452,8 @@ describe('bookable slot generation helpers', () => {
                         warnings: [
                             {
                                 code: 'too_short_remaining_range',
-                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                                message:
+                                    'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
                         availabilityRanges: [],
@@ -558,7 +556,8 @@ describe('bookable slot generation helpers', () => {
                         warnings: [
                             {
                                 code: 'too_short_remaining_range',
-                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                                message:
+                                    'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
                         availabilityRanges: [],
@@ -702,9 +701,7 @@ describe('bookable slot generation helpers', () => {
             dateTo: '2026-07-07',
             preferredDurationMinutes: 90,
             replaceExistingFreeSlots: true,
-            existingSlotUuidsToDelete: [
-                '22222222-2222-4222-8222-222222222222',
-            ],
+            existingSlotUuidsToDelete: ['22222222-2222-4222-8222-222222222222'],
             days: [
                 {
                     date: '2026-07-06',
@@ -723,7 +720,8 @@ describe('bookable slot generation helpers', () => {
                             },
                             {
                                 code: 'too_short_remaining_range',
-                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                                message:
+                                    'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
                         availabilityRanges: [],
@@ -874,7 +872,8 @@ describe('bookable slot generation helpers', () => {
                         warnings: [
                             {
                                 code: 'too_short_remaining_range',
-                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                                message:
+                                    'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
                         availabilityRanges: [],
@@ -933,24 +932,21 @@ describe('bookable slot generation helpers', () => {
                         date: '2026-07-14',
                         startTime: '07:00',
                         endTime: '11:00',
-                        instructorUuid:
-                            '11111111-1111-4111-8111-111111111111',
+                        instructorUuid: '11111111-1111-4111-8111-111111111111',
                     },
                     {
                         type: 'bookable_slot',
                         date: '2026-07-14',
                         startTime: '08:00',
                         endTime: '09:00',
-                        instructorUuid:
-                            '11111111-1111-4111-8111-111111111111',
+                        instructorUuid: '11111111-1111-4111-8111-111111111111',
                     },
                     {
                         type: 'instructor_availability',
                         date: '2026-07-14',
                         startTime: '13:00',
                         endTime: '17:00',
-                        instructorUuid:
-                            '22222222-2222-4222-8222-222222222222',
+                        instructorUuid: '22222222-2222-4222-8222-222222222222',
                     },
                 ],
                 '11111111-1111-4111-8111-111111111111',

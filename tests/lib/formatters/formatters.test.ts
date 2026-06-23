@@ -9,7 +9,11 @@ import {
     formatTime,
     toDate,
 } from '@/lib/formatters/date';
-import { formatChartMoneyTick, formatCompactMoney, formatMoney } from '@/lib/formatters/money';
+import {
+    formatChartMoneyTick,
+    formatCompactMoney,
+    formatMoney,
+} from '@/lib/formatters/money';
 import {
     EMPTY_RATING_LABEL,
     calculatePercent,

@@ -1,4 +1,5 @@
 import type { TabOption } from '@/components/tab-nav';
+
 import type { WorkPermissions } from '@/lib/work-permissions';
 
 import {

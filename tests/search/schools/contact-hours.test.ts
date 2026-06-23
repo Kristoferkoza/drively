@@ -34,8 +34,9 @@ describe('parseContactHours', () => {
     });
 
     it('keeps unlabeled notes readable', () => {
-        assert.deepEqual(parseContactHours('Kontakt po wcześniejszym umówieniu'), [
-            { description: 'Kontakt po wcześniejszym umówieniu' },
-        ]);
+        assert.deepEqual(
+            parseContactHours('Kontakt po wcześniejszym umówieniu'),
+            [{ description: 'Kontakt po wcześniejszym umówieniu' }],
+        );
     });
 });

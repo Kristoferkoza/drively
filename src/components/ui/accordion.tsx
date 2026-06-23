@@ -21,7 +21,7 @@ function AccordionItem({
         <AccordionPrimitive.Item
             data-slot="accordion-item"
             className={cn(
-                'bg-card data-[state=open]:shadow-card overflow-hidden rounded-2xl border border-border px-0 transition-shadow',
+                'bg-card data-[state=open]:shadow-card border-border overflow-hidden rounded-2xl border px-0 transition-shadow',
                 className,
             )}
             {...props}
@@ -39,7 +39,7 @@ function AccordionTrigger({
             <AccordionPrimitive.Trigger
                 data-slot="accordion-trigger"
                 className={cn(
-                    'focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between gap-4 px-5 py-4 text-left text-sm font-bold transition-colors outline-none hover:bg-muted/40 focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180',
+                    'focus-visible:border-ring focus-visible:ring-ring/50 hover:bg-muted/40 flex flex-1 items-start justify-between gap-4 px-5 py-4 text-left text-sm font-bold transition-colors outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180',
                     className,
                 )}
                 {...props}

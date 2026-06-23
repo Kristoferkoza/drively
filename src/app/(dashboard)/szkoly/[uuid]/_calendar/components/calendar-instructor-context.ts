@@ -49,8 +49,8 @@ export const hasCalendarLessonProposalOptions = (
 ): options is LessonSchedulingOptions =>
     Boolean(
         options &&
-            (options.students.length > 0 ||
-                options.drivingHourBalances.length > 0) &&
-            options.instructors.length > 0 &&
-            options.vehicles.length > 0,
+        (options.students.length > 0 ||
+            options.drivingHourBalances.length > 0) &&
+        options.instructors.length > 0 &&
+        options.vehicles.length > 0,
     );

@@ -222,7 +222,10 @@ export const useBookableSlotGenerationDialog = ({
         );
     };
 
-    const updateDraftSlotStartTime = (slot: BookableSlotDraft, value: string) => {
+    const updateDraftSlotStartTime = (
+        slot: BookableSlotDraft,
+        value: string,
+    ) => {
         const nextEndTime = calculateBookableSlotDraftEndTime(
             value,
             slot.durationMinutes,
@@ -234,7 +237,10 @@ export const useBookableSlotGenerationDialog = ({
         });
     };
 
-    const updateDraftSlotDuration = (slot: BookableSlotDraft, value: string) => {
+    const updateDraftSlotDuration = (
+        slot: BookableSlotDraft,
+        value: string,
+    ) => {
         const nextEndTime = calculateBookableSlotDraftEndTime(
             slot.startTime,
             value,

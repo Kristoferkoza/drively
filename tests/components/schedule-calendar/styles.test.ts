@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { getScheduleCalendarEventClassName } from '@/components/schedule-calendar/styles';
-
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
 
 const makeEvent = (

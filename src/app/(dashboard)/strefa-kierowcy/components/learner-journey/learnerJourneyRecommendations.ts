@@ -26,29 +26,30 @@ const getGoalRecommendedActions = (): LearnerJourneyRecommendedActions => [
     },
 ];
 
-const getFormalitiesRecommendedActions = (): LearnerJourneyRecommendedActions => [
-    {
-        label: 'Dokończ formalności PKK',
-        description:
-            'Przejdź przez dokumenty, badanie lekarskie i przygotowanie do profilu kandydata na kierowcę.',
-        tag: 'Najważniejsze teraz',
-        href: driverZoneRoutes.formalities.format(),
-    },
-    {
-        label: 'Porównaj szkoły jazdy',
-        description:
-            'Sprawdź lokalizacje, opinie, ceny i dostępność szkół pasujących do Twojego tygodnia.',
-        tag: 'Wybór szkoły',
-        href: searchRoutes.schools.format(),
-    },
-    {
-        label: 'Policz realny koszt kursu',
-        description:
-            'Uwzględnij kurs, badanie, zdjęcie, egzaminy, dokument i ewentualne jazdy dodatkowe.',
-        tag: 'Budżet',
-        href: driverZoneRoutes.tools.format(),
-    },
-];
+const getFormalitiesRecommendedActions =
+    (): LearnerJourneyRecommendedActions => [
+        {
+            label: 'Dokończ formalności PKK',
+            description:
+                'Przejdź przez dokumenty, badanie lekarskie i przygotowanie do profilu kandydata na kierowcę.',
+            tag: 'Najważniejsze teraz',
+            href: driverZoneRoutes.formalities.format(),
+        },
+        {
+            label: 'Porównaj szkoły jazdy',
+            description:
+                'Sprawdź lokalizacje, opinie, ceny i dostępność szkół pasujących do Twojego tygodnia.',
+            tag: 'Wybór szkoły',
+            href: searchRoutes.schools.format(),
+        },
+        {
+            label: 'Policz realny koszt kursu',
+            description:
+                'Uwzględnij kurs, badanie, zdjęcie, egzaminy, dokument i ewentualne jazdy dodatkowe.',
+            tag: 'Budżet',
+            href: driverZoneRoutes.tools.format(),
+        },
+    ];
 
 const getSchoolRecommendedActions = (): LearnerJourneyRecommendedActions => [
     {
@@ -146,29 +147,30 @@ const getExamRecommendedActions = (): LearnerJourneyRecommendedActions => [
     },
 ];
 
-const getAfterPassingRecommendedActions = (): LearnerJourneyRecommendedActions => [
-    {
-        label: 'Zadbaj o etap po zdaniu',
-        description:
-            'Sprawdź odbiór dokumentu, pierwsze samodzielne jazdy, koszty auta i bezpieczne nawyki.',
-        tag: 'Najważniejsze teraz',
-        href: driverZoneRoutes.afterPassing.format(),
-    },
-    {
-        label: 'Ustaw przypomnienia',
-        description:
-            'Dodaj terminy OC, przeglądu, opon albo ważności dokumentów świeżego kierowcy.',
-        tag: 'Terminy',
-        href: driverZoneRoutes.driverReminders.format(),
-    },
-    {
-        label: 'Poznaj ścieżki kariery',
-        description:
-            'Sprawdź, czy prawo jazdy może być początkiem pracy lub kolejnych kategorii.',
-        tag: 'Kariera',
-        href: driverZoneRoutes.careerGuide.format(),
-    },
-];
+const getAfterPassingRecommendedActions =
+    (): LearnerJourneyRecommendedActions => [
+        {
+            label: 'Zadbaj o etap po zdaniu',
+            description:
+                'Sprawdź odbiór dokumentu, pierwsze samodzielne jazdy, koszty auta i bezpieczne nawyki.',
+            tag: 'Najważniejsze teraz',
+            href: driverZoneRoutes.afterPassing.format(),
+        },
+        {
+            label: 'Ustaw przypomnienia',
+            description:
+                'Dodaj terminy OC, przeglądu, opon albo ważności dokumentów świeżego kierowcy.',
+            tag: 'Terminy',
+            href: driverZoneRoutes.driverReminders.format(),
+        },
+        {
+            label: 'Poznaj ścieżki kariery',
+            description:
+                'Sprawdź, czy prawo jazdy może być początkiem pracy lub kolejnych kategorii.',
+            tag: 'Kariera',
+            href: driverZoneRoutes.careerGuide.format(),
+        },
+    ];
 
 export const getRecommendedActions = (
     activeStepId: string,

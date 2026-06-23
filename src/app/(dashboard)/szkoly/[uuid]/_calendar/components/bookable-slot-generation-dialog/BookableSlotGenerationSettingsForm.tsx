@@ -38,7 +38,11 @@ export const BookableSlotGenerationSettingsForm = ({
     onReplaceExistingFreeSlotsChange,
     onPreviewSubmit,
 }: BookableSlotGenerationSettingsFormProps) => (
-    <form action={previewAction} className="grid gap-4" onSubmit={onPreviewSubmit}>
+    <form
+        action={previewAction}
+        className="grid gap-4"
+        onSubmit={onPreviewSubmit}
+    >
         <input type="hidden" name="schoolUuid" value={schoolUuid} />
         <input
             type="hidden"

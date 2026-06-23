@@ -33,7 +33,9 @@ export const BookableSlotGenerationStatusMessages = ({
                         aria-hidden="true"
                     />
                     <div className="grid gap-1">
-                        <p className="font-bold">Nie udało się zapisać slotów</p>
+                        <p className="font-bold">
+                            Nie udało się zapisać slotów
+                        </p>
                         <p>{commitErrorNotice.message}</p>
                         {commitErrorNotice.description && (
                             <p>{commitErrorNotice.description}</p>
@@ -56,10 +58,14 @@ export const BookableSlotGenerationStatusMessages = ({
                         aria-hidden="true"
                     />
                     <div className="grid gap-2">
-                        <p className="font-bold">Popraw propozycje przed zapisem</p>
+                        <p className="font-bold">
+                            Popraw propozycje przed zapisem
+                        </p>
                         <ul className="grid list-disc gap-1 pl-4">
                             {draftValidation.issues.map((issue) => (
-                                <li key={`${issue.slotId ?? 'global'}-${issue.message}`}>
+                                <li
+                                    key={`${issue.slotId ?? 'global'}-${issue.message}`}
+                                >
                                     {issue.message}
                                 </li>
                             ))}
@@ -117,7 +123,9 @@ export const BookableSlotGenerationStatusMessages = ({
                         aria-hidden="true"
                     />
                     <div className="grid gap-1">
-                        <p className="font-bold">Propozycje są gotowe do zapisu</p>
+                        <p className="font-bold">
+                            Propozycje są gotowe do zapisu
+                        </p>
                         <p>
                             Sloty są ułożone chronologicznie, nie nachodzą na
                             siebie i nie mają luk w widocznej dostępności

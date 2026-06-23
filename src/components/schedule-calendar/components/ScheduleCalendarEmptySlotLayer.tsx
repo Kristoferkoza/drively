@@ -26,11 +26,10 @@ interface ScheduleCalendarEmptySlotLayerProps<
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
 }
 
-interface ScheduleCalendarEmptySlotTriggerProps
-    extends Omit<
-        ComponentProps<typeof Button>,
-        'aria-label' | 'children' | 'size' | 'variant'
-    > {
+interface ScheduleCalendarEmptySlotTriggerProps extends Omit<
+    ComponentProps<typeof Button>,
+    'aria-label' | 'children' | 'size' | 'variant'
+> {
     label?: string;
 }
 

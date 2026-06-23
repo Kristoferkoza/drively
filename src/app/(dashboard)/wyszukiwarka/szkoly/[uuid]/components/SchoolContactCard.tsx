@@ -5,9 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { normalizeWebsiteHref } from '@/utils/href';
 
-import { SchoolContactHours } from './SchoolContactHours';
-
 import type { DrivingSchoolDetails } from '../lib/schemas';
+import { SchoolContactHours } from './SchoolContactHours';
 
 export const SchoolContactCard = ({
     school,

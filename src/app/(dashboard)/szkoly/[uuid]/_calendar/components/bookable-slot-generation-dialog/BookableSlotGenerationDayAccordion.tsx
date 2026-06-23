@@ -22,9 +22,7 @@ interface BookableSlotGenerationDayAccordionProps {
     defaultValue: string[];
 }
 
-const getItemToneClassName = (
-    tone: BookableSlotGenerationDayAccordionTone,
-) => {
+const getItemToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
     if (tone === 'danger') {
         return 'border-destructive/40 bg-destructive/5';
     }
@@ -36,9 +34,7 @@ const getItemToneClassName = (
     return 'border-border bg-card';
 };
 
-const getPillToneClassName = (
-    tone: BookableSlotGenerationDayAccordionTone,
-) => {
+const getPillToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
     if (tone === 'danger') {
         return 'border-destructive/30 bg-destructive/10 text-destructive';
     }
@@ -88,12 +84,12 @@ export const BookableSlotGenerationDayAccordionItem = ({
             getItemToneClassName(tone),
         )}
     >
-        <AccordionTrigger className="border-b border-transparent bg-muted/20 px-4 py-3 hover:bg-muted/40 hover:no-underline data-[state=open]:border-border/70 data-[state=open]:bg-muted/30">
+        <AccordionTrigger className="bg-muted/20 hover:bg-muted/40 data-[state=open]:border-border/70 data-[state=open]:bg-muted/30 border-b border-transparent px-4 py-3 hover:no-underline">
             <div className="flex flex-1 flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between">
                 <div className="grid gap-1">
                     <span>{title}</span>
                     {description && (
-                        <span className="text-muted-foreground text-xs font-normal leading-snug">
+                        <span className="text-muted-foreground text-xs leading-snug font-normal">
                             {description}
                         </span>
                     )}

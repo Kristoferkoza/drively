@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
-
 import {
     getCalendarInstructorName,
     getCalendarInstructorPreferredLessonDuration,
     getLessonSchedulingOptionsForCalendarInstructor,
     hasCalendarLessonProposalOptions,
 } from '@/app/(dashboard)/szkoly/[uuid]/_calendar/components/calendar-instructor-context';
-
 import type { SchoolCalendarInstructor } from '@/app/(dashboard)/szkoly/[uuid]/lib/calendar-schemas';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 const instructorUuid = '00000000-0000-4000-8000-000000000001';
 const otherInstructorUuid = '00000000-0000-4000-8000-000000000002';

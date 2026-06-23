@@ -3,10 +3,7 @@
 import { z } from 'zod';
 
 import { createMutationAction, responseSucceeded } from '@/lib/actions';
-import {
-    parseApiErrorMessage,
-    parseApiErrorResponse,
-} from '@/lib/api-errors';
+import { parseApiErrorMessage, parseApiErrorResponse } from '@/lib/api-errors';
 import { schoolRoutes } from '@/lib/routes/schools';
 import { timeHHmmSchema } from '@/lib/time/schemas';
 import { api } from '@/server';
@@ -20,9 +17,7 @@ import {
     type BookableSlotGenerationPreview,
     type GeneratedBookableSlotCommitResponse,
 } from './bookable-slot-generation';
-import {
-    getBookableSlotGenerationCommitErrorDescription,
-} from './bookable-slot-generation-errors';
+import { getBookableSlotGenerationCommitErrorDescription } from './bookable-slot-generation-errors';
 
 interface CreateBookableSlotsInput {
     schoolUuid: string;
@@ -204,7 +199,8 @@ const parseGenerateBookableSlotsPreviewInput = (
     if (!schoolUuid || !dateFrom || !dateTo) {
         return {
             success: false,
-            message: 'Wybierz zakres dat, dla którego chcesz wygenerować sloty.',
+            message:
+                'Wybierz zakres dat, dla którego chcesz wygenerować sloty.',
         };
     }
 

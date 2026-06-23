@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { schoolRoutes } from '@/lib/routes';
-import { EMPTY_WORK_PERMISSIONS } from '@/lib/work-permissions';
-
 import {
     getAccessibleFinanceTabs,
     getAccessibleLessonTabs,
     getAccessibleSchoolAreas,
     getAccessibleSchoolProfileTabs,
 } from '@/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation';
+import { schoolRoutes } from '@/lib/routes';
+import { EMPTY_WORK_PERMISSIONS } from '@/lib/work-permissions';
 
 const schoolUuid = 'school-uuid';
 

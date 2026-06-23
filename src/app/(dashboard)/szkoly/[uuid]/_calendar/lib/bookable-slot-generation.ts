@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
+import { timeHHmmSchema } from '@/lib/time/schemas';
 import {
     isTimeHHmm,
     normalizeTimeHHmmInput,
     timeToMinutes,
 } from '@/lib/time/utils';
-import { timeHHmmSchema } from '@/lib/time/schemas';
 
 export const BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION = 90;
 
@@ -192,9 +192,7 @@ export const getBookableSlotGenerationBlockedRangeGroups = (
 const countWarningsByCode = (
     day: GeneratedBookableSlotDay,
     code: BookableSlotGenerationWarningCode,
-) =>
-    day.diagnostics.warnings.filter((warning) => warning.code === code)
-        .length;
+) => day.diagnostics.warnings.filter((warning) => warning.code === code).length;
 
 const getWarningBadgeTone = (
     code: BookableSlotGenerationWarningCode,
@@ -360,12 +358,14 @@ export const getGeneratedBookableSlotPreviewSummary = (
         0,
     );
     const scheduledLessonBlockCount = preview.days.reduce(
-        (count, day) => count + countBlockedRangesBySource(day, 'scheduled_lesson'),
+        (count, day) =>
+            count + countBlockedRangesBySource(day, 'scheduled_lesson'),
         0,
     );
     const instructorUnavailabilityBlockCount = preview.days.reduce(
         (count, day) =>
-            count + countBlockedRangesBySource(day, 'instructor_unavailability'),
+            count +
+            countBlockedRangesBySource(day, 'instructor_unavailability'),
         0,
     );
     const existingBookableSlotBlockCount = preview.days.reduce(
@@ -479,10 +479,9 @@ const getGeneratedBookableSlotDuration = (
 const formatMinutesAsTime = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
-    return `${String(hours).padStart(2, '0')}:${String(remainingMinutes).padStart(
-        2,
-        '0',
-    )}`;
+    return `${String(hours).padStart(2, '0')}:${String(
+        remainingMinutes,
+    ).padStart(2, '0')}`;
 };
 
 const addDaysToIsoDate = (date: string, days: number) => {

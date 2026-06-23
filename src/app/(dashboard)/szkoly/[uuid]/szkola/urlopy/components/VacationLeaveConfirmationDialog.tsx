@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+
 import { formatDate } from '@/lib/formatters/date';
 import type {
     DrivingLesson,
@@ -148,7 +149,9 @@ export const VacationLeaveConfirmationDialog = ({
     onClose,
     onConfirm,
 }: VacationLeaveConfirmationDialogProps) => {
-    const hasLessonConflicts = Boolean(confirmation?.preview.hasLessonConflicts);
+    const hasLessonConflicts = Boolean(
+        confirmation?.preview.hasLessonConflicts,
+    );
 
     return (
         <AlertDialog
@@ -267,7 +270,9 @@ export const VacationLeaveConfirmationDialog = ({
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={pending}>Wróć</AlertDialogCancel>
+                    <AlertDialogCancel disabled={pending}>
+                        Wróć
+                    </AlertDialogCancel>
                     <AlertDialogAction
                         onClick={onConfirm}
                         disabled={pending || hasLessonConflicts}

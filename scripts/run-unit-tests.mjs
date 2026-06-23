@@ -84,7 +84,13 @@ const findTestFiles = () =>
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
-const tscBinPath = path.join(rootDir, 'node_modules', 'typescript', 'bin', 'tsc');
+const tscBinPath = path.join(
+    rootDir,
+    'node_modules',
+    'typescript',
+    'bin',
+    'tsc',
+);
 
 execFileSync(process.execPath, [tscBinPath, '-p', 'tsconfig.test.json'], {
     cwd: rootDir,

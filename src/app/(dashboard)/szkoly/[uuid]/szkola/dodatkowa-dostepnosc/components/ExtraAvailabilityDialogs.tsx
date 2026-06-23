@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+
 import { formatDate } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
 import type { TimeRange } from '@/lib/time';
@@ -244,7 +245,9 @@ export const ExtraAvailabilityConfirmationDialog = ({
     >
         <AlertDialogContent className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-2xl">
             <AlertDialogHeader className="min-h-0 justify-items-stretch text-left">
-                <AlertDialogTitle>Potwierdzić dodatkowy termin?</AlertDialogTitle>
+                <AlertDialogTitle>
+                    Potwierdzić dodatkowy termin?
+                </AlertDialogTitle>
                 <AlertDialogDescription asChild>
                     <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                         {confirmation && (

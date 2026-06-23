@@ -71,7 +71,8 @@ const getInstructorPreferredLessonDurationInput = (
     if (!isPreferredLessonDurationMinutes(preferredLessonDurationMinutes)) {
         return {
             success: false,
-            message: 'Wybierz preferowaną długość zajęć: 60, 90 albo 120 minut.',
+            message:
+                'Wybierz preferowaną długość zajęć: 60, 90 albo 120 minut.',
         };
     }
 

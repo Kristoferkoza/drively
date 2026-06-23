@@ -40,9 +40,9 @@ const formatRange = (range: BookableSlotGenerationRange) =>
     `${range.startTime}-${range.endTime} (${range.durationMinutes} min)`;
 
 const getDefaultOpenDays = (days: GeneratedBookableSlotDay[]) =>
-    days.filter(isGeneratedBookableSlotPreviewDayRequiringAttention).map(
-        (day) => day.date,
-    );
+    days
+        .filter(isGeneratedBookableSlotPreviewDayRequiringAttention)
+        .map((day) => day.date);
 
 const formatFreeRangeCount = (count: number) =>
     formatCountPl(count, {
@@ -273,7 +273,7 @@ const ReplacementRangeList = ({
         {ranges.map((range) => (
             <li
                 key={range.uuid}
-                className="rounded-xl border border-blue-200/70 bg-background px-3 py-2"
+                className="bg-background rounded-xl border border-blue-200/70 px-3 py-2"
             >
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-bold">{range.label}</span>
@@ -305,7 +305,7 @@ const BlockedRangeList = ({
             {groups.map((group) => (
                 <section
                     key={group.source}
-                    className="rounded-2xl border bg-muted/20 px-3 py-3"
+                    className="bg-muted/20 rounded-2xl border px-3 py-3"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-bold">
@@ -323,7 +323,7 @@ const BlockedRangeList = ({
                         {group.ranges.map((range) => (
                             <li
                                 key={`${range.source}-${range.startTime}-${range.endTime}-${range.label}`}
-                                className="rounded-xl border bg-background px-3 py-2"
+                                className="bg-background rounded-xl border px-3 py-2"
                             >
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <span className="font-bold">
@@ -398,7 +398,7 @@ const DiagnosticsSummaryCard = ({
             getDiagnosticsSummaryCardToneClassName(tone),
         )}
     >
-        <p className="text-muted-foreground text-xs font-bold uppercase tracking-wide">
+        <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
             {label}
         </p>
         <p className="mt-2 text-2xl font-bold">{value}</p>
@@ -489,7 +489,9 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
                     Te sloty zostaną usunięte przy zapisie, bo są bezpieczne do
                     zastąpienia nowo wygenerowanym planem.
                 </p>
-                <ReplacementRangeList ranges={day.diagnostics.replacementRanges} />
+                <ReplacementRangeList
+                    ranges={day.diagnostics.replacementRanges}
+                />
             </div>
         )}
 
@@ -554,7 +556,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
 
                 <label
                     htmlFor="bookable-slot-generation-attention-days-only"
-                    className="flex items-start gap-3 rounded-2xl border bg-muted/30 px-3 py-2 text-sm lg:max-w-xs"
+                    className="bg-muted/30 flex items-start gap-3 rounded-2xl border px-3 py-2 text-sm lg:max-w-xs"
                 >
                     <Checkbox
                         id="bookable-slot-generation-attention-days-only"
@@ -571,7 +573,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                         <span className="font-bold">
                             Pokaż tylko dni wymagające uwagi
                         </span>
-                        <span className="text-muted-foreground font-normal leading-snug">
+                        <span className="text-muted-foreground leading-snug font-normal">
                             {formatAttentionDayCount(attentionDays.length)} z{' '}
                             {preview.days.length} dni w podglądzie.
                         </span>
@@ -582,7 +584,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
             <DiagnosticsSummary preview={preview} />
 
             {showOnlyAttentionDays && (
-                <div className="mt-4 grid gap-2 rounded-2xl border bg-muted/30 px-4 py-3">
+                <div className="bg-muted/30 mt-4 grid gap-2 rounded-2xl border px-4 py-3">
                     <p className="text-sm font-bold">Typ uwagi</p>
                     <div className="flex flex-wrap gap-2">
                         {attentionFilters.map((filter) => {
@@ -608,14 +610,14 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                         })}
                     </div>
                     <p className="text-muted-foreground text-sm">
-                        Filtr korzysta z kodów ostrzeżeń i typów blokad z backendu,
-                        więc nie zależy od treści komunikatów.
+                        Filtr korzysta z kodów ostrzeżeń i typów blokad z
+                        backendu, więc nie zależy od treści komunikatów.
                     </p>
                 </div>
             )}
 
             {showOnlyAttentionDays && hiddenDayCount > 0 && (
-                <p className="mt-4 rounded-2xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+                <p className="bg-muted/30 text-muted-foreground mt-4 rounded-2xl border px-4 py-3 text-sm">
                     Ukryto {formatHiddenDayCount(hiddenDayCount)}. Te dni nie
                     pasują do aktualnego filtra diagnostyki.
                 </p>
@@ -623,8 +625,8 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
 
             {visibleDays.length === 0 ? (
                 <p className="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
-                    Brak dni pasujących do aktualnego filtra diagnostyki.
-                    Zmień typ uwagi albo pokaż pełną listę dni.
+                    Brak dni pasujących do aktualnego filtra diagnostyki. Zmień
+                    typ uwagi albo pokaż pełną listę dni.
                 </p>
             ) : (
                 <BookableSlotGenerationDayAccordion

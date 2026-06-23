@@ -23,10 +23,10 @@ const hasLearnerJourneyPreferences = (
 ): boolean => {
     return Boolean(
         preferences.city ||
-            preferences.courseStage ||
-            preferences.licenseCategories.length > 0 ||
-            preferences.topics.length > 0 ||
-            preferences.learningCategories.length > 0,
+        preferences.courseStage ||
+        preferences.licenseCategories.length > 0 ||
+        preferences.topics.length > 0 ||
+        preferences.learningCategories.length > 0,
     );
 };
 
@@ -202,8 +202,8 @@ const hasBasicLearnerPreferences = (
 ): boolean => {
     return Boolean(
         preferences.city &&
-            preferences.courseStage &&
-            preferences.licenseCategories.length > 0,
+        preferences.courseStage &&
+        preferences.licenseCategories.length > 0,
     );
 };
 

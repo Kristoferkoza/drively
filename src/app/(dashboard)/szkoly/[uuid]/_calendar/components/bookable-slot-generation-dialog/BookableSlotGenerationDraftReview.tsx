@@ -38,7 +38,10 @@ interface BookableSlotGenerationDraftReviewProps {
         id: string,
         patch: Partial<Omit<BookableSlotDraft, 'id'>>,
     ) => void;
-    onDraftSlotStartTimeChange: (slot: BookableSlotDraft, value: string) => void;
+    onDraftSlotStartTimeChange: (
+        slot: BookableSlotDraft,
+        value: string,
+    ) => void;
     onDraftSlotDurationChange: (slot: BookableSlotDraft, value: string) => void;
     onDuplicateDraftSlot: (slot: BookableSlotDraft) => void;
     onCopyDraftSlotToNextDay: (slot: BookableSlotDraft) => void;
@@ -105,7 +108,7 @@ export const BookableSlotGenerationDraftReview = ({
             </div>
 
             {draftSlots.length === 0 ? (
-                <div className="mt-4 rounded-2xl border border-dashed px-4 py-6 text-sm text-muted-foreground">
+                <div className="text-muted-foreground mt-4 rounded-2xl border border-dashed px-4 py-6 text-sm">
                     Lista propozycji jest pusta. Dodaj slot ręcznie albo
                     wygeneruj podgląd ponownie z innymi ustawieniami.
                 </div>
