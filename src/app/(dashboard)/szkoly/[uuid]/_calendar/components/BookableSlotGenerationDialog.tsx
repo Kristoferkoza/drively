@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 
-import { AlertTriangle, CalendarPlus, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, CalendarPlus, Copy, Plus, Trash2 } from 'lucide-react';
 
 import { DatePicker, type DateRangeValue } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
@@ -33,7 +33,9 @@ import {
 import {
     buildNextBookableSlotDraft,
     calculateBookableSlotDraftEndTime,
+    copyBookableSlotDraftToNextDay,
     countBookableSlotDraftsByDate,
+    duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
     getBookableSlotGenerationSlotLabel,
     validateBookableSlotDrafts,
@@ -263,10 +265,25 @@ export const BookableSlotGenerationDialog = ({
         });
     };
 
+    const buildDraftId = (prefix: string) => {
+        draftIdCounterRef.current += 1;
+        return `${prefix}-${draftIdCounterRef.current}`;
+    };
+
+    const insertDraftAfterSlot = (
+        sourceSlotId: string,
+        draft: BookableSlotDraft,
+    ) => {
+        setDraftSlots((slots) =>
+            slots.flatMap((slot) =>
+                slot.id === sourceSlotId ? [slot, draft] : [slot],
+            ),
+        );
+    };
+
     const addDraftSlot = () => {
         setCommitErrorNotice(null);
-        draftIdCounterRef.current += 1;
-        const id = `manual-${draftIdCounterRef.current}`;
+        const id = buildDraftId('manual');
 
         setDraftSlots((slots) => [
             ...slots,
@@ -276,6 +293,24 @@ export const BookableSlotGenerationDialog = ({
                 preferredDurationMinutes,
             }),
         ]);
+    };
+
+    const duplicateDraftSlot = (slot: BookableSlotDraft) => {
+        setCommitErrorNotice(null);
+        insertDraftAfterSlot(
+            slot.id,
+            duplicateBookableSlotDraft(slot, { id: buildDraftId('copy') }),
+        );
+    };
+
+    const copyDraftSlotToNextDay = (slot: BookableSlotDraft) => {
+        setCommitErrorNotice(null);
+        insertDraftAfterSlot(
+            slot.id,
+            copyBookableSlotDraftToNextDay(slot, {
+                id: buildDraftId('next-day'),
+            }),
+        );
     };
 
     const removeDraftSlot = (id: string) => {
@@ -560,7 +595,7 @@ export const BookableSlotGenerationDialog = ({
                                             {draftSlots.map((slot) => (
                                                 <div
                                                     key={slot.id}
-                                                    className="grid gap-3 rounded-2xl border p-3 md:grid-cols-[1.1fr_1fr_1fr_1fr_auto] md:items-end"
+                                                    className="grid gap-3 rounded-2xl border p-3 md:grid-cols-[1.1fr_1fr_1fr_1fr_minmax(0,1.2fr)] md:items-end"
                                                 >
                                                     <div className="grid gap-2">
                                                         <Label
@@ -639,23 +674,65 @@ export const BookableSlotGenerationDialog = ({
                                                         showClearOption={false}
                                                     />
 
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            removeDraftSlot(slot.id)
-                                                        }
-                                                        aria-label={`Usuń slot ${getBookableSlotGenerationSlotLabel(
-                                                            slot,
-                                                        )}`}
-                                                    >
-                                                        <Trash2
-                                                            className="size-4"
-                                                            aria-hidden="true"
-                                                        />
-                                                        Usuń
-                                                    </Button>
+                                                    <div className="flex flex-wrap gap-2 md:justify-end">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                duplicateDraftSlot(
+                                                                    slot,
+                                                                )
+                                                            }
+                                                            aria-label={`Duplikuj slot ${getBookableSlotGenerationSlotLabel(
+                                                                slot,
+                                                            )}`}
+                                                        >
+                                                            <Copy
+                                                                className="size-4"
+                                                                aria-hidden="true"
+                                                            />
+                                                            Duplikuj
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                copyDraftSlotToNextDay(
+                                                                    slot,
+                                                                )
+                                                            }
+                                                            aria-label={`Skopiuj slot ${getBookableSlotGenerationSlotLabel(
+                                                                slot,
+                                                            )} na kolejny dzień`}
+                                                        >
+                                                            <CalendarPlus
+                                                                className="size-4"
+                                                                aria-hidden="true"
+                                                            />
+                                                            +1 dzień
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                removeDraftSlot(
+                                                                    slot.id,
+                                                                )
+                                                            }
+                                                            aria-label={`Usuń slot ${getBookableSlotGenerationSlotLabel(
+                                                                slot,
+                                                            )}`}
+                                                        >
+                                                            <Trash2
+                                                                className="size-4"
+                                                                aria-hidden="true"
+                                                            />
+                                                            Usuń
+                                                        </Button>
+                                                    </div>
                                                 </div>
                                             ))}
                                         </div>

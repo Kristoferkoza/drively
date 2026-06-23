@@ -4,7 +4,9 @@ import { describe, it } from 'node:test';
 import {
     buildNextBookableSlotDraft,
     calculateBookableSlotDraftEndTime,
+    copyBookableSlotDraftToNextDay,
     countBookableSlotDraftsByDate,
+    duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
     rawBookableSlotGenerationPreviewSchema,
     validateBookableSlotDrafts,
@@ -106,6 +108,66 @@ describe('bookable slot generation helpers', () => {
                 endTime: '10:00',
                 durationMinutes: '120',
             },
+        );
+    });
+
+    it('duplicates editable draft without changing date or time', () => {
+        assert.deepEqual(
+            duplicateBookableSlotDraft(
+                {
+                    id: 'source',
+                    date: '2026-07-06',
+                    startTime: '08:00',
+                    endTime: '09:30',
+                    durationMinutes: '90',
+                },
+                { id: 'copy-one' },
+            ),
+            {
+                id: 'copy-one',
+                date: '2026-07-06',
+                startTime: '08:00',
+                endTime: '09:30',
+                durationMinutes: '90',
+            },
+        );
+    });
+
+    it('copies editable draft to the next day without changing time', () => {
+        assert.deepEqual(
+            copyBookableSlotDraftToNextDay(
+                {
+                    id: 'source',
+                    date: '2026-07-06',
+                    startTime: '08:00',
+                    endTime: '09:30',
+                    durationMinutes: '90',
+                },
+                { id: 'next-day-one' },
+            ),
+            {
+                id: 'next-day-one',
+                date: '2026-07-07',
+                startTime: '08:00',
+                endTime: '09:30',
+                durationMinutes: '90',
+            },
+        );
+    });
+
+    it('copies editable draft to the next month when needed', () => {
+        assert.equal(
+            copyBookableSlotDraftToNextDay(
+                {
+                    id: 'source',
+                    date: '2026-07-31',
+                    startTime: '08:00',
+                    endTime: '09:30',
+                    durationMinutes: '90',
+                },
+                { id: 'next-day-one' },
+            ).date,
+            '2026-08-01',
         );
     });
 

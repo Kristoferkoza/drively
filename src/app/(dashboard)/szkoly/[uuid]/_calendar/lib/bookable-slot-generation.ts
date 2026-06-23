@@ -93,6 +93,10 @@ interface BuildNextBookableSlotDraftOptions {
     preferredDurationMinutes: string | number;
 }
 
+interface CopyBookableSlotDraftOptions {
+    id: string;
+}
+
 interface NextDraftSlotCandidate {
     date: string;
     startMinutes: number;
@@ -121,6 +125,19 @@ const formatMinutesAsTime = (minutes: number) => {
         2,
         '0',
     )}`;
+};
+
+const addDaysToIsoDate = (date: string, days: number) => {
+    if (!dateSchema.safeParse(date).success) return null;
+
+    const [year, month, day] = date.split('-').map(Number);
+    const nextDate = new Date(Date.UTC(year, month - 1, day + days));
+
+    return [
+        nextDate.getUTCFullYear(),
+        String(nextDate.getUTCMonth() + 1).padStart(2, '0'),
+        String(nextDate.getUTCDate()).padStart(2, '0'),
+    ].join('-');
 };
 
 const getLastValidDraftSlot = (slots: readonly BookableSlotDraft[]) => {
@@ -177,6 +194,23 @@ export const buildNextBookableSlotDraft = (
         durationMinutes: String(durationMinutes),
     };
 };
+
+export const duplicateBookableSlotDraft = (
+    slot: BookableSlotDraft,
+    options: CopyBookableSlotDraftOptions,
+): BookableSlotDraft => ({
+    ...slot,
+    id: options.id,
+});
+
+export const copyBookableSlotDraftToNextDay = (
+    slot: BookableSlotDraft,
+    options: CopyBookableSlotDraftOptions,
+): BookableSlotDraft => ({
+    ...slot,
+    id: options.id,
+    date: addDaysToIsoDate(slot.date, 1) ?? slot.date,
+});
 
 export const calculateBookableSlotDraftEndTime = (
     startTime: string,
