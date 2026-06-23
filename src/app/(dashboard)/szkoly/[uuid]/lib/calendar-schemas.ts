@@ -22,16 +22,18 @@ export const calendarEventToneSchema = z.enum([
     'info',
 ]);
 
+const preferredLessonDurationMinutesSchema = z.union([
+    z.literal(60),
+    z.literal(90),
+    z.literal(120),
+]);
+
 export const rawSchoolCalendarInstructorSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     email: z.email(),
     categories: z.array(licenseCategoryCodeSchema),
-    preferredLessonDurationMinutes: z.union([
-        z.literal(60),
-        z.literal(90),
-        z.literal(120),
-    ]),
+    preferredLessonDurationMinutes: preferredLessonDurationMinutesSchema,
     isCurrentUser: z.boolean(),
 });
 
@@ -65,6 +67,11 @@ export const rawSchoolCalendarLegendItemSchema = z.object({
     label: z.string(),
 });
 
+export const rawSchoolCalendarInstructorPreferencesSchema = z.object({
+    instructorUuid: z.uuid(),
+    preferredLessonDurationMinutes: preferredLessonDurationMinutesSchema,
+});
+
 export const rawSchoolCalendarRangeSchema = z.object({
     schoolUuid: z.uuid(),
     schoolName: z.string(),
@@ -78,6 +85,9 @@ export const rawSchoolCalendarRangeSchema = z.object({
 
 export type SchoolCalendarInstructor = z.infer<
     typeof rawSchoolCalendarInstructorSchema
+>;
+export type SchoolCalendarInstructorPreferences = z.infer<
+    typeof rawSchoolCalendarInstructorPreferencesSchema
 >;
 export type SchoolCalendarEvent = z.infer<typeof rawSchoolCalendarEventSchema>;
 export type SchoolCalendarRange = z.infer<typeof rawSchoolCalendarRangeSchema>;

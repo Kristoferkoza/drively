@@ -6,6 +6,8 @@ import {
     rawAvailabilityChangePreviewSchema,
     type AvailabilityChangePreview,
 } from '@/lib/availability';
+import { isPreferredLessonDurationMinutes } from '@/lib/lesson/preferred-lesson-duration';
+import { schoolRoutes } from '@/lib/routes/schools';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
@@ -23,12 +25,65 @@ type AvailabilityPreviewState =
     | { success: true; preview: AvailabilityChangePreview }
     | { success: false; message: string };
 
+interface InstructorPreferredLessonDurationInput {
+    schoolUuid: string;
+    instructorUuid?: string;
+    preferredLessonDurationMinutes: 60 | 90 | 120;
+}
+
 const AVAILABILITY_PREVIEW_ERROR_MESSAGE =
     'Nie udało się przygotować podglądu zmiany dostępności.';
 const CREATE_DATE_EXCEPTION_ERROR_MESSAGE =
     'Nie udało się dodać wyjątku dostępności.';
 const DELETE_DATE_EXCEPTION_ERROR_MESSAGE =
     'Nie udało się usunąć wyjątku dostępności.';
+const INSTRUCTOR_PREFERENCES_ERROR_MESSAGE =
+    'Nie udało się zapisać preferowanej długości zajęć.';
+
+const getInstructorPreferencePaths = (schoolUuid: string) => [
+    schoolRoutes.mySchedule.format({ schoolUuid }),
+    schoolRoutes.lessonCalendar.format({ schoolUuid }),
+];
+
+const getInstructorPreferredLessonDurationInput = (
+    formData: FormData,
+):
+    | { success: true; data: InstructorPreferredLessonDurationInput }
+    | { success: false; message: string } => {
+    const schoolUuidValue = formData.get('schoolUuid');
+    const instructorUuidValue = formData.get('instructorUuid');
+    const durationValue = formData.get('preferredLessonDurationMinutes');
+    const schoolUuid =
+        typeof schoolUuidValue === 'string' ? schoolUuidValue.trim() : '';
+    const instructorUuid =
+        typeof instructorUuidValue === 'string'
+            ? instructorUuidValue.trim()
+            : '';
+    const preferredLessonDurationMinutes = Number(durationValue);
+
+    if (!schoolUuid) {
+        return {
+            success: false,
+            message: 'Nie udało się rozpoznać szkoły jazdy.',
+        };
+    }
+
+    if (!isPreferredLessonDurationMinutes(preferredLessonDurationMinutes)) {
+        return {
+            success: false,
+            message: 'Wybierz preferowaną długość zajęć: 60, 90 albo 120 minut.',
+        };
+    }
+
+    return {
+        success: true,
+        data: {
+            schoolUuid,
+            instructorUuid: instructorUuid || undefined,
+            preferredLessonDurationMinutes,
+        },
+    };
+};
 
 const updateMyAvailabilityMutation = createAvailabilityAction({
     parse: getWeeklyAvailabilityInput,
@@ -37,6 +92,35 @@ const updateMyAvailabilityMutation = createAvailabilityAction({
     successMessage: 'Dostępność instruktora została zapisana.',
     fallbackErrorMessage: 'Nie udało się zapisać dostępności instruktora.',
     logLabel: 'updateMyAvailabilityAction',
+});
+
+const updateInstructorPreferredLessonDurationMutation = createMutationAction<
+    InstructorPreferredLessonDurationInput,
+    Response
+>({
+    parse: getInstructorPreferredLessonDurationInput,
+    mutate: ({ schoolUuid, ...payload }) =>
+        api.patch(
+            schoolsApiPaths.membershipCalendarInstructorPreferences.format({
+                schoolUuid,
+            }),
+            payload,
+        ),
+    isSuccess: responseSucceeded,
+    failure: async ({ result }) => ({
+        success: false,
+        message: await parseApiErrorMessage(
+            result,
+            INSTRUCTOR_PREFERENCES_ERROR_MESSAGE,
+        ),
+    }),
+    revalidate: ({ input }) => getInstructorPreferencePaths(input.schoolUuid),
+    success: ({ input }) => ({
+        success: true,
+        message: `Preferowana długość zajęć została ustawiona na ${input.preferredLessonDurationMinutes} minut.`,
+    }),
+    errorMessage: INSTRUCTOR_PREFERENCES_ERROR_MESSAGE,
+    logLabel: 'updateInstructorPreferredLessonDurationAction',
 });
 
 const updateMyAvailabilityDateExceptionsMutation = createAvailabilityAction({
@@ -152,6 +236,12 @@ export const updateMyAvailabilityAction = async (
     previousState: FormState,
     formData: FormData,
 ): Promise<FormState> => updateMyAvailabilityMutation(previousState, formData);
+
+export const updateInstructorPreferredLessonDurationAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    updateInstructorPreferredLessonDurationMutation(previousState, formData);
 
 export const updateMyAvailabilityDateExceptionsAction = async (
     previousState: FormState,

@@ -131,6 +131,12 @@ describe('api path builders', () => {
             '/api/v1/schools/memberships/school-uuid/calendar/bookable-slots/generate-commit/',
         );
         assert.equal(
+            schoolsApiPaths.membershipCalendarInstructorPreferences.format({
+                schoolUuid: 'school-uuid',
+            }),
+            '/api/v1/schools/memberships/school-uuid/calendar/instructor-preferences/',
+        );
+        assert.equal(
             schoolsApiPaths.membershipLesson.format({
                 schoolUuid: 'school-uuid',
                 lessonUuid: 'lesson-uuid',

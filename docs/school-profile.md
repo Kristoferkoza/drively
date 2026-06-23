@@ -15,7 +15,7 @@ The area uses one route-backed `TabNav`. It does not render a separate overview 
 - `Organizacja` (`/szkoly/[uuid]/szkola/organizacja`) contains registry and organization metadata.
 - `Preferencje` (`/szkoly/[uuid]/szkola/preferencje`) contains school-level preferences.
 - `Ogłoszenia` (`/szkoly/[uuid]/szkola/ogloszenia`) contains the full announcement management list. Cards use a full-width list on smaller screens and two columns on wide screens.
-- `Mój grafik` (`/szkoly/[uuid]/szkola/moj-grafik`) edits the instructor recurring weekly schedule with multiple availability slots per day. The weekly preview is shown under the editor.
+- `Mój grafik` (`/szkoly/[uuid]/szkola/moj-grafik`) lets the instructor choose their preferred lesson duration for the reservation-slot generator and edits the instructor recurring weekly schedule with multiple availability slots per day. The weekly preview is shown under the editor.
 - `Urlopy` (`/szkoly/[uuid]/szkola/urlopy`) adds full-day instructor leave from a date range and lists already planned unavailable periods as grouped, full-width rows below the form.
 - `Dodatkowe terminy` (`/szkoly/[uuid]/szkola/dodatkowa-dostepnosc`) adds a one-off extra work slot for a single day and lists already planned extra availability as operational rows below the form.
 
@@ -43,6 +43,7 @@ src/app/(dashboard)/szkoly/[uuid]/szkola/organizacja/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/preferencje/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/PreferredLessonDurationCard.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/dodatkowa-dostepnosc/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/components/SchoolProfileAreaShell.tsx

@@ -1,10 +1,7 @@
+import { preferredLessonDurationOptions } from '@/lib/lesson/preferred-lesson-duration';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
-export const bookableSlotDurationOptions = [
-    { value: '60', label: '60 minut' },
-    { value: '90', label: '90 minut' },
-    { value: '120', label: '120 minut' },
-] as const;
+export const bookableSlotDurationOptions = preferredLessonDurationOptions;
 
 const DEFAULT_BOOKABLE_SLOT_DURATION = '90';
 const availableDurationValues = new Set<string>(

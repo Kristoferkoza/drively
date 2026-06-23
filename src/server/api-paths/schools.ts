@@ -21,6 +21,9 @@ export const schoolsApiPaths = {
     membershipCalendarBookableSlot: path(
         '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/{slotUuid}/',
     ),
+    membershipCalendarInstructorPreferences: path(
+        '/api/v1/schools/memberships/{schoolUuid}/calendar/instructor-preferences/',
+    ),
     membershipLessons: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/',
     ),

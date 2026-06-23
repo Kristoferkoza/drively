@@ -4,10 +4,14 @@ import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHou
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { getMyInstructorAvailability } from '../../lib/api';
+import {
+    getMyInstructorAvailability,
+    getSchoolCalendarInstructorPreferences,
+} from '../../lib/api';
 import { updateMyAvailabilityAction } from '../../lib/availability-actions';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { AvailabilityWeeklyEditor } from './components/AvailabilityWeeklyEditor';
+import { PreferredLessonDurationCard } from './components/PreferredLessonDurationCard';
 
 export default async function MySchedulePage({
     params,
@@ -19,8 +23,11 @@ export default async function MySchedulePage({
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['instructorAvailabilityManage'],
     });
-    const availability = await getMyInstructorAvailability(uuid);
-    if (!availability) notFound();
+    const [availability, instructorPreferences] = await Promise.all([
+        getMyInstructorAvailability(uuid),
+        getSchoolCalendarInstructorPreferences(uuid),
+    ]);
+    if (!availability || !instructorPreferences) notFound();
 
     return (
         <SchoolProfileAreaShell
@@ -36,6 +43,14 @@ export default async function MySchedulePage({
                         dostępne w osobnej zakładce.
                     </p>
                 </div>
+
+                <PreferredLessonDurationCard
+                    schoolUuid={uuid}
+                    instructorUuid={instructorPreferences.instructorUuid}
+                    preferredLessonDurationMinutes={
+                        instructorPreferences.preferredLessonDurationMinutes
+                    }
+                />
 
                 <AvailabilityWeeklyEditor
                     schoolUuid={uuid}
