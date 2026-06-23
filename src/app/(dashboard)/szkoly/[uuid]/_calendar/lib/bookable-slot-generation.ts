@@ -147,6 +147,57 @@ export const getGeneratedBookableSlotPreviewDayBadges = (
     return badges;
 };
 
+
+export interface GeneratedBookableSlotPreviewSummary {
+    totalDayCount: number;
+    readyDayCount: number;
+    attentionDayCount: number;
+    noSlotDayCount: number;
+    warningDayCount: number;
+    blockedDayCount: number;
+    blockedRangeCount: number;
+    replacementSlotCount: number;
+    generatedSlotCount: number;
+}
+
+export const getGeneratedBookableSlotPreviewSummary = (
+    preview: BookableSlotGenerationPreview,
+): GeneratedBookableSlotPreviewSummary => {
+    const totalDayCount = preview.days.length;
+    const attentionDayCount = preview.days.filter(
+        isGeneratedBookableSlotPreviewDayRequiringAttention,
+    ).length;
+    const noSlotDayCount = preview.days.filter(
+        (day) => day.slots.length === 0,
+    ).length;
+    const warningDayCount = preview.days.filter(
+        (day) => day.diagnostics.warnings.length > 0,
+    ).length;
+    const blockedDayCount = preview.days.filter(
+        (day) => day.diagnostics.blockedRanges.length > 0,
+    ).length;
+    const blockedRangeCount = preview.days.reduce(
+        (count, day) => count + day.diagnostics.blockedRanges.length,
+        0,
+    );
+    const generatedSlotCount = preview.days.reduce(
+        (count, day) => count + day.slots.length,
+        0,
+    );
+
+    return {
+        totalDayCount,
+        readyDayCount: totalDayCount - attentionDayCount,
+        attentionDayCount,
+        noSlotDayCount,
+        warningDayCount,
+        blockedDayCount,
+        blockedRangeCount,
+        replacementSlotCount: preview.existingSlotUuidsToDelete.length,
+        generatedSlotCount,
+    };
+};
+
 export interface BookableSlotDraft {
     id: string;
     date: string;

@@ -6,10 +6,12 @@ import { Info } from 'lucide-react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 
+import { cn } from '@/lib/cn';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import {
     getGeneratedBookableSlotPreviewDayBadges,
+    getGeneratedBookableSlotPreviewSummary,
     isGeneratedBookableSlotPreviewDayRequiringAttention,
     type BookableSlotGenerationBlockedRange,
     type BookableSlotGenerationPreview,
@@ -21,7 +23,10 @@ import {
     BookableSlotGenerationDayAccordionItem,
     BookableSlotGenerationDayAccordionPill,
 } from './BookableSlotGenerationDayAccordion';
-import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils';
+import {
+    formatBookableSlotCount,
+    formatDeletedFreeSlotCount,
+} from './bookable-slot-generation-dialog-utils';
 
 interface BookableSlotGenerationDiagnosticsPanelProps {
     preview: BookableSlotGenerationPreview;
@@ -61,6 +66,34 @@ const formatHiddenDayCount = (count: number) =>
         one: 'dzień bez problemów',
         few: 'dni bez problemów',
         many: 'dni bez problemów',
+    });
+
+const formatReadyDayCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'dzień gotowy',
+        few: 'dni gotowe',
+        many: 'dni gotowych',
+    });
+
+const formatNoSlotDayCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'dzień bez slotów',
+        few: 'dni bez slotów',
+        many: 'dni bez slotów',
+    });
+
+const formatWarningDayCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'dzień z ostrzeżeniem',
+        few: 'dni z ostrzeżeniami',
+        many: 'dni z ostrzeżeniami',
+    });
+
+const formatBlockedDayCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'dzień z blokadami',
+        few: 'dni z blokadami',
+        many: 'dni z blokadami',
     });
 
 const formatWarningCount = (count: number) =>
@@ -173,6 +206,87 @@ const DiagnosticsDaySummary = ({ day }: { day: GeneratedBookableSlotDay }) => {
     );
 };
 
+type DiagnosticsSummaryTone = 'default' | 'success' | 'warning';
+
+interface DiagnosticsSummaryCardProps {
+    description: string;
+    label: string;
+    tone?: DiagnosticsSummaryTone;
+    value: string | number;
+}
+
+const diagnosticsSummaryCardToneClassNames: Record<
+    DiagnosticsSummaryTone,
+    string
+> = {
+    default: 'border-border bg-muted/30',
+    success: 'border-green-200 bg-green-50 text-green-950',
+    warning: 'border-yellow-200 bg-yellow-50 text-yellow-950',
+};
+
+const DiagnosticsSummaryCard = ({
+    description,
+    label,
+    tone = 'default',
+    value,
+}: DiagnosticsSummaryCardProps) => (
+    <div
+        className={cn(
+            'rounded-2xl border px-4 py-3',
+            diagnosticsSummaryCardToneClassNames[tone],
+        )}
+    >
+        <p className="text-muted-foreground text-xs font-bold uppercase tracking-wide">
+            {label}
+        </p>
+        <p className="mt-2 text-2xl font-bold">{value}</p>
+        <p className="text-muted-foreground mt-1 text-sm">{description}</p>
+    </div>
+);
+
+const DiagnosticsSummary = ({
+    preview,
+}: {
+    preview: BookableSlotGenerationPreview;
+}) => {
+    const summary = getGeneratedBookableSlotPreviewSummary(preview);
+
+    return (
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <DiagnosticsSummaryCard
+                label="Gotowe dni"
+                value={`${summary.readyDayCount}/${summary.totalDayCount}`}
+                description={`${formatReadyDayCount(
+                    summary.readyDayCount,
+                )}, ${formatBookableSlotCount(summary.generatedSlotCount)} w podglądzie.`}
+                tone={summary.attentionDayCount === 0 ? 'success' : 'default'}
+            />
+            <DiagnosticsSummaryCard
+                label="Wymagają uwagi"
+                value={summary.attentionDayCount}
+                description={`${formatNoSlotDayCount(
+                    summary.noSlotDayCount,
+                )}, ${formatWarningDayCount(summary.warningDayCount)}.`}
+                tone={summary.attentionDayCount > 0 ? 'warning' : 'success'}
+            />
+            <DiagnosticsSummaryCard
+                label="Blokady"
+                value={summary.blockedRangeCount}
+                description={`${formatBlockedDayCount(
+                    summary.blockedDayCount,
+                )} w wybranym zakresie.`}
+            />
+            <DiagnosticsSummaryCard
+                label="Do zastąpienia"
+                value={summary.replacementSlotCount}
+                description={`${formatDeletedFreeSlotCount(
+                    summary.replacementSlotCount,
+                )} przy zapisie.`}
+            />
+        </div>
+    );
+};
+
 const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
     <div className="grid gap-4 p-4">
         <p className="text-muted-foreground text-sm">
@@ -277,6 +391,8 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                     </span>
                 </label>
             </div>
+
+            <DiagnosticsSummary preview={preview} />
 
             {showOnlyAttentionDays && hiddenDayCount > 0 && (
                 <p className="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">

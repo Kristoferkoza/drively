@@ -10,6 +10,7 @@ import {
     flattenBookableSlotGenerationPreview,
     getBookableSlotDraftAvailabilityRangesFromEvents,
     getGeneratedBookableSlotPreviewDayBadges,
+    getGeneratedBookableSlotPreviewSummary,
     getBookableSlotDraftGapWarnings,
     groupBookableSlotDraftsByDate,
     isGeneratedBookableSlotPreviewDayRequiringAttention,
@@ -465,6 +466,119 @@ describe('bookable slot generation helpers', () => {
             ),
             [false, true, true],
         );
+    });
+
+    it('summarizes generated preview diagnostics', () => {
+        const preview = rawBookableSlotGenerationPreviewSchema.parse({
+            instructorUuid: '11111111-1111-4111-8111-111111111111',
+            dateFrom: '2026-07-06',
+            dateTo: '2026-07-08',
+            preferredDurationMinutes: 90,
+            replaceExistingFreeSlots: true,
+            existingSlotUuidsToDelete: [
+                '22222222-2222-4222-8222-222222222222',
+                '33333333-3333-4333-8333-333333333333',
+            ],
+            days: [
+                {
+                    date: '2026-07-06',
+                    weekday: 0,
+                    slots: [
+                        {
+                            startTime: '08:00',
+                            endTime: '09:30',
+                            durationMinutes: 90,
+                        },
+                        {
+                            startTime: '09:30',
+                            endTime: '11:00',
+                            durationMinutes: 90,
+                        },
+                    ],
+                    diagnostics: {
+                        message: 'Generator znalazł propozycje.',
+                        warnings: [],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
+                },
+                {
+                    date: '2026-07-07',
+                    weekday: 1,
+                    slots: [],
+                    diagnostics: {
+                        message: 'Brak dostępności instruktora.',
+                        warnings: [],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [
+                            {
+                                startTime: '08:00',
+                                endTime: '09:00',
+                                durationMinutes: 60,
+                            },
+                        ],
+                        blockedRanges: [
+                            {
+                                source: 'existing_slot',
+                                label: 'Istniejący slot',
+                                startTime: '08:00',
+                                endTime: '09:00',
+                                durationMinutes: 60,
+                            },
+                        ],
+                    },
+                },
+                {
+                    date: '2026-07-08',
+                    weekday: 2,
+                    slots: [
+                        {
+                            startTime: '12:00',
+                            endTime: '13:00',
+                            durationMinutes: 60,
+                        },
+                    ],
+                    diagnostics: {
+                        message: 'Generator znalazł propozycje z ostrzeżeniem.',
+                        warnings: ['Pozostał zakres krótszy niż 60 minut.'],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [
+                            {
+                                source: 'lesson',
+                                label: 'Lekcja',
+                                startTime: '09:00',
+                                endTime: '10:30',
+                                durationMinutes: 90,
+                            },
+                            {
+                                source: 'unavailable',
+                                label: 'Niedostępność',
+                                startTime: '10:30',
+                                endTime: '11:00',
+                                durationMinutes: 30,
+                            },
+                        ],
+                    },
+                },
+            ],
+        });
+
+        assert.deepEqual(getGeneratedBookableSlotPreviewSummary(preview), {
+            totalDayCount: 3,
+            readyDayCount: 1,
+            attentionDayCount: 2,
+            noSlotDayCount: 1,
+            warningDayCount: 1,
+            blockedDayCount: 2,
+            blockedRangeCount: 3,
+            replacementSlotCount: 2,
+            generatedSlotCount: 3,
+        });
     });
 
     it('builds preview day diagnostics badges from slots and diagnostics', () => {
