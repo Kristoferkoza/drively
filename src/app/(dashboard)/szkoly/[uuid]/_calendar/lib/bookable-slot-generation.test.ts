@@ -5,6 +5,7 @@ import {
     countBookableSlotDraftsByDate,
     flattenBookableSlotGenerationPreview,
     rawBookableSlotGenerationPreviewSchema,
+    validateBookableSlotDrafts,
 } from './bookable-slot-generation';
 
 describe('bookable slot generation helpers', () => {
@@ -84,5 +85,101 @@ describe('bookable slot generation helpers', () => {
                 { date: '2026-07-07', count: 1 },
             ],
         );
+    });
+
+    it('accepts valid draft slots touching by boundary', () => {
+        assert.deepEqual(
+            validateBookableSlotDrafts([
+                {
+                    id: 'one',
+                    date: '2026-07-06',
+                    startTime: '08:00',
+                    endTime: '09:30',
+                    durationMinutes: '90',
+                },
+                {
+                    id: 'two',
+                    date: '2026-07-06',
+                    startTime: '09:30',
+                    endTime: '10:30',
+                    durationMinutes: '60',
+                },
+            ]),
+            { isValid: true, issues: [] },
+        );
+    });
+
+    it('rejects overlapping draft slots on the same day', () => {
+        const result = validateBookableSlotDrafts([
+            {
+                id: 'one',
+                date: '2026-07-06',
+                startTime: '08:00',
+                endTime: '09:30',
+                durationMinutes: '90',
+            },
+            {
+                id: 'two',
+                date: '2026-07-06',
+                startTime: '09:00',
+                endTime: '10:00',
+                durationMinutes: '60',
+            },
+        ]);
+
+        assert.equal(result.isValid, false);
+        assert.deepEqual(result.issues, [
+            {
+                slotId: 'two',
+                message:
+                    'Slot 2026-07-06, 09:00-10:00 nachodzi na slot 2026-07-06, 08:00-09:30.',
+            },
+        ]);
+    });
+
+    it('rejects mismatched range and selected duration', () => {
+        const result = validateBookableSlotDrafts([
+            {
+                id: 'one',
+                date: '2026-07-06',
+                startTime: '08 : 00',
+                endTime: '09:30',
+                durationMinutes: '60',
+            },
+        ]);
+
+        assert.equal(result.isValid, false);
+        assert.deepEqual(result.issues, [
+            {
+                slotId: 'one',
+                message:
+                    'Slot 2026-07-06, 08 : 00-09:30 trwa 90 min, ale wybrana długość to 60 min.',
+            },
+        ]);
+    });
+
+    it('rejects invalid dates and time ranges', () => {
+        const result = validateBookableSlotDrafts([
+            {
+                id: 'one',
+                date: '2026-13-99',
+                startTime: '10:00',
+                endTime: '09:00',
+                durationMinutes: '60',
+            },
+        ]);
+
+        assert.equal(result.isValid, false);
+        assert.deepEqual(result.issues, [
+            {
+                slotId: 'one',
+                message: 'Slot 2026-13-99, 10:00-09:00 ma niepoprawną datę.',
+            },
+            {
+                slotId: 'one',
+                message:
+                    'Slot 2026-13-99, 10:00-09:00 musi kończyć się po godzinie rozpoczęcia.',
+            },
+        ]);
     });
 });

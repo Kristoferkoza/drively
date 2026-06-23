@@ -13,6 +13,7 @@ import type { FormState } from '@/types/formState';
 import {
     rawBookableSlotGenerationPreviewSchema,
     rawGeneratedBookableSlotCommitResponseSchema,
+    validateBookableSlotDrafts,
     type BookableSlotGenerationPreview,
     type GeneratedBookableSlotCommitResponse,
 } from './bookable-slot-generation';
@@ -83,7 +84,8 @@ const CREATE_SLOT_ERROR_MESSAGE = 'Nie udało się dodać slotów rezerwacyjnych
 const HIDE_SLOT_ERROR_MESSAGE = 'Nie udało się ukryć slotu rezerwacyjnego.';
 const GENERATE_PREVIEW_ERROR_MESSAGE =
     'Nie udało się wygenerować podglądu slotów.';
-const GENERATE_COMMIT_ERROR_MESSAGE = 'Nie udało się zapisać wygenerowanych slotów.';
+const GENERATE_COMMIT_ERROR_MESSAGE =
+    'Nie udało się zapisać wygenerowanych slotów.';
 
 const getCalendarPaths = (schoolUuid: string) => [
     schoolRoutes.lessonCalendar.format({ schoolUuid }),
@@ -100,7 +102,8 @@ const getOptionalString = (formData: FormData, key: string) =>
 const getRequiredTimeString = (formData: FormData, key: string) =>
     getRequiredString(formData, key).replace(/\s/g, '');
 
-const parseBooleanString = (value: string) => value === 'true' || value === 'on';
+const parseBooleanString = (value: string) =>
+    value === 'true' || value === 'on';
 
 const parseDurationMinutes = (value: string) => Number(value);
 
@@ -240,6 +243,26 @@ const parseGeneratedBookableSlotsCommitInput = (
         };
     }
 
+    const draftValidation = validateBookableSlotDrafts(
+        parsedPayload.data.slots.map((slot, index) => ({
+            id: `${slot.date}-${slot.startTime}-${slot.endTime}-${index}`,
+            date: slot.date,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+            durationMinutes: String(slot.durationMinutes),
+        })),
+    );
+
+    if (!draftValidation.isValid) {
+        const [firstIssue] = draftValidation.issues;
+        return {
+            success: false,
+            message:
+                firstIssue?.message ??
+                'Popraw wygenerowane sloty przed zapisem.',
+        };
+    }
+
     return {
         success: true,
         data: {
@@ -323,7 +346,9 @@ const generateBookableSlotsPreviewMutation = createMutationAction<
     mutate: ({ schoolUuid, ...payload }) =>
         api.post(
             schoolsApiPaths.membershipCalendarBookableSlotsGeneratePreview.format(
-                { schoolUuid },
+                {
+                    schoolUuid,
+                },
             ),
             payload,
         ),
@@ -365,7 +390,9 @@ const commitGeneratedBookableSlotsMutation = createMutationAction<
     mutate: ({ schoolUuid, ...payload }) =>
         api.post(
             schoolsApiPaths.membershipCalendarBookableSlotsGenerateCommit.format(
-                { schoolUuid },
+                {
+                    schoolUuid,
+                },
             ),
             payload,
         ),

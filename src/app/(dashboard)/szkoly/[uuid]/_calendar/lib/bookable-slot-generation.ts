@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+import {
+    isTimeHHmm,
+    normalizeTimeHHmmInput,
+    timeToMinutes,
+} from '@/lib/time/utils';
 import { timeHHmmSchema } from '@/lib/time/schemas';
 
 export const generatedBookableSlotDurationSchema = z.union([
@@ -60,6 +65,28 @@ export interface BookableSlotDraft {
     durationMinutes: string;
 }
 
+export interface BookableSlotDraftValidationIssue {
+    slotId?: string;
+    message: string;
+}
+
+export interface BookableSlotDraftValidationResult {
+    isValid: boolean;
+    issues: BookableSlotDraftValidationIssue[];
+}
+
+interface NormalizedDraftSlot {
+    id: string;
+    label: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    startMinutes: number;
+    endMinutes: number;
+}
+
+const dateSchema = z.iso.date();
+
 export const flattenBookableSlotGenerationPreview = (
     preview: BookableSlotGenerationPreview,
 ): BookableSlotDraft[] => {
@@ -94,4 +121,142 @@ export const countBookableSlotDraftsByDate = (
     });
 
     return [...counts.entries()].map(([date, count]) => ({ date, count }));
+};
+
+const getDraftSlotLabel = (slot: BookableSlotDraft) =>
+    getBookableSlotGenerationSlotLabel(slot);
+
+const getNormalizedTime = (value: string) => normalizeTimeHHmmInput(value);
+
+const validateSingleDraftSlot = (
+    slot: BookableSlotDraft,
+    issues: BookableSlotDraftValidationIssue[],
+): NormalizedDraftSlot | null => {
+    const label = getDraftSlotLabel(slot);
+    const startTime = getNormalizedTime(slot.startTime);
+    const endTime = getNormalizedTime(slot.endTime);
+    const parsedDuration = Number(slot.durationMinutes);
+    let hasError = false;
+
+    if (!dateSchema.safeParse(slot.date).success) {
+        issues.push({
+            slotId: slot.id,
+            message: `Slot ${label} ma niepoprawną datę.`,
+        });
+        hasError = true;
+    }
+
+    if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) {
+        issues.push({
+            slotId: slot.id,
+            message: `Slot ${label} ma niepoprawny format godzin.`,
+        });
+        hasError = true;
+    }
+
+    if (
+        !generatedBookableSlotDurationSchema.safeParse(parsedDuration).success
+    ) {
+        issues.push({
+            slotId: slot.id,
+            message: `Slot ${label} musi mieć długość 60, 90 albo 120 minut.`,
+        });
+        hasError = true;
+    }
+
+    if (hasError) return null;
+
+    const startMinutes = timeToMinutes(startTime);
+    const endMinutes = timeToMinutes(endTime);
+
+    if (startMinutes >= endMinutes) {
+        issues.push({
+            slotId: slot.id,
+            message: `Slot ${label} musi kończyć się po godzinie rozpoczęcia.`,
+        });
+        return null;
+    }
+
+    const rangeDuration = endMinutes - startMinutes;
+    if (rangeDuration !== parsedDuration) {
+        issues.push({
+            slotId: slot.id,
+            message: `Slot ${label} trwa ${rangeDuration} min, ale wybrana długość to ${parsedDuration} min.`,
+        });
+        hasError = true;
+    }
+
+    if (hasError) return null;
+
+    return {
+        id: slot.id,
+        label,
+        date: slot.date,
+        startTime,
+        endTime,
+        startMinutes,
+        endMinutes,
+    };
+};
+
+const validateDraftSlotOverlaps = (
+    slots: readonly NormalizedDraftSlot[],
+    issues: BookableSlotDraftValidationIssue[],
+) => {
+    const slotsByDate = new Map<string, NormalizedDraftSlot[]>();
+
+    slots.forEach((slot) => {
+        slotsByDate.set(slot.date, [
+            ...(slotsByDate.get(slot.date) ?? []),
+            slot,
+        ]);
+    });
+
+    slotsByDate.forEach((dateSlots) => {
+        const [first, ...rest] = [...dateSlots].sort(
+            (a, b) => a.startMinutes - b.startMinutes,
+        );
+        if (!first) return;
+
+        let previous = first;
+        for (const current of rest) {
+            if (previous.endMinutes > current.startMinutes) {
+                issues.push({
+                    slotId: current.id,
+                    message: `Slot ${current.label} nachodzi na slot ${previous.label}.`,
+                });
+            }
+            if (current.endMinutes > previous.endMinutes) {
+                previous = current;
+            }
+        }
+    });
+};
+
+export const validateBookableSlotDrafts = (
+    slots: readonly BookableSlotDraft[],
+): BookableSlotDraftValidationResult => {
+    const issues: BookableSlotDraftValidationIssue[] = [];
+
+    if (slots.length === 0) {
+        return {
+            isValid: false,
+            issues: [
+                { message: 'Dodaj przynajmniej jeden slot do zapisania.' },
+            ],
+        };
+    }
+
+    const normalizedSlots: NormalizedDraftSlot[] = [];
+    slots.forEach((slot) => {
+        const normalizedSlot = validateSingleDraftSlot(slot, issues);
+        if (normalizedSlot) normalizedSlots.push(normalizedSlot);
+    });
+
+    validateDraftSlotOverlaps(normalizedSlots, issues);
+
+    return {
+        isValid: issues.length === 0,
+        issues,
+    };
 };

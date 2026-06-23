@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useState } from 'react';
 
-import { CalendarPlus, Trash2 } from 'lucide-react';
+import { AlertTriangle, CalendarPlus, Trash2 } from 'lucide-react';
 
 import { DatePicker } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
@@ -32,6 +32,7 @@ import {
     countBookableSlotDraftsByDate,
     flattenBookableSlotGenerationPreview,
     getBookableSlotGenerationSlotLabel,
+    validateBookableSlotDrafts,
     type BookableSlotDraft,
 } from '../lib/bookable-slot-generation';
 import { bookableSlotDurationOptions } from './bookable-slot-duration';
@@ -122,12 +123,18 @@ export const BookableSlotGenerationDialog = ({
         instructors,
         selectedInstructorUuid,
     );
-    const hasInstructorContext = Boolean(selectedInstructorUuid && instructorName);
+    const hasInstructorContext = Boolean(
+        selectedInstructorUuid && instructorName,
+    );
     const dayCounts = useMemo(
         () => countBookableSlotDraftsByDate(draftSlots),
         [draftSlots],
     );
     const visiblePreview = hasVisiblePreview ? previewState.preview : undefined;
+    const draftValidation = useMemo(
+        () => validateBookableSlotDrafts(draftSlots),
+        [draftSlots],
+    );
     const existingSlotUuidsToHide =
         visiblePreview?.existingSlotUuidsToHide ?? [];
     const commitPayload = buildCommitPayload(
@@ -249,7 +256,9 @@ export const BookableSlotGenerationDialog = ({
                                 <SingleSelect
                                     label="Najczęstsza długość zajęć"
                                     value={preferredDurationMinutes}
-                                    onValueChange={updatePreferredDurationMinutes}
+                                    onValueChange={
+                                        updatePreferredDurationMinutes
+                                    }
                                     options={bookableSlotDurationOptions}
                                     showClearOption={false}
                                 />
@@ -280,8 +289,9 @@ export const BookableSlotGenerationDialog = ({
                                         tygodniu
                                     </span>
                                     <span className="text-muted-foreground">
-                                        Zajęte sloty nie zostaną ruszone. Backend
-                                        ponownie sprawdzi to przy zapisie.
+                                        Zajęte sloty nie zostaną ruszone.
+                                        Backend ponownie sprawdzi to przy
+                                        zapisie.
                                     </span>
                                 </Label>
                             </div>
@@ -313,6 +323,37 @@ export const BookableSlotGenerationDialog = ({
                                     name="payload"
                                     value={commitPayload}
                                 />
+
+                                {!draftValidation.isValid ? (
+                                    <div
+                                        className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+                                        aria-live="polite"
+                                    >
+                                        <div className="flex items-start gap-2">
+                                            <AlertTriangle
+                                                className="mt-0.5 size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <div className="grid gap-2">
+                                                <p className="font-bold">
+                                                    Popraw propozycje przed
+                                                    zapisem
+                                                </p>
+                                                <ul className="grid list-disc gap-1 pl-4">
+                                                    {draftValidation.issues.map(
+                                                        (issue) => (
+                                                            <li
+                                                                key={`${issue.slotId ?? 'global'}-${issue.message}`}
+                                                            >
+                                                                {issue.message}
+                                                            </li>
+                                                        ),
+                                                    )}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : null}
 
                                 <div className="rounded-2xl border p-4">
                                     <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
@@ -422,11 +463,16 @@ export const BookableSlotGenerationDialog = ({
                                                 <SingleSelect
                                                     label="Długość"
                                                     value={slot.durationMinutes}
-                                                    onValueChange={(value: string) =>
-                                                        updateDraftSlot(slot.id, {
-                                                            durationMinutes:
-                                                                value,
-                                                        })
+                                                    onValueChange={(
+                                                        value: string,
+                                                    ) =>
+                                                        updateDraftSlot(
+                                                            slot.id,
+                                                            {
+                                                                durationMinutes:
+                                                                    value,
+                                                            },
+                                                        )
                                                     }
                                                     options={
                                                         bookableSlotDurationOptions
@@ -469,7 +515,11 @@ export const BookableSlotGenerationDialog = ({
 
                                 <Button
                                     type="submit"
-                                    disabled={commitPending || draftSlots.length === 0}
+                                    disabled={
+                                        commitPending ||
+                                        draftSlots.length === 0 ||
+                                        !draftValidation.isValid
+                                    }
                                     className="w-full sm:w-auto"
                                 >
                                     {commitPending
