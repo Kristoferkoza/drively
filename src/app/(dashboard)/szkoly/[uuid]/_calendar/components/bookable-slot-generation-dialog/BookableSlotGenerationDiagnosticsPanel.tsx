@@ -18,6 +18,7 @@ import {
     type BookableSlotGenerationBlockedRange,
     type BookableSlotGenerationPreview,
     type BookableSlotGenerationRange,
+    type BookableSlotGenerationReplacementRange,
     type GeneratedBookableSlotDay,
     type GeneratedBookableSlotPreviewAttentionFilter,
 } from '../../lib/bookable-slot-generation';
@@ -263,6 +264,27 @@ const RangeList = ({
     );
 };
 
+const ReplacementRangeList = ({
+    ranges,
+}: {
+    ranges: BookableSlotGenerationReplacementRange[];
+}) => (
+    <ul className="grid gap-2">
+        {ranges.map((range) => (
+            <li
+                key={range.uuid}
+                className="rounded-xl border border-blue-200/70 bg-background px-3 py-2"
+            >
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-bold">{range.label}</span>
+                    <span className="text-blue-800">{formatRange(range)}</span>
+                </div>
+                <p className="mt-1 text-blue-800/80">{range.description}</p>
+            </li>
+        ))}
+    </ul>
+);
+
 const BlockedRangeList = ({
     ranges,
 }: {
@@ -463,10 +485,11 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
         {day.diagnostics.replacementRanges.length > 0 && (
             <div className="grid gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
                 <p className="font-bold">Wolne sloty do zastąpienia</p>
-                <RangeList
-                    ranges={day.diagnostics.replacementRanges}
-                    emptyLabel="Brak wolnych slotów do zastąpienia."
-                />
+                <p className="text-blue-800/80">
+                    Te sloty zostaną usunięte przy zapisie, bo są bezpieczne do
+                    zastąpienia nowo wygenerowanym planem.
+                </p>
+                <ReplacementRangeList ranges={day.diagnostics.replacementRanges} />
             </div>
         )}
 

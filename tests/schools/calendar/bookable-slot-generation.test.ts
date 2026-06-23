@@ -522,6 +522,9 @@ describe('bookable slot generation helpers', () => {
                         remainingRanges: [],
                         replacementRanges: [
                             {
+                                uuid: '22222222-2222-4222-8222-222222222222',
+                                label: 'Wolny slot: poranek',
+                                description: 'Bezpieczny do zastąpienia.',
                                 startTime: '08:00',
                                 endTime: '09:00',
                                 durationMinutes: 60,
@@ -727,6 +730,9 @@ describe('bookable slot generation helpers', () => {
                         remainingRanges: [],
                         replacementRanges: [
                             {
+                                uuid: '22222222-2222-4222-8222-222222222222',
+                                label: 'Wolny slot: poranek',
+                                description: 'Bezpieczny do zastąpienia.',
                                 startTime: '08:00',
                                 endTime: '09:30',
                                 durationMinutes: 90,

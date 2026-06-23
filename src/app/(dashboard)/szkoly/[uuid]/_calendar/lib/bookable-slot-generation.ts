@@ -39,6 +39,13 @@ export const rawBookableSlotGenerationBlockedRangeSchema =
         description: z.string(),
     });
 
+export const rawBookableSlotGenerationReplacementRangeSchema =
+    rawBookableSlotGenerationRangeSchema.extend({
+        uuid: z.uuid(),
+        label: z.string(),
+        description: z.string(),
+    });
+
 export const rawBookableSlotGenerationWarningSchema = z.object({
     code: z.enum([
         'no_availability',
@@ -54,7 +61,7 @@ export const rawBookableSlotGenerationDiagnosticsSchema = z.object({
     warnings: z.array(rawBookableSlotGenerationWarningSchema),
     availabilityRanges: z.array(rawBookableSlotGenerationRangeSchema),
     remainingRanges: z.array(rawBookableSlotGenerationRangeSchema),
-    replacementRanges: z.array(rawBookableSlotGenerationRangeSchema),
+    replacementRanges: z.array(rawBookableSlotGenerationReplacementRangeSchema),
     blockedRanges: z.array(rawBookableSlotGenerationBlockedRangeSchema),
 });
 
@@ -92,6 +99,9 @@ export type BookableSlotGenerationRange = z.infer<
 >;
 export type BookableSlotGenerationBlockedRange = z.infer<
     typeof rawBookableSlotGenerationBlockedRangeSchema
+>;
+export type BookableSlotGenerationReplacementRange = z.infer<
+    typeof rawBookableSlotGenerationReplacementRangeSchema
 >;
 export type BookableSlotGenerationWarning = z.infer<
     typeof rawBookableSlotGenerationWarningSchema
