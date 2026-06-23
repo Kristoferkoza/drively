@@ -11,6 +11,7 @@ import {
     getBookableSlotDraftAvailabilityRangesFromEvents,
     getBookableSlotDraftGapWarnings,
     groupBookableSlotDraftsByDate,
+    isGeneratedBookableSlotPreviewDayRequiringAttention,
     rawBookableSlotGenerationPreviewSchema,
     sortBookableSlotDraftsChronologically,
     validateBookableSlotDrafts,
@@ -391,6 +392,77 @@ describe('bookable slot generation helpers', () => {
                 ],
             ),
             [],
+        );
+    });
+
+    it('marks preview days without slots or with diagnostics warnings as requiring attention', () => {
+        const preview = rawBookableSlotGenerationPreviewSchema.parse({
+            instructorUuid: '11111111-1111-4111-8111-111111111111',
+            dateFrom: '2026-07-06',
+            dateTo: '2026-07-08',
+            preferredDurationMinutes: 90,
+            replaceExistingFreeSlots: false,
+            existingSlotUuidsToDelete: [],
+            days: [
+                {
+                    date: '2026-07-06',
+                    weekday: 0,
+                    slots: [
+                        {
+                            startTime: '08:00',
+                            endTime: '09:30',
+                            durationMinutes: 90,
+                        },
+                    ],
+                    diagnostics: {
+                        message: 'Generator znalazł propozycje dla tego dnia.',
+                        warnings: [],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
+                },
+                {
+                    date: '2026-07-07',
+                    weekday: 1,
+                    slots: [],
+                    diagnostics: {
+                        message: 'Brak dostępności instruktora.',
+                        warnings: [],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
+                },
+                {
+                    date: '2026-07-08',
+                    weekday: 2,
+                    slots: [
+                        {
+                            startTime: '08:00',
+                            endTime: '09:30',
+                            durationMinutes: 90,
+                        },
+                    ],
+                    diagnostics: {
+                        message: 'Generator znalazł propozycje z ostrzeżeniem.',
+                        warnings: ['Pozostał zakres krótszy niż 60 minut.'],
+                        availabilityRanges: [],
+                        remainingRanges: [],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
+                },
+            ],
+        });
+
+        assert.deepEqual(
+            preview.days.map(
+                isGeneratedBookableSlotPreviewDayRequiringAttention,
+            ),
+            [false, true, true],
         );
     });
 

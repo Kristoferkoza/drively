@@ -90,6 +90,10 @@ export type GeneratedBookableSlotCommitResponse = z.infer<
     typeof rawGeneratedBookableSlotCommitResponseSchema
 >;
 
+export const isGeneratedBookableSlotPreviewDayRequiringAttention = (
+    day: GeneratedBookableSlotDay,
+) => day.slots.length === 0 || day.diagnostics.warnings.length > 0;
+
 export interface BookableSlotDraft {
     id: string;
     date: string;

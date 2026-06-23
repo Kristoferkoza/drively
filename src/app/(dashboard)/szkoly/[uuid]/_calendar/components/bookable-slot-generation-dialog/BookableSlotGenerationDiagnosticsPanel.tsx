@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo, useState } from 'react';
+
 import { Info } from 'lucide-react';
 
 import {
@@ -8,14 +10,16 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Checkbox } from '@/components/ui/checkbox';
 
 import { formatCountPl } from '@/utils/pluralizePl';
 
-import type {
-    BookableSlotGenerationBlockedRange,
-    BookableSlotGenerationPreview,
-    BookableSlotGenerationRange,
-    GeneratedBookableSlotDay,
+import {
+    isGeneratedBookableSlotPreviewDayRequiringAttention,
+    type BookableSlotGenerationBlockedRange,
+    type BookableSlotGenerationPreview,
+    type BookableSlotGenerationRange,
+    type GeneratedBookableSlotDay,
 } from '../../lib/bookable-slot-generation';
 import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils';
 
@@ -27,12 +31,9 @@ const formatRange = (range: BookableSlotGenerationRange) =>
     `${range.startTime}-${range.endTime} (${range.durationMinutes} min)`;
 
 const getDefaultOpenDays = (days: GeneratedBookableSlotDay[]) =>
-    days
-        .filter(
-            (day) =>
-                day.slots.length === 0 || day.diagnostics.warnings.length > 0,
-        )
-        .map((day) => day.date);
+    days.filter(isGeneratedBookableSlotPreviewDayRequiringAttention).map(
+        (day) => day.date,
+    );
 
 const formatFreeRangeCount = (count: number) =>
     formatCountPl(count, {
@@ -46,6 +47,20 @@ const formatBlockedRangeCount = (count: number) =>
         one: 'blokada',
         few: 'blokady',
         many: 'blokad',
+    });
+
+const formatAttentionDayCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'dzień wymagający uwagi',
+        few: 'dni wymagające uwagi',
+        many: 'dni wymagających uwagi',
+    });
+
+const formatHiddenDayCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'dzień bez problemów',
+        few: 'dni bez problemów',
+        many: 'dni bez problemów',
     });
 
 const getDaySummary = (day: GeneratedBookableSlotDay) =>
@@ -157,48 +172,104 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
 
 export const BookableSlotGenerationDiagnosticsPanel = ({
     preview,
-}: BookableSlotGenerationDiagnosticsPanelProps) => (
-    <div className="rounded-2xl border p-4">
-        <div className="flex items-start gap-2">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <div className="grid gap-1">
-                <h3 className="font-bold">Diagnostyka podglądu</h3>
-                <p className="text-muted-foreground text-sm">
-                    Sprawdź, z jakiej dostępności korzysta generator i co
-                    zostało odjęte przed utworzeniem propozycji.
-                </p>
-            </div>
-        </div>
+}: BookableSlotGenerationDiagnosticsPanelProps) => {
+    const [showOnlyAttentionDays, setShowOnlyAttentionDays] = useState(false);
 
-        <Accordion
-            type="multiple"
-            defaultValue={getDefaultOpenDays(preview.days)}
-            className="mt-4 grid gap-3"
-        >
-            {preview.days.map((day) => (
-                <AccordionItem
-                    key={day.date}
-                    value={day.date}
-                    className="overflow-hidden rounded-2xl px-0"
+    const attentionDays = useMemo(
+        () =>
+            preview.days.filter(
+                isGeneratedBookableSlotPreviewDayRequiringAttention,
+            ),
+        [preview.days],
+    );
+    const visibleDays = showOnlyAttentionDays ? attentionDays : preview.days;
+    const hiddenDayCount = preview.days.length - visibleDays.length;
+
+    return (
+        <div className="rounded-2xl border p-4">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="flex items-start gap-2">
+                    <Info
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <div className="grid gap-1">
+                        <h3 className="font-bold">Diagnostyka podglądu</h3>
+                        <p className="text-muted-foreground text-sm">
+                            Sprawdź, z jakiej dostępności korzysta generator i
+                            co zostało odjęte przed utworzeniem propozycji.
+                        </p>
+                    </div>
+                </div>
+
+                <label
+                    htmlFor="bookable-slot-generation-attention-days-only"
+                    className="flex items-start gap-3 rounded-2xl border bg-muted/30 px-3 py-2 text-sm lg:max-w-xs"
                 >
-                    <AccordionTrigger className="bg-muted/40 px-4 py-3 hover:no-underline">
-                        <div className="flex flex-1 flex-col gap-1 text-left sm:flex-row sm:items-center sm:justify-between">
-                            <div className="grid gap-1">
-                                <span>{day.date}</span>
-                                <span className="text-muted-foreground text-xs font-normal">
-                                    {day.diagnostics.message}
-                                </span>
-                            </div>
-                            <span className="text-muted-foreground text-sm font-normal">
-                                {getDaySummary(day)}
-                            </span>
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent>
-                        <DiagnosticsDayContent day={day} />
-                    </AccordionContent>
-                </AccordionItem>
-            ))}
-        </Accordion>
-    </div>
-);
+                    <Checkbox
+                        id="bookable-slot-generation-attention-days-only"
+                        checked={showOnlyAttentionDays}
+                        onCheckedChange={(checked) => {
+                            setShowOnlyAttentionDays(checked === true);
+                        }}
+                    />
+                    <span className="grid gap-1 leading-none">
+                        <span className="font-bold">
+                            Pokaż tylko dni wymagające uwagi
+                        </span>
+                        <span className="text-muted-foreground font-normal leading-snug">
+                            {formatAttentionDayCount(attentionDays.length)} z{' '}
+                            {preview.days.length} dni w podglądzie.
+                        </span>
+                    </span>
+                </label>
+            </div>
+
+            {showOnlyAttentionDays && hiddenDayCount > 0 && (
+                <p className="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
+                    Ukryto {formatHiddenDayCount(hiddenDayCount)}. Te dni mają
+                    propozycje bez ostrzeżeń diagnostycznych.
+                </p>
+            )}
+
+            {visibleDays.length === 0 ? (
+                <p className="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
+                    Brak dni wymagających uwagi. Wszystkie dni w podglądzie mają
+                    poprawne propozycje bez ostrzeżeń diagnostycznych.
+                </p>
+            ) : (
+                <Accordion
+                    key={showOnlyAttentionDays ? 'attention' : 'all'}
+                    type="multiple"
+                    defaultValue={getDefaultOpenDays(visibleDays)}
+                    className="mt-4 grid gap-3"
+                >
+                    {visibleDays.map((day) => (
+                        <AccordionItem
+                            key={day.date}
+                            value={day.date}
+                            className="overflow-hidden rounded-2xl px-0"
+                        >
+                            <AccordionTrigger className="bg-muted/40 px-4 py-3 hover:no-underline">
+                                <div className="flex flex-1 flex-col gap-1 text-left sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="grid gap-1">
+                                        <span>{day.date}</span>
+                                        <span className="text-muted-foreground text-xs font-normal">
+                                            {day.diagnostics.message}
+                                        </span>
+                                    </div>
+                                    <span className="text-muted-foreground text-sm font-normal">
+                                        {getDaySummary(day)}
+                                    </span>
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                <DiagnosticsDayContent day={day} />
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
+            )}
+        </div>
+    );
+};
