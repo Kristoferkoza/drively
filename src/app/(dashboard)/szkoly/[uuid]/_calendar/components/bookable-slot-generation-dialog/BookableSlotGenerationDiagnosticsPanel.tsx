@@ -334,7 +334,7 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
                 <p className="font-bold">Warto sprawdzić ten dzień</p>
                 <ul className="mt-2 grid list-disc gap-1 pl-4">
                     {day.diagnostics.warnings.map((warning) => (
-                        <li key={warning}>{warning}</li>
+                        <li key={warning.code}>{warning.message}</li>
                     ))}
                 </ul>
             </div>

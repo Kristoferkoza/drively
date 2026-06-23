@@ -450,7 +450,12 @@ describe('bookable slot generation helpers', () => {
                     ],
                     diagnostics: {
                         message: 'Generator znalazł propozycje z ostrzeżeniem.',
-                        warnings: ['Pozostał zakres krótszy niż 60 minut.'],
+                        warnings: [
+                            {
+                                code: 'too_short_remaining_range',
+                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                            },
+                        ],
                         availabilityRanges: [],
                         remainingRanges: [],
                         replacementRanges: [],
@@ -543,7 +548,12 @@ describe('bookable slot generation helpers', () => {
                     ],
                     diagnostics: {
                         message: 'Generator znalazł propozycje z ostrzeżeniem.',
-                        warnings: ['Pozostał zakres krótszy niż 60 minut.'],
+                        warnings: [
+                            {
+                                code: 'too_short_remaining_range',
+                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                            },
+                        ],
                         availabilityRanges: [],
                         remainingRanges: [],
                         replacementRanges: [],
@@ -598,7 +608,12 @@ describe('bookable slot generation helpers', () => {
                     slots: [],
                     diagnostics: {
                         message: 'Generator nie znalazł propozycji.',
-                        warnings: ['Pozostał zakres krótszy niż 60 minut.'],
+                        warnings: [
+                            {
+                                code: 'too_short_remaining_range',
+                                message: 'Pozostał zakres krótszy niż 60 minut.',
+                            },
+                        ],
                         availabilityRanges: [],
                         remainingRanges: [],
                         replacementRanges: [
