@@ -3,7 +3,10 @@
 import { z } from 'zod';
 
 import { createMutationAction, responseSucceeded } from '@/lib/actions';
-import { parseApiErrorMessage } from '@/lib/api-errors';
+import {
+    parseApiErrorMessage,
+    parseApiErrorResponse,
+} from '@/lib/api-errors';
 import { schoolRoutes } from '@/lib/routes/schools';
 import { timeHHmmSchema } from '@/lib/time/schemas';
 import { api } from '@/server';
@@ -17,6 +20,9 @@ import {
     type BookableSlotGenerationPreview,
     type GeneratedBookableSlotCommitResponse,
 } from './bookable-slot-generation';
+import {
+    getBookableSlotGenerationCommitErrorDescription,
+} from './bookable-slot-generation-errors';
 
 interface CreateBookableSlotsInput {
     schoolUuid: string;
@@ -431,13 +437,20 @@ const commitGeneratedBookableSlotsMutation = createMutationAction<
             payload,
         ),
     isSuccess: responseSucceeded,
-    failure: async ({ result }) => ({
-        success: false,
-        message: await parseApiErrorMessage(
+    failure: async ({ result }) => {
+        const error = await parseApiErrorResponse(
             result,
             GENERATE_COMMIT_ERROR_MESSAGE,
-        ),
-    }),
+        );
+
+        return {
+            success: false,
+            message: error.message,
+            description: getBookableSlotGenerationCommitErrorDescription(
+                error.message,
+            ),
+        };
+    },
     revalidate: ({ input }) => getCalendarPaths(input.schoolUuid),
     success: async ({ result }) => {
         const raw = await result.json();

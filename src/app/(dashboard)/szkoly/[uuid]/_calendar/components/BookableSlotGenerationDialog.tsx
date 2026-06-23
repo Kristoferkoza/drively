@@ -123,6 +123,10 @@ export const BookableSlotGenerationDialog = ({
         useState(false);
     const [draftSlots, setDraftSlots] = useState<BookableSlotDraft[]>([]);
     const [hasVisiblePreview, setHasVisiblePreview] = useState(false);
+    const [commitErrorNotice, setCommitErrorNotice] = useState<{
+        message: string;
+        description?: string;
+    } | null>(null);
     const draftIdCounterRef = useRef(0);
     const [previewState, previewAction, previewPending] = useActionState(
         generateBookableSlotsPreviewAction,
@@ -135,10 +139,20 @@ export const BookableSlotGenerationDialog = ({
 
     useFormStateToast(previewState, { showSuccessToast: false });
     useFormStateToast(commitState, {
+        showErrorToast: false,
         onSuccess: () => {
             setOpen(false);
             setDraftSlots([]);
             setHasVisiblePreview(false);
+            setCommitErrorNotice(null);
+        },
+        onError: (state) => {
+            setCommitErrorNotice({
+                message:
+                    state.message ??
+                    'Nie udało się zapisać wygenerowanych slotów.',
+                description: state.description,
+            });
         },
     });
 
@@ -149,6 +163,7 @@ export const BookableSlotGenerationDialog = ({
         setPreferredDurationMinutes(selectedInstructorPreferredDuration);
         setHasVisiblePreview(false);
         setDraftSlots([]);
+        setCommitErrorNotice(null);
     }, [
         open,
         selectedDateFrom,
@@ -192,6 +207,7 @@ export const BookableSlotGenerationDialog = ({
     const clearPreviewDraft = () => {
         setHasVisiblePreview(false);
         setDraftSlots([]);
+        setCommitErrorNotice(null);
     };
 
     const updateDateRange = (value: DateRangeValue) => {
@@ -214,6 +230,7 @@ export const BookableSlotGenerationDialog = ({
         id: string,
         patch: Partial<Omit<BookableSlotDraft, 'id'>>,
     ) => {
+        setCommitErrorNotice(null);
         setDraftSlots((slots) =>
             slots.map((slot) =>
                 slot.id === id ? { ...slot, ...patch } : slot,
@@ -222,6 +239,7 @@ export const BookableSlotGenerationDialog = ({
     };
 
     const addDraftSlot = () => {
+        setCommitErrorNotice(null);
         draftIdCounterRef.current += 1;
         const id = `manual-${draftIdCounterRef.current}`;
 
@@ -236,6 +254,7 @@ export const BookableSlotGenerationDialog = ({
     };
 
     const removeDraftSlot = (id: string) => {
+        setCommitErrorNotice(null);
         setDraftSlots((slots) => slots.filter((slot) => slot.id !== id));
     };
 
@@ -280,6 +299,7 @@ export const BookableSlotGenerationDialog = ({
                             onSubmit={() => {
                                 setHasVisiblePreview(false);
                                 setDraftSlots([]);
+                                setCommitErrorNotice(null);
                             }}
                         >
                             <input
@@ -393,6 +413,31 @@ export const BookableSlotGenerationDialog = ({
                                     name="payload"
                                     value={commitPayload}
                                 />
+
+                                {commitErrorNotice ? (
+                                    <div
+                                        className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+                                        aria-live="polite"
+                                    >
+                                        <div className="flex items-start gap-2">
+                                            <AlertTriangle
+                                                className="mt-0.5 size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <div className="grid gap-1">
+                                                <p className="font-bold">
+                                                    Nie udało się zapisać slotów
+                                                </p>
+                                                <p>{commitErrorNotice.message}</p>
+                                                {commitErrorNotice.description ? (
+                                                    <p>
+                                                        {commitErrorNotice.description}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : null}
 
                                 {!draftValidation.isValid ? (
                                     <div
