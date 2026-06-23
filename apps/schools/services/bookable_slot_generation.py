@@ -26,6 +26,15 @@ from .time_ranges import (
 SLOT_GENERATION_DURATIONS = (60, 90, 120)
 SLOT_GENERATION_MAX_RANGE_DAYS = 31
 
+SLOT_GENERATION_WARNING_NO_AVAILABILITY = "no_availability"
+SLOT_GENERATION_WARNING_FULLY_BLOCKED = "fully_blocked"
+SLOT_GENERATION_WARNING_PAST_DAY = "past_day"
+SLOT_GENERATION_WARNING_TOO_SHORT_REMAINING_RANGE = "too_short_remaining_range"
+
+
+def _build_warning(code, message):
+    return {"code": code, "message": message}
+
 
 def _iter_dates(date_from, date_to):
     current = date_from
@@ -207,20 +216,32 @@ def _build_preview_diagnostics(
     warnings = []
     if not availability_ranges:
         message = "Brak dostępności instruktora w tym dniu."
+        warnings.append(
+            _build_warning(SLOT_GENERATION_WARNING_NO_AVAILABILITY, message)
+        )
     elif not remaining_ranges:
         message = "Dostępność instruktora jest w całości zajęta przez blokady."
+        warnings.append(
+            _build_warning(SLOT_GENERATION_WARNING_FULLY_BLOCKED, message)
+        )
     elif not slots:
         day_end = timezone.make_aware(
             datetime.combine(date_value, datetime.max.time())
         )
         if day_end <= now:
             message = "Ten dzień jest już w przeszłości."
+            warnings.append(_build_warning(SLOT_GENERATION_WARNING_PAST_DAY, message))
         else:
             message = (
                 "Pozostałe zakresy są za krótkie albo nie dają się pociąć "
                 "na sloty 60, 90 lub 120 minut."
             )
-            warnings.append(message)
+            warnings.append(
+                _build_warning(
+                    SLOT_GENERATION_WARNING_TOO_SHORT_REMAINING_RANGE,
+                    message,
+                )
+            )
     else:
         message = "Generator znalazł propozycje dla tego dnia."
 

@@ -136,11 +136,23 @@ class SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
     label = serializers.CharField()
 
 
+class SchoolCalendarBookableSlotGenerationWarningSerializer(serializers.Serializer):
+    code = serializers.ChoiceField(
+        choices=[
+            "no_availability",
+            "fully_blocked",
+            "past_day",
+            "too_short_remaining_range",
+        ],
+    )
+    message = serializers.CharField()
+
+
 class SchoolCalendarBookableSlotGenerationDiagnosticsSerializer(
     serializers.Serializer,
 ):
     message = serializers.CharField()
-    warnings = serializers.ListField(child=serializers.CharField())
+    warnings = SchoolCalendarBookableSlotGenerationWarningSerializer(many=True)
     availabilityRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
     remainingRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)
     replacementRanges = SchoolCalendarBookableSlotGenerationRangeSerializer(many=True)

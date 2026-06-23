@@ -337,6 +337,7 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
         {"startTime": "15:00", "endTime": "16:00", "durationMinutes": 60},
     ]
     assert diagnostics["replacementRanges"] == []
+    assert diagnostics["warnings"] == []
     assert diagnostics["blockedRanges"] == [
         {
             "startTime": "10:00",
@@ -361,6 +362,41 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
         },
     ]
     assert diagnostics["message"] == "Generator znalazł propozycje dla tego dnia."
+
+
+def test_bookable_slot_generation_preview_returns_typed_warning_codes():
+    target_date = _next_date_for_weekday(3)
+    school = create_school("OSK Generator Ostrzeżeń")
+    instructor_user = create_user(
+        "slot-generator-warning-instructor@example.com",
+        first_name="Ewa",
+        last_name="Instruktorka",
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+
+    preview = generate_instructor_bookable_slot_preview(
+        school=school,
+        instructor=instructor,
+        date_from=target_date,
+        date_to=target_date,
+        preferred_duration_minutes=90,
+        now=_aware(target_date - timedelta(days=1), time(12, 0)),
+    )
+
+    diagnostics = preview["days"][0]["diagnostics"]
+
+    assert diagnostics["message"] == "Brak dostępności instruktora w tym dniu."
+    assert diagnostics["warnings"] == [
+        {
+            "code": "no_availability",
+            "message": "Brak dostępności instruktora w tym dniu.",
+        },
+    ]
 
 
 def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to_delete():
