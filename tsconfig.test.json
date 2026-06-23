@@ -16,7 +16,7 @@
         "rootDir": "."
     },
     "include": [
-        "src/**/*.test.ts",
+        "tests/**/*.test.ts",
         "src/server/path.ts",
         "src/server/api-paths/**/*.ts",
         "src/lib/formatters/**/*.ts",

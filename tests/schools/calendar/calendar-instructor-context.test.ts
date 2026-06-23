@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
+import {
+    getCalendarInstructorName,
+    getCalendarInstructorPreferredLessonDuration,
+    getLessonSchedulingOptionsForCalendarInstructor,
+    hasCalendarLessonProposalOptions,
+} from '@/app/(dashboard)/szkoly/[uuid]/_calendar/components/calendar-instructor-context';
+
+import type { SchoolCalendarInstructor } from '@/app/(dashboard)/szkoly/[uuid]/lib/calendar-schemas';
+
+const instructorUuid = '00000000-0000-4000-8000-000000000001';
+const otherInstructorUuid = '00000000-0000-4000-8000-000000000002';
+
+const instructors: SchoolCalendarInstructor[] = [
+    {
+        uuid: instructorUuid,
+        name: 'Adam Instruktor',
+        email: 'adam@example.com',
+        categories: ['B'],
+        preferredLessonDurationMinutes: 120,
+        isCurrentUser: true,
+    },
+    {
+        uuid: otherInstructorUuid,
+        name: 'Ewa Instruktor',
+        email: 'ewa@example.com',
+        categories: ['B'],
+        preferredLessonDurationMinutes: 60,
+        isCurrentUser: false,
+    },
+];
+
+const options: LessonSchedulingOptions = {
+    students: [
+        {
+            uuid: '00000000-0000-4000-8000-000000000101',
+            name: 'Jan Kursant',
+            email: 'jan@example.com',
+            category: 'B',
+        },
+    ],
+    drivingHourBalances: [],
+    instructors: instructors.map((instructor) => ({
+        uuid: instructor.uuid,
+        name: instructor.name,
+        email: instructor.email,
+        categories: ['B'],
+    })),
+    vehicles: [
+        {
+            uuid: '00000000-0000-4000-8000-000000000201',
+            name: 'Toyota Yaris',
+            category: 'B',
+        },
+    ],
+};
+
+describe('calendar instructor context', () => {
+    it('returns the selected calendar instructor name', () => {
+        assert.equal(
+            getCalendarInstructorName(instructors, otherInstructorUuid),
+            'Ewa Instruktor',
+        );
+    });
+
+    it('returns the selected instructor preferred lesson duration', () => {
+        assert.equal(
+            getCalendarInstructorPreferredLessonDuration(
+                instructors,
+                otherInstructorUuid,
+            ),
+            '60',
+        );
+    });
+
+    it('falls back to the default generator duration without instructor context', () => {
+        assert.equal(
+            getCalendarInstructorPreferredLessonDuration(instructors),
+            '90',
+        );
+    });
+
+    it('locks lesson scheduling options to the calendar instructor', () => {
+        const lockedOptions = getLessonSchedulingOptionsForCalendarInstructor(
+            options,
+            instructorUuid,
+        );
+
+        assert.equal(lockedOptions?.instructors.length, 1);
+        assert.equal(lockedOptions?.instructors[0]?.uuid, instructorUuid);
+    });
+
+    it('keeps lesson scheduling options unchanged without selected instructor', () => {
+        assert.equal(
+            getLessonSchedulingOptionsForCalendarInstructor(options),
+            options,
+        );
+    });
+
+    it('requires an instructor after locking proposal options', () => {
+        const lockedOptions = getLessonSchedulingOptionsForCalendarInstructor(
+            options,
+            '00000000-0000-4000-8000-000000000099',
+        );
+
+        assert.equal(hasCalendarLessonProposalOptions(lockedOptions), false);
+    });
+});

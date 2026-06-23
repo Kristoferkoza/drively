@@ -1,6 +1,6 @@
 # Testing
 
-The frontend has a lightweight unit-test layer for stable, low-risk logic that does not need a browser runtime.
+The frontend has a lightweight unit-test layer for stable, low-risk logic that does not need a browser runtime. Test files live in one top-level `tests/` directory and are grouped by domain, similarly to the backend test layout.
 
 Run the suite with:
 
@@ -8,7 +8,7 @@ Run the suite with:
 pnpm test
 ```
 
-The `test` script uses Node's built-in `node:test` runner. Because the application source is written in TypeScript and uses the `@/` import alias, the script first compiles the test subset with `tsc -p tsconfig.test.json` into `.tmp/unit-tests`, rewrites compiled `@/` imports to relative paths inside that temporary directory, and then executes the compiled `*.test.js` files with `node --test`.
+The `test` script uses Node's built-in `node:test` runner. Because the application source is written in TypeScript and uses the `@/` import alias, the script first compiles `tests/**/*.test.ts` and the imported source subset with `tsc -p tsconfig.test.json` into `.tmp/unit-tests`, rewrites compiled `@/` imports to relative paths inside that temporary directory, and then executes the compiled `*.test.js` files with `node --test`.
 
 The temporary `.tmp/` directory is ignored by Git and can be removed safely.
 
@@ -41,19 +41,20 @@ When a frontend change depends on seeded backend data, update the relevant scena
 
 ## Current test scope
 
-The first test batch covers code that is deterministic and independent from React rendering:
+The current unit tests are grouped under:
 
 ```text
-src/server/path.ts
-src/server/api-paths/*
-src/lib/formatters/*
-src/lib/routes/*
-src/lib/schemas/transforms.ts
-src/lib/api-errors.ts
-src/app/(dashboard)/teoria/hooks/theory-practice-flow-state.ts
+tests/auth/
+tests/components/
+tests/lib/
+tests/schools/
+tests/search/
+tests/server/
+tests/theory/
+tests/utils/
 ```
 
-The covered behaviors include:
+They cover deterministic code that is independent from React rendering, including:
 
 - type-safe path formatting, URL encoding and missing runtime parameters,
 - domain API path builders for auth, schools, student courses and theory,
@@ -65,7 +66,7 @@ The covered behaviors include:
 
 ## Adding tests
 
-Keep unit tests close to the tested module and use the `*.test.ts` suffix. Prefer tests for pure helpers and domain state transitions before adding component-level tests.
+Add unit tests under `tests/` and keep the folder structure domain-oriented rather than colocating tests next to source files. Use the `*.test.ts` suffix. Prefer tests for pure helpers and domain state transitions before adding component-level tests. Import application code through the `@/` alias so files can move inside `tests/` without fragile relative paths.
 
 Good candidates for the next batches:
 

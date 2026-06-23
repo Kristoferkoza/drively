@@ -30,7 +30,7 @@ The following areas have current backend integrations and should be treated as s
 
 ## Automated tests
 
-The frontend now has a real `pnpm test` command for deterministic unit tests. The first suite covers path builders, formatter helpers, schema transforms, API error parsing and pure theory-practice flow state with Node's built-in `node:test` runner. See `docs/testing.md` before adding tests that require a browser-like React environment.
+The frontend has a real `pnpm test` command for deterministic unit tests. Frontend tests live under the top-level `tests/` directory, grouped by domain (`auth`, `components`, `lib`, `schools`, `search`, `server`, `theory`, `utils`) and use Node's built-in `node:test` runner. See `docs/testing.md` before adding tests that require a browser-like React environment.
 
 ## Product backlog documentation
 
