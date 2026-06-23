@@ -15,6 +15,7 @@ import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
 } from '../../lib/calendar-schemas';
+import { BookableSlotGenerationDiagnosticsPanel } from './bookable-slot-generation-dialog/BookableSlotGenerationDiagnosticsPanel';
 import { BookableSlotGenerationDraftReview } from './bookable-slot-generation-dialog/BookableSlotGenerationDraftReview';
 import { BookableSlotGenerationSettingsForm } from './bookable-slot-generation-dialog/BookableSlotGenerationSettingsForm';
 import { useBookableSlotGenerationDialog } from './bookable-slot-generation-dialog/useBookableSlotGenerationDialog';
@@ -112,6 +113,12 @@ export const BookableSlotGenerationDialog = ({
                                     {dialog.previewState.message}
                                 </p>
                             )}
+
+                        {dialog.visiblePreview && (
+                            <BookableSlotGenerationDiagnosticsPanel
+                                preview={dialog.visiblePreview}
+                            />
+                        )}
 
                         {dialog.visiblePreview && (
                             <BookableSlotGenerationDraftReview

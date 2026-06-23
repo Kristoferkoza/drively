@@ -99,6 +99,7 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/bookable-slot-generation-dialog/BookableSlotGenerationDraftReview.tsx` - generated draft review form, note field and submit area.
 - `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/bookable-slot-generation-dialog/BookableSlotDraftAccordion.tsx` - day accordions and editable generated slot rows.
 - `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/bookable-slot-generation-dialog/BookableSlotGenerationStatusMessages.tsx` - red/yellow/green save status boxes for generator drafts.
+- `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/bookable-slot-generation-dialog/BookableSlotGenerationDiagnosticsPanel.tsx` - backend-backed per-day preview diagnostics showing instructor availability, remaining ranges and blockers used by the generator.
 - `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/bookable-slot-generation-dialog/bookable-slot-generation-dialog-utils.ts` - generator-dialog payload, summary and Polish counter formatting helpers.
 - `src/app/(dashboard)/szkoly/[uuid]/_calendar/lib/bookable-slot-generation.ts` - generated-slot response schemas and editable draft helpers.
 - `src/app/(dashboard)/szkoly/[uuid]/_calendar/components/bookable-slot-availability.ts` - client-side availability/collision preview for the bookable slot dialog.

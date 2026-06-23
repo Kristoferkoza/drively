@@ -41,6 +41,26 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 60,
                         },
                     ],
+                    diagnostics: {
+                        message: 'Generator znalazł propozycje dla tego dnia.',
+                        warnings: [],
+                        availabilityRanges: [
+                            {
+                                startTime: '08:00',
+                                endTime: '12:00',
+                                durationMinutes: 240,
+                            },
+                        ],
+                        remainingRanges: [
+                            {
+                                startTime: '08:00',
+                                endTime: '12:00',
+                                durationMinutes: 240,
+                            },
+                        ],
+                        replacementRanges: [],
+                        blockedRanges: [],
+                    },
                 },
             ],
         });

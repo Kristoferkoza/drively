@@ -21,10 +21,32 @@ export const rawGeneratedBookableSlotSchema = z.object({
     durationMinutes: generatedBookableSlotDurationSchema,
 });
 
+export const rawBookableSlotGenerationRangeSchema = z.object({
+    startTime: timeHHmmSchema,
+    endTime: timeHHmmSchema,
+    durationMinutes: z.number().int().positive(),
+});
+
+export const rawBookableSlotGenerationBlockedRangeSchema =
+    rawBookableSlotGenerationRangeSchema.extend({
+        source: z.enum(['unavailable', 'lesson', 'existing_slot']),
+        label: z.string(),
+    });
+
+export const rawBookableSlotGenerationDiagnosticsSchema = z.object({
+    message: z.string(),
+    warnings: z.array(z.string()),
+    availabilityRanges: z.array(rawBookableSlotGenerationRangeSchema),
+    remainingRanges: z.array(rawBookableSlotGenerationRangeSchema),
+    replacementRanges: z.array(rawBookableSlotGenerationRangeSchema),
+    blockedRanges: z.array(rawBookableSlotGenerationBlockedRangeSchema),
+});
+
 export const rawGeneratedBookableSlotDaySchema = z.object({
     date: z.iso.date(),
     weekday: z.number().int().min(0).max(6),
     slots: z.array(rawGeneratedBookableSlotSchema),
+    diagnostics: rawBookableSlotGenerationDiagnosticsSchema,
 });
 
 export const rawBookableSlotGenerationPreviewSchema = z.object({
@@ -48,6 +70,15 @@ export type GeneratedBookableSlotDuration = z.infer<
 >;
 export type GeneratedBookableSlot = z.infer<
     typeof rawGeneratedBookableSlotSchema
+>;
+export type BookableSlotGenerationRange = z.infer<
+    typeof rawBookableSlotGenerationRangeSchema
+>;
+export type BookableSlotGenerationBlockedRange = z.infer<
+    typeof rawBookableSlotGenerationBlockedRangeSchema
+>;
+export type BookableSlotGenerationDiagnostics = z.infer<
+    typeof rawBookableSlotGenerationDiagnosticsSchema
 >;
 export type GeneratedBookableSlotDay = z.infer<
     typeof rawGeneratedBookableSlotDaySchema

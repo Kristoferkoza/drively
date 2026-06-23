@@ -1,0 +1,204 @@
+'use client';
+
+import { Info } from 'lucide-react';
+
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from '@/components/ui/accordion';
+
+import { formatCountPl } from '@/utils/pluralizePl';
+
+import type {
+    BookableSlotGenerationBlockedRange,
+    BookableSlotGenerationPreview,
+    BookableSlotGenerationRange,
+    GeneratedBookableSlotDay,
+} from '../../lib/bookable-slot-generation';
+import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils';
+
+interface BookableSlotGenerationDiagnosticsPanelProps {
+    preview: BookableSlotGenerationPreview;
+}
+
+const formatRange = (range: BookableSlotGenerationRange) =>
+    `${range.startTime}-${range.endTime} (${range.durationMinutes} min)`;
+
+const getDefaultOpenDays = (days: GeneratedBookableSlotDay[]) =>
+    days
+        .filter(
+            (day) =>
+                day.slots.length === 0 || day.diagnostics.warnings.length > 0,
+        )
+        .map((day) => day.date);
+
+const formatFreeRangeCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'wolny zakres',
+        few: 'wolne zakresy',
+        many: 'wolnych zakresów',
+    });
+
+const formatBlockedRangeCount = (count: number) =>
+    formatCountPl(count, {
+        one: 'blokada',
+        few: 'blokady',
+        many: 'blokad',
+    });
+
+const getDaySummary = (day: GeneratedBookableSlotDay) =>
+    `${formatBookableSlotCount(day.slots.length)} · ${formatFreeRangeCount(
+        day.diagnostics.remainingRanges.length,
+    )} · ${formatBlockedRangeCount(day.diagnostics.blockedRanges.length)}`;
+
+const RangeList = ({
+    emptyLabel,
+    ranges,
+}: {
+    emptyLabel: string;
+    ranges: BookableSlotGenerationRange[];
+}) => {
+    if (ranges.length === 0) {
+        return <p className="text-muted-foreground text-sm">{emptyLabel}</p>;
+    }
+
+    return (
+        <ul className="grid gap-1 text-sm">
+            {ranges.map((range) => (
+                <li key={`${range.startTime}-${range.endTime}`}>
+                    {formatRange(range)}
+                </li>
+            ))}
+        </ul>
+    );
+};
+
+const BlockedRangeList = ({
+    ranges,
+}: {
+    ranges: BookableSlotGenerationBlockedRange[];
+}) => {
+    if (ranges.length === 0) {
+        return (
+            <p className="text-muted-foreground text-sm">
+                Brak blokad w dostępności instruktora.
+            </p>
+        );
+    }
+
+    return (
+        <ul className="grid gap-2 text-sm">
+            {ranges.map((range) => (
+                <li
+                    key={`${range.source}-${range.startTime}-${range.endTime}`}
+                    className="rounded-xl border bg-muted/30 px-3 py-2"
+                >
+                    <span className="font-bold">{range.label}</span>{' '}
+                    <span className="text-muted-foreground">
+                        {formatRange(range)}
+                    </span>
+                </li>
+            ))}
+        </ul>
+    );
+};
+
+const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
+    <div className="grid gap-4 p-4">
+        <p className="text-muted-foreground text-sm">
+            {day.diagnostics.message}
+        </p>
+
+        <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-2">
+                <p className="font-bold">Dostępność instruktora</p>
+                <RangeList
+                    ranges={day.diagnostics.availabilityRanges}
+                    emptyLabel="Instruktor nie ma dostępności w tym dniu."
+                />
+            </div>
+            <div className="grid gap-2">
+                <p className="font-bold">Po odjęciu blokad</p>
+                <RangeList
+                    ranges={day.diagnostics.remainingRanges}
+                    emptyLabel="Nie został żaden wolny zakres."
+                />
+            </div>
+            <div className="grid gap-2">
+                <p className="font-bold">Blokady</p>
+                <BlockedRangeList ranges={day.diagnostics.blockedRanges} />
+            </div>
+        </div>
+
+        {day.diagnostics.replacementRanges.length > 0 && (
+            <div className="grid gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+                <p className="font-bold">Wolne sloty do zastąpienia</p>
+                <RangeList
+                    ranges={day.diagnostics.replacementRanges}
+                    emptyLabel="Brak wolnych slotów do zastąpienia."
+                />
+            </div>
+        )}
+
+        {day.diagnostics.warnings.length > 0 && (
+            <div className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900">
+                <p className="font-bold">Warto sprawdzić ten dzień</p>
+                <ul className="mt-2 grid list-disc gap-1 pl-4">
+                    {day.diagnostics.warnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                    ))}
+                </ul>
+            </div>
+        )}
+    </div>
+);
+
+export const BookableSlotGenerationDiagnosticsPanel = ({
+    preview,
+}: BookableSlotGenerationDiagnosticsPanelProps) => (
+    <div className="rounded-2xl border p-4">
+        <div className="flex items-start gap-2">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <div className="grid gap-1">
+                <h3 className="font-bold">Diagnostyka podglądu</h3>
+                <p className="text-muted-foreground text-sm">
+                    Sprawdź, z jakiej dostępności korzysta generator i co
+                    zostało odjęte przed utworzeniem propozycji.
+                </p>
+            </div>
+        </div>
+
+        <Accordion
+            type="multiple"
+            defaultValue={getDefaultOpenDays(preview.days)}
+            className="mt-4 grid gap-3"
+        >
+            {preview.days.map((day) => (
+                <AccordionItem
+                    key={day.date}
+                    value={day.date}
+                    className="overflow-hidden rounded-2xl px-0"
+                >
+                    <AccordionTrigger className="bg-muted/40 px-4 py-3 hover:no-underline">
+                        <div className="flex flex-1 flex-col gap-1 text-left sm:flex-row sm:items-center sm:justify-between">
+                            <div className="grid gap-1">
+                                <span>{day.date}</span>
+                                <span className="text-muted-foreground text-xs font-normal">
+                                    {day.diagnostics.message}
+                                </span>
+                            </div>
+                            <span className="text-muted-foreground text-sm font-normal">
+                                {getDaySummary(day)}
+                            </span>
+                        </div>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                        <DiagnosticsDayContent day={day} />
+                    </AccordionContent>
+                </AccordionItem>
+            ))}
+        </Accordion>
+    </div>
+);
