@@ -55,7 +55,7 @@ export const ScheduleCalendarTimeline = ({
                         hourRailClassName,
                     )}
                 >
-                    <div className="sticky top-0 z-20 h-[65px] border-b border-gray-100 bg-muted/50 backdrop-blur" />
+                    <div className="sticky top-0 z-30 h-[65px] border-b border-gray-100 bg-muted" />
                     <div
                         style={{ height: `${getScheduleCalendarBodyHeight()}px` }}
                     >

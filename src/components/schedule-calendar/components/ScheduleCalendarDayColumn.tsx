@@ -56,8 +56,8 @@ export const ScheduleCalendarDayColumn = <
         >
             <div
                 className={cn(
-                    'bg-card/95 sticky top-0 z-20 h-[65px] border-b border-gray-100 px-3 py-2 backdrop-blur',
-                    isSelected && 'border-blue-600/20 bg-blue-100/70',
+                    'sticky top-0 z-30 h-[65px] border-b border-gray-100 bg-card px-3 py-2',
+                    isSelected && 'border-blue-600/20 bg-blue-100',
                 )}
             >
                 <div className="flex items-start justify-between gap-2">
