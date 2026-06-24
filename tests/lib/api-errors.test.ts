@@ -143,4 +143,21 @@ describe('api error helpers', () => {
         assert.equal(failure.status, 403);
         assert.equal(failure.error?.message, 'Brak uprawnień.');
     });
+
+    it('zwraca pusty obiekt dla niespodziewanej struktury odpowiedzi', () => {
+        assert.deepEqual(parseApiFieldErrors(null), {});
+        assert.deepEqual(parseApiFieldErrors('string'), {});
+        assert.deepEqual(parseApiFieldErrors(42), {});
+        assert.deepEqual(parseApiFieldErrors([]), {});
+        assert.deepEqual(parseApiFieldErrors({}), {});
+    });
+
+    it('przekazuje klucze backendu bezpośrednio gdy brak mappingu', () => {
+        const fieldErrors = parseApiFieldErrors({
+            fields: { name: 'Wymagane.', category: 'Wybierz kategorię.' },
+        });
+
+        assert.equal(fieldErrors['name'], 'Wymagane.');
+        assert.equal(fieldErrors['category'], 'Wybierz kategorię.');
+    });
 });
