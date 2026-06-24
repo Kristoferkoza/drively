@@ -43,13 +43,17 @@ def process_demo_checkout_webhook_event(
         return existing_event
 
     try:
-        session = PaymentCheckoutSession.objects.select_related(
-            "product",
-            "price",
-            "seller_account",
-        ).get(
-            provider=PaymentProvider.DEMO,
-            provider_reference=normalized_provider_reference,
+        session = (
+            PaymentCheckoutSession.objects.select_for_update(of=("self",))
+            .select_related(
+                "product",
+                "price",
+                "seller_account",
+            )
+            .get(
+                provider=PaymentProvider.DEMO,
+                provider_reference=normalized_provider_reference,
+            )
         )
     except PaymentCheckoutSession.DoesNotExist as exc:
         raise PaymentCheckoutError("Checkout operatora nie istnieje.") from exc
