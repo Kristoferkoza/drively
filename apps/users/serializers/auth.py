@@ -166,7 +166,6 @@ class EmailVerifiedTokenRefreshSerializer(TokenRefreshSerializer):
                 {
                     "detail": "Potwierdź adres e-mail, aby odświeżyć sesję.",
                     "code": "email_not_verified",
-                    "email": user.email,
                 },
                 code="email_not_verified",
             )
