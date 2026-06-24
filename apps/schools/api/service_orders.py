@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -173,6 +174,7 @@ class SchoolServiceOrderDetailView(APIView):
         order = self.get_object(membership.school, order_uuid)
         return Response(SchoolServiceOrderManagementSerializer(order).data)
 
+    @transaction.atomic
     def patch(self, request, school_uuid, order_uuid):
         membership = get_school_finance_management_membership(request.user, school_uuid)
         order = self.get_object(membership.school, order_uuid, lock=True)
