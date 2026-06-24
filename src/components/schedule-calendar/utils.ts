@@ -165,6 +165,7 @@ export const getScheduleCalendarEventSummary = (
     endTime: event.endTime,
     title: event.title,
     subtitle: event.subtitle,
+    kindLabel: event.kindLabel,
     status: event.status,
     statusLabel: event.statusLabel,
     tone: event.tone,

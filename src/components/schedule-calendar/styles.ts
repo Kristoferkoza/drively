@@ -1,4 +1,8 @@
-import type { ScheduleCalendarEvent, ScheduleCalendarEventTone } from './types';
+import type {
+    ScheduleCalendarEvent,
+    ScheduleCalendarEventMode,
+    ScheduleCalendarEventTone,
+} from './types';
 
 const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-blue-600/25 bg-blue-600 text-white',
@@ -71,6 +75,19 @@ export const getScheduleCalendarEventPlacementClassName = (
             return 'right-2.5 left-2.5 z-20';
     }
 };
+
+/**
+ * Keeps event kind chips only where cards have enough width.
+ *
+ * Mobile renders one day at a time, so the chip can help users distinguish
+ * event types. Tablet and regular desktop week views split the calendar into
+ * seven narrow columns, so the chip is hidden there and comes back only on
+ * wide screens. Plain list rendering keeps the chip visible because it is not
+ * constrained by the timeline column width.
+ */
+export const getScheduleCalendarEventKindLabelVisibilityClassName = (
+    mode: ScheduleCalendarEventMode,
+): string => (mode === 'absolute' ? 'md:hidden xl:inline-flex' : 'inline-flex');
 
 /** Maps backend legend item types to the small visual dots shown in legends. */
 export const getScheduleCalendarLegendDotClassName = (type: string): string => {

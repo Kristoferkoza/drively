@@ -17,6 +17,7 @@ import {
 
 import { cn } from '@/lib/cn';
 
+import { getScheduleCalendarEventKindLabelVisibilityClassName } from '../styles';
 import type {
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventMode,
@@ -29,6 +30,26 @@ const getInlineTimeClassName = (event: ScheduleCalendarEventSummary): string =>
     event.tone === 'success'
         ? 'bg-white/20 text-white'
         : 'bg-white/70 text-current ring-1 ring-black/5';
+
+const getInlineKindClassName = (event: ScheduleCalendarEventSummary): string =>
+    event.tone === 'primary' ||
+    event.tone === 'secondary' ||
+    event.tone === 'success'
+        ? 'bg-black/15 text-white ring-1 ring-white/15'
+        : 'bg-white/80 text-current ring-1 ring-black/5';
+
+const getEventDisclosureAriaLabel = (
+    event: ScheduleCalendarEventSummary,
+): string => {
+    const kindLabelPrefix = event.kindLabel ? `${event.kindLabel}, ` : '';
+
+    return [
+        'Otwórz szczegóły: ',
+        `${event.startTime}-${event.endTime}, `,
+        kindLabelPrefix,
+        event.title,
+    ].join('');
+};
 
 const getBadgeVariant = (event: ScheduleCalendarEventSummary) => {
     switch (event.tone) {
@@ -93,7 +114,7 @@ export const ScheduleCalendarEventDisclosure = ({
                 )}
                 style={style}
                 title={title}
-                aria-label={`Otwórz szczegóły: ${event.startTime}-${event.endTime}, ${event.title}`}
+                aria-label={getEventDisclosureAriaLabel(event)}
             >
                 <span
                     className={cn(
@@ -101,14 +122,34 @@ export const ScheduleCalendarEventDisclosure = ({
                         hideInlineContent && 'sr-only',
                     )}
                 >
-                    <span
-                        className={cn(
-                            'inline-flex max-w-full items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
-                            getInlineTimeClassName(event),
-                            mode === 'absolute' ? 'text-xxs' : 'text-xs',
-                        )}
-                    >
-                        {event.startTime}-{event.endTime}
+                    <span className="flex min-w-0 items-center gap-1">
+                        <span
+                            className={cn(
+                                'inline-flex max-w-full shrink-0 items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
+                                getInlineTimeClassName(event),
+                                mode === 'absolute' ? 'text-xxs' : 'text-xs',
+                            )}
+                        >
+                            {event.startTime}-{event.endTime}
+                        </span>
+                        {event.kindLabel ? (
+                            <span
+                                className={cn(
+                                    'min-w-0 max-w-full items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
+                                    getScheduleCalendarEventKindLabelVisibilityClassName(
+                                        mode,
+                                    ),
+                                    getInlineKindClassName(event),
+                                    mode === 'absolute'
+                                        ? 'text-xxs'
+                                        : 'text-xs',
+                                )}
+                            >
+                                <span className="truncate">
+                                    {event.kindLabel}
+                                </span>
+                            </span>
+                        ) : null}
                     </span>
                     <span
                         className={cn(
@@ -140,6 +181,11 @@ export const ScheduleCalendarEventDisclosure = ({
             <div className="max-h-[calc(80vh-2rem)] overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
                 <DrawerHeader className="px-0 text-left">
                     <div className="flex flex-wrap items-center gap-2">
+                        {event.kindLabel ? (
+                            <Badge variant="default" showIcon={false}>
+                                {event.kindLabel}
+                            </Badge>
+                        ) : null}
                         {event.statusLabel ? (
                             <Badge
                                 variant={getBadgeVariant(event)}

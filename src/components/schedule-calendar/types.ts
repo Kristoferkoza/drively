@@ -44,6 +44,8 @@ export interface ScheduleCalendarEventSummary {
     endTime: string;
     title: string;
     subtitle?: string;
+    /** Short event-kind label shown in compact cards and detail drawers. */
+    kindLabel?: string;
     status?: string;
     statusLabel?: string;
     tone: ScheduleCalendarEventTone;
@@ -72,6 +74,8 @@ export interface ScheduleCalendarEvent {
     endTime: string;
     title: string;
     subtitle?: string;
+    /** Short event-kind label shown in compact cards and detail drawers. */
+    kindLabel?: string;
     status?: string;
     statusLabel?: string;
     tone: ScheduleCalendarEventTone;

@@ -1,6 +1,9 @@
 import type { ScheduleCalendarEventVisualRole } from '@/components/schedule-calendar';
 
-import type { SchoolCalendarEvent } from './calendar-schemas';
+import type {
+    SchoolCalendarEvent,
+    SchoolCalendarEventType,
+} from './calendar-schemas';
 
 const backgroundCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
     'school_availability',
@@ -9,6 +12,18 @@ const backgroundCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
 const backgroundOverlayCalendarEventTypes = new Set<
     SchoolCalendarEvent['type']
 >(['instructor_availability']);
+
+const schoolScheduleCalendarKindLabels: Record<
+    SchoolCalendarEventType,
+    string
+> = {
+    lesson: 'Lekcja',
+    bookable_slot: 'Slot',
+    school_availability: 'Grafik szkoły',
+    instructor_availability: 'Grafik instruktora',
+    school_unavailable: 'Niedostępność',
+    instructor_unavailable: 'Niedostępność',
+};
 
 /**
  * Maps school-domain calendar event types to generic schedule-calendar layers.
@@ -26,13 +41,22 @@ export const getSchoolScheduleCalendarVisualRole = (
           ? 'background-overlay'
           : 'event';
 
-/** Adds visual roles expected by the global schedule calendar. */
+/** Returns a short text label that helps distinguish calendar event kinds. */
+export const getSchoolScheduleCalendarKindLabel = (
+    event: Pick<SchoolCalendarEvent, 'type'>,
+): string => schoolScheduleCalendarKindLabels[event.type];
+
+/** Adds generic visual metadata expected by the global schedule calendar. */
 export const withSchoolScheduleCalendarVisualRoles = <
     TEvent extends SchoolCalendarEvent,
 >(
     events: readonly TEvent[],
-): (TEvent & { visualRole: ScheduleCalendarEventVisualRole })[] =>
+): (TEvent & {
+    visualRole: ScheduleCalendarEventVisualRole;
+    kindLabel: string;
+})[] =>
     events.map((event) => ({
         ...event,
         visualRole: getSchoolScheduleCalendarVisualRole(event),
+        kindLabel: getSchoolScheduleCalendarKindLabel(event),
     }));

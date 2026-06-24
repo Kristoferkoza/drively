@@ -22,6 +22,14 @@ import {
 } from '../utils';
 import { ScheduleCalendarEventDisclosure } from './ScheduleCalendarEventDisclosure';
 
+const getScheduleCalendarEventCardTitle = (
+    event: ScheduleCalendarEvent,
+): string => {
+    const kindLabelPart = event.kindLabel ? `${event.kindLabel} · ` : '';
+
+    return `${event.startTime}-${event.endTime} · ${kindLabelPart}${event.title}`;
+};
+
 interface ScheduleCalendarEventCardProps<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 > {
@@ -79,7 +87,7 @@ export const ScheduleCalendarEventCard = <
                     : 'block min-h-0 w-full',
             )}
             style={style}
-            title={`${event.startTime}-${event.endTime} · ${event.title}`}
+            title={getScheduleCalendarEventCardTitle(event)}
             hideInlineContent={mode === 'absolute' && isBackground}
         >
             {actions}

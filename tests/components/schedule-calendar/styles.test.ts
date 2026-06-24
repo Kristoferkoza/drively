@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getScheduleCalendarEventAccentClassName,
     getScheduleCalendarEventClassName,
+    getScheduleCalendarEventKindLabelVisibilityClassName,
     getScheduleCalendarEventPlacementClassName,
 } from '@/components/schedule-calendar/styles';
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
@@ -59,6 +60,17 @@ describe('schedule calendar styles', () => {
 
         assert.match(className, /left-2\.5/);
         assert.match(className, /right-2\.5/);
+    });
+
+    it('shows event kind chips only on mobile and wide timeline cards', () => {
+        assert.equal(
+            getScheduleCalendarEventKindLabelVisibilityClassName('absolute'),
+            'md:hidden xl:inline-flex',
+        );
+        assert.equal(
+            getScheduleCalendarEventKindLabelVisibilityClassName('list'),
+            'inline-flex',
+        );
     });
 
     it('maps foreground tones to leading accent strips', () => {

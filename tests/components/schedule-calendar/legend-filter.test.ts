@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
+    getScheduleCalendarEventSummary,
     getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarLegendVisibilityState,
 } from '@/components/schedule-calendar/utils';
@@ -83,6 +84,14 @@ describe('schedule calendar legend filters', () => {
             ),
             events,
         );
+    });
+
+    it('keeps event kind labels in serializable summaries', () => {
+        const summary = getScheduleCalendarEventSummary(
+            makeEvent('lesson', { kindLabel: 'Lekcja' }),
+        );
+
+        assert.equal(summary.kindLabel, 'Lekcja');
     });
 
     it('hides event types controlled by unselected legend items', () => {
