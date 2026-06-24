@@ -25,15 +25,20 @@ export const ScheduleCalendarTimeline = ({
     minWidthClassName = 'min-w-[960px]',
     hourRailClassName,
 }: ScheduleCalendarTimelineProps) => (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto bg-card">
         <div className={cn(minWidthClassName, columnsClassName)}>
-            <div className={cn('border-r border-gray-100', hourRailClassName)}>
-                <div className="bg-card sticky top-0 z-20 h-[57px] border-b border-gray-100" />
+            <div
+                className={cn(
+                    'border-r border-gray-100 bg-card/95',
+                    hourRailClassName,
+                )}
+            >
+                <div className="sticky top-0 z-20 h-[65px] border-b border-gray-100 bg-muted/50 backdrop-blur" />
                 <div style={{ height: `${getScheduleCalendarBodyHeight()}px` }}>
                     {scheduleCalendarHours.slice(0, -1).map((hour) => (
                         <div
                             key={hour}
-                            className="text-muted-foreground h-[72px] border-b border-gray-100 pr-2 text-right text-xs"
+                            className="h-[72px] border-b border-gray-100/80 pr-2 pt-1.5 text-right text-xs font-bold text-muted-foreground"
                         >
                             {String(hour).padStart(2, '0')}:00
                         </div>

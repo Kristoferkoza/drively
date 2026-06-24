@@ -50,9 +50,19 @@ export const addScheduleCalendarDays = (date: Date, days: number): Date =>
 export const formatScheduleCalendarDayLabel = (date: Date): string =>
     format(date, 'EEEE, d MMMM', { locale: pl });
 
+/** Formats the weekday part displayed in timeline column headers. */
+export const formatScheduleCalendarWeekdayHeader = (date: Date): string =>
+    format(date, 'EEE', { locale: pl });
+
+/** Formats the day and month part displayed in timeline column headers. */
+export const formatScheduleCalendarDayMonthHeader = (date: Date): string =>
+    format(date, 'd.MM', { locale: pl });
+
 /** Formats a compact desktop column header in Polish. */
 export const formatScheduleCalendarDayHeader = (date: Date): string =>
-    format(date, 'EEE d.MM', { locale: pl });
+    `${formatScheduleCalendarWeekdayHeader(
+        date,
+    )} ${formatScheduleCalendarDayMonthHeader(date)}`;
 
 /** Formats a week range title for the desktop schedule grid. */
 export const formatScheduleCalendarWeekRange = (

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getScheduleCalendarEventClassName } from '@/components/schedule-calendar/styles';
+import {
+    getScheduleCalendarEventAccentClassName,
+    getScheduleCalendarEventClassName,
+} from '@/components/schedule-calendar/styles';
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
 
 const makeEvent = (
@@ -27,5 +30,13 @@ describe('schedule calendar styles', () => {
 
         assert.match(className, /bg-secondary\/10/);
         assert.doesNotMatch(className, /bg-purple-700/);
+    });
+
+    it('maps foreground tones to leading accent strips', () => {
+        const className = getScheduleCalendarEventAccentClassName(
+            makeEvent({ tone: 'primary' }),
+        );
+
+        assert.match(className, /before:bg-blue-600/);
     });
 });

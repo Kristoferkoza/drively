@@ -2,7 +2,10 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
-import { getScheduleCalendarEventClassName } from '../styles';
+import {
+    getScheduleCalendarEventAccentClassName,
+    getScheduleCalendarEventClassName,
+} from '../styles';
 import {
     getScheduleCalendarEventHeight,
     getScheduleCalendarEventTop,
@@ -61,18 +64,23 @@ export const ScheduleCalendarEventCard = <
             mode={mode}
             details={details}
             className={cn(
-                'overflow-hidden rounded-xl border p-2 shadow-xs',
+                'overflow-hidden rounded-xl border p-2 shadow-xs backdrop-blur-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md',
                 getScheduleCalendarEventClassName(event),
+                !isBackground &&
+                    cn(
+                        'relative pl-3 before:absolute before:inset-y-2 before:left-1.5 before:w-1 before:rounded-full',
+                        getScheduleCalendarEventAccentClassName(event),
+                    ),
                 mode === 'absolute'
                     ? cn(
-                          'absolute min-h-10 hover:shadow-md',
+                          'absolute min-h-10',
                           isBackgroundOverlay
-                              ? 'right-3 left-3 z-[15] border-dashed'
+                              ? 'right-3 left-3 z-[15] border-dashed shadow-none hover:shadow-sm'
                               : 'right-1 left-1',
                           isBackground && !isBackgroundOverlay ? 'z-10' : '',
                           !isBackground ? 'z-20' : '',
                       )
-                    : 'block min-h-0 w-full hover:shadow-md',
+                    : 'block min-h-0 w-full',
             )}
             style={style}
             title={`${event.startTime}-${event.endTime} · ${event.title}`}

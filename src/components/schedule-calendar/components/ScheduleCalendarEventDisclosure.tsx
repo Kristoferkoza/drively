@@ -23,6 +23,13 @@ import type {
     ScheduleCalendarEventSummary,
 } from '../types';
 
+const getInlineTimeClassName = (event: ScheduleCalendarEventSummary): string =>
+    event.tone === 'primary' ||
+    event.tone === 'secondary' ||
+    event.tone === 'success'
+        ? 'bg-white/20 text-white'
+        : 'bg-white/70 text-current ring-1 ring-black/5';
+
 const getBadgeVariant = (event: ScheduleCalendarEventSummary) => {
     switch (event.tone) {
         case 'primary':
@@ -90,35 +97,36 @@ export const ScheduleCalendarEventDisclosure = ({
             >
                 <span
                     className={cn(
-                        'block min-w-0',
+                        'block min-w-0 space-y-1',
                         hideInlineContent && 'sr-only',
                     )}
                 >
                     <span
                         className={cn(
-                            'block font-bold tracking-tight',
-                            mode === 'absolute' ? 'text-xs' : 'text-sm',
+                            'inline-flex max-w-full items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
+                            getInlineTimeClassName(event),
+                            mode === 'absolute' ? 'text-xxs' : 'text-xs',
                         )}
                     >
                         {event.startTime}-{event.endTime}
                     </span>
                     <span
                         className={cn(
-                            'block truncate font-bold',
+                            'block truncate font-bold leading-tight',
                             mode === 'absolute' ? 'text-xs' : 'text-sm',
                         )}
                     >
                         {event.title}
                     </span>
                     {mode === 'list' && event.subtitle ? (
-                        <span className="mt-1 line-clamp-2 block text-xs opacity-80">
+                        <span className="line-clamp-2 block text-xs opacity-80">
                             {event.subtitle}
                         </span>
                     ) : null}
                     {event.statusLabel ? (
                         <span
                             className={cn(
-                                'mt-1 block truncate text-xs opacity-80',
+                                'block truncate text-xxs opacity-80',
                                 mode === 'absolute' && 'sr-only',
                             )}
                         >
@@ -151,7 +159,7 @@ export const ScheduleCalendarEventDisclosure = ({
                 </DrawerHeader>
 
                 <div className="grid gap-3 py-4">
-                    <div className="bg-muted/30 grid gap-2 rounded-2xl border p-3 text-sm">
+                    <div className="grid gap-2 rounded-2xl border border-blue-600/10 bg-blue-100/35 p-3 text-sm shadow-xs">
                         <div className="flex items-start gap-2">
                             <Clock3
                                 className="text-muted-foreground mt-0.5 size-4 shrink-0"
@@ -193,7 +201,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     </div>
 
                     {details.length > 0 ? (
-                        <dl className="grid gap-2 rounded-2xl border p-3 text-sm">
+                        <dl className="grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-xs">
                             {details.map((detail) => (
                                 <div
                                     key={`${detail.label}-${detail.value}`}
@@ -211,7 +219,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     ) : null}
 
                     {event.note ? (
-                        <div className="flex gap-2 rounded-2xl border p-3 text-sm">
+                        <div className="flex gap-2 rounded-2xl border bg-card p-3 text-sm shadow-xs">
                             <Info
                                 className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                 aria-hidden="true"

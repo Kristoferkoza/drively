@@ -3,7 +3,8 @@ import { cn } from '@/lib/cn';
 import { scheduleCalendarHours } from '../constants';
 import {
     formatScheduleCalendarDateParam,
-    formatScheduleCalendarDayHeader,
+    formatScheduleCalendarDayMonthHeader,
+    formatScheduleCalendarWeekdayHeader,
 } from '../date';
 import { getScheduleCalendarBodyHeight } from '../time';
 import type {
@@ -41,22 +42,55 @@ export const ScheduleCalendarDayColumn = <
     getEventDetails,
 }: ScheduleCalendarDayColumnProps<TEvent>) => {
     const dayParam = formatScheduleCalendarDateParam(day);
+    const todayParam = formatScheduleCalendarDateParam(new Date());
     const isSelected = dayParam === selectedDate;
+    const isToday = dayParam === todayParam;
 
     return (
-        <div className="min-w-0 border-l border-gray-100 first:border-l-0">
+        <div
+            className={cn(
+                'min-w-0 border-l border-gray-100 first:border-l-0',
+                isSelected && 'bg-blue-100/20',
+            )}
+            aria-current={isSelected ? 'date' : undefined}
+        >
             <div
                 className={cn(
-                    'bg-card sticky top-0 z-20 border-b border-gray-100 px-3 py-2',
-                    isSelected && 'text-primary',
+                    'bg-card/95 sticky top-0 z-20 h-[65px] border-b border-gray-100 px-3 py-2 backdrop-blur',
+                    isSelected && 'border-blue-600/20 bg-blue-100/70',
                 )}
             >
-                <p className="truncate text-sm font-bold">
-                    {formatScheduleCalendarDayHeader(day)}
-                </p>
-                <p className="text-muted-foreground text-xs">
-                    {events.length} zdarzeń
-                </p>
+                <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                        <p
+                            className={cn(
+                                'truncate text-xs font-bold uppercase tracking-wide text-muted-foreground',
+                                isSelected && 'text-blue-600',
+                            )}
+                        >
+                            {formatScheduleCalendarWeekdayHeader(day)}
+                        </p>
+                        <p className="truncate text-base font-bold leading-tight">
+                            {formatScheduleCalendarDayMonthHeader(day)}
+                        </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                        {isToday ? (
+                            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xxs font-bold text-white">
+                                dziś
+                            </span>
+                        ) : null}
+                        <span
+                            className={cn(
+                                'rounded-full bg-gray-100 px-2 py-0.5 text-xxs font-bold text-muted-foreground',
+                                isSelected && 'bg-white/70 text-blue-600',
+                            )}
+                        >
+                            {events.length}
+                            <span className="sr-only"> zdarzeń</span>
+                        </span>
+                    </div>
+                </div>
             </div>
             <div
                 className="relative"
@@ -66,7 +100,7 @@ export const ScheduleCalendarDayColumn = <
                     {scheduleCalendarHours.slice(0, -1).map((hour) => (
                         <div
                             key={hour}
-                            className="h-[72px] border-b border-gray-100"
+                            className="h-[72px] border-b border-gray-100/80"
                         />
                     ))}
                 </div>

@@ -89,82 +89,95 @@ export const ScheduleCalendarNavigation = ({
     };
 
     return (
-        <div className="bg-card rounded-2xl border p-3 shadow-sm sm:p-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:max-w-xl sm:flex-1">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="circle"
-                        className="size-10 shrink-0"
-                        onClick={() => moveSelectedDate(-stepDays)}
-                        aria-label={`Poprzedni ${navigationUnitLabel}`}
-                    >
-                        <ChevronLeft className="size-4" aria-hidden="true" />
-                    </Button>
+        <div className="overflow-hidden rounded-2xl border border-blue-600/10 bg-card shadow-sm">
+            <div className="h-1 bg-linear-to-r from-blue-600 via-secondary to-green-600" />
+            <div className="p-3 sm:p-4">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:max-w-2xl lg:flex-1">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="circle"
+                            className="size-10 shrink-0 shadow-xs"
+                            onClick={() => moveSelectedDate(-stepDays)}
+                            aria-label={`Poprzedni ${navigationUnitLabel}`}
+                        >
+                            <ChevronLeft
+                                className="size-4"
+                                aria-hidden="true"
+                            />
+                        </Button>
 
-                    <div className="min-w-0 text-center">
-                        <p className="truncate text-sm font-bold sm:text-base">
-                            {weekRangeLabel}
-                        </p>
-                        <p className="text-muted-foreground truncate text-xs sm:text-sm">
-                            {selectedDayLabel}
-                        </p>
+                        <div className="min-w-0 rounded-xl bg-blue-100/45 px-3 py-2 text-center ring-1 ring-blue-600/10">
+                            <p className="text-xxs font-bold uppercase tracking-wide text-blue-600">
+                                Zakres tygodnia
+                            </p>
+                            <p className="truncate text-base font-bold leading-tight sm:text-lg">
+                                {weekRangeLabel}
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground sm:text-sm">
+                                Wybrany dzień: {selectedDayLabel}
+                            </p>
+                        </div>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="circle"
+                            className="size-10 shrink-0 shadow-xs"
+                            onClick={() => moveSelectedDate(stepDays)}
+                            aria-label={`Następny ${navigationUnitLabel}`}
+                        >
+                            <ChevronRight
+                                className="size-4"
+                                aria-hidden="true"
+                            />
+                        </Button>
                     </div>
 
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="circle"
-                        className="size-10 shrink-0"
-                        onClick={() => moveSelectedDate(stepDays)}
-                        aria-label={`Następny ${navigationUnitLabel}`}
-                    >
-                        <ChevronRight className="size-4" aria-hidden="true" />
-                    </Button>
-                </div>
-
-                <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center sm:justify-end">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => updateSelectedDate(new Date())}
-                    >
-                        <RotateCcw className="size-4" aria-hidden="true" />
-                        Dzisiaj
-                    </Button>
-                    <Popover open={open} onOpenChange={setOpen}>
-                        <PopoverTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="circle"
-                                className="size-10"
-                                aria-label="Wybierz dzień z kalendarza"
-                            >
-                                <CalendarDays
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                            align="end"
-                            sideOffset={8}
-                            className="w-auto p-0"
+                    <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center sm:justify-end">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="shadow-xs"
+                            onClick={() => updateSelectedDate(new Date())}
                         >
-                            <Calendar
-                                mode="single"
-                                selected={selectedDay}
-                                defaultMonth={selectedDay}
-                                onSelect={(date) => {
-                                    if (date) updateSelectedDate(date);
-                                }}
-                                locale={pl}
-                            />
-                        </PopoverContent>
-                    </Popover>
+                            <RotateCcw className="size-4" aria-hidden="true" />
+                            Dzisiaj
+                        </Button>
+                        <Popover open={open} onOpenChange={setOpen}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="circle"
+                                    className="size-10 shadow-xs"
+                                    aria-label="Wybierz dzień z kalendarza"
+                                >
+                                    <CalendarDays
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                                align="end"
+                                sideOffset={8}
+                                className="w-auto overflow-hidden rounded-2xl p-0 shadow-lg"
+                            >
+                                <Calendar
+                                    mode="single"
+                                    selected={selectedDay}
+                                    defaultMonth={selectedDay}
+                                    onSelect={(date) => {
+                                        if (date) updateSelectedDate(date);
+                                    }}
+                                    locale={pl}
+                                />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
                 </div>
             </div>
         </div>
