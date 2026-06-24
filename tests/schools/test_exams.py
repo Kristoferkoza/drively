@@ -301,3 +301,32 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
     assert school_response.status_code == 400
     assert student_response.status_code == 400
     assert CourseExam.objects.filter(enrollment=enrollment).count() == 0
+
+
+def test_student_cannot_add_exam_to_inactive_own_enrollment():
+    student = create_user("exam-inactive-own-student@example.com")
+    school = create_school("OSK Nieaktywny Student")
+    inactive_enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="COMPLETED",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=student)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{inactive_enrollment.uuid}/exams/",
+        {
+            "examType": "PRACTICAL",
+            "status": "SCHEDULED",
+            "scheduledAt": "2026-07-01T10:30:00Z",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 404
+    assert CourseExam.objects.filter(enrollment=inactive_enrollment).count() == 0

@@ -62,3 +62,32 @@ def test_verified_login_creates_login_event():
     event = UserLoginEvent.objects.get(user=user)
     assert event.device == "Chrome na Windows"
     assert event.location
+
+
+def test_token_refresh_blocked_for_unverified_user_does_not_leak_email():
+    user = create_user(
+        email="refresh-leak@example.com",
+        password="StrongPass123!",
+        email_verified_at=timezone.now(),
+    )
+    client = APIClient()
+    token_response = client.post(
+        "/api/v1/auth/token/",
+        {"email": "refresh-leak@example.com", "password": "StrongPass123!"},
+        format="json",
+    )
+    assert token_response.status_code == 200
+    refresh_token = token_response.data["refresh"]
+
+    user.email_verified_at = None
+    user.save(update_fields=["email_verified_at"])
+
+    response = client.post(
+        "/api/v1/auth/token/refresh/",
+        {"refresh": refresh_token},
+        format="json",
+    )
+
+    assert response.status_code == 401
+    assert response.data["code"] == "email_not_verified"
+    assert "email" not in response.data

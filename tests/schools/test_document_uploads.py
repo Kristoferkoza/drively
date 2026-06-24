@@ -121,3 +121,25 @@ def test_document_upload_rejects_unsupported_file_type(settings, tmp_path):
 
     assert response.status_code == 400
     assert CourseDocumentAttachment.objects.filter(document=document).count() == 0
+
+
+def test_document_upload_rejects_file_with_missing_content_type(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    student, _manager, _school, enrollment, document = create_document_fixture()
+    client = APIClient()
+    client.force_authenticate(user=student)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/documents/{document.uuid}/upload/",
+        {
+            "file": SimpleUploadedFile(
+                "orzeczenie.pdf",
+                b"%PDF-1.4 test",
+                content_type="",
+            ),
+        },
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert CourseDocumentAttachment.objects.filter(document=document).count() == 0

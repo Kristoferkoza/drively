@@ -96,6 +96,22 @@ def test_driver_zone_post_cta_redirect_requires_available_target_url():
     assert post.cta_click_count == 0
 
 
+def test_driver_zone_post_cta_redirect_rejects_non_http_scheme():
+    post = create_post(
+        external_url="javascript:alert(document.cookie)",
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        f"/api/v1/driver-zone/posts/{post.uuid}/cta-redirect/",
+        {"target": "external"},
+    )
+
+    post.refresh_from_db()
+    assert response.status_code == 404
+    assert post.cta_click_count == 0
+
+
 def test_driver_zone_post_detail_hides_unpublished_posts():
     post = create_post(status=DriverZonePostStatus.PENDING, published_at=None)
     client = authenticated_client()

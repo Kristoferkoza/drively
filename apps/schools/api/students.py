@@ -9,6 +9,7 @@ from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import (
     CourseDocument,
+    CourseEnrollment,
     CourseInstructorAssignmentHistory,
     InstructorAssignmentProposal,
     SchoolInstructor,
@@ -196,9 +197,14 @@ class SchoolStudentInstructorAssignmentView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def _get_enrollment(self, school, enrollment_uuid, *, lock=False):
-        qs = get_school_student_enrollments(school)
         if lock:
-            qs = qs.select_for_update()
+            # select_for_update() is incompatible with GROUP BY (annotations),
+            # so lock on a plain queryset, then re-read with annotations below.
+            get_object_or_404(
+                CourseEnrollment.objects.select_for_update(of=("self",)).filter(school=school),
+                uuid=enrollment_uuid,
+            )
+        qs = get_school_student_enrollments(school)
         return get_object_or_404(qs, uuid=enrollment_uuid)
 
     def get(self, request, school_uuid, enrollment_uuid):

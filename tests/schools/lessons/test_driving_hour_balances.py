@@ -123,7 +123,7 @@ def test_school_can_schedule_lesson_from_driving_hour_balance():
 
 
 def test_standalone_lesson_completion_consumes_driving_hour_balance():
-    _manager, _student, instructor, school, vehicle, category, balance = (
+    manager, _student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=3)
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
@@ -139,7 +139,7 @@ def test_standalone_lesson_completion_consumes_driving_hour_balance():
         practice_units=2,
     )
     client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client.force_authenticate(user=manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/"

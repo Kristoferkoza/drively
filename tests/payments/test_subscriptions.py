@@ -254,3 +254,24 @@ def test_manual_entitlement_grant_requires_future_expiration(user):
             starts_at=starts_at,
             expires_at=starts_at,
         )
+
+
+def test_expire_payment_subscriptions_also_expires_lifetime_entitlements(user):
+    client = authenticated_client(user)
+    create_theory_subscription(client)
+    subscription = PaymentSubscription.objects.select_related("checkout_session").get(user=user)
+    current_time = timezone.now()
+    subscription.current_period_end = current_time - timezone.timedelta(minutes=1)
+    subscription.save(update_fields=("current_period_end", "updated_at"))
+    subscription.checkout_session.entitlements.update(expires_at=None)
+
+    expired_count = expire_payment_subscriptions(now=current_time, batch_size=20)
+
+    assert expired_count == 1
+    assert (
+        PaymentEntitlement.objects.filter(
+            checkout_session=subscription.checkout_session,
+            status=PaymentEntitlementStatus.EXPIRED,
+        ).count()
+        == 1
+    )

@@ -245,11 +245,18 @@ def test_late_lesson_proposal_response_persists_expiration():
     assert lesson.status == DrivingLessonStatus.EXPIRED
 
 
-def test_instructor_cannot_complete_lesson_proposal():
-    lesson, enrollment, instructor = _create_proposed_lesson()
+def test_proposed_lesson_cannot_be_completed():
+    lesson, enrollment, _instructor = _create_proposed_lesson()
+    manager_membership = SchoolStaffMembership.objects.filter(
+        school=enrollment.school,
+    ).exclude(
+        user=enrollment.user,
+    ).filter(
+        permissions__canManageLessons=True,
+    ).first()
 
     client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client.force_authenticate(user=manager_membership.user)
     response = client.post(
         f"/api/v1/schools/memberships/{enrollment.school.uuid}/lessons/{lesson.uuid}/complete/",
         {"completionNote": "Lekcja odbyła się."},
