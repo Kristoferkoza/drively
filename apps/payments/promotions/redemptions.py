@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from ..choices import (
@@ -183,6 +183,7 @@ def cancel_promotion_redemptions_for_session(
         redemption.save(update_fields=("status", "metadata", "updated_at"))
 
 
+@transaction.atomic
 def redeem_standalone_promotion_code(
     *,
     user,

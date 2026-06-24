@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 
 from ..choices import PaymentPromotionRedemptionStatus
@@ -101,6 +102,12 @@ def validate_promotion_code_usage(
     requires_purchase: bool,
     exclude_checkout_session: PaymentCheckoutSession | None = None,
 ) -> None:
+    # Lock the promotion code row so concurrent checkouts cannot both pass the
+    # max_redemptions check and both create redemptions, exceeding the limit.
+    promotion_code = (
+        PaymentPromotionCode.objects.select_for_update(of=("self",)).get(pk=promotion_code.pk)
+    )
+
     if not promotion_code_matches_checkout(
         promotion_code=promotion_code,
         product=product,
