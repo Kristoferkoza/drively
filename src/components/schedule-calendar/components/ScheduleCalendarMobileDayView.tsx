@@ -51,6 +51,7 @@ export const ScheduleCalendarMobileDayView = <
                 minWidthClassName="min-w-0"
                 hourRailClassName="text-[11px]"
                 ariaLabel="Dzienna oś czasu kalendarza"
+                shortcutDate={selectedDate}
             >
                 <ScheduleCalendarDayColumn
                     day={selectedDay}

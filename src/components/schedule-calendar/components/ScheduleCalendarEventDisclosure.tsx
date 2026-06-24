@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 
 import { CalendarDays, Clock3, Info, UserRound } from 'lucide-react';
 
@@ -17,7 +17,11 @@ import {
 
 import { cn } from '@/lib/cn';
 
-import { handleScheduleCalendarKeyboardNavigation } from '../keyboard';
+import {
+    handleScheduleCalendarCreateShortcut,
+    handleScheduleCalendarKeyboardNavigation,
+    scheduleCalendarCreateShortcutAriaKey,
+} from '../keyboard';
 import { getScheduleCalendarEventKindLabelVisibilityClassName } from '../styles';
 import { parseScheduleTimeToMinutes } from '../time';
 import type {
@@ -105,196 +109,205 @@ export const ScheduleCalendarEventDisclosure = ({
     style,
     title,
     hideInlineContent = false,
-}: ScheduleCalendarEventDisclosureProps) => (
-    <Drawer>
-        <DrawerTrigger asChild>
-            <button
-                type="button"
-                className={cn(
-                    'group focus-visible:ring-ring text-left transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
-                    className,
-                )}
-                style={style}
-                title={title}
-                aria-label={getEventDisclosureAriaLabel(event)}
-                onKeyDown={handleScheduleCalendarKeyboardNavigation}
-                data-schedule-calendar-keyboard-item="true"
-                data-schedule-calendar-keyboard-focus-target="true"
-                data-schedule-calendar-date={event.date}
-                data-schedule-calendar-start-minutes={parseScheduleTimeToMinutes(
-                    event.startTime,
-                )}
-            >
-                <span
+}: ScheduleCalendarEventDisclosureProps) => {
+    const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+        if (handleScheduleCalendarCreateShortcut(event)) return;
+
+        handleScheduleCalendarKeyboardNavigation(event);
+    };
+
+    return (
+        <Drawer>
+            <DrawerTrigger asChild>
+                <button
+                    type="button"
                     className={cn(
-                        'block min-w-0 space-y-1',
-                        hideInlineContent && 'sr-only',
+                        'group focus-visible:ring-ring text-left transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
+                        className,
+                    )}
+                    style={style}
+                    title={title}
+                    aria-label={getEventDisclosureAriaLabel(event)}
+                    aria-keyshortcuts={scheduleCalendarCreateShortcutAriaKey}
+                    onKeyDown={handleKeyDown}
+                    data-schedule-calendar-keyboard-item="true"
+                    data-schedule-calendar-keyboard-focus-target="true"
+                    data-schedule-calendar-date={event.date}
+                    data-schedule-calendar-start-minutes={parseScheduleTimeToMinutes(
+                        event.startTime,
                     )}
                 >
-                    <span className="flex min-w-0 items-center gap-1">
-                        <span
-                            className={cn(
-                                'inline-flex max-w-full shrink-0 items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
-                                getInlineTimeClassName(event),
-                                mode === 'absolute' ? 'text-xxs' : 'text-xs',
-                            )}
-                        >
-                            {event.startTime}-{event.endTime}
-                        </span>
-                        {event.kindLabel ? (
+                    <span
+                        className={cn(
+                            'block min-w-0 space-y-1',
+                            hideInlineContent && 'sr-only',
+                        )}
+                    >
+                        <span className="flex min-w-0 items-center gap-1">
                             <span
                                 className={cn(
-                                    'min-w-0 max-w-full items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
-                                    getScheduleCalendarEventKindLabelVisibilityClassName(
-                                        mode,
-                                    ),
-                                    getInlineKindClassName(event),
-                                    mode === 'absolute'
-                                        ? 'text-xxs'
-                                        : 'text-xs',
+                                    'inline-flex max-w-full shrink-0 items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
+                                    getInlineTimeClassName(event),
+                                    mode === 'absolute' ? 'text-xxs' : 'text-xs',
                                 )}
                             >
-                                <span className="truncate">
-                                    {event.kindLabel}
+                                {event.startTime}-{event.endTime}
+                            </span>
+                            {event.kindLabel ? (
+                                <span
+                                    className={cn(
+                                        'min-w-0 max-w-full items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
+                                        getScheduleCalendarEventKindLabelVisibilityClassName(
+                                            mode,
+                                        ),
+                                        getInlineKindClassName(event),
+                                        mode === 'absolute'
+                                            ? 'text-xxs'
+                                            : 'text-xs',
+                                    )}
+                                >
+                                    <span className="truncate">
+                                        {event.kindLabel}
+                                    </span>
                                 </span>
+                            ) : null}
+                        </span>
+                        <span
+                            className={cn(
+                                'block truncate font-bold leading-tight',
+                                mode === 'absolute' ? 'text-xs' : 'text-sm',
+                            )}
+                        >
+                            {event.title}
+                        </span>
+                        {mode === 'list' && event.subtitle ? (
+                            <span className="line-clamp-2 block text-xs opacity-80">
+                                {event.subtitle}
+                            </span>
+                        ) : null}
+                        {event.statusLabel ? (
+                            <span
+                                className={cn(
+                                    'block truncate text-xxs opacity-80',
+                                    mode === 'absolute' && 'sr-only',
+                                )}
+                            >
+                                {event.statusLabel}
                             </span>
                         ) : null}
                     </span>
-                    <span
-                        className={cn(
-                            'block truncate font-bold leading-tight',
-                            mode === 'absolute' ? 'text-xs' : 'text-sm',
-                        )}
-                    >
-                        {event.title}
-                    </span>
-                    {mode === 'list' && event.subtitle ? (
-                        <span className="line-clamp-2 block text-xs opacity-80">
-                            {event.subtitle}
-                        </span>
-                    ) : null}
-                    {event.statusLabel ? (
-                        <span
-                            className={cn(
-                                'block truncate text-xxs opacity-80',
-                                mode === 'absolute' && 'sr-only',
-                            )}
-                        >
-                            {event.statusLabel}
-                        </span>
-                    ) : null}
-                </span>
-            </button>
-        </DrawerTrigger>
-        <DrawerContent className="mx-auto w-full max-w-2xl overflow-hidden px-0">
-            <div className="max-h-[calc(80vh-2rem)] overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
-                <DrawerHeader className="px-0 text-left">
-                    <div className="flex flex-wrap items-center gap-2">
-                        {event.kindLabel ? (
-                            <Badge variant="default" showIcon={false}>
-                                {event.kindLabel}
+                </button>
+            </DrawerTrigger>
+            <DrawerContent className="mx-auto w-full max-w-2xl overflow-hidden px-0">
+                <div className="max-h-[calc(80vh-2rem)] overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
+                    <DrawerHeader className="px-0 text-left">
+                        <div className="flex flex-wrap items-center gap-2">
+                            {event.kindLabel ? (
+                                <Badge variant="default" showIcon={false}>
+                                    {event.kindLabel}
+                                </Badge>
+                            ) : null}
+                            {event.statusLabel ? (
+                                <Badge
+                                    variant={getBadgeVariant(event)}
+                                    showIcon={false}
+                                >
+                                    {event.statusLabel}
+                                </Badge>
+                            ) : null}
+                            <Badge variant="secondary" showIcon={false}>
+                                {event.startTime}-{event.endTime}
                             </Badge>
+                        </div>
+                        <DrawerTitle>{event.title}</DrawerTitle>
+                        {event.subtitle ? (
+                            <DrawerDescription>{event.subtitle}</DrawerDescription>
                         ) : null}
-                        {event.statusLabel ? (
-                            <Badge
-                                variant={getBadgeVariant(event)}
-                                showIcon={false}
-                            >
-                                {event.statusLabel}
-                            </Badge>
-                        ) : null}
-                        <Badge variant="secondary" showIcon={false}>
-                            {event.startTime}-{event.endTime}
-                        </Badge>
-                    </div>
-                    <DrawerTitle>{event.title}</DrawerTitle>
-                    {event.subtitle ? (
-                        <DrawerDescription>{event.subtitle}</DrawerDescription>
-                    ) : null}
-                </DrawerHeader>
+                    </DrawerHeader>
 
-                <div className="grid gap-3 py-4">
-                    <div className="grid gap-2 rounded-md border border-blue-600/10 bg-blue-100/35 p-3 text-sm shadow-xs">
-                        <div className="flex items-start gap-2">
-                            <Clock3
-                                className="text-muted-foreground mt-0.5 size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            <div>
-                                <p className="font-bold">Godzina</p>
-                                <p className="text-muted-foreground">
-                                    {event.startTime}-{event.endTime}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                            <CalendarDays
-                                className="text-muted-foreground mt-0.5 size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            <div>
-                                <p className="font-bold">Dzień</p>
-                                <p className="text-muted-foreground">
-                                    {event.date}
-                                </p>
-                            </div>
-                        </div>
-                        {event.instructorName ? (
+                    <div className="grid gap-3 py-4">
+                        <div className="grid gap-2 rounded-md border border-blue-600/10 bg-blue-100/35 p-3 text-sm shadow-xs">
                             <div className="flex items-start gap-2">
-                                <UserRound
+                                <Clock3
                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"
                                 />
                                 <div>
-                                    <p className="font-bold">Instruktor</p>
+                                    <p className="font-bold">Godzina</p>
                                     <p className="text-muted-foreground">
-                                        {event.instructorName}
+                                        {event.startTime}-{event.endTime}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-2">
+                                <CalendarDays
+                                    className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <div>
+                                    <p className="font-bold">Dzień</p>
+                                    <p className="text-muted-foreground">
+                                        {event.date}
+                                    </p>
+                                </div>
+                            </div>
+                            {event.instructorName ? (
+                                <div className="flex items-start gap-2">
+                                    <UserRound
+                                        className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <div>
+                                        <p className="font-bold">Instruktor</p>
+                                        <p className="text-muted-foreground">
+                                            {event.instructorName}
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+
+                        {details.length > 0 ? (
+                            <dl className="grid gap-2 rounded-md border bg-card p-3 text-sm shadow-xs">
+                                {details.map((detail) => (
+                                    <div
+                                        key={`${detail.label}-${detail.value}`}
+                                        className="grid gap-0.5"
+                                    >
+                                        <dt className="font-bold">
+                                            {detail.label}
+                                        </dt>
+                                        <dd className="text-muted-foreground wrap-break-word">
+                                            {detail.value}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        ) : null}
+
+                        {event.note ? (
+                            <div className="flex gap-2 rounded-md border bg-card p-3 text-sm shadow-xs">
+                                <Info
+                                    className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <div>
+                                    <p className="font-bold">Notatka</p>
+                                    <p className="text-muted-foreground wrap-break-word">
+                                        {event.note}
                                     </p>
                                 </div>
                             </div>
                         ) : null}
                     </div>
 
-                    {details.length > 0 ? (
-                        <dl className="grid gap-2 rounded-md border bg-card p-3 text-sm shadow-xs">
-                            {details.map((detail) => (
-                                <div
-                                    key={`${detail.label}-${detail.value}`}
-                                    className="grid gap-0.5"
-                                >
-                                    <dt className="font-bold">
-                                        {detail.label}
-                                    </dt>
-                                    <dd className="text-muted-foreground wrap-break-word">
-                                        {detail.value}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    ) : null}
-
-                    {event.note ? (
-                        <div className="flex gap-2 rounded-md border bg-card p-3 text-sm shadow-xs">
-                            <Info
-                                className="text-muted-foreground mt-0.5 size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            <div>
-                                <p className="font-bold">Notatka</p>
-                                <p className="text-muted-foreground wrap-break-word">
-                                    {event.note}
-                                </p>
-                            </div>
-                        </div>
+                    {children ? (
+                        <DrawerFooter className="border-t px-0 pt-4 pb-0">
+                            {children}
+                        </DrawerFooter>
                     ) : null}
                 </div>
-
-                {children ? (
-                    <DrawerFooter className="border-t px-0 pt-4 pb-0">
-                        {children}
-                    </DrawerFooter>
-                ) : null}
-            </div>
-        </DrawerContent>
-    </Drawer>
-);
+            </DrawerContent>
+        </Drawer>
+    );
+};

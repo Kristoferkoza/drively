@@ -1,10 +1,26 @@
 'use client';
 
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import {
+    useEffect,
+    useId,
+    useRef,
+    type KeyboardEvent,
+    type ReactNode,
+} from 'react';
+
+import { Kbd } from '@/components/ui/kbd';
 
 import { cn } from '@/lib/cn';
 
-import { scheduleCalendarHours } from '../constants';
+import {
+    SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR,
+    scheduleCalendarHours,
+} from '../constants';
+import {
+    handleScheduleCalendarCreateShortcut,
+    handleScheduleCalendarKeyboardNavigation,
+    scheduleCalendarCreateShortcutAriaKey,
+} from '../keyboard';
 import {
     getScheduleCalendarBodyHeight,
     getScheduleCalendarInitialScrollTop,
@@ -17,7 +33,11 @@ interface ScheduleCalendarTimelineProps {
     minWidthClassName?: string;
     hourRailClassName?: string;
     ariaLabel?: string;
+    shortcutDate?: string;
 }
+
+const scheduleCalendarShortcutStartMinutes =
+    SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR * 60;
 
 /**
  * Shared timeline scaffold for both mobile and desktop schedule views.
@@ -32,6 +52,7 @@ export const ScheduleCalendarTimeline = ({
     minWidthClassName = 'min-w-[960px]',
     hourRailClassName,
     ariaLabel = 'Oś czasu kalendarza',
+    shortcutDate,
 }: ScheduleCalendarTimelineProps) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const keyboardInstructionsId = useId();
@@ -43,47 +64,84 @@ export const ScheduleCalendarTimeline = ({
         scrollContainer.scrollTop = getScheduleCalendarInitialScrollTop();
     }, []);
 
+    const handleTimelineKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (handleScheduleCalendarCreateShortcut(event)) return;
+
+        handleScheduleCalendarKeyboardNavigation(event);
+    };
+
     return (
         <div
-            ref={scrollContainerRef}
-            role="region"
-            aria-label={ariaLabel}
-            aria-describedby={keyboardInstructionsId}
+            className="group/schedule-calendar-timeline space-y-2"
             data-schedule-calendar-keyboard-scope="true"
-            className="overflow-auto bg-card"
-            style={{
-                maxHeight: `${getScheduleCalendarTimelineViewportHeight()}px`,
-            }}
+            data-schedule-calendar-shortcut-date={shortcutDate}
+            data-schedule-calendar-shortcut-start-minutes={
+                scheduleCalendarShortcutStartMinutes
+            }
         >
-            <p id={keyboardInstructionsId} className="sr-only">
-                Po przejściu fokusem na wpis albo wolny slot użyj strzałek,
-                aby przechodzić po kalendarzu. Home i End przenoszą do
-                pierwszego lub ostatniego elementu w danym dniu. Enter albo
-                spacja otwiera zaznaczony element.
-            </p>
-            <div className={cn(minWidthClassName, columnsClassName)}>
-                <div
-                    className={cn(
-                        'border-r border-gray-100 bg-card/95',
-                        hourRailClassName,
-                    )}
-                    aria-hidden="true"
-                >
-                    <div className="sticky top-0 z-30 h-[65px] border-b border-gray-100 bg-muted" />
+            <div className="hidden rounded-md border border-blue-600/15 bg-blue-100/45 px-3 py-2 text-xs text-blue-950 shadow-xs group-focus-within/schedule-calendar-timeline:flex group-focus-within/schedule-calendar-timeline:flex-wrap group-focus-within/schedule-calendar-timeline:items-center group-focus-within/schedule-calendar-timeline:gap-2">
+                <span className="font-bold">Skróty kalendarza:</span>
+                <span className="inline-flex items-center gap-1">
+                    <Kbd>Alt</Kbd>
+                    <span aria-hidden="true">+</span>
+                    <Kbd>N</Kbd>
+                    <span>dodaje wpis w najbliższym wolnym terminie.</span>
+                </span>
+                <span className="text-blue-950/75">
+                    Strzałki poruszają po wpisach, Home i End po dniu.
+                </span>
+            </div>
+            <div
+                ref={scrollContainerRef}
+                role="grid"
+                aria-label={ariaLabel}
+                aria-describedby={keyboardInstructionsId}
+                aria-keyshortcuts={scheduleCalendarCreateShortcutAriaKey}
+                tabIndex={0}
+                onKeyDown={handleTimelineKeyDown}
+                data-schedule-calendar-keyboard-scope="true"
+                data-schedule-calendar-shortcut-date={shortcutDate}
+                data-schedule-calendar-shortcut-start-minutes={
+                    scheduleCalendarShortcutStartMinutes
+                }
+                className="focus-visible:ring-ring overflow-auto bg-card focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+                style={{
+                    maxHeight: `${getScheduleCalendarTimelineViewportHeight()}px`,
+                }}
+            >
+                <p id={keyboardInstructionsId} className="sr-only">
+                    Po przejściu fokusem na kalendarz użyj Alt+N, aby dodać
+                    wpis w najbliższym wolnym terminie. Strzałki przechodzą po
+                    istniejących wpisach, Home i End przenoszą do pierwszego lub
+                    ostatniego wpisu w danym dniu. Enter albo spacja otwiera
+                    zaznaczony wpis.
+                </p>
+                <div className={cn(minWidthClassName, columnsClassName)}>
                     <div
-                        style={{ height: `${getScheduleCalendarBodyHeight()}px` }}
+                        className={cn(
+                            'border-r border-gray-100 bg-card/95',
+                            hourRailClassName,
+                        )}
+                        aria-hidden="true"
                     >
-                        {scheduleCalendarHours.slice(0, -1).map((hour) => (
-                            <div
-                                key={hour}
-                                className="h-[72px] border-b border-gray-100/80 pr-2 pt-1.5 text-right text-xs font-bold text-muted-foreground"
-                            >
-                                {String(hour).padStart(2, '0')}:00
-                            </div>
-                        ))}
+                        <div className="sticky top-0 z-30 h-[65px] border-b border-gray-100 bg-muted" />
+                        <div
+                            style={{
+                                height: `${getScheduleCalendarBodyHeight()}px`,
+                            }}
+                        >
+                            {scheduleCalendarHours.slice(0, -1).map((hour) => (
+                                <div
+                                    key={hour}
+                                    className="h-[72px] border-b border-gray-100/80 pr-2 pt-1.5 text-right text-xs font-bold text-muted-foreground"
+                                >
+                                    {String(hour).padStart(2, '0')}:00
+                                </div>
+                            ))}
+                        </div>
                     </div>
+                    {children}
                 </div>
-                {children}
             </div>
         </div>
     );

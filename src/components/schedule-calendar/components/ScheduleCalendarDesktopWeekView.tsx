@@ -41,6 +41,7 @@ export const ScheduleCalendarDesktopWeekView = <
             <ScheduleCalendarTimeline
                 columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]"
                 ariaLabel="Tygodniowa oś czasu kalendarza"
+                shortcutDate={selectedDate}
             >
                 {days.map((day) => (
                     <ScheduleCalendarDayColumn
