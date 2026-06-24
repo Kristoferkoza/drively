@@ -89,8 +89,8 @@ export const ScheduleCalendarNavigation = ({
     };
 
     return (
-        <div className="overflow-hidden rounded-md border border-blue-600/10 bg-card shadow-sm">
-            <div className="h-1 bg-linear-to-r from-blue-600 via-secondary to-green-600" />
+        <div className="bg-card overflow-hidden rounded-md border border-blue-600/10 shadow-sm">
+            <div className="via-secondary h-1 bg-linear-to-r from-blue-600 to-green-600" />
             <div className="p-3 sm:p-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:max-w-2xl lg:flex-1">
@@ -109,13 +109,13 @@ export const ScheduleCalendarNavigation = ({
                         </Button>
 
                         <div className="min-w-0 rounded-md bg-blue-100/45 px-3 py-2 text-center ring-1 ring-blue-600/10">
-                            <p className="text-xxs font-bold uppercase tracking-wide text-blue-600">
+                            <p className="text-xxs font-bold tracking-wide text-blue-600 uppercase">
                                 Zakres tygodnia
                             </p>
-                            <p className="truncate text-base font-bold leading-tight sm:text-lg">
+                            <p className="truncate text-base leading-tight font-bold sm:text-lg">
                                 {weekRangeLabel}
                             </p>
-                            <p className="truncate text-xs text-muted-foreground sm:text-sm">
+                            <p className="text-muted-foreground truncate text-xs sm:text-sm">
                                 Wybrany dzień: {selectedDayLabel}
                             </p>
                         </div>

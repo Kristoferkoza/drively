@@ -137,7 +137,9 @@ export const ScheduleCalendarEmptySlotLayer = <
                         key={`${slot.date}-${slot.startTime}`}
                         data-schedule-calendar-create-shortcut-item="true"
                         data-schedule-calendar-date={slot.date}
-                        data-schedule-calendar-start-minutes={range.startMinutes}
+                        data-schedule-calendar-start-minutes={
+                            range.startMinutes
+                        }
                         className="group/empty-slot absolute inset-x-1 rounded-md transition-colors hover:bg-blue-100/25"
                         style={{
                             top: `${getScheduleCalendarMinuteTop(

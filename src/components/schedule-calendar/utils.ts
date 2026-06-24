@@ -72,9 +72,7 @@ export const formatScheduleCalendarVisibleEventCount = (
     );
 
 /** Formats hidden event counts for screen-reader friendly calendar summaries. */
-export const formatScheduleCalendarHiddenEventCount = (
-    count: number,
-): string =>
+export const formatScheduleCalendarHiddenEventCount = (count: number): string =>
     getPolishCountLabel(
         count,
         'wpis ukryty filtrami legendy',
@@ -95,9 +93,8 @@ export const getScheduleCalendarDayA11yLabel = ({
     totalEventCount,
 }: ScheduleCalendarDayA11yLabelInput): string => {
     const hiddenEventCount = Math.max(totalEventCount - visibleEventCount, 0);
-    const visibleLabel = formatScheduleCalendarVisibleEventCount(
-        visibleEventCount,
-    );
+    const visibleLabel =
+        formatScheduleCalendarVisibleEventCount(visibleEventCount);
 
     if (hiddenEventCount === 0) {
         return `${dayLabel}, ${visibleLabel}`;

@@ -29,20 +29,18 @@ export const ScheduleCalendarLegend = ({
     );
 
     return (
-        <div className="rounded-md border border-gray-200 bg-card px-3 py-2 shadow-sm">
+        <div className="bg-card rounded-md border border-gray-200 px-3 py-2 shadow-sm">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-foreground">
-                        Legenda
-                    </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-foreground text-sm font-bold">Legenda</p>
+                    <p className="text-muted-foreground text-xs">
                         Kliknij element, aby ukryć lub pokazać go w kalendarzu.
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <p className="text-xs font-bold text-muted-foreground">
-                        {visibilityState.visibleCount}/{visibilityState.totalCount}{' '}
-                        widoczne
+                    <p className="text-muted-foreground text-xs font-bold">
+                        {visibilityState.visibleCount}/
+                        {visibilityState.totalCount} widoczne
                     </p>
                     {visibilityState.hasHiddenTypes ? (
                         <ScheduleCalendarLegendShowAllButton

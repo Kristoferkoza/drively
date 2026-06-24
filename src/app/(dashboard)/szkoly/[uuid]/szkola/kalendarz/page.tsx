@@ -37,9 +37,7 @@ const schoolEventTypes = new Set<SchoolCalendarEvent['type']>([
 
 const schoolLegendTypes = new Set(['school_availability', 'unavailable']);
 
-const getSchoolCalendarLegendEventTypes = (
-    type: string,
-): readonly string[] => {
+const getSchoolCalendarLegendEventTypes = (type: string): readonly string[] => {
     switch (type) {
         case 'unavailable':
             return ['school_unavailable'];

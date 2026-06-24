@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type {
+    ScheduleCalendarEvent,
+    ScheduleCalendarLegendItem,
+} from '@/components/schedule-calendar/types';
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarDayA11yLabel,
@@ -9,10 +13,6 @@ import {
     getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarLegendVisibilityState,
 } from '@/components/schedule-calendar/utils';
-import type {
-    ScheduleCalendarEvent,
-    ScheduleCalendarLegendItem,
-} from '@/components/schedule-calendar/types';
 
 const legend: ScheduleCalendarLegendItem[] = [
     { type: 'lesson', label: 'Lekcje' },

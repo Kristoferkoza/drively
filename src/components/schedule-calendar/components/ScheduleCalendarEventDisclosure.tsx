@@ -151,7 +151,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     {inlineIndicator ? (
                         <span
                             className={cn(
-                                'pointer-events-none absolute top-1 right-1 z-10 inline-flex items-center rounded-sm px-1 py-0.5 text-xxs font-bold leading-none ring-1',
+                                'text-xxs pointer-events-none absolute top-1 right-1 z-10 inline-flex items-center rounded-sm px-1 py-0.5 leading-none font-bold ring-1',
                                 inlineIndicatorClassName,
                             )}
                             aria-hidden="true"
@@ -170,7 +170,9 @@ export const ScheduleCalendarEventDisclosure = ({
                                 className={cn(
                                     'inline-flex max-w-full shrink-0 items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
                                     getInlineTimeClassName(event),
-                                    mode === 'absolute' ? 'text-xxs' : 'text-xs',
+                                    mode === 'absolute'
+                                        ? 'text-xxs'
+                                        : 'text-xs',
                                 )}
                             >
                                 {event.startTime}-{event.endTime}
@@ -178,7 +180,7 @@ export const ScheduleCalendarEventDisclosure = ({
                             {event.kindLabel ? (
                                 <span
                                     className={cn(
-                                        'min-w-0 max-w-full items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
+                                        'max-w-full min-w-0 items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
                                         getScheduleCalendarEventKindLabelVisibilityClassName(
                                             mode,
                                         ),
@@ -196,7 +198,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         </span>
                         <span
                             className={cn(
-                                'block truncate font-bold leading-tight',
+                                'block truncate leading-tight font-bold',
                                 mode === 'absolute' ? 'text-xs' : 'text-sm',
                             )}
                         >
@@ -210,7 +212,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         {event.statusLabel ? (
                             <span
                                 className={cn(
-                                    'block truncate text-xxs opacity-80',
+                                    'text-xxs block truncate opacity-80',
                                     mode === 'absolute' && 'sr-only',
                                 )}
                             >
@@ -243,7 +245,9 @@ export const ScheduleCalendarEventDisclosure = ({
                         </div>
                         <DrawerTitle>{event.title}</DrawerTitle>
                         {event.subtitle ? (
-                            <DrawerDescription>{event.subtitle}</DrawerDescription>
+                            <DrawerDescription>
+                                {event.subtitle}
+                            </DrawerDescription>
                         ) : null}
                     </DrawerHeader>
 
@@ -290,7 +294,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         </div>
 
                         {details.length > 0 ? (
-                            <dl className="grid gap-2 rounded-md border bg-card p-3 text-sm shadow-xs">
+                            <dl className="bg-card grid gap-2 rounded-md border p-3 text-sm shadow-xs">
                                 {details.map((detail) => (
                                     <div
                                         key={`${detail.label}-${detail.value}`}
@@ -308,7 +312,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         ) : null}
 
                         {event.note ? (
-                            <div className="flex gap-2 rounded-md border bg-card p-3 text-sm shadow-xs">
+                            <div className="bg-card flex gap-2 rounded-md border p-3 text-sm shadow-xs">
                                 <Info
                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"

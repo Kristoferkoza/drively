@@ -105,7 +105,8 @@ const getKeyboardItemDescriptors = (
             startMinutes: Number(item.dataset.scheduleCalendarStartMinutes),
         }))
         .filter(
-            (item) => item.date.length > 0 && Number.isFinite(item.startMinutes),
+            (item) =>
+                item.date.length > 0 && Number.isFinite(item.startMinutes),
         );
 
 const getKeyboardEventTarget = <TElement extends HTMLElement>(
@@ -122,7 +123,9 @@ const getKeyboardScope = <TElement extends HTMLElement>(
     const eventTarget = getKeyboardEventTarget(event);
 
     return (
-        eventTarget.closest<HTMLElement>(scheduleCalendarKeyboardScopeSelector) ??
+        eventTarget.closest<HTMLElement>(
+            scheduleCalendarKeyboardScopeSelector,
+        ) ??
         event.currentTarget.closest<HTMLElement>(
             scheduleCalendarKeyboardScopeSelector,
         )
@@ -164,7 +167,9 @@ const isCreateShortcutKey = <TElement extends HTMLElement>(
 };
 
 const focusKeyboardItem = (item: HTMLElement) => {
-    const focusTarget = item.matches(scheduleCalendarKeyboardFocusTargetSelector)
+    const focusTarget = item.matches(
+        scheduleCalendarKeyboardFocusTargetSelector,
+    )
         ? item
         : item.querySelector<HTMLElement>(
               scheduleCalendarKeyboardFocusTargetSelector,
@@ -351,11 +356,7 @@ export const getScheduleCalendarKeyboardTargetIndex = (
             return indexedItems
                 .filter((item) => item.date === targetDate)
                 .sort((a, b) =>
-                    compareByDistanceThenTime(
-                        currentItem.startMinutes,
-                        a,
-                        b,
-                    ),
+                    compareByDistanceThenTime(currentItem.startMinutes, a, b),
                 )
                 .at(0)?.index;
         }

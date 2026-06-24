@@ -40,9 +40,7 @@ export const isScheduleCalendarEventCollisionCandidate = (
     event: ScheduleCalendarEvent,
 ): boolean => getScheduleCalendarEventVisualRole(event) === 'event';
 
-const getScheduleCalendarEventInterval = <
-    TEvent extends ScheduleCalendarEvent,
->(
+const getScheduleCalendarEventInterval = <TEvent extends ScheduleCalendarEvent>(
     event: TEvent,
     order: number,
 ): ScheduleCalendarEventInterval<TEvent> => {

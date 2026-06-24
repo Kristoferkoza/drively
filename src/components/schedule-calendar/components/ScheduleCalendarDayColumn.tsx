@@ -76,7 +76,7 @@ export const ScheduleCalendarDayColumn = <
         >
             <div
                 className={cn(
-                    'sticky top-0 z-30 h-16 border-b border-gray-100 bg-card px-3 py-2',
+                    'bg-card sticky top-0 z-30 h-16 border-b border-gray-100 px-3 py-2',
                     isSelected && 'border-blue-600/20 bg-blue-100',
                 )}
             >
@@ -84,25 +84,25 @@ export const ScheduleCalendarDayColumn = <
                     <div className="min-w-0">
                         <p
                             className={cn(
-                                'truncate text-xs font-bold uppercase tracking-wide text-muted-foreground',
+                                'text-muted-foreground truncate text-xs font-bold tracking-wide uppercase',
                                 isSelected && 'text-blue-600',
                             )}
                         >
                             {weekdayLabel}
                         </p>
-                        <p className="truncate text-base font-bold leading-tight">
+                        <p className="truncate text-base leading-tight font-bold">
                             {dayMonthLabel}
                         </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                         {isToday ? (
-                            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xxs font-bold text-white">
+                            <span className="text-xxs rounded-full bg-blue-600 px-2 py-0.5 font-bold text-white">
                                 dziś
                             </span>
                         ) : null}
                         <span
                             className={cn(
-                                'rounded-full bg-gray-100 px-2 py-0.5 text-xxs font-bold text-muted-foreground',
+                                'text-xxs text-muted-foreground rounded-full bg-gray-100 px-2 py-0.5 font-bold',
                                 isSelected && 'bg-white/70 text-blue-600',
                             )}
                         >

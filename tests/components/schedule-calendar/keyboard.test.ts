@@ -32,10 +32,7 @@ describe('schedule calendar keyboard navigation', () => {
             getScheduleCalendarKeyboardTargetIndex(items, 0, 'down'),
             1,
         );
-        assert.equal(
-            getScheduleCalendarKeyboardTargetIndex(items, 1, 'up'),
-            0,
-        );
+        assert.equal(getScheduleCalendarKeyboardTargetIndex(items, 1, 'up'), 0);
     });
 
     it('moves horizontally to the nearest time in adjacent days', () => {

@@ -110,14 +110,14 @@ export const ScheduleCalendarTimeline = ({
                 data-schedule-calendar-shortcut-start-minutes={
                     scheduleCalendarShortcutStartMinutes
                 }
-                className="focus-visible:ring-ring overflow-auto bg-card focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+                className="focus-visible:ring-ring bg-card overflow-auto focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
                 style={{
                     maxHeight: `${getScheduleCalendarTimelineViewportHeight()}px`,
                 }}
             >
                 <p id={keyboardInstructionsId} className="sr-only">
-                    Po przejściu fokusem na kalendarz użyj Alt+N, aby dodać
-                    wpis w najbliższym wolnym terminie. Strzałki przechodzą po
+                    Po przejściu fokusem na kalendarz użyj Alt+N, aby dodać wpis
+                    w najbliższym wolnym terminie. Strzałki przechodzą po
                     istniejących wpisach, Home i End przenoszą do pierwszego lub
                     ostatniego wpisu w danym dniu. Enter albo spacja otwiera
                     zaznaczony wpis.
@@ -130,12 +130,12 @@ export const ScheduleCalendarTimeline = ({
                 <div className={cn(minWidthClassName, columnsClassName)}>
                     <div
                         className={cn(
-                            'border-r border-gray-100 bg-card/95',
+                            'bg-card/95 border-r border-gray-100',
                             hourRailClassName,
                         )}
                         aria-hidden="true"
                     >
-                        <div className="sticky top-0 z-30 h-[65px] border-b border-gray-100 bg-muted" />
+                        <div className="bg-muted sticky top-0 z-30 h-[65px] border-b border-gray-100" />
                         <div
                             style={{
                                 height: `${getScheduleCalendarBodyHeight()}px`,
@@ -144,7 +144,7 @@ export const ScheduleCalendarTimeline = ({
                             {scheduleCalendarHours.slice(0, -1).map((hour) => (
                                 <div
                                     key={hour}
-                                    className="h-[72px] border-b border-gray-100/80 pr-2 pt-1.5 text-right text-xs font-bold text-muted-foreground"
+                                    className="text-muted-foreground h-[72px] border-b border-gray-100/80 pt-1.5 pr-2 text-right text-xs font-bold"
                                 >
                                     {String(hour).padStart(2, '0')}:00
                                 </div>
