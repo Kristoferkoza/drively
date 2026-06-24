@@ -27,7 +27,8 @@
         "src/lib/pagination.ts",
         "src/app/(dashboard)/teoria/hooks/theory-practice-flow-state.ts",
         "src/app/(dashboard)/strefa-kierowcy/components/filters/helpers.ts",
-        "src/app/(dashboard)/strefa-kierowcy/components/filters/types.ts"
+        "src/app/(dashboard)/strefa-kierowcy/components/filters/types.ts",
+        "src/components/entity/filters/useUrlFilterState.ts"
     ],
     "exclude": ["node_modules", ".next", ".tmp"]
 }
