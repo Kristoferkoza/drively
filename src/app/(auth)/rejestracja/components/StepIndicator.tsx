@@ -1,4 +1,4 @@
-import React from 'react';
+import { Fragment } from 'react';
 
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
@@ -28,7 +28,7 @@ export const StepIndicator = ({
                     const label = safeGet(labels, i) ?? `Krok ${stepNumber}`;
 
                     return (
-                        <React.Fragment key={stepNumber}>
+                        <Fragment key={stepNumber}>
                             <StepElement
                                 stepNumber={stepNumber}
                                 label={label}
@@ -46,7 +46,7 @@ export const StepIndicator = ({
                                     )}
                                 />
                             )}
-                        </React.Fragment>
+                        </Fragment>
                     );
                 })}
             </div>
