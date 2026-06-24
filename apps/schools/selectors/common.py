@@ -8,7 +8,9 @@ from ..models import SchoolStaffMembership
 
 
 def get_user_learning_hidden(user) -> bool:
-    preferences, _ = UserNotificationPreferences.objects.get_or_create(user=user)
+    preferences = UserNotificationPreferences.objects.filter(user=user).first()
+    if preferences is None:
+        return False  # default: learning section visible
     return not preferences.show_learning_section
 
 
