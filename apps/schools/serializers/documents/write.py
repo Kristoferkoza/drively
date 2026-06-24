@@ -62,8 +62,8 @@ class CourseDocumentUploadSerializer(serializers.Serializer):
         if suffix not in ALLOWED_DOCUMENT_UPLOAD_EXTENSIONS:
             raise serializers.ValidationError("Obsługiwane formaty plików to PDF, JPG, PNG i WEBP.")
 
-        content_type = getattr(uploaded_file, "content_type", "")
-        if content_type and content_type not in ALLOWED_DOCUMENT_UPLOAD_CONTENT_TYPES:
+        content_type = getattr(uploaded_file, "content_type", "") or ""
+        if content_type not in ALLOWED_DOCUMENT_UPLOAD_CONTENT_TYPES:
             raise serializers.ValidationError("Nieobsługiwany typ MIME przesłanego pliku.")
 
         if uploaded_file.size > MAX_DOCUMENT_UPLOAD_SIZE:
