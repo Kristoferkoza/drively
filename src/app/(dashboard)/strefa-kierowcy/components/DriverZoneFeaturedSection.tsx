@@ -20,7 +20,7 @@ export const DriverZoneFeaturedSection = ({
                 <BgIcon icon={Star} color="yellow" />
                 <div className="space-y-1">
                     <h2 className="text-xl font-bold text-balance">
-                        Wyróżnione przez Drively
+                        Wyróżnione przez Traksa
                     </h2>
                     <p className="text-muted-foreground text-sm text-balance">
                         Najważniejsze materiały, aktualności i oferty wybrane do

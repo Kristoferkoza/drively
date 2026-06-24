@@ -13,7 +13,7 @@ export const BottomNav = () => {
 
     return (
         <nav className="fixed right-0 bottom-0 left-0 z-50 md:hidden">
-            <div className="border-t border-gray-200 bg-white shadow-lg">
+            <div className="border-border bg-background border-t shadow-lg dark:border-white/8 dark:bg-gray-950">
                 <div className="flex items-center justify-around p-2">
                     {navItems.map(({ href, label, icon: Icon, badge }) => {
                         const isActive = pathname.startsWith(href);
@@ -33,7 +33,7 @@ export const BottomNav = () => {
                 </div>
             </div>
 
-            <div className="h-safe-area-inset-bottom bg-white" />
+            <div className="h-safe-area-inset-bottom bg-background dark:bg-gray-950" />
         </nav>
     );
 };

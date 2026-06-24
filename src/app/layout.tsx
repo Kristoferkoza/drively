@@ -3,6 +3,7 @@ import { Manrope, Roboto } from 'next/font/google';
 
 import './globals.css';
 
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
 
 const manrope = Manrope({
@@ -18,16 +19,16 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://drively.pl'),
-    applicationName: 'Drively',
+    metadataBase: new URL('https://traksa.pl'),
+    applicationName: 'Traksa',
     title: {
-        template: '%s · Drively',
-        default: 'Drively',
+        template: '%s · Traksa',
+        default: 'Traksa',
     },
     description:
-        'Drively to platforma do zarządzania szkołą jazdy, kursami, uczniami i organizacją szkolenia.',
+        'Traksa to platforma do nauki na prawo jazdy — teoria, kursy, postęp i wszystko, czego potrzebujesz, żeby zdać egzamin.',
     appleWebApp: {
-        title: 'Drively',
+        title: 'Traksa',
     },
     icons: {
         icon: '/favicon.ico',
@@ -41,15 +42,17 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="pl">
+        <html lang="pl" suppressHydrationWarning>
             <head>
-                <meta name="apple-mobile-web-app-title" content="Drively" />
+                <meta name="apple-mobile-web-app-title" content="Traksa" />
             </head>
             <body
                 className={`${manrope.variable} ${roboto.variable} antialiased`}
             >
-                {children}
-                <Toaster />
+                <ThemeProvider>
+                    {children}
+                    <Toaster />
+                </ThemeProvider>
             </body>
         </html>
     );

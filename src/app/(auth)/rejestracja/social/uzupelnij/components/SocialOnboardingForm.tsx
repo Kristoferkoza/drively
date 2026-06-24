@@ -96,7 +96,7 @@ export const SocialOnboardingForm = ({
                         </p>
                         <p className="text-muted-foreground text-sm">
                             Uzupełnij brakujące informacje, aby aktywować konto
-                            Drively.
+                            Traksa.
                         </p>
                     </div>
                     <ShieldCheckIcon

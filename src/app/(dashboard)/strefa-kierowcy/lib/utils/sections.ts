@@ -48,7 +48,7 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     actionLabel: 'Przejdź do aktualności',
     emptyTitle: 'Brak aktualności prawnych',
     emptyDescription:
-        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
+        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Traksa.',
 };
 
 const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {

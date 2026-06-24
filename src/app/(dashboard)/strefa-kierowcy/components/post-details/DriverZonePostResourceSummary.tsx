@@ -29,8 +29,7 @@ export const DriverZonePostResourceSummary = ({
 
             {post.isDrivelyIntermediated && (
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                    Kontakt lub zakup możesz obsłużyć bezpośrednio przez
-                    Drively.
+                    Kontakt lub zakup możesz obsłużyć bezpośrednio przez Traksa.
                 </p>
             )}
         </div>

@@ -1,4 +1,4 @@
-import {
+﻿import {
     Accordion,
     AccordionContent,
     AccordionItem,
@@ -27,7 +27,7 @@ const faqs: Faq[] = [
     },
     {
         question: 'Czy mogę korzystać z aplikacji na telefonie?',
-        answer: 'Tak! Drively działa w przeglądarce na każdym urządzeniu - telefonie, tablecie i komputerze. Twój postęp synchronizuje się automatycznie między urządzeniami.',
+        answer: 'Tak! Traksa działa w przeglądarce na każdym urządzeniu - telefonie, tablecie i komputerze. Twój postęp synchronizuje się automatycznie między urządzeniami.',
     },
     {
         question: 'Ile czasu potrzebuję na przygotowanie się do egzaminu?',

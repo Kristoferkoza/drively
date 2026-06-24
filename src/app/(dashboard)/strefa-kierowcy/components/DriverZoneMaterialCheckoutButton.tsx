@@ -25,7 +25,7 @@ export const DriverZoneMaterialCheckoutButton = ({
             variant={variant}
             className={className}
         >
-            Kup przez Drively
+            Kup przez Traksa
         </PaymentCheckoutButton>
     );
 };

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import {
@@ -279,7 +279,7 @@ export default async function DriverZoneCareerRequirementCalculatorPage({
             <DashboardHeader
                 icon={Calculator}
                 title="Kalkulator celu zawodowego"
-                description="Wybierz, co chcesz robić za kierownicą, a Drively pokaże wymagane kategorie, kwalifikacje, dokumenty, badania i kolejne kroki."
+                description="Wybierz, co chcesz robić za kierownicą, a Traksa pokaże wymagane kategorie, kwalifikacje, dokumenty, badania i kolejne kroki."
                 iconColor="green"
                 backLinkHref={driverZoneRoutes.careerGuide.format()}
                 backLinkText="Wróć do kariery kierowcy"

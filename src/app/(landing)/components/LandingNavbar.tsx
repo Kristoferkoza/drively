@@ -22,6 +22,7 @@ const NavItem = ({ href, text }: NavItemProps) => (
             href={href}
             className={cn(
                 'rounded-sm text-sm text-gray-600 transition-colors hover:text-gray-950',
+                'dark:text-gray-400 dark:hover:text-gray-100',
                 'focus-ring',
             )}
         >
@@ -31,7 +32,7 @@ const NavItem = ({ href, text }: NavItemProps) => (
 );
 
 export const LandingNavbar = () => (
-    <header className="fixed top-0 right-0 left-0 z-50 border-b border-gray-200 bg-white backdrop-blur-sm">
+    <header className="border-border bg-background/95 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-sm dark:bg-gray-950/95">
         <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-10 lg:px-16">
             <LogoLink />
 

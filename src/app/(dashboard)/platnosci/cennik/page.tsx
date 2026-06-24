@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 
 import { BookOpen, CreditCard, Sparkles } from 'lucide-react';
 
@@ -16,7 +16,7 @@ import { PricingSection } from './components/PricingSection';
 
 export const metadata: Metadata = {
     title: 'Cennik',
-    description: 'Wybierz wygodny dostęp do nauki w Drively',
+    description: 'Wybierz wygodny dostęp do nauki w Traksa',
 };
 
 export default async function PaymentPricingPage() {
@@ -31,8 +31,8 @@ export default async function PaymentPricingPage() {
         <div className="space-y-6">
             <DashboardHeader
                 icon={CreditCard}
-                title="Cennik Drively"
-                description="Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami Drively."
+                title="Cennik Traksa"
+                description="Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami Traksa."
             />
 
             <PricingSection
@@ -51,14 +51,14 @@ export default async function PaymentPricingPage() {
 
             <PricingSection
                 id={paymentPricingSectionIds.premium}
-                title="Drively Premium"
+                title="Traksa Premium"
                 description="Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne Drively w jednym pakiecie."
                 icon={Sparkles}
                 isActive={access.theory.hasPremiumAccess}
             >
                 <PlanCheckoutSelector
                     prices={premiumPrices}
-                    buttonLabel="Kup Drively Premium"
+                    buttonLabel="Kup Traksa Premium"
                     emptyMessage="Nie udało się teraz wyświetlić planów Premium. Spróbuj odświeżyć stronę za chwilę."
                 />
             </PricingSection>

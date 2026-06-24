@@ -1,4 +1,4 @@
-import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
+﻿import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
 
 import type { LearnerJourneyRecommendedActions } from './learnerJourneyTypes';
 
@@ -6,7 +6,7 @@ const getGoalRecommendedActions = (): LearnerJourneyRecommendedActions => [
     {
         label: 'Ustaw preferencje',
         description:
-            'Wybierz kategorię, miasto i etap kursu, żeby Drively mogło dopasować kolejne kroki.',
+            'Wybierz kategorię, miasto i etap kursu, żeby Traksa mogło dopasować kolejne kroki.',
         tag: 'Start',
         href: driverZoneRoutes.preferences.format(),
     },

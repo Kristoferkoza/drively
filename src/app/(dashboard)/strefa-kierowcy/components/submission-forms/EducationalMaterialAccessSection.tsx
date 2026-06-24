@@ -65,7 +65,7 @@ export const EducationalMaterialAccessSection = () => {
                 <CheckboxFormField
                     control={control}
                     name="isDrivelyIntermediated"
-                    label="Zakup lub kontakt obsługiwany przez Drively"
+                    label="Zakup lub kontakt obsługiwany przez Traksa"
                     className="md:col-span-2"
                 />
             </div>

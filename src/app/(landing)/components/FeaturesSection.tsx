@@ -1,4 +1,4 @@
-import {
+﻿import {
     BarChart3,
     Bell,
     BookOpen,
@@ -63,7 +63,7 @@ export const FeaturesSection = () => (
     >
         <SectionHeader
             title="Wszystko, czego potrzebujesz"
-            description="Drively to kompletne narzędzie do nauki - od pierwszego pytania po zdany egzamin"
+            description="Traksa to kompletne narzędzie do nauki - od pierwszego pytania po zdany egzamin"
         />
 
         <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">

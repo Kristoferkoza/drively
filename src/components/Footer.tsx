@@ -25,13 +25,13 @@ export const Footer = ({ className }: { className?: string }) => {
         <footer
             className={cn(
                 'bg-background z-10 flex w-full flex-col items-center justify-between gap-4',
-                'border-t border-gray-200 py-4 text-sm text-gray-500',
+                'border-border text-muted-foreground border-t py-4 text-sm',
                 'sm:flex-row sm:gap-0',
                 'px-4 md:px-10 lg:px-16',
                 className,
             )}
         >
-            <p>Copyright © Drively {currentYear}</p>
+            <p>Copyright © Traksa {currentYear}</p>
 
             <nav aria-label="Nawigacja stopki">
                 <ul className="flex flex-col items-center gap-2 sm:flex-row sm:gap-8">

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Mail, RefreshCcw } from 'lucide-react';
 
@@ -17,9 +17,9 @@ export default function ErrorPage({
 
     const supportEmail = 'support@drively.pl';
 
-    const subject = encodeURIComponent('Drively — nieoczekiwany błąd');
+    const subject = encodeURIComponent('Traksa — nieoczekiwany błąd');
     const body = encodeURIComponent(
-        `Cześć,\n\nw aplikacji Drively wystąpił nieoczekiwany błąd.${
+        `Cześć,\n\nw aplikacji Traksa wystąpił nieoczekiwany błąd.${
             digest ? `\n\nDigest błędu: ${digest}` : ''
         }\n\nLink/strona, na której wystąpił błąd:\n- ...\n\nKroki, które do niego doprowadziły:\n1) ...\n2) ...\n3) ...\n\nUrządzenie/przeglądarka (opcjonalnie):\n- ...\n\nDzięki!`,
     );

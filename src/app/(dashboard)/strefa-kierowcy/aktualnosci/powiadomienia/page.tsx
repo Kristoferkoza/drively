@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 
 import { BellRing, PauseCircle, PlayCircle, Scale, Trash2 } from 'lucide-react';
 
@@ -233,7 +233,7 @@ export default async function DriverZoneLegalUpdateSubscriptionsPage() {
                 icon={Scale}
                 title="Powiadomienia o zmianach prawnych"
                 description={
-                    'Zapisz kryteria, a Drively przypomni Ci o nowych aktualnościach ' +
+                    'Zapisz kryteria, a Traksa przypomni Ci o nowych aktualnościach ' +
                     'prawnych dotyczących wybranej kategorii, miasta albo grupy kierowców.'
                 }
                 iconColor="blue"

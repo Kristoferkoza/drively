@@ -26,7 +26,7 @@ export default async function SocialOnboardingPage() {
                     </h1>
                     <p className="text-muted-foreground">
                         Potrzebujemy jeszcze kilku danych wymaganych do
-                        korzystania z Drively.
+                        korzystania z Traksa.
                     </p>
                 </div>
 
