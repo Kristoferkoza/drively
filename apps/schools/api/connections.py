@@ -1,3 +1,4 @@
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -7,6 +8,8 @@ from ..serializers.enrollments.connections import UserConnectionsSerializer
 
 
 class UserConnectionsView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request):
         enrollments = list(get_user_course_enrollments(request.user))
         affiliations = list(get_active_staff_memberships(request.user))
