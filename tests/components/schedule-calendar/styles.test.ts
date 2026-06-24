@@ -65,7 +65,7 @@ describe('schedule calendar styles', () => {
     it('shows event kind chips only on mobile and wide timeline cards', () => {
         assert.equal(
             getScheduleCalendarEventKindLabelVisibilityClassName('absolute'),
-            'md:hidden xl:inline-flex',
+            'md:hidden 2xl:inline-flex',
         );
         assert.equal(
             getScheduleCalendarEventKindLabelVisibilityClassName('list'),

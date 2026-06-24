@@ -82,12 +82,13 @@ export const getScheduleCalendarEventPlacementClassName = (
  * Mobile renders one day at a time, so the chip can help users distinguish
  * event types. Tablet and regular desktop week views split the calendar into
  * seven narrow columns, so the chip is hidden there and comes back only on
- * wide screens. Plain list rendering keeps the chip visible because it is not
- * constrained by the timeline column width.
+ * very wide screens. Plain list rendering keeps the chip visible because it is
+ * not constrained by the timeline column width.
  */
 export const getScheduleCalendarEventKindLabelVisibilityClassName = (
     mode: ScheduleCalendarEventMode,
-): string => (mode === 'absolute' ? 'md:hidden xl:inline-flex' : 'inline-flex');
+): string =>
+    mode === 'absolute' ? 'md:hidden 2xl:inline-flex' : 'inline-flex';
 
 /** Maps backend legend item types to the small visual dots shown in legends. */
 export const getScheduleCalendarLegendDotClassName = (type: string): string => {
