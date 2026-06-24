@@ -50,6 +50,7 @@ export const ScheduleCalendarMobileDayView = <
                 columnsClassName="grid grid-cols-[60px_minmax(0,1fr)]"
                 minWidthClassName="min-w-0"
                 hourRailClassName="text-[11px]"
+                ariaLabel="Dzienna oś czasu kalendarza"
             >
                 <ScheduleCalendarDayColumn
                     day={selectedDay}

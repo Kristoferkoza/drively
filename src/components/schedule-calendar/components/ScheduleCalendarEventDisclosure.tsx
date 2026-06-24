@@ -17,7 +17,9 @@ import {
 
 import { cn } from '@/lib/cn';
 
+import { handleScheduleCalendarKeyboardNavigation } from '../keyboard';
 import { getScheduleCalendarEventKindLabelVisibilityClassName } from '../styles';
+import { parseScheduleTimeToMinutes } from '../time';
 import type {
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventMode,
@@ -115,6 +117,13 @@ export const ScheduleCalendarEventDisclosure = ({
                 style={style}
                 title={title}
                 aria-label={getEventDisclosureAriaLabel(event)}
+                onKeyDown={handleScheduleCalendarKeyboardNavigation}
+                data-schedule-calendar-keyboard-item="true"
+                data-schedule-calendar-keyboard-focus-target="true"
+                data-schedule-calendar-date={event.date}
+                data-schedule-calendar-start-minutes={parseScheduleTimeToMinutes(
+                    event.startTime,
+                )}
             >
                 <span
                     className={cn(

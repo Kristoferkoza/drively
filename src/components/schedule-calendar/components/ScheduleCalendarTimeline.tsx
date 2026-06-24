@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -16,6 +16,7 @@ interface ScheduleCalendarTimelineProps {
     columnsClassName: string;
     minWidthClassName?: string;
     hourRailClassName?: string;
+    ariaLabel?: string;
 }
 
 /**
@@ -30,8 +31,10 @@ export const ScheduleCalendarTimeline = ({
     columnsClassName,
     minWidthClassName = 'min-w-[960px]',
     hourRailClassName,
+    ariaLabel = 'Oś czasu kalendarza',
 }: ScheduleCalendarTimelineProps) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const keyboardInstructionsId = useId();
 
     useEffect(() => {
         const scrollContainer = scrollContainerRef.current;
@@ -43,17 +46,28 @@ export const ScheduleCalendarTimeline = ({
     return (
         <div
             ref={scrollContainerRef}
+            role="region"
+            aria-label={ariaLabel}
+            aria-describedby={keyboardInstructionsId}
+            data-schedule-calendar-keyboard-scope="true"
             className="overflow-auto bg-card"
             style={{
                 maxHeight: `${getScheduleCalendarTimelineViewportHeight()}px`,
             }}
         >
+            <p id={keyboardInstructionsId} className="sr-only">
+                Po przejściu fokusem na wpis albo wolny slot użyj strzałek,
+                aby przechodzić po kalendarzu. Home i End przenoszą do
+                pierwszego lub ostatniego elementu w danym dniu. Enter albo
+                spacja otwiera zaznaczony element.
+            </p>
             <div className={cn(minWidthClassName, columnsClassName)}>
                 <div
                     className={cn(
                         'border-r border-gray-100 bg-card/95',
                         hourRailClassName,
                     )}
+                    aria-hidden="true"
                 >
                     <div className="sticky top-0 z-30 h-[65px] border-b border-gray-100 bg-muted" />
                     <div

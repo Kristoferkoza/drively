@@ -38,7 +38,10 @@ export const ScheduleCalendarDesktopWeekView = <
 }: ScheduleCalendarDesktopWeekViewProps<TEvent>) => (
     <Card className="hidden overflow-hidden rounded-md border-gray-200 bg-card shadow-sm md:block">
         <CardContent className="p-0">
-            <ScheduleCalendarTimeline columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]">
+            <ScheduleCalendarTimeline
+                columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]"
+                ariaLabel="Tygodniowa oś czasu kalendarza"
+            >
                 {days.map((day) => (
                     <ScheduleCalendarDayColumn
                         key={formatScheduleCalendarDateParam(day)}

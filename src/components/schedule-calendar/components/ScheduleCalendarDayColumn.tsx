@@ -47,6 +47,9 @@ export const ScheduleCalendarDayColumn = <
     const todayParam = formatScheduleCalendarDateParam(new Date());
     const isSelected = dayParam === selectedDate;
     const isToday = dayParam === todayParam;
+    const weekdayLabel = formatScheduleCalendarWeekdayHeader(day);
+    const dayMonthLabel = formatScheduleCalendarDayMonthHeader(day);
+    const dayAriaLabel = `${weekdayLabel}, ${dayMonthLabel}, ${events.length} zdarzeń`;
 
     return (
         <div
@@ -54,6 +57,8 @@ export const ScheduleCalendarDayColumn = <
                 'min-w-0 border-l border-gray-100 first:border-l-0',
                 isSelected && 'bg-blue-100/20',
             )}
+            role="group"
+            aria-label={dayAriaLabel}
             aria-current={isSelected ? 'date' : undefined}
         >
             <div
@@ -70,10 +75,10 @@ export const ScheduleCalendarDayColumn = <
                                 isSelected && 'text-blue-600',
                             )}
                         >
-                            {formatScheduleCalendarWeekdayHeader(day)}
+                            {weekdayLabel}
                         </p>
                         <p className="truncate text-base font-bold leading-tight">
-                            {formatScheduleCalendarDayMonthHeader(day)}
+                            {dayMonthLabel}
                         </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
