@@ -11,8 +11,7 @@ export const StepCard = ({
     description,
     icon: Icon,
 }: StepCardProps) => (
-    <div className="relative space-y-3 rounded-lg border border-gray-200 bg-white p-8 shadow-lg transition-shadow hover:border-blue-600 hover:shadow-xl">
-        {/* Step Number Badge */}
+    <div className="border-border bg-card hover:shadow-card relative space-y-3 rounded-xl border p-8 shadow-sm transition-all hover:border-blue-600/40">
         <div
             className="absolute -top-4 left-8 rounded-full bg-blue-600 px-3 py-1 text-sm font-bold text-white"
             aria-hidden="true"
@@ -20,16 +19,14 @@ export const StepCard = ({
             {step}
         </div>
 
-        {/* Icon Section */}
         <div
-            className="mb-6 flex size-14 items-center justify-center rounded-md bg-blue-100"
+            className="mb-6 flex size-14 items-center justify-center rounded-xl bg-blue-600/10"
             aria-hidden="true"
         >
             <Icon className="size-7 shrink-0 text-blue-600" />
         </div>
 
-        {/* Title and Description */}
         <h3 className="text-lg font-bold">{title}</h3>
-        <p className="text-gray-600">{description}</p>
+        <p className="text-muted-foreground">{description}</p>
     </div>
 );

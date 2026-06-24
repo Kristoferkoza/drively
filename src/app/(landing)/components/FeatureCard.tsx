@@ -10,21 +10,19 @@ export const FeatureCard = ({
     description,
 }: FeatureCardProps) => (
     <div
-        className="group border-border bg-background hover:shadow-card-hover rounded-2xl border p-6 transition-all hover:border-blue-600/30"
+        className="group border-border bg-card hover:shadow-card rounded-xl border p-6 transition-all hover:border-blue-600/30"
         aria-labelledby={`feature-${title}`}
     >
-        {/* Icon Section */}
         <div
-            className="mb-4 flex size-12 items-center justify-center rounded-xl bg-blue-100 transition-colors group-hover:bg-blue-600 group-hover:text-white"
+            className="mb-4 flex size-11 items-center justify-center rounded-lg bg-blue-600/10 transition-colors group-hover:bg-blue-600"
             aria-hidden="true"
         >
-            <Icon className="size-6 shrink-0 text-blue-600 transition-colors group-hover:text-white" />
+            <Icon className="size-5 shrink-0 text-blue-600 transition-colors group-hover:text-white" />
         </div>
 
-        {/* Title and Description */}
-        <h3 id={`feature-${title}`} className="mb-2 text-lg font-bold">
+        <h3 id={`feature-${title}`} className="mb-2 text-base font-bold">
             {title}
         </h3>
-        <p className="text-sm text-gray-600">{description}</p>
+        <p className="text-muted-foreground text-sm">{description}</p>
     </div>
 );

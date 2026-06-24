@@ -1,10 +1,10 @@
-﻿import {
+import {
     BarChart3,
     Bell,
     BookOpen,
+    Building2,
     Calendar,
     Shield,
-    Smartphone,
 } from 'lucide-react';
 
 import { FeatureCard } from './FeatureCard';
@@ -19,54 +19,54 @@ interface Feature {
 const features: Feature[] = [
     {
         icon: BookOpen,
-        title: 'Pełna baza pytań',
+        title: 'Pełna baza pytań WORD',
         description:
-            'Wszystkie oficjalne pytania egzaminacyjne z 2025 roku, regularnie aktualizowane.',
+            'Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD.',
+    },
+    {
+        icon: Shield,
+        title: 'Symulacje egzaminu',
+        description:
+            'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD.',
     },
     {
         icon: BarChart3,
         title: 'Śledzenie postępów',
         description:
-            'Szczegółowe statystyki i wizualizacje Twojej nauki. Wiedz, nad czym musisz popracować.',
+            'Szczegółowe statystyki nauki. Wiedz, które pytania sprawiają Ci trudność i co warto powtórzyć.',
     },
     {
         icon: Calendar,
         title: 'Harmonogram jazd',
         description:
-            'Planuj praktyczne lekcje jazdy i synchronizuj kalendarz z instruktorem.',
+            'Planuj praktyczne lekcje jazdy i śledź godziny w kalendarzu. Synchronizacja z instruktorem.',
     },
     {
         icon: Bell,
-        title: 'Inteligentne przypomnienia',
+        title: 'Powiadomienia',
         description:
-            'Powiadomienia o nauce, nadchodzących jazdach i ważnych terminach.',
+            'Przypomnienia o zaplanowanych jazdach, ważnych terminach i aktualnościach ze szkoły.',
     },
     {
-        icon: Shield,
-        title: 'Realistyczne egzaminy',
+        icon: Building2,
+        title: 'Panel szkoły jazdy',
         description:
-            'Symulacje identyczne z prawdziwym egzaminem - 32 pytania, limit czasu, oficjalna punktacja.',
-    },
-    {
-        icon: Smartphone,
-        title: 'Ucz się wszędzie',
-        description:
-            'Aplikacja działa na każdym urządzeniu. Ucz się w autobusie, na przerwie czy w domu.',
+            'Kompletne narzędzie dla szkół: zarządzanie kursantami, grafikiem instruktorów i finansami.',
     },
 ];
 
 export const FeaturesSection = () => (
     <section
         id="funkcje"
-        className="space-y-16 bg-white px-10 py-20 lg:px-16"
+        className="bg-surface space-y-16 px-10 py-20 lg:px-16"
         aria-labelledby="features-title"
     >
         <SectionHeader
             title="Wszystko, czego potrzebujesz"
-            description="Traksa to kompletne narzędzie do nauki - od pierwszego pytania po zdany egzamin"
+            description="Od pierwszego pytania po zdany egzamin — i nie tylko"
         />
 
-        <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map(({ title, icon, description }) => (
                 <FeatureCard
                     key={title}

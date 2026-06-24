@@ -90,7 +90,7 @@ export const SocialOnboardingForm = ({
                         className="size-12"
                     />
                     <div className="min-w-0 space-y-1">
-                        <p className="text-sm font-bold text-gray-950">
+                        <p className="text-sm font-bold">
                             Dane pobrane z konta{' '}
                             {getProviderLabel(preview.provider)}
                         </p>

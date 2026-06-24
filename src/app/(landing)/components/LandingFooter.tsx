@@ -1,10 +1,10 @@
 import Link from 'next/link';
 
 export const LandingFooter = () => (
-    <footer className="bg-gray-900 px-10 py-6 lg:px-16">
+    <footer className="bg-gray-950 px-10 py-8 lg:px-16">
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-            <small className="text-white">
-                Copyright © Drively {new Date().getFullYear()}
+            <small className="text-sm text-white/60">
+                Copyright © Traksa {new Date().getFullYear()}
             </small>
 
             <nav aria-label="Linki w stopce">
@@ -12,7 +12,7 @@ export const LandingFooter = () => (
                     <li>
                         <Link
                             href="/polityka-prywatnosci"
-                            className="focus-ring rounded-sm text-white hover:underline"
+                            className="focus-ring rounded-sm text-white/60 transition-colors hover:text-white"
                         >
                             Polityka prywatności
                         </Link>
@@ -20,17 +20,17 @@ export const LandingFooter = () => (
                     <li>
                         <Link
                             href="/regulamin"
-                            className="focus-ring rounded-sm text-white hover:underline"
+                            className="focus-ring rounded-sm text-white/60 transition-colors hover:text-white"
                         >
                             Regulamin
                         </Link>
                     </li>
                     <li>
                         <a
-                            href="mailto:kontakt@drively.example"
-                            className="focus-ring rounded-sm text-white hover:underline"
+                            href="mailto:kontakt@traksa.pl"
+                            className="focus-ring rounded-sm text-white/60 transition-colors hover:text-white"
                         >
-                            Kontakt
+                            kontakt@traksa.pl
                         </a>
                     </li>
                 </ul>

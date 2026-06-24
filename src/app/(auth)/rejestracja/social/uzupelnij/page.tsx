@@ -21,9 +21,7 @@ export default async function SocialOnboardingPage() {
 
             <div className="mx-auto w-full max-w-md space-y-6">
                 <div className="space-y-1 text-center">
-                    <h1 className="text-2xl font-bold text-gray-950">
-                        Dokończ rejestrację
-                    </h1>
+                    <h1 className="text-2xl font-bold">Dokończ rejestrację</h1>
                     <p className="text-muted-foreground">
                         Potrzebujemy jeszcze kilku danych wymaganych do
                         korzystania z Traksa.

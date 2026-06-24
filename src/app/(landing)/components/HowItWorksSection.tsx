@@ -20,13 +20,13 @@ const steps: Step[] = [
         icon: BookOpen,
         title: 'Ucz się w swoim tempie',
         description:
-            'Przerabiaj moduły teoretyczne, rozwiązuj testy i śledź swój postęp na bieżąco.',
+            'Przerabiaj moduły teorii, rozwiązuj testy i śledź postęp. Synchronizacja między urządzeniami.',
     },
     {
         icon: Award,
-        title: 'Zdaj egzamin!',
+        title: 'Zdaj egzamin teorii',
         description:
-            'Ćwicz na realistycznych symulacjach egzaminu i poczuj się pewnie w dniu testu.',
+            'Ćwicz na realistycznych symulacjach — 32 pytania, 25 minut, oficjalna punktacja WORD.',
     },
 ];
 
@@ -38,7 +38,7 @@ export const HowItWorksSection = () => (
     >
         <SectionHeader
             title="Jak to działa?"
-            description="Trzy proste kroki dzielą Cię od prawa jazdy"
+            description="Trzy kroki do zdanego egzaminu teorii"
         />
 
         <ol className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-3">
@@ -48,10 +48,9 @@ export const HowItWorksSection = () => (
                     className="relative"
                     aria-label={`Krok ${index + 1}: ${title}`}
                 >
-                    {/* Connector line */}
                     {index < steps.length - 1 && (
                         <div
-                            className="absolute top-12 left-1/2 h-px w-full bg-gray-200 md:block"
+                            className="bg-border absolute top-12 left-1/2 hidden h-px w-full md:block"
                             aria-hidden="true"
                         />
                     )}

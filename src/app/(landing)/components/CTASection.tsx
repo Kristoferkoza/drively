@@ -6,29 +6,29 @@ import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 
 const benefits = [
-    'Darmowa rejestracja',
-    'Wszystkie pytania egzaminacyjne',
-    'Realistyczne symulacje',
-    'Śledzenie postępów',
+    'Bezpłatna rejestracja',
+    'Pełna baza pytań kat. B',
+    'Symulacje egzaminu WORD',
+    'Harmonogram jazd',
 ];
 
 export const CTASection = () => (
     <section className="bg-blue-600 px-10 py-20 lg:px-16">
         <div className="mx-auto max-w-3xl text-center">
-            <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">
-                Gotowy, żeby zdać za pierwszym razem?
+            <h2 className="mb-4 text-2xl font-bold text-white md:text-3xl">
+                Zacznij swoją drogę do prawa jazdy
             </h2>
             <p className="mb-8 text-lg text-white/90">
-                Dołącz do 50 000+ kursantów, którzy zaufali Drively. Zacznij
-                naukę już dziś - to nic nie kosztuje!
+                Teoria, symulacje egzaminu i harmonogram jazd — wszystko w
+                jednym miejscu. Bezpłatnie.
             </p>
 
-            <div className="mb-10 flex flex-wrap justify-center gap-4">
+            <div className="mb-10 flex flex-wrap justify-center gap-3">
                 {benefits.map((benefit) => (
                     <IconText
                         key={benefit}
                         icon={CheckCircle2}
-                        className="rounded-full bg-white/10 px-4 py-2 text-white"
+                        className="rounded-full bg-white/10 px-4 py-2 text-sm text-white"
                         iconClassName="text-white"
                     >
                         {benefit}

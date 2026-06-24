@@ -45,16 +45,20 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
     return (
         <div className="flex flex-col justify-center space-y-8 p-6 sm:p-10">
-            <div className="flex justify-center">
+            <div className="flex items-center justify-between">
                 <LogoLink />
+                <Link
+                    href="/"
+                    className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
+                >
+                    Strona główna
+                </Link>
             </div>
             <div className="mx-auto w-full max-w-md space-y-6">
                 <div className="space-y-1 text-center">
-                    <h1 className="text-2xl font-bold text-gray-950">
-                        Witaj ponownie
-                    </h1>
+                    <h1 className="text-2xl font-bold">Witaj ponownie</h1>
                     <p className="text-muted-foreground">
-                        Zaloguj się, aby kontynuować
+                        Zaloguj się, aby kontynuować naukę
                     </p>
                 </div>
 
