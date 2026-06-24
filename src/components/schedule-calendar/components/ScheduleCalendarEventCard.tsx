@@ -2,10 +2,15 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
-import type { ScheduleCalendarEventCollisionLayout } from '../layout';
+import {
+    getScheduleCalendarEventCollisionDescription,
+    getScheduleCalendarEventCollisionLabel,
+    type ScheduleCalendarEventCollisionLayout,
+} from '../layout';
 import {
     getScheduleCalendarEventAccentClassName,
     getScheduleCalendarEventClassName,
+    getScheduleCalendarEventCollisionIndicatorClassName,
     getScheduleCalendarEventCollisionStyle,
     getScheduleCalendarEventPlacementClassName,
 } from '../styles';
@@ -70,6 +75,12 @@ export const ScheduleCalendarEventCard = <
                   ...collisionStyle,
               }
             : undefined;
+    const collisionLabel = collisionLayout
+        ? getScheduleCalendarEventCollisionLabel(collisionLayout)
+        : undefined;
+    const collisionDescription = collisionLayout
+        ? getScheduleCalendarEventCollisionDescription(collisionLayout)
+        : undefined;
     const isBackground =
         event.visualRole === 'background' ||
         event.visualRole === 'background-overlay';
@@ -92,12 +103,18 @@ export const ScheduleCalendarEventCard = <
                           'absolute min-h-10',
                           getScheduleCalendarEventPlacementClassName(event),
                           collisionLayout?.isColliding && 'shadow-md',
+                          collisionLayout?.isCrowded && 'pt-5 shadow-lg',
                       )
                     : 'block min-h-0 w-full',
             )}
             style={style}
             title={getScheduleCalendarEventCardTitle(event)}
             hideInlineContent={mode === 'absolute' && isBackground}
+            inlineIndicator={collisionLabel}
+            inlineIndicatorClassName={getScheduleCalendarEventCollisionIndicatorClassName(
+                event,
+            )}
+            ariaDescription={collisionDescription}
         >
             {actions}
         </ScheduleCalendarEventDisclosure>

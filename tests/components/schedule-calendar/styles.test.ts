@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getScheduleCalendarEventAccentClassName,
     getScheduleCalendarEventClassName,
+    getScheduleCalendarEventCollisionIndicatorClassName,
     getScheduleCalendarEventCollisionStyle,
     getScheduleCalendarEventKindLabelVisibilityClassName,
     getScheduleCalendarEventPlacementClassName,
@@ -109,5 +110,14 @@ describe('schedule calendar styles', () => {
         );
 
         assert.match(className, /before:bg-blue-600/);
+    });
+
+    it('returns compact collision indicator classes for crowded cards', () => {
+        const className = getScheduleCalendarEventCollisionIndicatorClassName(
+            makeEvent({ tone: 'primary' }),
+        );
+
+        assert.match(className, /bg-black\/25/);
+        assert.match(className, /text-white/);
     });
 });

@@ -17,6 +17,12 @@ export interface ScheduleCalendarEventCollisionLayout<
     columnIndex: number;
     columnCount: number;
     isColliding: boolean;
+    /**
+     * Marks layouts where cards become narrow enough that the UI should use
+     * additional non-color cues instead of relying on side-by-side placement
+     * alone.
+     */
+    isCrowded: boolean;
 }
 
 const getScheduleCalendarEventVisualRole = (
@@ -91,6 +97,7 @@ const layoutScheduleCalendarCollisionGroup = <
         columnIndex: assignment.columnIndex,
         columnCount,
         isColliding: columnCount > 1,
+        isCrowded: columnCount >= 3,
     }));
 };
 
@@ -119,6 +126,7 @@ export const getScheduleCalendarEventCollisionLayouts = <
             columnIndex: 0,
             columnCount: 1,
             isColliding: false,
+            isCrowded: false,
         });
     }
 
@@ -176,6 +184,33 @@ export const getScheduleCalendarEventCollisionLayouts = <
             columnIndex: 0,
             columnCount: 1,
             isColliding: false,
+            isCrowded: false,
         };
     });
+};
+
+export const getScheduleCalendarEventCollisionLabel = ({
+    columnIndex,
+    columnCount,
+    isCrowded,
+}: Pick<
+    ScheduleCalendarEventCollisionLayout,
+    'columnIndex' | 'columnCount' | 'isCrowded'
+>): string | undefined => {
+    if (!isCrowded) return undefined;
+
+    return `${columnIndex + 1}/${columnCount}`;
+};
+
+export const getScheduleCalendarEventCollisionDescription = ({
+    columnIndex,
+    columnCount,
+    isCrowded,
+}: Pick<
+    ScheduleCalendarEventCollisionLayout,
+    'columnIndex' | 'columnCount' | 'isCrowded'
+>): string | undefined => {
+    if (!isCrowded) return undefined;
+
+    return `Nakładający się wpis ${columnIndex + 1} z ${columnCount}.`;
 };

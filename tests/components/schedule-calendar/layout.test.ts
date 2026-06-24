@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getScheduleCalendarEventCollisionLayouts } from '@/components/schedule-calendar/layout';
+import {
+    getScheduleCalendarEventCollisionDescription,
+    getScheduleCalendarEventCollisionLabel,
+    getScheduleCalendarEventCollisionLayouts,
+} from '@/components/schedule-calendar/layout';
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
 
 const makeEvent = (
@@ -56,6 +60,7 @@ describe('schedule calendar collision layout', () => {
                 columnIndex: layout.columnIndex,
                 columnCount: layout.columnCount,
                 isColliding: layout.isColliding,
+                isCrowded: layout.isCrowded,
             })),
             [
                 {
@@ -63,12 +68,14 @@ describe('schedule calendar collision layout', () => {
                     columnIndex: 0,
                     columnCount: 2,
                     isColliding: true,
+                    isCrowded: false,
                 },
                 {
                     uuid: 'second',
                     columnIndex: 1,
                     columnCount: 2,
                     isColliding: true,
+                    isCrowded: false,
                 },
             ],
         );
@@ -97,5 +104,50 @@ describe('schedule calendar collision layout', () => {
 
         assert.equal(getLayoutByUuid(layouts, 'background').columnCount, 1);
         assert.equal(getLayoutByUuid(layouts, 'lesson').columnCount, 1);
+    });
+
+    it('marks three simultaneous events as crowded', () => {
+        const layouts = getScheduleCalendarEventCollisionLayouts([
+            makeEvent('first', '08:00', '10:00'),
+            makeEvent('second', '08:15', '09:45'),
+            makeEvent('third', '08:30', '09:30'),
+        ]);
+
+        assert.equal(getLayoutByUuid(layouts, 'first').columnCount, 3);
+        assert.equal(getLayoutByUuid(layouts, 'second').isCrowded, true);
+        assert.equal(getLayoutByUuid(layouts, 'third').isCrowded, true);
+    });
+
+    it('describes crowded event position for non-visual users', () => {
+        const layout = getLayoutByUuid(
+            getScheduleCalendarEventCollisionLayouts([
+                makeEvent('first', '08:00', '10:00'),
+                makeEvent('second', '08:15', '09:45'),
+                makeEvent('third', '08:30', '09:30'),
+            ]),
+            'second',
+        );
+
+        assert.equal(getScheduleCalendarEventCollisionLabel(layout), '2/3');
+        assert.equal(
+            getScheduleCalendarEventCollisionDescription(layout),
+            'Nakładający się wpis 2 z 3.',
+        );
+    });
+
+    it('does not describe ordinary two-column collisions as crowded', () => {
+        const layout = getLayoutByUuid(
+            getScheduleCalendarEventCollisionLayouts([
+                makeEvent('first', '08:00', '10:00'),
+                makeEvent('second', '08:15', '09:45'),
+            ]),
+            'second',
+        );
+
+        assert.equal(getScheduleCalendarEventCollisionLabel(layout), undefined);
+        assert.equal(
+            getScheduleCalendarEventCollisionDescription(layout),
+            undefined,
+        );
     });
 });

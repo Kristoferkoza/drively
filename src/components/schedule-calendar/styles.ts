@@ -97,6 +97,16 @@ interface ScheduleCalendarEventCollisionStyleInput {
     columnCount: number;
 }
 
+const collisionIndicatorClasses: Record<ScheduleCalendarEventTone, string> = {
+    primary: 'bg-black/25 text-white ring-white/20',
+    secondary: 'bg-black/25 text-white ring-white/20',
+    success: 'bg-black/25 text-white ring-white/20',
+    warning: 'bg-white/85 text-yellow-800 ring-yellow-700/15',
+    destructive: 'bg-white/85 text-red-700 ring-red-700/15',
+    info: 'bg-white/85 text-blue-700 ring-blue-700/15',
+    muted: 'bg-white/85 text-gray-700 ring-gray-700/15',
+};
+
 /**
  * Returns inline horizontal placement for overlapping foreground cards.
  *
@@ -118,6 +128,11 @@ export const getScheduleCalendarEventCollisionStyle = ({
         width: `calc(${columnWidth}% - 0.5rem)`,
     };
 };
+
+/** Returns classes for the small 1/3-style indicator on crowded collisions. */
+export const getScheduleCalendarEventCollisionIndicatorClassName = (
+    event: ScheduleCalendarEvent,
+): string => collisionIndicatorClasses[event.tone];
 
 /** Maps backend legend item types to the small visual dots shown in legends. */
 export const getScheduleCalendarLegendDotClassName = (type: string): string => {

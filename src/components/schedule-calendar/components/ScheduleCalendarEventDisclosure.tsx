@@ -46,6 +46,7 @@ const getInlineKindClassName = (event: ScheduleCalendarEventSummary): string =>
 
 const getEventDisclosureAriaLabel = (
     event: ScheduleCalendarEventSummary,
+    ariaDescription?: string,
 ): string => {
     const kindLabelPrefix = event.kindLabel ? `${event.kindLabel}, ` : '';
 
@@ -54,6 +55,7 @@ const getEventDisclosureAriaLabel = (
         `${event.startTime}-${event.endTime}, `,
         kindLabelPrefix,
         event.title,
+        ariaDescription ? `. ${ariaDescription}` : '',
     ].join('');
 };
 
@@ -84,6 +86,9 @@ interface ScheduleCalendarEventDisclosureProps {
     style?: CSSProperties;
     title?: string;
     hideInlineContent?: boolean;
+    inlineIndicator?: ReactNode;
+    inlineIndicatorClassName?: string;
+    ariaDescription?: string;
 }
 
 /**
@@ -109,6 +114,9 @@ export const ScheduleCalendarEventDisclosure = ({
     style,
     title,
     hideInlineContent = false,
+    inlineIndicator,
+    inlineIndicatorClassName,
+    ariaDescription,
 }: ScheduleCalendarEventDisclosureProps) => {
     const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
         if (handleScheduleCalendarCreateShortcut(event)) return;
@@ -127,7 +135,10 @@ export const ScheduleCalendarEventDisclosure = ({
                     )}
                     style={style}
                     title={title}
-                    aria-label={getEventDisclosureAriaLabel(event)}
+                    aria-label={getEventDisclosureAriaLabel(
+                        event,
+                        ariaDescription,
+                    )}
                     aria-keyshortcuts={scheduleCalendarCreateShortcutAriaKey}
                     onKeyDown={handleKeyDown}
                     data-schedule-calendar-keyboard-item="true"
@@ -137,6 +148,17 @@ export const ScheduleCalendarEventDisclosure = ({
                         event.startTime,
                     )}
                 >
+                    {inlineIndicator ? (
+                        <span
+                            className={cn(
+                                'pointer-events-none absolute top-1 right-1 z-10 inline-flex items-center rounded-sm px-1 py-0.5 text-xxs font-bold leading-none ring-1',
+                                inlineIndicatorClassName,
+                            )}
+                            aria-hidden="true"
+                        >
+                            {inlineIndicator}
+                        </span>
+                    ) : null}
                     <span
                         className={cn(
                             'block min-w-0 space-y-1',
