@@ -42,7 +42,7 @@ export const ScheduleCalendarMobileDayView = <
     renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarMobileDayViewProps<TEvent>) => (
-    <Card className="overflow-hidden rounded-2xl border-gray-200 bg-card shadow-sm md:hidden">
+    <Card className="overflow-hidden rounded-md border-gray-200 bg-card shadow-sm md:hidden">
         <CardContent className="p-0">
             <ScheduleCalendarTimeline
                 columnsClassName="grid grid-cols-[60px_minmax(0,1fr)]"

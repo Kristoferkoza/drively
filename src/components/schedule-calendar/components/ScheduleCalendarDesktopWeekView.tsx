@@ -34,7 +34,7 @@ export const ScheduleCalendarDesktopWeekView = <
     renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarDesktopWeekViewProps<TEvent>) => (
-    <Card className="hidden overflow-hidden rounded-2xl border-gray-200 bg-card shadow-sm md:block">
+    <Card className="hidden overflow-hidden rounded-md border-gray-200 bg-card shadow-sm md:block">
         <CardContent className="p-0">
             <ScheduleCalendarTimeline columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]">
                 {days.map((day) => (

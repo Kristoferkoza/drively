@@ -89,7 +89,7 @@ export const ScheduleCalendarNavigation = ({
     };
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-blue-600/10 bg-card shadow-sm">
+        <div className="overflow-hidden rounded-md border border-blue-600/10 bg-card shadow-sm">
             <div className="h-1 bg-linear-to-r from-blue-600 via-secondary to-green-600" />
             <div className="p-3 sm:p-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -108,7 +108,7 @@ export const ScheduleCalendarNavigation = ({
                             />
                         </Button>
 
-                        <div className="min-w-0 rounded-xl bg-blue-100/45 px-3 py-2 text-center ring-1 ring-blue-600/10">
+                        <div className="min-w-0 rounded-md bg-blue-100/45 px-3 py-2 text-center ring-1 ring-blue-600/10">
                             <p className="text-xxs font-bold uppercase tracking-wide text-blue-600">
                                 Zakres tygodnia
                             </p>
@@ -164,7 +164,7 @@ export const ScheduleCalendarNavigation = ({
                             <PopoverContent
                                 align="end"
                                 sideOffset={8}
-                                className="w-auto overflow-hidden rounded-2xl p-0 shadow-lg"
+                                className="w-auto overflow-hidden rounded-md p-0 shadow-lg"
                             >
                                 <Calendar
                                     mode="single"

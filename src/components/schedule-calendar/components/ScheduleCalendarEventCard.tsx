@@ -64,11 +64,11 @@ export const ScheduleCalendarEventCard = <
             mode={mode}
             details={details}
             className={cn(
-                'overflow-hidden rounded-xl border p-2 shadow-xs backdrop-blur-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md',
+                'overflow-hidden rounded-md border p-2 shadow-xs backdrop-blur-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md',
                 getScheduleCalendarEventClassName(event),
                 !isBackground &&
                     cn(
-                        'relative pl-3 before:absolute before:inset-y-2 before:left-1.5 before:w-1 before:rounded-full',
+                        'relative pl-3 before:absolute before:inset-y-2 before:left-1.5 before:w-1 before:rounded-sm',
                         getScheduleCalendarEventAccentClassName(event),
                     ),
                 mode === 'absolute'

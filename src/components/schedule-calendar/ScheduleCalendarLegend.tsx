@@ -14,13 +14,13 @@ interface ScheduleCalendarLegendProps {
 export const ScheduleCalendarLegend = ({
     legend,
 }: ScheduleCalendarLegendProps) => (
-    <div className="rounded-2xl border border-gray-200 bg-card px-3 py-2 shadow-sm">
+    <div className="rounded-md border border-gray-200 bg-card px-3 py-2 shadow-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm">
             <p className="font-bold text-muted-foreground">Legenda</p>
             {legend.map((item) => (
                 <div key={item.type} className="flex items-center gap-2">
                     <span
-                        className={`size-3.5 rounded-full shadow-xs ${getScheduleCalendarLegendDotClassName(
+                        className={`size-3 rounded-sm shadow-xs ${getScheduleCalendarLegendDotClassName(
                             item.type,
                         )}`}
                         aria-hidden="true"

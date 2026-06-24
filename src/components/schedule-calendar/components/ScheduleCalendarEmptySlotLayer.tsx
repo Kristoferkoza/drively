@@ -129,7 +129,7 @@ export const ScheduleCalendarEmptySlotLayer = <
                 return (
                     <div
                         key={`${slot.date}-${slot.startTime}`}
-                        className="group/empty-slot absolute inset-x-1 rounded-xl transition-colors hover:bg-blue-100/25"
+                        className="group/empty-slot absolute inset-x-1 rounded-md transition-colors hover:bg-blue-100/25"
                         style={{
                             top: `${getScheduleCalendarMinuteTop(
                                 range.startMinutes,
