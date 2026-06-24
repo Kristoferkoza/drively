@@ -6,6 +6,7 @@ import {
     formatScheduleCalendarDayMonthHeader,
     formatScheduleCalendarWeekdayHeader,
 } from '../date';
+import { getScheduleCalendarEventCollisionLayouts } from '../layout';
 import { getScheduleCalendarBodyHeight } from '../time';
 import type {
     ScheduleCalendarEvent,
@@ -61,6 +62,7 @@ export const ScheduleCalendarDayColumn = <
         visibleEventCount: events.length,
         totalEventCount,
     });
+    const eventLayouts = getScheduleCalendarEventCollisionLayouts(events);
 
     return (
         <div
@@ -74,7 +76,7 @@ export const ScheduleCalendarDayColumn = <
         >
             <div
                 className={cn(
-                    'sticky top-0 z-30 h-[65px] border-b border-gray-100 bg-card px-3 py-2',
+                    'sticky top-0 z-30 h-16 border-b border-gray-100 bg-card px-3 py-2',
                     isSelected && 'border-blue-600/20 bg-blue-100',
                 )}
             >
@@ -130,7 +132,7 @@ export const ScheduleCalendarDayColumn = <
                     {scheduleCalendarHours.slice(0, -1).map((hour) => (
                         <div
                             key={hour}
-                            className="h-[72px] border-b border-gray-100/80"
+                            className="h-18 border-b border-gray-100/80"
                         />
                     ))}
                 </div>
@@ -141,13 +143,17 @@ export const ScheduleCalendarDayColumn = <
                     renderEmptySlotAction={renderEmptySlotAction}
                 />
 
-                {events.map((event) => (
+                {eventLayouts.map((eventLayout) => (
                     <ScheduleCalendarEventCard
-                        key={getScheduleCalendarEventKey(event)}
-                        event={event}
+                        key={getScheduleCalendarEventKey(eventLayout.event)}
+                        event={eventLayout.event}
                         mode="absolute"
-                        details={getEventDetails?.(event)}
-                        actions={renderEventActions?.(event, 'absolute')}
+                        collisionLayout={eventLayout}
+                        details={getEventDetails?.(eventLayout.event)}
+                        actions={renderEventActions?.(
+                            eventLayout.event,
+                            'absolute',
+                        )}
                     />
                 ))}
             </div>

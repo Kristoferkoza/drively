@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventMode,
@@ -89,6 +91,33 @@ export const getScheduleCalendarEventKindLabelVisibilityClassName = (
     mode: ScheduleCalendarEventMode,
 ): string =>
     mode === 'absolute' ? 'md:hidden 2xl:inline-flex' : 'inline-flex';
+
+interface ScheduleCalendarEventCollisionStyleInput {
+    columnIndex: number;
+    columnCount: number;
+}
+
+/**
+ * Returns inline horizontal placement for overlapping foreground cards.
+ *
+ * The base non-colliding case remains controlled by Tailwind placement classes.
+ * Once cards overlap, inline style wins over the default left/right utilities
+ * and splits the foreground gutter into equal columns with a small visual gap.
+ */
+export const getScheduleCalendarEventCollisionStyle = ({
+    columnIndex,
+    columnCount,
+}: ScheduleCalendarEventCollisionStyleInput): CSSProperties | undefined => {
+    if (columnCount <= 1) return undefined;
+
+    const columnWidth = 100 / columnCount;
+
+    return {
+        left: `calc(${columnIndex * columnWidth}% + 0.375rem)`,
+        right: 'auto',
+        width: `calc(${columnWidth}% - 0.5rem)`,
+    };
+};
 
 /** Maps backend legend item types to the small visual dots shown in legends. */
 export const getScheduleCalendarLegendDotClassName = (type: string): string => {

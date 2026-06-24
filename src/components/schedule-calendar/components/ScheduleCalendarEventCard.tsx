@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
+import type { ScheduleCalendarEventCollisionLayout } from '../layout';
 import {
     getScheduleCalendarEventAccentClassName,
     getScheduleCalendarEventClassName,
+    getScheduleCalendarEventCollisionStyle,
     getScheduleCalendarEventPlacementClassName,
 } from '../styles';
 import {
@@ -37,6 +39,7 @@ interface ScheduleCalendarEventCardProps<
     mode: ScheduleCalendarEventMode;
     details?: readonly ScheduleCalendarEventDetail[];
     actions?: ReactNode;
+    collisionLayout?: ScheduleCalendarEventCollisionLayout<TEvent>;
 }
 
 /**
@@ -54,12 +57,17 @@ export const ScheduleCalendarEventCard = <
     mode,
     details = getDefaultScheduleCalendarEventDetails(event),
     actions,
+    collisionLayout,
 }: ScheduleCalendarEventCardProps<TEvent>) => {
+    const collisionStyle = collisionLayout
+        ? getScheduleCalendarEventCollisionStyle(collisionLayout)
+        : undefined;
     const style =
         mode === 'absolute'
             ? {
                   top: `${getScheduleCalendarEventTop(event)}%`,
                   height: `${getScheduleCalendarEventHeight(event)}%`,
+                  ...collisionStyle,
               }
             : undefined;
     const isBackground =
@@ -83,6 +91,7 @@ export const ScheduleCalendarEventCard = <
                     ? cn(
                           'absolute min-h-10',
                           getScheduleCalendarEventPlacementClassName(event),
+                          collisionLayout?.isColliding && 'shadow-md',
                       )
                     : 'block min-h-0 w-full',
             )}

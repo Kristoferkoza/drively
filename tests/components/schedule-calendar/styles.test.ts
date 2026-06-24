@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getScheduleCalendarEventAccentClassName,
     getScheduleCalendarEventClassName,
+    getScheduleCalendarEventCollisionStyle,
     getScheduleCalendarEventKindLabelVisibilityClassName,
     getScheduleCalendarEventPlacementClassName,
 } from '@/components/schedule-calendar/styles';
@@ -70,6 +71,35 @@ describe('schedule calendar styles', () => {
         assert.equal(
             getScheduleCalendarEventKindLabelVisibilityClassName('list'),
             'inline-flex',
+        );
+    });
+
+    it('returns inline placement for colliding event columns', () => {
+        const firstColumnStyle = getScheduleCalendarEventCollisionStyle({
+            columnIndex: 0,
+            columnCount: 2,
+        });
+        const secondColumnStyle = getScheduleCalendarEventCollisionStyle({
+            columnIndex: 1,
+            columnCount: 2,
+        });
+
+        assert.deepEqual(firstColumnStyle, {
+            left: 'calc(0% + 0.375rem)',
+            right: 'auto',
+            width: 'calc(50% - 0.5rem)',
+        });
+        assert.deepEqual(secondColumnStyle, {
+            left: 'calc(50% + 0.375rem)',
+            right: 'auto',
+            width: 'calc(50% - 0.5rem)',
+        });
+        assert.equal(
+            getScheduleCalendarEventCollisionStyle({
+                columnIndex: 0,
+                columnCount: 1,
+            }),
+            undefined,
         );
     });
 
