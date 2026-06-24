@@ -214,6 +214,15 @@ def complete_school_driving_lesson(
         )
     except DjangoValidationError as exc:
         raise ValidationError(exc.messages) from exc
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.SYSTEM,
+        "Jazda zakończona",
+        (
+            f"Twoja jazda w {lesson.school.name} "
+            f"z dnia {build_lesson_time_label(lesson)} została oznaczona jako zakończona."
+        ),
+    )
     return lesson
 
 
