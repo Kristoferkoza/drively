@@ -6,7 +6,8 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost
-from apps.payments.entitlements import user_has_driver_zone_material_access
+from apps.payments.entitlements import get_driver_zone_material_entitlement_code
+from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT
 
 from .common import get_material_duration_range_label
 
@@ -28,15 +29,13 @@ class DriverZonePaidContentMixin:
         if not self.get_requiresPayment(post):
             return True
 
-        request = self.context.get("request")
-        if not request or not request.user.is_authenticated:
-            return False
-
-        return user_has_driver_zone_material_access(
-            request.user,
-            str(post.uuid),
-            premium_included=post.is_premium_included,
-        )
+        entitlement_codes: set[str] = self.context.get("user_entitlement_codes", set())
+        material_code = get_driver_zone_material_entitlement_code(str(post.uuid))
+        if material_code in entitlement_codes:
+            return True
+        if post.is_premium_included and PREMIUM_ACCESS_ENTITLEMENT in entitlement_codes:
+            return True
+        return False
 
     def get_paymentSourceType(self, post):
         if not self.get_requiresPayment(post):

@@ -10,6 +10,7 @@ from apps.driver_zone.selectors.posts import (
     get_reported_driver_zone_post_ids,
     get_saved_driver_zone_post_ids,
 )
+from apps.payments.entitlements import get_active_entitlement_codes
 from apps.driver_zone.serializers import (
     DriverZoneModerationQueueResponseSerializer,
     DriverZoneModerationSubmissionQueueResponseSerializer,
@@ -45,60 +46,43 @@ def get_driver_zone_post_cta_url(post, target: str = "") -> str:
     return post.source_url or post.external_url
 
 
+def _build_post_serializer_context(request, posts):
+    items = list(posts) if not isinstance(posts, list) else posts
+    return {
+        "request": request,
+        "user_entitlement_codes": get_active_entitlement_codes(request.user),
+        "saved_post_ids": get_saved_driver_zone_post_ids(user=request.user, posts=items),
+        "completed_post_ids": get_completed_driver_zone_material_ids(
+            user=request.user,
+            posts=items,
+        ),
+        "material_rating_values": get_driver_zone_material_rating_values(
+            user=request.user,
+            posts=items,
+        ),
+        "reported_post_ids": get_reported_driver_zone_post_ids(
+            user=request.user,
+            posts=items,
+        ),
+    }
+
+
 def serialize_driver_zone_posts(*, request, posts, total_count):
     items = list(posts)
-    saved_post_ids = get_saved_driver_zone_post_ids(user=request.user, posts=items)
-    completed_post_ids = get_completed_driver_zone_material_ids(
-        user=request.user,
-        posts=items,
-    )
-    material_rating_values = get_driver_zone_material_rating_values(
-        user=request.user,
-        posts=items,
-    )
-    reported_post_ids = get_reported_driver_zone_post_ids(
-        user=request.user,
-        posts=items,
-    )
     serializer = DriverZonePostListResponseSerializer(
         {
             "items": items,
             "totalCount": total_count,
         },
-        context={
-            "request": request,
-            "saved_post_ids": saved_post_ids,
-            "completed_post_ids": completed_post_ids,
-            "material_rating_values": material_rating_values,
-            "reported_post_ids": reported_post_ids,
-        },
+        context=_build_post_serializer_context(request, items),
     )
     return Response(serializer.data)
 
 
 def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200_OK):
-    saved_post_ids = get_saved_driver_zone_post_ids(user=request.user, posts=[post])
-    completed_post_ids = get_completed_driver_zone_material_ids(
-        user=request.user,
-        posts=[post],
-    )
-    material_rating_values = get_driver_zone_material_rating_values(
-        user=request.user,
-        posts=[post],
-    )
-    reported_post_ids = get_reported_driver_zone_post_ids(
-        user=request.user,
-        posts=[post],
-    )
     serializer = DriverZonePostSerializer(
         post,
-        context={
-            "request": request,
-            "saved_post_ids": saved_post_ids,
-            "completed_post_ids": completed_post_ids,
-            "material_rating_values": material_rating_values,
-            "reported_post_ids": reported_post_ids,
-        },
+        context=_build_post_serializer_context(request, [post]),
     )
     return Response(serializer.data, status=response_status)
 

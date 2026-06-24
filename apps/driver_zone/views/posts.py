@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 from django.shortcuts import redirect
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
@@ -118,6 +120,10 @@ class DriverZonePostCtaRedirectView(APIView):
             request.query_params.get("target", ""),
         )
         if not target_url:
+            raise NotFound()
+
+        parsed = urlparse(target_url)
+        if parsed.scheme not in ("http", "https"):
             raise NotFound()
 
         increment_driver_zone_post_cta_click(post)
