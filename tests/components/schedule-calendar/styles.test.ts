@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getScheduleCalendarEventAccentClassName,
     getScheduleCalendarEventClassName,
+    getScheduleCalendarEventPlacementClassName,
 } from '@/components/schedule-calendar/styles';
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
 
@@ -30,6 +31,25 @@ describe('schedule calendar styles', () => {
 
         assert.match(className, /bg-secondary\/10/);
         assert.doesNotMatch(className, /bg-purple-700/);
+    });
+
+    it('keeps availability backgrounds wider than concrete events', () => {
+        const backgroundClassName = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: 'background' }),
+        );
+        const overlayClassName = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: 'background-overlay' }),
+        );
+        const foregroundClassName = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: 'event' }),
+        );
+
+        assert.match(backgroundClassName, /left-0/);
+        assert.match(backgroundClassName, /right-0/);
+        assert.match(overlayClassName, /left-1/);
+        assert.match(overlayClassName, /right-1/);
+        assert.match(foregroundClassName, /left-2/);
+        assert.match(foregroundClassName, /right-2/);
     });
 
     it('maps foreground tones to leading accent strips', () => {

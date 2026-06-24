@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import {
     getScheduleCalendarEventAccentClassName,
     getScheduleCalendarEventClassName,
+    getScheduleCalendarEventPlacementClassName,
 } from '../styles';
 import {
     getScheduleCalendarEventHeight,
@@ -56,7 +57,6 @@ export const ScheduleCalendarEventCard = <
     const isBackground =
         event.visualRole === 'background' ||
         event.visualRole === 'background-overlay';
-    const isBackgroundOverlay = event.visualRole === 'background-overlay';
 
     return (
         <ScheduleCalendarEventDisclosure
@@ -74,11 +74,7 @@ export const ScheduleCalendarEventCard = <
                 mode === 'absolute'
                     ? cn(
                           'absolute min-h-10',
-                          isBackgroundOverlay
-                              ? 'right-3 left-3 z-[15] border-dashed shadow-none hover:shadow-sm'
-                              : 'right-1 left-1',
-                          isBackground && !isBackgroundOverlay ? 'z-10' : '',
-                          !isBackground ? 'z-20' : '',
+                          getScheduleCalendarEventPlacementClassName(event),
                       )
                     : 'block min-h-0 w-full',
             )}

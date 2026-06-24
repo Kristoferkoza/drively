@@ -50,6 +50,26 @@ export const getScheduleCalendarEventAccentClassName = (
     event: ScheduleCalendarEvent,
 ): string => eventAccentClasses[event.tone];
 
+/**
+ * Returns absolute-positioning classes for timeline layers.
+ *
+ * Availability backgrounds are intentionally wider than concrete events. This
+ * leaves a thin visible gutter when a day is fully filled with bookable slots or
+ * lessons, so users can still read the underlying schedule context.
+ */
+export const getScheduleCalendarEventPlacementClassName = (
+    event: ScheduleCalendarEvent,
+): string => {
+    switch (event.visualRole) {
+        case 'background':
+            return 'right-0 left-0 z-10 rounded-sm border-x-0 shadow-none hover:shadow-sm';
+        case 'background-overlay':
+            return 'right-1 left-1 z-[15] border-dashed shadow-none hover:shadow-sm';
+        default:
+            return 'right-2 left-2 z-20';
+    }
+};
+
 /** Maps backend legend item types to the small visual dots shown in legends. */
 export const getScheduleCalendarLegendDotClassName = (type: string): string => {
     switch (type) {
