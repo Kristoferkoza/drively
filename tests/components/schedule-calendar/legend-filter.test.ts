@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarHiddenLegendTypes,
+    getScheduleCalendarLegendVisibilityState,
 } from '@/components/schedule-calendar/utils';
 import type {
     ScheduleCalendarEvent,
@@ -43,6 +44,32 @@ describe('schedule calendar legend filters', () => {
         );
 
         assert.deepEqual(hiddenTypes, ['lesson', 'bookable_slot']);
+    });
+
+    it('returns reusable visibility counts for legend feedback', () => {
+        const visibilityState = getScheduleCalendarLegendVisibilityState(
+            legend,
+            ['bookable_slot', 'unknown'],
+        );
+
+        assert.deepEqual(visibilityState, {
+            totalCount: 3,
+            visibleCount: 2,
+            hiddenCount: 1,
+            hasHiddenTypes: true,
+            areAllTypesHidden: false,
+        });
+    });
+
+    it('detects when every legend item is hidden', () => {
+        const visibilityState = getScheduleCalendarLegendVisibilityState(
+            legend,
+            ['lesson', 'bookable_slot', 'unavailable'],
+        );
+
+        assert.equal(visibilityState.visibleCount, 0);
+        assert.equal(visibilityState.hiddenCount, 3);
+        assert.equal(visibilityState.areAllTypesHidden, true);
     });
 
     it('keeps all events visible when no legend filter is active', () => {

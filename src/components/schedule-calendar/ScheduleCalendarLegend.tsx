@@ -1,6 +1,8 @@
+import { ScheduleCalendarLegendShowAllButton } from './components/ScheduleCalendarLegendShowAllButton';
 import { ScheduleCalendarLegendToggleButton } from './components/ScheduleCalendarLegendToggleButton';
 import { SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME } from './constants';
 import type { ScheduleCalendarLegendItem } from './types';
+import { getScheduleCalendarLegendVisibilityState } from './utils';
 
 interface ScheduleCalendarLegendProps {
     legend: readonly ScheduleCalendarLegendItem[];
@@ -21,8 +23,10 @@ export const ScheduleCalendarLegend = ({
     filterParamName = SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
 }: ScheduleCalendarLegendProps) => {
     const hiddenTypeSet = new Set(hiddenTypes);
-    const visibleCount = legend.filter((item) => !hiddenTypeSet.has(item.type))
-        .length;
+    const visibilityState = getScheduleCalendarLegendVisibilityState(
+        legend,
+        hiddenTypes,
+    );
 
     return (
         <div className="rounded-md border border-gray-200 bg-card px-3 py-2 shadow-sm">
@@ -35,9 +39,17 @@ export const ScheduleCalendarLegend = ({
                         Kliknij element, aby ukryć lub pokazać go w kalendarzu.
                     </p>
                 </div>
-                <p className="text-xs font-bold text-muted-foreground">
-                    {visibleCount}/{legend.length} widoczne
-                </p>
+                <div className="flex items-center gap-2">
+                    <p className="text-xs font-bold text-muted-foreground">
+                        {visibilityState.visibleCount}/{visibilityState.totalCount}{' '}
+                        widoczne
+                    </p>
+                    {visibilityState.hasHiddenTypes ? (
+                        <ScheduleCalendarLegendShowAllButton
+                            filterParamName={filterParamName}
+                        />
+                    ) : null}
+                </div>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                 {legend.map((item) => (

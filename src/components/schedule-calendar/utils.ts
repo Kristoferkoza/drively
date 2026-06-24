@@ -73,6 +73,35 @@ export const getScheduleCalendarHiddenLegendTypes = (
         .filter((type) => hiddenParamValues.has(type));
 };
 
+export interface ScheduleCalendarLegendVisibilityState {
+    totalCount: number;
+    visibleCount: number;
+    hiddenCount: number;
+    hasHiddenTypes: boolean;
+    areAllTypesHidden: boolean;
+}
+
+/** Returns normalized counts for reusable legend filter feedback. */
+export const getScheduleCalendarLegendVisibilityState = (
+    legend: readonly ScheduleCalendarLegendItem[],
+    hiddenLegendTypes: readonly string[] | undefined,
+): ScheduleCalendarLegendVisibilityState => {
+    const hiddenLegendTypeSet = new Set(hiddenLegendTypes);
+    const hiddenCount = legend.filter((item) =>
+        hiddenLegendTypeSet.has(item.type),
+    ).length;
+    const totalCount = legend.length;
+    const visibleCount = totalCount - hiddenCount;
+
+    return {
+        totalCount,
+        visibleCount,
+        hiddenCount,
+        hasHiddenTypes: hiddenCount > 0,
+        areAllTypesHidden: totalCount > 0 && visibleCount === 0,
+    };
+};
+
 /** Filters timeline events by currently hidden legend items. */
 export const filterScheduleCalendarEventsByHiddenLegendTypes = <
     TEvent extends ScheduleCalendarEvent,

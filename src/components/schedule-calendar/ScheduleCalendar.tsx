@@ -1,5 +1,6 @@
 import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
+import { ScheduleCalendarFilteredEmptyState } from './components/ScheduleCalendarFilteredEmptyState';
 import { ScheduleCalendarMobileDayView } from './components/ScheduleCalendarMobileDayView';
 import { ScheduleCalendarNavigation } from './components/ScheduleCalendarNavigation';
 import { SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME } from './constants';
@@ -15,6 +16,7 @@ import type {
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarEventsForDate,
+    getScheduleCalendarLegendVisibilityState,
     groupScheduleCalendarEventsByDate,
 } from './utils';
 
@@ -77,6 +79,14 @@ export const ScheduleCalendar = <
         occupancyGroupedEvents,
         selectedDay,
     );
+    const legendVisibilityState = getScheduleCalendarLegendVisibilityState(
+        legend ?? [],
+        hiddenLegendTypes,
+    );
+    const shouldShowFilteredEmptyState =
+        legendVisibilityState.hasHiddenTypes &&
+        events.length > 0 &&
+        visibleEvents.length === 0;
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
 
     return (
@@ -88,6 +98,13 @@ export const ScheduleCalendar = <
                 dateParamName={dateParamName}
                 desktopStepDays={navigationStepDays}
             />
+            {shouldShowFilteredEmptyState ? (
+                <ScheduleCalendarFilteredEmptyState
+                    filterParamName={legendFilterParamName}
+                    hiddenCount={legendVisibilityState.hiddenCount}
+                    totalCount={legendVisibilityState.totalCount}
+                />
+            ) : null}
             <ScheduleCalendarMobileDayView
                 selectedDay={selectedDay}
                 selectedDate={selectedDate}
