@@ -1,3 +1,7 @@
+/** Search param storing hidden legend item types for reusable calendars. */
+export const SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME =
+    'ukryteTypyKalendarza';
+
 /** First hour available in the day and week schedule grid. */
 export const SCHEDULE_CALENDAR_DAY_START_HOUR = 0;
 

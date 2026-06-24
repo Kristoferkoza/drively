@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation';
 
 import {
+    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     ScheduleCalendar,
     formatScheduleCalendarDateParam,
+    getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
@@ -16,6 +18,7 @@ import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 
 interface SchoolCalendarSearchParams {
     dzien?: string | string[];
+    ukryteTypyKalendarza?: string | string[];
 }
 
 interface SchoolCalendarPageProps {
@@ -33,6 +36,17 @@ const schoolEventTypes = new Set<SchoolCalendarEvent['type']>([
 ]);
 
 const schoolLegendTypes = new Set(['school_availability', 'unavailable']);
+
+const getSchoolCalendarLegendEventTypes = (
+    type: string,
+): readonly string[] => {
+    switch (type) {
+        case 'unavailable':
+            return ['school_unavailable'];
+        default:
+            return [type];
+    }
+};
 
 export default async function SchoolCalendarPage({
     params,
@@ -64,8 +78,15 @@ export default async function SchoolCalendarPage({
     const schoolEvents = withSchoolScheduleCalendarVisualRoles(
         calendar.events.filter((event) => schoolEventTypes.has(event.type)),
     );
-    const schoolLegend = calendar.legend.filter((item) =>
-        schoolLegendTypes.has(item.type),
+    const schoolLegend = calendar.legend
+        .filter((item) => schoolLegendTypes.has(item.type))
+        .map((item) => ({
+            ...item,
+            eventTypes: getSchoolCalendarLegendEventTypes(item.type),
+        }));
+    const hiddenLegendTypes = getScheduleCalendarHiddenLegendTypes(
+        resolvedSearchParams.ukryteTypyKalendarza,
+        schoolLegend,
     );
 
     return (
@@ -103,6 +124,10 @@ export default async function SchoolCalendarPage({
                     selectedDate={selectedDate}
                     events={schoolEvents}
                     legend={schoolLegend}
+                    hiddenLegendTypes={hiddenLegendTypes}
+                    legendFilterParamName={
+                        SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
+                    }
                     emptyTitle="Brak godzin pracy tego dnia"
                     emptyDescription="W wybranym dniu nie ma godzin pracy szkoły ani ogólnoszkolnych niedostępności."
                 />

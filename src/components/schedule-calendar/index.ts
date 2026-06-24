@@ -1,6 +1,7 @@
 export { ScheduleCalendar } from './ScheduleCalendar';
 export { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 export { ScheduleCalendarEmptySlotTrigger } from './components/ScheduleCalendarEmptySlotLayer';
+export { SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME } from './constants';
 export {
     addScheduleCalendarDays,
     formatScheduleCalendarDateParam,
@@ -21,6 +22,7 @@ export {
     getScheduleCalendarHourTop,
     parseScheduleTimeToMinutes,
 } from './time';
+export { getScheduleCalendarHiddenLegendTypes } from './utils';
 export type {
     ScheduleCalendarEmptySlot,
     ScheduleCalendarEvent,

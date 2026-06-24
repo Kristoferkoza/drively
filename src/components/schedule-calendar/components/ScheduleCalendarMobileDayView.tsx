@@ -17,6 +17,7 @@ interface ScheduleCalendarMobileDayViewProps<
     selectedDay: Date;
     selectedDate: string;
     events: readonly TEvent[];
+    occupancyEvents: readonly TEvent[];
     emptyTitle?: string;
     emptyDescription?: string;
 }
@@ -36,6 +37,7 @@ export const ScheduleCalendarMobileDayView = <
     selectedDay,
     selectedDate,
     events,
+    occupancyEvents,
     emptyTitle = 'Brak zdarzeń tego dnia',
     emptyDescription = 'Nie ma jeszcze wpisów w wybranym dniu.',
     renderEventActions,
@@ -52,6 +54,7 @@ export const ScheduleCalendarMobileDayView = <
                 <ScheduleCalendarDayColumn
                     day={selectedDay}
                     events={events}
+                    occupancyEvents={occupancyEvents}
                     selectedDate={selectedDate}
                     renderEventActions={renderEventActions}
                     renderEmptySlotAction={renderEmptySlotAction}

@@ -14,6 +14,7 @@ interface ScheduleCalendarDesktopWeekViewProps<
 > extends ScheduleCalendarRenderOptions<TEvent> {
     days: readonly Date[];
     groupedEvents: Map<string, TEvent[]>;
+    occupancyGroupedEvents: Map<string, TEvent[]>;
     selectedDate: string;
 }
 
@@ -29,6 +30,7 @@ export const ScheduleCalendarDesktopWeekView = <
 >({
     days,
     groupedEvents,
+    occupancyGroupedEvents,
     selectedDate,
     renderEventActions,
     renderEmptySlotAction,
@@ -43,6 +45,10 @@ export const ScheduleCalendarDesktopWeekView = <
                         day={day}
                         events={getScheduleCalendarEventsForDate(
                             groupedEvents,
+                            day,
+                        )}
+                        occupancyEvents={getScheduleCalendarEventsForDate(
+                            occupancyGroupedEvents,
                             day,
                         )}
                         selectedDate={selectedDate}

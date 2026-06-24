@@ -3,6 +3,7 @@ import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventSummary,
+    ScheduleCalendarLegendItem,
 } from './types';
 
 /** Builds a stable key for event cards rendered in list and timeline modes. */
@@ -34,6 +35,69 @@ export const getScheduleCalendarEventsForDate = <
     groupedEvents: Map<string, TEvent[]>,
     date: Date,
 ): TEvent[] => groupedEvents.get(formatScheduleCalendarDateParam(date)) ?? [];
+
+/** Returns event types controlled by one legend item. */
+export const getScheduleCalendarLegendItemEventTypes = (
+    item: ScheduleCalendarLegendItem,
+): readonly string[] => item.eventTypes ?? [item.type];
+
+const getScheduleCalendarFilterParamValues = (
+    value: string | readonly string[] | undefined,
+): string[] => {
+    const rawValues = Array.isArray(value) ? value : value ? [value] : [];
+
+    return rawValues
+        .flatMap((rawValue) => rawValue.split(','))
+        .map((rawValue) => rawValue.trim())
+        .filter(Boolean);
+};
+
+/**
+ * Normalizes hidden legend filter values from a route search param.
+ *
+ * The shared calendar stores hidden legend item identifiers in the URL instead
+ * of visible identifiers. That keeps the default route clean: no filter param
+ * means every legend item is visible, while hiding all items is represented by
+ * listing all legend item types.
+ */
+export const getScheduleCalendarHiddenLegendTypes = (
+    value: string | readonly string[] | undefined,
+    legend: readonly ScheduleCalendarLegendItem[],
+): string[] => {
+    const hiddenParamValues = new Set(
+        getScheduleCalendarFilterParamValues(value),
+    );
+
+    return legend
+        .map((item) => item.type)
+        .filter((type) => hiddenParamValues.has(type));
+};
+
+/** Filters timeline events by currently hidden legend items. */
+export const filterScheduleCalendarEventsByHiddenLegendTypes = <
+    TEvent extends ScheduleCalendarEvent,
+>(
+    events: readonly TEvent[],
+    legend: readonly ScheduleCalendarLegendItem[] | undefined,
+    hiddenLegendTypes: readonly string[] | undefined,
+): TEvent[] => {
+    if (!legend?.length || !hiddenLegendTypes?.length) {
+        return [...events];
+    }
+
+    const hiddenLegendTypeSet = new Set(hiddenLegendTypes);
+    const hiddenEventTypes = new Set(
+        legend
+            .filter((item) => hiddenLegendTypeSet.has(item.type))
+            .flatMap((item) => getScheduleCalendarLegendItemEventTypes(item)),
+    );
+
+    if (hiddenEventTypes.size === 0) {
+        return [...events];
+    }
+
+    return events.filter((event) => !hiddenEventTypes.has(event.type));
+};
 
 /**
  * Returns default detail rows for event cards.

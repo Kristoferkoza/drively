@@ -1,35 +1,55 @@
-import { getScheduleCalendarLegendDotClassName } from './styles';
+import { ScheduleCalendarLegendToggleButton } from './components/ScheduleCalendarLegendToggleButton';
+import { SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME } from './constants';
 import type { ScheduleCalendarLegendItem } from './types';
 
 interface ScheduleCalendarLegendProps {
     legend: readonly ScheduleCalendarLegendItem[];
+    hiddenTypes?: readonly string[];
+    filterParamName?: string;
 }
 
 /**
- * Renders a compact color legend for calendar event types.
+ * Renders filterable legend controls for calendar event types.
  *
- * The labels come from the feature read model so users see business-friendly
- * language instead of technical event identifiers.
+ * Legend item identifiers are kept generic so every calendar integration can map
+ * its own event types while users get one predictable interaction: selected
+ * items are visible, unselected items are hidden from the timeline.
  */
 export const ScheduleCalendarLegend = ({
     legend,
-}: ScheduleCalendarLegendProps) => (
-    <div className="rounded-md border border-gray-200 bg-card px-3 py-2 shadow-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm">
-            <p className="font-bold text-muted-foreground">Legenda</p>
-            {legend.map((item) => (
-                <div key={item.type} className="flex items-center gap-2">
-                    <span
-                        className={`size-3 rounded-sm shadow-xs ${getScheduleCalendarLegendDotClassName(
-                            item.type,
-                        )}`}
-                        aria-hidden="true"
-                    />
-                    <span className="text-muted-foreground">
-                        {item.label}
-                    </span>
+    hiddenTypes = [],
+    filterParamName = SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
+}: ScheduleCalendarLegendProps) => {
+    const hiddenTypeSet = new Set(hiddenTypes);
+    const visibleCount = legend.filter((item) => !hiddenTypeSet.has(item.type))
+        .length;
+
+    return (
+        <div className="rounded-md border border-gray-200 bg-card px-3 py-2 shadow-sm">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-0.5">
+                    <p className="text-sm font-bold text-foreground">
+                        Legenda
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                        Kliknij element, aby ukryć lub pokazać go w kalendarzu.
+                    </p>
                 </div>
-            ))}
+                <p className="text-xs font-bold text-muted-foreground">
+                    {visibleCount}/{legend.length} widoczne
+                </p>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                {legend.map((item) => (
+                    <ScheduleCalendarLegendToggleButton
+                        key={item.type}
+                        type={item.type}
+                        label={item.label}
+                        isHidden={hiddenTypeSet.has(item.type)}
+                        filterParamName={filterParamName}
+                    />
+                ))}
+            </div>
         </div>
-    </div>
-);
+    );
+};

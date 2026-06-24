@@ -2,6 +2,7 @@ import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
 import { ScheduleCalendarMobileDayView } from './components/ScheduleCalendarMobileDayView';
 import { ScheduleCalendarNavigation } from './components/ScheduleCalendarNavigation';
+import { SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME } from './constants';
 import {
     formatScheduleCalendarDayLabel,
     formatScheduleCalendarWeekRange,
@@ -12,6 +13,7 @@ import type {
     ScheduleCalendarRenderOptions,
 } from './types';
 import {
+    filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarEventsForDate,
     groupScheduleCalendarEventsByDate,
 } from './utils';
@@ -24,6 +26,8 @@ interface ScheduleCalendarProps<
     selectedDate: string;
     events: readonly TEvent[];
     legend?: readonly ScheduleCalendarLegendItem[];
+    hiddenLegendTypes?: readonly string[];
+    legendFilterParamName?: string;
     emptyTitle?: string;
     emptyDescription?: string;
     dateParamName?: string;
@@ -48,6 +52,8 @@ export const ScheduleCalendar = <
     selectedDate,
     events,
     legend,
+    hiddenLegendTypes,
+    legendFilterParamName = SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     emptyTitle,
     emptyDescription,
     dateParamName,
@@ -56,9 +62,19 @@ export const ScheduleCalendar = <
     renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarProps<TEvent>) => {
-    const groupedEvents = groupScheduleCalendarEventsByDate(events);
+    const visibleEvents = filterScheduleCalendarEventsByHiddenLegendTypes(
+        events,
+        legend,
+        hiddenLegendTypes,
+    );
+    const groupedEvents = groupScheduleCalendarEventsByDate(visibleEvents);
+    const occupancyGroupedEvents = groupScheduleCalendarEventsByDate(events);
     const selectedDayEvents = getScheduleCalendarEventsForDate(
         groupedEvents,
+        selectedDay,
+    );
+    const selectedDayOccupancyEvents = getScheduleCalendarEventsForDate(
+        occupancyGroupedEvents,
         selectedDay,
     );
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
@@ -76,6 +92,7 @@ export const ScheduleCalendar = <
                 selectedDay={selectedDay}
                 selectedDate={selectedDate}
                 events={selectedDayEvents}
+                occupancyEvents={selectedDayOccupancyEvents}
                 emptyTitle={emptyTitle}
                 emptyDescription={emptyDescription}
                 renderEventActions={renderEventActions}
@@ -85,12 +102,19 @@ export const ScheduleCalendar = <
             <ScheduleCalendarDesktopWeekView
                 days={weekDays}
                 groupedEvents={groupedEvents}
+                occupancyGroupedEvents={occupancyGroupedEvents}
                 selectedDate={selectedDate}
                 renderEventActions={renderEventActions}
                 renderEmptySlotAction={renderEmptySlotAction}
                 getEventDetails={getEventDetails}
             />
-            {legend?.length ? <ScheduleCalendarLegend legend={legend} /> : null}
+            {legend?.length ? (
+                <ScheduleCalendarLegend
+                    legend={legend}
+                    hiddenTypes={hiddenLegendTypes}
+                    filterParamName={legendFilterParamName}
+                />
+            ) : null}
         </div>
     );
 };

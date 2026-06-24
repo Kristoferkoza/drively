@@ -134,10 +134,18 @@ export interface ScheduleCalendarEventDetail {
     className?: string;
 }
 
-/** Legend item contract rendered below visual schedule grids. */
+/**
+ * Legend item contract rendered below visual schedule grids.
+ *
+ * `type` identifies the legend row and is used in filter URLs. `eventTypes` lets
+ * one business-friendly legend item control one or many technical event types,
+ * for example a shared "Niedostępność" item hiding both school and instructor
+ * unavailable events in different calendar integrations.
+ */
 export interface ScheduleCalendarLegendItem {
     type: string;
     label: string;
+    eventTypes?: readonly string[];
 }
 
 /**

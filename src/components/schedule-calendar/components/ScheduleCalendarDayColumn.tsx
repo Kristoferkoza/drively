@@ -20,6 +20,7 @@ interface ScheduleCalendarDayColumnProps<
 > extends ScheduleCalendarRenderOptions<TEvent> {
     day: Date;
     events: readonly TEvent[];
+    occupancyEvents?: readonly TEvent[];
     selectedDate: string;
 }
 
@@ -36,6 +37,7 @@ export const ScheduleCalendarDayColumn = <
 >({
     day,
     events,
+    occupancyEvents = events,
     selectedDate,
     renderEventActions,
     renderEmptySlotAction,
@@ -107,7 +109,7 @@ export const ScheduleCalendarDayColumn = <
 
                 <ScheduleCalendarEmptySlotLayer
                     day={day}
-                    events={events}
+                    events={occupancyEvents}
                     renderEmptySlotAction={renderEmptySlotAction}
                 />
 

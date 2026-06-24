@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation';
 
 import {
+    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     ScheduleCalendar,
     formatScheduleCalendarDateParam,
+    getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
@@ -21,6 +23,7 @@ import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual
 interface LessonCalendarSearchParams {
     dzien?: string | string[];
     instruktor?: string | string[];
+    ukryteTypyKalendarza?: string | string[];
 }
 
 interface LessonCalendarPageProps {
@@ -45,6 +48,17 @@ const lessonCalendarLegendTypes = new Set([
     'instructor_availability',
     'unavailable',
 ]);
+
+const getInstructorCalendarLegendEventTypes = (
+    type: string,
+): readonly string[] => {
+    switch (type) {
+        case 'unavailable':
+            return ['instructor_unavailable'];
+        default:
+            return [type];
+    }
+};
 
 const getDefaultInstructorUuid = (
     calendarInstructors: readonly { uuid: string; isCurrentUser: boolean }[],
@@ -112,8 +126,15 @@ export default async function LessonCalendarPage({
     const events = withSchoolScheduleCalendarVisualRoles(
         getInstructorCalendarEvents(calendar.events, selectedInstructorUuid),
     );
-    const legend = calendar.legend.filter((item) =>
-        lessonCalendarLegendTypes.has(item.type),
+    const legend = calendar.legend
+        .filter((item) => lessonCalendarLegendTypes.has(item.type))
+        .map((item) => ({
+            ...item,
+            eventTypes: getInstructorCalendarLegendEventTypes(item.type),
+        }));
+    const hiddenLegendTypes = getScheduleCalendarHiddenLegendTypes(
+        resolvedSearchParams.ukryteTypyKalendarza,
+        legend,
     );
     const { renderEventActions, renderEmptySlotAction } =
         createBookableSlotCalendarRenderers({
@@ -167,6 +188,10 @@ export default async function LessonCalendarPage({
                 emptyTitle="Brak wpisów tego dnia"
                 emptyDescription="Wybrany instruktor nie ma jeszcze lekcji, slotów ani wyjątków dostępności w tym dniu."
                 legend={legend}
+                hiddenLegendTypes={hiddenLegendTypes}
+                legendFilterParamName={
+                    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
+                }
                 renderEventActions={renderEventActions}
                 renderEmptySlotAction={renderEmptySlotAction}
             />
