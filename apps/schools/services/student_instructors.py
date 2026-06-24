@@ -1,5 +1,6 @@
 """Instructor assignment helpers for school student management."""
 
+from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -96,6 +97,7 @@ def create_assignment_history_entry(
     )
 
 
+@transaction.atomic
 def assign_course_instructor(enrollment, *, instructor, note: str = "", changed_by=None):
     """Persist actual instructor assignment chosen by the school."""
 
