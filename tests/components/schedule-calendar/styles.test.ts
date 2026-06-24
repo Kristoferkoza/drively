@@ -48,8 +48,17 @@ describe('schedule calendar styles', () => {
         assert.match(backgroundClassName, /right-0/);
         assert.match(overlayClassName, /left-1/);
         assert.match(overlayClassName, /right-1/);
-        assert.match(foregroundClassName, /left-2/);
-        assert.match(foregroundClassName, /right-2/);
+        assert.match(foregroundClassName, /left-2\.5/);
+        assert.match(foregroundClassName, /right-2\.5/);
+    });
+
+    it('uses the foreground placement for legacy events without a visual role', () => {
+        const className = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: undefined }),
+        );
+
+        assert.match(className, /left-2\.5/);
+        assert.match(className, /right-2\.5/);
     });
 
     it('maps foreground tones to leading accent strips', () => {
