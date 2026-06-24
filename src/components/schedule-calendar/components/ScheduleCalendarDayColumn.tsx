@@ -11,7 +11,12 @@ import type {
     ScheduleCalendarEvent,
     ScheduleCalendarRenderOptions,
 } from '../types';
-import { getScheduleCalendarEventKey } from '../utils';
+import {
+    formatScheduleCalendarHiddenEventCount,
+    formatScheduleCalendarVisibleEventCount,
+    getScheduleCalendarDayA11yLabel,
+    getScheduleCalendarEventKey,
+} from '../utils';
 import { ScheduleCalendarEmptySlotLayer } from './ScheduleCalendarEmptySlotLayer';
 import { ScheduleCalendarEventCard } from './ScheduleCalendarEventCard';
 
@@ -49,7 +54,13 @@ export const ScheduleCalendarDayColumn = <
     const isToday = dayParam === todayParam;
     const weekdayLabel = formatScheduleCalendarWeekdayHeader(day);
     const dayMonthLabel = formatScheduleCalendarDayMonthHeader(day);
-    const dayAriaLabel = `${weekdayLabel}, ${dayMonthLabel}, ${events.length} zdarzeń`;
+    const totalEventCount = occupancyEvents.length;
+    const hiddenEventCount = Math.max(totalEventCount - events.length, 0);
+    const dayAriaLabel = getScheduleCalendarDayA11yLabel({
+        dayLabel: `${weekdayLabel}, ${dayMonthLabel}`,
+        visibleEventCount: events.length,
+        totalEventCount,
+    });
 
     return (
         <div
@@ -93,9 +104,21 @@ export const ScheduleCalendarDayColumn = <
                                 isSelected && 'bg-white/70 text-blue-600',
                             )}
                         >
-                            {events.length}
-                            <span className="sr-only"> zdarzeń</span>
+                            <span aria-hidden="true">{events.length}</span>
+                            <span className="sr-only">
+                                {formatScheduleCalendarVisibleEventCount(
+                                    events.length,
+                                )}
+                            </span>
                         </span>
+                        {hiddenEventCount > 0 ? (
+                            <span className="sr-only">
+                                ,{' '}
+                                {formatScheduleCalendarHiddenEventCount(
+                                    hiddenEventCount,
+                                )}
+                            </span>
+                        ) : null}
                     </div>
                 </div>
             </div>

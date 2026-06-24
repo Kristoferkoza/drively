@@ -1,4 +1,4 @@
-import { CalendarX2 } from 'lucide-react';
+import { CalendarX2, EyeOff } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,6 +8,7 @@ import type {
     ScheduleCalendarEvent,
     ScheduleCalendarRenderOptions,
 } from '../types';
+import { formatScheduleCalendarHiddenEventCount } from '../utils';
 import { ScheduleCalendarDayColumn } from './ScheduleCalendarDayColumn';
 import { ScheduleCalendarTimeline } from './ScheduleCalendarTimeline';
 
@@ -20,6 +21,7 @@ interface ScheduleCalendarMobileDayViewProps<
     occupancyEvents: readonly TEvent[];
     emptyTitle?: string;
     emptyDescription?: string;
+    filterA11ySummary?: string;
 }
 
 /**
@@ -40,42 +42,62 @@ export const ScheduleCalendarMobileDayView = <
     occupancyEvents,
     emptyTitle = 'Brak zdarzeń tego dnia',
     emptyDescription = 'Nie ma jeszcze wpisów w wybranym dniu.',
+    filterA11ySummary,
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
-}: ScheduleCalendarMobileDayViewProps<TEvent>) => (
-    <Card className="overflow-hidden rounded-md border-gray-200 bg-card shadow-sm md:hidden">
-        <CardContent className="p-0">
-            <ScheduleCalendarTimeline
-                columnsClassName="grid grid-cols-[60px_minmax(0,1fr)]"
-                minWidthClassName="min-w-0"
-                hourRailClassName="text-[11px]"
-                ariaLabel="Dzienna oś czasu kalendarza"
-                shortcutDate={selectedDate}
-            >
-                <ScheduleCalendarDayColumn
-                    day={selectedDay}
-                    events={events}
-                    occupancyEvents={occupancyEvents}
-                    selectedDate={selectedDate}
-                    renderEventActions={renderEventActions}
-                    renderEmptySlotAction={renderEmptySlotAction}
-                    getEventDetails={getEventDetails}
-                />
-            </ScheduleCalendarTimeline>
-            {events.length === 0 ? (
-                <div className="border-t p-4">
-                    <EmptyState
-                        variant="compact"
-                        icon={CalendarX2}
-                        title={emptyTitle}
-                        description={emptyDescription}
+}: ScheduleCalendarMobileDayViewProps<TEvent>) => {
+    const hiddenEventsCount = Math.max(
+        occupancyEvents.length - events.length,
+        0,
+    );
+    const hasOnlyHiddenEvents = events.length === 0 && hiddenEventsCount > 0;
+
+    return (
+        <Card className="overflow-hidden rounded-md border-gray-200 bg-card shadow-sm md:hidden">
+            <CardContent className="p-0">
+                <ScheduleCalendarTimeline
+                    columnsClassName="grid grid-cols-[60px_minmax(0,1fr)]"
+                    minWidthClassName="min-w-0"
+                    hourRailClassName="text-[11px]"
+                    ariaLabel="Dzienna oś czasu kalendarza"
+                    shortcutDate={selectedDate}
+                    filterA11ySummary={filterA11ySummary}
+                >
+                    <ScheduleCalendarDayColumn
+                        day={selectedDay}
+                        events={events}
+                        occupancyEvents={occupancyEvents}
+                        selectedDate={selectedDate}
+                        renderEventActions={renderEventActions}
+                        renderEmptySlotAction={renderEmptySlotAction}
+                        getEventDetails={getEventDetails}
                     />
-                </div>
-            ) : null}
-            <p className="sr-only">
-                {formatScheduleCalendarDayLabel(selectedDay)}
-            </p>
-        </CardContent>
-    </Card>
-);
+                </ScheduleCalendarTimeline>
+                {events.length === 0 ? (
+                    <div className="border-t p-4">
+                        <EmptyState
+                            variant="compact"
+                            icon={hasOnlyHiddenEvents ? EyeOff : CalendarX2}
+                            title={
+                                hasOnlyHiddenEvents
+                                    ? 'Wpisy są ukryte przez legendę'
+                                    : emptyTitle
+                            }
+                            description={
+                                hasOnlyHiddenEvents
+                                    ? `${formatScheduleCalendarHiddenEventCount(
+                                          hiddenEventsCount,
+                                      )} w wybranym dniu. Zmień legendę, żeby ponownie je zobaczyć.`
+                                    : emptyDescription
+                            }
+                        />
+                    </div>
+                ) : null}
+                <p className="sr-only">
+                    {formatScheduleCalendarDayLabel(selectedDay)}
+                </p>
+            </CardContent>
+        </Card>
+    );
+};

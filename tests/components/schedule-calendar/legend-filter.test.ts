@@ -3,7 +3,9 @@ import { describe, it } from 'node:test';
 
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
+    getScheduleCalendarDayA11yLabel,
     getScheduleCalendarEventSummary,
+    getScheduleCalendarFilterA11ySummary,
     getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarLegendVisibilityState,
 } from '@/components/schedule-calendar/utils';
@@ -71,6 +73,41 @@ describe('schedule calendar legend filters', () => {
         assert.equal(visibilityState.visibleCount, 0);
         assert.equal(visibilityState.hiddenCount, 3);
         assert.equal(visibilityState.areAllTypesHidden, true);
+    });
+
+    it('builds day labels that mention hidden events for screen readers', () => {
+        assert.equal(
+            getScheduleCalendarDayA11yLabel({
+                dayLabel: 'poniedziałek, 6 lip',
+                visibleEventCount: 2,
+                totalEventCount: 5,
+            }),
+            'poniedziałek, 6 lip, 2 widoczne wpisy, 3 wpisy ukryte filtrami legendy',
+        );
+    });
+
+    it('describes active legend filters for screen readers', () => {
+        assert.equal(
+            getScheduleCalendarFilterA11ySummary({
+                visibleEventCount: 1,
+                totalEventCount: 4,
+                hiddenLegendTypeCount: 2,
+                totalLegendTypeCount: 3,
+            }),
+            'Filtry legendy są aktywne. Widoczne typy: 1 z 3. 1 widoczny wpis z 4. 3 wpisy ukryte filtrami legendy.',
+        );
+    });
+
+    it('does not add a filter summary when legend filters are inactive', () => {
+        assert.equal(
+            getScheduleCalendarFilterA11ySummary({
+                visibleEventCount: 4,
+                totalEventCount: 4,
+                hiddenLegendTypeCount: 0,
+                totalLegendTypeCount: 3,
+            }),
+            undefined,
+        );
     });
 
     it('keeps all events visible when no legend filter is active', () => {

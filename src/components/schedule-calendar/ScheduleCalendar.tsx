@@ -16,6 +16,7 @@ import type {
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarEventsForDate,
+    getScheduleCalendarFilterA11ySummary,
     getScheduleCalendarLegendVisibilityState,
     groupScheduleCalendarEventsByDate,
 } from './utils';
@@ -87,6 +88,12 @@ export const ScheduleCalendar = <
         legendVisibilityState.hasHiddenTypes &&
         events.length > 0 &&
         visibleEvents.length === 0;
+    const filterA11ySummary = getScheduleCalendarFilterA11ySummary({
+        visibleEventCount: visibleEvents.length,
+        totalEventCount: events.length,
+        hiddenLegendTypeCount: legendVisibilityState.hiddenCount,
+        totalLegendTypeCount: legendVisibilityState.totalCount,
+    });
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
 
     return (
@@ -115,6 +122,7 @@ export const ScheduleCalendar = <
                 renderEventActions={renderEventActions}
                 renderEmptySlotAction={renderEmptySlotAction}
                 getEventDetails={getEventDetails}
+                filterA11ySummary={filterA11ySummary}
             />
             <ScheduleCalendarDesktopWeekView
                 days={weekDays}
@@ -124,6 +132,7 @@ export const ScheduleCalendar = <
                 renderEventActions={renderEventActions}
                 renderEmptySlotAction={renderEmptySlotAction}
                 getEventDetails={getEventDetails}
+                filterA11ySummary={filterA11ySummary}
             />
             {legend?.length ? (
                 <ScheduleCalendarLegend

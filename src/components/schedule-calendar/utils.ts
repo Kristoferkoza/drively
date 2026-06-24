@@ -36,6 +36,109 @@ export const getScheduleCalendarEventsForDate = <
     date: Date,
 ): TEvent[] => groupedEvents.get(formatScheduleCalendarDateParam(date)) ?? [];
 
+const getPolishCountLabel = (
+    count: number,
+    singular: string,
+    few: string,
+    many: string,
+): string => {
+    const absoluteCount = Math.abs(count);
+    const lastDigit = absoluteCount % 10;
+    const lastTwoDigits = absoluteCount % 100;
+    if (count === 1) {
+        return `${count} ${singular}`;
+    }
+
+    if (
+        lastDigit >= 2 &&
+        lastDigit <= 4 &&
+        (lastTwoDigits < 12 || lastTwoDigits > 14)
+    ) {
+        return `${count} ${few}`;
+    }
+
+    return `${count} ${many}`;
+};
+
+/** Formats visible event counts for screen-reader friendly calendar summaries. */
+export const formatScheduleCalendarVisibleEventCount = (
+    count: number,
+): string =>
+    getPolishCountLabel(
+        count,
+        'widoczny wpis',
+        'widoczne wpisy',
+        'widocznych wpisów',
+    );
+
+/** Formats hidden event counts for screen-reader friendly calendar summaries. */
+export const formatScheduleCalendarHiddenEventCount = (
+    count: number,
+): string =>
+    getPolishCountLabel(
+        count,
+        'wpis ukryty filtrami legendy',
+        'wpisy ukryte filtrami legendy',
+        'wpisów ukrytych filtrami legendy',
+    );
+
+interface ScheduleCalendarDayA11yLabelInput {
+    dayLabel: string;
+    visibleEventCount: number;
+    totalEventCount: number;
+}
+
+/** Builds a concise day label that includes hidden events when legend filters apply. */
+export const getScheduleCalendarDayA11yLabel = ({
+    dayLabel,
+    visibleEventCount,
+    totalEventCount,
+}: ScheduleCalendarDayA11yLabelInput): string => {
+    const hiddenEventCount = Math.max(totalEventCount - visibleEventCount, 0);
+    const visibleLabel = formatScheduleCalendarVisibleEventCount(
+        visibleEventCount,
+    );
+
+    if (hiddenEventCount === 0) {
+        return `${dayLabel}, ${visibleLabel}`;
+    }
+
+    return `${dayLabel}, ${visibleLabel}, ${formatScheduleCalendarHiddenEventCount(
+        hiddenEventCount,
+    )}`;
+};
+
+interface ScheduleCalendarFilterA11ySummaryInput {
+    visibleEventCount: number;
+    totalEventCount: number;
+    hiddenLegendTypeCount: number;
+    totalLegendTypeCount: number;
+}
+
+/** Describes active legend filters for screen readers without adding visual noise. */
+export const getScheduleCalendarFilterA11ySummary = ({
+    visibleEventCount,
+    totalEventCount,
+    hiddenLegendTypeCount,
+    totalLegendTypeCount,
+}: ScheduleCalendarFilterA11ySummaryInput): string | undefined => {
+    if (hiddenLegendTypeCount <= 0 || totalLegendTypeCount <= 0) {
+        return undefined;
+    }
+
+    const visibleLegendTypeCount = Math.max(
+        totalLegendTypeCount - hiddenLegendTypeCount,
+        0,
+    );
+    const hiddenEventCount = Math.max(totalEventCount - visibleEventCount, 0);
+
+    return `Filtry legendy są aktywne. Widoczne typy: ${visibleLegendTypeCount} z ${totalLegendTypeCount}. ${formatScheduleCalendarVisibleEventCount(
+        visibleEventCount,
+    )} z ${totalEventCount}. ${formatScheduleCalendarHiddenEventCount(
+        hiddenEventCount,
+    )}.`;
+};
+
 /** Returns event types controlled by one legend item. */
 export const getScheduleCalendarLegendItemEventTypes = (
     item: ScheduleCalendarLegendItem,

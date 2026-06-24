@@ -34,6 +34,7 @@ interface ScheduleCalendarTimelineProps {
     hourRailClassName?: string;
     ariaLabel?: string;
     shortcutDate?: string;
+    filterA11ySummary?: string;
 }
 
 const scheduleCalendarShortcutStartMinutes =
@@ -53,9 +54,14 @@ export const ScheduleCalendarTimeline = ({
     hourRailClassName,
     ariaLabel = 'Oś czasu kalendarza',
     shortcutDate,
+    filterA11ySummary,
 }: ScheduleCalendarTimelineProps) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const keyboardInstructionsId = useId();
+    const filterSummaryId = useId();
+    const describedBy = filterA11ySummary
+        ? `${keyboardInstructionsId} ${filterSummaryId}`
+        : keyboardInstructionsId;
 
     useEffect(() => {
         const scrollContainer = scrollContainerRef.current;
@@ -95,7 +101,7 @@ export const ScheduleCalendarTimeline = ({
                 ref={scrollContainerRef}
                 role="grid"
                 aria-label={ariaLabel}
-                aria-describedby={keyboardInstructionsId}
+                aria-describedby={describedBy}
                 aria-keyshortcuts={scheduleCalendarCreateShortcutAriaKey}
                 tabIndex={0}
                 onKeyDown={handleTimelineKeyDown}
@@ -116,6 +122,11 @@ export const ScheduleCalendarTimeline = ({
                     ostatniego wpisu w danym dniu. Enter albo spacja otwiera
                     zaznaczony wpis.
                 </p>
+                {filterA11ySummary ? (
+                    <p id={filterSummaryId} className="sr-only">
+                        {filterA11ySummary}
+                    </p>
+                ) : null}
                 <div className={cn(minWidthClassName, columnsClassName)}>
                     <div
                         className={cn(

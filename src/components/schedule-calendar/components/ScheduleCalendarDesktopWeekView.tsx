@@ -16,6 +16,7 @@ interface ScheduleCalendarDesktopWeekViewProps<
     groupedEvents: Map<string, TEvent[]>;
     occupancyGroupedEvents: Map<string, TEvent[]>;
     selectedDate: string;
+    filterA11ySummary?: string;
 }
 
 /**
@@ -32,6 +33,7 @@ export const ScheduleCalendarDesktopWeekView = <
     groupedEvents,
     occupancyGroupedEvents,
     selectedDate,
+    filterA11ySummary,
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
@@ -42,6 +44,7 @@ export const ScheduleCalendarDesktopWeekView = <
                 columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]"
                 ariaLabel="Tygodniowa oś czasu kalendarza"
                 shortcutDate={selectedDate}
+                filterA11ySummary={filterA11ySummary}
             >
                 {days.map((day) => (
                     <ScheduleCalendarDayColumn
