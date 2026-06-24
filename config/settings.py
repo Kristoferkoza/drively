@@ -57,6 +57,13 @@ SECRET_KEY = env("DJANGO_SECRET_KEY", default="unsafe-dev-key-change-me")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 
+_INSECURE_KEY = "unsafe-dev-key-change-me"
+if not DEBUG and SECRET_KEY == _INSECURE_KEY:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set in production. "
+        "The default key is publicly known and must not be used outside local development."
+    )
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -197,6 +204,19 @@ EMAIL_USE_TLS = env("EMAIL_USE_TLS")
 EMAIL_USE_SSL = env("EMAIL_USE_SSL")
 EMAIL_TIMEOUT = env("EMAIL_TIMEOUT")
 EMAIL_DEBUG_LINKS = env("EMAIL_DEBUG_LINKS")
+
+if not DEBUG and EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+    raise ImproperlyConfigured(
+        "EMAIL_BACKEND is set to ConsoleEmailBackend in a non-DEBUG environment. "
+        "Emails will be silently lost. Set EMAIL_BACKEND to a real mail backend or "
+        "set DJANGO_DEBUG=true for local development."
+    )
+
+if EMAIL_DEBUG_LINKS and not DEBUG:
+    raise ImproperlyConfigured(
+        "EMAIL_DEBUG_LINKS must not be enabled outside DEBUG mode — "
+        "it exposes one-time account tokens (password reset, email verification) in API responses."
+    )
 
 OAUTH_HTTP_TIMEOUT_SECONDS = env("OAUTH_HTTP_TIMEOUT_SECONDS")
 OAUTH_STATE_COOKIE_NAME = "drively_oauth_state"
