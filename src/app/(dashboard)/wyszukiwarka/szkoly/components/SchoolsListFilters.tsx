@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type TransitionStartFunction } from 'react';
 
 import { FiltersSheet } from '@/components/FiltersSheet';

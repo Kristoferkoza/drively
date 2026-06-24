@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useMemo, type ReactNode } from 'react';
 
 import type { UseFormReturn } from 'react-hook-form';
