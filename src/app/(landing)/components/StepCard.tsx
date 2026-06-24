@@ -1,32 +1,30 @@
 interface StepCardProps {
-    step: string;
+    stepNumber: string;
     title: string;
     description: string;
     icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }
 
 export const StepCard = ({
-    step,
+    stepNumber,
     title,
     description,
     icon: Icon,
 }: StepCardProps) => (
-    <div className="border-border bg-card hover:shadow-card relative space-y-3 rounded-xl border p-8 shadow-sm transition-all hover:border-blue-600/40">
+    <div className="px-10 py-8">
         <div
-            className="absolute -top-4 left-8 rounded-full bg-blue-600 px-3 py-1 text-sm font-bold text-white"
+            className="mb-4 text-[4.5rem] leading-none font-bold text-gray-100 select-none"
             aria-hidden="true"
         >
-            {step}
+            {stepNumber}
         </div>
-
         <div
-            className="mb-6 flex size-14 items-center justify-center rounded-xl bg-blue-600/10"
+            className="mb-4 flex size-12 items-center justify-center rounded-xl bg-blue-600/10"
             aria-hidden="true"
         >
-            <Icon className="size-7 shrink-0 text-blue-600" />
+            <Icon className="size-6 shrink-0 text-blue-600" />
         </div>
-
-        <h3 className="text-lg font-bold">{title}</h3>
-        <p className="text-muted-foreground">{description}</p>
+        <h3 className="mb-2 text-lg font-bold">{title}</h3>
+        <p className="text-muted-foreground text-sm">{description}</p>
     </div>
 );

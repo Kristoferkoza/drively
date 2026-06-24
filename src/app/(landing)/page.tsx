@@ -9,6 +9,7 @@ import { HeroSection } from './components/HeroSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { LandingFooter } from './components/LandingFooter';
 import { LandingNavbar } from './components/LandingNavbar';
+import { SchoolSection } from './components/SchoolSection';
 import { StatsSection } from './components/StatsSection';
 
 export default async function LandingPage() {
@@ -26,6 +27,7 @@ export default async function LandingPage() {
                 <StatsSection />
                 <HowItWorksSection />
                 <FeaturesSection />
+                <SchoolSection />
                 <FAQSection />
                 <CTASection />
                 <LandingFooter />

@@ -1,83 +1,76 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
 import { ArrowRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-const trustSignals = [
-    '3 200+ oficjalnych pytań kat. B',
-    'Symulacje egzaminu WORD',
-    'Dla kursantów i szkół jazdy',
+import { HeroExamCard } from './HeroExamCard';
+
+const heroStats = [
+    { value: '3 200+', label: 'pytań kat. B' },
+    { value: '32', label: 'pyt. na egzaminie' },
+    { value: '0 zł', label: 'za teorię i symulacje' },
 ];
 
 export const HeroSection = () => (
-    <section className="relative flex min-h-[92vh] items-center pt-16">
-        <div className="absolute inset-0 z-0">
-            <Image
-                src="/hero_image.jpg"
-                alt=""
-                aria-hidden="true"
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-center"
-            />
-            {/* Cinematic overlay — full dark on left, fades right */}
-            <div className="absolute inset-0 bg-linear-to-r from-gray-950 via-gray-950/80 to-gray-950/30" />
-            {/* Subtle brand tint */}
-            <div className="absolute inset-0 bg-blue-600/8" />
-        </div>
+    <section className="overflow-hidden bg-[#E8F1FF] pt-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-16 lg:grid-cols-[1fr_380px] lg:items-center lg:gap-16 lg:px-16 lg:py-24">
+            {/* Left: text */}
+            <div className="max-w-xl">
+                <div className="animate-landing-in mb-6 inline-flex items-center gap-2 rounded-full bg-blue-600/10 px-4 py-2">
+                    <span
+                        className="size-1.5 shrink-0 rounded-full bg-blue-600"
+                        aria-hidden="true"
+                    />
+                    <span className="text-sm font-bold text-blue-600">
+                        Platforma do nauki teorii jazdy
+                    </span>
+                </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-3xl px-10 lg:px-16">
-            <h1 className="mb-6 text-2xl leading-tight font-bold text-white md:text-3xl">
-                Zdaj prawo jazdy
-                <br />
-                <span className="text-blue-600">za pierwszym razem</span>
-            </h1>
+                <h1 className="animate-landing-in-d1 mb-6 text-[2.25rem] leading-[1.06] font-bold tracking-tight text-gray-950 md:text-[2.75rem] lg:text-[3.25rem]">
+                    Zdaj egzamin teorii
+                    <br />
+                    <span className="text-blue-600">za pierwszym razem.</span>
+                </h1>
 
-            <p className="mb-8 max-w-lg text-lg text-white/80 md:text-xl">
-                Pełna baza pytań WORD, realistyczne symulacje egzaminu i
-                harmonogram jazd — wszystko w jednym miejscu. Bezpłatny dostęp.
-            </p>
+                <p className="animate-landing-in-d2 mb-8 text-lg text-gray-500 lg:text-xl">
+                    Oficjalna baza pytań WORD, realistyczne symulacje egzaminu i
+                    harmonogram jazd — wszystko bezpłatnie.
+                </p>
 
-            <div className="flex flex-col gap-4 sm:flex-row">
-                <Button asChild>
-                    <Link href="/rejestracja">
-                        Zacznij za darmo
-                        <ArrowRight
-                            className="size-5 shrink-0"
-                            aria-hidden="true"
-                        />
-                    </Link>
-                </Button>
+                <div className="animate-landing-in-d2 flex flex-col gap-3 sm:flex-row">
+                    <Button asChild>
+                        <Link href="/rejestracja">
+                            Zacznij za darmo
+                            <ArrowRight
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href="#jak-to-dziala">Jak to działa</Link>
+                    </Button>
+                </div>
 
-                <Button
-                    variant="outline"
-                    asChild
-                    className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-                >
-                    <Link href="#jak-to-dziala">Jak to działa</Link>
-                </Button>
+                <div className="animate-landing-in-d3 mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-blue-600/10 pt-8">
+                    {heroStats.map(({ value, label }) => (
+                        <div key={value}>
+                            <span className="text-xl font-bold text-gray-950">
+                                {value}
+                            </span>
+                            <span className="ml-1.5 text-sm text-gray-500">
+                                {label}
+                            </span>
+                        </div>
+                    ))}
+                </div>
             </div>
 
-            <ul
-                className="mt-10 flex flex-wrap gap-x-6 gap-y-2"
-                aria-label="Kluczowe fakty"
-            >
-                {trustSignals.map((signal) => (
-                    <li
-                        key={signal}
-                        className="flex items-center gap-1.5 text-sm text-white/60"
-                    >
-                        <span
-                            className="size-1.5 shrink-0 rounded-full bg-blue-600"
-                            aria-hidden="true"
-                        />
-                        {signal}
-                    </li>
-                ))}
-            </ul>
+            {/* Right: product card */}
+            <div className="flex justify-center lg:justify-end">
+                <HeroExamCard />
+            </div>
         </div>
     </section>
 );

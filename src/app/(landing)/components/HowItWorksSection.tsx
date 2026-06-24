@@ -33,33 +33,23 @@ const steps: Step[] = [
 export const HowItWorksSection = () => (
     <section
         id="jak-to-dziala"
-        className="bg-background space-y-16 px-10 py-20 lg:px-16"
+        className="bg-surface px-10 py-20 lg:px-16"
         aria-labelledby="how-it-works-title"
     >
         <SectionHeader
-            title="Jak to działa?"
-            description="Trzy kroki do zdanego egzaminu teorii"
+            eyebrow="Jak to działa?"
+            title="Trzy kroki do zdanego egzaminu"
+            description="Zacznij naukę w kilka sekund — bez karty kredytowej, bez zobowiązań."
         />
 
-        <ol className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-3">
-            {steps.map(({ title, description, icon: Icon }, index) => (
-                <li
-                    key={title}
-                    className="relative"
-                    aria-label={`Krok ${index + 1}: ${title}`}
-                >
-                    {index < steps.length - 1 && (
-                        <div
-                            className="bg-border absolute top-12 left-1/2 hidden h-px w-full md:block"
-                            aria-hidden="true"
-                        />
-                    )}
-
+        <ol className="divide-border mx-auto mt-14 grid max-w-5xl grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
+            {steps.map(({ title, description, icon }, index) => (
+                <li key={title} aria-label={`Krok ${index + 1}: ${title}`}>
                     <StepCard
-                        step={index < 9 ? `0${index + 1}` : `${index + 1}`}
+                        stepNumber={String(index + 1).padStart(2, '0')}
                         title={title}
                         description={description}
-                        icon={Icon}
+                        icon={icon}
                     />
                 </li>
             ))}

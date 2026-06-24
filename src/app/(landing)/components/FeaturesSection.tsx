@@ -21,60 +21,73 @@ const features: Feature[] = [
         icon: BookOpen,
         title: 'Pełna baza pytań WORD',
         description:
-            'Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD.',
+            'Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD. Z filmami i zdjęciami — identycznie jak na prawdziwym egzaminie.',
     },
     {
         icon: Shield,
         title: 'Symulacje egzaminu',
         description:
-            'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD.',
+            'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Ćwicz tyle razy, ile potrzebujesz — bez żadnych limitów.',
     },
     {
         icon: BarChart3,
         title: 'Śledzenie postępów',
-        description:
-            'Szczegółowe statystyki nauki. Wiedz, które pytania sprawiają Ci trudność i co warto powtórzyć.',
+        description: 'Szczegółowe statystyki nauki — wiedz, co powtórzyć.',
     },
     {
         icon: Calendar,
         title: 'Harmonogram jazd',
-        description:
-            'Planuj praktyczne lekcje jazdy i śledź godziny w kalendarzu. Synchronizacja z instruktorem.',
+        description: 'Planuj lekcje i śledź godziny w kalendarzu.',
     },
     {
         icon: Bell,
         title: 'Powiadomienia',
-        description:
-            'Przypomnienia o zaplanowanych jazdach, ważnych terminach i aktualnościach ze szkoły.',
+        description: 'Przypomnienia o jazdach i ważnych terminach.',
     },
     {
         icon: Building2,
         title: 'Panel szkoły jazdy',
-        description:
-            'Kompletne narzędzie dla szkół: zarządzanie kursantami, grafikiem instruktorów i finansami.',
+        description: 'Kursanci, grafik i finanse w jednym miejscu.',
     },
 ];
 
 export const FeaturesSection = () => (
     <section
         id="funkcje"
-        className="bg-surface space-y-16 px-10 py-20 lg:px-16"
+        className="bg-surface px-10 py-20 lg:px-16"
         aria-labelledby="features-title"
     >
         <SectionHeader
+            eyebrow="Funkcje"
             title="Wszystko, czego potrzebujesz"
-            description="Od pierwszego pytania po zdany egzamin — i nie tylko"
+            description="Od pierwszego pytania po zdany egzamin — i nie tylko."
         />
 
-        <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ title, icon, description }) => (
-                <FeatureCard
-                    key={title}
-                    title={title}
-                    icon={icon}
-                    description={description}
-                />
-            ))}
+        <div className="mx-auto mt-14 max-w-6xl space-y-4">
+            {/* Two large hero feature cards */}
+            <div className="grid gap-4 md:grid-cols-2">
+                {features.slice(0, 2).map(({ title, icon, description }) => (
+                    <FeatureCard
+                        key={title}
+                        title={title}
+                        icon={icon}
+                        description={description}
+                        large
+                    />
+                ))}
+            </div>
+
+            {/* Four smaller cards */}
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {features.slice(2).map(({ title, icon, description }) => (
+                    <FeatureCard
+                        key={title}
+                        title={title}
+                        icon={icon}
+                        description={description}
+                    />
+                ))}
+            </div>
         </div>
     </section>
 );

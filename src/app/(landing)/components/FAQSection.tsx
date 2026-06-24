@@ -5,8 +5,6 @@ import {
     AccordionTrigger,
 } from '@/components/ui/accordion';
 
-import { SectionHeader } from './SectionHeader';
-
 interface Faq {
     question: string;
     answer: string;
@@ -40,21 +38,40 @@ const faqs: Faq[] = [
 ];
 
 export const FAQSection = () => (
-    <section id="faq" className="bg-background space-y-16 px-10 py-20 lg:px-16">
-        <SectionHeader
-            title="Często zadawane pytania"
-            description="Masz pytania? Mamy odpowiedzi."
-        />
+    <section id="faq" className="bg-background px-10 py-20 lg:px-16">
+        <div className="mx-auto max-w-6xl">
+            <div className="grid gap-12 lg:grid-cols-[260px_1fr] lg:gap-20">
+                {/* Left: sticky header */}
+                <div className="lg:sticky lg:top-24 lg:self-start">
+                    <p className="mb-3 text-sm font-bold tracking-widest text-blue-600 uppercase">
+                        FAQ
+                    </p>
+                    <h2 className="mb-4 text-2xl font-bold text-gray-950 md:text-3xl">
+                        Często zadawane pytania
+                    </h2>
+                    <p className="text-muted-foreground text-sm">
+                        Masz inne pytania?{' '}
+                        <a
+                            href="mailto:kontakt@traksa.pl"
+                            className="text-blue-600 underline-offset-4 hover:underline"
+                        >
+                            Napisz do nas.
+                        </a>
+                    </p>
+                </div>
 
-        <div className="mx-auto max-w-3xl">
-            <Accordion type="single" collapsible className="space-y-4">
-                {faqs.map(({ question, answer }, index) => (
-                    <AccordionItem key={index} value={`item-${index}`}>
-                        <AccordionTrigger>{question}</AccordionTrigger>
-                        <AccordionContent>{answer}</AccordionContent>
-                    </AccordionItem>
-                ))}
-            </Accordion>
+                {/* Right: accordion */}
+                <div>
+                    <Accordion type="single" collapsible>
+                        {faqs.map(({ question, answer }, index) => (
+                            <AccordionItem key={index} value={`item-${index}`}>
+                                <AccordionTrigger>{question}</AccordionTrigger>
+                                <AccordionContent>{answer}</AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                </div>
+            </div>
         </div>
     </section>
 );

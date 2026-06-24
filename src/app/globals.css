@@ -31,6 +31,7 @@
 
     --color-yellow-100: var(--yellow-100);
     --color-yellow-300: var(--yellow-300);
+    --color-yellow-400: var(--yellow-400);
     --color-yellow-500: var(--yellow-500);
     --color-yellow-700: var(--yellow-700);
 
@@ -221,6 +222,7 @@
 
     --yellow-700: oklch(0.7106 0.13991 68.202); /* #E39228 */
     --yellow-500: oklch(0.7686 0.1647 70.08); /* #F59E0B */
+    --yellow-400: oklch(0.908 0.175 95); /* #FFD600 — tabliczka L */
     --yellow-300: oklch(0.8369 0.1644 84.43); /* #FBBF24 */
     --yellow-100: oklch(0.9619 0.058 95.62); /* #FEF3C7 */
 
@@ -381,5 +383,32 @@
 @layer utilities {
     .focus-ring {
         @apply focus-visible:ring-ring/30 focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
+    }
+}
+
+/* ======= Landing page entrance animations ======= */
+@keyframes landingFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .animate-landing-in {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-landing-in-d1 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+    .animate-landing-in-d2 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+    }
+    .animate-landing-in-d3 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
     }
 }

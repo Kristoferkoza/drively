@@ -1,41 +1,21 @@
 import Link from 'next/link';
 
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 
-const benefits = [
-    'Bezpłatna rejestracja',
-    'Pełna baza pytań kat. B',
-    'Symulacje egzaminu WORD',
-    'Harmonogram jazd',
-];
-
 export const CTASection = () => (
-    <section className="bg-blue-600 px-10 py-20 lg:px-16">
-        <div className="mx-auto max-w-3xl text-center">
-            <h2 className="mb-4 text-2xl font-bold text-white md:text-3xl">
-                Zacznij swoją drogę do prawa jazdy
+    <section className="bg-blue-600 px-10 py-24 lg:px-16">
+        <div className="mx-auto max-w-2xl text-center">
+            <h2 className="mb-5 text-[2rem] leading-[1.1] font-bold text-white md:text-[2.5rem]">
+                Zacznij swoją drogę
+                <br />
+                do prawa jazdy
             </h2>
-            <p className="mb-8 text-lg text-white/90">
-                Teoria, symulacje egzaminu i harmonogram jazd — wszystko w
-                jednym miejscu. Bezpłatnie.
+            <p className="mb-10 text-lg text-white/80">
+                Bezpłatny dostęp do teorii i symulacji egzaminu. Dla kursantów i
+                szkół jazdy w Polsce.
             </p>
-
-            <div className="mb-10 flex flex-wrap justify-center gap-3">
-                {benefits.map((benefit) => (
-                    <IconText
-                        key={benefit}
-                        icon={CheckCircle2}
-                        className="rounded-full bg-white/10 px-4 py-2 text-sm text-white"
-                        iconClassName="text-white"
-                    >
-                        {benefit}
-                    </IconText>
-                ))}
-            </div>
-
             <Button
                 asChild
                 className="bg-white text-blue-600 hover:bg-white/90"
@@ -43,11 +23,14 @@ export const CTASection = () => (
                 <Link href="/rejestracja">
                     Zarejestruj się za darmo
                     <ArrowRight
-                        className="size-5 shrink-0"
+                        className="size-4 shrink-0"
                         aria-hidden="true"
                     />
                 </Link>
             </Button>
+            <p className="mt-5 text-sm text-white/50">
+                Bez karty kredytowej. Bez zobowiązań.
+            </p>
         </div>
     </section>
 );
