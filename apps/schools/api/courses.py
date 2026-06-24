@@ -25,9 +25,12 @@ class MyCourseEnrollmentListView(generics.ListAPIView):
     permission_classes = (IsAuthenticated,)
     serializer_class = CourseEnrollmentSerializer
 
-    def get_queryset(self):
-        expire_user_instructor_assignment_proposals(self.request.user)
+    def list(self, request, *args, **kwargs):
+        expire_user_instructor_assignment_proposals(request.user)
         expire_unconfirmed_lesson_proposals()
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
         return get_user_course_enrollments(self.request.user)
 
 
@@ -37,9 +40,12 @@ class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
     lookup_field = "uuid"
     lookup_url_kwarg = "course_uuid"
 
-    def get_queryset(self):
-        expire_user_instructor_assignment_proposals(self.request.user)
+    def retrieve(self, request, *args, **kwargs):
+        expire_user_instructor_assignment_proposals(request.user)
         expire_unconfirmed_lesson_proposals()
+        return super().retrieve(request, *args, **kwargs)
+
+    def get_queryset(self):
         return get_user_course_enrollments(self.request.user)
 
 

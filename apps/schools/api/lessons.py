@@ -129,8 +129,8 @@ class SchoolDrivingLessonListView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
-        expire_unconfirmed_lesson_proposals()
         membership = get_school_lesson_membership(request.user, school_uuid)
+        expire_unconfirmed_lesson_proposals()
         queryset = (
             get_driving_lesson_queryset()
             .filter(school=membership.school)
