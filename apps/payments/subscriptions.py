@@ -144,9 +144,13 @@ def expire_subscription_period(
         subscription.metadata = metadata
         subscription.save(update_fields=("status", "metadata", "updated_at"))
 
+        # Expire all active entitlements for this session, not only those whose
+        # individual expires_at has passed. Lifetime entitlements (expires_at=None)
+        # are excluded from expires_at__lte=current_time in SQL (NULL comparisons
+        # return NULL), so without this broader filter they would stay ACTIVE after
+        # the subscription period ends, keeping access_granted=True indefinitely.
         entitlements = subscription.checkout_session.entitlements.filter(
             status=PaymentEntitlementStatus.ACTIVE,
-            expires_at__lte=current_time,
         )
         for entitlement in entitlements:
             entitlement_metadata = dict(entitlement.metadata or {})
