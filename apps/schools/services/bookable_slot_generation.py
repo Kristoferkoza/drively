@@ -335,6 +335,7 @@ def _build_preview_diagnostics(
     now,
 ):
     warnings = []
+    message = ""
     if not availability_ranges:
         message = "Brak dostępności instruktora w tym dniu."
         warnings.append(
