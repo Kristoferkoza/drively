@@ -2,6 +2,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -65,11 +66,15 @@ def ensure_theory_paid_access(request):
 
 
 class TheoryLicenseCategoryListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request):
         return Response(get_license_categories())
 
 
 class TheoryCategoryListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request):
         return Response(
             get_theory_categories(
@@ -80,6 +85,7 @@ class TheoryCategoryListView(APIView):
 
 
 class TheoryCategoryQuestionListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
     serializer_class = QuestionListSerializer
 
     def list(self, request, *args, **kwargs):
@@ -99,6 +105,8 @@ class TheoryCategoryQuestionListView(generics.ListAPIView):
 
 
 class TheoryCategoryQuestionAnswerView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def post(self, request, category_id, question_external_id):
         ensure_theory_paid_access(request)
         if category_id not in THEORY_CATEGORY_IDS:
@@ -127,6 +135,8 @@ class TheoryCategoryQuestionAnswerView(APIView):
 
 
 class TheoryQuickReviewListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request):
         ensure_theory_paid_access(request)
         return Response(
@@ -138,6 +148,8 @@ class TheoryQuickReviewListView(APIView):
 
 
 class TheoryQuickReviewAnswerView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def post(self, request, question_external_id):
         ensure_theory_paid_access(request)
         serializer = SubmitMistakeAnswerSerializer(data=request.data)
@@ -162,6 +174,8 @@ class TheoryQuickReviewAnswerView(APIView):
 
 
 class TheorySummaryView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request):
         return Response(
             get_theory_summary(
@@ -172,6 +186,8 @@ class TheorySummaryView(APIView):
 
 
 class TheoryMistakeListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request):
         ensure_theory_paid_access(request)
         return Response(
@@ -183,6 +199,8 @@ class TheoryMistakeListView(APIView):
 
 
 class TheoryMistakeAnswerView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def post(self, request, question_external_id):
         ensure_theory_paid_access(request)
         serializer = SubmitMistakeAnswerSerializer(data=request.data)
@@ -207,7 +225,12 @@ class TheoryMistakeAnswerView(APIView):
 
 
 class QuestionListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
     serializer_class = QuestionListSerializer
+
+    def list(self, request, *args, **kwargs):
+        ensure_theory_paid_access(request)
+        return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
         return (
@@ -221,6 +244,8 @@ class QuestionListView(generics.ListAPIView):
 
 
 class ExamSessionCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def post(self, request):
         access_status = get_theory_access_status(request.user)
         if not access_status["canCreateExamSession"]:
@@ -244,6 +269,8 @@ class ExamSessionCreateView(APIView):
 
 
 class ExamSessionDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request, session_id):
         session = get_object_or_404(
             ExamSession.objects.filter(user=request.user).prefetch_related(
@@ -255,6 +282,8 @@ class ExamSessionDetailView(APIView):
 
 
 class ExamSessionAnswerView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def post(self, request, session_id):
         serializer = SubmitAnswerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -284,6 +313,8 @@ class ExamSessionAnswerView(APIView):
 
 
 class ExamSessionFinishView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def post(self, request, session_id):
         try:
             session = finish_exam_session(user=request.user, session_id=session_id)
@@ -295,6 +326,8 @@ class ExamSessionFinishView(APIView):
 
 
 class ExamAttemptListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
     def get(self, request):
         sessions = (
             ExamSession.objects.filter(
