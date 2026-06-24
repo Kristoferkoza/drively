@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
-from ..models import CourseEnrollment, CourseExamKind
+from ..models import CourseEnrollment, CourseEnrollmentStatus, CourseExamKind
 from ..permissions import REVIEW_VIEW_PERMISSION_KEYS
 from ..selectors.exams import (
     apply_school_exam_filters,
@@ -163,7 +163,10 @@ class MyCourseExamListCreateView(APIView):
     @transaction.atomic
     def post(self, request, course_uuid):
         enrollment = get_object_or_404(
-            CourseEnrollment.objects.select_for_update().filter(user=request.user),
+            CourseEnrollment.objects.select_for_update().filter(
+                user=request.user,
+                status=CourseEnrollmentStatus.ACTIVE,
+            ),
             uuid=course_uuid,
         )
         payload = {**request.data}
@@ -186,7 +189,10 @@ class MyCourseExamDetailView(APIView):
     @transaction.atomic
     def patch(self, request, course_uuid, exam_uuid):
         enrollment = get_object_or_404(
-            CourseEnrollment.objects.select_for_update().filter(user=request.user),
+            CourseEnrollment.objects.select_for_update().filter(
+                user=request.user,
+                status=CourseEnrollmentStatus.ACTIVE,
+            ),
             uuid=course_uuid,
         )
         exam = get_object_or_404(
