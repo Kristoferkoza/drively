@@ -28,7 +28,14 @@
         "src/app/(dashboard)/teoria/hooks/theory-practice-flow-state.ts",
         "src/app/(dashboard)/strefa-kierowcy/components/filters/helpers.ts",
         "src/app/(dashboard)/strefa-kierowcy/components/filters/types.ts",
-        "src/components/entity/filters/useUrlFilterState.ts"
+        "src/components/entity/filters/useUrlFilterState.ts",
+        "src/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyProfile.ts",
+        "src/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyRecommendations.ts",
+        "src/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyStaticData.ts",
+        "src/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyTypes.ts",
+        "src/app/(dashboard)/strefa-kierowcy/lib/schemas.ts",
+        "src/app/(dashboard)/strefa-kierowcy/lib/schemas/preferences.ts",
+        "src/app/(dashboard)/strefa-kierowcy/lib/schemas/enums.ts"
     ],
     "exclude": ["node_modules", ".next", ".tmp"]
 }
