@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
@@ -194,11 +195,11 @@ class SchoolStudentDetailView(APIView):
 class SchoolStudentInstructorAssignmentView(APIView):
     permission_classes = (IsAuthenticated,)
 
-    def _get_enrollment(self, school, enrollment_uuid):
-        return get_object_or_404(
-            get_school_student_enrollments(school),
-            uuid=enrollment_uuid,
-        )
+    def _get_enrollment(self, school, enrollment_uuid, *, lock=False):
+        qs = get_school_student_enrollments(school)
+        if lock:
+            qs = qs.select_for_update()
+        return get_object_or_404(qs, uuid=enrollment_uuid)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
@@ -212,9 +213,10 @@ class SchoolStudentInstructorAssignmentView(APIView):
         )
         return Response(serializer.data)
 
+    @transaction.atomic
     def patch(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        enrollment = self._get_enrollment(membership.school, enrollment_uuid)
+        enrollment = self._get_enrollment(membership.school, enrollment_uuid, lock=True)
         serializer = SchoolStudentInstructorAssignmentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
