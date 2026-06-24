@@ -213,7 +213,7 @@ class SchoolDrivingLessonCompleteView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
-        membership = get_school_lesson_membership(request.user, school_uuid)
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
         serializer = DrivingLessonCompleteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         lesson = complete_school_driving_lesson(
@@ -234,7 +234,7 @@ class SchoolDrivingLessonNoShowView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
-        membership = get_school_lesson_membership(request.user, school_uuid)
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
         serializer = DrivingLessonNoShowSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         lesson = mark_school_driving_lesson_no_show(
