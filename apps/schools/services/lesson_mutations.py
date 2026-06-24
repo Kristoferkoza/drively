@@ -119,15 +119,36 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
         old_enrollment is None or new_lesson.enrollment_id != old_enrollment.id
     ):
         update_enrollment_next_lesson(new_lesson.enrollment)
-    create_lesson_notification(
-        new_lesson,
-        UserNotificationType.LESSON_RESCHEDULED,
-        "Zmieniono termin jazdy",
-        (
-            f"Twoja jazda w {new_lesson.school.name} została przełożona "
-            f"na {build_lesson_time_label(new_lesson)}."
-        ),
-    )
+    if new_lesson.status == DrivingLessonStatus.PROPOSED:
+        create_lesson_notification(
+            new_lesson,
+            UserNotificationType.LESSON_PROPOSED,
+            "Potwierdź termin jazdy",
+            (
+                f"{new_lesson.school.name} proponuje jazdę "
+                f"na {build_lesson_time_label(new_lesson)}. Potwierdź termin "
+                "najpóźniej 24 godziny przed startem."
+            ),
+        )
+        create_staff_lesson_notification(
+            new_lesson,
+            UserNotificationType.LESSON_PROPOSED,
+            "Wysłano propozycję jazdy",
+            (
+                "Wysłano kursantowi propozycję jazdy na "
+                f"{build_lesson_time_label(new_lesson)}."
+            ),
+        )
+    else:
+        create_lesson_notification(
+            new_lesson,
+            UserNotificationType.LESSON_RESCHEDULED,
+            "Zmieniono termin jazdy",
+            (
+                f"Twoja jazda w {new_lesson.school.name} została przełożona "
+                f"na {build_lesson_time_label(new_lesson)}."
+            ),
+        )
     return new_lesson
 
 
