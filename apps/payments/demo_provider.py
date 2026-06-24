@@ -1,3 +1,5 @@
+import hmac
+
 from django.conf import settings
 from django.utils import timezone
 
@@ -14,16 +16,14 @@ from .models import PaymentCheckoutSession, PaymentTransaction
 
 def get_demo_webhook_secret() -> str:
     configured_secret = getattr(settings, "PAYMENTS_DEMO_WEBHOOK_SECRET", "")
-    if configured_secret:
-        return str(configured_secret)
-    if getattr(settings, "DEBUG", False):
-        return "demo-webhook-secret"
-    return ""
+    return str(configured_secret) if configured_secret else ""
 
 
 def verify_demo_webhook_signature(signature: str) -> bool:
     secret = get_demo_webhook_secret()
-    return bool(secret) and signature == secret
+    if not secret:
+        return False
+    return hmac.compare_digest(signature, secret)
 
 
 def get_demo_webhook_status_for_event_type(event_type: str) -> dict:
