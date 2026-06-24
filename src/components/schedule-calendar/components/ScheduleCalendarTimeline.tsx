@@ -1,9 +1,15 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
 import { scheduleCalendarHours } from '../constants';
-import { getScheduleCalendarBodyHeight } from '../time';
+import {
+    getScheduleCalendarBodyHeight,
+    getScheduleCalendarInitialScrollTop,
+    getScheduleCalendarTimelineViewportHeight,
+} from '../time';
 
 interface ScheduleCalendarTimelineProps {
     children: ReactNode;
@@ -24,28 +30,47 @@ export const ScheduleCalendarTimeline = ({
     columnsClassName,
     minWidthClassName = 'min-w-[960px]',
     hourRailClassName,
-}: ScheduleCalendarTimelineProps) => (
-    <div className="overflow-x-auto bg-card">
-        <div className={cn(minWidthClassName, columnsClassName)}>
-            <div
-                className={cn(
-                    'border-r border-gray-100 bg-card/95',
-                    hourRailClassName,
-                )}
-            >
-                <div className="sticky top-0 z-20 h-[65px] border-b border-gray-100 bg-muted/50 backdrop-blur" />
-                <div style={{ height: `${getScheduleCalendarBodyHeight()}px` }}>
-                    {scheduleCalendarHours.slice(0, -1).map((hour) => (
-                        <div
-                            key={hour}
-                            className="h-[72px] border-b border-gray-100/80 pr-2 pt-1.5 text-right text-xs font-bold text-muted-foreground"
-                        >
-                            {String(hour).padStart(2, '0')}:00
-                        </div>
-                    ))}
+}: ScheduleCalendarTimelineProps) => {
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const scrollContainer = scrollContainerRef.current;
+        if (!scrollContainer) return;
+
+        scrollContainer.scrollTop = getScheduleCalendarInitialScrollTop();
+    }, []);
+
+    return (
+        <div
+            ref={scrollContainerRef}
+            className="overflow-auto bg-card"
+            style={{
+                maxHeight: `${getScheduleCalendarTimelineViewportHeight()}px`,
+            }}
+        >
+            <div className={cn(minWidthClassName, columnsClassName)}>
+                <div
+                    className={cn(
+                        'border-r border-gray-100 bg-card/95',
+                        hourRailClassName,
+                    )}
+                >
+                    <div className="sticky top-0 z-20 h-[65px] border-b border-gray-100 bg-muted/50 backdrop-blur" />
+                    <div
+                        style={{ height: `${getScheduleCalendarBodyHeight()}px` }}
+                    >
+                        {scheduleCalendarHours.slice(0, -1).map((hour) => (
+                            <div
+                                key={hour}
+                                className="h-[72px] border-b border-gray-100/80 pr-2 pt-1.5 text-right text-xs font-bold text-muted-foreground"
+                            >
+                                {String(hour).padStart(2, '0')}:00
+                            </div>
+                        ))}
+                    </div>
                 </div>
+                {children}
             </div>
-            {children}
         </div>
-    </div>
-);
+    );
+};

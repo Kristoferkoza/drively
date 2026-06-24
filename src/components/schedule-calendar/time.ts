@@ -1,9 +1,12 @@
 import {
     SCHEDULE_CALENDAR_DAY_END_HOUR,
     SCHEDULE_CALENDAR_DAY_START_HOUR,
+    SCHEDULE_CALENDAR_DEFAULT_VISIBLE_END_HOUR,
+    SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR,
     SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES,
     SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES,
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX,
+    SCHEDULE_CALENDAR_TIMELINE_HEADER_HEIGHT_PX,
 } from './constants';
 import type { ScheduleCalendarEvent } from './types';
 
@@ -92,16 +95,32 @@ export const getScheduleCalendarEventHeight = (
     return (durationMinutes / SCHEDULE_CALENDAR_DAY_MINUTES) * 100;
 };
 
-/** Returns the fixed body height used by the schedule timeline. */
+/** Returns the fixed body height used by the full schedule timeline. */
 export const getScheduleCalendarBodyHeight = (): number =>
     (SCHEDULE_CALENDAR_DAY_END_HOUR - SCHEDULE_CALENDAR_DAY_START_HOUR) *
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
 
+/** Returns the initial vertical scroll offset for the default visible range. */
+export const getScheduleCalendarInitialScrollTop = (): number =>
+    (SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR -
+        SCHEDULE_CALENDAR_DAY_START_HOUR) *
+    SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
+
+/** Returns the viewport height used by the scrollable timeline shell. */
+export const getScheduleCalendarTimelineViewportHeight = (): number =>
+    SCHEDULE_CALENDAR_TIMELINE_HEADER_HEIGHT_PX +
+    (SCHEDULE_CALENDAR_DEFAULT_VISIBLE_END_HOUR -
+        SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR) *
+        SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
+
 /** Returns empty-cell ranges offered by the timeline create layer. */
 export const getScheduleCalendarEmptySlotRanges =
     (): ScheduleCalendarEmptySlotRange[] => {
-        const latestStartMinutes =
+        const latestCreateEndMinutes =
             SCHEDULE_CALENDAR_DAY_END_MINUTES -
+            SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES;
+        const latestStartMinutes =
+            latestCreateEndMinutes -
             SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES;
         const ranges: ScheduleCalendarEmptySlotRange[] = [];
 
