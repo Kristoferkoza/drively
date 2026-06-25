@@ -28,7 +28,7 @@ export const PaginationButton = ({
         <Icon
             className={cn(
                 'size-5 shrink-0',
-                disabled ? 'text-gray-200' : 'text-gray-800',
+                disabled ? 'text-muted-foreground/40' : 'text-foreground',
             )}
             aria-hidden="true"
         />

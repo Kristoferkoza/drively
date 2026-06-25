@@ -101,10 +101,10 @@ const collisionIndicatorClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'bg-black/25 text-white ring-white/20',
     secondary: 'bg-black/25 text-white ring-white/20',
     success: 'bg-black/25 text-white ring-white/20',
-    warning: 'bg-white/85 text-yellow-800 ring-yellow-700/15',
-    destructive: 'bg-white/85 text-red-700 ring-red-700/15',
-    info: 'bg-white/85 text-blue-700 ring-blue-700/15',
-    muted: 'bg-white/85 text-gray-700 ring-gray-700/15',
+    warning: 'bg-white/85 text-gray-950 ring-yellow-700/20',
+    destructive: 'bg-white/85 text-red-600 ring-red-600/20',
+    info: 'bg-white/85 text-blue-600 ring-blue-600/20',
+    muted: 'bg-white/85 text-gray-950 ring-gray-950/15',
 };
 
 /**

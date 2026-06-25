@@ -20,7 +20,7 @@ export default function NotFound() {
 
                 <h1 className="text-2xl font-bold">Nie znaleziono strony</h1>
 
-                <p className="max-w-prose text-sm text-balance text-gray-600">
+                <p className="text-muted-foreground max-w-prose text-sm text-balance">
                     Wygląda na to, że ten adres jest nieprawidłowy albo strona
                     została przeniesiona. Wróć na stronę główną i spróbuj
                     ponownie.

@@ -252,7 +252,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     </DrawerHeader>
 
                     <div className="grid gap-3 py-4">
-                        <div className="grid gap-2 rounded-md border border-blue-600/10 bg-blue-100/35 p-3 text-sm shadow-xs">
+                        <div className="grid gap-2 rounded-md border border-blue-600/10 bg-blue-600/10 p-3 text-sm shadow-xs">
                             <div className="flex items-start gap-2">
                                 <Clock3
                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"

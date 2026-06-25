@@ -35,7 +35,7 @@ export const getReviewStatusMeta = (
                 iconColor: 'yellow',
                 badgeVariant: 'warning',
                 buttonClassName:
-                    'border-yellow-300 bg-yellow-100/80 text-warning-text',
+                    'border-yellow-500/40 bg-yellow-500/12 text-warning-text',
             };
 
         case 'unanswered':
@@ -54,7 +54,7 @@ export const getReviewStatusMeta = (
                 iconColor: 'red',
                 badgeVariant: 'destructive',
                 buttonClassName:
-                    'border-red-600/60 bg-red-100/50 text-danger-text',
+                    'border-red-600/40 bg-red-600/10 text-danger-text',
             };
     }
 };

@@ -59,7 +59,7 @@ const accentStyles: Record<
     gray: {
         ring: 'border-gray-900 ring-gray-900/20',
         hover: 'hover:border-gray-900/30',
-        iconDefault: 'bg-gray-900/10 text-gray-900',
+        iconDefault: 'bg-muted text-muted-foreground',
         iconSelected: 'bg-gray-900 text-white',
     },
     blue: {
