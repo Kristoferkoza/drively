@@ -46,9 +46,14 @@ export const DashboardHeader = ({
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4" {...props}>
-                <BgIcon icon={icon} color={iconColor} size="xl" />
+                <BgIcon
+                    icon={icon}
+                    color={iconColor}
+                    size="xl"
+                    className="rounded-xl"
+                />
                 <div>
-                    <h1 className="text-foreground text-xl font-bold">
+                    <h1 className="font-archivo text-foreground text-2xl font-bold tracking-tight">
                         {title}
                     </h1>
                     {description && (
