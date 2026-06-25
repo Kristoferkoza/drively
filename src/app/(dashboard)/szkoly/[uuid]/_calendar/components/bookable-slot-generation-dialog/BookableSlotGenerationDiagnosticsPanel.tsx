@@ -273,13 +273,13 @@ const ReplacementRangeList = ({
         {ranges.map((range) => (
             <li
                 key={range.uuid}
-                className="bg-background rounded-xl border border-blue-200/70 px-3 py-2"
+                className="bg-background rounded-xl border border-blue-600/25 px-3 py-2"
             >
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-bold">{range.label}</span>
-                    <span className="text-blue-800">{formatRange(range)}</span>
+                    <span className="text-blue-600">{formatRange(range)}</span>
                 </div>
-                <p className="mt-1 text-blue-800/80">{range.description}</p>
+                <p className="mt-1 text-blue-600/80">{range.description}</p>
             </li>
         ))}
     </ul>
@@ -376,11 +376,11 @@ const getDiagnosticsSummaryCardToneClassName = (
     tone: DiagnosticsSummaryTone,
 ) => {
     if (tone === 'success') {
-        return 'border-green-200 bg-green-50 text-green-950';
+        return 'border-green-600/25 bg-green-600/10 text-green-600';
     }
 
     if (tone === 'warning') {
-        return 'border-yellow-200 bg-yellow-50 text-yellow-950';
+        return 'border-yellow-500/30 bg-yellow-500/12 text-yellow-700 dark:text-yellow-300';
     }
 
     return 'border-border bg-muted/30';
@@ -483,9 +483,9 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
         </div>
 
         {day.diagnostics.replacementRanges.length > 0 && (
-            <div className="grid gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <div className="grid gap-2 rounded-2xl border border-blue-600/25 bg-blue-600/10 px-4 py-3 text-sm text-blue-600">
                 <p className="font-bold">Wolne sloty do zastąpienia</p>
-                <p className="text-blue-800/80">
+                <p className="text-blue-600/80">
                     Te sloty zostaną usunięte przy zapisie, bo są bezpieczne do
                     zastąpienia nowo wygenerowanym planem.
                 </p>
@@ -496,7 +496,7 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
         )}
 
         {day.diagnostics.warnings.length > 0 && (
-            <div className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900">
+            <div className="rounded-2xl border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm text-yellow-700 dark:text-yellow-300">
                 <p className="font-bold">Warto sprawdzić ten dzień</p>
                 <ul className="mt-2 grid list-disc gap-1 pl-4">
                     {day.diagnostics.warnings.map((warning) => (
@@ -624,7 +624,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
             )}
 
             {visibleDays.length === 0 ? (
-                <p className="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
+                <p className="mt-4 rounded-2xl border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm text-green-600">
                     Brak dni pasujących do aktualnego filtra diagnostyki. Zmień
                     typ uwagi albo pokaż pełną listę dni.
                 </p>
