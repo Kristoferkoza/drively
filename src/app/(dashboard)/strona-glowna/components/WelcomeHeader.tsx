@@ -1,6 +1,7 @@
-import { Sparkles } from 'lucide-react';
+import { Milestone } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { SectionEyebrow } from '@/components/brand';
 
 interface WelcomeHeaderProps {
     userName: string;
@@ -13,21 +14,23 @@ export const WelcomeHeader = ({
 }: WelcomeHeaderProps) => {
     return (
         <div className="min-w-0">
-            <h1 className="font-archivo text-2xl font-bold tracking-tight md:text-3xl">
+            <SectionEyebrow>Twój postęp</SectionEyebrow>
+
+            <h1 className="font-archivo mt-3 text-2xl font-bold tracking-tight text-balance md:text-3xl">
                 Cześć, {userName}
             </h1>
 
-            <p className="mt-1 text-lg text-gray-600">
+            <p className="text-muted-foreground mt-1 text-lg">
                 Gotowy na kolejną jazdę?
             </p>
 
             <IconText
                 as="span"
-                icon={Sparkles}
+                icon={Milestone}
                 iconClassName="text-blue-600"
                 size="sm"
-                className="mt-3 inline-flex max-w-full rounded-full border border-blue-600/10 bg-blue-600/10 px-3 py-1.5 text-blue-600"
-                textClassName="font-bold wrap-break-word"
+                className="mt-4 inline-flex max-w-full rounded-full border border-blue-600/15 bg-blue-600/10 px-3 py-1.5"
+                textClassName="font-bold wrap-break-word text-foreground"
                 childrenAsText
             >
                 {progressSummary}

@@ -1,12 +1,18 @@
 import Link from 'next/link';
 
-import { ArrowRight, Building2, CalendarClock, Car, Clock } from 'lucide-react';
+import { ArrowRight, Building2, CalendarClock, Car } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { SignTile } from '@/components/brand';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 
-import { formatNumber } from '@/lib/formatters/number';
+import {
+    calculatePercent,
+    formatNumber,
+    formatPercent,
+} from '@/lib/formatters/number';
 
 interface DrivingProgressCardProps {
     courseTitle: string | null;
@@ -28,82 +34,93 @@ export const DrivingProgressCard = ({
     actionLabel,
 }: DrivingProgressCardProps) => {
     const hasCourse = Boolean(courseTitle);
+    const hasHours = totalHours > 0;
+    const percent = calculatePercent(hoursCompleted, totalHours);
 
     return (
-        <div className="shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
-            <div className="min-w-0">
-                <div className="min-w-0 space-y-3">
-                    <IconText showBackground={true} icon={Car} bgColor="navy">
-                        <span className="text-sm font-bold text-gray-950">
-                            Praktyka
-                        </span>
-                    </IconText>
-
-                    <div className="space-y-1">
-                        <h3 className="font-archivo text-xl font-bold">
-                            Jazdy praktyczne
-                        </h3>
-                        <p className="text-sm wrap-break-word text-gray-600">
-                            {hasCourse
-                                ? courseTitle
-                                : 'Nie masz jeszcze aktywnego kursu.'}
-                        </p>
-                    </div>
-
-                    {hasCourse ? (
-                        <div className="space-y-2">
-                            {schoolName && (
-                                <IconText
-                                    icon={Building2}
-                                    textClassName="wrap-break-word"
-                                    childrenAsText
-                                >
-                                    {schoolName}
-                                </IconText>
-                            )}
-
-                            <IconText icon={Clock}>
-                                Przejechane godziny:{' '}
-                                <b>{formatNumber(hoursCompleted)}</b> /{' '}
-                                {formatNumber(totalHours)}
-                            </IconText>
-
-                            {nextLessonLabel ? (
-                                <Badge
-                                    variant="pending"
-                                    showIcon={false}
-                                    className="max-w-full text-left leading-snug whitespace-normal"
-                                >
-                                    <CalendarClock
-                                        className="size-3 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                    {nextLessonLabel}
-                                </Badge>
-                            ) : (
-                                <p className="text-sm text-gray-600">
-                                    Brak zaplanowanej najbliższej jazdy.
-                                </p>
-                            )}
-                        </div>
-                    ) : (
-                        <p className="text-sm text-gray-600">
-                            Wybierz kategorię prawa jazdy i porównaj szkoły,
-                            żeby rozpocząć pierwszy kurs.
-                        </p>
-                    )}
-
-                    <Button className="group mt-2" asChild>
-                        <Link href={actionHref}>
-                            {actionLabel}
-                            <ArrowRight
-                                className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-                                aria-hidden="true"
-                            />
-                        </Link>
-                    </Button>
+        <article className="shadow-card hover:shadow-card-hover bg-card border-border flex flex-col rounded-2xl border p-6 transition-shadow duration-300">
+            <div className="flex items-start gap-4">
+                <SignTile icon={Car} variant="soft" size="sm" />
+                <div className="min-w-0 flex-1">
+                    <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
+                        Praktyka
+                    </p>
+                    <h3 className="font-archivo text-xl font-bold">
+                        Jazdy praktyczne
+                    </h3>
                 </div>
             </div>
-        </div>
+
+            {hasCourse ? (
+                <div className="mt-5 space-y-4">
+                    <p className="text-foreground text-sm font-bold wrap-break-word">
+                        {courseTitle}
+                    </p>
+
+                    {schoolName && (
+                        <IconText
+                            icon={Building2}
+                            size="sm"
+                            textClassName="text-muted-foreground wrap-break-word"
+                            childrenAsText
+                        >
+                            {schoolName}
+                        </IconText>
+                    )}
+
+                    {hasHours && (
+                        <div className="space-y-2">
+                            <div className="flex items-baseline justify-between gap-2">
+                                <span className="text-muted-foreground text-sm">
+                                    Przejechane godziny:{' '}
+                                    {formatNumber(hoursCompleted)} /{' '}
+                                    {formatNumber(totalHours)}
+                                </span>
+                                <span className="font-archivo text-lg font-bold text-blue-600 tabular-nums">
+                                    {formatPercent(percent)}
+                                </span>
+                            </div>
+                            <Progress
+                                value={percent}
+                                aria-label={`Postęp jazd praktycznych: ${formatPercent(percent)}`}
+                            />
+                        </div>
+                    )}
+
+                    {nextLessonLabel ? (
+                        <Badge
+                            variant="pending"
+                            showIcon={false}
+                            className="max-w-full text-left leading-snug whitespace-normal"
+                        >
+                            <CalendarClock
+                                className="size-3 shrink-0"
+                                aria-hidden="true"
+                            />
+                            {nextLessonLabel}
+                        </Badge>
+                    ) : (
+                        <p className="text-muted-foreground text-sm">
+                            Brak zaplanowanej najbliższej jazdy.
+                        </p>
+                    )}
+                </div>
+            ) : (
+                <p className="text-muted-foreground mt-5 text-sm">
+                    Wybierz kategorię prawa jazdy i porównaj szkoły, żeby
+                    rozpocząć pierwszy kurs.
+                </p>
+            )}
+
+            <Button className="group mt-6 self-start" asChild>
+                <Link href={actionHref}>
+                    {actionLabel}
+                    <ArrowRight
+                        className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
+                        aria-hidden="true"
+                    />
+                </Link>
+            </Button>
+        </article>
     );
 };
