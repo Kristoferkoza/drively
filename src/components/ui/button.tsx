@@ -7,37 +7,43 @@ import { cn } from '@/lib/cn';
 
 const baseButton = cn(
     'inline-flex items-center justify-center gap-2 rounded-md text-center font-bold',
-    'transition-[background-color,color,border-color,box-shadow] duration-150 cursor-pointer',
+    'transition-[background-color,color,border-color,box-shadow,transform] duration-150 ease-out cursor-pointer',
     'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-gray-500',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30',
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35',
+    'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    // subtle physical lift on filled variants; never affects layout (transform only)
+    'active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none',
 );
 
 const buttonVariants = cva(baseButton, {
     variants: {
         variant: {
             default: cn(
-                'bg-blue-600 text-white',
-                'hover:bg-primary-hover active:bg-primary-active',
-                'disabled:bg-gray-100',
+                'bg-blue-600 text-white shadow-sm',
+                'hover:bg-primary-hover hover:-translate-y-px hover:shadow-card-hover',
+                'active:bg-primary-active active:shadow-sm',
+                'disabled:bg-gray-100 disabled:shadow-none disabled:translate-y-0',
             ),
 
             secondary: cn(
-                'bg-purple-700 text-white',
-                'hover:bg-secondary-hover active:bg-secondary-active',
-                'disabled:bg-gray-100',
+                'bg-purple-700 text-white shadow-sm',
+                'hover:bg-secondary-hover hover:-translate-y-px hover:shadow-card-hover',
+                'active:bg-secondary-active active:shadow-sm',
+                'disabled:bg-gray-100 disabled:shadow-none disabled:translate-y-0',
             ),
 
             success: cn(
-                'bg-green-600 text-white',
-                'hover:bg-success-hover active:bg-success-active',
-                'disabled:bg-gray-100',
+                'bg-green-600 text-white shadow-sm',
+                'hover:bg-success-hover hover:-translate-y-px hover:shadow-card-hover',
+                'active:bg-success-active active:shadow-sm',
+                'disabled:bg-gray-100 disabled:shadow-none disabled:translate-y-0',
             ),
 
             destructive: cn(
-                'bg-red-600 text-white',
-                'hover:bg-destructive-hover active:bg-destructive-active',
-                'disabled:bg-gray-100',
+                'bg-red-600 text-white shadow-sm',
+                'hover:bg-destructive-hover hover:-translate-y-px hover:shadow-card-hover',
+                'active:bg-destructive-active active:shadow-sm',
+                'disabled:bg-gray-100 disabled:shadow-none disabled:translate-y-0',
             ),
 
             outline: cn(

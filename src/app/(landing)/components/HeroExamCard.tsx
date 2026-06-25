@@ -1,57 +1,45 @@
-import { ArrowRight, CheckCircle2, Circle, Clock } from 'lucide-react';
+import { ArrowRight, Check, Circle, Clock } from 'lucide-react';
+
+import { BRAND_NAME } from '@/lib/brand';
 
 const answers = [
-    {
-        id: 'a',
-        text: 'Jechać prosto i zmienić pas',
-        correct: false,
-        selected: false,
-    },
-    { id: 'b', text: 'Skręcić w prawo (nakaz)', correct: true, selected: true },
-    {
-        id: 'c',
-        text: 'Zatrzymać się i oczekiwać',
-        correct: false,
-        selected: false,
-    },
+    { id: 'a', text: 'Jechać prosto i zmienić pas', selected: false },
+    { id: 'b', text: 'Skręcić w prawo (nakaz)', selected: true },
+    { id: 'c', text: 'Zatrzymać się i oczekiwać', selected: false },
 ];
 
 export const HeroExamCard = () => (
-    <div className="animate-landing-in-d2 w-full max-w-[340px] overflow-hidden rounded-2xl bg-white shadow-[0_24px_64px_-12px_rgba(14,108,202,0.18),0_8px_24px_-6px_rgba(0,0,0,0.08)]">
-        {/* Top bar */}
+    <div className="animate-landing-in-d2 w-full max-w-90 overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_30px_60px_-20px_rgba(14,108,202,0.28),0_8px_24px_-12px_rgba(13,22,38,0.18)]">
+        {/* Top bar — progress + timer */}
         <div className="border-b border-gray-100 px-5 py-3.5">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <div className="flex gap-1" aria-hidden="true">
-                        {Array.from({ length: 32 }).map((_, i) => (
-                            <div
-                                key={i}
-                                className={`h-1 w-1.5 rounded-full ${i < 6 ? 'bg-blue-600' : i === 6 ? 'bg-blue-600' : 'bg-gray-200'}`}
-                            />
-                        ))}
-                    </div>
+            <div className="flex items-center gap-3">
+                <div
+                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200"
+                    aria-hidden="true"
+                >
+                    <div className="h-full w-[22%] rounded-full bg-blue-600" />
                 </div>
                 <div className="flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1">
                     <Clock
                         className="size-3 shrink-0 text-gray-500"
                         aria-hidden="true"
                     />
-                    <span className="text-xs font-bold text-gray-700 tabular-nums">
+                    <span className="text-xs font-bold text-gray-900 tabular-nums">
                         24:12
                     </span>
                 </div>
             </div>
-            <p className="mt-1.5 text-xs text-gray-400">
+            <p className="mt-2 text-xs text-gray-500">
                 Pytanie 7 z 32 · Znaki nakazu
             </p>
         </div>
 
         {/* Content */}
-        <div className="px-5 py-4">
+        <div className="px-5 py-5">
             {/* Road sign */}
             <div className="mb-4 flex justify-center">
                 <div
-                    className="flex size-[72px] items-center justify-center rounded-full border-[3px] border-white bg-blue-600 shadow-md"
+                    className="flex size-18 items-center justify-center rounded-full border-4 border-white bg-blue-600 shadow-[0_10px_22px_-6px_rgba(14,108,202,0.55)]"
                     aria-hidden="true"
                 >
                     <ArrowRight
@@ -63,8 +51,8 @@ export const HeroExamCard = () => (
 
             {/* Question */}
             <p className="mb-4 text-center text-sm font-bold text-gray-900">
-                Kierujący pojazdem zbliżający się do skrzyżowania oznaczonego
-                tym znakiem jest zobowiązany:
+                Kierujący zbliżający się do skrzyżowania oznaczonego tym znakiem
+                jest zobowiązany:
             </p>
 
             {/* Answers */}
@@ -72,20 +60,25 @@ export const HeroExamCard = () => (
                 {answers.map(({ id, text, selected }) => (
                     <div
                         key={id}
-                        className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                        className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
                             selected
-                                ? 'border-blue-600 bg-blue-50'
-                                : 'border-gray-100 bg-gray-50'
+                                ? 'border-blue-600 bg-blue-600/5'
+                                : 'border-gray-100 bg-gray-100/50'
                         }`}
                         aria-hidden="true"
                     >
                         {selected ? (
-                            <CheckCircle2 className="size-4 shrink-0 text-blue-600" />
+                            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-600">
+                                <Check
+                                    className="size-3 text-white"
+                                    strokeWidth={3}
+                                />
+                            </span>
                         ) : (
-                            <Circle className="size-4 shrink-0 text-gray-300" />
+                            <Circle className="size-5 shrink-0 text-gray-200" />
                         )}
                         <span
-                            className={`text-sm ${selected ? 'font-bold text-blue-700' : 'text-gray-600'}`}
+                            className={`text-sm ${selected ? 'font-bold text-blue-600' : 'text-gray-600'}`}
                         >
                             {text}
                         </span>
@@ -95,19 +88,18 @@ export const HeroExamCard = () => (
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-100 bg-gray-50 px-5 py-3">
-            <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-400">
-                    Egzamin próbny · Traksa
-                </span>
-                <div className="flex items-center gap-1 text-xs font-bold text-green-600">
-                    <CheckCircle2
-                        className="size-3 shrink-0"
-                        aria-hidden="true"
-                    />
-                    Prawidłowo
-                </div>
-            </div>
+        <div className="flex items-center justify-between border-t border-gray-100 bg-gray-100/50 px-5 py-3">
+            <span className="text-xs text-gray-500">
+                Egzamin próbny · {BRAND_NAME}
+            </span>
+            <span className="flex items-center gap-1 text-xs font-bold text-green-600">
+                <Check
+                    className="size-3 shrink-0"
+                    strokeWidth={3}
+                    aria-hidden="true"
+                />
+                Prawidłowo
+            </span>
         </div>
     </div>
 );

@@ -5,13 +5,14 @@ import {
     Building2,
     Calendar,
     Shield,
+    type LucideIcon,
 } from 'lucide-react';
 
 import { FeatureCard } from './FeatureCard';
 import { SectionHeader } from './SectionHeader';
 
 interface Feature {
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: LucideIcon;
     title: string;
     description: string;
 }
@@ -54,13 +55,13 @@ const features: Feature[] = [
 export const FeaturesSection = () => (
     <section
         id="funkcje"
-        className="bg-surface px-10 py-20 lg:px-16"
+        className="bg-muted px-10 py-24 lg:px-16"
         aria-labelledby="features-title"
     >
         <SectionHeader
             eyebrow="Funkcje"
             title="Wszystko, czego potrzebujesz"
-            description="Od pierwszego pytania po zdany egzamin — i nie tylko."
+            description="Od teorii, przez wybór szkoły i kursu, po jazdy i postęp — w jednej aplikacji."
         />
 
         <div className="mx-auto mt-14 max-w-6xl space-y-4">

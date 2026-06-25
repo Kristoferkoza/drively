@@ -1,34 +1,42 @@
 import type { Metadata } from 'next';
-import { Manrope, Roboto } from 'next/font/google';
+import { Archivo, Manrope, Roboto } from 'next/font/google';
 
 import './globals.css';
 
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
 
+import { BRAND_NAME } from '@/lib/brand';
+
 const manrope = Manrope({
     variable: '--font-manrope',
     weight: ['400', '700'],
-    subsets: ['latin'],
+    subsets: ['latin', 'latin-ext'],
+});
+
+// Display face for headlines — confident, signage-like grotesk with full Polish support
+const archivo = Archivo({
+    variable: '--font-archivo',
+    weight: ['400', '700'],
+    subsets: ['latin', 'latin-ext'],
 });
 
 const roboto = Roboto({
     weight: ['400', '500', '700'],
-    subsets: ['latin'],
+    subsets: ['latin', 'latin-ext'],
     variable: '--font-roboto',
 });
 
 export const metadata: Metadata = {
     metadataBase: new URL('https://traksa.pl'),
-    applicationName: 'Traksa',
+    applicationName: BRAND_NAME,
     title: {
-        template: '%s · Traksa',
-        default: 'Traksa',
+        template: `%s · ${BRAND_NAME}`,
+        default: BRAND_NAME,
     },
-    description:
-        'Traksa to platforma do nauki na prawo jazdy — teoria, kursy, postęp i wszystko, czego potrzebujesz, żeby zdać egzamin.',
+    description: `${BRAND_NAME} to platforma do nauki na prawo jazdy — teoria, kursy, postęp i wszystko, czego potrzebujesz, żeby zdać egzamin.`,
     appleWebApp: {
-        title: 'Traksa',
+        title: BRAND_NAME,
     },
     icons: {
         icon: '/favicon.ico',
@@ -44,10 +52,10 @@ export default function RootLayout({
     return (
         <html lang="pl" suppressHydrationWarning>
             <head>
-                <meta name="apple-mobile-web-app-title" content="Traksa" />
+                <meta name="apple-mobile-web-app-title" content={BRAND_NAME} />
             </head>
             <body
-                className={`${manrope.variable} ${roboto.variable} antialiased`}
+                className={`${manrope.variable} ${archivo.variable} ${roboto.variable} antialiased`}
             >
                 <ThemeProvider>
                     {children}

@@ -93,7 +93,7 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                     {error && <ErrorBox>{error}</ErrorBox>}
 
                     {message && (
-                        <div className="rounded-xl border border-green-600/20 bg-green-600/5 p-4 text-sm text-green-700">
+                        <div className="rounded-xl border border-green-600/20 bg-green-600/5 p-4 text-sm text-green-600">
                             {message}
                         </div>
                     )}

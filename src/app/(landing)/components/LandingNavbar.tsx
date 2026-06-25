@@ -13,6 +13,7 @@ interface NavItemProps {
 const navItems: NavItemProps[] = [
     { href: '#jak-to-dziala', text: 'Jak to działa' },
     { href: '#funkcje', text: 'Funkcje' },
+    { href: '#dla-szkol', text: 'Dla szkół' },
     { href: '#faq', text: 'FAQ' },
 ];
 
@@ -21,26 +22,29 @@ const NavItem = ({ href, text }: NavItemProps) => (
         <a
             href={href}
             className={cn(
-                'rounded-sm text-sm text-gray-600 transition-colors hover:text-gray-950',
-                'dark:text-gray-400 dark:hover:text-gray-100',
-                'focus-ring',
+                'group focus-ring relative rounded-sm px-1 py-1 text-sm transition-colors',
+                'text-gray-600 hover:text-gray-950',
             )}
         >
             {text}
+            <span
+                aria-hidden="true"
+                className="absolute inset-x-1 -bottom-0.5 h-px origin-left scale-x-0 bg-blue-600 transition-transform duration-200 ease-out group-hover:scale-x-100"
+            />
         </a>
     </li>
 );
 
 export const LandingNavbar = () => (
-    <header className="border-border bg-background/95 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-sm dark:bg-gray-950/95">
-        <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-10 lg:px-16">
+    <header className="border-border/70 bg-background/80 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16">
             <LogoLink />
 
             <nav
                 className="hidden md:block"
                 aria-label="Nawigacja landing page"
             >
-                <ul className="flex items-center gap-4 lg:gap-8">
+                <ul className="flex items-center gap-7 lg:gap-9">
                     {navItems.map(({ href, text }) => (
                         <NavItem key={href} href={href} text={text} />
                     ))}
@@ -48,7 +52,7 @@ export const LandingNavbar = () => (
             </nav>
 
             <div className="flex items-center gap-2">
-                <Button asChild variant="outline" size="xs">
+                <Button asChild variant="ghost" size="xs">
                     <Link href="/logowanie">
                         <span className="sm:hidden">Logowanie</span>
                         <span className="hidden sm:inline">Zaloguj się</span>
@@ -57,9 +61,9 @@ export const LandingNavbar = () => (
 
                 <Button asChild size="xs">
                     <Link href="/rejestracja">
-                        <span className="sm:hidden">Rejestracja</span>
+                        <span className="sm:hidden">Załóż konto</span>
                         <span className="hidden sm:inline">
-                            Zarejestruj się za darmo
+                            Załóż darmowe konto
                         </span>
                     </Link>
                 </Button>

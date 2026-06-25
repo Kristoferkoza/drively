@@ -6,7 +6,7 @@ import { RegisterWizard } from './components/RegisterWizard';
 
 export default function RegistrationPage() {
     return (
-        <div className="flex min-h-full flex-col gap-8 p-6 sm:p-10 lg:justify-center">
+        <div className="flex flex-col gap-8 p-6 sm:p-10 lg:py-12">
             <div className="flex items-center justify-between">
                 <LogoLink />
                 <Link
@@ -19,7 +19,7 @@ export default function RegistrationPage() {
 
             <div className="mx-auto w-full max-w-md">
                 <div className="mb-6 space-y-1">
-                    <h1 className="text-2xl font-bold">Załóż konto</h1>
+                    <h1 className="text-3xl font-bold">Załóż konto</h1>
                     <p className="text-muted-foreground text-sm">
                         Bezpłatny dostęp do pełnej bazy pytań egzaminacyjnych.
                     </p>

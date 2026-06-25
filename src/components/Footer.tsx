@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 
 interface FooterLinkProps {
@@ -31,7 +32,9 @@ export const Footer = ({ className }: { className?: string }) => {
                 className,
             )}
         >
-            <p>Copyright © Traksa {currentYear}</p>
+            <p>
+                Copyright © {BRAND_NAME} {currentYear}
+            </p>
 
             <nav aria-label="Nawigacja stopki">
                 <ul className="flex flex-col items-center gap-2 sm:flex-row sm:gap-8">

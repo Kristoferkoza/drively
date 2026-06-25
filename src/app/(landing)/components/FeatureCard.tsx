@@ -1,51 +1,52 @@
+import type { LucideIcon } from 'lucide-react';
+
+import { SignTile } from '@/components/brand';
+
+import { cn } from '@/lib/cn';
+
 interface FeatureCardProps {
     title: string;
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: LucideIcon;
     description: string;
     large?: boolean;
 }
 
 export const FeatureCard = ({
     title,
-    icon: Icon,
+    icon,
     description,
     large = false,
-}: FeatureCardProps) => {
-    if (large) {
-        return (
-            <div
-                className="group border-border bg-card hover:shadow-card rounded-xl border p-8 transition-all hover:border-blue-600/30"
-                aria-labelledby={`feature-${title}`}
-            >
-                <div
-                    className="mb-5 flex size-14 items-center justify-center rounded-xl bg-blue-600/10 transition-colors group-hover:bg-blue-600"
-                    aria-hidden="true"
-                >
-                    <Icon className="size-7 shrink-0 text-blue-600 transition-colors group-hover:text-white" />
-                </div>
-                <h3 id={`feature-${title}`} className="mb-3 text-xl font-bold">
-                    {title}
-                </h3>
-                <p className="text-muted-foreground">{description}</p>
-            </div>
-        );
-    }
-
-    return (
-        <div
-            className="group border-border bg-card hover:shadow-card rounded-xl border p-6 transition-all hover:border-blue-600/30"
-            aria-labelledby={`feature-${title}`}
+}: FeatureCardProps) => (
+    <div
+        className={cn(
+            'group bg-card border-border relative overflow-hidden rounded-2xl border transition-all duration-200',
+            'hover:shadow-card-hover hover:-translate-y-0.5 hover:border-blue-600/30 motion-reduce:hover:translate-y-0',
+            large ? 'p-8' : 'p-6',
+        )}
+        aria-labelledby={`feature-${title}`}
+    >
+        <SignTile
+            icon={icon}
+            variant="soft"
+            size={large ? 'lg' : 'md'}
+            className="mb-5 transition-colors group-hover:bg-blue-600 group-hover:text-white"
+        />
+        <h3
+            id={`feature-${title}`}
+            className={cn(
+                'font-archivo mb-2 font-bold text-gray-950',
+                large ? 'text-xl' : 'text-base',
+            )}
         >
-            <div
-                className="mb-4 flex size-11 items-center justify-center rounded-lg bg-blue-600/10 transition-colors group-hover:bg-blue-600"
-                aria-hidden="true"
-            >
-                <Icon className="size-5 shrink-0 text-blue-600 transition-colors group-hover:text-white" />
-            </div>
-            <h3 id={`feature-${title}`} className="mb-2 text-base font-bold">
-                {title}
-            </h3>
-            <p className="text-muted-foreground text-sm">{description}</p>
-        </div>
-    );
-};
+            {title}
+        </h3>
+        <p
+            className={cn(
+                'text-muted-foreground',
+                large ? 'text-base' : 'text-sm',
+            )}
+        >
+            {description}
+        </p>
+    </div>
+);

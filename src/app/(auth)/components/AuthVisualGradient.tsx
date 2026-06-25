@@ -1,28 +1,31 @@
+import { Check } from 'lucide-react';
+
 import { TraksaLogo } from '@/components/LogoLink';
 
+const benefits = [
+    'Wszystkie pytania egzaminacyjne WORD',
+    'Realne symulacje i śledzenie postępu',
+    'Harmonogram jazd i powiadomienia',
+];
+
 export const AuthVisualGradient = () => (
-    <div className="relative hidden overflow-hidden bg-gray-950 lg:flex">
+    <div className="bg-ink relative hidden overflow-hidden lg:flex">
         {/* Road at dusk — dark base with blue headlight glow */}
-        <div className="pointer-events-none absolute inset-0">
-            {/* Ambient background glow — headlights on wet asphalt */}
-            <div
-                className="absolute size-[500px] rounded-full bg-blue-600/20 blur-3xl"
-                style={{
-                    bottom: '-10%',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                }}
-            />
-            {/* Upper atmosphere — subtle blue horizon */}
-            <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-blue-600/8 to-transparent" />
-            {/* Road perspective lines — dashed white centerline */}
+        <div
+            className="pointer-events-none absolute inset-0"
+            aria-hidden="true"
+        >
+            {/* Ambient glow — headlights on wet asphalt */}
+            <div className="absolute bottom-[-10%] left-1/2 size-125 -translate-x-1/2 rounded-full bg-blue-600/20 blur-3xl" />
+            {/* Upper atmosphere */}
+            <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-blue-600/10 to-transparent" />
+            {/* Road perspective — converging edges + dashed centerline */}
             <svg
                 className="absolute inset-0 h-full w-full opacity-20"
                 viewBox="0 0 400 600"
                 preserveAspectRatio="xMidYMid slice"
                 aria-hidden="true"
             >
-                {/* Left road edge */}
                 <line
                     x1="80"
                     y1="600"
@@ -31,7 +34,6 @@ export const AuthVisualGradient = () => (
                     stroke="white"
                     strokeWidth="1.5"
                 />
-                {/* Right road edge */}
                 <line
                     x1="320"
                     y1="600"
@@ -40,7 +42,6 @@ export const AuthVisualGradient = () => (
                     stroke="white"
                     strokeWidth="1.5"
                 />
-                {/* Center dashes — road marking */}
                 <line
                     x1="200"
                     y1="600"
@@ -51,55 +52,43 @@ export const AuthVisualGradient = () => (
                     strokeDasharray="24 16"
                 />
             </svg>
-            {/* Distant glow — vanishing point light */}
-            <div
-                className="absolute size-48 rounded-full bg-blue-400/15 blur-2xl"
-                style={{
-                    top: '28%',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                }}
-            />
-            {/* Small ambient particles */}
-            <div
-                className="absolute size-16 rounded-full bg-blue-300/10 blur-xl"
-                style={{ top: '15%', right: '20%' }}
-            />
-            <div
-                className="absolute size-12 rounded-full bg-blue-600/15 blur-lg"
-                style={{ top: '60%', left: '15%' }}
-            />
+            {/* Vanishing-point glow */}
+            <div className="absolute top-[28%] left-1/2 size-48 -translate-x-1/2 rounded-full bg-blue-600/15 blur-2xl" />
         </div>
 
         {/* Centered brand message */}
         <div className="relative z-10 flex w-full flex-col items-center justify-center gap-8 px-12 py-16 text-center">
-            <TraksaLogo size={64} />
+            <TraksaLogo size={60} />
 
             <div className="space-y-3">
-                <h2 className="text-3xl font-bold text-white">
+                <h2 className="font-archivo text-3xl font-bold text-balance text-white">
                     Twoja droga do prawa jazdy
                 </h2>
-                <p className="text-base text-blue-100/70">
-                    Teoria, kursy i postęp w jednym miejscu.
-                    <br />
-                    Zacznij dziś — egzamin będzie formalnością.
+                <p className="text-base text-pretty text-blue-100/70">
+                    Teoria, kursy i postęp w jednym miejscu. Zacznij dziś —
+                    egzamin będzie formalnością.
                 </p>
             </div>
 
-            <div className="flex flex-col gap-2 text-sm text-gray-400">
-                <span className="flex items-center justify-center gap-2">
-                    <span className="size-1.5 rounded-full bg-blue-400" />
-                    Wszystkie pytania egzaminacyjne
-                </span>
-                <span className="flex items-center justify-center gap-2">
-                    <span className="size-1.5 rounded-full bg-blue-400" />
-                    Śledzenie postępu i statystyki
-                </span>
-                <span className="flex items-center justify-center gap-2">
-                    <span className="size-1.5 rounded-full bg-blue-400" />
-                    Powiadomienia o lekcjach
-                </span>
-            </div>
+            <ul className="space-y-3 text-left">
+                {benefits.map((benefit) => (
+                    <li
+                        key={benefit}
+                        className="flex items-center gap-3 text-sm text-white/70"
+                    >
+                        <span
+                            className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-600/20"
+                            aria-hidden="true"
+                        >
+                            <Check
+                                className="size-3 text-blue-100"
+                                strokeWidth={3}
+                            />
+                        </span>
+                        {benefit}
+                    </li>
+                ))}
+            </ul>
         </div>
     </div>
 );

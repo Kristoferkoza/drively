@@ -1,4 +1,4 @@
-import { Award, BookOpen, UserPlus } from 'lucide-react';
+import { Award, BookOpen, UserPlus, type LucideIcon } from 'lucide-react';
 
 import { SectionHeader } from './SectionHeader';
 import { StepCard } from './StepCard';
@@ -6,7 +6,7 @@ import { StepCard } from './StepCard';
 interface Step {
     title: string;
     description: string;
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: LucideIcon;
 }
 
 const steps: Step[] = [
@@ -18,28 +18,28 @@ const steps: Step[] = [
     },
     {
         icon: BookOpen,
-        title: 'Ucz się w swoim tempie',
+        title: 'Ucz się i wybierz szkołę',
         description:
-            'Przerabiaj moduły teorii, rozwiązuj testy i śledź postęp. Synchronizacja między urządzeniami.',
+            'Przerabiaj teorię i symulacje WORD, śledź postęp i znajdź szkołę oraz kurs dla siebie.',
     },
     {
         icon: Award,
-        title: 'Zdaj egzamin teorii',
+        title: 'Jeźdź i zdaj egzamin',
         description:
-            'Ćwicz na realistycznych symulacjach — 32 pytania, 25 minut, oficjalna punktacja WORD.',
+            'Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin — teorię i praktykę.',
     },
 ];
 
 export const HowItWorksSection = () => (
     <section
         id="jak-to-dziala"
-        className="bg-surface px-10 py-20 lg:px-16"
+        className="bg-surface px-10 py-24 lg:px-16"
         aria-labelledby="how-it-works-title"
     >
         <SectionHeader
             eyebrow="Jak to działa?"
-            title="Trzy kroki do zdanego egzaminu"
-            description="Zacznij naukę w kilka sekund — bez karty kredytowej, bez zobowiązań."
+            title="Trzy kroki do prawa jazdy"
+            description="Zacznij w kilka sekund — bez karty kredytowej, bez zobowiązań."
         />
 
         <ol className="divide-border mx-auto mt-14 grid max-w-5xl grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">

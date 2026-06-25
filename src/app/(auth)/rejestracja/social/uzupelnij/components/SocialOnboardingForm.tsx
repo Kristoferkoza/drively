@@ -18,6 +18,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { BRAND_NAME } from '@/lib/brand';
 
 import { completeSocialOnboarding } from '../lib/actions';
 import {
@@ -95,8 +96,8 @@ export const SocialOnboardingForm = ({
                             {getProviderLabel(preview.provider)}
                         </p>
                         <p className="text-muted-foreground text-sm">
-                            Uzupełnij brakujące informacje, aby aktywować konto
-                            Traksa.
+                            Uzupełnij brakujące informacje, aby aktywować konto{' '}
+                            {BRAND_NAME}.
                         </p>
                     </div>
                     <ShieldCheckIcon
