@@ -29,7 +29,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             onClick={() => setTheme(isDark ? 'light' : 'dark')}
             className={cn(
                 'flex w-full items-center gap-3 rounded-md px-4 py-3 font-bold transition-all duration-200',
-                'text-gray-400 hover:bg-white/5 hover:text-gray-200',
+                'hover:bg-muted text-gray-600 hover:text-gray-950',
                 'focus-visible:ring-2 focus-visible:ring-blue-600/50 focus-visible:outline-none',
                 className,
             )}

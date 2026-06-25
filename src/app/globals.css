@@ -69,6 +69,7 @@
     /* ========= Semantic Variables (Shadcn-like) ========= */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
 
     /* Marketing surfaces — unified ink (dark sections) + soft sky wash */
     --color-ink: var(--ink);

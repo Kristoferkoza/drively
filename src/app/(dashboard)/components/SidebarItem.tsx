@@ -23,15 +23,15 @@ export const SidebarItem = ({
             className={cn(
                 'flex items-center gap-3 rounded-md px-4 py-3 font-bold transition-all duration-200',
                 isActive
-                    ? 'bg-blue-600/15 text-white'
-                    : 'text-gray-400 hover:bg-white/5 hover:text-gray-200',
+                    ? 'bg-blue-600/10 text-blue-600'
+                    : 'hover:bg-muted text-gray-600 hover:text-gray-950',
             )}
             aria-current={isActive ? 'page' : undefined}
         >
             <Icon
                 className={cn(
                     'size-5 shrink-0 transition-transform duration-200',
-                    isActive ? 'scale-110 text-blue-400' : 'text-current',
+                    isActive ? 'scale-110 text-blue-600' : 'text-current',
                 )}
                 aria-hidden="true"
             />

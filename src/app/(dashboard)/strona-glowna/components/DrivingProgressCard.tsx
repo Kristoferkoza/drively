@@ -40,7 +40,9 @@ export const DrivingProgressCard = ({
                     </IconText>
 
                     <div className="space-y-1">
-                        <h3 className="text-xl font-bold">Jazdy praktyczne</h3>
+                        <h3 className="font-archivo text-xl font-bold">
+                            Jazdy praktyczne
+                        </h3>
                         <p className="text-sm wrap-break-word text-gray-600">
                             {hasCourse
                                 ? courseTitle

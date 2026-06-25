@@ -13,8 +13,8 @@ export const WelcomeHeader = ({
 }: WelcomeHeaderProps) => {
     return (
         <div className="min-w-0">
-            <h1 className="text-2xl font-bold md:text-3xl">
-                Cześć, {userName} 👋
+            <h1 className="font-archivo text-2xl font-bold tracking-tight md:text-3xl">
+                Cześć, {userName}
             </h1>
 
             <p className="mt-1 text-lg text-gray-600">

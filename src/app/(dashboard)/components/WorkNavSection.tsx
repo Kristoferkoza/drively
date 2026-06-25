@@ -36,7 +36,7 @@ export const WorkNavSection = ({
     return (
         <li>
             <details className="group space-y-2" open={openByDefault}>
-                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md px-4 py-3 text-sm font-bold text-gray-400 hover:bg-white/5 hover:text-gray-200 [&::-webkit-details-marker]:hidden">
+                <summary className="hover:bg-muted flex cursor-pointer list-none items-center gap-3 rounded-md px-4 py-3 text-sm font-bold text-gray-600 hover:text-gray-950 [&::-webkit-details-marker]:hidden">
                     <Briefcase className="size-5 shrink-0" aria-hidden="true" />
                     <span className="flex-1">Praca</span>
                     <ChevronDown
@@ -58,7 +58,7 @@ export const WorkNavSection = ({
                     <li>
                         <Link
                             href="/szkoly"
-                            className="ml-8 flex items-center rounded-md px-4 py-2 text-sm font-bold text-gray-400 hover:bg-white/5 hover:text-gray-200"
+                            className="hover:bg-muted ml-8 flex items-center rounded-md px-4 py-2 text-sm font-bold text-gray-600 hover:text-gray-950"
                         >
                             Wszystkie szkoły
                         </Link>

@@ -39,7 +39,7 @@ export const TheoryProgressCard = ({
                     </IconText>
 
                     <div className="space-y-1">
-                        <h3 className="text-xl font-bold text-gray-900">
+                        <h3 className="font-archivo text-xl font-bold text-gray-900">
                             Teoria
                         </h3>
                         <p className="text-sm text-gray-600">
