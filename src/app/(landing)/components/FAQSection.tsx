@@ -56,7 +56,7 @@ export const FAQSection = () => (
                         Masz inne pytania?{' '}
                         <a
                             href={`mailto:${BRAND_EMAIL}`}
-                            className="text-blue-600 underline-offset-4 hover:underline"
+                            className="text-info-text underline-offset-4 hover:underline"
                         >
                             Napisz do nas.
                         </a>

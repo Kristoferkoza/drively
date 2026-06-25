@@ -15,7 +15,7 @@ export default function NotFound() {
 
             <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
                 <div className="flex size-20 items-center justify-center rounded-2xl bg-blue-600/10">
-                    <span className="text-3xl font-bold text-blue-600">?</span>
+                    <span className="text-info-text text-3xl font-bold">?</span>
                 </div>
 
                 <h1 className="text-2xl font-bold">Nie znaleziono strony</h1>

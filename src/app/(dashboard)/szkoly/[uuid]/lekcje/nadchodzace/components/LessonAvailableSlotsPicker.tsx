@@ -281,7 +281,7 @@ export const LessonAvailableSlotsPicker = ({
                                                 className={cn(
                                                     'w-full justify-between px-4',
                                                     selected &&
-                                                        'border-blue-600 bg-blue-600/10 text-blue-600',
+                                                        'text-info-text border-blue-600 bg-blue-600/10',
                                                 )}
                                                 onClick={() =>
                                                     selectSlot(slot, day)

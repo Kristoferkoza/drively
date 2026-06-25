@@ -65,7 +65,7 @@ const accentStyles: Record<
     blue: {
         ring: 'border-blue-600 ring-blue-600/20',
         hover: 'hover:border-blue-600/50',
-        iconDefault: 'bg-blue-600/10 text-blue-600',
+        iconDefault: 'bg-blue-600/10 text-info-text',
         iconSelected: 'bg-blue-600 text-white',
     },
     navy: {
@@ -77,19 +77,19 @@ const accentStyles: Record<
     green: {
         ring: 'border-green-600 ring-green-600/20',
         hover: 'hover:border-green-600/50',
-        iconDefault: 'bg-green-600/10 text-green-600',
+        iconDefault: 'bg-green-600/10 text-success-text',
         iconSelected: 'bg-green-600 text-white',
     },
     yellow: {
         ring: 'border-yellow-500 ring-yellow-500/20',
         hover: 'hover:border-yellow-500/50',
-        iconDefault: 'bg-yellow-500/10 text-yellow-600',
-        iconSelected: 'bg-yellow-500 text-yellow-950',
+        iconDefault: 'bg-yellow-500/10 text-warning-text',
+        iconSelected: 'bg-yellow-500 text-gray-950',
     },
     red: {
         ring: 'border-red-600 ring-red-600/20',
         hover: 'hover:border-red-600/50',
-        iconDefault: 'bg-red-600/10 text-red-600',
+        iconDefault: 'bg-red-600/10 text-danger-text',
         iconSelected: 'bg-red-600 text-white',
     },
 };

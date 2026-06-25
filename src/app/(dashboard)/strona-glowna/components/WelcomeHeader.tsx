@@ -27,7 +27,7 @@ export const WelcomeHeader = ({
             <IconText
                 as="span"
                 icon={Milestone}
-                iconClassName="text-blue-600"
+                iconClassName="text-info-text"
                 size="sm"
                 className="mt-4 inline-flex max-w-full rounded-full border border-blue-600/15 bg-blue-600/10 px-3 py-1.5"
                 textClassName="font-bold wrap-break-word text-foreground"

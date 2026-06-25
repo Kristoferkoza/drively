@@ -474,7 +474,7 @@ export const PlannedDateExceptionsList = ({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="flex w-full gap-3 rounded-xl bg-green-600/10 p-4 text-green-600">
+                                            <div className="text-success-text flex w-full gap-3 rounded-xl bg-green-600/10 p-4">
                                                 <CheckCircle2
                                                     className="mt-0.5 size-4 shrink-0"
                                                     aria-hidden="true"

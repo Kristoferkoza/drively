@@ -34,15 +34,17 @@ export default function ErrorPage({
                 className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center"
                 role="alert"
             >
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-red-100">
-                    <span className="text-3xl font-bold text-red-600">!</span>
+                <div className="flex size-20 items-center justify-center rounded-2xl bg-red-600/10">
+                    <span className="text-danger-text text-3xl font-bold">
+                        !
+                    </span>
                 </div>
 
                 <h1 className="text-2xl font-bold">
                     Ups, wystąpił nieoczekiwany błąd
                 </h1>
 
-                <p className="max-w-prose text-sm text-balance text-gray-600">
+                <p className="text-muted-foreground max-w-prose text-sm text-balance">
                     Spróbuj odświeżyć stronę. Jeśli to nie pomoże, napisz do nas
                     maila. W wiadomości opisz, na jakiej stronie wystąpił błąd
                     oraz jakie kroki do niego doprowadziły. Jeśli widzisz{' '}

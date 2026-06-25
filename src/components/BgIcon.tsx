@@ -35,11 +35,11 @@ const bgIconVariants = cva('shrink-0', {
         color: {
             white: 'text-white',
             gray: 'text-gray-900',
-            blue: 'text-blue-600',
+            blue: 'text-info-text',
             navy: 'text-navy-700',
-            green: 'text-green-600',
+            green: 'text-success-text',
             yellow: 'text-yellow-500',
-            red: 'text-red-600',
+            red: 'text-danger-text',
         },
         size: {
             sm: 'size-4',

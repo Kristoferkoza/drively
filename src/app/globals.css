@@ -97,6 +97,14 @@
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
 
+    /* Status text — dark-aware foregrounds for colored text on app/wash bg.
+       Light = the -600 brand shades; dark = lifted shades so colored text
+       clears WCAG AA. Solid bg-*-600 fills keep using the primitives. */
+    --color-info-text: var(--info-text);
+    --color-success-text: var(--success-text);
+    --color-warning-text: var(--warning-text);
+    --color-danger-text: var(--danger-text);
+
     --color-border: var(--border);
     --color-ring: var(--ring);
     --color-input: var(--input);
@@ -297,6 +305,12 @@
     --destructive: var(--red-600);
     --destructive-foreground: var(--white);
 
+    /* Status text colors (see @theme note). Light = brand -600 shades. */
+    --info-text: var(--blue-600);
+    --success-text: var(--green-600);
+    --warning-text: var(--yellow-700);
+    --danger-text: var(--red-600);
+
     --border: var(--gray-200);
     --input: var(--gray-200);
 
@@ -362,6 +376,13 @@
 
     --info: oklch(0.21 0.022 257);
     --info-foreground: var(--blue-600);
+
+    /* Status text — lifted shades so colored text clears WCAG AA on dark
+       surfaces (worst-case: info 5.78, success 7.51, danger 5.48, warning 9.56). */
+    --info-text: oklch(0.68 0.145 254.4);
+    --success-text: oklch(0.74 0.155 150.07);
+    --warning-text: var(--yellow-300);
+    --danger-text: oklch(0.68 0.185 27.33);
 
     --border: oklch(
         0.262 0.026 255

@@ -40,7 +40,7 @@ const getPillToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
     }
 
     if (tone === 'warning') {
-        return 'border-yellow-500/30 bg-yellow-500/15 text-yellow-700 dark:text-yellow-300';
+        return 'border-yellow-500/30 bg-yellow-500/15 text-warning-text';
     }
 
     return 'border-border bg-background text-muted-foreground';

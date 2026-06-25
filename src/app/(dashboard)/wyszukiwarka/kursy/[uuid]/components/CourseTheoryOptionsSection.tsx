@@ -74,7 +74,7 @@ export const CourseTheoryOptionsSection = ({
                                             !option.isAvailable
                                                 ? 'text-destructive'
                                                 : option.priceDelta === 0
-                                                  ? 'text-green-600'
+                                                  ? 'text-success-text'
                                                   : 'text-primary',
                                         )}
                                     >

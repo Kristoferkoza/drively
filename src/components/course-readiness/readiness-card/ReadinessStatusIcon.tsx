@@ -10,7 +10,7 @@ export const ReadinessStatusIcon = ({
     if (status === 'COMPLETED') {
         return (
             <CheckCircle2
-                className="size-4 shrink-0 text-green-600"
+                className="text-success-text size-4 shrink-0"
                 aria-hidden="true"
             />
         );

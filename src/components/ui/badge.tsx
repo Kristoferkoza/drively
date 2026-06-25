@@ -18,8 +18,9 @@ const badgeVariants = cva(
                     'bg-secondary !text-white font-bold hover:bg-secondary/90',
                 success: 'bg-green-600 !text-white hover:bg-green-600/90',
                 warning: 'bg-yellow-700 !text-gray-950 hover:bg-yellow-700/90',
-                destructive: 'bg-red-600/10 text-red-600 hover:bg-red-600/15',
-                pending: 'bg-blue-600/10 text-blue-600 hover:bg-blue-600/15',
+                destructive:
+                    'bg-red-600/10 text-danger-text hover:bg-red-600/15',
+                pending: 'bg-blue-600/10 text-info-text hover:bg-blue-600/15',
             },
         },
         defaultVariants: {

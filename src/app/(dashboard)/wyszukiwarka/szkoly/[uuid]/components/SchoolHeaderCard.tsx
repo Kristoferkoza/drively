@@ -91,7 +91,7 @@ export const SchoolHeaderCard = ({
                 <Metric
                     label="Zdawalność"
                     value={formatPercent(school.passRate)}
-                    valueClassName="text-green-600"
+                    valueClassName="text-success-text"
                 />
                 <Metric
                     label="Instruktorów"

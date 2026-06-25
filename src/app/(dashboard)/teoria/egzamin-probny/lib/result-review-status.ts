@@ -25,7 +25,7 @@ export const getReviewStatusMeta = (
                 iconColor: 'green',
                 badgeVariant: 'success',
                 buttonClassName:
-                    'border-green-600/60 bg-green-600/10 text-green-600',
+                    'border-green-600/60 bg-green-600/10 text-success-text',
             };
 
         case 'timed-out':
@@ -35,7 +35,7 @@ export const getReviewStatusMeta = (
                 iconColor: 'yellow',
                 badgeVariant: 'warning',
                 buttonClassName:
-                    'border-yellow-300 bg-yellow-100/80 text-yellow-700',
+                    'border-yellow-300 bg-yellow-100/80 text-warning-text',
             };
 
         case 'unanswered':
@@ -53,7 +53,8 @@ export const getReviewStatusMeta = (
                 icon: XCircle,
                 iconColor: 'red',
                 badgeVariant: 'destructive',
-                buttonClassName: 'border-red-600/60 bg-red-100/50 text-red-600',
+                buttonClassName:
+                    'border-red-600/60 bg-red-100/50 text-danger-text',
             };
     }
 };

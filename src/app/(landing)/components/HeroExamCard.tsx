@@ -78,7 +78,7 @@ export const HeroExamCard = () => (
                             <Circle className="text-muted-foreground/30 size-5 shrink-0" />
                         )}
                         <span
-                            className={`text-sm ${selected ? 'font-bold text-blue-600' : 'text-muted-foreground'}`}
+                            className={`text-sm ${selected ? 'text-info-text font-bold' : 'text-muted-foreground'}`}
                         >
                             {text}
                         </span>
@@ -92,7 +92,7 @@ export const HeroExamCard = () => (
             <span className="text-muted-foreground text-xs">
                 Egzamin próbny · {BRAND_NAME}
             </span>
-            <span className="flex items-center gap-1 text-xs font-bold text-green-600">
+            <span className="text-success-text flex items-center gap-1 text-xs font-bold">
                 <Check
                     className="size-3 shrink-0"
                     strokeWidth={3}

@@ -35,7 +35,7 @@ export const HeroSection = () => (
 
                 <h1 className="font-archivo animate-landing-in-d1 text-foreground mb-6 text-4xl font-bold tracking-tight text-balance md:text-5xl">
                     Zdobądź prawo jazdy —{' '}
-                    <span className="text-blue-600">
+                    <span className="text-info-text">
                         wszystko w jednym miejscu.
                     </span>
                 </h1>
@@ -72,7 +72,7 @@ export const HeroSection = () => (
                                 aria-hidden="true"
                             >
                                 <Check
-                                    className="size-3 text-blue-600"
+                                    className="text-info-text size-3"
                                     strokeWidth={3}
                                 />
                             </span>

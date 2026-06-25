@@ -7,7 +7,7 @@ const signTile = cva('flex shrink-0 items-center justify-center', {
     variants: {
         variant: {
             solid: 'bg-blue-600 text-white shadow-sm',
-            soft: 'bg-blue-600/10 text-blue-600',
+            soft: 'bg-blue-600/10 text-info-text',
             onInk: 'bg-blue-600/20 text-blue-100',
         },
         size: {

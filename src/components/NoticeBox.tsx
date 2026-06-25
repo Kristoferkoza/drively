@@ -10,9 +10,9 @@ import { safeGet } from '@/utils/safeGet';
 const noticeBoxVariants = cva('rounded-lg border', {
     variants: {
         variant: {
-            info: 'border-blue-600/40 bg-blue-100/50',
-            warning: 'border-yellow-500/50 bg-yellow-300/10',
-            alert: 'border-red-600/40 bg-red-100',
+            info: 'border-blue-600/40 bg-blue-600/10',
+            warning: 'border-yellow-500/50 bg-yellow-500/12',
+            alert: 'border-red-600/40 bg-red-600/10',
         },
         size: {
             sm: 'p-3',
@@ -29,9 +29,9 @@ const noticeBoxVariants = cva('rounded-lg border', {
 const noticeBoxIconVariants = cva('shrink-0', {
     variants: {
         variant: {
-            info: 'text-blue-600',
-            warning: 'text-yellow-700',
-            alert: 'text-red-600',
+            info: 'text-info-text',
+            warning: 'text-warning-text',
+            alert: 'text-danger-text',
         },
         size: {
             sm: 'size-5',
@@ -48,9 +48,9 @@ const noticeBoxIconVariants = cva('shrink-0', {
 const noticeBoxTitleVariants = cva('font-bold', {
     variants: {
         variant: {
-            info: 'text-blue-600',
-            warning: 'text-yellow-700',
-            alert: 'text-red-600',
+            info: 'text-info-text',
+            warning: 'text-warning-text',
+            alert: 'text-danger-text',
         },
         size: {
             sm: 'text-sm',
@@ -82,9 +82,9 @@ const noticeBoxActionVariants = cva(
     {
         variants: {
             variant: {
-                info: 'text-blue-600',
-                warning: 'text-yellow-700',
-                alert: 'text-red-600',
+                info: 'text-info-text',
+                warning: 'text-warning-text',
+                alert: 'text-danger-text',
             },
             size: {
                 sm: 'text-xs',

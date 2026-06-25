@@ -10,21 +10,19 @@ const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-blue-600/25 bg-blue-600 text-white',
     secondary: 'border-navy-700/25 bg-navy-700 text-white',
     success: 'border-green-600/25 bg-green-600 text-white',
-    warning:
-        'border-yellow-500/35 bg-yellow-500/15 text-yellow-700 dark:text-yellow-300',
-    destructive: 'border-red-600/25 bg-red-600/12 text-red-600',
-    info: 'border-blue-600/20 bg-blue-600/12 text-blue-600',
+    warning: 'border-yellow-500/35 bg-yellow-500/15 text-warning-text',
+    destructive: 'border-red-600/25 bg-red-600/12 text-danger-text',
+    info: 'border-blue-600/20 bg-blue-600/12 text-info-text',
     muted: 'border-border bg-muted text-muted-foreground',
 };
 
 const backgroundToneClasses: Record<ScheduleCalendarEventTone, string> = {
-    primary: 'border-blue-600/15 bg-blue-600/10 text-blue-600',
+    primary: 'border-blue-600/15 bg-blue-600/10 text-info-text',
     secondary: 'border-secondary/20 bg-secondary/10 text-secondary',
-    success: 'border-green-600/15 bg-green-600/10 text-green-600',
-    warning:
-        'border-yellow-500/25 bg-yellow-500/12 text-yellow-700 dark:text-yellow-300',
-    destructive: 'border-red-600/15 bg-red-600/10 text-red-600',
-    info: 'border-blue-600/15 bg-blue-600/10 text-blue-600',
+    success: 'border-green-600/15 bg-green-600/10 text-success-text',
+    warning: 'border-yellow-500/25 bg-yellow-500/12 text-warning-text',
+    destructive: 'border-red-600/15 bg-red-600/10 text-danger-text',
+    info: 'border-blue-600/15 bg-blue-600/10 text-info-text',
     muted: 'border-border bg-muted/70 text-muted-foreground',
 };
 

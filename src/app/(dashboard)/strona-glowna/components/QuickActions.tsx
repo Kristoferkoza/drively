@@ -33,7 +33,7 @@ export const QuickActions = ({ actions }: QuickActionsProps) => {
                     >
                         <div className="rounded-xl bg-blue-600/10 p-2 transition-all duration-200 group-hover:scale-105 group-hover:bg-blue-600">
                             <Icon
-                                className="size-5 shrink-0 text-blue-600 transition-colors group-hover:text-white"
+                                className="text-info-text size-5 shrink-0 transition-colors group-hover:text-white"
                                 aria-hidden="true"
                             />
                         </div>
@@ -46,7 +46,7 @@ export const QuickActions = ({ actions }: QuickActionsProps) => {
                         </div>
 
                         <ChevronRight
-                            className="text-muted-foreground size-4 shrink-0 transition-all group-hover:translate-x-0.5 group-hover:text-blue-600"
+                            className="text-muted-foreground group-hover:text-info-text size-4 shrink-0 transition-all group-hover:translate-x-0.5"
                             aria-hidden="true"
                         />
                     </Link>

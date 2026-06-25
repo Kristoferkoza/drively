@@ -76,7 +76,7 @@ export const DrivingProgressCard = ({
                                     {formatNumber(hoursCompleted)} /{' '}
                                     {formatNumber(totalHours)}
                                 </span>
-                                <span className="font-archivo text-lg font-bold text-blue-600 tabular-nums">
+                                <span className="font-archivo text-info-text text-lg font-bold tabular-nums">
                                     {formatPercent(percent)}
                                 </span>
                             </div>

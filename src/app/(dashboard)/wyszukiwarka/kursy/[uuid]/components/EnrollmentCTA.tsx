@@ -39,7 +39,7 @@ export const EnrollmentCTA = ({
             )}
 
             {disabledReason && (
-                <p className="text-center text-sm font-bold text-red-600">
+                <p className="text-danger-text text-center text-sm font-bold">
                     {disabledReason}
                 </p>
             )}

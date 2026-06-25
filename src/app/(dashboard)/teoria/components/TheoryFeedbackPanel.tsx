@@ -37,9 +37,9 @@ export const TheoryFeedbackPanel = ({
     >
         <div className="flex items-start gap-3">
             {isCorrect ? (
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-green-700" />
+                <CheckCircle2 className="text-success-text mt-0.5 size-5 shrink-0" />
             ) : (
-                <XCircle className="mt-0.5 size-5 shrink-0 text-red-700" />
+                <XCircle className="text-danger-text mt-0.5 size-5 shrink-0" />
             )}
             <div className="space-y-2">
                 <div>

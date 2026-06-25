@@ -53,7 +53,7 @@ const buttonVariants = cva(baseButton, {
             ),
 
             'destructive-outline': cn(
-                'bg-surface border-red-600 text-red-600 border font-normal',
+                'bg-surface border-red-600 text-danger-text border font-normal',
                 'hover:bg-red-600/10 active:bg-red-600/10',
                 'disabled:bg-transparent disabled:border-border',
             ),
@@ -64,7 +64,7 @@ const buttonVariants = cva(baseButton, {
             ),
 
             link: cn(
-                'bg-transparent text-blue-600 font-normal',
+                'bg-transparent text-info-text font-normal',
                 'underline-offset-4 hover:underline',
                 'active:text-primary-active',
                 'disabled:no-underline',

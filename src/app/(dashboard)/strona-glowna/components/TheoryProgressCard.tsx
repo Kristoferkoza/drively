@@ -50,7 +50,7 @@ export const TheoryProgressCard = ({
                                 {formatNumber(questionsCompleted)} z{' '}
                                 {formatNumber(totalQuestions)} pytań
                             </span>
-                            <span className="font-archivo text-lg font-bold text-blue-600 tabular-nums">
+                            <span className="font-archivo text-info-text text-lg font-bold tabular-nums">
                                 {formatPercent(percent)}
                             </span>
                         </div>
@@ -63,7 +63,7 @@ export const TheoryProgressCard = ({
                     <div className="mt-4 flex flex-wrap gap-2">
                         <Badge variant="default" showIcon={false}>
                             <Target
-                                className="size-3 shrink-0 text-blue-600"
+                                className="text-info-text size-3 shrink-0"
                                 aria-hidden="true"
                             />
                             Skuteczność {formatPercent(accuracy)}

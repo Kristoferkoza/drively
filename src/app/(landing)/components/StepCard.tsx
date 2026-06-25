@@ -17,7 +17,7 @@ export const StepCard = ({
 }: StepCardProps) => (
     <div className="relative px-8 py-10 lg:px-10">
         <span
-            className="font-archivo pointer-events-none absolute top-6 right-6 text-6xl leading-none font-bold text-blue-600/10 select-none"
+            className="font-archivo text-info-text/10 pointer-events-none absolute top-6 right-6 text-6xl leading-none font-bold select-none"
             aria-hidden="true"
         >
             {stepNumber}

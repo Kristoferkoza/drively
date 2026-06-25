@@ -85,7 +85,7 @@ export const ScheduleCalendarDayColumn = <
                         <p
                             className={cn(
                                 'text-muted-foreground truncate text-xs font-bold tracking-wide uppercase',
-                                isSelected && 'text-blue-600',
+                                isSelected && 'text-info-text',
                             )}
                         >
                             {weekdayLabel}
@@ -103,7 +103,7 @@ export const ScheduleCalendarDayColumn = <
                         <span
                             className={cn(
                                 'text-xxs text-muted-foreground bg-muted rounded-full px-2 py-0.5 font-bold',
-                                isSelected && 'bg-blue-600/15 text-blue-600',
+                                isSelected && 'text-info-text bg-blue-600/15',
                             )}
                         >
                             <span aria-hidden="true">{events.length}</span>

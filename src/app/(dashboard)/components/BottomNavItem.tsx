@@ -22,7 +22,7 @@ export const BottomNavItem = ({
         className={cn(
             'flex min-w-0 flex-col items-center gap-0.5 rounded-xl p-2 transition-all duration-200',
             isActive
-                ? 'text-blue-600'
+                ? 'text-info-text'
                 : 'text-muted-foreground hover:text-foreground',
         )}
         aria-current={isActive ? 'page' : undefined}

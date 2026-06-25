@@ -79,7 +79,7 @@ export const BookableSlotGenerationStatusMessages = ({
     if (draftGapWarnings.length > 0) {
         return (
             <div
-                className="rounded-2xl border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm text-yellow-700 dark:text-yellow-300"
+                className="text-warning-text rounded-2xl border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm"
                 aria-live="polite"
             >
                 <div className="flex items-start gap-2">
@@ -114,7 +114,7 @@ export const BookableSlotGenerationStatusMessages = ({
     if (draftCount > 0) {
         return (
             <div
-                className="rounded-2xl border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm text-green-600"
+                className="text-success-text rounded-2xl border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm"
                 aria-live="polite"
             >
                 <div className="flex items-start gap-2">
