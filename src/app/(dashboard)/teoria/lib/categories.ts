@@ -35,14 +35,11 @@ export const theoryModuleIdSchema = z.enum([
     'accident-and-first-aid',
 ]);
 
-const bgIconColorSchema = z.enum([
-    'blue',
-    'navy',
-    'yellow',
-    'red',
-    'green',
-    'gray',
-]);
+// Tolerate unknown/legacy icon colors (e.g. pre-rebrand "purple") so a single
+// stale category color never crashes the whole theory page — fall back to navy.
+const bgIconColorSchema = z
+    .enum(['blue', 'navy', 'yellow', 'red', 'green', 'gray'])
+    .catch('navy');
 
 const theoryCategorySchema = z.object({
     id: theoryModuleIdSchema,
