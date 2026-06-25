@@ -224,9 +224,9 @@ export const LessonAvailableSlotsPicker = ({
     const isLoading = state.status === 'loading';
 
     return (
-        <section className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:col-span-2">
+        <section className="border-border bg-muted/40 space-y-3 rounded-xl border p-4 sm:col-span-2">
             <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-gray-700">
+                <span className="bg-card text-foreground mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full">
                     {isLoading ? (
                         <Spinner />
                     ) : (
@@ -234,8 +234,10 @@ export const LessonAvailableSlotsPicker = ({
                     )}
                 </span>
                 <div className="min-w-0 space-y-1">
-                    <p className="font-bold text-gray-950">Wolne godziny</p>
-                    <p className="text-sm text-gray-600">{state.message}</p>
+                    <p className="text-foreground font-bold">Wolne godziny</p>
+                    <p className="text-muted-foreground text-sm">
+                        {state.message}
+                    </p>
                 </div>
             </div>
 
@@ -244,20 +246,20 @@ export const LessonAvailableSlotsPicker = ({
                     {visibleDays.map((day) => (
                         <div
                             key={day.date}
-                            className="space-y-3 rounded-lg border border-gray-200 bg-white p-3"
+                            className="border-border bg-card space-y-3 rounded-lg border p-3"
                         >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div className="space-y-1">
-                                    <p className="font-bold text-gray-950">
+                                    <p className="text-foreground font-bold">
                                         {formatLessonSlotDayLabel(day.date)}
                                     </p>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-muted-foreground text-xs">
                                         {day.date === lessonDate
                                             ? 'Wybrana data'
                                             : 'Najbliższy dzień z wolnymi godzinami'}
                                     </p>
                                 </div>
-                                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
+                                <span className="bg-muted text-foreground rounded-full px-3 py-1 text-xs">
                                     {formatLessonSlotsCount(day.slots.length)}
                                 </span>
                             </div>
@@ -279,14 +281,14 @@ export const LessonAvailableSlotsPicker = ({
                                                 className={cn(
                                                     'w-full justify-between px-4',
                                                     selected &&
-                                                        'border-blue-600 bg-blue-50 text-blue-700',
+                                                        'border-blue-600 bg-blue-600/10 text-blue-600',
                                                 )}
                                                 onClick={() =>
                                                     selectSlot(slot, day)
                                                 }
                                             >
                                                 <span>{slot.startTime}</span>
-                                                <span className="text-gray-500">
+                                                <span className="text-muted-foreground">
                                                     do {slot.endTime}
                                                 </span>
                                             </Button>
@@ -294,7 +296,7 @@ export const LessonAvailableSlotsPicker = ({
                                     })}
                                 </div>
                             ) : (
-                                <p className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">
+                                <p className="border-border bg-muted/40 text-muted-foreground rounded-lg border border-dashed px-3 py-2 text-sm">
                                     Brak wolnych godzin w tym dniu.
                                 </p>
                             )}
@@ -303,7 +305,7 @@ export const LessonAvailableSlotsPicker = ({
                 </div>
             )}
 
-            <p className="text-xs text-gray-500">
+            <p className="text-muted-foreground text-xs">
                 Lista uwzględnia wybranego instruktora, kursanta i pojazd.
                 Kliknięcie w godzinę uzupełni datę i pole rozpoczęcia. W razie
                 potrzeby nadal możesz wpisać godzinę ręcznie.
