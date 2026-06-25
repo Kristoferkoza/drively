@@ -21,7 +21,7 @@ export const StudentsAreaShell = ({
             title="Kursanci"
             description="Lista kursantów, kolejka, dokumenty i egzaminy"
             icon={Users}
-            iconColor="purple"
+            iconColor="navy"
             backLinkHref={schoolRoutes.dashboard.format({
                 schoolUuid: schoolDetails.uuid,
             })}

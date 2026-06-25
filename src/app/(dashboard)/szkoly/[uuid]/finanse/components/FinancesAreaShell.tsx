@@ -25,7 +25,7 @@ export const FinancesAreaShell = ({
             title="Finanse"
             description="Wpłaty, rozliczenia, oferta i ceny szkoły"
             icon={Wallet}
-            iconColor="purple"
+            iconColor="navy"
             backLinkHref={schoolRoutes.dashboard.format({ schoolUuid })}
             backLinkText="Wróć do centrum szkoły"
         />

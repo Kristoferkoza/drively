@@ -106,7 +106,7 @@ export const careerPaths: CareerPath[] = [
             'Najbardziej rozbudowana ścieżka zawodowa: zestawy, trasy międzynarodowe, tachograf i planowanie odpoczynku.',
         examples: ['Zestawy', 'Transport UE', 'Spedycja kontraktowa'],
         href: createCareerJobOfferHref({ typPracy: 'DRIVER_CATEGORY_CE' }),
-        color: 'purple',
+        color: 'navy',
     },
     {
         category: 'D',

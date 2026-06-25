@@ -56,7 +56,7 @@ export const StudentDetailsPageContent = async ({
             <DashboardHeader
                 title="Szczegóły kursanta"
                 icon={Users}
-                iconColor="purple"
+                iconColor="navy"
                 backLinkHref={schoolRoutes.students.format({
                     schoolUuid: uuid,
                 })}

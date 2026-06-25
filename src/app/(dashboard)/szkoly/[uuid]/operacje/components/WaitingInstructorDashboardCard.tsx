@@ -45,7 +45,7 @@ export const WaitingInstructorDashboardCard = ({
             title="Kolejka do instruktora"
             description="Aktywni kursanci bez faktycznie przypisanego instruktora"
             icon={UserRoundPlus}
-            iconColor="purple"
+            iconColor="navy"
             headerRight={
                 <Button variant="outline" size="sm" asChild>
                     <Link

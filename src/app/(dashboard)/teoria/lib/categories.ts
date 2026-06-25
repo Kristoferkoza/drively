@@ -37,7 +37,7 @@ export const theoryModuleIdSchema = z.enum([
 
 const bgIconColorSchema = z.enum([
     'blue',
-    'purple',
+    'navy',
     'yellow',
     'red',
     'green',

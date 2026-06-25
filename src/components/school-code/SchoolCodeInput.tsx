@@ -51,7 +51,7 @@ export const SchoolCodeInput = () => {
                 noValidate
             >
                 <div className="flex gap-3">
-                    <BgIcon icon={KeyRound} color="purple" />
+                    <BgIcon icon={KeyRound} color="navy" />
 
                     <div>
                         <h2 className="font-bold">Dołącz do szkoły</h2>

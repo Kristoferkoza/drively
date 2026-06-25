@@ -90,7 +90,7 @@ Practice modes show immediate backend feedback through `TheoryFeedbackPanel`. Th
 
 ## Mode color accents
 
-Quick review uses the secondary/purple accent across the dashboard quick-mode card, the quick-review page header icon and the "Szybka powtórka" badge inside the practice session. Keep those accents aligned when changing the mode branding so the dashboard and the nested route feel like the same feature.
+Quick review uses the secondary/navy accent across the dashboard quick-mode card, the quick-review page header icon and the "Szybka powtórka" badge inside the practice session. Keep those accents aligned when changing the mode branding so the dashboard and the nested route feel like the same feature.
 
 ## Question media
 

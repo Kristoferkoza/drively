@@ -100,7 +100,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
             href: driverZoneRoutes.tools.format(),
         },
         icon: Search,
-        color: 'purple',
+        color: 'navy',
     },
     {
         id: 'theory',

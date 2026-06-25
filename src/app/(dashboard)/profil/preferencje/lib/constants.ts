@@ -40,7 +40,7 @@ export const CHANNEL_ROWS: ToggleRowConfig[] = [
         title: 'Powiadomienia push',
         description: 'Powiadomienia w przeglądarce',
         icon: Bell,
-        iconColor: 'purple',
+        iconColor: 'navy',
     },
     {
         id: 'sms-notif',
@@ -67,7 +67,7 @@ export const TYPE_ROWS: ToggleRowConfig[] = [
         title: 'Przypomnienia o egzaminach',
         description: 'Powiadomienia o zbliżających się egzaminach',
         icon: ClipboardCheck,
-        iconColor: 'purple',
+        iconColor: 'navy',
     },
     {
         id: 'progress-updates',

@@ -68,7 +68,7 @@ const accentStyles: Record<
         iconDefault: 'bg-blue-600/10 text-blue-600',
         iconSelected: 'bg-blue-600 text-white',
     },
-    purple: {
+    navy: {
         ring: 'border-navy-700 ring-navy-700/20',
         hover: 'hover:border-navy-700/50',
         iconDefault: 'bg-navy-700/10 text-navy-700',

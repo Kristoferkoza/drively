@@ -24,7 +24,7 @@ const getAreaIconColor = (key: SchoolAreaDefinition['key']): BgIconColor => {
         case 'lessons':
             return 'green';
         case 'students':
-            return 'purple';
+            return 'navy';
         case 'staff':
             return 'blue';
         case 'vehicles':

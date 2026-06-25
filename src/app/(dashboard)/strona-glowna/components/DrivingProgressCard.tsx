@@ -33,7 +33,7 @@ export const DrivingProgressCard = ({
         <div className="shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
             <div className="min-w-0">
                 <div className="min-w-0 space-y-3">
-                    <IconText showBackground={true} icon={Car} bgColor="purple">
+                    <IconText showBackground={true} icon={Car} bgColor="navy">
                         <span className="text-sm font-bold text-gray-950">
                             Praktyka
                         </span>

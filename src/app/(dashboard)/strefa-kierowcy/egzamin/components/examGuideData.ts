@@ -46,7 +46,7 @@ export const examShortcuts: ExamShortcut[] = [
             etapKursu: 'BEFORE_STATE_EXAM',
         }),
         icon: BookOpenCheck,
-        color: 'purple',
+        color: 'navy',
         badge: 'Teoria',
     },
     {

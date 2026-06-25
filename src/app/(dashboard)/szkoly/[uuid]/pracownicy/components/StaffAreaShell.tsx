@@ -23,7 +23,7 @@ export const StaffAreaShell = ({
             title="Instruktorzy"
             description="Zespół szkoły, zgłoszenia pracowników i dostęp do szczegółów pracy instruktorów"
             icon={Users}
-            iconColor="purple"
+            iconColor="navy"
             backLinkHref={schoolRoutes.dashboard.format({
                 schoolUuid: schoolDetails.uuid,
             })}
