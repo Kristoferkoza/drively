@@ -67,8 +67,8 @@ export const ScheduleCalendarDayColumn = <
     return (
         <div
             className={cn(
-                'min-w-0 border-l border-gray-100 first:border-l-0',
-                isSelected && 'bg-blue-100/20',
+                'border-border min-w-0 border-l first:border-l-0',
+                isSelected && 'bg-blue-600/8',
             )}
             role="group"
             aria-label={dayAriaLabel}
@@ -76,8 +76,8 @@ export const ScheduleCalendarDayColumn = <
         >
             <div
                 className={cn(
-                    'bg-card sticky top-0 z-30 h-16 border-b border-gray-100 px-3 py-2',
-                    isSelected && 'border-blue-600/20 bg-blue-100',
+                    'bg-card border-border sticky top-0 z-30 h-16 border-b px-3 py-2',
+                    isSelected && 'border-blue-600/20 bg-blue-600/15',
                 )}
             >
                 <div className="flex items-start justify-between gap-2">
@@ -102,8 +102,8 @@ export const ScheduleCalendarDayColumn = <
                         ) : null}
                         <span
                             className={cn(
-                                'text-xxs text-muted-foreground rounded-full bg-gray-100 px-2 py-0.5 font-bold',
-                                isSelected && 'bg-white/70 text-blue-600',
+                                'text-xxs text-muted-foreground bg-muted rounded-full px-2 py-0.5 font-bold',
+                                isSelected && 'bg-blue-600/15 text-blue-600',
                             )}
                         >
                             <span aria-hidden="true">{events.length}</span>
@@ -132,7 +132,7 @@ export const ScheduleCalendarDayColumn = <
                     {scheduleCalendarHours.slice(0, -1).map((hour) => (
                         <div
                             key={hour}
-                            className="h-18 border-b border-gray-100/80"
+                            className="border-border/70 h-18 border-b"
                         />
                     ))}
                 </div>

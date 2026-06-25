@@ -66,10 +66,10 @@ export const ScheduleCalendarLegendToggleButton = ({
             aria-label={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
             title={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
             className={cn(
-                'hover:bg-muted/70 focus-visible:ring-ring inline-flex items-center gap-2 rounded-md border px-2 py-1 font-bold transition hover:border-gray-300 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
+                'hover:bg-muted/70 focus-visible:ring-ring inline-flex items-center gap-2 rounded-md border px-2 py-1 font-bold transition hover:border-blue-600/40 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
                 isHidden
-                    ? 'bg-muted/40 text-muted-foreground border-gray-200 opacity-60'
-                    : 'bg-card text-foreground border-gray-200 shadow-xs',
+                    ? 'bg-muted/40 text-muted-foreground border-border opacity-60'
+                    : 'bg-card text-foreground border-border shadow-xs',
             )}
             onClick={() => router.push(href, { scroll: false })}
         >

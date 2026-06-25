@@ -29,7 +29,7 @@ export const ScheduleCalendarLegend = ({
     );
 
     return (
-        <div className="bg-card rounded-md border border-gray-200 px-3 py-2 shadow-sm">
+        <div className="bg-card border-border rounded-md border px-3 py-2 shadow-sm">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-0.5">
                     <p className="text-foreground text-sm font-bold">Legenda</p>
