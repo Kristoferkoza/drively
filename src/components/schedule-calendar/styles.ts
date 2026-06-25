@@ -8,7 +8,7 @@ import type {
 
 const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-blue-600/25 bg-blue-600 text-white',
-    secondary: 'border-purple-700/25 bg-purple-700 text-white',
+    secondary: 'border-navy-700/25 bg-navy-700 text-white',
     success: 'border-green-600/25 bg-green-600 text-white',
     warning: 'border-yellow-500/35 bg-yellow-100 text-yellow-700',
     destructive: 'border-red-600/25 bg-red-100 text-red-600',
@@ -28,7 +28,7 @@ const backgroundToneClasses: Record<ScheduleCalendarEventTone, string> = {
 
 const eventAccentClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'before:bg-blue-600',
-    secondary: 'before:bg-purple-700',
+    secondary: 'before:bg-navy-700',
     success: 'before:bg-green-600',
     warning: 'before:bg-yellow-500',
     destructive: 'before:bg-red-600',

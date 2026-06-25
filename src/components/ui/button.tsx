@@ -26,7 +26,7 @@ const buttonVariants = cva(baseButton, {
             ),
 
             secondary: cn(
-                'bg-purple-700 text-white shadow-sm',
+                'bg-navy-700 text-white shadow-sm',
                 'hover:bg-secondary-hover hover:-translate-y-px hover:shadow-card-hover',
                 'active:bg-secondary-active active:shadow-sm',
                 'disabled:bg-gray-100 disabled:shadow-none disabled:translate-y-0',

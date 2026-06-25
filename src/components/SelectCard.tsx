@@ -69,10 +69,10 @@ const accentStyles: Record<
         iconSelected: 'bg-blue-600 text-white',
     },
     purple: {
-        ring: 'border-purple-700 ring-purple-700/20',
-        hover: 'hover:border-purple-700/50',
-        iconDefault: 'bg-purple-700/10 text-purple-700',
-        iconSelected: 'bg-purple-700 text-white',
+        ring: 'border-navy-700 ring-navy-700/20',
+        hover: 'hover:border-navy-700/50',
+        iconDefault: 'bg-navy-700/10 text-navy-700',
+        iconSelected: 'bg-navy-700 text-white',
     },
     green: {
         ring: 'border-green-600 ring-green-600/20',

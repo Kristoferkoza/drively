@@ -23,7 +23,7 @@
     /* Brand */
     --color-blue-600: var(--blue-600);
     --color-blue-100: var(--blue-100);
-    --color-purple-700: var(--purple-700);
+    --color-navy-700: var(--navy-700);
 
     /* Status */
     --color-green-300: var(--green-300);
@@ -225,8 +225,8 @@
 
     /* Marketing surfaces (landing + auth) */
     --ink: oklch(
-        0.175 0.024 261
-    ); /* deep asphalt — unified dark sections (~#0D1626) */
+        0.29 0.09 256
+    ); /* deep brand navy — dark sections (~#173A68) */
     --ink-foreground: oklch(0.95 0.01 240); /* cool near-white on ink */
     --sky: oklch(0.957 0.016 247); /* soft sky-blue wash (~#E7F0FB) */
 
@@ -234,8 +234,8 @@
     --blue-600: oklch(0.5351 0.1661 254.4); /* #0E6CCA */
     --blue-100: oklch(0.9175 0.02837 256.548); /* #D0F0FD */
 
-    /* Secondary — asphalt navy instead of purple */
-    --purple-700: oklch(0.272 0.04 258); /* #1B2845 */
+    /* Secondary — brand navy (clearly blue, not near-black) */
+    --navy-700: oklch(0.4 0.11 256); /* ~#23497F */
 
     /* Status */
     --green-600: oklch(0.5273 0.1371 150.07); /* #15803D */
@@ -260,9 +260,9 @@
     --primary-hover: oklch(0.5034 0.156 254.47); /* #0D63BA */
     --primary-active: oklch(0.4884 0.1504 254.27); /* #0C5FB2 */
 
-    /* Asphalt secondary hover/active */
-    --secondary-hover: oklch(0.31 0.04 257); /* #1F2E50 */
-    --secondary-active: oklch(0.295 0.038 257); /* #1C2A4A */
+    /* Navy secondary hover/active */
+    --secondary-hover: oklch(0.36 0.105 256); /* deeper navy */
+    --secondary-active: oklch(0.33 0.1 256); /* deepest navy */
 
     --success-hover: oklch(0.4975 0.1289 150.12); /* #137638 */
     --success-active: oklch(0.4825 0.1243 150.33); /* #127136 */
@@ -279,7 +279,7 @@
     --primary: var(--blue-600);
     --primary-foreground: var(--white);
 
-    --secondary: var(--purple-700);
+    --secondary: var(--navy-700);
     --secondary-foreground: var(--white);
 
     --muted: var(--gray-100);
@@ -312,7 +312,7 @@
 
     /* ========= Charts (mapped to palette) ========= */
     --chart-1: var(--blue-600); /* primary */
-    --chart-2: var(--purple-700); /* secondary */
+    --chart-2: var(--navy-700); /* secondary */
     --chart-3: var(--green-600); /* success */
     --chart-4: var(--yellow-500); /* warning */
     --chart-5: var(--red-600); /* error */

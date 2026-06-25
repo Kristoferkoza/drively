@@ -51,9 +51,9 @@ export const TheoryProgressCard = ({
 
                     {hasQuestions && (
                         <div className="flex flex-wrap gap-2">
-                            <Badge variant="secondary" showIcon={false}>
+                            <Badge variant="default" showIcon={false}>
                                 <Target
-                                    className="size-3 shrink-0"
+                                    className="size-3 shrink-0 text-blue-600"
                                     aria-hidden="true"
                                 />
                                 Skuteczność {formatPercent(accuracy)}
