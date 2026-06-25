@@ -27,7 +27,7 @@ export const ReadinessStatusIcon = ({
 
     return (
         <XCircle
-            className="size-4 shrink-0 text-amber-600"
+            className="text-warning-text size-4 shrink-0"
             aria-hidden="true"
         />
     );

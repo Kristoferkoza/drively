@@ -20,8 +20,8 @@ export const CourseReadinessItems = ({
                 key={item.key}
                 className={cn(
                     'flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between',
-                    item.status === 'COMPLETED' && 'bg-green-50/70',
-                    item.status === 'MISSING' && 'bg-amber-50/70',
+                    item.status === 'COMPLETED' && 'bg-green-600/10',
+                    item.status === 'MISSING' && 'bg-yellow-500/12',
                 )}
             >
                 <div className="flex gap-3">
