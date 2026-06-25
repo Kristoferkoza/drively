@@ -34,7 +34,7 @@ export const FeatureCard = ({
         <h3
             id={`feature-${title}`}
             className={cn(
-                'font-archivo mb-2 font-bold text-gray-950',
+                'font-archivo text-foreground mb-2 font-bold',
                 large ? 'text-xl' : 'text-base',
             )}
         >

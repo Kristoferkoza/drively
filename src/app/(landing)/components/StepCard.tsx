@@ -23,7 +23,7 @@ export const StepCard = ({
             {stepNumber}
         </span>
         <SignTile icon={icon} variant="solid" size="lg" className="mb-5" />
-        <h3 className="font-archivo mb-2 text-lg font-bold text-gray-950">
+        <h3 className="font-archivo text-foreground mb-2 text-lg font-bold">
             {title}
         </h3>
         <p className="text-muted-foreground text-sm">{description}</p>

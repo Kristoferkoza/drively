@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { LogoLink } from '@/components/LogoLink';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
@@ -23,7 +24,7 @@ const NavItem = ({ href, text }: NavItemProps) => (
             href={href}
             className={cn(
                 'group focus-ring relative rounded-sm px-1 py-1 text-sm transition-colors',
-                'text-gray-600 hover:text-gray-950',
+                'text-muted-foreground hover:text-foreground',
             )}
         >
             {text}
@@ -51,7 +52,9 @@ export const LandingNavbar = () => (
                 </ul>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
+                <ThemeToggle compact />
+
                 <Button asChild variant="ghost" size="xs">
                     <Link href="/logowanie">
                         <span className="sm:hidden">Logowanie</span>

@@ -330,14 +330,22 @@
 
 /* ========= Dark Mode ========= */
 .dark {
+    /*
+     * Dark elevation scale (OKLCH lightness), low → high:
+     *   ink 0.108  (recessed band) < background 0.116 (page)
+     *   < sky 0.138 (section wash) < surface/card 0.175
+     *   < popover 0.205 < muted/accent 0.215 (hover, chips)
+     * Each step is a clear ~0.03+ jump so cards separate from sections.
+     */
+
     /* App background — night road, deep navy */
     --background: oklch(0.116 0.018 258); /* ~#0B1628 */
-    --surface: oklch(0.158 0.02 257); /* ~#111E35 */
+    --surface: oklch(0.175 0.022 257); /* lifted card so it pops on bg + sky */
 
-    /* Marketing surfaces — ink stays deep; sky becomes a dark wash */
-    --ink: oklch(0.135 0.02 259);
+    /* Marketing surfaces — ink recesses below page; sky is a subtle wash */
+    --ink: oklch(0.108 0.02 259);
     --ink-foreground: oklch(0.95 0.01 240);
-    --sky: oklch(0.165 0.022 257);
+    --sky: oklch(0.138 0.02 257);
 
     /* Foreground — cool white, easy on the eyes */
     --foreground: oklch(0.918 0.008 240); /* ~#DDE6F5 */
@@ -354,13 +362,15 @@
     --info: oklch(0.21 0.022 257);
     --info-foreground: var(--blue-600);
 
-    --border: oklch(0.258 0.025 255); /* dark divider */
-    --input: oklch(0.258 0.025 255);
+    --border: oklch(
+        0.262 0.026 255
+    ); /* dark divider — visible on lifted surface */
+    --input: oklch(0.262 0.026 255);
 
     --card: var(--surface);
     --card-foreground: var(--foreground);
 
-    --popover: oklch(0.175 0.022 257);
+    --popover: oklch(0.205 0.022 257); /* floats above surface */
     --popover-foreground: var(--foreground);
 
     /* ========= Table dark ========= */

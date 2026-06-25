@@ -33,14 +33,14 @@ export const HeroSection = () => (
                     </SectionEyebrow>
                 </div>
 
-                <h1 className="font-archivo animate-landing-in-d1 mb-6 text-4xl font-bold tracking-tight text-balance text-gray-950 md:text-5xl">
+                <h1 className="font-archivo animate-landing-in-d1 text-foreground mb-6 text-4xl font-bold tracking-tight text-balance md:text-5xl">
                     Zdobądź prawo jazdy —{' '}
                     <span className="text-blue-600">
                         wszystko w jednym miejscu.
                     </span>
                 </h1>
 
-                <p className="animate-landing-in-d2 mb-8 max-w-lg text-lg text-pretty text-gray-600">
+                <p className="animate-landing-in-d2 text-muted-foreground mb-8 max-w-lg text-lg text-pretty">
                     Teoria z oficjalną bazą pytań WORD, wybór szkoły i kursu,
                     harmonogram jazd i postęp nauki — od pierwszego pytania po
                     odbiór prawa jazdy.
@@ -65,7 +65,7 @@ export const HeroSection = () => (
                     {trustPoints.map((point) => (
                         <li
                             key={point}
-                            className="flex items-center gap-2 text-sm text-gray-600"
+                            className="text-muted-foreground flex items-center gap-2 text-sm"
                         >
                             <span
                                 className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10"

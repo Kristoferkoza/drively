@@ -7,21 +7,52 @@ import { useTheme } from 'next-themes';
 
 import { cn } from '@/lib/cn';
 
-export function ThemeToggle({ className }: { className?: string }) {
-    const { theme, setTheme } = useTheme();
+interface ThemeToggleProps {
+    className?: string;
+    /** Icon-only square button for navbars / auth headers. */
+    compact?: boolean;
+}
+
+export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
+    // resolvedTheme reflects the real applied theme even when theme === 'system'
+    const { resolvedTheme, setTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
         setMounted(true);
     }, []);
 
+    // Avoid hydration mismatch — reserve the same footprint until mounted
     if (!mounted) {
         return (
-            <div className={cn('h-11 w-full', className)} aria-hidden="true" />
+            <div
+                className={cn(compact ? 'size-11' : 'h-11 w-full', className)}
+                aria-hidden="true"
+            />
         );
     }
 
-    const isDark = theme === 'dark';
+    const isDark = resolvedTheme === 'dark';
+    const label = isDark ? 'Przełącz na tryb jasny' : 'Przełącz na tryb ciemny';
+    const shortLabel = isDark ? 'Tryb jasny' : 'Tryb ciemny';
+    const Icon = isDark ? Sun : Moon;
+
+    if (compact) {
+        return (
+            <button
+                type="button"
+                onClick={() => setTheme(isDark ? 'light' : 'dark')}
+                className={cn(
+                    'text-muted-foreground hover:text-foreground hover:bg-muted focus-ring inline-flex size-11 items-center justify-center rounded-md transition-colors',
+                    className,
+                )}
+                aria-label={label}
+                title={shortLabel}
+            >
+                <Icon className="size-5 shrink-0" aria-hidden="true" />
+            </button>
+        );
+    }
 
     return (
         <button
@@ -29,23 +60,15 @@ export function ThemeToggle({ className }: { className?: string }) {
             onClick={() => setTheme(isDark ? 'light' : 'dark')}
             className={cn(
                 'flex w-full items-center gap-3 rounded-md px-4 py-3 font-bold transition-all duration-200',
-                'hover:bg-muted text-gray-600 hover:text-gray-950',
+                'text-muted-foreground hover:text-foreground hover:bg-muted',
                 'focus-visible:ring-2 focus-visible:ring-blue-600/50 focus-visible:outline-none',
                 className,
             )}
-            aria-label={
-                isDark ? 'Przełącz na tryb jasny' : 'Przełącz na tryb ciemny'
-            }
-            title={isDark ? 'Tryb jasny' : 'Tryb ciemny'}
+            aria-label={label}
+            title={shortLabel}
         >
-            {isDark ? (
-                <Sun className="size-5 shrink-0" aria-hidden="true" />
-            ) : (
-                <Moon className="size-5 shrink-0" aria-hidden="true" />
-            )}
-            <span className="flex-1 text-left text-sm">
-                {isDark ? 'Tryb jasny' : 'Tryb ciemny'}
-            </span>
+            <Icon className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1 text-left text-sm">{shortLabel}</span>
         </button>
     );
 }
