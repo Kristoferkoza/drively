@@ -108,8 +108,8 @@ export const ScheduleCalendarNavigation = ({
                             />
                         </Button>
 
-                        <div className="min-w-0 rounded-md bg-blue-100/45 px-3 py-2 text-center ring-1 ring-blue-600/10">
-                            <p className="text-xxs font-bold tracking-wide text-blue-600 uppercase">
+                        <div className="min-w-0 rounded-md bg-blue-600/10 px-3 py-2 text-center ring-1 ring-blue-600/10">
+                            <p className="text-xxs text-info-text font-bold tracking-wide uppercase">
                                 Zakres tygodnia
                             </p>
                             <p className="truncate text-base leading-tight font-bold sm:text-lg">

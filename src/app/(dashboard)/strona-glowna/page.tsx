@@ -35,13 +35,19 @@ export default async function DashboardPage() {
     const dashboard = buildHomeDashboardData({ courses, theorySummary });
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-8">
             <WelcomeHeader
                 userName={getWelcomeName(currentUser)}
                 progressSummary={dashboard.progressSummary}
             />
 
-            <div className="space-y-4">
+            {/* Lane marking — the road motif threading through the dashboard */}
+            <div
+                className="border-t-2 border-dashed border-blue-600/15"
+                aria-hidden="true"
+            />
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <TheoryProgressCard {...dashboard.theory} />
                 <DrivingProgressCard {...dashboard.driving} />
             </div>

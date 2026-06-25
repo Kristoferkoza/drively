@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+﻿import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
@@ -26,7 +26,7 @@ export const ProfileSubscriptionsCard = ({
         <CardHeader>
             <CardTitle>Subskrypcje</CardTitle>
             <CardDescription>
-                Subskrypcje teorii i Drively Premium z możliwością anulowania
+                Subskrypcje teorii i Traksa Premium z możliwością anulowania
                 odnowienia.
             </CardDescription>
         </CardHeader>
@@ -73,7 +73,7 @@ export const ProfileSubscriptionsCard = ({
                             </p>
                             {subscription.cancelAtPeriodEnd && (
                                 <div className="space-y-1 rounded-lg border p-3 text-sm">
-                                    <p className="font-bold text-amber-700">
+                                    <p className="text-warning-text font-bold">
                                         Odnowienie zostanie anulowane po
                                         zakończeniu okresu.
                                     </p>

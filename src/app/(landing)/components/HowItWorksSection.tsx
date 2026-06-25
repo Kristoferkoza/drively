@@ -1,4 +1,4 @@
-import { Award, BookOpen, UserPlus } from 'lucide-react';
+import { Award, BookOpen, UserPlus, type LucideIcon } from 'lucide-react';
 
 import { SectionHeader } from './SectionHeader';
 import { StepCard } from './StepCard';
@@ -6,7 +6,7 @@ import { StepCard } from './StepCard';
 interface Step {
     title: string;
     description: string;
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: LucideIcon;
 }
 
 const steps: Step[] = [
@@ -18,49 +18,38 @@ const steps: Step[] = [
     },
     {
         icon: BookOpen,
-        title: 'Ucz się w swoim tempie',
+        title: 'Ucz się i wybierz szkołę',
         description:
-            'Przerabiaj moduły teoretyczne, rozwiązuj testy i śledź swój postęp na bieżąco.',
+            'Przerabiaj teorię i symulacje WORD, śledź postęp i znajdź szkołę oraz kurs dla siebie.',
     },
     {
         icon: Award,
-        title: 'Zdaj egzamin!',
+        title: 'Jeźdź i zdaj egzamin',
         description:
-            'Ćwicz na realistycznych symulacjach egzaminu i poczuj się pewnie w dniu testu.',
+            'Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin — teorię i praktykę.',
     },
 ];
 
 export const HowItWorksSection = () => (
     <section
         id="jak-to-dziala"
-        className="bg-background space-y-16 px-10 py-20 lg:px-16"
+        className="bg-surface px-10 py-24 lg:px-16"
         aria-labelledby="how-it-works-title"
     >
         <SectionHeader
-            title="Jak to działa?"
-            description="Trzy proste kroki dzielą Cię od prawa jazdy"
+            eyebrow="Jak to działa?"
+            title="Trzy kroki do prawa jazdy"
+            description="Zacznij w kilka sekund — bez karty kredytowej, bez zobowiązań."
         />
 
-        <ol className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-3">
-            {steps.map(({ title, description, icon: Icon }, index) => (
-                <li
-                    key={title}
-                    className="relative"
-                    aria-label={`Krok ${index + 1}: ${title}`}
-                >
-                    {/* Connector line */}
-                    {index < steps.length - 1 && (
-                        <div
-                            className="absolute top-12 left-1/2 h-px w-full bg-gray-200 md:block"
-                            aria-hidden="true"
-                        />
-                    )}
-
+        <ol className="divide-border mx-auto mt-14 grid max-w-5xl grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
+            {steps.map(({ title, description, icon }, index) => (
+                <li key={title} aria-label={`Krok ${index + 1}: ${title}`}>
                     <StepCard
-                        step={index < 9 ? `0${index + 1}` : `${index + 1}`}
+                        stepNumber={String(index + 1).padStart(2, '0')}
                         title={title}
                         description={description}
-                        icon={Icon}
+                        icon={icon}
                     />
                 </li>
             ))}

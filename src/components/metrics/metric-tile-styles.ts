@@ -5,7 +5,7 @@ export const getMetricTileClassName = (variant: MetricTileVariant) => {
         case 'bordered':
             return 'rounded-xl border p-4';
         case 'soft':
-            return 'rounded-xl border border-gray-100 bg-gray-50 p-3';
+            return 'rounded-xl border border-border bg-muted/40 p-3';
         case 'centered':
             return 'bg-card flex flex-col items-center rounded-xl border px-3 py-4 text-center';
         case 'card':
@@ -42,7 +42,7 @@ export const getMetricTileLabelClassName = (variant: MetricTileVariant) => {
         case 'bordered':
             return 'text-sm font-bold';
         case 'soft':
-            return 'text-xs text-gray-500';
+            return 'text-muted-foreground text-xs';
     }
 };
 
@@ -56,7 +56,7 @@ export const getMetricTileValueClassName = (variant: MetricTileVariant) => {
         case 'bordered':
             return 'text-sm';
         case 'soft':
-            return 'text-lg font-bold text-gray-950';
+            return 'text-foreground text-lg font-bold';
         case 'inline':
             return 'text-foreground text-sm font-bold';
     }

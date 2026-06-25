@@ -1,40 +1,59 @@
 import Link from 'next/link';
 
-export const LandingFooter = () => (
-    <footer className="bg-gray-900 px-10 py-6 lg:px-16">
-        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-            <small className="text-white">
-                Copyright © Drively {new Date().getFullYear()}
-            </small>
+import { TraksaLogo } from '@/components/LogoLink';
 
-            <nav aria-label="Linki w stopce">
-                <ul className="flex items-center gap-6 text-sm">
-                    <li>
-                        <Link
-                            href="/polityka-prywatnosci"
-                            className="focus-ring rounded-sm text-white hover:underline"
-                        >
-                            Polityka prywatności
-                        </Link>
-                    </li>
-                    <li>
-                        <Link
-                            href="/regulamin"
-                            className="focus-ring rounded-sm text-white hover:underline"
-                        >
-                            Regulamin
-                        </Link>
-                    </li>
-                    <li>
-                        <a
-                            href="mailto:kontakt@drively.example"
-                            className="focus-ring rounded-sm text-white hover:underline"
-                        >
-                            Kontakt
-                        </a>
-                    </li>
-                </ul>
-            </nav>
+import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+
+const footerLinkClass =
+    'focus-ring rounded-sm text-white/60 transition-colors hover:text-white';
+
+export const LandingFooter = () => (
+    <footer className="bg-ink px-10 py-12 lg:px-16">
+        <div className="mx-auto max-w-7xl">
+            <div className="flex flex-col gap-8 border-b border-white/10 pb-8 md:flex-row md:items-center md:justify-between">
+                <div className="flex items-center gap-3">
+                    <TraksaLogo size={36} />
+                    <div>
+                        <span className="font-archivo block text-lg font-bold text-white">
+                            {BRAND_NAME}
+                        </span>
+                        <span className="text-sm text-white/50">
+                            Nauka teorii na prawo jazdy
+                        </span>
+                    </div>
+                </div>
+
+                <nav aria-label="Linki w stopce">
+                    <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                        <li>
+                            <Link
+                                href="/polityka-prywatnosci"
+                                className={footerLinkClass}
+                            >
+                                Polityka prywatności
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/regulamin" className={footerLinkClass}>
+                                Regulamin
+                            </Link>
+                        </li>
+                        <li>
+                            <a
+                                href={`mailto:${BRAND_EMAIL}`}
+                                className={footerLinkClass}
+                            >
+                                {BRAND_EMAIL}
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <small className="mt-6 block text-sm text-white/40">
+                © {new Date().getFullYear()} {BRAND_NAME}. Wszelkie prawa
+                zastrzeżone.
+            </small>
         </div>
     </footer>
 );

@@ -2,16 +2,17 @@ import {
     BarChart3,
     Bell,
     BookOpen,
+    Building2,
     Calendar,
     Shield,
-    Smartphone,
+    type LucideIcon,
 } from 'lucide-react';
 
 import { FeatureCard } from './FeatureCard';
 import { SectionHeader } from './SectionHeader';
 
 interface Feature {
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: LucideIcon;
     title: string;
     description: string;
 }
@@ -19,62 +20,75 @@ interface Feature {
 const features: Feature[] = [
     {
         icon: BookOpen,
-        title: 'Pełna baza pytań',
+        title: 'Pełna baza pytań WORD',
         description:
-            'Wszystkie oficjalne pytania egzaminacyjne z 2025 roku, regularnie aktualizowane.',
+            'Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD. Z filmami i zdjęciami — identycznie jak na prawdziwym egzaminie.',
+    },
+    {
+        icon: Shield,
+        title: 'Symulacje egzaminu',
+        description:
+            'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Ćwicz tyle razy, ile potrzebujesz — bez żadnych limitów.',
     },
     {
         icon: BarChart3,
         title: 'Śledzenie postępów',
-        description:
-            'Szczegółowe statystyki i wizualizacje Twojej nauki. Wiedz, nad czym musisz popracować.',
+        description: 'Szczegółowe statystyki nauki — wiedz, co powtórzyć.',
     },
     {
         icon: Calendar,
         title: 'Harmonogram jazd',
-        description:
-            'Planuj praktyczne lekcje jazdy i synchronizuj kalendarz z instruktorem.',
+        description: 'Planuj lekcje i śledź godziny w kalendarzu.',
     },
     {
         icon: Bell,
-        title: 'Inteligentne przypomnienia',
-        description:
-            'Powiadomienia o nauce, nadchodzących jazdach i ważnych terminach.',
+        title: 'Powiadomienia',
+        description: 'Przypomnienia o jazdach i ważnych terminach.',
     },
     {
-        icon: Shield,
-        title: 'Realistyczne egzaminy',
-        description:
-            'Symulacje identyczne z prawdziwym egzaminem - 32 pytania, limit czasu, oficjalna punktacja.',
-    },
-    {
-        icon: Smartphone,
-        title: 'Ucz się wszędzie',
-        description:
-            'Aplikacja działa na każdym urządzeniu. Ucz się w autobusie, na przerwie czy w domu.',
+        icon: Building2,
+        title: 'Panel szkoły jazdy',
+        description: 'Kursanci, grafik i finanse w jednym miejscu.',
     },
 ];
 
 export const FeaturesSection = () => (
     <section
         id="funkcje"
-        className="space-y-16 bg-white px-10 py-20 lg:px-16"
+        className="bg-muted px-10 py-24 lg:px-16"
         aria-labelledby="features-title"
     >
         <SectionHeader
+            eyebrow="Funkcje"
             title="Wszystko, czego potrzebujesz"
-            description="Drively to kompletne narzędzie do nauki - od pierwszego pytania po zdany egzamin"
+            description="Od teorii, przez wybór szkoły i kursu, po jazdy i postęp — w jednej aplikacji."
         />
 
-        <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ title, icon, description }) => (
-                <FeatureCard
-                    key={title}
-                    title={title}
-                    icon={icon}
-                    description={description}
-                />
-            ))}
+        <div className="mx-auto mt-14 max-w-6xl space-y-4">
+            {/* Two large hero feature cards */}
+            <div className="grid gap-4 md:grid-cols-2">
+                {features.slice(0, 2).map(({ title, icon, description }) => (
+                    <FeatureCard
+                        key={title}
+                        title={title}
+                        icon={icon}
+                        description={description}
+                        large
+                    />
+                ))}
+            </div>
+
+            {/* Four smaller cards */}
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {features.slice(2).map(({ title, icon, description }) => (
+                    <FeatureCard
+                        key={title}
+                        title={title}
+                        icon={icon}
+                        description={description}
+                    />
+                ))}
+            </div>
         </div>
     </section>
 );

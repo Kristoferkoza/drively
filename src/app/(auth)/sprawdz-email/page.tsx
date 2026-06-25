@@ -16,7 +16,7 @@ interface CheckEmailPageProps {
 
 export const metadata: Metadata = {
     title: 'Potwierdź adres e-mail',
-    description: 'Potwierdź adres e-mail, aby aktywować konto Drively',
+    description: 'Potwierdź adres e-mail, aby aktywować konto Traksa',
 };
 
 export default async function CheckEmailPage({
@@ -25,7 +25,7 @@ export default async function CheckEmailPage({
     const { email } = await searchParams;
 
     return (
-        <div className="flex flex-1 flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
+        <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
             <div className="mx-auto w-full max-w-md space-y-8">
                 <div className="flex w-full items-center justify-between">
                     <LogoLink />

@@ -35,7 +35,7 @@ export default async function DriverZoneToolsPage() {
                 icon={Calculator}
                 title="Narzędzia"
                 description="Kalkulatory, checklisty i szybkie generatory, które pomagają policzyć koszty, przygotować jazdy oraz sprawdzić gotowość przed egzaminem."
-                iconColor="purple"
+                iconColor="navy"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

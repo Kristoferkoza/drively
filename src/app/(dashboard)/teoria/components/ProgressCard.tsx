@@ -32,12 +32,12 @@ export const ProgressCard = ({
         <BannerWrapper>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                    <p className="text-primary-foreground/80 text-sm">
+                    <p className="text-primary-foreground/80 text-xs font-bold tracking-[0.18em] uppercase">
                         Globalny postęp nauki
                     </p>
 
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="text-3xl font-bold tabular-nums sm:text-4xl">
+                        <span className="font-archivo text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
                             {formatNumber(safeTotalDone)}
                         </span>
 

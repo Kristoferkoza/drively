@@ -46,7 +46,9 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
 
                 <div className="w-full space-y-2">
                     <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="font-bold">{name}</h3>
+                        <h3 className="font-archivo font-bold tracking-tight">
+                            {name}
+                        </h3>
 
                         <span className="text-muted-foreground shrink-0 text-xs font-bold">
                             {safeCompleted}/{safeTotal}

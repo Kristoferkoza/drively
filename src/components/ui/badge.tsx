@@ -12,14 +12,15 @@ const badgeVariants = cva(
     {
         variants: {
             variant: {
-                default: 'bg-gray-100 text-gray-900 hover:bg-gray-100/90',
+                default: 'bg-muted text-foreground hover:bg-muted/80',
                 primary: 'bg-primary !text-white font-bold hover:bg-primary/90',
                 secondary:
                     'bg-secondary !text-white font-bold hover:bg-secondary/90',
                 success: 'bg-green-600 !text-white hover:bg-green-600/90',
-                warning: 'bg-yellow-700 !text-white hover:bg-yellow-700/90',
-                destructive: 'bg-red-100 text-red-600 hover:bg-red-100/90',
-                pending: 'bg-blue-100 text-blue-600 hover:bg-blue-100/90',
+                warning: 'bg-yellow-700 !text-gray-950 hover:bg-yellow-700/90',
+                destructive:
+                    'bg-red-600/10 text-danger-text hover:bg-red-600/15',
+                pending: 'bg-blue-600/10 text-info-text hover:bg-blue-600/15',
             },
         },
         defaultVariants: {

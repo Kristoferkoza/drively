@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 
 import { ArrowRight } from 'lucide-react';
 
@@ -60,7 +60,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                                     <Link
                                         href={getPaymentPricingPath('premium')}
                                     >
-                                        Zobacz Drively Premium
+                                        Zobacz Traksa Premium
                                     </Link>
                                 </Button>
                             </div>

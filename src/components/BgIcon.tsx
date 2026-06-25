@@ -9,9 +9,9 @@ const bgVariants = cva(
         variants: {
             color: {
                 white: 'bg-white/20',
-                gray: 'bg-gray-900/10',
+                gray: 'bg-muted',
                 blue: 'bg-blue-600/10',
-                purple: 'bg-purple-700/10',
+                navy: 'bg-navy-700/10',
                 green: 'bg-green-600/10',
                 yellow: 'bg-yellow-500/15',
                 red: 'bg-red-600/10',
@@ -34,12 +34,12 @@ const bgIconVariants = cva('shrink-0', {
     variants: {
         color: {
             white: 'text-white',
-            gray: 'text-gray-900',
-            blue: 'text-blue-600',
-            purple: 'text-purple-700',
-            green: 'text-green-600',
+            gray: 'text-muted-foreground',
+            blue: 'text-info-text',
+            navy: 'text-navy-700',
+            green: 'text-success-text',
             yellow: 'text-yellow-500',
-            red: 'text-red-600',
+            red: 'text-danger-text',
         },
         size: {
             sm: 'size-4',

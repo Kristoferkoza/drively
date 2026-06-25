@@ -53,7 +53,7 @@ export default async function QuickReviewPage({
                     selectedLicenseCategoryCode,
                 )}
                 backLinkText="Wróć do teorii"
-                iconColor="purple"
+                iconColor="navy"
             />
 
             <QuickReviewQuizClient

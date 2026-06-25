@@ -41,7 +41,7 @@ export const SchoolAreaCard = ({
             className={cn(
                 'h-full rounded-2xl',
                 priority === 'attention' &&
-                    'border-yellow-500/40 bg-yellow-50/40',
+                    'border-yellow-500/40 bg-yellow-500/8',
             )}
         >
             <CardHeader className="p-4 pb-0 sm:p-5 sm:pb-0">

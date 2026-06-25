@@ -142,7 +142,7 @@ export const AccountVerificationPanel = ({
                             </Button>
 
                             {verificationMessage && (
-                                <p className="text-sm text-green-700">
+                                <p className="text-success-text text-sm">
                                     {verificationMessage}
                                 </p>
                             )}

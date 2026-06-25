@@ -15,7 +15,7 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
         return (
             <EmptyState
                 title="Brak kursów"
-                description="Nie masz jeszcze aktywnego kursu w aplikacji Drively."
+                description="Nie masz jeszcze aktywnego kursu w aplikacji Traksa."
                 action={
                     <EmptyStateAction
                         href={searchRoutes.categoryPicker.format()}
@@ -31,7 +31,7 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
     return (
         <section className="space-y-3">
             <div>
-                <h2 className="text-foreground text-lg font-bold">
+                <h2 className="font-archivo text-foreground text-lg font-bold tracking-tight">
                     Twoje kursy
                 </h2>
                 <p className="text-muted-foreground text-sm">

@@ -49,7 +49,7 @@ export const CancelSubscriptionButton = ({
             >
                 Anuluj odnowienie
             </Button>
-            {message && <p className="text-sm text-green-700">{message}</p>}
+            {message && <p className="text-success-text text-sm">{message}</p>}
             {error && (
                 <p className="text-destructive text-sm font-bold">{error}</p>
             )}

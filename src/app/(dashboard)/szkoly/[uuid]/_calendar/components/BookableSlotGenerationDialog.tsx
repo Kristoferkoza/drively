@@ -156,7 +156,7 @@ export const BookableSlotGenerationDialog = ({
                         )}
                     </div>
                 ) : (
-                    <div className="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900">
+                    <div className="text-warning-text rounded-2xl border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm">
                         Wybierz instruktora w filtrze kalendarza, żeby
                         wygenerować sloty dla jego grafiku.
                     </div>

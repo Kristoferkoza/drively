@@ -16,6 +16,7 @@ import {
     Receipt,
     Scale,
     Settings,
+    UserCheck,
     UserPlus,
     type LucideIcon,
 } from 'lucide-react';
@@ -47,6 +48,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
 
         case 'new_student_assigned':
             return UserPlus;
+
+        case 'instructor_assigned':
+            return UserCheck;
 
         case 'requirement_missing':
             return FileWarning;

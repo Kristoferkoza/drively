@@ -90,7 +90,7 @@ export const OrderSummaryCard = ({
                         <b
                             className={
                                 selectedTheoryOption.priceDelta === 0
-                                    ? 'whitespace-nowrap text-green-600'
+                                    ? 'text-success-text whitespace-nowrap'
                                     : 'whitespace-nowrap'
                             }
                         >
@@ -115,7 +115,7 @@ export const OrderSummaryCard = ({
                                 <b
                                     className={
                                         totalPrice === 0
-                                            ? 'whitespace-nowrap text-green-600'
+                                            ? 'text-success-text whitespace-nowrap'
                                             : 'whitespace-nowrap'
                                     }
                                 >
@@ -132,7 +132,7 @@ export const OrderSummaryCard = ({
                             <span className="text-muted-foreground">
                                 Instruktor: {selectedInstructorName}
                             </span>
-                            <span className="text-green-600">Wybrany</span>
+                            <span className="text-success-text">Wybrany</span>
                         </div>
                     ) : (
                         <div className="flex justify-between gap-4 text-sm">

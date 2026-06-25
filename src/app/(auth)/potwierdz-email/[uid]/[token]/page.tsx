@@ -17,7 +17,7 @@ interface ConfirmEmailPageProps {
 
 export const metadata: Metadata = {
     title: 'Potwierdzenie adresu e-mail',
-    description: 'Potwierdź adres e-mail konta Drively',
+    description: 'Potwierdź adres e-mail konta Traksa',
 };
 
 export default async function ConfirmEmailPage({
@@ -26,7 +26,7 @@ export default async function ConfirmEmailPage({
     const { uid, token } = await params;
 
     return (
-        <div className="flex flex-1 flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
+        <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
             <div className="mx-auto w-full max-w-md space-y-8">
                 <div className="flex w-full items-center justify-between">
                     <LogoLink />

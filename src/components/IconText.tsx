@@ -82,7 +82,7 @@ const getIconToneClassName = (tone: IconTextIconTone) => {
         case 'primary':
             return 'text-primary';
         case 'success':
-            return 'text-green-600';
+            return 'text-success-text';
         case 'warning':
             return 'text-yellow-500';
         case 'danger':

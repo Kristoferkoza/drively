@@ -6,7 +6,7 @@ export const DriverZoneModerationInfo = () => (
     <NoticeBox
         title="Treści w Strefie kierowcy są moderowane"
         description={
-            'Aktualności prawne publikuje wyłącznie administracja Drively. ' +
+            'Aktualności prawne publikuje wyłącznie administracja Traksa. ' +
             'Materiały edukacyjne i oferty pracy mogą być zgłaszane przez zewnętrznych autorów, ' +
             'ale przed publikacją trafiają do weryfikacji. Zgłoszenia użytkowników mają limit 5 minut między kolejnymi publikacjami.'
         }

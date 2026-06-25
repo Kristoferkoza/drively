@@ -21,8 +21,10 @@ export const FinanceOverviewPanel = ({
         />
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.65fr)]">
-            <div className="rounded-lg border bg-white p-4">
-                <h2 className="text-lg font-bold">Przychód miesięczny</h2>
+            <div className="bg-card rounded-lg border p-4">
+                <h2 className="font-archivo text-lg font-bold tracking-tight">
+                    Przychód miesięczny
+                </h2>
                 <FinancesChart income={finances.monthlyRevenue} />
             </div>
             <FinanceCategoryTotals totals={finances.categoryTotals} />

@@ -19,7 +19,7 @@ export const ScheduleCalendarFilteredEmptyState = ({
     <EmptyState
         variant="compact"
         icon={EyeOff}
-        className="border-blue-100 bg-blue-50/60 px-4 py-5"
+        className="border-blue-600/20 bg-blue-600/10 px-4 py-5"
         title="Zdarzenia są ukryte przez legendę"
         description={`Ukryto ${hiddenCount} z ${totalCount} typów zdarzeń. Pokaż wszystkie typy, żeby ponownie zobaczyć dane w kalendarzu.`}
         action={

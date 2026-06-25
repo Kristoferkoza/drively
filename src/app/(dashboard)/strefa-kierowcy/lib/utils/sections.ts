@@ -27,7 +27,7 @@ const DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION: DriverZoneSectionDefinition = {
     detailsDescription:
         'Sprawdzone materiały, nagrania i poradniki, które pomagają utrwalić wiedzę z kursu oraz przygotować się do egzaminu.',
     icon: GraduationCap,
-    color: 'purple',
+    color: 'navy',
     href: driverZoneRoutes.educationalMaterials.format(),
     actionLabel: 'Przejdź do materiałów',
     emptyTitle: 'Brak opublikowanych materiałów',
@@ -48,7 +48,7 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     actionLabel: 'Przejdź do aktualności',
     emptyTitle: 'Brak aktualności prawnych',
     emptyDescription:
-        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
+        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Traksa.',
 };
 
 const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {
@@ -139,7 +139,7 @@ const DRIVER_ZONE_TOOLS_TOPIC: DriverZoneTopicDefinition = {
     description:
         'Kalkulatory kosztów, checklista kursanta, symulacja gotowości i generator tematów do instruktora.',
     icon: Calculator,
-    color: 'purple',
+    color: 'navy',
     href: driverZoneRoutes.tools.format(),
     actionLabel: 'Otwórz narzędzia',
 };

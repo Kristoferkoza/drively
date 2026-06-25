@@ -12,7 +12,7 @@ export const ErrorBox = ({ ref, className, children }: ErrorBoxProps) => (
     <div
         ref={ref}
         className={cn(
-            'text-destructive flex w-full items-center gap-2.5 rounded-sm bg-red-100 px-4 py-3',
+            'text-danger-text flex w-full items-center gap-2.5 rounded-sm bg-red-600/10 px-4 py-3',
             className,
         )}
         role="alert"

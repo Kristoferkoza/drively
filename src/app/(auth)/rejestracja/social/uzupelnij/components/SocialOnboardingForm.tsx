@@ -18,6 +18,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { BRAND_NAME } from '@/lib/brand';
 
 import { completeSocialOnboarding } from '../lib/actions';
 import {
@@ -90,13 +91,13 @@ export const SocialOnboardingForm = ({
                         className="size-12"
                     />
                     <div className="min-w-0 space-y-1">
-                        <p className="text-sm font-bold text-gray-950">
+                        <p className="text-sm font-bold">
                             Dane pobrane z konta{' '}
                             {getProviderLabel(preview.provider)}
                         </p>
                         <p className="text-muted-foreground text-sm">
-                            Uzupełnij brakujące informacje, aby aktywować konto
-                            Drively.
+                            Uzupełnij brakujące informacje, aby aktywować konto{' '}
+                            {BRAND_NAME}.
                         </p>
                     </div>
                     <ShieldCheckIcon

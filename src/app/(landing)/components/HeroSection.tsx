@@ -1,61 +1,90 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 
+import { SectionEyebrow } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 
-import { SocialProofBadge } from './SocialProofBadge';
+import { HeroExamCard } from './HeroExamCard';
+
+const trustPoints = [
+    'Pełna baza pytań WORD',
+    'Wybór szkoły i kursu',
+    'Harmonogram jazd i postęp',
+];
 
 export const HeroSection = () => (
-    <section className="relative flex min-h-[90vh] items-center pt-16">
-        {/* Background image */}
-        <div className="absolute inset-0 z-0">
-            <Image
-                src="/hero_image.jpg"
-                alt=""
-                aria-hidden="true"
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-            />
-            <div className="absolute inset-0 bg-linear-to-r from-gray-950/90 via-gray-950/70 to-gray-950/40" />
+    <section className="bg-sky relative overflow-hidden pt-16">
+        {/* Ambient road atmosphere */}
+        <div
+            className="pointer-events-none absolute inset-0"
+            aria-hidden="true"
+        >
+            <div className="absolute top-[-15%] right-[-10%] size-130 rounded-full bg-blue-600/10 blur-3xl" />
+            <div className="absolute bottom-10 left-1/2 h-px w-full max-w-5xl -translate-x-1/2 border-t-2 border-dashed border-blue-600/15" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full px-10 lg:px-16">
-            <SocialProofBadge />
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-16 lg:py-28">
+            {/* Left: message */}
+            <div className="max-w-xl">
+                <div className="animate-landing-in mb-6">
+                    <SectionEyebrow>
+                        Platforma do nauki na prawo jazdy
+                    </SectionEyebrow>
+                </div>
 
-            <h1 className="mb-6 text-2xl leading-tight font-bold text-white md:text-3xl">
-                Zdaj prawo jazdy
-                <br />
-                <span className="text-blue-600">za pierwszym razem</span>
-            </h1>
+                <h1 className="font-archivo animate-landing-in-d1 text-foreground mb-6 text-4xl font-bold tracking-tight text-balance md:text-5xl">
+                    Zdobądź prawo jazdy —{' '}
+                    <span className="text-info-text">
+                        wszystko w jednym miejscu.
+                    </span>
+                </h1>
 
-            <p className="mb-8 max-w-lg text-lg text-white/80 md:text-xl">
-                Darmowa aplikacja, która przeprowadzi Cię przez cały proces
-                nauki - od teorii po praktyczne jazdy. Dołącz do 50 000+
-                kursantów!
-            </p>
+                <p className="animate-landing-in-d2 text-muted-foreground mb-8 max-w-lg text-lg text-pretty">
+                    Teoria z oficjalną bazą pytań WORD, wybór szkoły i kursu,
+                    harmonogram jazd i postęp nauki — od pierwszego pytania po
+                    odbiór prawa jazdy.
+                </p>
 
-            <div className="flex flex-col gap-4 sm:flex-row">
-                <Button asChild>
-                    <Link href="/rejestracja">
-                        Zarejestruj się za darmo
-                        <ArrowRight
-                            className="size-5 shrink-0"
-                            aria-hidden="true"
-                        />
-                    </Link>
-                </Button>
+                <div className="animate-landing-in-d2 flex flex-col gap-3 sm:flex-row">
+                    <Button asChild>
+                        <Link href="/rejestracja">
+                            Załóż darmowe konto
+                            <ArrowRight
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href="#jak-to-dziala">Jak to działa</Link>
+                    </Button>
+                </div>
 
-                <Button
-                    variant="outline"
-                    asChild
-                    className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-                >
-                    <Link href="#jak-to-dziala">Zobacz, jak to działa</Link>
-                </Button>
+                <ul className="animate-landing-in-d3 mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-blue-600/10 pt-7">
+                    {trustPoints.map((point) => (
+                        <li
+                            key={point}
+                            className="text-muted-foreground flex items-center gap-2 text-sm"
+                        >
+                            <span
+                                className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10"
+                                aria-hidden="true"
+                            >
+                                <Check
+                                    className="text-info-text size-3"
+                                    strokeWidth={3}
+                                />
+                            </span>
+                            {point}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+
+            {/* Right: product preview */}
+            <div className="flex justify-center lg:justify-end">
+                <HeroExamCard />
             </div>
         </div>
     </section>

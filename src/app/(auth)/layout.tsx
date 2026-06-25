@@ -1,4 +1,5 @@
 import { Footer } from '@/components/Footer';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 import { AuthVisualGradient } from './components/AuthVisualGradient';
 
@@ -8,13 +9,17 @@ export default async function AuthLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className="flex h-dvh w-full flex-col overflow-hidden">
-            <main className="min-h-0 flex-1 overflow-y-auto">
-                <div className="grid min-h-full w-full grid-cols-1 lg:grid-cols-2">
-                    {children}
-                    <AuthVisualGradient />
-                </div>
-            </main>
+        <div className="[&_h1]:font-archivo [&_h2]:font-archivo relative flex h-dvh w-full flex-col overflow-hidden [&_h1]:tracking-tight [&_h2]:tracking-tight">
+            <ThemeToggle
+                compact
+                className="border-border bg-surface/80 text-foreground hover:bg-muted absolute top-4 right-4 z-20 border shadow-sm backdrop-blur-sm"
+            />
+
+            <div className="grid min-h-0 w-full flex-1 grid-cols-1 lg:grid-cols-2">
+                {/* Only the form column scrolls; the brand panel stays pinned */}
+                <main className="min-w-0 overflow-y-auto">{children}</main>
+                <AuthVisualGradient />
+            </div>
 
             <Footer />
         </div>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useActionState, useState } from 'react';
 
@@ -95,7 +95,7 @@ export const DriverZoneContentReportDialog = ({
                 <DialogHeader>
                     <DialogTitle>Zgłoś problem z treścią</DialogTitle>
                     <DialogDescription>
-                        Wybierz powód zgłoszenia. Moderatorzy Drively sprawdzą
+                        Wybierz powód zgłoszenia. Moderatorzy Traksa sprawdzą
                         wpis i w razie potrzeby ukryją go albo poprawią.
                     </DialogDescription>
                 </DialogHeader>

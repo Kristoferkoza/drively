@@ -8,32 +8,32 @@ import type {
 
 const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-blue-600/25 bg-blue-600 text-white',
-    secondary: 'border-purple-700/25 bg-purple-700 text-white',
+    secondary: 'border-navy-700/25 bg-navy-700 text-white',
     success: 'border-green-600/25 bg-green-600 text-white',
-    warning: 'border-yellow-500/35 bg-yellow-100 text-yellow-700',
-    destructive: 'border-red-600/25 bg-red-100 text-red-600',
-    info: 'border-blue-600/20 bg-blue-100/80 text-blue-600',
-    muted: 'border-gray-200 bg-gray-100 text-gray-600',
+    warning: 'border-yellow-500/35 bg-yellow-500/15 text-warning-text',
+    destructive: 'border-red-600/25 bg-red-600/12 text-danger-text',
+    info: 'border-blue-600/20 bg-blue-600/12 text-info-text',
+    muted: 'border-border bg-muted text-muted-foreground',
 };
 
 const backgroundToneClasses: Record<ScheduleCalendarEventTone, string> = {
-    primary: 'border-blue-600/15 bg-blue-100/55 text-blue-600',
+    primary: 'border-blue-600/15 bg-blue-600/10 text-info-text',
     secondary: 'border-secondary/20 bg-secondary/10 text-secondary',
-    success: 'border-green-600/15 bg-green-600/10 text-green-600',
-    warning: 'border-yellow-500/25 bg-yellow-100/65 text-yellow-700',
-    destructive: 'border-red-600/15 bg-red-100/65 text-red-600',
-    info: 'border-blue-600/15 bg-blue-100/60 text-blue-600',
-    muted: 'border-gray-200 bg-gray-100/70 text-gray-600',
+    success: 'border-green-600/15 bg-green-600/10 text-success-text',
+    warning: 'border-yellow-500/25 bg-yellow-500/12 text-warning-text',
+    destructive: 'border-red-600/15 bg-red-600/10 text-danger-text',
+    info: 'border-blue-600/15 bg-blue-600/10 text-info-text',
+    muted: 'border-border bg-muted/70 text-muted-foreground',
 };
 
 const eventAccentClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'before:bg-blue-600',
-    secondary: 'before:bg-purple-700',
+    secondary: 'before:bg-navy-700',
     success: 'before:bg-green-600',
     warning: 'before:bg-yellow-500',
     destructive: 'before:bg-red-600',
     info: 'before:bg-blue-600',
-    muted: 'before:bg-gray-500',
+    muted: 'before:bg-muted-foreground',
 };
 
 /**
@@ -101,10 +101,10 @@ const collisionIndicatorClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'bg-black/25 text-white ring-white/20',
     secondary: 'bg-black/25 text-white ring-white/20',
     success: 'bg-black/25 text-white ring-white/20',
-    warning: 'bg-white/85 text-yellow-800 ring-yellow-700/15',
-    destructive: 'bg-white/85 text-red-700 ring-red-700/15',
-    info: 'bg-white/85 text-blue-700 ring-blue-700/15',
-    muted: 'bg-white/85 text-gray-700 ring-gray-700/15',
+    warning: 'bg-white/85 text-gray-950 ring-yellow-700/20',
+    destructive: 'bg-white/85 text-red-600 ring-red-600/20',
+    info: 'bg-white/85 text-blue-600 ring-blue-600/20',
+    muted: 'bg-white/85 text-gray-950 ring-gray-950/15',
 };
 
 /**
@@ -142,11 +142,11 @@ export const getScheduleCalendarLegendDotClassName = (type: string): string => {
         case 'bookable_slot':
             return 'bg-green-600';
         case 'school_availability':
-            return 'bg-blue-100 ring-1 ring-blue-600/30';
+            return 'bg-blue-600/20 ring-1 ring-blue-600/30';
         case 'instructor_availability':
             return 'bg-secondary/10 ring-1 ring-secondary/30';
         case 'unavailable':
-            return 'bg-red-100 ring-1 ring-red-600/30';
+            return 'bg-red-600/20 ring-1 ring-red-600/30';
         default:
             return 'bg-muted';
     }

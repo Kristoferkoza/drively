@@ -31,7 +31,9 @@ export const NextLessonBanner = ({
                 </span>
             </IconText>
 
-            <h3 className="text-lg font-bold">{topic}</h3>
+            <h3 className="font-archivo text-lg font-bold tracking-tight">
+                {topic}
+            </h3>
 
             <div className="flex flex-col gap-2 sm:flex-row">
                 <IconText

@@ -1,33 +1,42 @@
 import type { Metadata } from 'next';
-import { Manrope, Roboto } from 'next/font/google';
+import { Archivo, Manrope, Roboto } from 'next/font/google';
 
 import './globals.css';
 
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
+
+import { BRAND_NAME } from '@/lib/brand';
 
 const manrope = Manrope({
     variable: '--font-manrope',
     weight: ['400', '700'],
-    subsets: ['latin'],
+    subsets: ['latin', 'latin-ext'],
+});
+
+// Display face for headlines — confident, signage-like grotesk with full Polish support
+const archivo = Archivo({
+    variable: '--font-archivo',
+    weight: ['400', '700'],
+    subsets: ['latin', 'latin-ext'],
 });
 
 const roboto = Roboto({
     weight: ['400', '500', '700'],
-    subsets: ['latin'],
+    subsets: ['latin', 'latin-ext'],
     variable: '--font-roboto',
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://drively.pl'),
-    applicationName: 'Drively',
+    metadataBase: new URL('https://traksa.pl'),
+    applicationName: BRAND_NAME,
     title: {
-        template: '%s · Drively',
-        default: 'Drively',
+        template: `%s · ${BRAND_NAME}`,
+        default: BRAND_NAME,
     },
-    description:
-        'Drively to platforma do zarządzania szkołą jazdy, kursami, uczniami i organizacją szkolenia.',
+    description: `${BRAND_NAME} to platforma do nauki na prawo jazdy — teoria, kursy, postęp i wszystko, czego potrzebujesz, żeby zdać egzamin.`,
     appleWebApp: {
-        title: 'Drively',
+        title: BRAND_NAME,
     },
     icons: {
         icon: '/favicon.ico',
@@ -41,15 +50,17 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="pl">
+        <html lang="pl" suppressHydrationWarning>
             <head>
-                <meta name="apple-mobile-web-app-title" content="Drively" />
+                <meta name="apple-mobile-web-app-title" content={BRAND_NAME} />
             </head>
             <body
-                className={`${manrope.variable} ${roboto.variable} antialiased`}
+                className={`${manrope.variable} ${archivo.variable} ${roboto.variable} antialiased`}
             >
-                {children}
-                <Toaster />
+                <ThemeProvider>
+                    {children}
+                    <Toaster />
+                </ThemeProvider>
             </body>
         </html>
     );

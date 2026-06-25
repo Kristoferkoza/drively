@@ -18,18 +18,18 @@ export const AnnouncementsListItem = ({
     <button
         type="button"
         onClick={onClick}
-        className="hover:bg-muted/50 border-border hover:border-primary w-full rounded-md border bg-white p-4 text-left transition-colors"
+        className="hover:bg-muted/50 border-border hover:border-primary bg-card w-full rounded-md border p-4 text-left transition-colors"
     >
         <div className="flex items-start gap-2">
             <div className="space-y-2">
                 {item.pinned ? (
                     <IconText icon={Pin} iconTone="danger" size="sm">
-                        <h3 className="font-bold text-gray-950">
+                        <h3 className="text-foreground font-bold">
                             {item.title}
                         </h3>
                     </IconText>
                 ) : (
-                    <h3 className="font-bold text-gray-950">{item.title}</h3>
+                    <h3 className="text-foreground font-bold">{item.title}</h3>
                 )}
 
                 <p className="line-clamp-2 text-xs">{item.content}</p>

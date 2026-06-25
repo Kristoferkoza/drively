@@ -23,10 +23,12 @@ export const TimerCard = ({
         className={cn(
             'rounded-lg border px-4 py-3 shadow-sm transition-colors',
             variant === 'default' && 'border-border bg-accent/50',
-            variant === 'active' && 'border-primary bg-primary/10 text-primary',
+            variant === 'active' &&
+                'text-info-text border-blue-600/40 bg-blue-600/10',
             variant === 'warning' &&
-                'border-yellow-300 bg-yellow-100 text-gray-900',
-            variant === 'danger' && 'border-red-600 bg-red-100 text-red-600',
+                'text-warning-text border-yellow-500/40 bg-yellow-500/12',
+            variant === 'danger' &&
+                'text-danger-text border-red-600/40 bg-red-600/10',
         )}
     >
         <IconText

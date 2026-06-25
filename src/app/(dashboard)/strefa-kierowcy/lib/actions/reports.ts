@@ -1,4 +1,4 @@
-import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
+﻿import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
 import { reportDriverZoneContentService } from '../api';
@@ -40,7 +40,7 @@ export const reportDriverZoneContent = async (
         return {
             success: true,
             message: 'Dziękujemy za zgłoszenie.',
-            description: 'Moderatorzy Drively sprawdzą tę treść.',
+            description: 'Moderatorzy Traksa sprawdzą tę treść.',
         };
     } catch (error) {
         console.error('[reportDriverZoneContent] API error:', error);

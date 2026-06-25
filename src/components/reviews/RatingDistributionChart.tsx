@@ -57,7 +57,7 @@ export const RatingDistributionChart = ({
                             variant="ghost"
                             className={cn(
                                 'h-auto w-full justify-start rounded-md text-left max-sm:px-4 max-sm:py-2',
-                                isActive && 'bg-yellow-100',
+                                isActive && 'bg-yellow-500/15',
                             )}
                             onClick={() => onRatingClick(rating)}
                             aria-pressed={isActive}
@@ -65,7 +65,7 @@ export const RatingDistributionChart = ({
                             <span className="w-10 shrink-0 text-sm font-bold sm:w-20">
                                 {rating} ★
                             </span>
-                            <span className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-100">
+                            <span className="bg-muted h-3 min-w-0 flex-1 overflow-hidden rounded-full">
                                 <span
                                     className="block h-full rounded-full bg-yellow-500"
                                     style={{ width: `${percent}%` }}

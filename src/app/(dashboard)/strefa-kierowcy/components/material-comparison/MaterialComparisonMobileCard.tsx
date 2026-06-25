@@ -28,7 +28,7 @@ export const MaterialComparisonMobileCard = ({
     <Card>
         <CardHeader className="space-y-4">
             <div className="flex items-start justify-between gap-3">
-                <BgIcon icon={GraduationCap} color="purple" />
+                <BgIcon icon={GraduationCap} color="navy" />
                 <div className="flex flex-wrap justify-end gap-2">
                     {material.commercialLabelLabel && (
                         <Badge variant="pending">

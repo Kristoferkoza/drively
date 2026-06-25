@@ -7,9 +7,10 @@ import { FAQSection } from './components/FAQSection';
 import { FeaturesSection } from './components/FeaturesSection';
 import { HeroSection } from './components/HeroSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
+import { JourneyStrip } from './components/JourneyStrip';
 import { LandingFooter } from './components/LandingFooter';
 import { LandingNavbar } from './components/LandingNavbar';
-import { StatsSection } from './components/StatsSection';
+import { SchoolSection } from './components/SchoolSection';
 
 export default async function LandingPage() {
     const currentUser = await getCurrentUser();
@@ -21,11 +22,12 @@ export default async function LandingPage() {
     return (
         <div className="bg-background flex h-screen w-full">
             <LandingNavbar />
-            <main className="flex flex-1 flex-col overflow-auto">
+            <main className="min-w-0 flex-1 overflow-auto">
                 <HeroSection />
-                <StatsSection />
+                <JourneyStrip />
                 <HowItWorksSection />
                 <FeaturesSection />
+                <SchoolSection />
                 <FAQSection />
                 <CTASection />
                 <LandingFooter />

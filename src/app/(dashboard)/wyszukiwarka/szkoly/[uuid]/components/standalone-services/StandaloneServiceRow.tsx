@@ -85,7 +85,7 @@ export const StandaloneServiceRow = ({
                         </span>
                         <span>{quantityRangeLabel}</span>
                         {summary.hasStudentPrice && (
-                            <span className="font-bold text-green-600">
+                            <span className="text-success-text font-bold">
                                 Standardowo{' '}
                                 {formatMoney(summary.regularUnitPrice)} /{' '}
                                 {service.unitLabel}

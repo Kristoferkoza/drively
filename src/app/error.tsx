@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Mail, RefreshCcw } from 'lucide-react';
 
@@ -17,9 +17,9 @@ export default function ErrorPage({
 
     const supportEmail = 'support@drively.pl';
 
-    const subject = encodeURIComponent('Drively — nieoczekiwany błąd');
+    const subject = encodeURIComponent('Traksa — nieoczekiwany błąd');
     const body = encodeURIComponent(
-        `Cześć,\n\nw aplikacji Drively wystąpił nieoczekiwany błąd.${
+        `Cześć,\n\nw aplikacji Traksa wystąpił nieoczekiwany błąd.${
             digest ? `\n\nDigest błędu: ${digest}` : ''
         }\n\nLink/strona, na której wystąpił błąd:\n- ...\n\nKroki, które do niego doprowadziły:\n1) ...\n2) ...\n3) ...\n\nUrządzenie/przeglądarka (opcjonalnie):\n- ...\n\nDzięki!`,
     );
@@ -34,15 +34,17 @@ export default function ErrorPage({
                 className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center"
                 role="alert"
             >
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-red-100">
-                    <span className="text-3xl font-bold text-red-600">!</span>
+                <div className="flex size-20 items-center justify-center rounded-2xl bg-red-600/10">
+                    <span className="text-danger-text text-3xl font-bold">
+                        !
+                    </span>
                 </div>
 
                 <h1 className="text-2xl font-bold">
                     Ups, wystąpił nieoczekiwany błąd
                 </h1>
 
-                <p className="max-w-prose text-sm text-balance text-gray-600">
+                <p className="text-muted-foreground max-w-prose text-sm text-balance">
                     Spróbuj odświeżyć stronę. Jeśli to nie pomoże, napisz do nas
                     maila. W wiadomości opisz, na jakiej stronie wystąpił błąd
                     oraz jakie kroki do niego doprowadziły. Jeśli widzisz{' '}

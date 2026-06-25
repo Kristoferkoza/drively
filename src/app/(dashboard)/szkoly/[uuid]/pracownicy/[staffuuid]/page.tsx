@@ -26,7 +26,7 @@ export default async function StaffMemberDetailsPage({
             <DashboardHeader
                 title="Szczegóły pracownika"
                 icon={User}
-                iconColor="purple"
+                iconColor="navy"
                 backLinkHref={schoolRoutes.staff.format({ schoolUuid: uuid })}
                 backLinkText="Wróć do listy pracowników"
             />

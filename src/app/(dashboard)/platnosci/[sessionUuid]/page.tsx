@@ -21,7 +21,7 @@ import { PaymentStatusOverview } from './components/PaymentStatusOverview';
 
 export const metadata: Metadata = {
     title: 'Płatność',
-    description: 'Status płatności w Drively',
+    description: 'Status płatności w Traksa',
 };
 
 interface PaymentResultPageProps {

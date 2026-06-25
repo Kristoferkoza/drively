@@ -24,7 +24,7 @@ const getAreaIconColor = (key: SchoolAreaDefinition['key']): BgIconColor => {
         case 'lessons':
             return 'green';
         case 'students':
-            return 'purple';
+            return 'navy';
         case 'staff':
             return 'blue';
         case 'vehicles':
@@ -152,7 +152,9 @@ export const SchoolAreaGrid = ({
     return (
         <section className={cn('space-y-4', className)}>
             <div className="space-y-1">
-                <h2 className="text-xl font-bold">Centrum zarządzania</h2>
+                <h2 className="font-archivo text-xl font-bold tracking-tight">
+                    Centrum zarządzania
+                </h2>
                 <p className="text-muted-foreground text-sm">
                     Wybierz obszar szkoły. Szczegółowe sprawy i zakładki są
                     dostępne dopiero na podstronach.

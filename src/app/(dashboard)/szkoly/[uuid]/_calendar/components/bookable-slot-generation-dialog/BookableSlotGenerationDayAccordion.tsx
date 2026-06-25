@@ -28,7 +28,7 @@ const getItemToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
     }
 
     if (tone === 'warning') {
-        return 'border-yellow-300 bg-yellow-50/60';
+        return 'border-yellow-500/40 bg-yellow-500/8';
     }
 
     return 'border-border bg-card';
@@ -40,7 +40,7 @@ const getPillToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
     }
 
     if (tone === 'warning') {
-        return 'border-yellow-300 bg-yellow-100 text-yellow-900';
+        return 'border-yellow-500/30 bg-yellow-500/15 text-warning-text';
     }
 
     return 'border-border bg-background text-muted-foreground';

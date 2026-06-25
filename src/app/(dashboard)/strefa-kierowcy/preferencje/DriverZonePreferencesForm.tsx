@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useActionState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -191,7 +191,7 @@ export const DriverZonePreferencesForm = ({
                     className="mt-0.5"
                 />
                 <span>
-                    Chcę otrzymywać powiadomienia, gdy Drively zacznie generować
+                    Chcę otrzymywać powiadomienia, gdy Traksa zacznie generować
                     rekomendacje zgodne z moimi preferencjami.
                 </span>
             </Label>

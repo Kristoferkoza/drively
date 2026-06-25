@@ -42,7 +42,7 @@ const DriverZoneTheoryPlanPanel = ({
     return (
         <Card>
             <CardHeader className="space-y-3">
-                <BgIcon icon={BookOpenCheck} color="purple" />
+                <BgIcon icon={BookOpenCheck} color="navy" />
                 <div className="space-y-1">
                     <h2 className="text-lg font-bold">Plan nauki teorii</h2>
                     <p className="text-muted-foreground text-sm">

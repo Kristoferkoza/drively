@@ -26,27 +26,27 @@ export const QuickActions = ({ actions }: QuickActionsProps) => {
                         href={href}
                         className={cn(
                             'group w-full text-left',
-                            'flex items-center gap-3 rounded-xl bg-white p-4',
-                            'shadow-card border border-gray-200',
-                            'hover:shadow-card-hover transition-all duration-200 hover:border-blue-600',
+                            'bg-card flex items-center gap-3 rounded-xl p-4',
+                            'shadow-card border-border border',
+                            'hover:shadow-card-hover focus-ring transition-all duration-200 hover:border-blue-600',
                         )}
                     >
                         <div className="rounded-xl bg-blue-600/10 p-2 transition-all duration-200 group-hover:scale-105 group-hover:bg-blue-600">
                             <Icon
-                                className="size-5 shrink-0 text-blue-600 transition-colors group-hover:text-white"
+                                className="text-info-text size-5 shrink-0 transition-colors group-hover:text-white"
                                 aria-hidden="true"
                             />
                         </div>
 
                         <div className="min-w-0 flex-1 text-xs">
                             <b>{label}</b>
-                            <p className="wrap-break-word text-gray-600">
+                            <p className="text-muted-foreground wrap-break-word">
                                 {description}
                             </p>
                         </div>
 
                         <ChevronRight
-                            className="size-4 shrink-0 text-gray-600 transition-all group-hover:translate-x-0.5 group-hover:text-blue-600"
+                            className="text-muted-foreground group-hover:text-info-text size-4 shrink-0 transition-all group-hover:translate-x-0.5"
                             aria-hidden="true"
                         />
                     </Link>

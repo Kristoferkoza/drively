@@ -16,7 +16,7 @@ export const MaterialComparisonSummaryCard = ({
 }: MaterialComparisonSummaryCardProps) => (
     <Card>
         <CardHeader className="space-y-3">
-            <BgIcon icon={Icon} color="purple" />
+            <BgIcon icon={Icon} color="navy" />
             <div className="space-y-1">
                 <p className="text-muted-foreground text-sm">{label}</p>
                 <p className="font-bold text-balance">{value}</p>

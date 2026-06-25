@@ -36,10 +36,10 @@ const availabilityStatusStyles: Record<
     BookableSlotAvailabilityStatusKind,
     string
 > = {
-    success: 'border-green-200 bg-green-50 text-green-900',
-    warning: 'border-yellow-200 bg-yellow-50 text-yellow-900',
-    destructive: 'border-red-200 bg-red-50 text-red-900',
-    muted: 'border-gray-200 bg-gray-50 text-muted-foreground',
+    success: 'border-green-600/25 bg-green-600/10 text-success-text',
+    warning: 'border-yellow-500/30 bg-yellow-500/12 text-warning-text',
+    destructive: 'border-red-600/25 bg-red-600/10 text-danger-text',
+    muted: 'border-border bg-muted/40 text-muted-foreground',
 };
 
 export const getBookableSlotSummary = (

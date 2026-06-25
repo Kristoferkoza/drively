@@ -27,7 +27,7 @@ const DriverZoneReadinessPanel = ({
     return (
         <Card>
             <CardHeader className="space-y-3">
-                <BgIcon icon={Sparkles} color="purple" />
+                <BgIcon icon={Sparkles} color="navy" />
                 <div className="space-y-1">
                     <h2 className="text-lg font-bold">
                         Symulacja: czy jestem gotowy?

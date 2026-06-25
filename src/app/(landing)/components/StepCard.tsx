@@ -1,35 +1,31 @@
+import type { LucideIcon } from 'lucide-react';
+
+import { SignTile } from '@/components/brand';
+
 interface StepCardProps {
-    step: string;
+    stepNumber: string;
     title: string;
     description: string;
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: LucideIcon;
 }
 
 export const StepCard = ({
-    step,
+    stepNumber,
     title,
     description,
-    icon: Icon,
+    icon,
 }: StepCardProps) => (
-    <div className="relative space-y-3 rounded-lg border border-gray-200 bg-white p-8 shadow-lg transition-shadow hover:border-blue-600 hover:shadow-xl">
-        {/* Step Number Badge */}
-        <div
-            className="absolute -top-4 left-8 rounded-full bg-blue-600 px-3 py-1 text-sm font-bold text-white"
+    <div className="relative px-8 py-10 lg:px-10">
+        <span
+            className="font-archivo text-info-text/10 pointer-events-none absolute top-6 right-6 text-6xl leading-none font-bold select-none"
             aria-hidden="true"
         >
-            {step}
-        </div>
-
-        {/* Icon Section */}
-        <div
-            className="mb-6 flex size-14 items-center justify-center rounded-md bg-blue-100"
-            aria-hidden="true"
-        >
-            <Icon className="size-7 shrink-0 text-blue-600" />
-        </div>
-
-        {/* Title and Description */}
-        <h3 className="text-lg font-bold">{title}</h3>
-        <p className="text-gray-600">{description}</p>
+            {stepNumber}
+        </span>
+        <SignTile icon={icon} variant="solid" size="lg" className="mb-5" />
+        <h3 className="font-archivo text-foreground mb-2 text-lg font-bold">
+            {title}
+        </h3>
+        <p className="text-muted-foreground text-sm">{description}</p>
     </div>
 );

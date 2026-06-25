@@ -1,30 +1,52 @@
+import type { LucideIcon } from 'lucide-react';
+
+import { SignTile } from '@/components/brand';
+
+import { cn } from '@/lib/cn';
+
 interface FeatureCardProps {
     title: string;
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: LucideIcon;
     description: string;
+    large?: boolean;
 }
 
 export const FeatureCard = ({
     title,
-    icon: Icon,
+    icon,
     description,
+    large = false,
 }: FeatureCardProps) => (
     <div
-        className="group border-border bg-background hover:shadow-card-hover rounded-2xl border p-6 transition-all hover:border-blue-600/30"
+        className={cn(
+            'group bg-card border-border relative overflow-hidden rounded-2xl border transition-all duration-200',
+            'hover:shadow-card-hover hover:-translate-y-0.5 hover:border-blue-600/30 motion-reduce:hover:translate-y-0',
+            large ? 'p-8' : 'p-6',
+        )}
         aria-labelledby={`feature-${title}`}
     >
-        {/* Icon Section */}
-        <div
-            className="mb-4 flex size-12 items-center justify-center rounded-xl bg-blue-100 transition-colors group-hover:bg-blue-600 group-hover:text-white"
-            aria-hidden="true"
+        <SignTile
+            icon={icon}
+            variant="soft"
+            size={large ? 'lg' : 'md'}
+            className="mb-5 transition-colors group-hover:bg-blue-600 group-hover:text-white"
+        />
+        <h3
+            id={`feature-${title}`}
+            className={cn(
+                'font-archivo text-foreground mb-2 font-bold',
+                large ? 'text-xl' : 'text-base',
+            )}
         >
-            <Icon className="size-6 shrink-0 text-blue-600 transition-colors group-hover:text-white" />
-        </div>
-
-        {/* Title and Description */}
-        <h3 id={`feature-${title}`} className="mb-2 text-lg font-bold">
             {title}
         </h3>
-        <p className="text-sm text-gray-600">{description}</p>
+        <p
+            className={cn(
+                'text-muted-foreground',
+                large ? 'text-base' : 'text-sm',
+            )}
+        >
+            {description}
+        </p>
     </div>
 );

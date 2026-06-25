@@ -33,7 +33,7 @@ describe('schedule calendar styles', () => {
         );
 
         assert.match(className, /bg-secondary\/10/);
-        assert.doesNotMatch(className, /bg-purple-700/);
+        assert.doesNotMatch(className, /bg-navy-700/);
     });
 
     it('keeps availability backgrounds wider than concrete events', () => {

@@ -131,7 +131,7 @@ export const CourseServiceAddonCard = ({
                         <span
                             className={
                                 isFree
-                                    ? 'font-bold whitespace-nowrap text-green-600'
+                                    ? 'text-success-text font-bold whitespace-nowrap'
                                     : 'text-primary font-bold whitespace-nowrap'
                             }
                         >

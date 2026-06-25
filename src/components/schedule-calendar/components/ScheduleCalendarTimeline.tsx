@@ -85,7 +85,7 @@ export const ScheduleCalendarTimeline = ({
                 scheduleCalendarShortcutStartMinutes
             }
         >
-            <div className="hidden rounded-md border border-blue-600/15 bg-blue-100/45 px-3 py-2 text-xs text-blue-950 shadow-xs group-focus-within/schedule-calendar-timeline:flex group-focus-within/schedule-calendar-timeline:flex-wrap group-focus-within/schedule-calendar-timeline:items-center group-focus-within/schedule-calendar-timeline:gap-2">
+            <div className="text-foreground hidden rounded-md border border-blue-600/15 bg-blue-600/10 px-3 py-2 text-xs shadow-xs group-focus-within/schedule-calendar-timeline:flex group-focus-within/schedule-calendar-timeline:flex-wrap group-focus-within/schedule-calendar-timeline:items-center group-focus-within/schedule-calendar-timeline:gap-2">
                 <span className="font-bold">Skróty kalendarza:</span>
                 <span className="inline-flex items-center gap-1">
                     <Kbd>Alt</Kbd>
@@ -93,7 +93,7 @@ export const ScheduleCalendarTimeline = ({
                     <Kbd>N</Kbd>
                     <span>dodaje wpis w najbliższym wolnym terminie.</span>
                 </span>
-                <span className="text-blue-950/75">
+                <span className="text-muted-foreground">
                     Strzałki poruszają po wpisach, Home i End po dniu.
                 </span>
             </div>
@@ -130,12 +130,12 @@ export const ScheduleCalendarTimeline = ({
                 <div className={cn(minWidthClassName, columnsClassName)}>
                     <div
                         className={cn(
-                            'bg-card/95 border-r border-gray-100',
+                            'bg-card/95 border-border border-r',
                             hourRailClassName,
                         )}
                         aria-hidden="true"
                     >
-                        <div className="bg-muted sticky top-0 z-30 h-[65px] border-b border-gray-100" />
+                        <div className="bg-muted border-border sticky top-0 z-30 h-[65px] border-b" />
                         <div
                             style={{
                                 height: `${getScheduleCalendarBodyHeight()}px`,
@@ -144,7 +144,7 @@ export const ScheduleCalendarTimeline = ({
                             {scheduleCalendarHours.slice(0, -1).map((hour) => (
                                 <div
                                     key={hour}
-                                    className="text-muted-foreground h-[72px] border-b border-gray-100/80 pt-1.5 pr-2 text-right text-xs font-bold"
+                                    className="text-muted-foreground border-border/70 h-[72px] border-b pt-1.5 pr-2 text-right text-xs font-bold"
                                 >
                                     {String(hour).padStart(2, '0')}:00
                                 </div>

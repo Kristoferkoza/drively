@@ -47,7 +47,7 @@ export const formalityShortcuts: FormalityShortcut[] = [
             'Jak przygotować się organizacyjnie do rezerwacji terminu w WORD i co sprawdzić przed potwierdzeniem egzaminu.',
         href: createLegalHref({ tag: 'zapis-na-egzamin' }),
         icon: CalendarCheck2,
-        color: 'purple',
+        color: 'navy',
         badge: 'WORD',
     },
     {

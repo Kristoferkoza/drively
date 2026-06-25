@@ -56,7 +56,7 @@ export const EnrollmentSummaryCard = ({
                     <span
                         className={
                             selectedTheoryOption.priceDelta === 0
-                                ? 'whitespace-nowrap text-green-600'
+                                ? 'text-success-text whitespace-nowrap'
                                 : 'whitespace-nowrap'
                         }
                     >
@@ -81,7 +81,7 @@ export const EnrollmentSummaryCard = ({
                             <span
                                 className={
                                     totalPrice === 0
-                                        ? 'whitespace-nowrap text-green-600'
+                                        ? 'text-success-text whitespace-nowrap'
                                         : 'whitespace-nowrap'
                                 }
                             >

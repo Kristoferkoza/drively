@@ -38,7 +38,7 @@ export const ScheduleCalendarDesktopWeekView = <
     renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarDesktopWeekViewProps<TEvent>) => (
-    <Card className="bg-card hidden overflow-hidden rounded-md border-gray-200 shadow-sm md:block">
+    <Card className="bg-card border-border hidden overflow-hidden rounded-md shadow-sm md:block">
         <CardContent className="p-0">
             <ScheduleCalendarTimeline
                 columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]"

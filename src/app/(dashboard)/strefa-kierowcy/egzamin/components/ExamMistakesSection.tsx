@@ -37,7 +37,7 @@ const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
                         <AlertTriangle
-                            className="size-4 shrink-0 text-yellow-700"
+                            className="text-warning-text size-4 shrink-0"
                             aria-hidden="true"
                         />
                         <h3 className="font-bold">{mistake.title}</h3>

@@ -105,7 +105,7 @@ export default async function DriverZoneMaterialComparisonPage() {
                 icon={Scale}
                 title="Porównywarka materiałów"
                 description="Zestaw płatne i freemium materiały edukacyjne według ceny, typu, autora, oceny, zakresu oraz czasu pracy przed zakupem lub przejściem do oferty."
-                iconColor="purple"
+                iconColor="navy"
                 backLinkHref={driverZoneRoutes.tools.format()}
                 backLinkText="Wróć do narzędzi"
             >
