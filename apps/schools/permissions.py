@@ -48,12 +48,16 @@ INSTRUCTOR_WORK_PERMISSIONS = {
     "canTeachLessons": True,
     "canViewLessons": True,
     "canViewStudents": True,
+    "canViewExams": True,
     "canViewDocuments": True,
     "canViewVehicles": True,
     "canViewPricing": True,
     "canViewReviews": True,
     "canViewSchoolSettings": True,
 }
+# NOTE: this preset is mirrored in the frontend
+# (src/lib/work-permissions/presets.ts). Keep the two in sync — the parity test
+# tests/schools/test_work_permission_presets.py pins the enabled keys here.
 
 MANAGER_WORK_PERMISSIONS = {key: True for key in WORK_PERMISSION_KEYS}
 
