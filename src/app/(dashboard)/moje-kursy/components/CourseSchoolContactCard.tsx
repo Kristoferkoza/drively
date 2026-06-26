@@ -1,7 +1,8 @@
 import Link from 'next/link';
 
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone, School } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -18,7 +19,9 @@ export const CourseSchoolContactCard = ({
 }: CourseSchoolContactCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Szkoła</CardTitle>
+            <IconText icon={School} iconTone="primary">
+                <CardTitle>Szkoła</CardTitle>
+            </IconText>
         </CardHeader>
         <CardContent className="space-y-3">
             <p className="font-bold">{school.name}</p>

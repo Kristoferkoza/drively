@@ -45,13 +45,15 @@ export const CourseInstructorProposalsCard = ({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Propozycja instruktora</CardTitle>
+                <IconText icon={UserRoundCheck} iconTone="primary">
+                    <CardTitle>Propozycja instruktora</CardTitle>
+                </IconText>
             </CardHeader>
             <CardContent className="space-y-3">
                 {proposals.map((proposal) => (
                     <div
                         key={proposal.uuid}
-                        className="space-y-3 rounded-lg border p-3 text-sm"
+                        className="bg-muted/40 space-y-3 rounded-xl p-3 text-sm"
                     >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="space-y-1">

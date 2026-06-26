@@ -15,12 +15,12 @@ export const CourseInstructorCard = ({
 }: CourseInstructorCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Instruktor</CardTitle>
+            <IconText icon={User} iconTone="primary">
+                <CardTitle>Instruktor</CardTitle>
+            </IconText>
         </CardHeader>
         <CardContent className="space-y-3">
-            <IconText icon={User} className="gap-2 font-bold">
-                {instructor.name}
-            </IconText>
+            <p className="font-bold">{instructor.name}</p>
 
             {instructor.phone && (
                 <Button variant="outline" className="w-full" asChild>

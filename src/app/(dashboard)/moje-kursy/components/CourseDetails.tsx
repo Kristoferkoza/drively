@@ -1,21 +1,18 @@
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
-import { Card, CardContent } from '@/components/ui/card';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
 
 import type { MyCourse, MyCourseLessonSlots } from '../lib/schemas';
-import { CourseDetailsHeader } from './CourseDetailsHeader';
 import { CourseExamsCard } from './CourseExamsCard';
+import { CourseHero } from './CourseHero';
 import { CourseInstructorCard } from './CourseInstructorCard';
 import { CourseInstructorProposalsCard } from './CourseInstructorProposalsCard';
 import { CourseLessonBookingCard } from './CourseLessonBookingCard';
 import { CourseNextLessonCard } from './CourseNextLessonCard';
 import { CoursePaymentCard } from './CoursePaymentCard';
-import { CourseProgressCard } from './CourseProgressCard';
 import { CourseReviewCard } from './CourseReviewCard';
 import { CourseSchoolContactCard } from './CourseSchoolContactCard';
-import { CourseSummaryTiles } from './CourseSummaryTiles';
 
 interface CourseDetailsProps {
     course: MyCourse;
@@ -63,16 +60,25 @@ export const CourseDetails = ({
     const paymentStatus = course.payment?.status ?? 'MISSING';
 
     return (
-        <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-            <Card>
-                <CourseDetailsHeader
-                    course={course}
-                    paymentStatus={paymentStatus}
-                />
+        <div className="space-y-4">
+            <CourseHero course={course} paymentStatus={paymentStatus} />
 
-                <CardContent className="space-y-5">
-                    <CourseSummaryTiles course={course} />
-                    <CourseProgressCard progress={course.progress} />
+            <div className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
+                <div className="space-y-4">
+                    <CourseNextLessonCard
+                        courseUuid={course.uuid}
+                        lesson={course.nextLesson}
+                        respondToLessonProposalAction={
+                            respondToLessonProposalAction
+                        }
+                    />
+
+                    <CourseLessonBookingCard
+                        course={course}
+                        slots={availableLessonSlots}
+                        selectedDurationMinutes={selectedLessonDurationMinutes}
+                        reserveAction={reserveLessonAction}
+                    />
 
                     <CourseReadinessCard
                         readiness={readiness}
@@ -88,36 +94,21 @@ export const CourseDetails = ({
                         course={course}
                         createReviewAction={createReviewAction}
                     />
+                </div>
 
-                    <CourseNextLessonCard
+                <div className="space-y-4">
+                    <CourseInstructorProposalsCard
                         courseUuid={course.uuid}
-                        lesson={course.nextLesson}
-                        respondToLessonProposalAction={
-                            respondToLessonProposalAction
-                        }
+                        proposals={course.instructorAssignmentProposals}
+                        respondAction={respondToInstructorProposalAction}
                     />
-
-                    <CourseLessonBookingCard
-                        course={course}
-                        slots={availableLessonSlots}
-                        selectedDurationMinutes={selectedLessonDurationMinutes}
-                        reserveAction={reserveLessonAction}
+                    <CourseInstructorCard instructor={course.instructor} />
+                    <CoursePaymentCard
+                        payment={course.payment}
+                        paymentStatus={paymentStatus}
                     />
-                </CardContent>
-            </Card>
-
-            <div className="space-y-4">
-                <CourseInstructorProposalsCard
-                    courseUuid={course.uuid}
-                    proposals={course.instructorAssignmentProposals}
-                    respondAction={respondToInstructorProposalAction}
-                />
-                <CourseInstructorCard instructor={course.instructor} />
-                <CoursePaymentCard
-                    payment={course.payment}
-                    paymentStatus={paymentStatus}
-                />
-                <CourseSchoolContactCard school={course.school} />
+                    <CourseSchoolContactCard school={course.school} />
+                </div>
             </div>
         </div>
     );

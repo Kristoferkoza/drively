@@ -1,5 +1,6 @@
 import { CreditCard } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatMoney } from '@/lib/formatters/money';
@@ -22,7 +23,9 @@ export const CoursePaymentCard = ({
 }: CoursePaymentCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Płatność</CardTitle>
+            <IconText icon={CreditCard} iconTone="primary">
+                <CardTitle>Płatność</CardTitle>
+            </IconText>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
             <CourseInfoStat
