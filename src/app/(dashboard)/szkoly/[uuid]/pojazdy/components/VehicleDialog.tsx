@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Edit, Plus } from 'lucide-react';
 
@@ -22,6 +22,7 @@ import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
+import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 
 import { createSchoolVehicle, updateSchoolVehicle } from '../lib/actions';
 import { schoolVehicleFormSchema, type SchoolVehicle } from '../lib/schemas';
@@ -57,6 +58,21 @@ export const VehicleDialog = ({
     const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
 
     useDialogFormReset({ form, open, values: defaultFormValues });
+
+    useEffect(() => {
+        applyFieldErrors(form, state.fieldErrors, {
+            brand: 'brand',
+            model: 'model',
+            year: 'year',
+            registrationNumber: 'registrationNumber',
+            licenseCategory: 'licenseCategory',
+            transmission: 'transmission',
+            status: 'status',
+            inspectionValidUntil: 'inspectionValidUntil',
+            insuranceValidUntil: 'insuranceValidUntil',
+            serviceNotes: 'serviceNotes',
+        });
+    }, [form, state.fieldErrors]);
 
     useFormStateToast(state, {
         onSuccess: closeDialogOnSuccess,
