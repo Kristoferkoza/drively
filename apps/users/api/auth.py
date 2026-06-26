@@ -15,13 +15,14 @@ from apps.users.serializers.auth import (
     RegisterSerializer,
 )
 from apps.users.serializers.profile import UserSerializer
+from apps.users.throttling import LoginEmailRateThrottle
 
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "register"
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -36,14 +37,14 @@ class RegisterView(generics.CreateAPIView):
 
 class EmailTokenObtainPairView(TokenObtainPairView):
     serializer_class = EmailTokenObtainPairSerializer
-    throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_classes = (ScopedRateThrottle, LoginEmailRateThrottle)
+    throttle_scope = "login"
 
 
 class EmailVerifiedTokenRefreshView(TokenRefreshView):
     serializer_class = EmailVerifiedTokenRefreshSerializer
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "token_refresh"
 
 
 class LogoutView(APIView):

@@ -15,7 +15,7 @@ from apps.users.serializers.auth import (
 class EmailVerificationRequestView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "email_verify"
 
     def post(self, request):
         serializer = EmailVerificationRequestSerializer(
@@ -50,7 +50,7 @@ class EmailVerificationRequestView(APIView):
 class EmailVerificationConfirmView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "email_verify_confirm"
 
     def post(self, request):
         serializer = EmailVerificationConfirmSerializer(data=request.data)

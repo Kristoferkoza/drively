@@ -9,10 +9,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env(
     DJANGO_DEBUG=(bool, False),
     DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
-    DJANGO_CORS_ALLOWED_ORIGINS=(list, ["http://localhost:3000"]),
+    DJANGO_CORS_ALLOWED_ORIGINS=(list, ["http://localhost:3001"]),
     ACCESS_TOKEN_LIFETIME_MINUTES=(int, 15),
     REFRESH_TOKEN_LIFETIME_DAYS=(int, 7),
-    FRONTEND_APP_URL=(str, "http://localhost:3000"),
+    FRONTEND_APP_URL=(str, "http://localhost:3001"),
     DEFAULT_FROM_EMAIL=(str, "no-reply@drively.local"),
     EMAIL_DEBUG_LINKS=(bool, False),
     EMAIL_HOST=(str, ""),
@@ -236,6 +236,25 @@ AUTH_USER_MODEL = "users.User"
 CORS_ALLOWED_ORIGINS = env("DJANGO_CORS_ALLOWED_ORIGINS")
 CORS_ALLOW_CREDENTIALS = True
 
+# --- Security hardening -----------------------------------------------------
+# Defence-in-depth headers that are safe in every environment.
+SESSION_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Transport/cookie hardening only makes sense behind HTTPS, so it is enabled
+# outside local development. In production the app runs behind a TLS-terminating
+# proxy, so Django must trust the forwarded-proto header to detect HTTPS and
+# avoid a redirect loop. SSL redirect stays env-overridable for deployments that
+# already redirect at the edge.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env("DJANGO_SECURE_SSL_REDIRECT", default=True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = env("DJANGO_SECURE_HSTS_SECONDS", default=31_536_000)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("apps.users.authentication.EmailVerifiedJWTAuthentication",),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
@@ -247,7 +266,19 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
         "user": "1000/day",
-        "auth": "20/min",
+        # Auth endpoints use dedicated scopes so one of them cannot exhaust the
+        # budget of the others, plus per-account (e-mail) limits on the actions
+        # that are brute-forced or abused against a specific account.
+        "login": "10/min",
+        "login_email": "5/min",
+        "register": "5/min",
+        "token_refresh": "120/min",
+        "password_reset": "5/min",
+        "password_reset_email": "3/hour",
+        "password_reset_confirm": "10/min",
+        "email_verify": "5/min",
+        "email_verify_confirm": "10/min",
+        "oauth": "30/min",
     },
 }
 

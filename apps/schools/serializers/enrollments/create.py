@@ -1,3 +1,5 @@
+from django.db import transaction
+
 from apps.payments.checkouts import (
     create_course_enrollment_checkout,
     normalize_payment_scenario,
@@ -290,54 +292,63 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         if variant:
             course_label = f"{offer.display_name} · {variant.name}"
 
-        checkout = create_course_enrollment_checkout(
-            user=request.user,
-            course_offer=offer,
-            amount=total_price,
-            scenario=payment_scenario,
-            promotion_code=validated_data.get("promotionCode", ""),
-            source_label=course_label,
-            course_variant=variant,
-            course_base_amount=validated_data.get("courseBasePrice", total_price),
-            service_addons=validated_data.get("selectedServiceAddons", []),
-            theory_option=selected_theory_option,
-        ).session
-        payment = CoursePayment.objects.create(
-            user=request.user,
-            course_offer=offer,
-            amount=checkout.amount,
-            provider=checkout.provider,
-            provider_reference=checkout.provider_reference,
-            status=checkout.status,
-            failure_reason=checkout.failure_reason,
-            paid_at=checkout.completed_at,
-        )
+        # The successful charge and the enrollment it pays for must commit as a
+        # single unit: if enrollment creation (or document sync) fails after a
+        # successful payment, the charge has to roll back too, so a student is
+        # never billed for a course they did not receive. A *failed* payment is
+        # the opposite case — its record is committed for audit and we raise
+        # outside the transaction so the rollback does not erase it.
+        with transaction.atomic():
+            checkout = create_course_enrollment_checkout(
+                user=request.user,
+                course_offer=offer,
+                amount=total_price,
+                scenario=payment_scenario,
+                promotion_code=validated_data.get("promotionCode", ""),
+                source_label=course_label,
+                course_variant=variant,
+                course_base_amount=validated_data.get("courseBasePrice", total_price),
+                service_addons=validated_data.get("selectedServiceAddons", []),
+                theory_option=selected_theory_option,
+            ).session
+            payment = CoursePayment.objects.create(
+                user=request.user,
+                course_offer=offer,
+                amount=checkout.amount,
+                provider=checkout.provider,
+                provider_reference=checkout.provider_reference,
+                status=checkout.status,
+                failure_reason=checkout.failure_reason,
+                paid_at=checkout.completed_at,
+            )
 
-        if payment.status == CoursePaymentStatus.FAILED:
+            payment_failed = payment.status == CoursePaymentStatus.FAILED
+            if not payment_failed:
+                enrollment = CourseEnrollment.objects.create(
+                    user=request.user,
+                    school=offer.school,
+                    course_offer=offer,
+                    course_variant=variant,
+                    category=offer.category.code,
+                    course_label=course_label,
+                    status=CourseEnrollmentStatus.ACTIVE,
+                    preferred_instructor=instructor,
+                    preferred_instructor_name=instructor.name if instructor else "",
+                    selected_service_addons=validated_data.get("selectedServiceAddons", []),
+                    theory_mode=selected_theory_option["mode"],
+                    theory_mode_label=selected_theory_option["name"],
+                    theory_price_delta=selected_theory_option["priceDelta"],
+                    total_price=total_price,
+                    started_at=timezone.localdate(),
+                    theory_required=variant.theory_hours if variant else offer.theory_hours,
+                    practice_required=(variant.practice_hours if variant else offer.practice_hours),
+                )
+                payment.enrollment = enrollment
+                payment.save(update_fields=["enrollment"])
+                sync_required_course_documents(enrollment)
+
+        if payment_failed:
             raise serializers.ValidationError({"payment": self.error_messages["payment_failed"]})
-
-        enrollment = CourseEnrollment.objects.create(
-            user=request.user,
-            school=offer.school,
-            course_offer=offer,
-            course_variant=variant,
-            category=offer.category.code,
-            course_label=course_label,
-            status=CourseEnrollmentStatus.ACTIVE,
-            preferred_instructor=instructor,
-            preferred_instructor_name=instructor.name if instructor else "",
-            selected_service_addons=validated_data.get("selectedServiceAddons", []),
-            theory_mode=selected_theory_option["mode"],
-            theory_mode_label=selected_theory_option["name"],
-            theory_price_delta=selected_theory_option["priceDelta"],
-            total_price=total_price,
-            started_at=timezone.localdate(),
-            theory_required=variant.theory_hours if variant else offer.theory_hours,
-            practice_required=(variant.practice_hours if variant else offer.practice_hours),
-        )
-        payment.enrollment = enrollment
-        payment.save(update_fields=["enrollment"])
-        sync_required_course_documents(enrollment)
 
         return enrollment
 

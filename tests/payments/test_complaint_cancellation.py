@@ -31,7 +31,8 @@ def test_user_can_cancel_open_payment_complaint(user):
     assert response.status_code == 200
     assert response.data["status"] == PaymentComplaintStatus.CANCELLED
     assert response.data["canBeCancelledByUser"] is False
-    assert response.data["handledByEmail"] == user.email
+    # User-facing responses must never expose the handler's e-mail (internal PII).
+    assert "handledByEmail" not in response.data
     assert response.data["handledAt"] is not None
     assert response.data["resolvedAt"] is not None
     assert response.data["resolutionNote"] == "Zgłoszenie anulowane przez użytkownika."

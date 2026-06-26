@@ -29,7 +29,6 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
         source="requested_amount",
         allow_null=True,
     )
-    handledByEmail = serializers.SerializerMethodField()
     handledAt = serializers.DateTimeField(source="handled_at", allow_null=True)
     resolvedAt = serializers.DateTimeField(source="resolved_at", allow_null=True)
     resolutionNote = serializers.CharField(source="resolution_note", allow_blank=True)
@@ -51,7 +50,6 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
             "contactEmail",
             "requestedAmount",
             "currency",
-            "handledByEmail",
             "handledAt",
             "resolvedAt",
             "resolutionNote",
@@ -62,16 +60,30 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_handledByEmail(self, complaint):
-        if complaint.handled_by_id is None:
-            return None
-        return complaint.handled_by.email
-
     def get_refundableAmount(self, complaint):
         return get_refundable_amount_for_session(complaint.checkout_session)
 
     def get_canBeCancelledByUser(self, complaint):
         return can_cancel_payment_complaint(complaint)
+
+
+class PaymentComplaintAdminSerializer(PaymentComplaintSerializer):
+    """Complaint serializer for staff/admin endpoints.
+
+    Adds the handling agent's e-mail. This field is internal support PII and
+    must never be exposed on the user-facing complaint endpoints — only the base
+    ``PaymentComplaintSerializer`` is used there.
+    """
+
+    handledByEmail = serializers.SerializerMethodField()
+
+    class Meta(PaymentComplaintSerializer.Meta):
+        fields = (*PaymentComplaintSerializer.Meta.fields, "handledByEmail")
+
+    def get_handledByEmail(self, complaint):
+        if complaint.handled_by_id is None:
+            return None
+        return complaint.handled_by.email
 
 
 class PaymentComplaintCreateSerializer(serializers.Serializer):

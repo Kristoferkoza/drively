@@ -26,6 +26,7 @@ from .checkout import (
     PaymentCheckoutSessionSerializer,
 )
 from .complaints import (
+    PaymentComplaintAdminSerializer,
     PaymentComplaintCreateSerializer,
     PaymentComplaintSerializer,
     PaymentComplaintStatusUpdateSerializer,
@@ -63,6 +64,7 @@ __all__ = [
     "PaymentCheckoutConsentSerializer",
     "PaymentCheckoutSessionCreateSerializer",
     "PaymentCheckoutSessionSerializer",
+    "PaymentComplaintAdminSerializer",
     "PaymentComplaintCreateSerializer",
     "PaymentComplaintSerializer",
     "PaymentComplaintStatusUpdateSerializer",

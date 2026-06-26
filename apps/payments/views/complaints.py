@@ -8,6 +8,7 @@ from ..complaints import cancel_payment_complaint_for_user
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentCheckoutSession, PaymentComplaint
 from ..serializers import (
+    PaymentComplaintAdminSerializer,
     PaymentComplaintCreateSerializer,
     PaymentComplaintSerializer,
     PaymentComplaintStatusUpdateSerializer,
@@ -76,7 +77,7 @@ class PaymentComplaintCancelView(APIView):
 
 class PaymentComplaintAdminListView(generics.ListAPIView):
     permission_classes = (IsAdminUser,)
-    serializer_class = PaymentComplaintSerializer
+    serializer_class = PaymentComplaintAdminSerializer
 
     def get_queryset(self):
         queryset = get_admin_complaint_queryset()
@@ -100,7 +101,7 @@ class PaymentComplaintAdminStatusUpdateView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         complaint = serializer.save()
-        response_serializer = PaymentComplaintSerializer(complaint)
+        response_serializer = PaymentComplaintAdminSerializer(complaint)
         return Response(response_serializer.data)
 
 

@@ -1,3 +1,5 @@
+from unittest import mock
+
 import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -338,6 +340,47 @@ def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
     payment = CoursePayment.objects.get(user=user)
     assert payment.status == CoursePaymentStatus.FAILED
     assert payment.enrollment is None
+
+
+def test_course_offer_enrollment_rolls_back_charge_when_enrollment_fails(
+    django_user_model,
+):
+    """A crash after a successful charge must roll back the payment as well, so a
+    student is never billed for a course that was not actually created."""
+    user = django_user_model.objects.create_user(
+        email="rollback@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(name="OSK Rollback", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    client.raise_request_exception = False
+
+    with mock.patch(
+        "apps.schools.serializers.enrollments.create.sync_required_course_documents",
+        side_effect=RuntimeError("document sync exploded"),
+    ):
+        response = client.post(
+            f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+            {"acceptedTerms": True, "acceptedPolicy": True},
+            format="json",
+        )
+
+    assert response.status_code == 500
+    assert CourseEnrollment.objects.filter(user=user).count() == 0
+    # The successful charge was rolled back together with the failed enrollment.
+    assert CoursePayment.objects.filter(user=user).count() == 0
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
 
 
 def test_course_offer_enrollment_uses_selected_course_variant(django_user_model):
