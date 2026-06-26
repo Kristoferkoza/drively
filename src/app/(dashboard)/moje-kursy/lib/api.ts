@@ -264,13 +264,15 @@ export const getMyCourseReadiness = async (
     );
 };
 
+const STATE_EXAM_CREATE_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
+
 export const createMyCourseStateExam = async (
     uuid: string,
     input: Omit<
         CourseExamWriteInput,
         'schoolUuid' | 'examUuid' | 'enrollmentUuid'
     >,
-): Promise<CourseExam | null> => {
+): Promise<{ exam: CourseExam | null; errorMessage?: string }> => {
     const payload: Record<string, unknown> = {
         examKind: input.examKind,
         examType: input.examType,
@@ -289,14 +291,20 @@ export const createMyCourseStateExam = async (
         response.status === 403 ||
         response.status === 404
     ) {
-        return null;
+        return {
+            exam: null,
+            errorMessage: await parseApiErrorMessage(
+                response,
+                STATE_EXAM_CREATE_ERROR_MESSAGE,
+            ),
+        };
     }
     if (!response.ok) {
         throw new Error('MY_COURSE_EXAM_CREATE_FAILED');
     }
 
     const raw = await response.json();
-    return rawCourseExamSchema.parse(raw);
+    return { exam: rawCourseExamSchema.parse(raw) };
 };
 
 export const uploadMyCourseDocumentFile = async (

@@ -64,11 +64,15 @@ export const createMyCourseStateExamAction = async (
                 scheduledAt: input.scheduledAt,
                 resultNote: input.resultNote,
             }),
-        isSuccess: Boolean,
+        isSuccess: (result) => Boolean(result.exam),
         revalidate: () => COURSE_PATHS(courseUuid),
         success: () => ({
             success: true,
             message: 'Termin egzaminu WORD został zapisany.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? UNEXPECTED_ERROR_MESSAGE,
         }),
         invalidMessage: INVALID_DATA_MESSAGE,
         errorMessage: UNEXPECTED_ERROR_MESSAGE,
