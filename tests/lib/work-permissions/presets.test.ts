@@ -42,7 +42,13 @@ describe('work permission presets', () => {
 
     it('presets cover the same permission keys', () => {
         const expected = new Set(Object.keys(EMPTY_WORK_PERMISSIONS));
-        assert.deepEqual(new Set(Object.keys(INSTRUCTOR_WORK_PERMISSIONS)), expected);
-        assert.deepEqual(new Set(Object.keys(MANAGER_WORK_PERMISSIONS)), expected);
+        assert.deepEqual(
+            new Set(Object.keys(INSTRUCTOR_WORK_PERMISSIONS)),
+            expected,
+        );
+        assert.deepEqual(
+            new Set(Object.keys(MANAGER_WORK_PERMISSIONS)),
+            expected,
+        );
     });
 });

@@ -34,7 +34,8 @@ export async function getRequestHeaders<
     // rotated refresh token is written back wherever cookies are settable
     // (server actions / route handlers) instead of being discarded.
     const access =
-        (await getAccessToken()) ?? (await refreshAuthTokens({ persist: true }));
+        (await getAccessToken()) ??
+        (await refreshAuthTokens({ persist: true }));
 
     if (!access) return null;
 

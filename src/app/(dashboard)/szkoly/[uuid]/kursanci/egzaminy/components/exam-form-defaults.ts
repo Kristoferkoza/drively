@@ -1,5 +1,5 @@
-import type { CourseExam } from '@/lib/course-exams/schemas';
 import { splitScheduledAtParts } from '@/lib/course-exams/scheduledAtParts';
+import type { CourseExam } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
 
