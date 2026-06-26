@@ -347,14 +347,16 @@
     /*
      * Dark elevation scale (OKLCH lightness), low → high:
      *   ink 0.108  (recessed band) < background 0.116 (page)
-     *   < sky 0.138 (section wash) < surface/card 0.175
+     *   < sky 0.138 (section wash) < surface/card 0.188
      *   < popover 0.205 < muted/accent 0.215 (hover, chips)
-     * Each step is a clear ~0.03+ jump so cards separate from sections.
+     * Each step is a clear jump so cards separate from sections, and the
+     * card border (0.32) is light enough to outline cards even where the
+     * fill contrast against the page is subtle.
      */
 
     /* App background — night road, deep navy */
     --background: oklch(0.116 0.018 258); /* ~#0B1628 */
-    --surface: oklch(0.175 0.022 257); /* lifted card so it pops on bg + sky */
+    --surface: oklch(0.188 0.022 257); /* lifted card so it pops on bg + sky */
 
     /* Marketing surfaces — ink recesses below page; sky is a subtle wash */
     --ink: oklch(0.108 0.02 259);
@@ -385,9 +387,9 @@
     --danger-text: oklch(0.68 0.185 27.33);
 
     --border: oklch(
-        0.262 0.026 255
-    ); /* dark divider — visible on lifted surface */
-    --input: oklch(0.262 0.026 255);
+        0.32 0.028 255
+    ); /* dark divider — strong enough to outline cards on the page bg */
+    --input: oklch(0.32 0.028 255);
 
     --card: var(--surface);
     --card-foreground: var(--foreground);
