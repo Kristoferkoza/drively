@@ -266,7 +266,19 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
         "user": "1000/day",
-        "auth": "20/min",
+        # Auth endpoints use dedicated scopes so one of them cannot exhaust the
+        # budget of the others, plus per-account (e-mail) limits on the actions
+        # that are brute-forced or abused against a specific account.
+        "login": "10/min",
+        "login_email": "5/min",
+        "register": "5/min",
+        "token_refresh": "120/min",
+        "password_reset": "5/min",
+        "password_reset_email": "3/hour",
+        "password_reset_confirm": "10/min",
+        "email_verify": "5/min",
+        "email_verify_confirm": "10/min",
+        "oauth": "30/min",
     },
 }
 

@@ -37,7 +37,7 @@ SOCIAL_OAUTH_STATE_SALT = "drively.social-oauth-state"
 class SocialOAuthMixin:
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "oauth"
     authentication_classes = ()
 
     def get_callback_uri(self, request, provider: str) -> str:
@@ -180,7 +180,7 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
 class SocialAuthSessionView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "oauth"
     authentication_classes = ()
 
     def post(self, request):
@@ -192,7 +192,7 @@ class SocialAuthSessionView(APIView):
 class SocialAuthOnboardingPreviewView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "oauth"
     authentication_classes = ()
 
     def post(self, request):
@@ -204,7 +204,7 @@ class SocialAuthOnboardingPreviewView(APIView):
 class SocialAuthOnboardingCompleteView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = "auth"
+    throttle_scope = "oauth"
     authentication_classes = ()
 
     def post(self, request):

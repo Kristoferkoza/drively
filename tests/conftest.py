@@ -1,10 +1,23 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 
 from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
 from apps.theory.importers import ensure_license_categories
 from apps.theory.models import Question, QuestionOption
 from tests.theory_question_seed import QUESTIONS
+
+
+@pytest.fixture(autouse=True)
+def _clear_rate_limit_cache():
+    """Reset throttle counters between tests.
+
+    DRF throttles persist in the process-local cache, which would otherwise
+    leak request counts across tests and make rate-limited endpoints flaky.
+    """
+    cache.clear()
+    yield
+    cache.clear()
 
 
 @pytest.fixture
