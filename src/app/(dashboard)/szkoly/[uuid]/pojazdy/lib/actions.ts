@@ -17,7 +17,11 @@ import {
     schoolVehicleFormSchema,
     type SchoolVehicleFormInput,
 } from './schemas';
-import type { SchoolVehicleMutationResult } from './types';
+import type {
+    SchoolVehicleFormState,
+    SchoolVehicleMutationResult,
+} from './types';
+import { getVehicleErrorState } from './vehicle-action-errors';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane pojazdu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -77,13 +81,15 @@ const vehicleMutationSucceeded = (result: SchoolVehicleMutationResult) =>
 const createSchoolVehicleMutation = createMutationAction<
     SchoolVehicleFormInput,
     SchoolVehicleMutationResult,
-    FormState
+    SchoolVehicleFormState
 >({
     parse: getVehicleFormInput,
     mutate: createSchoolVehicleService,
     isSuccess: vehicleMutationSucceeded,
     revalidate: ({ input }) => getVehiclePaths(input.schoolUuid),
     success: () => ({ success: true, message: 'Pojazd został dodany.' }),
+    failure: ({ result }) =>
+        getVehicleErrorState(result.error, INVALID_DATA_MESSAGE),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'createSchoolVehicle',
@@ -92,7 +98,7 @@ const createSchoolVehicleMutation = createMutationAction<
 const updateSchoolVehicleMutation = createMutationAction<
     SchoolVehicleFormInput & { vehicleUuid: string },
     SchoolVehicleMutationResult,
-    FormState
+    SchoolVehicleFormState
 >({
     parse: getVehicleUpdateInput,
     mutate: updateSchoolVehicleService,
@@ -102,20 +108,24 @@ const updateSchoolVehicleMutation = createMutationAction<
         success: true,
         message: 'Pojazd został zaktualizowany.',
     }),
+    failure: ({ result }) =>
+        getVehicleErrorState(result.error, INVALID_DATA_MESSAGE),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolVehicle',
 });
 
 export const createSchoolVehicle = async (
-    previousState: FormState,
+    previousState: SchoolVehicleFormState,
     formData: FormData,
-): Promise<FormState> => createSchoolVehicleMutation(previousState, formData);
+): Promise<SchoolVehicleFormState> =>
+    createSchoolVehicleMutation(previousState, formData);
 
 export const updateSchoolVehicle = async (
-    previousState: FormState,
+    previousState: SchoolVehicleFormState,
     formData: FormData,
-): Promise<FormState> => updateSchoolVehicleMutation(previousState, formData);
+): Promise<SchoolVehicleFormState> =>
+    updateSchoolVehicleMutation(previousState, formData);
 
 export const deactivateSchoolVehicle = async (
     schoolUuid: string,

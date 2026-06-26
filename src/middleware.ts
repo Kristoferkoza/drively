@@ -142,6 +142,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
     matcher: [
         '/',
+        '/api/payments/:path*',
         '/api/theory/:path*',
         '/moje-kursy/:path*',
         '/powiadomienia/:path*',

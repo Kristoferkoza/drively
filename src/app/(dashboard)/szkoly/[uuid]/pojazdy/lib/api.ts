@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { parseApiErrorResponse } from '@/lib/api-errors';
 import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
@@ -10,6 +11,26 @@ import {
     type SchoolVehicleFormInput,
 } from './schemas';
 import type { SchoolVehicleMutationResult } from './types';
+
+const SAVE_ERROR_FALLBACK = 'Nie udało się zapisać pojazdu.';
+
+const toVehicleMutationResult = async (
+    response: Response,
+): Promise<SchoolVehicleMutationResult> => {
+    if (!response.ok) {
+        return {
+            success: false,
+            status: response.status,
+            error: await parseApiErrorResponse(response, SAVE_ERROR_FALLBACK),
+        };
+    }
+
+    return {
+        success: true,
+        status: response.status,
+        vehicle: schoolVehicleSchema.parse(await response.json()),
+    };
+};
 
 const toPayload = (input: SchoolVehicleFormInput) => ({
     brand: input.brand,
@@ -46,11 +67,8 @@ export const createSchoolVehicleService = async (
         }),
         toPayload(input),
     );
-    const vehicle = response.ok
-        ? schoolVehicleSchema.parse(await response.json())
-        : undefined;
 
-    return { success: response.ok, status: response.status, vehicle };
+    return toVehicleMutationResult(response);
 };
 
 export const updateSchoolVehicleService = async (
@@ -63,11 +81,8 @@ export const updateSchoolVehicleService = async (
         }),
         toPayload(input),
     );
-    const vehicle = response.ok
-        ? schoolVehicleSchema.parse(await response.json())
-        : undefined;
 
-    return { success: response.ok, status: response.status, vehicle };
+    return toVehicleMutationResult(response);
 };
 
 export const deactivateSchoolVehicleService = async (
@@ -80,9 +95,6 @@ export const deactivateSchoolVehicleService = async (
             vehicleUuid,
         }),
     );
-    const vehicle = response.ok
-        ? schoolVehicleSchema.parse(await response.json())
-        : undefined;
 
-    return { success: response.ok, status: response.status, vehicle };
+    return toVehicleMutationResult(response);
 };

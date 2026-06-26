@@ -2,7 +2,7 @@ import type { FinanceOverview } from '../lib/schemas';
 import { FinanceCategoryTotals } from './FinanceCategoryTotals';
 import { FinanceSettlementCard } from './FinanceSettlementCard';
 import { FinanceSummaryCards } from './FinanceSummaryCards';
-import { FinancesChart } from './FinancesChart';
+import { FinancesChartLazy } from './FinancesChartLazy';
 
 interface FinanceOverviewPanelProps {
     finances: FinanceOverview;
@@ -25,7 +25,7 @@ export const FinanceOverviewPanel = ({
                 <h2 className="font-archivo text-lg font-bold tracking-tight">
                     Przychód miesięczny
                 </h2>
-                <FinancesChart income={finances.monthlyRevenue} />
+                <FinancesChartLazy income={finances.monthlyRevenue} />
             </div>
             <FinanceCategoryTotals totals={finances.categoryTotals} />
         </div>
