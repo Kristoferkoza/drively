@@ -63,7 +63,11 @@ const fetchApi = async (
     const response = await fetch(url, request);
     if (response.status !== 401) return response;
 
-    const refreshedAccess = await refreshAuthTokens({ persist: false });
+    // Persist the rotated tokens where cookies are settable (server actions /
+    // route handlers) so the backend's refresh-token rotation does not leave the
+    // stored refresh token blacklisted. In a render context this is a no-op write
+    // (swallowed) and the shortened access-cookie TTL keeps us out of that path.
+    const refreshedAccess = await refreshAuthTokens({ persist: true });
     if (!refreshedAccess) return response;
 
     return fetch(url, {
