@@ -68,7 +68,7 @@ const formatPracticeUnits = (units: number) =>
     `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(units)} h`;
 
 const getDurationHref = (courseUuid: string, durationMinutes: number) =>
-    `${myCourseRoutes.details.format({ courseUuid })}?czas=${durationMinutes}`;
+    `${myCourseRoutes.detailsBooking.format({ courseUuid })}?czas=${durationMinutes}`;
 
 const BookingHint = ({ children }: { children: React.ReactNode }) => (
     <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-xl p-4 text-sm">
