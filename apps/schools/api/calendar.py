@@ -31,6 +31,7 @@ from ..services.bookable_slots import (
 from ..services.calendar import (
     build_school_calendar_range,
     get_calendar_teaching_instructors,
+    resolve_default_calendar_instructor,
 )
 from ..services.lessons import expire_unconfirmed_lesson_proposals
 from .memberships import get_school_calendar_membership
@@ -137,38 +138,51 @@ class SchoolCalendarRangeView(APIView):
         query_serializer.is_valid(raise_exception=True)
         query = query_serializer.validated_data
 
-        instructors = self._resolve_instructors(membership, query.get("instructorUuid"))
+        selector_instructors, event_instructors = self._resolve_instructors(
+            membership, query.get("instructorUuid")
+        )
         payload = build_school_calendar_range(
             membership.school,
             membership,
             query["dateFrom"],
             query["dateTo"],
-            instructors,
+            selector_instructors,
+            event_instructors=event_instructors,
         )
         response_serializer = SchoolCalendarRangeResponseSerializer(payload)
         return Response(response_serializer.data)
 
     def _resolve_instructors(self, membership, instructor_uuid):
+        # Returns (selector_instructors, event_instructors). They only differ on
+        # the first calendar load: when a viewer who may see everyone opens the
+        # calendar without picking an instructor, the picker still lists the full
+        # teaching roster but events are scoped to a single default instructor so
+        # the whole school's week is not fetched. An explicit instructorUuid keeps
+        # the existing contract (both lists hold just that instructor).
+        if instructor_uuid:
+            event_instructor = resolve_calendar_teaching_instructor(
+                membership,
+                instructor_uuid,
+                permission_message=(
+                    "Możesz przeglądać tylko swój kalendarz instruktora."
+                ),
+            )
+            return [event_instructor], [event_instructor]
+
         can_view_all = has_any_school_permission(
             membership,
             CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS,
         )
-        if instructor_uuid:
-            return [
-                resolve_calendar_teaching_instructor(
-                    membership,
-                    instructor_uuid,
-                    permission_message=(
-                        "Możesz przeglądać tylko swój kalendarz instruktora."
-                    ),
-                )
-            ]
-
         if can_view_all:
-            return get_calendar_teaching_instructors(membership.school)
+            selector_instructors = get_calendar_teaching_instructors(membership.school)
+            default_instructor = resolve_default_calendar_instructor(
+                membership, selector_instructors
+            )
+            event_instructors = [default_instructor] if default_instructor else []
+            return selector_instructors, event_instructors
 
         if membership.permissions.get("canTeachLessons"):
-            return [membership]
+            return [membership], [membership]
 
         raise PermissionDenied("Wybierz instruktora, którego kalendarz chcesz wyświetlić.")
 

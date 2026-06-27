@@ -229,6 +229,90 @@ def test_instructor_calendar_defaults_to_own_calendar():
     assert any(event["type"] == "lesson" for event in response.data["events"])
 
 
+def test_manager_calendar_scopes_events_to_default_instructor():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, lesson = (
+        _create_calendar_fixture()
+    )
+    # Demote the manager to a back-office viewer who may see every instructor but
+    # does not teach, so the default scope falls to the first teaching instructor
+    # in the roster instead of their own (empty) calendar.
+    SchoolStaffMembership.objects.filter(user=manager, school=school).update(
+        permissions={"canViewStaff": True, "canManageLessons": True},
+    )
+    # A second teaching instructor sorting after the default ("Instruktor" <
+    # "Zielinski") with their own lesson on the same day.
+    other_instructor_user = create_user(
+        "calendar-other-instructor@example.com",
+        first_name="Bartek",
+        last_name="Zielinski",
+    )
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    category = get_category("B")
+    other_vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Skoda",
+        model="Fabia",
+        year=2025,
+    )
+    other_enrollment = CourseEnrollment.objects.create(
+        user=create_user("calendar-other-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=other_instructor,
+        started_at=date(2026, 1, 10),
+        practice_done=2,
+        practice_required=30,
+    )
+    other_lesson = DrivingLesson.objects.create(
+        enrollment=other_enrollment,
+        school=school,
+        instructor=other_instructor,
+        vehicle=other_vehicle,
+        category=category,
+        status=DrivingLessonStatus.PROPOSED,
+        starts_at=lesson.starts_at,
+        ends_at=lesson.ends_at,
+        practice_units=1.5,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    # The picker still lists the full teaching roster...
+    instructor_uuids = {row["uuid"] for row in response.data["instructors"]}
+    assert instructor_uuids == {
+        str(instructor.user.uuid),
+        str(other_instructor.user.uuid),
+    }
+    # ...but events are scoped to the default instructor, so the other
+    # instructor's lesson is not fetched.
+    event_uuids = {event["uuid"] for event in response.data["events"]}
+    assert str(lesson.uuid) in event_uuids
+    assert str(other_lesson.uuid) not in event_uuids
+    lesson_instructor_uuids = {
+        event["instructorUuid"]
+        for event in response.data["events"]
+        if event["type"] == "lesson"
+    }
+    assert lesson_instructor_uuids == {str(instructor.user.uuid)}
+
+
 def test_calendar_range_rejects_too_long_period():
     manager = create_user("calendar-range-manager@example.com")
     school = create_school("OSK Długi Kalendarz")
