@@ -142,6 +142,22 @@ export const progressPartSchema = z.object({
     required: z.number(),
 });
 
+/**
+ * Practice progress carries extra hour accounting on top of done/required.
+ *
+ * `used` are hours that are permanently gone (completed + no-show + forfeited
+ * late cancellations), `reserved` are scheduled or proposed future hours. The
+ * course card renders them as `used / used+reserved / required`.
+ *
+ * Both stay optional so an older backend that only returns done/required keeps
+ * the whole course page renderable; the practice row falls back to `used=done`
+ * and `reserved=0` until the richer fields are available.
+ */
+export const practiceProgressSchema = progressPartSchema.extend({
+    used: z.number().optional(),
+    reserved: z.number().optional(),
+});
+
 export const coursePaymentSchema = z.object({
     status: coursePaymentStatusSchema,
     amount: z.number(),
@@ -216,7 +232,7 @@ export const myCourseSchema = z.object({
     progress: z.object({
         theory: progressPartSchema,
         firstAid: progressPartSchema,
-        practice: progressPartSchema,
+        practice: practiceProgressSchema,
     }),
 
     payment: coursePaymentSchema.nullable(),
@@ -265,3 +281,4 @@ export type MyCourseLessonSlotDay = z.output<
 >;
 export type MyCourseLessonSlots = z.output<typeof myCourseLessonSlotsSchema>;
 export type ProgressPart = z.output<typeof progressPartSchema>;
+export type PracticeProgress = z.output<typeof practiceProgressSchema>;

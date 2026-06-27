@@ -79,23 +79,40 @@ Both views show already planned entries below the form. Vacation entries and ext
 
 ## Student booking from instructor availability
 
-Course details now consume the student-facing availability endpoints:
+The learner course `Jazdy` tab (`/moje-kursy/[courseUuid]/jazdy`) renders a
+calendar built on the shared `ScheduleCalendar`, backed by the student calendar
+range endpoint:
 
 ```text
-GET /api/v1/schools/my-courses/{courseUuid}/lessons/available-slots/
+GET  /api/v1/schools/my-courses/{courseUuid}/calendar/range/
 POST /api/v1/schools/my-courses/{courseUuid}/lessons/
 ```
 
-`CourseLessonBookingCard` is shown on active course details. It uses the
-assigned instructor from the course payload and shows only materialized slots
-prepared by the instructor or school. The learner can switch between 60, 90 and
-120 minute slot lengths through the `czas` query param, but the reservation
-action submits only `bookableSlotUuid`. The backend resolves the exact start,
-end and vehicle from the current slot state, so learners cannot create arbitrary
-start times inside a broad availability window. Active lesson proposals created
-by the school also block availability until the learner accepts, declines or the
-proposal expires 24 hours before start. Public booking, slot-management UI and a
-full cancellation policy remain backlog items.
+`StudentCourseCalendar` shows the learner's own course lessons together with
+every materialized bookable slot from the assigned instructor, each slot keeping
+its real length instead of forcing a single duration. The slot detail Drawer
+exposes a reserve action that submits only `bookableSlotUuid`; the backend
+resolves the exact start, end and vehicle from the current slot state, so
+learners cannot create arbitrary start times inside a broad availability window.
+The calendar marks slots that need more practice hours than the course still
+allows (`canReserve=false`) instead of hiding them, and shows a capacity banner
+when no practice hours remain.
+
+The reusable calendar stays domain-agnostic: `_calendar/student-calendar-adapter.ts`
+maps the range read model onto `ScheduleCalendarEvent`, and the bookable-slot
+reserve button is injected through the calendar's `renderEventActions`
+extension point, so no calendar rendering logic is duplicated in `moje-kursy`.
+
+`CourseLessonBookingCard` remains as the slot-list fallback when the course has
+no active assigned instructor (the range endpoint returns `400`, the fetcher
+returns `null`, and the page renders the card, which explains the instructor or
+availability situation). It still consumes
+`GET /api/v1/schools/my-courses/{courseUuid}/lessons/available-slots/` and the
+60/90/120 minute `czas` toggle.
+
+Active lesson proposals created by the school also block availability until the
+learner accepts, declines or the proposal expires 24 hours before start. Public
+booking, slot-management UI and a full cancellation policy remain backlog items.
 
 ## School-wide date exceptions
 
@@ -133,7 +150,12 @@ The backend rejects availability changes that would invalidate future scheduled 
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-payload.ts` - `FormData` parsing, Zod validation and backend payload mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-action-factory.ts` - shared PATCH action factory.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-revalidation.ts` - route revalidation paths.
-- `src/app/(dashboard)/moje-kursy/components/CourseLessonBookingCard.tsx` - student course slot reservation card.
+- `src/app/(dashboard)/moje-kursy/[uuid]/jazdy/page.tsx` - learner calendar view with the booking card fallback.
+- `src/app/(dashboard)/moje-kursy/_calendar/StudentCourseCalendar.tsx` - learner calendar built on the shared `ScheduleCalendar`.
+- `src/app/(dashboard)/moje-kursy/_calendar/student-calendar-adapter.ts` - maps the range read model onto generic calendar events.
+- `src/app/(dashboard)/moje-kursy/_calendar/student-calendar-schemas.ts` - Zod validation for the student calendar range response.
+- `src/app/(dashboard)/moje-kursy/_calendar/StudentSlotReserveAction.tsx` - in-Drawer reserve action submitting `bookableSlotUuid`.
+- `src/app/(dashboard)/moje-kursy/components/CourseLessonBookingCard.tsx` - student course slot reservation card (no-instructor fallback).
 - `src/app/(dashboard)/moje-kursy/lib/actions.ts` - `reserveMyCourseLessonAction` mutation for student reservations.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-schemas.ts` - validates enabled days, per-day slots and overlapping ranges.
 
