@@ -26,6 +26,10 @@ import { api, query, type QueryParams } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
 import {
+    rawStudentCalendarRangeSchema,
+    type StudentCalendarRange,
+} from '../_calendar/student-calendar-schemas';
+import {
     rawCourseReviewSchema,
     rawMyCourseLessonSlotsSchema,
     rawMyCourseSchema,
@@ -138,6 +142,30 @@ export const getMyCourseAvailableLessonSlots = async (
         rawMyCourseLessonSlotsSchema,
         {
             params: buildMyCourseAvailableLessonSlotsParams(params),
+            nullableStatuses: [400, 401, 403, 404],
+        },
+    );
+};
+
+interface MyCourseCalendarRangeParams {
+    dateFrom: string;
+    dateTo: string;
+}
+
+const buildMyCourseCalendarRangeParams = ({
+    dateFrom,
+    dateTo,
+}: MyCourseCalendarRangeParams): QueryParams => ({ dateFrom, dateTo });
+
+export const getMyCourseCalendarRange = async (
+    uuid: string,
+    params: MyCourseCalendarRangeParams,
+): Promise<StudentCalendarRange | null> => {
+    return query(
+        myCoursesApiPaths.calendarRange.format({ courseUuid: uuid }),
+        rawStudentCalendarRangeSchema,
+        {
+            params: buildMyCourseCalendarRangeParams(params),
             nullableStatuses: [400, 401, 403, 404],
         },
     );

@@ -3,36 +3,56 @@ import { notFound } from 'next/navigation';
 import { CalendarOff } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import {
+    formatScheduleCalendarDateParam,
+    getScheduleCalendarHiddenLegendTypes,
+    getScheduleCalendarWeekDays,
+    parseScheduleCalendarDate,
+} from '@/components/schedule-calendar';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { StudentCourseCalendar } from '../../_calendar/StudentCourseCalendar';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
 import { reserveMyCourseLessonAction } from '../../lib/actions';
-import { getMyCourse, getMyCourseAvailableLessonSlots } from '../../lib/api';
+import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api';
 
-const LESSON_DURATION_OPTIONS = [60, 90, 120] as const;
 const DEFAULT_LESSON_DURATION = 90;
 
-const getLessonDurationMinutes = (value: string | undefined): number => {
-    const parsed = Number(value);
-    return LESSON_DURATION_OPTIONS.some((option) => option === parsed)
-        ? parsed
-        : DEFAULT_LESSON_DURATION;
-};
+const getSearchParam = (
+    value: string | string[] | undefined,
+): string | undefined => (Array.isArray(value) ? value.at(0) : value);
+
+interface MyCourseBookingSearchParams {
+    dzien?: string | string[];
+    ukryteTypyKalendarza?: string | string[];
+}
 
 export default async function MyCourseBookingPage({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
-    searchParams?: Promise<{ czas?: string }>;
+    searchParams?: Promise<MyCourseBookingSearchParams>;
 }) {
     const { uuid } = await params;
     const resolvedSearchParams = searchParams ? await searchParams : {};
-    const durationMinutes = getLessonDurationMinutes(resolvedSearchParams.czas);
 
-    const [course, availableLessonSlots] = await Promise.all([
+    const selectedDay = parseScheduleCalendarDate(
+        getSearchParam(resolvedSearchParams.dzien),
+    );
+    const selectedDate = formatScheduleCalendarDateParam(selectedDay);
+    const weekDays = getScheduleCalendarWeekDays(selectedDay);
+    const [weekStart] = weekDays;
+    const weekEnd = weekDays.at(-1);
+
+    if (!weekStart || !weekEnd) notFound();
+
+    const [course, calendar] = await Promise.all([
         getMyCourse(uuid),
-        getMyCourseAvailableLessonSlots(uuid, { durationMinutes }),
+        getMyCourseCalendarRange(uuid, {
+            dateFrom: formatScheduleCalendarDateParam(weekStart),
+            dateTo: formatScheduleCalendarDateParam(weekEnd),
+        }),
     ]);
     if (!course) notFound();
 
@@ -51,12 +71,33 @@ export default async function MyCourseBookingPage({
         );
     }
 
+    // No assigned instructor (or a transient error) returns no calendar. The
+    // booking card is the fallback that explains the instructor and availability
+    // situation to the learner without a calendar shell.
+    if (!calendar) {
+        return (
+            <CourseLessonBookingCard
+                course={course}
+                slots={null}
+                selectedDurationMinutes={DEFAULT_LESSON_DURATION}
+                reserveAction={reserveMyCourseLessonAction}
+            />
+        );
+    }
+
+    const hiddenLegendTypes = getScheduleCalendarHiddenLegendTypes(
+        resolvedSearchParams.ukryteTypyKalendarza,
+        calendar.legend,
+    );
+
     return (
-        <CourseLessonBookingCard
-            course={course}
-            slots={availableLessonSlots}
-            selectedDurationMinutes={durationMinutes}
-            reserveAction={reserveMyCourseLessonAction}
+        <StudentCourseCalendar
+            courseUuid={uuid}
+            calendar={calendar}
+            selectedDay={selectedDay}
+            weekDays={weekDays}
+            selectedDate={selectedDate}
+            hiddenLegendTypes={hiddenLegendTypes}
         />
     );
 }

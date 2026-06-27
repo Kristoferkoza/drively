@@ -7,6 +7,9 @@ export const myCoursesApiPaths = {
     serviceOrder: path('/api/v1/schools/my-service-orders/{orderUuid}/'),
     detail: path('/api/v1/schools/my-courses/{courseUuid}/'),
     readiness: path('/api/v1/schools/my-courses/{courseUuid}/readiness/'),
+    calendarRange: path(
+        '/api/v1/schools/my-courses/{courseUuid}/calendar/range/',
+    ),
     availableLessonSlots: path(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/available-slots/',
     ),
