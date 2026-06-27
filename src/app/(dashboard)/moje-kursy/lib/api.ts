@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { cache } from 'react';
+
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import {
     rawCourseExamSchema,
@@ -105,13 +107,14 @@ export const getMyCourses = async (): Promise<MyCourse[]> => {
     });
 };
 
-export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
-    return query(
-        myCoursesApiPaths.detail.format({ courseUuid: uuid }),
-        rawMyCourseSchema,
-        { nullableStatuses: [401, 403, 404] },
-    );
-};
+export const getMyCourse = cache(
+    async (uuid: string): Promise<MyCourse | null> =>
+        query(
+            myCoursesApiPaths.detail.format({ courseUuid: uuid }),
+            rawMyCourseSchema,
+            { nullableStatuses: [401, 403, 404] },
+        ),
+);
 
 interface MyCourseAvailableLessonSlotsParams {
     durationMinutes?: number;
@@ -254,15 +257,14 @@ export const respondToMyCourseInstructorProposal = async (
     return { course: rawMyCourseSchema.parse(raw) };
 };
 
-export const getMyCourseReadiness = async (
-    uuid: string,
-): Promise<CourseReadiness | null> => {
-    return query(
-        myCoursesApiPaths.readiness.format({ courseUuid: uuid }),
-        rawCourseReadinessSchema,
-        { nullableStatuses: [401, 403, 404] },
-    );
-};
+export const getMyCourseReadiness = cache(
+    async (uuid: string): Promise<CourseReadiness | null> =>
+        query(
+            myCoursesApiPaths.readiness.format({ courseUuid: uuid }),
+            rawCourseReadinessSchema,
+            { nullableStatuses: [401, 403, 404] },
+        ),
+);
 
 const STATE_EXAM_CREATE_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 

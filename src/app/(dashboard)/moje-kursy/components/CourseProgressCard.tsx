@@ -8,8 +8,7 @@ interface CourseProgressCardProps {
 }
 
 export const CourseProgressCard = ({ progress }: CourseProgressCardProps) => (
-    <div className="space-y-3 rounded-xl border p-4">
-        <h2 className="text-sm font-bold">Postęp kursu</h2>
+    <div className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
         <CourseProgressRow
             icon={BookOpen}
             label="Teoria"

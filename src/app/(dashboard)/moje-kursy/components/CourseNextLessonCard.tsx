@@ -1,6 +1,22 @@
-import { BookOpen, Calendar, Car, Clock3, MapPin } from 'lucide-react';
+import {
+    BookOpen,
+    Calendar,
+    CalendarClock,
+    Car,
+    Clock3,
+    MapPin,
+} from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { LessonStatusBadge } from '@/components/status';
+import {
+    Card,
+    CardAction,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 
 import { formatDateTime } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
@@ -29,84 +45,94 @@ export const CourseNextLessonCard = ({
     const isProposal = lesson.requiresStudentConfirmation;
 
     return (
-        <div className="bg-muted/40 space-y-4 rounded-xl p-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                    <h2 className="text-sm font-bold">Najbliższa lekcja</h2>
-                    {isProposal ? (
-                        <p className="text-muted-foreground text-sm">
-                            Szkoła zaproponowała termin. Potwierdź go, żeby
-                            trafił do Twojego planu jazd.
-                        </p>
-                    ) : null}
-                </div>
-                <LessonStatusBadge status={lesson.status} showIcon />
-            </div>
+        <Card>
+            <CardHeader>
+                <IconText icon={CalendarClock} iconTone="primary">
+                    <CardTitle>Najbliższa jazda</CardTitle>
+                </IconText>
+                <CardAction>
+                    <LessonStatusBadge status={lesson.status} showIcon />
+                </CardAction>
+                {isProposal && (
+                    <CardDescription>
+                        Szkoła zaproponowała termin. Potwierdź go, żeby trafił
+                        do Twojego planu jazd.
+                    </CardDescription>
+                )}
+            </CardHeader>
 
-            <div className="grid gap-3 text-sm md:grid-cols-2">
-                <CourseInfoStat
-                    icon={Calendar}
-                    label="Termin"
-                    value={formatLessonLabel(lesson)}
-                />
-                <CourseInfoStat
-                    icon={Car}
-                    label="Pojazd"
-                    value={lesson.vehicleName}
-                />
-                <CourseInfoStat
-                    icon={BookOpen}
-                    label="Temat"
-                    value={lesson.topicLabel}
-                />
-                {lesson.startLocation ? (
+            <CardContent className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2">
                     <CourseInfoStat
-                        icon={MapPin}
-                        label="Start"
-                        value={lesson.startLocation}
+                        icon={Calendar}
+                        label="Termin"
+                        value={formatLessonLabel(lesson)}
                     />
-                ) : null}
-            </div>
-
-            {isProposal ? (
-                <div className="bg-card space-y-3 rounded-xl p-4 shadow-xs">
-                    <div className="flex items-start gap-3 text-sm">
-                        <Clock3
-                            className="mt-0.5 size-4 shrink-0 text-yellow-500"
-                            aria-hidden="true"
+                    <CourseInfoStat
+                        icon={Car}
+                        label="Pojazd"
+                        value={lesson.vehicleName}
+                    />
+                    <CourseInfoStat
+                        icon={BookOpen}
+                        label="Temat"
+                        value={lesson.topicLabel}
+                    />
+                    {lesson.startLocation && (
+                        <CourseInfoStat
+                            icon={MapPin}
+                            label="Start"
+                            value={lesson.startLocation}
                         />
-                        <div className="space-y-1">
-                            <p className="font-bold">Czeka na Twoją decyzję</p>
-                            <p className="text-muted-foreground">
-                                Potwierdź lub odrzuć propozycję najpóźniej do{' '}
-                                {formatDateTime(lesson.confirmationDeadlineAt, {
-                                    fallback: '24 godzin przed startem',
-                                })}
-                                . Po tym czasie propozycja wygaśnie.
-                            </p>
+                    )}
+                </div>
+
+                {isProposal && (
+                    <div className="bg-muted/50 space-y-3 rounded-xl p-4">
+                        <div className="flex items-start gap-3 text-sm">
+                            <Clock3
+                                className="text-warning-text mt-0.5 size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <div className="space-y-1">
+                                <p className="font-bold">
+                                    Czeka na Twoją decyzję
+                                </p>
+                                <p className="text-muted-foreground">
+                                    Potwierdź lub odrzuć propozycję najpóźniej
+                                    do{' '}
+                                    {formatDateTime(
+                                        lesson.confirmationDeadlineAt,
+                                        {
+                                            fallback: '24 godzin przed startem',
+                                        },
+                                    )}
+                                    . Po tym czasie propozycja wygaśnie.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid gap-2 sm:grid-cols-2">
+                            {lesson.canAcceptProposal && (
+                                <CourseLessonProposalResponseForm
+                                    courseUuid={courseUuid}
+                                    lessonUuid={lesson.uuid}
+                                    accepted
+                                    action={respondToLessonProposalAction}
+                                />
+                            )}
+                            {lesson.canDeclineProposal && (
+                                <CourseLessonProposalResponseForm
+                                    courseUuid={courseUuid}
+                                    lessonUuid={lesson.uuid}
+                                    accepted={false}
+                                    action={respondToLessonProposalAction}
+                                />
+                            )}
                         </div>
                     </div>
-
-                    <div className="grid gap-2 sm:grid-cols-2">
-                        {lesson.canAcceptProposal ? (
-                            <CourseLessonProposalResponseForm
-                                courseUuid={courseUuid}
-                                lessonUuid={lesson.uuid}
-                                accepted
-                                action={respondToLessonProposalAction}
-                            />
-                        ) : null}
-                        {lesson.canDeclineProposal ? (
-                            <CourseLessonProposalResponseForm
-                                courseUuid={courseUuid}
-                                lessonUuid={lesson.uuid}
-                                accepted={false}
-                                action={respondToLessonProposalAction}
-                            />
-                        ) : null}
-                    </div>
-                </div>
-            ) : null}
-        </div>
+                )}
+            </CardContent>
+        </Card>
     );
 };

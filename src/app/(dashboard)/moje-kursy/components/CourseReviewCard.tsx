@@ -12,6 +12,13 @@ import {
 import { ReviewStars } from '@/components/reviews/ReviewStars';
 import { ReviewStatusBadge } from '@/components/status';
 import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -39,26 +46,24 @@ const canCreateReview = (course: MyCourse): boolean => {
     return course.status === 'INACTIVE' || course.progress.practice.done > 0;
 };
 
-const ReviewPreview = ({ review }: { review: CourseReview }) => {
-    return (
-        <div className="space-y-3 rounded-lg border p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                    <ReviewStars rating={review.rating} />
-                    <span className="text-sm font-bold">{review.rating}/5</span>
-                    <span className="text-muted-foreground text-xs">
-                        {formatDate(review.date, { long: true })}
-                    </span>
-                </div>
-                <ReviewStatusBadge status={review.status} context="course" />
+const ReviewPreview = ({ review }: { review: CourseReview }) => (
+    <div className="bg-muted/40 space-y-3 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+                <ReviewStars rating={review.rating} />
+                <span className="text-sm font-bold">{review.rating}/5</span>
+                <span className="text-muted-foreground text-xs">
+                    {formatDate(review.date, { long: true })}
+                </span>
             </div>
-
-            <p className="text-muted-foreground text-sm leading-relaxed">
-                {review.comment || 'Opinia została dodana bez komentarza.'}
-            </p>
+            <ReviewStatusBadge status={review.status} context="course" />
         </div>
-    );
-};
+
+        <p className="text-muted-foreground text-sm leading-relaxed">
+            {review.comment || 'Opinia została dodana bez komentarza.'}
+        </p>
+    </div>
+);
 
 export const CourseReviewCard = ({
     course,
@@ -84,61 +89,68 @@ export const CourseReviewCard = ({
     });
 
     return (
-        <div className="space-y-3 rounded-xl border p-4">
-            <IconText icon={MessageSquareText} size="sm" iconTone="default">
-                <h2 className="text-sm font-bold">Opinia o kursie</h2>
-            </IconText>
+        <Card>
+            <CardHeader>
+                <IconText icon={MessageSquareText} iconTone="primary">
+                    <CardTitle>Opinia o kursie</CardTitle>
+                </IconText>
+                <CardDescription>
+                    Twoja opinia pomaga innym kursantom wybrać szkołę.
+                </CardDescription>
+            </CardHeader>
 
-            {course.review ? (
-                <ReviewPreview review={course.review} />
-            ) : eligible ? (
-                <Form {...form}>
-                    <form
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="grid gap-3 rounded-lg border p-3"
-                        noValidate
-                    >
-                        <p className="text-muted-foreground text-sm">
-                            Podziel się opinią po pierwszych jazdach. Opinia
-                            zostanie opublikowana od razu i będzie widoczna na
-                            profilu szkoły.
-                        </p>
+            <CardContent>
+                {course.review ? (
+                    <ReviewPreview review={course.review} />
+                ) : eligible ? (
+                    <Form {...form}>
+                        <form
+                            ref={formRef}
+                            onSubmit={handleSubmit}
+                            className="bg-muted/40 grid gap-3 rounded-xl p-4"
+                            noValidate
+                        >
+                            <p className="text-muted-foreground text-sm">
+                                Podziel się opinią po pierwszych jazdach. Opinia
+                                zostanie opublikowana od razu i będzie widoczna
+                                na profilu szkoły.
+                            </p>
 
-                        <StarRatingFormField
-                            control={form.control}
-                            name="rating"
-                            label="Ocena"
-                            disabled={pending}
-                        />
+                            <StarRatingFormField
+                                control={form.control}
+                                name="rating"
+                                label="Ocena"
+                                disabled={pending}
+                            />
 
-                        <TextareaFormField
-                            control={form.control}
-                            name="comment"
-                            label="Komentarz"
-                            maxLength={2000}
-                            placeholder="Napisz, co działa dobrze albo co warto poprawić..."
-                        />
+                            <TextareaFormField
+                                control={form.control}
+                                name="comment"
+                                label="Komentarz"
+                                maxLength={2000}
+                                placeholder="Napisz, co działa dobrze albo co warto poprawić..."
+                            />
 
-                        <Button type="submit" size="sm" disabled={pending}>
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <Save
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            )}
-                            Dodaj opinię
-                        </Button>
-                    </form>
-                </Form>
-            ) : (
-                <p className="text-muted-foreground rounded-lg border p-3 text-sm">
-                    Opinię będzie można dodać po pierwszej zakończonej jeździe
-                    albo po zakończeniu kursu.
-                </p>
-            )}
-        </div>
+                            <Button type="submit" size="sm" disabled={pending}>
+                                {pending ? (
+                                    <Spinner />
+                                ) : (
+                                    <Save
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                Dodaj opinię
+                            </Button>
+                        </form>
+                    </Form>
+                ) : (
+                    <p className="text-muted-foreground bg-muted/40 rounded-xl p-4 text-sm">
+                        Opinię będzie można dodać po pierwszej zakończonej
+                        jeździe albo po zakończeniu kursu.
+                    </p>
+                )}
+            </CardContent>
+        </Card>
     );
 };

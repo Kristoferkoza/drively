@@ -1,93 +1,91 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { ClipboardList } from 'lucide-react';
+import { CalendarPlus } from 'lucide-react';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
+import { IconText } from '@/components/IconText';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 
 import { myCourseRoutes } from '@/lib/routes';
 
-import { CourseDetails } from '../components/CourseDetails';
+import { CourseInstructorCard } from '../components/CourseInstructorCard';
+import { CourseInstructorProposalsCard } from '../components/CourseInstructorProposalsCard';
+import { CourseNextLessonCard } from '../components/CourseNextLessonCard';
+import { CoursePaymentCard } from '../components/CoursePaymentCard';
+import { CourseSchoolContactCard } from '../components/CourseSchoolContactCard';
 import {
-    createMyCourseReviewAction,
-    createMyCourseStateExamAction,
-    reserveMyCourseLessonAction,
     respondToMyCourseInstructorProposalAction,
     respondToMyCourseLessonProposalAction,
-    uploadMyCourseDocumentAction,
 } from '../lib/actions';
-import {
-    getMyCourse,
-    getMyCourseAvailableLessonSlots,
-    getMyCourseReadiness,
-} from '../lib/api';
+import { getMyCourse } from '../lib/api';
 
-const LESSON_DURATION_OPTIONS = [60, 90, 120] as const;
-const DEFAULT_LESSON_DURATION = 90;
+const NoNextLessonCard = ({ courseUuid }: { courseUuid: string }) => (
+    <Card>
+        <CardContent className="flex flex-col items-start gap-3 p-6">
+            <IconText
+                icon={CalendarPlus}
+                iconTone="primary"
+                className="font-bold"
+            >
+                Brak zaplanowanej jazdy
+            </IconText>
+            <p className="text-muted-foreground text-sm">
+                Nie masz teraz umówionej jazdy. Wybierz wolny termin
+                przygotowany przez instruktora.
+            </p>
+            <Button asChild>
+                <Link
+                    href={myCourseRoutes.detailsBooking.format({ courseUuid })}
+                >
+                    Umów jazdę
+                </Link>
+            </Button>
+        </CardContent>
+    </Card>
+);
 
-const getLessonDurationMinutes = (value: string | undefined): number => {
-    const parsed = Number(value);
-    return LESSON_DURATION_OPTIONS.some((option) => option === parsed)
-        ? parsed
-        : DEFAULT_LESSON_DURATION;
-};
-
-export default async function MyCourseDetailsPage({
+export default async function MyCourseOverviewPage({
     params,
-    searchParams,
 }: {
     params: Promise<{ uuid: string }>;
-    searchParams?: Promise<{ czas?: string }>;
 }) {
     const { uuid } = await params;
-    const resolvedSearchParams = searchParams ? await searchParams : {};
-    const lessonDurationMinutes = getLessonDurationMinutes(
-        resolvedSearchParams.czas,
-    );
-    const [course, readiness, availableLessonSlots] = await Promise.all([
-        getMyCourse(uuid),
-        getMyCourseReadiness(uuid),
-        getMyCourseAvailableLessonSlots(uuid, {
-            durationMinutes: lessonDurationMinutes,
-        }),
-    ]);
-    if (!course || !readiness) notFound();
+    const course = await getMyCourse(uuid);
+    if (!course) notFound();
 
-    const title = course.courseLabel
-        ? `Kurs kat. ${course.category} — ${course.courseLabel}`
-        : `Kurs kat. ${course.category}`;
+    const paymentStatus = course.payment?.status ?? 'MISSING';
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                icon={ClipboardList}
-                title={title}
-                description="Szczegóły kursu, postęp i kontakt ze szkołą"
-                backLinkHref={myCourseRoutes.list.format()}
-                backLinkText="Wróć do kursów"
+        <div className="space-y-4">
+            {course.nextLesson ? (
+                <CourseNextLessonCard
+                    courseUuid={course.uuid}
+                    lesson={course.nextLesson}
+                    respondToLessonProposalAction={
+                        respondToMyCourseLessonProposalAction
+                    }
+                />
+            ) : (
+                course.status === 'ACTIVE' && (
+                    <NoNextLessonCard courseUuid={course.uuid} />
+                )
+            )}
+
+            <CourseInstructorProposalsCard
+                courseUuid={course.uuid}
+                proposals={course.instructorAssignmentProposals}
+                respondAction={respondToMyCourseInstructorProposalAction}
             />
 
-            <CourseDetails
-                course={course}
-                readiness={readiness}
-                createStateExamAction={createMyCourseStateExamAction.bind(
-                    null,
-                    uuid,
-                )}
-                uploadDocumentAction={uploadMyCourseDocumentAction.bind(
-                    null,
-                    uuid,
-                )}
-                createReviewAction={createMyCourseReviewAction.bind(null, uuid)}
-                respondToInstructorProposalAction={
-                    respondToMyCourseInstructorProposalAction
-                }
-                respondToLessonProposalAction={
-                    respondToMyCourseLessonProposalAction
-                }
-                availableLessonSlots={availableLessonSlots}
-                selectedLessonDurationMinutes={lessonDurationMinutes}
-                reserveLessonAction={reserveMyCourseLessonAction}
-            />
+            <div className="grid gap-4 sm:grid-cols-2">
+                <CourseInstructorCard instructor={course.instructor} />
+                <CoursePaymentCard
+                    payment={course.payment}
+                    paymentStatus={paymentStatus}
+                />
+                <CourseSchoolContactCard school={course.school} />
+            </div>
         </div>
     );
 }

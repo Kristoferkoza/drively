@@ -8,6 +8,13 @@ import { CalendarClock, Car, Clock, Info, Send } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
@@ -61,10 +68,10 @@ const formatPracticeUnits = (units: number) =>
     `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(units)} h`;
 
 const getDurationHref = (courseUuid: string, durationMinutes: number) =>
-    `${myCourseRoutes.details.format({ courseUuid })}?czas=${durationMinutes}`;
+    `${myCourseRoutes.detailsBooking.format({ courseUuid })}?czas=${durationMinutes}`;
 
 const BookingHint = ({ children }: { children: React.ReactNode }) => (
-    <div className="bg-muted/40 text-muted-foreground flex gap-3 rounded-xl p-4 text-sm">
+    <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-xl p-4 text-sm">
         <Info
             className="text-primary mt-0.5 size-4 shrink-0"
             aria-hidden="true"
@@ -158,37 +165,48 @@ export const CourseLessonBookingCard = ({
         : true;
 
     return (
-        <div className="bg-muted/40 rounded-xl p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                    <IconText icon={CalendarClock} className="font-bold">
-                        Umów jazdę
-                    </IconText>
-                    <p className="text-muted-foreground text-sm">
-                        Rezerwujesz konkretny slot przygotowany przez
-                        instruktora, bez ręcznego wybierania godziny.
-                    </p>
+        <Card>
+            <CardHeader>
+                <IconText icon={CalendarClock} iconTone="primary">
+                    <CardTitle>Umów jazdę</CardTitle>
+                </IconText>
+                <CardDescription>
+                    Rezerwujesz konkretny slot przygotowany przez instruktora,
+                    bez ręcznego wybierania godziny.
+                </CardDescription>
+            </CardHeader>
+
+            <CardContent className="space-y-4">
+                <div
+                    className="flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Długość jazdy"
+                >
+                    {LESSON_DURATION_OPTIONS.map((durationMinutes) => {
+                        const active =
+                            durationMinutes === selectedDurationMinutes;
+
+                        return (
+                            <Link
+                                key={durationMinutes}
+                                href={getDurationHref(
+                                    course.uuid,
+                                    durationMinutes,
+                                )}
+                                aria-current={active ? 'true' : undefined}
+                                className={cn(
+                                    'focus-ring rounded-full px-4 py-1.5 text-xs font-bold transition',
+                                    active
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'bg-muted text-muted-foreground hover:text-foreground',
+                                )}
+                            >
+                                {formatDuration(durationMinutes)}
+                            </Link>
+                        );
+                    })}
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                    {LESSON_DURATION_OPTIONS.map((durationMinutes) => (
-                        <Link
-                            key={durationMinutes}
-                            href={getDurationHref(course.uuid, durationMinutes)}
-                            className={cn(
-                                'focus-ring rounded-full px-3 py-1.5 text-xs font-bold transition',
-                                durationMinutes === selectedDurationMinutes
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'bg-card text-muted-foreground hover:text-foreground',
-                            )}
-                        >
-                            {formatDuration(durationMinutes)}
-                        </Link>
-                    ))}
-                </div>
-            </div>
-
-            <div className="mt-4 space-y-4">
                 {!instructorAssigned ? (
                     <BookingHint>
                         Szkoła musi najpierw przypisać instruktora do kursu. Gdy
@@ -202,8 +220,8 @@ export const CourseLessonBookingCard = ({
                 ) : !hasEnoughPracticeUnits ? (
                     <BookingHint>
                         Pozostało{' '}
-                        {formatPracticeUnits(slots.bookablePracticeUnits)}
-                        jazd w kursie, a wybrana długość wymaga{' '}
+                        {formatPracticeUnits(slots.bookablePracticeUnits)} jazd
+                        w kursie, a wybrana długość wymaga{' '}
                         {formatPracticeUnits(slots.durationPracticeUnits)}.
                         Wybierz krótszą jazdę albo skontaktuj się ze szkołą.
                     </BookingHint>
@@ -219,7 +237,7 @@ export const CourseLessonBookingCard = ({
                             <span className="text-muted-foreground">
                                 Znaleziono
                             </span>
-                            <span className="bg-card text-primary rounded-full px-3 py-1 font-bold">
+                            <span className="bg-primary/10 text-primary rounded-full px-3 py-1 font-bold">
                                 {availableSlotsCount} terminów
                             </span>
                             <span className="text-muted-foreground">
@@ -241,7 +259,7 @@ export const CourseLessonBookingCard = ({
                         </div>
                     </>
                 )}
-            </div>
-        </div>
+            </CardContent>
+        </Card>
     );
 };
