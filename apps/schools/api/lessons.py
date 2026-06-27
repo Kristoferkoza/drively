@@ -12,6 +12,8 @@ from ..serializers.lessons import (
     DrivingLessonNoShowSerializer,
     DrivingLessonSerializer,
     DrivingLessonWriteSerializer,
+    MyCourseCalendarRangeQuerySerializer,
+    MyCourseCalendarRangeResponseSerializer,
     MyCourseLessonProposalResponseSerializer,
     MyCourseLessonReservationSerializer,
     MyCourseLessonSlotQuerySerializer,
@@ -30,6 +32,7 @@ from ..services.lessons import (
     build_lesson_serializer_context,
     expire_unconfirmed_lesson_proposals,
 )
+from ..services.student_calendar import build_student_course_calendar_range
 from ..services.student_lesson_booking import reserve_student_course_lesson
 from ..services.student_lesson_portal import (
     build_student_course_lesson_slot_response,
@@ -61,6 +64,22 @@ class MyCourseLessonAvailableSlotListView(APIView):
         serializer.is_valid(raise_exception=True)
         response_serializer = MyCourseLessonSlotResponseSerializer(
             build_student_course_lesson_slot_response(
+                student_user=request.user,
+                course_uuid=course_uuid,
+                query=serializer.validated_data,
+            )
+        )
+        return Response(response_serializer.data)
+
+
+class MyCourseCalendarRangeView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid):
+        serializer = MyCourseCalendarRangeQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        response_serializer = MyCourseCalendarRangeResponseSerializer(
+            build_student_course_calendar_range(
                 student_user=request.user,
                 course_uuid=course_uuid,
                 query=serializer.validated_data,

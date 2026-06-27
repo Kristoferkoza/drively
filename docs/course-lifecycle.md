@@ -116,6 +116,8 @@ The same demo seed now creates document rows across all document statuses, concr
 
 Szczegóły kursanta w panelu szkoły zwracają pole `practiceBalance`. Jest to read model budowany z kursu, lekcji i aktywnych sald jazd dodatkowych kursanta. Pierwsza wersja zawiera wymagane godziny praktyki, godziny zrealizowane według `CourseEnrollment.practice_done`, godziny zaplanowane, odwołane, nieobecności kursanta, pozostałe przed i po uwzględnieniu planu oraz aktywne pakiety jazd dodatkowych dla tej samej kategorii. Pole `lateCancellationLostUnits` ma obecnie wartość `0`, bo pełna polityka późnych odwołań nie została jeszcze wdrożona.
 
+Widok kursanta (`GET /api/v1/schools/my-courses/{course_uuid}/`) zwraca lżejszą wersję tego rozliczenia w `progress.practice`. Obok `done` (zrealizowane) i `required` (limit kursu) dochodzą dwa pola: `used` to godziny bezpowrotnie wykorzystane (`practice_done` + nieobecności; zwykłe odwołania zwalniają godzinę i nie są tu liczone), a `reserved` to godziny zaplanowane lub zaproponowane na przyszłość (`get_scheduled_course_practice_units`). Frontend pokazuje je na karcie postępu jako `wykorzystane / wykorzystane+zarezerwowane / limit` z ikoną „i" wyjaśniającą poszczególne liczby. Pomocniki `get_used_course_practice_units` i `get_scheduled_course_practice_units` żyją w `apps/schools/services/lessons.py`, więc to samo rozliczenie zasila kalendarz kursanta i kartę postępu bez duplikacji logiki.
+
 
 ### Tematy jazd
 

@@ -284,6 +284,82 @@ commit validation. If the instructor hides the slot, the slot is already in the
 past or another lesson takes the same time, the learner receives a normal
 booking error instead of reserving a different automatic start time.
 
+### Student course calendar range
+
+```text
+GET /api/v1/schools/my-courses/{course_uuid}/calendar/range/
+```
+
+This is the learner-facing calendar read model for one active course. It returns
+the learner's own course lessons and every materialized bookable slot prepared by
+the assigned instructor as normalized calendar events, using the same event shape
+as the staff calendar range. The read model is built in
+`apps/schools/services/student_calendar.py`; the API view only validates query
+params and serializes the response.
+
+Query params:
+
+- `dateFrom` - first date to scan, defaults to today.
+- `dateTo` - last date to scan, defaults to 13 days after `dateFrom`; the maximum
+  range is 31 days.
+
+The range scans the learner's lessons in statuses `SCHEDULED`, `PROPOSED`,
+`COMPLETED` and `NO_SHOW` (cancelled and expired lessons released their slot and
+are hidden). Bookable slots are resolved with the same availability, instructor
+and learner conflict and active-vehicle rules as the booking list through the
+shared `resolve_student_bookable_slot_context` /
+`iter_student_bookable_slots_for_date` helpers in
+`apps/schools/services/lesson_slots.py`, but without filtering to a single
+duration, so the calendar shows every prepared slot with its own length.
+
+Response shape:
+
+```json
+{
+  "courseUuid": "...",
+  "instructorUuid": "...",
+  "instructorName": "Adam Instruktor",
+  "category": "B",
+  "dateFrom": "2026-07-01",
+  "dateTo": "2026-07-14",
+  "timezone": "Europe/Warsaw",
+  "bookablePracticeUnits": 25.0,
+  "events": [
+    {
+      "type": "bookable_slot",
+      "uuid": "...",
+      "date": "2026-07-01",
+      "startsAt": "2026-07-01T10:00:00+02:00",
+      "endsAt": "2026-07-01T11:30:00+02:00",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "title": "Wolny termin",
+      "tone": "success",
+      "isBlocking": false,
+      "bookableSlotUuid": "...",
+      "vehicleUuid": "...",
+      "vehicleName": "Toyota Yaris",
+      "durationMinutes": 90,
+      "canReserve": true
+    }
+  ],
+  "legend": [
+    { "type": "lesson", "label": "Twoje jazdy" },
+    { "type": "bookable_slot", "label": "Wolne terminy do rezerwacji" }
+  ]
+}
+```
+
+Each bookable-slot event carries `bookableSlotUuid`, `vehicleUuid`, `vehicleName`,
+`durationMinutes` and `canReserve`. `canReserve` is `false` when the slot duration
+needs more practice hours than `bookablePracticeUnits` still allows; the slot then
+uses a muted tone and an `over_capacity` status. Reservation still runs through the
+existing `POST /api/v1/schools/my-courses/{course_uuid}/lessons/` endpoint with the
+`bookableSlotUuid`, so the calendar never lets the learner submit an arbitrary
+time range and the final transaction revalidates availability, conflicts and
+capacity. The endpoint returns `400` when the course has no active assigned
+instructor, which lets the frontend fall back to the slot-list booking card.
+
 ## Lesson proposals and confirmation
 
 Staff can create a lesson as a proposal by sending

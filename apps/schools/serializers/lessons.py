@@ -380,3 +380,71 @@ class MyCourseLessonReservationSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
+
+
+class MyCourseCalendarRangeQuerySerializer(serializers.Serializer):
+    dateFrom = serializers.DateField(required=False)
+    dateTo = serializers.DateField(required=False)
+
+    def validate(self, attrs):
+        date_from = attrs.get("dateFrom") or timezone.localdate()
+        date_to = attrs.get("dateTo") or date_from + timedelta(days=13)
+        if date_to < date_from:
+            raise serializers.ValidationError(
+                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
+            )
+        if (date_to - date_from).days > 30:
+            raise serializers.ValidationError(
+                {"dateTo": "Zakres kalendarza może obejmować maksymalnie 31 dni."}
+            )
+        attrs["dateFrom"] = date_from
+        attrs["dateTo"] = date_to
+        return attrs
+
+
+class MyCourseCalendarEventSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    uuid = serializers.CharField(allow_blank=True)
+    date = serializers.DateField()
+    startsAt = serializers.DateTimeField()
+    endsAt = serializers.DateTimeField()
+    startTime = serializers.CharField()
+    endTime = serializers.CharField()
+    title = serializers.CharField()
+    subtitle = serializers.CharField(allow_blank=True)
+    status = serializers.CharField(allow_blank=True)
+    statusLabel = serializers.CharField(allow_blank=True)
+    tone = serializers.CharField()
+    note = serializers.CharField(allow_blank=True)
+    isBlocking = serializers.BooleanField()
+    source = serializers.CharField(allow_blank=True)
+    instructorUuid = serializers.UUIDField(allow_null=True)
+    instructorName = serializers.CharField()
+    vehicleName = serializers.CharField(required=False)
+    category = serializers.CharField(required=False)
+    # Lesson-only metadata.
+    isOwnLesson = serializers.BooleanField(required=False)
+    proposalActionable = serializers.BooleanField(required=False)
+    # Bookable-slot-only metadata.
+    bookableSlotUuid = serializers.UUIDField(required=False)
+    vehicleUuid = serializers.UUIDField(required=False)
+    durationMinutes = serializers.IntegerField(required=False)
+    canReserve = serializers.BooleanField(required=False)
+
+
+class MyCourseCalendarLegendItemSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    label = serializers.CharField()
+
+
+class MyCourseCalendarRangeResponseSerializer(serializers.Serializer):
+    courseUuid = serializers.UUIDField()
+    instructorUuid = serializers.UUIDField()
+    instructorName = serializers.CharField()
+    category = serializers.CharField()
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
+    timezone = serializers.CharField()
+    bookablePracticeUnits = serializers.FloatField()
+    events = MyCourseCalendarEventSerializer(many=True)
+    legend = MyCourseCalendarLegendItemSerializer(many=True)
