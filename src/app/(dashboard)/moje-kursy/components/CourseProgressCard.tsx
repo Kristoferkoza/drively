@@ -1,6 +1,7 @@
-import { BookOpen, Car, Shield } from 'lucide-react';
+import { BookOpen, Shield } from 'lucide-react';
 
 import type { MyCourse } from '../lib/schemas';
+import { CoursePracticeProgressRow } from './CoursePracticeProgressRow';
 import { CourseProgressRow } from './CourseProgressRow';
 
 interface CourseProgressCardProps {
@@ -19,10 +20,6 @@ export const CourseProgressCard = ({ progress }: CourseProgressCardProps) => (
             label="Pierwsza pomoc"
             progress={progress.firstAid}
         />
-        <CourseProgressRow
-            icon={Car}
-            label="Praktyka"
-            progress={progress.practice}
-        />
+        <CoursePracticeProgressRow progress={progress.practice} />
     </div>
 );
