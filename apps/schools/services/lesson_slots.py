@@ -1,4 +1,5 @@
 from datetime import datetime, time, timedelta
+from types import SimpleNamespace
 
 from django.db.models import Q
 from django.utils import timezone
@@ -294,7 +295,7 @@ def _get_active_bookable_lesson_slots(school, instructor, date_from, date_to):
     )
 
 
-def build_student_course_lesson_slot_days(
+def resolve_student_bookable_slot_context(
     *,
     school,
     instructor,
@@ -302,9 +303,14 @@ def build_student_course_lesson_slot_days(
     student_user,
     date_from,
     date_to,
-    duration_minutes,
-    step_minutes,
 ):
+    """Loads every input needed to resolve student-bookable lesson slots.
+
+    The student booking list and the student calendar range both materialize the
+    same `InstructorBookableLessonSlot` rows against the same availability,
+    instructor/student conflict and vehicle constraints. Centralizing the loading
+    here keeps both flows on one source of truth instead of duplicating queries.
+    """
     vehicles = _get_active_vehicles_for_category(school, category)
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
@@ -333,50 +339,107 @@ def build_student_course_lesson_slot_days(
         date_from,
         date_to,
     )
-    vehicle_ranges_by_date = _build_vehicle_ranges_by_date(scheduled_vehicle_lessons)
-    now = timezone.now()
     bookable_slots_by_date = {}
     for bookable_slot in bookable_slots:
         bookable_slots_by_date.setdefault(bookable_slot.date, []).append(bookable_slot)
 
+    return SimpleNamespace(
+        vehicles=vehicles,
+        instructor_slots=instructor_slots,
+        scheduled_lessons=scheduled_lessons,
+        scheduled_student_lessons=scheduled_student_lessons,
+        vehicle_ranges_by_date=_build_vehicle_ranges_by_date(scheduled_vehicle_lessons),
+        bookable_slots_by_date=bookable_slots_by_date,
+    )
+
+
+def iter_student_bookable_slots_for_date(
+    context,
+    date_value,
+    *,
+    now,
+    duration_minutes=None,
+):
+    """Yields `(bookable_slot, start_minutes, end_minutes, vehicle)` for one day.
+
+    A slot is offered only when it still fits the current instructor
+    availability, does not collide with the instructor's or the learner's active
+    lessons, starts in the future and has a free vehicle for the course category.
+    `duration_minutes=None` returns slots of any length, which the calendar uses
+    to show every prepared slot regardless of the selected booking duration.
+    """
+    available_ranges = _availability_ranges_for_date(
+        context.instructor_slots,
+        date_value,
+    )
+    blocked_ranges = _lesson_ranges_for_date(context.scheduled_lessons, date_value)
+    blocked_ranges += _lesson_ranges_for_date(
+        context.scheduled_student_lessons,
+        date_value,
+    )
+
+    for bookable_slot in context.bookable_slots_by_date.get(date_value, []):
+        start = time_to_minutes(bookable_slot.starts_at)
+        end = time_to_minutes(bookable_slot.ends_at)
+        if duration_minutes is not None and end - start != duration_minutes:
+            continue
+        if not range_is_inside_ranges(start, end, available_ranges):
+            continue
+        if range_overlaps(start, end, blocked_ranges):
+            continue
+        starts_at = timezone.make_aware(datetime.combine(date_value, minutes_to_time(start)))
+        if starts_at <= now:
+            continue
+        vehicle = _find_available_vehicle(
+            context.vehicles,
+            context.vehicle_ranges_by_date,
+            date_value,
+            start,
+            end,
+        )
+        if vehicle is None:
+            continue
+        yield bookable_slot, start, end, vehicle
+
+
+def build_student_course_lesson_slot_days(
+    *,
+    school,
+    instructor,
+    category,
+    student_user,
+    date_from,
+    date_to,
+    duration_minutes,
+    step_minutes,
+):
+    context = resolve_student_bookable_slot_context(
+        school=school,
+        instructor=instructor,
+        category=category,
+        student_user=student_user,
+        date_from=date_from,
+        date_to=date_to,
+    )
+    now = timezone.now()
+
     days = []
     for date_value in _iter_dates(date_from, date_to):
-        available_ranges = _availability_ranges_for_date(instructor_slots, date_value)
-        blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
-        blocked_ranges += _lesson_ranges_for_date(
-            scheduled_student_lessons,
-            date_value,
-        )
-
-        slots = []
-        for bookable_slot in bookable_slots_by_date.get(date_value, []):
-            start = time_to_minutes(bookable_slot.starts_at)
-            end = time_to_minutes(bookable_slot.ends_at)
-            if end - start != duration_minutes:
-                continue
-            if not range_is_inside_ranges(start, end, available_ranges):
-                continue
-            if range_overlaps(start, end, blocked_ranges):
-                continue
-
-            starts_at = timezone.make_aware(datetime.combine(date_value, minutes_to_time(start)))
-            vehicle = _find_available_vehicle(
-                vehicles,
-                vehicle_ranges_by_date,
+        slots = [
+            _build_slot_payload_with_vehicle(
                 date_value,
                 start,
                 end,
+                vehicle,
+                bookable_slot=bookable_slot,
             )
-            if starts_at > now and vehicle is not None:
-                slots.append(
-                    _build_slot_payload_with_vehicle(
-                        date_value,
-                        start,
-                        end,
-                        vehicle,
-                        bookable_slot=bookable_slot,
-                    )
-                )
+            for bookable_slot, start, end, vehicle in iter_student_bookable_slots_for_date(
+                context,
+                date_value,
+                now=now,
+                duration_minutes=duration_minutes,
+            )
+        ]
 
         days.append(
             {
