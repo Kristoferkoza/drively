@@ -19,6 +19,7 @@ import type {
     ScheduleCalendarLegendItem,
     ScheduleCalendarRenderOptions,
 } from './types';
+import { useActiveScheduleCalendarView } from './useActiveScheduleCalendarView';
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarEventsForDate,
@@ -76,6 +77,7 @@ export const ScheduleCalendar = <
     renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarProps<TEvent>) => {
+    const activeView = useActiveScheduleCalendarView();
     const [rawHiddenTypes, setHiddenTypes] = useQueryState(
         legendFilterParamName,
         parseAsArrayOf(parseAsString).withDefault([]),
@@ -137,6 +139,12 @@ export const ScheduleCalendar = <
     });
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
 
+    // Before mount `activeView` is null so both timelines render and CSS at the
+    // `md` breakpoint hides the inactive one, keeping hydration mismatch-free.
+    // After mount only the active timeline stays in the DOM.
+    const showMobileView = activeView === null || activeView === 'mobile';
+    const showDesktopView = activeView === null || activeView === 'desktop';
+
     const handleToggleLegendType = (type: string) => {
         void setHiddenTypes((previous) => {
             const next = new Set(previous ?? []);
@@ -169,28 +177,32 @@ export const ScheduleCalendar = <
                     onShowAll={handleShowAllLegendTypes}
                 />
             ) : null}
-            <ScheduleCalendarMobileDayView
-                selectedDay={selectedDay}
-                selectedDate={selectedDate}
-                events={selectedDayEvents}
-                occupancyEvents={selectedDayOccupancyEvents}
-                emptyTitle={emptyTitle}
-                emptyDescription={emptyDescription}
-                renderEventActions={renderEventActions}
-                renderEmptySlotAction={renderEmptySlotAction}
-                getEventDetails={getEventDetails}
-                filterA11ySummary={filterA11ySummary}
-            />
-            <ScheduleCalendarDesktopWeekView
-                days={weekDays}
-                groupedEvents={groupedEvents}
-                occupancyGroupedEvents={occupancyGroupedEvents}
-                selectedDate={selectedDate}
-                renderEventActions={renderEventActions}
-                renderEmptySlotAction={renderEmptySlotAction}
-                getEventDetails={getEventDetails}
-                filterA11ySummary={filterA11ySummary}
-            />
+            {showMobileView ? (
+                <ScheduleCalendarMobileDayView
+                    selectedDay={selectedDay}
+                    selectedDate={selectedDate}
+                    events={selectedDayEvents}
+                    occupancyEvents={selectedDayOccupancyEvents}
+                    emptyTitle={emptyTitle}
+                    emptyDescription={emptyDescription}
+                    renderEventActions={renderEventActions}
+                    renderEmptySlotAction={renderEmptySlotAction}
+                    getEventDetails={getEventDetails}
+                    filterA11ySummary={filterA11ySummary}
+                />
+            ) : null}
+            {showDesktopView ? (
+                <ScheduleCalendarDesktopWeekView
+                    days={weekDays}
+                    groupedEvents={groupedEvents}
+                    occupancyGroupedEvents={occupancyGroupedEvents}
+                    selectedDate={selectedDate}
+                    renderEventActions={renderEventActions}
+                    renderEmptySlotAction={renderEmptySlotAction}
+                    getEventDetails={getEventDetails}
+                    filterA11ySummary={filterA11ySummary}
+                />
+            ) : null}
             {legend?.length ? (
                 <ScheduleCalendarLegend
                     legend={legend}
