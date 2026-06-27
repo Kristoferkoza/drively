@@ -1,3 +1,7 @@
+from ...services.lessons import (
+    get_scheduled_course_practice_units,
+    get_used_course_practice_units,
+)
 from ..common import (
     CourseEnrollment,
     DrivingLesson,
@@ -169,6 +173,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "practice": {
                 "done": enrollment.practice_done,
                 "required": enrollment.practice_required,
+                "used": get_used_course_practice_units(enrollment),
+                "reserved": get_scheduled_course_practice_units(enrollment),
             },
         }
 
