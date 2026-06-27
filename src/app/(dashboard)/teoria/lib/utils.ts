@@ -28,5 +28,12 @@ export const getAccentClasses = (
                     'bg-destructive/10 group-hover:bg-destructive/15',
                 iconClassName: 'text-destructive',
             };
+        case 'success':
+            return {
+                hoverBorderClassName: 'hover:border-green-600/60',
+                iconWrapperClassName:
+                    'bg-green-600/10 group-hover:bg-green-600/15',
+                iconClassName: 'text-success-text',
+            };
     }
 };

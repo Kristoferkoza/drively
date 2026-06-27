@@ -34,42 +34,40 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
     return (
         <Link
             href={href}
-            className="group border-border bg-card hover:border-primary hover:bg-accent/20 focus-ring block w-full rounded-lg border p-4 text-left transition-all"
+            className="group border-border bg-card hover:border-primary hover:bg-accent/20 focus-ring flex h-full w-full items-center gap-4 rounded-lg border p-4 text-left transition-all"
         >
-            <div className="flex items-center gap-4">
-                <BgIcon
-                    icon={icon}
-                    color={currentIconColor}
-                    size="xl"
-                    className="rounded-xl"
-                />
+            <BgIcon
+                icon={icon}
+                color={currentIconColor}
+                size="xl"
+                className="rounded-xl"
+            />
 
-                <div className="w-full space-y-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="font-archivo font-bold tracking-tight">
-                            {name}
-                        </h3>
+            <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-archivo font-bold tracking-tight">
+                        {name}
+                    </h3>
 
-                        <span className="text-muted-foreground shrink-0 text-xs font-bold">
-                            {safeCompleted}/{safeTotal}
-                        </span>
-                    </div>
-
-                    <p className="text-muted-foreground line-clamp-2 text-xs">
-                        {description}
-                    </p>
-
-                    <div className="flex items-center gap-3">
-                        <Progress value={progress} className="h-2 flex-1" />
-
-                        <span className="text-right text-xs font-bold">
-                            {formatPercent(progress)}
-                        </span>
-                    </div>
+                    <span className="text-muted-foreground shrink-0 text-xs font-bold">
+                        {safeCompleted}/{safeTotal}
+                    </span>
                 </div>
 
-                <ChevronRight className="text-muted-foreground group-hover:text-primary size-5 shrink-0 transition-all group-hover:translate-x-0.5" />
+                <p className="text-muted-foreground line-clamp-2 text-xs">
+                    {description}
+                </p>
+
+                <div className="flex items-center gap-3">
+                    <Progress value={progress} className="h-2 flex-1" />
+
+                    <span className="text-right text-xs font-bold">
+                        {formatPercent(progress)}
+                    </span>
+                </div>
             </div>
+
+            <ChevronRight className="text-muted-foreground group-hover:text-primary size-5 shrink-0 transition-all group-hover:translate-x-0.5" />
         </Link>
     );
 };

@@ -55,7 +55,7 @@ export const TheoryCategoriesSection = ({
                 </CardContent>
             </Card>
         ) : modules.length > 0 ? (
-            <div className="space-y-2">
+            <div className="grid gap-2 sm:gap-3 lg:grid-cols-2">
                 {modules.map((module) => (
                     <CategoryListItem
                         key={module.id}
