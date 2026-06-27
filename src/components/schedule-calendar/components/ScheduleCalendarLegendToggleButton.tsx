@@ -1,7 +1,5 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-
 import { cn } from '@/lib/cn';
 
 import { getScheduleCalendarLegendDotClassName } from '../styles';
@@ -10,80 +8,45 @@ interface ScheduleCalendarLegendToggleButtonProps {
     type: string;
     label: string;
     isHidden: boolean;
-    filterParamName: string;
+    onToggle: (type: string) => void;
 }
 
-const getLegendFilterParamValues = (
-    searchParams: URLSearchParams,
-    name: string,
-) =>
-    searchParams
-        .getAll(name)
-        .flatMap((value) => value.split(','))
-        .map((value) => value.trim())
-        .filter(Boolean);
-
 /**
- * Button-based legend toggle that preserves current route filters.
+ * Button-based legend toggle.
  *
- * Keeping the toggle URL-driven makes the shared calendar reusable from server
- * routes that pass custom render hooks. The calendar can filter its server data
- * from search params while this client island only builds the next href.
+ * Toggling updates the shared calendar's in-memory legend filter (kept in the
+ * URL via shallow routing), so hiding or showing a type re-filters the already
+ * loaded events instead of re-fetching the week from the server.
  */
 export const ScheduleCalendarLegendToggleButton = ({
     type,
     label,
     isHidden,
-    filterParamName,
-}: ScheduleCalendarLegendToggleButtonProps) => {
-    const pathname = usePathname();
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const nextSearchParams = new URLSearchParams(searchParams.toString());
-    const nextHiddenTypes = new Set(
-        getLegendFilterParamValues(nextSearchParams, filterParamName),
-    );
-
-    nextSearchParams.delete(filterParamName);
-
-    if (isHidden) {
-        nextHiddenTypes.delete(type);
-    } else {
-        nextHiddenTypes.add(type);
-    }
-
-    for (const hiddenType of nextHiddenTypes) {
-        nextSearchParams.append(filterParamName, hiddenType);
-    }
-
-    const queryString = nextSearchParams.toString();
-    const href = queryString ? `${pathname}?${queryString}` : pathname;
-
-    return (
-        <button
-            type="button"
-            aria-pressed={!isHidden}
-            aria-label={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
-            title={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
+    onToggle,
+}: ScheduleCalendarLegendToggleButtonProps) => (
+    <button
+        type="button"
+        aria-pressed={!isHidden}
+        aria-label={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
+        title={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
+        className={cn(
+            'hover:bg-muted/70 focus-visible:ring-ring inline-flex items-center gap-2 rounded-md border px-2 py-1 font-bold transition hover:border-blue-600/40 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
+            isHidden
+                ? 'bg-muted/40 text-muted-foreground border-border opacity-60'
+                : 'bg-card text-foreground border-border shadow-xs',
+        )}
+        onClick={() => onToggle(type)}
+    >
+        <span
             className={cn(
-                'hover:bg-muted/70 focus-visible:ring-ring inline-flex items-center gap-2 rounded-md border px-2 py-1 font-bold transition hover:border-blue-600/40 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
-                isHidden
-                    ? 'bg-muted/40 text-muted-foreground border-border opacity-60'
-                    : 'bg-card text-foreground border-border shadow-xs',
+                'size-3 rounded-sm shadow-xs transition',
+                getScheduleCalendarLegendDotClassName(type),
+                isHidden && 'opacity-50 grayscale',
             )}
-            onClick={() => router.push(href, { scroll: false })}
-        >
-            <span
-                className={cn(
-                    'size-3 rounded-sm shadow-xs transition',
-                    getScheduleCalendarLegendDotClassName(type),
-                    isHidden && 'opacity-50 grayscale',
-                )}
-                aria-hidden="true"
-            />
-            <span className={cn('truncate', isHidden && 'line-through')}>
-                {label}
-            </span>
-        </button>
-    );
-};
+            aria-hidden="true"
+        />
+        <span className={cn('truncate', isHidden && 'line-through')}>
+            {label}
+        </span>
+    </button>
+);

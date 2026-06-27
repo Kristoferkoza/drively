@@ -1,3 +1,9 @@
+'use client';
+
+import { useMemo } from 'react';
+
+import { parseAsArrayOf, parseAsString, useQueryState } from 'nuqs';
+
 import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
 import { ScheduleCalendarFilteredEmptyState } from './components/ScheduleCalendarFilteredEmptyState';
@@ -17,6 +23,7 @@ import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarEventsForDate,
     getScheduleCalendarFilterA11ySummary,
+    getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarLegendVisibilityState,
     groupScheduleCalendarEventsByDate,
 } from './utils';
@@ -29,7 +36,6 @@ interface ScheduleCalendarProps<
     selectedDate: string;
     events: readonly TEvent[];
     legend?: readonly ScheduleCalendarLegendItem[];
-    hiddenLegendTypes?: readonly string[];
     legendFilterParamName?: string;
     emptyTitle?: string;
     emptyDescription?: string;
@@ -40,12 +46,18 @@ interface ScheduleCalendarProps<
 /**
  * Reusable responsive schedule calendar.
  *
- * The component renders shared date navigation, a mobile day timeline, a
- * desktop week timeline and an optional bottom legend from the same normalized
- * event array. It is
- * domain-agnostic: school, lesson, instructor or future vehicle calendars can
+ * The component renders shared date navigation, a mobile day timeline, a desktop
+ * week timeline and an optional bottom legend from the same normalized event
+ * array. It is domain-agnostic: school, lesson, instructor or student calendars
  * reuse it by passing events that follow the `ScheduleCalendarEvent` contract
  * and optional render hooks for feature-specific actions.
+ *
+ * It is a client component so legend filtering stays purely visual: toggling a
+ * legend item updates the URL through nuqs shallow routing and re-filters the
+ * already-fetched events in memory instead of triggering a server round-trip for
+ * the same week of data. Because client components cannot receive function props
+ * across the server boundary, feature routes pass their `renderEventActions`,
+ * `renderEmptySlotAction` and `getEventDetails` hooks from small client wrappers.
  */
 export const ScheduleCalendar = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -55,7 +67,6 @@ export const ScheduleCalendar = <
     selectedDate,
     events,
     legend,
-    hiddenLegendTypes,
     legendFilterParamName = SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     emptyTitle,
     emptyDescription,
@@ -65,25 +76,55 @@ export const ScheduleCalendar = <
     renderEmptySlotAction,
     getEventDetails,
 }: ScheduleCalendarProps<TEvent>) => {
-    const visibleEvents = filterScheduleCalendarEventsByHiddenLegendTypes(
-        events,
-        legend,
-        hiddenLegendTypes,
+    const [rawHiddenTypes, setHiddenTypes] = useQueryState(
+        legendFilterParamName,
+        parseAsArrayOf(parseAsString).withDefault([]),
     );
-    const groupedEvents = groupScheduleCalendarEventsByDate(visibleEvents);
-    const occupancyGroupedEvents = groupScheduleCalendarEventsByDate(events);
-    const selectedDayEvents = getScheduleCalendarEventsForDate(
-        groupedEvents,
-        selectedDay,
+
+    const hiddenLegendTypes = useMemo(
+        () =>
+            getScheduleCalendarHiddenLegendTypes(rawHiddenTypes, legend ?? []),
+        [rawHiddenTypes, legend],
     );
-    const selectedDayOccupancyEvents = getScheduleCalendarEventsForDate(
-        occupancyGroupedEvents,
-        selectedDay,
+
+    const visibleEvents = useMemo(
+        () =>
+            filterScheduleCalendarEventsByHiddenLegendTypes(
+                events,
+                legend,
+                hiddenLegendTypes,
+            ),
+        [events, legend, hiddenLegendTypes],
     );
-    const legendVisibilityState = getScheduleCalendarLegendVisibilityState(
-        legend ?? [],
-        hiddenLegendTypes,
+    const groupedEvents = useMemo(
+        () => groupScheduleCalendarEventsByDate(visibleEvents),
+        [visibleEvents],
     );
+    const occupancyGroupedEvents = useMemo(
+        () => groupScheduleCalendarEventsByDate(events),
+        [events],
+    );
+    const selectedDayEvents = useMemo(
+        () => getScheduleCalendarEventsForDate(groupedEvents, selectedDay),
+        [groupedEvents, selectedDay],
+    );
+    const selectedDayOccupancyEvents = useMemo(
+        () =>
+            getScheduleCalendarEventsForDate(
+                occupancyGroupedEvents,
+                selectedDay,
+            ),
+        [occupancyGroupedEvents, selectedDay],
+    );
+    const legendVisibilityState = useMemo(
+        () =>
+            getScheduleCalendarLegendVisibilityState(
+                legend ?? [],
+                hiddenLegendTypes,
+            ),
+        [legend, hiddenLegendTypes],
+    );
+
     const shouldShowFilteredEmptyState =
         legendVisibilityState.hasHiddenTypes &&
         events.length > 0 &&
@@ -96,6 +137,22 @@ export const ScheduleCalendar = <
     });
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
 
+    const handleToggleLegendType = (type: string) => {
+        void setHiddenTypes((previous) => {
+            const next = new Set(previous ?? []);
+            if (next.has(type)) {
+                next.delete(type);
+            } else {
+                next.add(type);
+            }
+            const value = [...next];
+            return value.length > 0 ? value : null;
+        });
+    };
+    const handleShowAllLegendTypes = () => {
+        void setHiddenTypes(null);
+    };
+
     return (
         <div className="space-y-4">
             <ScheduleCalendarNavigation
@@ -107,9 +164,9 @@ export const ScheduleCalendar = <
             />
             {shouldShowFilteredEmptyState ? (
                 <ScheduleCalendarFilteredEmptyState
-                    filterParamName={legendFilterParamName}
                     hiddenCount={legendVisibilityState.hiddenCount}
                     totalCount={legendVisibilityState.totalCount}
+                    onShowAll={handleShowAllLegendTypes}
                 />
             ) : null}
             <ScheduleCalendarMobileDayView
@@ -138,7 +195,8 @@ export const ScheduleCalendar = <
                 <ScheduleCalendarLegend
                     legend={legend}
                     hiddenTypes={hiddenLegendTypes}
-                    filterParamName={legendFilterParamName}
+                    onToggleType={handleToggleLegendType}
+                    onShowAll={handleShowAllLegendTypes}
                 />
             ) : null}
         </div>
