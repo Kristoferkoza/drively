@@ -2,13 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 
-import { AlertCircle, ClipboardList, Zap } from 'lucide-react';
+import { AlertCircle, Zap } from 'lucide-react';
 
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { theoryRoutes } from '@/lib/routes';
 
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import { QuickModeCard } from './QuickModeCard';
+import { TheoryExamHeroCard } from './TheoryExamHeroCard';
 
 interface TheoryQuickModesSectionProps {
     mistakesCount: number;
@@ -29,34 +30,26 @@ export const TheoryQuickModesSection = ({
         : 'Dostępne po aktywacji subskrypcji teorii';
 
     return (
-        <section className="flex flex-wrap gap-3">
-            <QuickModeCard
-                title="Egzamin próbny"
+        <section className="grid gap-3 lg:grid-cols-2 lg:items-stretch">
+            <TheoryExamHeroCard
+                href={getTheoryHrefWithLicenseCategory(
+                    theoryRoutes.exam.format(),
+                    licenseCategoryCode,
+                )}
                 description={
                     canCreateExamSession
                         ? '32 pytania · 25 min · warunki WORD'
                         : 'Darmowy limit na dziś został wykorzystany'
                 }
-                icon={ClipboardList}
-                accent="primary"
-                onClick={() =>
-                    router.push(
-                        getTheoryHrefWithLicenseCategory(
-                            theoryRoutes.exam.format(),
-                            licenseCategoryCode,
-                        ),
-                    )
-                }
-                className="w-full flex-1"
-                disabled={!canCreateExamSession}
+                canStart={canCreateExamSession}
             />
 
-            <div className="flex w-full flex-wrap gap-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 <QuickModeCard
                     title="Szybka powtórka"
                     description={paidModeDescription}
                     icon={Zap}
-                    accent="secondary"
+                    accent="success"
                     onClick={() =>
                         router.push(
                             getTheoryHrefWithLicenseCategory(
@@ -65,7 +58,7 @@ export const TheoryQuickModesSection = ({
                             ),
                         )
                     }
-                    className="w-full min-w-50 flex-1"
+                    className="h-full"
                     disabled={!hasTheoryAccess}
                 />
 
@@ -88,7 +81,7 @@ export const TheoryQuickModesSection = ({
                             ),
                         )
                     }
-                    className="w-full min-w-50 flex-1"
+                    className="h-full"
                     disabled={!hasTheoryAccess || mistakesCount === 0}
                     badgeCount={hasTheoryAccess ? mistakesCount : undefined}
                 />
