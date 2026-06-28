@@ -10,7 +10,11 @@ const extractMessage = (body: unknown): string => {
         const record = body as Record<string, unknown>;
         if (typeof record.detail === 'string') return record.detail;
         const conflicts = record.conflicts;
-        if (Array.isArray(conflicts) && typeof conflicts[0] === 'object') {
+        if (
+            Array.isArray(conflicts) &&
+            conflicts[0] !== null &&
+            typeof conflicts[0] === 'object'
+        ) {
             const first = conflicts[0] as Record<string, unknown>;
             if (typeof first.message === 'string') return first.message;
         }

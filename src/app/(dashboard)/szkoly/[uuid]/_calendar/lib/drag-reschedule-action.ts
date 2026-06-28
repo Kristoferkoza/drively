@@ -11,7 +11,7 @@ import {
     type DragRescheduleResult,
 } from './drag-reschedule-result';
 
-interface DragRescheduleInput {
+export interface DragRescheduleInput {
     schoolUuid: string;
     lessonUuid: string;
     startsAt: string;

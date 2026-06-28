@@ -22,5 +22,8 @@ test('other errors map to a message', () => {
     const result = mapDragRescheduleResponse(false, {
         detail: 'Termin koliduje z inną jazdą.',
     });
-    assert.equal(result.status, 'error');
+    assert.deepEqual(result, {
+        status: 'error',
+        message: 'Termin koliduje z inną jazdą.',
+    });
 });
