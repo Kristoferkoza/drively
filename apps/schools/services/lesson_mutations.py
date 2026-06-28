@@ -91,7 +91,10 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
     )
 
     old_enrollment = lesson.enrollment
+    requires_confirmation = data.get("requiresStudentConfirmation", False)
     replacement_status = lesson.status
+    if requires_confirmation and lesson.status == DrivingLessonStatus.SCHEDULED:
+        replacement_status = DrivingLessonStatus.PROPOSED
     if replacement_status == DrivingLessonStatus.PROPOSED:
         validate_lesson_proposal_start(payload["starts_at"])
 
