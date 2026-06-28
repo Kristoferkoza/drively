@@ -9,18 +9,24 @@ export const UserAvatar = ({
     className,
     fallbackClassName,
 }: {
-    avatarUrl?: string;
+    avatarUrl?: string | null;
     fullName: string;
     className?: string;
     fallbackClassName?: string;
-}) => (
-    <Avatar className={cn('size-10 shrink-0', className)}>
-        <AvatarImage src={resolveMediaUrl(avatarUrl)} alt={fullName} />
-        <AvatarFallback className={fallbackClassName}>
-            {fullName
-                .split(' ')
-                .map((n) => n[0])
-                .join('')}
-        </AvatarFallback>
-    </Avatar>
-);
+}) => {
+    const resolvedAvatarUrl = resolveMediaUrl(avatarUrl);
+
+    return (
+        <Avatar className={cn('size-10 shrink-0', className)}>
+            {resolvedAvatarUrl ? (
+                <AvatarImage src={resolvedAvatarUrl} alt={fullName} />
+            ) : null}
+            <AvatarFallback className={fallbackClassName}>
+                {fullName
+                    .split(' ')
+                    .map((n) => n[0])
+                    .join('')}
+            </AvatarFallback>
+        </Avatar>
+    );
+};

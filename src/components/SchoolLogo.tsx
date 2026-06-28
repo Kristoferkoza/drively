@@ -13,7 +13,7 @@ const getInitials = (schoolName: string) =>
         .toUpperCase();
 
 interface SchoolLogoProps {
-    logoUrl?: string;
+    logoUrl?: string | null;
     schoolName: string;
     className?: string;
     fallbackClassName?: string;
@@ -24,19 +24,25 @@ export const SchoolLogo = ({
     schoolName,
     className,
     fallbackClassName,
-}: SchoolLogoProps) => (
-    <Avatar className={cn('size-11 shrink-0 rounded-xl', className)}>
-        <AvatarImage
-            src={resolveMediaUrl(logoUrl)}
-            alt={`Logo szkoły ${schoolName}`}
-        />
-        <AvatarFallback
-            className={cn(
-                'bg-primary/10 text-primary rounded-xl text-sm font-bold',
-                fallbackClassName,
-            )}
-        >
-            {getInitials(schoolName)}
-        </AvatarFallback>
-    </Avatar>
-);
+}: SchoolLogoProps) => {
+    const resolvedLogoUrl = resolveMediaUrl(logoUrl);
+
+    return (
+        <Avatar className={cn('size-11 shrink-0 rounded-xl', className)}>
+            {resolvedLogoUrl ? (
+                <AvatarImage
+                    src={resolvedLogoUrl}
+                    alt={`Logo szkoły ${schoolName}`}
+                />
+            ) : null}
+            <AvatarFallback
+                className={cn(
+                    'bg-primary/10 text-primary rounded-xl text-sm font-bold',
+                    fallbackClassName,
+                )}
+            >
+                {getInitials(schoolName)}
+            </AvatarFallback>
+        </Avatar>
+    );
+};
