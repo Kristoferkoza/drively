@@ -3,8 +3,14 @@ import {
     SCHEDULE_CALENDAR_DAY_START_HOUR,
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX,
 } from './constants';
-import { formatScheduleCalendarMinutes, parseScheduleTimeToMinutes } from './time';
-import type { ScheduleCalendarEvent, ScheduleCalendarEventDraft } from './types';
+import {
+    formatScheduleCalendarMinutes,
+    parseScheduleTimeToMinutes,
+} from './time';
+import type {
+    ScheduleCalendarEvent,
+    ScheduleCalendarEventDraft,
+} from './types';
 
 /** Pointer drag snaps lesson times to this granularity. */
 export const SCHEDULE_CALENDAR_SNAP_MINUTES = 30;
@@ -63,7 +69,11 @@ export const buildMoveDraft = (
     const duration = endMinutes - startMinutes;
     const rawDelta = snapMinutes(pixelsToMinutes(deltaPx));
     const maxStart = DAY_END_MINUTES - duration;
-    const nextStart = clamp(startMinutes + rawDelta, DAY_START_MINUTES, maxStart);
+    const nextStart = clamp(
+        startMinutes + rawDelta,
+        DAY_START_MINUTES,
+        maxStart,
+    );
 
     return buildDraft(event, 'move', nextStart, nextStart + duration);
 };
@@ -85,6 +95,10 @@ export const buildResizeDraft = (
     }
 
     const maxStart = endMinutes - SCHEDULE_CALENDAR_MIN_DURATION_MINUTES;
-    const nextStart = clamp(startMinutes + rawDelta, DAY_START_MINUTES, maxStart);
+    const nextStart = clamp(
+        startMinutes + rawDelta,
+        DAY_START_MINUTES,
+        maxStart,
+    );
     return buildDraft(event, 'resize', nextStart, endMinutes);
 };

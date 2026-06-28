@@ -48,6 +48,8 @@ export const ScheduleCalendarDayColumn = <
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
+    isEventEditable,
+    onEventDraftChange,
 }: ScheduleCalendarDayColumnProps<TEvent>) => {
     const dayParam = formatScheduleCalendarDateParam(day);
     const todayParam = formatScheduleCalendarDateParam(new Date());
@@ -154,6 +156,10 @@ export const ScheduleCalendarDayColumn = <
                             eventLayout.event,
                             'absolute',
                         )}
+                        isEditable={
+                            isEventEditable?.(eventLayout.event) ?? false
+                        }
+                        onDraftChange={onEventDraftChange}
                     />
                 ))}
             </div>
