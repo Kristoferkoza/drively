@@ -52,7 +52,8 @@ export const toGlobalScheduleCalendarEvents = (
 /** Types the legend marks as hidden until the user opts in. */
 export const getGlobalCalendarDefaultHiddenTypes = (
     legend: UserCalendarRange['legend'],
-): string[] => legend.filter((item) => item.defaultHidden).map((item) => item.type);
+): string[] =>
+    legend.filter((item) => item.defaultHidden).map((item) => item.type);
 
 /** Strips the backend-only `defaultHidden` flag for the shared legend contract. */
 export const getGlobalScheduleCalendarLegend = (

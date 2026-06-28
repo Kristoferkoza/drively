@@ -29,7 +29,10 @@ describe('resolveScheduleCalendarDefaultedHiddenTypes', () => {
 
     it('uses an explicit non-empty set verbatim', () => {
         assert.deepEqual(
-            resolveScheduleCalendarDefaultedHiddenTypes(['student_lesson'], DEFAULTS),
+            resolveScheduleCalendarDefaultedHiddenTypes(
+                ['student_lesson'],
+                DEFAULTS,
+            ),
             ['student_lesson'],
         );
     });

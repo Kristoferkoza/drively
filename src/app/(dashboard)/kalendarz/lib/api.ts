@@ -13,7 +13,10 @@ interface UserCalendarRangeParams {
     dateTo: string;
 }
 
-const buildParams = ({ dateFrom, dateTo }: UserCalendarRangeParams): QueryParams => ({
+const buildParams = ({
+    dateFrom,
+    dateTo,
+}: UserCalendarRangeParams): QueryParams => ({
     dateFrom,
     dateTo,
 });
