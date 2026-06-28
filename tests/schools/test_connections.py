@@ -66,6 +66,8 @@ def test_user_connections_include_courses_and_staff_affiliations():
     assert response.data["studentCourses"][0]["progress"]["practice"] == {
         "done": 5,
         "required": 30,
+        "used": 5,
+        "reserved": 0,
     }
     assert len(response.data["instructorAffiliations"]) == 1
     assert response.data["instructorAffiliations"][0]["name"] == "OSK AutoStart"

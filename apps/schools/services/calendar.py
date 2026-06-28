@@ -273,8 +273,29 @@ def get_calendar_teaching_instructors(school, instructor_uuid=None):
     return instructors
 
 
-def build_school_calendar_range(school, membership, date_from, date_to, instructors):
-    instructor_ids = _selected_instructor_ids(instructors)
+def resolve_default_calendar_instructor(membership, instructors):
+    """Pick the instructor whose events load when none is explicitly selected.
+
+    Mirrors the frontend default: the current user when they teach lessons,
+    otherwise the first teaching instructor in the school ordering. Returning a
+    single default keeps the first calendar load scoped to one instructor instead
+    of fetching every instructor's events for the week.
+    """
+    for instructor in instructors:
+        if instructor.id == membership.id:
+            return instructor
+    return instructors[0] if instructors else None
+
+
+def build_school_calendar_range(
+    school, membership, date_from, date_to, instructors, *, event_instructors=None
+):
+    # `instructors` populates the picker payload, while `event_instructors` scopes
+    # which instructors' events are loaded. Keeping them separate lets managers
+    # see the full roster without fetching the whole school's week of events.
+    if event_instructors is None:
+        event_instructors = instructors
+    instructor_ids = _selected_instructor_ids(event_instructors)
     start_bound = _local_datetime(date_from, datetime.min.time())
     end_bound = _local_datetime(date_to + timedelta(days=1), datetime.min.time())
 
