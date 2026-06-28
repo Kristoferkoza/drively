@@ -186,3 +186,15 @@ export interface ScheduleCalendarRenderOptions<
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
     getEventDetails?: (event: TEvent) => readonly ScheduleCalendarEventDetail[];
 }
+
+/**
+ * Neutral change emitted by the calendar when an editable event is dragged or
+ * resized. The shared component never persists; the wrapper owns commit + dialog.
+ * Times are `HH:mm` on the event's own date (`event.date`).
+ */
+export interface ScheduleCalendarEventDraft {
+    event: ScheduleCalendarEvent;
+    mode: 'move' | 'resize';
+    newStartTime: string;
+    newEndTime: string;
+}
