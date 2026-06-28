@@ -109,17 +109,124 @@ def test_reschedule_confirmed_within_24h_rejected(
     staff_membership, scheduled_lesson
 ):
     """requiresStudentConfirmation=True on a slot <24 h ahead must be rejected."""
-    # Use a slot that is in the future but within the 24-hour proposal window.
-    # The school/instructor have Mon-Fri 08:00-18:00 availability; pick a time
-    # ~2 hours from now — that will be within the next working day's window
-    # for availability but within 24 h for the proposal validation.
-    starts_at = timezone.now() + timedelta(hours=2)
-    ends_at = starts_at + timedelta(minutes=90)
+    from datetime import datetime, time as dtime
 
-    with pytest.raises(ValidationError):
+    # Use a time today at 14:00 (peak working hour, well within the 08:00-18:00
+    # availability window) but shifted to be within 24 h.  If 14:00 today is
+    # already past, add 1 day but still keep it on a weekday.
+    now = timezone.now()
+    local_now = timezone.localtime(now)
+    candidate = timezone.make_aware(
+        datetime.combine(local_now.date(), dtime(14, 0)),
+        timezone.get_current_timezone(),
+    )
+    # If 14:00 today is in the past, advance to tomorrow; keep it a weekday.
+    while candidate <= now:
+        candidate += timedelta(days=1)
+        while timezone.localtime(candidate).weekday() >= 5:
+            candidate += timedelta(days=1)
+
+    # candidate is now a weekday at 14:00, within 08:00-18:00, and in the
+    # future.  Ensure it is strictly within the 24-hour proposal window.
+    if candidate > now + timedelta(hours=24):
+        pytest.skip("Cannot construct a <24 h slot within availability — skipping")
+
+    near_starts_at = candidate
+    near_ends_at = near_starts_at + timedelta(minutes=90)
+
+    with pytest.raises(ValidationError) as exc:
         reschedule_school_driving_lesson(
             membership=staff_membership,
             lesson_uuid=scheduled_lesson.uuid,
-            data=_payload(starts_at, ends_at, requiresStudentConfirmation=True),
+            data=_payload(near_starts_at, near_ends_at, requiresStudentConfirmation=True),
             cancelled_by=staff_membership.user,
         )
+
+    # Confirm the rejection is due to the 24-hour window, not availability
+    assert "24 godzin" in str(exc.value.detail)
+
+
+def test_reschedule_proposed_lesson_with_consent_flag_stays_proposed(
+    staff_membership, proposed_lesson, future_available_range
+):
+    """Rescheduling a PROPOSED lesson with requiresStudentConfirmation=True
+    keeps the replacement PROPOSED (the flag only promotes SCHEDULED → PROPOSED).
+    """
+    starts_at, ends_at = future_available_range
+
+    new_lesson = reschedule_school_driving_lesson(
+        membership=staff_membership,
+        lesson_uuid=proposed_lesson.uuid,
+        data=_payload(starts_at, ends_at, requiresStudentConfirmation=True),
+        cancelled_by=staff_membership.user,
+    )
+
+    assert new_lesson.status == DrivingLessonStatus.PROPOSED
+
+
+# ---------------------------------------------------------------------------
+# extendAvailability remedy + detectable instructor-availability error (Task 2)
+# ---------------------------------------------------------------------------
+
+from rest_framework.exceptions import ValidationError as DRFValidationError  # noqa: E402
+
+from apps.schools.models import InstructorAvailabilitySlot  # noqa: E402
+
+
+def test_reschedule_outside_availability_raises_detectable_error(
+    staff_membership, scheduled_lesson, outside_availability_range
+):
+    starts_at, ends_at = outside_availability_range
+
+    with pytest.raises(DRFValidationError) as exc:
+        reschedule_school_driving_lesson(
+            membership=staff_membership,
+            lesson_uuid=scheduled_lesson.uuid,
+            data=_payload(starts_at, ends_at),
+            cancelled_by=staff_membership.user,
+        )
+
+    assert "availability" in exc.value.detail
+    assert exc.value.detail["availability"][0] == "outside_instructor_availability"
+
+
+def test_reschedule_outside_availability_with_extend_flag_creates_slot(
+    staff_membership, scheduled_lesson, outside_availability_range
+):
+    starts_at, ends_at = outside_availability_range
+    instructor = scheduled_lesson.instructor
+
+    new_lesson = reschedule_school_driving_lesson(
+        membership=staff_membership,
+        lesson_uuid=scheduled_lesson.uuid,
+        data=_payload(starts_at, ends_at, extendAvailability=True),
+        cancelled_by=staff_membership.user,
+    )
+
+    local_start = timezone.localtime(starts_at)
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=staff_membership.school,
+        instructor=instructor,
+        date=local_start.date(),
+        is_available=True,
+    ).exists()
+    assert new_lesson.starts_at == starts_at
+
+
+def test_reschedule_outside_availability_extend_and_confirm_combine(
+    staff_membership, scheduled_lesson, outside_availability_range
+):
+    starts_at, ends_at = outside_availability_range
+
+    new_lesson = reschedule_school_driving_lesson(
+        membership=staff_membership,
+        lesson_uuid=scheduled_lesson.uuid,
+        data=_payload(
+            starts_at, ends_at,
+            extendAvailability=True,
+            requiresStudentConfirmation=True,
+        ),
+        cancelled_by=staff_membership.user,
+    )
+
+    assert new_lesson.status == DrivingLessonStatus.PROPOSED

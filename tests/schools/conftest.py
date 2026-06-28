@@ -7,9 +7,10 @@ the imperative create_lesson_fixture() helper so that tests can declare only
 the pieces they actually need.
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -127,6 +128,24 @@ def future_available_range(school, staff_membership):
     # get_next_available_lesson_start(days_ahead=2) gives us a weekday 2+ days
     # out at 10:00 local time — well beyond the 24-hour window.
     starts_at = get_next_available_lesson_start(days_ahead=2)
+    ends_at = starts_at + timedelta(minutes=90)
+    return starts_at, ends_at
+
+
+@pytest.fixture()
+def outside_availability_range(school, staff_membership):
+    """A (starts_at, ends_at) tuple >25 h ahead, 90 min long, OUTSIDE
+    the instructor availability (Mon-Fri 08:00-18:00).
+
+    Uses 20:00-21:30 on a weekday ≥2 days ahead so:
+    - >25 h from now (no 24-hour proposal-window collision)
+    - The weekly availability ends at 18:00, so 20:00-21:30 is not covered
+    - No date exception covers this slot (none created in these fixtures)
+    """
+    target_date = timezone.localdate() + timedelta(days=2)
+    while target_date.weekday() >= 5:
+        target_date += timedelta(days=1)
+    starts_at = timezone.make_aware(datetime.combine(target_date, time(20, 0)))
     ends_at = starts_at + timedelta(minutes=90)
     return starts_at, ends_at
 
