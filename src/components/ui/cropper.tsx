@@ -520,71 +520,124 @@ function Cropper(props: CropperProps) {
             },
             getState: () => stateRef.current,
             setState: (key, value) => {
-                if (Object.is(stateRef.current[key], value)) return;
+                let shouldNotifyCropAreaChange = false;
 
-                stateRef.current[key] = value;
+                switch (key) {
+                    case 'crop': {
+                        const nextValue = value as Point;
+                        if (Object.is(stateRef.current.crop, nextValue)) return;
 
-                if (
-                    key === 'crop' &&
-                    typeof value === 'object' &&
-                    value &&
-                    'x' in value
-                ) {
-                    propsRef.current.onCropChange?.(value);
-                } else if (key === 'zoom' && typeof value === 'number') {
-                    propsRef.current.onZoomChange?.(value);
-                } else if (key === 'rotation' && typeof value === 'number') {
-                    propsRef.current.onRotationChange?.(value);
-                } else if (
-                    key === 'cropSize' &&
-                    typeof value === 'object' &&
-                    value &&
-                    'width' in value
-                ) {
-                    propsRef.current.onCropSizeChange?.(value);
-                } else if (
-                    key === 'mediaSize' &&
-                    typeof value === 'object' &&
-                    value &&
-                    'naturalWidth' in value
-                ) {
-                    propsRef.current.onMediaLoaded?.(value);
-                } else if (key === 'isDragging') {
-                    if (value) {
-                        propsRef.current.onInteractionStart?.();
-                    } else {
-                        propsRef.current.onInteractionEnd?.();
-                        const currentState = stateRef.current;
-                        if (
-                            currentState?.mediaSize &&
-                            currentState.cropSize &&
-                            propsRef.current.onCropComplete
-                        ) {
-                            const {
-                                croppedAreaPercentages,
-                                croppedAreaPixels,
-                            } = getCroppedArea(
-                                currentState.crop,
-                                currentState.mediaSize,
-                                currentState.cropSize,
-                                aspectRatio,
-                                currentState.zoom,
-                                currentState.rotation,
-                            );
-                            propsRef.current.onCropComplete(
-                                croppedAreaPercentages,
-                                croppedAreaPixels,
-                            );
+                        stateRef.current.crop = nextValue;
+                        propsRef.current.onCropChange?.(nextValue);
+                        shouldNotifyCropAreaChange = true;
+                        break;
+                    }
+
+                    case 'zoom': {
+                        const nextValue = value as number;
+                        if (Object.is(stateRef.current.zoom, nextValue)) return;
+
+                        stateRef.current.zoom = nextValue;
+                        propsRef.current.onZoomChange?.(nextValue);
+                        shouldNotifyCropAreaChange = true;
+                        break;
+                    }
+
+                    case 'rotation': {
+                        const nextValue = value as number;
+                        if (Object.is(stateRef.current.rotation, nextValue)) {
+                            return;
                         }
+
+                        stateRef.current.rotation = nextValue;
+                        propsRef.current.onRotationChange?.(nextValue);
+                        shouldNotifyCropAreaChange = true;
+                        break;
+                    }
+
+                    case 'cropSize': {
+                        const nextValue = value as Size | null;
+                        if (Object.is(stateRef.current.cropSize, nextValue)) {
+                            return;
+                        }
+
+                        stateRef.current.cropSize = nextValue;
+                        if (nextValue) {
+                            propsRef.current.onCropSizeChange?.(nextValue);
+                        }
+                        shouldNotifyCropAreaChange = true;
+                        break;
+                    }
+
+                    case 'mediaSize': {
+                        const nextValue = value as MediaSize | null;
+                        if (Object.is(stateRef.current.mediaSize, nextValue)) {
+                            return;
+                        }
+
+                        stateRef.current.mediaSize = nextValue;
+                        if (nextValue) {
+                            propsRef.current.onMediaLoaded?.(nextValue);
+                        }
+                        shouldNotifyCropAreaChange = true;
+                        break;
+                    }
+
+                    case 'isDragging': {
+                        const nextValue = value as boolean;
+                        if (Object.is(stateRef.current.isDragging, nextValue)) {
+                            return;
+                        }
+
+                        stateRef.current.isDragging = nextValue;
+                        if (nextValue) {
+                            propsRef.current.onInteractionStart?.();
+                        } else {
+                            propsRef.current.onInteractionEnd?.();
+                            const currentState = stateRef.current;
+                            if (
+                                currentState.mediaSize &&
+                                currentState.cropSize &&
+                                propsRef.current.onCropComplete
+                            ) {
+                                const {
+                                    croppedAreaPercentages,
+                                    croppedAreaPixels,
+                                } = getCroppedArea(
+                                    currentState.crop,
+                                    currentState.mediaSize,
+                                    currentState.cropSize,
+                                    aspectRatio,
+                                    currentState.zoom,
+                                    currentState.rotation,
+                                );
+                                propsRef.current.onCropComplete(
+                                    croppedAreaPercentages,
+                                    croppedAreaPixels,
+                                );
+                            }
+                        }
+                        break;
+                    }
+
+                    case 'isWheelZooming': {
+                        const nextValue = value as boolean;
+                        if (
+                            Object.is(
+                                stateRef.current.isWheelZooming,
+                                nextValue,
+                            )
+                        ) {
+                            return;
+                        }
+
+                        stateRef.current.isWheelZooming = nextValue;
+                        break;
                     }
                 }
 
                 if (
-                    (key === 'crop' ||
-                        key === 'zoom' ||
-                        key === 'rotation' ||
-                        key === 'mediaSize' ||
-                        key === 'cropSize') &&
+                    shouldNotifyCropAreaChange &&
                     propsRef.current.onCropAreaChange
                 ) {
                     notifyCropAreaChange();

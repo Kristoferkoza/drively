@@ -28,7 +28,7 @@ function composeRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
             if (!hasCleanup && typeof cleanup === 'function') {
                 hasCleanup = true;
             }
-            return cleanup;
+            return { cleanup, ref };
         });
 
         // React <19 will log an error to the console if a callback ref returns a
@@ -37,12 +37,11 @@ function composeRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
         // using the cleanup functionality added in React 19.
         if (hasCleanup) {
             return () => {
-                for (let i = 0; i < cleanups.length; i++) {
-                    const cleanup = cleanups[i];
+                for (const { cleanup, ref } of cleanups) {
                     if (typeof cleanup === 'function') {
                         cleanup();
                     } else {
-                        setRef(refs[i], null);
+                        setRef(ref, null);
                     }
                 }
             };
@@ -55,8 +54,15 @@ function composeRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
  * Accepts callback refs and RefObject(s)
  */
 function useComposedRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
-    // biome-ignore lint/correctness/useExhaustiveDependencies: we want to memoize by all values
-    return React.useCallback(composeRefs(...refs), refs);
+    const refsRef = React.useRef(refs);
+
+    React.useEffect(() => {
+        refsRef.current = refs;
+    });
+
+    return React.useCallback((node) => {
+        return composeRefs(...refsRef.current)(node);
+    }, []);
 }
 
 export { composeRefs, useComposedRefs };

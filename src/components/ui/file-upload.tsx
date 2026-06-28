@@ -31,11 +31,31 @@ const ITEM_PROGRESS_NAME = 'FileUploadItemProgress';
 const ITEM_DELETE_NAME = 'FileUploadItemDelete';
 const CLEAR_NAME = 'FileUploadClear';
 
+function getByteUnitLabel(index: number): string {
+    switch (index) {
+        case 0:
+            return 'B';
+        case 1:
+            return 'KB';
+        case 2:
+            return 'MB';
+        case 3:
+            return 'GB';
+        case 4:
+            return 'TB';
+        default:
+            return 'TB';
+    }
+}
+
 function formatBytes(bytes: number) {
     if (bytes === 0) return '0 B';
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(1024));
-    return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${sizes[i]}`;
+    const unitIndex = Math.min(
+        Math.floor(Math.log(bytes) / Math.log(1024)),
+        4,
+    );
+    const value = (bytes / 1024 ** unitIndex).toFixed(unitIndex ? 1 : 0);
+    return `${value} ${getByteUnitLabel(unitIndex)}`;
 }
 
 function getFileIcon(file: File) {
@@ -272,7 +292,7 @@ function FileUpload(props: FileUploadProps) {
         let state: StoreState = {
             files,
             dragOver: false,
-            invalid: invalid,
+            invalid,
         };
 
         function reducer(state: StoreState, action: StoreAction): StoreState {
@@ -617,7 +637,7 @@ function FileUpload(props: FileUploadProps) {
 
                 if (propsRef.current.onUpload) {
                     requestAnimationFrame(() => {
-                        onFilesUpload(acceptedFiles);
+                        void onFilesUpload(acceptedFiles);
                     });
                 }
             }
@@ -828,9 +848,8 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
             if (!items) return;
 
             const files: File[] = [];
-            for (let i = 0; i < items.length; i++) {
-                const item = items[i];
-                if (item?.kind === 'file') {
+            for (const item of Array.from(items)) {
+                if (item.kind === 'file') {
                     const file = item.getAsFile();
                     if (file) {
                         files.push(file);
@@ -876,8 +895,6 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
             role="region"
             id={context.dropzoneId}
             aria-controls={`${context.inputId} ${context.listId}`}
-            aria-disabled={context.disabled}
-            aria-invalid={invalid}
             data-disabled={context.disabled ? '' : undefined}
             data-dragging={dragOver ? '' : undefined}
             data-invalid={invalid ? '' : undefined}
@@ -966,7 +983,6 @@ function FileUploadList(props: FileUploadListProps) {
         <ListPrimitive
             role="list"
             id={context.listId}
-            aria-orientation={orientation}
             data-orientation={orientation}
             data-slot="file-upload-list"
             data-state={shouldRender ? 'active' : 'inactive'}
@@ -1099,7 +1115,7 @@ function FileUploadItemPreview(props: FileUploadItemPreviewProps) {
                 }
 
                 return (
-                    // biome-ignore lint/performance/noImgElement: dynamic file URLs from user uploads don't work well with Next.js Image optimization
+                    // eslint-disable-next-line @next/next/no-img-element -- Object URLs from local file previews cannot be optimized by next/image.
                     <img
                         src={url}
                         alt={file.name}
@@ -1177,7 +1193,7 @@ function FileUploadItemMetadata(props: FileUploadItemMetadataProps) {
                     <span
                         id={itemContext.nameId}
                         className={cn(
-                            'truncate text-sm font-medium',
+                            'truncate text-sm font-normal',
                             size === 'sm' &&
                                 'text-[13px] leading-snug font-normal',
                         )}
@@ -1310,7 +1326,7 @@ function FileUploadItemProgress(props: FileUploadItemProgressProps) {
             );
         }
 
-        default:
+        case 'linear':
             return (
                 <ItemProgressPrimitive
                     role="progressbar"

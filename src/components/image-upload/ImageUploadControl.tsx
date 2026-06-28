@@ -186,8 +186,8 @@ export const ImageUploadControl = ({
                         <FileUploadList>
                             {files.map((file) => (
                                 <FileUploadItem key={file.name} value={file}>
-                                    <FileUploadItemPreview file={file} />
-                                    <FileUploadItemMetadata file={file} />
+                                    <FileUploadItemPreview />
+                                    <FileUploadItemMetadata />
                                     <FileUploadItemDelete
                                         aria-label="Usuń wybrany plik"
                                         onClick={() => setFiles([])}
