@@ -12,6 +12,7 @@ from apps.common.image_uploads import (
     save_normalized_image,
     validate_content_length,
 )
+from apps.common.throttling import MediaUploadThrottled
 
 from ..models import DrivingSchool
 from ..permissions import SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS
@@ -45,7 +46,12 @@ class SchoolSettingsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_settings_membership(request.user, school_uuid)
-        return Response(SchoolSettingsSerializer(membership.school).data)
+        return Response(
+            SchoolSettingsSerializer(
+                membership.school,
+                context={"request": request},
+            ).data,
+        )
 
     @transaction.atomic
     def patch(self, request, school_uuid):
@@ -61,7 +67,12 @@ class SchoolSettingsView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         school = serializer.save()
-        return Response(SchoolSettingsSerializer(school).data)
+        return Response(
+            SchoolSettingsSerializer(
+                school,
+                context={"request": request},
+            ).data,
+        )
 
 
 class SchoolMediaUploadView(APIView):
@@ -72,6 +83,10 @@ class SchoolMediaUploadView(APIView):
     model_field = ""
     upload_throttle_scope = ""
     delete_throttle_scope = ""
+    throttle_message = (
+        "Ten obraz szkoły był niedawno zmieniany. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )
 
     def get_throttles(self):
         self.throttle_scope = (
@@ -80,6 +95,9 @@ class SchoolMediaUploadView(APIView):
             else self.upload_throttle_scope
         )
         return super().get_throttles()
+
+    def throttled(self, request, wait):
+        raise MediaUploadThrottled(self.throttle_message, wait)
 
     @transaction.atomic
     def post(self, request, school_uuid):
@@ -99,7 +117,12 @@ class SchoolMediaUploadView(APIView):
         setattr(school, self.model_field, media_url)
         school.save(update_fields=[self.model_field, "updated_at"])
         delete_owned_media_url(previous_url, allowed_folder=self.media_spec.folder)
-        return Response(SchoolSettingsSerializer(school).data)
+        return Response(
+            SchoolSettingsSerializer(
+                school,
+                context={"request": request},
+            ).data,
+        )
 
     @transaction.atomic
     def delete(self, request, school_uuid):
@@ -112,7 +135,12 @@ class SchoolMediaUploadView(APIView):
         setattr(school, self.model_field, "")
         school.save(update_fields=[self.model_field, "updated_at"])
         delete_owned_media_url(previous_url, allowed_folder=self.media_spec.folder)
-        return Response(SchoolSettingsSerializer(school).data)
+        return Response(
+            SchoolSettingsSerializer(
+                school,
+                context={"request": request},
+            ).data,
+        )
 
 
 class SchoolCoverImageView(SchoolMediaUploadView):
@@ -120,6 +148,10 @@ class SchoolCoverImageView(SchoolMediaUploadView):
     model_field = "image_url"
     upload_throttle_scope = "school_cover_upload"
     delete_throttle_scope = "school_cover_delete"
+    throttle_message = (
+        "Zdjęcie w tle szkoły było niedawno zmieniane. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )
 
 
 class SchoolLogoView(SchoolMediaUploadView):
@@ -127,3 +159,7 @@ class SchoolLogoView(SchoolMediaUploadView):
     model_field = "logo_url"
     upload_throttle_scope = "school_logo_upload"
     delete_throttle_scope = "school_logo_delete"
+    throttle_message = (
+        "Logo szkoły było niedawno zmieniane. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )

@@ -183,6 +183,8 @@ def test_authenticated_user_can_upload_profile_avatar():
 
     assert response.status_code == 200
     assert response.data["avatarUrl"].endswith(".webp")
+    assert response.data["mediaLimits"]["avatar"]["available"] is False
+    assert response.data["mediaLimits"]["avatar"]["retryAfterSeconds"] > 0
     assert "profile-avatars" in response.data["avatarUrl"]
 
     user.refresh_from_db()
@@ -218,6 +220,7 @@ def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
         {"image": create_uploaded_image("first.png")},
         format="multipart",
     )
+    status_response = client.get("/api/v1/auth/me/")
     second_response = client.post(
         "/api/v1/auth/me/avatar/",
         {"image": create_uploaded_image("second.png")},
@@ -225,7 +228,13 @@ def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
     )
 
     assert first_response.status_code == 200
+    assert status_response.data["mediaLimits"]["avatar"]["available"] is False
     assert second_response.status_code == 429
+    assert second_response.data["detail"] == (
+        "Zdjęcie profilowe było niedawno zmieniane. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )
+    assert second_response.data["retryAfterSeconds"] > 0
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
@@ -243,6 +252,7 @@ def test_authenticated_user_can_delete_profile_avatar():
 
     assert response.status_code == 200
     assert response.data["avatarUrl"] == ""
+    assert response.data["mediaLimits"]["avatar"]["available"] is True
 
     user.refresh_from_db()
     assert user.avatar_url == ""

@@ -1,3 +1,5 @@
+from apps.common.throttling import get_throttle_status
+
 from .common import DrivingSchool, serializers
 
 
@@ -6,6 +8,7 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
     logoUrl = serializers.URLField(source="logo_url", allow_blank=True)
     openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
+    mediaLimits = serializers.SerializerMethodField()
     latitude = serializers.FloatField(allow_null=True)
     longitude = serializers.FloatField(allow_null=True)
 
@@ -26,7 +29,30 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
             "imageUrl",
             "logoUrl",
             "openingHours",
+            "mediaLimits",
         )
+
+    def get_mediaLimits(self, school):
+        request = self.context.get("request")
+        if not request or not request.user or not request.user.is_authenticated:
+            return {
+                "coverImage": {
+                    "available": True,
+                    "retryAfterSeconds": None,
+                    "availableAt": None,
+                },
+                "logo": {
+                    "available": True,
+                    "retryAfterSeconds": None,
+                    "availableAt": None,
+                },
+            }
+
+        ident = f"{request.user.pk}:{school.uuid}"
+        return {
+            "coverImage": get_throttle_status("school_cover_upload", ident),
+            "logo": get_throttle_status("school_logo_upload", ident),
+        }
 
 
 class SchoolSettingsOrganizationSerializer(serializers.ModelSerializer):
@@ -81,7 +107,10 @@ class SchoolSettingsSerializer(serializers.Serializer):
     preferences = serializers.SerializerMethodField()
 
     def get_data(self, school):
-        return SchoolSettingsDataSerializer(school).data
+        return SchoolSettingsDataSerializer(
+            school,
+            context=self.context,
+        ).data
 
     def get_organization(self, school):
         return SchoolSettingsOrganizationSerializer(school).data

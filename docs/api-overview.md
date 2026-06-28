@@ -21,8 +21,8 @@ Important endpoints:
 - `POST oauth/session/` - exchanges a one-time social login token for Drively JWT tokens.
 - `POST oauth/onboarding/preview/` - returns provider-supplied locked fields for the extra registration form.
 - `POST oauth/onboarding/complete/` - completes social registration, creates the verified user and linked social account, and returns JWT tokens.
-- `GET/PATCH me/` - reads or updates current user profile fields.
-- `POST/DELETE me/avatar/` - uploads or removes the current user avatar. Upload accepts multipart `image`, normalizes it to a 512x512 WebP and is limited to one change per 12 hours.
+- `GET/PATCH me/` - reads or updates current user profile fields. The response includes `mediaLimits.avatar`, so the frontend can show whether another profile-photo upload is currently available.
+- `POST/DELETE me/avatar/` - uploads or removes the current user avatar. Upload accepts multipart `image`, normalizes it to a 512x512 WebP and is limited to one change per 12 hours. Throttled responses use a user-facing `detail` plus `retryAfterSeconds`.
 - `GET account/` and `DELETE account/` - account overview and account deactivation.
 - `GET profile/security/` - recent login history.
 - `GET/PATCH preferences/` - notification and UI preferences.
@@ -72,7 +72,7 @@ School URL declarations are split by entry point under `apps/schools/urls/`: `pu
 
 Public endpoints:
 
-- School settings media endpoints under `memberships/{school_uuid}/settings/cover-image/` and `memberships/{school_uuid}/settings/logo/` manage cropped school cover images and logos for staff with `canEditSchoolSettings`.
+- School settings media endpoints under `memberships/{school_uuid}/settings/cover-image/` and `memberships/{school_uuid}/settings/logo/` manage cropped school cover images and logos for staff with `canEditSchoolSettings`; settings responses include per-user `mediaLimits` for those controls.
 - `GET search/` - paginated public school search.
 - `GET public/{school_uuid}/` - public school details.
 - `GET course-offers/{course_uuid}/` - public course offer details.

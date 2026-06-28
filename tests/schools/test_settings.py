@@ -162,6 +162,7 @@ def test_school_logo_can_be_uploaded_by_settings_manager():
 
     assert response.status_code == 200
     assert response.data["data"]["logoUrl"].endswith(".webp")
+    assert response.data["data"]["mediaLimits"]["logo"]["available"] is False
     assert "school-logos" in response.data["data"]["logoUrl"]
 
     school.refresh_from_db()
@@ -210,6 +211,9 @@ def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
         {"image": create_uploaded_school_image("first.png")},
         format="multipart",
     )
+    settings_response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/",
+    )
     second_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
         {"image": create_uploaded_school_image("second.png")},
@@ -217,7 +221,13 @@ def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
     )
 
     assert first_response.status_code == 200
+    assert settings_response.data["data"]["mediaLimits"]["coverImage"]["available"] is False
     assert second_response.status_code == 429
+    assert second_response.data["detail"] == (
+        "Zdjęcie w tle szkoły było niedawno zmieniane. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )
+    assert second_response.data["retryAfterSeconds"] > 0
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")

@@ -11,7 +11,7 @@ from apps.common.image_uploads import (
     save_normalized_image,
     validate_content_length,
 )
-from apps.common.throttling import UserScopedRateThrottle
+from apps.common.throttling import MediaUploadThrottled, UserScopedRateThrottle
 from apps.users.models import UserLoginEvent
 from apps.users.serializers.profile import (
     AccountDeactivationSerializer,
@@ -35,6 +35,10 @@ class ProfileAvatarView(APIView):
     throttle_classes = (UserScopedRateThrottle,)
     upload_throttle_scope = "profile_avatar_upload"
     delete_throttle_scope = "profile_avatar_delete"
+    throttle_message = (
+        "Zdjęcie profilowe było niedawno zmieniane. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )
 
     def get_throttles(self):
         self.throttle_scope = (
@@ -43,6 +47,9 @@ class ProfileAvatarView(APIView):
             else self.upload_throttle_scope
         )
         return super().get_throttles()
+
+    def throttled(self, request, wait):
+        raise MediaUploadThrottled(self.throttle_message, wait)
 
     def post(self, request):
         validate_content_length(request, PROFILE_AVATAR_UPLOAD.max_file_size + 64 * 1024)

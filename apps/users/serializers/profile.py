@@ -1,6 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.common.throttling import get_throttle_status
 from apps.users.models import UserLoginEvent
 
 from .common import User
@@ -16,6 +17,7 @@ class UserSerializer(serializers.ModelSerializer):
     termsAcceptedAt = serializers.DateTimeField(source="terms_accepted_at", read_only=True)
     privacyAcceptedAt = serializers.DateTimeField(source="privacy_accepted_at", read_only=True)
     emailVerifiedAt = serializers.DateTimeField(source="email_verified_at", read_only=True)
+    mediaLimits = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -32,6 +34,7 @@ class UserSerializer(serializers.ModelSerializer):
             "termsAcceptedAt",
             "privacyAcceptedAt",
             "emailVerifiedAt",
+            "mediaLimits",
             "date_joined",
         )
         read_only_fields = (
@@ -42,8 +45,14 @@ class UserSerializer(serializers.ModelSerializer):
             "termsAcceptedAt",
             "privacyAcceptedAt",
             "emailVerifiedAt",
+            "mediaLimits",
             "date_joined",
         )
+
+    def get_mediaLimits(self, user):
+        return {
+            "avatar": get_throttle_status("profile_avatar_upload", user.pk),
+        }
 
     def validate_birthDate(self, value):
         if value and value > timezone.localdate():
