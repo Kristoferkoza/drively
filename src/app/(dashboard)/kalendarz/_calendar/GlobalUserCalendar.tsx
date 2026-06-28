@@ -1,0 +1,69 @@
+'use client';
+
+import { useMemo } from 'react';
+
+import { ScheduleCalendar } from '@/components/schedule-calendar';
+
+import { GlobalCalendarEventLink } from './GlobalCalendarEventLink';
+import {
+    getGlobalCalendarDefaultHiddenTypes,
+    getGlobalCalendarEventHref,
+    getGlobalScheduleCalendarEventDetails,
+    getGlobalScheduleCalendarLegend,
+    toGlobalScheduleCalendarEvents,
+    type GlobalScheduleCalendarEvent,
+} from './global-calendar-adapter';
+import type { UserCalendarRange } from './global-calendar-schemas';
+
+interface GlobalUserCalendarProps {
+    calendar: UserCalendarRange;
+    selectedDay: Date;
+    weekDays: readonly Date[];
+    selectedDate: string;
+}
+
+export const GlobalUserCalendar = ({
+    calendar,
+    selectedDay,
+    weekDays,
+    selectedDate,
+}: GlobalUserCalendarProps) => {
+    const events = useMemo(
+        () => toGlobalScheduleCalendarEvents(calendar.events),
+        [calendar],
+    );
+    const legend = useMemo(
+        () => getGlobalScheduleCalendarLegend(calendar.legend),
+        [calendar],
+    );
+    const defaultHiddenTypes = useMemo(
+        () => getGlobalCalendarDefaultHiddenTypes(calendar.legend),
+        [calendar],
+    );
+
+    const renderEventActions = (event: GlobalScheduleCalendarEvent) => (
+        <GlobalCalendarEventLink
+            href={getGlobalCalendarEventHref(event)}
+            label={
+                event.sourceContextKind === 'course'
+                    ? 'Otwórz w kursie'
+                    : 'Otwórz w grafiku szkoły'
+            }
+        />
+    );
+
+    return (
+        <ScheduleCalendar<GlobalScheduleCalendarEvent>
+            selectedDay={selectedDay}
+            weekDays={weekDays}
+            selectedDate={selectedDate}
+            events={events}
+            legend={legend}
+            defaultHiddenTypes={defaultHiddenTypes}
+            emptyTitle="Brak zaplanowanych jazd tego dnia"
+            emptyDescription="Wybierz inny dzień albo umów jazdę w kursie."
+            renderEventActions={renderEventActions}
+            getEventDetails={getGlobalScheduleCalendarEventDetails}
+        />
+    );
+};
