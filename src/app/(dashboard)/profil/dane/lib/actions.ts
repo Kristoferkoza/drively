@@ -6,7 +6,7 @@ import { throwApiErrorResponse } from '@/lib/api-errors';
 import { api, currentUserSchema, getCurrentUser } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
-import { userProfileSchema } from './schemas';
+import { userProfileSaveSchema, userProfileSchema } from './schemas';
 import type { UserProfile, UserProfileInput } from './schemas';
 
 type CurrentUser = z.infer<typeof currentUserSchema>;
@@ -37,7 +37,7 @@ export async function getUserProfileAction(): Promise<UserProfile | null> {
 export async function saveUserProfileAction(
     next: UserProfileInput,
 ): Promise<UserProfile> {
-    const parsed = userProfileSchema.parse(next);
+    const parsed = userProfileSaveSchema.parse(next);
 
     const response = await api.patch(authApiPaths.me.format(), {
         firstName: parsed.firstName,

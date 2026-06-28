@@ -4,12 +4,12 @@ import type { Control } from 'react-hook-form';
 
 import { DatePickerFormField, InputFormField } from '@/components/form-fields';
 
-import type { UserProfile, UserProfileFormInput } from '../lib/schemas';
+import type { UserProfileFormInput, UserProfileInput } from '../lib/schemas';
 import { ReadOnlyProfileField } from './ReadOnlyProfileField';
 
 interface ProfileEditableFieldsProps {
-    control: Control<UserProfileFormInput, unknown, UserProfile>;
-    email: UserProfile['email'];
+    control: Control<UserProfileFormInput, unknown, UserProfileInput>;
+    email: UserProfileInput['email'];
     idPrefix: string;
 }
 

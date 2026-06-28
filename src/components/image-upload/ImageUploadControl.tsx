@@ -39,6 +39,7 @@ type ImageUploadControlProps = {
     currentUrl?: string;
     previewAlt: string;
     shape?: 'circle' | 'square' | 'wide';
+    showPreview?: boolean;
     disabled?: boolean;
     labels: {
         selectButton: string;
@@ -58,6 +59,7 @@ export const ImageUploadControl = ({
     currentUrl,
     previewAlt,
     shape = 'square',
+    showPreview = true,
     disabled = false,
     labels,
     onUploaded,
@@ -130,35 +132,40 @@ export const ImageUploadControl = ({
     return (
         <div className="space-y-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div
-                    className={cn(
-                        'border-border bg-muted relative flex shrink-0',
-                        'items-center justify-center overflow-hidden border text-center',
-                        shape === 'circle' && 'size-24 rounded-full',
-                        shape === 'square' && 'size-24 rounded-2xl',
-                        shape === 'wide' &&
-                            'aspect-video w-full rounded-2xl sm:w-64',
-                    )}
-                >
-                    {resolvedCurrentUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                            src={resolvedCurrentUrl}
-                            alt={previewAlt}
-                            className="size-full object-cover"
-                        />
-                    ) : (
-                        <div
-                            className={cn(
-                                'text-muted-foreground flex flex-col',
-                                'items-center gap-2 px-3 text-xs',
-                            )}
-                        >
-                            <ImageIcon className="size-6" aria-hidden="true" />
-                            <span>{labels.emptyPreview}</span>
-                        </div>
-                    )}
-                </div>
+                {showPreview && (
+                    <div
+                        className={cn(
+                            'border-border bg-muted relative flex shrink-0',
+                            'items-center justify-center overflow-hidden border text-center',
+                            shape === 'circle' && 'size-24 rounded-full',
+                            shape === 'square' && 'size-24 rounded-2xl',
+                            shape === 'wide' &&
+                                'aspect-video w-full rounded-2xl sm:w-64',
+                        )}
+                    >
+                        {resolvedCurrentUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src={resolvedCurrentUrl}
+                                alt={previewAlt}
+                                className="size-full object-cover"
+                            />
+                        ) : (
+                            <div
+                                className={cn(
+                                    'text-muted-foreground flex flex-col',
+                                    'items-center gap-2 px-3 text-xs',
+                                )}
+                            >
+                                <ImageIcon
+                                    className="size-6"
+                                    aria-hidden="true"
+                                />
+                                <span>{labels.emptyPreview}</span>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 <div className="min-w-0 flex-1 space-y-3">
                     <FileUpload

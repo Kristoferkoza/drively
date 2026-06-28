@@ -41,7 +41,13 @@ const userProfileFieldsSchema = z.object({
     avatarUrl: z.string().trim(),
 });
 
-const appendFullName = (profile: z.output<typeof userProfileFieldsSchema>) => ({
+const userProfileInputSchema = userProfileFieldsSchema.omit({
+    avatarUrl: true,
+});
+
+const appendFullName = <T extends { firstName: string; lastName: string }>(
+    profile: T,
+) => ({
     ...profile,
     fullName: `${profile.firstName} ${profile.lastName}`.trim(),
 });
@@ -49,16 +55,16 @@ const appendFullName = (profile: z.output<typeof userProfileFieldsSchema>) => ({
 export const userProfileSchema =
     userProfileFieldsSchema.transform(appendFullName);
 
-export const userProfileFormSchema = userProfileFieldsSchema
+export const userProfileSaveSchema = userProfileInputSchema;
+
+export const userProfileFormSchema = userProfileInputSchema
     .extend({
         confirmAccuracy: z.boolean().refine((value) => value, {
             error: 'Musisz potwierdzić prawdziwość danych',
         }),
     })
-    .transform(({ confirmAccuracy: _confirmAccuracy, ...profile }) =>
-        appendFullName(profile),
-    );
+    .transform(({ confirmAccuracy: _confirmAccuracy, ...profile }) => profile);
 
-export type UserProfileInput = z.input<typeof userProfileSchema>;
+export type UserProfileInput = z.output<typeof userProfileSaveSchema>;
 export type UserProfileFormInput = z.input<typeof userProfileFormSchema>;
 export type UserProfile = z.output<typeof userProfileSchema>;

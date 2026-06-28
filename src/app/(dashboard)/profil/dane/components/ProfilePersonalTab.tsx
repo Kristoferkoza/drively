@@ -15,7 +15,6 @@ import {
     type UserProfileFormInput,
     type UserProfileInput,
 } from '../lib/schemas';
-import { ProfileAvatarSection } from './ProfileAvatarSection';
 import { ProfileEditableFields } from './ProfileEditableFields';
 import { ProfilePersonalHeader } from './ProfilePersonalHeader';
 import { ProfileReadOnlyFields } from './ProfileReadOnlyFields';
@@ -23,8 +22,6 @@ import { ProfileReadOnlyFields } from './ProfileReadOnlyFields';
 interface ProfilePersonalTabProps {
     initialProfile: UserProfile;
     onSave: (next: UserProfileInput) => Promise<UserProfile>;
-    onAvatarUpload: (formData: FormData) => Promise<string>;
-    onAvatarDelete: () => Promise<void>;
 }
 
 const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
@@ -34,25 +31,21 @@ const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
     email: profile.email,
     birthDate: profile.birthDate,
     phone: profile.phone,
-    avatarUrl: profile.avatarUrl,
     confirmAccuracy: false,
 });
 
-const toProfileInput = (profile: UserProfile): UserProfileInput => ({
+const toProfileInput = (profile: UserProfileInput): UserProfileInput => ({
     uuid: profile.uuid,
     firstName: profile.firstName,
     lastName: profile.lastName,
     email: profile.email,
     birthDate: profile.birthDate,
     phone: profile.phone,
-    avatarUrl: profile.avatarUrl,
 });
 
 export const ProfilePersonalTab = ({
     initialProfile,
     onSave,
-    onAvatarUpload,
-    onAvatarDelete,
 }: ProfilePersonalTabProps) => {
     const id = useId();
 
@@ -60,7 +53,7 @@ export const ProfilePersonalTab = ({
     const [isPending, startTransition] = useTransition();
     const [profile, setProfile] = useState<UserProfile>(initialProfile);
 
-    const form = useForm<UserProfileFormInput, unknown, UserProfile>({
+    const form = useForm<UserProfileFormInput, unknown, UserProfileInput>({
         resolver: zodResolver(userProfileFormSchema),
         defaultValues: toFormValues(initialProfile),
     });
@@ -94,14 +87,6 @@ export const ProfilePersonalTab = ({
         });
     });
 
-    const handleAvatarUpdated = (avatarUrl: string) => {
-        form.setValue('avatarUrl', avatarUrl, {
-            shouldDirty: false,
-            shouldValidate: isEditing,
-        });
-        setProfile((p) => ({ ...p, avatarUrl }));
-    };
-
     return (
         <section aria-labelledby={titleId} className="space-y-6">
             <ProfilePersonalHeader
@@ -111,16 +96,6 @@ export const ProfilePersonalTab = ({
                 disabled={disabled}
                 onBeginEdit={beginEdit}
                 onCancelEdit={cancelEdit}
-            />
-
-            <ProfileAvatarSection
-                fullName={profile.fullName}
-                email={profile.email}
-                avatarUrl={profile.avatarUrl}
-                disabled={disabled}
-                onAvatarUpload={onAvatarUpload}
-                onAvatarDelete={onAvatarDelete}
-                onAvatarUpdated={handleAvatarUpdated}
             />
 
             <Form {...form}>

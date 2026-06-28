@@ -1,4 +1,5 @@
 import {
+    Camera,
     CreditCard,
     Link2,
     LogOut,
@@ -12,6 +13,7 @@ import type { TabOption } from '@/components/tab-nav';
 
 export const tabOptions: TabOption[] = [
     { value: 'dane', label: 'Dane osobowe', icon: User },
+    { value: 'zdjecie', label: 'Zdjęcie profilowe', icon: Camera },
     { value: 'konto', label: 'Konto', icon: UserCircle },
     { value: 'powiazania', label: 'Powiązania', icon: Link2 },
     { value: 'platnosci', label: 'Płatności', icon: CreditCard },

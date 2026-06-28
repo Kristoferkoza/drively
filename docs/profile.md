@@ -22,6 +22,7 @@ Current tabs:
 
 ```text
 /profil/dane              Personal data
+/profil/zdjecie           Profile photo upload and cropping
 /profil/konto             Account metadata and email verification
 /profil/powiazania        Student and instructor connections
 /profil/bezpieczenstwo    Password and login history
@@ -73,9 +74,18 @@ Saving personal data calls:
 PATCH /api/v1/auth/me/
 ```
 
-The form requires `confirmAccuracy` before saving. `email` remains hidden because it is read-only in this flow, and the save action sends only editable personal-data fields to the backend. Avatar updates are handled by dedicated multipart actions rather than by the profile form.
+The form requires `confirmAccuracy` before saving. `email` remains hidden because it is read-only in this flow, and the save action sends only editable personal-data fields to the backend. Avatar updates are handled by a dedicated profile-photo tab rather than by the personal-data form.
 
-`ProfileAvatarSection` renders the current avatar plus the cropped upload flow. It uses the shared image upload control with drag-and-drop, a crop dialog and a 1:1 `512x512` WebP output. Upload and delete calls use `POST/DELETE /api/v1/auth/me/avatar/`; the UI informs the user that another avatar upload is available after 12 hours.
+## Profile photo
+
+Implementation files:
+
+```text
+src/app/(dashboard)/profil/zdjecie/page.tsx
+src/app/(dashboard)/profil/zdjecie/components/ProfileAvatarTab.tsx
+```
+
+The profile-photo tab renders a larger current-avatar preview next to the cropped upload flow. It uses the shared image upload control with drag-and-drop, a crop dialog and a 1:1 `512x512` WebP output. Upload and delete calls use `POST/DELETE /api/v1/auth/me/avatar/`; the UI informs the user that another avatar upload is available after 12 hours.
 
 ## Account tab
 
