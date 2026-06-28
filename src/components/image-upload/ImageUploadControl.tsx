@@ -6,7 +6,12 @@ import { ImageIcon, RotateCcw, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Cropper, CropperArea, CropperImage } from '@/components/ui/cropper';
+import {
+    Cropper,
+    type CropperAreaData,
+    CropperArea,
+    CropperImage,
+} from '@/components/ui/cropper';
 import {
     Dialog,
     DialogContent,
@@ -71,6 +76,9 @@ export const ImageUploadControl = ({
     const [imageUrl, setImageUrl] = React.useState<string | null>(null);
     const [dialogOpen, setDialogOpen] = React.useState(false);
     const [zoom, setZoom] = React.useState(1);
+    const [cropArea, setCropArea] = React.useState<CropperAreaData | null>(
+        null,
+    );
     const [pending, startTransition] = React.useTransition();
 
     React.useEffect(() => {
@@ -78,10 +86,12 @@ export const ImageUploadControl = ({
             const nextUrl = URL.createObjectURL(files[0]);
             setImageUrl(nextUrl);
             setZoom(1);
+            setCropArea(null);
             setDialogOpen(true);
             return () => URL.revokeObjectURL(nextUrl);
         }
         setImageUrl(null);
+        setCropArea(null);
         return undefined;
     }, [files]);
 
@@ -90,6 +100,7 @@ export const ImageUploadControl = ({
         setFiles([]);
         setImageUrl(null);
         setZoom(1);
+        setCropArea(null);
     };
 
     const handleSave = () => {
@@ -97,7 +108,7 @@ export const ImageUploadControl = ({
         if (!file) return;
 
         startTransition(() => {
-            cropImageFile(file, config, zoom)
+            cropImageFile(file, config, cropArea)
                 .then((croppedFile) => {
                     const formData = new FormData();
                     formData.set('image', croppedFile);
@@ -234,7 +245,7 @@ export const ImageUploadControl = ({
                     open ? setDialogOpen(true) : closeDialog()
                 }
             >
-                <DialogContent className="sm:max-w-2xl">
+                <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>{labels.dialogTitle}</DialogTitle>
                         <DialogDescription>
@@ -244,16 +255,56 @@ export const ImageUploadControl = ({
                     </DialogHeader>
 
                     {imageUrl && (
-                        <div className="space-y-4">
-                            <Cropper
-                                zoom={zoom}
-                                aspectRatio={config.aspectRatio}
-                                aria-label="Podgląd kadrowania zdjęcia"
-                                className="max-h-[60vh]"
+                        <div className="space-y-5">
+                            <div
+                                className={cn(
+                                    'bg-muted/40 border-border overflow-hidden',
+                                    'rounded-2xl border p-2 shadow-inner',
+                                )}
                             >
-                                <CropperImage src={imageUrl} alt={previewAlt} />
-                                <CropperArea />
-                            </Cropper>
+                                <div
+                                    className={cn(
+                                        'bg-background relative overflow-hidden',
+                                        'rounded-xl',
+                                        config.aspectRatio === 1
+                                            ? 'mx-auto aspect-square w-full max-w-[min(26rem,78vw)]'
+                                            : 'aspect-video w-full',
+                                    )}
+                                >
+                                    <Cropper
+                                        zoom={zoom}
+                                        aspectRatio={config.aspectRatio}
+                                        shape={
+                                            shape === 'circle'
+                                                ? 'circle'
+                                                : 'rectangle'
+                                        }
+                                        objectFit="cover"
+                                        withGrid
+                                        preventScrollZoom
+                                        aria-label="Podgląd kadrowania zdjęcia"
+                                        className="size-full"
+                                        onZoomChange={setZoom}
+                                        onCropAreaChange={(_area, pixels) =>
+                                            setCropArea(pixels)
+                                        }
+                                        onCropComplete={(_area, pixels) =>
+                                            setCropArea(pixels)
+                                        }
+                                    >
+                                        <CropperImage
+                                            src={imageUrl}
+                                            alt={previewAlt}
+                                        />
+                                        <CropperArea />
+                                    </Cropper>
+                                </div>
+                            </div>
+
+                            <p className="text-muted-foreground text-sm">
+                                Przeciągnij zdjęcie w ramce, żeby dopasować
+                                kadr. Suwak zmienia przybliżenie podglądu.
+                            </p>
 
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between gap-3">
@@ -268,7 +319,10 @@ export const ImageUploadControl = ({
                                         variant="ghost"
                                         size="sm"
                                         disabled={pending}
-                                        onClick={() => setZoom(1)}
+                                        onClick={() => {
+                                            setZoom(1);
+                                            setCropArea(null);
+                                        }}
                                     >
                                         <RotateCcw
                                             className="size-4"

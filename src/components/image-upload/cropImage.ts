@@ -1,3 +1,5 @@
+import type { CropperAreaData } from '@/components/ui/cropper';
+
 import type { ImageUploadConfig } from './imageUploadConfig';
 
 const loadImage = (file: File): Promise<HTMLImageElement> => {
@@ -29,25 +31,52 @@ const canvasToBlob = (canvas: HTMLCanvasElement): Promise<Blob> => {
     });
 };
 
-export const cropImageFile = async (
-    file: File,
+const getCenteredCropArea = (
+    image: HTMLImageElement,
     config: ImageUploadConfig,
-    zoom: number,
-): Promise<File> => {
-    const image = await loadImage(file);
+): CropperAreaData => {
     const targetRatio = config.targetWidth / config.targetHeight;
     const sourceRatio = image.naturalWidth / image.naturalHeight;
 
-    const baseCropHeight =
+    const height =
         sourceRatio > targetRatio
             ? image.naturalHeight
             : image.naturalWidth / targetRatio;
-    const baseCropWidth = baseCropHeight * targetRatio;
-    const safeZoom = Math.min(Math.max(zoom, 1), 3);
-    const cropWidth = baseCropWidth / safeZoom;
-    const cropHeight = baseCropHeight / safeZoom;
-    const cropX = (image.naturalWidth - cropWidth) / 2;
-    const cropY = (image.naturalHeight - cropHeight) / 2;
+    const width = height * targetRatio;
+
+    return {
+        width,
+        height,
+        x: (image.naturalWidth - width) / 2,
+        y: (image.naturalHeight - height) / 2,
+    };
+};
+
+const clampCropArea = (
+    image: HTMLImageElement,
+    config: ImageUploadConfig,
+    cropArea?: CropperAreaData | null,
+): CropperAreaData => {
+    const area = cropArea ?? getCenteredCropArea(image, config);
+
+    const width = Math.min(Math.max(area.width, 1), image.naturalWidth);
+    const height = Math.min(Math.max(area.height, 1), image.naturalHeight);
+
+    return {
+        width,
+        height,
+        x: Math.min(Math.max(area.x, 0), image.naturalWidth - width),
+        y: Math.min(Math.max(area.y, 0), image.naturalHeight - height),
+    };
+};
+
+export const cropImageFile = async (
+    file: File,
+    config: ImageUploadConfig,
+    cropArea?: CropperAreaData | null,
+): Promise<File> => {
+    const image = await loadImage(file);
+    const { x, y, width, height } = clampCropArea(image, config, cropArea);
 
     const canvas = document.createElement('canvas');
     canvas.width = config.targetWidth;
@@ -58,10 +87,10 @@ export const cropImageFile = async (
 
     context.drawImage(
         image,
-        cropX,
-        cropY,
-        cropWidth,
-        cropHeight,
+        x,
+        y,
+        width,
+        height,
         0,
         0,
         config.targetWidth,
