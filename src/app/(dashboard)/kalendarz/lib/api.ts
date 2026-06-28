@@ -18,23 +18,22 @@ const buildParams = ({ dateFrom, dateTo }: UserCalendarRangeParams): QueryParams
     dateTo,
 });
 
-const EMPTY_RANGE: UserCalendarRange = {
-    dateFrom: '',
-    dateTo: '',
-    timezone: '',
-    events: [],
-    legend: [],
-};
-
 export const getUserCalendarRange = async (
     params: UserCalendarRangeParams,
 ): Promise<UserCalendarRange> => {
+    const fallback: UserCalendarRange = {
+        dateFrom: params.dateFrom,
+        dateTo: params.dateTo,
+        timezone: '',
+        events: [],
+        legend: [],
+    };
     return query(
         userCalendarApiPaths.range.format(),
         rawUserCalendarRangeSchema,
         {
             params: buildParams(params),
-            fallback: EMPTY_RANGE,
+            fallback,
             fallbackStatuses: [401, 403],
         },
     );
