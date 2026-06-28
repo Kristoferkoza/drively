@@ -249,6 +249,35 @@ export const getDefaultScheduleCalendarEventDetails = (
 };
 
 /**
+ * Token stored in the legend-filter URL param to mean "nothing hidden" in
+ * calendars that hide some layers by default. Without it, an empty param is
+ * indistinguishable from the default-hidden view, so revealing everything could
+ * not be persisted across a reload.
+ */
+export const SCHEDULE_CALENDAR_SHOW_ALL_TOKEN = '__pokaz_wszystko__';
+
+/** Resolves the raw URL param into the effective hidden-type set. */
+export const resolveScheduleCalendarDefaultedHiddenTypes = (
+    rawHiddenTypes: readonly string[],
+    defaultHiddenTypes: readonly string[],
+): string[] => {
+    if (rawHiddenTypes.includes(SCHEDULE_CALENDAR_SHOW_ALL_TOKEN)) return [];
+    if (rawHiddenTypes.length === 0) return [...defaultHiddenTypes];
+    return [...rawHiddenTypes];
+};
+
+/** Serializes the next hidden-type set back into a URL-storable value. */
+export const serializeScheduleCalendarHiddenTypes = (
+    nextHiddenTypes: readonly string[],
+    defaultHiddenTypes: readonly string[],
+): string[] | null => {
+    if (nextHiddenTypes.length > 0) return [...nextHiddenTypes];
+    return defaultHiddenTypes.length > 0
+        ? [SCHEDULE_CALENDAR_SHOW_ALL_TOKEN]
+        : null;
+};
+
+/**
  * Converts a full event into a string-only summary for client overlays.
  *
  * The timeline uses Date instances to calculate placement, but the details sheet
@@ -271,6 +300,10 @@ export const getScheduleCalendarEventSummary = (
     tone: event.tone,
     note: event.note,
     instructorName: event.instructorName,
+    schoolName: event.schoolName,
+    roleLabel: event.roleLabel,
+    sourceLabel: event.sourceLabel,
+    manageable: event.manageable,
     isBlocking: event.isBlocking,
     visualRole: event.visualRole,
 });

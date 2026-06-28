@@ -51,6 +51,14 @@ export interface ScheduleCalendarEventSummary {
     tone: ScheduleCalendarEventTone;
     note?: string;
     instructorName?: string;
+    /** Owning school name, used by the aggregate ("Mój kalendarz") calendar. */
+    schoolName?: string;
+    /** Viewer role for this event, e.g. "Kursant" or "Instruktor". */
+    roleLabel?: string;
+    /** Human label of the event's source context (course or school grafik). */
+    sourceLabel?: string;
+    /** Whether the viewer can manage this event in its source context. */
+    manageable?: boolean;
     /** Whether this event reserves time in the timeline grid. */
     isBlocking?: boolean;
     /** How this event should be layered in the visual timeline. */
@@ -81,6 +89,14 @@ export interface ScheduleCalendarEvent {
     tone: ScheduleCalendarEventTone;
     note?: string;
     instructorName?: string;
+    /** Owning school name, used by the aggregate ("Mój kalendarz") calendar. */
+    schoolName?: string;
+    /** Viewer role for this event, e.g. "Kursant" or "Instruktor". */
+    roleLabel?: string;
+    /** Human label of the event's source context (course or school grafik). */
+    sourceLabel?: string;
+    /** Whether the viewer can manage this event in its source context. */
+    manageable?: boolean;
     /**
      * Marks events that should reserve time on the grid.
      *

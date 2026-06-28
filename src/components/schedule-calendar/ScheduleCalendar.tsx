@@ -27,6 +27,8 @@ import {
     getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarLegendVisibilityState,
     groupScheduleCalendarEventsByDate,
+    resolveScheduleCalendarDefaultedHiddenTypes,
+    serializeScheduleCalendarHiddenTypes,
 } from './utils';
 
 interface ScheduleCalendarProps<
@@ -42,6 +44,7 @@ interface ScheduleCalendarProps<
     emptyDescription?: string;
     dateParamName?: string;
     navigationStepDays?: number;
+    defaultHiddenTypes?: readonly string[];
 }
 
 /**
@@ -73,6 +76,7 @@ export const ScheduleCalendar = <
     emptyDescription,
     dateParamName,
     navigationStepDays,
+    defaultHiddenTypes,
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
@@ -83,10 +87,21 @@ export const ScheduleCalendar = <
         parseAsArrayOf(parseAsString).withDefault([]),
     );
 
+    const resolvedRawHiddenTypes = useMemo(
+        () =>
+            resolveScheduleCalendarDefaultedHiddenTypes(
+                rawHiddenTypes,
+                defaultHiddenTypes ?? [],
+            ),
+        [rawHiddenTypes, defaultHiddenTypes],
+    );
     const hiddenLegendTypes = useMemo(
         () =>
-            getScheduleCalendarHiddenLegendTypes(rawHiddenTypes, legend ?? []),
-        [rawHiddenTypes, legend],
+            getScheduleCalendarHiddenLegendTypes(
+                resolvedRawHiddenTypes,
+                legend ?? [],
+            ),
+        [resolvedRawHiddenTypes, legend],
     );
 
     const visibleEvents = useMemo(
@@ -147,18 +162,26 @@ export const ScheduleCalendar = <
 
     const handleToggleLegendType = (type: string) => {
         void setHiddenTypes((previous) => {
-            const next = new Set(previous ?? []);
+            const resolved = resolveScheduleCalendarDefaultedHiddenTypes(
+                previous ?? [],
+                defaultHiddenTypes ?? [],
+            );
+            const next = new Set(resolved);
             if (next.has(type)) {
                 next.delete(type);
             } else {
                 next.add(type);
             }
-            const value = [...next];
-            return value.length > 0 ? value : null;
+            return serializeScheduleCalendarHiddenTypes(
+                [...next],
+                defaultHiddenTypes ?? [],
+            );
         });
     };
     const handleShowAllLegendTypes = () => {
-        void setHiddenTypes(null);
+        void setHiddenTypes(
+            serializeScheduleCalendarHiddenTypes([], defaultHiddenTypes ?? []),
+        );
     };
 
     return (

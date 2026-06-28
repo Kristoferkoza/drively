@@ -22,7 +22,12 @@ export {
     getScheduleCalendarHourTop,
     parseScheduleTimeToMinutes,
 } from './time';
-export { getScheduleCalendarHiddenLegendTypes } from './utils';
+export {
+    getScheduleCalendarHiddenLegendTypes,
+    resolveScheduleCalendarDefaultedHiddenTypes,
+    serializeScheduleCalendarHiddenTypes,
+    SCHEDULE_CALENDAR_SHOW_ALL_TOKEN,
+} from './utils';
 export type {
     ScheduleCalendarEmptySlot,
     ScheduleCalendarEvent,
