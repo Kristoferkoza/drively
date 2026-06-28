@@ -25,10 +25,11 @@ interface LessonDragConfirmDialogProps {
     onClose: () => void;
 }
 
-const toIso = (date: string, time: string): string =>
-    new Date(
-        `${date}T${time.length === 5 ? `${time}:00` : time}`,
-    ).toISOString();
+// Lekcje serializowane są w czasie lokalnym (Europe/Warsaw); wysyłamy naiwny
+// znacznik czasu bez offsetu, tak jak buildLessonDateTimeRange w schemas.ts.
+// Konwersja przez Date/.toISOString() przeliczyłaby czas wg strefy przeglądarki.
+const toLocalDateTime = (date: string, time: string): string =>
+    `${date}T${time.length === 5 ? `${time}:00` : time}`;
 
 export const LessonDragConfirmDialog = ({
     schoolUuid,
@@ -52,8 +53,8 @@ export const LessonDragConfirmDialog = ({
         const result = await rescheduleLessonByDrag({
             schoolUuid,
             lessonUuid: draft.event.uuid,
-            startsAt: toIso(draft.event.date, draft.newStartTime),
-            endsAt: toIso(draft.event.date, draft.newEndTime),
+            startsAt: toLocalDateTime(draft.event.date, draft.newStartTime),
+            endsAt: toLocalDateTime(draft.event.date, draft.newEndTime),
             requiresStudentConfirmation: isConfirmed,
             extendAvailability,
         });
