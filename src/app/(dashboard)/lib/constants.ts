@@ -2,6 +2,7 @@ import {
     Bell,
     BookOpen,
     Briefcase,
+    CalendarDays,
     ClipboardList,
     Compass,
     Home,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import {
+    calendarRoutes,
     driverZoneRoutes,
     myCourseRoutes,
     schoolRoutes,
@@ -68,6 +70,15 @@ const navItems: NavItem[] = [
         tabPriority: 15,
     },
     {
+        key: 'myCalendar',
+        icon: CalendarDays,
+        label: 'Mój kalendarz',
+        href: calendarRoutes.root.format(),
+        show: () => true,
+        mobile: 'tab',
+        tabPriority: 18,
+    },
+    {
         key: 'theory',
         icon: BookOpen,
         label: 'Nauka teorii',
@@ -123,6 +134,7 @@ const desktopKeys = [
     'home',
     'theory',
     'myCourses',
+    'myCalendar',
     'driverZone',
     'search',
 ] as const;
@@ -130,6 +142,7 @@ const mobileKeys = [
     'home',
     'work',
     'myCourses',
+    'myCalendar',
     'theory',
     'driverZone',
     'notifications',
