@@ -11,7 +11,7 @@ class UserSerializer(serializers.ModelSerializer):
     firstName = serializers.CharField(source="first_name", required=False, allow_blank=True)
     lastName = serializers.CharField(source="last_name", required=False, allow_blank=True)
     birthDate = serializers.DateField(source="birth_date", required=False, allow_null=True)
-    avatarUrl = serializers.URLField(source="avatar_url", required=False, allow_blank=True)
+    avatarUrl = serializers.URLField(source="avatar_url", read_only=True, allow_blank=True)
     dataConfirmedAt = serializers.DateTimeField(source="data_confirmed_at", read_only=True)
     termsAcceptedAt = serializers.DateTimeField(source="terms_accepted_at", read_only=True)
     privacyAcceptedAt = serializers.DateTimeField(source="privacy_accepted_at", read_only=True)

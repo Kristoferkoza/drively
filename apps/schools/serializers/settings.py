@@ -4,6 +4,7 @@ from .common import DrivingSchool, serializers
 class SchoolSettingsDataSerializer(serializers.ModelSerializer):
     postalCode = serializers.CharField(source="postal_code")
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
+    logoUrl = serializers.URLField(source="logo_url", allow_blank=True)
     openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
     latitude = serializers.FloatField(allow_null=True)
     longitude = serializers.FloatField(allow_null=True)
@@ -23,6 +24,7 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
             "email",
             "website",
             "imageUrl",
+            "logoUrl",
             "openingHours",
         )
 
@@ -97,7 +99,6 @@ class SchoolSettingsDataWriteSerializer(serializers.Serializer):
     phone = serializers.CharField(required=False, max_length=32, allow_blank=True)
     email = serializers.EmailField(required=False, allow_blank=True)
     website = serializers.URLField(required=False, allow_blank=True)
-    imageUrl = serializers.URLField(required=False, allow_blank=True)
     openingHours = serializers.CharField(required=False, max_length=255, allow_blank=True)
     latitude = serializers.FloatField(
         required=False,
@@ -170,7 +171,6 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
             "phone": "phone",
             "email": "email",
             "website": "website",
-            "imageUrl": "image_url",
             "openingHours": "opening_hours",
             "latitude": "latitude",
             "longitude": "longitude",

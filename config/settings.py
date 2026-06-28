@@ -279,6 +279,12 @@ REST_FRAMEWORK = {
         "email_verify": "5/min",
         "email_verify_confirm": "10/min",
         "oauth": "30/min",
+        "profile_avatar_upload": "1/12h",
+        "profile_avatar_delete": "3/12h",
+        "school_cover_upload": "1/12h",
+        "school_cover_delete": "3/12h",
+        "school_logo_upload": "1/12h",
+        "school_logo_delete": "3/12h",
     },
 }
 

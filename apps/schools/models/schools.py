@@ -36,6 +36,7 @@ class DrivingSchool(models.Model):
     email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
     image_url = models.URLField(blank=True)
+    logo_url = models.URLField(blank=True)
     opening_hours = models.CharField(max_length=255, blank=True)
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     review_count = models.PositiveIntegerField(default=0)

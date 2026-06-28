@@ -39,6 +39,7 @@ class PublicVehicleSerializer(serializers.ModelSerializer):
 
 class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
+    logoUrl = serializers.URLField(source="logo_url", allow_blank=True)
     rating = serializers.FloatField()
     reviewCount = serializers.IntegerField(source="review_count")
     passRate = serializers.SerializerMethodField()
@@ -63,6 +64,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             "uuid",
             "name",
             "imageUrl",
+            "logoUrl",
             "rating",
             "reviewCount",
             "passRate",

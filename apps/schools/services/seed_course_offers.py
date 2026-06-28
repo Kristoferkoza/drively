@@ -7,6 +7,7 @@ from typing import Any
 from django.core.management.base import CommandError
 from django.utils import timezone
 
+from apps.common.demo_seed.media import save_demo_school_cover, save_demo_school_logo
 from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -166,7 +167,14 @@ def upsert_school(school_data: dict[str, Any], *, now):
             "phone": school_data["phone"],
             "email": school_data["email"],
             "website": school_data["website"],
-            "image_url": school_data["image_url"],
+            "image_url": school_data["image_url"] or save_demo_school_cover(
+                school_key=school_data["key"],
+                school_name=school_data["name"],
+            ),
+            "logo_url": school_data.get("logo_url") or save_demo_school_logo(
+                school_key=school_data["key"],
+                school_name=school_data["name"],
+            ),
             "opening_hours": school_data["opening_hours"],
             "rating": school_data["rating"],
             "review_count": school_data["review_count"],

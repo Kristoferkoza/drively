@@ -43,7 +43,7 @@ from ..api.services import (
     SchoolServiceDetailView,
     SchoolServiceListCreateView,
 )
-from ..api.settings import SchoolSettingsView
+from ..api.settings import SchoolCoverImageView, SchoolLogoView, SchoolSettingsView
 from ..api.staff import SchoolStaffDetailView, SchoolStaffListView
 from ..api.students import (
     SchoolPreferredInstructorQueueView,
@@ -111,6 +111,16 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/settings/",
         SchoolSettingsView.as_view(),
         name="school-settings",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/settings/cover-image/",
+        SchoolCoverImageView.as_view(),
+        name="school-settings-cover-image",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/settings/logo/",
+        SchoolLogoView.as_view(),
+        name="school-settings-logo",
     ),
     path(
         "memberships/<uuid:school_uuid>/announcements/",

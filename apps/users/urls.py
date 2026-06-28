@@ -24,6 +24,7 @@ from apps.users.api.password import (
 from apps.users.api.profile import (
     AccountOverviewView,
     MeView,
+    ProfileAvatarView,
     ProfileSecurityView,
 )
 from apps.users.api.social_auth import (
@@ -69,6 +70,7 @@ urlpatterns = [
         name="auth-oauth-onboarding-complete",
     ),
     path("me/", MeView.as_view(), name="auth-me"),
+    path("me/avatar/", ProfileAvatarView.as_view(), name="auth-me-avatar"),
     path("account/", AccountOverviewView.as_view(), name="auth-account"),
     path(
         "profile/security/",

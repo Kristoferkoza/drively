@@ -12,6 +12,7 @@ Base path:
 
 - `GET` requires `canViewSchoolSettings` or `canEditSchoolSettings`.
 - `PATCH` requires `canEditSchoolSettings`.
+- School cover-image and logo upload/delete endpoints require `canEditSchoolSettings`.
 
 The permission check is intentionally separate from other school modules so that staff members can view basic organization data without receiving access to pricing, staff, finances, or other operational areas.
 
@@ -33,7 +34,8 @@ The endpoint returns one settings payload split into three sections:
     "phone": "+48 500 100 300",
     "email": "kontakt@szkola.example",
     "website": "https://autowera.example/",
-    "imageUrl": "https://example.com/school.jpg",
+    "imageUrl": "https://example.com/school-cover.webp",
+    "logoUrl": "https://example.com/school-logo.webp",
     "openingHours": "Biuro: Pon-Pt 8:00-18:00\nInfolinia: Pon-Pt 8:00-20:00"
   },
   "organization": {
@@ -89,7 +91,6 @@ Editable fields:
 - `data.phone`
 - `data.email`
 - `data.website`
-- `data.imageUrl`
 - `data.openingHours`
 - `organization.registryNumber`
 - `organization.registryAuthority`
@@ -98,16 +99,33 @@ Editable fields:
 Read-only fields:
 
 - `data.uuid`
+- `data.imageUrl`
+- `data.logoUrl`
 - `organization.joinCode`
 - `organization.isRegistryVerified`
 - `organization.registryVerifiedAt`
 - organization counters
 
+## School media
+
+School cover image and logo are managed by dedicated multipart endpoints instead of the generic settings `PATCH`. This keeps public profile data editable without allowing arbitrary image URLs through the settings form.
+
+```text
+POST   /api/v1/schools/memberships/{school_uuid}/settings/cover-image/
+DELETE /api/v1/schools/memberships/{school_uuid}/settings/cover-image/
+POST   /api/v1/schools/memberships/{school_uuid}/settings/logo/
+DELETE /api/v1/schools/memberships/{school_uuid}/settings/logo/
+```
+
+`POST` accepts multipart field `image` and returns the full settings payload. The backend validates real image content with Pillow, accepts JPG, PNG and WebP, removes EXIF by re-encoding, normalizes output to WebP and stores the file through Django `default_storage`. The cover image is normalized to `1280x720`; the logo is normalized to `512x512`.
+
+Upload throttles are intentionally strict: one cover-image upload and one logo upload per 12 hours for a given user and school. Deletes are limited separately to three operations per 12 hours.
+
 ## Frontend behavior
 
 The frontend settings area maps the same payload into tabs:
 
-- `Dane` edits the public profile, address, precise coordinates and contact details. It stores `openingHours` as a free multiline contact-hours description for the public profile, for example office, hotline and driving-hour notes in separate rows.
+- `Dane` edits the public profile, address, precise coordinates and contact details. Cover image and logo are edited through dedicated upload controls with cropping and are not part of the text settings form. It stores `openingHours` as a free multiline contact-hours description for the public profile, for example office, hotline and driving-hour notes in separate rows.
 - `Organizacja` edits registry metadata and shows join code plus operational counters.
 - `Preferencje` edits the school active/public visibility flag.
 - `Godziny pracy` remains backed by the availability endpoint, not the settings endpoint.
@@ -116,4 +134,4 @@ When a settings form is saved, the frontend revalidates the school dashboard and
 
 ## Demo data
 
-`seed_demo_data` keeps one local staff school connected to `student@drively.com`: `AUTOWERA`. The account receives manager permissions for manual UI checks, while the seed reuses real offers and fleet from the public school seed and adds operational workflow data such as multi-stage enrollments, payments, documents, announcements, availability, vehicle states and lessons. Demo users use the `drively.com` domain, and staff-oriented personas include owner, manager, instructor, instructor-in-two-schools, school-office and payments-staff accounts. `instructor-two-schools@drively.com` has active memberships in AUTOWERA and OSK Bulwar. Deprecated fictional staff schools are removed when the demo seed runs.
+`seed_demo_data` keeps one local staff school connected to `student@drively.com`: `AUTOWERA`. The account receives manager permissions for manual UI checks, while the seed reuses real offers and fleet from the public school seed and adds operational workflow data such as multi-stage enrollments, payments, documents, announcements, availability, vehicle states and lessons. Demo users use the `drively.com` domain, generated demo avatars, school cover images and school logos, and staff-oriented personas include owner, manager, instructor, instructor-in-two-schools, school-office and payments-staff accounts. `instructor-two-schools@drively.com` has active memberships in AUTOWERA and OSK Bulwar. Deprecated fictional staff schools are removed when the demo seed runs.

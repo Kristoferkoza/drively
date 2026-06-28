@@ -1,4 +1,10 @@
+from io import BytesIO
+
 import pytest
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from PIL import Image
 from rest_framework.test import APIClient
 
 from apps.schools.models import SchoolStaffMembership
@@ -73,7 +79,6 @@ def test_school_settings_can_be_updated_by_settings_manager():
                 "city": "Warszawa",
                 "postalCode": "00-001",
                 "website": "https://example.com",
-                "imageUrl": "https://example.com/school.jpg",
                 "openingHours": "Pon-Pt 8:00-18:00",
                 "latitude": 52.2297,
                 "longitude": 21.0132,
@@ -101,3 +106,139 @@ def test_school_settings_can_be_updated_by_settings_manager():
     assert float(school.longitude) == 21.0132
     assert school.registry_number == "12345"
     assert school.is_active is False
+
+
+def create_uploaded_school_image(name="school.png", size=(1600, 900), content_type="image/png"):
+    buffer = BytesIO()
+    Image.new("RGB", size, color=(60, 90, 140)).save(buffer, format="PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type=content_type)
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_school_cover_image_can_be_uploaded_by_settings_manager():
+    cache.clear()
+    manager = create_user("settings-cover@example.com")
+    school = create_school("OSK Okładka")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
+        {"image": create_uploaded_school_image()},
+        format="multipart",
+    )
+
+    assert response.status_code == 200
+    assert response.data["data"]["imageUrl"].endswith(".webp")
+    assert "school-cover-images" in response.data["data"]["imageUrl"]
+
+    school.refresh_from_db()
+    assert school.image_url == response.data["data"]["imageUrl"]
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_school_logo_can_be_uploaded_by_settings_manager():
+    cache.clear()
+    manager = create_user("settings-logo@example.com")
+    school = create_school("OSK Logo")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/logo/",
+        {"image": create_uploaded_school_image(size=(700, 700))},
+        format="multipart",
+    )
+
+    assert response.status_code == 200
+    assert response.data["data"]["logoUrl"].endswith(".webp")
+    assert "school-logos" in response.data["data"]["logoUrl"]
+
+    school.refresh_from_db()
+    assert school.logo_url == response.data["data"]["logoUrl"]
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_school_media_upload_requires_edit_permission():
+    cache.clear()
+    viewer = create_user("settings-media-readonly@example.com")
+    school = create_school("OSK Media Readonly")
+    SchoolStaffMembership.objects.create(
+        user=viewer,
+        school=school,
+        permissions={"canViewSchoolSettings": True},
+    )
+    client = APIClient()
+    client.force_authenticate(user=viewer)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/logo/",
+        {"image": create_uploaded_school_image(size=(700, 700))},
+        format="multipart",
+    )
+
+    assert response.status_code == 403
+    school.refresh_from_db()
+    assert school.logo_url == ""
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
+    cache.clear()
+    manager = create_user("settings-cover-throttle@example.com")
+    school = create_school("OSK Limit Okładki")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    first_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
+        {"image": create_uploaded_school_image("first.png")},
+        format="multipart",
+    )
+    second_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
+        {"image": create_uploaded_school_image("second.png")},
+        format="multipart",
+    )
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 429
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_school_logo_can_be_deleted_by_settings_manager():
+    cache.clear()
+    manager = create_user("settings-logo-delete@example.com")
+    school = create_school("OSK Usuń Logo")
+    school.logo_url = "/media/school-logos/demo/logo.webp"
+    school.save(update_fields=["logo_url"])
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.delete(f"/api/v1/schools/memberships/{school.uuid}/settings/logo/")
+
+    assert response.status_code == 200
+    assert response.data["data"]["logoUrl"] == ""
+
+    school.refresh_from_db()
+    assert school.logo_url == ""

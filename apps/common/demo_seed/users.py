@@ -26,6 +26,7 @@ from .constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
+from .media import save_demo_avatar
 
 DEMO_SOCIAL_ACCOUNT_SPECS = {
     "student": {
@@ -182,7 +183,7 @@ def create_demo_user(
     is_staff: bool = False,
 ):
     now = timezone.now()
-    return get_user_model().objects.create_user(
+    user = get_user_model().objects.create_user(
         email=email,
         password=DEMO_PASSWORD,
         first_name=first_name,
@@ -195,6 +196,13 @@ def create_demo_user(
         email_verified_at=now,
         is_staff=is_staff,
     )
+    user.avatar_url = save_demo_avatar(
+        user_key=email.split("@")[0],
+        first_name=first_name,
+        last_name=last_name,
+    )
+    user.save(update_fields=["avatar_url"])
+    return user
 
 
 def create_demo_social_accounts(users):
@@ -229,7 +237,7 @@ def create_demo_users():
 
 
 def create_demo_admin_user(*, now):
-    return get_user_model().objects.create_superuser(
+    user = get_user_model().objects.create_superuser(
         email=ADMIN_USER_EMAIL,
         password=DEMO_PASSWORD,
         first_name="Admin",
@@ -241,3 +249,10 @@ def create_demo_admin_user(*, now):
         privacy_accepted_at=now,
         email_verified_at=now,
     )
+    user.avatar_url = save_demo_avatar(
+        user_key="admin",
+        first_name="Admin",
+        last_name="Drively",
+    )
+    user.save(update_fields=["avatar_url"])
+    return user

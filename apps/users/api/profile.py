@@ -1,9 +1,17 @@
 from rest_framework import generics, status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
+from apps.common.image_uploads import (
+    PROFILE_AVATAR_UPLOAD,
+    delete_owned_media_url,
+    save_normalized_image,
+    validate_content_length,
+)
+from apps.common.throttling import UserScopedRateThrottle
 from apps.users.models import UserLoginEvent
 from apps.users.serializers.profile import (
     AccountDeactivationSerializer,
@@ -19,6 +27,49 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class ProfileAvatarView(APIView):
+    permission_classes = (IsAuthenticated,)
+    parser_classes = (MultiPartParser,)
+    throttle_classes = (UserScopedRateThrottle,)
+    upload_throttle_scope = "profile_avatar_upload"
+    delete_throttle_scope = "profile_avatar_delete"
+
+    def get_throttles(self):
+        self.throttle_scope = (
+            self.delete_throttle_scope
+            if self.request.method == "DELETE"
+            else self.upload_throttle_scope
+        )
+        return super().get_throttles()
+
+    def post(self, request):
+        validate_content_length(request, PROFILE_AVATAR_UPLOAD.max_file_size + 64 * 1024)
+        previous_avatar_url = request.user.avatar_url
+        avatar_url = save_normalized_image(
+            request,
+            request.FILES.get("image"),
+            owner_uuid=request.user.uuid,
+            spec=PROFILE_AVATAR_UPLOAD,
+        )
+        request.user.avatar_url = avatar_url
+        request.user.save(update_fields=["avatar_url"])
+        delete_owned_media_url(
+            previous_avatar_url,
+            allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
+        )
+        return Response(UserSerializer(request.user).data)
+
+    def delete(self, request):
+        previous_avatar_url = request.user.avatar_url
+        request.user.avatar_url = ""
+        request.user.save(update_fields=["avatar_url"])
+        delete_owned_media_url(
+            previous_avatar_url,
+            allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
+        )
+        return Response(UserSerializer(request.user).data)
 
 
 class AccountOverviewView(generics.RetrieveAPIView):

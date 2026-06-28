@@ -89,6 +89,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
 
 class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
+    logoUrl = serializers.URLField(source="logo_url", allow_blank=True)
     rating = serializers.FloatField()
     passRate = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
@@ -104,6 +105,7 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             "uuid",
             "name",
             "imageUrl",
+            "logoUrl",
             "rating",
             "passRate",
             "address",

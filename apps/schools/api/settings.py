@@ -1,12 +1,22 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.image_uploads import (
+    SCHOOL_COVER_UPLOAD,
+    SCHOOL_LOGO_UPLOAD,
+    delete_owned_media_url,
+    save_normalized_image,
+    validate_content_length,
+)
+
 from ..models import DrivingSchool
 from ..permissions import SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS
 from ..serializers.settings import SchoolSettingsSerializer, SchoolSettingsUpdateSerializer
+from ..throttling import SchoolUserScopedRateThrottle
 from .memberships import get_staff_membership_with_permissions
 
 SCHOOL_SETTINGS_MANAGE_PERMISSION_KEYS = ("canEditSchoolSettings",)
@@ -52,3 +62,68 @@ class SchoolSettingsView(APIView):
         serializer.is_valid(raise_exception=True)
         school = serializer.save()
         return Response(SchoolSettingsSerializer(school).data)
+
+
+class SchoolMediaUploadView(APIView):
+    permission_classes = (IsAuthenticated,)
+    parser_classes = (MultiPartParser,)
+    throttle_classes = (SchoolUserScopedRateThrottle,)
+    media_spec = None
+    model_field = ""
+    upload_throttle_scope = ""
+    delete_throttle_scope = ""
+
+    def get_throttles(self):
+        self.throttle_scope = (
+            self.delete_throttle_scope
+            if self.request.method == "DELETE"
+            else self.upload_throttle_scope
+        )
+        return super().get_throttles()
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_school_settings_management_membership(request.user, school_uuid)
+        school = get_object_or_404(
+            DrivingSchool.objects.select_for_update(),
+            pk=membership.school_id,
+        )
+        validate_content_length(request, self.media_spec.max_file_size + 64 * 1024)
+        previous_url = getattr(school, self.model_field)
+        media_url = save_normalized_image(
+            request,
+            request.FILES.get("image"),
+            owner_uuid=school.uuid,
+            spec=self.media_spec,
+        )
+        setattr(school, self.model_field, media_url)
+        school.save(update_fields=[self.model_field, "updated_at"])
+        delete_owned_media_url(previous_url, allowed_folder=self.media_spec.folder)
+        return Response(SchoolSettingsSerializer(school).data)
+
+    @transaction.atomic
+    def delete(self, request, school_uuid):
+        membership = get_school_settings_management_membership(request.user, school_uuid)
+        school = get_object_or_404(
+            DrivingSchool.objects.select_for_update(),
+            pk=membership.school_id,
+        )
+        previous_url = getattr(school, self.model_field)
+        setattr(school, self.model_field, "")
+        school.save(update_fields=[self.model_field, "updated_at"])
+        delete_owned_media_url(previous_url, allowed_folder=self.media_spec.folder)
+        return Response(SchoolSettingsSerializer(school).data)
+
+
+class SchoolCoverImageView(SchoolMediaUploadView):
+    media_spec = SCHOOL_COVER_UPLOAD
+    model_field = "image_url"
+    upload_throttle_scope = "school_cover_upload"
+    delete_throttle_scope = "school_cover_delete"
+
+
+class SchoolLogoView(SchoolMediaUploadView):
+    media_spec = SCHOOL_LOGO_UPLOAD
+    model_field = "logo_url"
+    upload_throttle_scope = "school_logo_upload"
+    delete_throttle_scope = "school_logo_delete"

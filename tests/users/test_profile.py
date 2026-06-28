@@ -1,5 +1,11 @@
+from io import BytesIO
+
 import pytest
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.utils import timezone
+from PIL import Image
 from rest_framework.test import APIClient
 
 from apps.users.models import UserLoginEvent
@@ -40,7 +46,7 @@ def test_authenticated_user_can_update_profile_details():
     assert response.data["lastName"] == "Nowak"
     assert response.data["birthDate"] == "1999-05-10"
     assert response.data["phone"] == "+48 700 800 900"
-    assert response.data["avatarUrl"] == "https://example.com/avatar.png"
+    assert response.data["avatarUrl"] == ""
 
     user.refresh_from_db()
     assert user.email == "driver@example.com"
@@ -48,7 +54,7 @@ def test_authenticated_user_can_update_profile_details():
     assert user.last_name == "Nowak"
     assert str(user.birth_date) == "1999-05-10"
     assert user.phone == "+48 700 800 900"
-    assert user.avatar_url == "https://example.com/avatar.png"
+    assert user.avatar_url == ""
 
 
 def test_authenticated_user_can_read_account_overview():
@@ -154,3 +160,89 @@ def test_authenticated_user_can_read_profile_security_overview():
     assert response.data["loginHistory"][0]["current"] is True
     assert response.data["loginHistory"][1]["current"] is False
     assert response.data["loginHistory"][0]["device"] == "Chrome na Windows"
+
+
+def create_uploaded_image(name="avatar.png", size=(700, 700), content_type="image/png"):
+    buffer = BytesIO()
+    Image.new("RGB", size, color=(30, 80, 120)).save(buffer, format="PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type=content_type)
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_authenticated_user_can_upload_profile_avatar():
+    cache.clear()
+    user = create_user(email="avatar@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": create_uploaded_image()},
+        format="multipart",
+    )
+
+    assert response.status_code == 200
+    assert response.data["avatarUrl"].endswith(".webp")
+    assert "profile-avatars" in response.data["avatarUrl"]
+
+    user.refresh_from_db()
+    assert user.avatar_url == response.data["avatarUrl"]
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_rejects_non_image_file():
+    cache.clear()
+    user = create_user(email="avatar-invalid@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": SimpleUploadedFile("avatar.txt", b"not-an-image", content_type="text/plain")},
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert user.avatar_url == ""
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
+    cache.clear()
+    user = create_user(email="avatar-throttle@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    first_response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": create_uploaded_image("first.png")},
+        format="multipart",
+    )
+    second_response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": create_uploaded_image("second.png")},
+        format="multipart",
+    )
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 429
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_authenticated_user_can_delete_profile_avatar():
+    cache.clear()
+    user = create_user(
+        email="avatar-delete@example.com",
+        password="StrongPass123!",
+        avatar_url="/media/profile-avatars/demo/avatar.webp",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete("/api/v1/auth/me/avatar/")
+
+    assert response.status_code == 200
+    assert response.data["avatarUrl"] == ""
+
+    user.refresh_from_db()
+    assert user.avatar_url == ""

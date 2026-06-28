@@ -131,3 +131,8 @@ tests/theory/test_quick_review.py
 - Do not update tests to match a regression; fix the application code when tests reveal broken imports, permissions, or contracts.
 - Add tests for new permissions and new cross-model synchronization rules.
 - When adding a new school module, create or extend a focused domain test file or nested workflow package.
+
+
+## Media upload checks
+
+Profile-avatar and school-media tests live in `tests/users/test_profile.py` and `tests/schools/test_settings.py`. They cover successful upload, invalid file rejection, permission checks, delete flow and the 12-hour upload throttle. Use temporary `MEDIA_ROOT` overrides in tests that write files so local development and CI do not leak generated WebP files into the normal media directory.

@@ -61,6 +61,7 @@ class SchoolMembershipDetailSerializer(
     email = serializers.EmailField(source="school.email", allow_blank=True)
     website = serializers.SerializerMethodField()
     imageUrl = serializers.URLField(source="school.image_url", allow_blank=True)
+    logoUrl = serializers.URLField(source="school.logo_url", allow_blank=True)
     openingHours = serializers.CharField(
         source="school.opening_hours",
         allow_blank=True,
@@ -97,6 +98,7 @@ class SchoolMembershipDetailSerializer(
             "email",
             "website",
             "imageUrl",
+            "logoUrl",
             "openingHours",
             "rating",
             "reviewCount",
