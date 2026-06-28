@@ -23,7 +23,8 @@ import { ProfileReadOnlyFields } from './ProfileReadOnlyFields';
 interface ProfilePersonalTabProps {
     initialProfile: UserProfile;
     onSave: (next: UserProfileInput) => Promise<UserProfile>;
-    onAvatarChange?: () => Promise<string>;
+    onAvatarUpload: (formData: FormData) => Promise<string>;
+    onAvatarDelete: () => Promise<void>;
 }
 
 const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
@@ -50,7 +51,8 @@ const toProfileInput = (profile: UserProfile): UserProfileInput => ({
 export const ProfilePersonalTab = ({
     initialProfile,
     onSave,
-    onAvatarChange,
+    onAvatarUpload,
+    onAvatarDelete,
 }: ProfilePersonalTabProps) => {
     const id = useId();
 
@@ -92,24 +94,12 @@ export const ProfilePersonalTab = ({
         });
     });
 
-    const handleAvatarClick = () => {
-        if (!onAvatarChange) return;
-
-        startTransition(() => {
-            onAvatarChange()
-                .then((newUrl) => {
-                    form.setValue('avatarUrl', newUrl, {
-                        shouldDirty: true,
-                        shouldValidate: isEditing,
-                    });
-                    setProfile((p) => ({ ...p, avatarUrl: newUrl }));
-
-                    toast.success('Zaktualizowano zdjęcie profilowe');
-                })
-                .catch(() =>
-                    toast.error('Nie udało się zaktualizować zdjęcia'),
-                );
+    const handleAvatarUpdated = (avatarUrl: string) => {
+        form.setValue('avatarUrl', avatarUrl, {
+            shouldDirty: false,
+            shouldValidate: isEditing,
         });
+        setProfile((p) => ({ ...p, avatarUrl }));
     };
 
     return (
@@ -127,9 +117,10 @@ export const ProfilePersonalTab = ({
                 fullName={profile.fullName}
                 email={profile.email}
                 avatarUrl={profile.avatarUrl}
-                isEditing={isEditing}
                 disabled={disabled}
-                onAvatarChange={onAvatarChange ? handleAvatarClick : undefined}
+                onAvatarUpload={onAvatarUpload}
+                onAvatarDelete={onAvatarDelete}
+                onAvatarUpdated={handleAvatarUpdated}
             />
 
             <Form {...form}>
@@ -142,7 +133,6 @@ export const ProfilePersonalTab = ({
                 >
                     <input type="hidden" {...form.register('uuid')} />
                     <input type="hidden" {...form.register('email')} />
-                    <input type="hidden" {...form.register('avatarUrl')} />
 
                     <fieldset
                         disabled={disabled}

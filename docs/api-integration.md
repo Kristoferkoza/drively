@@ -10,7 +10,7 @@ Server helpers read the backend URL from:
 INTERNAL_API_URL
 ```
 
-`PUBLIC_API_URL` is available for cases where browser-visible URLs are needed, but most dashboard data should use `INTERNAL_API_URL` through server code. Browser-visible URLs must be full absolute URLs with protocol, for example `http://localhost:8000`, because they are used directly in links such as social OAuth provider buttons.
+`PUBLIC_API_URL` is available for cases where browser-visible URLs are needed, but most dashboard data should use `INTERNAL_API_URL` through server code. Browser-visible URLs must be full absolute URLs with protocol, for example `http://localhost:8000`, because they are used directly in links such as social OAuth provider buttons. Uploaded profile and school media can be returned by the backend as `/media/...`; client components resolve those URLs against `NEXT_PUBLIC_API_URL`/`NEXT_PUBLIC_PUBLIC_API_URL` before rendering previews or `next/image` sources.
 
 ## Authenticated requests
 
@@ -31,7 +31,7 @@ const response = await api.get(authApiPaths.me.format());
 const response = await api.patch(authApiPaths.preferences.format(), body);
 ```
 
-The helper returns the raw `Response`. Use it directly for mutations, multipart uploads, file downloads and other flows that need access to response status, headers or body parsing.
+The helper returns the raw `Response`. Use it directly for mutations, multipart uploads, file downloads and other flows that need access to response status, headers or body parsing. Multipart image actions should use `api.postForm()` and shared API error parsing so throttle responses such as `429` can be shown as user-facing messages.
 
 ## Read-only requests
 

@@ -16,6 +16,5 @@ export const getSchoolDataDefaultValues = (
     phone: settings.phone,
     email: settings.email,
     website: settings.website,
-    imageUrl: settings.imageUrl,
     openingHours: settings.openingHours,
 });

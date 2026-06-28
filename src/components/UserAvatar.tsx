@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/media-url';
 
 export const UserAvatar = ({
     avatarUrl,
@@ -14,7 +15,7 @@ export const UserAvatar = ({
     fallbackClassName?: string;
 }) => (
     <Avatar className={cn('size-10 shrink-0', className)}>
-        <AvatarImage src={avatarUrl} alt={fullName} />
+        <AvatarImage src={resolveMediaUrl(avatarUrl)} alt={fullName} />
         <AvatarFallback className={fallbackClassName}>
             {fullName
                 .split(' ')

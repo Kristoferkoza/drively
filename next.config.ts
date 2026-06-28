@@ -4,9 +4,7 @@ type RemotePattern = NonNullable<
     NonNullable<NextConfig['images']>['remotePatterns']
 >[number];
 
-const getTheoryMediaRemotePatterns = (): RemotePattern[] => {
-    const value = process.env.NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS;
-
+const getRemotePatternsFromCsv = (value?: string): RemotePattern[] => {
     if (!value) return [];
 
     return value
@@ -33,6 +31,18 @@ const getTheoryMediaRemotePatterns = (): RemotePattern[] => {
         });
 };
 
+const getTheoryMediaRemotePatterns = (): RemotePattern[] =>
+    getRemotePatternsFromCsv(
+        process.env.NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS,
+    );
+
+const getApiMediaRemotePatterns = (): RemotePattern[] =>
+    getRemotePatternsFromCsv(
+        process.env.NEXT_PUBLIC_API_URL ||
+            process.env.NEXT_PUBLIC_PUBLIC_API_URL ||
+            process.env.PUBLIC_API_URL,
+    );
+
 const nextConfig: NextConfig = {
     output: 'standalone',
     poweredByHeader: false,
@@ -48,6 +58,7 @@ const nextConfig: NextConfig = {
                 hostname: 'images.unsplash.com',
             },
             ...getTheoryMediaRemotePatterns(),
+            ...getApiMediaRemotePatterns(),
         ],
     },
 };

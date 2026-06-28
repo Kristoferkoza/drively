@@ -41,7 +41,9 @@ School cards show distance only for location-based searches. If a school has pre
 
 ## School details hero image
 
-The school details page renders a full-width hero image from `imageUrl`. Blank or missing image URLs are treated as unavailable and replaced with the shared fallback photo before rendering `next/image`, because passing an empty string to `Image.src` triggers a browser warning and can cause the current page to be requested as an image.
+The school cards and details page render the school cover image from `imageUrl`. Blank or missing image URLs are treated as unavailable and replaced with the shared fallback photo before rendering `next/image`, because passing an empty string to `Image.src` triggers a browser warning and can cause the current page to be requested as an image.
+
+Public school payloads also include `logoUrl`. Cards show the logo next to the school name, and the detail header shows the logo beside the main heading. Missing logos fall back to generated initials, so the layout does not depend on demo data being fully populated.
 
 ## Public school reviews
 

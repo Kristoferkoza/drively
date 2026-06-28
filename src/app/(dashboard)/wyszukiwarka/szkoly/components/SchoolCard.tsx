@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle, ExternalLink, MapPin, Star } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { SchoolLogo } from '@/components/SchoolLogo';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -11,6 +12,7 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatPercent, formatRating } from '@/lib/formatters/number';
+import { resolveMediaUrl } from '@/lib/media-url';
 import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
@@ -39,7 +41,7 @@ export const SchoolCard = ({
     const hasDistance = school.distanceKm !== null;
 
     const imageSrc =
-        school.imageUrl ||
+        resolveMediaUrl(school.imageUrl) ||
         'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
     const hrefParams = new URLSearchParams();
@@ -83,9 +85,16 @@ export const SchoolCard = ({
 
             <CardContent className="space-y-4 p-4">
                 <div className="space-y-1">
-                    <h3 className="text-foreground text-lg font-bold">
-                        {school.name}
-                    </h3>
+                    <div className="flex items-start gap-3">
+                        <SchoolLogo
+                            logoUrl={school.logoUrl}
+                            schoolName={school.name}
+                            className="mt-0.5 size-12"
+                        />
+                        <h3 className="text-foreground min-w-0 text-lg font-bold">
+                            {school.name}
+                        </h3>
+                    </div>
 
                     <IconText
                         icon={MapPin}

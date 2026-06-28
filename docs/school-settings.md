@@ -29,8 +29,9 @@ This tab edits the `data` section of the settings payload:
 - latitude and longitude,
 - email,
 - website,
-- image URL,
 - opening hours / contact hours.
+
+Cover image and logo are managed next to the data form, but they use dedicated upload endpoints instead of text fields. The cover image uses a 16:9 crop, while the logo uses a square crop.
 
 ### Organizacja
 
@@ -78,10 +79,12 @@ Current editable preference:
 - Client forms submit through `updateSchoolSettingsAction()`.
 - Data, organization and preference forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action.
 - Data fields are split into public, address, phone, coordinates, contact-hours and links sections under `components/school-data-settings/*`.
+- School media controls live in `SchoolMediaSettingsSection` and reuse the shared image upload/crop components for cover image and logo uploads. Each upload warns about the 12-hour change limit.
 - Organization metadata, counters and editable registry fields live under `components/school-organization-settings/*`.
 - The data form sends latitude and longitude as numbers or `null`; both coordinate fields must be filled or cleared together and are rendered as one two-column coordinates row.
 - The opening-hours field is a multiline contact-hours textarea with quick templates for office, hotline, driving-hours and appointment-only descriptions. The backend still stores it as one `openingHours` string. Public rendering parses new lines and legacy semicolon-separated values into readable contact-hour rows.
 - The action sends a partial nested payload to the backend, based on the edited tab.
+- Media actions send multipart `image` payloads to `cover-image/` and `logo/`, then revalidate the school dashboard, settings tabs and public search/detail pages.
 - After successful save, the school dashboard and all top-level school settings tabs are revalidated.
 - Toasts show success or backend validation errors.
 
@@ -94,6 +97,7 @@ Current editable preference:
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/lib/settings/actions.ts`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/lib/settings/schemas.ts`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/SchoolDataSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/SchoolMediaSettingsSection.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/school-data-settings/*`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/SchoolOrganizationSettingsForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/school-organization-settings/*`

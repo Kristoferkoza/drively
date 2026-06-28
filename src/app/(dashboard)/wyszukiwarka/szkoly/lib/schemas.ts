@@ -36,6 +36,7 @@ export const schoolSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     imageUrl: z.string(),
+    logoUrl: z.string(),
     rating: z.coerce.number(),
     passRate: z.coerce.number().int(),
     address: z.string(),

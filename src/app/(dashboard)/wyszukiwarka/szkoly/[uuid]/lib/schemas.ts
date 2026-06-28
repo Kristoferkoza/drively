@@ -129,6 +129,7 @@ export const drivingSchoolDetailsSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     imageUrl: z.string(),
+    logoUrl: z.string(),
     rating: z.number().min(0).max(5),
     reviewCount: z.number().int(),
     passRate: z.number().int().min(0).max(100),

@@ -11,6 +11,7 @@ export const authApiPaths = {
     logout: path('/api/v1/auth/logout/'),
     register: path('/api/v1/auth/register/'),
     me: path('/api/v1/auth/me/'),
+    avatar: path('/api/v1/auth/me/avatar/'),
     account: path('/api/v1/auth/account/'),
     passwordChange: path('/api/v1/auth/password/change/'),
     passwordResetRequest: path('/api/v1/auth/password/reset/request/'),

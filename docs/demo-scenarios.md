@@ -118,3 +118,7 @@ The home dashboard intentionally does not show legal-alert, streak, milestone or
 - `/moje-kursy` and `/moje-kursy/[uuid]` for student courses,
 - `/szkoly/[uuid]/*` for school operations,
 - `/platnosci`, `/platnosci/operacje` and `/platnosci/reklamacje` for payment states.
+
+## Media demo
+
+Seed backendu generuje lokalne avatary demo, zdjęcia w tle szkół i logotypy szkół. Po uruchomieniu seeda można sprawdzić publiczną wyszukiwarkę, publiczny profil szkoły oraz upload/crop/delete mediów w profilu użytkownika i ustawieniach szkoły bez ręcznego przygotowywania plików.

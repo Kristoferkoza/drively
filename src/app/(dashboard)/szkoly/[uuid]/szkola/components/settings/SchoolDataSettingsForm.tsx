@@ -21,6 +21,7 @@ import {
     schoolSettingsDataUpdateSchema,
     type SchoolSettingsData,
 } from '../../lib/settings/schemas';
+import { SchoolMediaSettingsSection } from './SchoolMediaSettingsSection';
 import { SettingsFormNotice } from './SettingsFormNotice';
 import { SchoolDataAddressFields } from './school-data-settings/SchoolDataAddressFields';
 import { SchoolDataContactFields } from './school-data-settings/SchoolDataContactFields';
@@ -81,6 +82,12 @@ export const SchoolDataSettingsForm = ({
                         />
 
                         <SettingsFormNotice canEdit={canEdit} />
+
+                        <SchoolMediaSettingsSection
+                            schoolUuid={schoolUuid}
+                            settings={settings}
+                            disabled={fieldsDisabled}
+                        />
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <SchoolDataPublicFields

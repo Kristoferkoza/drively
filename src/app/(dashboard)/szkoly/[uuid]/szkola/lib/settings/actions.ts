@@ -1,14 +1,19 @@
 'use server';
 
-import { responseSucceeded, runMutationAction } from '@/lib/actions';
-import { parseApiErrorMessage } from '@/lib/api-errors';
+import {
+    responseSucceeded,
+    revalidatePaths,
+    runMutationAction,
+} from '@/lib/actions';
+import { parseApiErrorMessage, throwApiErrorResponse } from '@/lib/api-errors';
 import { getBooleanValue, getStringValue } from '@/lib/forms/formData';
-import { schoolRoutes } from '@/lib/routes';
+import { schoolRoutes, searchRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
 import {
+    rawSchoolSettingsSchema,
     schoolSettingsDataUpdateSchema,
     schoolSettingsOrganizationUpdateSchema,
     schoolSettingsPreferencesUpdateSchema,
@@ -42,7 +47,6 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
             phone: getStringValue(formData, 'phone'),
             email: getStringValue(formData, 'email'),
             website: getStringValue(formData, 'website'),
-            imageUrl: getStringValue(formData, 'imageUrl'),
             openingHours: getStringValue(formData, 'openingHours'),
         });
 
@@ -60,7 +64,6 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
                 phone: parsed.data.phone,
                 email: parsed.data.email,
                 website: parsed.data.website,
-                imageUrl: parsed.data.imageUrl,
                 openingHours: parsed.data.openingHours,
             },
         };
@@ -145,4 +148,97 @@ export const updateSchoolSettingsAction = async (
         errorMessage: 'Nie udało się zapisać ustawień szkoły.',
         logLabel: 'updateSchoolSettingsAction',
     });
+};
+
+const getPublicSchoolPaths = (schoolUuid: string) => [
+    searchRoutes.schools.format(),
+    searchRoutes.school.format({ schoolUuid }),
+];
+
+const revalidateSchoolMediaPaths = (schoolUuid: string) => {
+    revalidatePaths([
+        ...getSettingsPaths(schoolUuid),
+        ...getPublicSchoolPaths(schoolUuid),
+    ]);
+};
+
+const parseSchoolSettingsResponse = async (response: Response) => {
+    const raw = await response.json();
+    return rawSchoolSettingsSchema.parse(raw);
+};
+
+export const uploadSchoolCoverImageAction = async (
+    schoolUuid: string,
+    formData: FormData,
+): Promise<string> => {
+    const response = await api.postForm(
+        schoolsApiPaths.membershipSettingsCoverImage.format({ schoolUuid }),
+        formData,
+    );
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się zaktualizować zdjęcia szkoły.',
+        );
+    }
+
+    const settings = await parseSchoolSettingsResponse(response);
+    revalidateSchoolMediaPaths(schoolUuid);
+    return settings.data.imageUrl;
+};
+
+export const deleteSchoolCoverImageAction = async (
+    schoolUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        schoolsApiPaths.membershipSettingsCoverImage.format({ schoolUuid }),
+    );
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się usunąć zdjęcia szkoły.',
+        );
+    }
+
+    revalidateSchoolMediaPaths(schoolUuid);
+};
+
+export const uploadSchoolLogoAction = async (
+    schoolUuid: string,
+    formData: FormData,
+): Promise<string> => {
+    const response = await api.postForm(
+        schoolsApiPaths.membershipSettingsLogo.format({ schoolUuid }),
+        formData,
+    );
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się zaktualizować logo szkoły.',
+        );
+    }
+
+    const settings = await parseSchoolSettingsResponse(response);
+    revalidateSchoolMediaPaths(schoolUuid);
+    return settings.data.logoUrl;
+};
+
+export const deleteSchoolLogoAction = async (
+    schoolUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        schoolsApiPaths.membershipSettingsLogo.format({ schoolUuid }),
+    );
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się usunąć logo szkoły.',
+        );
+    }
+
+    revalidateSchoolMediaPaths(schoolUuid);
 };

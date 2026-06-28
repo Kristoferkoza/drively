@@ -38,13 +38,7 @@ const userProfileFieldsSchema = z.object({
         .max(32, { error: 'Numer telefonu jest zbyt długi' })
         .regex(phoneRegex, { error: 'Nieprawidłowy numer telefonu' }),
 
-    avatarUrl: z
-        .string()
-        .trim()
-        .max(2048, { error: 'URL avatara jest zbyt długi' })
-        .refine((v) => v === '' || z.url().safeParse(v).success, {
-            error: 'Nieprawidłowy URL avatara',
-        }),
+    avatarUrl: z.string().trim(),
 });
 
 const appendFullName = (profile: z.output<typeof userProfileFieldsSchema>) => ({

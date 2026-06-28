@@ -1,5 +1,6 @@
 import { MapPin, Star } from 'lucide-react';
 
+import { SchoolLogo } from '@/components/SchoolLogo';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -35,17 +36,26 @@ export const SchoolHeaderCard = ({
     <Card>
         <CardContent className="space-y-4">
             <div className="flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="text-xl font-bold">{school.name}</h1>
+                <div className="flex min-w-0 items-start gap-3">
+                    <SchoolLogo
+                        logoUrl={school.logoUrl}
+                        schoolName={school.name}
+                        className="size-14"
+                    />
+                    <div className="min-w-0">
+                        <h1 className="truncate text-xl font-bold">
+                            {school.name}
+                        </h1>
 
-                    <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                        <MapPin
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <span>
-                            {school.address}, {school.city}
-                        </span>
+                        <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                            <MapPin
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                {school.address}, {school.city}
+                            </span>
+                        </div>
                     </div>
                 </div>
 

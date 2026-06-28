@@ -22,14 +22,5 @@ export const SchoolDataLinksFields = ({
             disabled={disabled}
             placeholder="https://"
         />
-
-        <InputFormField
-            control={control}
-            name="imageUrl"
-            label="Adres zdjęcia"
-            type="url"
-            disabled={disabled}
-            placeholder="https://"
-        />
     </>
 );

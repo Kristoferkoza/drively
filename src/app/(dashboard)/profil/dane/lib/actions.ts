@@ -2,6 +2,7 @@
 
 import type { z } from 'zod';
 
+import { throwApiErrorResponse } from '@/lib/api-errors';
 import { api, currentUserSchema, getCurrentUser } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
@@ -51,4 +52,37 @@ export async function saveUserProfileAction(
 
     const raw = await response.json();
     return toUserProfile(currentUserSchema.parse(raw));
+}
+
+/**
+ * Server Action: uploads and replaces the authenticated user's avatar.
+ */
+export async function uploadUserAvatarAction(
+    formData: FormData,
+): Promise<string> {
+    const response = await api.postForm(authApiPaths.avatar.format(), formData);
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się zaktualizować zdjęcia profilowego.',
+        );
+    }
+
+    const raw = await response.json();
+    return toUserProfile(currentUserSchema.parse(raw)).avatarUrl;
+}
+
+/**
+ * Server Action: deletes the authenticated user's avatar.
+ */
+export async function deleteUserAvatarAction(): Promise<void> {
+    const response = await api.del(authApiPaths.avatar.format());
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się usunąć zdjęcia profilowego.',
+        );
+    }
 }

@@ -45,6 +45,7 @@ export const rawSchoolSettingsSchema = z.object({
         email: z.string(),
         website: z.string(),
         imageUrl: z.string(),
+        logoUrl: z.string(),
         openingHours: z.string(),
     }),
     organization: z.object({
@@ -82,7 +83,6 @@ export const schoolSettingsDataUpdateSchema = z
         phone: z.string().trim(),
         email: optionalEmail,
         website: optionalUrl('Podaj poprawny adres strony internetowej.'),
-        imageUrl: optionalUrl('Podaj poprawny adres zdjęcia.'),
         openingHours: z.string().trim(),
     })
     .refine(

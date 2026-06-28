@@ -73,9 +73,9 @@ Saving personal data calls:
 PATCH /api/v1/auth/me/
 ```
 
-The form requires `confirmAccuracy` before saving. `email` and `avatarUrl` remain hidden form fields so the local form state can preserve the full profile shape, but the current save action sends only editable personal-data fields to the backend.
+The form requires `confirmAccuracy` before saving. `email` remains hidden because it is read-only in this flow, and the save action sends only editable personal-data fields to the backend. Avatar updates are handled by dedicated multipart actions rather than by the profile form.
 
-`ProfileAvatarSection` supports an optional `onAvatarChange` callback. The current page does not pass this callback, so avatar upload/change is not active in this flow.
+`ProfileAvatarSection` renders the current avatar plus the cropped upload flow. It uses the shared image upload control with drag-and-drop, a crop dialog and a 1:1 `512x512` WebP output. Upload and delete calls use `POST/DELETE /api/v1/auth/me/avatar/`; the UI informs the user that another avatar upload is available after 12 hours.
 
 ## Account tab
 

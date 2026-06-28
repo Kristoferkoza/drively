@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
+import { resolveMediaUrl } from '@/lib/media-url';
 import { searchRoutes } from '@/lib/routes';
 
 const FALLBACK_IMAGE =
@@ -16,9 +17,7 @@ interface SchoolImageProps {
 }
 
 const getImageSrc = (imageUrl?: string) => {
-    const normalizedImageUrl = imageUrl?.trim();
-
-    return normalizedImageUrl || FALLBACK_IMAGE;
+    return resolveMediaUrl(imageUrl) || FALLBACK_IMAGE;
 };
 
 export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {

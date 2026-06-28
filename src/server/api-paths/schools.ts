@@ -161,6 +161,12 @@ export const schoolsApiPaths = {
     membershipSettings: path(
         '/api/v1/schools/memberships/{schoolUuid}/settings/',
     ),
+    membershipSettingsCoverImage: path(
+        '/api/v1/schools/memberships/{schoolUuid}/settings/cover-image/',
+    ),
+    membershipSettingsLogo: path(
+        '/api/v1/schools/memberships/{schoolUuid}/settings/logo/',
+    ),
     membershipPracticalExamAttempts: path(
         '/api/v1/schools/memberships/{schoolUuid}/practical-exam-attempts/',
     ),

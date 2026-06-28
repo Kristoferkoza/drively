@@ -21,6 +21,7 @@ export const schoolDetails = z.object({
     email: z.email(),
     website: z.string().nullable(),
     imageUrl: z.string(),
+    logoUrl: z.string(),
     openingHours: z.string(),
     rating: z.number().min(0).max(5),
     reviewCount: z.number().int().min(0),
