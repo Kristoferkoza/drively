@@ -2,6 +2,7 @@ from datetime import date, time, timedelta
 
 import pytest
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -200,3 +201,30 @@ def test_cancelled_instructor_lesson_excluded():
     assert str(cancelled_lesson.uuid) not in event_uuids, (
         "Cancelled instructor lesson must be excluded from user calendar"
     )
+
+
+def test_endpoint_requires_authentication():
+    client = APIClient()
+    response = client.get("/api/v1/schools/calendar/range/")
+    assert response.status_code == 401
+
+
+def test_endpoint_returns_own_aggregated_events():
+    data = _create_multi_role_fixture()
+    client = APIClient()
+    client.force_authenticate(user=data["viewer"])
+    response = client.get(
+        "/api/v1/schools/calendar/range/",
+        {
+            "dateFrom": data["target_date"].isoformat(),
+            "dateTo": (data["target_date"] + timedelta(days=7)).isoformat(),
+        },
+    )
+    assert response.status_code == 200
+    uuids = {event["uuid"] for event in response.data["events"]}
+    assert str(data["taught_lesson"].uuid) in uuids
+    assert str(data["learner_lesson"].uuid) in uuids
+    assert str(data["other_lesson"].uuid) not in uuids
+    roles = {event["uuid"]: event["roleLabel"] for event in response.data["events"]}
+    assert roles[str(data["taught_lesson"].uuid)] == "Instruktor"
+    assert roles[str(data["learner_lesson"].uuid)] == "Kursant"
