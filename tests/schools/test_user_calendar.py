@@ -150,8 +150,10 @@ def test_legend_marks_busy_layers_visible_and_optional_hidden():
     legend = {item["type"]: item for item in payload["legend"]}
     assert legend["student_lesson"]["defaultHidden"] is False
     assert legend["instructor_lesson"]["defaultHidden"] is False
-    # Legend only lists types that actually occur.
-    assert set(legend).issuperset({"student_lesson", "instructor_lesson"})
+    # Legend only lists types that actually occur in this fixture: the viewer
+    # teaches (instructor_lesson), learns (student_lesson), and school_a's
+    # weekly availability shows as school_availability backgrounds.
+    assert set(legend) == {"student_lesson", "instructor_lesson", "school_availability"}
 
 
 def test_empty_user_returns_empty_payload():
@@ -162,3 +164,39 @@ def test_empty_user_returns_empty_payload():
     )
     assert payload["events"] == []
     assert payload["legend"] == []
+
+
+def test_cancelled_instructor_lesson_excluded():
+    # A CANCELLED lesson the viewer teaches must not appear in the user calendar
+    # (matches the student side's STUDENT_CALENDAR_LESSON_STATUSES filter).
+    data = _create_multi_role_fixture()
+    viewer = data["viewer"]
+    date_from = data["target_date"]
+    date_to = date_from + timedelta(days=7)
+
+    # Retrieve the viewer's membership at school A to create a cancelled lesson.
+    viewer_membership = SchoolStaffMembership.objects.get(user=viewer, school=data["school_a"])
+    category = get_category("B")
+    vehicle = SchoolVehicle.objects.filter(school=data["school_a"]).first()
+    start = get_next_available_lesson_start(days_ahead=4)
+
+    cancelled_student = create_user("cancelled-student@example.com")
+    cancelled_enrollment = CourseEnrollment.objects.create(
+        user=cancelled_student, school=data["school_a"], category="B",
+        course_label="Kurs anulowany", status="ACTIVE",
+        assigned_instructor=viewer_membership,
+        started_at=date(2026, 1, 15), practice_done=0, practice_required=30,
+    )
+    cancelled_lesson = DrivingLesson.objects.create(
+        enrollment=cancelled_enrollment, school=data["school_a"],
+        instructor=viewer_membership, vehicle=vehicle, category=category,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=start, ends_at=start + timedelta(minutes=90),
+        practice_units=1.5,
+    )
+
+    payload = build_user_calendar_range(user=viewer, date_from=date_from, date_to=date_to)
+    event_uuids = {e["uuid"] for e in payload["events"]}
+    assert str(cancelled_lesson.uuid) not in event_uuids, (
+        "Cancelled instructor lesson must be excluded from user calendar"
+    )

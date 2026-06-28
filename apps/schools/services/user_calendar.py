@@ -25,8 +25,6 @@ USER_CALENDAR_LEGEND = (
     ("school_availability", "Grafik szkoły", True),
     ("school_unavailable", "Niedostępność szkoły", True),
 )
-_LEGEND_BY_TYPE = {row[0]: row for row in USER_CALENDAR_LEGEND}
-
 _STUDENT_TYPE_REMAP = {
     "lesson": "student_lesson",
     "bookable_slot": "student_bookable_slot",
@@ -35,6 +33,10 @@ _INSTRUCTOR_TYPE_REMAP = {
     "lesson": "instructor_lesson",
     "bookable_slot": "instructor_bookable_slot",
 }
+
+# Lessons the school calendar still returns but that no longer occupy the
+# instructor's plan; hidden to match the student side's status filter.
+_HIDDEN_INSTRUCTOR_LESSON_STATUSES = {"cancelled", "expired"}
 
 
 def _stamp_event(event, *, source_type, school, role_label, source_label, manageable,
@@ -88,7 +90,13 @@ def _build_instructor_source_events(membership, date_from, date_to):
         membership.school, membership, date_from, date_to,
         [membership], event_instructors=[membership],
     )
-    events = payload["events"]
+    events = [
+        event for event in payload["events"]
+        if not (
+            event["type"] == "lesson"
+            and event["status"] in _HIDDEN_INSTRUCTOR_LESSON_STATUSES
+        )
+    ]
     for event in events:
         _stamp_event(
             event,
