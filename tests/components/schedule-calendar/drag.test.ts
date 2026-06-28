@@ -67,15 +67,15 @@ test('buildMoveDraft shifts both ends by snapped delta, clamped to the day', () 
     assert.equal(draft.newEndTime, '11:30');
 });
 
-test('buildMoveDraft clamps so the event stays within 00:00-24:00', () => {
+test('buildMoveDraft clamps so the end never reaches 24:00 (backend rejects it)', () => {
     const lateEvent = {
         ...baseEvent,
         startTime: '23:00',
         endTime: '23:30',
     };
-    const draft = buildMoveDraft(lateEvent, 360); // +300min would overflow
-    assert.equal(draft.newEndTime, '24:00');
-    assert.equal(draft.newStartTime, '23:30');
+    const draft = buildMoveDraft(lateEvent, 360); // huge positive delta would overflow
+    assert.equal(draft.newStartTime, '23:00');
+    assert.equal(draft.newEndTime, '23:30');
 });
 
 test('buildResizeDraft end-edge enforces 30min minimum', () => {
@@ -89,4 +89,21 @@ test('buildResizeDraft start-edge enforces 30min minimum', () => {
     const draft = buildResizeDraft(baseEvent, 'start', 120); // drag start down past end
     assert.equal(draft.newStartTime, '09:30');
     assert.equal(draft.newEndTime, '10:00');
+});
+
+test('buildResizeDraft end-edge never emits 24:00 with huge delta', () => {
+    const draft = buildResizeDraft(baseEvent, 'end', 100000); // enormous downward delta
+    assert.equal(draft.newEndTime, '23:30');
+    assert.notEqual(draft.newEndTime, '24:00');
+});
+
+test('buildMoveDraft with huge positive delta on late event never emits 24:00', () => {
+    const lateEvent = {
+        ...baseEvent,
+        startTime: '22:30',
+        endTime: '23:00',
+    };
+    const draft = buildMoveDraft(lateEvent, 100000); // enormous positive delta
+    assert.notEqual(draft.newEndTime, '24:00');
+    assert.equal(draft.newEndTime, '23:30');
 });

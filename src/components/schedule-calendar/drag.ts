@@ -25,6 +25,10 @@ export const SCHEDULE_CALENDAR_PX_PER_MINUTE =
 const DAY_START_MINUTES = SCHEDULE_CALENDAR_DAY_START_HOUR * 60;
 const DAY_END_MINUTES = SCHEDULE_CALENDAR_DAY_END_HOUR * 60;
 
+// Largest grid-aligned end strictly before midnight; the backend rejects 24:00.
+const SCHEDULE_CALENDAR_LAST_END_MINUTES =
+    DAY_END_MINUTES - SCHEDULE_CALENDAR_SNAP_MINUTES; // 1410 = 23:30
+
 const EDITABLE_STATUSES = new Set(['scheduled', 'proposed']);
 
 /** Converts a vertical pixel delta into timeline minutes (unsnapped). */
@@ -68,7 +72,7 @@ export const buildMoveDraft = (
     const endMinutes = parseScheduleTimeToMinutes(event.endTime);
     const duration = endMinutes - startMinutes;
     const rawDelta = snapMinutes(pixelsToMinutes(deltaPx));
-    const maxStart = DAY_END_MINUTES - duration;
+    const maxStart = SCHEDULE_CALENDAR_LAST_END_MINUTES - duration;
     const nextStart = clamp(
         startMinutes + rawDelta,
         DAY_START_MINUTES,
@@ -90,7 +94,11 @@ export const buildResizeDraft = (
 
     if (edge === 'end') {
         const minEnd = startMinutes + SCHEDULE_CALENDAR_MIN_DURATION_MINUTES;
-        const nextEnd = clamp(endMinutes + rawDelta, minEnd, DAY_END_MINUTES);
+        const nextEnd = clamp(
+            endMinutes + rawDelta,
+            minEnd,
+            SCHEDULE_CALENDAR_LAST_END_MINUTES,
+        );
         return buildDraft(event, 'resize', startMinutes, nextEnd);
     }
 
