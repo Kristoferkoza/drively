@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
+
 const phoneRegex = /^\+?[0-9][0-9\s-]{6,31}$/;
 
 const userProfileFieldsSchema = z.object({
@@ -39,10 +41,15 @@ const userProfileFieldsSchema = z.object({
         .regex(phoneRegex, { error: 'Nieprawidłowy numer telefonu' }),
 
     avatarUrl: z.string().trim(),
+
+    mediaLimits: z.object({
+        avatar: mediaUploadLimitSchema,
+    }),
 });
 
 const userProfileInputSchema = userProfileFieldsSchema.omit({
     avatarUrl: true,
+    mediaLimits: true,
 });
 
 const appendFullName = <T extends { firstName: string; lastName: string }>(

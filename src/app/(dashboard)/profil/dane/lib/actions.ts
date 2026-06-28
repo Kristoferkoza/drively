@@ -3,6 +3,10 @@
 import type { z } from 'zod';
 
 import { throwApiErrorResponse } from '@/lib/api-errors';
+import type {
+    MediaUploadLimit,
+    MediaUploadResult,
+} from '@/lib/media-upload-limits';
 import { api, currentUserSchema, getCurrentUser } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
@@ -20,6 +24,13 @@ const toUserProfile = (user: CurrentUser): UserProfile => {
         email: user.email,
         phone: user.phone ?? '',
         avatarUrl: user.avatarUrl ?? '',
+        mediaLimits: user.mediaLimits ?? {
+            avatar: {
+                available: true,
+                retryAfterSeconds: null,
+                availableAt: null,
+            },
+        },
     });
 };
 
@@ -59,7 +70,7 @@ export async function saveUserProfileAction(
  */
 export async function uploadUserAvatarAction(
     formData: FormData,
-): Promise<string> {
+): Promise<MediaUploadResult> {
     const response = await api.postForm(authApiPaths.avatar.format(), formData);
 
     if (!response.ok) {
@@ -70,13 +81,19 @@ export async function uploadUserAvatarAction(
     }
 
     const raw = await response.json();
-    return toUserProfile(currentUserSchema.parse(raw)).avatarUrl;
+    const profile = toUserProfile(currentUserSchema.parse(raw));
+    return {
+        imageUrl: profile.avatarUrl,
+        uploadLimit: profile.mediaLimits.avatar,
+    };
 }
 
 /**
  * Server Action: deletes the authenticated user's avatar.
  */
-export async function deleteUserAvatarAction(): Promise<void> {
+export async function deleteUserAvatarAction(): Promise<
+    MediaUploadLimit | undefined
+> {
     const response = await api.del(authApiPaths.avatar.format());
 
     if (!response.ok) {
@@ -85,4 +102,7 @@ export async function deleteUserAvatarAction(): Promise<void> {
             'Nie udało się usunąć zdjęcia profilowego.',
         );
     }
+
+    const raw = await response.json();
+    return toUserProfile(currentUserSchema.parse(raw)).mediaLimits.avatar;
 }

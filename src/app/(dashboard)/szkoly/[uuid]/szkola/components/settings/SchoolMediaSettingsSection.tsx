@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import type { MediaUploadLimit } from '@/lib/media-upload-limits';
+
 import { ImageUploadControl } from '@/components/image-upload/ImageUploadControl';
 import {
     schoolCoverUploadConfig,
@@ -29,6 +31,38 @@ export const SchoolMediaSettingsSection = ({
 }: SchoolMediaSettingsSectionProps) => {
     const [coverImageUrl, setCoverImageUrl] = useState(settings.imageUrl);
     const [logoUrl, setLogoUrl] = useState(settings.logoUrl);
+    const [coverUploadLimit, setCoverUploadLimit] = useState(
+        settings.mediaLimits.coverImage,
+    );
+    const [logoUploadLimit, setLogoUploadLimit] = useState(
+        settings.mediaLimits.logo,
+    );
+
+    const handleCoverUploaded = (
+        imageUrl: string,
+        uploadLimit?: MediaUploadLimit,
+    ) => {
+        setCoverImageUrl(imageUrl);
+        if (uploadLimit) setCoverUploadLimit(uploadLimit);
+    };
+
+    const handleCoverDeleted = (uploadLimit?: MediaUploadLimit) => {
+        setCoverImageUrl('');
+        if (uploadLimit) setCoverUploadLimit(uploadLimit);
+    };
+
+    const handleLogoUploaded = (
+        imageUrl: string,
+        uploadLimit?: MediaUploadLimit,
+    ) => {
+        setLogoUrl(imageUrl);
+        if (uploadLimit) setLogoUploadLimit(uploadLimit);
+    };
+
+    const handleLogoDeleted = (uploadLimit?: MediaUploadLimit) => {
+        setLogoUrl('');
+        if (uploadLimit) setLogoUploadLimit(uploadLimit);
+    };
 
     return (
         <section className="space-y-4" aria-labelledby="school-media-title">
@@ -50,6 +84,7 @@ export const SchoolMediaSettingsSection = ({
                     previewAlt={`Zdjęcie szkoły ${settings.name}`}
                     shape="wide"
                     disabled={disabled}
+                    uploadLimit={coverUploadLimit}
                     labels={{
                         selectButton: 'Zmień zdjęcie w tle',
                         deleteButton: 'Usuń zdjęcie w tle',
@@ -65,8 +100,8 @@ export const SchoolMediaSettingsSection = ({
                             ? () => deleteSchoolCoverImageAction(schoolUuid)
                             : undefined
                     }
-                    onUploaded={setCoverImageUrl}
-                    onDeleted={() => setCoverImageUrl('')}
+                    onUploaded={handleCoverUploaded}
+                    onDeleted={handleCoverDeleted}
                 />
 
                 <ImageUploadControl
@@ -75,6 +110,7 @@ export const SchoolMediaSettingsSection = ({
                     previewAlt={`Logo szkoły ${settings.name}`}
                     shape="square"
                     disabled={disabled}
+                    uploadLimit={logoUploadLimit}
                     labels={{
                         selectButton: 'Zmień logo',
                         deleteButton: 'Usuń logo',
@@ -90,8 +126,8 @@ export const SchoolMediaSettingsSection = ({
                             ? () => deleteSchoolLogoAction(schoolUuid)
                             : undefined
                     }
-                    onUploaded={setLogoUrl}
-                    onDeleted={() => setLogoUrl('')}
+                    onUploaded={handleLogoUploaded}
+                    onDeleted={handleLogoDeleted}
                 />
             </div>
         </section>

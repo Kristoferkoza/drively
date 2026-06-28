@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
+
 const requiredTrimmedString = (error: string) =>
     z.string().trim().min(1, { error });
 
@@ -47,6 +49,10 @@ export const rawSchoolSettingsSchema = z.object({
         imageUrl: z.string(),
         logoUrl: z.string(),
         openingHours: z.string(),
+        mediaLimits: z.object({
+            coverImage: mediaUploadLimitSchema,
+            logo: mediaUploadLimitSchema,
+        }),
     }),
     organization: z.object({
         joinCode: z.string(),

@@ -85,7 +85,7 @@ src/app/(dashboard)/profil/zdjecie/page.tsx
 src/app/(dashboard)/profil/zdjecie/components/ProfileAvatarTab.tsx
 ```
 
-The profile-photo tab renders a larger current-avatar preview next to the cropped upload flow. It uses the shared image upload control with drag-and-drop and a dedicated crop dialog. The crop dialog keeps a large responsive work area with a centered crop frame that is smaller than the editing surface, supports dragging the image underneath the frame, exposes a zoom slider and exports the selected 1:1 area as a `512x512` WebP file. Upload and delete calls use `POST/DELETE /api/v1/auth/me/avatar/`; the UI informs the user that another avatar upload is available after 12 hours.
+The profile-photo tab renders a larger current-avatar preview next to the cropped upload flow. It uses the shared image upload control with drag-and-drop and a dedicated crop dialog. The crop dialog keeps a large responsive work area with a centered crop frame that is smaller than the editing surface, supports dragging the image underneath the frame, exposes a zoom slider and exports the selected 1:1 area as a `512x512` WebP file. Upload and delete calls use `POST/DELETE /api/v1/auth/me/avatar/`. The tab reads `mediaLimits.avatar` from `GET /api/v1/auth/me/`, shows when the 12-hour upload window is locked and disables file selection until the backend-provided `availableAt` time.
 
 ## Account tab
 

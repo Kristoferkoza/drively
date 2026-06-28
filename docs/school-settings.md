@@ -31,7 +31,7 @@ This tab edits the `data` section of the settings payload:
 - website,
 - opening hours / contact hours.
 
-Cover image and logo are managed next to the data form, but they use dedicated upload endpoints instead of text fields. The cover image uses a 16:9 crop, while the logo uses a square crop.
+Cover image and logo are managed next to the data form, but they use dedicated upload endpoints instead of text fields. The cover image uses a 16:9 crop, while the logo uses a square crop. The settings payload includes `data.mediaLimits.coverImage` and `data.mediaLimits.logo`; the UI uses those values to show a locked state and disable file selection before the user reaches the crop dialog when the 12-hour upload limit has already been used.
 
 ### Organizacja
 

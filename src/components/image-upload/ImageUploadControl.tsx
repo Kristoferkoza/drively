@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { ImageIcon, RotateCcw, Trash2, X } from 'lucide-react';
+import { Clock, ImageIcon, RotateCcw, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,12 @@ import { Spinner } from '@/components/ui/spinner';
 import { isApiResponseError } from '@/lib/api-errors';
 import { cn } from '@/lib/cn';
 import { resolveMediaUrl } from '@/lib/media-url';
+import {
+    formatMediaUploadAvailability,
+    isMediaUploadLocked,
+    type MediaUploadLimit,
+    type MediaUploadResult,
+} from '@/lib/media-upload-limits';
 
 import { cropImageFile } from './cropImage';
 import type { ImageUploadConfig } from './imageUploadConfig';
@@ -47,6 +53,7 @@ type ImageUploadControlProps = {
     shape?: 'circle' | 'square' | 'wide';
     showPreview?: boolean;
     disabled?: boolean;
+    uploadLimit?: MediaUploadLimit;
     labels: {
         selectButton: string;
         deleteButton?: string;
@@ -54,10 +61,10 @@ type ImageUploadControlProps = {
         saveButton: string;
         emptyPreview: string;
     };
-    onUploaded: (imageUrl: string) => void;
-    onDeleted?: () => void;
-    uploadAction: (formData: FormData) => Promise<string>;
-    deleteAction?: () => Promise<void>;
+    onUploaded: (imageUrl: string, uploadLimit?: MediaUploadLimit) => void;
+    onDeleted?: (uploadLimit?: MediaUploadLimit) => void;
+    uploadAction: (formData: FormData) => Promise<MediaUploadResult>;
+    deleteAction?: () => Promise<MediaUploadLimit | undefined>;
 };
 
 export const ImageUploadControl = ({
@@ -67,6 +74,7 @@ export const ImageUploadControl = ({
     shape = 'square',
     showPreview = true,
     disabled = false,
+    uploadLimit,
     labels,
     onUploaded,
     onDeleted,
@@ -82,6 +90,9 @@ export const ImageUploadControl = ({
         null,
     );
     const [pending, startTransition] = React.useTransition();
+    const uploadLocked = isMediaUploadLocked(uploadLimit);
+    const uploadAvailableAt = formatMediaUploadAvailability(uploadLimit);
+    const uploadDisabled = disabled || pending || uploadLocked;
 
     React.useEffect(() => {
         if (files[0]) {
@@ -119,8 +130,8 @@ export const ImageUploadControl = ({
                     formData.set('image', croppedFile);
                     return uploadAction(formData);
                 })
-                .then((newUrl) => {
-                    onUploaded(newUrl);
+                .then((result) => {
+                    onUploaded(result.imageUrl, result.uploadLimit);
                     closeDialog();
                     toast.success('Zdjęcie zostało zapisane');
                 })
@@ -135,8 +146,8 @@ export const ImageUploadControl = ({
 
         startTransition(() => {
             deleteAction()
-                .then(() => {
-                    onDeleted?.();
+                .then((nextUploadLimit) => {
+                    onDeleted?.(nextUploadLimit);
                     toast.success('Zdjęcie zostało usunięte');
                 })
                 .catch((error) => toast.error(getUploadErrorMessage(error)));
@@ -190,7 +201,7 @@ export const ImageUploadControl = ({
                         accept={config.accept}
                         maxFiles={1}
                         maxSize={config.maxSourceFileSize}
-                        disabled={disabled || pending}
+                        disabled={uploadDisabled}
                         onFileReject={(_file, message) => toast.error(message)}
                     >
                         <FileUploadDropzone className="min-h-32">
@@ -224,6 +235,32 @@ export const ImageUploadControl = ({
                             ))}
                         </FileUploadList>
                     </FileUpload>
+
+                    {uploadLocked && (
+                        <div
+                            role="status"
+                            className={cn(
+                                'border-primary/30 bg-primary/10 text-foreground',
+                                'flex gap-3 rounded-2xl border p-4 text-sm',
+                            )}
+                        >
+                            <Clock
+                                className="mt-0.5 size-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <div className="space-y-1">
+                                <p className="font-bold">
+                                    Limit zmiany został wykorzystany
+                                </p>
+                                <p>
+                                    Kolejna zmiana tego zdjęcia będzie możliwa{' '}
+                                    {uploadAvailableAt ??
+                                        'po upływie limitu 12 godzin'}
+                                    .
+                                </p>
+                            </div>
+                        </div>
+                    )}
 
                     {deleteAction && resolvedCurrentUrl && (
                         <Button
@@ -272,8 +309,8 @@ export const ImageUploadControl = ({
                                         'bg-background relative w-full overflow-hidden',
                                         'rounded-xl',
                                         config.aspectRatio === 1
-                                            ? 'h-[min(72vw,30rem)] min-h-72 max-h-[30rem]'
-                                            : 'h-[min(62vw,32rem)] min-h-72 max-h-[32rem]',
+                                            ? 'h-[min(72vw,30rem)] min-h-72 max-h-120'
+                                            : 'h-[min(62vw,32rem)] min-h-72 max-h-128',
                                     )}
                                 >
                                     <Cropper
@@ -379,10 +416,41 @@ export const ImageUploadControl = ({
     );
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const getNumberValue = (value: unknown): number | null => {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value !== 'string') return null;
+
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+};
+
+const getThrottleLimitFromError = (raw: unknown): MediaUploadLimit | null => {
+    if (!isRecord(raw)) return null;
+
+    return {
+        available: false,
+        retryAfterSeconds: getNumberValue(raw.retryAfterSeconds),
+        availableAt:
+            typeof raw.availableAt === 'string' ? raw.availableAt : null,
+    };
+};
+
 const getUploadErrorMessage = (error: unknown) => {
     if (isApiResponseError(error)) {
         if (error.status === 429) {
-            return 'To zdjęcie było niedawno zmieniane. Spróbuj ponownie za kilka godzin.';
+            const availableAt = formatMediaUploadAvailability(
+                getThrottleLimitFromError(error.error.raw),
+            );
+
+            if (availableAt) {
+                return [
+                    'Limit zmiany został wykorzystany.',
+                    `Kolejna próba będzie możliwa ${availableAt}.`,
+                ].join(' ');
+            }
         }
         return error.message;
     }

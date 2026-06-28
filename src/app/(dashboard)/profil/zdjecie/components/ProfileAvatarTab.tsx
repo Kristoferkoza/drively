@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 
-import { ImageIcon } from 'lucide-react';
+import { Clock, ImageIcon } from 'lucide-react';
 
 import { UserAvatar } from '@/components/UserAvatar';
 import { ImageUploadControl } from '@/components/image-upload/ImageUploadControl';
@@ -15,13 +15,19 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    formatMediaUploadAvailability,
+    isMediaUploadLocked,
+    type MediaUploadLimit,
+    type MediaUploadResult,
+} from '@/lib/media-upload-limits';
 
 import type { UserProfile } from '../../dane/lib/schemas';
 
 type ProfileAvatarTabProps = {
     initialProfile: UserProfile;
-    onAvatarUpload: (formData: FormData) => Promise<string>;
-    onAvatarDelete: () => Promise<void>;
+    onAvatarUpload: (formData: FormData) => Promise<MediaUploadResult>;
+    onAvatarDelete: () => Promise<MediaUploadLimit | undefined>;
 };
 
 export const ProfileAvatarTab = ({
@@ -31,14 +37,34 @@ export const ProfileAvatarTab = ({
 }: ProfileAvatarTabProps) => {
     const id = useId();
     const [profile, setProfile] = useState(initialProfile);
+    const [avatarUploadLimit, setAvatarUploadLimit] = useState(
+        initialProfile.mediaLimits.avatar,
+    );
     const titleId = `${id}-profile-avatar-title`;
+    const uploadLocked = isMediaUploadLocked(avatarUploadLimit);
+    const uploadAvailableAt = formatMediaUploadAvailability(avatarUploadLimit);
+    const uploadLockedDescription = `Kolejna zmiana zdjęcia profilowego będzie możliwa ${
+        uploadAvailableAt ?? 'po upływie limitu 12 godzin'
+    }.`;
+    const uploadReadyDescription = [
+        'Przeciągnij plik do pola poniżej albo wybierz go z dysku.',
+        'Po zapisaniu kolejna zmiana zdjęcia będzie możliwa po 12 godzinach.',
+    ].join(' ');
+    const uploadDescription = uploadLocked
+        ? uploadLockedDescription
+        : uploadReadyDescription;
 
-    const handleUploaded = (avatarUrl: string) => {
+    const handleUploaded = (
+        avatarUrl: string,
+        uploadLimit?: MediaUploadLimit,
+    ) => {
         setProfile((current) => ({ ...current, avatarUrl }));
+        if (uploadLimit) setAvatarUploadLimit(uploadLimit);
     };
 
-    const handleDeleted = () => {
+    const handleDeleted = (uploadLimit?: MediaUploadLimit) => {
         setProfile((current) => ({ ...current, avatarUrl: '' }));
+        if (uploadLimit) setAvatarUploadLimit(uploadLimit);
     };
 
     return (
@@ -62,8 +88,11 @@ export const ProfileAvatarTab = ({
                                 Zdjęcie przycinamy do kwadratu 512 × 512 px.
                             </CardDescription>
                         </div>
-                        <Badge variant="secondary" className="shrink-0">
-                            Limit 12 h
+                        <Badge
+                            variant={uploadLocked ? 'warning' : 'secondary'}
+                            className="shrink-0"
+                        >
+                            {uploadLocked ? 'Limit wykorzystany' : 'Limit 12 h'}
                         </Badge>
                     </div>
                 </CardHeader>
@@ -90,18 +119,26 @@ export const ProfileAvatarTab = ({
                     <div className="space-y-4">
                         <div className="flex items-start gap-3 rounded-2xl border p-4">
                             <div className="bg-primary/10 text-primary rounded-full p-2">
-                                <ImageIcon
-                                    className="size-5"
-                                    aria-hidden="true"
-                                />
+                                {uploadLocked ? (
+                                    <Clock
+                                        className="size-5"
+                                        aria-hidden="true"
+                                    />
+                                ) : (
+                                    <ImageIcon
+                                        className="size-5"
+                                        aria-hidden="true"
+                                    />
+                                )}
                             </div>
                             <div className="space-y-1 text-sm">
-                                <p className="font-bold">Wybierz zdjęcie</p>
+                                <p className="font-bold">
+                                    {uploadLocked
+                                        ? 'Limit zmiany jest wykorzystany'
+                                        : 'Wybierz zdjęcie'}
+                                </p>
                                 <p className="text-muted-foreground">
-                                    Przeciągnij plik do pola poniżej albo
-                                    wybierz go z dysku. Po zapisaniu kolejna
-                                    zmiana zdjęcia będzie możliwa po 12
-                                    godzinach.
+                                    {uploadDescription}
                                 </p>
                             </div>
                         </div>
@@ -119,6 +156,7 @@ export const ProfileAvatarTab = ({
                                 saveButton: 'Zapisz zdjęcie',
                                 emptyPreview: 'Brak zdjęcia profilowego',
                             }}
+                            uploadLimit={avatarUploadLimit}
                             uploadAction={onAvatarUpload}
                             deleteAction={
                                 profile.avatarUrl ? onAvatarDelete : undefined

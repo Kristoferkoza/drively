@@ -7,6 +7,10 @@ import {
 } from '@/lib/actions';
 import { parseApiErrorMessage, throwApiErrorResponse } from '@/lib/api-errors';
 import { getBooleanValue, getStringValue } from '@/lib/forms/formData';
+import type {
+    MediaUploadLimit,
+    MediaUploadResult,
+} from '@/lib/media-upload-limits';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -170,7 +174,7 @@ const parseSchoolSettingsResponse = async (response: Response) => {
 export const uploadSchoolCoverImageAction = async (
     schoolUuid: string,
     formData: FormData,
-): Promise<string> => {
+): Promise<MediaUploadResult> => {
     const response = await api.postForm(
         schoolsApiPaths.membershipSettingsCoverImage.format({ schoolUuid }),
         formData,
@@ -185,12 +189,15 @@ export const uploadSchoolCoverImageAction = async (
 
     const settings = await parseSchoolSettingsResponse(response);
     revalidateSchoolMediaPaths(schoolUuid);
-    return settings.data.imageUrl;
+    return {
+        imageUrl: settings.data.imageUrl,
+        uploadLimit: settings.data.mediaLimits.coverImage,
+    };
 };
 
 export const deleteSchoolCoverImageAction = async (
     schoolUuid: string,
-): Promise<void> => {
+): Promise<MediaUploadLimit | undefined> => {
     const response = await api.del(
         schoolsApiPaths.membershipSettingsCoverImage.format({ schoolUuid }),
     );
@@ -202,13 +209,15 @@ export const deleteSchoolCoverImageAction = async (
         );
     }
 
+    const settings = await parseSchoolSettingsResponse(response);
     revalidateSchoolMediaPaths(schoolUuid);
+    return settings.data.mediaLimits.coverImage;
 };
 
 export const uploadSchoolLogoAction = async (
     schoolUuid: string,
     formData: FormData,
-): Promise<string> => {
+): Promise<MediaUploadResult> => {
     const response = await api.postForm(
         schoolsApiPaths.membershipSettingsLogo.format({ schoolUuid }),
         formData,
@@ -223,12 +232,15 @@ export const uploadSchoolLogoAction = async (
 
     const settings = await parseSchoolSettingsResponse(response);
     revalidateSchoolMediaPaths(schoolUuid);
-    return settings.data.logoUrl;
+    return {
+        imageUrl: settings.data.logoUrl,
+        uploadLimit: settings.data.mediaLimits.logo,
+    };
 };
 
 export const deleteSchoolLogoAction = async (
     schoolUuid: string,
-): Promise<void> => {
+): Promise<MediaUploadLimit | undefined> => {
     const response = await api.del(
         schoolsApiPaths.membershipSettingsLogo.format({ schoolUuid }),
     );
@@ -240,5 +252,7 @@ export const deleteSchoolLogoAction = async (
         );
     }
 
+    const settings = await parseSchoolSettingsResponse(response);
     revalidateSchoolMediaPaths(schoolUuid);
+    return settings.data.mediaLimits.logo;
 };

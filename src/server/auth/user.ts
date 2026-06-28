@@ -2,6 +2,8 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
+
 import { api } from '../api';
 import { authApiPaths } from '../api-paths/auth';
 
@@ -18,6 +20,11 @@ export const currentUserSchema = z.object({
     termsAcceptedAt: z.string().nullable().optional(),
     privacyAcceptedAt: z.string().nullable().optional(),
     emailVerifiedAt: z.string().nullable().optional(),
+    mediaLimits: z
+        .object({
+            avatar: mediaUploadLimitSchema,
+        })
+        .optional(),
     date_joined: z.string(),
 });
 
