@@ -9,13 +9,14 @@ Covers:
 - Reschedule within 24 h ahead + requiresStudentConfirmation=True is rejected.
 """
 
-from datetime import timedelta
+from datetime import datetime, time as dtime, timedelta
+from unittest import mock
 
 import pytest
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError, ValidationError as DRFValidationError
 
-from apps.schools.models import DrivingLessonStatus
+from apps.schools.models import DrivingLessonStatus, InstructorAvailabilitySlot
 from apps.schools.services.lesson_mutations import reschedule_school_driving_lesson
 
 pytestmark = pytest.mark.django_db
@@ -108,39 +109,43 @@ def test_resize_recomputes_practice_units(
 def test_reschedule_confirmed_within_24h_rejected(
     staff_membership, scheduled_lesson
 ):
-    """requiresStudentConfirmation=True on a slot <24 h ahead must be rejected."""
-    from datetime import datetime, time as dtime
+    """requiresStudentConfirmation=True on a slot <24 h ahead must be rejected.
 
-    # Use a time today at 14:00 (peak working hour, well within the 08:00-18:00
-    # availability window) but shifted to be within 24 h.  If 14:00 today is
-    # already past, add 1 day but still keep it on a weekday.
-    now = timezone.now()
-    local_now = timezone.localtime(now)
-    candidate = timezone.make_aware(
-        datetime.combine(local_now.date(), dtime(14, 0)),
+    Deterministic: we pick a fixed weekday slot at 14:00 (always within the
+    08:00-18:00 instructor availability window) and mock ``timezone.now`` in
+    ``apps.schools.services.lessons`` to be ~23 h before that slot.  Both the
+    ``starts_at <= now`` guard and the 24-hour proposal window check in
+    ``validate_lesson_proposal_start`` read ``now`` from that module, so the
+    slot is reliably in the future yet inside the 24-hour window regardless of
+    the wall-clock time the suite runs.
+    """
+    # A fixed weekday (Monday) at 14:00 local time, far in the future so the
+    # exact calendar date never matters.
+    target_date = timezone.localdate() + timedelta(days=30)
+    while target_date.weekday() != 0:  # 0 == Monday
+        target_date += timedelta(days=1)
+    near_starts_at = timezone.make_aware(
+        datetime.combine(target_date, dtime(14, 0)),
         timezone.get_current_timezone(),
     )
-    # If 14:00 today is in the past, advance to tomorrow; keep it a weekday.
-    while candidate <= now:
-        candidate += timedelta(days=1)
-        while timezone.localtime(candidate).weekday() >= 5:
-            candidate += timedelta(days=1)
-
-    # candidate is now a weekday at 14:00, within 08:00-18:00, and in the
-    # future.  Ensure it is strictly within the 24-hour proposal window.
-    if candidate > now + timedelta(hours=24):
-        pytest.skip("Cannot construct a <24 h slot within availability — skipping")
-
-    near_starts_at = candidate
     near_ends_at = near_starts_at + timedelta(minutes=90)
 
-    with pytest.raises(ValidationError) as exc:
-        reschedule_school_driving_lesson(
-            membership=staff_membership,
-            lesson_uuid=scheduled_lesson.uuid,
-            data=_payload(near_starts_at, near_ends_at, requiresStudentConfirmation=True),
-            cancelled_by=staff_membership.user,
-        )
+    # Pretend "now" is 23 h before the slot: in the future (passes the
+    # starts_at <= now guard) but inside the 24-hour proposal window.
+    fake_now = near_starts_at - timedelta(hours=23)
+
+    with mock.patch(
+        "apps.schools.services.lessons.timezone.now", return_value=fake_now
+    ):
+        with pytest.raises(ValidationError) as exc:
+            reschedule_school_driving_lesson(
+                membership=staff_membership,
+                lesson_uuid=scheduled_lesson.uuid,
+                data=_payload(
+                    near_starts_at, near_ends_at, requiresStudentConfirmation=True
+                ),
+                cancelled_by=staff_membership.user,
+            )
 
     # Confirm the rejection is due to the 24-hour window, not availability
     assert "24 godzin" in str(exc.value.detail)
@@ -167,10 +172,6 @@ def test_reschedule_proposed_lesson_with_consent_flag_stays_proposed(
 # ---------------------------------------------------------------------------
 # extendAvailability remedy + detectable instructor-availability error (Task 2)
 # ---------------------------------------------------------------------------
-
-from rest_framework.exceptions import ValidationError as DRFValidationError  # noqa: E402
-
-from apps.schools.models import InstructorAvailabilitySlot  # noqa: E402
 
 
 def test_reschedule_outside_availability_raises_detectable_error(
