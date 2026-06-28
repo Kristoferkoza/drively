@@ -40,3 +40,11 @@ export const formatMediaUploadAvailability = (
         const minutes = totalMinutes % 60;
 
         if (hours > 0 && minutes > 0) {
+            return `za ok. ${hours} godz. ${minutes} min`;
+        }
+        if (hours > 0) return `za ok. ${hours} godz.`;
+        return `za ok. ${minutes} min`;
+    }
+
+    return 'po upływie limitu 12 godzin';
+};
