@@ -28,6 +28,7 @@ export const useScheduleCalendarEventDrag = ({
     onDraftChange,
 }: UseEventDragArgs) => {
     const [preview, setPreview] = useState<DragPreview | null>(null);
+    const previewRef = useRef<DragPreview | null>(null);
     const originYRef = useRef(0);
     const movedRef = useRef(false);
     const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -59,7 +60,9 @@ export const useScheduleCalendarEventDrag = ({
             const begin = () => {
                 activeRef.current = true;
                 target.setPointerCapture(pointerEvent.pointerId);
-                setPreview({ deltaPx: 0, kind });
+                const initial = { deltaPx: 0, kind };
+                previewRef.current = initial;
+                setPreview(initial);
             };
 
             if (pointerEvent.pointerType === 'touch') {
@@ -81,9 +84,12 @@ export const useScheduleCalendarEventDrag = ({
             if (Math.abs(deltaPx) > CLICK_DRAG_THRESHOLD_PX) {
                 movedRef.current = true;
             }
-            setPreview((current) =>
-                current ? { ...current, deltaPx } : current,
-            );
+            setPreview((current) => {
+                if (!current) return current;
+                const next = { ...current, deltaPx };
+                previewRef.current = next;
+                return next;
+            });
         },
         [],
     );
@@ -94,15 +100,16 @@ export const useScheduleCalendarEventDrag = ({
                 clearTimeout(longPressTimerRef.current);
                 longPressTimerRef.current = null;
             }
-            const snapshot = preview;
+            const snapshot = previewRef.current;
             activeRef.current = false;
+            previewRef.current = null;
             setPreview(null);
             if (!snapshot || !movedRef.current) return;
             pointerEvent.preventDefault();
             pointerEvent.stopPropagation();
             onDraftChange(buildDraft(snapshot.deltaPx, snapshot.kind));
         },
-        [preview, buildDraft, onDraftChange],
+        [buildDraft, onDraftChange],
     );
 
     return {
