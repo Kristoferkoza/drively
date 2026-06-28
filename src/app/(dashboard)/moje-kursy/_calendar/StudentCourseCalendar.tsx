@@ -1,10 +1,9 @@
+'use client';
+
 import { CalendarClock, Info } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import {
-    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
-    ScheduleCalendar,
-} from '@/components/schedule-calendar';
+import { ScheduleCalendar } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -34,7 +33,6 @@ interface StudentCourseCalendarProps {
     selectedDay: Date;
     weekDays: readonly Date[];
     selectedDate: string;
-    hiddenLegendTypes: readonly string[];
 }
 
 /**
@@ -51,7 +49,6 @@ export const StudentCourseCalendar = ({
     selectedDay,
     weekDays,
     selectedDate,
-    hiddenLegendTypes,
 }: StudentCourseCalendarProps) => {
     const events = toStudentScheduleCalendarEvents(calendar.events);
     const legend = getStudentScheduleCalendarLegend(calendar.legend);
@@ -119,10 +116,6 @@ export const StudentCourseCalendar = ({
                     selectedDate={selectedDate}
                     events={events}
                     legend={legend}
-                    hiddenLegendTypes={hiddenLegendTypes}
-                    legendFilterParamName={
-                        SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
-                    }
                     emptyTitle={
                         bookableSlotCount === 0
                             ? 'Brak wolnych terminów tego dnia'

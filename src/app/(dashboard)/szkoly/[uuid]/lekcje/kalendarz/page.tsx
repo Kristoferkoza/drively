@@ -1,17 +1,14 @@
 import { notFound } from 'next/navigation';
 
 import {
-    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
-    ScheduleCalendar,
     formatScheduleCalendarDateParam,
-    getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
-import { createBookableSlotCalendarRenderers } from '../../_calendar/components/BookableSlotCalendarActions';
 import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
+import { InstructorScheduleCalendar } from '../../_calendar/components/InstructorScheduleCalendar';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
     getSchoolCalendarRange,
@@ -132,20 +129,6 @@ export default async function LessonCalendarPage({
             ...item,
             eventTypes: getInstructorCalendarLegendEventTypes(item.type),
         }));
-    const hiddenLegendTypes = getScheduleCalendarHiddenLegendTypes(
-        resolvedSearchParams.ukryteTypyKalendarza,
-        legend,
-    );
-    const { renderEventActions, renderEmptySlotAction } =
-        createBookableSlotCalendarRenderers({
-            schoolUuid: uuid,
-            canManageBookableSlots,
-            selectedInstructorUuid,
-            instructors: calendar.instructors,
-            calendarEvents: events,
-            lessonSchedulingOptions,
-        });
-
     return (
         <div className="space-y-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -180,20 +163,19 @@ export default async function LessonCalendarPage({
                 canManageBookableSlots={canManageBookableSlots}
             />
 
-            <ScheduleCalendar
+            <InstructorScheduleCalendar
+                schoolUuid={uuid}
                 selectedDay={selectedDay}
                 weekDays={weekDays}
                 selectedDate={selectedDate}
                 events={events}
+                legend={legend}
+                canManageBookableSlots={canManageBookableSlots}
+                selectedInstructorUuid={selectedInstructorUuid}
+                instructors={calendar.instructors}
+                lessonSchedulingOptions={lessonSchedulingOptions}
                 emptyTitle="Brak wpisów tego dnia"
                 emptyDescription="Wybrany instruktor nie ma jeszcze lekcji, slotów ani wyjątków dostępności w tym dniu."
-                legend={legend}
-                hiddenLegendTypes={hiddenLegendTypes}
-                legendFilterParamName={
-                    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
-                }
-                renderEventActions={renderEventActions}
-                renderEmptySlotAction={renderEmptySlotAction}
             />
         </div>
     );

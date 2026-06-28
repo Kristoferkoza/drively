@@ -5,16 +5,16 @@ import { EmptyState } from '@/components/EmptyState';
 import { ScheduleCalendarLegendShowAllButton } from './ScheduleCalendarLegendShowAllButton';
 
 interface ScheduleCalendarFilteredEmptyStateProps {
-    filterParamName: string;
     hiddenCount: number;
     totalCount: number;
+    onShowAll: () => void;
 }
 
 /** Explains an empty-looking timeline caused by active legend filters. */
 export const ScheduleCalendarFilteredEmptyState = ({
-    filterParamName,
     hiddenCount,
     totalCount,
+    onShowAll,
 }: ScheduleCalendarFilteredEmptyStateProps) => (
     <EmptyState
         variant="compact"
@@ -24,7 +24,7 @@ export const ScheduleCalendarFilteredEmptyState = ({
         description={`Ukryto ${hiddenCount} z ${totalCount} typów zdarzeń. Pokaż wszystkie typy, żeby ponownie zobaczyć dane w kalendarzu.`}
         action={
             <ScheduleCalendarLegendShowAllButton
-                filterParamName={filterParamName}
+                onShowAll={onShowAll}
                 className="bg-card"
             />
         }

@@ -1,10 +1,8 @@
 import { notFound } from 'next/navigation';
 
 import {
-    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     ScheduleCalendar,
     formatScheduleCalendarDateParam,
-    getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
@@ -82,11 +80,6 @@ export default async function SchoolCalendarPage({
             ...item,
             eventTypes: getSchoolCalendarLegendEventTypes(item.type),
         }));
-    const hiddenLegendTypes = getScheduleCalendarHiddenLegendTypes(
-        resolvedSearchParams.ukryteTypyKalendarza,
-        schoolLegend,
-    );
-
     return (
         <SchoolProfileAreaShell
             schoolUuid={uuid}
@@ -122,10 +115,6 @@ export default async function SchoolCalendarPage({
                     selectedDate={selectedDate}
                     events={schoolEvents}
                     legend={schoolLegend}
-                    hiddenLegendTypes={hiddenLegendTypes}
-                    legendFilterParamName={
-                        SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
-                    }
                     emptyTitle="Brak godzin pracy tego dnia"
                     emptyDescription="W wybranym dniu nie ma godzin pracy szkoły ani ogólnoszkolnych niedostępności."
                 />

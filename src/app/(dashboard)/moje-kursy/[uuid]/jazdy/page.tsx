@@ -5,7 +5,6 @@ import { CalendarOff } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import {
     formatScheduleCalendarDateParam,
-    getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
@@ -85,11 +84,6 @@ export default async function MyCourseBookingPage({
         );
     }
 
-    const hiddenLegendTypes = getScheduleCalendarHiddenLegendTypes(
-        resolvedSearchParams.ukryteTypyKalendarza,
-        calendar.legend,
-    );
-
     return (
         <StudentCourseCalendar
             courseUuid={uuid}
@@ -97,7 +91,6 @@ export default async function MyCourseBookingPage({
             selectedDay={selectedDay}
             weekDays={weekDays}
             selectedDate={selectedDate}
-            hiddenLegendTypes={hiddenLegendTypes}
         />
     );
 }

@@ -1,13 +1,13 @@
 import { ScheduleCalendarLegendShowAllButton } from './components/ScheduleCalendarLegendShowAllButton';
 import { ScheduleCalendarLegendToggleButton } from './components/ScheduleCalendarLegendToggleButton';
-import { SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME } from './constants';
 import type { ScheduleCalendarLegendItem } from './types';
 import { getScheduleCalendarLegendVisibilityState } from './utils';
 
 interface ScheduleCalendarLegendProps {
     legend: readonly ScheduleCalendarLegendItem[];
     hiddenTypes?: readonly string[];
-    filterParamName?: string;
+    onToggleType: (type: string) => void;
+    onShowAll: () => void;
 }
 
 /**
@@ -15,12 +15,15 @@ interface ScheduleCalendarLegendProps {
  *
  * Legend item identifiers are kept generic so every calendar integration can map
  * its own event types while users get one predictable interaction: selected
- * items are visible, unselected items are hidden from the timeline.
+ * items are visible, unselected items are hidden from the timeline. Toggling a
+ * legend item updates the shared calendar's in-memory filter (and the shallow
+ * URL state) without re-fetching the week from the server.
  */
 export const ScheduleCalendarLegend = ({
     legend,
     hiddenTypes = [],
-    filterParamName = SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
+    onToggleType,
+    onShowAll,
 }: ScheduleCalendarLegendProps) => {
     const hiddenTypeSet = new Set(hiddenTypes);
     const visibilityState = getScheduleCalendarLegendVisibilityState(
@@ -44,7 +47,7 @@ export const ScheduleCalendarLegend = ({
                     </p>
                     {visibilityState.hasHiddenTypes ? (
                         <ScheduleCalendarLegendShowAllButton
-                            filterParamName={filterParamName}
+                            onShowAll={onShowAll}
                         />
                     ) : null}
                 </div>
@@ -56,7 +59,7 @@ export const ScheduleCalendarLegend = ({
                         type={item.type}
                         label={item.label}
                         isHidden={hiddenTypeSet.has(item.type)}
-                        filterParamName={filterParamName}
+                        onToggle={onToggleType}
                     />
                 ))}
             </div>
