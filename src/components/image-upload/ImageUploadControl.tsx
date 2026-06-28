@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
     Cropper,
     type CropperAreaData,
+    type CropperPoint,
     CropperArea,
     CropperImage,
 } from '@/components/ui/cropper';
@@ -76,6 +77,7 @@ export const ImageUploadControl = ({
     const [imageUrl, setImageUrl] = React.useState<string | null>(null);
     const [dialogOpen, setDialogOpen] = React.useState(false);
     const [zoom, setZoom] = React.useState(1);
+    const [crop, setCrop] = React.useState<CropperPoint>({ x: 0, y: 0 });
     const [cropArea, setCropArea] = React.useState<CropperAreaData | null>(
         null,
     );
@@ -86,11 +88,13 @@ export const ImageUploadControl = ({
             const nextUrl = URL.createObjectURL(files[0]);
             setImageUrl(nextUrl);
             setZoom(1);
+            setCrop({ x: 0, y: 0 });
             setCropArea(null);
             setDialogOpen(true);
             return () => URL.revokeObjectURL(nextUrl);
         }
         setImageUrl(null);
+        setCrop({ x: 0, y: 0 });
         setCropArea(null);
         return undefined;
     }, [files]);
@@ -100,6 +104,7 @@ export const ImageUploadControl = ({
         setFiles([]);
         setImageUrl(null);
         setZoom(1);
+        setCrop({ x: 0, y: 0 });
         setCropArea(null);
     };
 
@@ -264,14 +269,15 @@ export const ImageUploadControl = ({
                             >
                                 <div
                                     className={cn(
-                                        'bg-background relative overflow-hidden',
+                                        'bg-background relative w-full overflow-hidden',
                                         'rounded-xl',
                                         config.aspectRatio === 1
-                                            ? 'mx-auto aspect-square w-full max-w-[min(26rem,78vw)]'
-                                            : 'aspect-video w-full',
+                                            ? 'h-[min(72vw,30rem)] min-h-72 max-h-[30rem]'
+                                            : 'h-[min(62vw,32rem)] min-h-72 max-h-[32rem]',
                                     )}
                                 >
                                     <Cropper
+                                        crop={crop}
                                         zoom={zoom}
                                         aspectRatio={config.aspectRatio}
                                         shape={
@@ -284,6 +290,7 @@ export const ImageUploadControl = ({
                                         preventScrollZoom
                                         aria-label="Podgląd kadrowania zdjęcia"
                                         className="size-full"
+                                        onCropChange={setCrop}
                                         onZoomChange={setZoom}
                                         onCropAreaChange={(_area, pixels) =>
                                             setCropArea(pixels)
@@ -296,14 +303,15 @@ export const ImageUploadControl = ({
                                             src={imageUrl}
                                             alt={previewAlt}
                                         />
-                                        <CropperArea />
+                                        <CropperArea className="pointer-events-none" />
                                     </Cropper>
                                 </div>
                             </div>
 
                             <p className="text-muted-foreground text-sm">
-                                Przeciągnij zdjęcie w ramce, żeby dopasować
-                                kadr. Suwak zmienia przybliżenie podglądu.
+                                Ramka kadrowania pozostaje na środku.
+                                Przeciągnij zdjęcie pod ramką, żeby dopasować
+                                kadr. Suwak zmienia przybliżenie.
                             </p>
 
                             <div className="space-y-2">
@@ -321,6 +329,7 @@ export const ImageUploadControl = ({
                                         disabled={pending}
                                         onClick={() => {
                                             setZoom(1);
+                                            setCrop({ x: 0, y: 0 });
                                             setCropArea(null);
                                         }}
                                     >
@@ -346,7 +355,7 @@ export const ImageUploadControl = ({
                         </div>
                     )}
 
-                    <DialogFooter className="gap-2 sm:gap-0">
+                    <DialogFooter className="gap-3 pt-2 sm:gap-3">
                         <Button
                             type="button"
                             variant="outline"
