@@ -25,8 +25,10 @@ from ..api.service_orders import (
     MySchoolServiceOrderDetailView,
     MySchoolServiceOrderListView,
 )
+from ..api.user_calendar import UserCalendarRangeView
 
 urlpatterns = [
+    path("calendar/range/", UserCalendarRangeView.as_view(), name="user-calendar-range"),
     path("connections/", UserConnectionsView.as_view(), name="user-connections"),
     path(
         "join-requests/",
