@@ -175,6 +175,10 @@ export interface ScheduleCalendarLegendItem {
  * rendered behind the hour grid and usually expose a compact plus button. This
  * keeps the generic calendar reusable while allowing feature pages to inject
  * domain workflows such as creating bookable lesson slots.
+ *
+ * The two opt-in drag props (`isEventEditable` / `onEventDraftChange`) must
+ * both be provided for any drag behaviour to activate. When absent the calendar
+ * is byte-for-byte identical to its previous behaviour.
  */
 export interface ScheduleCalendarRenderOptions<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -185,4 +189,26 @@ export interface ScheduleCalendarRenderOptions<
     ) => ReactNode;
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
     getEventDetails?: (event: TEvent) => readonly ScheduleCalendarEventDetail[];
+    /** Returns true when the staff viewer may drag or resize this event. */
+    isEventEditable?: (event: TEvent) => boolean;
+    /**
+     * Called on pointer-up after a drag or resize.
+     *
+     * The calendar never persists — the parent page owns the commit dialog.
+     * Providing this callback (together with `isEventEditable`) activates the
+     * pointer-capture layer on qualifying event cards.
+     */
+    onEventDraftChange?: (draft: ScheduleCalendarEventDraft) => void;
+}
+
+/**
+ * Neutral change emitted by the calendar when an editable event is dragged or
+ * resized. The shared component never persists; the wrapper owns commit + dialog.
+ * Times are `HH:mm` on the event's own date (`event.date`).
+ */
+export interface ScheduleCalendarEventDraft {
+    event: ScheduleCalendarEvent;
+    mode: 'move' | 'resize';
+    newStartTime: string;
+    newEndTime: string;
 }

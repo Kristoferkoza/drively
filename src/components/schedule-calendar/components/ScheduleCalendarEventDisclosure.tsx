@@ -1,6 +1,12 @@
 'use client';
 
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import type {
+    CSSProperties,
+    KeyboardEvent,
+    PointerEvent,
+    ReactNode,
+} from 'react';
+import { useState } from 'react';
 
 import { CalendarDays, Clock3, Info, UserRound } from 'lucide-react';
 
@@ -77,6 +83,14 @@ const getBadgeVariant = (event: ScheduleCalendarEventSummary) => {
     }
 };
 
+/** Pointer-event handlers spread onto the disclosure trigger for drag support. */
+export interface ScheduleCalendarDisclosureInteractionProps {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => void;
+    onPointerMove: (e: PointerEvent<HTMLElement>) => void;
+    onPointerUp: (e: PointerEvent<HTMLElement>) => void;
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => void;
+}
+
 interface ScheduleCalendarEventDisclosureProps {
     event: ScheduleCalendarEventSummary;
     mode: ScheduleCalendarEventMode;
@@ -89,6 +103,16 @@ interface ScheduleCalendarEventDisclosureProps {
     inlineIndicator?: ReactNode;
     inlineIndicatorClassName?: string;
     ariaDescription?: string;
+    /**
+     * When provided, these pointer handlers are spread onto the trigger button
+     * to support drag-to-move behaviour on editable event cards.
+     */
+    interactionProps?: ScheduleCalendarDisclosureInteractionProps;
+    /**
+     * Called before the drawer opens. When this returns `true` the open is
+     * suppressed — used to prevent the drawer from opening right after a drag.
+     */
+    suppressOpen?: () => boolean;
 }
 
 /**
@@ -117,15 +141,25 @@ export const ScheduleCalendarEventDisclosure = ({
     inlineIndicator,
     inlineIndicatorClassName,
     ariaDescription,
+    interactionProps,
+    suppressOpen,
 }: ScheduleCalendarEventDisclosureProps) => {
+    const [open, setOpen] = useState(false);
+
     const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
         if (handleScheduleCalendarCreateShortcut(event)) return;
 
         handleScheduleCalendarKeyboardNavigation(event);
     };
 
+    const handleOpenChange = (nextOpen: boolean) => {
+        // Blokuj otwieranie szuflady bezpośrednio po przeciągnięciu.
+        if (nextOpen && suppressOpen?.()) return;
+        setOpen(nextOpen);
+    };
+
     return (
-        <Drawer>
+        <Drawer open={open} onOpenChange={handleOpenChange}>
             <DrawerTrigger asChild>
                 <button
                     type="button"
@@ -147,6 +181,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     data-schedule-calendar-start-minutes={parseScheduleTimeToMinutes(
                         event.startTime,
                     )}
+                    {...interactionProps}
                 >
                     {inlineIndicator ? (
                         <span

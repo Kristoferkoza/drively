@@ -80,6 +80,8 @@ export const ScheduleCalendar = <
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
+    isEventEditable,
+    onEventDraftChange,
 }: ScheduleCalendarProps<TEvent>) => {
     const activeView = useActiveScheduleCalendarView();
     const [rawHiddenTypes, setHiddenTypes] = useQueryState(
@@ -212,6 +214,8 @@ export const ScheduleCalendar = <
                     renderEmptySlotAction={renderEmptySlotAction}
                     getEventDetails={getEventDetails}
                     filterA11ySummary={filterA11ySummary}
+                    isEventEditable={isEventEditable}
+                    onEventDraftChange={onEventDraftChange}
                 />
             ) : null}
             {showDesktopView ? (
@@ -224,6 +228,8 @@ export const ScheduleCalendar = <
                     renderEmptySlotAction={renderEmptySlotAction}
                     getEventDetails={getEventDetails}
                     filterA11ySummary={filterA11ySummary}
+                    isEventEditable={isEventEditable}
+                    onEventDraftChange={onEventDraftChange}
                 />
             ) : null}
             {legend?.length ? (
