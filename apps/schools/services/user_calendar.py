@@ -22,7 +22,7 @@ USER_CALENDAR_LEGEND = (
     ("student_bookable_slot", "Wolne terminy do rezerwacji", True),
     ("instructor_bookable_slot", "Twoje sloty do rezerwacji", True),
     ("instructor_availability", "Twój grafik instruktora", True),
-    ("school_availability", "Grafik szkoły", True),
+    ("school_extra_availability", "Dodatkowa dostępność szkoły", True),
     ("school_unavailable", "Niedostępność szkoły", True),
 )
 _STUDENT_TYPE_REMAP = {

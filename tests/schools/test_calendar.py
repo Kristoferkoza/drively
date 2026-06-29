@@ -142,30 +142,23 @@ def test_school_calendar_range_returns_calendar_layers():
     assert response.data["legend"] == [
         {"type": "lesson", "label": "Jazdy i propozycje terminów"},
         {"type": "bookable_slot", "label": "Sloty dostępne do rezerwacji"},
-        {"type": "school_availability", "label": "Grafik szkoły"},
+        {"type": "school_extra_availability", "label": "Dodatkowa dostępność szkoły"},
         {"type": "instructor_availability", "label": "Grafik instruktora"},
         {"type": "unavailable", "label": "Urlopy i niedostępność"},
     ]
     event_types = {event["type"] for event in response.data["events"]}
+    assert "school_availability" not in event_types
     assert {
-        "school_availability",
         "instructor_availability",
         "instructor_unavailable",
         "bookable_slot",
         "lesson",
     }.issubset(event_types)
-    school_availability_event = next(
-        event
-        for event in response.data["events"]
-        if event["type"] == "school_availability"
-    )
     instructor_availability_event = next(
         event
         for event in response.data["events"]
         if event["type"] == "instructor_availability"
     )
-    assert school_availability_event["title"] == "Grafik szkoły"
-    assert school_availability_event["tone"] == "info"
     assert instructor_availability_event["title"] == "Grafik instruktora"
     assert instructor_availability_event["tone"] == "secondary"
     bookable_event = next(
@@ -414,6 +407,52 @@ def test_bookable_slot_creation_rejects_range_overlapping_existing_slot():
         ends_at=time(10, 0),
         is_active=True,
     ).exists()
+
+
+def test_school_calendar_range_marks_school_date_exceptions():
+    manager, _instructor_user, school, instructor, target_date, _bookable, _lesson = (
+        _create_calendar_fixture()
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=target_date,
+        starts_at=time(18, 0),
+        ends_at=time(20, 0),
+        is_available=True,
+        note="Dzień otwarty",
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=target_date,
+        starts_at=time(6, 0),
+        ends_at=time(7, 0),
+        is_available=False,
+        note="Zamknięte rano",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    types = {event["type"] for event in response.data["events"]}
+    assert "school_extra_availability" in types
+    assert "school_unavailable" in types
+    # Weekly school hours (08-16) are no longer emitted as a background layer.
+    assert "school_availability" not in types
+    extra = next(
+        e for e in response.data["events"] if e["type"] == "school_extra_availability"
+    )
+    assert extra["title"] == "Dodatkowa dostępność szkoły"
 
 
 def test_instructor_cannot_hide_another_instructors_bookable_slot():

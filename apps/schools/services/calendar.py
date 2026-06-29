@@ -174,7 +174,9 @@ def _build_bookable_slot_event(slot):
 def _availability_event_type(slot):
     if slot.instructor_id:
         return "instructor_availability" if slot.is_available else "instructor_unavailable"
-    return "school_availability" if slot.is_available else "school_unavailable"
+    if slot.is_available:
+        return "school_extra_availability"
+    return "school_unavailable"
 
 
 def _availability_title(slot):
@@ -183,7 +185,7 @@ def _availability_title(slot):
     if slot.instructor_id:
         return "Niedostępność instruktora"
     if slot.is_available:
-        return "Grafik szkoły"
+        return "Dodatkowa dostępność szkoły"
     return "Szkoła niedostępna"
 
 
@@ -192,7 +194,7 @@ def _availability_tone(slot):
         return "destructive"
     if slot.instructor_id:
         return "secondary"
-    return "info"
+    return "success"
 
 
 def _availability_status(slot):
@@ -323,6 +325,10 @@ def build_school_calendar_range(
                 events.append(_build_availability_event(slot, slot.date))
             continue
 
+        # Weekly school opening hours are a soft signal, not a calendar layer.
+        if slot.instructor_id is None and slot.is_available:
+            continue
+
         if slot.weekday is None:
             continue
         for day in _date_range(date_from, date_to):
@@ -387,8 +393,8 @@ def build_school_calendar_range(
                 "label": "Sloty dostępne do rezerwacji",
             },
             {
-                "type": "school_availability",
-                "label": "Grafik szkoły",
+                "type": "school_extra_availability",
+                "label": "Dodatkowa dostępność szkoły",
             },
             {
                 "type": "instructor_availability",

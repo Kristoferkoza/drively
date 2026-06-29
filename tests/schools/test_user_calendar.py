@@ -152,9 +152,9 @@ def test_legend_marks_busy_layers_visible_and_optional_hidden():
     assert legend["student_lesson"]["defaultHidden"] is False
     assert legend["instructor_lesson"]["defaultHidden"] is False
     # Legend only lists types that actually occur in this fixture: the viewer
-    # teaches (instructor_lesson), learns (student_lesson), and school_a's
-    # weekly availability shows as school_availability backgrounds.
-    assert set(legend) == {"student_lesson", "instructor_lesson", "school_availability"}
+    # teaches (instructor_lesson) and learns (student_lesson). Weekly school
+    # hours are no longer emitted as a calendar layer.
+    assert set(legend) == {"student_lesson", "instructor_lesson"}
 
 
 def test_empty_user_returns_empty_payload():
