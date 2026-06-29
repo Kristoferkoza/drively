@@ -259,6 +259,7 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
         trim_whitespace=True,
     )
     requiresStudentConfirmation = serializers.BooleanField(required=False, default=False)
+    extendAvailability = serializers.BooleanField(required=False, default=False)
 
     def validate(self, attrs):
         starts_at = attrs.get("startsAt")
