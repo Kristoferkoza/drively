@@ -81,7 +81,7 @@ export const ImageCropDialog = ({
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>
                         {config.description} Docelowy rozmiar:{' '}
-                        {config.targetWidth} × {config.targetHeight} px.
+                        {config.targetWidth} x {config.targetHeight} px.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -113,7 +113,7 @@ export const ImageCropDialog = ({
                                         }
                                         objectFit="cover"
                                         withGrid
-                                        preventScrollZoom
+                                        zoomSpeed={0.75}
                                         aria-describedby={previewId}
                                         aria-label="Podgląd kadrowania zdjęcia"
                                         className={cn(
@@ -154,8 +154,9 @@ export const ImageCropDialog = ({
                                 />
                                 <p className="text-muted-foreground">
                                     Przeciągnij zdjęcie pod ramką, aby dopasować
-                                    kadr. Ramka pokazuje fragment, który zostanie
-                                    zapisany.
+                                    kadr. Użyj scrolla w obszarze zdjęcia, aby
+                                    przybliżyć lub oddalić obraz. Ramka pokazuje
+                                    fragment, który zostanie zapisany.
                                 </p>
                             </div>
 
