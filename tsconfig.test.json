@@ -23,6 +23,7 @@
         "src/lib/routes/**/*.ts",
         "src/lib/schemas/transforms.ts",
         "src/lib/api-errors.ts",
+        "src/lib/media-upload-limits.ts",
         "src/lib/forms/applyFieldErrors.ts",
         "src/lib/pagination.ts",
         "src/app/(dashboard)/teoria/hooks/theory-practice-flow-state.ts",

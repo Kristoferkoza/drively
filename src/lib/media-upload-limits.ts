@@ -49,53 +49,13 @@ export const formatMediaUploadAvailability = (
     return 'po upływie limitu 12 godzin';
 };
 
+const mediaUploadLimitErrorSchema = z.object({
+    mediaLimit: mediaUploadLimitSchema,
+});
+
 export const extractMediaUploadLimit = (
     raw: unknown,
 ): MediaUploadLimit | null => {
-    const root = toRecord(raw);
-    if (!root) return null;
-
-    const nestedLimit = toRecord(root.mediaLimit) ?? toRecord(root.media_limit);
-    const candidate = nestedLimit ?? root;
-    const available = getBooleanValue(candidate.available);
-
-    const retryAfterSeconds =
-        getNumberValue(candidate.retryAfterSeconds) ??
-        getNumberValue(candidate.retry_after_seconds);
-    const availableAt =
-        getStringValue(candidate.availableAt) ??
-        getStringValue(candidate.available_at);
-
-    if (available === null && retryAfterSeconds === null && !availableAt) {
-        return null;
-    }
-
-    return {
-        available: available ?? false,
-        retryAfterSeconds,
-        availableAt,
-    };
-};
-
-const toRecord = (value: unknown): Record<string, unknown> | null => {
-    return value !== null && typeof value === 'object' && !Array.isArray(value)
-        ? (value as Record<string, unknown>)
-        : null;
-};
-
-const getBooleanValue = (value: unknown): boolean | null => {
-    if (typeof value === 'boolean') return value;
-    return null;
-};
-
-const getNumberValue = (value: unknown): number | null => {
-    if (typeof value === 'number' && Number.isFinite(value)) return value;
-    if (typeof value !== 'string') return null;
-
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-};
-
-const getStringValue = (value: unknown): string | null => {
-    return typeof value === 'string' && value.length > 0 ? value : null;
+    const parsed = mediaUploadLimitErrorSchema.safeParse(raw);
+    return parsed.success ? parsed.data.mediaLimit : null;
 };

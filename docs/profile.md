@@ -96,7 +96,7 @@ The profile-photo tab renders a larger current-avatar preview next to the croppe
 
 The shared image upload flow is split into small components: the container wires server actions and state, the dropzone handles file selection, the crop dialog handles framing/preview, and the limit notice renders the locked state. The crop dialog keeps a large responsive work area with a centered crop frame that is smaller than the editing surface, supports dragging the image underneath the frame, exposes a zoom slider, renders a live preview of the final crop and exports the selected 1:1 area as a `512x512` WebP file.
 
-Upload and delete calls use `POST/DELETE /api/v1/auth/me/avatar/`. The tab reads `mediaLimits.avatar` from `GET /api/v1/auth/me/`, shows when the 12-hour upload window is locked and disables file selection until the backend-provided `availableAt` time. If a `429` is still returned, the shared control parses the media-limit payload from the error response, updates the local limit state and shows a friendly message.
+Upload and delete calls use `POST/DELETE /api/v1/auth/me/avatar/`. The tab reads `mediaLimits.avatar` from `GET /api/v1/auth/me/`, shows when the 12-hour upload window is locked and disables file selection until the backend-provided `availableAt` time. If a `429` is still returned, the shared control reads the structured `mediaLimit` object from the error response, updates the local limit state and shows a friendly message.
 
 ## Account tab
 
