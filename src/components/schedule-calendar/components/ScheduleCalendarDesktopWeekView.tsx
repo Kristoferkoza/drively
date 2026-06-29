@@ -37,6 +37,8 @@ export const ScheduleCalendarDesktopWeekView = <
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
+    isEventEditable,
+    onEventDraftChange,
 }: ScheduleCalendarDesktopWeekViewProps<TEvent>) => (
     <Card className="bg-card border-border hidden overflow-hidden rounded-md shadow-sm md:block">
         <CardContent className="p-0">
@@ -62,6 +64,8 @@ export const ScheduleCalendarDesktopWeekView = <
                         renderEventActions={renderEventActions}
                         renderEmptySlotAction={renderEmptySlotAction}
                         getEventDetails={getEventDetails}
+                        isEventEditable={isEventEditable}
+                        onEventDraftChange={onEventDraftChange}
                     />
                 ))}
             </ScheduleCalendarTimeline>

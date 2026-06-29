@@ -28,6 +28,13 @@ export {
     serializeScheduleCalendarHiddenTypes,
     SCHEDULE_CALENDAR_SHOW_ALL_TOKEN,
 } from './utils';
+export {
+    SCHEDULE_CALENDAR_MIN_DURATION_MINUTES,
+    SCHEDULE_CALENDAR_SNAP_MINUTES,
+    buildMoveDraft,
+    buildResizeDraft,
+    isScheduleCalendarEventEditable,
+} from './drag';
 export type {
     ScheduleCalendarEmptySlot,
     ScheduleCalendarEvent,
@@ -36,6 +43,7 @@ export type {
     ScheduleCalendarEventTone,
     ScheduleCalendarEventVisualRole,
     ScheduleCalendarEventSummary,
+    ScheduleCalendarEventDraft,
     ScheduleCalendarLegendItem,
     ScheduleCalendarRenderOptions,
 } from './types';

@@ -1,8 +1,12 @@
 'use client';
 
+import { useState } from 'react';
+
 import {
     SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     ScheduleCalendar,
+    isScheduleCalendarEventEditable,
+    type ScheduleCalendarEventDraft,
     type ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
 
@@ -13,6 +17,7 @@ import type {
     SchoolCalendarInstructor,
 } from '../../lib/calendar-schemas';
 import { createBookableSlotCalendarRenderers } from './BookableSlotCalendarActions';
+import { LessonDragConfirmDialog } from './LessonDragConfirmDialog';
 
 interface InstructorScheduleCalendarProps {
     schoolUuid: string;
@@ -51,6 +56,8 @@ export const InstructorScheduleCalendar = ({
     emptyTitle,
     emptyDescription,
 }: InstructorScheduleCalendarProps) => {
+    const [draft, setDraft] = useState<ScheduleCalendarEventDraft | null>(null);
+
     const { renderEventActions, renderEmptySlotAction } =
         createBookableSlotCalendarRenderers({
             schoolUuid,
@@ -62,19 +69,28 @@ export const InstructorScheduleCalendar = ({
         });
 
     return (
-        <ScheduleCalendar
-            selectedDay={selectedDay}
-            weekDays={weekDays}
-            selectedDate={selectedDate}
-            events={events}
-            legend={legend}
-            legendFilterParamName={
-                SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
-            }
-            emptyTitle={emptyTitle}
-            emptyDescription={emptyDescription}
-            renderEventActions={renderEventActions}
-            renderEmptySlotAction={renderEmptySlotAction}
-        />
+        <>
+            <ScheduleCalendar
+                selectedDay={selectedDay}
+                weekDays={weekDays}
+                selectedDate={selectedDate}
+                events={events}
+                legend={legend}
+                legendFilterParamName={
+                    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
+                }
+                emptyTitle={emptyTitle}
+                emptyDescription={emptyDescription}
+                renderEventActions={renderEventActions}
+                renderEmptySlotAction={renderEmptySlotAction}
+                isEventEditable={isScheduleCalendarEventEditable}
+                onEventDraftChange={setDraft}
+            />
+            <LessonDragConfirmDialog
+                schoolUuid={schoolUuid}
+                draft={draft}
+                onClose={() => setDraft(null)}
+            />
+        </>
     );
 };

@@ -46,6 +46,8 @@ export const ScheduleCalendarMobileDayView = <
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
+    isEventEditable,
+    onEventDraftChange,
 }: ScheduleCalendarMobileDayViewProps<TEvent>) => {
     const hiddenEventsCount = Math.max(
         occupancyEvents.length - events.length,
@@ -72,6 +74,8 @@ export const ScheduleCalendarMobileDayView = <
                         renderEventActions={renderEventActions}
                         renderEmptySlotAction={renderEmptySlotAction}
                         getEventDetails={getEventDetails}
+                        isEventEditable={isEventEditable}
+                        onEventDraftChange={onEventDraftChange}
                     />
                 </ScheduleCalendarTimeline>
                 {events.length === 0 ? (
