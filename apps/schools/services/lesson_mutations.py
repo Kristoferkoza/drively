@@ -7,6 +7,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.users.models import UserNotificationType
 
 from ..models import DrivingLesson, DrivingLessonStatus
+from .availability import create_availability_date_exception, is_lesson_within_availability
 from .lessons import (
     build_lesson_time_label,
     can_complete_driving_lesson,
@@ -84,14 +85,41 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
             "Można przełożyć tylko zaplanowaną lekcję albo aktywną propozycję."
         )
 
+    extend_availability = data.get("extendAvailability", False)
+    new_starts_at = data.get("startsAt")
+    new_ends_at = data.get("endsAt")
+
+    if extend_availability and new_starts_at and new_ends_at:
+        local_start = timezone.localtime(new_starts_at)
+        local_end = timezone.localtime(new_ends_at)
+        create_availability_date_exception(
+            membership.school,
+            lesson.instructor,
+            {
+                "date": local_start.date(),
+                "starts_at": local_start.time(),
+                "ends_at": local_end.time(),
+                "is_available": True,
+                "note": "Dostępność dodana przy przeniesieniu jazdy.",
+            },
+        )
+    elif new_starts_at and new_ends_at and not is_lesson_within_availability(
+        membership.school, lesson.instructor, new_starts_at, new_ends_at
+    ):
+        raise ValidationError({"availability": ["outside_instructor_availability"]})
+
     payload = resolve_scheduled_lesson_payload(
         membership,
         data,
         lesson=lesson,
+        require_school_availability=False,
     )
 
     old_enrollment = lesson.enrollment
+    requires_confirmation = data.get("requiresStudentConfirmation", False)
     replacement_status = lesson.status
+    if requires_confirmation and lesson.status == DrivingLessonStatus.SCHEDULED:
+        replacement_status = DrivingLessonStatus.PROPOSED
     if replacement_status == DrivingLessonStatus.PROPOSED:
         validate_lesson_proposal_start(payload["starts_at"])
 
