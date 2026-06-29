@@ -158,7 +158,6 @@ export const ImageUploadControl = ({
             <ImageCropDialog
                 open={uploadState.dialogOpen}
                 imageUrl={uploadState.imageUrl}
-                file={uploadState.selectedFile}
                 config={config}
                 previewAlt={previewAlt}
                 shape={shape}
