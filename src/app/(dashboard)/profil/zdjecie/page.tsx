@@ -1,11 +1,8 @@
 import { redirect } from 'next/navigation';
 
-import {
-    deleteUserAvatarAction,
-    getUserProfileAction,
-    uploadUserAvatarAction,
-} from '../dane/lib/actions';
+import { getUserProfileAction } from '../dane/lib/actions';
 import { ProfileAvatarTab } from './components/ProfileAvatarTab';
+import { deleteUserAvatarAction, uploadUserAvatarAction } from './lib/actions';
 
 export default async function ProfileAvatarPage() {
     const profile = await getUserProfileAction();

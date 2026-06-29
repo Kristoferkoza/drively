@@ -150,7 +150,6 @@ export const ProfileAvatarTab = ({
                             shape="circle"
                             showPreview={false}
                             labels={{
-                                selectButton: 'Zmień zdjęcie profilowe',
                                 deleteButton: 'Usuń zdjęcie',
                                 dialogTitle: 'Dopasuj zdjęcie profilowe',
                                 saveButton: 'Zapisz zdjęcie',
@@ -163,6 +162,7 @@ export const ProfileAvatarTab = ({
                             }
                             onUploaded={handleUploaded}
                             onDeleted={handleDeleted}
+                            onUploadLimitChange={setAvatarUploadLimit}
                         />
                     </div>
                 </CardContent>

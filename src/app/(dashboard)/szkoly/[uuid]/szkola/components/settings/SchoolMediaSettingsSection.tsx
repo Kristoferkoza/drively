@@ -86,7 +86,6 @@ export const SchoolMediaSettingsSection = ({
                     disabled={disabled}
                     uploadLimit={coverUploadLimit}
                     labels={{
-                        selectButton: 'Zmień zdjęcie w tle',
                         deleteButton: 'Usuń zdjęcie w tle',
                         dialogTitle: 'Dopasuj zdjęcie w tle szkoły',
                         saveButton: 'Zapisz zdjęcie',
@@ -102,6 +101,7 @@ export const SchoolMediaSettingsSection = ({
                     }
                     onUploaded={handleCoverUploaded}
                     onDeleted={handleCoverDeleted}
+                    onUploadLimitChange={setCoverUploadLimit}
                 />
 
                 <ImageUploadControl
@@ -112,7 +112,6 @@ export const SchoolMediaSettingsSection = ({
                     disabled={disabled}
                     uploadLimit={logoUploadLimit}
                     labels={{
-                        selectButton: 'Zmień logo',
                         deleteButton: 'Usuń logo',
                         dialogTitle: 'Dopasuj logo szkoły',
                         saveButton: 'Zapisz logo',
@@ -128,6 +127,7 @@ export const SchoolMediaSettingsSection = ({
                     }
                     onUploaded={handleLogoUploaded}
                     onDeleted={handleLogoDeleted}
+                    onUploadLimitChange={setLogoUploadLimit}
                 />
             </div>
         </section>
