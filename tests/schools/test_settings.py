@@ -7,6 +7,7 @@ from django.test import override_settings
 from PIL import Image
 from rest_framework.test import APIClient
 
+from apps.common.image_uploads import SCHOOL_COVER_UPLOAD
 from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.schools import create_school, create_user
@@ -194,6 +195,64 @@ def test_school_media_upload_requires_edit_permission():
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_school_cover_upload_rejects_oversized_file():
+    cache.clear()
+    manager = create_user("settings-cover-too-large@example.com")
+    school = create_school("OSK Za Duża Okładka")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
+        {
+            "image": SimpleUploadedFile(
+                "school.png",
+                b"x" * (SCHOOL_COVER_UPLOAD.max_file_size + 1),
+                content_type="image/png",
+            )
+        },
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert "image" in response.data
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_school_logo_upload_rejects_corrupted_image():
+    cache.clear()
+    manager = create_user("settings-logo-corrupted@example.com")
+    school = create_school("OSK Uszkodzone Logo")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/logo/",
+        {
+            "image": SimpleUploadedFile(
+                "logo.png",
+                b"not-a-real-png",
+                content_type="image/png",
+            )
+        },
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert "image" in response.data
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
 def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
     cache.clear()
     manager = create_user("settings-cover-throttle@example.com")
@@ -227,7 +286,10 @@ def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
         "Zdjęcie w tle szkoły było niedawno zmieniane. "
         "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
     )
-    assert second_response.data["retryAfterSeconds"] > 0
+    assert second_response.data["mediaLimit"]["available"] is False
+    assert second_response.data["mediaLimit"]["retryAfterSeconds"] > 0
+    assert second_response.data["mediaLimit"]["availableAt"] is not None
+    assert int(second_response.headers["Retry-After"]) > 0
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")

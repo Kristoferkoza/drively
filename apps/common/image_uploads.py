@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import secrets
+import warnings
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import PurePosixPath
@@ -88,20 +89,39 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
         )
 
     try:
-        with Image.open(uploaded_file) as image:
-            image.load()
-            if image.format not in ALLOWED_IMAGE_FORMATS:
-                raise serializers.ValidationError(
-                    {"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."}
-                )
-            if image.width * image.height > spec.max_source_pixels:
-                raise serializers.ValidationError(
-                    {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."}
-                )
-            normalized = ImageOps.exif_transpose(image).convert("RGB")
+        try:
+            uploaded_file.seek(0)
+        except (AttributeError, OSError):
+            pass
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(uploaded_file) as image:
+                if image.format not in ALLOWED_IMAGE_FORMATS:
+                    raise serializers.ValidationError(
+                        {"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."}
+                    )
+                if image.width * image.height > spec.max_source_pixels:
+                    raise serializers.ValidationError(
+                        {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."}
+                    )
+                image.load()
+                normalized = ImageOps.exif_transpose(image).convert("RGB")
+    except Image.DecompressionBombWarning as exc:
+        raise serializers.ValidationError(
+            {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."}
+        ) from exc
+    except Image.DecompressionBombError as exc:
+        raise serializers.ValidationError(
+            {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."}
+        ) from exc
     except UnidentifiedImageError as exc:
         raise serializers.ValidationError(
             {"image": "Nie udało się odczytać pliku obrazu."}
+        ) from exc
+    except (OSError, ValueError) as exc:
+        raise serializers.ValidationError(
+            {"image": "Plik obrazu jest uszkodzony albo nieobsługiwany."}
         ) from exc
 
     normalized = ImageOps.fit(
@@ -111,8 +131,24 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
         centering=(0.5, 0.5),
     )
     output = BytesIO()
-    normalized.save(output, format="WEBP", quality=DEFAULT_WEBP_QUALITY, method=6)
-    return ContentFile(output.getvalue())
+    try:
+        normalized.save(output, format="WEBP", quality=DEFAULT_WEBP_QUALITY, method=6)
+    except (OSError, ValueError) as exc:
+        raise serializers.ValidationError(
+            {"image": "Nie udało się przygotować obrazu do zapisu."}
+        ) from exc
+
+    output_bytes = output.getvalue()
+    if len(output_bytes) > spec.max_file_size:
+        raise serializers.ValidationError(
+            {
+                "image": (
+                    "Nie udało się zoptymalizować obrazu do wymaganego rozmiaru. "
+                    "Wybierz prostszy albo mniejszy plik."
+                )
+            }
+        )
+    return ContentFile(output_bytes)
 
 
 def save_normalized_image(request, uploaded_file, *, owner_uuid, spec: ImageUploadSpec) -> str:

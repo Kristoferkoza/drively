@@ -8,6 +8,7 @@ from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APIClient
 
+from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
 from apps.users.models import UserLoginEvent
 from tests.helpers.users import create_user
 
@@ -209,6 +210,52 @@ def test_profile_avatar_upload_rejects_non_image_file():
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_rejects_oversized_file():
+    cache.clear()
+    user = create_user(email="avatar-too-large@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {
+            "image": SimpleUploadedFile(
+                "avatar.png",
+                b"x" * (PROFILE_AVATAR_UPLOAD.max_file_size + 1),
+                content_type="image/png",
+            )
+        },
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert "image" in response.data
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_rejects_corrupted_image():
+    cache.clear()
+    user = create_user(email="avatar-corrupted@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {
+            "image": SimpleUploadedFile(
+                "avatar.png",
+                b"not-a-real-png",
+                content_type="image/png",
+            )
+        },
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert "image" in response.data
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
 def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
     cache.clear()
     user = create_user(email="avatar-throttle@example.com", password="StrongPass123!")
@@ -234,7 +281,10 @@ def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
         "Zdjęcie profilowe było niedawno zmieniane. "
         "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
     )
-    assert second_response.data["retryAfterSeconds"] > 0
+    assert second_response.data["mediaLimit"]["available"] is False
+    assert second_response.data["mediaLimit"]["retryAfterSeconds"] > 0
+    assert second_response.data["mediaLimit"]["availableAt"] is not None
+    assert int(second_response.headers["Retry-After"]) > 0
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")

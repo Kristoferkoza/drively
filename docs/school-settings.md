@@ -119,9 +119,9 @@ POST   /api/v1/schools/memberships/{school_uuid}/settings/logo/
 DELETE /api/v1/schools/memberships/{school_uuid}/settings/logo/
 ```
 
-`POST` accepts multipart field `image` and returns the full settings payload. The backend validates real image content with Pillow, accepts JPG, PNG and WebP, removes EXIF by re-encoding, normalizes output to WebP and stores the file through Django `default_storage`. The cover image is normalized to `1280x720`; the logo is normalized to `512x512`.
+`POST` accepts multipart field `image` and returns the full settings payload. The backend validates real image content with Pillow, accepts JPG, PNG and WebP, rejects corrupted or oversized source images, removes EXIF by re-encoding, normalizes output to WebP, verifies the final encoded size and stores the file through Django `default_storage`. The cover image is normalized to `1280x720`; the logo is normalized to `512x512`.
 
-Upload throttles are intentionally strict: one cover-image upload and one logo upload per 12 hours for a given user and school. Deletes are limited separately to three operations per 12 hours. Settings responses include `data.mediaLimits.coverImage` and `data.mediaLimits.logo`, each with `available`, `retryAfterSeconds` and `availableAt`, so clients can disable upload controls before the user selects a file. Throttled responses return a friendly `detail` and `retryAfterSeconds` instead of exposing DRF's default technical message.
+Upload throttles are intentionally strict: one cover-image upload and one logo upload per 12 hours for a given user and school. Deletes are limited separately to three operations per 12 hours. Settings responses include `data.mediaLimits.coverImage` and `data.mediaLimits.logo`, each with `available`, `retryAfterSeconds` and `availableAt`, so clients can disable upload controls before the user selects a file. Throttled responses return a friendly `detail`, `Retry-After` header and structured `mediaLimit` object instead of exposing DRF's default technical message.
 
 ## Frontend behavior
 

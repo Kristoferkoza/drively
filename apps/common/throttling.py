@@ -41,17 +41,36 @@ def parse_throttle_rate(rate):
     return num_requests, duration
 
 
+def build_available_media_limit():
+    return {
+        "available": True,
+        "retryAfterSeconds": None,
+        "availableAt": None,
+    }
+
+
+def build_locked_media_limit(wait):
+    retry_after_seconds = max(1, math.ceil(wait)) if wait is not None else None
+    available_at = None
+    if retry_after_seconds is not None:
+        available_at = datetime.fromtimestamp(
+            time.time() + retry_after_seconds,
+            tz=UTC,
+        ).isoformat()
+    return {
+        "available": False,
+        "retryAfterSeconds": retry_after_seconds,
+        "availableAt": available_at,
+    }
+
+
 def get_throttle_status(scope, ident):
     """Return whether a scoped throttle is currently available for an identity."""
 
     rate = api_settings.DEFAULT_THROTTLE_RATES.get(scope)
     num_requests, duration = parse_throttle_rate(rate)
     if not num_requests or not duration:
-        return {
-            "available": True,
-            "retryAfterSeconds": None,
-            "availableAt": None,
-        }
+        return build_available_media_limit()
 
     now = time.time()
     cache_key = SimpleRateThrottle.cache_format % {"scope": scope, "ident": ident}
@@ -62,11 +81,7 @@ def get_throttle_status(scope, ident):
     ]
 
     if len(history) < num_requests:
-        return {
-            "available": True,
-            "retryAfterSeconds": None,
-            "availableAt": None,
-        }
+        return build_available_media_limit()
 
     available_at_timestamp = min(history) + duration
     retry_after_seconds = max(1, math.ceil(available_at_timestamp - now))
@@ -88,11 +103,10 @@ class MediaUploadThrottled(APIException):
     default_code = "throttled"
 
     def __init__(self, detail, wait=None):
-        retry_after_seconds = max(1, math.ceil(wait)) if wait is not None else None
-        self.wait = retry_after_seconds
+        self.wait = max(1, math.ceil(wait)) if wait is not None else None
         self.detail = {
             "detail": detail,
-            "retryAfterSeconds": retry_after_seconds,
+            "mediaLimit": build_locked_media_limit(self.wait),
         }
 
 
