@@ -57,6 +57,7 @@ export const ImageCropDialog = ({
     onSave,
 }: ImageCropDialogProps) => {
     const previewId = React.useId();
+    const zoomInputId = React.useId();
     const [zoom, setZoom] = React.useState(1);
     const [crop, setCrop] = React.useState<CropperPoint>({ x: 0, y: 0 });
     const [cropArea, setCropArea] = React.useState<CropperAreaData | null>(
@@ -205,7 +206,7 @@ export const ImageCropDialog = ({
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between gap-3">
                                     <label
-                                        htmlFor="image-upload-zoom"
+                                        htmlFor={zoomInputId}
                                         className="text-sm font-bold"
                                     >
                                         Przybliżenie
@@ -225,7 +226,7 @@ export const ImageCropDialog = ({
                                     </Button>
                                 </div>
                                 <Slider
-                                    id="image-upload-zoom"
+                                    id={zoomInputId}
                                     min={1}
                                     max={4}
                                     step={0.05}
