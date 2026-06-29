@@ -7,10 +7,10 @@ import { Move, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     Cropper,
-    type CropperAreaData,
-    type CropperPoint,
     CropperArea,
     CropperImage,
+    type CropperAreaData,
+    type CropperPoint,
 } from '@/components/ui/cropper';
 import {
     Dialog,
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog';
 import { Slider } from '@/components/ui/slider';
 import { Spinner } from '@/components/ui/spinner';
+
 import { cn } from '@/lib/cn';
 
 import type { ImageUploadConfig } from './imageUploadConfig';

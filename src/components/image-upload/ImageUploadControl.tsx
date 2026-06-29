@@ -10,7 +10,6 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { isApiResponseError } from '@/lib/api-errors';
 import { cn } from '@/lib/cn';
-import { resolveMediaUrl } from '@/lib/media-url';
 import {
     extractMediaUploadLimit,
     formatMediaUploadAvailability,
@@ -18,12 +17,13 @@ import {
     type MediaUploadLimit,
     type MediaUploadResult,
 } from '@/lib/media-upload-limits';
+import { resolveMediaUrl } from '@/lib/media-url';
 
-import { cropImageFile } from './cropImage';
 import { ImageCropDialog } from './ImageCropDialog';
 import { ImageDropzone } from './ImageDropzone';
-import type { ImageUploadConfig } from './imageUploadConfig';
 import { MediaUploadLimitNotice } from './MediaUploadLimitNotice';
+import { cropImageFile } from './cropImage';
+import type { ImageUploadConfig } from './imageUploadConfig';
 import { useImageUploadState } from './useImageUploadState';
 
 type ImageUploadControlProps = {

@@ -15,6 +15,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+
 import {
     formatMediaUploadAvailability,
     isMediaUploadLocked,
@@ -74,8 +75,8 @@ export const ProfileAvatarTab = ({
                     Zdjęcie profilowe
                 </h2>
                 <p className="text-muted-foreground text-sm">
-                    Dodaj zdjęcie, które będzie widoczne w Twoim profilu oraz
-                    w miejscach powiązanych z kontem.
+                    Dodaj zdjęcie, które będzie widoczne w Twoim profilu oraz w
+                    miejscach powiązanych z kontem.
                 </p>
             </div>
 

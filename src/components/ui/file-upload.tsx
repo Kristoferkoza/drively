@@ -50,10 +50,7 @@ function getByteUnitLabel(index: number): string {
 
 function formatBytes(bytes: number) {
     if (bytes === 0) return '0 B';
-    const unitIndex = Math.min(
-        Math.floor(Math.log(bytes) / Math.log(1024)),
-        4,
-    );
+    const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), 4);
     const value = (bytes / 1024 ** unitIndex).toFixed(unitIndex ? 1 : 0);
     return `${value} ${getByteUnitLabel(unitIndex)}`;
 }

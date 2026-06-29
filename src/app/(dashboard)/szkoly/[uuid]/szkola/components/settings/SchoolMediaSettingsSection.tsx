@@ -1,16 +1,16 @@
 'use client';
 
+import { useState, type ReactNode } from 'react';
 import Image from 'next/image';
 
 import { ImageIcon } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
 
+import { SchoolLogo } from '@/components/SchoolLogo';
 import { ImageUploadControl } from '@/components/image-upload/ImageUploadControl';
 import {
     schoolCoverUploadConfig,
     schoolLogoUploadConfig,
 } from '@/components/image-upload/imageUploadConfig';
-import { SchoolLogo } from '@/components/SchoolLogo';
 import {
     Card,
     CardContent,
@@ -20,8 +20,8 @@ import {
 } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
-import { resolveMediaUrl } from '@/lib/media-url';
 import type { MediaUploadLimit } from '@/lib/media-upload-limits';
+import { resolveMediaUrl } from '@/lib/media-url';
 
 import {
     deleteSchoolCoverImageAction,
