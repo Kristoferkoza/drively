@@ -288,6 +288,62 @@ def test_school_lesson_available_slots_respect_instructor_vacation():
     ]
 
 
+def test_school_lesson_available_slots_ignore_school_hours():
+    manager = create_user("slot-soft-manager@example.com")
+    student = create_user("slot-soft-student@example.com")
+    instructor_user = create_user("slot-soft-instructor@example.com")
+    school = create_school("OSK Sloty Miekkie")
+    # School hours 09:00-14:00, instructor available wider 09:00-18:00.
+    create_weekly_availability(school, start=time(9, 0), end=time(14, 0))
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor, start=time(9, 0), end=time(18, 0))
+    SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    target = get_next_available_lesson_start(days_ahead=2)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "dateFrom": target.date().isoformat(),
+            "dateTo": target.date().isoformat(),
+            "durationMinutes": 90,
+            "stepMinutes": 30,
+        },
+    )
+
+    assert response.status_code == 200
+    slot_labels = [item["startTime"] for item in response.data["days"][0]["slots"]]
+    # 15:00 is outside school hours (09-14) but inside instructor hours (09-18).
+    assert "15:00" in slot_labels
+
+
 def test_instructor_can_only_fetch_own_available_slots_without_lesson_management_permission():
     _manager, instructor_user, school, _enrollment, instructor, _vehicle, _category = (
         _create_slot_fixture()
