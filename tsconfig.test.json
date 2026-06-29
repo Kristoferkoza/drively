@@ -36,7 +36,10 @@
         "src/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyTypes.ts",
         "src/app/(dashboard)/strefa-kierowcy/lib/schemas.ts",
         "src/app/(dashboard)/strefa-kierowcy/lib/schemas/preferences.ts",
-        "src/app/(dashboard)/strefa-kierowcy/lib/schemas/enums.ts"
+        "src/app/(dashboard)/strefa-kierowcy/lib/schemas/enums.ts",
+        "src/app/(dashboard)/lib/constants.ts",
+        "src/app/(dashboard)/lib/schemas.ts",
+        "src/app/(dashboard)/lib/utils.ts"
     ],
     "exclude": ["node_modules", ".next", ".tmp"]
 }

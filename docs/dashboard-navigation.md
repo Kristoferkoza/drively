@@ -4,6 +4,14 @@ The dashboard layout fetches `DashboardNavState` on the server through `dashboar
 
 Sidebar and mobile bottom navigation read the current state from the provider instead of receiving it through props. This keeps navigation rendering in one shared client-side source of truth.
 
+## Mobile bottom navigation
+
+The mobile bottom navigation has five slots. Four slots are reserved for the highest-priority direct destinations, and the fifth slot is the `Więcej` action. `Więcej` opens a bottom drawer with every remaining mobile-available dashboard destination so phone users can reach the same core areas that are available from the desktop sidebar.
+
+Primary mobile slots are chosen from the current `DashboardNavState`: `Strona główna`, `Praca` for users connected to a school or `Moje kursy` for learner-only users, `Mój kalendarz`, and `Powiadomienia`. If one of those preferred items is not visible, the next visible mobile tab fills the direct slot.
+
+The overflow drawer includes visible destinations that do not fit in the direct bar, including `Wyszukiwarka` and `Profil`. The `Więcej` trigger is marked active when the current route belongs to an overflow item, and clicking any drawer item closes the drawer before navigation continues.
+
 ## Learning section preference
 
 The profile preferences page exposes the `showLearningSection` option. Navigation uses the inverse field from `DashboardNavState`:

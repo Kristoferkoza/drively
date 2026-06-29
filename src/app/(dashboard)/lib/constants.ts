@@ -29,8 +29,16 @@ interface NavItem {
     href: string | ((nav: DashboardNavState) => string);
     show: (nav: DashboardNavState) => boolean;
     badge?: (nav: DashboardNavState) => number | null;
-    mobile: 'tab' | 'hidden';
+    mobile: 'tab' | 'overflow' | 'hidden';
     tabPriority?: number;
+}
+
+export interface ResolvedNavItem {
+    key: string;
+    icon: React.ComponentType<{ className?: string }>;
+    label: string;
+    href: string;
+    badge?: (nav: DashboardNavState) => number | null;
 }
 
 export interface NavSubItem {
@@ -102,7 +110,8 @@ const navItems: NavItem[] = [
         label: 'Wyszukiwarka',
         href: searchRoutes.root.format(),
         show: (nav) => !nav.hideLearningSection,
-        mobile: 'hidden',
+        mobile: 'overflow',
+        tabPriority: 40,
     },
 
     // Bottom
@@ -145,63 +154,85 @@ const mobileKeys = [
     'myCalendar',
     'theory',
     'driverZone',
+    'search',
     'notifications',
     'profile',
 ] as const;
 
+const MOBILE_DIRECT_TABS_LIMIT = 4;
+
 const byKey = (key: string) => navItems.find((i) => i.key === key)!;
+
+const resolveNavItem = (
+    item: NavItem,
+    nav: DashboardNavState,
+): ResolvedNavItem => ({
+    ...item,
+    href: resolveHref(item.href, nav),
+});
 
 export const getSidebarNavItems = (nav: DashboardNavState) => {
     return desktopKeys
         .map(byKey)
         .filter((item) => item.show(nav))
-        .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
+        .map((item) => resolveNavItem(item, nav));
 };
 
 export const getSidebarBottomItems = (nav: DashboardNavState) => {
     const bottom = ['notifications', 'profile'].map(byKey);
     return bottom
         .filter((item) => item.show(nav))
-        .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
+        .map((item) => resolveNavItem(item, nav));
 };
 
-/**
- * Mobile:
- * - always keep notifications + profile
- * - choose up to 3 other tabs
- * - keep Work OR Theory (not both)
- */
-export const getMobileNavItems = (nav: DashboardNavState) => {
-    const MAX_TABS = 5;
-
-    const fixedKeys = ['notifications', 'profile'] as const;
-    const fixed = fixedKeys
+const getVisibleMobileCandidates = (nav: DashboardNavState) => {
+    return mobileKeys
         .map(byKey)
-        .filter((item) => item.mobile === 'tab')
+        .filter((item) => item.mobile !== 'hidden')
         .filter((item) => item.show(nav));
+};
 
-    const candidateKeys = mobileKeys.filter(
-        (k) => !fixedKeys.includes(k as (typeof fixedKeys)[number]),
-    );
+const getPreferredPrimaryMobileKeys = (nav: DashboardNavState) => [
+    'home',
+    hasSchools(nav) ? 'work' : 'myCourses',
+    'myCalendar',
+    'notifications',
+];
 
-    const candidates = candidateKeys
-        .map(byKey)
+export const getPrimaryMobileNavItems = (
+    nav: DashboardNavState,
+): ResolvedNavItem[] => {
+    const visibleItems = getVisibleMobileCandidates(nav);
+    const preferredKeys = getPreferredPrimaryMobileKeys(nav);
+    const selected: NavItem[] = [];
+
+    preferredKeys.forEach((key) => {
+        const item = visibleItems.find((candidate) => candidate.key === key);
+        if (item) selected.push(item);
+    });
+
+    const selectedKeys = new Set(selected.map((item) => item.key));
+    const fallbackItems = visibleItems
         .filter((item) => item.mobile === 'tab')
-        .filter((item) => item.show(nav))
+        .filter((item) => !selectedKeys.has(item.key))
         .sort((a, b) => (a.tabPriority ?? 999) - (b.tabPriority ?? 999));
 
-    // Keep mobile simple: Work OR Theory
-    const simplified = hasSchools(nav)
-        ? candidates.filter((i) => i.key !== 'theory')
-        : candidates.filter((i) => i.key !== 'work');
+    return [...selected, ...fallbackItems]
+        .slice(0, MOBILE_DIRECT_TABS_LIMIT)
+        .map((item) => resolveNavItem(item, nav));
+};
 
-    const slots = Math.max(0, MAX_TABS - fixed.length);
-    const selected = simplified.slice(0, slots);
+export const getOverflowMobileNavItems = (
+    nav: DashboardNavState,
+): ResolvedNavItem[] => {
+    const primaryKeys = new Set(
+        getPrimaryMobileNavItems(nav).map((item) => item.key),
+    );
 
-    return [...selected, ...fixed].map((item) => ({
-        ...item,
-        href: resolveHref(item.href, nav),
-    }));
+    return getVisibleMobileCandidates(nav)
+        .filter((item) => !primaryKeys.has(item.key))
+        .sort((a, b) => (a.tabPriority ?? 999) - (b.tabPriority ?? 999))
+        .map((item) => resolveNavItem(item, nav));
 };
 
 export const getWorkSchoolSubItems = (nav: DashboardNavState): NavSubItem[] => {
