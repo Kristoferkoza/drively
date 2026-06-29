@@ -311,6 +311,7 @@ def create_demo_staff_memberships(
     office_permissions = {
         **EMPTY_WORK_PERMISSIONS,
         "canViewLessons": True,
+        "canViewLessonDocumentation": True,
         "canViewStudents": True,
         "canViewExams": True,
         "canViewDocuments": True,

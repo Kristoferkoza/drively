@@ -6,6 +6,7 @@ from ..models import (
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
 )
+from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 
 
@@ -93,3 +94,100 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
         teaching_note.save(update_fields=["legacy_completion_note", "updated_by", "updated_at"])
 
     return official_entry, teaching_note
+
+
+def can_view_lesson_documentation(membership, lesson) -> bool:
+    """Return whether a staff member may open official docs for this lesson.
+
+    Teaching permissions are scoped to the instructor's own lessons. A broad
+    documentation permission without teaching permission is intended for office
+    roles that can read official entries across the school.
+    """
+
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+
+    if has_school_permission(membership, "canTeachLessons"):
+        return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
+
+    return bool(has_school_permission(membership, "canViewLessonDocumentation"))
+
+
+def can_view_lesson_teaching_note(membership, lesson) -> bool:
+    """Return whether a staff member may see internal teaching notes."""
+
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    if has_school_permission(membership, "canViewTeachingNotes") and not has_school_permission(
+        membership,
+        "canTeachLessons",
+    ):
+        return True
+    return bool(
+        lesson.instructor_id
+        and lesson.instructor_id == membership.id
+        and (
+            has_school_permission(membership, "canTeachLessons")
+            or has_school_permission(membership, "canViewTeachingNotes")
+        )
+    )
+
+
+def can_edit_lesson_official_entry(membership, lesson) -> bool:
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    return bool(has_school_permission(membership, "canEditLessonDocumentation"))
+
+
+def can_edit_lesson_teaching_note(membership, lesson) -> bool:
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    if has_school_permission(membership, "canEditTeachingNotes") and not has_school_permission(
+        membership,
+        "canTeachLessons",
+    ):
+        return True
+    return bool(
+        lesson.instructor_id
+        and lesson.instructor_id == membership.id
+        and (
+            has_school_permission(membership, "canTeachLessons")
+            or has_school_permission(membership, "canEditTeachingNotes")
+        )
+    )
+
+
+def can_sign_lesson_official_entry(membership, lesson) -> bool:
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    return bool(
+        lesson.instructor_id
+        and lesson.instructor_id == membership.id
+        and (
+            has_school_permission(membership, "canTeachLessons")
+            or has_school_permission(membership, "canSignLessonDocumentation")
+        )
+    )
+
+
+def can_export_lesson_official_entry(membership) -> bool:
+    return bool(
+        has_school_permission(membership, "canExportLessonDocumentation")
+        or has_school_permission(membership, "canManageLessons")
+    )
+
+
+def build_lesson_documentation_payload(*, membership, lesson):
+    can_view_note = can_view_lesson_teaching_note(membership, lesson)
+    return {
+        "lesson": lesson,
+        "officialEntry": getattr(lesson, "official_entry", None),
+        "teachingNote": getattr(lesson, "teaching_note", None) if can_view_note else None,
+        "permissions": {
+            "canViewTeachingNote": can_view_note,
+            "canEditOfficialEntry": can_edit_lesson_official_entry(membership, lesson),
+            "canEditTeachingNote": can_edit_lesson_teaching_note(membership, lesson),
+            "canSignOfficialEntry": can_sign_lesson_official_entry(membership, lesson),
+            "canExportOfficialEntry": can_export_lesson_official_entry(membership),
+        },
+    }

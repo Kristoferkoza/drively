@@ -1,4 +1,6 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -6,6 +8,7 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
+from ..serializers.lesson_documentation import LessonDocumentationResponseSerializer
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,
     DrivingLessonCompleteSerializer,
@@ -19,6 +22,10 @@ from ..serializers.lessons import (
     MyCourseLessonSlotQuerySerializer,
     MyCourseLessonSlotResponseSerializer,
     SchoolDrivingLessonListResponseSerializer,
+)
+from ..services.lesson_documentation import (
+    build_lesson_documentation_payload,
+    can_view_lesson_documentation,
 )
 from ..services.lesson_mutations import (
     cancel_school_driving_lesson,
@@ -40,6 +47,7 @@ from ..services.student_lesson_portal import (
     respond_to_student_course_lesson_proposal,
 )
 from .memberships import (
+    get_school_lesson_documentation_membership,
     get_school_lesson_management_membership,
     get_school_lesson_membership,
 )
@@ -205,6 +213,33 @@ class SchoolDrivingLessonDetailView(APIView):
             context=build_lesson_serializer_context(membership),
         )
         return Response(response_serializer.data)
+
+
+class SchoolDrivingLessonDocumentationView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        lesson = get_object_or_404(
+            get_driving_lesson_queryset()
+            .select_related(
+                "official_entry",
+                "official_entry__locked_by",
+                "teaching_note",
+                "teaching_note__created_by",
+                "teaching_note__updated_by",
+            )
+            .filter(school=membership.school),
+            uuid=lesson_uuid,
+        )
+        if not can_view_lesson_documentation(membership, lesson):
+            raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+
+        serializer = LessonDocumentationResponseSerializer(
+            build_lesson_documentation_payload(membership=membership, lesson=lesson),
+            context={"request": request},
+        )
+        return Response(serializer.data)
 
 
 class SchoolDrivingLessonCancelView(APIView):

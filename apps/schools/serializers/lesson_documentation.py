@@ -1,0 +1,201 @@
+from ..models import LessonOfficialEntry, LessonTeachingNote
+from ..presenters.users import get_user_display_name
+from .common import serializers, timezone
+
+
+class LessonDocumentationLessonSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    status = serializers.SerializerMethodField()
+    date = serializers.SerializerMethodField()
+    startTime = serializers.SerializerMethodField()
+    endTime = serializers.SerializerMethodField()
+    studentName = serializers.SerializerMethodField()
+    instructorName = serializers.SerializerMethodField()
+    vehicleName = serializers.SerializerMethodField()
+    category = serializers.CharField(source="category.code")
+    schoolUuid = serializers.UUIDField(source="school.uuid")
+    schoolName = serializers.CharField(source="school.name")
+
+    def _local_start(self, lesson):
+        return timezone.localtime(lesson.starts_at)
+
+    def _local_end(self, lesson):
+        return timezone.localtime(lesson.ends_at)
+
+    def get_status(self, lesson):
+        return lesson.status.lower()
+
+    def get_date(self, lesson):
+        return self._local_start(lesson).date().isoformat()
+
+    def get_startTime(self, lesson):
+        return self._local_start(lesson).strftime("%H:%M:%S")
+
+    def get_endTime(self, lesson):
+        return self._local_end(lesson).strftime("%H:%M:%S")
+
+    def get_studentName(self, lesson):
+        student = lesson.get_student()
+        if student is None:
+            return "Kursant nieprzypisany"
+        return get_user_display_name(student)
+
+    def get_instructorName(self, lesson):
+        if lesson.instructor_id:
+            return get_user_display_name(lesson.instructor.user)
+        if lesson.enrollment_id:
+            return lesson.enrollment.instructor_name or "Instruktor nieprzypisany"
+        return "Instruktor nieprzypisany"
+
+    def get_vehicleName(self, lesson):
+        if lesson.vehicle_id:
+            return f"{lesson.vehicle.brand} {lesson.vehicle.model}"
+        return "Pojazd nieprzypisany"
+
+
+class LessonOfficialEntrySerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
+    statusLabel = serializers.CharField(source="get_status_display")
+    lessonDate = serializers.DateField(source="lesson_date")
+    startedAt = serializers.DateTimeField(source="started_at")
+    endedAt = serializers.DateTimeField(source="ended_at")
+    durationMinutes = serializers.IntegerField(source="duration_minutes")
+    practiceUnits = serializers.DecimalField(
+        source="practice_units",
+        max_digits=5,
+        decimal_places=2,
+    )
+    officialTopic = serializers.CharField(source="official_topic", allow_blank=True)
+    studentNameSnapshot = serializers.CharField(source="student_name_snapshot", allow_blank=True)
+    categorySnapshot = serializers.CharField(source="category_snapshot")
+    vehicleRegistrationSnapshot = serializers.CharField(
+        source="vehicle_registration_snapshot",
+        allow_blank=True,
+    )
+    instructorNameSnapshot = serializers.CharField(
+        source="instructor_name_snapshot",
+        allow_blank=True,
+    )
+    instructorRecordNumberSnapshot = serializers.CharField(
+        source="instructor_record_number_snapshot",
+        allow_blank=True,
+    )
+    instructorSignedAt = serializers.DateTimeField(source="instructor_signed_at", allow_null=True)
+    instructorSignatureMethod = serializers.CharField(
+        source="instructor_signature_method",
+        allow_blank=True,
+    )
+    studentSignedAt = serializers.DateTimeField(source="student_signed_at", allow_null=True)
+    studentSignatureMethod = serializers.CharField(
+        source="student_signature_method",
+        allow_blank=True,
+    )
+    lockedAt = serializers.DateTimeField(source="locked_at", allow_null=True)
+    lockedByName = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = LessonOfficialEntry
+        fields = (
+            "uuid",
+            "status",
+            "statusLabel",
+            "lessonDate",
+            "startedAt",
+            "endedAt",
+            "durationMinutes",
+            "practiceUnits",
+            "kilometers",
+            "officialTopic",
+            "studentNameSnapshot",
+            "categorySnapshot",
+            "vehicleRegistrationSnapshot",
+            "instructorNameSnapshot",
+            "instructorRecordNumberSnapshot",
+            "instructorSignedAt",
+            "instructorSignatureMethod",
+            "studentSignedAt",
+            "studentSignatureMethod",
+            "lockedAt",
+            "lockedByName",
+            "createdAt",
+            "updatedAt",
+        )
+
+    def get_status(self, entry):
+        return entry.status.lower()
+
+    def get_lockedByName(self, entry):
+        if entry.locked_by_id:
+            return get_user_display_name(entry.locked_by)
+        return ""
+
+
+class LessonTeachingNoteSerializer(serializers.ModelSerializer):
+    visibility = serializers.SerializerMethodField()
+    visibilityLabel = serializers.CharField(source="get_visibility_display")
+    programTopic = serializers.CharField(source="program_topic", allow_blank=True)
+    routeSummary = serializers.CharField(source="route_summary", allow_blank=True)
+    tasksPerformed = serializers.CharField(source="tasks_performed", allow_blank=True)
+    instructorInterventions = serializers.CharField(
+        source="instructor_interventions",
+        allow_blank=True,
+    )
+    progressRating = serializers.IntegerField(source="progress_rating", allow_null=True)
+    nextLessonPlan = serializers.CharField(source="next_lesson_plan", allow_blank=True)
+    privateNote = serializers.CharField(source="private_note", allow_blank=True)
+    legacyCompletionNote = serializers.CharField(source="legacy_completion_note", allow_blank=True)
+    createdByName = serializers.SerializerMethodField()
+    updatedByName = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = LessonTeachingNote
+        fields = (
+            "uuid",
+            "visibility",
+            "visibilityLabel",
+            "programTopic",
+            "routeSummary",
+            "tasksPerformed",
+            "mistakes",
+            "instructorInterventions",
+            "progressRating",
+            "nextLessonPlan",
+            "privateNote",
+            "legacyCompletionNote",
+            "createdByName",
+            "updatedByName",
+            "createdAt",
+            "updatedAt",
+        )
+
+    def get_visibility(self, note):
+        return note.visibility.lower()
+
+    def get_createdByName(self, note):
+        if note.created_by_id:
+            return get_user_display_name(note.created_by)
+        return ""
+
+    def get_updatedByName(self, note):
+        if note.updated_by_id:
+            return get_user_display_name(note.updated_by)
+        return ""
+
+
+class LessonDocumentationPermissionsSerializer(serializers.Serializer):
+    canViewTeachingNote = serializers.BooleanField()
+    canEditOfficialEntry = serializers.BooleanField()
+    canEditTeachingNote = serializers.BooleanField()
+    canSignOfficialEntry = serializers.BooleanField()
+    canExportOfficialEntry = serializers.BooleanField()
+
+
+class LessonDocumentationResponseSerializer(serializers.Serializer):
+    lesson = LessonDocumentationLessonSerializer()
+    officialEntry = LessonOfficialEntrySerializer(allow_null=True)
+    teachingNote = LessonTeachingNoteSerializer(allow_null=True)
+    permissions = LessonDocumentationPermissionsSerializer()
