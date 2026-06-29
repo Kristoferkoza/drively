@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolDataSettingsForm } from '../components/settings/SchoolDataSettingsForm';
+import { SchoolMediaSettingsSection } from '../components/settings/SchoolMediaSettingsSection';
 import { getSchoolSettings } from '../lib/settings/api';
 
 export default async function SchoolDataPage({
@@ -30,6 +31,12 @@ export default async function SchoolDataPage({
                         adres, kontakt i widoczność oferty.
                     </p>
                 </div>
+
+                <SchoolMediaSettingsSection
+                    schoolUuid={uuid}
+                    settings={settings.data}
+                    canEdit={access.canEditSchoolSettings}
+                />
 
                 <SchoolDataSettingsForm
                     schoolUuid={uuid}
