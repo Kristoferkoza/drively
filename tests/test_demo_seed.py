@@ -78,6 +78,10 @@ from apps.schools.models import (
     InstructorBookableLessonSlot,
     InstructorAssignmentProposal,
     InstructorAvailabilitySlot,
+    LessonOfficialEntry,
+    LessonOfficialEntryStatus,
+    LessonTeachingNote,
+    LessonTeachingNoteVisibility,
     SchoolAnnouncement,
     SchoolServiceOrder,
     SchoolStaffJoinRequest,
@@ -385,6 +389,37 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert school.rating == 0
     assert school.review_count == 0
     assert school.pass_rate == 0
+
+
+def test_demo_school_data_seeds_structured_lesson_documentation():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    completed_lessons = DrivingLesson.objects.filter(
+        school=school,
+        status=DrivingLessonStatus.COMPLETED,
+    )
+
+    assert completed_lessons.exists()
+    assert LessonOfficialEntry.objects.filter(lesson__in=completed_lessons).count() == (
+        completed_lessons.count()
+    )
+    assert LessonTeachingNote.objects.filter(lesson__in=completed_lessons).count() == (
+        completed_lessons.count()
+    )
+
+    first_entry = LessonOfficialEntry.objects.filter(lesson__in=completed_lessons).first()
+    assert first_entry.status == LessonOfficialEntryStatus.COMPLETED
+    assert first_entry.student_name_snapshot
+    assert first_entry.category_snapshot
+    assert first_entry.instructor_record_number_snapshot
+
+    first_note = LessonTeachingNote.objects.filter(lesson__in=completed_lessons).first()
+    assert first_note.visibility == LessonTeachingNoteVisibility.STAFF_ONLY
+
 
 
 def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():

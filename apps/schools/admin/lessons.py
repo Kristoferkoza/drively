@@ -4,6 +4,8 @@ from ..models import (
     DrivingLesson,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
+    LessonOfficialEntry,
+    LessonTeachingNote,
 )
 
 
@@ -56,6 +58,64 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "cancelled_by",
         "no_show_marked_by",
     )
+
+
+@admin.register(LessonOfficialEntry)
+class LessonOfficialEntryAdmin(admin.ModelAdmin):
+    list_display = (
+        "lesson",
+        "school",
+        "student_name_snapshot",
+        "instructor_name_snapshot",
+        "category_snapshot",
+        "lesson_date",
+        "status",
+        "locked_at",
+    )
+    search_fields = (
+        "lesson__uuid",
+        "school__name",
+        "student_name_snapshot",
+        "instructor_name_snapshot",
+        "instructor_record_number_snapshot",
+        "vehicle_registration_snapshot",
+    )
+    list_filter = ("status", "category_snapshot", "lesson_date", "school__city")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    autocomplete_fields = (
+        "lesson",
+        "school",
+        "enrollment",
+        "created_by",
+        "updated_by",
+        "locked_by",
+    )
+
+
+@admin.register(LessonTeachingNote)
+class LessonTeachingNoteAdmin(admin.ModelAdmin):
+    list_display = (
+        "lesson",
+        "school",
+        "program_topic",
+        "visibility",
+        "progress_rating",
+        "created_by",
+    )
+    search_fields = (
+        "lesson__uuid",
+        "school__name",
+        "program_topic",
+        "route_summary",
+        "tasks_performed",
+        "mistakes",
+        "instructor_interventions",
+        "next_lesson_plan",
+        "legacy_completion_note",
+    )
+    list_filter = ("visibility", "progress_rating", "school__city")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    autocomplete_fields = ("lesson", "school", "enrollment", "created_by", "updated_by")
 
 
 @admin.register(InstructorAvailabilitySlot)

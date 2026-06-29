@@ -8,6 +8,7 @@ from apps.users.models import UserNotificationType
 
 from ..models import DrivingLesson, DrivingLessonStatus
 from .availability import create_availability_date_exception, is_lesson_within_availability
+from .lesson_documentation import ensure_lesson_completion_documentation
 from .lessons import (
     build_lesson_time_label,
     can_complete_driving_lesson,
@@ -240,6 +241,7 @@ def complete_school_driving_lesson(
             completed_by=completed_by,
             completion_note=completion_note,
         )
+        ensure_lesson_completion_documentation(lesson=lesson, created_by=completed_by)
     except DjangoValidationError as exc:
         raise ValidationError(exc.messages) from exc
     create_lesson_notification(

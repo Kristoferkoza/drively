@@ -9,6 +9,7 @@ from apps.schools.models import (
     SchoolVehicleStatus,
     VehicleTransmission,
 )
+from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 
 from .availability import get_demo_lesson_proposal_slot_date
 from .time_helpers import demo_datetime_at, demo_datetime_on_date
@@ -357,7 +358,7 @@ def create_demo_lessons(
 
     for item in demo_lessons:
         starts_at = item["starts_at"].replace(second=0, microsecond=0)
-        DrivingLesson.objects.update_or_create(
+        seeded_lesson, _created = DrivingLesson.objects.update_or_create(
             enrollment=item["enrollment"],
             starts_at=starts_at,
             defaults={
@@ -395,6 +396,11 @@ def create_demo_lessons(
                 else None,
             },
         )
+        if seeded_lesson.status == DrivingLessonStatus.COMPLETED:
+            ensure_lesson_completion_documentation(
+                lesson=seeded_lesson,
+                created_by=seeded_lesson.completed_by,
+            )
 
     for enrollment_key in LESSON_ENROLLMENT_KEYS:
         enrollment = enrollments[enrollment_key]

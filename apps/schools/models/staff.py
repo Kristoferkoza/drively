@@ -45,6 +45,7 @@ class SchoolStaffMembership(models.Model):
         on_delete=models.CASCADE,
     )
     position = models.CharField(max_length=120, blank=True)
+    instructor_record_number = models.CharField(max_length=64, blank=True)
     categories = models.JSONField(default=list, blank=True)
     permissions = models.JSONField(default=dict, blank=True)
     active_students_count = models.PositiveIntegerField(default=0)
