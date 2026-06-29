@@ -112,7 +112,6 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
         membership,
         data,
         lesson=lesson,
-        require_school_availability=False,
     )
 
     old_enrollment = lesson.enrollment

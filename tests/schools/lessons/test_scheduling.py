@@ -288,3 +288,62 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "category": "B",
         }
     ]
+
+
+def test_school_lesson_can_be_scheduled_outside_school_hours():
+    manager = create_user("lesson-soft-manager@example.com")
+    student = create_user("lesson-soft-student@example.com")
+    instructor_user = create_user("lesson-soft-instructor@example.com")
+    school = create_school("OSK Miekkie Godziny")
+    # School hours 08:00-18:00, instructor available wider 06:00-22:00.
+    create_weekly_availability(school, start=time(8, 0), end=time(18, 0))
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor, start=time(6, 0), end=time(22, 0))
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    # 19:00 is outside school hours (08-18) but inside instructor hours (06-22).
+    starts_at = get_next_available_lesson_start(days_ahead=2).replace(
+        hour=19, minute=0, second=0, microsecond=0
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "instructorUuid": str(instructor.user.uuid),
+            "vehicleUuid": str(vehicle.uuid),
+            "category": "B",
+            "startsAt": starts_at.isoformat(),
+            "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == "scheduled"
