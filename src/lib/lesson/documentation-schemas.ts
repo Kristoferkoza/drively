@@ -23,6 +23,43 @@ const nullableDecimalNumberSchema = z.preprocess((value) => {
     return value;
 }, z.number().nullable());
 
+const toOptionalNumber = (value: unknown): unknown => {
+    if (value === '' || value == null) return undefined;
+    if (typeof value === 'string') return Number(value.replace(',', '.'));
+    return value;
+};
+
+const toNullableNumber = (value: unknown): unknown => {
+    if (value === '' || value == null) return null;
+    if (typeof value === 'string') return Number(value.replace(',', '.'));
+    return value;
+};
+
+const optionalTrimmedStringSchema = (maxLength: number) =>
+    z
+        .string()
+        .max(maxLength)
+        .transform((value) => value.trim())
+        .optional();
+
+const optionalLongTextSchema = z
+    .string()
+    .max(5000)
+    .transform((value) => value.trim())
+    .optional();
+
+const optionalIntegerUpdateSchema = (min: number, max: number) =>
+    z.preprocess(
+        toOptionalNumber,
+        z.number().int().min(min).max(max).optional(),
+    );
+
+const optionalDecimalUpdateSchema = (min: number, max: number) =>
+    z.preprocess(toOptionalNumber, z.number().min(min).max(max).optional());
+
+const nullableDecimalUpdateSchema = (min: number, max: number) =>
+    z.preprocess(toNullableNumber, z.number().min(min).max(max).nullable());
+
 export const lessonOfficialEntryStatusSchema = z.preprocess(
     (value: unknown) =>
         typeof value === 'string' ? value.toLowerCase() : value,
@@ -117,6 +154,38 @@ export const lessonDocumentationSchema = z.object({
     permissions: lessonDocumentationPermissionsSchema,
 });
 
+export const lessonOfficialEntryUpdatePayloadSchema = z.object({
+    durationMinutes: optionalIntegerUpdateSchema(1, 600),
+    practiceUnits: optionalDecimalUpdateSchema(0.25, 10),
+    kilometers: nullableDecimalUpdateSchema(0, 1000).optional(),
+    officialTopic: optionalTrimmedStringSchema(255),
+    vehicleRegistrationSnapshot: optionalTrimmedStringSchema(32),
+    instructorRecordNumberSnapshot: optionalTrimmedStringSchema(64),
+});
+
+export const lessonTeachingNoteUpdatePayloadSchema = z.object({
+    visibility: lessonTeachingNoteVisibilitySchema.optional(),
+    programTopic: optionalTrimmedStringSchema(255),
+    routeSummary: optionalTrimmedStringSchema(500),
+    tasksPerformed: optionalLongTextSchema,
+    mistakes: optionalLongTextSchema,
+    instructorInterventions: optionalLongTextSchema,
+    progressRating: z
+        .preprocess(toNullableNumber, z.number().int().min(1).max(5).nullable())
+        .optional(),
+    nextLessonPlan: optionalLongTextSchema,
+    privateNote: optionalLongTextSchema,
+});
+
+export const lessonDocumentationUpdatePayloadSchema = z
+    .object({
+        officialEntry: lessonOfficialEntryUpdatePayloadSchema.optional(),
+        teachingNote: lessonTeachingNoteUpdatePayloadSchema.optional(),
+    })
+    .refine((value) => value.officialEntry || value.teachingNote, {
+        message: 'Przekaż wpis oficjalny albo notatkę instruktorską.',
+    });
+
 export const rawLessonDocumentationSchema = createRawSchema(
     lessonDocumentationSchema,
 );
@@ -136,3 +205,15 @@ export type LessonDocumentationPermissions = z.infer<
     typeof lessonDocumentationPermissionsSchema
 >;
 export type LessonDocumentation = z.infer<typeof lessonDocumentationSchema>;
+export type LessonOfficialEntryUpdatePayload = z.output<
+    typeof lessonOfficialEntryUpdatePayloadSchema
+>;
+export type LessonTeachingNoteUpdatePayload = z.output<
+    typeof lessonTeachingNoteUpdatePayloadSchema
+>;
+export type LessonDocumentationUpdateInput = z.input<
+    typeof lessonDocumentationUpdatePayloadSchema
+>;
+export type LessonDocumentationUpdatePayload = z.output<
+    typeof lessonDocumentationUpdatePayloadSchema
+>;

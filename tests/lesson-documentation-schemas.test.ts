@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { rawLessonDocumentationSchema } from '@/lib/lesson/documentation-schemas';
+import {
+    lessonDocumentationUpdatePayloadSchema,
+    rawLessonDocumentationSchema,
+} from '@/lib/lesson/documentation-schemas';
 
 describe('rawLessonDocumentationSchema', () => {
     it('parses official entry decimal fields and preserves scoped permissions', () => {
@@ -61,5 +64,52 @@ describe('rawLessonDocumentationSchema', () => {
         assert.equal(parsed.teachingNote, null);
         assert.ok(parsed.lesson.date instanceof Date);
         assert.ok(parsed.officialEntry?.startedAt instanceof Date);
+    });
+});
+
+
+describe('lessonDocumentationUpdatePayloadSchema', () => {
+    it('normalizes editable lesson documentation values before PATCH', () => {
+        const parsed = lessonDocumentationUpdatePayloadSchema.parse({
+            officialEntry: {
+                durationMinutes: '90',
+                practiceUnits: '2,00',
+                kilometers: '',
+                officialTopic: '  Ruch miejski  ',
+                vehicleRegistrationSnapshot: ' KR 12345 ',
+                instructorRecordNumberSnapshot: ' INS/1234 ',
+            },
+            teachingNote: {
+                visibility: 'STAFF_ONLY',
+                progressRating: '',
+                programTopic: '  Skrzyżowania  ',
+                routeSummary: '',
+                tasksPerformed: 'Ronda i zmiana pasa.',
+                mistakes: '',
+                instructorInterventions: '',
+                nextLessonPlan: 'Powtórzyć ronda.',
+                privateNote: '',
+            },
+        });
+
+        assert.equal(parsed.officialEntry?.durationMinutes, 90);
+        assert.equal(parsed.officialEntry?.practiceUnits, 2);
+        assert.equal(parsed.officialEntry?.kilometers, null);
+        assert.equal(parsed.officialEntry?.officialTopic, 'Ruch miejski');
+        assert.equal(parsed.teachingNote?.visibility, 'staff_only');
+        assert.equal(parsed.teachingNote?.progressRating, null);
+        assert.equal(parsed.teachingNote?.programTopic, 'Skrzyżowania');
+    });
+
+    it('rejects invalid official entry ranges', () => {
+        const parsed = lessonDocumentationUpdatePayloadSchema.safeParse({
+            officialEntry: {
+                durationMinutes: '0',
+                practiceUnits: '20',
+                kilometers: '1001',
+            },
+        });
+
+        assert.equal(parsed.success, false);
     });
 });

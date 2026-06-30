@@ -2,14 +2,19 @@
 
 import { z } from 'zod';
 
+import { getApiErrorMessage } from '@/lib/actions';
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
-import type { LessonDocumentation } from '@/lib/lesson/documentation-schemas';
+import {
+    lessonDocumentationUpdatePayloadSchema,
+    type LessonDocumentation,
+} from '@/lib/lesson/documentation-schemas';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
 
 import {
     getSchoolLessonAvailableSlots,
     getSchoolLessonDocumentation,
+    updateSchoolLessonDocumentation,
 } from '../../lib/api';
 import type { LessonFormState } from './lesson-action-errors';
 import {
@@ -127,10 +132,30 @@ export type LessonDocumentationActionResult =
     | LessonDocumentationActionSuccess
     | LessonDocumentationActionFailure;
 
+interface LessonDocumentationMutationSuccess {
+    success: true;
+    message: string;
+    data: LessonDocumentation;
+}
+
+interface LessonDocumentationMutationFailure {
+    success: false;
+    message: string;
+}
+
+export type LessonDocumentationMutationResult =
+    | LessonDocumentationMutationSuccess
+    | LessonDocumentationMutationFailure;
+
 const lessonDocumentationActionSchema = z.object({
     schoolUuid: z.uuid(),
     lessonUuid: z.uuid(),
 });
+
+const lessonDocumentationUpdateActionSchema =
+    lessonDocumentationActionSchema.extend({
+        payload: lessonDocumentationUpdatePayloadSchema,
+    });
 
 const buildEmptySlotsResponse = (
     input: z.output<typeof lessonAvailableSlotsActionSchema>,
@@ -228,6 +253,42 @@ export async function getLessonDocumentationAction(
         return {
             success: false,
             message: 'Nie udało się pobrać dokumentacji lekcji.',
+        };
+    }
+}
+
+export async function updateLessonDocumentationAction(
+    input: unknown,
+): Promise<LessonDocumentationMutationResult> {
+    const parsed = lessonDocumentationUpdateActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Uzupełnij poprawnie dokumentację lekcji.',
+        };
+    }
+
+    try {
+        const documentation = await updateSchoolLessonDocumentation(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+            parsed.data.payload,
+        );
+
+        return {
+            success: true,
+            message: 'Dokumentacja lekcji została zapisana.',
+            data: documentation,
+        };
+    } catch (error) {
+        console.error('updateLessonDocumentationAction failed', error);
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się zapisać dokumentacji lekcji.',
+            ),
         };
     }
 }

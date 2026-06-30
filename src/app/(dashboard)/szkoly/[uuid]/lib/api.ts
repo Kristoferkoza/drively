@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { throwApiErrorResponse } from '@/lib/api-errors';
 import {
     rawInstructorAvailabilityProfileSchema,
     rawSchoolAvailabilitySchema,
@@ -9,6 +10,7 @@ import {
 import {
     rawLessonDocumentationSchema,
     type LessonDocumentation,
+    type LessonDocumentationUpdatePayload,
 } from '@/lib/lesson/documentation-schemas';
 import {
     rawDrivingLessonListResponseSchema,
@@ -18,7 +20,7 @@ import {
     type LessonAvailableSlotsResponse,
     type LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
-import { query, type QueryParamValue } from '@/server';
+import { api, query, type QueryParamValue } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -221,6 +223,28 @@ export const getSchoolLessonDocumentation = async (
         rawLessonDocumentationSchema,
         { nullableStatuses: [401, 403, 404] },
     );
+};
+
+export const updateSchoolLessonDocumentation = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonDocumentationUpdatePayload,
+): Promise<LessonDocumentation> => {
+    const path = schoolsApiPaths.membershipLessonDocumentation.format({
+        schoolUuid: uuid,
+        lessonUuid,
+    });
+    const response = await api.patch(path, payload);
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się zapisać dokumentacji lekcji.',
+        );
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonDocumentationSchema.parse(raw);
 };
 
 export const getSchoolAvailability = async (
