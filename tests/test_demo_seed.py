@@ -75,9 +75,11 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
-    InstructorBookableLessonSlot,
     InstructorAssignmentProposal,
     InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
+    LessonDocumentationAuditLog,
+    LessonEntryAmendment,
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
     LessonTeachingNote,
@@ -438,6 +440,14 @@ def test_demo_school_data_seeds_structured_lesson_documentation():
         lesson__in=completed_lessons,
         tasks_performed__gt="",
         progress_rating__isnull=False,
+    ).exists()
+    assert LessonDocumentationAuditLog.objects.filter(
+        lesson__in=completed_lessons,
+        metadata__source="demo_seed",
+    ).exists()
+    assert LessonEntryAmendment.objects.filter(
+        lesson__in=completed_lessons,
+        status="PENDING",
     ).exists()
 
 

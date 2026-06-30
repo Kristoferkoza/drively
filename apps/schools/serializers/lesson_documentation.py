@@ -1,6 +1,8 @@
 from decimal import Decimal
 
 from ..models import (
+    LessonDocumentationAuditLog,
+    LessonEntryAmendment,
     LessonOfficialEntry,
     LessonSignatureMethod,
     LessonTeachingNote,
@@ -200,6 +202,7 @@ class LessonDocumentationPermissionsSerializer(serializers.Serializer):
     canSignOfficialEntry = serializers.BooleanField()
     canLockOfficialEntry = serializers.BooleanField()
     canExportOfficialEntry = serializers.BooleanField()
+    canCorrectOfficialEntry = serializers.BooleanField(required=False)
 
 
 class LessonDocumentationResponseSerializer(serializers.Serializer):
@@ -291,6 +294,150 @@ class LessonTeachingNoteUpdateSerializer(serializers.Serializer):
         if normalized not in allowed:
             raise serializers.ValidationError("Nieprawidłowa widoczność notatki.")
         return normalized
+
+
+class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
+    statusLabel = serializers.CharField(source="get_status_display")
+    fieldName = serializers.CharField(source="field_name")
+    fieldLabel = serializers.CharField(source="field_label")
+    oldValueHash = serializers.CharField(source="old_value_hash")
+    newValue = serializers.CharField(source="new_value")
+    requestedByName = serializers.SerializerMethodField()
+    resolvedByName = serializers.SerializerMethodField()
+    resolvedAt = serializers.DateTimeField(source="resolved_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = LessonEntryAmendment
+        fields = (
+            "uuid",
+            "status",
+            "statusLabel",
+            "fieldName",
+            "fieldLabel",
+            "oldValueHash",
+            "newValue",
+            "reason",
+            "requestedByName",
+            "resolvedByName",
+            "resolvedAt",
+            "createdAt",
+            "updatedAt",
+        )
+
+    def get_status(self, amendment):
+        return amendment.status.lower()
+
+    def get_requestedByName(self, amendment):
+        if amendment.requested_by_id:
+            return get_user_display_name(amendment.requested_by)
+        return ""
+
+    def get_resolvedByName(self, amendment):
+        if amendment.resolved_by_id:
+            return get_user_display_name(amendment.resolved_by)
+        return ""
+
+
+class LessonEntryAmendmentListSerializer(serializers.Serializer):
+    items = LessonEntryAmendmentSerializer(many=True)
+    totalCount = serializers.IntegerField()
+
+
+class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
+    fieldName = serializers.CharField(max_length=64)
+    newValue = serializers.CharField(allow_blank=False, trim_whitespace=True, max_length=2000)
+    reason = serializers.CharField(allow_blank=False, trim_whitespace=True, max_length=2000)
+
+    def validate_fieldName(self, value):
+        allowed_fields = self.context.get("allowed_fields") or {}
+        if value not in allowed_fields:
+            raise serializers.ValidationError("Nieobsługiwane pole korekty.")
+        return value
+
+    def _get_value_validator(self, field_name):
+        validators = {
+            "lessonDate": serializers.DateField(),
+            "startedAt": serializers.DateTimeField(),
+            "endedAt": serializers.DateTimeField(),
+            "durationMinutes": serializers.IntegerField(min_value=1, max_value=600),
+            "practiceUnits": serializers.DecimalField(
+                max_digits=5,
+                decimal_places=2,
+                min_value=Decimal("0.25"),
+                max_value=Decimal("10.00"),
+            ),
+            "kilometers": serializers.DecimalField(
+                max_digits=7,
+                decimal_places=1,
+                min_value=Decimal("0.0"),
+                max_value=Decimal("1000.0"),
+            ),
+            "officialTopic": serializers.CharField(allow_blank=True, max_length=255),
+            "vehicleRegistrationSnapshot": serializers.CharField(max_length=32),
+            "instructorRecordNumberSnapshot": serializers.CharField(max_length=64),
+        }
+        return validators[field_name]
+
+    def validate(self, attrs):
+        new_value = attrs.get("newValue", "").strip()
+        reason = attrs.get("reason", "").strip()
+        if not new_value:
+            raise serializers.ValidationError({"newValue": "Nowa wartość jest wymagana."})
+        if not reason:
+            raise serializers.ValidationError({"reason": "Powód korekty jest wymagany."})
+        validator = self._get_value_validator(attrs["fieldName"])
+        try:
+            validator.run_validation(new_value)
+        except serializers.ValidationError as exc:
+            raise serializers.ValidationError({"newValue": exc.detail}) from exc
+        attrs["newValue"] = new_value
+        attrs["reason"] = reason
+        return attrs
+
+
+class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
+    action = serializers.SerializerMethodField()
+    actionLabel = serializers.CharField(source="get_action_display")
+    actorName = serializers.SerializerMethodField()
+    membershipPosition = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    ipAddress = serializers.IPAddressField(source="ip_address", allow_null=True)
+    userAgent = serializers.CharField(source="user_agent", allow_blank=True)
+
+    class Meta:
+        model = LessonDocumentationAuditLog
+        fields = (
+            "uuid",
+            "action",
+            "actionLabel",
+            "actorName",
+            "membershipPosition",
+            "metadata",
+            "ipAddress",
+            "userAgent",
+            "createdAt",
+        )
+
+    def get_action(self, audit_log):
+        return audit_log.action.lower()
+
+    def get_actorName(self, audit_log):
+        if audit_log.actor_id:
+            return get_user_display_name(audit_log.actor)
+        return ""
+
+    def get_membershipPosition(self, audit_log):
+        if audit_log.membership_id:
+            return audit_log.membership.position or ""
+        return ""
+
+
+class LessonDocumentationAuditLogListSerializer(serializers.Serializer):
+    items = LessonDocumentationAuditLogSerializer(many=True)
+    totalCount = serializers.IntegerField()
 
 
 class LessonDocumentationUpdateSerializer(serializers.Serializer):

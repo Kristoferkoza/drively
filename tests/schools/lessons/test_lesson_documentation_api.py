@@ -2,6 +2,10 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    LessonDocumentationAuditAction,
+    LessonDocumentationAuditLog,
+    LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
     LessonOfficialEntry,
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
@@ -37,6 +41,20 @@ def _complete_lesson_with_documentation(lesson, user):
 
 def _documentation_url(school, lesson):
     return f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/documentation/"
+
+
+def _amendments_url(school, lesson):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/"
+        f"{lesson.uuid}/documentation/amendments/"
+    )
+
+
+def _audit_log_url(school, lesson):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/"
+        f"{lesson.uuid}/documentation/audit-log/"
+    )
 
 
 def test_manager_can_read_lesson_documentation_without_extra_pii():
@@ -472,3 +490,335 @@ def test_official_entry_cannot_be_locked_before_both_signatures():
 
     assert response.status_code == 400
     assert "podpisie instruktora i kursanta" in str(response.data)
+
+
+def test_reading_lesson_documentation_creates_metadata_only_audit_log():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-read-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(
+        _documentation_url(school, lesson),
+        HTTP_USER_AGENT="pytest-browser",
+        REMOTE_ADDR="127.0.0.1",
+    )
+
+    assert response.status_code == 200
+    audit_log = LessonDocumentationAuditLog.objects.get(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.VIEWED,
+    )
+    assert audit_log.actor == manager
+    assert audit_log.membership.school == school
+    assert audit_log.ip_address == "127.0.0.1"
+    assert audit_log.user_agent == "pytest-browser"
+    assert audit_log.metadata == {
+        "teachingNoteVisible": True,
+        "officialEntryVisible": True,
+    }
+
+
+def test_lesson_documentation_update_audit_log_stores_changed_fields_not_values():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-update-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.patch(
+        _documentation_url(school, lesson),
+        {
+            "officialEntry": {"kilometers": "12.0"},
+            "teachingNote": {"privateNote": "Treść poufna, nie zapisujemy jej w audycie."},
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    official_audit = LessonDocumentationAuditLog.objects.get(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED,
+    )
+    note_audit = LessonDocumentationAuditLog.objects.get(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.TEACHING_NOTE_UPDATED,
+    )
+    assert official_audit.metadata == {"fields": ["kilometers"]}
+    assert note_audit.metadata == {"fields": ["privateNote"]}
+    assert "Treść poufna" not in str(note_audit.metadata)
+
+
+def test_signature_and_lock_actions_create_audit_log_entries():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    _complete_lesson_with_documentation(lesson, instructor_user)
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+    assert client.post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "session_confirmation"},
+        format="json",
+    ).status_code == 200
+    assert client.post(
+        _student_signature_url(school, lesson),
+        {"signatureMethod": "paper"},
+        format="json",
+    ).status_code == 200
+    lock_response = client.post(_lock_documentation_url(school, lesson), {}, format="json")
+    assert lock_response.status_code == 200
+
+    actions = list(
+        LessonDocumentationAuditLog.objects.filter(lesson=lesson)
+        .order_by("created_at", "id")
+        .values_list("action", flat=True)
+    )
+    assert actions == [
+        LessonDocumentationAuditAction.INSTRUCTOR_SIGNED,
+        LessonDocumentationAuditAction.STUDENT_SIGNATURE_CONFIRMED,
+        LessonDocumentationAuditAction.LOCKED,
+    ]
+
+
+def test_manager_can_list_lesson_documentation_audit_log():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-list-manager@example.com")
+    membership = SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    official_entry, teaching_note = _complete_lesson_with_documentation(lesson, manager)
+    LessonDocumentationAuditLog.objects.create(
+        school=school,
+        lesson=lesson,
+        official_entry=official_entry,
+        teaching_note=teaching_note,
+        membership=membership,
+        actor=manager,
+        action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED,
+        metadata={"fields": ["kilometers"]},
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(_audit_log_url(school, lesson))
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["action"] == "official_entry_updated"
+    assert response.data["items"][0]["actorName"] == manager.email
+    assert response.data["items"][0]["metadata"] == {"fields": ["kilometers"]}
+
+
+def test_office_staff_without_audit_permission_cannot_list_audit_log():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-office-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    office_user = create_user("lesson-doc-api-audit-office@example.com")
+    SchoolStaffMembership.objects.create(
+        user=office_user,
+        school=school,
+        position="Biuro",
+        permissions={
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewLessonDocumentation": True,
+        },
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=office_user)
+    response = client.get(_audit_log_url(school, lesson))
+
+    assert response.status_code == 403
+
+def test_manager_can_request_amendment_for_locked_official_entry():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    _complete_lesson_with_documentation(lesson, instructor_user)
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+    assert client.post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "session_confirmation"},
+        format="json",
+    ).status_code == 200
+    assert client.post(
+        _student_signature_url(school, lesson),
+        {"signatureMethod": "paper"},
+        format="json",
+    ).status_code == 200
+    assert (
+        client.post(_lock_documentation_url(school, lesson), {}, format="json").status_code
+        == 200
+    )
+
+    manager = create_user("lesson-doc-api-amendment-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client.force_authenticate(user=manager)
+    response = client.post(
+        _amendments_url(school, lesson),
+        {
+            "fieldName": "kilometers",
+            "newValue": "18.5",
+            "reason": "Korekta po sprawdzeniu stanu licznika w pojeździe.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == "pending"
+    assert response.data["fieldName"] == "kilometers"
+    assert response.data["fieldLabel"] == "Kilometry"
+    assert response.data["newValue"] == "18.5"
+    assert len(response.data["oldValueHash"]) == 64
+
+    amendment = LessonEntryAmendment.objects.get(lesson=lesson, field_name="kilometers")
+    assert amendment.status == LessonEntryAmendmentStatus.PENDING
+    assert amendment.requested_by == manager
+
+    audit_log = LessonDocumentationAuditLog.objects.get(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.AMENDMENT_REQUESTED,
+    )
+    assert audit_log.metadata == {
+        "amendmentUuid": str(amendment.uuid),
+        "fieldName": "kilometers",
+        "source": "documentation_amendment",
+    }
+    assert "18.5" not in str(audit_log.metadata)
+
+
+def test_amendment_cannot_be_requested_for_unfrozen_official_entry():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-amendment-draft-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        _amendments_url(school, lesson),
+        {
+            "fieldName": "officialTopic",
+            "newValue": "Ruch miejski: korekta tematu.",
+            "reason": "Wpis nie został jeszcze podpisany, więc powinien być edytowany zwyczajnie.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "zwykłej edycji" in str(response.data)
+
+
+def test_office_staff_without_correction_permission_cannot_request_amendment():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    _complete_lesson_with_documentation(lesson, instructor_user)
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+    assert client.post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "session_confirmation"},
+        format="json",
+    ).status_code == 200
+    assert client.post(
+        _student_signature_url(school, lesson),
+        {"signatureMethod": "paper"},
+        format="json",
+    ).status_code == 200
+
+    office_user = create_user("lesson-doc-api-amendment-office@example.com")
+    SchoolStaffMembership.objects.create(
+        user=office_user,
+        school=school,
+        position="Biuro",
+        permissions={
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewLessonDocumentation": True,
+        },
+    )
+
+    client.force_authenticate(user=office_user)
+    response = client.post(
+        _amendments_url(school, lesson),
+        {
+            "fieldName": "officialTopic",
+            "newValue": "Nowy temat",
+            "reason": "Brak uprawnienia do korekt.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 403
+
+
+def test_manager_can_list_lesson_entry_amendments():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    official_entry.instructor_signed_at = lesson.ends_at
+    official_entry.student_signed_at = lesson.ends_at
+    official_entry.status = "SIGNED"
+    official_entry.save(
+        update_fields=[
+            "instructor_signed_at",
+            "student_signed_at",
+            "status",
+            "updated_at",
+        ]
+    )
+    manager = create_user("lesson-doc-api-amendment-list-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=school,
+        lesson=lesson,
+        requested_by=manager,
+        field_name="officialTopic",
+        field_label="Temat oficjalny",
+        old_value_hash="a" * 64,
+        new_value="Zmieniony temat",
+        reason="Literówka w temacie.",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(_amendments_url(school, lesson))
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["fieldName"] == "officialTopic"
+    assert response.data["items"][0]["oldValueHash"] == "a" * 64

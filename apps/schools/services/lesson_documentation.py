@@ -1,3 +1,5 @@
+import hashlib
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -7,6 +9,10 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
+    LessonDocumentationAuditAction,
+    LessonDocumentationAuditLog,
+    LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
     LessonTeachingNote,
@@ -199,10 +205,88 @@ def can_sign_lesson_official_entry(membership, lesson) -> bool:
     )
 
 
+def can_correct_lesson_official_entry(membership, lesson) -> bool:
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    if not has_school_permission(membership, "canCorrectLessonDocumentation"):
+        return False
+    if has_school_permission(membership, "canTeachLessons"):
+        return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
+    return True
+
+
 def can_export_lesson_official_entry(membership) -> bool:
     return bool(
         has_school_permission(membership, "canExportLessonDocumentation")
         or has_school_permission(membership, "canManageLessons")
+    )
+
+
+def can_view_lesson_documentation_audit_log(membership, lesson) -> bool:
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    if not has_school_permission(membership, "canViewLessonDocumentationAuditLog"):
+        return False
+    if has_school_permission(membership, "canTeachLessons"):
+        return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
+    return True
+
+
+def record_lesson_documentation_audit_event(
+    *,
+    action,
+    membership,
+    lesson,
+    actor,
+    official_entry=None,
+    teaching_note=None,
+    metadata=None,
+    ip_address=None,
+    user_agent="",
+):
+    """Persist a metadata-only documentation audit event.
+
+    Do not pass full note contents, student contact data, PKK, PESEL or other
+    sensitive values in metadata. Store field names and workflow facts only.
+    """
+
+    return LessonDocumentationAuditLog.objects.create(
+        school=lesson.school,
+        lesson=lesson,
+        official_entry=official_entry,
+        teaching_note=teaching_note,
+        membership=membership,
+        actor=actor,
+        action=action,
+        metadata=metadata or {},
+        ip_address=ip_address or None,
+        user_agent=(user_agent or "")[:512],
+    )
+
+
+def get_lesson_documentation_audit_log_queryset(*, membership, lesson_uuid):
+    lesson = get_object_or_404(
+        DrivingLesson.objects.select_related(
+            "school",
+            "instructor",
+            "official_entry",
+            "teaching_note",
+        ).filter(school=membership.school),
+        uuid=lesson_uuid,
+    )
+    if not can_view_lesson_documentation_audit_log(membership, lesson):
+        raise PermissionDenied("Nie masz dostępu do audytu dokumentacji tej lekcji.")
+
+    return (
+        LessonDocumentationAuditLog.objects.select_related(
+            "actor",
+            "membership",
+            "lesson",
+            "official_entry",
+            "teaching_note",
+        )
+        .filter(school=membership.school, lesson=lesson)
+        .order_by("-created_at", "-id")
     )
 
 
@@ -229,6 +313,7 @@ def build_lesson_documentation_payload(*, membership, lesson):
             "canSignOfficialEntry": can_sign_lesson_official_entry(membership, lesson),
             "canLockOfficialEntry": can_lock_lesson_official_entry(membership, lesson),
             "canExportOfficialEntry": can_export_lesson_official_entry(membership),
+            "canCorrectOfficialEntry": can_correct_lesson_official_entry(membership, lesson),
         },
     }
 
@@ -386,6 +471,141 @@ def _update_teaching_note(note, data, *, updated_by):
     return note
 
 
+LESSON_ENTRY_AMENDMENT_FIELDS = {
+    "lessonDate": ("lesson_date", "Data lekcji"),
+    "startedAt": ("started_at", "Godzina rozpoczęcia"),
+    "endedAt": ("ended_at", "Godzina zakończenia"),
+    "durationMinutes": ("duration_minutes", "Czas trwania"),
+    "practiceUnits": ("practice_units", "Jednostki praktyczne"),
+    "kilometers": ("kilometers", "Kilometry"),
+    "officialTopic": ("official_topic", "Temat oficjalny"),
+    "vehicleRegistrationSnapshot": (
+        "vehicle_registration_snapshot",
+        "Numer rejestracyjny pojazdu",
+    ),
+    "instructorRecordNumberSnapshot": (
+        "instructor_record_number_snapshot",
+        "Numer ewidencyjny instruktora",
+    ),
+}
+
+
+def get_lesson_entry_amendment_fields():
+    return LESSON_ENTRY_AMENDMENT_FIELDS
+
+
+def _normalize_value_for_hash(value) -> str:
+    if value is None:
+        return ""
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    return str(value)
+
+
+def _hash_old_value(value) -> str:
+    normalized = _normalize_value_for_hash(value)
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
+    lesson = get_object_or_404(
+        DrivingLesson.objects.select_related(
+            "school",
+            "instructor",
+            "official_entry",
+        ).filter(school=membership.school),
+        uuid=lesson_uuid,
+    )
+    if not can_correct_lesson_official_entry(membership, lesson):
+        raise PermissionDenied("Nie masz dostępu do korekt dokumentacji tej lekcji.")
+
+    return (
+        LessonEntryAmendment.objects.select_related(
+            "official_entry",
+            "school",
+            "lesson",
+            "membership",
+            "requested_by",
+            "resolved_by",
+        )
+        .filter(school=membership.school, lesson=lesson)
+        .order_by("-created_at", "-id")
+    )
+
+
+@transaction.atomic
+def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_by):
+    lesson = get_object_or_404(
+        DrivingLesson.objects.select_for_update(of=("self",))
+        .select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "school",
+            "instructor",
+            "instructor__user",
+            "vehicle",
+        )
+        .filter(school=membership.school),
+        uuid=lesson_uuid,
+    )
+
+    if not can_view_lesson_documentation(membership, lesson):
+        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+    if not can_correct_lesson_official_entry(membership, lesson):
+        raise PermissionDenied("Nie masz uprawnień do zgłoszenia korekty tego wpisu.")
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        raise ValidationError("Korektę można zgłosić tylko dla zakończonej lekcji.")
+
+    official_entry, teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=requested_by,
+    )
+    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
+    if not _is_official_entry_frozen(official_entry):
+        raise ValidationError(
+            "Ten wpis nie jest jeszcze podpisany ani zablokowany. Użyj zwykłej edycji."
+        )
+
+    api_field = data["fieldName"]
+    model_field, field_label = LESSON_ENTRY_AMENDMENT_FIELDS[api_field]
+    if LessonEntryAmendment.objects.filter(
+        official_entry=official_entry,
+        field_name=api_field,
+        status=LessonEntryAmendmentStatus.PENDING,
+    ).exists():
+        raise ValidationError({"fieldName": "Istnieje już oczekująca korekta tego pola."})
+
+    current_value = getattr(official_entry, model_field)
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=lesson.school,
+        lesson=lesson,
+        membership=membership,
+        requested_by=requested_by,
+        status=LessonEntryAmendmentStatus.PENDING,
+        field_name=api_field,
+        field_label=field_label,
+        old_value_hash=_hash_old_value(current_value),
+        new_value=data["newValue"].strip(),
+        reason=data["reason"].strip(),
+    )
+    record_lesson_documentation_audit_event(
+        action=LessonDocumentationAuditAction.AMENDMENT_REQUESTED,
+        membership=membership,
+        lesson=lesson,
+        actor=requested_by,
+        official_entry=official_entry,
+        teaching_note=teaching_note,
+        metadata={
+            "amendmentUuid": str(amendment.uuid),
+            "fieldName": api_field,
+            "source": "documentation_amendment",
+        },
+    )
+    return amendment
+
+
 @transaction.atomic
 def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
     lesson = get_object_or_404(
@@ -420,11 +640,29 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
         if not can_edit_lesson_official_entry(membership, lesson):
             raise PermissionDenied("Nie masz uprawnień do edycji oficjalnego wpisu lekcji.")
         _update_official_entry(official_entry, data["officialEntry"], updated_by=updated_by)
+        record_lesson_documentation_audit_event(
+            action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED,
+            membership=membership,
+            lesson=lesson,
+            actor=updated_by,
+            official_entry=official_entry,
+            teaching_note=teaching_note,
+            metadata={"fields": sorted(data["officialEntry"].keys())},
+        )
 
     if "teachingNote" in data:
         if not can_edit_lesson_teaching_note(membership, lesson):
             raise PermissionDenied("Nie masz uprawnień do edycji notatki instruktorskiej.")
         _update_teaching_note(teaching_note, data["teachingNote"], updated_by=updated_by)
+        record_lesson_documentation_audit_event(
+            action=LessonDocumentationAuditAction.TEACHING_NOTE_UPDATED,
+            membership=membership,
+            lesson=lesson,
+            actor=updated_by,
+            official_entry=official_entry,
+            teaching_note=teaching_note,
+            metadata={"fields": sorted(data["teachingNote"].keys())},
+        )
 
     return _refresh_lesson_documentation_payload(membership, lesson)
 
@@ -463,6 +701,7 @@ def sign_lesson_official_entry_as_instructor(
     _require_official_entry_not_locked(official_entry)
     _require_official_entry_ready_to_sign(official_entry)
 
+    already_signed = official_entry.instructor_signed_at is not None
     update_fields = {"updated_by"}
     if official_entry.instructor_signed_at is None:
         official_entry.instructor_signed_at = timezone.now()
@@ -475,6 +714,17 @@ def sign_lesson_official_entry_as_instructor(
     official_entry.updated_by = signed_by
     _update_entry_status_after_signature(official_entry, update_fields)
     official_entry.save(update_fields=[*update_fields, "updated_at"])
+    record_lesson_documentation_audit_event(
+        action=LessonDocumentationAuditAction.INSTRUCTOR_SIGNED,
+        membership=membership,
+        lesson=lesson,
+        actor=signed_by,
+        official_entry=official_entry,
+        metadata={
+            "alreadySigned": already_signed,
+            "signatureMethod": signature_method,
+        },
+    )
     return _refresh_lesson_documentation_payload(membership, lesson)
 
 
@@ -512,6 +762,7 @@ def confirm_lesson_official_entry_student_signature(
     _require_official_entry_not_locked(official_entry)
     _require_official_entry_ready_to_sign(official_entry)
 
+    already_signed = official_entry.student_signed_at is not None
     update_fields = {"updated_by"}
     if official_entry.student_signed_at is None:
         official_entry.student_signed_at = timezone.now()
@@ -524,6 +775,17 @@ def confirm_lesson_official_entry_student_signature(
     official_entry.updated_by = confirmed_by
     _update_entry_status_after_signature(official_entry, update_fields)
     official_entry.save(update_fields=[*update_fields, "updated_at"])
+    record_lesson_documentation_audit_event(
+        action=LessonDocumentationAuditAction.STUDENT_SIGNATURE_CONFIRMED,
+        membership=membership,
+        lesson=lesson,
+        actor=confirmed_by,
+        official_entry=official_entry,
+        metadata={
+            "alreadySigned": already_signed,
+            "signatureMethod": signature_method,
+        },
+    )
     return _refresh_lesson_documentation_payload(membership, lesson)
 
 
@@ -561,5 +823,14 @@ def lock_lesson_official_entry(*, membership, lesson_uuid, locked_by):
         raise ValidationError(
             "Wpis oficjalny można zablokować dopiero po podpisie instruktora i kursanta."
         )
+    already_locked = official_entry.is_locked
     official_entry.lock(locked_by=locked_by)
+    record_lesson_documentation_audit_event(
+        action=LessonDocumentationAuditAction.LOCKED,
+        membership=membership,
+        lesson=lesson,
+        actor=locked_by,
+        official_entry=official_entry,
+        metadata={"alreadyLocked": already_locked},
+    )
     return _refresh_lesson_documentation_payload(membership, lesson)

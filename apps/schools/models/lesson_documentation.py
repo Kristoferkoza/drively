@@ -8,6 +8,8 @@ from django.db import models
 from django.utils import timezone
 
 from .choices import (
+    LessonDocumentationAuditAction,
+    LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
     LessonSignatureMethod,
     LessonTeachingNoteVisibility,
@@ -243,3 +245,168 @@ class LessonTeachingNote(models.Model):
 
     def __str__(self) -> str:
         return f"{self.lesson} - teaching note ({self.visibility})"
+
+
+class LessonDocumentationAuditLog(models.Model):
+    """Append-only audit event for lesson documentation access and changes.
+
+    The metadata field stores structural information only, such as changed field
+    names or signature method. It must not store full note contents, PESEL/PKK,
+    phone numbers, emails or other sensitive document values.
+    """
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="lesson_documentation_audit_logs",
+        on_delete=models.CASCADE,
+    )
+    lesson = models.ForeignKey(
+        "schools.DrivingLesson",
+        related_name="documentation_audit_logs",
+        on_delete=models.CASCADE,
+    )
+    official_entry = models.ForeignKey(
+        "schools.LessonOfficialEntry",
+        related_name="audit_logs",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    teaching_note = models.ForeignKey(
+        "schools.LessonTeachingNote",
+        related_name="audit_logs",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    membership = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="lesson_documentation_audit_logs",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="lesson_documentation_audit_logs",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    action = models.CharField(
+        max_length=48,
+        choices=LessonDocumentationAuditAction.choices,
+    )
+    metadata = models.JSONField(default=dict, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=512, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(
+                fields=("school", "lesson", "created_at"),
+                name="les_doc_aud_school_lesson_idx",
+            ),
+            models.Index(
+                fields=("actor", "created_at"),
+                name="les_doc_aud_actor_date_idx",
+            ),
+            models.Index(
+                fields=("action", "created_at"),
+                name="les_doc_aud_action_date_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.lesson} - {self.action} at {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class LessonEntryAmendment(models.Model):
+    """Requested correction for a signed or locked official lesson entry.
+
+    Amendments are append-only requests. Creating an amendment must not silently
+    modify the official entry; applying or rejecting it is handled by a separate
+    approval workflow. The old value is stored only as a hash to keep the audit
+    trail useful without duplicating sensitive record data.
+    """
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    official_entry = models.ForeignKey(
+        "schools.LessonOfficialEntry",
+        related_name="amendments",
+        on_delete=models.CASCADE,
+    )
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="lesson_entry_amendments",
+        on_delete=models.CASCADE,
+    )
+    lesson = models.ForeignKey(
+        "schools.DrivingLesson",
+        related_name="documentation_amendments",
+        on_delete=models.CASCADE,
+    )
+    membership = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="lesson_entry_amendments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="requested_lesson_entry_amendments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="resolved_lesson_entry_amendments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    status = models.CharField(
+        max_length=24,
+        choices=LessonEntryAmendmentStatus.choices,
+        default=LessonEntryAmendmentStatus.PENDING,
+    )
+    field_name = models.CharField(max_length=64)
+    field_label = models.CharField(max_length=128)
+    old_value_hash = models.CharField(max_length=64)
+    new_value = models.TextField()
+    reason = models.TextField()
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("official_entry", "field_name"),
+                condition=models.Q(status=LessonEntryAmendmentStatus.PENDING),
+                name="les_entry_amend_one_pending",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=("school", "lesson", "created_at"),
+                name="les_amend_school_lesson_idx",
+            ),
+            models.Index(
+                fields=("official_entry", "status"),
+                name="les_amend_entry_status_idx",
+            ),
+            models.Index(
+                fields=("requested_by", "created_at"),
+                name="les_amend_requester_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.lesson} - amendment {self.field_name} ({self.status})"

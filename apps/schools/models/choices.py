@@ -94,6 +94,25 @@ class LessonTeachingNoteVisibility(models.TextChoices):
     MANAGER_ONLY = "MANAGER_ONLY", "Tylko kierownictwo"
 
 
+class LessonDocumentationAuditAction(models.TextChoices):
+    VIEWED = "VIEWED", "Wyświetlono dokumentację"
+    OFFICIAL_ENTRY_UPDATED = "OFFICIAL_ENTRY_UPDATED", "Zaktualizowano wpis oficjalny"
+    TEACHING_NOTE_UPDATED = "TEACHING_NOTE_UPDATED", "Zaktualizowano notatkę instruktorską"
+    AMENDMENT_REQUESTED = "AMENDMENT_REQUESTED", "Zgłoszono korektę wpisu"
+    INSTRUCTOR_SIGNED = "INSTRUCTOR_SIGNED", "Podpis instruktora"
+    STUDENT_SIGNATURE_CONFIRMED = (
+        "STUDENT_SIGNATURE_CONFIRMED",
+        "Potwierdzono podpis kursanta",
+    )
+    LOCKED = "LOCKED", "Zablokowano wpis oficjalny"
+
+
+class LessonEntryAmendmentStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje"
+    APPROVED = "APPROVED", "Zatwierdzona"
+    REJECTED = "REJECTED", "Odrzucona"
+
+
 class SchoolVehicleStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywny"
     SERVICE = "SERVICE", "Serwis"
