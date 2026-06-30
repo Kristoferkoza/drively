@@ -2,8 +2,6 @@ import {
     BookOpenCheck,
     Building2,
     CalendarDays,
-    CalendarOff,
-    CalendarPlus,
     CalendarRange,
     CarFront,
     ClipboardCheck,
@@ -192,26 +190,9 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
     {
         key: 'mySchedule',
         value: 'moj-grafik',
-        label: 'Mój grafik',
+        label: 'Grafik i dostępność',
         icon: Clock,
         href: (schoolUuid) => schoolRoutes.mySchedule.format({ schoolUuid }),
-        canAccess: canAccessMyAvailability,
-    },
-    {
-        key: 'vacations',
-        value: 'urlopy',
-        label: 'Urlopy',
-        icon: CalendarOff,
-        href: (schoolUuid) => schoolRoutes.vacations.format({ schoolUuid }),
-        canAccess: canAccessMyAvailability,
-    },
-    {
-        key: 'extraAvailability',
-        value: 'dodatkowa-dostepnosc',
-        label: 'Dod. dostępność',
-        icon: CalendarPlus,
-        href: (schoolUuid) =>
-            schoolRoutes.extraAvailability.format({ schoolUuid }),
         canAccess: canAccessMyAvailability,
     },
 ];

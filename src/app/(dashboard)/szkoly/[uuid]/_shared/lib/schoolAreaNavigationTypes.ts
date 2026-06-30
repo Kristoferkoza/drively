@@ -19,9 +19,7 @@ export type SchoolProfileTabKey =
     | 'preferences'
     | 'calendar'
     | 'announcements'
-    | 'mySchedule'
-    | 'vacations'
-    | 'extraAvailability';
+    | 'mySchedule';
 
 export type SchoolOperationTabKey =
     | 'todo'

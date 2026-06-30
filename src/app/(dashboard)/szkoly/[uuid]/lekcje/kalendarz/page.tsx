@@ -11,6 +11,7 @@ import { InstructorCalendarToolbar } from '../../_calendar/components/Instructor
 import { InstructorScheduleCalendar } from '../../_calendar/components/InstructorScheduleCalendar';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
+    getMyInstructorAvailability,
     getSchoolCalendarRange,
     getSchoolLessonSchedulingOptions,
 } from '../../lib/api';
@@ -120,6 +121,13 @@ export default async function LessonCalendarPage({
         calendar.instructors,
         requestedInstructorUuid,
     );
+    const selfScoped =
+        calendar.instructors.find(
+            (instructor) => instructor.uuid === selectedInstructorUuid,
+        )?.isCurrentUser === true;
+    const ownAvailability = selfScoped
+        ? await getMyInstructorAvailability(uuid)
+        : null;
     const events = withSchoolScheduleCalendarVisualRoles(
         getInstructorCalendarEvents(calendar.events, selectedInstructorUuid),
     );
@@ -176,6 +184,9 @@ export default async function LessonCalendarPage({
                 lessonSchedulingOptions={lessonSchedulingOptions}
                 emptyTitle="Brak wpisów tego dnia"
                 emptyDescription="Wybrany instruktor nie ma jeszcze lekcji, slotów ani wyjątków dostępności w tym dniu."
+                selfScoped={selfScoped}
+                weeklyAvailability={ownAvailability?.weeklyAvailability ?? null}
+                dateExceptions={ownAvailability?.dateExceptions ?? []}
             />
         </div>
     );
