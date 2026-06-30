@@ -5,9 +5,7 @@ import type {
     SchoolCalendarEventType,
 } from './calendar-schemas';
 
-const backgroundCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
-    'school_availability',
-]);
+const backgroundCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([]);
 
 const backgroundOverlayCalendarEventTypes = new Set<
     SchoolCalendarEvent['type']
@@ -19,7 +17,7 @@ const schoolScheduleCalendarKindLabels: Record<
 > = {
     lesson: 'Lekcja',
     bookable_slot: 'Slot',
-    school_availability: 'Grafik szkoły',
+    school_extra_availability: 'Dodatkowa dostępność szkoły',
     instructor_availability: 'Grafik instruktora',
     school_unavailable: 'Niedostępność',
     instructor_unavailable: 'Niedostępność',

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import {
     CheckboxFormField,
     DatePickerFormField,
@@ -14,16 +15,22 @@ import {
 } from '@/components/form-fields';
 import { TimeInput } from '@/components/inputs/TimeInput';
 
+import type { SchoolAvailability } from '@/lib/availability';
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
+import { getSchoolHoursAction } from '../../lib/actions';
 import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
 } from '../../lib/schemas';
+import {
+    getSchoolHoursWarning,
+    type SchoolHoursWarningKind,
+} from '../../lib/school-hours-warning';
 import { LessonAvailableSlotsPicker } from './LessonAvailableSlotsPicker';
 import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
 import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';
@@ -32,6 +39,12 @@ import {
     getMatchingLessonInstructors,
     getMatchingLessonVehicles,
 } from './lesson-schedule-options';
+
+const SCHOOL_HOURS_WARNING_COPY: Record<SchoolHoursWarningKind, string> = {
+    outside_hours: 'Termin poza godzinami pracy szkoły.',
+    closure: 'Szkoła zamknięta w tym czasie.',
+    closed_day: 'Szkoła zwykle zamknięta tego dnia.',
+};
 
 type LessonScheduleForm = UseFormReturn<
     LessonScheduleFormInput,
@@ -72,6 +85,46 @@ export const LessonScheduleFields = ({
             control: form.control,
             name: 'instructorUuid',
         }) ?? '';
+
+    const [schoolHours, setSchoolHours] = useState<SchoolAvailability | null>(
+        null,
+    );
+
+    useEffect(() => {
+        let active = true;
+        void getSchoolHoursAction(schoolUuid).then((hours) => {
+            if (active) setSchoolHours(hours);
+        });
+        return () => {
+            active = false;
+        };
+    }, [schoolUuid]);
+
+    const lessonDate = useWatch({ control: form.control, name: 'lessonDate' });
+    const startTime = useWatch({ control: form.control, name: 'startTime' });
+    const durationMinutes = useWatch({
+        control: form.control,
+        name: 'durationMinutes',
+    });
+
+    const schoolHoursWarning = useMemo(() => {
+        if (
+            !schoolHours ||
+            typeof lessonDate !== 'string' ||
+            typeof startTime !== 'string'
+        ) {
+            return null;
+        }
+        const duration = Number(durationMinutes);
+        if (!Number.isFinite(duration)) return null;
+        return getSchoolHoursWarning({
+            weekly: schoolHours.schoolAvailability,
+            exceptions: schoolHours.schoolDateExceptions,
+            date: lessonDate,
+            startTime,
+            durationMinutes: duration,
+        });
+    }, [schoolHours, lessonDate, startTime, durationMinutes]);
 
     const selectedCategory = getLessonSourceCategory(
         options,
@@ -196,6 +249,22 @@ export const LessonScheduleFields = ({
                     inputComponent={TimeInput}
                     required
                 />
+
+                {schoolHoursWarning ? (
+                    <NoticeBox
+                        variant="warning"
+                        size="sm"
+                        className="sm:col-span-2"
+                        title={
+                            SCHOOL_HOURS_WARNING_COPY[schoolHoursWarning.kind]
+                        }
+                        description={
+                            schoolHoursWarning.note
+                                ? `${schoolHoursWarning.note} · Możesz zaplanować mimo to.`
+                                : 'Możesz zaplanować mimo to.'
+                        }
+                    />
+                ) : null}
 
                 <SingleSelectFormField
                     control={form.control}

@@ -11,7 +11,6 @@ import type {
 } from './global-calendar-schemas';
 
 const BACKGROUND_TYPES = new Set([
-    'school_availability',
     'instructor_availability',
     'school_unavailable',
 ]);
