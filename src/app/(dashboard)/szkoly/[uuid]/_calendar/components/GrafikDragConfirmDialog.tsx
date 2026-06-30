@@ -138,6 +138,15 @@ export const GrafikDragConfirmDialog = ({
             return;
         }
 
+        if (preview.preview.hasLessonConflicts) {
+            setPending(false);
+            setActiveAction(null);
+            toast.error(
+                'Nie można skrócić grafiku — w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
+            );
+            return;
+        }
+
         // Utwórz: wyślij tylko nowe wyjątki
         const state = await createMyAvailabilityDateExceptionsAction(
             { success: false },

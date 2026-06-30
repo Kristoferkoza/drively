@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import {
     SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
@@ -79,13 +79,29 @@ export const InstructorScheduleCalendar = ({
         [selfScoped, weeklyAvailability],
     );
 
+    // Promocja własnego grafiku do foreground gdy self-scoped, żeby instruktor
+    // widział blok jako interaktywny (nie ciche tło). isBlocking pozostaje bez
+    // zmian — puste sloty wewnątrz dostępności nadal można rezerwować.
+    const mappedEvents = useMemo(
+        () =>
+            events.map((event) =>
+                isOwnWeeklyGrafikEditable(event, {
+                    selfScoped,
+                    weeklyAvailability,
+                })
+                    ? { ...event, visualRole: 'event' as const }
+                    : event,
+            ),
+        [events, selfScoped, weeklyAvailability],
+    );
+
     const { renderEventActions, renderEmptySlotAction } =
         createBookableSlotCalendarRenderers({
             schoolUuid,
             canManageBookableSlots,
             selectedInstructorUuid,
             instructors,
-            calendarEvents: events,
+            calendarEvents: mappedEvents,
             lessonSchedulingOptions,
         });
 
@@ -100,7 +116,7 @@ export const InstructorScheduleCalendar = ({
                 selectedDay={selectedDay}
                 weekDays={weekDays}
                 selectedDate={selectedDate}
-                events={events}
+                events={mappedEvents}
                 legend={legend}
                 legendFilterParamName={
                     SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
