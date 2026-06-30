@@ -628,6 +628,24 @@ def create_demo_lessons(
                         },
                     },
                 )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_EXPORTED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "format": "print_payload",
+                            "containsTeachingNotes": False,
+                            "containsPrivateNotes": False,
+                            "amendmentCount": 2,
+                            "source": "demo_seed",
+                        },
+                    },
+                )
                 teaching_note.visibility = LessonTeachingNoteVisibility.STAFF_ONLY
                 teaching_note.tasks_performed = (
                     "Trasa egzaminacyjna, zawracanie, parkowanie równoległe, jazda w korku."

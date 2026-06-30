@@ -12,6 +12,8 @@ from ..models import LessonDocumentationAuditAction
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
 from ..serializers.lesson_documentation import (
     LessonDocumentationAuditLogListSerializer,
+    LessonDocumentationExportPayloadSerializer,
+    LessonDocumentationExportQuerySerializer,
     LessonDocumentationResponseSerializer,
     LessonDocumentationUpdateSerializer,
     LessonEntryAmendmentCreateSerializer,
@@ -36,6 +38,7 @@ from ..serializers.lessons import (
 )
 from ..services.lesson_documentation import (
     approve_lesson_entry_amendment,
+    build_lesson_documentation_export_payload,
     build_lesson_documentation_payload,
     can_view_lesson_documentation,
     confirm_lesson_official_entry_student_signature,
@@ -406,6 +409,40 @@ class SchoolDrivingLessonDocumentationAuditLogView(APIView):
             context={"request": request},
         )
         return Response(serializer.data)
+
+
+class SchoolDrivingLessonDocumentationExportView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonDocumentationExportQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        payload = build_lesson_documentation_export_payload(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            exported_by=request.user,
+        )
+        record_lesson_documentation_audit_event(
+            action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_EXPORTED,
+            membership=membership,
+            lesson=payload["lesson"],
+            actor=request.user,
+            official_entry=payload["officialEntry"],
+            metadata={
+                "format": serializer.validated_data["format"],
+                "containsTeachingNotes": False,
+                "containsPrivateNotes": False,
+                "amendmentCount": payload["auditMetadata"]["amendmentCount"],
+            },
+            ip_address=get_client_ip(request),
+            user_agent=_get_request_user_agent(request),
+        )
+        response_serializer = LessonDocumentationExportPayloadSerializer(
+            payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
 class SchoolDrivingLessonInstructorSignatureView(APIView):

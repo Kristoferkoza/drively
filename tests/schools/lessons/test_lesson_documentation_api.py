@@ -59,6 +59,13 @@ def _audit_log_url(school, lesson):
     )
 
 
+def _export_url(school, lesson):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/"
+        f"{lesson.uuid}/documentation/export/"
+    )
+
+
 def _amendment_approve_url(school, lesson, amendment):
     return (
         f"/api/v1/schools/memberships/{school.uuid}/lessons/"
@@ -639,6 +646,142 @@ def test_manager_can_list_lesson_documentation_audit_log():
     assert response.data["items"][0]["metadata"] == {"fields": ["kilometers"]}
 
 
+def test_manager_can_export_official_lesson_documentation_payload():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    official_entry.kilometers = "12.0"
+    official_entry.instructor_signed_at = lesson.ends_at
+    official_entry.instructor_signature_method = "SESSION_CONFIRMATION"
+    official_entry.student_signed_at = lesson.ends_at
+    official_entry.student_signature_method = "PAPER"
+    official_entry.status = "SIGNED"
+    official_entry.save(
+        update_fields=[
+            "kilometers",
+            "instructor_signed_at",
+            "instructor_signature_method",
+            "student_signed_at",
+            "student_signature_method",
+            "status",
+            "updated_at",
+        ]
+    )
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=school,
+        lesson=lesson,
+        requested_by=instructor_user,
+        resolved_by=instructor_user,
+        status=LessonEntryAmendmentStatus.APPROVED,
+        field_name="kilometers",
+        field_label="Kilometry",
+        old_value_hash="a" * 64,
+        new_value="12.0",
+        reason="Korekta demo.",
+        resolution_note="Zatwierdzono.",
+        resolved_at=lesson.ends_at,
+    )
+    manager = create_user("lesson-doc-api-export-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(_export_url(school, lesson))
+
+    assert response.status_code == 200
+    assert response.data["exportFormat"] == "print_payload"
+    assert response.data["school"]["name"] == school.name
+    assert response.data["lesson"]["uuid"] == str(lesson.uuid)
+    assert response.data["officialEntry"]["uuid"] == str(official_entry.uuid)
+    assert response.data["signatures"]["instructorSignedAt"] is not None
+    assert response.data["signatures"]["studentSignatureMethod"] == "PAPER"
+    assert response.data["amendments"][0]["uuid"] == str(amendment.uuid)
+    assert response.data["auditMetadata"] == {
+        "containsTeachingNotes": False,
+        "containsPrivateNotes": False,
+        "amendmentCount": 1,
+        "source": "lesson_documentation_export",
+    }
+    assert "teachingNote" not in response.data
+
+    audit_log = LessonDocumentationAuditLog.objects.get(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_EXPORTED,
+    )
+    assert audit_log.actor == manager
+    assert audit_log.metadata == {
+        "format": "print_payload",
+        "containsTeachingNotes": False,
+        "containsPrivateNotes": False,
+        "amendmentCount": 1,
+    }
+
+
+def test_office_staff_without_export_permission_cannot_export_documentation():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-export-office-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    office_user = create_user("lesson-doc-api-export-office@example.com")
+    SchoolStaffMembership.objects.create(
+        user=office_user,
+        school=school,
+        position="Biuro",
+        permissions={
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewLessonDocumentation": True,
+        },
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=office_user)
+    response = client.get(_export_url(school, lesson))
+
+    assert response.status_code == 403
+
+
+def test_office_staff_with_export_permission_can_export_official_entry_only():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-export-permission-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    office_user = create_user("lesson-doc-api-export-permission-office@example.com")
+    SchoolStaffMembership.objects.create(
+        user=office_user,
+        school=school,
+        position="Biuro",
+        permissions={
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewLessonDocumentation": True,
+            "canExportLessonDocumentation": True,
+        },
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=office_user)
+    response = client.get(_export_url(school, lesson))
+
+    assert response.status_code == 200
+    assert response.data["officialEntry"]["studentNameSnapshot"] == "Lena Kursantka"
+    assert "teachingNote" not in response.data
+    assert response.data["auditMetadata"]["containsPrivateNotes"] is False
+
+
 def test_office_staff_without_audit_permission_cannot_list_audit_log():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-office-manager@example.com")
@@ -665,6 +808,7 @@ def test_office_staff_without_audit_permission_cannot_list_audit_log():
     response = client.get(_audit_log_url(school, lesson))
 
     assert response.status_code == 403
+
 
 def test_manager_can_request_amendment_for_locked_official_entry():
     _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()

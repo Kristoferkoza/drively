@@ -459,6 +459,11 @@ def test_demo_school_data_seeds_structured_lesson_documentation():
         lesson__in=completed_lessons,
         action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
     ).exists()
+    assert LessonDocumentationAuditLog.objects.filter(
+        lesson__in=completed_lessons,
+        action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_EXPORTED,
+        metadata__format="print_payload",
+    ).exists()
 
 
 def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():

@@ -101,6 +101,7 @@ class LessonDocumentationAuditAction(models.TextChoices):
     AMENDMENT_REQUESTED = "AMENDMENT_REQUESTED", "Zgłoszono korektę wpisu"
     AMENDMENT_APPROVED = "AMENDMENT_APPROVED", "Zatwierdzono korektę wpisu"
     AMENDMENT_REJECTED = "AMENDMENT_REJECTED", "Odrzucono korektę wpisu"
+    OFFICIAL_ENTRY_EXPORTED = "OFFICIAL_ENTRY_EXPORTED", "Wyeksportowano wpis oficjalny"
     INSTRUCTOR_SIGNED = "INSTRUCTOR_SIGNED", "Podpis instruktora"
     STUDENT_SIGNATURE_CONFIRMED = (
         "STUDENT_SIGNATURE_CONFIRMED",

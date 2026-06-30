@@ -451,6 +451,64 @@ class LessonDocumentationAuditLogListSerializer(serializers.Serializer):
     totalCount = serializers.IntegerField()
 
 
+class LessonDocumentationExportSchoolSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    city = serializers.CharField(allow_blank=True)
+    street = serializers.CharField(allow_blank=True)
+    postalCode = serializers.CharField(allow_blank=True)
+    registryNumber = serializers.CharField(allow_blank=True)
+    registryAuthority = serializers.CharField(allow_blank=True)
+
+
+class LessonDocumentationExportCourseSerializer(serializers.Serializer):
+    enrollmentUuid = serializers.UUIDField(allow_null=True)
+    courseLabel = serializers.CharField(allow_blank=True)
+    category = serializers.CharField(allow_blank=True)
+    startedAt = serializers.DateField(allow_null=True)
+    practiceDone = serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True)
+    practiceRequired = serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True)
+
+
+class LessonDocumentationExportSignaturesSerializer(serializers.Serializer):
+    instructorSignedAt = serializers.DateTimeField(allow_null=True)
+    instructorSignatureMethod = serializers.CharField(allow_blank=True)
+    studentSignedAt = serializers.DateTimeField(allow_null=True)
+    studentSignatureMethod = serializers.CharField(allow_blank=True)
+    lockedAt = serializers.DateTimeField(allow_null=True)
+    lockedByName = serializers.CharField(allow_blank=True)
+
+
+class LessonDocumentationExportPayloadSerializer(serializers.Serializer):
+    generatedAt = serializers.DateTimeField()
+    exportedByName = serializers.CharField(allow_blank=True)
+    exportFormat = serializers.CharField()
+    school = LessonDocumentationExportSchoolSerializer()
+    course = LessonDocumentationExportCourseSerializer()
+    lesson = LessonDocumentationLessonSerializer()
+    officialEntry = LessonOfficialEntrySerializer()
+    signatures = LessonDocumentationExportSignaturesSerializer()
+    amendments = LessonEntryAmendmentSerializer(many=True)
+    auditMetadata = serializers.DictField()
+
+
+class LessonDocumentationExportQuerySerializer(serializers.Serializer):
+    format = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_format(self, value):
+        if not value:
+            return "print_payload"
+        normalized = value.strip().lower()
+        if normalized not in {"print_payload", "json"}:
+            raise serializers.ValidationError("Nieobsługiwany format eksportu.")
+        return "print_payload" if normalized == "json" else normalized
+
+    def validate(self, attrs):
+        if "format" not in attrs:
+            attrs["format"] = "print_payload"
+        return attrs
+
+
 class LessonDocumentationUpdateSerializer(serializers.Serializer):
     officialEntry = LessonOfficialEntryUpdateSerializer(required=False)
     teachingNote = LessonTeachingNoteUpdateSerializer(required=False)
