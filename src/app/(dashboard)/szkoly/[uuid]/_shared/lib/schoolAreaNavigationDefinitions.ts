@@ -11,6 +11,7 @@ import {
     Clock,
     CreditCard,
     FileText,
+    FileWarning,
     History,
     Landmark,
     Megaphone,
@@ -35,6 +36,7 @@ import {
     canAccessLessonArea,
     canAccessLessonSettlements,
     canAccessMyAvailability,
+    canAccessOutstandingDocs,
     canAccessPendingStaffRequests,
     canAccessQualityArea,
     canAccessSchoolCalendar,
@@ -259,6 +261,18 @@ export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
         href: (schoolUuid) =>
             schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
         canAccess: canAccessLessonArea,
+    },
+    {
+        key: 'outstandingDocs',
+        value: 'do-uzupelnienia',
+        label: 'Do uzupełnienia',
+        icon: FileWarning,
+        href: (schoolUuid) =>
+            schoolRoutes.lessonTab.format({
+                schoolUuid,
+                tab: 'do-uzupelnienia',
+            }),
+        canAccess: canAccessOutstandingDocs,
     },
 ];
 

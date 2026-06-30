@@ -42,6 +42,36 @@ export const schoolsApiPaths = {
     membershipLessonComplete: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/complete/',
     ),
+    membershipLessonDocumentation: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/',
+    ),
+    membershipLessonDocumentationSignInstructor: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/sign/instructor/',
+    ),
+    membershipLessonDocumentationSignStudent: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/sign/student/',
+    ),
+    membershipLessonDocumentationLock: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/lock/',
+    ),
+    membershipLessonDocumentationAuditLog: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/audit-log/',
+    ),
+    membershipLessonDocumentationOutstanding: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/documentation/outstanding/',
+    ),
+    membershipLessonDocumentationExport: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/export/',
+    ),
+    membershipLessonDocumentationAmendments: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/',
+    ),
+    membershipLessonDocumentationAmendmentApprove: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/approve/',
+    ),
+    membershipLessonDocumentationAmendmentReject: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/reject/',
+    ),
     membershipLessonNoShow: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/no-show/',
     ),

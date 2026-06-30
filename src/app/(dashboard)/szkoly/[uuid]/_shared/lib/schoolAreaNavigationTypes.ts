@@ -35,7 +35,8 @@ export type SchoolLessonTabKey =
     | 'upcoming'
     | 'calendar'
     | 'settlements'
-    | 'history';
+    | 'history'
+    | 'outstandingDocs';
 
 export type SchoolStudentTabKey =
     | 'active'

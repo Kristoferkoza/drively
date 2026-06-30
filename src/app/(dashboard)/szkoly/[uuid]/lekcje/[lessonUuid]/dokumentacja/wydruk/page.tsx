@@ -1,0 +1,62 @@
+import Link from 'next/link';
+
+import { AlertCircle } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+
+import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api';
+import { LessonDocumentationPrintDocument } from '../../../nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument';
+import { LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES } from './lesson-documentation-print-route-styles';
+import { LessonDocumentationPrintPageActions } from './LessonDocumentationPrintPageActions';
+
+interface LessonDocumentationPrintPageProps {
+    params: Promise<{ uuid: string; lessonUuid: string }>;
+}
+
+export default async function LessonDocumentationPrintPage({
+    params,
+}: LessonDocumentationPrintPageProps) {
+    const { uuid, lessonUuid } = await params;
+    const backHref = `/szkoly/${uuid}/lekcje/nadchodzace`;
+    const exportPayload = await getSchoolLessonDocumentationExportPayload(
+        uuid,
+        lessonUuid,
+    );
+
+    if (!exportPayload) {
+        return (
+            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+                <div
+                    role="alert"
+                    className="rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm text-danger-text"
+                >
+                    <div className="flex items-start gap-2">
+                        <AlertCircle
+                            className="mt-0.5 size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <p>
+                            Nie udało się przygotować widoku wydruku. Nie masz
+                            dostępu do eksportu tej dokumentacji albo wpis nie
+                            istnieje.
+                        </p>
+                    </div>
+                </div>
+                <Button asChild variant="outline">
+                    <Link href={backHref}>Wróć do lekcji</Link>
+                </Button>
+            </main>
+        );
+    }
+
+    return (
+        <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+            <style>{LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES}</style>
+            <LessonDocumentationPrintPageActions backHref={backHref} />
+            <LessonDocumentationPrintDocument
+                payload={exportPayload}
+                className="lesson-documentation-print-page-document rounded-md border bg-white p-6 shadow-sm"
+            />
+        </main>
+    );
+}

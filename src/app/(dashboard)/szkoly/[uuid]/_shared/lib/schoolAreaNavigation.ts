@@ -31,6 +31,7 @@ export {
     canAccessLessonArea,
     canAccessLessonSettlements,
     canAccessMyAvailability,
+    canAccessOutstandingDocs,
     canAccessPendingStaffRequests,
     canAccessQualityArea,
     canAccessSchoolCalendar,

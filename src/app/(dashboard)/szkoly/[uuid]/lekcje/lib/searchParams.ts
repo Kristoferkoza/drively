@@ -7,3 +7,7 @@ export const loadSchoolLessonsSearchParams = createPaginationLoader({
     termin: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),
 });
+
+export const loadOutstandingDocsSearchParams = createPaginationLoader({
+    instructor: parseAsString,
+});

@@ -107,6 +107,11 @@ export const canAccessFirstLessonPlanning = (permissions: WorkPermissions) =>
 export const canAccessLessonSettlements = (permissions: WorkPermissions) =>
     permissions.canTeachLessons || permissions.canManageLessons;
 
+export const canAccessOutstandingDocs = (permissions: WorkPermissions) =>
+    permissions.canViewLessonDocumentation ||
+    permissions.canManageLessons ||
+    permissions.canTeachLessons;
+
 export const canAccessSchoolOperations = (permissions: WorkPermissions) =>
     canAccessStudentOperations(permissions) ||
     canAccessFirstLessonPlanning(permissions) ||

@@ -12,6 +12,10 @@ import {
 const INSTRUCTOR_ENABLED_PERMISSIONS = new Set([
     'canTeachLessons',
     'canViewLessons',
+    'canViewLessonDocumentation',
+    'canSignLessonDocumentation',
+    'canViewTeachingNotes',
+    'canEditTeachingNotes',
     'canViewStudents',
     'canViewExams',
     'canViewDocuments',

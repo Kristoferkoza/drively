@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { dueLevelLabel } from '@/app/(dashboard)/szkoly/[uuid]/lekcje/do-uzupelnienia/lib/dueLevelLabel';
+
+describe('dueLevelLabel', () => {
+    it('maps due levels to Polish labels', () => {
+        assert.equal(dueLevelLabel(null), 'Do podpisania');
+        assert.equal(dueLevelLabel('instructor_overdue'), 'Po terminie');
+        assert.equal(dueLevelLabel('manager_escalation'), 'Eskalowane');
+    });
+});

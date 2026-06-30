@@ -4,6 +4,13 @@ import { hasPermission, type PermissionKey } from './utils';
 export type PermissionGroupKey =
     | 'lessonView'
     | 'lessonManage'
+    | 'lessonDocumentationView'
+    | 'lessonDocumentationEdit'
+    | 'lessonTeachingNoteView'
+    | 'lessonTeachingNoteEdit'
+    | 'lessonDocumentationExport'
+    | 'lessonDocumentationAuditLogView'
+    | 'lessonDocumentationCorrect'
     | 'studentView'
     | 'studentManage'
     | 'documentView'
@@ -46,6 +53,32 @@ const getPermissionGroupKeys = (
             return ['canTeachLessons', 'canViewLessons', 'canManageLessons'];
         case 'lessonManage':
             return ['canManageLessons'];
+        case 'lessonDocumentationView':
+            return [
+                'canViewLessonDocumentation',
+                'canManageLessons',
+                'canTeachLessons',
+            ];
+        case 'lessonDocumentationEdit':
+            return ['canEditLessonDocumentation', 'canManageLessons'];
+        case 'lessonTeachingNoteView':
+            return [
+                'canViewTeachingNotes',
+                'canManageLessons',
+                'canTeachLessons',
+            ];
+        case 'lessonTeachingNoteEdit':
+            return [
+                'canEditTeachingNotes',
+                'canManageLessons',
+                'canTeachLessons',
+            ];
+        case 'lessonDocumentationExport':
+            return ['canExportLessonDocumentation', 'canManageLessons'];
+        case 'lessonDocumentationAuditLogView':
+            return ['canViewLessonDocumentationAuditLog', 'canManageLessons'];
+        case 'lessonDocumentationCorrect':
+            return ['canCorrectLessonDocumentation', 'canManageLessons'];
         case 'studentView':
             return ['canViewStudents', 'canManageStudents'];
         case 'studentManage':

@@ -32,6 +32,14 @@ export const PERMISSION_AREAS: PermissionArea[] = [
             p.canTeachLessons ||
             p.canViewLessons ||
             p.canManageLessons ||
+            p.canViewLessonDocumentation ||
+            p.canEditLessonDocumentation ||
+            p.canSignLessonDocumentation ||
+            p.canViewTeachingNotes ||
+            p.canEditTeachingNotes ||
+            p.canExportLessonDocumentation ||
+            p.canViewLessonDocumentationAuditLog ||
+            p.canCorrectLessonDocumentation ||
             p.canManageAvailability,
     },
     {

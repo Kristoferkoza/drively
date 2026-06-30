@@ -1,11 +1,28 @@
 import 'server-only';
 
+import { throwApiErrorResponse } from '@/lib/api-errors';
 import {
     rawInstructorAvailabilityProfileSchema,
     rawSchoolAvailabilitySchema,
     type InstructorAvailabilityProfile,
     type SchoolAvailability,
 } from '@/lib/availability';
+import {
+    rawLessonDocumentationAuditLogResponseSchema,
+    rawLessonDocumentationExportPayloadSchema,
+    rawLessonDocumentationSchema,
+    rawLessonEntryAmendmentListResponseSchema,
+    rawLessonEntryAmendmentSchema,
+    type LessonDocumentation,
+    type LessonDocumentationAuditLogResponse,
+    type LessonDocumentationExportPayload,
+    type LessonDocumentationUpdatePayload,
+    type LessonEntryAmendment,
+    type LessonEntryAmendmentCreatePayload,
+    type LessonEntryAmendmentListResponse,
+    type LessonEntryAmendmentResolutionPayload,
+    type LessonOfficialEntrySignaturePayload,
+} from '@/lib/lesson/documentation-schemas';
 import {
     rawDrivingLessonListResponseSchema,
     rawLessonAvailableSlotsResponseSchema,
@@ -14,7 +31,7 @@ import {
     type LessonAvailableSlotsResponse,
     type LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
-import { query, type QueryParamValue } from '@/server';
+import { api, query, type QueryParamValue } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -202,6 +219,215 @@ export const getSchoolLessonAvailableSlots = async (
             params: buildLessonAvailableSlotsParams(params),
             nullableStatuses: [401, 403, 404],
         },
+    );
+};
+
+export const getSchoolLessonDocumentation = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentation | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentation.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonDocumentationSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolLessonDocumentationAuditLog = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentationAuditLogResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentationAuditLog.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonDocumentationAuditLogResponseSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolLessonDocumentationExportPayload = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentationExportPayload | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentationExport.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonDocumentationExportPayloadSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolLessonDocumentationAmendments = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonEntryAmendmentListResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentationAmendments.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonEntryAmendmentListResponseSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const requestSchoolLessonDocumentationAmendment = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonEntryAmendmentCreatePayload,
+): Promise<LessonEntryAmendment> => {
+    const path = schoolsApiPaths.membershipLessonDocumentationAmendments.format(
+        {
+            schoolUuid: uuid,
+            lessonUuid,
+        },
+    );
+    const response = await api.post(path, payload);
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się zgłosić korekty dokumentacji lekcji.',
+        );
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonEntryAmendmentSchema.parse(raw);
+};
+
+const resolveSchoolLessonDocumentationAmendment = async (
+    path: string,
+    payload: LessonEntryAmendmentResolutionPayload,
+    errorMessage: string,
+): Promise<LessonEntryAmendment> => {
+    const response = await api.post(path, payload);
+
+    if (!response.ok) {
+        await throwApiErrorResponse(response, errorMessage);
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonEntryAmendmentSchema.parse(raw);
+};
+
+export const approveSchoolLessonDocumentationAmendment = async (
+    uuid: string,
+    lessonUuid: string,
+    amendmentUuid: string,
+    payload: LessonEntryAmendmentResolutionPayload,
+): Promise<LessonEntryAmendment> => {
+    return resolveSchoolLessonDocumentationAmendment(
+        schoolsApiPaths.membershipLessonDocumentationAmendmentApprove.format({
+            schoolUuid: uuid,
+            lessonUuid,
+            amendmentUuid,
+        }),
+        payload,
+        'Nie udało się zatwierdzić korekty dokumentacji lekcji.',
+    );
+};
+
+export const rejectSchoolLessonDocumentationAmendment = async (
+    uuid: string,
+    lessonUuid: string,
+    amendmentUuid: string,
+    payload: LessonEntryAmendmentResolutionPayload,
+): Promise<LessonEntryAmendment> => {
+    return resolveSchoolLessonDocumentationAmendment(
+        schoolsApiPaths.membershipLessonDocumentationAmendmentReject.format({
+            schoolUuid: uuid,
+            lessonUuid,
+            amendmentUuid,
+        }),
+        payload,
+        'Nie udało się odrzucić korekty dokumentacji lekcji.',
+    );
+};
+
+export const updateSchoolLessonDocumentation = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonDocumentationUpdatePayload,
+): Promise<LessonDocumentation> => {
+    const path = schoolsApiPaths.membershipLessonDocumentation.format({
+        schoolUuid: uuid,
+        lessonUuid,
+    });
+    const response = await api.patch(path, payload);
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się zapisać dokumentacji lekcji.',
+        );
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonDocumentationSchema.parse(raw);
+};
+
+const postLessonDocumentationAction = async (
+    path: string,
+    errorMessage: string,
+    payload?: LessonOfficialEntrySignaturePayload,
+): Promise<LessonDocumentation> => {
+    const response = await api.post(path, payload ?? {});
+
+    if (!response.ok) {
+        await throwApiErrorResponse(response, errorMessage);
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonDocumentationSchema.parse(raw);
+};
+
+export const signSchoolLessonDocumentationAsInstructor = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonOfficialEntrySignaturePayload,
+): Promise<LessonDocumentation> => {
+    return postLessonDocumentationAction(
+        schoolsApiPaths.membershipLessonDocumentationSignInstructor.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        'Nie udało się podpisać wpisu jako instruktor.',
+        payload,
+    );
+};
+
+export const confirmSchoolLessonDocumentationStudentSignature = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonOfficialEntrySignaturePayload,
+): Promise<LessonDocumentation> => {
+    return postLessonDocumentationAction(
+        schoolsApiPaths.membershipLessonDocumentationSignStudent.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        'Nie udało się potwierdzić podpisu kursanta.',
+        payload,
+    );
+};
+
+export const lockSchoolLessonDocumentation = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentation> => {
+    return postLessonDocumentationAction(
+        schoolsApiPaths.membershipLessonDocumentationLock.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        'Nie udało się zablokować wpisu oficjalnego.',
     );
 };
 
