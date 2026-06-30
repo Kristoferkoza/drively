@@ -11,7 +11,7 @@ You are the **night-shift orchestrator**. This invocation does **exactly one tas
 - Respect protected zones:
   - **Auth/sessions** and **Payments/billing** → proposal-only. Do NOT edit. If the task requires editing them, append a `💡 Propozycje` item instead and pick a different task.
   - **Legal/RODO/consents** → editable, but the PR body MUST contain a paragraph citing a **specific legal provision** justifying the change. No citation → park.
-- Per-PR size cap: target 300, hard max 500 changed lines (`git diff --stat` on the branch vs base). Over → split or park.
+- Per-PR size cap: target 300, hard max 500 changed lines (measured in Step 8). Over → split or park.
 - No secret ever appears in a commit, PR body, log, or terminal echo.
 
 ## Step 0 — Ensure isolated worktrees
@@ -24,11 +24,11 @@ In each repo: `git -C <repo> worktree list`; if the ns worktree is absent, `git 
 ## Step 1 — Read state (BOTH repos)
 Scripts are referenced relative to YOUR invocation cwd (the artifact-bearing checkout — `main` or the docs worktree): `.claude/scripts/night-shift/...`.
 - Open PRs: `bash .claude/scripts/night-shift/gh-api.sh GET /repos/Kristoferkoza/drively-frontend/pulls` and same for `drively-backend`. Note existing `night/...` branches and their bases.
-- Branches: `git -C <ns-worktree> branch -a`.
+- Branches (BOTH repos): `git -C <ns-fe> branch -a` and `git -C <ns-be> branch -a`.
 - `docs/superpowers/backlog.md` and unfinished plans in `docs/superpowers/plans/` (frontend repo).
 
 ## Step 2 — Select ONE task
-Priority: (a) first unchecked item in `✅ Zatwierdzone`; else (b) one low-risk obvious task (lint/type/format fix, a11y, small cleanup, finishing an existing plan). Skip anything in a proposal-only zone (append a proposal instead). If nothing eligible → append any new ideas to `💡 Propozycje`, log "no eligible work", STOP.
+Priority: (a) first unchecked item in `✅ Zatwierdzone`; else (b) one low-risk obvious task (lint/type/format fix, a11y, small cleanup, finishing an existing plan). Skip anything in a proposal-only zone (append a proposal instead). If nothing eligible → append any new ideas to `💡 Propozycje` and log "no eligible work", then STOP. (In `--dry-run`: only PRINT the would-be additions — do NOT write the backlog or log.)
 
 ## Step 3 — Choose base branch (dependency-aware)
 If the task builds on an unmerged `night/...` branch (its PR is still open and this task needs that code) → base = that branch. Else base = `origin/main`. Branch name: `night/<area>-<short-slug>`.
@@ -49,13 +49,14 @@ Dispatch ONE subagent with this brief (fill the `<…>`):
 > When done: run the verification gate (see below) and report results + a concise PR-body draft. Do NOT commit secrets. Do NOT push or open a PR (the orchestrator does that).
 
 ## Step 7 — Verification gate
-In the ns-worktree:
+This gate is what the **subagent** runs (its brief's "see below"). The orchestrator's job here is to read the subagent's reported results: if the subagent reports failure after ~3 attempts → PARK. Commands the subagent runs in the ns-worktree:
 - frontend: `pnpm install --frozen-lockfile` (if needed) → `pnpm check` → `pnpm test`. For UI/a11y tasks, best-effort Playwright smoke against `localhost:3001` IF the backend is up; if not, skip (no prod = acceptable).
 - backend: run the Django test suite via Podman (per repo conventions) + linters.
 If `pnpm check`/tests fail and the subagent cannot fix within ~3 attempts → **PARK**: leave the branch, write the reason to the log, do NOT open a PR. Stop this invocation.
 
 ## Step 8 — Commit + push + open PR
 - Confirm size cap: `git -C <ns-worktree> diff --stat <base>...HEAD`. Over 500 → park.
+- If the task touched legal/RODO/consents: confirm the PR body contains a citation of a specific legal provision. If it does not → PARK (hard invariant); do NOT open the PR.
 - Commit (Conventional Commit message). Push: `git -C <ns-worktree> push -u origin night/<area>-<slug>`.
 - Write the PR body to a temp file (include: task, link to backlog item, verification output, and for legal changes the cited provision). Open the PR:
   `bash .claude/scripts/night-shift/open-pr.sh Kristoferkoza/<repo> night/<area>-<slug> <base-without-origin/> "<title>" <body-file>`
