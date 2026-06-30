@@ -1,5 +1,6 @@
 import uuid
 
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from .utils import SCHOOL_JOIN_CODE_LENGTH, generate_school_join_code
@@ -42,6 +43,9 @@ class DrivingSchool(models.Model):
     review_count = models.PositiveIntegerField(default=0)
     pass_rate = models.PositiveSmallIntegerField(default=0)
     cancellation_policy_hours = models.PositiveSmallIntegerField(default=24)
+    documentation_workflow_enabled = models.BooleanField(default=True)
+    documentation_reminder_hours = models.PositiveSmallIntegerField(default=72)
+    documentation_escalation_hours = models.PositiveSmallIntegerField(default=168)
 
     registry_number = models.CharField(max_length=120, blank=True)
     registry_authority = models.CharField(max_length=255, blank=True)
@@ -81,3 +85,12 @@ class DrivingSchool(models.Model):
         if not self.has_location:
             return None
         return f"{GOOGLE_MAPS_SEARCH_URL}{self.latitude},{self.longitude}"
+
+    def clean(self):
+        super().clean()
+        if self.documentation_escalation_hours <= self.documentation_reminder_hours:
+            raise ValidationError(
+                {
+                    "documentation_escalation_hours": "Termin eskalacji musi być dłuższy niż termin przypomnienia."
+                }
+            )
