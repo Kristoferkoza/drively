@@ -13,7 +13,6 @@ from ..models import (
 )
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
-    intersect_ranges,
     merge_ranges,
     minutes_to_label,
     minutes_to_time,
@@ -219,7 +218,6 @@ def build_instructor_lesson_slot_days(
     vehicle=None,
     student_user=None,
 ):
-    school_slots = list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=None))
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
@@ -245,10 +243,7 @@ def build_instructor_lesson_slot_days(
 
     days = []
     for date_value in _iter_dates(date_from, date_to):
-        available_ranges = intersect_ranges(
-            _availability_ranges_for_date(school_slots, date_value),
-            _availability_ranges_for_date(instructor_slots, date_value),
-        )
+        available_ranges = _availability_ranges_for_date(instructor_slots, date_value)
         blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
         blocked_ranges += _lesson_ranges_for_date(
             scheduled_vehicle_lessons,

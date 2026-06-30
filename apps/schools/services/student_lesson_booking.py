@@ -165,7 +165,6 @@ def reserve_student_course_lesson(*, student_user, course_uuid, data):
             "startLocation": data.get("startLocation", ""),
             "startLocationNote": data.get("startLocationNote", ""),
         },
-        require_school_availability=False,
     )
     lesson = DrivingLesson.objects.create(**payload)
     slot.is_active = False
