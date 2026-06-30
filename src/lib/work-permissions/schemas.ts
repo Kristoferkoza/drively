@@ -5,6 +5,12 @@ export const workPermissionsSchema = z.object({
     canTeachLessons: z.boolean(), // Allows the employee to conduct assigned driving lessons.
     canViewLessons: z.boolean(), // Allows access to lesson schedules and lesson details.
     canManageLessons: z.boolean(), // Allows creating, editing, assigning, canceling, and rescheduling lessons.
+    canViewLessonDocumentation: z.boolean(), // Allows viewing official lesson documentation entries.
+    canEditLessonDocumentation: z.boolean(), // Allows editing lesson documentation before it is locked.
+    canSignLessonDocumentation: z.boolean(), // Allows signing or confirming lesson documentation.
+    canViewTeachingNotes: z.boolean(), // Allows viewing internal teaching notes.
+    canEditTeachingNotes: z.boolean(), // Allows editing internal teaching notes.
+    canExportLessonDocumentation: z.boolean(), // Allows exporting lesson documentation outside the app.
     canManageAvailability: z.boolean(), // Allows editing availability for other instructors or staff.
 
     // Students

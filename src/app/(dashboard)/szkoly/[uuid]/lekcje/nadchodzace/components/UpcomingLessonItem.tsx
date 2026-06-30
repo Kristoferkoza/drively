@@ -23,6 +23,7 @@ import { LessonStatusBadge } from '../../../(upcoming-lessons)/components/Lesson
 import type { Lesson } from '../lib/schemas';
 import { CancelLessonDialog } from './CancelLessonDialog';
 import { CompleteLessonButton } from './CompleteLessonButton';
+import { LessonDocumentationDialog } from './LessonDocumentationDialog';
 import { LessonScheduleDialog } from './LessonScheduleDialog';
 import { NoShowLessonButton } from './NoShowLessonButton';
 
@@ -48,8 +49,13 @@ const LessonActionsPopover = ({
     const canCancel = canManagePlannedLesson && lesson.canCancel;
     const canMarkNoShow = lesson.status === 'scheduled' && lesson.canMarkNoShow;
     const canComplete = lesson.status === 'scheduled' && lesson.canComplete;
+    const canViewDocumentation = lesson.status === 'completed';
     const hasActions =
-        canReschedule || canCancel || canMarkNoShow || canComplete;
+        canReschedule ||
+        canCancel ||
+        canMarkNoShow ||
+        canComplete ||
+        canViewDocumentation;
 
     if (!hasActions) return null;
 
@@ -86,6 +92,13 @@ const LessonActionsPopover = ({
                 ) : null}
                 {canComplete ? (
                     <CompleteLessonButton
+                        schoolUuid={schoolUuid}
+                        lessonUuid={lesson.uuid}
+                        triggerClassName={actionTriggerClassName}
+                    />
+                ) : null}
+                {canViewDocumentation ? (
+                    <LessonDocumentationDialog
                         schoolUuid={schoolUuid}
                         lessonUuid={lesson.uuid}
                         triggerClassName={actionTriggerClassName}

@@ -7,6 +7,10 @@ import {
     type SchoolAvailability,
 } from '@/lib/availability';
 import {
+    rawLessonDocumentationSchema,
+    type LessonDocumentation,
+} from '@/lib/lesson/documentation-schemas';
+import {
     rawDrivingLessonListResponseSchema,
     rawLessonAvailableSlotsResponseSchema,
     rawLessonSchedulingOptionsSchema,
@@ -202,6 +206,20 @@ export const getSchoolLessonAvailableSlots = async (
             params: buildLessonAvailableSlotsParams(params),
             nullableStatuses: [401, 403, 404],
         },
+    );
+};
+
+export const getSchoolLessonDocumentation = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentation | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentation.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonDocumentationSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
 };
 

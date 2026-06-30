@@ -3,10 +3,14 @@
 import { z } from 'zod';
 
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
+import type { LessonDocumentation } from '@/lib/lesson/documentation-schemas';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
 
-import { getSchoolLessonAvailableSlots } from '../../lib/api';
+import {
+    getSchoolLessonAvailableSlots,
+    getSchoolLessonDocumentation,
+} from '../../lib/api';
 import type { LessonFormState } from './lesson-action-errors';
 import {
     cancelLessonAction as cancelLesson,
@@ -109,6 +113,25 @@ type LessonAvailableSlotsActionResult =
     | LessonAvailableSlotsActionSuccess
     | LessonAvailableSlotsActionFailure;
 
+interface LessonDocumentationActionSuccess {
+    success: true;
+    data: LessonDocumentation;
+}
+
+interface LessonDocumentationActionFailure {
+    success: false;
+    message: string;
+}
+
+export type LessonDocumentationActionResult =
+    | LessonDocumentationActionSuccess
+    | LessonDocumentationActionFailure;
+
+const lessonDocumentationActionSchema = z.object({
+    schoolUuid: z.uuid(),
+    lessonUuid: z.uuid(),
+});
+
 const buildEmptySlotsResponse = (
     input: z.output<typeof lessonAvailableSlotsActionSchema>,
 ): LessonAvailableSlotsResponse => {
@@ -167,6 +190,44 @@ export async function getLessonAvailableSlotsAction(
         return {
             success: false,
             message: 'Nie udało się pobrać wolnych terminów.',
+        };
+    }
+}
+
+export async function getLessonDocumentationAction(
+    input: unknown,
+): Promise<LessonDocumentationActionResult> {
+    const parsed = lessonDocumentationActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy identyfikator lekcji.',
+        };
+    }
+
+    try {
+        const documentation = await getSchoolLessonDocumentation(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+        );
+
+        if (!documentation) {
+            return {
+                success: false,
+                message: [
+                    'Nie masz dostępu do dokumentacji tej lekcji',
+                    'albo wpis nie istnieje.',
+                ].join(' '),
+            };
+        }
+
+        return { success: true, data: documentation };
+    } catch (error) {
+        console.error('getLessonDocumentationAction failed', error);
+
+        return {
+            success: false,
+            message: 'Nie udało się pobrać dokumentacji lekcji.',
         };
     }
 }

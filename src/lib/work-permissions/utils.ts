@@ -44,6 +44,30 @@ export const PERMISSION_META = {
         label: 'Zarządzanie zajęciami',
         icon: CalendarClock,
     },
+    canViewLessonDocumentation: {
+        label: 'Podgląd dokumentacji lekcji',
+        icon: FileText,
+    },
+    canEditLessonDocumentation: {
+        label: 'Edycja dokumentacji lekcji',
+        icon: FileText,
+    },
+    canSignLessonDocumentation: {
+        label: 'Podpisywanie dokumentacji lekcji',
+        icon: ShieldCheck,
+    },
+    canViewTeachingNotes: {
+        label: 'Podgląd notatek instruktorskich',
+        icon: FileText,
+    },
+    canEditTeachingNotes: {
+        label: 'Edycja notatek instruktorskich',
+        icon: FileText,
+    },
+    canExportLessonDocumentation: {
+        label: 'Eksport dokumentacji lekcji',
+        icon: FileText,
+    },
     canManageAvailability: {
         label: 'Dostępność kadry',
         icon: CalendarClock,

@@ -50,6 +50,30 @@ export const buildSchoolAccess = (
         canTeachLessons: hasPermission(permissions, 'canTeachLessons'),
         canViewLessons: hasPermissionGroup(permissions, 'lessonView'),
         canManageLessons: hasPermissionGroup(permissions, 'lessonManage'),
+        canViewLessonDocumentation: hasPermissionGroup(
+            permissions,
+            'lessonDocumentationView',
+        ),
+        canEditLessonDocumentation: hasPermissionGroup(
+            permissions,
+            'lessonDocumentationEdit',
+        ),
+        canSignLessonDocumentation:
+            hasPermission(permissions, 'canSignLessonDocumentation') ||
+            hasPermission(permissions, 'canTeachLessons') ||
+            hasPermission(permissions, 'canManageLessons'),
+        canViewTeachingNotes: hasPermissionGroup(
+            permissions,
+            'lessonTeachingNoteView',
+        ),
+        canEditTeachingNotes: hasPermissionGroup(
+            permissions,
+            'lessonTeachingNoteEdit',
+        ),
+        canExportLessonDocumentation: hasPermissionGroup(
+            permissions,
+            'lessonDocumentationExport',
+        ),
         canManageAvailability: hasPermission(
             permissions,
             'canManageAvailability',

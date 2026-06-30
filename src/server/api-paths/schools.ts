@@ -42,6 +42,9 @@ export const schoolsApiPaths = {
     membershipLessonComplete: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/complete/',
     ),
+    membershipLessonDocumentation: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/',
+    ),
     membershipLessonNoShow: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/no-show/',
     ),
