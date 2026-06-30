@@ -378,6 +378,44 @@ export const rawLessonDocumentationSchema = createRawSchema(
     lessonDocumentationSchema,
 );
 
+export const lessonDocumentationDueLevelSchema = z.preprocess(
+    (value: unknown) => (typeof value === 'string' ? value.toLowerCase() : value),
+    z.enum(['instructor_overdue', 'manager_escalation']).nullable(),
+);
+
+const lessonDocumentationOutstandingItemBaseSchema = z.object({
+    lessonUuid: z.uuid(),
+    studentName: z.string().default(''),
+    instructorName: z.string().default(''),
+    lessonDate: dateSchema,
+    endedAt: dateTimeSchema,
+    status: lessonOfficialEntryStatusSchema,
+    dueLevel: lessonDocumentationDueLevelSchema,
+});
+
+export const lessonDocumentationOutstandingItemSchema = createRawSchema(
+    lessonDocumentationOutstandingItemBaseSchema,
+);
+
+export const lessonDocumentationOutstandingListResponseSchema = z.object({
+    count: z.number().int().min(0),
+    results: z.array(lessonDocumentationOutstandingItemBaseSchema),
+});
+
+export const rawLessonDocumentationOutstandingListResponseSchema = createRawSchema(
+    lessonDocumentationOutstandingListResponseSchema,
+);
+
+export type LessonDocumentationDueLevel = z.infer<
+    typeof lessonDocumentationDueLevelSchema
+>;
+export type LessonDocumentationOutstandingItem = z.infer<
+    typeof lessonDocumentationOutstandingItemSchema
+>;
+export type LessonDocumentationOutstandingListResponse = z.infer<
+    typeof lessonDocumentationOutstandingListResponseSchema
+>;
+
 export type LessonOfficialEntryStatus = z.infer<
     typeof lessonOfficialEntryStatusSchema
 >;
