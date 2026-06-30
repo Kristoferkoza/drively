@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from apps.schools.models.choices import LessonOfficialEntryStatus
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
-from tests.helpers.schools import create_lesson_fixture, create_user
+from tests.helpers.schools import create_user
 
 _counter = itertools.count(1)
 
@@ -26,11 +26,7 @@ def LessonOfficialEntryFactory(
     tests can call this multiple times without unique-constraint violations.
     """
     n = next(_counter)
-    _student, instructor_user, school, _enrollment, _instructor, lesson = (
-        create_lesson_fixture.__wrapped__()
-        if hasattr(create_lesson_fixture, "__wrapped__")
-        else _make_fixture(n)
-    )
+    _student, instructor_user, school, _enrollment, _instructor, lesson = _make_fixture(n)
 
     lesson.status = "COMPLETED"
     lesson.completion_note = "Test."

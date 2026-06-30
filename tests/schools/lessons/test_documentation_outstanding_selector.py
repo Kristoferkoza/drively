@@ -17,6 +17,7 @@ from tests.schools.lessons.factories import LessonOfficialEntryFactory
 @pytest.mark.django_db
 def test_signed_entries_are_not_outstanding():
     LessonOfficialEntryFactory(status=LessonOfficialEntryStatus.SIGNED)
+    LessonOfficialEntryFactory(status=LessonOfficialEntryStatus.LOCKED)
     assert outstanding_official_entries().count() == 0
 
 
@@ -37,6 +38,14 @@ def test_due_level_thresholds():
 
     entry.ended_at = now - timedelta(hours=10)
     assert entry_due_level(entry, now=now) is None
+
+    # Exact boundary: >= 72 h → INSTRUCTOR_OVERDUE
+    entry.ended_at = now - timedelta(hours=72)
+    assert entry_due_level(entry, now=now) == LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE
+
+    # Exact boundary: >= 168 h → MANAGER_ESCALATION
+    entry.ended_at = now - timedelta(hours=168)
+    assert entry_due_level(entry, now=now) == LessonDocumentationReminderLevel.MANAGER_ESCALATION
 
 
 @pytest.mark.django_db
