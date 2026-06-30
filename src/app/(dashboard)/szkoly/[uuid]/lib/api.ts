@@ -18,6 +18,7 @@ import {
     type LessonEntryAmendment,
     type LessonEntryAmendmentCreatePayload,
     type LessonEntryAmendmentListResponse,
+    type LessonEntryAmendmentResolutionPayload,
     type LessonOfficialEntrySignaturePayload,
 } from '@/lib/lesson/documentation-schemas';
 import {
@@ -281,6 +282,55 @@ export const requestSchoolLessonDocumentationAmendment = async (
 
     const raw = (await response.json()) as unknown;
     return rawLessonEntryAmendmentSchema.parse(raw);
+};
+
+const resolveSchoolLessonDocumentationAmendment = async (
+    path: string,
+    payload: LessonEntryAmendmentResolutionPayload,
+    errorMessage: string,
+): Promise<LessonEntryAmendment> => {
+    const response = await api.post(path, payload);
+
+    if (!response.ok) {
+        await throwApiErrorResponse(response, errorMessage);
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonEntryAmendmentSchema.parse(raw);
+};
+
+export const approveSchoolLessonDocumentationAmendment = async (
+    uuid: string,
+    lessonUuid: string,
+    amendmentUuid: string,
+    payload: LessonEntryAmendmentResolutionPayload,
+): Promise<LessonEntryAmendment> => {
+    return resolveSchoolLessonDocumentationAmendment(
+        schoolsApiPaths.membershipLessonDocumentationAmendmentApprove.format({
+            schoolUuid: uuid,
+            lessonUuid,
+            amendmentUuid,
+        }),
+        payload,
+        'Nie udało się zatwierdzić korekty dokumentacji lekcji.',
+    );
+};
+
+export const rejectSchoolLessonDocumentationAmendment = async (
+    uuid: string,
+    lessonUuid: string,
+    amendmentUuid: string,
+    payload: LessonEntryAmendmentResolutionPayload,
+): Promise<LessonEntryAmendment> => {
+    return resolveSchoolLessonDocumentationAmendment(
+        schoolsApiPaths.membershipLessonDocumentationAmendmentReject.format({
+            schoolUuid: uuid,
+            lessonUuid,
+            amendmentUuid,
+        }),
+        payload,
+        'Nie udało się odrzucić korekty dokumentacji lekcji.',
+    );
 };
 
 export const updateSchoolLessonDocumentation = async (

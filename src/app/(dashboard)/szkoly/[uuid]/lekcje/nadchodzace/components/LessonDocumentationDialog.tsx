@@ -23,14 +23,17 @@ import {
     type LessonDocumentationAuditLogResponse,
     type LessonEntryAmendmentCreatePayload,
     type LessonEntryAmendmentListResponse,
+    type LessonEntryAmendmentResolutionPayload,
 } from '@/lib/lesson/documentation-schemas';
 
 import {
+    approveLessonDocumentationAmendmentAction,
     confirmLessonDocumentationStudentSignatureAction,
     getLessonDocumentationAction,
     getLessonDocumentationAmendmentsAction,
     getLessonDocumentationAuditLogAction,
     lockLessonDocumentationAction,
+    rejectLessonDocumentationAmendmentAction,
     requestLessonDocumentationAmendmentAction,
     signLessonDocumentationAsInstructorAction,
     updateLessonDocumentationAction,
@@ -305,6 +308,70 @@ export const LessonDocumentationDialog = ({
         });
     };
 
+    const refreshDocumentationSnapshot = async () => {
+        const result: LessonDocumentationActionResult =
+            await getLessonDocumentationAction({ schoolUuid, lessonUuid });
+
+        if (result.success) {
+            setDocumentation(result.data);
+            setDraft(createDraft(result.data));
+            setFieldErrors(new Map());
+            return;
+        }
+
+        setErrorMessage(result.message);
+    };
+
+    const resolveAmendment = (
+        amendmentUuid: string,
+        payload: LessonEntryAmendmentResolutionPayload,
+        resolver: typeof approveLessonDocumentationAmendmentAction,
+    ) => {
+        setErrorMessage('');
+        setSuccessMessage('');
+        setFieldErrors(new Map());
+        startActionTransition(async () => {
+            const result = await resolver({
+                schoolUuid,
+                lessonUuid,
+                amendmentUuid,
+                payload,
+            });
+
+            if (result.success) {
+                setSuccessMessage(result.message);
+                await refreshDocumentationSnapshot();
+                await loadAmendments();
+                await loadAuditLog();
+                return;
+            }
+
+            setErrorMessage(result.message);
+        });
+    };
+
+    const approveAmendment = (
+        amendmentUuid: string,
+        payload: LessonEntryAmendmentResolutionPayload,
+    ) => {
+        resolveAmendment(
+            amendmentUuid,
+            payload,
+            approveLessonDocumentationAmendmentAction,
+        );
+    };
+
+    const rejectAmendment = (
+        amendmentUuid: string,
+        payload: LessonEntryAmendmentResolutionPayload,
+    ) => {
+        resolveAmendment(
+            amendmentUuid,
+            payload,
+            rejectLessonDocumentationAmendmentAction,
+        );
+    };
+
     const signAsInstructor = () => {
         runOfficialEntryAction(() =>
             signLessonDocumentationAsInstructorAction({
@@ -469,6 +536,8 @@ export const LessonDocumentationDialog = ({
                                             });
                                         }}
                                         onSubmit={requestAmendment}
+                                        onApprove={approveAmendment}
+                                        onReject={rejectAmendment}
                                     />
                                 </>
                             )}

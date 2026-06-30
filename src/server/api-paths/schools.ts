@@ -60,6 +60,12 @@ export const schoolsApiPaths = {
     membershipLessonDocumentationAmendments: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/',
     ),
+    membershipLessonDocumentationAmendmentApprove: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/approve/',
+    ),
+    membershipLessonDocumentationAmendmentReject: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/reject/',
+    ),
     membershipLessonNoShow: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/no-show/',
     ),

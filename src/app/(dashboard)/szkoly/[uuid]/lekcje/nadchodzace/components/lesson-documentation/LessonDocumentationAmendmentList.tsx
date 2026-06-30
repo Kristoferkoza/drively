@@ -3,14 +3,32 @@
 import { Badge } from '@/components/ui/badge';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import type { LessonEntryAmendment } from '@/lib/lesson/documentation-schemas';
+import type {
+    LessonEntryAmendment,
+    LessonEntryAmendmentResolutionPayload,
+} from '@/lib/lesson/documentation-schemas';
 
+import { LessonDocumentationAmendmentResolutionActions } from './LessonDocumentationAmendmentResolutionActions';
 import { getAmendmentStatusVariant } from './lesson-documentation-amendment-fields';
 
 export const LessonDocumentationAmendmentList = ({
     items,
+    canResolve,
+    pending,
+    onApprove,
+    onReject,
 }: {
     items: LessonEntryAmendment[];
+    canResolve: boolean;
+    pending: boolean;
+    onApprove: (
+        amendmentUuid: string,
+        payload: LessonEntryAmendmentResolutionPayload,
+    ) => void;
+    onReject: (
+        amendmentUuid: string,
+        payload: LessonEntryAmendmentResolutionPayload,
+    ) => void;
 }) => {
     if (items.length === 0) return null;
 
@@ -56,11 +74,25 @@ export const LessonDocumentationAmendmentList = ({
                     <p className="text-muted-foreground mt-3 text-sm break-words">
                         {item.reason}
                     </p>
+                    {item.resolutionNote ? (
+                        <p className="text-muted-foreground mt-2 text-xs break-words">
+                            Notatka rozstrzygnięcia: {item.resolutionNote}
+                        </p>
+                    ) : null}
                     {item.resolvedAt ? (
                         <p className="text-muted-foreground mt-2 text-xs">
                             Rozpatrzono: {formatDateTime(item.resolvedAt)} przez{' '}
                             {item.resolvedByName || 'system'}.
                         </p>
+                    ) : null}
+                    {canResolve && item.status === 'pending' ? (
+                        <div className="mt-3 border-t pt-3">
+                            <LessonDocumentationAmendmentResolutionActions
+                                pending={pending}
+                                onApprove={(payload) => onApprove(item.uuid, payload)}
+                                onReject={(payload) => onReject(item.uuid, payload)}
+                            />
+                        </div>
                     ) : null}
                 </li>
             ))}

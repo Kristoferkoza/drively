@@ -30,6 +30,10 @@ const getAuditActionVariant = (
             return 'success';
         case 'amendment_requested':
             return 'warning';
+        case 'amendment_approved':
+            return 'success';
+        case 'amendment_rejected':
+            return 'destructive';
     }
 };
 

@@ -178,6 +178,8 @@ export const lessonDocumentationAuditActionSchema = z.preprocess(
         'student_signature_confirmed',
         'locked',
         'amendment_requested',
+        'amendment_approved',
+        'amendment_rejected',
     ]),
 );
 
@@ -234,6 +236,7 @@ export const lessonEntryAmendmentSchema = z.object({
     oldValueHash: z.string().min(1),
     newValue: z.string().min(1),
     reason: z.string().min(1),
+    resolutionNote: z.string().default(''),
     requestedByName: z.string().default(''),
     resolvedByName: z.string().default(''),
     resolvedAt: dateTimeSchema.nullable().optional(),
@@ -253,6 +256,14 @@ export const rawLessonEntryAmendmentSchema = createRawSchema(
 export const rawLessonEntryAmendmentListResponseSchema = createRawSchema(
     lessonEntryAmendmentListResponseSchema,
 );
+
+export const lessonEntryAmendmentResolutionPayloadSchema = z.object({
+    resolutionNote: z
+        .string()
+        .max(2000)
+        .transform((value) => value.trim())
+        .optional(),
+});
 
 export const lessonEntryAmendmentCreatePayloadSchema = z.object({
     fieldName: lessonEntryAmendmentFieldNameSchema,
@@ -346,6 +357,12 @@ export type LessonEntryAmendmentFieldName = z.infer<
 export type LessonEntryAmendment = z.infer<typeof lessonEntryAmendmentSchema>;
 export type LessonEntryAmendmentListResponse = z.infer<
     typeof lessonEntryAmendmentListResponseSchema
+>;
+export type LessonEntryAmendmentResolutionInput = z.input<
+    typeof lessonEntryAmendmentResolutionPayloadSchema
+>;
+export type LessonEntryAmendmentResolutionPayload = z.output<
+    typeof lessonEntryAmendmentResolutionPayloadSchema
 >;
 export type LessonEntryAmendmentCreateInput = z.input<
     typeof lessonEntryAmendmentCreatePayloadSchema

@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     lessonDocumentationUpdatePayloadSchema,
     lessonEntryAmendmentCreatePayloadSchema,
+    lessonEntryAmendmentResolutionPayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     rawLessonDocumentationAuditLogResponseSchema,
     rawLessonEntryAmendmentListResponseSchema,
@@ -80,7 +81,7 @@ describe('rawLessonDocumentationAuditLogResponseSchema', () => {
             items: [
                 {
                     uuid: '44444444-4444-4444-8444-444444444444',
-                    action: 'AMENDMENT_REQUESTED',
+                    action: 'AMENDMENT_APPROVED',
                     actionLabel: 'Podpis instruktora',
                     actorName: 'Jan Instruktor',
                     membershipPosition: 'Instruktor',
@@ -99,7 +100,7 @@ describe('rawLessonDocumentationAuditLogResponseSchema', () => {
         const [item] = parsed.items;
 
         assert.equal(parsed.totalCount, 1);
-        assert.equal(item?.action, 'amendment_requested');
+        assert.equal(item?.action, 'amendment_approved');
         assert.ok(item?.createdAt instanceof Date);
         assert.equal(item?.metadata.signatureMethod, 'SESSION_CONFIRMATION');
     });
@@ -118,6 +119,7 @@ describe('rawLessonEntryAmendmentListResponseSchema', () => {
                     oldValueHash: 'a'.repeat(64),
                     newValue: '18.5',
                     reason: 'Korekta po sprawdzeniu stanu licznika.',
+                    resolutionNote: 'Zatwierdzono po weryfikacji.',
                     requestedByName: 'Manager Szkoły',
                     resolvedByName: '',
                     resolvedAt: null,
@@ -133,6 +135,7 @@ describe('rawLessonEntryAmendmentListResponseSchema', () => {
         assert.equal(parsed.totalCount, 1);
         assert.equal(item?.status, 'pending');
         assert.equal(item?.fieldName, 'kilometers');
+        assert.equal(item?.resolutionNote, 'Zatwierdzono po weryfikacji.');
         assert.ok(item?.createdAt instanceof Date);
     });
 });
@@ -158,6 +161,22 @@ describe('lessonEntryAmendmentCreatePayloadSchema', () => {
         });
 
         assert.equal(parsed.success, false);
+    });
+});
+
+describe('lessonEntryAmendmentResolutionPayloadSchema', () => {
+    it('normalizes amendment resolution note', () => {
+        const parsed = lessonEntryAmendmentResolutionPayloadSchema.parse({
+            resolutionNote: '  Zweryfikowano z dokumentacją papierową.  ',
+        });
+
+        assert.equal(parsed.resolutionNote, 'Zweryfikowano z dokumentacją papierową.');
+    });
+
+    it('allows empty amendment resolution payload', () => {
+        const parsed = lessonEntryAmendmentResolutionPayloadSchema.parse({});
+
+        assert.equal(parsed.resolutionNote, undefined);
     });
 });
 

@@ -7,6 +7,7 @@ import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
 import {
     lessonDocumentationUpdatePayloadSchema,
     lessonEntryAmendmentCreatePayloadSchema,
+    lessonEntryAmendmentResolutionPayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
@@ -17,12 +18,14 @@ import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
 
 import {
+    approveSchoolLessonDocumentationAmendment,
     confirmSchoolLessonDocumentationStudentSignature,
     getSchoolLessonAvailableSlots,
     getSchoolLessonDocumentation,
     getSchoolLessonDocumentationAmendments,
     getSchoolLessonDocumentationAuditLog,
     lockSchoolLessonDocumentation,
+    rejectSchoolLessonDocumentationAmendment,
     requestSchoolLessonDocumentationAmendment,
     signSchoolLessonDocumentationAsInstructor,
     updateSchoolLessonDocumentation,
@@ -219,6 +222,12 @@ const lessonDocumentationSignatureActionSchema =
 const lessonEntryAmendmentCreateActionSchema =
     lessonDocumentationActionSchema.extend({
         payload: lessonEntryAmendmentCreatePayloadSchema,
+    });
+
+const lessonEntryAmendmentResolutionActionSchema =
+    lessonDocumentationActionSchema.extend({
+        amendmentUuid: z.uuid(),
+        payload: lessonEntryAmendmentResolutionPayloadSchema.optional(),
     });
 
 const buildEmptySlotsResponse = (
@@ -428,6 +437,80 @@ export async function requestLessonDocumentationAmendmentAction(
             message: await getApiErrorMessage(
                 error,
                 'Nie udało się zgłosić korekty dokumentacji.',
+            ),
+        };
+    }
+}
+
+export async function approveLessonDocumentationAmendmentAction(
+    input: unknown,
+): Promise<LessonEntryAmendmentMutationResult> {
+    const parsed = lessonEntryAmendmentResolutionActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowe dane zatwierdzenia korekty.',
+        };
+    }
+
+    try {
+        const amendment = await approveSchoolLessonDocumentationAmendment(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+            parsed.data.amendmentUuid,
+            parsed.data.payload ?? {},
+        );
+
+        return {
+            success: true,
+            message: 'Korekta wpisu oficjalnego została zatwierdzona.',
+            data: amendment,
+        };
+    } catch (error) {
+        console.error('approveLessonDocumentationAmendmentAction failed', error);
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się zatwierdzić korekty dokumentacji.',
+            ),
+        };
+    }
+}
+
+export async function rejectLessonDocumentationAmendmentAction(
+    input: unknown,
+): Promise<LessonEntryAmendmentMutationResult> {
+    const parsed = lessonEntryAmendmentResolutionActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowe dane odrzucenia korekty.',
+        };
+    }
+
+    try {
+        const amendment = await rejectSchoolLessonDocumentationAmendment(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+            parsed.data.amendmentUuid,
+            parsed.data.payload ?? {},
+        );
+
+        return {
+            success: true,
+            message: 'Korekta wpisu oficjalnego została odrzucona.',
+            data: amendment,
+        };
+    } catch (error) {
+        console.error('rejectLessonDocumentationAmendmentAction failed', error);
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się odrzucić korekty dokumentacji.',
             ),
         };
     }

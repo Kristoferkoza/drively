@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner';
 import type {
     LessonEntryAmendmentCreatePayload,
     LessonEntryAmendmentListResponse,
+    LessonEntryAmendmentResolutionPayload,
     LessonOfficialEntry,
 } from '@/lib/lesson/documentation-schemas';
 
@@ -25,6 +26,8 @@ export const LessonDocumentationAmendmentsPanel = ({
     errorMessage,
     onRefresh,
     onSubmit,
+    onApprove,
+    onReject,
 }: {
     amendments: LessonEntryAmendmentListResponse | null;
     officialEntry: LessonOfficialEntry | null;
@@ -34,6 +37,14 @@ export const LessonDocumentationAmendmentsPanel = ({
     errorMessage: string;
     onRefresh: () => void;
     onSubmit: (payload: LessonEntryAmendmentCreatePayload) => void;
+    onApprove: (
+        amendmentUuid: string,
+        payload: LessonEntryAmendmentResolutionPayload,
+    ) => void;
+    onReject: (
+        amendmentUuid: string,
+        payload: LessonEntryAmendmentResolutionPayload,
+    ) => void;
 }) => {
     const items = amendments?.items ?? [];
     const formEnabled = canRequest && canRequestAmendmentForEntry(officialEntry);
@@ -103,7 +114,13 @@ export const LessonDocumentationAmendmentsPanel = ({
                     </p>
                 ) : null}
 
-                <LessonDocumentationAmendmentList items={items} />
+                <LessonDocumentationAmendmentList
+                    items={items}
+                    canResolve={canRequest}
+                    pending={pending || submitting}
+                    onApprove={onApprove}
+                    onReject={onReject}
+                />
             </div>
         </Section>
     );
