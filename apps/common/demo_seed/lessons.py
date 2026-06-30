@@ -8,6 +8,7 @@ from apps.schools.models import (
     LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
     LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
     LessonSignatureMethod,
     LessonTeachingNoteVisibility,
@@ -589,6 +590,40 @@ def create_demo_lessons(
                         "metadata": {
                             "amendmentUuid": str(amendment.uuid),
                             "fieldName": "officialTopic",
+                            "source": "demo_seed",
+                        },
+                    },
+                )
+                approved_amendment, _created = LessonEntryAmendment.objects.get_or_create(
+                    official_entry=official_entry,
+                    field_name="kilometers",
+                    status=LessonEntryAmendmentStatus.APPROVED,
+                    defaults={
+                        "school": seeded_lesson.school,
+                        "lesson": seeded_lesson,
+                        "membership": seeded_lesson.instructor,
+                        "requested_by": seeded_lesson.completed_by,
+                        "resolved_by": seeded_lesson.completed_by,
+                        "field_label": "Kilometry",
+                        "old_value_hash": "e" * 64,
+                        "new_value": "34.2",
+                        "reason": "Demo: zatwierdzona korekta przebiegu po weryfikacji licznika.",
+                        "resolution_note": "Demo: korekta zatwierdzona przez kierownika OSK.",
+                        "resolved_at": seeded_lesson.completed_at,
+                    },
+                )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "amendmentUuid": str(approved_amendment.uuid),
+                            "fieldName": "kilometers",
                             "source": "demo_seed",
                         },
                     },

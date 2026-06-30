@@ -305,6 +305,7 @@ class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
     newValue = serializers.CharField(source="new_value")
     requestedByName = serializers.SerializerMethodField()
     resolvedByName = serializers.SerializerMethodField()
+    resolutionNote = serializers.CharField(source="resolution_note", allow_blank=True)
     resolvedAt = serializers.DateTimeField(source="resolved_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
@@ -320,6 +321,7 @@ class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
             "oldValueHash",
             "newValue",
             "reason",
+            "resolutionNote",
             "requestedByName",
             "resolvedByName",
             "resolvedAt",
@@ -396,6 +398,15 @@ class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
         attrs["newValue"] = new_value
         attrs["reason"] = reason
         return attrs
+
+
+class LessonEntryAmendmentResolutionSerializer(serializers.Serializer):
+    resolutionNote = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+        max_length=2000,
+    )
 
 
 class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):

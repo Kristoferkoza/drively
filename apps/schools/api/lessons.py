@@ -16,6 +16,7 @@ from ..serializers.lesson_documentation import (
     LessonDocumentationUpdateSerializer,
     LessonEntryAmendmentCreateSerializer,
     LessonEntryAmendmentListSerializer,
+    LessonEntryAmendmentResolutionSerializer,
     LessonEntryAmendmentSerializer,
     LessonOfficialEntrySignatureSerializer,
 )
@@ -34,6 +35,7 @@ from ..serializers.lessons import (
     SchoolDrivingLessonListResponseSerializer,
 )
 from ..services.lesson_documentation import (
+    approve_lesson_entry_amendment,
     build_lesson_documentation_payload,
     can_view_lesson_documentation,
     confirm_lesson_official_entry_student_signature,
@@ -42,6 +44,7 @@ from ..services.lesson_documentation import (
     get_lesson_entry_amendments_queryset,
     lock_lesson_official_entry,
     record_lesson_documentation_audit_event,
+    reject_lesson_entry_amendment,
     request_lesson_entry_amendment,
     sign_lesson_official_entry_as_instructor,
     update_lesson_documentation,
@@ -338,6 +341,48 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
             context={"request": request},
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonEntryAmendmentResolutionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        amendment = approve_lesson_entry_amendment(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            amendment_uuid=amendment_uuid,
+            data=serializer.validated_data,
+            resolved_by=request.user,
+        )
+        response_serializer = LessonEntryAmendmentSerializer(
+            amendment,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonDocumentationAmendmentRejectView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonEntryAmendmentResolutionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        amendment = reject_lesson_entry_amendment(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            amendment_uuid=amendment_uuid,
+            data=serializer.validated_data,
+            resolved_by=request.user,
+        )
+        response_serializer = LessonEntryAmendmentSerializer(
+            amendment,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
 class SchoolDrivingLessonDocumentationAuditLogView(APIView):

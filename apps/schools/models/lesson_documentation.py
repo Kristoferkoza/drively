@@ -380,6 +380,7 @@ class LessonEntryAmendment(models.Model):
     old_value_hash = models.CharField(max_length=64)
     new_value = models.TextField()
     reason = models.TextField()
+    resolution_note = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

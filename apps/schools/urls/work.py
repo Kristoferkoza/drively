@@ -31,6 +31,8 @@ from ..api.lessons import (
     SchoolDrivingLessonCancelView,
     SchoolDrivingLessonCompleteView,
     SchoolDrivingLessonDetailView,
+    SchoolDrivingLessonDocumentationAmendmentApproveView,
+    SchoolDrivingLessonDocumentationAmendmentRejectView,
     SchoolDrivingLessonDocumentationAmendmentView,
     SchoolDrivingLessonDocumentationAuditLogView,
     SchoolDrivingLessonDocumentationLockView,
@@ -166,6 +168,23 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/amendments/",
         SchoolDrivingLessonDocumentationAmendmentView.as_view(),
         name="school-driving-lesson-documentation-amendments",
+    ),
+
+    path(
+        (
+            "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/"
+            "documentation/amendments/<uuid:amendment_uuid>/approve/"
+        ),
+        SchoolDrivingLessonDocumentationAmendmentApproveView.as_view(),
+        name="school-driving-lesson-documentation-amendment-approve",
+    ),
+    path(
+        (
+            "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/"
+            "documentation/amendments/<uuid:amendment_uuid>/reject/"
+        ),
+        SchoolDrivingLessonDocumentationAmendmentRejectView.as_view(),
+        name="school-driving-lesson-documentation-amendment-reject",
     ),
     path(
         "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/audit-log/",

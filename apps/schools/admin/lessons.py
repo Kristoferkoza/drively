@@ -136,6 +136,7 @@ class LessonEntryAmendmentAdmin(admin.ModelAdmin):
         "field_name",
         "field_label",
         "reason",
+        "resolution_note",
         "requested_by__email",
     )
     list_filter = ("status", "field_name", "school__city", "created_at")

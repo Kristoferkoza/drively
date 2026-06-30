@@ -78,6 +78,7 @@ from apps.schools.models import (
     InstructorAssignmentProposal,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
+    LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
     LessonEntryAmendment,
     LessonOfficialEntry,
@@ -448,6 +449,15 @@ def test_demo_school_data_seeds_structured_lesson_documentation():
     assert LessonEntryAmendment.objects.filter(
         lesson__in=completed_lessons,
         status="PENDING",
+    ).exists()
+    assert LessonEntryAmendment.objects.filter(
+        lesson__in=completed_lessons,
+        status="APPROVED",
+        resolved_at__isnull=False,
+    ).exists()
+    assert LessonDocumentationAuditLog.objects.filter(
+        lesson__in=completed_lessons,
+        action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
     ).exists()
 
 

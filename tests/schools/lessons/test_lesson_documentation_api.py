@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 from rest_framework.test import APIClient
 
@@ -54,6 +56,20 @@ def _audit_log_url(school, lesson):
     return (
         f"/api/v1/schools/memberships/{school.uuid}/lessons/"
         f"{lesson.uuid}/documentation/audit-log/"
+    )
+
+
+def _amendment_approve_url(school, lesson, amendment):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/"
+        f"{lesson.uuid}/documentation/amendments/{amendment.uuid}/approve/"
+    )
+
+
+def _amendment_reject_url(school, lesson, amendment):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/"
+        f"{lesson.uuid}/documentation/amendments/{amendment.uuid}/reject/"
     )
 
 
@@ -822,3 +838,217 @@ def test_manager_can_list_lesson_entry_amendments():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["fieldName"] == "officialTopic"
     assert response.data["items"][0]["oldValueHash"] == "a" * 64
+
+
+
+def test_manager_can_approve_lesson_entry_amendment():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    official_entry.kilometers = "12.0"
+    official_entry.instructor_signed_at = lesson.ends_at
+    official_entry.student_signed_at = lesson.ends_at
+    official_entry.status = "SIGNED"
+    official_entry.save(
+        update_fields=[
+            "kilometers",
+            "instructor_signed_at",
+            "student_signed_at",
+            "status",
+            "updated_at",
+        ]
+    )
+    manager = create_user("lesson-doc-api-amendment-approve-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=school,
+        lesson=lesson,
+        requested_by=manager,
+        field_name="kilometers",
+        field_label="Kilometry",
+        old_value_hash="",
+        new_value="18.5",
+        reason="Korekta po sprawdzeniu licznika.",
+    )
+    amendment.old_value_hash = hashlib.sha256(
+        str(official_entry.kilometers).encode("utf-8")
+    ).hexdigest()
+    amendment.save(update_fields=["old_value_hash", "updated_at"])
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        _amendment_approve_url(school, lesson, amendment),
+        {"resolutionNote": "Zatwierdzono po weryfikacji dokumentów pojazdu."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["status"] == "approved"
+    assert response.data["resolutionNote"] == "Zatwierdzono po weryfikacji dokumentów pojazdu."
+    official_entry.refresh_from_db()
+    assert str(official_entry.kilometers) == "18.5"
+    amendment.refresh_from_db()
+    assert amendment.status == LessonEntryAmendmentStatus.APPROVED
+    assert amendment.resolved_by == manager
+    assert amendment.resolved_at is not None
+
+    audit_log = LessonDocumentationAuditLog.objects.get(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
+    )
+    assert audit_log.metadata == {
+        "amendmentUuid": str(amendment.uuid),
+        "fieldName": "kilometers",
+        "source": "documentation_amendment",
+    }
+    assert "18.5" not in str(audit_log.metadata)
+
+
+def test_manager_can_reject_lesson_entry_amendment_without_changing_entry():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    official_entry.official_topic = "Ruch miejski"
+    official_entry.instructor_signed_at = lesson.ends_at
+    official_entry.student_signed_at = lesson.ends_at
+    official_entry.status = "SIGNED"
+    official_entry.save(
+        update_fields=[
+            "official_topic",
+            "instructor_signed_at",
+            "student_signed_at",
+            "status",
+            "updated_at",
+        ]
+    )
+    manager = create_user("lesson-doc-api-amendment-reject-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=school,
+        lesson=lesson,
+        requested_by=manager,
+        field_name="officialTopic",
+        field_label="Temat oficjalny",
+        old_value_hash="a" * 64,
+        new_value="Inny temat",
+        reason="Nieprecyzyjny opis tematu.",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        _amendment_reject_url(school, lesson, amendment),
+        {"resolutionNote": "Temat w oryginalnym wpisie jest zgodny z kartą jazd."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["status"] == "rejected"
+    official_entry.refresh_from_db()
+    assert official_entry.official_topic == "Ruch miejski"
+    amendment.refresh_from_db()
+    assert amendment.status == LessonEntryAmendmentStatus.REJECTED
+    assert amendment.resolved_by == manager
+
+    audit_log = LessonDocumentationAuditLog.objects.get(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.AMENDMENT_REJECTED,
+    )
+    assert audit_log.metadata["fieldName"] == "officialTopic"
+    assert "Inny temat" not in str(audit_log.metadata)
+
+
+def test_approved_amendment_cannot_be_resolved_again():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    manager = create_user("lesson-doc-api-amendment-repeat-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=school,
+        lesson=lesson,
+        requested_by=manager,
+        resolved_by=manager,
+        status=LessonEntryAmendmentStatus.APPROVED,
+        field_name="officialTopic",
+        field_label="Temat oficjalny",
+        old_value_hash="a" * 64,
+        new_value="Inny temat",
+        reason="Literówka.",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        _amendment_reject_url(school, lesson, amendment),
+        {},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "już rozpatrzono" in str(response.data)
+
+
+def test_amendment_approval_detects_stale_official_entry_value():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    official_entry.kilometers = "12.0"
+    official_entry.instructor_signed_at = lesson.ends_at
+    official_entry.student_signed_at = lesson.ends_at
+    official_entry.status = "SIGNED"
+    official_entry.save(
+        update_fields=[
+            "kilometers",
+            "instructor_signed_at",
+            "student_signed_at",
+            "status",
+            "updated_at",
+        ]
+    )
+    manager = create_user("lesson-doc-api-amendment-stale-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=school,
+        lesson=lesson,
+        requested_by=manager,
+        field_name="kilometers",
+        field_label="Kilometry",
+        old_value_hash="0" * 64,
+        new_value="18.5",
+        reason="Korekta po sprawdzeniu licznika.",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        _amendment_approve_url(school, lesson, amendment),
+        {},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "aktualna wartość pola zmieniła się" in str(response.data)
+    amendment.refresh_from_db()
+    assert amendment.status == LessonEntryAmendmentStatus.PENDING
