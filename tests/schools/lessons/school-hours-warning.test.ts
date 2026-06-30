@@ -173,4 +173,19 @@ describe('getSchoolHoursWarning', () => {
             null,
         );
     });
+
+    it('returns null until a valid date is chosen', () => {
+        for (const date of ['', 'wybierz']) {
+            assert.equal(
+                getSchoolHoursWarning({
+                    weekly: openMonday,
+                    exceptions: [],
+                    date,
+                    startTime: '10:00',
+                    durationMinutes: 60,
+                }),
+                null,
+            );
+        }
+    });
 });
