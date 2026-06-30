@@ -547,6 +547,8 @@ export const LessonDocumentationDialog = ({
                                         note={documentation.teachingNote}
                                     />
                                     <LessonDocumentationExportPanel
+                                        schoolUuid={schoolUuid}
+                                        lessonUuid={lessonUuid}
                                         exportPayload={exportPayload}
                                         canExport={
                                             documentation.permissions

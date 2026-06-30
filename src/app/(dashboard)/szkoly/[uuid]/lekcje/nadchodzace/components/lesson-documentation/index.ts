@@ -1,6 +1,7 @@
 export { LessonDocumentationAmendmentsPanel } from './LessonDocumentationAmendmentsPanel';
 export { LessonDocumentationAuditLogPanel } from './LessonDocumentationAuditLogPanel';
 export { LessonDocumentationExportPanel } from './LessonDocumentationExportPanel';
+export { LessonDocumentationPrintDocument } from './LessonDocumentationPrintDocument';
 export { LessonDocumentationPrintView } from './LessonDocumentationPrintView';
 export { OfficialEntryActions } from './OfficialEntryActions';
 export {

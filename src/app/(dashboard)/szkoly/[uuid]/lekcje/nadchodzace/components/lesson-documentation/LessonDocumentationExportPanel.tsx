@@ -1,6 +1,8 @@
 'use client';
 
-import { Download, FileText, Printer } from 'lucide-react';
+import Link from 'next/link';
+
+import { Download, ExternalLink, FileText, Printer } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -153,12 +155,16 @@ const ExportPayloadPreview = ({
 );
 
 export const LessonDocumentationExportPanel = ({
+    schoolUuid,
+    lessonUuid,
     exportPayload,
     canExport,
     pending,
     errorMessage,
     onPrepare,
 }: {
+    schoolUuid: string;
+    lessonUuid: string;
     exportPayload: LessonDocumentationExportPayload | null;
     canExport: boolean;
     pending: boolean;
@@ -170,6 +176,9 @@ export const LessonDocumentationExportPanel = ({
 
         window.print();
     };
+
+    const printHref =
+        `/szkoly/${schoolUuid}/lekcje/${lessonUuid}/dokumentacja/wydruk`;
 
     return (
         <Section
@@ -214,7 +223,30 @@ export const LessonDocumentationExportPanel = ({
                             onClick={printPreparedPayload}
                         >
                             <Printer className="size-4" aria-hidden="true" />
-                            Drukuj / zapisz PDF
+                            Drukuj z dialogu
+                        </Button>
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className={
+                                canExport && !pending
+                                    ? undefined
+                                    : 'pointer-events-none opacity-50'
+                            }
+                            aria-disabled={!canExport || pending}
+                        >
+                            <Link
+                                href={printHref}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                <ExternalLink
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                Otwórz widok wydruku
+                            </Link>
                         </Button>
                     </div>
                 </div>
