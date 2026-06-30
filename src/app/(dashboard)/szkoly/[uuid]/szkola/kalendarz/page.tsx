@@ -100,8 +100,8 @@ export default async function SchoolCalendarPage({
                             Ten widok pokazuje dni i zakresy, w których szkoła
                             jest wyjątkowo niedostępna (zamknięcia) albo
                             wyjątkowo dostępna poza stałym grafikiem. Stałe
-                            godziny pracy ustawisz w zakładce &bdquo;Godziny
-                            pracy&rdquo;.
+                            godziny pracy ustawisz w zakładce{' '}
+                            {'"„Godziny pracy"."'}
                         </p>
                     </div>
                     <p className="text-muted-foreground text-sm md:text-right">
