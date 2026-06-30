@@ -68,6 +68,10 @@ export const PERMISSION_META = {
         label: 'Eksport dokumentacji lekcji',
         icon: FileText,
     },
+    canViewLessonDocumentationAuditLog: {
+        label: 'Historia zmian dokumentacji lekcji',
+        icon: ShieldCheck,
+    },
     canManageAvailability: {
         label: 'Dostępność kadry',
         icon: CalendarClock,

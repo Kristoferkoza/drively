@@ -8,6 +8,7 @@ import {
     lessonDocumentationUpdatePayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     type LessonDocumentation,
+    type LessonDocumentationAuditLogResponse,
 } from '@/lib/lesson/documentation-schemas';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
@@ -16,6 +17,7 @@ import {
     confirmSchoolLessonDocumentationStudentSignature,
     getSchoolLessonAvailableSlots,
     getSchoolLessonDocumentation,
+    getSchoolLessonDocumentationAuditLog,
     lockSchoolLessonDocumentation,
     signSchoolLessonDocumentationAsInstructor,
     updateSchoolLessonDocumentation,
@@ -151,6 +153,21 @@ export type LessonDocumentationMutationResult =
     | LessonDocumentationMutationSuccess
     | LessonDocumentationMutationFailure;
 
+
+interface LessonDocumentationAuditLogActionSuccess {
+    success: true;
+    data: LessonDocumentationAuditLogResponse;
+}
+
+interface LessonDocumentationAuditLogActionFailure {
+    success: false;
+    message: string;
+}
+
+export type LessonDocumentationAuditLogActionResult =
+    | LessonDocumentationAuditLogActionSuccess
+    | LessonDocumentationAuditLogActionFailure;
+
 const lessonDocumentationActionSchema = z.object({
     schoolUuid: z.uuid(),
     lessonUuid: z.uuid(),
@@ -262,6 +279,45 @@ export async function getLessonDocumentationAction(
         return {
             success: false,
             message: 'Nie udało się pobrać dokumentacji lekcji.',
+        };
+    }
+}
+
+
+export async function getLessonDocumentationAuditLogAction(
+    input: unknown,
+): Promise<LessonDocumentationAuditLogActionResult> {
+    const parsed = lessonDocumentationActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy identyfikator lekcji.',
+        };
+    }
+
+    try {
+        const auditLog = await getSchoolLessonDocumentationAuditLog(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+        );
+
+        if (!auditLog) {
+            return {
+                success: false,
+                message: [
+                    'Nie masz dostępu do historii zmian tej dokumentacji',
+                    'albo historia nie istnieje.',
+                ].join(' '),
+            };
+        }
+
+        return { success: true, data: auditLog };
+    } catch (error) {
+        console.error('getLessonDocumentationAuditLogAction failed', error);
+
+        return {
+            success: false,
+            message: 'Nie udało się pobrać historii zmian dokumentacji.',
         };
     }
 }

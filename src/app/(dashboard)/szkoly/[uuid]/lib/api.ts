@@ -8,8 +8,10 @@ import {
     type SchoolAvailability,
 } from '@/lib/availability';
 import {
+    rawLessonDocumentationAuditLogResponseSchema,
     rawLessonDocumentationSchema,
     type LessonDocumentation,
+    type LessonDocumentationAuditLogResponse,
     type LessonDocumentationUpdatePayload,
     type LessonOfficialEntrySignaturePayload,
 } from '@/lib/lesson/documentation-schemas';
@@ -222,6 +224,20 @@ export const getSchoolLessonDocumentation = async (
             lessonUuid,
         }),
         rawLessonDocumentationSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolLessonDocumentationAuditLog = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentationAuditLogResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentationAuditLog.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonDocumentationAuditLogResponseSchema,
         { nullableStatuses: [401, 403, 404] },
     );
 };

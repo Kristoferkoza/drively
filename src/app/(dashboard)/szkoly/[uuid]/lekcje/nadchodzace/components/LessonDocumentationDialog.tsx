@@ -18,11 +18,15 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { formatDate } from '@/lib/formatters/date';
 import { lessonDocumentationUpdatePayloadSchema } from '@/lib/lesson/documentation-schemas';
-import { type LessonDocumentation } from '@/lib/lesson/documentation-schemas';
+import {
+    type LessonDocumentation,
+    type LessonDocumentationAuditLogResponse,
+} from '@/lib/lesson/documentation-schemas';
 
 import {
     confirmLessonDocumentationStudentSignatureAction,
     getLessonDocumentationAction,
+    getLessonDocumentationAuditLogAction,
     lockLessonDocumentationAction,
     signLessonDocumentationAsInstructorAction,
     updateLessonDocumentationAction,
@@ -31,6 +35,7 @@ import {
 } from '../../lib/actions';
 import {
     OfficialEntryActions,
+    LessonDocumentationAuditLogPanel,
     PermissionSummary,
     OfficialEntryEditPanel,
     OfficialEntryPanel,
@@ -67,12 +72,15 @@ export const LessonDocumentationDialog = ({
     const [documentation, setDocumentation] = useState<LessonDocumentation | null>(
         null,
     );
+    const [auditLog, setAuditLog] =
+        useState<LessonDocumentationAuditLogResponse | null>(null);
     const [draft, setDraft] = useState<LessonDocumentationDraft | null>(null);
     const [editMode, setEditMode] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>(
         () => new Map(),
     );
     const [errorMessage, setErrorMessage] = useState('');
+    const [auditErrorMessage, setAuditErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
 
     const officialEntryEditable = Boolean(
@@ -89,9 +97,27 @@ export const LessonDocumentationDialog = ({
             (officialEntryEditable || documentation.permissions.canEditTeachingNote),
     );
 
+
+    const loadAuditLog = async () => {
+        setAuditErrorMessage('');
+        const result = await getLessonDocumentationAuditLogAction({
+            schoolUuid,
+            lessonUuid,
+        });
+
+        if (result.success) {
+            setAuditLog(result.data);
+            return;
+        }
+
+        setAuditLog(null);
+        setAuditErrorMessage(result.message);
+    };
+
     const loadDocumentation = () => {
         setErrorMessage('');
         setSuccessMessage('');
+        setAuditErrorMessage('');
         startTransition(async () => {
             const result: LessonDocumentationActionResult =
                 await getLessonDocumentationAction({ schoolUuid, lessonUuid });
@@ -101,10 +127,12 @@ export const LessonDocumentationDialog = ({
                 setDraft(createDraft(result.data));
                 setEditMode(false);
                 setFieldErrors(new Map());
+                await loadAuditLog();
                 return;
             }
 
             setDocumentation(null);
+            setAuditLog(null);
             setDraft(null);
             setEditMode(false);
             setErrorMessage(result.message);
@@ -197,6 +225,7 @@ export const LessonDocumentationDialog = ({
                 setDraft(createDraft(result.data));
                 setEditMode(false);
                 setSuccessMessage(result.message);
+                await loadAuditLog();
                 return;
             }
 
@@ -218,6 +247,7 @@ export const LessonDocumentationDialog = ({
                 setDraft(createDraft(result.data));
                 setEditMode(false);
                 setSuccessMessage(result.message);
+                await loadAuditLog();
                 return;
             }
 
@@ -362,6 +392,16 @@ export const LessonDocumentationDialog = ({
                                     />
                                     <TeachingNotePanel
                                         note={documentation.teachingNote}
+                                    />
+                                    <LessonDocumentationAuditLogPanel
+                                        auditLog={auditLog}
+                                        pending={pending || actionPending || saving}
+                                        errorMessage={auditErrorMessage}
+                                        onRefresh={() => {
+                                            startActionTransition(async () => {
+                                                await loadAuditLog();
+                                            });
+                                        }}
                                     />
                                 </>
                             )}

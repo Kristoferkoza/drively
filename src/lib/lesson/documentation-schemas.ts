@@ -166,6 +166,45 @@ export const lessonDocumentationSchema = z.object({
     permissions: lessonDocumentationPermissionsSchema,
 });
 
+export const lessonDocumentationAuditActionSchema = z.preprocess(
+    (value: unknown) =>
+        typeof value === 'string' ? value.toLowerCase() : value,
+    z.enum([
+        'viewed',
+        'official_entry_updated',
+        'teaching_note_updated',
+        'instructor_signed',
+        'student_signature_confirmed',
+        'locked',
+    ]),
+);
+
+export const lessonDocumentationAuditMetadataSchema = z.preprocess(
+    (value: unknown) => (value == null ? {} : value),
+    z.record(z.string(), z.unknown()),
+);
+
+export const lessonDocumentationAuditLogItemSchema = z.object({
+    uuid: z.uuid(),
+    action: lessonDocumentationAuditActionSchema,
+    actionLabel: z.string().min(1),
+    actorName: z.string().default(''),
+    membershipPosition: z.string().default(''),
+    metadata: lessonDocumentationAuditMetadataSchema.default({}),
+    ipAddress: z.string().nullable().optional(),
+    userAgent: z.string().default(''),
+    createdAt: dateTimeSchema,
+});
+
+export const lessonDocumentationAuditLogResponseSchema = z.object({
+    items: z.array(lessonDocumentationAuditLogItemSchema),
+    totalCount: z.number().int().min(0),
+});
+
+export const rawLessonDocumentationAuditLogResponseSchema = createRawSchema(
+    lessonDocumentationAuditLogResponseSchema,
+);
+
 export const lessonOfficialEntryUpdatePayloadSchema = z.object({
     durationMinutes: optionalIntegerUpdateSchema(1, 600),
     practiceUnits: optionalDecimalUpdateSchema(0.25, 10),
@@ -222,6 +261,15 @@ export type LessonDocumentationPermissions = z.infer<
     typeof lessonDocumentationPermissionsSchema
 >;
 export type LessonDocumentation = z.infer<typeof lessonDocumentationSchema>;
+export type LessonDocumentationAuditAction = z.infer<
+    typeof lessonDocumentationAuditActionSchema
+>;
+export type LessonDocumentationAuditLogItem = z.infer<
+    typeof lessonDocumentationAuditLogItemSchema
+>;
+export type LessonDocumentationAuditLogResponse = z.infer<
+    typeof lessonDocumentationAuditLogResponseSchema
+>;
 export type LessonOfficialEntryUpdatePayload = z.output<
     typeof lessonOfficialEntryUpdatePayloadSchema
 >;

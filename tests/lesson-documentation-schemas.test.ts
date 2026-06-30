@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     lessonDocumentationUpdatePayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
+    rawLessonDocumentationAuditLogResponseSchema,
     rawLessonDocumentationSchema,
 } from '@/lib/lesson/documentation-schemas';
 
@@ -67,6 +68,38 @@ describe('rawLessonDocumentationSchema', () => {
         assert.equal(parsed.teachingNote, null);
         assert.ok(parsed.lesson.date instanceof Date);
         assert.ok(parsed.officialEntry?.startedAt instanceof Date);
+    });
+});
+
+
+describe('rawLessonDocumentationAuditLogResponseSchema', () => {
+    it('parses audit log actions and timestamps', () => {
+        const parsed = rawLessonDocumentationAuditLogResponseSchema.parse({
+            items: [
+                {
+                    uuid: '44444444-4444-4444-8444-444444444444',
+                    action: 'INSTRUCTOR_SIGNED',
+                    actionLabel: 'Podpis instruktora',
+                    actorName: 'Jan Instruktor',
+                    membershipPosition: 'Instruktor',
+                    metadata: {
+                        signatureMethod: 'SESSION_CONFIRMATION',
+                        alreadySigned: false,
+                    },
+                    ipAddress: '127.0.0.1',
+                    userAgent: 'Mozilla/5.0',
+                    createdAt: '2026-06-29T10:35:00+02:00',
+                },
+            ],
+            totalCount: 1,
+        });
+
+        const [item] = parsed.items;
+
+        assert.equal(parsed.totalCount, 1);
+        assert.equal(item?.action, 'instructor_signed');
+        assert.ok(item?.createdAt instanceof Date);
+        assert.equal(item?.metadata.signatureMethod, 'SESSION_CONFIRMATION');
     });
 });
 

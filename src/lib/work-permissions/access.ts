@@ -9,6 +9,7 @@ export type PermissionGroupKey =
     | 'lessonTeachingNoteView'
     | 'lessonTeachingNoteEdit'
     | 'lessonDocumentationExport'
+    | 'lessonDocumentationAuditLogView'
     | 'studentView'
     | 'studentManage'
     | 'documentView'
@@ -73,6 +74,8 @@ const getPermissionGroupKeys = (
             ];
         case 'lessonDocumentationExport':
             return ['canExportLessonDocumentation', 'canManageLessons'];
+        case 'lessonDocumentationAuditLogView':
+            return ['canViewLessonDocumentationAuditLog', 'canManageLessons'];
         case 'studentView':
             return ['canViewStudents', 'canManageStudents'];
         case 'studentManage':

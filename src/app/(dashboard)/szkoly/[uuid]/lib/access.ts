@@ -74,6 +74,10 @@ export const buildSchoolAccess = (
             permissions,
             'lessonDocumentationExport',
         ),
+        canViewLessonDocumentationAuditLog: hasPermissionGroup(
+            permissions,
+            'lessonDocumentationAuditLogView',
+        ),
         canManageAvailability: hasPermission(
             permissions,
             'canManageAvailability',

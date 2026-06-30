@@ -1,3 +1,4 @@
+export { LessonDocumentationAuditLogPanel } from './LessonDocumentationAuditLogPanel';
 export { OfficialEntryActions } from './OfficialEntryActions';
 export { OfficialEntryEditPanel, OfficialEntryPanel } from './OfficialEntryPanels';
 export { PermissionSummary } from './PermissionSummary';
