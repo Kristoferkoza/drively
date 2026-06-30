@@ -206,6 +206,16 @@ def can_export_lesson_official_entry(membership) -> bool:
     )
 
 
+def can_lock_lesson_official_entry(membership, lesson) -> bool:
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    return bool(
+        lesson.instructor_id
+        and lesson.instructor_id == membership.id
+        and has_school_permission(membership, "canSignLessonDocumentation")
+    )
+
+
 def build_lesson_documentation_payload(*, membership, lesson):
     can_view_note = can_view_lesson_teaching_note(membership, lesson)
     return {
@@ -217,6 +227,7 @@ def build_lesson_documentation_payload(*, membership, lesson):
             "canEditOfficialEntry": can_edit_lesson_official_entry(membership, lesson),
             "canEditTeachingNote": can_edit_lesson_teaching_note(membership, lesson),
             "canSignOfficialEntry": can_sign_lesson_official_entry(membership, lesson),
+            "canLockOfficialEntry": can_lock_lesson_official_entry(membership, lesson),
             "canExportOfficialEntry": can_export_lesson_official_entry(membership),
         },
     }
@@ -236,6 +247,70 @@ def _require_official_entry_editable(entry):
         raise ValidationError(
             "Podpisanego albo zablokowanego wpisu oficjalnego nie można edytować."
         )
+
+
+def _require_official_entry_not_locked(entry):
+    if entry.is_locked:
+        raise ValidationError("Zablokowanego wpisu oficjalnego nie można podpisywać.")
+
+
+def _build_signature_readiness_errors(entry):
+    errors = {}
+    required_fields = {
+        "studentNameSnapshot": entry.student_name_snapshot,
+        "categorySnapshot": entry.category_snapshot,
+        "vehicleRegistrationSnapshot": entry.vehicle_registration_snapshot,
+        "instructorNameSnapshot": entry.instructor_name_snapshot,
+        "instructorRecordNumberSnapshot": entry.instructor_record_number_snapshot,
+        "lessonDate": entry.lesson_date,
+        "startedAt": entry.started_at,
+        "endedAt": entry.ended_at,
+        "durationMinutes": entry.duration_minutes,
+        "practiceUnits": entry.practice_units,
+    }
+    for api_field, value in required_fields.items():
+        if value in (None, ""):
+            errors[api_field] = ["To pole jest wymagane przed podpisaniem wpisu."]
+    if entry.started_at and entry.ended_at and entry.ended_at <= entry.started_at:
+        errors["endedAt"] = ["Godzina zakończenia musi być późniejsza od rozpoczęcia."]
+    return errors
+
+
+def _require_official_entry_ready_to_sign(entry):
+    errors = _build_signature_readiness_errors(entry)
+    if errors:
+        raise ValidationError({"officialEntry": errors})
+
+
+def _refresh_lesson_documentation_payload(membership, lesson):
+    lesson = (
+        DrivingLesson.objects.select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "school",
+            "instructor",
+            "instructor__user",
+            "vehicle",
+            "official_entry",
+            "official_entry__locked_by",
+            "teaching_note",
+            "teaching_note__created_by",
+            "teaching_note__updated_by",
+        )
+        .filter(pk=lesson.pk)
+        .get()
+    )
+    return build_lesson_documentation_payload(membership=membership, lesson=lesson)
+
+
+def _update_entry_status_after_signature(entry, update_fields):
+    if entry.instructor_signed_at and entry.student_signed_at:
+        entry.status = LessonOfficialEntryStatus.SIGNED
+        update_fields.add("status")
+    elif entry.status == LessonOfficialEntryStatus.DRAFT:
+        entry.status = LessonOfficialEntryStatus.COMPLETED
+        update_fields.add("status")
 
 
 def _set_if_present(instance, data, source, target, update_fields):
@@ -351,8 +426,16 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
             raise PermissionDenied("Nie masz uprawnień do edycji notatki instruktorskiej.")
         _update_teaching_note(teaching_note, data["teachingNote"], updated_by=updated_by)
 
-    lesson = (
-        DrivingLesson.objects.select_related(
+    return _refresh_lesson_documentation_payload(membership, lesson)
+
+
+@transaction.atomic
+def sign_lesson_official_entry_as_instructor(
+    *, membership, lesson_uuid, signature_method, signed_by
+):
+    lesson = get_object_or_404(
+        DrivingLesson.objects.select_for_update(of=("self",))
+        .select_related(
             "category",
             "enrollment",
             "enrollment__user",
@@ -360,13 +443,123 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
             "instructor",
             "instructor__user",
             "vehicle",
-            "official_entry",
-            "official_entry__locked_by",
-            "teaching_note",
-            "teaching_note__created_by",
-            "teaching_note__updated_by",
         )
-        .filter(pk=lesson.pk)
-        .get()
+        .filter(school=membership.school),
+        uuid=lesson_uuid,
     )
-    return build_lesson_documentation_payload(membership=membership, lesson=lesson)
+
+    if not can_view_lesson_documentation(membership, lesson):
+        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+    if not can_sign_lesson_official_entry(membership, lesson):
+        raise PermissionDenied("Nie masz uprawnień do podpisania tego wpisu.")
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        raise ValidationError("Podpisać można tylko dokumentację zakończonej lekcji.")
+
+    official_entry, _teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=signed_by,
+    )
+    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
+    _require_official_entry_not_locked(official_entry)
+    _require_official_entry_ready_to_sign(official_entry)
+
+    update_fields = {"updated_by"}
+    if official_entry.instructor_signed_at is None:
+        official_entry.instructor_signed_at = timezone.now()
+        official_entry.instructor_signature_method = signature_method
+        update_fields.update({"instructor_signed_at", "instructor_signature_method"})
+    elif not official_entry.instructor_signature_method:
+        official_entry.instructor_signature_method = signature_method
+        update_fields.add("instructor_signature_method")
+
+    official_entry.updated_by = signed_by
+    _update_entry_status_after_signature(official_entry, update_fields)
+    official_entry.save(update_fields=[*update_fields, "updated_at"])
+    return _refresh_lesson_documentation_payload(membership, lesson)
+
+
+@transaction.atomic
+def confirm_lesson_official_entry_student_signature(
+    *, membership, lesson_uuid, signature_method, confirmed_by
+):
+    lesson = get_object_or_404(
+        DrivingLesson.objects.select_for_update(of=("self",))
+        .select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "school",
+            "instructor",
+            "instructor__user",
+            "vehicle",
+        )
+        .filter(school=membership.school),
+        uuid=lesson_uuid,
+    )
+
+    if not can_view_lesson_documentation(membership, lesson):
+        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+    if not can_sign_lesson_official_entry(membership, lesson):
+        raise PermissionDenied("Nie masz uprawnień do potwierdzenia podpisu kursanta.")
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        raise ValidationError("Potwierdzić można tylko dokumentację zakończonej lekcji.")
+
+    official_entry, _teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=confirmed_by,
+    )
+    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
+    _require_official_entry_not_locked(official_entry)
+    _require_official_entry_ready_to_sign(official_entry)
+
+    update_fields = {"updated_by"}
+    if official_entry.student_signed_at is None:
+        official_entry.student_signed_at = timezone.now()
+        official_entry.student_signature_method = signature_method
+        update_fields.update({"student_signed_at", "student_signature_method"})
+    elif not official_entry.student_signature_method:
+        official_entry.student_signature_method = signature_method
+        update_fields.add("student_signature_method")
+
+    official_entry.updated_by = confirmed_by
+    _update_entry_status_after_signature(official_entry, update_fields)
+    official_entry.save(update_fields=[*update_fields, "updated_at"])
+    return _refresh_lesson_documentation_payload(membership, lesson)
+
+
+@transaction.atomic
+def lock_lesson_official_entry(*, membership, lesson_uuid, locked_by):
+    lesson = get_object_or_404(
+        DrivingLesson.objects.select_for_update(of=("self",))
+        .select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "school",
+            "instructor",
+            "instructor__user",
+            "vehicle",
+        )
+        .filter(school=membership.school),
+        uuid=lesson_uuid,
+    )
+
+    if not can_view_lesson_documentation(membership, lesson):
+        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+    if not can_lock_lesson_official_entry(membership, lesson):
+        raise PermissionDenied("Nie masz uprawnień do zablokowania tego wpisu.")
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        raise ValidationError("Zablokować można tylko dokumentację zakończonej lekcji.")
+
+    official_entry, _teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=locked_by,
+    )
+    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
+    _require_official_entry_ready_to_sign(official_entry)
+    if not official_entry.instructor_signed_at or not official_entry.student_signed_at:
+        raise ValidationError(
+            "Wpis oficjalny można zablokować dopiero po podpisie instruktora i kursanta."
+        )
+    official_entry.lock(locked_by=locked_by)
+    return _refresh_lesson_documentation_payload(membership, lesson)

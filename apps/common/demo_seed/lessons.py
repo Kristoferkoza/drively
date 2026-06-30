@@ -5,6 +5,8 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
+    LessonOfficialEntryStatus,
+    LessonSignatureMethod,
     LessonTeachingNoteVisibility,
     SchoolVehicle,
     SchoolVehicleStatus,
@@ -406,8 +408,19 @@ def create_demo_lessons(
                 official_entry.kilometers = 8.5
                 official_entry.official_topic = "Plac manewrowy: ruszanie, łuk i parkowanie."
                 official_entry.updated_by = seeded_lesson.completed_by
+                official_entry.instructor_signed_at = seeded_lesson.ends_at + timedelta(minutes=5)
+                official_entry.instructor_signature_method = (
+                    LessonSignatureMethod.SESSION_CONFIRMATION
+                )
                 official_entry.save(
-                    update_fields=["kilometers", "official_topic", "updated_by", "updated_at"]
+                    update_fields=[
+                        "kilometers",
+                        "official_topic",
+                        "instructor_signed_at",
+                        "instructor_signature_method",
+                        "updated_by",
+                        "updated_at",
+                    ]
                 )
                 teaching_note.tasks_performed = (
                     "Ruszanie na wzniesieniu, jazda po łuku, parkowanie prostopadłe."
@@ -438,9 +451,27 @@ def create_demo_lessons(
                     "Trasy egzaminacyjne WORD: skrzyżowania i zmiana pasa."
                 )
                 official_entry.updated_by = seeded_lesson.completed_by
-                official_entry.save(
-                    update_fields=["kilometers", "official_topic", "updated_by", "updated_at"]
+                official_entry.instructor_signed_at = seeded_lesson.ends_at + timedelta(minutes=5)
+                official_entry.instructor_signature_method = (
+                    LessonSignatureMethod.SESSION_CONFIRMATION
                 )
+                official_entry.student_signed_at = seeded_lesson.ends_at + timedelta(minutes=7)
+                official_entry.student_signature_method = LessonSignatureMethod.PAPER
+                official_entry.status = LessonOfficialEntryStatus.SIGNED
+                official_entry.save(
+                    update_fields=[
+                        "kilometers",
+                        "official_topic",
+                        "instructor_signed_at",
+                        "instructor_signature_method",
+                        "student_signed_at",
+                        "student_signature_method",
+                        "status",
+                        "updated_by",
+                        "updated_at",
+                    ]
+                )
+                official_entry.lock(locked_by=seeded_lesson.completed_by)
                 teaching_note.visibility = LessonTeachingNoteVisibility.STAFF_ONLY
                 teaching_note.tasks_performed = (
                     "Trasa egzaminacyjna, zawracanie, parkowanie równoległe, jazda w korku."

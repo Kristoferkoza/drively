@@ -11,6 +11,7 @@ from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_
 from ..serializers.lesson_documentation import (
     LessonDocumentationResponseSerializer,
     LessonDocumentationUpdateSerializer,
+    LessonOfficialEntrySignatureSerializer,
 )
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,
@@ -29,6 +30,9 @@ from ..serializers.lessons import (
 from ..services.lesson_documentation import (
     build_lesson_documentation_payload,
     can_view_lesson_documentation,
+    confirm_lesson_official_entry_student_signature,
+    lock_lesson_official_entry,
+    sign_lesson_official_entry_as_instructor,
     update_lesson_documentation,
 )
 from ..services.lesson_mutations import (
@@ -261,6 +265,67 @@ class SchoolDrivingLessonDocumentationView(APIView):
             context={"request": request},
         )
         return Response(response_serializer.data)
+
+
+
+
+class SchoolDrivingLessonInstructorSignatureView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonOfficialEntrySignatureSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response_payload = sign_lesson_official_entry_as_instructor(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            signature_method=serializer.validated_data["signatureMethod"],
+            signed_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonStudentSignatureView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonOfficialEntrySignatureSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response_payload = confirm_lesson_official_entry_student_signature(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            signature_method=serializer.validated_data["signatureMethod"],
+            confirmed_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonDocumentationLockView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        response_payload = lock_lesson_official_entry(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            locked_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
 class SchoolDrivingLessonCancelView(APIView):

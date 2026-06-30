@@ -339,3 +339,136 @@ def test_official_entry_update_validates_end_after_start():
 
     assert response.status_code == 400
     assert "endedAt" in response.data["officialEntry"]
+
+
+def _instructor_signature_url(school, lesson):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}"
+        "/documentation/sign/instructor/"
+    )
+
+
+def _student_signature_url(school, lesson):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}"
+        "/documentation/sign/student/"
+    )
+
+
+def _lock_documentation_url(school, lesson):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}"
+        "/documentation/lock/"
+    )
+
+
+def _prepare_signable_lesson_documentation(lesson, instructor):
+    instructor.instructor_record_number = "INS/1234/WA"
+    instructor.save(update_fields=["instructor_record_number", "updated_at"])
+    lesson.vehicle.registration_number = "KR 12345"
+    lesson.vehicle.save(update_fields=["registration_number"])
+
+
+def test_instructor_can_sign_student_confirm_and_lock_own_official_entry():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    _complete_lesson_with_documentation(lesson, instructor_user)
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    instructor_response = client.post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "session_confirmation"},
+        format="json",
+    )
+
+    assert instructor_response.status_code == 200
+    assert instructor_response.data["officialEntry"]["instructorSignedAt"] is not None
+    assert instructor_response.data["officialEntry"]["instructorSignatureMethod"] == (
+        "SESSION_CONFIRMATION"
+    )
+    assert instructor_response.data["officialEntry"]["studentSignedAt"] is None
+    assert instructor_response.data["officialEntry"]["status"] == "completed"
+
+    student_response = client.post(
+        _student_signature_url(school, lesson),
+        {"signatureMethod": "paper"},
+        format="json",
+    )
+
+    assert student_response.status_code == 200
+    assert student_response.data["officialEntry"]["studentSignedAt"] is not None
+    assert student_response.data["officialEntry"]["studentSignatureMethod"] == "PAPER"
+    assert student_response.data["officialEntry"]["status"] == "signed"
+
+    lock_response = client.post(_lock_documentation_url(school, lesson), {}, format="json")
+
+    assert lock_response.status_code == 200
+    assert lock_response.data["officialEntry"]["status"] == "locked"
+    assert lock_response.data["officialEntry"]["lockedAt"] is not None
+    assert lock_response.data["officialEntry"]["lockedByName"] == "Adam Instruktor"
+
+
+def test_official_entry_with_missing_formal_data_cannot_be_signed():
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    _complete_lesson_with_documentation(lesson, instructor_user)
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+    response = client.post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "session_confirmation"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "officialEntry" in response.data
+    assert "vehicleRegistrationSnapshot" in response.data["officialEntry"]
+    assert "instructorRecordNumberSnapshot" in response.data["officialEntry"]
+
+
+def test_office_staff_cannot_sign_lesson_documentation_without_sign_permission():
+    _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    manager = create_user("lesson-doc-api-sign-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    office_user = create_user("lesson-doc-api-sign-office@example.com")
+    SchoolStaffMembership.objects.create(
+        user=office_user,
+        school=school,
+        position="Biuro",
+        permissions={
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewLessonDocumentation": True,
+        },
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=office_user)
+    response = client.post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "paper"},
+        format="json",
+    )
+
+    assert response.status_code == 403
+
+
+def test_official_entry_cannot_be_locked_before_both_signatures():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    _complete_lesson_with_documentation(lesson, instructor_user)
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+    response = client.post(_lock_documentation_url(school, lesson), {}, format="json")
+
+    assert response.status_code == 400
+    assert "podpisie instruktora i kursanta" in str(response.data)

@@ -424,6 +424,16 @@ def test_demo_school_data_seeds_structured_lesson_documentation():
         lesson__in=completed_lessons,
         kilometers__isnull=False,
     ).exists()
+    assert LessonOfficialEntry.objects.filter(
+        lesson__in=completed_lessons,
+        instructor_signed_at__isnull=False,
+        student_signed_at__isnull=True,
+    ).exists()
+    assert LessonOfficialEntry.objects.filter(
+        lesson__in=completed_lessons,
+        status=LessonOfficialEntryStatus.LOCKED,
+        locked_at__isnull=False,
+    ).exists()
     assert LessonTeachingNote.objects.filter(
         lesson__in=completed_lessons,
         tasks_performed__gt="",

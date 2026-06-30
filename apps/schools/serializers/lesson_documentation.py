@@ -1,6 +1,11 @@
 from decimal import Decimal
 
-from ..models import LessonOfficialEntry, LessonTeachingNote, LessonTeachingNoteVisibility
+from ..models import (
+    LessonOfficialEntry,
+    LessonSignatureMethod,
+    LessonTeachingNote,
+    LessonTeachingNoteVisibility,
+)
 from ..presenters.users import get_user_display_name
 from .common import serializers, timezone
 
@@ -193,6 +198,7 @@ class LessonDocumentationPermissionsSerializer(serializers.Serializer):
     canEditOfficialEntry = serializers.BooleanField()
     canEditTeachingNote = serializers.BooleanField()
     canSignOfficialEntry = serializers.BooleanField()
+    canLockOfficialEntry = serializers.BooleanField()
     canExportOfficialEntry = serializers.BooleanField()
 
 
@@ -201,6 +207,23 @@ class LessonDocumentationResponseSerializer(serializers.Serializer):
     officialEntry = LessonOfficialEntrySerializer(allow_null=True)
     teachingNote = LessonTeachingNoteSerializer(allow_null=True)
     permissions = LessonDocumentationPermissionsSerializer()
+
+
+class LessonOfficialEntrySignatureSerializer(serializers.Serializer):
+    signatureMethod = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_signatureMethod(self, value):
+        if not value:
+            return LessonSignatureMethod.SESSION_CONFIRMATION
+        normalized = value.upper()
+        if normalized not in LessonSignatureMethod.values:
+            raise serializers.ValidationError("Nieobsługiwana metoda podpisu.")
+        return normalized
+
+    def validate(self, attrs):
+        if "signatureMethod" not in attrs:
+            attrs["signatureMethod"] = LessonSignatureMethod.SESSION_CONFIRMATION
+        return attrs
 
 
 class LessonOfficialEntryUpdateSerializer(serializers.Serializer):
