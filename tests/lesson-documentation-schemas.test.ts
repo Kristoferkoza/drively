@@ -3,8 +3,10 @@ import { describe, it } from 'node:test';
 
 import {
     lessonDocumentationUpdatePayloadSchema,
+    lessonEntryAmendmentCreatePayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     rawLessonDocumentationAuditLogResponseSchema,
+    rawLessonEntryAmendmentListResponseSchema,
     rawLessonDocumentationSchema,
 } from '@/lib/lesson/documentation-schemas';
 
@@ -65,12 +67,12 @@ describe('rawLessonDocumentationSchema', () => {
         assert.equal(parsed.officialEntry?.status, 'legacy_unverified');
         assert.equal(parsed.permissions.canViewTeachingNote, false);
         assert.equal(parsed.permissions.canLockOfficialEntry, false);
+        assert.equal(parsed.permissions.canCorrectOfficialEntry, false);
         assert.equal(parsed.teachingNote, null);
         assert.ok(parsed.lesson.date instanceof Date);
         assert.ok(parsed.officialEntry?.startedAt instanceof Date);
     });
 });
-
 
 describe('rawLessonDocumentationAuditLogResponseSchema', () => {
     it('parses audit log actions and timestamps', () => {
@@ -78,7 +80,7 @@ describe('rawLessonDocumentationAuditLogResponseSchema', () => {
             items: [
                 {
                     uuid: '44444444-4444-4444-8444-444444444444',
-                    action: 'INSTRUCTOR_SIGNED',
+                    action: 'AMENDMENT_REQUESTED',
                     actionLabel: 'Podpis instruktora',
                     actorName: 'Jan Instruktor',
                     membershipPosition: 'Instruktor',
@@ -97,12 +99,67 @@ describe('rawLessonDocumentationAuditLogResponseSchema', () => {
         const [item] = parsed.items;
 
         assert.equal(parsed.totalCount, 1);
-        assert.equal(item?.action, 'instructor_signed');
+        assert.equal(item?.action, 'amendment_requested');
         assert.ok(item?.createdAt instanceof Date);
         assert.equal(item?.metadata.signatureMethod, 'SESSION_CONFIRMATION');
     });
 });
 
+describe('rawLessonEntryAmendmentListResponseSchema', () => {
+    it('parses amendment list items and timestamps', () => {
+        const parsed = rawLessonEntryAmendmentListResponseSchema.parse({
+            items: [
+                {
+                    uuid: '55555555-5555-4555-8555-555555555555',
+                    status: 'PENDING',
+                    statusLabel: 'Oczekuje',
+                    fieldName: 'kilometers',
+                    fieldLabel: 'Kilometry',
+                    oldValueHash: 'a'.repeat(64),
+                    newValue: '18.5',
+                    reason: 'Korekta po sprawdzeniu stanu licznika.',
+                    requestedByName: 'Manager Szkoły',
+                    resolvedByName: '',
+                    resolvedAt: null,
+                    createdAt: '2026-06-29T10:40:00+02:00',
+                    updatedAt: '2026-06-29T10:40:00+02:00',
+                },
+            ],
+            totalCount: 1,
+        });
+
+        const [item] = parsed.items;
+
+        assert.equal(parsed.totalCount, 1);
+        assert.equal(item?.status, 'pending');
+        assert.equal(item?.fieldName, 'kilometers');
+        assert.ok(item?.createdAt instanceof Date);
+    });
+});
+
+describe('lessonEntryAmendmentCreatePayloadSchema', () => {
+    it('normalizes amendment request payload', () => {
+        const parsed = lessonEntryAmendmentCreatePayloadSchema.parse({
+            fieldName: 'officialTopic',
+            newValue: '  Ruch miejski: korekta tematu  ',
+            reason: '  Literówka w oficjalnym temacie.  ',
+        });
+
+        assert.equal(parsed.fieldName, 'officialTopic');
+        assert.equal(parsed.newValue, 'Ruch miejski: korekta tematu');
+        assert.equal(parsed.reason, 'Literówka w oficjalnym temacie.');
+    });
+
+    it('rejects unsupported amendment field names', () => {
+        const parsed = lessonEntryAmendmentCreatePayloadSchema.safeParse({
+            fieldName: 'privateNote',
+            newValue: 'Nie powinno przejść.',
+            reason: 'Prywatna notatka nie jest polem wpisu oficjalnego.',
+        });
+
+        assert.equal(parsed.success, false);
+    });
+});
 
 describe('lessonDocumentationUpdatePayloadSchema', () => {
     it('normalizes editable lesson documentation values before PATCH', () => {
@@ -149,7 +206,6 @@ describe('lessonDocumentationUpdatePayloadSchema', () => {
         assert.equal(parsed.success, false);
     });
 });
-
 
 describe('lessonOfficialEntrySignaturePayloadSchema', () => {
     it('normalizes signature methods for official entry actions', () => {

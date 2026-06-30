@@ -21,13 +21,17 @@ import { lessonDocumentationUpdatePayloadSchema } from '@/lib/lesson/documentati
 import {
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
+    type LessonEntryAmendmentCreatePayload,
+    type LessonEntryAmendmentListResponse,
 } from '@/lib/lesson/documentation-schemas';
 
 import {
     confirmLessonDocumentationStudentSignatureAction,
     getLessonDocumentationAction,
+    getLessonDocumentationAmendmentsAction,
     getLessonDocumentationAuditLogAction,
     lockLessonDocumentationAction,
+    requestLessonDocumentationAmendmentAction,
     signLessonDocumentationAsInstructorAction,
     updateLessonDocumentationAction,
     type LessonDocumentationActionResult,
@@ -35,6 +39,7 @@ import {
 } from '../../lib/actions';
 import {
     OfficialEntryActions,
+    LessonDocumentationAmendmentsPanel,
     LessonDocumentationAuditLogPanel,
     PermissionSummary,
     OfficialEntryEditPanel,
@@ -74,6 +79,8 @@ export const LessonDocumentationDialog = ({
     );
     const [auditLog, setAuditLog] =
         useState<LessonDocumentationAuditLogResponse | null>(null);
+    const [amendments, setAmendments] =
+        useState<LessonEntryAmendmentListResponse | null>(null);
     const [draft, setDraft] = useState<LessonDocumentationDraft | null>(null);
     const [editMode, setEditMode] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>(
@@ -81,6 +88,7 @@ export const LessonDocumentationDialog = ({
     );
     const [errorMessage, setErrorMessage] = useState('');
     const [auditErrorMessage, setAuditErrorMessage] = useState('');
+    const [amendmentErrorMessage, setAmendmentErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
 
     const officialEntryEditable = Boolean(
@@ -96,7 +104,6 @@ export const LessonDocumentationDialog = ({
         documentation &&
             (officialEntryEditable || documentation.permissions.canEditTeachingNote),
     );
-
 
     const loadAuditLog = async () => {
         setAuditErrorMessage('');
@@ -114,10 +121,27 @@ export const LessonDocumentationDialog = ({
         setAuditErrorMessage(result.message);
     };
 
+    const loadAmendments = async () => {
+        setAmendmentErrorMessage('');
+        const result = await getLessonDocumentationAmendmentsAction({
+            schoolUuid,
+            lessonUuid,
+        });
+
+        if (result.success) {
+            setAmendments(result.data);
+            return;
+        }
+
+        setAmendments(null);
+        setAmendmentErrorMessage(result.message);
+    };
+
     const loadDocumentation = () => {
         setErrorMessage('');
         setSuccessMessage('');
         setAuditErrorMessage('');
+        setAmendmentErrorMessage('');
         startTransition(async () => {
             const result: LessonDocumentationActionResult =
                 await getLessonDocumentationAction({ schoolUuid, lessonUuid });
@@ -128,11 +152,13 @@ export const LessonDocumentationDialog = ({
                 setEditMode(false);
                 setFieldErrors(new Map());
                 await loadAuditLog();
+                await loadAmendments();
                 return;
             }
 
             setDocumentation(null);
             setAuditLog(null);
+            setAmendments(null);
             setDraft(null);
             setEditMode(false);
             setErrorMessage(result.message);
@@ -226,6 +252,7 @@ export const LessonDocumentationDialog = ({
                 setEditMode(false);
                 setSuccessMessage(result.message);
                 await loadAuditLog();
+                await loadAmendments();
                 return;
             }
 
@@ -247,6 +274,29 @@ export const LessonDocumentationDialog = ({
                 setDraft(createDraft(result.data));
                 setEditMode(false);
                 setSuccessMessage(result.message);
+                await loadAuditLog();
+                await loadAmendments();
+                return;
+            }
+
+            setErrorMessage(result.message);
+        });
+    };
+
+    const requestAmendment = (payload: LessonEntryAmendmentCreatePayload) => {
+        setErrorMessage('');
+        setSuccessMessage('');
+        setFieldErrors(new Map());
+        startActionTransition(async () => {
+            const result = await requestLessonDocumentationAmendmentAction({
+                schoolUuid,
+                lessonUuid,
+                payload,
+            });
+
+            if (result.success) {
+                setSuccessMessage(result.message);
+                await loadAmendments();
                 await loadAuditLog();
                 return;
             }
@@ -402,6 +452,23 @@ export const LessonDocumentationDialog = ({
                                                 await loadAuditLog();
                                             });
                                         }}
+                                    />
+                                    <LessonDocumentationAmendmentsPanel
+                                        amendments={amendments}
+                                        officialEntry={documentation.officialEntry}
+                                        canRequest={
+                                            documentation.permissions
+                                                .canCorrectOfficialEntry
+                                        }
+                                        pending={pending || actionPending || saving}
+                                        submitting={actionPending}
+                                        errorMessage={amendmentErrorMessage}
+                                        onRefresh={() => {
+                                            startActionTransition(async () => {
+                                                await loadAmendments();
+                                            });
+                                        }}
+                                        onSubmit={requestAmendment}
                                     />
                                 </>
                             )}

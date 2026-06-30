@@ -26,6 +26,8 @@ describe('lesson documentation work permissions', () => {
             MANAGER_WORK_PERMISSIONS.canViewLessonDocumentationAuditLog,
             true,
         );
+        assert.equal(MANAGER_WORK_PERMISSIONS.canCorrectLessonDocumentation, true);
+        assert.equal(INSTRUCTOR_WORK_PERMISSIONS.canCorrectLessonDocumentation, false);
     });
 
     it('groups documentation access separately from generic lesson management', () => {
@@ -47,6 +49,13 @@ describe('lesson documentation work permissions', () => {
             hasPermissionGroup(
                 MANAGER_WORK_PERMISSIONS,
                 'lessonDocumentationAuditLogView',
+            ),
+            true,
+        );
+        assert.equal(
+            hasPermissionGroup(
+                MANAGER_WORK_PERMISSIONS,
+                'lessonDocumentationCorrect',
             ),
             true,
         );

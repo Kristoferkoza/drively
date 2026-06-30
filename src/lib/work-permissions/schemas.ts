@@ -12,6 +12,7 @@ export const workPermissionsSchema = z.object({
     canEditTeachingNotes: z.boolean(), // Allows editing internal teaching notes.
     canExportLessonDocumentation: z.boolean(), // Allows exporting lesson documentation outside the app.
     canViewLessonDocumentationAuditLog: z.boolean(), // Allows viewing lesson documentation audit log.
+    canCorrectLessonDocumentation: z.boolean(), // Allows requesting corrections for signed or locked lesson documentation.
     canManageAvailability: z.boolean(), // Allows editing availability for other instructors or staff.
 
     // Students

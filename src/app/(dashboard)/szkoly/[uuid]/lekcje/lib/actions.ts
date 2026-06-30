@@ -6,9 +6,12 @@ import { getApiErrorMessage } from '@/lib/actions';
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
 import {
     lessonDocumentationUpdatePayloadSchema,
+    lessonEntryAmendmentCreatePayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
+    type LessonEntryAmendment,
+    type LessonEntryAmendmentListResponse,
 } from '@/lib/lesson/documentation-schemas';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
@@ -17,8 +20,10 @@ import {
     confirmSchoolLessonDocumentationStudentSignature,
     getSchoolLessonAvailableSlots,
     getSchoolLessonDocumentation,
+    getSchoolLessonDocumentationAmendments,
     getSchoolLessonDocumentationAuditLog,
     lockSchoolLessonDocumentation,
+    requestSchoolLessonDocumentationAmendment,
     signSchoolLessonDocumentationAsInstructor,
     updateSchoolLessonDocumentation,
 } from '../../lib/api';
@@ -153,7 +158,6 @@ export type LessonDocumentationMutationResult =
     | LessonDocumentationMutationSuccess
     | LessonDocumentationMutationFailure;
 
-
 interface LessonDocumentationAuditLogActionSuccess {
     success: true;
     data: LessonDocumentationAuditLogResponse;
@@ -168,6 +172,35 @@ export type LessonDocumentationAuditLogActionResult =
     | LessonDocumentationAuditLogActionSuccess
     | LessonDocumentationAuditLogActionFailure;
 
+interface LessonEntryAmendmentListActionSuccess {
+    success: true;
+    data: LessonEntryAmendmentListResponse;
+}
+
+interface LessonEntryAmendmentListActionFailure {
+    success: false;
+    message: string;
+}
+
+export type LessonEntryAmendmentListActionResult =
+    | LessonEntryAmendmentListActionSuccess
+    | LessonEntryAmendmentListActionFailure;
+
+interface LessonEntryAmendmentMutationSuccess {
+    success: true;
+    message: string;
+    data: LessonEntryAmendment;
+}
+
+interface LessonEntryAmendmentMutationFailure {
+    success: false;
+    message: string;
+}
+
+export type LessonEntryAmendmentMutationResult =
+    | LessonEntryAmendmentMutationSuccess
+    | LessonEntryAmendmentMutationFailure;
+
 const lessonDocumentationActionSchema = z.object({
     schoolUuid: z.uuid(),
     lessonUuid: z.uuid(),
@@ -181,6 +214,11 @@ const lessonDocumentationUpdateActionSchema =
 const lessonDocumentationSignatureActionSchema =
     lessonDocumentationActionSchema.extend({
         payload: lessonOfficialEntrySignaturePayloadSchema.optional(),
+    });
+
+const lessonEntryAmendmentCreateActionSchema =
+    lessonDocumentationActionSchema.extend({
+        payload: lessonEntryAmendmentCreatePayloadSchema,
     });
 
 const buildEmptySlotsResponse = (
@@ -283,7 +321,6 @@ export async function getLessonDocumentationAction(
     }
 }
 
-
 export async function getLessonDocumentationAuditLogAction(
     input: unknown,
 ): Promise<LessonDocumentationAuditLogActionResult> {
@@ -318,6 +355,80 @@ export async function getLessonDocumentationAuditLogAction(
         return {
             success: false,
             message: 'Nie udało się pobrać historii zmian dokumentacji.',
+        };
+    }
+}
+
+export async function getLessonDocumentationAmendmentsAction(
+    input: unknown,
+): Promise<LessonEntryAmendmentListActionResult> {
+    const parsed = lessonDocumentationActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy identyfikator lekcji.',
+        };
+    }
+
+    try {
+        const amendments = await getSchoolLessonDocumentationAmendments(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+        );
+
+        if (!amendments) {
+            return {
+                success: false,
+                message: [
+                    'Nie masz dostępu do korekt tej dokumentacji',
+                    'albo lista korekt nie istnieje.',
+                ].join(' '),
+            };
+        }
+
+        return { success: true, data: amendments };
+    } catch (error) {
+        console.error('getLessonDocumentationAmendmentsAction failed', error);
+
+        return {
+            success: false,
+            message: 'Nie udało się pobrać korekt dokumentacji.',
+        };
+    }
+}
+
+export async function requestLessonDocumentationAmendmentAction(
+    input: unknown,
+): Promise<LessonEntryAmendmentMutationResult> {
+    const parsed = lessonEntryAmendmentCreateActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Uzupełnij poprawnie dane korekty.',
+        };
+    }
+
+    try {
+        const amendment = await requestSchoolLessonDocumentationAmendment(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+            parsed.data.payload,
+        );
+
+        return {
+            success: true,
+            message: 'Korekta wpisu oficjalnego została zgłoszona.',
+            data: amendment,
+        };
+    } catch (error) {
+        console.error('requestLessonDocumentationAmendmentAction failed', error);
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się zgłosić korekty dokumentacji.',
+            ),
         };
     }
 }

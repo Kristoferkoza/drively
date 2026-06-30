@@ -10,9 +10,14 @@ import {
 import {
     rawLessonDocumentationAuditLogResponseSchema,
     rawLessonDocumentationSchema,
+    rawLessonEntryAmendmentListResponseSchema,
+    rawLessonEntryAmendmentSchema,
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
     type LessonDocumentationUpdatePayload,
+    type LessonEntryAmendment,
+    type LessonEntryAmendmentCreatePayload,
+    type LessonEntryAmendmentListResponse,
     type LessonOfficialEntrySignaturePayload,
 } from '@/lib/lesson/documentation-schemas';
 import {
@@ -240,6 +245,42 @@ export const getSchoolLessonDocumentationAuditLog = async (
         rawLessonDocumentationAuditLogResponseSchema,
         { nullableStatuses: [401, 403, 404] },
     );
+};
+
+export const getSchoolLessonDocumentationAmendments = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonEntryAmendmentListResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentationAmendments.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonEntryAmendmentListResponseSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const requestSchoolLessonDocumentationAmendment = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonEntryAmendmentCreatePayload,
+): Promise<LessonEntryAmendment> => {
+    const path = schoolsApiPaths.membershipLessonDocumentationAmendments.format({
+        schoolUuid: uuid,
+        lessonUuid,
+    });
+    const response = await api.post(path, payload);
+
+    if (!response.ok) {
+        await throwApiErrorResponse(
+            response,
+            'Nie udało się zgłosić korekty dokumentacji lekcji.',
+        );
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonEntryAmendmentSchema.parse(raw);
 };
 
 export const updateSchoolLessonDocumentation = async (

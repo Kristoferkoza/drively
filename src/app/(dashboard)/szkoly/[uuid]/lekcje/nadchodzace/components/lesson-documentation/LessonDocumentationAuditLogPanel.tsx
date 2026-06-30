@@ -28,6 +28,8 @@ const getAuditActionVariant = (
         case 'student_signature_confirmed':
         case 'locked':
             return 'success';
+        case 'amendment_requested':
+            return 'warning';
     }
 };
 
@@ -43,6 +45,12 @@ const formatAuditMetadataKey = (key: string): string => {
             return 'Notatka widoczna w odczycie';
         case 'officialEntryVisible':
             return 'Wpis oficjalny widoczny w odczycie';
+        case 'amendmentUuid':
+            return 'Identyfikator korekty';
+        case 'fieldName':
+            return 'Pole korekty';
+        case 'source':
+            return 'Źródło zdarzenia';
         default:
             return key;
     }

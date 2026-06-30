@@ -157,6 +157,7 @@ export const lessonDocumentationPermissionsSchema = z.object({
     canSignOfficialEntry: z.boolean(),
     canLockOfficialEntry: z.boolean(),
     canExportOfficialEntry: z.boolean(),
+    canCorrectOfficialEntry: z.boolean().default(false),
 });
 
 export const lessonDocumentationSchema = z.object({
@@ -176,6 +177,7 @@ export const lessonDocumentationAuditActionSchema = z.preprocess(
         'instructor_signed',
         'student_signature_confirmed',
         'locked',
+        'amendment_requested',
     ]),
 );
 
@@ -204,6 +206,71 @@ export const lessonDocumentationAuditLogResponseSchema = z.object({
 export const rawLessonDocumentationAuditLogResponseSchema = createRawSchema(
     lessonDocumentationAuditLogResponseSchema,
 );
+
+export const lessonEntryAmendmentStatusSchema = z.preprocess(
+    (value: unknown) =>
+        typeof value === 'string' ? value.toLowerCase() : value,
+    z.enum(['pending', 'approved', 'rejected']),
+);
+
+export const lessonEntryAmendmentFieldNameSchema = z.enum([
+    'lessonDate',
+    'startedAt',
+    'endedAt',
+    'durationMinutes',
+    'practiceUnits',
+    'kilometers',
+    'officialTopic',
+    'vehicleRegistrationSnapshot',
+    'instructorRecordNumberSnapshot',
+]);
+
+export const lessonEntryAmendmentSchema = z.object({
+    uuid: z.uuid(),
+    status: lessonEntryAmendmentStatusSchema,
+    statusLabel: z.string().min(1),
+    fieldName: lessonEntryAmendmentFieldNameSchema,
+    fieldLabel: z.string().min(1),
+    oldValueHash: z.string().min(1),
+    newValue: z.string().min(1),
+    reason: z.string().min(1),
+    requestedByName: z.string().default(''),
+    resolvedByName: z.string().default(''),
+    resolvedAt: dateTimeSchema.nullable().optional(),
+    createdAt: dateTimeSchema,
+    updatedAt: dateTimeSchema,
+});
+
+export const lessonEntryAmendmentListResponseSchema = z.object({
+    items: z.array(lessonEntryAmendmentSchema),
+    totalCount: z.number().int().min(0),
+});
+
+export const rawLessonEntryAmendmentSchema = createRawSchema(
+    lessonEntryAmendmentSchema,
+);
+
+export const rawLessonEntryAmendmentListResponseSchema = createRawSchema(
+    lessonEntryAmendmentListResponseSchema,
+);
+
+export const lessonEntryAmendmentCreatePayloadSchema = z.object({
+    fieldName: lessonEntryAmendmentFieldNameSchema,
+    newValue: z
+        .string()
+        .max(2000)
+        .transform((value) => value.trim())
+        .refine((value) => value.length > 0, {
+            message: 'Podaj nową wartość korekty.',
+        }),
+    reason: z
+        .string()
+        .max(2000)
+        .transform((value) => value.trim())
+        .refine((value) => value.length > 0, {
+            message: 'Podaj powód korekty.',
+        }),
+});
 
 export const lessonOfficialEntryUpdatePayloadSchema = z.object({
     durationMinutes: optionalIntegerUpdateSchema(1, 600),
@@ -269,6 +336,22 @@ export type LessonDocumentationAuditLogItem = z.infer<
 >;
 export type LessonDocumentationAuditLogResponse = z.infer<
     typeof lessonDocumentationAuditLogResponseSchema
+>;
+export type LessonEntryAmendmentStatus = z.infer<
+    typeof lessonEntryAmendmentStatusSchema
+>;
+export type LessonEntryAmendmentFieldName = z.infer<
+    typeof lessonEntryAmendmentFieldNameSchema
+>;
+export type LessonEntryAmendment = z.infer<typeof lessonEntryAmendmentSchema>;
+export type LessonEntryAmendmentListResponse = z.infer<
+    typeof lessonEntryAmendmentListResponseSchema
+>;
+export type LessonEntryAmendmentCreateInput = z.input<
+    typeof lessonEntryAmendmentCreatePayloadSchema
+>;
+export type LessonEntryAmendmentCreatePayload = z.output<
+    typeof lessonEntryAmendmentCreatePayloadSchema
 >;
 export type LessonOfficialEntryUpdatePayload = z.output<
     typeof lessonOfficialEntryUpdatePayloadSchema

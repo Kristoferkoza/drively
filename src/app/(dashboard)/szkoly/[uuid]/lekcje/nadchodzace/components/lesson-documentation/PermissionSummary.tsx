@@ -16,6 +16,7 @@ export const PermissionSummary = ({
         permissions.canLockOfficialEntry ? 'Blokada wpisu' : null,
         permissions.canEditTeachingNote ? 'Edycja notatki' : null,
         permissions.canExportOfficialEntry ? 'Eksport' : null,
+        permissions.canCorrectOfficialEntry ? 'Korekty' : null,
     ].filter(Boolean);
 
     return (
