@@ -150,3 +150,192 @@ def test_instructor_cannot_read_other_instructors_lesson_documentation():
     response = client.get(_documentation_url(school, lesson))
 
     assert response.status_code == 403
+
+
+def test_manager_can_update_lesson_documentation_draft_fields():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-update-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.patch(
+        _documentation_url(school, lesson),
+        {
+            "officialEntry": {
+                "kilometers": "17.5",
+                "officialTopic": "Ruch miejski: skrzyżowania równorzędne.",
+                "vehicleRegistrationSnapshot": "KR 12345",
+                "instructorRecordNumberSnapshot": "INS/1234/WA",
+            },
+            "teachingNote": {
+                "programTopic": "Skrzyżowania i obserwacja lusterek",
+                "tasksPerformed": "Zmiana pasa, ronda, skrzyżowania równorzędne.",
+                "mistakes": "Zbyt późna sygnalizacja zamiaru skrętu.",
+                "instructorInterventions": "Jedna słowna korekta prędkości.",
+                "progressRating": 4,
+                "nextLessonPlan": "Powtórzyć ronda dwupasmowe.",
+                "privateNote": "Kursant dobrze reaguje na krótkie instrukcje.",
+            },
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["officialEntry"]["kilometers"] == "17.5"
+    assert response.data["officialEntry"]["officialTopic"] == (
+        "Ruch miejski: skrzyżowania równorzędne."
+    )
+    assert response.data["officialEntry"]["vehicleRegistrationSnapshot"] == "KR 12345"
+    assert response.data["officialEntry"]["instructorRecordNumberSnapshot"] == "INS/1234/WA"
+    assert response.data["teachingNote"]["progressRating"] == 4
+    assert response.data["teachingNote"]["privateNote"] == (
+        "Kursant dobrze reaguje na krótkie instrukcje."
+    )
+
+
+def test_instructor_can_update_own_lesson_documentation_notes():
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-update-instructor-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+    response = client.patch(
+        _documentation_url(school, lesson),
+        {
+            "officialEntry": {
+                "kilometers": "9.0",
+                "officialTopic": "Plac manewrowy i ruszanie pod górkę.",
+            },
+            "teachingNote": {
+                "tasksPerformed": "Łuk, parkowanie prostopadłe, ruszanie na wzniesieniu.",
+                "progressRating": 3,
+            },
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["officialEntry"]["kilometers"] == "9.0"
+    assert response.data["permissions"]["canEditOfficialEntry"] is True
+    assert response.data["teachingNote"]["tasksPerformed"] == (
+        "Łuk, parkowanie prostopadłe, ruszanie na wzniesieniu."
+    )
+
+
+def test_office_staff_cannot_update_teaching_note_without_permission():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-update-office-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    office_user = create_user("lesson-doc-api-update-office@example.com")
+    SchoolStaffMembership.objects.create(
+        user=office_user,
+        school=school,
+        position="Biuro",
+        permissions={
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewLessonDocumentation": True,
+            "canEditLessonDocumentation": True,
+        },
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=office_user)
+    response = client.patch(
+        _documentation_url(school, lesson),
+        {"teachingNote": {"privateNote": "Nie powinno się zapisać."}},
+        format="json",
+    )
+
+    assert response.status_code == 403
+
+
+def test_signed_official_entry_cannot_be_updated():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-update-signed-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, manager)
+    official_entry.instructor_signed_at = lesson.ends_at
+    official_entry.save(update_fields=["instructor_signed_at", "updated_at"])
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.patch(
+        _documentation_url(school, lesson),
+        {"officialEntry": {"kilometers": "12.0"}},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "Podpisanego" in str(response.data)
+
+
+def test_locked_official_entry_cannot_be_updated():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-update-locked-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, manager)
+    official_entry.lock(locked_by=manager)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.patch(
+        _documentation_url(school, lesson),
+        {"officialEntry": {"officialTopic": "Zmiana po blokadzie"}},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "zablokowanego" in str(response.data)
+
+
+def test_official_entry_update_validates_end_after_start():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-update-validation-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.patch(
+        _documentation_url(school, lesson),
+        {
+            "officialEntry": {
+                "startedAt": lesson.ends_at.isoformat(),
+                "endedAt": lesson.starts_at.isoformat(),
+            }
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "endedAt" in response.data["officialEntry"]

@@ -420,6 +420,15 @@ def test_demo_school_data_seeds_structured_lesson_documentation():
     first_note = LessonTeachingNote.objects.filter(lesson__in=completed_lessons).first()
     assert first_note.visibility == LessonTeachingNoteVisibility.STAFF_ONLY
 
+    assert LessonOfficialEntry.objects.filter(
+        lesson__in=completed_lessons,
+        kilometers__isnull=False,
+    ).exists()
+    assert LessonTeachingNote.objects.filter(
+        lesson__in=completed_lessons,
+        tasks_performed__gt="",
+        progress_rating__isnull=False,
+    ).exists()
 
 
 def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():

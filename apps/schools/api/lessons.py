@@ -8,7 +8,10 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
-from ..serializers.lesson_documentation import LessonDocumentationResponseSerializer
+from ..serializers.lesson_documentation import (
+    LessonDocumentationResponseSerializer,
+    LessonDocumentationUpdateSerializer,
+)
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,
     DrivingLessonCompleteSerializer,
@@ -26,6 +29,7 @@ from ..serializers.lessons import (
 from ..services.lesson_documentation import (
     build_lesson_documentation_payload,
     can_view_lesson_documentation,
+    update_lesson_documentation,
 )
 from ..services.lesson_mutations import (
     cancel_school_driving_lesson,
@@ -240,6 +244,23 @@ class SchoolDrivingLessonDocumentationView(APIView):
             context={"request": request},
         )
         return Response(serializer.data)
+
+    def patch(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonDocumentationUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response_payload = update_lesson_documentation(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            data=serializer.validated_data,
+            updated_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data)
 
 
 class SchoolDrivingLessonCancelView(APIView):

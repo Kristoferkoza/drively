@@ -5,6 +5,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
+    LessonTeachingNoteVisibility,
     SchoolVehicle,
     SchoolVehicleStatus,
     VehicleTransmission,
@@ -397,10 +398,66 @@ def create_demo_lessons(
             },
         )
         if seeded_lesson.status == DrivingLessonStatus.COMPLETED:
-            ensure_lesson_completion_documentation(
+            official_entry, teaching_note = ensure_lesson_completion_documentation(
                 lesson=seeded_lesson,
                 created_by=seeded_lesson.completed_by,
             )
+            if item["topic"] == DrivingLessonTopic.MANEUVERS:
+                official_entry.kilometers = 8.5
+                official_entry.official_topic = "Plac manewrowy: ruszanie, łuk i parkowanie."
+                official_entry.updated_by = seeded_lesson.completed_by
+                official_entry.save(
+                    update_fields=["kilometers", "official_topic", "updated_by", "updated_at"]
+                )
+                teaching_note.tasks_performed = (
+                    "Ruszanie na wzniesieniu, jazda po łuku, parkowanie prostopadłe."
+                )
+                teaching_note.mistakes = "Zbyt późna obserwacja prawego lusterka przy cofaniu."
+                teaching_note.instructor_interventions = (
+                    "Instruktor raz skorygował tor jazdy przy wjeździe na łuk."
+                )
+                teaching_note.progress_rating = 3
+                teaching_note.next_lesson_plan = (
+                    "Powtórzyć ruszanie pod górkę i obserwację lusterek."
+                )
+                teaching_note.updated_by = seeded_lesson.completed_by
+                teaching_note.save(
+                    update_fields=[
+                        "tasks_performed",
+                        "mistakes",
+                        "instructor_interventions",
+                        "progress_rating",
+                        "next_lesson_plan",
+                        "updated_by",
+                        "updated_at",
+                    ]
+                )
+            elif item["topic"] == DrivingLessonTopic.EXAM_ROUTES:
+                official_entry.kilometers = 34.2
+                official_entry.official_topic = (
+                    "Trasy egzaminacyjne WORD: skrzyżowania i zmiana pasa."
+                )
+                official_entry.updated_by = seeded_lesson.completed_by
+                official_entry.save(
+                    update_fields=["kilometers", "official_topic", "updated_by", "updated_at"]
+                )
+                teaching_note.visibility = LessonTeachingNoteVisibility.STAFF_ONLY
+                teaching_note.tasks_performed = (
+                    "Trasa egzaminacyjna, zawracanie, parkowanie równoległe, jazda w korku."
+                )
+                teaching_note.progress_rating = 5
+                teaching_note.next_lesson_plan = "Egzamin wewnętrzny i powtórka znaków poziomych."
+                teaching_note.updated_by = seeded_lesson.completed_by
+                teaching_note.save(
+                    update_fields=[
+                        "visibility",
+                        "tasks_performed",
+                        "progress_rating",
+                        "next_lesson_plan",
+                        "updated_by",
+                        "updated_at",
+                    ]
+                )
 
     for enrollment_key in LESSON_ENROLLMENT_KEYS:
         enrollment = enrollments[enrollment_key]

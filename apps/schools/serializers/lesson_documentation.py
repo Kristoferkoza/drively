@@ -1,4 +1,6 @@
-from ..models import LessonOfficialEntry, LessonTeachingNote
+from decimal import Decimal
+
+from ..models import LessonOfficialEntry, LessonTeachingNote, LessonTeachingNoteVisibility
 from ..presenters.users import get_user_display_name
 from .common import serializers, timezone
 
@@ -199,3 +201,82 @@ class LessonDocumentationResponseSerializer(serializers.Serializer):
     officialEntry = LessonOfficialEntrySerializer(allow_null=True)
     teachingNote = LessonTeachingNoteSerializer(allow_null=True)
     permissions = LessonDocumentationPermissionsSerializer()
+
+
+class LessonOfficialEntryUpdateSerializer(serializers.Serializer):
+    lessonDate = serializers.DateField(required=False)
+    startedAt = serializers.DateTimeField(required=False)
+    endedAt = serializers.DateTimeField(required=False)
+    durationMinutes = serializers.IntegerField(required=False, min_value=1, max_value=600)
+    practiceUnits = serializers.DecimalField(
+        required=False,
+        max_digits=5,
+        decimal_places=2,
+        min_value=Decimal("0.25"),
+        max_value=Decimal("10.00"),
+    )
+    kilometers = serializers.DecimalField(
+        required=False,
+        allow_null=True,
+        max_digits=7,
+        decimal_places=1,
+        min_value=Decimal("0.0"),
+        max_value=Decimal("1000.0"),
+    )
+    officialTopic = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    vehicleRegistrationSnapshot = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=32,
+    )
+    instructorRecordNumberSnapshot = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=64,
+    )
+
+    def validate(self, attrs):
+        instance = self.context.get("official_entry")
+        started_at = attrs.get("startedAt") or getattr(instance, "started_at", None)
+        ended_at = attrs.get("endedAt") or getattr(instance, "ended_at", None)
+        if started_at and ended_at and ended_at <= started_at:
+            raise serializers.ValidationError(
+                {"endedAt": "Godzina zakończenia musi być późniejsza od rozpoczęcia."}
+            )
+        return attrs
+
+
+class LessonTeachingNoteUpdateSerializer(serializers.Serializer):
+    visibility = serializers.CharField(required=False)
+    programTopic = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    routeSummary = serializers.CharField(required=False, allow_blank=True, max_length=500)
+    tasksPerformed = serializers.CharField(required=False, allow_blank=True)
+    mistakes = serializers.CharField(required=False, allow_blank=True)
+    instructorInterventions = serializers.CharField(required=False, allow_blank=True)
+    progressRating = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+        max_value=5,
+    )
+    nextLessonPlan = serializers.CharField(required=False, allow_blank=True)
+    privateNote = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_visibility(self, value):
+        normalized = value.upper()
+        allowed = {choice.value for choice in LessonTeachingNoteVisibility}
+        if normalized not in allowed:
+            raise serializers.ValidationError("Nieprawidłowa widoczność notatki.")
+        return normalized
+
+
+class LessonDocumentationUpdateSerializer(serializers.Serializer):
+    officialEntry = LessonOfficialEntryUpdateSerializer(required=False)
+    teachingNote = LessonTeachingNoteUpdateSerializer(required=False)
+
+    def validate(self, attrs):
+        if "officialEntry" not in attrs and "teachingNote" not in attrs:
+            raise serializers.ValidationError(
+                "Przekaż officialEntry albo teachingNote do aktualizacji."
+            )
+        return attrs

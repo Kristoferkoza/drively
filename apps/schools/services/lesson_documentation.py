@@ -1,6 +1,12 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from ..models import (
+    DrivingLesson,
+    DrivingLessonStatus,
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
     LessonTeachingNote,
@@ -39,6 +45,11 @@ def _get_vehicle_registration(lesson):
 
 def _get_duration_minutes(lesson) -> int:
     duration = lesson.ends_at - lesson.starts_at
+    return max(1, int(duration.total_seconds() // 60))
+
+
+def _get_duration_minutes_from_times(started_at, ended_at) -> int:
+    duration = ended_at - started_at
     return max(1, int(duration.total_seconds() // 60))
 
 
@@ -134,8 +145,26 @@ def can_view_lesson_teaching_note(membership, lesson) -> bool:
 
 
 def can_edit_lesson_official_entry(membership, lesson) -> bool:
+    """Return whether membership may edit formal documentation fields.
+
+    Instructors are always scoped to their own lessons. Office roles without
+    teaching permissions can edit formal entries only when the explicit edit
+    permission is enabled.
+    """
+
     if has_school_permission(membership, "canManageLessons"):
         return True
+
+    if has_school_permission(membership, "canTeachLessons"):
+        return bool(
+            lesson.instructor_id
+            and lesson.instructor_id == membership.id
+            and (
+                has_school_permission(membership, "canEditLessonDocumentation")
+                or has_school_permission(membership, "canSignLessonDocumentation")
+            )
+        )
+
     return bool(has_school_permission(membership, "canEditLessonDocumentation"))
 
 
@@ -191,3 +220,153 @@ def build_lesson_documentation_payload(*, membership, lesson):
             "canExportOfficialEntry": can_export_lesson_official_entry(membership),
         },
     }
+
+
+def _is_official_entry_frozen(entry) -> bool:
+    return bool(
+        entry.is_locked
+        or entry.status in {LessonOfficialEntryStatus.SIGNED, LessonOfficialEntryStatus.LOCKED}
+        or entry.instructor_signed_at
+        or entry.student_signed_at
+    )
+
+
+def _require_official_entry_editable(entry):
+    if _is_official_entry_frozen(entry):
+        raise ValidationError(
+            "Podpisanego albo zablokowanego wpisu oficjalnego nie można edytować."
+        )
+
+
+def _set_if_present(instance, data, source, target, update_fields):
+    if source in data:
+        setattr(instance, target, data[source])
+        update_fields.add(target)
+
+
+def _update_official_entry(entry, data, *, updated_by):
+    _require_official_entry_editable(entry)
+    update_fields = {"updated_by"}
+
+    _set_if_present(entry, data, "lessonDate", "lesson_date", update_fields)
+    _set_if_present(entry, data, "startedAt", "started_at", update_fields)
+    _set_if_present(entry, data, "endedAt", "ended_at", update_fields)
+    _set_if_present(entry, data, "durationMinutes", "duration_minutes", update_fields)
+    _set_if_present(entry, data, "practiceUnits", "practice_units", update_fields)
+    _set_if_present(entry, data, "kilometers", "kilometers", update_fields)
+    _set_if_present(entry, data, "officialTopic", "official_topic", update_fields)
+    _set_if_present(
+        entry,
+        data,
+        "vehicleRegistrationSnapshot",
+        "vehicle_registration_snapshot",
+        update_fields,
+    )
+    _set_if_present(
+        entry,
+        data,
+        "instructorRecordNumberSnapshot",
+        "instructor_record_number_snapshot",
+        update_fields,
+    )
+
+    if "durationMinutes" not in data and {"started_at", "ended_at"} & update_fields:
+        entry.duration_minutes = _get_duration_minutes_from_times(entry.started_at, entry.ended_at)
+        update_fields.add("duration_minutes")
+
+    entry.updated_by = updated_by
+    try:
+        entry.full_clean()
+    except DjangoValidationError as exc:
+        raise ValidationError(exc.message_dict or exc.messages) from exc
+    entry.save(update_fields=[*update_fields, "updated_at"])
+    return entry
+
+
+def _update_teaching_note(note, data, *, updated_by):
+    update_fields = {"updated_by"}
+
+    _set_if_present(note, data, "visibility", "visibility", update_fields)
+    _set_if_present(note, data, "programTopic", "program_topic", update_fields)
+    _set_if_present(note, data, "routeSummary", "route_summary", update_fields)
+    _set_if_present(note, data, "tasksPerformed", "tasks_performed", update_fields)
+    _set_if_present(note, data, "mistakes", "mistakes", update_fields)
+    _set_if_present(
+        note,
+        data,
+        "instructorInterventions",
+        "instructor_interventions",
+        update_fields,
+    )
+    _set_if_present(note, data, "progressRating", "progress_rating", update_fields)
+    _set_if_present(note, data, "nextLessonPlan", "next_lesson_plan", update_fields)
+    _set_if_present(note, data, "privateNote", "private_note", update_fields)
+
+    note.updated_by = updated_by
+    try:
+        note.full_clean()
+    except DjangoValidationError as exc:
+        raise ValidationError(exc.message_dict or exc.messages) from exc
+    note.save(update_fields=[*update_fields, "updated_at"])
+    return note
+
+
+@transaction.atomic
+def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
+    lesson = get_object_or_404(
+        DrivingLesson.objects.select_for_update(of=("self",))
+        .select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "school",
+            "instructor",
+            "instructor__user",
+            "vehicle",
+        )
+        .filter(school=membership.school),
+        uuid=lesson_uuid,
+    )
+
+    if not can_view_lesson_documentation(membership, lesson):
+        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        raise ValidationError("Dokumentację można edytować tylko dla zakończonej lekcji.")
+
+    official_entry, teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=updated_by,
+    )
+    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
+    teaching_note = LessonTeachingNote.objects.select_for_update().get(pk=teaching_note.pk)
+
+    if "officialEntry" in data:
+        if not can_edit_lesson_official_entry(membership, lesson):
+            raise PermissionDenied("Nie masz uprawnień do edycji oficjalnego wpisu lekcji.")
+        _update_official_entry(official_entry, data["officialEntry"], updated_by=updated_by)
+
+    if "teachingNote" in data:
+        if not can_edit_lesson_teaching_note(membership, lesson):
+            raise PermissionDenied("Nie masz uprawnień do edycji notatki instruktorskiej.")
+        _update_teaching_note(teaching_note, data["teachingNote"], updated_by=updated_by)
+
+    lesson = (
+        DrivingLesson.objects.select_related(
+            "category",
+            "enrollment",
+            "enrollment__user",
+            "school",
+            "instructor",
+            "instructor__user",
+            "vehicle",
+            "official_entry",
+            "official_entry__locked_by",
+            "teaching_note",
+            "teaching_note__created_by",
+            "teaching_note__updated_by",
+        )
+        .filter(pk=lesson.pk)
+        .get()
+    )
+    return build_lesson_documentation_payload(membership=membership, lesson=lesson)
