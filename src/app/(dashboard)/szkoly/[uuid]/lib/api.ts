@@ -9,11 +9,13 @@ import {
 } from '@/lib/availability';
 import {
     rawLessonDocumentationAuditLogResponseSchema,
+    rawLessonDocumentationExportPayloadSchema,
     rawLessonDocumentationSchema,
     rawLessonEntryAmendmentListResponseSchema,
     rawLessonEntryAmendmentSchema,
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
+    type LessonDocumentationExportPayload,
     type LessonDocumentationUpdatePayload,
     type LessonEntryAmendment,
     type LessonEntryAmendmentCreatePayload,
@@ -248,6 +250,20 @@ export const getSchoolLessonDocumentationAuditLog = async (
     );
 };
 
+export const getSchoolLessonDocumentationExportPayload = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentationExportPayload | null> => {
+    return query(
+        schoolsApiPaths.membershipLessonDocumentationExport.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        rawLessonDocumentationExportPayloadSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
 export const getSchoolLessonDocumentationAmendments = async (
     uuid: string,
     lessonUuid: string,
@@ -267,10 +283,12 @@ export const requestSchoolLessonDocumentationAmendment = async (
     lessonUuid: string,
     payload: LessonEntryAmendmentCreatePayload,
 ): Promise<LessonEntryAmendment> => {
-    const path = schoolsApiPaths.membershipLessonDocumentationAmendments.format({
-        schoolUuid: uuid,
-        lessonUuid,
-    });
+    const path = schoolsApiPaths.membershipLessonDocumentationAmendments.format(
+        {
+            schoolUuid: uuid,
+            lessonUuid,
+        },
+    );
     const response = await api.post(path, payload);
 
     if (!response.ok) {

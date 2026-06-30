@@ -11,6 +11,7 @@ import {
     lessonOfficialEntrySignaturePayloadSchema,
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
+    type LessonDocumentationExportPayload,
     type LessonEntryAmendment,
     type LessonEntryAmendmentListResponse,
 } from '@/lib/lesson/documentation-schemas';
@@ -24,6 +25,7 @@ import {
     getSchoolLessonDocumentation,
     getSchoolLessonDocumentationAmendments,
     getSchoolLessonDocumentationAuditLog,
+    getSchoolLessonDocumentationExportPayload,
     lockSchoolLessonDocumentation,
     rejectSchoolLessonDocumentationAmendment,
     requestSchoolLessonDocumentationAmendment,
@@ -174,6 +176,20 @@ interface LessonDocumentationAuditLogActionFailure {
 export type LessonDocumentationAuditLogActionResult =
     | LessonDocumentationAuditLogActionSuccess
     | LessonDocumentationAuditLogActionFailure;
+
+interface LessonDocumentationExportActionSuccess {
+    success: true;
+    data: LessonDocumentationExportPayload;
+}
+
+interface LessonDocumentationExportActionFailure {
+    success: false;
+    message: string;
+}
+
+export type LessonDocumentationExportActionResult =
+    | LessonDocumentationExportActionSuccess
+    | LessonDocumentationExportActionFailure;
 
 interface LessonEntryAmendmentListActionSuccess {
     success: true;
@@ -368,6 +384,50 @@ export async function getLessonDocumentationAuditLogAction(
     }
 }
 
+export async function getLessonDocumentationExportPayloadAction(
+    input: unknown,
+): Promise<LessonDocumentationExportActionResult> {
+    const parsed = lessonDocumentationActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy identyfikator lekcji.',
+        };
+    }
+
+    try {
+        const exportPayload = await getSchoolLessonDocumentationExportPayload(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+        );
+
+        if (!exportPayload) {
+            return {
+                success: false,
+                message: [
+                    'Nie masz dostępu do eksportu tej dokumentacji',
+                    'albo wpis nie istnieje.',
+                ].join(' '),
+            };
+        }
+
+        return { success: true, data: exportPayload };
+    } catch (error) {
+        console.error(
+            'getLessonDocumentationExportPayloadAction failed',
+            error,
+        );
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się przygotować eksportu dokumentacji.',
+            ),
+        };
+    }
+}
+
 export async function getLessonDocumentationAmendmentsAction(
     input: unknown,
 ): Promise<LessonEntryAmendmentListActionResult> {
@@ -430,7 +490,10 @@ export async function requestLessonDocumentationAmendmentAction(
             data: amendment,
         };
     } catch (error) {
-        console.error('requestLessonDocumentationAmendmentAction failed', error);
+        console.error(
+            'requestLessonDocumentationAmendmentAction failed',
+            error,
+        );
 
         return {
             success: false,
@@ -467,7 +530,10 @@ export async function approveLessonDocumentationAmendmentAction(
             data: amendment,
         };
     } catch (error) {
-        console.error('approveLessonDocumentationAmendmentAction failed', error);
+        console.error(
+            'approveLessonDocumentationAmendmentAction failed',
+            error,
+        );
 
         return {
             success: false,
@@ -576,7 +642,10 @@ export async function signLessonDocumentationAsInstructorAction(
             data: documentation,
         };
     } catch (error) {
-        console.error('signLessonDocumentationAsInstructorAction failed', error);
+        console.error(
+            'signLessonDocumentationAsInstructorAction failed',
+            error,
+        );
 
         return {
             success: false,

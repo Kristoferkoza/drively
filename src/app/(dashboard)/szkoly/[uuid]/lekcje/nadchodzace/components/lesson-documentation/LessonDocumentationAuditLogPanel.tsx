@@ -31,6 +31,7 @@ const getAuditActionVariant = (
         case 'amendment_requested':
             return 'warning';
         case 'amendment_approved':
+        case 'official_entry_exported':
             return 'success';
         case 'amendment_rejected':
             return 'destructive';
@@ -55,6 +56,14 @@ const formatAuditMetadataKey = (key: string): string => {
             return 'Pole korekty';
         case 'source':
             return 'Źródło zdarzenia';
+        case 'format':
+            return 'Format';
+        case 'containsTeachingNotes':
+            return 'Zawiera notatki instruktorskie';
+        case 'containsPrivateNotes':
+            return 'Zawiera notatki prywatne';
+        case 'amendmentCount':
+            return 'Liczba korekt';
         default:
             return key;
     }
@@ -87,11 +96,14 @@ const AuditMetadata = ({ metadata }: { metadata: Record<string, unknown> }) => {
     return (
         <dl className="grid gap-2 sm:grid-cols-2">
             {entries.map(([key, value]) => (
-                <div key={key} className="rounded-md border bg-muted/30 px-3 py-2">
+                <div
+                    key={key}
+                    className="bg-muted/30 rounded-md border px-3 py-2"
+                >
                     <dt className="text-muted-foreground text-xs font-normal">
                         {formatAuditMetadataKey(key)}
                     </dt>
-                    <dd className="mt-1 text-sm font-bold break-words">
+                    <dd className="mt-1 break-words text-sm font-bold">
                         {formatAuditMetadataValue(key, value)}
                     </dd>
                 </div>
@@ -121,7 +133,7 @@ export const LessonDocumentationAuditLogPanel = ({
                 'Metadane nie zawierają treści prywatnych notatek ani danych wrażliwych.',
             ].join(' ')}
         >
-            <div className="rounded-md border bg-card p-3">
+            <div className="bg-card rounded-md border p-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-2 text-sm font-bold">
                         <History className="size-4" aria-hidden="true" />
@@ -149,7 +161,10 @@ export const LessonDocumentationAuditLogPanel = ({
                 ) : null}
 
                 {errorMessage ? (
-                    <p className="text-muted-foreground mt-3 text-sm" role="status">
+                    <p
+                        className="text-muted-foreground mt-3 text-sm"
+                        role="status"
+                    >
                         {errorMessage}
                     </p>
                 ) : null}
@@ -165,7 +180,7 @@ export const LessonDocumentationAuditLogPanel = ({
                         {items.map((item) => (
                             <li
                                 key={item.uuid}
-                                className="rounded-md border bg-muted/20 p-3"
+                                className="bg-muted/20 rounded-md border p-3"
                             >
                                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                     <div className="space-y-1">
@@ -196,7 +211,7 @@ export const LessonDocumentationAuditLogPanel = ({
                                 <div className="mt-3 space-y-3">
                                     <AuditMetadata metadata={item.metadata} />
                                     {(item.ipAddress || item.userAgent) && (
-                                        <p className="text-muted-foreground text-xs break-words">
+                                        <p className="text-muted-foreground break-words text-xs">
                                             {item.ipAddress
                                                 ? `IP: ${item.ipAddress}`
                                                 : 'IP: —'}

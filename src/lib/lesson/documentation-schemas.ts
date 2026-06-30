@@ -180,6 +180,7 @@ export const lessonDocumentationAuditActionSchema = z.preprocess(
         'amendment_requested',
         'amendment_approved',
         'amendment_rejected',
+        'official_entry_exported',
     ]),
 );
 
@@ -257,6 +258,58 @@ export const rawLessonEntryAmendmentListResponseSchema = createRawSchema(
     lessonEntryAmendmentListResponseSchema,
 );
 
+export const lessonDocumentationExportSchoolSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string().min(1),
+    city: z.string().default(''),
+    street: z.string().default(''),
+    postalCode: z.string().default(''),
+    registryNumber: z.string().default(''),
+    registryAuthority: z.string().default(''),
+});
+
+export const lessonDocumentationExportCourseSchema = z.object({
+    enrollmentUuid: z.uuid().nullable(),
+    courseLabel: z.string().default(''),
+    category: z.string().default(''),
+    startedAt: dateSchema.nullable(),
+    practiceDone: nullableDecimalNumberSchema,
+    practiceRequired: nullableDecimalNumberSchema,
+});
+
+export const lessonDocumentationExportSignaturesSchema = z.object({
+    instructorSignedAt: dateTimeSchema.nullable(),
+    instructorSignatureMethod: z.string().default(''),
+    studentSignedAt: dateTimeSchema.nullable(),
+    studentSignatureMethod: z.string().default(''),
+    lockedAt: dateTimeSchema.nullable(),
+    lockedByName: z.string().default(''),
+});
+
+export const lessonDocumentationExportAuditMetadataSchema = z.object({
+    containsTeachingNotes: z.boolean(),
+    containsPrivateNotes: z.boolean(),
+    amendmentCount: z.number().int().min(0),
+    source: z.string().default(''),
+});
+
+export const lessonDocumentationExportPayloadSchema = z.object({
+    generatedAt: dateTimeSchema,
+    exportedByName: z.string().default(''),
+    exportFormat: z.enum(['print_payload']),
+    school: lessonDocumentationExportSchoolSchema,
+    course: lessonDocumentationExportCourseSchema,
+    lesson: lessonDocumentationLessonSchema,
+    officialEntry: lessonOfficialEntrySchema,
+    signatures: lessonDocumentationExportSignaturesSchema,
+    amendments: z.array(lessonEntryAmendmentSchema),
+    auditMetadata: lessonDocumentationExportAuditMetadataSchema,
+});
+
+export const rawLessonDocumentationExportPayloadSchema = createRawSchema(
+    lessonDocumentationExportPayloadSchema,
+);
+
 export const lessonEntryAmendmentResolutionPayloadSchema = z.object({
     resolutionNote: z
         .string()
@@ -307,7 +360,9 @@ export const lessonTeachingNoteUpdatePayloadSchema = z.object({
 });
 
 export const lessonOfficialEntrySignaturePayloadSchema = z.object({
-    signatureMethod: lessonSignatureMethodSchema.default('session_confirmation'),
+    signatureMethod: lessonSignatureMethodSchema.default(
+        'session_confirmation',
+    ),
 });
 
 export const lessonDocumentationUpdatePayloadSchema = z
@@ -347,6 +402,9 @@ export type LessonDocumentationAuditLogItem = z.infer<
 >;
 export type LessonDocumentationAuditLogResponse = z.infer<
     typeof lessonDocumentationAuditLogResponseSchema
+>;
+export type LessonDocumentationExportPayload = z.infer<
+    typeof lessonDocumentationExportPayloadSchema
 >;
 export type LessonEntryAmendmentStatus = z.infer<
     typeof lessonEntryAmendmentStatusSchema

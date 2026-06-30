@@ -7,8 +7,9 @@ import {
     lessonEntryAmendmentResolutionPayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     rawLessonDocumentationAuditLogResponseSchema,
-    rawLessonEntryAmendmentListResponseSchema,
+    rawLessonDocumentationExportPayloadSchema,
     rawLessonDocumentationSchema,
+    rawLessonEntryAmendmentListResponseSchema,
 } from '@/lib/lesson/documentation-schemas';
 
 describe('rawLessonDocumentationSchema', () => {
@@ -82,7 +83,7 @@ describe('rawLessonDocumentationAuditLogResponseSchema', () => {
                 {
                     uuid: '44444444-4444-4444-8444-444444444444',
                     action: 'AMENDMENT_APPROVED',
-                    actionLabel: 'Podpis instruktora',
+                    actionLabel: 'Zatwierdzono korektę',
                     actorName: 'Jan Instruktor',
                     membershipPosition: 'Instruktor',
                     metadata: {
@@ -93,16 +94,122 @@ describe('rawLessonDocumentationAuditLogResponseSchema', () => {
                     userAgent: 'Mozilla/5.0',
                     createdAt: '2026-06-29T10:35:00+02:00',
                 },
+                {
+                    uuid: '44444444-4444-4444-8444-444444444445',
+                    action: 'OFFICIAL_ENTRY_EXPORTED',
+                    actionLabel: 'Wyeksportowano wpis oficjalny',
+                    actorName: 'Manager Szkoły',
+                    membershipPosition: 'Manager',
+                    metadata: {
+                        format: 'print_payload',
+                        containsTeachingNotes: false,
+                        containsPrivateNotes: false,
+                        amendmentCount: 1,
+                    },
+                    ipAddress: null,
+                    userAgent: '',
+                    createdAt: '2026-06-29T10:40:00+02:00',
+                },
             ],
-            totalCount: 1,
+            totalCount: 2,
         });
 
         const [item] = parsed.items;
 
-        assert.equal(parsed.totalCount, 1);
+        assert.equal(parsed.totalCount, 2);
         assert.equal(item?.action, 'amendment_approved');
         assert.ok(item?.createdAt instanceof Date);
         assert.equal(item?.metadata.signatureMethod, 'SESSION_CONFIRMATION');
+        assert.equal(parsed.items[1]?.action, 'official_entry_exported');
+        assert.equal(parsed.items[1]?.metadata.containsPrivateNotes, false);
+    });
+});
+
+describe('rawLessonDocumentationExportPayloadSchema', () => {
+    it('parses official lesson documentation export payload without teaching notes', () => {
+        const parsed = rawLessonDocumentationExportPayloadSchema.parse({
+            generatedAt: '2026-06-29T11:00:00+02:00',
+            exportedByName: 'Manager Szkoły',
+            exportFormat: 'print_payload',
+            school: {
+                uuid: '22222222-2222-4222-8222-222222222222',
+                name: 'OSK Demo',
+                city: 'Warszawa',
+                street: 'Testowa 1',
+                postalCode: '00-001',
+                registryNumber: 'ABC123',
+                registryAuthority: 'Prezydent m.st. Warszawy',
+            },
+            course: {
+                enrollmentUuid: '66666666-6666-4666-8666-666666666666',
+                courseLabel: 'Kurs kat. B',
+                category: 'B',
+                startedAt: '2026-06-01',
+                practiceDone: '12.50',
+                practiceRequired: '30.00',
+            },
+            lesson: {
+                uuid: '11111111-1111-4111-8111-111111111111',
+                status: 'completed',
+                date: '2026-06-29',
+                startTime: '09:00:00',
+                endTime: '10:30:00',
+                studentName: 'Anna Kursantka',
+                instructorName: 'Jan Instruktor',
+                vehicleName: 'Toyota Yaris',
+                category: 'B',
+                schoolUuid: '22222222-2222-4222-8222-222222222222',
+                schoolName: 'OSK Demo',
+            },
+            officialEntry: {
+                uuid: '33333333-3333-4333-8333-333333333333',
+                status: 'locked',
+                statusLabel: 'Zablokowany',
+                lessonDate: '2026-06-29',
+                startedAt: '2026-06-29T09:00:00+02:00',
+                endedAt: '2026-06-29T10:30:00+02:00',
+                durationMinutes: 90,
+                practiceUnits: '2.00',
+                kilometers: '18.5',
+                officialTopic: 'Ruch miejski',
+                studentNameSnapshot: 'Anna Kursantka',
+                categorySnapshot: 'B',
+                vehicleRegistrationSnapshot: 'WX 12345',
+                instructorNameSnapshot: 'Jan Instruktor',
+                instructorRecordNumberSnapshot: 'INS/1234',
+                instructorSignedAt: '2026-06-29T10:31:00+02:00',
+                instructorSignatureMethod: 'SESSION_CONFIRMATION',
+                studentSignedAt: '2026-06-29T10:32:00+02:00',
+                studentSignatureMethod: 'PAPER',
+                lockedAt: '2026-06-29T10:33:00+02:00',
+                lockedByName: 'Manager Szkoły',
+                createdAt: '2026-06-29T10:30:00+02:00',
+                updatedAt: '2026-06-29T10:33:00+02:00',
+            },
+            signatures: {
+                instructorSignedAt: '2026-06-29T10:31:00+02:00',
+                instructorSignatureMethod: 'SESSION_CONFIRMATION',
+                studentSignedAt: '2026-06-29T10:32:00+02:00',
+                studentSignatureMethod: 'PAPER',
+                lockedAt: '2026-06-29T10:33:00+02:00',
+                lockedByName: 'Manager Szkoły',
+            },
+            amendments: [],
+            auditMetadata: {
+                containsTeachingNotes: false,
+                containsPrivateNotes: false,
+                amendmentCount: 0,
+                source: 'lesson_documentation_export',
+            },
+        });
+
+        assert.equal(parsed.exportFormat, 'print_payload');
+        assert.equal(parsed.course.practiceDone, 12.5);
+        assert.equal(parsed.officialEntry.kilometers, 18.5);
+        assert.equal(parsed.auditMetadata.containsTeachingNotes, false);
+        assert.equal(parsed.auditMetadata.containsPrivateNotes, false);
+        assert.ok(parsed.generatedAt instanceof Date);
+        assert.ok(parsed.course.startedAt instanceof Date);
     });
 });
 
@@ -170,7 +277,10 @@ describe('lessonEntryAmendmentResolutionPayloadSchema', () => {
             resolutionNote: '  Zweryfikowano z dokumentacją papierową.  ',
         });
 
-        assert.equal(parsed.resolutionNote, 'Zweryfikowano z dokumentacją papierową.');
+        assert.equal(
+            parsed.resolutionNote,
+            'Zweryfikowano z dokumentacją papierową.',
+        );
     });
 
     it('allows empty amendment resolution payload', () => {
