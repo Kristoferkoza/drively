@@ -82,7 +82,9 @@ export const getSchoolHoursWarning = ({
             timeToMinutes(item.to) > start,
     );
     if (closure) {
-        return { kind: 'closure', note: closure.note || undefined };
+        return closure.note
+            ? { kind: 'closure', note: closure.note }
+            : { kind: 'closure' };
     }
 
     const availableRanges: Range[] = [

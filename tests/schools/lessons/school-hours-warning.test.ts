@@ -128,4 +128,49 @@ describe('getSchoolHoursWarning', () => {
             null,
         );
     });
+
+    it('omits the note when a closure has no note', () => {
+        assert.deepEqual(
+            getSchoolHoursWarning({
+                weekly: openMonday,
+                exceptions: [
+                    exception({
+                        isAvailable: false,
+                        from: '12:00',
+                        to: '13:00',
+                    }),
+                ],
+                date: MONDAY,
+                startTime: '12:30',
+                durationMinutes: 30,
+            }),
+            { kind: 'closure' },
+        );
+    });
+
+    it('returns null for non-positive duration', () => {
+        assert.equal(
+            getSchoolHoursWarning({
+                weekly: openMonday,
+                exceptions: [],
+                date: MONDAY,
+                startTime: '10:00',
+                durationMinutes: 0,
+            }),
+            null,
+        );
+    });
+
+    it('treats a lesson ending exactly at closing time as within hours', () => {
+        assert.equal(
+            getSchoolHoursWarning({
+                weekly: openMonday,
+                exceptions: [],
+                date: MONDAY,
+                startTime: '16:00',
+                durationMinutes: 120,
+            }),
+            null,
+        );
+    });
 });
