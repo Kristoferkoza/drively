@@ -31,9 +31,19 @@ from ..api.lessons import (
     SchoolDrivingLessonCancelView,
     SchoolDrivingLessonCompleteView,
     SchoolDrivingLessonDetailView,
+    SchoolDrivingLessonDocumentationAmendmentApproveView,
+    SchoolDrivingLessonDocumentationAmendmentRejectView,
+    SchoolDrivingLessonDocumentationAmendmentView,
+    SchoolDrivingLessonDocumentationAuditLogView,
+    SchoolDrivingLessonDocumentationExportView,
+    SchoolDrivingLessonDocumentationLockView,
+    SchoolDrivingLessonDocumentationView,
+    SchoolDrivingLessonInstructorSignatureView,
     SchoolDrivingLessonListView,
     SchoolDrivingLessonNoShowView,
     SchoolDrivingLessonOptionsView,
+    SchoolDrivingLessonStudentSignatureView,
+    SchoolLessonDocumentationOutstandingListView,
 )
 from ..api.reviews import SchoolReviewListView
 
@@ -149,6 +159,62 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/lessons/",
         SchoolDrivingLessonListView.as_view(),
         name="school-driving-lesson-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/documentation/outstanding/",
+        SchoolLessonDocumentationOutstandingListView.as_view(),
+        name="school-lesson-documentation-outstanding",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/",
+        SchoolDrivingLessonDocumentationView.as_view(),
+        name="school-driving-lesson-documentation",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/amendments/",
+        SchoolDrivingLessonDocumentationAmendmentView.as_view(),
+        name="school-driving-lesson-documentation-amendments",
+    ),
+    path(
+        (
+            "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/"
+            "documentation/amendments/<uuid:amendment_uuid>/approve/"
+        ),
+        SchoolDrivingLessonDocumentationAmendmentApproveView.as_view(),
+        name="school-driving-lesson-documentation-amendment-approve",
+    ),
+    path(
+        (
+            "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/"
+            "documentation/amendments/<uuid:amendment_uuid>/reject/"
+        ),
+        SchoolDrivingLessonDocumentationAmendmentRejectView.as_view(),
+        name="school-driving-lesson-documentation-amendment-reject",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/audit-log/",
+        SchoolDrivingLessonDocumentationAuditLogView.as_view(),
+        name="school-driving-lesson-documentation-audit-log",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/export/",
+        SchoolDrivingLessonDocumentationExportView.as_view(),
+        name="school-driving-lesson-documentation-export",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/sign/instructor/",
+        SchoolDrivingLessonInstructorSignatureView.as_view(),
+        name="school-driving-lesson-documentation-sign-instructor",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/sign/student/",
+        SchoolDrivingLessonStudentSignatureView.as_view(),
+        name="school-driving-lesson-documentation-sign-student",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/lock/",
+        SchoolDrivingLessonDocumentationLockView.as_view(),
+        name="school-driving-lesson-documentation-lock",
     ),
     path(
         "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/",

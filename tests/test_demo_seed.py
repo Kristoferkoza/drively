@@ -75,9 +75,16 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
-    InstructorBookableLessonSlot,
     InstructorAssignmentProposal,
     InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
+    LessonDocumentationAuditAction,
+    LessonDocumentationAuditLog,
+    LessonEntryAmendment,
+    LessonOfficialEntry,
+    LessonOfficialEntryStatus,
+    LessonTeachingNote,
+    LessonTeachingNoteVisibility,
     SchoolAnnouncement,
     SchoolServiceOrder,
     SchoolStaffJoinRequest,
@@ -385,6 +392,78 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert school.rating == 0
     assert school.review_count == 0
     assert school.pass_rate == 0
+
+
+def test_demo_school_data_seeds_structured_lesson_documentation():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    completed_lessons = DrivingLesson.objects.filter(
+        school=school,
+        status=DrivingLessonStatus.COMPLETED,
+    )
+
+    assert completed_lessons.exists()
+    assert LessonOfficialEntry.objects.filter(lesson__in=completed_lessons).count() == (
+        completed_lessons.count()
+    )
+    assert LessonTeachingNote.objects.filter(lesson__in=completed_lessons).count() == (
+        completed_lessons.count()
+    )
+
+    first_entry = LessonOfficialEntry.objects.filter(lesson__in=completed_lessons).first()
+    assert first_entry.status == LessonOfficialEntryStatus.COMPLETED
+    assert first_entry.student_name_snapshot
+    assert first_entry.category_snapshot
+    assert first_entry.instructor_record_number_snapshot
+
+    first_note = LessonTeachingNote.objects.filter(lesson__in=completed_lessons).first()
+    assert first_note.visibility == LessonTeachingNoteVisibility.STAFF_ONLY
+
+    assert LessonOfficialEntry.objects.filter(
+        lesson__in=completed_lessons,
+        kilometers__isnull=False,
+    ).exists()
+    assert LessonOfficialEntry.objects.filter(
+        lesson__in=completed_lessons,
+        instructor_signed_at__isnull=False,
+        student_signed_at__isnull=True,
+    ).exists()
+    assert LessonOfficialEntry.objects.filter(
+        lesson__in=completed_lessons,
+        status=LessonOfficialEntryStatus.LOCKED,
+        locked_at__isnull=False,
+    ).exists()
+    assert LessonTeachingNote.objects.filter(
+        lesson__in=completed_lessons,
+        tasks_performed__gt="",
+        progress_rating__isnull=False,
+    ).exists()
+    assert LessonDocumentationAuditLog.objects.filter(
+        lesson__in=completed_lessons,
+        metadata__source="demo_seed",
+    ).exists()
+    assert LessonEntryAmendment.objects.filter(
+        lesson__in=completed_lessons,
+        status="PENDING",
+    ).exists()
+    assert LessonEntryAmendment.objects.filter(
+        lesson__in=completed_lessons,
+        status="APPROVED",
+        resolved_at__isnull=False,
+    ).exists()
+    assert LessonDocumentationAuditLog.objects.filter(
+        lesson__in=completed_lessons,
+        action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
+    ).exists()
+    assert LessonDocumentationAuditLog.objects.filter(
+        lesson__in=completed_lessons,
+        action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_EXPORTED,
+        metadata__format="print_payload",
+    ).exists()
 
 
 def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():

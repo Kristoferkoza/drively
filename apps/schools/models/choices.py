@@ -73,6 +73,49 @@ class DrivingLessonTopic(models.TextChoices):
     OTHER = "OTHER", "Inny"
 
 
+class LessonOfficialEntryStatus(models.TextChoices):
+    DRAFT = "DRAFT", "Wersja robocza"
+    COMPLETED = "COMPLETED", "Uzupełniony"
+    SIGNED = "SIGNED", "Podpisany"
+    LOCKED = "LOCKED", "Zablokowany"
+    LEGACY_UNVERIFIED = "LEGACY_UNVERIFIED", "Historyczny - niezweryfikowany"
+
+
+class LessonSignatureMethod(models.TextChoices):
+    SESSION_CONFIRMATION = "SESSION_CONFIRMATION", "Potwierdzenie w sesji"
+    PAPER = "PAPER", "Podpis papierowy"
+    QUALIFIED_SIGNATURE = "QUALIFIED_SIGNATURE", "Podpis kwalifikowany"
+    TRUSTED_PROFILE = "TRUSTED_PROFILE", "Profil zaufany"
+
+
+class LessonTeachingNoteVisibility(models.TextChoices):
+    STAFF_ONLY = "STAFF_ONLY", "Tylko kadra"
+    VISIBLE_TO_STUDENT = "VISIBLE_TO_STUDENT", "Widoczna dla kursanta"
+    MANAGER_ONLY = "MANAGER_ONLY", "Tylko kierownictwo"
+
+
+class LessonDocumentationAuditAction(models.TextChoices):
+    VIEWED = "VIEWED", "Wyświetlono dokumentację"
+    OFFICIAL_ENTRY_UPDATED = "OFFICIAL_ENTRY_UPDATED", "Zaktualizowano wpis oficjalny"
+    TEACHING_NOTE_UPDATED = "TEACHING_NOTE_UPDATED", "Zaktualizowano notatkę instruktorską"
+    AMENDMENT_REQUESTED = "AMENDMENT_REQUESTED", "Zgłoszono korektę wpisu"
+    AMENDMENT_APPROVED = "AMENDMENT_APPROVED", "Zatwierdzono korektę wpisu"
+    AMENDMENT_REJECTED = "AMENDMENT_REJECTED", "Odrzucono korektę wpisu"
+    OFFICIAL_ENTRY_EXPORTED = "OFFICIAL_ENTRY_EXPORTED", "Wyeksportowano wpis oficjalny"
+    INSTRUCTOR_SIGNED = "INSTRUCTOR_SIGNED", "Podpis instruktora"
+    STUDENT_SIGNATURE_CONFIRMED = (
+        "STUDENT_SIGNATURE_CONFIRMED",
+        "Potwierdzono podpis kursanta",
+    )
+    LOCKED = "LOCKED", "Zablokowano wpis oficjalny"
+
+
+class LessonEntryAmendmentStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje"
+    APPROVED = "APPROVED", "Zatwierdzona"
+    REJECTED = "REJECTED", "Odrzucona"
+
+
 class SchoolVehicleStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywny"
     SERVICE = "SERVICE", "Serwis"
@@ -208,3 +251,9 @@ class AvailabilityWeekday(models.IntegerChoices):
     FRIDAY = 4, "Piątek"
     SATURDAY = 5, "Sobota"
     SUNDAY = 6, "Niedziela"
+
+
+class LessonDocumentationReminderLevel(models.TextChoices):
+    INSTRUCTOR_NUDGE = "INSTRUCTOR_NUDGE", "Przypomnienie po lekcji"
+    INSTRUCTOR_OVERDUE = "INSTRUCTOR_OVERDUE", "Przypomnienie po terminie"
+    MANAGER_ESCALATION = "MANAGER_ESCALATION", "Eskalacja do kierownika"

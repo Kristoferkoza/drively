@@ -5,10 +5,18 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
+    LessonDocumentationAuditAction,
+    LessonDocumentationAuditLog,
+    LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
+    LessonOfficialEntryStatus,
+    LessonSignatureMethod,
+    LessonTeachingNoteVisibility,
     SchoolVehicle,
     SchoolVehicleStatus,
     VehicleTransmission,
 )
+from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 
 from .availability import get_demo_lesson_proposal_slot_date
 from .time_helpers import demo_datetime_at, demo_datetime_on_date
@@ -357,7 +365,7 @@ def create_demo_lessons(
 
     for item in demo_lessons:
         starts_at = item["starts_at"].replace(second=0, microsecond=0)
-        DrivingLesson.objects.update_or_create(
+        seeded_lesson, _created = DrivingLesson.objects.update_or_create(
             enrollment=item["enrollment"],
             starts_at=starts_at,
             defaults={
@@ -395,6 +403,266 @@ def create_demo_lessons(
                 else None,
             },
         )
+        if seeded_lesson.status == DrivingLessonStatus.COMPLETED:
+            official_entry, teaching_note = ensure_lesson_completion_documentation(
+                lesson=seeded_lesson,
+                created_by=seeded_lesson.completed_by,
+            )
+            LessonDocumentationAuditLog.objects.get_or_create(
+                school=seeded_lesson.school,
+                lesson=seeded_lesson,
+                official_entry=official_entry,
+                teaching_note=teaching_note,
+                actor=seeded_lesson.completed_by,
+                action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED,
+                defaults={
+                    "membership": seeded_lesson.instructor,
+                    "metadata": {
+                        "fields": ["officialTopic", "kilometers"],
+                        "source": "demo_seed",
+                    },
+                },
+            )
+            LessonDocumentationAuditLog.objects.get_or_create(
+                school=seeded_lesson.school,
+                lesson=seeded_lesson,
+                official_entry=official_entry,
+                teaching_note=teaching_note,
+                actor=seeded_lesson.completed_by,
+                action=LessonDocumentationAuditAction.TEACHING_NOTE_UPDATED,
+                defaults={
+                    "membership": seeded_lesson.instructor,
+                    "metadata": {
+                        "fields": ["tasksPerformed", "progressRating"],
+                        "source": "demo_seed",
+                    },
+                },
+            )
+            if item["topic"] == DrivingLessonTopic.MANEUVERS:
+                official_entry.kilometers = 8.5
+                official_entry.official_topic = "Plac manewrowy: ruszanie, łuk i parkowanie."
+                official_entry.updated_by = seeded_lesson.completed_by
+                official_entry.instructor_signed_at = seeded_lesson.ends_at + timedelta(minutes=5)
+                official_entry.instructor_signature_method = (
+                    LessonSignatureMethod.SESSION_CONFIRMATION
+                )
+                official_entry.save(
+                    update_fields=[
+                        "kilometers",
+                        "official_topic",
+                        "instructor_signed_at",
+                        "instructor_signature_method",
+                        "updated_by",
+                        "updated_at",
+                    ]
+                )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.INSTRUCTOR_SIGNED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "signatureMethod": LessonSignatureMethod.SESSION_CONFIRMATION,
+                            "source": "demo_seed",
+                        },
+                    },
+                )
+                teaching_note.tasks_performed = (
+                    "Ruszanie na wzniesieniu, jazda po łuku, parkowanie prostopadłe."
+                )
+                teaching_note.mistakes = "Zbyt późna obserwacja prawego lusterka przy cofaniu."
+                teaching_note.instructor_interventions = (
+                    "Instruktor raz skorygował tor jazdy przy wjeździe na łuk."
+                )
+                teaching_note.progress_rating = 3
+                teaching_note.next_lesson_plan = (
+                    "Powtórzyć ruszanie pod górkę i obserwację lusterek."
+                )
+                teaching_note.updated_by = seeded_lesson.completed_by
+                teaching_note.save(
+                    update_fields=[
+                        "tasks_performed",
+                        "mistakes",
+                        "instructor_interventions",
+                        "progress_rating",
+                        "next_lesson_plan",
+                        "updated_by",
+                        "updated_at",
+                    ]
+                )
+            elif item["topic"] == DrivingLessonTopic.EXAM_ROUTES:
+                official_entry.kilometers = 34.2
+                official_entry.official_topic = (
+                    "Trasy egzaminacyjne WORD: skrzyżowania i zmiana pasa."
+                )
+                official_entry.updated_by = seeded_lesson.completed_by
+                official_entry.instructor_signed_at = seeded_lesson.ends_at + timedelta(minutes=5)
+                official_entry.instructor_signature_method = (
+                    LessonSignatureMethod.SESSION_CONFIRMATION
+                )
+                official_entry.student_signed_at = seeded_lesson.ends_at + timedelta(minutes=7)
+                official_entry.student_signature_method = LessonSignatureMethod.PAPER
+                official_entry.status = LessonOfficialEntryStatus.SIGNED
+                official_entry.save(
+                    update_fields=[
+                        "kilometers",
+                        "official_topic",
+                        "instructor_signed_at",
+                        "instructor_signature_method",
+                        "student_signed_at",
+                        "student_signature_method",
+                        "status",
+                        "updated_by",
+                        "updated_at",
+                    ]
+                )
+                official_entry.lock(locked_by=seeded_lesson.completed_by)
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.INSTRUCTOR_SIGNED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "signatureMethod": LessonSignatureMethod.SESSION_CONFIRMATION,
+                            "source": "demo_seed",
+                        },
+                    },
+                )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.STUDENT_SIGNATURE_CONFIRMED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "signatureMethod": LessonSignatureMethod.PAPER,
+                            "source": "demo_seed",
+                        },
+                    },
+                )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.LOCKED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {"source": "demo_seed"},
+                    },
+                )
+                amendment, _created = LessonEntryAmendment.objects.get_or_create(
+                    official_entry=official_entry,
+                    field_name="officialTopic",
+                    status="PENDING",
+                    defaults={
+                        "school": seeded_lesson.school,
+                        "lesson": seeded_lesson,
+                        "membership": seeded_lesson.instructor,
+                        "requested_by": seeded_lesson.completed_by,
+                        "field_label": "Temat oficjalny",
+                        "old_value_hash": "d" * 64,
+                        "new_value": "Trasy egzaminacyjne WORD: doprecyzowanie zakresu.",
+                        "reason": "Demo: korekta po sprawdzeniu wpisu w karcie zajęć.",
+                    },
+                )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.AMENDMENT_REQUESTED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "amendmentUuid": str(amendment.uuid),
+                            "fieldName": "officialTopic",
+                            "source": "demo_seed",
+                        },
+                    },
+                )
+                approved_amendment, _created = LessonEntryAmendment.objects.get_or_create(
+                    official_entry=official_entry,
+                    field_name="kilometers",
+                    status=LessonEntryAmendmentStatus.APPROVED,
+                    defaults={
+                        "school": seeded_lesson.school,
+                        "lesson": seeded_lesson,
+                        "membership": seeded_lesson.instructor,
+                        "requested_by": seeded_lesson.completed_by,
+                        "resolved_by": seeded_lesson.completed_by,
+                        "field_label": "Kilometry",
+                        "old_value_hash": "e" * 64,
+                        "new_value": "34.2",
+                        "reason": "Demo: zatwierdzona korekta przebiegu po weryfikacji licznika.",
+                        "resolution_note": "Demo: korekta zatwierdzona przez kierownika OSK.",
+                        "resolved_at": seeded_lesson.completed_at,
+                    },
+                )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "amendmentUuid": str(approved_amendment.uuid),
+                            "fieldName": "kilometers",
+                            "source": "demo_seed",
+                        },
+                    },
+                )
+                LessonDocumentationAuditLog.objects.get_or_create(
+                    school=seeded_lesson.school,
+                    lesson=seeded_lesson,
+                    official_entry=official_entry,
+                    teaching_note=teaching_note,
+                    actor=seeded_lesson.completed_by,
+                    action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_EXPORTED,
+                    defaults={
+                        "membership": seeded_lesson.instructor,
+                        "metadata": {
+                            "format": "print_payload",
+                            "containsTeachingNotes": False,
+                            "containsPrivateNotes": False,
+                            "amendmentCount": 2,
+                            "source": "demo_seed",
+                        },
+                    },
+                )
+                teaching_note.visibility = LessonTeachingNoteVisibility.STAFF_ONLY
+                teaching_note.tasks_performed = (
+                    "Trasa egzaminacyjna, zawracanie, parkowanie równoległe, jazda w korku."
+                )
+                teaching_note.progress_rating = 5
+                teaching_note.next_lesson_plan = "Egzamin wewnętrzny i powtórka znaków poziomych."
+                teaching_note.updated_by = seeded_lesson.completed_by
+                teaching_note.save(
+                    update_fields=[
+                        "visibility",
+                        "tasks_performed",
+                        "progress_rating",
+                        "next_lesson_plan",
+                        "updated_by",
+                        "updated_at",
+                    ]
+                )
 
     for enrollment_key in LESSON_ENROLLMENT_KEYS:
         enrollment = enrollments[enrollment_key]

@@ -311,6 +311,7 @@ def create_demo_staff_memberships(
     office_permissions = {
         **EMPTY_WORK_PERMISSIONS,
         "canViewLessons": True,
+        "canViewLessonDocumentation": True,
         "canViewStudents": True,
         "canViewExams": True,
         "canViewDocuments": True,
@@ -327,6 +328,7 @@ def create_demo_staff_memberships(
         school=school,
         defaults={
             "position": "Manager szkoły",
+            "instructor_record_number": "EWI-DR-0001",
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
             "active_students_count": 37,
@@ -340,6 +342,7 @@ def create_demo_staff_memberships(
         school=school,
         defaults={
             "position": "Właścicielka szkoły",
+            "instructor_record_number": "EWI-DR-0002",
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
             "active_students_count": 54,
@@ -353,6 +356,7 @@ def create_demo_staff_memberships(
         school=school,
         defaults={
             "position": "Kierownik szkoły",
+            "instructor_record_number": "EWI-DR-0003",
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
             "active_students_count": 42,
@@ -366,6 +370,7 @@ def create_demo_staff_memberships(
         school=school,
         defaults={
             "position": "Instruktor",
+            "instructor_record_number": "EWI-DR-0101",
             "categories": ["B"],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "active_students_count": 18,
@@ -379,6 +384,7 @@ def create_demo_staff_memberships(
         school=school,
         defaults={
             "position": "Instruktor kat. B i jazdy doszkalające",
+            "instructor_record_number": "EWI-DR-0102",
             "categories": ["B"],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "active_students_count": 21,
@@ -393,6 +399,7 @@ def create_demo_staff_memberships(
             school=secondary_school,
             defaults={
                 "position": "Instruktor współpracujący",
+                "instructor_record_number": "EWI-PD-0201",
                 "categories": ["B"],
                 "permissions": INSTRUCTOR_WORK_PERMISSIONS,
                 "active_students_count": 7,
@@ -407,6 +414,7 @@ def create_demo_staff_memberships(
         school=school,
         defaults={
             "position": "Biuro obsługi kursanta",
+            "instructor_record_number": "",
             "categories": [],
             "permissions": office_permissions,
             "active_students_count": 0,

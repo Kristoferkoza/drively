@@ -151,39 +151,50 @@ def load_categories() -> dict[str, LicenseCategory]:
     return categories
 
 
+def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str, Any]:
+    defaults = {
+        "name": school_data["name"],
+        "slug": school_data["key"],
+        "description": school_data["description"],
+        "city": school_data["city"],
+        "street": school_data["street"],
+        "postal_code": school_data["postal_code"],
+        "latitude": school_data["latitude"],
+        "longitude": school_data["longitude"],
+        "phone": school_data["phone"],
+        "email": school_data["email"],
+        "website": school_data["website"],
+        "image_url": school_data["image_url"] or save_demo_school_cover(
+            school_key=school_data["key"],
+            school_name=school_data["name"],
+        ),
+        "logo_url": school_data.get("logo_url") or save_demo_school_logo(
+            school_key=school_data["key"],
+            school_name=school_data["name"],
+        ),
+        "opening_hours": school_data["opening_hours"],
+        "rating": school_data["rating"],
+        "review_count": school_data["review_count"],
+        "pass_rate": school_data["pass_rate"],
+        "registry_authority": school_data["registry_authority"],
+        "registry_verified_at": now if school_data["is_registry_verified"] else None,
+        "is_registry_verified": school_data["is_registry_verified"],
+        "is_active": school_data["is_active"],
+    }
+    model_field_names = {field.name for field in DrivingSchool._meta.get_fields()}
+    if "cancellation_policy_hours" in model_field_names:
+        cancellation_policy_hours = school_data.get("cancellation_policy_hours")
+        defaults["cancellation_policy_hours"] = (
+            24 if cancellation_policy_hours is None else cancellation_policy_hours
+        )
+    return defaults
+
+
 def upsert_school(school_data: dict[str, Any], *, now):
     registry_number = get_seed_registry_number(school_data["key"])
     school, _ = DrivingSchool.objects.update_or_create(
         registry_number=registry_number,
-        defaults={
-            "name": school_data["name"],
-            "slug": school_data["key"],
-            "description": school_data["description"],
-            "city": school_data["city"],
-            "street": school_data["street"],
-            "postal_code": school_data["postal_code"],
-            "latitude": school_data["latitude"],
-            "longitude": school_data["longitude"],
-            "phone": school_data["phone"],
-            "email": school_data["email"],
-            "website": school_data["website"],
-            "image_url": school_data["image_url"] or save_demo_school_cover(
-                school_key=school_data["key"],
-                school_name=school_data["name"],
-            ),
-            "logo_url": school_data.get("logo_url") or save_demo_school_logo(
-                school_key=school_data["key"],
-                school_name=school_data["name"],
-            ),
-            "opening_hours": school_data["opening_hours"],
-            "rating": school_data["rating"],
-            "review_count": school_data["review_count"],
-            "pass_rate": school_data["pass_rate"],
-            "registry_authority": school_data["registry_authority"],
-            "registry_verified_at": now if school_data["is_registry_verified"] else None,
-            "is_registry_verified": school_data["is_registry_verified"],
-            "is_active": school_data["is_active"],
-        },
+        defaults=get_school_upsert_defaults(school_data, now=now),
     )
     return school
 

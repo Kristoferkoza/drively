@@ -10,6 +10,10 @@ from apps.schools.permissions import (
 INSTRUCTOR_ENABLED_PERMISSIONS = {
     "canTeachLessons",
     "canViewLessons",
+    "canViewLessonDocumentation",
+    "canSignLessonDocumentation",
+    "canViewTeachingNotes",
+    "canEditTeachingNotes",
     "canViewStudents",
     "canViewExams",
     "canViewDocuments",

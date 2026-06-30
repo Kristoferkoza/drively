@@ -4,6 +4,10 @@ from ..models import (
     DrivingLesson,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
+    LessonDocumentationAuditLog,
+    LessonEntryAmendment,
+    LessonOfficialEntry,
+    LessonTeachingNote,
 )
 
 
@@ -56,6 +60,146 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "cancelled_by",
         "no_show_marked_by",
     )
+
+
+@admin.register(LessonOfficialEntry)
+class LessonOfficialEntryAdmin(admin.ModelAdmin):
+    list_display = (
+        "lesson",
+        "school",
+        "student_name_snapshot",
+        "instructor_name_snapshot",
+        "category_snapshot",
+        "lesson_date",
+        "status",
+        "locked_at",
+    )
+    search_fields = (
+        "lesson__uuid",
+        "school__name",
+        "student_name_snapshot",
+        "instructor_name_snapshot",
+        "instructor_record_number_snapshot",
+        "vehicle_registration_snapshot",
+    )
+    list_filter = ("status", "category_snapshot", "lesson_date", "school__city")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    autocomplete_fields = (
+        "lesson",
+        "school",
+        "enrollment",
+        "created_by",
+        "updated_by",
+        "locked_by",
+    )
+
+
+@admin.register(LessonTeachingNote)
+class LessonTeachingNoteAdmin(admin.ModelAdmin):
+    list_display = (
+        "lesson",
+        "school",
+        "program_topic",
+        "visibility",
+        "progress_rating",
+        "created_by",
+    )
+    search_fields = (
+        "lesson__uuid",
+        "school__name",
+        "program_topic",
+        "route_summary",
+        "tasks_performed",
+        "mistakes",
+        "instructor_interventions",
+        "next_lesson_plan",
+        "legacy_completion_note",
+    )
+    list_filter = ("visibility", "progress_rating", "school__city")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    autocomplete_fields = ("lesson", "school", "enrollment", "created_by", "updated_by")
+
+
+@admin.register(LessonEntryAmendment)
+class LessonEntryAmendmentAdmin(admin.ModelAdmin):
+    list_display = (
+        "created_at",
+        "school",
+        "lesson",
+        "field_name",
+        "status",
+        "requested_by",
+    )
+    search_fields = (
+        "lesson__uuid",
+        "school__name",
+        "field_name",
+        "field_label",
+        "reason",
+        "resolution_note",
+        "requested_by__email",
+    )
+    list_filter = ("status", "field_name", "school__city", "created_at")
+    readonly_fields = ("uuid", "old_value_hash", "created_at", "updated_at")
+    autocomplete_fields = (
+        "official_entry",
+        "school",
+        "lesson",
+        "membership",
+        "requested_by",
+        "resolved_by",
+    )
+
+
+@admin.register(LessonDocumentationAuditLog)
+class LessonDocumentationAuditLogAdmin(admin.ModelAdmin):
+    list_display = (
+        "created_at",
+        "school",
+        "lesson",
+        "action",
+        "actor",
+        "membership",
+    )
+    search_fields = (
+        "lesson__uuid",
+        "school__name",
+        "actor__email",
+        "actor__first_name",
+        "actor__last_name",
+    )
+    list_filter = ("action", "school__city", "created_at")
+    readonly_fields = (
+        "uuid",
+        "school",
+        "lesson",
+        "official_entry",
+        "teaching_note",
+        "membership",
+        "actor",
+        "action",
+        "metadata",
+        "ip_address",
+        "user_agent",
+        "created_at",
+    )
+    autocomplete_fields = (
+        "school",
+        "lesson",
+        "official_entry",
+        "teaching_note",
+        "membership",
+        "actor",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(InstructorAvailabilitySlot)

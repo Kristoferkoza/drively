@@ -13,6 +13,14 @@ WORK_PERMISSION_LABELS = {
     "canTeachLessons": "Prowadzenie zajęć",
     "canViewLessons": "Podgląd zajęć",
     "canManageLessons": "Zarządzanie zajęciami",
+    "canViewLessonDocumentation": "Podgląd dokumentacji lekcji",
+    "canEditLessonDocumentation": "Edycja dokumentacji lekcji",
+    "canSignLessonDocumentation": "Podpisywanie dokumentacji lekcji",
+    "canViewTeachingNotes": "Podgląd notatek instruktorskich",
+    "canEditTeachingNotes": "Edycja notatek instruktorskich",
+    "canExportLessonDocumentation": "Eksport dokumentacji lekcji",
+    "canViewLessonDocumentationAuditLog": "Audyt dokumentacji lekcji",
+    "canCorrectLessonDocumentation": "Korekty dokumentacji lekcji",
     "canManageAvailability": "Dostępność kadry",
     "canViewStudents": "Kursanci",
     "canManageStudents": "Edycja kursantów",
@@ -47,6 +55,10 @@ INSTRUCTOR_WORK_PERMISSIONS = {
     **EMPTY_WORK_PERMISSIONS,
     "canTeachLessons": True,
     "canViewLessons": True,
+    "canViewLessonDocumentation": True,
+    "canSignLessonDocumentation": True,
+    "canViewTeachingNotes": True,
+    "canEditTeachingNotes": True,
     "canViewStudents": True,
     "canViewExams": True,
     "canViewDocuments": True,
@@ -67,6 +79,42 @@ LESSON_VIEW_PERMISSION_KEYS = (
     "canManageLessons",
 )
 LESSON_MANAGE_PERMISSION_KEYS = ("canManageLessons",)
+LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS = (
+    "canViewLessonDocumentation",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS = (
+    "canEditLessonDocumentation",
+    "canManageLessons",
+)
+LESSON_DOCUMENTATION_SIGN_PERMISSION_KEYS = (
+    "canSignLessonDocumentation",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS = (
+    "canViewTeachingNotes",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS = (
+    "canEditTeachingNotes",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_DOCUMENTATION_EXPORT_PERMISSION_KEYS = (
+    "canExportLessonDocumentation",
+    "canManageLessons",
+)
+LESSON_DOCUMENTATION_AUDIT_PERMISSION_KEYS = (
+    "canViewLessonDocumentationAuditLog",
+    "canManageLessons",
+)
+LESSON_DOCUMENTATION_CORRECTION_PERMISSION_KEYS = (
+    "canCorrectLessonDocumentation",
+    "canManageLessons",
+)
 STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
 STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
 DOCUMENT_VIEW_PERMISSION_KEYS = (

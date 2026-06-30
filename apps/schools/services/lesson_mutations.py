@@ -1,3 +1,5 @@
+import logging
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -7,7 +9,10 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.users.models import UserNotificationType
 
 from ..models import DrivingLesson, DrivingLessonStatus
+from ..models.choices import LessonDocumentationReminderLevel
 from .availability import create_availability_date_exception, is_lesson_within_availability
+from .lesson_documentation import ensure_lesson_completion_documentation
+from .lesson_documentation_reminders import send_documentation_reminder
 from .lessons import (
     build_lesson_time_label,
     can_complete_driving_lesson,
@@ -19,6 +24,8 @@ from .lessons import (
     update_enrollment_next_lesson,
     validate_lesson_proposal_start,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _get_school_lesson_for_update(membership, lesson_uuid):
@@ -69,10 +76,7 @@ def create_school_driving_lesson(*, membership, data):
             lesson,
             UserNotificationType.LESSON_PROPOSED,
             "Wysłano propozycję jazdy",
-            (
-                "Wysłano kursantowi propozycję jazdy na "
-                f"{build_lesson_time_label(lesson)}."
-            ),
+            ("Wysłano kursantowi propozycję jazdy na " f"{build_lesson_time_label(lesson)}."),
         )
     return lesson
 
@@ -81,9 +85,7 @@ def create_school_driving_lesson(*, membership, data):
 def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled_by):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     if lesson.status not in get_student_response_lesson_statuses():
-        raise ValidationError(
-            "Można przełożyć tylko zaplanowaną lekcję albo aktywną propozycję."
-        )
+        raise ValidationError("Można przełożyć tylko zaplanowaną lekcję albo aktywną propozycję.")
 
     extend_availability = data.get("extendAvailability", False)
     new_starts_at = data.get("startsAt")
@@ -103,8 +105,12 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
                 "note": "Dostępność dodana przy przeniesieniu jazdy.",
             },
         )
-    elif new_starts_at and new_ends_at and not is_lesson_within_availability(
-        membership.school, lesson.instructor, new_starts_at, new_ends_at
+    elif (
+        new_starts_at
+        and new_ends_at
+        and not is_lesson_within_availability(
+            membership.school, lesson.instructor, new_starts_at, new_ends_at
+        )
     ):
         raise ValidationError({"availability": ["outside_instructor_availability"]})
 
@@ -161,10 +167,7 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
             new_lesson,
             UserNotificationType.LESSON_PROPOSED,
             "Wysłano propozycję jazdy",
-            (
-                "Wysłano kursantowi propozycję jazdy na "
-                f"{build_lesson_time_label(new_lesson)}."
-            ),
+            ("Wysłano kursantowi propozycję jazdy na " f"{build_lesson_time_label(new_lesson)}."),
         )
     else:
         create_lesson_notification(
@@ -183,9 +186,7 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
 def cancel_school_driving_lesson(*, membership, lesson_uuid, reason, cancelled_by):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     if lesson.status not in get_student_response_lesson_statuses():
-        raise ValidationError(
-            "Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję."
-        )
+        raise ValidationError("Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję.")
 
     lesson.status = DrivingLessonStatus.CANCELLED
     lesson.cancellation_reason = reason
@@ -224,9 +225,7 @@ def complete_school_driving_lesson(
 ):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     if not can_complete_driving_lesson(membership, lesson):
-        raise PermissionDenied(
-            "Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej."
-        )
+        raise PermissionDenied("Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej.")
 
     if lesson.status == DrivingLessonStatus.NO_SHOW:
         raise ValidationError("Nieobecności nie można oznaczyć jako zakończonej.")
@@ -239,8 +238,20 @@ def complete_school_driving_lesson(
             completed_by=completed_by,
             completion_note=completion_note,
         )
+        official_entry, _teaching_note = ensure_lesson_completion_documentation(
+            lesson=lesson, created_by=completed_by
+        )
     except DjangoValidationError as exc:
         raise ValidationError(exc.messages) from exc
+
+    # Nudge is best-effort: a notification failure must never roll back the completed lesson.
+    try:
+        send_documentation_reminder(
+            entry=official_entry,
+            level=LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE,
+        )
+    except Exception:
+        logger.exception("Failed to send lesson documentation completion nudge")
     create_lesson_notification(
         lesson,
         UserNotificationType.SYSTEM,
@@ -260,9 +271,7 @@ def mark_school_driving_lesson_no_show(*, membership, lesson_uuid, marked_by, no
         raise PermissionDenied("Nie masz uprawnień do oznaczenia nieobecności.")
 
     if lesson.status != DrivingLessonStatus.SCHEDULED:
-        raise ValidationError(
-            "Nieobecność można oznaczyć tylko dla zaplanowanej lekcji."
-        )
+        raise ValidationError("Nieobecność można oznaczyć tylko dla zaplanowanej lekcji.")
 
     lesson.mark_no_show(
         marked_by=marked_by,

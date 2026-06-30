@@ -10,6 +10,7 @@ from ..permissions import (
     EXAM_VIEW_PERMISSION_KEYS,
     FINANCE_VIEW_PERMISSION_KEYS,
     INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
     LESSON_MANAGE_PERMISSION_KEYS,
     LESSON_VIEW_PERMISSION_KEYS,
     PRICING_MANAGE_PERMISSION_KEYS,
@@ -201,6 +202,15 @@ def get_school_lesson_management_membership(user, school_uuid):
         school_uuid,
         LESSON_MANAGE_PERMISSION_KEYS,
         "Nie masz uprawnień do zarządzania lekcjami tej szkoły.",
+    )
+
+
+def get_school_lesson_documentation_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania dokumentacji lekcji tej szkoły.",
     )
 
 
