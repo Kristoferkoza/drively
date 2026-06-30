@@ -43,8 +43,17 @@ const ActionConfirmButton = ({
 }) => (
     <AlertDialog>
         <AlertDialogTrigger asChild>
-            <Button type="button" variant="outline" size="sm" disabled={disabled}>
-                {pending ? <Spinner /> : <Icon className="size-4" aria-hidden="true" />}
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={disabled}
+            >
+                {pending ? (
+                    <Spinner />
+                ) : (
+                    <Icon className="size-4" aria-hidden="true" />
+                )}
                 {confirmLabel}
             </Button>
         </AlertDialogTrigger>
@@ -106,16 +115,23 @@ export const OfficialEntryActions = ({
                 'Po blokadzie zwykła edycja wpisu nie będzie możliwa.',
             ].join(' ')}
         >
-            <div className="rounded-md border bg-card p-3">
+            <div className="bg-card rounded-md border p-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-2 text-sm">
                         <div className="flex flex-wrap gap-2">
-                            <Badge variant={instructorSigned ? 'success' : 'pending'}>
+                            <Badge
+                                variant={
+                                    instructorSigned ? 'success' : 'pending'
+                                }
+                            >
                                 Instruktor:{' '}
                                 {instructorSigned ? 'podpisano' : 'oczekuje'}
                             </Badge>
-                            <Badge variant={studentSigned ? 'success' : 'pending'}>
-                                Kursant: {studentSigned ? 'podpisano' : 'oczekuje'}
+                            <Badge
+                                variant={studentSigned ? 'success' : 'pending'}
+                            >
+                                Kursant:{' '}
+                                {studentSigned ? 'podpisano' : 'oczekuje'}
                             </Badge>
                             {isLocked ? (
                                 <Badge variant="success" icon={LockKeyhole}>
@@ -124,8 +140,8 @@ export const OfficialEntryActions = ({
                             ) : null}
                         </div>
                         <p className="text-muted-foreground text-xs">
-                            Najpierw podpisz wpis jako instruktor, następnie potwierdź podpis
-                            kursanta i zablokuj dokumentację.
+                            Najpierw podpisz wpis jako instruktor, następnie
+                            potwierdź podpis kursanta i zablokuj dokumentację.
                         </p>
                     </div>
 

@@ -16,12 +16,12 @@ export const LessonDocumentationPrintPageActions = ({
     };
 
     return (
-        <div className="lesson-documentation-print-actions flex flex-col gap-3 rounded-md border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="lesson-documentation-print-actions bg-card flex flex-col gap-3 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
                 <h1 className="text-xl font-bold">
                     Widok wydruku dokumentacji lekcji
                 </h1>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                     Ten ekran pokazuje wyłącznie oficjalny payload dokumentacji,
                     bez notatek instruktorskich i prywatnych treści.
                 </p>

@@ -139,9 +139,9 @@ export const canRequestAmendmentForEntry = (
     if (!entry) return false;
     return Boolean(
         entry.lockedAt ||
-            entry.status === 'locked' ||
-            entry.status === 'signed' ||
-            entry.instructorSignedAt ||
-            entry.studentSignedAt,
+        entry.status === 'locked' ||
+        entry.status === 'signed' ||
+        entry.instructorSignedAt ||
+        entry.studentSignedAt,
     );
 };

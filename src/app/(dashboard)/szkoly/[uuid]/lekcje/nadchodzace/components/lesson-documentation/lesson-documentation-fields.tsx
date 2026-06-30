@@ -30,7 +30,7 @@ export const DataField = ({
     label: string;
     children: ReactNode;
 }) => (
-    <div className="rounded-md border bg-card px-3 py-2">
+    <div className="bg-card rounded-md border px-3 py-2">
         <dt className="text-muted-foreground text-xs font-normal">{label}</dt>
         <dd className="mt-1 text-sm font-bold wrap-break-word">{children}</dd>
     </div>
@@ -272,9 +272,9 @@ export const NoteBlock = ({
     if (!content) return null;
 
     return (
-        <div className="rounded-md border bg-card p-3">
+        <div className="bg-card rounded-md border p-3">
             <p className="text-muted-foreground text-xs font-normal">{label}</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">
+            <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap">
                 {content}
             </p>
         </div>

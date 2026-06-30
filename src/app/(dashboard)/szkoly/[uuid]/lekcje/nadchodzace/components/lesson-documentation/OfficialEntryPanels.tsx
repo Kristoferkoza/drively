@@ -11,17 +11,21 @@ import {
 } from '@/lib/lesson/documentation-schemas';
 
 import {
-    type FieldErrors,
     getFieldError,
+    type FieldErrors,
     type LessonOfficialEntryDraft,
 } from './lesson-documentation-draft';
+import {
+    DataField,
+    EditTextField,
+    Section,
+} from './lesson-documentation-fields';
 import {
     formatOptionalNumber,
     formatOptionalText,
     formatPracticeUnits,
     formatSignatureMethod,
 } from './lesson-documentation-formatters';
-import { DataField, EditTextField, Section } from './lesson-documentation-fields';
 
 const statusVariantMap: Record<LessonOfficialEntryStatus, BadgeVariant> = {
     draft: 'pending',
@@ -33,10 +37,12 @@ const statusVariantMap: Record<LessonOfficialEntryStatus, BadgeVariant> = {
     legacy_unverified: 'warning',
 };
 
-const OfficialEntryStatusBadge = ({ entry }: { entry: LessonOfficialEntry }) => (
-    <Badge variant={statusVariantMap[entry.status]}>
-        {entry.statusLabel}
-    </Badge>
+const OfficialEntryStatusBadge = ({
+    entry,
+}: {
+    entry: LessonOfficialEntry;
+}) => (
+    <Badge variant={statusVariantMap[entry.status]}>{entry.statusLabel}</Badge>
 );
 
 export const OfficialEntryPanel = ({
@@ -46,7 +52,7 @@ export const OfficialEntryPanel = ({
 }) => {
     if (!entry) {
         return (
-            <div className="rounded-md border border-dashed bg-muted/40 p-4 text-sm">
+            <div className="bg-muted/40 rounded-md border border-dashed p-4 text-sm">
                 Brak oficjalnego wpisu dokumentacji dla tej lekcji.
             </div>
         );
@@ -134,7 +140,9 @@ export const OfficialEntryPanel = ({
                 <DataField label="Blokada wpisu">
                     {entry.lockedAt
                         ? `${formatDateTime(entry.lockedAt)}${
-                              entry.lockedByName ? ` · ${entry.lockedByName}` : ''
+                              entry.lockedByName
+                                  ? ` · ${entry.lockedByName}`
+                                  : ''
                           }`
                         : 'Nie zablokowano'}
                 </DataField>
@@ -200,7 +208,10 @@ export const OfficialEntryEditPanel = ({
                 step={0.25}
                 value={draft.practiceUnits}
                 onChange={(value) => onChange('practiceUnits', value)}
-                error={getFieldError(fieldErrors, 'officialEntry.practiceUnits')}
+                error={getFieldError(
+                    fieldErrors,
+                    'officialEntry.practiceUnits',
+                )}
                 description="Np. 2 dla 90 minut przy jednostce 45-minutowej."
             />
             <EditTextField
@@ -239,7 +250,10 @@ export const OfficialEntryEditPanel = ({
                 label="Temat oficjalny"
                 value={draft.officialTopic}
                 onChange={(value) => onChange('officialTopic', value)}
-                error={getFieldError(fieldErrors, 'officialEntry.officialTopic')}
+                error={getFieldError(
+                    fieldErrors,
+                    'officialEntry.officialTopic',
+                )}
             />
         </div>
     </Section>

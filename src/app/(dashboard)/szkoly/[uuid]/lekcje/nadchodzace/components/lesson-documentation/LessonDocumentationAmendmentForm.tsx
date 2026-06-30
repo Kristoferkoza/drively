@@ -70,7 +70,7 @@ export const LessonDocumentationAmendmentForm = ({
     };
 
     return (
-        <div className="space-y-3 rounded-md border bg-muted/20 p-3">
+        <div className="bg-muted/20 space-y-3 rounded-md border p-3">
             <div className="space-y-2">
                 <Label id={fieldLabelId} className="text-sm">
                     Pole do korekty
@@ -129,7 +129,8 @@ export const LessonDocumentationAmendmentForm = ({
                         aria-invalid={Boolean(formError)}
                     />
                     <p className="text-muted-foreground text-xs">
-                        Powód jest częścią historii korekty i powinien być konkretny.
+                        Powód jest częścią historii korekty i powinien być
+                        konkretny.
                     </p>
                 </div>
             </div>

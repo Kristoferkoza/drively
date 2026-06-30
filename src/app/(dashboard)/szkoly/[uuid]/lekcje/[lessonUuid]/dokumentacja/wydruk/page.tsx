@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 
 import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api';
 import { LessonDocumentationPrintDocument } from '../../../nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument';
-import { LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES } from './lesson-documentation-print-route-styles';
 import { LessonDocumentationPrintPageActions } from './LessonDocumentationPrintPageActions';
+import { LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES } from './lesson-documentation-print-route-styles';
 
 interface LessonDocumentationPrintPageProps {
     params: Promise<{ uuid: string; lessonUuid: string }>;
@@ -28,7 +28,7 @@ export default async function LessonDocumentationPrintPage({
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
                 <div
                     role="alert"
-                    className="rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm text-danger-text"
+                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
                 >
                     <div className="flex items-start gap-2">
                         <AlertCircle

@@ -8,18 +8,16 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import type {
-    LessonDocumentationExportPayload,
-} from '@/lib/lesson/documentation-schemas';
+import type { LessonDocumentationExportPayload } from '@/lib/lesson/documentation-schemas';
 
+import { LessonDocumentationPrintView } from './LessonDocumentationPrintView';
+import { DataField, Section } from './lesson-documentation-fields';
 import {
     formatOptionalNumber,
     formatOptionalText,
     formatPracticeUnits,
     formatSignatureMethod,
 } from './lesson-documentation-formatters';
-import { DataField, Section } from './lesson-documentation-fields';
-import { LessonDocumentationPrintView } from './LessonDocumentationPrintView';
 
 const EMPTY_VALUE = '—';
 const EXPORT_PANEL_DESCRIPTION =
@@ -71,7 +69,7 @@ const ExportPayloadPreview = ({
             </DataField>
         </dl>
 
-        <div className="space-y-3 rounded-md border bg-muted/20 p-3">
+        <div className="bg-muted/20 space-y-3 rounded-md border p-3">
             <h4 className="text-sm font-bold">Dane oficjalne</h4>
             <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 <DataField label="Szkoła">
@@ -119,7 +117,7 @@ const ExportPayloadPreview = ({
             </dl>
         </div>
 
-        <div className="space-y-3 rounded-md border bg-muted/20 p-3">
+        <div className="bg-muted/20 space-y-3 rounded-md border p-3">
             <h4 className="text-sm font-bold">Podpisy, kurs i korekty</h4>
             <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 <DataField label="Podpis instruktora">
@@ -147,7 +145,9 @@ const ExportPayloadPreview = ({
                     {formatNullablePracticeUnits(payload.course.practiceDone)}
                 </DataField>
                 <DataField label="Praktyka wymagana">
-                    {formatNullablePracticeUnits(payload.course.practiceRequired)}
+                    {formatNullablePracticeUnits(
+                        payload.course.practiceRequired,
+                    )}
                 </DataField>
             </dl>
         </div>
@@ -177,22 +177,21 @@ export const LessonDocumentationExportPanel = ({
         window.print();
     };
 
-    const printHref =
-        `/szkoly/${schoolUuid}/lekcje/${lessonUuid}/dokumentacja/wydruk`;
+    const printHref = `/szkoly/${schoolUuid}/lekcje/${lessonUuid}/dokumentacja/wydruk`;
 
     return (
         <Section
             title="Eksport / wydruk"
             description={EXPORT_PANEL_DESCRIPTION}
         >
-            <div className="space-y-4 rounded-md border bg-card p-3">
+            <div className="bg-card space-y-4 rounded-md border p-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1">
                         <div className="flex items-center gap-2 text-sm font-bold">
                             <FileText className="size-4" aria-hidden="true" />
                             Oficjalny payload do wydruku
                         </div>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-muted-foreground text-xs">
                             Eksport nie zawiera notatek instruktorskich ani
                             prywatnych treści.
                         </p>
@@ -252,14 +251,14 @@ export const LessonDocumentationExportPanel = ({
                 </div>
 
                 {!canExport ? (
-                    <p className="text-sm text-muted-foreground" role="status">
+                    <p className="text-muted-foreground text-sm" role="status">
                         Nie masz uprawnień do przygotowania wydruku tej
                         dokumentacji.
                     </p>
                 ) : null}
 
                 {errorMessage ? (
-                    <p className="text-sm text-destructive" role="alert">
+                    <p className="text-destructive text-sm" role="alert">
                         {errorMessage}
                     </p>
                 ) : null}
@@ -270,7 +269,7 @@ export const LessonDocumentationExportPanel = ({
                         <LessonDocumentationPrintView payload={exportPayload} />
                     </>
                 ) : (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                         Kliknij „Przygotuj wydruk”, aby pobrać aktualny
                         oficjalny payload dokumentacji.
                     </p>

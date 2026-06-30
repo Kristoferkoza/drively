@@ -109,7 +109,9 @@ export const LessonDocumentationPrintDocument = ({
                     },
                     {
                         label: 'Numer rejestru',
-                        value: formatOptionalText(payload.school.registryNumber),
+                        value: formatOptionalText(
+                            payload.school.registryNumber,
+                        ),
                     },
                     {
                         label: 'Organ rejestrowy',

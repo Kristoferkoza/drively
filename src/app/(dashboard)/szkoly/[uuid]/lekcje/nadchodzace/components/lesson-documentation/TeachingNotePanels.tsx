@@ -6,11 +6,10 @@ import { formatDateTime } from '@/lib/formatters/date';
 import { type LessonTeachingNote } from '@/lib/lesson/documentation-schemas';
 
 import {
-    type FieldErrors,
     getFieldError,
+    type FieldErrors,
     type LessonTeachingNoteDraft,
 } from './lesson-documentation-draft';
-import { formatOptionalText } from './lesson-documentation-formatters';
 import {
     DataField,
     EditTextField,
@@ -20,6 +19,7 @@ import {
     Section,
     VisibilitySelectField,
 } from './lesson-documentation-fields';
+import { formatOptionalText } from './lesson-documentation-formatters';
 
 export const TeachingNotePanel = ({
     note,
@@ -32,8 +32,9 @@ export const TeachingNotePanel = ({
                 title="Notatka instruktorska"
                 description="Brak dostępu do notatki albo notatka nie została jeszcze utworzona."
             >
-                <div className="rounded-md border border-dashed bg-muted/40 p-4 text-sm">
-                    W tym widoku pokazujemy tylko dane, do których masz uprawnienia.
+                <div className="bg-muted/40 rounded-md border border-dashed p-4 text-sm">
+                    W tym widoku pokazujemy tylko dane, do których masz
+                    uprawnienia.
                 </div>
             </Section>
         );
@@ -58,14 +59,23 @@ export const TeachingNotePanel = ({
 
             <div className="grid gap-2 md:grid-cols-2">
                 <NoteBlock label="Temat programu" value={note.programTopic} />
-                <NoteBlock label="Trasa / obszar jazdy" value={note.routeSummary} />
-                <NoteBlock label="Wykonane zadania" value={note.tasksPerformed} />
+                <NoteBlock
+                    label="Trasa / obszar jazdy"
+                    value={note.routeSummary}
+                />
+                <NoteBlock
+                    label="Wykonane zadania"
+                    value={note.tasksPerformed}
+                />
                 <NoteBlock label="Błędy do poprawy" value={note.mistakes} />
                 <NoteBlock
                     label="Interwencje instruktora"
                     value={note.instructorInterventions}
                 />
-                <NoteBlock label="Plan kolejnej lekcji" value={note.nextLessonPlan} />
+                <NoteBlock
+                    label="Plan kolejnej lekcji"
+                    value={note.nextLessonPlan}
+                />
                 <NoteBlock label="Notatka prywatna" value={note.privateNote} />
                 <NoteBlock
                     label="Notatka historyczna"
@@ -110,7 +120,10 @@ export const TeachingNoteEditPanel = ({
             <ProgressRatingSelectField
                 value={draft.progressRating}
                 onChange={(value) => onChange('progressRating', value)}
-                error={getFieldError(fieldErrors, 'teachingNote.progressRating')}
+                error={getFieldError(
+                    fieldErrors,
+                    'teachingNote.progressRating',
+                )}
             />
             <EditTextField
                 label="Temat programu"
@@ -128,7 +141,10 @@ export const TeachingNoteEditPanel = ({
                 label="Wykonane zadania"
                 value={draft.tasksPerformed}
                 onChange={(value) => onChange('tasksPerformed', value)}
-                error={getFieldError(fieldErrors, 'teachingNote.tasksPerformed')}
+                error={getFieldError(
+                    fieldErrors,
+                    'teachingNote.tasksPerformed',
+                )}
             />
             <EditTextareaField
                 label="Błędy do poprawy"
@@ -149,14 +165,20 @@ export const TeachingNoteEditPanel = ({
                 label="Plan kolejnej lekcji"
                 value={draft.nextLessonPlan}
                 onChange={(value) => onChange('nextLessonPlan', value)}
-                error={getFieldError(fieldErrors, 'teachingNote.nextLessonPlan')}
+                error={getFieldError(
+                    fieldErrors,
+                    'teachingNote.nextLessonPlan',
+                )}
             />
             <div className="md:col-span-2">
                 <EditTextareaField
                     label="Notatka prywatna"
                     value={draft.privateNote}
                     onChange={(value) => onChange('privateNote', value)}
-                    error={getFieldError(fieldErrors, 'teachingNote.privateNote')}
+                    error={getFieldError(
+                        fieldErrors,
+                        'teachingNote.privateNote',
+                    )}
                     description={[
                         'Widoczność tej sekcji jest ograniczona uprawnieniami.',
                         'Nie wpisuj danych, które nie są potrzebne do prowadzenia szkolenia.',

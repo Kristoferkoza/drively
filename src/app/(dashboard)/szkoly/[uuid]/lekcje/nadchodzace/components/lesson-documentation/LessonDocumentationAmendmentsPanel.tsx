@@ -47,7 +47,8 @@ export const LessonDocumentationAmendmentsPanel = ({
     ) => void;
 }) => {
     const items = amendments?.items ?? [];
-    const formEnabled = canRequest && canRequestAmendmentForEntry(officialEntry);
+    const formEnabled =
+        canRequest && canRequestAmendmentForEntry(officialEntry);
 
     return (
         <Section
@@ -57,7 +58,7 @@ export const LessonDocumentationAmendmentsPanel = ({
                 'Nie nadpisują cicho danych oficjalnych.',
             ].join(' ')}
         >
-            <div className="space-y-4 rounded-md border bg-card p-3">
+            <div className="bg-card space-y-4 rounded-md border p-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-2 text-sm font-bold">
                         <FilePenLine className="size-4" aria-hidden="true" />
@@ -95,9 +96,9 @@ export const LessonDocumentationAmendmentsPanel = ({
                         onSubmit={onSubmit}
                     />
                 ) : (
-                    <p className="text-muted-foreground rounded-md border bg-muted/20 p-3 text-sm">
-                        Korektę można zgłosić dopiero dla podpisanego albo zablokowanego wpisu
-                        i tylko z odpowiednim uprawnieniem.
+                    <p className="text-muted-foreground bg-muted/20 rounded-md border p-3 text-sm">
+                        Korektę można zgłosić dopiero dla podpisanego albo
+                        zablokowanego wpisu i tylko z odpowiednim uprawnieniem.
                     </p>
                 )}
 

@@ -36,7 +36,8 @@ const getResolutionCopy = (kind: ResolutionKind) => {
                 'Operacja zostanie zapisana w historii zmian dokumentacji.',
             ].join(' '),
             noteLabel: 'Notatka rozstrzygnięcia',
-            notePlaceholder: 'Np. zatwierdzono po weryfikacji dokumentów pojazdu.',
+            notePlaceholder:
+                'Np. zatwierdzono po weryfikacji dokumentów pojazdu.',
             submitLabel: 'Zatwierdź korektę',
         };
     }
@@ -102,7 +103,9 @@ const ResolutionDialog = ({
         });
 
         if (!parsed.success) {
-            setErrorMessage('Notatka rozstrzygnięcia może mieć maksymalnie 2000 znaków.');
+            setErrorMessage(
+                'Notatka rozstrzygnięcia może mieć maksymalnie 2000 znaków.',
+            );
             return;
         }
 
@@ -141,13 +144,15 @@ const ResolutionDialog = ({
                         value={resolutionNote}
                         rows={4}
                         placeholder={copy.notePlaceholder}
-                        onChange={(event) => setResolutionNote(event.target.value)}
+                        onChange={(event) =>
+                            setResolutionNote(event.target.value)
+                        }
                         aria-describedby={errorMessage ? errorId : undefined}
                         aria-invalid={Boolean(errorMessage)}
                     />
                     <p className="text-muted-foreground text-xs">
-                        Opcjonalna notatka jest widoczna przy korekcie i nie powinna zawierać
-                        zbędnych danych wrażliwych.
+                        Opcjonalna notatka jest widoczna przy korekcie i nie
+                        powinna zawierać zbędnych danych wrażliwych.
                     </p>
                     {errorMessage ? (
                         <p
@@ -160,7 +165,9 @@ const ResolutionDialog = ({
                     ) : null}
                 </div>
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={pending}>Anuluj</AlertDialogCancel>
+                    <AlertDialogCancel disabled={pending}>
+                        Anuluj
+                    </AlertDialogCancel>
                     <Button
                         type="button"
                         size="sm"

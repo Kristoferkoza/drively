@@ -35,13 +35,20 @@ export const LessonDocumentationAmendmentList = ({
     return (
         <ol className="space-y-3">
             {items.map((item) => (
-                <li key={item.uuid} className="rounded-md border bg-muted/20 p-3">
+                <li
+                    key={item.uuid}
+                    className="bg-muted/20 rounded-md border p-3"
+                >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="space-y-1">
-                            <Badge variant={getAmendmentStatusVariant(item.status)}>
+                            <Badge
+                                variant={getAmendmentStatusVariant(item.status)}
+                            >
                                 {item.statusLabel}
                             </Badge>
-                            <p className="text-sm font-bold">{item.fieldLabel}</p>
+                            <p className="text-sm font-bold">
+                                {item.fieldLabel}
+                            </p>
                             <p className="text-muted-foreground text-xs">
                                 Zgłosił: {item.requestedByName || 'System'}
                             </p>
@@ -54,7 +61,7 @@ export const LessonDocumentationAmendmentList = ({
                         </time>
                     </div>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        <div className="rounded-md border bg-card px-3 py-2">
+                        <div className="bg-card rounded-md border px-3 py-2">
                             <dt className="text-muted-foreground text-xs font-normal">
                                 Nowa wartość
                             </dt>
@@ -62,7 +69,7 @@ export const LessonDocumentationAmendmentList = ({
                                 {item.newValue}
                             </dd>
                         </div>
-                        <div className="rounded-md border bg-card px-3 py-2">
+                        <div className="bg-card rounded-md border px-3 py-2">
                             <dt className="text-muted-foreground text-xs font-normal">
                                 Hash starej wartości
                             </dt>
@@ -89,8 +96,12 @@ export const LessonDocumentationAmendmentList = ({
                         <div className="mt-3 border-t pt-3">
                             <LessonDocumentationAmendmentResolutionActions
                                 pending={pending}
-                                onApprove={(payload) => onApprove(item.uuid, payload)}
-                                onReject={(payload) => onReject(item.uuid, payload)}
+                                onApprove={(payload) =>
+                                    onApprove(item.uuid, payload)
+                                }
+                                onReject={(payload) =>
+                                    onReject(item.uuid, payload)
+                                }
                             />
                         </div>
                     ) : null}

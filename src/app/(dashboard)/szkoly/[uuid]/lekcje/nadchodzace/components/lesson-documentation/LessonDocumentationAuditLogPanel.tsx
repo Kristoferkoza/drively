@@ -103,7 +103,7 @@ const AuditMetadata = ({ metadata }: { metadata: Record<string, unknown> }) => {
                     <dt className="text-muted-foreground text-xs font-normal">
                         {formatAuditMetadataKey(key)}
                     </dt>
-                    <dd className="mt-1 break-words text-sm font-bold">
+                    <dd className="mt-1 text-sm font-bold break-words">
                         {formatAuditMetadataValue(key, value)}
                     </dd>
                 </div>
@@ -211,7 +211,7 @@ export const LessonDocumentationAuditLogPanel = ({
                                 <div className="mt-3 space-y-3">
                                     <AuditMetadata metadata={item.metadata} />
                                     {(item.ipAddress || item.userAgent) && (
-                                        <p className="text-muted-foreground break-words text-xs">
+                                        <p className="text-muted-foreground text-xs break-words">
                                             {item.ipAddress
                                                 ? `IP: ${item.ipAddress}`
                                                 : 'IP: —'}

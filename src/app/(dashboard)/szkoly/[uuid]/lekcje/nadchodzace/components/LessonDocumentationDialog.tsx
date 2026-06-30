@@ -101,17 +101,17 @@ export const LessonDocumentationDialog = ({
 
     const officialEntryEditable = Boolean(
         documentation?.officialEntry &&
-            documentation.permissions.canEditOfficialEntry &&
-            !documentation.officialEntry.instructorSignedAt &&
-            !documentation.officialEntry.studentSignedAt &&
-            !documentation.officialEntry.lockedAt &&
-            documentation.officialEntry.status !== 'signed' &&
-            documentation.officialEntry.status !== 'locked',
+        documentation.permissions.canEditOfficialEntry &&
+        !documentation.officialEntry.instructorSignedAt &&
+        !documentation.officialEntry.studentSignedAt &&
+        !documentation.officialEntry.lockedAt &&
+        documentation.officialEntry.status !== 'signed' &&
+        documentation.officialEntry.status !== 'locked',
     );
     const canEdit = Boolean(
         documentation &&
-            (officialEntryEditable ||
-                documentation.permissions.canEditTeachingNote),
+        (officialEntryEditable ||
+            documentation.permissions.canEditTeachingNote),
     );
 
     const loadAuditLog = async () => {

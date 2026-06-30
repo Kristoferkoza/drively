@@ -20,9 +20,12 @@ export const PermissionSummary = ({
     ].filter(Boolean);
 
     return (
-        <div className="rounded-md border bg-muted/40 p-3 text-xs">
+        <div className="bg-muted/40 rounded-md border p-3 text-xs">
             <div className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <ShieldCheck
+                    className="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                />
                 <div className="space-y-1">
                     <p className="font-bold">Zakres dostępu w tym widoku</p>
                     <p className="text-muted-foreground">
