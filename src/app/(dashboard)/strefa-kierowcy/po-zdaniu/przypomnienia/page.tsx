@@ -265,8 +265,8 @@ export default async function DriverZoneRemindersPage() {
                     <h2 className="text-xl font-bold">Moje przypomnienia</h2>
                     <p className="text-muted-foreground text-sm">
                         Aktywne przypomnienia są sprawdzane cyklicznie. Gdy
-                        termin zbliży się do wybranego progu, Traksa doda wpis w
-                        skrzynce powiadomień.
+                        termin zbliży się do wybranego progu, Drivingo doda wpis
+                        w skrzynce powiadomień.
                     </p>
                 </div>
 
@@ -282,7 +282,7 @@ export default async function DriverZoneRemindersPage() {
                 ) : (
                     <EmptyState
                         title="Nie masz jeszcze przypomnień"
-                        description="Dodaj pierwszy termin, żeby Traksa przypominało Ci o ważnych sprawach po zdanym egzaminie."
+                        description="Dodaj pierwszy termin, żeby Drivingo przypominało Ci o ważnych sprawach po zdanym egzaminie."
                         icon={AlarmClock}
                         variant="compact"
                     />

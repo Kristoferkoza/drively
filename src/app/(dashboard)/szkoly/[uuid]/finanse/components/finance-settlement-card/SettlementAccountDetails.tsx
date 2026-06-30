@@ -27,7 +27,7 @@ export const SettlementAccountDetails = ({
                     <p className="font-bold">{settlement.sellerName}</p>
                     <p className="text-muted-foreground text-sm">
                         Konto rozliczeniowe szkoły. Płatności trafiają na konto
-                        szkoły zgodnie z harmonogramem rozliczeń; Drively nie
+                        szkoły zgodnie z harmonogramem rozliczeń; Drivingo nie
                         przechowuje środków szkoły na własnym rachunku.
                     </p>
                 </div>
@@ -37,7 +37,7 @@ export const SettlementAccountDetails = ({
             </div>
             <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-6">
                 <SettlementInfoItem
-                    label="Prowizja Drively"
+                    label="Prowizja Drivingo"
                     value={formatMoney(settlement.platformFeeAmount, {
                         currency: settlement.currency,
                     })}

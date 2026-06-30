@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 
-import { TraksaLogo } from '@/components/LogoLink';
+import { DrivingoLogo } from '@/components/LogoLink';
 
 const benefits = [
     'Wszystkie pytania egzaminacyjne WORD',
@@ -58,7 +58,7 @@ export const AuthVisualGradient = () => (
 
         {/* Centered brand message */}
         <div className="relative z-10 flex w-full flex-col items-center justify-center gap-8 px-12 py-16 text-center">
-            <TraksaLogo size={60} />
+            <DrivingoLogo size={60} />
 
             <div className="space-y-3">
                 <h2 className="font-archivo text-3xl font-bold text-balance text-white">

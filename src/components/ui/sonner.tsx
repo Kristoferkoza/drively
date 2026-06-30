@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { Spinner } from './spinner';
 
 /**
- * Drively toast renderer based on Sonner.
+ * Drivingo toast renderer based on Sonner.
  */
 export const Toaster = ({ ...props }: ToasterProps) => (
     <Sonner

@@ -28,7 +28,7 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://traksa.pl'),
+    metadataBase: new URL('https://drivingo.pl'),
     applicationName: BRAND_NAME,
     title: {
         template: `%s · ${BRAND_NAME}`,

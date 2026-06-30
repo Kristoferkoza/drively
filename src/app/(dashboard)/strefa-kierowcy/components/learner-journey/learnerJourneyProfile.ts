@@ -132,7 +132,7 @@ export const getLearnerJourneyProfile = (
             : 'Start ścieżki kursanta',
         description: hasPreferences
             ? 'Ten status korzysta z zapisanych preferencji Strefy kierowcy. Zmienisz go przez aktualizację miasta, kategorii i etapu kursu.'
-            : 'Uzupełnij preferencje, żeby Traksa mogło dopasować aktywny krok, region, kategorię prawa jazdy i rekomendowane akcje.',
+            : 'Uzupełnij preferencje, żeby Drivingo mogło dopasować aktywny krok, region, kategorię prawa jazdy i rekomendowane akcje.',
         sourceBadge: hasPreferences
             ? 'Na podstawie preferencji'
             : 'Uzupełnij preferencje',
@@ -145,7 +145,7 @@ export const getLearnerJourneyProfile = (
                 description:
                     preferences.licenseCategories.length > 0
                         ? 'kategoria zapisana w preferencjach'
-                        : 'domyślny scenariusz startowy Traksa',
+                        : 'domyślny scenariusz startowy Drivingo',
             },
             {
                 label: 'Etap',

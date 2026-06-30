@@ -17,7 +17,7 @@ interface ConfirmEmailPageProps {
 
 export const metadata: Metadata = {
     title: 'Potwierdzenie adresu e-mail',
-    description: 'Potwierdź adres e-mail konta Traksa',
+    description: 'Potwierdź adres e-mail konta Drivingo',
 };
 
 export default async function ConfirmEmailPage({

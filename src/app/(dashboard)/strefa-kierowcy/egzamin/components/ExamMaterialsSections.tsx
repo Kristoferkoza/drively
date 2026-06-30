@@ -21,7 +21,7 @@ export const ExamMaterialsSections = ({
             posts={checklistMaterials}
             showHeader={false}
             emptyTitle="Brak checklist egzaminacyjnych"
-            emptyDescription="Checklisty przed teorią i praktyką pojawią się tutaj po publikacji przez zespół Traksa."
+            emptyDescription="Checklisty przed teorią i praktyką pojawią się tutaj po publikacji przez zespół Drivingo."
         />
 
         <section className="grid gap-6 xl:grid-cols-2">

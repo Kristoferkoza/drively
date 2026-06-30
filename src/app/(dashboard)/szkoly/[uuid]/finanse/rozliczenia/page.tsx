@@ -47,12 +47,12 @@ export default async function FinanceSettlementsPage({
                         <CardTitle>Model rozliczeń</CardTitle>
                         <CardDescription>
                             Płatności są rozdzielane między szkołę jazdy i
-                            Drively zgodnie z modelem marketplace.
+                            Drivingo zgodnie z modelem marketplace.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="text-muted-foreground space-y-3 text-sm">
                         <p>
-                            Drively nie przyjmuje pieniędzy szkoły na własny
+                            Drivingo nie przyjmuje pieniędzy szkoły na własny
                             rachunek i nie udostępnia wniosków o wypłatę. Panel
                             pokazuje statusy, kwoty i wypłaty przypisane do
                             konta rozliczeniowego szkoły.

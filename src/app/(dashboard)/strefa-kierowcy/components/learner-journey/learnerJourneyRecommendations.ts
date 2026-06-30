@@ -6,7 +6,7 @@ const getGoalRecommendedActions = (): LearnerJourneyRecommendedActions => [
     {
         label: 'Ustaw preferencje',
         description:
-            'Wybierz kategorię, miasto i etap kursu, żeby Traksa mogło dopasować kolejne kroki.',
+            'Wybierz kategorię, miasto i etap kursu, żeby Drivingo mogło dopasować kolejne kroki.',
         tag: 'Start',
         href: driverZoneRoutes.preferences.format(),
     },

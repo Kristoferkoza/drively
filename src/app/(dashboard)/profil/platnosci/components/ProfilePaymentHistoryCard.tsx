@@ -66,7 +66,7 @@ export const ProfilePaymentHistoryCard = ({
                             <p className="text-muted-foreground text-sm">
                                 {session.sourceLabel ||
                                     session.priceLabel ||
-                                    'Płatność Traksa'}
+                                    'Płatność Drivingo'}
                             </p>
                             <p className="text-muted-foreground text-xs">
                                 Utworzono: {formatDateTime(session.createdAt)}

@@ -60,7 +60,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                                 W module teorii zostawiamy naukę, postępy i
                                 darmowy limit egzaminu próbnego. Wybór planu
                                 oraz płatność przenieśliśmy do dedykowanego
-                                cennika Drively.
+                                cennika Drivingo.
                             </p>
                         </div>
 
@@ -80,7 +80,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                                 className="w-full sm:w-auto"
                             >
                                 <Link href={getPaymentPricingPath('premium')}>
-                                    Zobacz Traksa Premium
+                                    Zobacz Drivingo Premium
                                 </Link>
                             </Button>
                         </div>

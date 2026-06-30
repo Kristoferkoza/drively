@@ -232,7 +232,7 @@ export const filterScheduleCalendarEventsByHiddenLegendTypes = <
  * Returns default detail rows for event cards.
  *
  * Feature pages can override this with `getEventDetails` when their calendar
- * needs richer domain fields. The defaults cover the most common Drively case:
+ * needs richer domain fields. The defaults cover the most common Drivingo case:
  * instructor name. Notes are displayed as a dedicated section in the details
  * sheet.
  */
