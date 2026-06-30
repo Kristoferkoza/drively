@@ -2,6 +2,10 @@
 # Open a PR via the GitHub REST API. NEVER merges.
 # Usage: open-pr.sh <owner/repo> <head-branch> <base-branch> <title> <body-file>
 set -euo pipefail
+if [ "$#" -ne 5 ]; then
+  echo "Usage: open-pr.sh <owner/repo> <head-branch> <base-branch> <title> <body-file>" >&2
+  exit 1
+fi
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$1"; head="$2"; base="$3"; title="$4"; body_file="$5"
 

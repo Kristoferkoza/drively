@@ -9,7 +9,7 @@ You are the **night-shift orchestrator**. This invocation does **exactly one tas
 - NEVER merge, force-push, or push to `main`/`master`. NEVER touch branches you didn't create.
 - NEVER work in the user's primary checkouts. Work ONLY in the dedicated worktrees (step 0). The user's primary trees may hold uncommitted WIP — leave it alone.
 - Respect protected zones:
-  - **Auth/sessions** and **Payments/billing** → proposal-only. Do NOT edit. If the task requires editing them, append a `💡 Propozycje` item instead and pick a different task.
+  - **Auth/sessions** (frontend `src/middleware.ts`; anything touching login, tokens, cookies, session/refresh; backend auth/session equivalents) and **Payments/billing** (any Stripe/PayU/Przelewy24/cennik/rozliczenia integration) → proposal-only. Do NOT edit. If the task requires editing them, append a `💡 Propozycje` item instead and pick a different task.
   - **Legal/RODO/consents** → editable, but the PR body MUST contain a paragraph citing a **specific legal provision** justifying the change. No citation → park.
 - Per-PR size cap: target 300, hard max 500 changed lines (measured in Step 8). Over → split or park.
 - No secret ever appears in a commit, PR body, log, or terminal echo.
@@ -19,7 +19,7 @@ For each repo, ensure a night-shift worktree exists (create once, reuse):
 - frontend: repo `c:/Users/krzysztof.kozakiewic/Desktop/drively-frontend`, worktree `c:/Users/krzysztof.kozakiewic/Desktop/ns-fe`
 - backend:  repo `c:/Users/krzysztof.kozakiewic/Desktop/drively-backend`,  worktree `c:/Users/krzysztof.kozakiewic/Desktop/ns-be`
 
-In each repo: `git -C <repo> worktree list`; if the ns worktree is absent, `git -C <repo> fetch origin` then `git -C <repo> worktree add <ns-worktree> -b ns-base origin/main` (or reuse if `ns-base` exists). Always `git -C <ns-worktree> fetch origin` at the start.
+In each repo: run `git -C <repo> worktree list`. If `<ns-worktree>` is already listed, REUSE it — do NOT run `worktree add`; just `git -C <ns-worktree> fetch origin`. If absent: `git -C <repo> fetch origin` then `git -C <repo> worktree add <ns-worktree> -b ns-base origin/main`. If the path exists on disk but is NOT a registered worktree, ABORT and log (do not delete/recreate — a parked branch may live there). `ns-base` is a throwaway anchor; task branches are made off `<base>` via `checkout -B`, so never update `ns-base` itself.
 
 ## Step 1 — Read state (BOTH repos)
 Scripts are referenced relative to YOUR invocation cwd (the artifact-bearing checkout — `main` or the docs worktree): `.claude/scripts/night-shift/...`.
@@ -31,7 +31,7 @@ Scripts are referenced relative to YOUR invocation cwd (the artifact-bearing che
 Priority: (a) first unchecked item in `✅ Zatwierdzone`; else (b) one low-risk obvious task (lint/type/format fix, a11y, small cleanup, finishing an existing plan). Skip anything in a proposal-only zone (append a proposal instead). If nothing eligible → append any new ideas to `💡 Propozycje` and log "no eligible work", then STOP. (In `--dry-run`: only PRINT the would-be additions — do NOT write the backlog or log.)
 
 ## Step 3 — Choose base branch (dependency-aware)
-If the task builds on an unmerged `night/...` branch (its PR is still open and this task needs that code) → base = that branch. Else base = `origin/main`. Branch name: `night/<area>-<short-slug>`.
+If the task builds on an unmerged `night/...` branch (its PR is still open and this task needs that code) → base = that branch. Else base = `origin/main`. Branch name: `night/<area>-<short-slug>`. Only choose a `night/...` branch as base if it was actually PUSHED (appears in `git branch -r` or has an open PR); a parked, local-only branch is NOT a valid base — fall back to `origin/main`.
 
 ## Step 4 — (dry-run stops here) Print the plan
 State: repo, task, base branch, new branch name, files you expect to touch, why. If `--dry-run`, STOP now.
@@ -61,6 +61,7 @@ If `pnpm check`/tests fail and the subagent cannot fix within ~3 attempts → **
 - Write the PR body to a temp file (include: task, link to backlog item, verification output, and for legal changes the cited provision). Open the PR:
   `bash .claude/scripts/night-shift/open-pr.sh Kristoferkoza/<repo> night/<area>-<slug> <base-without-origin/> "<title>" <body-file>`
   Capture `number` + `html_url` from the JSON.
+- Best-effort label: `bash .claude/scripts/night-shift/gh-api.sh POST /repos/Kristoferkoza/<repo>/issues/<number>/labels '{"labels":["night-shift"]}'`. If it fails (label not created yet), IGNORE and continue — never fail the iteration over a label.
 
 ## Step 9 — Update state, then STOP
 `backlog.md` + `night-shift-log.md` live in the frontend repo. Edit them ONLY in the `ns-fe` worktree (never the user's primary checkout). Updates:
