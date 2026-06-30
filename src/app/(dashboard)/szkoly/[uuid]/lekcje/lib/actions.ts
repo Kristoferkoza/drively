@@ -2,11 +2,15 @@
 
 import { z } from 'zod';
 
+import type { SchoolAvailability } from '@/lib/availability';
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
 
-import { getSchoolLessonAvailableSlots } from '../../lib/api';
+import {
+    getSchoolAvailability,
+    getSchoolLessonAvailableSlots,
+} from '../../lib/api';
 import type { LessonFormState } from './lesson-action-errors';
 import {
     cancelLessonAction as cancelLesson,
@@ -168,5 +172,21 @@ export async function getLessonAvailableSlotsAction(
             success: false,
             message: 'Nie udało się pobrać wolnych terminów.',
         };
+    }
+}
+
+export async function getSchoolHoursAction(
+    schoolUuid: string,
+): Promise<SchoolAvailability | null> {
+    if (!z.uuid().safeParse(schoolUuid).success) {
+        return null;
+    }
+
+    try {
+        return await getSchoolAvailability(schoolUuid);
+    } catch (error) {
+        // Advisory only — never block the form on a failed hours fetch.
+        console.error('getSchoolHoursAction failed', error);
+        return null;
     }
 }
