@@ -5,6 +5,7 @@ import {
     type LessonDocumentationOutstandingListResponse,
 } from '@/lib/lesson/documentation-schemas';
 import { query } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 interface FetchOutstandingDocumentationParams {
     instructor?: string | null;
@@ -22,7 +23,9 @@ export const fetchOutstandingDocumentation = async (
     params: FetchOutstandingDocumentationParams = {},
 ): Promise<LessonDocumentationOutstandingListResponse> => {
     return query(
-        `/api/v1/schools/memberships/${schoolUuid}/lessons/documentation/outstanding/`,
+        schoolsApiPaths.membershipLessonDocumentationOutstanding.format({
+            schoolUuid,
+        }),
         rawLessonDocumentationOutstandingListResponseSchema,
         {
             params: {

@@ -57,6 +57,9 @@ export const schoolsApiPaths = {
     membershipLessonDocumentationAuditLog: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/audit-log/',
     ),
+    membershipLessonDocumentationOutstanding: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/documentation/outstanding/',
+    ),
     membershipLessonDocumentationExport: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/export/',
     ),
