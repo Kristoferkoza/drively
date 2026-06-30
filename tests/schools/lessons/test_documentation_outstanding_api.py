@@ -146,3 +146,74 @@ def test_outstanding_endpoint_lists_unsigned_entries():
     assert resp.status_code == 200
     assert resp.data["count"] == 1
     assert resp.data["results"][0]["due_level"] == "INSTRUCTOR_OVERDUE"
+
+
+def test_outstanding_endpoint_instructor_filter_returns_only_matching_entries():
+    """?instructor=<uuid> returns only entries for that instructor; other instructors excluded."""
+    school = create_school("OSK Outstanding Filter Test")
+    create_weekly_availability(school)
+
+    manager = create_user("outstanding-filter-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    entry_a = _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
+    _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
+
+    instructor_a_uuid = str(entry_a.lesson.instructor.user.uuid)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    resp = client.get(_outstanding_url(school), {"instructor": instructor_a_uuid})
+
+    assert resp.status_code == 200
+    assert resp.data["count"] == 1
+    assert str(resp.data["results"][0]["lesson_uuid"]) == str(entry_a.lesson.uuid)
+
+
+def test_outstanding_endpoint_invalid_instructor_uuid_returns_400():
+    """?instructor=not-a-uuid must return HTTP 400 (Fix 1 — UUID validation)."""
+    school = create_school("OSK Outstanding Bad UUID Test")
+    create_weekly_availability(school)
+
+    manager = create_user("outstanding-baduuid-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    resp = client.get(_outstanding_url(school), {"instructor": "not-a-uuid"})
+
+    assert resp.status_code == 400
+    assert "instructor" in resp.data
+
+
+def test_outstanding_endpoint_denies_staff_without_documentation_permission():
+    """Staff member lacking any LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS gets 403."""
+    from apps.schools.permissions import EMPTY_WORK_PERMISSIONS
+
+    school = create_school("OSK Outstanding Authz Test")
+    create_weekly_availability(school)
+
+    unauthorized_user = create_user("outstanding-no-perm@example.com")
+    SchoolStaffMembership.objects.create(
+        user=unauthorized_user,
+        school=school,
+        position="Biuro",
+        permissions={
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewStudents": True,
+        },
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=unauthorized_user)
+    resp = client.get(_outstanding_url(school))
+
+    assert resp.status_code == 403

@@ -1,6 +1,8 @@
+import uuid
+
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -101,7 +103,11 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
         qs = outstanding_official_entries().filter(school=membership.school)
         instructor = request.query_params.get("instructor")
         if instructor:
-            qs = qs.filter(lesson__instructor__uuid=instructor)
+            try:
+                uuid.UUID(str(instructor))
+            except (ValueError, TypeError):
+                raise DRFValidationError({"instructor": "Nieprawidłowy identyfikator instruktora."})
+            qs = qs.filter(lesson__instructor__user__uuid=instructor)
 
         total_count = qs.count()
         offset = get_offset_query_param(request)
