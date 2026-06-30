@@ -1,22 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import {
     SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     ScheduleCalendar,
     isScheduleCalendarEventEditable,
+    type ScheduleCalendarEvent,
     type ScheduleCalendarEventDraft,
     type ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
 
+import type { AvailabilityDateException } from '@/lib/availability';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import type { WeeklyAvailability } from '@/lib/time';
 
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
 } from '../../lib/calendar-schemas';
+import { isOwnWeeklyGrafikEditable } from '../lib/grafik-drag';
 import { createBookableSlotCalendarRenderers } from './BookableSlotCalendarActions';
+import { GrafikDragConfirmDialog } from './GrafikDragConfirmDialog';
 import { LessonDragConfirmDialog } from './LessonDragConfirmDialog';
 
 interface InstructorScheduleCalendarProps {
@@ -32,6 +37,9 @@ interface InstructorScheduleCalendarProps {
     lessonSchedulingOptions: LessonSchedulingOptions | null;
     emptyTitle?: string;
     emptyDescription?: string;
+    selfScoped: boolean;
+    weeklyAvailability: WeeklyAvailability | null;
+    dateExceptions: AvailabilityDateException[];
 }
 
 /**
@@ -55,8 +63,21 @@ export const InstructorScheduleCalendar = ({
     lessonSchedulingOptions,
     emptyTitle,
     emptyDescription,
+    selfScoped,
+    weeklyAvailability,
+    dateExceptions,
 }: InstructorScheduleCalendarProps) => {
     const [draft, setDraft] = useState<ScheduleCalendarEventDraft | null>(null);
+
+    const isEventEditable = useCallback(
+        (event: ScheduleCalendarEvent) =>
+            isScheduleCalendarEventEditable(event) ||
+            isOwnWeeklyGrafikEditable(event, {
+                selfScoped,
+                weeklyAvailability,
+            }),
+        [selfScoped, weeklyAvailability],
+    );
 
     const { renderEventActions, renderEmptySlotAction } =
         createBookableSlotCalendarRenderers({
@@ -67,6 +88,11 @@ export const InstructorScheduleCalendar = ({
             calendarEvents: events,
             lessonSchedulingOptions,
         });
+
+    const grafikDraft =
+        draft?.event.type === 'instructor_availability' ? draft : null;
+    const lessonDraft =
+        draft && draft.event.type !== 'instructor_availability' ? draft : null;
 
     return (
         <>
@@ -83,12 +109,19 @@ export const InstructorScheduleCalendar = ({
                 emptyDescription={emptyDescription}
                 renderEventActions={renderEventActions}
                 renderEmptySlotAction={renderEmptySlotAction}
-                isEventEditable={isScheduleCalendarEventEditable}
+                isEventEditable={isEventEditable}
                 onEventDraftChange={setDraft}
             />
             <LessonDragConfirmDialog
                 schoolUuid={schoolUuid}
-                draft={draft}
+                draft={lessonDraft}
+                onClose={() => setDraft(null)}
+            />
+            <GrafikDragConfirmDialog
+                schoolUuid={schoolUuid}
+                draft={grafikDraft}
+                weeklyAvailability={weeklyAvailability}
+                dateExceptions={dateExceptions}
                 onClose={() => setDraft(null)}
             />
         </>
