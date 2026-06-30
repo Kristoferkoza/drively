@@ -21,7 +21,7 @@ export default async function OutstandingDocsPage({
     ]);
 
     await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['lessonView'],
+        requireGroupsAny: ['lessonDocumentationView'],
     });
 
     const [response, schedulingOptions] = await Promise.all([

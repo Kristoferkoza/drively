@@ -1,3 +1,5 @@
+import { formatDistance } from 'date-fns';
+import { pl } from 'date-fns/locale';
 import { AlertTriangle } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
@@ -45,11 +47,11 @@ export const getOutstandingDocsColumns = ({
         cell: (item) => <DateTime date={item.lessonDate} format="date" />,
     }),
     createColumn<LessonDocumentationOutstandingItem>({
-        header: 'Po terminie',
+        header: 'Czeka',
         cell: (item) =>
             item.dueLevel !== null ? (
                 <IconText icon={AlertTriangle} size="xs">
-                    {dueLevelLabel(item.dueLevel)}
+                    {formatDistance(item.endedAt, new Date(), { locale: pl })}
                 </IconText>
             ) : null,
     }),
