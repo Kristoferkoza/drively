@@ -118,9 +118,9 @@ export const ExtraAvailabilityVacationConflictDialog = ({
                 <AlertDialogCancel>Wróć</AlertDialogCancel>
                 <Button asChild size="sm">
                     <Link
-                        href={schoolRoutes.vacations.format({
+                        href={`${schoolRoutes.mySchedule.format({
                             schoolUuid,
-                        })}
+                        })}#urlopy`}
                     >
                         Przejdź do urlopów
                     </Link>
