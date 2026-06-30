@@ -11,10 +11,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("schools", "0049_drivingschool_documentation_escalation_hours_and_more"),
-        (
-            "users",
-            "0020_rename_users_socia_provide_62d52f_idx_users_socia_provide_f3abb4_idx_and_more",
-        ),
+        ("users", "0019_social_oauth"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
