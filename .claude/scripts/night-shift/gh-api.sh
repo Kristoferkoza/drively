@@ -17,6 +17,10 @@ if [ -z "$token" ]; then
   exit 1
 fi
 
+if [ "$#" -lt 2 ]; then
+  echo "Usage: gh-api.sh <METHOD> <path> [json-body]" >&2
+  exit 1
+fi
 method="$1"; path="$2"; body="${3:-}"
 api="https://api.github.com${path}"
 
