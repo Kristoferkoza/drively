@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from .choices import (
     LessonDocumentationAuditAction,
+    LessonDocumentationReminderLevel,
     LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
     LessonSignatureMethod,
@@ -411,3 +412,40 @@ class LessonEntryAmendment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.lesson} - amendment {self.field_name} ({self.status})"
+
+
+class LessonDocumentationReminder(models.Model):
+    """Audit log of completion reminders/escalations sent for an official entry."""
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    official_entry = models.ForeignKey(
+        "schools.LessonOfficialEntry",
+        related_name="reminders",
+        on_delete=models.CASCADE,
+    )
+    level = models.CharField(max_length=32, choices=LessonDocumentationReminderLevel.choices)
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="lesson_documentation_reminders",
+        on_delete=models.CASCADE,
+    )
+    notification = models.ForeignKey(
+        "users.UserNotification",
+        related_name="lesson_documentation_reminders",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-sent_at", "-id")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("official_entry", "level", "recipient"),
+                name="uniq_lesson_doc_reminder_entry_level_recipient",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.official_entry_id} - {self.level}"

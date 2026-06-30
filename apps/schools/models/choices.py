@@ -251,3 +251,9 @@ class AvailabilityWeekday(models.IntegerChoices):
     FRIDAY = 4, "Piątek"
     SATURDAY = 5, "Sobota"
     SUNDAY = 6, "Niedziela"
+
+
+class LessonDocumentationReminderLevel(models.TextChoices):
+    INSTRUCTOR_NUDGE = "INSTRUCTOR_NUDGE", "Przypomnienie po lekcji"
+    INSTRUCTOR_OVERDUE = "INSTRUCTOR_OVERDUE", "Przypomnienie po terminie"
+    MANAGER_ESCALATION = "MANAGER_ESCALATION", "Eskalacja do kierownika"

@@ -25,6 +25,7 @@ from .choices import (
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
     LessonDocumentationAuditAction,
+    LessonDocumentationReminderLevel,
     LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
     LessonSignatureMethod,
@@ -50,6 +51,7 @@ from .enrollments import (
 from .exams import CourseExam
 from .lesson_documentation import (
     LessonDocumentationAuditLog,
+    LessonDocumentationReminder,
     LessonEntryAmendment,
     LessonOfficialEntry,
     LessonTeachingNote,
@@ -100,6 +102,8 @@ __all__ = [
     "DrivingSchool",
     "LessonDocumentationAuditAction",
     "LessonDocumentationAuditLog",
+    "LessonDocumentationReminder",
+    "LessonDocumentationReminderLevel",
     "LessonEntryAmendment",
     "LessonEntryAmendmentStatus",
     "LessonOfficialEntry",
