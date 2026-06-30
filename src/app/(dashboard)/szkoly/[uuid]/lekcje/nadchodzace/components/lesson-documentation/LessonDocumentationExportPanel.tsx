@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, FileText } from 'lucide-react';
+import { Download, FileText, Printer } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -17,8 +17,12 @@ import {
     formatSignatureMethod,
 } from './lesson-documentation-formatters';
 import { DataField, Section } from './lesson-documentation-fields';
+import { LessonDocumentationPrintView } from './LessonDocumentationPrintView';
 
 const EMPTY_VALUE = '—';
+const EXPORT_PANEL_DESCRIPTION =
+    'Przygotuj bezpieczny payload oficjalnej dokumentacji lekcji ' +
+    'pod wydruk albo przyszły PDF.';
 
 const formatNullablePracticeUnits = (value: number | null): string =>
     value == null ? EMPTY_VALUE : formatPracticeUnits(value);
@@ -160,57 +164,86 @@ export const LessonDocumentationExportPanel = ({
     pending: boolean;
     errorMessage: string;
     onPrepare: () => void;
-}) => (
-    <Section
-        title="Eksport / wydruk"
-        description="Przygotuj bezpieczny payload oficjalnej dokumentacji lekcji pod wydruk albo przyszły PDF."
-    >
-        <div className="space-y-4 rounded-md border bg-card p-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-sm font-bold">
-                        <FileText className="size-4" aria-hidden="true" />
-                        Oficjalny payload do wydruku
+}) => {
+    const printPreparedPayload = () => {
+        if (!exportPayload) return;
+
+        window.print();
+    };
+
+    return (
+        <Section
+            title="Eksport / wydruk"
+            description={EXPORT_PANEL_DESCRIPTION}
+        >
+            <div className="space-y-4 rounded-md border bg-card p-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-sm font-bold">
+                            <FileText className="size-4" aria-hidden="true" />
+                            Oficjalny payload do wydruku
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Eksport nie zawiera notatek instruktorskich ani
+                            prywatnych treści.
+                        </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                        Eksport nie zawiera notatek instruktorskich ani prywatnych treści.
-                    </p>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={!canExport || pending}
+                            onClick={onPrepare}
+                        >
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <Download
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            Przygotuj wydruk
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={!exportPayload || pending}
+                            onClick={printPreparedPayload}
+                        >
+                            <Printer className="size-4" aria-hidden="true" />
+                            Drukuj / zapisz PDF
+                        </Button>
+                    </div>
                 </div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!canExport || pending}
-                    onClick={onPrepare}
-                >
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <Download className="size-4" aria-hidden="true" />
-                    )}
-                    Przygotuj wydruk
-                </Button>
+
+                {!canExport ? (
+                    <p className="text-sm text-muted-foreground" role="status">
+                        Nie masz uprawnień do przygotowania wydruku tej
+                        dokumentacji.
+                    </p>
+                ) : null}
+
+                {errorMessage ? (
+                    <p className="text-sm text-destructive" role="alert">
+                        {errorMessage}
+                    </p>
+                ) : null}
+
+                {exportPayload ? (
+                    <>
+                        <ExportPayloadPreview payload={exportPayload} />
+                        <LessonDocumentationPrintView payload={exportPayload} />
+                    </>
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        Kliknij „Przygotuj wydruk”, aby pobrać aktualny
+                        oficjalny payload dokumentacji.
+                    </p>
+                )}
             </div>
-
-            {!canExport ? (
-                <p className="text-sm text-muted-foreground" role="status">
-                    Nie masz uprawnień do przygotowania wydruku tej dokumentacji.
-                </p>
-            ) : null}
-
-            {errorMessage ? (
-                <p className="text-sm text-destructive" role="alert">
-                    {errorMessage}
-                </p>
-            ) : null}
-
-            {exportPayload ? (
-                <ExportPayloadPreview payload={exportPayload} />
-            ) : (
-                <p className="text-sm text-muted-foreground">
-                    Kliknij „Przygotuj wydruk”, aby pobrać aktualny oficjalny payload dokumentacji.
-                </p>
-            )}
-        </div>
-    </Section>
-);
+        </Section>
+    );
+};
