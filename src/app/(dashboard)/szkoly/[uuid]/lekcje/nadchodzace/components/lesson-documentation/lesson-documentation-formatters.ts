@@ -19,3 +19,21 @@ export const formatPracticeUnits = (value: number): string => {
 
     return `${formatted} godz.`;
 };
+
+
+const signatureMethodLabels: Record<string, string> = {
+    PAPER: 'papierowo',
+    QUALIFIED_SIGNATURE: 'podpis kwalifikowany',
+    SESSION_CONFIRMATION: 'potwierdzenie w sesji',
+    TRUSTED_PROFILE: 'profil zaufany',
+    paper: 'papierowo',
+    qualified_signature: 'podpis kwalifikowany',
+    session_confirmation: 'potwierdzenie w sesji',
+    trusted_profile: 'profil zaufany',
+};
+
+export const formatSignatureMethod = (value?: string | null): string => {
+    const trimmed = value?.trim();
+    if (!trimmed) return '';
+    return signatureMethodLabels[trimmed] ?? trimmed;
+};

@@ -13,6 +13,7 @@ export const PermissionSummary = ({
     const actions = [
         permissions.canEditOfficialEntry ? 'Edycja wpisu oficjalnego' : null,
         permissions.canSignOfficialEntry ? 'Podpis wpisu' : null,
+        permissions.canLockOfficialEntry ? 'Blokada wpisu' : null,
         permissions.canEditTeachingNote ? 'Edycja notatki' : null,
         permissions.canExportOfficialEntry ? 'Eksport' : null,
     ].filter(Boolean);

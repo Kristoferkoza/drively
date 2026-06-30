@@ -21,12 +21,16 @@ import { lessonDocumentationUpdatePayloadSchema } from '@/lib/lesson/documentati
 import { type LessonDocumentation } from '@/lib/lesson/documentation-schemas';
 
 import {
+    confirmLessonDocumentationStudentSignatureAction,
     getLessonDocumentationAction,
+    lockLessonDocumentationAction,
+    signLessonDocumentationAsInstructorAction,
     updateLessonDocumentationAction,
     type LessonDocumentationActionResult,
     type LessonDocumentationMutationResult,
 } from '../../lib/actions';
 import {
+    OfficialEntryActions,
     PermissionSummary,
     OfficialEntryEditPanel,
     OfficialEntryPanel,
@@ -59,6 +63,7 @@ export const LessonDocumentationDialog = ({
     const [open, setOpen] = useState(false);
     const [pending, startTransition] = useTransition();
     const [saving, startSaveTransition] = useTransition();
+    const [actionPending, startActionTransition] = useTransition();
     const [documentation, setDocumentation] = useState<LessonDocumentation | null>(
         null,
     );
@@ -70,10 +75,18 @@ export const LessonDocumentationDialog = ({
     const [errorMessage, setErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
 
+    const officialEntryEditable = Boolean(
+        documentation?.officialEntry &&
+            documentation.permissions.canEditOfficialEntry &&
+            !documentation.officialEntry.instructorSignedAt &&
+            !documentation.officialEntry.studentSignedAt &&
+            !documentation.officialEntry.lockedAt &&
+            documentation.officialEntry.status !== 'signed' &&
+            documentation.officialEntry.status !== 'locked',
+    );
     const canEdit = Boolean(
         documentation &&
-            (documentation.permissions.canEditOfficialEntry ||
-                documentation.permissions.canEditTeachingNote),
+            (officialEntryEditable || documentation.permissions.canEditTeachingNote),
     );
 
     const loadDocumentation = () => {
@@ -191,6 +204,53 @@ export const LessonDocumentationDialog = ({
         });
     };
 
+    const runOfficialEntryAction = (
+        action: () => Promise<LessonDocumentationMutationResult>,
+    ) => {
+        setErrorMessage('');
+        setSuccessMessage('');
+        setFieldErrors(new Map());
+        startActionTransition(async () => {
+            const result = await action();
+
+            if (result.success) {
+                setDocumentation(result.data);
+                setDraft(createDraft(result.data));
+                setEditMode(false);
+                setSuccessMessage(result.message);
+                return;
+            }
+
+            setErrorMessage(result.message);
+        });
+    };
+
+    const signAsInstructor = () => {
+        runOfficialEntryAction(() =>
+            signLessonDocumentationAsInstructorAction({
+                schoolUuid,
+                lessonUuid,
+                payload: { signatureMethod: 'session_confirmation' },
+            }),
+        );
+    };
+
+    const confirmStudentSignature = () => {
+        runOfficialEntryAction(() =>
+            confirmLessonDocumentationStudentSignatureAction({
+                schoolUuid,
+                lessonUuid,
+                payload: { signatureMethod: 'paper' },
+            }),
+        );
+    };
+
+    const lockOfficialEntry = () => {
+        runOfficialEntryAction(() =>
+            lockLessonDocumentationAction({ schoolUuid, lessonUuid }),
+        );
+    };
+
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
@@ -259,10 +319,19 @@ export const LessonDocumentationDialog = ({
                                 </p>
                             </div>
                             <PermissionSummary documentation={documentation} />
+                            {!editMode ? (
+                                <OfficialEntryActions
+                                    entry={documentation.officialEntry}
+                                    permissions={documentation.permissions}
+                                    pending={actionPending || pending || saving}
+                                    onInstructorSign={signAsInstructor}
+                                    onStudentSign={confirmStudentSignature}
+                                    onLock={lockOfficialEntry}
+                                />
+                            ) : null}
                             {editMode && draft ? (
                                 <>
-                                    {documentation.permissions
-                                        .canEditOfficialEntry ? (
+                                    {officialEntryEditable ? (
                                         <OfficialEntryEditPanel
                                             entry={documentation.officialEntry}
                                             draft={draft.officialEntry}
@@ -306,7 +375,7 @@ export const LessonDocumentationDialog = ({
                             <Button
                                 type="button"
                                 variant="outline"
-                                disabled={saving}
+                                disabled={saving || actionPending}
                                 onClick={cancelEditing}
                             >
                                 <X className="size-4" aria-hidden="true" />
@@ -314,7 +383,7 @@ export const LessonDocumentationDialog = ({
                             </Button>
                             <Button
                                 type="button"
-                                disabled={saving}
+                                disabled={saving || actionPending}
                                 onClick={saveDocumentation}
                             >
                                 {saving ? (
@@ -334,7 +403,7 @@ export const LessonDocumentationDialog = ({
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    disabled={pending || saving}
+                                    disabled={pending || saving || actionPending}
                                     onClick={loadDocumentation}
                                 >
                                     Odśwież
@@ -343,7 +412,7 @@ export const LessonDocumentationDialog = ({
                             {canEdit ? (
                                 <Button
                                     type="button"
-                                    disabled={pending || saving}
+                                    disabled={pending || saving || actionPending}
                                     onClick={startEditing}
                                 >
                                     <Pencil className="size-4" aria-hidden="true" />

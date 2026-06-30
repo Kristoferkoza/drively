@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     lessonDocumentationUpdatePayloadSchema,
+    lessonOfficialEntrySignaturePayloadSchema,
     rawLessonDocumentationSchema,
 } from '@/lib/lesson/documentation-schemas';
 
@@ -53,6 +54,7 @@ describe('rawLessonDocumentationSchema', () => {
                 canEditOfficialEntry: false,
                 canEditTeachingNote: false,
                 canSignOfficialEntry: false,
+                canLockOfficialEntry: false,
                 canExportOfficialEntry: false,
             },
         });
@@ -61,6 +63,7 @@ describe('rawLessonDocumentationSchema', () => {
         assert.equal(parsed.officialEntry?.kilometers, 18.5);
         assert.equal(parsed.officialEntry?.status, 'legacy_unverified');
         assert.equal(parsed.permissions.canViewTeachingNote, false);
+        assert.equal(parsed.permissions.canLockOfficialEntry, false);
         assert.equal(parsed.teachingNote, null);
         assert.ok(parsed.lesson.date instanceof Date);
         assert.ok(parsed.officialEntry?.startedAt instanceof Date);
@@ -111,5 +114,22 @@ describe('lessonDocumentationUpdatePayloadSchema', () => {
         });
 
         assert.equal(parsed.success, false);
+    });
+});
+
+
+describe('lessonOfficialEntrySignaturePayloadSchema', () => {
+    it('normalizes signature methods for official entry actions', () => {
+        const parsed = lessonOfficialEntrySignaturePayloadSchema.parse({
+            signatureMethod: 'PAPER',
+        });
+
+        assert.equal(parsed.signatureMethod, 'paper');
+    });
+
+    it('defaults to session confirmation when method is omitted', () => {
+        const parsed = lessonOfficialEntrySignaturePayloadSchema.parse({});
+
+        assert.equal(parsed.signatureMethod, 'session_confirmation');
     });
 });

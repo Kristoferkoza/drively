@@ -6,14 +6,18 @@ import { getApiErrorMessage } from '@/lib/actions';
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
 import {
     lessonDocumentationUpdatePayloadSchema,
+    lessonOfficialEntrySignaturePayloadSchema,
     type LessonDocumentation,
 } from '@/lib/lesson/documentation-schemas';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
 
 import {
+    confirmSchoolLessonDocumentationStudentSignature,
     getSchoolLessonAvailableSlots,
     getSchoolLessonDocumentation,
+    lockSchoolLessonDocumentation,
+    signSchoolLessonDocumentationAsInstructor,
     updateSchoolLessonDocumentation,
 } from '../../lib/api';
 import type { LessonFormState } from './lesson-action-errors';
@@ -157,6 +161,11 @@ const lessonDocumentationUpdateActionSchema =
         payload: lessonDocumentationUpdatePayloadSchema,
     });
 
+const lessonDocumentationSignatureActionSchema =
+    lessonDocumentationActionSchema.extend({
+        payload: lessonOfficialEntrySignaturePayloadSchema.optional(),
+    });
+
 const buildEmptySlotsResponse = (
     input: z.output<typeof lessonAvailableSlotsActionSchema>,
 ): LessonAvailableSlotsResponse => {
@@ -288,6 +297,117 @@ export async function updateLessonDocumentationAction(
             message: await getApiErrorMessage(
                 error,
                 'Nie udało się zapisać dokumentacji lekcji.',
+            ),
+        };
+    }
+}
+
+export async function signLessonDocumentationAsInstructorAction(
+    input: unknown,
+): Promise<LessonDocumentationMutationResult> {
+    const parsed = lessonDocumentationSignatureActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowe dane podpisu wpisu oficjalnego.',
+        };
+    }
+
+    try {
+        const documentation = await signSchoolLessonDocumentationAsInstructor(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+            parsed.data.payload ?? { signatureMethod: 'session_confirmation' },
+        );
+
+        return {
+            success: true,
+            message: 'Wpis oficjalny został podpisany przez instruktora.',
+            data: documentation,
+        };
+    } catch (error) {
+        console.error('signLessonDocumentationAsInstructorAction failed', error);
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się podpisać wpisu jako instruktor.',
+            ),
+        };
+    }
+}
+
+export async function confirmLessonDocumentationStudentSignatureAction(
+    input: unknown,
+): Promise<LessonDocumentationMutationResult> {
+    const parsed = lessonDocumentationSignatureActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowe dane potwierdzenia podpisu kursanta.',
+        };
+    }
+
+    try {
+        const documentation =
+            await confirmSchoolLessonDocumentationStudentSignature(
+                parsed.data.schoolUuid,
+                parsed.data.lessonUuid,
+                parsed.data.payload ?? { signatureMethod: 'paper' },
+            );
+
+        return {
+            success: true,
+            message: 'Podpis kursanta został potwierdzony.',
+            data: documentation,
+        };
+    } catch (error) {
+        console.error(
+            'confirmLessonDocumentationStudentSignatureAction failed',
+            error,
+        );
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się potwierdzić podpisu kursanta.',
+            ),
+        };
+    }
+}
+
+export async function lockLessonDocumentationAction(
+    input: unknown,
+): Promise<LessonDocumentationMutationResult> {
+    const parsed = lessonDocumentationActionSchema.safeParse(input);
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy identyfikator lekcji.',
+        };
+    }
+
+    try {
+        const documentation = await lockSchoolLessonDocumentation(
+            parsed.data.schoolUuid,
+            parsed.data.lessonUuid,
+        );
+
+        return {
+            success: true,
+            message: 'Wpis oficjalny został zablokowany.',
+            data: documentation,
+        };
+    } catch (error) {
+        console.error('lockLessonDocumentationAction failed', error);
+
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                'Nie udało się zablokować wpisu oficjalnego.',
             ),
         };
     }

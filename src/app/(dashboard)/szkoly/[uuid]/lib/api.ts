@@ -11,6 +11,7 @@ import {
     rawLessonDocumentationSchema,
     type LessonDocumentation,
     type LessonDocumentationUpdatePayload,
+    type LessonOfficialEntrySignaturePayload,
 } from '@/lib/lesson/documentation-schemas';
 import {
     rawDrivingLessonListResponseSchema,
@@ -245,6 +246,64 @@ export const updateSchoolLessonDocumentation = async (
 
     const raw = (await response.json()) as unknown;
     return rawLessonDocumentationSchema.parse(raw);
+};
+
+const postLessonDocumentationAction = async (
+    path: string,
+    errorMessage: string,
+    payload?: LessonOfficialEntrySignaturePayload,
+): Promise<LessonDocumentation> => {
+    const response = await api.post(path, payload ?? {});
+
+    if (!response.ok) {
+        await throwApiErrorResponse(response, errorMessage);
+    }
+
+    const raw = (await response.json()) as unknown;
+    return rawLessonDocumentationSchema.parse(raw);
+};
+
+export const signSchoolLessonDocumentationAsInstructor = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonOfficialEntrySignaturePayload,
+): Promise<LessonDocumentation> => {
+    return postLessonDocumentationAction(
+        schoolsApiPaths.membershipLessonDocumentationSignInstructor.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        'Nie udało się podpisać wpisu jako instruktor.',
+        payload,
+    );
+};
+
+export const confirmSchoolLessonDocumentationStudentSignature = async (
+    uuid: string,
+    lessonUuid: string,
+    payload: LessonOfficialEntrySignaturePayload,
+): Promise<LessonDocumentation> => {
+    return postLessonDocumentationAction(
+        schoolsApiPaths.membershipLessonDocumentationSignStudent.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        'Nie udało się potwierdzić podpisu kursanta.',
+        payload,
+    );
+};
+
+export const lockSchoolLessonDocumentation = async (
+    uuid: string,
+    lessonUuid: string,
+): Promise<LessonDocumentation> => {
+    return postLessonDocumentationAction(
+        schoolsApiPaths.membershipLessonDocumentationLock.format({
+            schoolUuid: uuid,
+            lessonUuid,
+        }),
+        'Nie udało się zablokować wpisu oficjalnego.',
+    );
 };
 
 export const getSchoolAvailability = async (

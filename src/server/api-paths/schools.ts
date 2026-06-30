@@ -45,6 +45,15 @@ export const schoolsApiPaths = {
     membershipLessonDocumentation: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/',
     ),
+    membershipLessonDocumentationSignInstructor: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/sign/instructor/',
+    ),
+    membershipLessonDocumentationSignStudent: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/sign/student/',
+    ),
+    membershipLessonDocumentationLock: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/lock/',
+    ),
     membershipLessonNoShow: path(
         '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/no-show/',
     ),

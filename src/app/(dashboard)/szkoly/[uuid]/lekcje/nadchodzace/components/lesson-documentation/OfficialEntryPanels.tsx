@@ -19,6 +19,7 @@ import {
     formatOptionalNumber,
     formatOptionalText,
     formatPracticeUnits,
+    formatSignatureMethod,
 } from './lesson-documentation-formatters';
 import { DataField, EditTextField, Section } from './lesson-documentation-fields';
 
@@ -112,7 +113,9 @@ export const OfficialEntryPanel = ({
                     {entry.instructorSignedAt
                         ? `${formatDateTime(entry.instructorSignedAt)}${
                               entry.instructorSignatureMethod
-                                  ? ` · ${entry.instructorSignatureMethod}`
+                                  ? ` · ${formatSignatureMethod(
+                                        entry.instructorSignatureMethod,
+                                    )}`
                                   : ''
                           }`
                         : 'Oczekuje'}
@@ -121,7 +124,9 @@ export const OfficialEntryPanel = ({
                     {entry.studentSignedAt
                         ? `${formatDateTime(entry.studentSignedAt)}${
                               entry.studentSignatureMethod
-                                  ? ` · ${entry.studentSignatureMethod}`
+                                  ? ` · ${formatSignatureMethod(
+                                        entry.studentSignatureMethod,
+                                    )}`
                                   : ''
                           }`
                         : 'Oczekuje'}

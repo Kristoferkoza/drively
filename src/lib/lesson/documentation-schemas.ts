@@ -80,6 +80,17 @@ export const lessonTeachingNoteVisibilitySchema = z.preprocess(
     z.enum(['staff_only', 'visible_to_student', 'manager_only']),
 );
 
+export const lessonSignatureMethodSchema = z.preprocess(
+    (value: unknown) =>
+        typeof value === 'string' ? value.toLowerCase() : value,
+    z.enum([
+        'session_confirmation',
+        'paper',
+        'qualified_signature',
+        'trusted_profile',
+    ]),
+);
+
 export const lessonDocumentationLessonSchema = z.object({
     uuid: z.uuid(),
     status: workLessonStatusSchema,
@@ -144,6 +155,7 @@ export const lessonDocumentationPermissionsSchema = z.object({
     canEditOfficialEntry: z.boolean(),
     canEditTeachingNote: z.boolean(),
     canSignOfficialEntry: z.boolean(),
+    canLockOfficialEntry: z.boolean(),
     canExportOfficialEntry: z.boolean(),
 });
 
@@ -177,6 +189,10 @@ export const lessonTeachingNoteUpdatePayloadSchema = z.object({
     privateNote: optionalLongTextSchema,
 });
 
+export const lessonOfficialEntrySignaturePayloadSchema = z.object({
+    signatureMethod: lessonSignatureMethodSchema.default('session_confirmation'),
+});
+
 export const lessonDocumentationUpdatePayloadSchema = z
     .object({
         officialEntry: lessonOfficialEntryUpdatePayloadSchema.optional(),
@@ -196,6 +212,7 @@ export type LessonOfficialEntryStatus = z.infer<
 export type LessonTeachingNoteVisibility = z.infer<
     typeof lessonTeachingNoteVisibilitySchema
 >;
+export type LessonSignatureMethod = z.infer<typeof lessonSignatureMethodSchema>;
 export type LessonDocumentationLesson = z.infer<
     typeof lessonDocumentationLessonSchema
 >;
@@ -213,6 +230,12 @@ export type LessonTeachingNoteUpdatePayload = z.output<
 >;
 export type LessonDocumentationUpdateInput = z.input<
     typeof lessonDocumentationUpdatePayloadSchema
+>;
+export type LessonOfficialEntrySignatureInput = z.input<
+    typeof lessonOfficialEntrySignaturePayloadSchema
+>;
+export type LessonOfficialEntrySignaturePayload = z.output<
+    typeof lessonOfficialEntrySignaturePayloadSchema
 >;
 export type LessonDocumentationUpdatePayload = z.output<
     typeof lessonDocumentationUpdatePayloadSchema
