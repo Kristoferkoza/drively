@@ -41,6 +41,7 @@ class DrivingSchool(models.Model):
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     review_count = models.PositiveIntegerField(default=0)
     pass_rate = models.PositiveSmallIntegerField(default=0)
+    cancellation_policy_hours = models.PositiveSmallIntegerField(default=24)
 
     registry_number = models.CharField(max_length=120, blank=True)
     registry_authority = models.CharField(max_length=255, blank=True)

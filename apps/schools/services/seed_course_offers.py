@@ -183,9 +183,9 @@ def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str,
     }
     model_field_names = {field.name for field in DrivingSchool._meta.get_fields()}
     if "cancellation_policy_hours" in model_field_names:
-        defaults["cancellation_policy_hours"] = school_data.get(
-            "cancellation_policy_hours",
-            24,
+        cancellation_policy_hours = school_data.get("cancellation_policy_hours")
+        defaults["cancellation_policy_hours"] = (
+            24 if cancellation_policy_hours is None else cancellation_policy_hours
         )
     return defaults
 
