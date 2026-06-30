@@ -9,6 +9,7 @@ from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.users.serializers.common import get_client_ip
 
 from ..models import LessonDocumentationAuditAction
+from ..selectors.lesson_documentation import outstanding_official_entries
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
 from ..serializers.lesson_documentation import (
     LessonDocumentationAuditLogListSerializer,
@@ -22,6 +23,7 @@ from ..serializers.lesson_documentation import (
     LessonEntryAmendmentSerializer,
     LessonOfficialEntrySignatureSerializer,
 )
+from ..serializers.lesson_documentation_outstanding import LessonDocumentationOutstandingSerializer
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,
     DrivingLessonCompleteSerializer,
@@ -80,6 +82,37 @@ from .memberships import (
 
 def _get_request_user_agent(request):
     return request.META.get("HTTP_USER_AGENT", "")[:512]
+
+
+class SchoolLessonDocumentationOutstandingListView(APIView):
+    """Read-only list of outstanding (unsigned) lesson documentation entries for a school.
+
+    Returns entries in DRAFT or COMPLETED status where the school's documentation
+    workflow is enabled.  Optionally filter by instructor UUID via ``?instructor=<uuid>``.
+
+    This is a pure read-only projection — no LessonOfficialEntry field, status,
+    signature, or retention data is mutated.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        qs = outstanding_official_entries().filter(school=membership.school)
+        instructor = request.query_params.get("instructor")
+        if instructor:
+            qs = qs.filter(lesson__instructor__uuid=instructor)
+
+        total_count = qs.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        entries = list(qs[offset : offset + limit])
+
+        serializer = LessonDocumentationOutstandingSerializer(
+            entries,
+            many=True,
+        )
+        return Response({"count": total_count, "results": serializer.data})
 
 
 class MyUpcomingDrivingLessonListView(generics.ListAPIView):
@@ -170,9 +203,7 @@ class SchoolDrivingLessonOptionsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
-        category = request.query_params.get("category") or request.query_params.get(
-            "kategoria"
-        )
+        category = request.query_params.get("category") or request.query_params.get("kategoria")
         return Response(
             build_school_driving_lesson_options(
                 membership.school,

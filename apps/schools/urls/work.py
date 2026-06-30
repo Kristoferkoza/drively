@@ -40,9 +40,10 @@ from ..api.lessons import (
     SchoolDrivingLessonDocumentationView,
     SchoolDrivingLessonInstructorSignatureView,
     SchoolDrivingLessonListView,
-    SchoolDrivingLessonStudentSignatureView,
     SchoolDrivingLessonNoShowView,
     SchoolDrivingLessonOptionsView,
+    SchoolDrivingLessonStudentSignatureView,
+    SchoolLessonDocumentationOutstandingListView,
 )
 from ..api.reviews import SchoolReviewListView
 
@@ -160,17 +161,20 @@ urlpatterns = [
         name="school-driving-lesson-list",
     ),
     path(
+        "memberships/<uuid:school_uuid>/lessons/documentation/outstanding/",
+        SchoolLessonDocumentationOutstandingListView.as_view(),
+        name="school-lesson-documentation-outstanding",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/",
         SchoolDrivingLessonDocumentationView.as_view(),
         name="school-driving-lesson-documentation",
     ),
-
     path(
         "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/amendments/",
         SchoolDrivingLessonDocumentationAmendmentView.as_view(),
         name="school-driving-lesson-documentation-amendments",
     ),
-
     path(
         (
             "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/"
