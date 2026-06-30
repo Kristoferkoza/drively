@@ -7,13 +7,16 @@ import {
     serializeScheduleCalendarHiddenTypes,
 } from '@/components/schedule-calendar/utils';
 
-const DEFAULTS = ['student_bookable_slot', 'school_availability'] as const;
+const DEFAULTS = [
+    'student_bookable_slot',
+    'school_extra_availability',
+] as const;
 
 describe('resolveScheduleCalendarDefaultedHiddenTypes', () => {
     it('uses defaults when the URL param is absent (empty)', () => {
         assert.deepEqual(
             resolveScheduleCalendarDefaultedHiddenTypes([], DEFAULTS),
-            ['student_bookable_slot', 'school_availability'],
+            ['student_bookable_slot', 'school_extra_availability'],
         );
     });
 
