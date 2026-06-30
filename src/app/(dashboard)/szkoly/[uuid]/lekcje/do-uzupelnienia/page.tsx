@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { fetchOutstandingDocumentation } from '../lib/api';
 import { loadOutstandingDocsSearchParams } from '../lib/searchParams';
 import { OutstandingDocsTable } from './components/OutstandingDocsTable';
@@ -23,11 +24,21 @@ export default async function OutstandingDocsPage({
         requireGroupsAny: ['lessonView'],
     });
 
-    const response = await fetchOutstandingDocumentation(uuid, {
-        instructor: pagination.instructor,
-        limit: pagination.limit,
-        offset: pagination.offset,
-    });
+    const [response, schedulingOptions] = await Promise.all([
+        fetchOutstandingDocumentation(uuid, {
+            instructor: pagination.instructor,
+            limit: pagination.limit,
+            offset: pagination.offset,
+        }),
+        getSchoolLessonSchedulingOptions(uuid),
+    ]);
 
-    return <OutstandingDocsTable schoolUuid={uuid} items={response.results} />;
+    return (
+        <OutstandingDocsTable
+            schoolUuid={uuid}
+            items={response.results}
+            totalCount={response.count}
+            instructors={schedulingOptions?.instructors ?? []}
+        />
+    );
 }
