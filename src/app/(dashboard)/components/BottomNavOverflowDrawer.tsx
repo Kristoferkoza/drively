@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -66,8 +65,12 @@ export const BottomNavOverflowDrawer = ({
                     <nav aria-label="Pozostałe widoki" className="pb-2">
                         <ul className="grid gap-2">
                             {items.map(({ href, label, icon: Icon, badge }) => {
-                                const itemActive = isRouteActive(pathname, href);
-                                const itemBadgeValue = badge?.(navState) ?? null;
+                                const itemActive = isRouteActive(
+                                    pathname,
+                                    href,
+                                );
+                                const itemBadgeValue =
+                                    badge?.(navState) ?? null;
 
                                 return (
                                     <li key={href}>
@@ -77,7 +80,7 @@ export const BottomNavOverflowDrawer = ({
                                                 className={cn(
                                                     'border-border flex items-center gap-3 rounded-xl border px-4 py-3 font-bold transition-all duration-200',
                                                     itemActive
-                                                        ? 'text-info-text bg-blue-600/10 border-blue-600/20'
+                                                        ? 'text-info-text border-blue-600/20 bg-blue-600/10'
                                                         : 'hover:bg-muted text-muted-foreground hover:text-foreground',
                                                 )}
                                                 aria-current={

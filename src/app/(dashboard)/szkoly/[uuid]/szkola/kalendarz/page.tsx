@@ -101,7 +101,7 @@ export default async function SchoolCalendarPage({
                             jest wyjątkowo niedostępna (zamknięcia) albo
                             wyjątkowo dostępna poza stałym grafikiem. Stałe
                             godziny pracy ustawisz w zakładce{' '}
-                            {'"„Godziny pracy"."'}
+                            {'„Godziny pracy".'}
                         </p>
                     </div>
                     <p className="text-muted-foreground text-sm md:text-right">

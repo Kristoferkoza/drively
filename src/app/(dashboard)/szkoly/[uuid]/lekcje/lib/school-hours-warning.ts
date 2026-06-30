@@ -53,6 +53,7 @@ export const getSchoolHoursWarning = ({
     durationMinutes,
 }: GetSchoolHoursWarningInput): SchoolHoursWarning | null => {
     if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         !isTimeHHmm(startTime) ||
         !Number.isFinite(durationMinutes) ||
         durationMinutes <= 0
