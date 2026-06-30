@@ -1,3 +1,5 @@
+import logging
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -22,6 +24,8 @@ from .lessons import (
     update_enrollment_next_lesson,
     validate_lesson_proposal_start,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _get_school_lesson_for_update(membership, lesson_uuid):
@@ -238,12 +242,17 @@ def complete_school_driving_lesson(
         official_entry, _teaching_note = ensure_lesson_completion_documentation(
             lesson=lesson, created_by=completed_by
         )
+    except DjangoValidationError as exc:
+        raise ValidationError(exc.messages) from exc
+
+    # Nudge is best-effort: a notification failure must never roll back the completed lesson.
+    try:
         send_documentation_reminder(
             entry=official_entry,
             level=LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE,
         )
-    except DjangoValidationError as exc:
-        raise ValidationError(exc.messages) from exc
+    except Exception:
+        logger.exception("Failed to send lesson documentation completion nudge")
     create_lesson_notification(
         lesson,
         UserNotificationType.SYSTEM,

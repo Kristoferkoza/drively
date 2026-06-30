@@ -34,6 +34,7 @@ def test_completion_creates_instructor_nudge():
 
     # The official entry for this lesson must have an INSTRUCTOR_NUDGE reminder row.
     official_entry = lesson.official_entry
+    assert official_entry is not None
     assert LessonDocumentationReminder.objects.filter(
         official_entry=official_entry,
         level=LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE,
