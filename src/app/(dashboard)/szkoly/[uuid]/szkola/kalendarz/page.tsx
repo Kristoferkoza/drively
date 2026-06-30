@@ -29,11 +29,11 @@ const getSearchParam = (
 ): string | undefined => (Array.isArray(value) ? value.at(0) : value);
 
 const schoolEventTypes = new Set<SchoolCalendarEvent['type']>([
-    'school_availability',
+    'school_extra_availability',
     'school_unavailable',
 ]);
 
-const schoolLegendTypes = new Set(['school_availability', 'unavailable']);
+const schoolLegendTypes = new Set(['school_extra_availability', 'unavailable']);
 
 const getSchoolCalendarLegendEventTypes = (type: string): readonly string[] => {
     switch (type) {
@@ -97,11 +97,11 @@ export default async function SchoolCalendarPage({
                             </Badge>
                         </div>
                         <p className="text-muted-foreground max-w-3xl text-sm">
-                            Ten widok pokazuje wyłącznie godziny pracy szkoły
-                            oraz dni lub zakresy, w których szkoła jest
-                            niedostępna. W przyszłości dodamy tu także wspólne
-                            wydarzenia szkoły, np. spotkania zespołu albo
-                            wyjścia integracyjne.
+                            Ten widok pokazuje dni i zakresy, w których szkoła
+                            jest wyjątkowo niedostępna (zamknięcia) albo
+                            wyjątkowo dostępna poza stałym grafikiem. Stałe
+                            godziny pracy ustawisz w zakładce &bdquo;Godziny
+                            pracy&rdquo;.
                         </p>
                     </div>
                     <p className="text-muted-foreground text-sm md:text-right">
@@ -115,8 +115,8 @@ export default async function SchoolCalendarPage({
                     selectedDate={selectedDate}
                     events={schoolEvents}
                     legend={schoolLegend}
-                    emptyTitle="Brak godzin pracy tego dnia"
-                    emptyDescription="W wybranym dniu nie ma godzin pracy szkoły ani ogólnoszkolnych niedostępności."
+                    emptyTitle="Brak wyjątków tego dnia"
+                    emptyDescription="W wybranym dniu nie ma zamknięć ani dodatkowych terminów szkoły."
                 />
             </div>
         </SchoolProfileAreaShell>

@@ -8,12 +8,12 @@ import {
 } from '@/app/(dashboard)/szkoly/[uuid]/lib/calendar-visual-role';
 
 describe('school calendar visual roles', () => {
-    it('renders school and instructor availability as separate background layers', () => {
+    it('renders school extra availability and instructor availability as distinct roles', () => {
         assert.equal(
             getSchoolScheduleCalendarVisualRole({
-                type: 'school_availability',
+                type: 'school_extra_availability',
             }),
-            'background',
+            'event',
         );
         assert.equal(
             getSchoolScheduleCalendarVisualRole({
@@ -41,6 +41,12 @@ describe('school calendar visual roles', () => {
                 type: 'instructor_unavailable',
             }),
             'Niedostępność',
+        );
+        assert.equal(
+            getSchoolScheduleCalendarKindLabel({
+                type: 'school_extra_availability',
+            }),
+            'Dodatkowa dostępność szkoły',
         );
     });
 

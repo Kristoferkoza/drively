@@ -6,7 +6,7 @@ import { dateTimeSchema } from '@/lib/schemas/transforms';
 export const calendarEventTypeSchema = z.enum([
     'lesson',
     'bookable_slot',
-    'school_availability',
+    'school_extra_availability',
     'instructor_availability',
     'school_unavailable',
     'instructor_unavailable',
