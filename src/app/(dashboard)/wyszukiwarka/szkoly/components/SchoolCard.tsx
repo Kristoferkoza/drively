@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 import { CheckCircle, ExternalLink, MapPin, Star } from 'lucide-react';
 
@@ -34,7 +34,6 @@ export const SchoolCard = ({
     selectedCategory,
     selectedCourseMode,
 }: SchoolCardProps) => {
-    const router = useRouter();
     const course = pickCourse(school.courses, selectedCategory);
     const defaultVariant = course ? getDefaultCourseVariant(course) : null;
     const previewVariants = course?.variants.slice(0, 3) ?? [];
@@ -54,15 +53,7 @@ export const SchoolCard = ({
     }`;
 
     return (
-        <Card
-            className="border-border cursor-pointer overflow-hidden transition-all duration-200 hover:shadow-lg"
-            role="link"
-            tabIndex={0}
-            onClick={() => router.push(href)}
-            onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') router.push(href);
-            }}
-        >
+        <Card className="border-border group focus-within:ring-primary relative overflow-hidden transition-all duration-200 focus-within:ring-2 hover:shadow-lg">
             <div className="relative h-36 overflow-hidden">
                 <Image
                     src={imageSrc}
@@ -92,7 +83,12 @@ export const SchoolCard = ({
                             className="mt-0.5 size-12"
                         />
                         <h3 className="text-foreground min-w-0 text-lg font-bold">
-                            {school.name}
+                            <Link
+                                href={href}
+                                className="after:absolute after:inset-0 focus:outline-none"
+                            >
+                                {school.name}
+                            </Link>
                         </h3>
                     </div>
 
@@ -118,8 +114,7 @@ export const SchoolCard = ({
                                 href={school.location.googleMapsUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-primary inline-flex items-center gap-1 text-sm font-bold"
-                                onClick={(event) => event.stopPropagation()}
+                                className="text-primary relative z-10 inline-flex items-center gap-1 text-sm font-bold"
                             >
                                 Google Maps
                                 <ExternalLink
