@@ -8,6 +8,7 @@ import { setNullableFilter } from '@/components/entity/filters';
 import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
 
 import { formatRating } from '@/lib/formatters/number';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { PublicReviewsSummary } from '../../lib/schemas';
 
@@ -41,7 +42,7 @@ export const PublicReviewsRatingChart = ({
             ratingCounts={summary.ratingCounts}
             activeRating={ocena}
             description="Kliknij ocenę, aby przefiltrować publiczne opinie."
-            summaryLabel={`Średnia ${formatRating(summary.averageRating, { fractionDigits: 2 })} z ${summary.publicCount} opinii`}
+            summaryLabel={`Średnia ${formatRating(summary.averageRating, { fractionDigits: 2 })} z ${formatCountPl(summary.publicCount, { one: 'opinia', few: 'opinie', many: 'opinii' })}`}
             onRatingClick={handleRatingClick}
         />
     );

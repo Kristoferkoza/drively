@@ -8,6 +8,7 @@ import { setNullableFilter } from '@/components/entity/filters';
 import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
 
 import { formatRating } from '@/lib/formatters/number';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { SchoolReviewsSummary } from '../lib/schemas';
 
@@ -41,7 +42,7 @@ export const ReviewsRatingChart = ({
             ratingCounts={summary.ratingCounts}
             activeRating={ocena}
             description="Wykres obejmuje wszystkie opinie szkoły: publiczne, oczekujące i ukryte."
-            summaryLabel={`Średnia publicznych ${formatRating(summary.averageRating, { fractionDigits: 2 })} z ${summary.publicCount} opinii`}
+            summaryLabel={`Średnia publicznych ${formatRating(summary.averageRating, { fractionDigits: 2 })} z ${formatCountPl(summary.publicCount, { one: 'opinia', few: 'opinie', many: 'opinii' })}`}
             onRatingClick={handleRatingClick}
         />
     );

@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { cn } from '@/lib/cn';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type {
     SchoolCalendarEvent,
@@ -73,7 +74,11 @@ export const getBookableSlotSummary = (
     const count = total / duration;
     if (count === 1) return 'Zostanie dodany 1 slot rezerwacyjny.';
 
-    return `Zostaną dodane ${count} sloty rezerwacyjne.`;
+    return `Zostaną dodane ${formatCountPl(count, {
+        one: 'slot rezerwacyjny',
+        few: 'sloty rezerwacyjne',
+        many: 'slotów rezerwacyjnych',
+    })}.`;
 };
 
 interface BookableSlotsFormProps {
