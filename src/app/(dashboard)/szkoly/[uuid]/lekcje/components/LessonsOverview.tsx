@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 interface LessonsOverviewCounts {
     upcoming: number;
@@ -31,7 +32,7 @@ interface LessonsOverviewProps {
 }
 
 const getLessonCountLabel = (count: number) =>
-    count === 1 ? '1 lekcja' : `${count} lekcji`;
+    formatCountPl(count, { one: 'lekcja', few: 'lekcje', many: 'lekcji' });
 
 export const LessonsOverview = ({
     schoolUuid,
