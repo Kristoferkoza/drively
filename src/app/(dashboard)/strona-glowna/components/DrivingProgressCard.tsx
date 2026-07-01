@@ -45,9 +45,9 @@ export const DrivingProgressCard = ({
                     <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
                         Praktyka
                     </p>
-                    <h3 className="font-archivo text-xl font-bold">
+                    <h2 className="font-archivo text-xl font-bold">
                         Jazdy praktyczne
-                    </h3>
+                    </h2>
                 </div>
             </div>
 

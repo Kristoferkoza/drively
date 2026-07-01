@@ -38,7 +38,7 @@ export const TheoryProgressCard = ({
                     <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
                         Przygotowanie do egzaminu
                     </p>
-                    <h3 className="font-archivo text-xl font-bold">Teoria</h3>
+                    <h2 className="font-archivo text-xl font-bold">Teoria</h2>
                 </div>
             </div>
 

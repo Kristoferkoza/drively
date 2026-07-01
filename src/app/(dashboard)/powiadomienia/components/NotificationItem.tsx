@@ -66,21 +66,10 @@ export const NotificationItem = ({
         }
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleOpen();
-        }
-    };
-
     return (
         <div
-            role="button"
-            tabIndex={0}
-            onClick={markAsRead}
-            onKeyDown={handleKeyDown}
             className={cn(
-                'bg-card relative cursor-pointer rounded-xl border p-4 pr-6 transition-all duration-200',
+                'bg-card relative rounded-xl border p-4 pr-6 transition-all duration-200',
                 'hover:shadow-md',
                 notification.read
                     ? 'border-border'
@@ -91,6 +80,19 @@ export const NotificationItem = ({
                       ),
             )}
         >
+            {/* Klikniecie kafelka oznacza powiadomienie jako przeczytane.
+                Rozciagniety, pozycjonowany przycisk lezy nad niepozycjonowana
+                trescia, wiec lapie klikniecia calego kafelka bez zagniezdzania
+                interaktywnych elementow (akcja ponizej ma z-10). */}
+            {!notification.read && (
+                <button
+                    type="button"
+                    onClick={markAsRead}
+                    aria-label={`Oznacz jako przeczytane: ${notification.title}`}
+                    className="focus-visible:ring-ring absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+                />
+            )}
+
             <div className="flex items-start gap-3">
                 <BgIcon
                     icon={Icon}
@@ -121,7 +123,7 @@ export const NotificationItem = ({
                                 type="button"
                                 variant="link"
                                 size="xs"
-                                className="p-2 text-xs has-[>svg]:px-2"
+                                className="relative z-10 p-2 text-xs has-[>svg]:px-2"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleOpen();
