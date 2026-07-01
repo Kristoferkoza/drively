@@ -53,7 +53,7 @@ export const SettlementPayoutsList = ({
                                     </Badge>
                                 </div>
                                 <p className="text-muted-foreground text-sm">
-                                    Okres: {formatDate(payout.periodStart)} –{' '}
+                                    Okres: {formatDate(payout.periodStart)} -{' '}
                                     {formatDate(payout.periodEnd)}
                                 </p>
                                 {payout.payoutReference && (

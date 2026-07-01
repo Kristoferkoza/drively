@@ -8,7 +8,7 @@ import type { SchoolVehicleFieldErrors, SchoolVehicleFormState } from './types';
 type VehicleFieldName = keyof SchoolVehicleFieldErrors;
 
 // Maps backend field keys (camelCase and snake_case) to the form field names so
-// a backend rejection — e.g. a duplicate registration number — highlights the
+// a backend rejection - e.g. a duplicate registration number - highlights the
 // offending input instead of only showing a generic toast.
 const VEHICLE_FIELD_MAP: Record<string, VehicleFieldName> = {
     brand: 'brand',

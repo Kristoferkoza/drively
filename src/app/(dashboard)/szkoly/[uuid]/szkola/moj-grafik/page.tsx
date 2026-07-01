@@ -63,7 +63,7 @@ export default async function MySchedulePage({
                         <p className="text-muted-foreground text-sm">
                             Ustaw stały tygodniowy grafik instruktora oraz
                             wyjątki: urlopy i jednorazowe dodatkowe terminy
-                            pracy — wszystko w jednym miejscu.
+                            pracy - wszystko w jednym miejscu.
                         </p>
                     </div>
 

@@ -114,7 +114,7 @@ const SlotReservationForm = ({
                             {formatDayLabel(day.date)}
                         </p>
                         <IconText icon={Clock} size="sm" className="gap-1">
-                            {slot.startTime}–{slot.endTime}
+                            {slot.startTime}-{slot.endTime}
                         </IconText>
                     </div>
                     {pending ? (

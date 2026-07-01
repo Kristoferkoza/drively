@@ -36,7 +36,7 @@ const getUpcomingLessonsHref = (schoolUuid: string, studentName: string) =>
     })}?szukaj=${encodeURIComponent(studentName)}`;
 
 const getLessonDateTimeLabel = (lesson: VacationConflictLesson) =>
-    `${formatDate(lesson.date)}, ${lesson.from}–${lesson.to}`;
+    `${formatDate(lesson.date)}, ${lesson.from}-${lesson.to}`;
 
 interface VacationConflictActionsProps {
     schoolUuid: string;

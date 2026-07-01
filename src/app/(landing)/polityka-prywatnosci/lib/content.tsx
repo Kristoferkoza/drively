@@ -27,7 +27,7 @@ export const politykaSections: LegalSectionData[] = [
                     <strong>
                         [ pełna nazwa podmiotu, adres siedziby, NIP ]
                     </strong>{' '}
-                    — operator platformy {BRAND_NAME}. Dane rejestrowe zostaną
+                    - operator platformy {BRAND_NAME}. Dane rejestrowe zostaną
                     uzupełnione przed publikacją produkcyjną.
                 </li>
                 <li>
@@ -45,19 +45,19 @@ export const politykaSections: LegalSectionData[] = [
         body: (
             <ul>
                 <li>
-                    <strong>Dane konta</strong> — imię, adres e-mail, hasło w
+                    <strong>Dane konta</strong> - imię, adres e-mail, hasło w
                     postaci zaszyfrowanej.
                 </li>
                 <li>
-                    <strong>Dane profilu i kursu</strong> — kategoria prawa
+                    <strong>Dane profilu i kursu</strong> - kategoria prawa
                     jazdy, postęp nauki, zapisy, wybrana Szkoła i Instruktor.
                 </li>
                 <li>
-                    <strong>Dane techniczne</strong> — informacje o sesji i
+                    <strong>Dane techniczne</strong> - informacje o sesji i
                     urządzeniu niezbędne do bezpiecznego działania Platformy.
                 </li>
                 <li>
-                    <strong>Treści</strong> — materiały i opinie dodawane przez
+                    <strong>Treści</strong> - materiały i opinie dodawane przez
                     Użytkownika w Strefie kierowcy.
                 </li>
             </ul>
@@ -70,20 +70,20 @@ export const politykaSections: LegalSectionData[] = [
         body: (
             <ul>
                 <li>
-                    <strong>Świadczenie Usług</strong> — wykonanie umowy (art. 6
+                    <strong>Świadczenie Usług</strong> - wykonanie umowy (art. 6
                     ust. 1 lit. b RODO).
                 </li>
                 <li>
-                    <strong>Płatności i rozliczenia</strong> — wykonanie umowy
+                    <strong>Płatności i rozliczenia</strong> - wykonanie umowy
                     oraz obowiązki prawne (art. 6 ust. 1 lit. b i c RODO).
                 </li>
                 <li>
-                    <strong>Bezpieczeństwo i rozwój Platformy</strong> — prawnie
+                    <strong>Bezpieczeństwo i rozwój Platformy</strong> - prawnie
                     uzasadniony interes administratora (art. 6 ust. 1 lit. f
                     RODO).
                 </li>
                 <li>
-                    <strong>Komunikacja marketingowa</strong> — wyłącznie na
+                    <strong>Komunikacja marketingowa</strong> - wyłącznie na
                     podstawie zgody (art. 6 ust. 1 lit. a RODO), którą można
                     wycofać w każdej chwili.
                 </li>
@@ -164,11 +164,11 @@ export const politykaSections: LegalSectionData[] = [
         body: (
             <ul>
                 <li>
-                    <strong>Niezbędne</strong> — utrzymanie sesji i bezpieczne
+                    <strong>Niezbędne</strong> - utrzymanie sesji i bezpieczne
                     logowanie. Bez nich Platforma nie działa poprawnie.
                 </li>
                 <li>
-                    <strong>Preferencje</strong> — zapamiętanie ustawień, np.
+                    <strong>Preferencje</strong> - zapamiętanie ustawień, np.
                     jasnego lub ciemnego motywu interfejsu.
                 </li>
                 <li>

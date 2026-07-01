@@ -9,7 +9,7 @@ interface DrivingoLogoProps {
 }
 
 /**
- * Brand mark — a steering wheel in the blue road-sign square. The wheel is the
+ * Brand mark - a steering wheel in the blue road-sign square. The wheel is the
  * Drivingo symbol; the same wheel forms the "o" in the full wordmark.
  */
 export const DrivingoLogo = ({ size = 36, className }: DrivingoLogoProps) => (
@@ -23,7 +23,7 @@ export const DrivingoLogo = ({ size = 36, className }: DrivingoLogoProps) => (
         className={className}
     >
         <rect width="64" height="64" rx="16" fill="#0E6CCA" />
-        {/* Steering wheel — rim, hub and three spokes */}
+        {/* Steering wheel - rim, hub and three spokes */}
         <circle
             cx="32"
             cy="32"

@@ -26,7 +26,7 @@ const steps: Step[] = [
         icon: Award,
         title: 'Jeźdź i zdaj egzamin',
         description:
-            'Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin — teorię i praktykę.',
+            'Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin - teorię i praktykę.',
     },
 ];
 
@@ -39,7 +39,7 @@ export const HowItWorksSection = () => (
         <SectionHeader
             eyebrow="Jak to działa?"
             title="Trzy kroki do prawa jazdy"
-            description="Zacznij w kilka sekund — bez karty kredytowej, bez zobowiązań."
+            description="Zacznij w kilka sekund - bez karty kredytowej, bez zobowiązań."
         />
 
         <ol className="divide-border mx-auto mt-14 grid max-w-5xl grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">

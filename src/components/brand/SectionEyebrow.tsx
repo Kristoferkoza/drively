@@ -8,7 +8,7 @@ interface SectionEyebrowProps {
 }
 
 /**
- * Section label with a dashed "lane marking" lead-in — the structural device
+ * Section label with a dashed "lane marking" lead-in - the structural device
  * that ties every section back to the road.
  */
 export const SectionEyebrow = ({

@@ -10,7 +10,7 @@ const answers = [
 
 export const HeroExamCard = () => (
     <div className="animate-landing-in-d2 border-border bg-card w-full max-w-90 overflow-hidden rounded-2xl border shadow-[0_30px_60px_-20px_rgba(14,108,202,0.28),0_8px_24px_-12px_rgba(13,22,38,0.18)]">
-        {/* Top bar — progress + timer */}
+        {/* Top bar - progress + timer */}
         <div className="border-border border-b px-5 py-3.5">
             <div className="flex items-center gap-3">
                 <div

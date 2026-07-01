@@ -42,7 +42,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
     const isActive = isActiveCourseStatus(status);
 
     const title = courseLabel
-        ? `Kat. ${category} — ${courseLabel}`
+        ? `Kat. ${category} - ${courseLabel}`
         : `Kat. ${category}`;
 
     return (

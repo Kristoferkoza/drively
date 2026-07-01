@@ -4,11 +4,11 @@ import type { ReactNode } from 'react';
 export interface LegalSectionData {
     /** Anchor id used by the URL hash and the lane table of contents. */
     id: string;
-    /** Paragraph number — rendered as §N, the Polish legal convention. */
+    /** Paragraph number - rendered as §N, the Polish legal convention. */
     no: number;
     /** Short heading shown both in the body and the lane nav. */
     title: string;
-    /** Clause content — semantic JSX (p / ol / ul / strong / a). */
+    /** Clause content - semantic JSX (p / ol / ul / strong / a). */
     body: ReactNode;
 }
 

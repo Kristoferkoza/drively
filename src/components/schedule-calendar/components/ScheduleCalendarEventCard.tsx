@@ -190,9 +190,9 @@ export const ScheduleCalendarEventCard = <
         >
             {dragEnabled ? (
                 <>
-                    {/* Uchwyt zmiany rozmiaru — góra */}
+                    {/* Uchwyt zmiany rozmiaru - góra */}
                     <ResizeHandle edge="start" drag={drag} />
-                    {/* Uchwyt zmiany rozmiaru — dół */}
+                    {/* Uchwyt zmiany rozmiaru - dół */}
                     <ResizeHandle edge="end" drag={drag} />
                 </>
             ) : null}

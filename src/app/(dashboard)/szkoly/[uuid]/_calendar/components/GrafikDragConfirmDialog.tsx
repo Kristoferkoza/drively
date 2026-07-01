@@ -142,7 +142,7 @@ export const GrafikDragConfirmDialog = ({
             setPending(false);
             setActiveAction(null);
             toast.error(
-                'Nie można skrócić grafiku — w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
+                'Nie można skrócić grafiku - w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
             );
             return;
         }
@@ -179,10 +179,10 @@ export const GrafikDragConfirmDialog = ({
                 <div className="text-sm">
                     <p className="font-bold">{draft.event.title}</p>
                     <p className="text-muted-foreground">
-                        {draft.event.startTime}–{draft.event.endTime}
+                        {draft.event.startTime}-{draft.event.endTime}
                         {' → '}
                         <span className="text-foreground font-bold">
-                            {draft.newStartTime}–{draft.newEndTime}
+                            {draft.newStartTime}-{draft.newEndTime}
                         </span>
                     </p>
                 </div>

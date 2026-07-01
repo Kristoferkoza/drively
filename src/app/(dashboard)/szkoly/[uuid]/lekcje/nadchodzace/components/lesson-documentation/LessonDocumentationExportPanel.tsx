@@ -19,7 +19,7 @@ import {
     formatSignatureMethod,
 } from './lesson-documentation-formatters';
 
-const EMPTY_VALUE = '—';
+const EMPTY_VALUE = '-';
 const EXPORT_PANEL_DESCRIPTION =
     'Przygotuj bezpieczny payload oficjalnej dokumentacji lekcji ' +
     'pod wydruk albo przyszły PDF.';

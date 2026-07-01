@@ -1,6 +1,6 @@
 export const LOCALE = 'pl-PL';
 export const TIMEZONE = 'Europe/Warsaw';
-export const EMPTY_DATE_LABEL = '—';
+export const EMPTY_DATE_LABEL = '-';
 
 export type DateInput = Date | string | number;
 

@@ -22,18 +22,18 @@ const features: Feature[] = [
         icon: BookOpen,
         title: 'Pełna baza pytań WORD',
         description:
-            'Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD. Z filmami i zdjęciami — identycznie jak na prawdziwym egzaminie.',
+            'Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD. Z filmami i zdjęciami - identycznie jak na prawdziwym egzaminie.',
     },
     {
         icon: Shield,
         title: 'Symulacje egzaminu',
         description:
-            'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Ćwicz tyle razy, ile potrzebujesz — bez żadnych limitów.',
+            'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Ćwicz tyle razy, ile potrzebujesz - bez żadnych limitów.',
     },
     {
         icon: BarChart3,
         title: 'Śledzenie postępów',
-        description: 'Szczegółowe statystyki nauki — wiedz, co powtórzyć.',
+        description: 'Szczegółowe statystyki nauki - wiedz, co powtórzyć.',
     },
     {
         icon: Calendar,
@@ -61,7 +61,7 @@ export const FeaturesSection = () => (
         <SectionHeader
             eyebrow="Funkcje"
             title="Wszystko, czego potrzebujesz"
-            description="Od teorii, przez wybór szkoły i kursu, po jazdy i postęp — w jednej aplikacji."
+            description="Od teorii, przez wybór szkoły i kursu, po jazdy i postęp - w jednej aplikacji."
         />
 
         <div className="mx-auto mt-14 max-w-6xl space-y-4">

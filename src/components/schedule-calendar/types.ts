@@ -194,7 +194,7 @@ export interface ScheduleCalendarRenderOptions<
     /**
      * Called on pointer-up after a drag or resize.
      *
-     * The calendar never persists — the parent page owns the commit dialog.
+     * The calendar never persists - the parent page owns the commit dialog.
      * Providing this callback (together with `isEventEditable`) activates the
      * pointer-capture layer on qualifying event cards.
      */

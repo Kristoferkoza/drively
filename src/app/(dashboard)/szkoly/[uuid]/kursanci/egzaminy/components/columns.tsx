@@ -21,7 +21,7 @@ const getExamResultLabel = (exam: CourseExam) => {
     if (exam.theoryPoints !== null) return `${exam.theoryPoints}/74 pkt`;
     if (exam.practicePassed === true) return 'Praktyka zdana';
     if (exam.practicePassed === false) return 'Praktyka niezdana';
-    return '—';
+    return '-';
 };
 
 export const canEditExam = (exam: CourseExam) => exam.examKind === 'INTERNAL';

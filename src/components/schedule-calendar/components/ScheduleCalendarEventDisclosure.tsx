@@ -110,7 +110,7 @@ interface ScheduleCalendarEventDisclosureProps {
     interactionProps?: ScheduleCalendarDisclosureInteractionProps;
     /**
      * Called before the drawer opens. When this returns `true` the open is
-     * suppressed — used to prevent the drawer from opening right after a drag.
+     * suppressed - used to prevent the drawer from opening right after a drag.
      */
     suppressOpen?: () => boolean;
 }

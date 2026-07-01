@@ -81,7 +81,7 @@ export const InstructorScheduleCalendar = ({
 
     // Promocja własnego grafiku do foreground gdy self-scoped, żeby instruktor
     // widział blok jako interaktywny (nie ciche tło). isBlocking pozostaje bez
-    // zmian — puste sloty wewnątrz dostępności nadal można rezerwować.
+    // zmian - puste sloty wewnątrz dostępności nadal można rezerwować.
     const mappedEvents = useMemo(
         () =>
             events.map((event) =>

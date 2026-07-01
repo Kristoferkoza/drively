@@ -2,15 +2,15 @@
  * Polish plural forms used by {@link pluralizePl} / {@link formatCountPl}.
  *
  * - `one`: used for 1 (e.g. "1 pracownik")
- * - `few`: used for 2–4 except 12–14 (e.g. "2 pracownicy", "4 pracownicy")
- * - `many`: used for 0, 5–21..., and 12–14 (e.g. "0 pracowników", "5 pracowników", "12 pracowników")
+ * - `few`: used for 2-4 except 12-14 (e.g. "2 pracownicy", "4 pracownicy")
+ * - `many`: used for 0, 5-21..., and 12-14 (e.g. "0 pracowników", "5 pracowników", "12 pracowników")
  */
 export type PluralForms = {
     /** Singular form used with 1. */
     one: string;
-    /** Paucal form used with 2–4, except 12–14. */
+    /** Paucal form used with 2-4, except 12-14. */
     few: string;
-    /** Plural form used with 0, 5+, and 12–14. */
+    /** Plural form used with 0, 5+, and 12-14. */
     many: string;
 };
 
@@ -19,8 +19,8 @@ export type PluralForms = {
  *
  * Rules implemented:
  * - 1 → `one`
- * - 12–14 → `many` (special-case for teens)
- * - numbers ending with 2–4 → `few`
+ * - 12-14 → `many` (special-case for teens)
+ * - numbers ending with 2-4 → `few`
  * - everything else → `many`
  *
  * Notes:

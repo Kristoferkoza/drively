@@ -28,7 +28,7 @@ interface ReviewCardProps<TReview extends ReviewCardData> {
 const getCategoryLabel = (review: ReviewCardData) => {
     if (!review.categoryName) return `Kat. ${review.category}`;
 
-    return `Kat. ${review.category} — ${review.categoryName}`;
+    return `Kat. ${review.category} - ${review.categoryName}`;
 };
 
 export const ReviewCard = <TReview extends ReviewCardData>({

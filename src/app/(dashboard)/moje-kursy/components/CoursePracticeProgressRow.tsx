@@ -75,20 +75,20 @@ export const CoursePracticeProgressRow = ({
                                     <span className="font-bold">
                                         {formatHours(used)}
                                     </span>{' '}
-                                    — wykorzystane (zrealizowane + nieodbyte,
+                                    - wykorzystane (zrealizowane + nieodbyte,
                                     np. nieobecność)
                                 </li>
                                 <li>
                                     <span className="font-bold">
                                         {formatHours(usedWithReserved)}
                                     </span>{' '}
-                                    — wykorzystane + zarezerwowane na przyszłość
+                                    - wykorzystane + zarezerwowane na przyszłość
                                 </li>
                                 <li>
                                     <span className="font-bold">
                                         {formatHours(required)}
                                     </span>{' '}
-                                    — limit godzin w kursie (może wzrosnąć po
+                                    - limit godzin w kursie (może wzrosnąć po
                                     dokupieniu godzin)
                                 </li>
                             </ul>

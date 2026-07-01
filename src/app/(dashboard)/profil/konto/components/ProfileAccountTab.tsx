@@ -25,7 +25,7 @@ export const ProfileAccountTab = ({
     const createdAtLabel = formatDate(initialAccount.createdAt, { long: true });
     const lastLoginLabel = initialAccount.lastLoginAt
         ? formatDateTime(initialAccount.lastLoginAt)
-        : '—';
+        : '-';
 
     return (
         <section aria-labelledby={titleId} className="space-y-6">

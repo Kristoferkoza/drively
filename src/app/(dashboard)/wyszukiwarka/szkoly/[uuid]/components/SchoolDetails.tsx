@@ -22,7 +22,7 @@ export const SchoolDetails = ({
     selectedCourseMode,
 }: SchoolDetailsProps) => (
     <>
-        {/* NOTE: "Full-bleed" wrapper — offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
+        {/* NOTE: "Full-bleed" wrapper - offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
         <div className="-mx-4 -my-6 md:-mx-10 md:-my-10 lg:-mx-16">
             <SchoolImage schoolName={school.name} imageUrl={school.imageUrl} />
         </div>

@@ -60,14 +60,14 @@ export const TheoryFeedbackPanel = ({
                             <p>
                                 Twoja odpowiedź:{' '}
                                 {selectedAnswerKey
-                                    ? `${selectedAnswerKey} — `
+                                    ? `${selectedAnswerKey} - `
                                     : ''}
                                 {selectedAnswerLabel}
                             </p>
                             <p>
                                 Poprawna odpowiedź:{' '}
                                 {correctAnswerKey
-                                    ? `${correctAnswerKey} — `
+                                    ? `${correctAnswerKey} - `
                                     : ''}
                                 {correctAnswerLabel}
                             </p>

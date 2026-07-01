@@ -20,7 +20,7 @@ export const formatNumber = (value: number): string =>
 export const formatPercent = (value: number): string =>
     `${formatNumber(clampPercent(value))}%`;
 
-export const EMPTY_RATING_LABEL = '—';
+export const EMPTY_RATING_LABEL = '-';
 
 export interface FormatRatingOptions {
     fractionDigits?: number;

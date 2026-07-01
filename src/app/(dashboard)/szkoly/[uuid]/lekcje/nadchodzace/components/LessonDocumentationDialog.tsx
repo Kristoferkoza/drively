@@ -495,7 +495,7 @@ export const LessonDocumentationDialog = ({
                                 </p>
                                 <p className="text-muted-foreground mt-1 text-xs">
                                     {formatDate(documentation.lesson.date)} ·{' '}
-                                    {documentation.lesson.startTime}–
+                                    {documentation.lesson.startTime}-
                                     {documentation.lesson.endTime} · Kat.{' '}
                                     {documentation.lesson.category}
                                 </p>

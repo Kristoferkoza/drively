@@ -15,7 +15,7 @@ interface BaseOptions<TFallback = never> {
      * HTTP statuses that represent an expected missing/forbidden resource and
      * should return `null` instead of reaching the route error boundary.
      *
-     * Defaults to `[]`: 401 is deliberately NOT treated as "missing" — an
+     * Defaults to `[]`: 401 is deliberately NOT treated as "missing" - an
      * expired/invalid session should surface (error boundary / re-auth), not be
      * silently rendered as empty data. Opt in to nullable 403/404 explicitly.
      */

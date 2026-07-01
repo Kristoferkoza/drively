@@ -54,7 +54,7 @@ describe('money formatter', () => {
     it('formats compact money labels for charts', () => {
         assert.equal(normalizeSpaces(formatCompactMoney(12_000)), '12 tys. zł');
         assert.equal(normalizeSpaces(formatChartMoneyTick(1234)), '1 tys. zł');
-        assert.equal(formatChartMoneyTick('not-a-number'), '—');
+        assert.equal(formatChartMoneyTick('not-a-number'), '-');
     });
 });
 

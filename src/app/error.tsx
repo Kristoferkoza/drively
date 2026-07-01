@@ -17,7 +17,7 @@ export default function ErrorPage({
 
     const supportEmail = 'support@drivingo.pl';
 
-    const subject = encodeURIComponent('Drivingo — nieoczekiwany błąd');
+    const subject = encodeURIComponent('Drivingo - nieoczekiwany błąd');
     const body = encodeURIComponent(
         `Cześć,\n\nw aplikacji Drivingo wystąpił nieoczekiwany błąd.${
             digest ? `\n\nDigest błędu: ${digest}` : ''
@@ -48,7 +48,7 @@ export default function ErrorPage({
                     Spróbuj odświeżyć stronę. Jeśli to nie pomoże, napisz do nas
                     maila. W wiadomości opisz, na jakiej stronie wystąpił błąd
                     oraz jakie kroki do niego doprowadziły. Jeśli widzisz{' '}
-                    <b>numer błędu</b>, koniecznie go wklej — ułatwi to
+                    <b>numer błędu</b>, koniecznie go wklej - ułatwi to
                     diagnozę.
                 </p>
 

@@ -10,7 +10,7 @@ import type {
 export const regulaminMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Regulamin',
-    lede: `Zasady korzystania z platformy ${BRAND_NAME} — dla kursantów, instruktorów i szkół jazdy.`,
+    lede: `Zasady korzystania z platformy ${BRAND_NAME} - dla kursantów, instruktorów i szkół jazdy.`,
     version: '1.0',
     updatedAt: '2026-06-25',
 };
@@ -56,29 +56,29 @@ export const regulaminSections: LegalSectionData[] = [
         body: (
             <ul>
                 <li>
-                    <strong>Użytkownik</strong> — osoba korzystająca z
+                    <strong>Użytkownik</strong> - osoba korzystająca z
                     Platformy, w tym Kursant oraz przedstawiciel Szkoły.
                 </li>
                 <li>
-                    <strong>Kursant</strong> — Użytkownik przygotowujący się do
+                    <strong>Kursant</strong> - Użytkownik przygotowujący się do
                     egzaminu na prawo jazdy, korzystający z nauki teorii oraz
                     wyszukiwarki kursów.
                 </li>
                 <li>
-                    <strong>Szkoła</strong> — ośrodek szkolenia kierowców (OSK)
+                    <strong>Szkoła</strong> - ośrodek szkolenia kierowców (OSK)
                     prezentujący swoją ofertę i zarządzający kursami w panelu
                     pracy.
                 </li>
                 <li>
-                    <strong>Instruktor</strong> — osoba prowadząca szkolenie w
+                    <strong>Instruktor</strong> - osoba prowadząca szkolenie w
                     imieniu Szkoły, korzystająca z grafiku i kalendarza jazd.
                 </li>
                 <li>
-                    <strong>Konto</strong> — zbiór danych i ustawień Użytkownika
+                    <strong>Konto</strong> - zbiór danych i ustawień Użytkownika
                     powiązanych z jego adresem e-mail.
                 </li>
                 <li>
-                    <strong>Usługa</strong> — funkcje udostępniane przez
+                    <strong>Usługa</strong> - funkcje udostępniane przez
                     Platformę, w tym nauka teorii, wyszukiwarka, zapisy i
                     zarządzanie kursami.
                 </li>

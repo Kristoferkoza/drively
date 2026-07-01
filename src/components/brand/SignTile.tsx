@@ -41,7 +41,7 @@ interface SignTileProps extends VariantProps<typeof signTile> {
 }
 
 /**
- * Road-sign-style icon container — a rounded blue square echoing the L-plate.
+ * Road-sign-style icon container - a rounded blue square echoing the L-plate.
  * The recurring brand device for features, steps and benefits.
  */
 export const SignTile = ({

@@ -90,7 +90,7 @@ export const LessonDragConfirmDialog = ({
                         {needsAvailability
                             ? 'Ten termin wykracza poza dostępność instruktora. Dodać tu jednorazową dostępność i przenieść jazdę?'
                             : isConfirmed
-                              ? 'To potwierdzona jazda — obecny termin zostanie anulowany, a kursant dostanie nową propozycję do potwierdzenia.'
+                              ? 'To potwierdzona jazda - obecny termin zostanie anulowany, a kursant dostanie nową propozycję do potwierdzenia.'
                               : 'Zaktualizujesz oczekującą propozycję i ponownie powiadomisz kursanta.'}
                     </DialogDescription>
                 </DialogHeader>
@@ -98,10 +98,10 @@ export const LessonDragConfirmDialog = ({
                 <div className="text-sm">
                     <p className="font-bold">{draft.event.title}</p>
                     <p className="text-muted-foreground">
-                        {draft.event.startTime}–{draft.event.endTime}
+                        {draft.event.startTime}-{draft.event.endTime}
                         {' → '}
                         <span className="text-foreground font-bold">
-                            {draft.newStartTime}–{draft.newEndTime}
+                            {draft.newStartTime}-{draft.newEndTime}
                         </span>
                     </p>
                 </div>
