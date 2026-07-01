@@ -1,28 +1,9 @@
 import z from 'zod';
 
+import { isBirthDateWithinRange } from '@/lib/birth-date';
 import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
 
 const phoneRegex = /^\+?[0-9][0-9\s-]{6,31}$/;
-
-// Gorna granica wieku to wylacznie ochrona przed literowka w roczniku
-// (np. 1850). Celowo NIE ma dolnej granicy wieku - platforma ma wspierac
-// takze najmlodszych (karta rowerowa, kategoria AM od 14 lat), wiec
-// akceptujemy dowolny wiek, byle data nie byla z przyszlosci.
-const MAX_BIRTH_AGE_YEARS = 120;
-
-const isBirthDateWithinRange = (value: string): boolean => {
-    const parsed = new Date(`${value}T00:00:00`);
-    if (Number.isNaN(parsed.getTime())) return false;
-
-    const today = new Date();
-    const oldest = new Date(
-        today.getFullYear() - MAX_BIRTH_AGE_YEARS,
-        today.getMonth(),
-        today.getDate(),
-    );
-
-    return parsed >= oldest && parsed <= today;
-};
 
 const userProfileFieldsSchema = z.object({
     uuid: z.uuid(),

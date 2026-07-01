@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { isBirthDateWithinRange } from '@/lib/birth-date';
+
 export const registerSchema = z
     .object({
         firstName: z.string().trim().min(1, { error: 'Podaj imię' }),
@@ -10,6 +12,9 @@ export const registerSchema = z
             .trim()
             .min(1, { error: 'Podaj datę urodzenia' })
             .regex(/^\d{4}-\d{2}-\d{2}$/, {
+                error: 'Podaj poprawną datę urodzenia',
+            })
+            .refine(isBirthDateWithinRange, {
                 error: 'Podaj poprawną datę urodzenia',
             }),
 

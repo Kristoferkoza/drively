@@ -23,6 +23,7 @@
         "src/lib/routes/**/*.ts",
         "src/lib/schemas/transforms.ts",
         "src/lib/api-errors.ts",
+        "src/lib/birth-date.ts",
         "src/lib/media-upload-limits.ts",
         "src/lib/forms/applyFieldErrors.ts",
         "src/lib/pagination.ts",

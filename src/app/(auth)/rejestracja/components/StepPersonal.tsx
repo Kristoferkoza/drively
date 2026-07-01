@@ -1,6 +1,6 @@
 import { useFormContext } from 'react-hook-form';
 
-import { DatePickerFormField, InputFormField } from '@/components/form-fields';
+import { BirthDateFormField, InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 
@@ -35,11 +35,12 @@ export const StepPersonal = () => {
                 />
             </div>
 
-            <DatePickerFormField
+            <BirthDateFormField
                 control={control}
                 name="birthDate"
                 label="Data urodzenia"
-                placeholder="Wybierz datę urodzenia"
+                placeholder="DD.MM.RRRR"
+                description="Wpisz datę w formacie DD.MM.RRRR (np. 05.11.2001)"
             />
 
             <InputFormField

@@ -1,3 +1,4 @@
+export { BirthDateFormField } from './BirthDateFormField';
 export { BoolSelectFormField } from './BoolSelectFormField';
 export { CheckboxFormField } from './CheckboxFormField';
 export { FileFormField } from './FileFormField';

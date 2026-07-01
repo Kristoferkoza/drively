@@ -7,8 +7,8 @@ import { useWatch } from 'react-hook-form';
 
 import { UserAvatar } from '@/components/UserAvatar';
 import {
+    BirthDateFormField,
     CheckboxFormField,
-    DatePickerFormField,
     InputFormField,
 } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
@@ -147,11 +147,12 @@ export const SocialOnboardingForm = ({
                     />
                 </div>
 
-                <DatePickerFormField
+                <BirthDateFormField
                     control={form.control}
                     name="birthDate"
                     label="Data urodzenia"
-                    placeholder="Wybierz datę urodzenia"
+                    placeholder="DD.MM.RRRR"
+                    description="Wpisz datę w formacie DD.MM.RRRR (np. 05.11.2001)"
                 />
 
                 <InputFormField
