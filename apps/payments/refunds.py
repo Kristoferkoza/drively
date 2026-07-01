@@ -115,6 +115,11 @@ def create_demo_refund_for_session(
     amount: int | None = None,
     reason: str = "",
 ) -> PaymentRefund:
+    session = (
+        PaymentCheckoutSession.objects.select_for_update(of=("self",))
+        .select_related("product", "price", "seller_account")
+        .get(pk=session.pk)
+    )
     if session.status != CheckoutSessionStatus.SUCCEEDED:
         raise PaymentCheckoutError("Zwrot można utworzyć tylko dla opłaconego checkoutu.")
 
