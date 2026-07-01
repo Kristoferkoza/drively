@@ -20,7 +20,7 @@ export const useDeleteAccountForm = (onDeleted: () => void) => {
     const form = useForm<DeleteAccountFormInput, unknown, DeleteAccountPayload>(
         {
             resolver: zodResolver(deleteAccountSchema),
-            defaultValues: { confirmation: '' },
+            defaultValues: { confirmation: '', currentPassword: '' },
         },
     );
 
@@ -29,7 +29,7 @@ export const useDeleteAccountForm = (onDeleted: () => void) => {
         name: 'confirmation',
     });
 
-    const reset = () => form.reset({ confirmation: '' });
+    const reset = () => form.reset({ confirmation: '', currentPassword: '' });
 
     const handleDeleteAccount = form.handleSubmit(async (payload) => {
         try {

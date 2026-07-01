@@ -44,6 +44,7 @@ export const deleteAccountAction = async (
 
     const response = await api.del(authApiPaths.account.format(), {
         confirmation: parsed.confirmation,
+        currentPassword: parsed.currentPassword,
         refresh: refresh ?? '',
     });
 

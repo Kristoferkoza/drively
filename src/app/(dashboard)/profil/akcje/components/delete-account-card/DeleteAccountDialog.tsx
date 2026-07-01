@@ -4,6 +4,7 @@ import { Trash2 } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 
 import { InputFormField } from '@/components/form-fields';
+import { PasswordInput } from '@/components/inputs/PasswordInput';
 import {
     AlertDialog,
     AlertDialogCancel,
@@ -68,6 +69,16 @@ export const DeleteAccountDialog = ({
                         placeholder={DELETE_ACCOUNT_CONFIRM_PHRASE}
                         disabled={pending}
                         autoComplete="off"
+                    />
+
+                    <InputFormField
+                        control={form.control}
+                        name="currentPassword"
+                        label="Obecne hasło"
+                        inputComponent={PasswordInput}
+                        disabled={pending}
+                        autoComplete="current-password"
+                        description="Podaj obecne hasło, aby potwierdzić. Jeśli logujesz się przez Google lub Facebook, pozostaw to pole puste."
                     />
 
                     <AlertDialogFooter>
