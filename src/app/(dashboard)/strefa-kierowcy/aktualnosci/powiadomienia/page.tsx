@@ -233,7 +233,7 @@ export default async function DriverZoneLegalUpdateSubscriptionsPage() {
                 icon={Scale}
                 title="Powiadomienia o zmianach prawnych"
                 description={
-                    'Zapisz kryteria, a Traksa przypomni Ci o nowych aktualnościach ' +
+                    'Zapisz kryteria, a Drivingo przypomni Ci o nowych aktualnościach ' +
                     'prawnych dotyczących wybranej kategorii, miasta albo grupy kierowców.'
                 }
                 iconColor="blue"

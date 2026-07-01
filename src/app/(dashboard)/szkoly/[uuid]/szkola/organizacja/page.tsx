@@ -27,7 +27,7 @@ export default async function SchoolOrganizationPage({
                     <h2 className="text-lg font-bold">Organizacja</h2>
                     <p className="text-muted-foreground text-sm">
                         Uzupełnij dane rejestrowe i organizacyjne potrzebne do
-                        prowadzenia szkoły w Drively.
+                        prowadzenia szkoły w Drivingo.
                     </p>
                 </div>
 

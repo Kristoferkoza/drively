@@ -40,7 +40,7 @@ export const reportDriverZoneContent = async (
         return {
             success: true,
             message: 'Dziękujemy za zgłoszenie.',
-            description: 'Moderatorzy Traksa sprawdzą tę treść.',
+            description: 'Moderatorzy Drivingo sprawdzą tę treść.',
         };
     } catch (error) {
         console.error('[reportDriverZoneContent] API error:', error);

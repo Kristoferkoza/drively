@@ -3,30 +3,60 @@ import Link from 'next/link';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 
-interface TraksaLogoProps {
+interface DrivingoLogoProps {
     size?: number;
     className?: string;
 }
 
 /**
- * Brand mark — the Polish learner plate ("tablica L"): blue road-sign square
- * with a white "L". The forward chevron turns the bare letter into a composed
- * mark that reads as motion/progress toward passing the exam.
+ * Brand mark — a steering wheel in the blue road-sign square. The wheel is the
+ * Drivingo symbol; the same wheel forms the "o" in the full wordmark.
  */
-export const TraksaLogo = ({ size = 36, className }: TraksaLogoProps) => (
+export const DrivingoLogo = ({ size = 36, className }: DrivingoLogoProps) => (
     <svg
         width={size}
         height={size}
-        viewBox="0 0 40 40"
+        viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className={className}
     >
-        <rect width="40" height="40" rx="11" fill="#0E6CCA" />
-        {/* L-plate — bold "L"; the foot runs forward like a road */}
-        <rect x="13.5" y="9" width="5.5" height="22" rx="2" fill="white" />
-        <rect x="13.5" y="25.5" width="15.5" height="5.5" rx="2" fill="white" />
+        <rect width="64" height="64" rx="16" fill="#0E6CCA" />
+        {/* Steering wheel — rim, hub and three spokes */}
+        <circle
+            cx="32"
+            cy="32"
+            r="18"
+            fill="none"
+            stroke="white"
+            strokeWidth="5.5"
+        />
+        <circle cx="32" cy="32" r="5.6" fill="white" />
+        <rect
+            x="19.5"
+            y="29.2"
+            width="8.1"
+            height="5.6"
+            rx="2.8"
+            fill="white"
+        />
+        <rect
+            x="36.4"
+            y="29.2"
+            width="8.1"
+            height="5.6"
+            rx="2.8"
+            fill="white"
+        />
+        <rect
+            x="29.2"
+            y="36.4"
+            width="5.6"
+            height="8.1"
+            rx="2.8"
+            fill="white"
+        />
     </svg>
 );
 
@@ -48,7 +78,7 @@ export const LogoLink = ({
             className,
         )}
     >
-        <TraksaLogo size={34} />
+        <DrivingoLogo size={34} />
         <span
             className={cn(
                 'font-archivo text-xl font-bold tracking-tight sm:text-2xl',

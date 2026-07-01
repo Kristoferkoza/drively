@@ -14,7 +14,7 @@ import { PaymentOperationsThresholdsCard } from './components/payment-operations
 
 export const metadata: Metadata = {
     title: 'Operacje płatności',
-    description: 'Monitoring operacyjny centralnego systemu płatności Drively',
+    description: 'Monitoring operacyjny centralnego systemu płatności Drivingo',
 };
 
 const PaymentOperationsPage = async () => {

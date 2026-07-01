@@ -16,7 +16,7 @@ interface CheckEmailPageProps {
 
 export const metadata: Metadata = {
     title: 'Potwierdź adres e-mail',
-    description: 'Potwierdź adres e-mail, aby aktywować konto Traksa',
+    description: 'Potwierdź adres e-mail, aby aktywować konto Drivingo',
 };
 
 export default async function CheckEmailPage({

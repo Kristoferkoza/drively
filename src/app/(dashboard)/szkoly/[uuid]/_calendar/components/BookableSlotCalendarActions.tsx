@@ -24,7 +24,7 @@ interface BookableSlotCalendarActionsProps {
  * Renders instructor-calendar actions for bookable lesson slots.
  *
  * The global calendar accepts this as a render extension, which keeps reusable
- * calendar cards independent from Drively lesson-slot mutations.
+ * calendar cards independent from Drivingo lesson-slot mutations.
  */
 export const BookableSlotCalendarActions = ({
     schoolUuid,

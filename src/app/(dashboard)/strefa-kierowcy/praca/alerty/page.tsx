@@ -218,7 +218,7 @@ export default async function DriverZoneJobAlertsPage() {
                 icon={BellRing}
                 title="Alerty ofert pracy"
                 description={
-                    'Zapisz kryteria, a Traksa przypomni Ci o nowych ofertach pracy ' +
+                    'Zapisz kryteria, a Drivingo przypomni Ci o nowych ofertach pracy ' +
                     'pasujących do wybranej kategorii, miasta albo trybu pracy.'
                 }
                 iconColor="green"

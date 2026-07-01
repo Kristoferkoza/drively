@@ -191,8 +191,8 @@ export const DriverZonePreferencesForm = ({
                     className="mt-0.5"
                 />
                 <span>
-                    Chcę otrzymywać powiadomienia, gdy Traksa zacznie generować
-                    rekomendacje zgodne z moimi preferencjami.
+                    Chcę otrzymywać powiadomienia, gdy Drivingo zacznie
+                    generować rekomendacje zgodne z moimi preferencjami.
                 </span>
             </Label>
 

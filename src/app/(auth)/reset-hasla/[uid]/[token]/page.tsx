@@ -17,7 +17,7 @@ interface ResetPasswordPageProps {
 
 export const metadata: Metadata = {
     title: 'Reset hasła',
-    description: 'Ustaw nowe hasło do konta Traksa',
+    description: 'Ustaw nowe hasło do konta Drivingo',
 };
 
 export default async function ResetPasswordPage({
