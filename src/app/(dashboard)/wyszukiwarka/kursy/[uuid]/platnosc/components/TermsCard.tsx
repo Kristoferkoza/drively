@@ -57,7 +57,7 @@ export const TermsCard = ({ control }: TermsCardProps) => (
                 className="border-0 p-0"
                 contentClassName="space-y-0"
                 labelClassName="text-muted-foreground cursor-pointer text-sm font-normal"
-                label="Zapoznałem się z polityką zwrotów i rezygnacji."
+                label="Potwierdzam zapoznanie się z polityką zwrotów i rezygnacji."
             />
         </CardContent>
     </Card>
