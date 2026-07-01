@@ -66,6 +66,7 @@ def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
             "category",
             "driving_hour_balance__user",
             "enrollment__user",
+            "vehicle",
         )
         .order_by("starts_at", "id")
     )
