@@ -31,14 +31,12 @@ import {
 } from '../_calendar/student-calendar-schemas';
 import {
     rawCourseReviewSchema,
-    rawMyCourseLessonSlotsSchema,
     rawMyCourseSchema,
     rawMyCoursesSchema,
     type CourseReview,
     type MyCourse,
     type MyCourseInstructorProposalResponse,
     type MyCourseLessonProposalResponse,
-    type MyCourseLessonSlots,
     type ReserveMyCourseLesson,
 } from './schemas';
 import type { MyServiceOrderParams } from './service-order-params';
@@ -119,33 +117,6 @@ export const getMyCourse = cache(
             { nullableStatuses: [401, 403, 404] },
         ),
 );
-
-interface MyCourseAvailableLessonSlotsParams {
-    durationMinutes?: number;
-    stepMinutes?: number;
-}
-
-const buildMyCourseAvailableLessonSlotsParams = ({
-    durationMinutes,
-    stepMinutes,
-}: MyCourseAvailableLessonSlotsParams): QueryParams => ({
-    durationMinutes,
-    stepMinutes,
-});
-
-export const getMyCourseAvailableLessonSlots = async (
-    uuid: string,
-    params: MyCourseAvailableLessonSlotsParams = {},
-): Promise<MyCourseLessonSlots | null> => {
-    return query(
-        myCoursesApiPaths.availableLessonSlots.format({ courseUuid: uuid }),
-        rawMyCourseLessonSlotsSchema,
-        {
-            params: buildMyCourseAvailableLessonSlotsParams(params),
-            nullableStatuses: [400, 401, 403, 404],
-        },
-    );
-};
 
 interface MyCourseCalendarRangeParams {
     dateFrom: string;

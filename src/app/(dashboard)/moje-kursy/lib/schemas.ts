@@ -12,7 +12,6 @@ import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
-    timeSchema,
 } from '@/lib/schemas/transforms';
 
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
@@ -81,35 +80,6 @@ export const myCourseLessonProposalResponseSchema = z
         ...value,
         accepted: accepted === 'true',
     }));
-
-const myCourseLessonSlotSchema = z.object({
-    bookableSlotUuid: z.uuid(),
-    startsAt: z.iso.datetime({ offset: true }),
-    endsAt: z.iso.datetime({ offset: true }),
-    startTime: timeSchema,
-    endTime: timeSchema,
-    vehicleUuid: z.uuid(),
-    vehicleName: z.string().min(1),
-});
-
-const myCourseLessonSlotDaySchema = z.object({
-    date: z.iso.date(),
-    weekday: z.number().int().min(0).max(6),
-    slots: z.array(myCourseLessonSlotSchema),
-});
-
-export const myCourseLessonSlotsSchema = z.object({
-    courseUuid: z.uuid(),
-    instructorUuid: z.uuid(),
-    category: z.string().min(1),
-    dateFrom: z.iso.date(),
-    dateTo: z.iso.date(),
-    durationMinutes: z.number().int().min(30),
-    stepMinutes: z.number().int().min(15),
-    durationPracticeUnits: z.number().min(0),
-    bookablePracticeUnits: z.number().min(0),
-    days: z.array(myCourseLessonSlotDaySchema),
-});
 
 const selectedCourseServiceAddonSchema = z.object({
     uuid: z.string().min(1),
@@ -246,9 +216,6 @@ export const myCourseSchema = z.object({
 export const myCoursesSchema = z.array(myCourseSchema);
 export const rawMyCoursesSchema = createRawSchema(myCoursesSchema);
 export const rawMyCourseSchema = createRawSchema(myCourseSchema);
-export const rawMyCourseLessonSlotsSchema = createRawSchema(
-    myCourseLessonSlotsSchema,
-);
 export const rawCourseReviewSchema = createRawSchema(courseReviewSchema);
 
 export type CreateMyCourseStateExam = z.output<
@@ -275,10 +242,5 @@ export type MyCourseInstructorProposalResponse = z.output<
 >;
 export type CourseReview = z.output<typeof courseReviewSchema>;
 export type MyCourse = z.output<typeof myCourseSchema>;
-export type MyCourseLessonSlot = z.output<typeof myCourseLessonSlotSchema>;
-export type MyCourseLessonSlotDay = z.output<
-    typeof myCourseLessonSlotDaySchema
->;
-export type MyCourseLessonSlots = z.output<typeof myCourseLessonSlotsSchema>;
 export type ProgressPart = z.output<typeof progressPartSchema>;
 export type PracticeProgress = z.output<typeof practiceProgressSchema>;

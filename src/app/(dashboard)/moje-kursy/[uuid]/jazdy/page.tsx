@@ -12,10 +12,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { StudentCourseCalendar } from '../../_calendar/StudentCourseCalendar';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
-import { reserveMyCourseLessonAction } from '../../lib/actions';
 import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api';
-
-const DEFAULT_LESSON_DURATION = 90;
 
 const getSearchParam = (
     value: string | string[] | undefined,
@@ -74,14 +71,7 @@ export default async function MyCourseBookingPage({
     // booking card is the fallback that explains the instructor and availability
     // situation to the learner without a calendar shell.
     if (!calendar) {
-        return (
-            <CourseLessonBookingCard
-                course={course}
-                slots={null}
-                selectedDurationMinutes={DEFAULT_LESSON_DURATION}
-                reserveAction={reserveMyCourseLessonAction}
-            />
-        );
+        return <CourseLessonBookingCard course={course} />;
     }
 
     return (
