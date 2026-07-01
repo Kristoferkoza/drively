@@ -19,7 +19,8 @@ export const CareerComparisonTable = () => (
                 przed aplikowaniem.
             </p>
         </div>
-        <div className="overflow-x-auto rounded-xl border">
+        {/* Tabela na duzych ekranach */}
+        <div className="hidden overflow-x-auto rounded-xl border lg:block">
             <Table className="min-w-[920px]">
                 <TableHeader>
                     <TableRow>
@@ -47,5 +48,30 @@ export const CareerComparisonTable = () => (
                 </TableBody>
             </Table>
         </div>
+
+        {/* Karty na mniejszych ekranach - tabela 920px nie miesci sie na mobile */}
+        <ul className="space-y-3 lg:hidden">
+            {careerComparisonRows.map((row) => (
+                <li key={row.path} className="rounded-xl border p-4">
+                    <h3 className="font-bold">{row.path}</h3>
+                    <dl className="mt-3 grid gap-2 text-sm">
+                        {[
+                            { label: 'Wymagania', value: row.requirements },
+                            { label: 'Koszt wejścia', value: row.entryCost },
+                            { label: 'Czas wejścia', value: row.timeline },
+                            { label: 'Typ pracy', value: row.workType },
+                            { label: 'Plus', value: row.strengths },
+                        ].map(({ label, value }) => (
+                            <div key={label}>
+                                <dt className="text-muted-foreground">
+                                    {label}
+                                </dt>
+                                <dd>{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </li>
+            ))}
+        </ul>
     </section>
 );
