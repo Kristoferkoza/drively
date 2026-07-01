@@ -14,7 +14,7 @@ const manrope = Manrope({
     subsets: ['latin', 'latin-ext'],
 });
 
-// Display face for headlines — confident, signage-like grotesk with full Polish support
+// Display face for headlines - confident, signage-like grotesk with full Polish support
 const archivo = Archivo({
     variable: '--font-archivo',
     weight: ['400', '700'],
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
         template: `%s · ${BRAND_NAME}`,
         default: BRAND_NAME,
     },
-    description: `${BRAND_NAME} to platforma do nauki na prawo jazdy — teoria, kursy, postęp i wszystko, czego potrzebujesz, żeby zdać egzamin.`,
+    description: `${BRAND_NAME} to platforma do nauki na prawo jazdy - teoria, kursy, postęp i wszystko, czego potrzebujesz, żeby zdać egzamin.`,
     appleWebApp: {
         title: BRAND_NAME,
     },

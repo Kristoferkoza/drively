@@ -15,7 +15,7 @@ interface DocumentColumnsParams {
 }
 
 const formatVerification = (document: SchoolCourseDocument) => {
-    if (!document.verifiedAt) return '—';
+    if (!document.verifiedAt) return '-';
 
     const date = formatDate(document.verifiedAt);
     return document.verifiedByName

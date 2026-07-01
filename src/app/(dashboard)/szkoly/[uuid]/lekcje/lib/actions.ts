@@ -320,7 +320,7 @@ export async function getSchoolHoursAction(
     try {
         return await getSchoolAvailability(schoolUuid);
     } catch (error) {
-        // Advisory only — never block the form on a failed hours fetch.
+        // Advisory only - never block the form on a failed hours fetch.
         console.error('getSchoolHoursAction failed', error);
         return null;
     }

@@ -42,21 +42,21 @@ export const financePaymentColumns = [
         accessorKey: 'platformFeeAmount',
         header: 'Prowizja',
         cell: (_payment, platformFeeAmount) =>
-            platformFeeAmount > 0 ? formatMoney(platformFeeAmount) : '—',
+            platformFeeAmount > 0 ? formatMoney(platformFeeAmount) : '-',
         cellClassName: 'tabular-nums',
     }),
     createColumn<FinancePayment, number>({
         accessorKey: 'providerFeeAmount',
         header: 'Koszt płatności',
         cell: (_payment, providerFeeAmount) =>
-            providerFeeAmount > 0 ? formatMoney(providerFeeAmount) : '—',
+            providerFeeAmount > 0 ? formatMoney(providerFeeAmount) : '-',
         cellClassName: 'tabular-nums',
     }),
     createColumn<FinancePayment, number>({
         accessorKey: 'sellerAmount',
         header: 'Należne szkole',
         cell: (_payment, sellerAmount) =>
-            sellerAmount > 0 ? formatMoney(sellerAmount) : '—',
+            sellerAmount > 0 ? formatMoney(sellerAmount) : '-',
         cellClassName: 'font-bold tabular-nums',
     }),
     createColumn<FinancePayment, Date | null>({
@@ -68,7 +68,7 @@ export const financePaymentColumns = [
         accessorKey: 'outstandingAmount',
         header: 'Zaległość',
         cell: (_payment, outstandingAmount) =>
-            outstandingAmount > 0 ? formatMoney(outstandingAmount) : '—',
+            outstandingAmount > 0 ? formatMoney(outstandingAmount) : '-',
         cellClassName: 'tabular-nums',
     }),
 ];

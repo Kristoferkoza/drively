@@ -1,7 +1,7 @@
 /**
  * Polish pluralization for "opinia":
  *  - 1: "opinia"
- *  - 2–4 (except 12–14): "opinie"
+ *  - 2-4 (except 12-14): "opinie"
  *  - others: "opinii"
  */
 export const formatReviewsCount = (count: number) => {

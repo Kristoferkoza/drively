@@ -36,7 +36,7 @@ export const theoryModuleIdSchema = z.enum([
 ]);
 
 // Tolerate unknown/legacy icon colors (e.g. pre-rebrand "purple") so a single
-// stale category color never crashes the whole theory page — fall back to navy.
+// stale category color never crashes the whole theory page - fall back to navy.
 const bgIconColorSchema = z
     .enum(['blue', 'navy', 'yellow', 'red', 'green', 'gray'])
     .catch('navy');

@@ -42,7 +42,7 @@ export const EditableTextField = ({
     value,
     onValueChange,
     displayValue,
-    emptyValueText = '—',
+    emptyValueText = '-',
     helpText,
     autoComplete,
     inputMode,

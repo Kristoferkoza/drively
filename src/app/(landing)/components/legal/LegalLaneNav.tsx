@@ -22,7 +22,7 @@ export const LegalLaneNav = ({ sections, activeId }: LegalLaneNavProps) => (
         </p>
 
         <ol className="relative">
-            {/* The lane marking — a dashed line threaded through the stops. */}
+            {/* The lane marking - a dashed line threaded through the stops. */}
             <span
                 aria-hidden="true"
                 className="border-border absolute top-3 bottom-3 left-[6px] border-l-2 border-dashed"
@@ -43,7 +43,7 @@ export const LegalLaneNav = ({ sections, activeId }: LegalLaneNavProps) => (
                                     : 'text-muted-foreground hover:text-foreground',
                             )}
                         >
-                            {/* Stop marker — fills when you're passing it. */}
+                            {/* Stop marker - fills when you're passing it. */}
                             <span
                                 aria-hidden="true"
                                 className={cn(

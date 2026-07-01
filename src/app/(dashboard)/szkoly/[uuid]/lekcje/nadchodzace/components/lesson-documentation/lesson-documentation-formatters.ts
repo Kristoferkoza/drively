@@ -1,6 +1,6 @@
 import { formatNumber } from '@/lib/formatters/number';
 
-export const EMPTY_VALUE = '—';
+export const EMPTY_VALUE = '-';
 export const PROGRESS_EMPTY_VALUE = 'none';
 
 export const formatOptionalText = (value?: string | null): string => {

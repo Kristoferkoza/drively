@@ -25,7 +25,7 @@ export const timeHHmmSchema = z.preprocess(
 );
 
 /**
- * Single time range in a day (e.g. 09:00–13:00).
+ * Single time range in a day (e.g. 09:00-13:00).
  */
 export const timeRangeSchema = z
     .object({

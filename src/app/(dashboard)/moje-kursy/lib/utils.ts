@@ -49,7 +49,7 @@ export const formatCourseTitle = (
     course: Pick<MyCourse, 'category' | 'courseLabel'>,
 ): string =>
     course.courseLabel
-        ? `Kat. ${course.category} — ${course.courseLabel}`
+        ? `Kat. ${course.category} - ${course.courseLabel}`
         : `Kat. ${course.category}`;
 
 export const formatDateLabel = (date: Date | null): string => formatDate(date);

@@ -21,7 +21,7 @@ export const RouteError = ({
     error,
     reset,
     title = 'Nie udało się załadować tej sekcji',
-    description = 'Coś poszło nie tak podczas pobierania danych. Spróbuj ponownie — jeśli problem się powtarza, odśwież stronę lub wróć później.',
+    description = 'Coś poszło nie tak podczas pobierania danych. Spróbuj ponownie - jeśli problem się powtarza, odśwież stronę lub wróć później.',
 }: RouteErrorProps) => (
     <EmptyState
         icon={TriangleAlert}

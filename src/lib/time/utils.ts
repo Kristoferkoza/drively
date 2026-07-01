@@ -104,7 +104,7 @@ export const getDayOptions = (
 };
 
 /**
- * Format time ranges for UI, e.g. "09:00–13:00, 15:00–18:00".
+ * Format time ranges for UI, e.g. "09:00-13:00, 15:00-18:00".
  * Avoids array indexing to satisfy strict security scanners.
  */
 export const formatTimeRanges = (ranges: readonly TimeRange[]) => {

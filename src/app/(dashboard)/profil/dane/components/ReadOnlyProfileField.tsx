@@ -15,7 +15,7 @@ export const ReadOnlyProfileField = ({
     id,
     label,
     value,
-    emptyValueText = '—',
+    emptyValueText = '-',
     helpText,
     displayClassName,
 }: ReadOnlyProfileFieldProps) => {

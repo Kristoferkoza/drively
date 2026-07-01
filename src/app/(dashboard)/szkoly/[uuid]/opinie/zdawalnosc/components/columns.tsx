@@ -37,7 +37,7 @@ export const practicalExamAttemptColumns = [
     }),
     createColumn<CourseExam>({
         header: 'Uwagi',
-        cell: (attempt) => attempt.resultNote || '—',
+        cell: (attempt) => attempt.resultNote || '-',
         cellClassName: 'text-muted-foreground max-w-64 text-sm',
     }),
 ];

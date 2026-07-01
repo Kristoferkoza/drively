@@ -11,7 +11,7 @@ import { regulaminMeta, regulaminSections } from './lib/content';
 
 export const metadata: Metadata = {
     title: 'Regulamin',
-    description: `Zasady korzystania z platformy ${BRAND_NAME} — dla kursantów, instruktorów i szkół jazdy.`,
+    description: `Zasady korzystania z platformy ${BRAND_NAME} - dla kursantów, instruktorów i szkół jazdy.`,
 };
 
 export default function RegulaminPage() {

@@ -30,5 +30,5 @@ export const formatCompactMoney = (
 export const formatChartMoneyTick = (value: number | string): string => {
     const amount = Number(value);
 
-    return Number.isFinite(amount) ? formatCompactMoney(amount) : '—';
+    return Number.isFinite(amount) ? formatCompactMoney(amount) : '-';
 };

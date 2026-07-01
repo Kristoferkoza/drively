@@ -23,7 +23,7 @@ export default async function MyCourseDetailsLayout({
 
     const paymentStatus = course.payment?.status ?? 'MISSING';
     const title = course.courseLabel
-        ? `Kurs kat. ${course.category} — ${course.courseLabel}`
+        ? `Kurs kat. ${course.category} - ${course.courseLabel}`
         : `Kurs kat. ${course.category}`;
 
     return (

@@ -10,16 +10,16 @@ const benefits = [
 
 export const AuthVisualGradient = () => (
     <div className="bg-ink relative hidden overflow-hidden lg:flex">
-        {/* Road at dusk — dark base with blue headlight glow */}
+        {/* Road at dusk - dark base with blue headlight glow */}
         <div
             className="pointer-events-none absolute inset-0"
             aria-hidden="true"
         >
-            {/* Ambient glow — headlights on wet asphalt */}
+            {/* Ambient glow - headlights on wet asphalt */}
             <div className="absolute bottom-[-10%] left-1/2 size-125 -translate-x-1/2 rounded-full bg-blue-600/20 blur-3xl" />
             {/* Upper atmosphere */}
             <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-blue-600/10 to-transparent" />
-            {/* Road perspective — converging edges + dashed centerline */}
+            {/* Road perspective - converging edges + dashed centerline */}
             <svg
                 className="absolute inset-0 h-full w-full opacity-20"
                 viewBox="0 0 400 600"
@@ -65,7 +65,7 @@ export const AuthVisualGradient = () => (
                     Twoja droga do prawa jazdy
                 </h2>
                 <p className="text-base text-pretty text-blue-100/70">
-                    Teoria, kursy i postęp w jednym miejscu. Zacznij dziś —
+                    Teoria, kursy i postęp w jednym miejscu. Zacznij dziś -
                     egzamin będzie formalnością.
                 </p>
             </div>

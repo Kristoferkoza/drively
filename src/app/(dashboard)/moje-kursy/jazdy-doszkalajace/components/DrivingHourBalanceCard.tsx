@@ -49,7 +49,7 @@ export const DrivingHourBalanceCard = ({
                             className="bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-full font-bold"
                             aria-hidden="true"
                         >
-                            {balance.category ?? '—'}
+                            {balance.category ?? '-'}
                         </div>
 
                         <div className="min-w-0 space-y-1">

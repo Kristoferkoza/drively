@@ -98,7 +98,7 @@ export const getServiceOrderColumns = ({
             order.fulfillmentNote ? (
                 <span className="text-sm">{order.fulfillmentNote}</span>
             ) : (
-                <span className="text-muted-foreground text-sm">—</span>
+                <span className="text-muted-foreground text-sm">-</span>
             ),
     }),
     ...(canManageFinances

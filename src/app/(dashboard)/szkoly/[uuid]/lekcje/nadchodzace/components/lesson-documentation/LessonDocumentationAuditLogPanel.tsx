@@ -71,7 +71,7 @@ const formatAuditMetadataKey = (key: string): string => {
 
 const formatAuditMetadataValue = (key: string, value: unknown): string => {
     if (Array.isArray(value)) {
-        return value.map((item) => String(item)).join(', ') || '—';
+        return value.map((item) => String(item)).join(', ') || '-';
     }
 
     if (typeof value === 'boolean') return value ? 'tak' : 'nie';
@@ -80,7 +80,7 @@ const formatAuditMetadataValue = (key: string, value: unknown): string => {
         return formatSignatureMethod(value);
     }
 
-    if (value == null || value === '') return '—';
+    if (value == null || value === '') return '-';
 
     if (typeof value === 'object') {
         return JSON.stringify(value);
@@ -214,7 +214,7 @@ export const LessonDocumentationAuditLogPanel = ({
                                         <p className="text-muted-foreground text-xs break-words">
                                             {item.ipAddress
                                                 ? `IP: ${item.ipAddress}`
-                                                : 'IP: —'}
+                                                : 'IP: -'}
                                             {item.userAgent
                                                 ? ` · Urządzenie: ${item.userAgent}`
                                                 : ''}

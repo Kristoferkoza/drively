@@ -28,7 +28,7 @@ const formatLegalDate = (iso: string) =>
 
 interface LegalDocumentProps {
     meta: LegalDocumentMeta;
-    /** Rendered SignTile element — passed in already-rendered so no component
+    /** Rendered SignTile element - passed in already-rendered so no component
      *  reference crosses the server→client boundary. */
     iconSlot: ReactNode;
     sections: LegalSectionData[];
@@ -143,7 +143,7 @@ export const LegalDocument = ({
                                         Masz pytanie do tego dokumentu?
                                     </p>
                                     <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                                        Napisz do nas — odpowiemy i, jeśli
+                                        Napisz do nas - odpowiemy i, jeśli
                                         trzeba, poprawimy zapis tak, aby był
                                         jasny.
                                     </p>

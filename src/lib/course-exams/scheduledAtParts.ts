@@ -72,9 +72,9 @@ export const buildScheduledAt = (
  * Split a scheduled-at instant into form date/time parts in the school's
  * timezone (Europe/Warsaw). The inverse of {@link buildScheduledAt}.
  *
- * Using the zoned formatters — instead of `Date.getTimezoneOffset()` — keeps
+ * Using the zoned formatters - instead of `Date.getTimezoneOffset()` - keeps
  * the prefilled values identical on the server and the client, avoiding a
- * hydration mismatch and a 1–2h shift when the server runs in UTC.
+ * hydration mismatch and a 1-2h shift when the server runs in UTC.
  */
 export const splitScheduledAtParts = (
     scheduledAt: Date | null | undefined,

@@ -22,7 +22,7 @@ export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
         setMounted(true);
     }, []);
 
-    // Avoid hydration mismatch — reserve the same footprint until mounted
+    // Avoid hydration mismatch - reserve the same footprint until mounted
     if (!mounted) {
         return (
             <div

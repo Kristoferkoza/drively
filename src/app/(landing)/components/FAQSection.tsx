@@ -24,19 +24,19 @@ const faqs: Faq[] = [
     },
     {
         question: 'Jak działają symulacje egzaminu?',
-        answer: 'Symulacje są identyczne z prawdziwym egzaminem teorii: 32 pytania, limit 25 minut, oficjalna punktacja WORD. Pytania obejmują filmy, zdjęcia i pytania wielokrotnego wyboru — dokładnie tak, jak na prawdziwym teście.',
+        answer: 'Symulacje są identyczne z prawdziwym egzaminem teorii: 32 pytania, limit 25 minut, oficjalna punktacja WORD. Pytania obejmują filmy, zdjęcia i pytania wielokrotnego wyboru - dokładnie tak, jak na prawdziwym teście.',
     },
     {
         question: 'Czy mogę korzystać z aplikacji na telefonie?',
-        answer: `Tak! ${BRAND_NAME} działa w przeglądarce na każdym urządzeniu — telefonie, tablecie i komputerze. Twój postęp synchronizuje się automatycznie między urządzeniami.`,
+        answer: `Tak! ${BRAND_NAME} działa w przeglądarce na każdym urządzeniu - telefonie, tablecie i komputerze. Twój postęp synchronizuje się automatycznie między urządzeniami.`,
     },
     {
         question: 'Ile czasu potrzebuję na przygotowanie?',
-        answer: 'To zależy od Twojego tempa nauki. Aplikacja pokazuje Twój postęp w każdej kategorii pytań i podpowiada, kiedy jesteś gotowy do testu. Większość kursantów ćwiczy po 30–60 minut dziennie.',
+        answer: 'To zależy od Twojego tempa nauki. Aplikacja pokazuje Twój postęp w każdej kategorii pytań i podpowiada, kiedy jesteś gotowy do testu. Większość kursantów ćwiczy po 30-60 minut dziennie.',
     },
     {
         question: `Czy ${BRAND_NAME} jest przeznaczona tylko dla kursantów?`,
-        answer: `Nie. ${BRAND_NAME} ma też panel dla szkół jazdy — do zarządzania kursantami, harmonogramem instruktorów i finansami. Jeśli prowadzisz szkołę, napisz do nas na ${BRAND_EMAIL}.`,
+        answer: `Nie. ${BRAND_NAME} ma też panel dla szkół jazdy - do zarządzania kursantami, harmonogramem instruktorów i finansami. Jeśli prowadzisz szkołę, napisz do nas na ${BRAND_EMAIL}.`,
     },
 ];
 

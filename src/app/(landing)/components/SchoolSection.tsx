@@ -18,7 +18,7 @@ const benefits: Benefit[] = [
         icon: Users,
         title: 'Zarządzanie kursantami',
         description:
-            'Pełna lista kursantów, statusy kursów, dokumentacja — w jednym panelu bez papierowej roboty.',
+            'Pełna lista kursantów, statusy kursów, dokumentacja - w jednym panelu bez papierowej roboty.',
     },
     {
         icon: Calendar,

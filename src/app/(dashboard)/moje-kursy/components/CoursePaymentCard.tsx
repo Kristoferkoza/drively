@@ -36,7 +36,7 @@ export const CoursePaymentCard = ({
             <CourseInfoStat
                 icon={CreditCard}
                 label="Kwota"
-                value={payment ? formatMoney(payment.amount) : '—'}
+                value={payment ? formatMoney(payment.amount) : '-'}
             />
         </CardContent>
     </Card>

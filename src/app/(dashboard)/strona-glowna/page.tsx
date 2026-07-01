@@ -41,7 +41,7 @@ export default async function DashboardPage() {
                 progressSummary={dashboard.progressSummary}
             />
 
-            {/* Lane marking — the road motif threading through the dashboard */}
+            {/* Lane marking - the road motif threading through the dashboard */}
             <div
                 className="border-t-2 border-dashed border-blue-600/15"
                 aria-hidden="true"

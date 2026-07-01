@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
  * reader's position along the route.
  *
  * Progressive enhancement: with JS off, the anchors still work and no section
- * is highlighted — nothing breaks.
+ * is highlighted - nothing breaks.
  */
 export const useActiveSection = (ids: string[]): string | null => {
     const [activeId, setActiveId] = useState<string | null>(ids[0] ?? null);

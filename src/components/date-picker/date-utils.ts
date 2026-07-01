@@ -38,7 +38,7 @@ export const formatRangeLabel = (value: DateRangeValue): string | null => {
     const toLabel = formatDateLabel(value.to);
 
     if (fromLabel && toLabel) {
-        return fromLabel === toLabel ? fromLabel : `${fromLabel} – ${toLabel}`;
+        return fromLabel === toLabel ? fromLabel : `${fromLabel} - ${toLabel}`;
     }
 
     if (fromLabel) return `Od ${fromLabel}`;

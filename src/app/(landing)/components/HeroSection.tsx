@@ -34,7 +34,7 @@ export const HeroSection = () => (
                 </div>
 
                 <h1 className="font-archivo animate-landing-in-d1 text-foreground mb-6 text-4xl font-bold tracking-tight text-balance md:text-5xl">
-                    Zdobądź prawo jazdy —{' '}
+                    Zdobądź prawo jazdy -{' '}
                     <span className="text-info-text">
                         wszystko w jednym miejscu.
                     </span>
@@ -42,7 +42,7 @@ export const HeroSection = () => (
 
                 <p className="animate-landing-in-d2 text-muted-foreground mb-8 max-w-lg text-lg text-pretty">
                     Teoria z oficjalną bazą pytań WORD, wybór szkoły i kursu,
-                    harmonogram jazd i postęp nauki — od pierwszego pytania po
+                    harmonogram jazd i postęp nauki - od pierwszego pytania po
                     odbiór prawa jazdy.
                 </p>
 
