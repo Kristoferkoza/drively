@@ -2,7 +2,7 @@
 
 import type { Control } from 'react-hook-form';
 
-import { DatePickerFormField, InputFormField } from '@/components/form-fields';
+import { DateFieldFormField, InputFormField } from '@/components/form-fields';
 
 import type { UserProfileFormInput, UserProfileInput } from '../lib/schemas';
 import { ReadOnlyProfileField } from './ReadOnlyProfileField';
@@ -41,11 +41,11 @@ export const ProfileEditableFields = ({
             displayClassName="text-muted-foreground"
         />
 
-        <DatePickerFormField
+        <DateFieldFormField
             control={control}
             name="birthDate"
             label="Data urodzenia"
-            placeholder="Wybierz datę urodzenia"
+            description="Podaj dzień, miesiąc i rok (np. 05.11.2001)"
         />
 
         <InputFormField
