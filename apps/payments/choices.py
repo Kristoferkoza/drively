@@ -5,7 +5,7 @@ class PaymentProductType(models.TextChoices):
     COURSE_ENROLLMENT = "COURSE_ENROLLMENT", "Zapis na kurs"
     SCHOOL_SERVICE = "SCHOOL_SERVICE", "Usługa szkoły"
     THEORY_ACCESS = "THEORY_ACCESS", "Dostęp do teorii"
-    PREMIUM_ACCESS = "PREMIUM_ACCESS", "Premium Drively"
+    PREMIUM_ACCESS = "PREMIUM_ACCESS", "Premium Drivingo"
     DRIVER_ZONE_MATERIAL = "DRIVER_ZONE_MATERIAL", "Materiał w Strefie kierowcy"
 
 
@@ -113,7 +113,7 @@ class PaymentSubscriptionStatus(models.TextChoices):
 
 
 class PaymentSellerAccountType(models.TextChoices):
-    PLATFORM = "PLATFORM", "Drively"
+    PLATFORM = "PLATFORM", "Drivingo"
     SCHOOL = "SCHOOL", "Szkoła jazdy"
     AUTHOR = "AUTHOR", "Autor materiałów"
 
@@ -133,7 +133,7 @@ class PaymentSellerOnboardingStatus(models.TextChoices):
 
 class PaymentSettlementModel(models.TextChoices):
     PROVIDER_SPLIT = "PROVIDER_SPLIT", "Split payment u operatora"
-    PLATFORM_DIRECT = "PLATFORM_DIRECT", "Sprzedaż własna Drively"
+    PLATFORM_DIRECT = "PLATFORM_DIRECT", "Sprzedaż własna Drivingo"
 
 
 class PaymentPayoutStatus(models.TextChoices):

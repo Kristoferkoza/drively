@@ -67,7 +67,7 @@ def upsert_practical_exam_attempts(
                     if status in {CourseExamStatus.PASSED, CourseExamStatus.FAILED}
                     else CourseEnrollmentStatus.ACTIVE
                 ),
-                "instructor_name": "Instruktor Drively",
+                "instructor_name": "Instruktor Drivingo",
                 "instructor_phone": school.phone,
                 "selected_service_addons": [],
                 "total_price": offer.base_price,
@@ -103,9 +103,7 @@ def upsert_practical_exam_attempts(
                 "practice_passed": (
                     True
                     if status == CourseExamStatus.PASSED
-                    else False
-                    if status == CourseExamStatus.FAILED
-                    else None
+                    else False if status == CourseExamStatus.FAILED else None
                 ),
                 "result_note": get_practical_attempt_seed_note(index, status),
             },

@@ -164,11 +164,13 @@ def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str,
         "phone": school_data["phone"],
         "email": school_data["email"],
         "website": school_data["website"],
-        "image_url": school_data["image_url"] or save_demo_school_cover(
+        "image_url": school_data["image_url"]
+        or save_demo_school_cover(
             school_key=school_data["key"],
             school_name=school_data["name"],
         ),
-        "logo_url": school_data.get("logo_url") or save_demo_school_logo(
+        "logo_url": school_data.get("logo_url")
+        or save_demo_school_logo(
             school_key=school_data["key"],
             school_name=school_data["name"],
         ),
@@ -258,6 +260,7 @@ def upsert_instructors(school: DrivingSchool, instructors: list[dict[str, Any]])
             },
         )
 
+
 def upsert_vehicles(
     school: DrivingSchool,
     fleet_specs: list[dict[str, Any]],
@@ -281,7 +284,7 @@ def upsert_vehicles(
                     "status": SchoolVehicleStatus.ACTIVE,
                     "inspection_valid_until": date(2027, 12, 31) - timedelta(days=fleet_index * 7),
                     "insurance_valid_until": date(2027, 11, 30) - timedelta(days=fleet_index * 5),
-                    "service_notes": "Pojazd testowy z publicznego seedu Drively.",
+                    "service_notes": "Pojazd testowy z publicznego seedu Drivingo.",
                 },
             )
             vehicle_number += 1

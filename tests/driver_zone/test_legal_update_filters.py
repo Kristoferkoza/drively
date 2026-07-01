@@ -30,7 +30,7 @@ def test_driver_zone_legal_update_detail_includes_editorial_metadata():
         summary_for_instructors="Omów zmianę podczas ostatniej jazdy.",
         summary_for_professional_drivers="Zmiana nie wpływa na kierowców zawodowych.",
         last_verified_at=last_verified_at,
-        checked_by_name="Redakcja Drively",
+        checked_by_name="Redakcja Drivingo",
         checked_by_role="Zespół redakcyjny",
     )
     client = authenticated_client()
@@ -48,7 +48,7 @@ def test_driver_zone_legal_update_detail_includes_editorial_metadata():
     assert response.data["summaryForInstructors"].startswith("Omów")
     assert response.data["summaryForProfessionalDrivers"].startswith("Zmiana")
     assert response.data["lastVerifiedAt"] is not None
-    assert response.data["checkedByName"] == "Redakcja Drively"
+    assert response.data["checkedByName"] == "Redakcja Drivingo"
     assert response.data["checkedByRole"] == "Zespół redakcyjny"
     assert response.data["updatedAt"] is not None
 

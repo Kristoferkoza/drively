@@ -6,8 +6,8 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost
-from apps.payments.entitlements import get_driver_zone_material_entitlement_code
 from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT
+from apps.payments.entitlements import get_driver_zone_material_entitlement_code
 
 from .common import get_material_duration_range_label
 
@@ -59,7 +59,7 @@ class DriverZonePostAuthorMixinBase:
             full_name = post.author.get_full_name().strip()
             return full_name or post.author.email
 
-        return "Zespół Drively"
+        return "Zespół Drivingo"
 
     def get_authorEmail(self, post):
         if post.author_id:
