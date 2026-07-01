@@ -154,8 +154,8 @@ export default function ForgotPasswordPage() {
 
                         <div className="bg-secondary/50 mb-6 rounded-xl p-4 text-sm">
                             <p>
-                                Nie otrzymałeś wiadomości? Sprawdź folder spam
-                                lub spróbuj ponownie za kilka minut.
+                                Wiadomość nie dotarła? Sprawdź folder spam lub
+                                spróbuj ponownie za kilka minut.
                             </p>
                         </div>
                         <Button

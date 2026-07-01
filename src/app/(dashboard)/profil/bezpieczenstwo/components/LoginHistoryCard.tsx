@@ -18,7 +18,7 @@ export const LoginHistoryCard = ({
         <CardHeader>
             <CardTitle>Historia logowań</CardTitle>
             <CardDescription>
-                Ostatnie urządzenia, z których logowałeś się do konta
+                Ostatnie urządzenia użyte do logowania do konta
             </CardDescription>
         </CardHeader>
 

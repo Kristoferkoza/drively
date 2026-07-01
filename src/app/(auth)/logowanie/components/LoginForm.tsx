@@ -81,7 +81,7 @@ export const LoginForm = () => {
                         href="/zapomnialem-hasla"
                         className="text-primary hover:text-primary/80 text-sm whitespace-nowrap transition-colors"
                     >
-                        Zapomniałeś hasła?
+                        Nie pamiętasz hasła?
                     </Link>
                 </div>
 
