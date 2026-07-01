@@ -4,11 +4,12 @@ import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
 
 const phoneRegex = /^\+?[0-9][0-9\s-]{6,31}$/;
 
-const MIN_BIRTH_AGE_YEARS = 16;
-const MAX_BIRTH_AGE_YEARS = 100;
+// Gorna granica wieku to wylacznie ochrona przed literowka w roczniku
+// (np. 1850). Celowo NIE ma dolnej granicy wieku - platforma ma wspierac
+// takze najmlodszych (karta rowerowa, kategoria AM od 14 lat), wiec
+// akceptujemy dowolny wiek, byle data nie byla z przyszlosci.
+const MAX_BIRTH_AGE_YEARS = 120;
 
-// Data urodzenia musi dawac sensowny wiek (16-100 lat) i nie moze byc z
-// przyszlosci - sam format (regex) tego nie pilnowal.
 const isBirthDateWithinRange = (value: string): boolean => {
     const parsed = new Date(`${value}T00:00:00`);
     if (Number.isNaN(parsed.getTime())) return false;
@@ -19,13 +20,8 @@ const isBirthDateWithinRange = (value: string): boolean => {
         today.getMonth(),
         today.getDate(),
     );
-    const youngest = new Date(
-        today.getFullYear() - MIN_BIRTH_AGE_YEARS,
-        today.getMonth(),
-        today.getDate(),
-    );
 
-    return parsed >= oldest && parsed <= youngest;
+    return parsed >= oldest && parsed <= today;
 };
 
 const userProfileFieldsSchema = z.object({
@@ -57,7 +53,7 @@ const userProfileFieldsSchema = z.object({
             error: 'Nieprawidłowa data urodzenia',
         })
         .refine(isBirthDateWithinRange, {
-            error: 'Podaj prawidłową datę urodzenia (wiek od 16 do 100 lat)',
+            error: 'Podaj prawidłową datę urodzenia',
         }),
 
     phone: z
