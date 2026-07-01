@@ -73,7 +73,7 @@ export const TheoryQuickModesSection = ({
                                     one: 'pytanie',
                                     few: 'pytania',
                                     many: 'pytań',
-                                })}, w których się myliłeś`
+                                })}, w których wystąpił błąd`
                               : 'Brak błędów do powtórzenia'
                     }
                     icon={AlertCircle}
