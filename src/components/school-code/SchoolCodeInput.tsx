@@ -1,26 +1,36 @@
 'use client';
 
+import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { KeyRound, Send } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
-import { InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from '@/components/ui/form';
+import {
+    InputOTP,
+    InputOTPGroup,
+    InputOTPSlot,
+} from '@/components/ui/input-otp';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { requestJoinSchoolAction, schoolCodeSchema } from '@/lib/school-code';
 
-const normalizeSchoolCode = (value: string) =>
-    value
-        .replace(/[^a-zA-Z0-9]/g, '')
-        .toUpperCase()
-        .slice(0, 10);
-
-const formatSchoolCode = (value: string) => {
-    const normalized = normalizeSchoolCode(value);
-    return normalized.match(/.{1,2}/g)?.join(' ') ?? '';
-};
+// Kod szkoly to 10 znakow alfanumerycznych - dzielimy na 5 par dla czytelnosci.
+const SCHOOL_CODE_GROUPS = [
+    [0, 1],
+    [2, 3],
+    [4, 5],
+    [6, 7],
+    [8, 9],
+];
 
 export const SchoolCodeInput = () => {
     const { form, formRef, handleSubmit, state, pending } =
@@ -61,30 +71,55 @@ export const SchoolCodeInput = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-end gap-2">
-                    <div className="flex-[999_1_14rem]">
-                        <InputFormField
-                            control={form.control}
-                            name="code"
-                            label="Kod szkoły"
-                            placeholder="np. DC 94 F8 AS P3"
-                            autoComplete="off"
-                            maxLength={14}
-                            className="gap-2"
-                            inputClassName="text-center font-mono tracking-wider uppercase"
-                            formatValue={formatSchoolCode}
-                        />
-                    </div>
+                <FormField
+                    control={form.control}
+                    name="code"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Kod szkoły</FormLabel>
+                            <FormControl>
+                                <InputOTP
+                                    maxLength={10}
+                                    pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
+                                    inputMode="text"
+                                    autoComplete="off"
+                                    name={field.name}
+                                    value={
+                                        typeof field.value === 'string'
+                                            ? field.value
+                                            : ''
+                                    }
+                                    onChange={(value) =>
+                                        field.onChange(value.toUpperCase())
+                                    }
+                                    onBlur={field.onBlur}
+                                    containerClassName="flex-wrap gap-1.5"
+                                >
+                                    {SCHOOL_CODE_GROUPS.map((group) => (
+                                        <InputOTPGroup key={group[0]}>
+                                            {group.map((index) => (
+                                                <InputOTPSlot
+                                                    key={index}
+                                                    index={index}
+                                                />
+                                            ))}
+                                        </InputOTPGroup>
+                                    ))}
+                                </InputOTP>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-                    <Button
-                        type="submit"
-                        disabled={pending || !form.formState.isValid}
-                        className="flex-[1_0_auto]"
-                    >
-                        <Send className="size-4 shrink-0" />
-                        {pending ? 'Wysyłanie...' : 'Wyślij'}
-                    </Button>
-                </div>
+                <Button
+                    type="submit"
+                    disabled={pending || !form.formState.isValid}
+                    className="w-full sm:w-auto"
+                >
+                    <Send className="size-4 shrink-0" />
+                    {pending ? 'Wysyłanie...' : 'Wyślij'}
+                </Button>
             </form>
         </Form>
     );
