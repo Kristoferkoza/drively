@@ -4,6 +4,30 @@ import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
 
 const phoneRegex = /^\+?[0-9][0-9\s-]{6,31}$/;
 
+const MIN_BIRTH_AGE_YEARS = 16;
+const MAX_BIRTH_AGE_YEARS = 100;
+
+// Data urodzenia musi dawac sensowny wiek (16-100 lat) i nie moze byc z
+// przyszlosci - sam format (regex) tego nie pilnowal.
+const isBirthDateWithinRange = (value: string): boolean => {
+    const parsed = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(parsed.getTime())) return false;
+
+    const today = new Date();
+    const oldest = new Date(
+        today.getFullYear() - MAX_BIRTH_AGE_YEARS,
+        today.getMonth(),
+        today.getDate(),
+    );
+    const youngest = new Date(
+        today.getFullYear() - MIN_BIRTH_AGE_YEARS,
+        today.getMonth(),
+        today.getDate(),
+    );
+
+    return parsed >= oldest && parsed <= youngest;
+};
+
 const userProfileFieldsSchema = z.object({
     uuid: z.uuid(),
 
@@ -31,6 +55,9 @@ const userProfileFieldsSchema = z.object({
         .min(1, { error: 'Data urodzenia jest wymagana' })
         .regex(/^\d{4}-\d{2}-\d{2}$/, {
             error: 'Nieprawidłowa data urodzenia',
+        })
+        .refine(isBirthDateWithinRange, {
+            error: 'Podaj prawidłową datę urodzenia (wiek od 16 do 100 lat)',
         }),
 
     phone: z
