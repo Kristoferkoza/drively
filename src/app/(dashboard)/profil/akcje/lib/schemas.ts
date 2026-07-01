@@ -9,6 +9,9 @@ export const deleteAccountSchema = z.object({
         .refine((v) => v === DELETE_ACCOUNT_CONFIRM_PHRASE, {
             error: `Wpisz '${DELETE_ACCOUNT_CONFIRM_PHRASE}' aby potwierdzić`,
         }),
+    // Backend wymaga hasla dla kont haslowych; konta z logowania spolecznego
+    // (bez hasla) moga zostawic to pole puste - dlatego opcjonalne po stronie FE.
+    currentPassword: z.string().default(''),
 });
 
 export type DeleteAccountFormInput = z.input<typeof deleteAccountSchema>;
