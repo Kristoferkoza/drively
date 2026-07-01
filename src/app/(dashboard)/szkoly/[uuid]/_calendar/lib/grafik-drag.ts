@@ -3,7 +3,12 @@ import type {
     ScheduleCalendarEventDraft,
 } from '@/components/schedule-calendar';
 
-import { WEEKDAYS, type DayOfWeek, type WeeklyAvailability } from '@/lib/time';
+import {
+    WEEKDAYS,
+    timeToMinutes,
+    type DayOfWeek,
+    type WeeklyAvailability,
+} from '@/lib/time';
 
 export type GrafikDragChoice = 'weekly' | 'oneTime';
 
@@ -32,6 +37,34 @@ const JS_DAY_TO_WEEKDAY: readonly DayOfWeek[] = [
 
 const weekdayOf = (date: string): DayOfWeek =>
     JS_DAY_TO_WEEKDAY[new Date(`${date}T00:00:00`).getDay()];
+
+interface TimeSpan {
+    from: string;
+    to: string;
+}
+
+/**
+ * Interval difference a − b, returning the (at most two) sub-spans of `a` not
+ * covered by `b`. Endpoints are reused verbatim from the inputs, so no minutes
+ * → "HH:mm" reformatting is needed. Empty (touching/degenerate) pieces are
+ * dropped.
+ */
+const subtractSpan = (a: TimeSpan, b: TimeSpan): TimeSpan[] => {
+    const a1 = timeToMinutes(a.from);
+    const a2 = timeToMinutes(a.to);
+    const b1 = timeToMinutes(b.from);
+    const b2 = timeToMinutes(b.to);
+    const parts: TimeSpan[] = [];
+    // Left remnant: a ∩ (-∞, b.from) = [a.from, min(a.to, b.from)]
+    if (a1 < a2 && a1 < b1) {
+        parts.push({ from: a.from, to: b1 < a2 ? b.from : a.to });
+    }
+    // Right remnant: a ∩ (b.to, +∞) = [max(a.from, b.to), a.to]
+    if (a1 < a2 && b2 < a2) {
+        parts.push({ from: b2 > a1 ? b.to : a.from, to: a.to });
+    }
+    return parts;
+};
 
 /** True when this is the instructor's own weekly-derived availability block. */
 export const isOwnWeeklyGrafikEditable = (
@@ -85,25 +118,30 @@ export const buildGrafikDragSubmission = ({
         };
     }
 
-    return {
-        kind: 'exceptions',
-        exceptions: [
-            {
-                date: event.date,
-                from: event.startTime,
-                to: event.endTime,
-                isAvailable: false,
-                note: '',
-            },
-            {
-                date: event.date,
-                from: newStartTime,
-                to: newEndTime,
-                isAvailable: true,
-                note: '',
-            },
-        ],
-    };
+    // oneTime: apply only the DELTA against the weekly base for this date, so
+    // the exceptions never overlap (the backend rejects overlapping ranges).
+    // - vacated part (original − new) → closures (isAvailable: false)
+    // - gained part  (new − original) → extras  (isAvailable: true)
+    // Both are subsets of disjoint sets, so the whole batch is pairwise disjoint.
+    const original: TimeSpan = { from: event.startTime, to: event.endTime };
+    const next: TimeSpan = { from: newStartTime, to: newEndTime };
+    const exceptions: GrafikDateExceptionPayload[] = [
+        ...subtractSpan(original, next).map((span) => ({
+            date: event.date,
+            from: span.from,
+            to: span.to,
+            isAvailable: false,
+            note: '',
+        })),
+        ...subtractSpan(next, original).map((span) => ({
+            date: event.date,
+            from: span.from,
+            to: span.to,
+            isAvailable: true,
+            note: '',
+        })),
+    ];
+    return { kind: 'exceptions', exceptions };
 };
 
 /** Serializes a weekly grid into the FormData shape getWeeklyAvailabilityInput reads. */

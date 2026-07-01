@@ -132,7 +132,13 @@ describe('buildGrafikDragSubmission', () => {
         ]);
     });
 
-    it('oneTime choice returns a closure of the original + extra of the new range', () => {
+    // oneTime uses DELTA semantics: closures for the vacated part (original − new)
+    // and extras for the gained part (new − original). These are disjoint by
+    // construction, so the backend's overlap validation accepts them — unlike a
+    // full-original-closure + full-new-extra pair, which overlaps whenever the
+    // ranges overlap (the normal move/resize case).
+
+    it('oneTime move closes the vacated part and opens the gained part (both disjoint)', () => {
         const result = buildGrafikDragSubmission({
             draft: {
                 event: grafikEvent(),
@@ -149,14 +155,93 @@ describe('buildGrafikDragSubmission', () => {
             {
                 date: MONDAY,
                 from: '13:00',
+                to: '14:00',
+                isAvailable: false,
+                note: '',
+            },
+            {
+                date: MONDAY,
+                from: '19:00',
+                to: '20:00',
+                isAvailable: true,
+                note: '',
+            },
+        ]);
+    });
+
+    it('oneTime extend (13-19 → 13-20) only opens the gained tail', () => {
+        const result = buildGrafikDragSubmission({
+            draft: {
+                event: grafikEvent(),
+                mode: 'resize',
+                newStartTime: '13:00',
+                newEndTime: '20:00',
+            },
+            choice: 'oneTime',
+            weeklyAvailability: weekly(),
+        });
+        assert.equal(result.kind, 'exceptions');
+        if (result.kind !== 'exceptions') return;
+        assert.deepEqual(result.exceptions, [
+            {
+                date: MONDAY,
+                from: '19:00',
+                to: '20:00',
+                isAvailable: true,
+                note: '',
+            },
+        ]);
+    });
+
+    it('oneTime shrink (13-19 → 13-17) only closes the vacated tail', () => {
+        const result = buildGrafikDragSubmission({
+            draft: {
+                event: grafikEvent(),
+                mode: 'resize',
+                newStartTime: '13:00',
+                newEndTime: '17:00',
+            },
+            choice: 'oneTime',
+            weeklyAvailability: weekly(),
+        });
+        assert.equal(result.kind, 'exceptions');
+        if (result.kind !== 'exceptions') return;
+        assert.deepEqual(result.exceptions, [
+            {
+                date: MONDAY,
+                from: '17:00',
+                to: '19:00',
+                isAvailable: false,
+                note: '',
+            },
+        ]);
+    });
+
+    it('oneTime disjoint move closes the whole original and opens the whole new range', () => {
+        const result = buildGrafikDragSubmission({
+            draft: {
+                event: grafikEvent(),
+                mode: 'move',
+                newStartTime: '20:00',
+                newEndTime: '23:00',
+            },
+            choice: 'oneTime',
+            weeklyAvailability: weekly(),
+        });
+        assert.equal(result.kind, 'exceptions');
+        if (result.kind !== 'exceptions') return;
+        assert.deepEqual(result.exceptions, [
+            {
+                date: MONDAY,
+                from: '13:00',
                 to: '19:00',
                 isAvailable: false,
                 note: '',
             },
             {
                 date: MONDAY,
-                from: '14:00',
-                to: '20:00',
+                from: '20:00',
+                to: '23:00',
                 isAvailable: true,
                 note: '',
             },
