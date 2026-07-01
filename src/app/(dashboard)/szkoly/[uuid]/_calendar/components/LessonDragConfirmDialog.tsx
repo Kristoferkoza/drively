@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import type { ScheduleCalendarEventDraft } from '@/components/schedule-calendar';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +18,14 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 
+import type { SchoolAvailability } from '@/lib/availability';
+import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
+
+import { getSchoolHoursAction } from '../../lekcje/lib/actions';
+import {
+    SCHOOL_HOURS_WARNING_COPY,
+    getSchoolHoursWarning,
+} from '../../lekcje/lib/school-hours-warning';
 import { rescheduleLessonByDrag } from '../lib/drag-reschedule-action';
 
 interface LessonDragConfirmDialogProps {
@@ -39,10 +48,39 @@ export const LessonDragConfirmDialog = ({
     const router = useRouter();
     const [pending, setPending] = useState(false);
     const [needsAvailability, setNeedsAvailability] = useState(false);
+    const [schoolHours, setSchoolHours] = useState<SchoolAvailability | null>(
+        null,
+    );
 
     useEffect(() => {
         setNeedsAvailability(false);
     }, [draft]);
+
+    useEffect(() => {
+        let active = true;
+        void getSchoolHoursAction(schoolUuid).then((hours) => {
+            if (active) setSchoolHours(hours);
+        });
+        return () => {
+            active = false;
+        };
+    }, [schoolUuid]);
+
+    // Miekkie ostrzezenie o godzinach szkoly - takie samo jak w formularzu
+    // planowania. Nie blokuje przeniesienia, tylko sygnalizuje.
+    const schoolHoursWarning = useMemo(() => {
+        if (!schoolHours || !draft) return null;
+        const startTime = draft.newStartTime.slice(0, 5);
+        const endTime = draft.newEndTime.slice(0, 5);
+        if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) return null;
+        return getSchoolHoursWarning({
+            weekly: schoolHours.schoolAvailability,
+            exceptions: schoolHours.schoolDateExceptions,
+            date: draft.event.date,
+            startTime,
+            durationMinutes: timeToMinutes(endTime) - timeToMinutes(startTime),
+        });
+    }, [schoolHours, draft]);
 
     if (!draft) return null;
 
@@ -105,6 +143,21 @@ export const LessonDragConfirmDialog = ({
                         </span>
                     </p>
                 </div>
+
+                {!needsAvailability && schoolHoursWarning ? (
+                    <NoticeBox
+                        variant="warning"
+                        size="sm"
+                        title={
+                            SCHOOL_HOURS_WARNING_COPY[schoolHoursWarning.kind]
+                        }
+                        description={
+                            schoolHoursWarning.note
+                                ? `${schoolHoursWarning.note} · Możesz przenieść mimo to.`
+                                : 'Możesz przenieść mimo to.'
+                        }
+                    />
+                ) : null}
 
                 <DialogFooter>
                     <Button

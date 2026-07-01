@@ -9,6 +9,15 @@ export interface SchoolHoursWarning {
     note?: string;
 }
 
+// Wspoldzielone tresci ostrzezenia - uzywane w formularzu planowania oraz w
+// dialogu przeciagania jazdy, zeby komunikat byl spojny w obu miejscach.
+export const SCHOOL_HOURS_WARNING_COPY: Record<SchoolHoursWarningKind, string> =
+    {
+        outside_hours: 'Termin poza godzinami pracy szkoły.',
+        closure: 'Szkoła zamknięta w tym czasie.',
+        closed_day: 'Szkoła zwykle zamknięta tego dnia.',
+    };
+
 interface GetSchoolHoursWarningInput {
     weekly: WeeklyAvailability;
     exceptions: readonly AvailabilityDateException[];

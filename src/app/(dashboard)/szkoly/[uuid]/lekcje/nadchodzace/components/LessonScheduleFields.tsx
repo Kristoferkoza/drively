@@ -28,8 +28,8 @@ import type {
     LessonScheduleFormInput,
 } from '../../lib/schemas';
 import {
+    SCHOOL_HOURS_WARNING_COPY,
     getSchoolHoursWarning,
-    type SchoolHoursWarningKind,
 } from '../../lib/school-hours-warning';
 import { LessonAvailableSlotsPicker } from './LessonAvailableSlotsPicker';
 import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
@@ -39,12 +39,6 @@ import {
     getMatchingLessonInstructors,
     getMatchingLessonVehicles,
 } from './lesson-schedule-options';
-
-const SCHOOL_HOURS_WARNING_COPY: Record<SchoolHoursWarningKind, string> = {
-    outside_hours: 'Termin poza godzinami pracy szkoły.',
-    closure: 'Szkoła zamknięta w tym czasie.',
-    closed_day: 'Szkoła zwykle zamknięta tego dnia.',
-};
 
 type LessonScheduleForm = UseFormReturn<
     LessonScheduleFormInput,
