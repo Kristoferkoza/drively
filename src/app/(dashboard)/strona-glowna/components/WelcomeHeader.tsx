@@ -21,7 +21,7 @@ export const WelcomeHeader = ({
             </h1>
 
             <p className="text-muted-foreground mt-1 text-lg">
-                Gotowy na kolejną jazdę?
+                Czas na kolejną jazdę?
             </p>
 
             <IconText

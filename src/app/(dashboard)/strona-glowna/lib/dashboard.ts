@@ -5,6 +5,7 @@ import { formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, formatNumber } from '@/lib/formatters/number';
 import { myCourseRoutes, searchRoutes, theoryRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { MyCourse } from '../../moje-kursy/lib/schemas';
 import {
@@ -192,7 +193,11 @@ export const buildHomeDashboardData = ({
                 icon: Calendar,
                 label: 'Historia egzaminów',
                 description: theorySummary.examAttemptsCount
-                    ? `${theorySummary.examAttemptsCount} prób w historii`
+                    ? `${formatCountPl(theorySummary.examAttemptsCount, {
+                          one: 'próba',
+                          few: 'próby',
+                          many: 'prób',
+                      })} w historii`
                     : 'Rozwiąż pierwszy egzamin',
                 href: theoryRoutes.examHistory.format(),
             },
