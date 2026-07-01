@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
+import { LandingMobileNav } from './LandingMobileNav';
+
 interface NavItemProps {
     href: string;
     text: string;
@@ -70,6 +72,8 @@ export const LandingNavbar = () => (
                         </span>
                     </Link>
                 </Button>
+
+                <LandingMobileNav items={navItems} />
             </div>
         </div>
     </header>
