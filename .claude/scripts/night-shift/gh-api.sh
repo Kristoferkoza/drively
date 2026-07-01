@@ -30,7 +30,7 @@ common=(-sS --fail-with-body
   -H "X-GitHub-Api-Version: 2022-11-28")
 
 if [ -n "$body" ]; then
-  curl "${common[@]}" -X "$method" "$api" -d "$body"
+  curl "${common[@]}" -H "Content-Type: application/json" -X "$method" "$api" --data-binary "$body"
 else
   curl "${common[@]}" -X "$method" "$api"
 fi
