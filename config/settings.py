@@ -297,7 +297,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Drively API",
-    "DESCRIPTION": "Backend API for Drively.",
+    "TITLE": "Drivingo API",
+    "DESCRIPTION": "Backend API for Drivingo.",
     "VERSION": "0.1.0",
 }

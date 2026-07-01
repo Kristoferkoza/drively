@@ -27,7 +27,7 @@ def get_checkout_status_notification_payload(session: PaymentCheckoutSession) ->
         return {
             "title": "Płatność została przyjęta",
             "message": (
-                "Płatność w Drively została potwierdzona, a dostęp lub zamówienie "
+                "Płatność w Drivingo została potwierdzona, a dostęp lub zamówienie "
                 "zostały zaktualizowane."
             ),
             "status": UserNotificationStatus.SUCCESS,

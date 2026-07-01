@@ -26,7 +26,7 @@ def test_standalone_promotion_code_grants_short_premium_access(user):
         requires_purchase=False,
         bonus_product=premium_product,
         bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
-        bonus_entitlement_label="Drively Premium - kod promocyjny",
+        bonus_entitlement_label="Drivingo Premium - kod promocyjny",
         bonus_duration_days=3,
     )
 
@@ -61,7 +61,7 @@ def test_user_can_list_own_promotion_redemptions(user, django_user_model):
         requires_purchase=False,
         bonus_product=premium_product,
         bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
-        bonus_entitlement_label="Drively Premium - kod promocyjny",
+        bonus_entitlement_label="Drivingo Premium - kod promocyjny",
         bonus_duration_days=3,
     )
     other_user = django_user_model.objects.create_user(

@@ -89,9 +89,9 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
     default_error_messages = {
         "missing_source": "Podaj produkt, materiał albo samodzielny kod do sprawdzenia.",
         "invalid_source_type": "Nieobsługiwany typ źródła płatności.",
-        "invalid_material": "Materiał edukacyjny nie jest dostępny do zakupu przez Drively.",
-        "invalid_course": "Kurs nie jest dostępny do zakupu przez Drively.",
-        "invalid_school_service": "Usługa szkoły nie jest dostępna do zakupu przez Drively.",
+        "invalid_material": "Materiał edukacyjny nie jest dostępny do zakupu przez Drivingo.",
+        "invalid_course": "Kurs nie jest dostępny do zakupu przez Drivingo.",
+        "invalid_school_service": "Usługa szkoły nie jest dostępna do zakupu przez Drivingo.",
         "missing_amount": "Podaj kwotę kursu do sprawdzenia kodu promocyjnego.",
     }
 

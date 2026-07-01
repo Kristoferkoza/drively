@@ -110,7 +110,7 @@ def test_standalone_promotion_code_preview_does_not_redeem_code(user):
         requires_purchase=False,
         bonus_product=premium_product,
         bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
-        bonus_entitlement_label="Drively Premium - kod promocyjny",
+        bonus_entitlement_label="Drivingo Premium - kod promocyjny",
         bonus_duration_days=3,
     )
 

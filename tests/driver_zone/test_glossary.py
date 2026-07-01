@@ -13,7 +13,7 @@ def test_driver_zone_glossary_returns_only_active_terms_ordered():
         short_description="Profil kandydata na kierowcę.",
         description="Dłuższy opis profilu kandydata na kierowcę.",
         category="Przed kursem",
-        source_label="Drively",
+        source_label="Drivingo",
         source_url="https://example.com/pkk",
         order=20,
     )
@@ -44,7 +44,7 @@ def test_driver_zone_glossary_returns_only_active_terms_ordered():
         "description": "Profil kandydata na kierowcę.",
         "longDescription": "Dłuższy opis profilu kandydata na kierowcę.",
         "category": "Przed kursem",
-        "sourceLabel": "Drively",
+        "sourceLabel": "Drivingo",
         "sourceUrl": "https://example.com/pkk",
         "updatedAt": response.data["items"][1]["updatedAt"],
     }

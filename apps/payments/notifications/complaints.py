@@ -26,7 +26,7 @@ def notify_payment_complaint_created(complaint: PaymentComplaint) -> None:
         notification_type=UserNotificationType.PAYMENT_COMPLAINT,
         title="Przyjęliśmy zgłoszenie płatności",
         message=(
-            "Support Drively otrzymał Twoje zgłoszenie płatnicze. "
+            "Support Drivingo otrzymał Twoje zgłoszenie płatnicze. "
             "Decyzja i ewentualny zwrot pojawią się przy tej płatności."
         ),
         status=UserNotificationStatus.INFO,
@@ -88,7 +88,7 @@ def get_payment_complaint_status_notification_payload(
     if complaint.status == PaymentComplaintStatus.IN_REVIEW:
         return {
             "title": "Support weryfikuje zgłoszenie płatności",
-            "message": "Twoje zgłoszenie płatnicze jest sprawdzane przez support Drively.",
+            "message": "Twoje zgłoszenie płatnicze jest sprawdzane przez support Drivingo.",
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.MEDIUM,
         }

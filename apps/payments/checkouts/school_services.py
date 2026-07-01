@@ -171,7 +171,7 @@ def resolve_school_service_checkout_bundle_details(
         total_amount = unit_price * item_quantity
         if total_amount <= 0:
             raise PaymentCheckoutError(
-                f"Usługa {service.name} nie ma ceny płatności przez Drively."
+                f"Usługa {service.name} nie ma ceny płatności przez Drivingo."
             )
 
         checkout_items.append(

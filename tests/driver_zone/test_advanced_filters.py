@@ -22,8 +22,8 @@ def test_driver_zone_material_list_filters_by_author_verification_status():
         author_verification_status=(DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR),
     )
     create_post(
-        title="Materiał od partnera Drively",
-        author_name="Partner Drively",
+        title="Materiał od partnera Drivingo",
+        author_name="Partner Drivingo",
         author_verification_status=(DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER),
     )
     client = authenticated_client()
@@ -169,7 +169,7 @@ def create_legal_update(**overrides):
         "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
         "effective_from": timezone.localdate(),
         "last_verified_at": timezone.now(),
-        "checked_by_name": "Redakcja Drively",
+        "checked_by_name": "Redakcja Drivingo",
         "checked_by_role": "Redaktor prawny",
     }
     defaults.update(overrides)

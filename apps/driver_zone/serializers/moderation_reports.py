@@ -109,7 +109,7 @@ class DriverZoneModerationPostSerializer(serializers.ModelSerializer):
             full_name = post.author.get_full_name().strip()
             return full_name or post.author.email
 
-        return "Zespół Drively"
+        return "Zespół Drivingo"
 
     def get_latestReports(self, post):
         reports = (
