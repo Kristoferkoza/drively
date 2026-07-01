@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 import { formatDate } from '@/lib/formatters/date';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
@@ -75,7 +76,11 @@ export const DriverZonePostMetaGrid = ({
                 )}
 
             <DriverZoneDetailInfoItem icon={Eye}>
-                {post.viewCount} wyświetleń
+                {formatCountPl(post.viewCount, {
+                    one: 'wyświetlenie',
+                    few: 'wyświetlenia',
+                    many: 'wyświetleń',
+                })}
             </DriverZoneDetailInfoItem>
 
             {post.city && (

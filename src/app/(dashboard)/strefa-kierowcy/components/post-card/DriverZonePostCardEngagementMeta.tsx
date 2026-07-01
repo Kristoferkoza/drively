@@ -1,6 +1,7 @@
 import { CalendarDays, Eye } from 'lucide-react';
 
 import { formatDate } from '@/lib/formatters/date';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { DriverZonePostCardMetaItem } from './DriverZonePostCardMetaItem';
@@ -18,7 +19,11 @@ export const DriverZonePostCardEngagementMeta = ({
         </DriverZonePostCardMetaItem>
 
         <DriverZonePostCardMetaItem icon={Eye}>
-            {post.viewCount} wyświetleń
+            {formatCountPl(post.viewCount, {
+                one: 'wyświetlenie',
+                few: 'wyświetlenia',
+                many: 'wyświetleń',
+            })}
         </DriverZonePostCardMetaItem>
     </>
 );

@@ -30,7 +30,7 @@ const DriverZoneReadinessPanel = ({
                 <BgIcon icon={Sparkles} color="navy" />
                 <div className="space-y-1">
                     <h2 className="text-lg font-bold">
-                        Symulacja: czy jestem gotowy?
+                        Symulacja gotowości do egzaminu
                     </h2>
                     <p className="text-muted-foreground text-sm">
                         Prosty wynik orientacyjny na podstawie godzin, pewności
