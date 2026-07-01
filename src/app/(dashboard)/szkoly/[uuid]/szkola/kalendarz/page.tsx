@@ -8,6 +8,8 @@ import {
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
+import { formatCountPl } from '@/utils/pluralizePl';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
@@ -105,7 +107,12 @@ export default async function SchoolCalendarPage({
                         </p>
                     </div>
                     <p className="text-muted-foreground text-sm md:text-right">
-                        {schoolEvents.length} wpisów w wybranym tygodniu
+                        {formatCountPl(schoolEvents.length, {
+                            one: 'wpis',
+                            few: 'wpisy',
+                            many: 'wpisów',
+                        })}{' '}
+                        w wybranym tygodniu
                     </p>
                 </div>
 

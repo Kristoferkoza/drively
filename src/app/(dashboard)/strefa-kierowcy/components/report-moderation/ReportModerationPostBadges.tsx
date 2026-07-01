@@ -1,5 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 
+import { formatCountPl } from '@/utils/pluralizePl';
+
 import type { DriverZoneModerationPost } from '../../lib/schemas';
 import { getDriverZoneKindBadgeVariant } from '../../lib/utils';
 import { getReportModerationStatusBadgeVariant } from './reportModerationHelpers';
@@ -18,7 +20,13 @@ export const ReportModerationPostBadges = ({
         <Badge variant={getReportModerationStatusBadgeVariant(post.status)}>
             {post.statusLabel}
         </Badge>
-        <Badge variant="warning">{post.reportCount} zgłoszeń</Badge>
+        <Badge variant="warning">
+            {formatCountPl(post.reportCount, {
+                one: 'zgłoszenie',
+                few: 'zgłoszenia',
+                many: 'zgłoszeń',
+            })}
+        </Badge>
         {post.licenseCategory && (
             <Badge variant="secondary">Kat. {post.licenseCategory}</Badge>
         )}

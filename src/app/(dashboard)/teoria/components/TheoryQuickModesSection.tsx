@@ -6,6 +6,7 @@ import { AlertCircle, Zap } from 'lucide-react';
 
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { theoryRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import { QuickModeCard } from './QuickModeCard';
@@ -68,7 +69,11 @@ export const TheoryQuickModesSection = ({
                         !hasTheoryAccess
                             ? 'Dostępne po aktywacji subskrypcji teorii'
                             : mistakesCount > 0
-                              ? `Powtórz ${mistakesCount} pytań, w których się myliłeś`
+                              ? `Powtórz ${formatCountPl(mistakesCount, {
+                                    one: 'pytanie',
+                                    few: 'pytania',
+                                    many: 'pytań',
+                                })}, w których się myliłeś`
                               : 'Brak błędów do powtórzenia'
                     }
                     icon={AlertCircle}
