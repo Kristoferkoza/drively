@@ -92,6 +92,9 @@ importers:
       react-aria:
         specifier: ^3.50.0
         version: 3.50.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
+      react-aria-components:
+        specifier: ^1.19.0
+        version: 1.19.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
       react-day-picker:
         specifier: ^10.0.1
         version: 10.0.1(@types/react@19.1.13)(react@19.1.4)
@@ -2845,6 +2848,12 @@ packages:
         optional: true
       '@types/react-dom':
         optional: true
+
+  react-aria-components@1.19.0:
+    resolution: {integrity: sha512-2smSS5nqJ8cGYMQezuUXveZm7eMyHCqTN6mDpylQBYLYbdF5dxCCuW1DHn1VKLe1DybSfPvX/cZtJlDmvFfn8A==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+      react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
 
   react-aria@3.50.0:
     resolution: {integrity: sha512-S0Os6QZk33fzUAKu1QLT9afoUaCBt1ZNdoiq0n2YMVgKIdNIQS8zxiZ8O9hYE6QyDkHKjD6q39LQZ+qaSAIgjw==}
@@ -6030,6 +6039,17 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.1.13
       '@types/react-dom': 19.1.9(@types/react@19.1.13)
+
+  react-aria-components@1.19.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4):
+    dependencies:
+      '@internationalized/date': 3.12.2
+      '@react-types/shared': 3.36.0(react@19.1.4)
+      '@swc/helpers': 0.5.15
+      client-only: 0.0.1
+      react: 19.1.4
+      react-aria: 3.50.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
+      react-dom: 19.1.4(react@19.1.4)
+      react-stately: 3.48.0(react@19.1.4)
 
   react-aria@3.50.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4):
     dependencies:
