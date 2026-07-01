@@ -9,6 +9,7 @@ import { timeHHmmSchema } from '@/lib/time/schemas';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import {
     rawBookableSlotGenerationPreviewSchema,
@@ -337,10 +338,11 @@ const createBookableSlotsMutation = createMutationAction<
 
         return {
             success: true,
-            message:
-                count === 1
-                    ? 'Dodano 1 slot rezerwacyjny.'
-                    : `Dodano ${count} slotów rezerwacyjnych.`,
+            message: `Dodano ${formatCountPl(count, {
+                one: 'slot rezerwacyjny',
+                few: 'sloty rezerwacyjne',
+                many: 'slotów rezerwacyjnych',
+            })}.`,
         };
     },
     errorMessage: CREATE_SLOT_ERROR_MESSAGE,
@@ -451,12 +453,17 @@ const commitGeneratedBookableSlotsMutation = createMutationAction<
     success: async ({ result }) => {
         const raw = await result.json();
         const parsed = rawGeneratedBookableSlotCommitResponseSchema.parse(raw);
-        const createdLabel =
-            parsed.createdCount === 1
-                ? 'Dodano 1 slot'
-                : `Dodano ${parsed.createdCount} slotów`;
+        const createdLabel = `Dodano ${formatCountPl(parsed.createdCount, {
+            one: 'slot',
+            few: 'sloty',
+            many: 'slotów',
+        })}`;
         const deletedLabel = parsed.deletedCount
-            ? ` Usunięto ${parsed.deletedCount} wolnych slotów.`
+            ? ` Usunięto ${formatCountPl(parsed.deletedCount, {
+                  one: 'wolny slot',
+                  few: 'wolne sloty',
+                  many: 'wolnych slotów',
+              })}.`
             : '';
 
         return {
