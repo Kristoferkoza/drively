@@ -36,9 +36,7 @@ export const PaymentComplaintAdminActions = ({
     );
     const [createRefund, setCreateRefund] = useState(false);
     const [refundAmount, setRefundAmount] = useState(
-        complaint.requestedAmount
-            ? (complaint.requestedAmount / 100).toFixed(2)
-            : '',
+        complaint.requestedAmount ? String(complaint.requestedAmount) : '',
     );
     const [error, setError] = useState('');
     const clearError = () => setError('');

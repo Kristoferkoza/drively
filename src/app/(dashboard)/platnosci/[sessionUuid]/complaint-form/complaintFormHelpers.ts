@@ -5,7 +5,9 @@ export const parseRequestedAmount = (value: string) => {
         return null;
     }
 
-    return Math.max(0, Math.round(Number(normalizedAmount) * 100));
+    // Kwoty sa w calych PLN (nie w groszach), spojnie z maxRequestedAmount
+    // i backendem - zadnego skalowania x100.
+    return Math.max(0, Math.round(Number(normalizedAmount)));
 };
 
 export const isInvalidRequestedAmount = (
