@@ -87,6 +87,70 @@ def test_authenticated_user_can_deactivate_account():
 
     response = client.delete(
         "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO", "currentPassword": "StrongPass123!"},
+        format="json",
+    )
+
+    assert response.status_code == 204
+
+    user.refresh_from_db()
+    assert user.is_active is False
+
+
+def test_account_deactivation_requires_current_password_for_password_users():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "currentPassword" in response.data
+
+    user.refresh_from_db()
+    assert user.is_active is True
+
+
+def test_account_deactivation_rejects_wrong_password():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO", "currentPassword": "WrongPass999!"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "currentPassword" in response.data
+
+    user.refresh_from_db()
+    assert user.is_active is True
+
+
+def test_social_account_without_password_can_deactivate_without_password():
+    user = create_user(
+        email="social@example.com",
+        password="StrongPass123!",
+    )
+    user.set_unusable_password()
+    user.save(update_fields=["password"])
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
         {"confirmation": "USUŃ KONTO"},
         format="json",
     )

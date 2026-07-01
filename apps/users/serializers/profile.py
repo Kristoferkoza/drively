@@ -106,9 +106,34 @@ class AccountOverviewSerializer(serializers.Serializer):
 
 class AccountDeactivationSerializer(serializers.Serializer):
     confirmation = serializers.CharField(trim_whitespace=True)
+    currentPassword = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=False,
+    )
     refresh = serializers.CharField(required=False, allow_blank=True)
 
     def validate_confirmation(self, value: str) -> str:
         if value != "USUŃ KONTO":
             raise serializers.ValidationError("Wpisz 'USUŃ KONTO' aby potwierdzić.")
         return value
+
+    def validate(self, attrs):
+        # Dezaktywacja konta jest nieodwracalna z poziomu API, wiec konta z
+        # ustawionym haslem musza je potwierdzic ponownie - nie wystarczy sama
+        # sesja (skradziony/pozostawiony token nie powinien wystarczyc do
+        # trwalej dezaktywacji). Konta zalozone przez logowanie spoleczne (bez
+        # uzywalnego hasla) sa zwolnione - nie maja hasla do weryfikacji.
+        user = self.context["request"].user
+        if user.has_usable_password():
+            password = attrs.get("currentPassword") or ""
+            if not password:
+                raise serializers.ValidationError(
+                    {"currentPassword": "Podaj obecne hasło, aby potwierdzić."}
+                )
+            if not user.check_password(password):
+                raise serializers.ValidationError(
+                    {"currentPassword": "Obecne hasło jest nieprawidłowe."}
+                )
+        return attrs
