@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import type { FirstLessonPlanningStudent } from '../../(students)/lib/schemas';
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
@@ -120,7 +121,7 @@ export const FirstLessonPlanningCard = ({
                                 >
                                     {student.daysSinceInstructorAssigned === 0
                                         ? 'Dzisiaj przypisany'
-                                        : `${student.daysSinceInstructorAssigned} dni od przypisania`}
+                                        : `${formatDaysPl(student.daysSinceInstructorAssigned)} od przypisania`}
                                 </Badge>
                             </div>
                         </div>

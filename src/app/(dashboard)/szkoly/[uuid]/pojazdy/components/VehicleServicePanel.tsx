@@ -9,6 +9,7 @@ import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import type { SchoolVehicle } from '../lib/schemas';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
@@ -51,7 +52,7 @@ const getDateStatus = (dateValue: string | null): DateStatus => {
     }
 
     if (daysUntil <= 30) {
-        return { label: `Za ${daysUntil} dni`, variant: 'warning' };
+        return { label: `Za ${formatDaysPl(daysUntil)}`, variant: 'warning' };
     }
 
     return { label: 'Aktualne', variant: 'success' };

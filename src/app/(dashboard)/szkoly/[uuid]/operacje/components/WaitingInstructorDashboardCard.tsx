@@ -8,6 +8,7 @@ import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import type { SchoolWaitingInstructorStudent } from '../../(students)/lib/schemas';
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
@@ -98,8 +99,10 @@ export const WaitingInstructorDashboardCard = ({
                                             className="min-w-0"
                                         >
                                             <span className="truncate">
-                                                {student.waitingDays} dni ·{' '}
-                                                {student.waitingForLabel}
+                                                {formatDaysPl(
+                                                    student.waitingDays,
+                                                )}{' '}
+                                                · {student.waitingForLabel}
                                             </span>
                                         </IconText>
 

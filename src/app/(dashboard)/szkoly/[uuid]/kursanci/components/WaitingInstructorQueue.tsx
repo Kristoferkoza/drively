@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import type { SchoolWaitingInstructorStudent } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -77,7 +78,7 @@ const getWaitingInstructorColumns = (schoolUuid: string) => [
         header: 'Oczekiwanie',
         cell: (row) => (
             <div className="space-y-1">
-                <div className="font-bold">{row.waitingDays} dni</div>
+                <div className="font-bold">{formatDaysPl(row.waitingDays)}</div>
                 <div className="text-muted-foreground text-xs">
                     od <DateTime date={row.waitingSince} />
                 </div>

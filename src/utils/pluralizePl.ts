@@ -60,3 +60,21 @@ export const pluralizePl = (n: number, forms: PluralForms): string => {
  */
 export const formatCountPl = (n: number, forms: PluralForms): string =>
     `${n} ${pluralizePl(n, forms)}`;
+
+/**
+ * Polish forms for the calendar-day noun ("dzień"). It pluralizes uniformly to
+ * "dni" for every value except 1, so `few` and `many` share the same form.
+ */
+export const DAY_PLURAL_FORMS: PluralForms = {
+    one: 'dzień',
+    few: 'dni',
+    many: 'dni',
+};
+
+/**
+ * Formats a day count with the correct Polish form ("1 dzień", "2 dni",
+ * "5 dni"). Use for any UI counter over days so a value of 1 never renders the
+ * ungrammatical "1 dni".
+ */
+export const formatDaysPl = (n: number): string =>
+    formatCountPl(n, DAY_PLURAL_FORMS);
