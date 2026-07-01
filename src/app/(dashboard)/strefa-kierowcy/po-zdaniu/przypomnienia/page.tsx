@@ -21,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 import { formatDate } from '@/lib/formatters/date';
 import { driverZoneRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import {
     completeReminder,
@@ -171,7 +172,14 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                             <Badge variant="default">
                                 {reminder.notifyDaysBefore === 0
                                     ? 'W dniu terminu'
-                                    : `${reminder.notifyDaysBefore} dni wcześniej`}
+                                    : `${formatCountPl(
+                                          reminder.notifyDaysBefore,
+                                          {
+                                              one: 'dzień',
+                                              few: 'dni',
+                                              many: 'dni',
+                                          },
+                                      )} wcześniej`}
                             </Badge>
                             {repeatLabel ? (
                                 <Badge variant="default">{repeatLabel}</Badge>

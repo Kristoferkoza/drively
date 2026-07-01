@@ -5,6 +5,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatRating } from '@/lib/formatters/number';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { Instructor } from '../lib/schemas';
 
@@ -54,7 +55,12 @@ export const SchoolInstructorsCard = ({
                         </div>
 
                         <p className="text-muted-foreground text-xs">
-                            {instructor.experience} lat doświadczenia • Kat.{' '}
+                            {formatCountPl(instructor.experience, {
+                                one: 'rok',
+                                few: 'lata',
+                                many: 'lat',
+                            })}{' '}
+                            doświadczenia • Kat.{' '}
                             {instructor.categories.join(', ')}
                         </p>
                     </div>

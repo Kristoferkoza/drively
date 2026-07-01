@@ -11,6 +11,7 @@ import {
     type LessonDocumentationAuditAction,
     type LessonDocumentationAuditLogResponse,
 } from '@/lib/lesson/documentation-schemas';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import { Section } from './lesson-documentation-fields';
 import { formatSignatureMethod } from './lesson-documentation-formatters';
@@ -138,7 +139,11 @@ export const LessonDocumentationAuditLogPanel = ({
                     <div className="flex items-center gap-2 text-sm font-bold">
                         <History className="size-4" aria-hidden="true" />
                         {auditLog
-                            ? `${auditLog.totalCount} wpisów w historii`
+                            ? `${formatCountPl(auditLog.totalCount, {
+                                  one: 'wpis',
+                                  few: 'wpisy',
+                                  many: 'wpisów',
+                              })} w historii`
                             : 'Historia zmian'}
                     </div>
                     <Button

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseEligibility } from '@/lib/category';
 import { formatDate } from '@/lib/formatters/date';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 const getStatusLabel = (status: LicenseEligibility['status']): string => {
     switch (status) {
@@ -50,7 +51,12 @@ export const CourseRequirementsCard = ({
                 <div className="grid gap-2 text-sm sm:grid-cols-2">
                     <IconText icon={CheckCircle2} iconClassName="size-4">
                         <span>
-                            Minimalny wiek: {requirements.minAgeYears} lat
+                            Minimalny wiek:{' '}
+                            {formatCountPl(requirements.minAgeYears, {
+                                one: 'rok',
+                                few: 'lata',
+                                many: 'lat',
+                            })}
                         </span>
                     </IconText>
 

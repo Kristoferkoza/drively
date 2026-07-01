@@ -36,6 +36,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import type { AvailabilityChangePreview } from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
 import type { FormState } from '@/types/formState';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { EditableAvailabilityDateException } from './dateExceptionHelpers';
 import {
@@ -95,11 +96,8 @@ const getExceptionTimeLabel = (exception: PlannedDateExceptionSummary) => {
     return `${exception.from} - ${exception.to}`;
 };
 
-const getDefaultSummaryLabel = (itemsCount: number) => {
-    if (itemsCount === 1) return '1 wpis';
-
-    return `${itemsCount} wpisów`;
-};
+const getDefaultSummaryLabel = (itemsCount: number) =>
+    formatCountPl(itemsCount, { one: 'wpis', few: 'wpisy', many: 'wpisów' });
 
 const getDeleteLabel = ({
     exception,
@@ -417,7 +415,16 @@ export const PlannedDateExceptionsList = ({
                                                 )}
                                                 {deleteConfirmation.exception
                                                     .daysCount > 1 &&
-                                                    ` · ${deleteConfirmation.exception.daysCount} dni kalendarzowych`}
+                                                    ` · ${formatCountPl(
+                                                        deleteConfirmation
+                                                            .exception
+                                                            .daysCount,
+                                                        {
+                                                            one: 'dzień kalendarzowy',
+                                                            few: 'dni kalendarzowe',
+                                                            many: 'dni kalendarzowych',
+                                                        },
+                                                    )}`}
                                             </p>
                                         </div>
 
