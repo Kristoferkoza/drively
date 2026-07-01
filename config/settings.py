@@ -276,6 +276,7 @@ REST_FRAMEWORK = {
         "password_reset": "5/min",
         "password_reset_email": "3/hour",
         "password_reset_confirm": "10/min",
+        "password_reset_confirm_uid": "10/min",
         "email_verify": "5/min",
         "email_verify_confirm": "10/min",
         "oauth": "30/min",

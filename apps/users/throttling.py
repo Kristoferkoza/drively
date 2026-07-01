@@ -27,3 +27,23 @@ class LoginEmailRateThrottle(EmailScopedRateThrottle):
 
 class PasswordResetEmailRateThrottle(EmailScopedRateThrottle):
     scope = "password_reset_email"
+
+
+class UidScopedRateThrottle(SimpleRateThrottle):
+    """Rate-limit by the ``uid`` in the request body.
+
+    Mirrors EmailScopedRateThrottle for account-targeted flows keyed by a user
+    uid instead of an e-mail (e.g. password reset confirmation), bounding brute
+    force against a single account spread across many IPs. Returns ``None`` when
+    no uid is present, so the per-IP scoped throttle still applies.
+    """
+
+    def get_cache_key(self, request, view):
+        uid = (request.data.get("uid") or "").strip()
+        if not uid:
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": uid}
+
+
+class PasswordResetConfirmUidRateThrottle(UidScopedRateThrottle):
+    scope = "password_reset_confirm_uid"

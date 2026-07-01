@@ -12,7 +12,10 @@ from apps.users.serializers.auth import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
 )
-from apps.users.throttling import PasswordResetEmailRateThrottle
+from apps.users.throttling import (
+    PasswordResetConfirmUidRateThrottle,
+    PasswordResetEmailRateThrottle,
+)
 
 
 class PasswordResetRequestView(APIView):
@@ -43,7 +46,7 @@ class PasswordResetRequestView(APIView):
 
 class PasswordResetConfirmView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (ScopedRateThrottle, PasswordResetConfirmUidRateThrottle)
     throttle_scope = "password_reset_confirm"
 
     def post(self, request):
