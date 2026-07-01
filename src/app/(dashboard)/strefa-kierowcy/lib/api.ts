@@ -50,6 +50,7 @@ export {
 export {
     getDriverZoneModerationReports,
     getDriverZoneModerationStats,
+    getDriverZoneModerationStatsOrNotFound,
     getDriverZoneModerationSubmissions,
     getDriverZoneMySubmissions,
     resolveDriverZoneReportsService,

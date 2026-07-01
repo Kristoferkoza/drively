@@ -13,7 +13,7 @@ import { DriverZoneModerationStats } from '../../components/DriverZoneModeration
 import { DriverZonePagination } from '../../components/DriverZonePagination';
 import {
     getDriverZoneModerationReports,
-    getDriverZoneModerationStats,
+    getDriverZoneModerationStatsOrNotFound,
 } from '../../lib/api';
 import { loadDriverZoneSearchParams } from '../../lib/searchParams';
 
@@ -28,7 +28,7 @@ const DriverZoneModerationReportsPage = async ({
     searchParams,
 }: DriverZoneModerationReportsPageProps) => {
     const { limit, offset } = await loadDriverZoneSearchParams(searchParams);
-    const stats = await getDriverZoneModerationStats();
+    const stats = await getDriverZoneModerationStatsOrNotFound();
     const reports = await getDriverZoneModerationReports({ limit, offset });
 
     return (

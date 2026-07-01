@@ -1,6 +1,8 @@
 import 'server-only';
 
-import { api, queryRequired } from '@/server';
+import { notFound } from 'next/navigation';
+
+import { api, query, queryRequired } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
@@ -31,6 +33,24 @@ export const getDriverZoneModerationStats =
             driverZoneApiPaths.moderationStats.format(),
             driverZoneModerationStatsSchema,
         );
+    };
+
+// Bramka uprawnien (defense-in-depth): backend zwraca 401/403 dla uzytkownikow
+// bez uprawnien moderacji. Zamiast brzydkiego bledu (queryRequired rzuca) strony
+// moderacji pokazuja czyste notFound(), spojnie z getSchoolAccessOrNotFound.
+export const getDriverZoneModerationStatsOrNotFound =
+    async (): Promise<DriverZoneModerationStats> => {
+        const stats = await query(
+            driverZoneApiPaths.moderationStats.format(),
+            driverZoneModerationStatsSchema,
+            { nullableStatuses: [401, 403, 404] },
+        );
+
+        if (!stats) {
+            notFound();
+        }
+
+        return stats;
     };
 
 export const getDriverZoneModerationSubmissions = async (
