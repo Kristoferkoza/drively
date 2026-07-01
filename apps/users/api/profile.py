@@ -87,7 +87,10 @@ class AccountOverviewView(generics.RetrieveAPIView):
         return self.request.user
 
     def delete(self, request):
-        serializer = AccountDeactivationSerializer(data=request.data)
+        serializer = AccountDeactivationSerializer(
+            data=request.data,
+            context={"request": request},
+        )
         serializer.is_valid(raise_exception=True)
 
         refresh = serializer.validated_data.get("refresh")
