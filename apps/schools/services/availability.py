@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
@@ -607,6 +608,7 @@ def delete_availability_date_exception(school, instructor, exception_uuid):
     return slot
 
 
+@transaction.atomic
 def replace_availability_slots(school, instructor, validated_data):
     validate_availability_change_conflicts(school, instructor, validated_data)
 
