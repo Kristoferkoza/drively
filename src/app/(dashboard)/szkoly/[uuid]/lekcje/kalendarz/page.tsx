@@ -7,6 +7,8 @@ import {
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
+import { formatCountPl } from '@/utils/pluralizePl';
+
 import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
 import { InstructorScheduleCalendar } from '../../_calendar/components/InstructorScheduleCalendar';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -157,7 +159,12 @@ export default async function LessonCalendarPage({
                     </p>
                 </div>
                 <p className="text-muted-foreground text-sm md:text-right">
-                    {events.length} wpisów w wybranym tygodniu
+                    {formatCountPl(events.length, {
+                        one: 'wpis',
+                        few: 'wpisy',
+                        many: 'wpisów',
+                    })}{' '}
+                    w wybranym tygodniu
                 </p>
             </div>
 
