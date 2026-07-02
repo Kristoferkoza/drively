@@ -105,11 +105,20 @@ export const useScheduleCalendarEventDrag = ({
             previewRef.current = null;
             setPreview(null);
             if (!snapshot || !movedRef.current) return;
+            const draft = buildDraft(snapshot.deltaPx, snapshot.kind);
+            // Brak faktycznej zmiany (upuszczono w tym samym miejscu po
+            // przyciągnięciu do siatki) - nie otwieraj dialogu potwierdzenia.
+            if (
+                draft.newStartTime === event.startTime &&
+                draft.newEndTime === event.endTime
+            ) {
+                return;
+            }
             pointerEvent.preventDefault();
             pointerEvent.stopPropagation();
-            onDraftChange(buildDraft(snapshot.deltaPx, snapshot.kind));
+            onDraftChange(draft);
         },
-        [buildDraft, onDraftChange],
+        [buildDraft, event.startTime, event.endTime, onDraftChange],
     );
 
     return {
