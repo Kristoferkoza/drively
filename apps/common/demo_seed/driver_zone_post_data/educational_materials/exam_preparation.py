@@ -491,7 +491,7 @@ def build_exam_preparation_material_posts(
             ),
             "content": (
                 "Materiał demonstracyjny pokazuje wariant freemium w porównywarce. "
-                "Użytkownik może sprawdzić cenę rozszerzenia, zakres i ocenę bez przechodzenia od razu poza Drively."
+                "Użytkownik może sprawdzić cenę rozszerzenia, zakres i ocenę bez przechodzenia od razu poza Drivingo."
             ),
             "author": material_author,
             "author_name": "Adam Instruktor",

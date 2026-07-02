@@ -122,7 +122,7 @@ def create_demo_lessons(
             starts_at=demo_datetime_at(now, days_offset=-2, hour=16),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.MANEUVERS,
-            start_location="Plac manewrowy Drively, ul. Radarowa 12",
+            start_location="Plac manewrowy Drivingo, ul. Radarowa 12",
             start_location_note="Spotkanie przy bramie od strony biura.",
             completion_note=("Pierwsza jazda po placu, do powtórzenia ruszanie pod górkę."),
         ),
@@ -134,7 +134,7 @@ def create_demo_lessons(
             starts_at=demo_datetime_at(now, days_offset=3, hour=16, minute=30),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
-            start_location="OSK Drively Bemowo",
+            start_location="OSK Drivingo Bemowo",
             start_location_note="Kursant czeka przy wejściu głównym.",
         ),
         lesson(
@@ -165,7 +165,7 @@ def create_demo_lessons(
             starts_at=demo_datetime_at(now, days_offset=0, hour=10),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
-            start_location="OSK Drively Bemowo",
+            start_location="OSK Drivingo Bemowo",
             start_location_note="Dzisiejsza jazda instruktora widoczna na pulpicie.",
         ),
         lesson(
@@ -176,7 +176,7 @@ def create_demo_lessons(
             starts_at=demo_datetime_at(now, days_offset=-1, hour=15, minute=30),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.MANEUVERS,
-            start_location="Plac manewrowy Drively, ul. Radarowa 12",
+            start_location="Plac manewrowy Drivingo, ul. Radarowa 12",
             start_location_note=("Zaległa jazda testowa widoczna jako zadanie do rozliczenia."),
         ),
         lesson(
