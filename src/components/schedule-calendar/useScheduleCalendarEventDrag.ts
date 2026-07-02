@@ -114,6 +114,10 @@ export const useScheduleCalendarEventDrag = ({
 
     return {
         isDragging: preview !== null,
+        // Podgląd na żywo: docelowe (przyciągnięte do siatki) godziny w trakcie
+        // gestu, zanim użytkownik puści. Pozwala karcie pokazać, gdzie wyląduje.
+        previewDraft:
+            preview !== null ? buildDraft(preview.deltaPx, preview.kind) : null,
         // Blokada kliknięcia: po przeciągnięciu karta nie powinna otwierać szuflady.
         draggedRecently: () => movedRef.current,
         moveHandlers: {

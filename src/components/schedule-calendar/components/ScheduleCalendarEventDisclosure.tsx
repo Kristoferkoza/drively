@@ -109,6 +109,13 @@ interface ScheduleCalendarEventDisclosureProps {
      */
     interactionProps?: ScheduleCalendarDisclosureInteractionProps;
     /**
+     * Extra nodes rendered inside the timeline card button (a positioned
+     * ancestor), e.g. resize handles or a live drag time badge. Unlike
+     * `children` - which render in the details drawer footer - these overlay the
+     * card itself.
+     */
+    overlay?: ReactNode;
+    /**
      * Called before the drawer opens. When this returns `true` the open is
      * suppressed - used to prevent the drawer from opening right after a drag.
      */
@@ -142,6 +149,7 @@ export const ScheduleCalendarEventDisclosure = ({
     inlineIndicatorClassName,
     ariaDescription,
     interactionProps,
+    overlay,
     suppressOpen,
 }: ScheduleCalendarEventDisclosureProps) => {
     const [open, setOpen] = useState(false);
@@ -255,6 +263,7 @@ export const ScheduleCalendarEventDisclosure = ({
                             </span>
                         ) : null}
                     </span>
+                    {overlay}
                 </button>
             </DrawerTrigger>
             <DrawerContent className="mx-auto w-full max-w-2xl overflow-hidden px-0">
