@@ -10,6 +10,7 @@ from apps.common.demo_seed.availability import (
     get_demo_slot_generator_showcase_start_date,
     get_demo_student_booking_slot_date,
 )
+from apps.common.demo_seed.background.constants import BACKGROUND_LESSON_MINIMUM
 from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
@@ -104,6 +105,22 @@ DEPRECATED_SCHOOL_NAMES = [
     "OSK AutoStart",
     "OSK AutoStart Warszawa",
     "Ośrodek Szkolenia Kierowców V-Max",
+]
+CURATED_STUDENT_EMAILS = [
+    DEMO_USER_EMAIL,
+    ENROLLED_USER_EMAIL,
+    PAPERWORK_USER_EMAIL,
+    EXAM_READY_USER_EMAIL,
+    FAILED_EXAM_USER_EMAIL,
+    PASSED_USER_EMAIL,
+]
+CURATED_STAFF_EMAILS = [
+    DEMO_USER_EMAIL,
+    OWNER_USER_EMAIL,
+    MANAGER_USER_EMAIL,
+    INSTRUCTOR_USER_EMAIL,
+    INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
+    SUPPORT_USER_EMAIL,
 ]
 
 
@@ -310,10 +327,21 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert student_membership.permissions["canManageStaff"] is True
     assert student_membership.permissions["canManageFinances"] is True
 
-    assert SchoolStaffMembership.objects.filter(school=school, is_active=True).count() == 6
-    assert CourseEnrollment.objects.filter(school=school).count() == 7
-    assert CourseEnrollment.objects.filter(school=school, status="ACTIVE").count() == 5
-    assert CourseEnrollment.objects.filter(school=school, status="INACTIVE").count() == 2
+    assert (
+        SchoolStaffMembership.objects.filter(
+            school=school,
+            is_active=True,
+            user__email__in=CURATED_STAFF_EMAILS,
+        ).count()
+        == 6
+    )
+    curated_enrollments = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__in=CURATED_STUDENT_EMAILS,
+    )
+    assert curated_enrollments.count() == 7
+    assert curated_enrollments.filter(status="ACTIVE").count() == 5
+    assert curated_enrollments.filter(status="INACTIVE").count() == 2
     demo_enrollment_filter = {
         "enrollment__user__email__in": [
             DEMO_USER_EMAIL,
@@ -349,7 +377,13 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         == 20
     )
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
-    assert DrivingLesson.objects.filter(school=school).count() == 27
+    assert (
+        DrivingLesson.objects.filter(
+            school=school,
+            enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+        ).count()
+        == 27
+    )
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
     assert (
         SchoolVehicle.objects.filter(
@@ -404,7 +438,7 @@ def test_demo_school_data_seeds_structured_lesson_documentation():
     completed_lessons = DrivingLesson.objects.filter(
         school=school,
         status=DrivingLessonStatus.COMPLETED,
-    )
+    ).exclude(enrollment__user__email__startswith="bg-student-")
 
     assert completed_lessons.exists()
     assert LessonOfficialEntry.objects.filter(lesson__in=completed_lessons).count() == (
@@ -550,18 +584,24 @@ def test_demo_school_data_seeds_slot_generator_showcase():
     assert manager.preferred_lesson_duration_minutes == 60
     assert mobile_instructor.preferred_lesson_duration_minutes == 120
 
-    assert InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor__in=[instructor, manager, mobile_instructor],
-        date__gte=generator_start,
-        date__lte=generator_start + timedelta(days=2),
-        note__startswith="Demo generatora:",
-        is_available=True,
-    ).count() == 3
-    assert InstructorBookableLessonSlot.objects.filter(
-        school=school,
-        is_active=True,
-    ).count() == 8
+    assert (
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor__in=[instructor, manager, mobile_instructor],
+            date__gte=generator_start,
+            date__lte=generator_start + timedelta(days=2),
+            note__startswith="Demo generatora:",
+            is_available=True,
+        ).count()
+        == 3
+    )
+    assert (
+        InstructorBookableLessonSlot.objects.filter(
+            school=school,
+            is_active=True,
+        ).count()
+        == 8
+    )
     assert InstructorBookableLessonSlot.objects.filter(
         school=school,
         instructor=instructor,
@@ -595,7 +635,7 @@ def test_demo_school_data_uses_standard_lesson_times():
     school = get_managed_school()
     lessons = DrivingLesson.objects.filter(school=school)
 
-    assert lessons.count() == 27
+    assert lessons.filter(enrollment__user__email__in=CURATED_STUDENT_EMAILS).count() == 27
     for lesson in lessons:
         local_start = timezone.localtime(lesson.starts_at)
         local_end = timezone.localtime(lesson.ends_at)
@@ -1046,3 +1086,120 @@ def test_demo_theory_progress_builds_realistic_learning_personas(seeded_question
     assert passed_summary["bestExamScore"] == MAX_SCORE
     assert passed_summary["lastExamScore"] == MAX_SCORE
     assert passed_summary["mistakesCount"] == 0
+
+
+def test_full_seed_adds_background_layer():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    background_lessons = DrivingLesson.objects.filter(
+        school=school,
+        enrollment__user__email__startswith="bg-student-",
+    )
+    assert background_lessons.count() >= BACKGROUND_LESSON_MINIMUM
+    assert (
+        SchoolStaffMembership.objects.filter(
+            school=school,
+            user__email__startswith="bg-instr-",
+            is_active=True,
+        ).count()
+        == 8
+    )
+    assert (
+        CourseEnrollment.objects.filter(
+            school=school,
+            user__email__startswith="bg-student-",
+        ).count()
+        == 40
+    )
+
+
+def test_full_seed_preserves_showcases_with_background_volume():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    enrollment = CourseEnrollment.objects.get(
+        school=school,
+        user=users["student"],
+        category="B",
+    )
+    assert DrivingLesson.objects.filter(
+        enrollment=enrollment,
+        status=DrivingLessonStatus.PROPOSED,
+    ).exists()
+
+    booking_date = get_demo_student_booking_slot_date(now)
+    bookable_slot = InstructorBookableLessonSlot.objects.get(
+        school=school,
+        instructor=enrollment.assigned_instructor,
+        date=booking_date,
+        starts_at=time(8, 0),
+        ends_at=time(9, 30),
+    )
+    client = APIClient()
+    client.force_authenticate(user=users["student"])
+    response = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {
+            "dateFrom": booking_date.isoformat(),
+            "dateTo": booking_date.isoformat(),
+            "durationMinutes": 90,
+            "stepMinutes": 30,
+        },
+    )
+    assert response.status_code == 200
+    [day] = response.data["days"]
+    assert any(slot["bookableSlotUuid"] == str(bookable_slot.uuid) for slot in day["slots"])
+
+
+def test_full_seed_background_layer_is_deterministic():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+    school = get_managed_school()
+
+    def background_signature():
+        return sorted(
+            (
+                lesson.enrollment.user.email,
+                lesson.starts_at.isoformat(),
+                lesson.instructor.user.email,
+                lesson.vehicle.registration_number,
+                lesson.status,
+            )
+            for lesson in DrivingLesson.objects.select_related(
+                "enrollment__user",
+                "instructor__user",
+                "vehicle",
+            ).filter(
+                school=school,
+                enrollment__user__email__startswith="bg-student-",
+            )
+        )
+
+    first = background_signature()
+
+    create_demo_school_data(
+        student=users["student"],
+        enrolled=users["enrolled"],
+        paperwork=users["paperwork"],
+        exam_ready=users["exam_ready"],
+        failed_exam=users["failed_exam"],
+        passed=users["passed"],
+        owner=users["owner"],
+        manager=users["manager"],
+        instructor=users["instructor"],
+        instructor_two_schools=users["instructor_two_schools"],
+        support=users["support"],
+        candidate=users["candidate"],
+        now=now,
+    )
+
+    assert background_signature() == first
