@@ -37,7 +37,9 @@ _SIGNED_FRACTION = 0.4
 _LOCKED_FRACTION = 0.2
 
 
-def create_background_lessons(*, school, background_instructors, vehicles, now) -> list:
+def create_background_lessons(
+    *, school, background_instructors, vehicles, now
+) -> list[DrivingLesson]:
     category_b = LicenseCategory.objects.get(code="B")
     rng = random.Random(DEMO_BACKGROUND_LESSON_SEED)
     allocator = VehicleAllocator([vehicle.id for vehicle in vehicles])
@@ -155,12 +157,12 @@ def _persist_lesson(
             "ends_at": ends_at,
             "practice_units": 2,
             "topic": topic,
-            "completion_note": "Jazda tla zaliczona w seedzie demo." if completed else "",
+            "completion_note": "Jazda tła zaliczona w seedzie demo." if completed else "",
             "completed_by": instructor.user if completed else None,
             "completed_at": ends_at if completed else None,
             "cancellation_reason": "Termin przeniesiony w seedzie demo." if cancelled else "",
             "cancelled_at": starts_at - timedelta(hours=6) if cancelled else None,
-            "no_show_note": "Kursant nie pojawil sie (tlo demo)." if no_show else "",
+            "no_show_note": "Kursant nie pojawił się (tło demo)." if no_show else "",
             "no_show_marked_by": instructor.user if no_show else None,
             "no_show_marked_at": starts_at + timedelta(minutes=15) if no_show else None,
         },
@@ -175,6 +177,8 @@ def _apply_completion_documentation(*, lesson, rng):
         lesson=lesson,
         created_by=lesson.completed_by,
     )
+    # One draw gates both branches; since _LOCKED_FRACTION < _SIGNED_FRACTION every
+    # locked entry is also signed.
     roll = rng.random()
     if roll < _SIGNED_FRACTION and official_entry.instructor_signed_at is None:
         official_entry.instructor_signed_at = lesson.ends_at + timedelta(minutes=5)

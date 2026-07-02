@@ -22,7 +22,7 @@ def create_background_fleet(*, school, now) -> list[SchoolVehicle]:
                 "status": SchoolVehicleStatus.ACTIVE,
                 "inspection_valid_until": (now + timedelta(days=300)).date(),
                 "insurance_valid_until": (now + timedelta(days=270)).date(),
-                "service_notes": "Auto floty tla dla wolumenu jazd w seedzie demo.",
+                "service_notes": "Auto floty tła dla wolumenu jazd w seedzie demo.",
             },
         )
         vehicles.append(vehicle)

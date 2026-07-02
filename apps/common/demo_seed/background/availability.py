@@ -26,5 +26,5 @@ def create_background_availability(*, school, background_instructors) -> None:
                     starts_at=_parse_time(starts_at),
                     ends_at=_parse_time(ends_at),
                     is_available=True,
-                    note="Grafik instruktora tla w seedzie demo.",
+                    note="Grafik instruktora tła w seedzie demo.",
                 )
