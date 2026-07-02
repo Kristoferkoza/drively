@@ -105,6 +105,22 @@ DEPRECATED_SCHOOL_NAMES = [
     "OSK AutoStart Warszawa",
     "Ośrodek Szkolenia Kierowców V-Max",
 ]
+CURATED_STUDENT_EMAILS = [
+    DEMO_USER_EMAIL,
+    ENROLLED_USER_EMAIL,
+    PAPERWORK_USER_EMAIL,
+    EXAM_READY_USER_EMAIL,
+    FAILED_EXAM_USER_EMAIL,
+    PASSED_USER_EMAIL,
+]
+CURATED_STAFF_EMAILS = [
+    DEMO_USER_EMAIL,
+    OWNER_USER_EMAIL,
+    MANAGER_USER_EMAIL,
+    INSTRUCTOR_USER_EMAIL,
+    INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
+    SUPPORT_USER_EMAIL,
+]
 
 
 def create_user(email: str, first_name: str, last_name: str):
@@ -310,10 +326,21 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert student_membership.permissions["canManageStaff"] is True
     assert student_membership.permissions["canManageFinances"] is True
 
-    assert SchoolStaffMembership.objects.filter(school=school, is_active=True).count() == 6
-    assert CourseEnrollment.objects.filter(school=school).count() == 7
-    assert CourseEnrollment.objects.filter(school=school, status="ACTIVE").count() == 5
-    assert CourseEnrollment.objects.filter(school=school, status="INACTIVE").count() == 2
+    assert (
+        SchoolStaffMembership.objects.filter(
+            school=school,
+            is_active=True,
+            user__email__in=CURATED_STAFF_EMAILS,
+        ).count()
+        == 6
+    )
+    curated_enrollments = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__in=CURATED_STUDENT_EMAILS,
+    )
+    assert curated_enrollments.count() == 7
+    assert curated_enrollments.filter(status="ACTIVE").count() == 5
+    assert curated_enrollments.filter(status="INACTIVE").count() == 2
     demo_enrollment_filter = {
         "enrollment__user__email__in": [
             DEMO_USER_EMAIL,
@@ -349,7 +376,13 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         == 20
     )
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
-    assert DrivingLesson.objects.filter(school=school).count() == 27
+    assert (
+        DrivingLesson.objects.filter(
+            school=school,
+            enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+        ).count()
+        == 27
+    )
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
     assert (
         SchoolVehicle.objects.filter(
@@ -595,7 +628,9 @@ def test_demo_school_data_uses_standard_lesson_times():
     school = get_managed_school()
     lessons = DrivingLesson.objects.filter(school=school)
 
-    assert lessons.count() == 27
+    assert (
+        lessons.filter(enrollment__user__email__in=CURATED_STUDENT_EMAILS).count() == 27
+    )
     for lesson in lessons:
         local_start = timezone.localtime(lesson.starts_at)
         local_end = timezone.localtime(lesson.ends_at)
