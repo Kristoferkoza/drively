@@ -14,6 +14,7 @@ from ..serializers.calendar import (
     SchoolCalendarBookableSlotGenerationCommitResponseSerializer,
     SchoolCalendarBookableSlotGenerationPreviewRequestSerializer,
     SchoolCalendarBookableSlotGenerationPreviewResponseSerializer,
+    SchoolCalendarBookableSlotRescheduleSerializer,
     SchoolCalendarBookableSlotSerializer,
     SchoolCalendarInstructorPreferencesRequestSerializer,
     SchoolCalendarInstructorPreferencesResponseSerializer,
@@ -27,6 +28,7 @@ from ..services.bookable_slots import (
     commit_generated_bookable_lesson_slots,
     create_bookable_lesson_slots,
     hide_bookable_lesson_slot,
+    reschedule_bookable_lesson_slot,
 )
 from ..services.calendar import (
     build_school_calendar_range,
@@ -310,6 +312,20 @@ class SchoolCalendarInstructorPreferencesView(APIView):
 
 class SchoolCalendarBookableSlotDetailView(APIView):
     permission_classes = (IsAuthenticated,)
+
+    def patch(self, request, school_uuid, slot_uuid):
+        membership = get_school_calendar_membership(request.user, school_uuid)
+        serializer = SchoolCalendarBookableSlotRescheduleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        slot = reschedule_bookable_lesson_slot(
+            school=membership.school,
+            membership=membership,
+            slot_uuid=slot_uuid,
+            starts_at=serializer.validated_data["startTime"],
+            ends_at=serializer.validated_data["endTime"],
+        )
+        response_serializer = SchoolCalendarBookableSlotSerializer(slot)
+        return Response(response_serializer.data)
 
     def delete(self, request, school_uuid, slot_uuid):
         membership = get_school_calendar_membership(request.user, school_uuid)
