@@ -241,6 +241,7 @@ def get_availability_conflicting_lessons(
     instructor,
     proposed_slots,
     conflict_windows=None,
+    previous_slots=None,
 ):
     lessons = DrivingLesson.objects.filter(
         school=school,
@@ -255,10 +256,21 @@ def get_availability_conflicting_lessons(
     if instructor is not None:
         lessons = lessons.filter(instructor=instructor)
 
+    # Zgłaszamy tylko lekcje, które ta zmiana faktycznie psuje: były w ramach
+    # dotychczasowej dostępności, a wypadają poza nową. Lekcje już wcześniej poza
+    # grafikiem (model miękki) nie są ponownie zgłaszane przy edycji innego dnia.
     return [
         lesson
         for lesson in lessons.order_by("starts_at", "id")
         if _lesson_overlaps_conflict_windows(lesson, conflict_windows)
+        and (
+            previous_slots is None
+            or is_lesson_within_availability_slots(
+                previous_slots,
+                lesson.starts_at,
+                lesson.ends_at,
+            )
+        )
         and not is_lesson_within_availability_slots(
             proposed_slots,
             lesson.starts_at,
@@ -449,6 +461,15 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
     return previews
 
 
+def _get_current_availability_slots(school, instructor):
+    return list(
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=instructor,
+        )
+    )
+
+
 def build_availability_change_preview(school, instructor, validated_data):
     proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
     validate_availability_slot_overlaps(proposed_slots)
@@ -462,6 +483,7 @@ def build_availability_change_preview(school, instructor, validated_data):
         instructor,
         proposed_slots,
         conflict_windows,
+        previous_slots=_get_current_availability_slots(school, instructor),
     )
     lesson_payloads = [_format_lesson_preview(lesson) for lesson in conflicting_lessons]
     return {
@@ -502,6 +524,7 @@ def validate_availability_change_conflicts(school, instructor, validated_data):
         instructor,
         proposed_slots,
         conflict_windows,
+        previous_slots=_get_current_availability_slots(school, instructor),
     )
     if conflicting_lessons:
         _raise_availability_conflict_error(conflicting_lessons)
@@ -565,6 +588,7 @@ def create_availability_date_exception(school, instructor, validated_data):
         instructor,
         proposed_slots,
         conflict_windows,
+        previous_slots=_get_current_availability_slots(school, instructor),
     )
     if conflicting_lessons:
         _raise_availability_conflict_error(conflicting_lessons)
@@ -600,6 +624,7 @@ def delete_availability_date_exception(school, instructor, exception_uuid):
         instructor,
         proposed_slots,
         conflict_windows,
+        previous_slots=_get_current_availability_slots(school, instructor),
     )
     if conflicting_lessons:
         _raise_availability_conflict_error(conflicting_lessons)
