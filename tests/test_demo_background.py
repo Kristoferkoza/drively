@@ -2,11 +2,19 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from apps.common.demo_seed.background.constants import BACKGROUND_FLEET
+from apps.common.demo_seed.background.constants import (
+    BACKGROUND_FLEET,
+    BACKGROUND_INSTRUCTOR_COUNT,
+    BACKGROUND_STUDENT_COUNT,
+)
 from apps.common.demo_seed.background.fleet import create_background_fleet
+from apps.common.demo_seed.background.people import create_background_people
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
+    CourseEnrollment,
     DrivingSchool,
+    SchoolCourseOffer,
+    SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -18,6 +26,19 @@ MANAGED_SCHOOL = ("AUTOWERA", "Warszawa")
 
 def _managed_school():
     return DrivingSchool.objects.get(name=MANAGED_SCHOOL[0], city=MANAGED_SCHOOL[1])
+
+
+def _b_offer(school):
+    return (
+        SchoolCourseOffer.objects.filter(
+            school=school,
+            category__code="B",
+            is_active=True,
+            accepts_enrollments=True,
+        )
+        .order_by("base_price", "name")
+        .first()
+    )
 
 
 def test_create_background_fleet_adds_active_b_vehicles():
@@ -51,3 +72,39 @@ def test_create_background_fleet_is_idempotent():
     second = SchoolVehicle.objects.filter(school=school).count()
 
     assert first == second
+
+
+def test_create_background_people_builds_instructors_and_students():
+    call_command("seed_school_course_offers", reset=True)
+    school = _managed_school()
+    now = timezone.now()
+
+    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
+
+    assert len(instructors) == BACKGROUND_INSTRUCTOR_COUNT
+    total_students = sum(len(instr.roster) for instr in instructors)
+    assert total_students == BACKGROUND_STUDENT_COUNT
+
+    for instr in instructors:
+        assert instr.membership.school == school
+        assert instr.membership.is_active is True
+        assert instr.membership.categories == ["B"]
+        assert not instr.membership.user.has_usable_password()
+        for student in instr.roster:
+            assert student.enrollment.assigned_instructor == instr.membership
+            assert student.enrollment.category == "B"
+            assert not student.enrollment.user.has_usable_password()
+
+
+def test_create_background_people_is_idempotent():
+    call_command("seed_school_course_offers", reset=True)
+    school = _managed_school()
+    now = timezone.now()
+
+    create_background_people(school=school, offer=_b_offer(school), now=now)
+    first_members = SchoolStaffMembership.objects.filter(school=school).count()
+    first_enrollments = CourseEnrollment.objects.filter(school=school).count()
+
+    create_background_people(school=school, offer=_b_offer(school), now=now)
+    assert SchoolStaffMembership.objects.filter(school=school).count() == first_members
+    assert CourseEnrollment.objects.filter(school=school).count() == first_enrollments
