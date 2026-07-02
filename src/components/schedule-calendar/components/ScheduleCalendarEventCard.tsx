@@ -60,7 +60,8 @@ const ResizeHandle = ({
         <span
             aria-hidden="true"
             className={cn(
-                'absolute inset-x-0 z-10 h-2 cursor-ns-resize',
+                'absolute inset-x-0 z-20 flex h-3 touch-none items-center justify-center',
+                'cursor-ns-resize',
                 edge === 'start' ? 'top-0' : 'bottom-0',
             )}
             onPointerDown={(e) => {
@@ -79,7 +80,11 @@ const ResizeHandle = ({
                 e.stopPropagation();
                 handlers.onPointerCancel(e);
             }}
-        />
+        >
+            {/* Widoczny uchwyt: pojawia się po najechaniu, żeby zmiana rozmiaru
+                była odkrywalna. */}
+            <span className="h-1 w-8 rounded-full bg-current opacity-0 shadow-sm transition-opacity group-hover:opacity-70" />
+        </span>
     );
 };
 
@@ -133,15 +138,28 @@ export const ScheduleCalendarEventCard = <
         isEditable === true &&
         onDraftChange !== undefined;
 
+    // Podczas gestu karta odzwierciedla docelowe (przyciągnięte do siatki)
+    // godziny na żywo, więc użytkownik widzi, gdzie wyląduje, zanim puści.
+    const previewDraft = dragEnabled ? drag.previewDraft : null;
+    const isDragging = dragEnabled && drag.isDragging;
+    const positionEvent = previewDraft
+        ? {
+              ...event,
+              startTime: previewDraft.newStartTime,
+              endTime: previewDraft.newEndTime,
+          }
+        : event;
+
     const collisionStyle = collisionLayout
         ? getScheduleCalendarEventCollisionStyle(collisionLayout)
         : undefined;
     const style =
         mode === 'absolute'
             ? {
-                  top: `${getScheduleCalendarEventTop(event)}%`,
-                  height: `${getScheduleCalendarEventHeight(event)}%`,
+                  top: `${getScheduleCalendarEventTop(positionEvent)}%`,
+                  height: `${getScheduleCalendarEventHeight(positionEvent)}%`,
                   ...collisionStyle,
+                  ...(isDragging ? { zIndex: 40 } : {}),
               }
             : undefined;
     const collisionLabel = collisionLayout
@@ -176,6 +194,8 @@ export const ScheduleCalendarEventCard = <
                       )
                     : 'block min-h-0 w-full',
                 dragEnabled && 'cursor-grab touch-none select-none',
+                isDragging &&
+                    'ring-primary cursor-grabbing shadow-lg ring-2 hover:translate-y-0',
             )}
             style={style}
             title={getScheduleCalendarEventCardTitle(event)}
@@ -187,15 +207,26 @@ export const ScheduleCalendarEventCard = <
             ariaDescription={collisionDescription}
             interactionProps={dragEnabled ? drag.moveHandlers : undefined}
             suppressOpen={dragEnabled ? drag.draggedRecently : undefined}
+            overlay={
+                dragEnabled ? (
+                    <>
+                        {/* Uchwyt zmiany rozmiaru - góra */}
+                        <ResizeHandle edge="start" drag={drag} />
+                        {/* Uchwyt zmiany rozmiaru - dół */}
+                        <ResizeHandle edge="end" drag={drag} />
+                        {previewDraft ? (
+                            <span
+                                aria-hidden="true"
+                                className="text-xxs bg-foreground/90 text-background pointer-events-none absolute top-1 left-1/2 z-30 -translate-x-1/2 rounded-md px-1.5 py-0.5 font-bold whitespace-nowrap shadow-sm"
+                            >
+                                {previewDraft.newStartTime}-
+                                {previewDraft.newEndTime}
+                            </span>
+                        ) : null}
+                    </>
+                ) : undefined
+            }
         >
-            {dragEnabled ? (
-                <>
-                    {/* Uchwyt zmiany rozmiaru - góra */}
-                    <ResizeHandle edge="start" drag={drag} />
-                    {/* Uchwyt zmiany rozmiaru - dół */}
-                    <ResizeHandle edge="end" drag={drag} />
-                </>
-            ) : null}
             {actions}
         </ScheduleCalendarEventDisclosure>
     );
