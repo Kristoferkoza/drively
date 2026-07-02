@@ -241,7 +241,7 @@ def create_demo_admin_user(*, now):
         email=ADMIN_USER_EMAIL,
         password=DEMO_PASSWORD,
         first_name="Admin",
-        last_name="Drively",
+        last_name="Drivingo",
         birth_date=date(1990, 1, 1),
         phone="+48 500 700 800",
         data_confirmed_at=now,
@@ -252,7 +252,7 @@ def create_demo_admin_user(*, now):
     user.avatar_url = save_demo_avatar(
         user_key="admin",
         first_name="Admin",
-        last_name="Drively",
+        last_name="Drivingo",
     )
     user.save(update_fields=["avatar_url"])
     return user
