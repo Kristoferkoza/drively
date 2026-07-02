@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 import pytest
 from django.core.management import call_command
 from django.utils import timezone
@@ -6,20 +8,25 @@ from apps.common.demo_seed.background.availability import create_background_avai
 from apps.common.demo_seed.background.constants import (
     BACKGROUND_FLEET,
     BACKGROUND_INSTRUCTOR_COUNT,
+    BACKGROUND_LESSON_MINIMUM,
     BACKGROUND_STUDENT_COUNT,
 )
 from apps.common.demo_seed.background.fleet import create_background_fleet
+from apps.common.demo_seed.background.lessons import create_background_lessons
 from apps.common.demo_seed.background.people import create_background_people
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
+    DrivingLessonStatus,
     DrivingSchool,
     InstructorAvailabilitySlot,
+    LessonOfficialEntry,
     SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from apps.schools.services.availability import is_lesson_within_availability
 
 pytestmark = pytest.mark.django_db
 
@@ -145,3 +152,90 @@ def test_create_background_availability_is_idempotent():
     second = InstructorAvailabilitySlot.objects.filter(instructor__in=memberships).count()
 
     assert first == second
+
+
+def _seed_background_layer():
+    call_command("seed_school_course_offers", reset=True)
+    school = _managed_school()
+    now = timezone.now()
+    vehicles = create_background_fleet(school=school, now=now)
+    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
+    create_background_availability(school=school, background_instructors=instructors)
+    lessons = create_background_lessons(
+        school=school,
+        background_instructors=instructors,
+        vehicles=vehicles,
+        now=now,
+    )
+    return school, now, instructors, lessons
+
+
+def test_background_lessons_reach_volume_target():
+    _school, _now, _instructors, lessons = _seed_background_layer()
+    assert len(lessons) >= BACKGROUND_LESSON_MINIMUM
+
+
+def test_background_lessons_stay_within_instructor_availability():
+    school, _now, _instructors, lessons = _seed_background_layer()
+    for lesson in lessons:
+        assert is_lesson_within_availability(
+            school,
+            lesson.instructor,
+            lesson.starts_at,
+            lesson.ends_at,
+        ), f"lesson {lesson.pk} at {lesson.starts_at} is outside instructor availability"
+
+
+def test_background_lessons_have_standard_times():
+    _school, _now, _instructors, lessons = _seed_background_layer()
+    for lesson in lessons:
+        local_start = timezone.localtime(lesson.starts_at)
+        local_end = timezone.localtime(lesson.ends_at)
+        assert local_start.minute in {0, 30}
+        assert local_end.minute in {0, 30}
+        assert 8 <= local_start.hour <= 18
+
+
+def _has_overlap(intervals):
+    intervals = sorted(intervals)
+    for earlier, later in zip(intervals, intervals[1:]):
+        if later[0] < earlier[1]:
+            return True
+    return False
+
+
+def test_background_lessons_have_no_double_booking():
+    _school, _now, _instructors, lessons = _seed_background_layer()
+    by_instructor = defaultdict(list)
+    by_student = defaultdict(list)
+    by_vehicle = defaultdict(list)
+    for lesson in lessons:
+        by_instructor[lesson.instructor_id].append((lesson.starts_at, lesson.ends_at))
+        by_student[lesson.enrollment_id].append((lesson.starts_at, lesson.ends_at))
+        by_vehicle[lesson.vehicle_id].append((lesson.starts_at, lesson.ends_at))
+    for intervals in by_instructor.values():
+        assert not _has_overlap(intervals)
+    for intervals in by_student.values():
+        assert not _has_overlap(intervals)
+    for intervals in by_vehicle.values():
+        assert not _has_overlap(intervals)
+
+
+def test_background_completed_lessons_have_documentation():
+    _school, now, _instructors, lessons = _seed_background_layer()
+    completed = [lesson for lesson in lessons if lesson.status == DrivingLessonStatus.COMPLETED]
+    assert completed
+    assert LessonOfficialEntry.objects.filter(lesson__in=completed).count() == len(completed)
+    # past window only holds terminal statuses; future only scheduled/cancelled
+    for lesson in lessons:
+        if lesson.starts_at < now:
+            assert lesson.status in {
+                DrivingLessonStatus.COMPLETED,
+                DrivingLessonStatus.CANCELLED,
+                DrivingLessonStatus.NO_SHOW,
+            }
+        else:
+            assert lesson.status in {
+                DrivingLessonStatus.SCHEDULED,
+                DrivingLessonStatus.CANCELLED,
+            }
