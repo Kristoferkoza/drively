@@ -20,6 +20,7 @@ from apps.schools.services.student_instructors import assign_course_instructor
 
 from .announcements import create_demo_announcements
 from .availability import create_demo_availability
+from .background import create_demo_background_operations
 from .documents import create_demo_readiness
 from .enrollments import create_demo_enrollments
 from .exams import create_demo_course_exams
@@ -188,6 +189,11 @@ def create_demo_school_data(
         manager_membership=memberships["manager"],
         instructor_membership=memberships["instructor"],
         instructor_two_schools_membership=memberships["instructor_two_schools"],
+        now=now,
+    )
+    create_demo_background_operations(
+        school=school,
+        offer=offers["b"],
         now=now,
     )
     create_demo_notifications(
