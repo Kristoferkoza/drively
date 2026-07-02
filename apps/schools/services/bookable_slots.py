@@ -429,3 +429,73 @@ def hide_bookable_lesson_slot(*, school, membership, slot_uuid):
     slot.is_active = False
     slot.save(update_fields=["is_active", "updated_at"])
     return slot
+
+
+@transaction.atomic
+def reschedule_bookable_lesson_slot(*, school, membership, slot_uuid, starts_at, ends_at):
+    slot = (
+        InstructorBookableLessonSlot.objects.select_for_update(of=("self",))
+        .select_related("instructor", "instructor__user")
+        .filter(school=school, uuid=slot_uuid)
+        .first()
+    )
+    if slot is None:
+        raise ValidationError("Nie znaleziono slotu rezerwacyjnego.")
+    if slot.instructor_id != membership.id and not has_school_permission(
+        membership,
+        "canManageAvailability",
+    ):
+        raise PermissionDenied("Możesz zmieniać tylko własne sloty rezerwacyjne.")
+    if not slot.is_active:
+        raise ValidationError("Nie można zmienić ukrytego slotu rezerwacyjnego.")
+
+    original_start = timezone.make_aware(datetime.combine(slot.date, slot.starts_at))
+    if original_start <= timezone.now():
+        raise ValidationError({"startTime": "Nie można przenosić slotów z przeszłości."})
+
+    _lock_bookable_slot_instructor(slot.instructor)
+
+    date_value = slot.date
+    duration_minutes = time_to_minutes(ends_at) - time_to_minutes(starts_at)
+    start_minutes, end_minutes = _validate_single_slot_window(
+        date_value=date_value,
+        starts_at=starts_at,
+        ends_at=ends_at,
+        duration_minutes=duration_minutes,
+    )
+
+    available_ranges = _get_available_ranges_for_slot_window(school, slot.instructor, date_value)
+    if not range_is_inside_ranges(start_minutes, end_minutes, available_ranges):
+        raise ValidationError(
+            {
+                "startTime": (
+                    "Nowy zakres musi mieścić się w dostępności instruktora. "
+                    "Sprawdź grafik albo dodaj dodatkową dostępność."
+                )
+            }
+        )
+
+    blocked_ranges = _get_instructor_lesson_ranges_for_date(school, slot.instructor, date_value)
+    if range_overlaps(start_minutes, end_minutes, blocked_ranges):
+        raise ValidationError(
+            {"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."}
+        )
+
+    other_slot_ranges = [
+        (time_to_minutes(other.starts_at), time_to_minutes(other.ends_at))
+        for other in InstructorBookableLessonSlot.objects.filter(
+            school=school,
+            instructor=slot.instructor,
+            date=date_value,
+            is_active=True,
+        ).exclude(pk=slot.pk)
+    ]
+    if range_overlaps(start_minutes, end_minutes, other_slot_ranges):
+        raise ValidationError(
+            {"startTime": "Ten zakres koliduje z już wystawionym slotem rezerwacyjnym."}
+        )
+
+    slot.starts_at = minutes_to_time(start_minutes)
+    slot.ends_at = minutes_to_time(end_minutes)
+    slot.save(update_fields=["starts_at", "ends_at", "updated_at"])
+    return slot

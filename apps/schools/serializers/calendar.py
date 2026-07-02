@@ -90,6 +90,11 @@ class SchoolCalendarBookableSlotCreateSerializer(serializers.Serializer):
     note = serializers.CharField(required=False, allow_blank=True, max_length=255)
 
 
+class SchoolCalendarBookableSlotRescheduleSerializer(serializers.Serializer):
+    startTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
+    endTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
+
+
 class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
     serializers.Serializer,
 ):
