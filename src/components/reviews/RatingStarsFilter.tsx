@@ -37,7 +37,7 @@ export const RatingStarsFilter = ({
             <StarRatingInput
                 value={selectedRating}
                 onValueChange={setRating}
-                className="border-input w-full rounded-md border bg-white px-3 py-2 shadow-xs"
+                className="border-input dark:bg-input/30 w-full rounded-md border bg-white px-3 py-2 shadow-xs"
                 aria-labelledby={labelId}
                 size="sm"
                 getRatingLabel={(rating, selected) =>
