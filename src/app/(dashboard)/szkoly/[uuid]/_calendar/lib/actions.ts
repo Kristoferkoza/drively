@@ -35,6 +35,13 @@ interface HideBookableSlotInput {
     slotUuid: string;
 }
 
+interface RescheduleBookableSlotInput {
+    schoolUuid: string;
+    slotUuid: string;
+    startTime: string;
+    endTime: string;
+}
+
 interface GenerateBookableSlotsPreviewInput {
     schoolUuid: string;
     instructorUuid?: string;
@@ -97,6 +104,8 @@ const generatedBookableSlotCommitPayloadSchema = z.object({
 
 const CREATE_SLOT_ERROR_MESSAGE = 'Nie udało się dodać slotów rezerwacyjnych.';
 const HIDE_SLOT_ERROR_MESSAGE = 'Nie udało się ukryć slotu rezerwacyjnego.';
+const RESCHEDULE_SLOT_ERROR_MESSAGE =
+    'Nie udało się zmienić terminu slotu rezerwacyjnego.';
 const GENERATE_PREVIEW_ERROR_MESSAGE =
     'Nie udało się wygenerować podglądu slotów.';
 const GENERATE_COMMIT_ERROR_MESSAGE =
@@ -183,6 +192,29 @@ const parseHideBookableSlotInput = (
     }
 
     return { success: true, data: { schoolUuid, slotUuid } };
+};
+
+const parseRescheduleBookableSlotInput = (
+    formData: FormData,
+):
+    | { success: true; data: RescheduleBookableSlotInput }
+    | { success: false; message: string } => {
+    const schoolUuid = getRequiredString(formData, 'schoolUuid');
+    const slotUuid = getRequiredString(formData, 'slotUuid');
+    const startTime = getRequiredTimeString(formData, 'startTime');
+    const endTime = getRequiredTimeString(formData, 'endTime');
+
+    if (!schoolUuid || !slotUuid || !startTime || !endTime) {
+        return {
+            success: false,
+            message: 'Nie udało się rozpoznać nowego terminu slotu.',
+        };
+    }
+
+    return {
+        success: true,
+        data: { schoolUuid, slotUuid, startTime, endTime },
+    };
 };
 
 const parseGenerateBookableSlotsPreviewInput = (
@@ -375,6 +407,36 @@ const hideBookableSlotMutation = createMutationAction<
     logLabel: 'hideBookableSlotAction',
 });
 
+const rescheduleBookableSlotMutation = createMutationAction<
+    RescheduleBookableSlotInput,
+    Response
+>({
+    parse: parseRescheduleBookableSlotInput,
+    mutate: ({ schoolUuid, slotUuid, startTime, endTime }) =>
+        api.patch(
+            schoolsApiPaths.membershipCalendarBookableSlot.format({
+                schoolUuid,
+                slotUuid,
+            }),
+            { startTime, endTime },
+        ),
+    isSuccess: responseSucceeded,
+    failure: async ({ result }) => ({
+        success: false,
+        message: await parseApiErrorMessage(
+            result,
+            RESCHEDULE_SLOT_ERROR_MESSAGE,
+        ),
+    }),
+    revalidate: ({ input }) => getCalendarPaths(input.schoolUuid),
+    success: () => ({
+        success: true,
+        message: 'Zmieniono termin slotu rezerwacyjnego.',
+    }),
+    errorMessage: RESCHEDULE_SLOT_ERROR_MESSAGE,
+    logLabel: 'rescheduleBookableSlotAction',
+});
+
 const generateBookableSlotsPreviewMutation = createMutationAction<
     GenerateBookableSlotsPreviewInput,
     Response,
@@ -485,6 +547,12 @@ export const hideBookableSlotAction = async (
     previousState: FormState,
     formData: FormData,
 ): Promise<FormState> => hideBookableSlotMutation(previousState, formData);
+
+export const rescheduleBookableSlotAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    rescheduleBookableSlotMutation(previousState, formData);
 
 export const generateBookableSlotsPreviewAction = async (
     previousState: BookableSlotGenerationPreviewState,
