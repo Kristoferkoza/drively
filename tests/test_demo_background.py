@@ -2,6 +2,7 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
+from apps.common.demo_seed.background.availability import create_background_availability
 from apps.common.demo_seed.background.constants import (
     BACKGROUND_FLEET,
     BACKGROUND_INSTRUCTOR_COUNT,
@@ -13,6 +14,7 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
     DrivingSchool,
+    InstructorAvailabilitySlot,
     SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolVehicle,
@@ -108,3 +110,38 @@ def test_create_background_people_is_idempotent():
     create_background_people(school=school, offer=_b_offer(school), now=now)
     assert SchoolStaffMembership.objects.filter(school=school).count() == first_members
     assert CourseEnrollment.objects.filter(school=school).count() == first_enrollments
+
+
+def test_create_background_availability_creates_weekly_slots():
+    call_command("seed_school_course_offers", reset=True)
+    school = _managed_school()
+    now = timezone.now()
+    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
+
+    create_background_availability(school=school, background_instructors=instructors)
+
+    for instr in instructors:
+        weekday_count = len(instr.weekly_pattern)
+        assert (
+            InstructorAvailabilitySlot.objects.filter(
+                school=school,
+                instructor=instr.membership,
+                weekday__isnull=False,
+            ).count()
+            >= weekday_count
+        )
+
+
+def test_create_background_availability_is_idempotent():
+    call_command("seed_school_course_offers", reset=True)
+    school = _managed_school()
+    now = timezone.now()
+    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
+
+    create_background_availability(school=school, background_instructors=instructors)
+    memberships = [instr.membership for instr in instructors]
+    first = InstructorAvailabilitySlot.objects.filter(instructor__in=memberships).count()
+    create_background_availability(school=school, background_instructors=instructors)
+    second = InstructorAvailabilitySlot.objects.filter(instructor__in=memberships).count()
+
+    assert first == second
