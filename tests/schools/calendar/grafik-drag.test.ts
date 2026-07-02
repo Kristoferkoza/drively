@@ -4,10 +4,13 @@ import { describe, it } from 'node:test';
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar';
 
 import {
+    buildDateExceptionEditSubmission,
     buildGrafikDragSubmission,
     buildWeeklyAvailabilityFormData,
+    isOwnDateExceptionEditable,
     isOwnWeeklyGrafikEditable,
 } from '@/app/(dashboard)/szkoly/[uuid]/_calendar/lib/grafik-drag';
+import type { AvailabilityDateException } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 
 const CLOSED = { enabled: false, ranges: [] };
@@ -246,6 +249,140 @@ describe('buildGrafikDragSubmission', () => {
                 note: '',
             },
         ]);
+    });
+});
+
+const exceptionEvent = (
+    overrides: Partial<ScheduleCalendarEvent> = {},
+): ScheduleCalendarEvent =>
+    ({
+        ...grafikEvent({
+            uuid: 'exc-1',
+            type: 'instructor_unavailable',
+            startTime: '10:00',
+            endTime: '12:00',
+            title: 'Niedostępność instruktora',
+            note: 'Urlop',
+            ...overrides,
+        }),
+        source: 'availability_exception',
+    }) as ScheduleCalendarEvent;
+
+const loadedExceptions = (uuids: string[]): AvailabilityDateException[] =>
+    uuids.map((uuid) => ({
+        uuid,
+        date: new Date(`${MONDAY}T00:00:00`),
+        from: '10:00',
+        to: '12:00',
+        isAvailable: false,
+        note: 'Urlop',
+    }));
+
+describe('isOwnDateExceptionEditable', () => {
+    it('is true for an own loaded date-exception block when self-scoped', () => {
+        assert.equal(
+            isOwnDateExceptionEditable(exceptionEvent(), {
+                selfScoped: true,
+                dateExceptions: loadedExceptions(['exc-1']),
+            }),
+            true,
+        );
+    });
+
+    it('is true for an extra-availability exception (instructor_availability + exception source)', () => {
+        assert.equal(
+            isOwnDateExceptionEditable(
+                exceptionEvent({ type: 'instructor_availability' }),
+                {
+                    selfScoped: true,
+                    dateExceptions: loadedExceptions(['exc-1']),
+                },
+            ),
+            true,
+        );
+    });
+
+    it('is false when not self-scoped', () => {
+        assert.equal(
+            isOwnDateExceptionEditable(exceptionEvent(), {
+                selfScoped: false,
+                dateExceptions: loadedExceptions(['exc-1']),
+            }),
+            false,
+        );
+    });
+
+    it('is false for a weekly-derived block (no exception source)', () => {
+        assert.equal(
+            isOwnDateExceptionEditable(grafikEvent(), {
+                selfScoped: true,
+                dateExceptions: loadedExceptions(['slot-1']),
+            }),
+            false,
+        );
+    });
+
+    it('is false when the uuid is not among the loaded exceptions', () => {
+        assert.equal(
+            isOwnDateExceptionEditable(exceptionEvent(), {
+                selfScoped: true,
+                dateExceptions: loadedExceptions(['other']),
+            }),
+            false,
+        );
+    });
+
+    it('is false for a lesson event', () => {
+        assert.equal(
+            isOwnDateExceptionEditable(exceptionEvent({ type: 'lesson' }), {
+                selfScoped: true,
+                dateExceptions: loadedExceptions(['exc-1']),
+            }),
+            false,
+        );
+    });
+});
+
+describe('buildDateExceptionEditSubmission', () => {
+    it('resizes a closure, preserving kind/note/date', () => {
+        const result = buildDateExceptionEditSubmission({
+            draft: {
+                event: exceptionEvent(),
+                mode: 'resize',
+                newStartTime: '10:00',
+                newEndTime: '14:00',
+            },
+        });
+        assert.equal(result.removeUuid, 'exc-1');
+        assert.deepEqual(result.create, {
+            date: MONDAY,
+            from: '10:00',
+            to: '14:00',
+            isAvailable: false,
+            note: 'Urlop',
+        });
+    });
+
+    it('moves an extra-availability exception (isAvailable derived from type)', () => {
+        const result = buildDateExceptionEditSubmission({
+            draft: {
+                event: exceptionEvent({
+                    type: 'instructor_availability',
+                    note: 'Dodatkowy termin',
+                }),
+                mode: 'move',
+                newStartTime: '15:00',
+                newEndTime: '17:00',
+            },
+        });
+        assert.equal(result.removeUuid, 'exc-1');
+        assert.deepEqual(result.create, {
+            date: MONDAY,
+            from: '15:00',
+            to: '17:00',
+            isAvailable: true,
+            note: 'Dodatkowy termin',
+        });
     });
 });
 
