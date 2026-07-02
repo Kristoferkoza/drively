@@ -28,6 +28,9 @@ export const CourseProgressRow = ({
             </span>
         </div>
 
-        <Progress value={progressPercent(progress)} />
+        <Progress
+            value={progressPercent(progress)}
+            aria-label={`${label}: ${progress.done}/${progress.required} h`}
+        />
     </div>
 );

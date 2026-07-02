@@ -77,7 +77,10 @@ const DriverZoneReadinessPanel = ({
                             {readinessScore}%
                         </span>
                     </div>
-                    <Progress value={readinessScore} />
+                    <Progress
+                        value={readinessScore}
+                        aria-label={`${readinessSummary.label}: ${readinessScore}%`}
+                    />
                     <p className="text-muted-foreground mt-3 text-sm">
                         {readinessSummary.description}
                     </p>

@@ -156,7 +156,11 @@ export const ExamSessionHeader = ({
                         </span>
                     </div>
 
-                    <Progress value={safeProgress} className="h-2.5" />
+                    <Progress
+                        value={safeProgress}
+                        aria-label={`Postęp egzaminu: ${formatPercent(roundedProgress)}`}
+                        className="h-2.5"
+                    />
                 </div>
             </CardContent>
         </Card>

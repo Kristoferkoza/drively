@@ -6,11 +6,16 @@ import { Progress as ProgressPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
 
-function Progress({
-    className,
-    value,
-    ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+type ProgressProps = React.ComponentProps<typeof ProgressPrimitive.Root> & {
+    /**
+     * Accessible name announced by screen readers alongside the value
+     * (e.g. "Postęp teorii: 40%"). Required so every progress bar identifies
+     * what it measures.
+     */
+    'aria-label': string;
+};
+
+function Progress({ className, value, ...props }: ProgressProps) {
     return (
         <ProgressPrimitive.Root
             data-slot="progress"

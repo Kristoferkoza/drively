@@ -34,6 +34,9 @@ export const ProgressRow = ({
             </span>
         </div>
 
-        <Progress value={progressPercent(done, required)} />
+        <Progress
+            value={progressPercent(done, required)}
+            aria-label={`${label}: ${done}/${required} h`}
+        />
     </div>
 );

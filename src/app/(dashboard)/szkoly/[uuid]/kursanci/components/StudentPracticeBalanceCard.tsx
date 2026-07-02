@@ -30,7 +30,10 @@ export const StudentPracticeBalanceCard = ({
                         {formatUnits(balance.requiredUnits)}
                     </span>
                 </div>
-                <Progress value={balance.completionPercent} />
+                <Progress
+                    value={balance.completionPercent}
+                    aria-label={`Realizacja praktyki z kursu: ${formatUnits(balance.completedUnits)} / ${formatUnits(balance.requiredUnits)}`}
+                />
             </div>
 
             <MetricTileGrid className="sm:grid-cols-2 xl:grid-cols-2">
