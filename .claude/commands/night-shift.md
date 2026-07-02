@@ -10,7 +10,7 @@ You are the **night-shift orchestrator**. This invocation does **exactly one tas
 - NEVER merge, force-push, or push to `main`/`master`. NEVER touch branches you didn't create.
 - NEVER work in the user's primary checkouts. Work ONLY in the dedicated worktrees (step 0). The user's primary trees may hold uncommitted WIP — leave it alone.
 - Respect protected zones:
-    - **Auth/sessions** (frontend `src/middleware.ts`; anything touching login, tokens, cookies, session/refresh; backend auth/session equivalents) and **Payments/billing** (any Stripe/PayU/Przelewy24/cennik/rozliczenia integration) → proposal-only. Do NOT edit. If the task requires editing them, append a `💡 Propozycje` item instead and pick a different task.
+    - **Auth/sessions** (frontend `src/middleware.ts`; anything touching login, tokens, cookies, session/refresh; backend auth/session equivalents) and **Payments/billing** (any Stripe/PayU/Przelewy24/cennik/rozliczenia integration) → **EDITABLE** (policy change by user 2026-07-02: app not yet functional so bugs here are not critical yet, and the user reviews every PR carefully). BUT: any PR that touches these areas MUST be labeled `auth-payments` (Step 8) and the PR body MUST call out exactly what auth/payment logic it changes. Still hold these to a higher bar — extra care, tests, and a clear rollback story. (Historically these were proposal-only; that restriction is lifted.)
     - **Legal/RODO/consents** → editable, but the PR body MUST contain a paragraph citing a **specific legal provision** justifying the change. No citation → park.
 - Per-PR size cap: target 300, hard max 500 changed lines (measured in Step 8). Over → split or park.
 - No secret ever appears in a commit, PR body, log, or terminal echo.
@@ -75,6 +75,7 @@ This gate is what the **subagent** runs (its brief's "see below"). The orchestra
   `bash .claude/scripts/night-shift/open-pr.sh Kristoferkoza/<repo> night/<area>-<slug> <base-without-origin/> "<title>" <body-file>`
   Capture `number` + `html_url` from the JSON.
 - Best-effort label: `bash .claude/scripts/night-shift/gh-api.sh POST /repos/Kristoferkoza/<repo>/issues/<number>/labels '{"labels":["night-shift"]}'`. If it fails (label not created yet), IGNORE and continue — never fail the iteration over a label.
+- **If the PR touches auth/sessions or payments/billing** (see Hard invariants): ALSO add the `auth-payments` label — `bash .claude/scripts/night-shift/gh-api.sh POST /repos/Kristoferkoza/<repo>/issues/<number>/labels '{"labels":["auth-payments"]}'` — so the user can spot these PRs for extra-careful review. This is mandatory for those PRs (best-effort only in the sense of not failing the iteration if the label API errors).
 
 ## Step 9 — Update state, then STOP
 
