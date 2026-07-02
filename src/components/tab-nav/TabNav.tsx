@@ -141,7 +141,7 @@ const TabNavLink = ({
                     )}
                     aria-hidden="true"
                 />
-                <span className="hidden sm:inline">{children}</span>
+                <span className="sr-only sm:not-sr-only">{children}</span>
             </Link>
         </NavigationMenuPrimitive.Link>
     </NavigationMenuPrimitive.Item>
