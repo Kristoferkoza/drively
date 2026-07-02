@@ -47,6 +47,7 @@ export const createDetailsColumn = <T,>(
                         variant="outline"
                         disabled
                         className={buttonClassName}
+                        aria-label={text}
                     >
                         {content}
                     </Button>
@@ -59,6 +60,7 @@ export const createDetailsColumn = <T,>(
                     variant="outline"
                     asChild
                     className={buttonClassName}
+                    aria-label={text}
                 >
                     <Link href={href}>{content}</Link>
                 </Button>
