@@ -19,8 +19,12 @@ import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
 } from '../../lib/calendar-schemas';
-import { isOwnWeeklyGrafikEditable } from '../lib/grafik-drag';
+import {
+    isOwnDateExceptionEditable,
+    isOwnWeeklyGrafikEditable,
+} from '../lib/grafik-drag';
 import { createBookableSlotCalendarRenderers } from './BookableSlotCalendarActions';
+import { DateExceptionDragConfirmDialog } from './DateExceptionDragConfirmDialog';
 import { GrafikDragConfirmDialog } from './GrafikDragConfirmDialog';
 import { LessonDragConfirmDialog } from './LessonDragConfirmDialog';
 
@@ -75,24 +79,30 @@ export const InstructorScheduleCalendar = ({
             isOwnWeeklyGrafikEditable(event, {
                 selfScoped,
                 weeklyAvailability,
-            }),
-        [selfScoped, weeklyAvailability],
+            }) ||
+            isOwnDateExceptionEditable(event, { selfScoped, dateExceptions }),
+        [selfScoped, weeklyAvailability, dateExceptions],
     );
 
-    // Promocja własnego grafiku do foreground gdy self-scoped, żeby instruktor
-    // widział blok jako interaktywny (nie ciche tło). isBlocking pozostaje bez
-    // zmian - puste sloty wewnątrz dostępności nadal można rezerwować.
+    // Promocja własnego grafiku i edytowalnych wyjątków do foreground gdy
+    // self-scoped, żeby instruktor widział blok jako interaktywny (nie ciche
+    // tło). isBlocking pozostaje bez zmian - puste sloty wewnątrz dostępności
+    // nadal można rezerwować. (Bloki niedostępności już są foreground.)
     const mappedEvents = useMemo(
         () =>
             events.map((event) =>
                 isOwnWeeklyGrafikEditable(event, {
                     selfScoped,
                     weeklyAvailability,
+                }) ||
+                isOwnDateExceptionEditable(event, {
+                    selfScoped,
+                    dateExceptions,
                 })
                     ? { ...event, visualRole: 'event' as const }
                     : event,
             ),
-        [events, selfScoped, weeklyAvailability],
+        [events, selfScoped, weeklyAvailability, dateExceptions],
     );
 
     const { renderEventActions, renderEmptySlotAction } =
@@ -105,10 +115,24 @@ export const InstructorScheduleCalendar = ({
             lessonSchedulingOptions,
         });
 
+    // Rozdzielenie draftu wg rodziny zdarzenia i źródła:
+    // - lekcja -> LessonDragConfirmDialog
+    // - dostępność z grafiku tygodniowego (source != availability_exception) -> GrafikDragConfirmDialog (co tydzień / ten tydzień)
+    // - dostępność/niedostępność z wyjątku dnia (source == availability_exception) -> DateExceptionDragConfirmDialog
+    const draftEventSource = (draft?.event as { source?: string } | undefined)
+        ?.source;
+    const isAvailabilityDraft =
+        draft?.event.type === 'instructor_availability' ||
+        draft?.event.type === 'instructor_unavailable';
+    const exceptionDraft =
+        isAvailabilityDraft && draftEventSource === 'availability_exception'
+            ? draft
+            : null;
     const grafikDraft =
-        draft?.event.type === 'instructor_availability' ? draft : null;
-    const lessonDraft =
-        draft && draft.event.type !== 'instructor_availability' ? draft : null;
+        isAvailabilityDraft && draftEventSource !== 'availability_exception'
+            ? draft
+            : null;
+    const lessonDraft = draft && !isAvailabilityDraft ? draft : null;
 
     return (
         <>
@@ -137,6 +161,12 @@ export const InstructorScheduleCalendar = ({
                 schoolUuid={schoolUuid}
                 draft={grafikDraft}
                 weeklyAvailability={weeklyAvailability}
+                dateExceptions={dateExceptions}
+                onClose={() => setDraft(null)}
+            />
+            <DateExceptionDragConfirmDialog
+                schoolUuid={schoolUuid}
+                draft={exceptionDraft}
                 dateExceptions={dateExceptions}
                 onClose={() => setDraft(null)}
             />

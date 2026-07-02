@@ -3,6 +3,7 @@ import type {
     ScheduleCalendarEventDraft,
 } from '@/components/schedule-calendar';
 
+import type { AvailabilityDateException } from '@/lib/availability';
 import {
     WEEKDAYS,
     timeToMinutes,
@@ -142,6 +143,53 @@ export const buildGrafikDragSubmission = ({
         })),
     ];
     return { kind: 'exceptions', exceptions };
+};
+
+/**
+ * True when this is one of the instructor's own date-exception blocks (leave /
+ * unavailability or a one-off extra availability) editable directly on the
+ * self-scoped calendar. Weekly-derived blocks are handled by
+ * isOwnWeeklyGrafikEditable instead; lessons and other viewers are excluded.
+ */
+export const isOwnDateExceptionEditable = (
+    event: ScheduleCalendarEvent,
+    ctx: {
+        selfScoped: boolean;
+        dateExceptions: AvailabilityDateException[];
+    },
+): boolean =>
+    ctx.selfScoped &&
+    (event as { source?: string }).source === 'availability_exception' &&
+    (event.type === 'instructor_unavailable' ||
+        event.type === 'instructor_availability') &&
+    ctx.dateExceptions.some((exception) => exception.uuid === event.uuid);
+
+export interface GrafikDateExceptionEditSubmission {
+    removeUuid: string;
+    create: GrafikDateExceptionPayload;
+}
+
+/**
+ * Maps a confirmed date-exception drag into a delete-old + create-new pair. The
+ * backend has no single-exception PATCH, so an edit re-creates the exception at
+ * the new range while preserving its kind (isAvailable), note and date.
+ */
+export const buildDateExceptionEditSubmission = ({
+    draft,
+}: {
+    draft: ScheduleCalendarEventDraft;
+}): GrafikDateExceptionEditSubmission => {
+    const { event, newStartTime, newEndTime } = draft;
+    return {
+        removeUuid: event.uuid,
+        create: {
+            date: event.date,
+            from: newStartTime,
+            to: newEndTime,
+            isAvailable: event.type === 'instructor_availability',
+            note: event.note ?? '',
+        },
+    };
 };
 
 /** Serializes a weekly grid into the FormData shape getWeeklyAvailabilityInput reads. */
