@@ -1,3 +1,5 @@
+import { formatDate } from '@/lib/formatters/date';
+
 import type { UserProfile } from '../lib/schemas';
 import { ReadOnlyProfileField } from './ReadOnlyProfileField';
 
@@ -34,7 +36,13 @@ export const ProfileReadOnlyFields = ({
         <ReadOnlyProfileField
             id={`${idPrefix}-birthDate`}
             label="Data urodzenia"
-            value={profile.birthDate}
+            value={
+                profile.birthDate
+                    ? formatDate(profile.birthDate, {
+                          fallback: profile.birthDate,
+                      })
+                    : profile.birthDate
+            }
         />
 
         <ReadOnlyProfileField

@@ -6,7 +6,7 @@ export const StepHeader = ({
     description: string;
 }) => (
     <div className="space-y-2 text-center">
-        <h1 className="text-foreground text-3xl font-bold">{title}</h1>
+        <h2 className="text-foreground text-3xl font-bold">{title}</h2>
         <p className="text-muted-foreground">{description}</p>
     </div>
 );

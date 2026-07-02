@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import {
@@ -16,31 +16,47 @@ export const BottomNav = () => {
     const pathname = usePathname();
     const { navState } = useDashboardNavState();
     const [overflowOpen, setOverflowOpen] = useState(false);
+    // Render client-side only. The overflow Drawer (vaul) generates an id for
+    // aria-controls that is not stable between the server and client render,
+    // which caused a hydration mismatch on every dashboard page. This bar is
+    // mobile-only (md:hidden) and the main content already reserves space for
+    // it (pb-20), so deferring to mount avoids the mismatch without any layout
+    // shift.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
     const primaryItems = getPrimaryMobileNavItems(navState);
     const overflowItems = getOverflowMobileNavItems(navState);
     const isOverflowActive = overflowItems.some((item) =>
         isRouteActive(pathname, item.href),
     );
 
+    if (!mounted) return null;
+
     return (
         <nav className="fixed right-0 bottom-0 left-0 z-50 md:hidden">
             <div className="border-border bg-surface border-t shadow-lg">
                 <div className="flex items-center justify-around p-2">
-                    {primaryItems.map(({ href, label, icon: Icon, badge }) => {
-                        const isActive = isRouteActive(pathname, href);
-                        const badgeValue = badge?.(navState) ?? null;
+                    {primaryItems.map(
+                        ({ href, label, shortLabel, icon: Icon, badge }) => {
+                            const isActive = isRouteActive(pathname, href);
+                            const badgeValue = badge?.(navState) ?? null;
 
-                        return (
-                            <BottomNavItem
-                                key={href}
-                                label={label}
-                                href={href}
-                                icon={Icon}
-                                isActive={isActive}
-                                badge={badgeValue}
-                            />
-                        );
-                    })}
+                            return (
+                                <BottomNavItem
+                                    key={href}
+                                    label={label}
+                                    shortLabel={shortLabel}
+                                    href={href}
+                                    icon={Icon}
+                                    isActive={isActive}
+                                    badge={badgeValue}
+                                />
+                            );
+                        },
+                    )}
 
                     <BottomNavOverflowDrawer
                         items={overflowItems}

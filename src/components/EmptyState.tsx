@@ -83,6 +83,12 @@ type EmptyStateProps = {
     icon?: LucideIcon;
     /** Optional visual variant used to fit the empty state into different contexts. */
     variant?: EmptyStateVariantProps['variant'];
+    /**
+     * Heading element used for the title. Defaults to `h2`. Use a lower level
+     * (e.g. `h3`) when the empty state is nested under a section that already
+     * has its own heading, to keep the document outline correct.
+     */
+    titleAs?: 'h2' | 'h3' | 'h4' | 'p';
     /** Optional action slot, usually rendered with EmptyStateAction. */
     action?: ReactNode;
     /** Optional additional class names for the root container. */
@@ -134,6 +140,7 @@ export const EmptyState = ({
     description,
     icon: Icon = SearchX,
     variant = 'default',
+    titleAs: TitleTag = 'h2',
     action,
     className,
 }: EmptyStateProps) => (
@@ -146,7 +153,9 @@ export const EmptyState = ({
         </div>
 
         <div className="space-y-2">
-            <h2 className={emptyStateTitleVariants({ variant })}>{title}</h2>
+            <TitleTag className={emptyStateTitleVariants({ variant })}>
+                {title}
+            </TitleTag>
 
             {description && (
                 <p className="text-muted-foreground max-w-prose text-sm text-balance">

@@ -3,6 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 import { NoticeBox } from '@/components/NoticeBox';
 
 import { schoolRoutes } from '@/lib/routes';
+import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { StaffAreaShell } from './components/StaffAreaShell';
@@ -45,7 +46,15 @@ export default async function StaffPage({
                 {canReviewStaffRequests && numberOfPendingStaff > 0 ? (
                     <NoticeBox
                         variant="warning"
-                        title={`${numberOfPendingStaff} pracowników oczekuje na zatwierdzenie`}
+                        title={`${formatCountPl(numberOfPendingStaff, {
+                            one: 'pracownik',
+                            few: 'pracownicy',
+                            many: 'pracowników',
+                        })} ${pluralizePl(numberOfPendingStaff, {
+                            one: 'oczekuje',
+                            few: 'oczekują',
+                            many: 'oczekuje',
+                        })} na zatwierdzenie`}
                         description="Sprawdź listę zgłoszeń i zarządzaj dostępem do szkoły."
                         actionText="Przejdź do zgłoszeń"
                         actionHref={schoolRoutes.staffRequests.format({

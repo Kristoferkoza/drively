@@ -113,7 +113,7 @@ export const WaitingInstructorDashboardCard = ({
                                                 className="min-w-0"
                                             >
                                                 <a
-                                                    href={`tel:${student.phoneNumber}`}
+                                                    href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
                                                     className="hover:text-primary truncate transition-colors"
                                                 >
                                                     {student.phoneNumber}

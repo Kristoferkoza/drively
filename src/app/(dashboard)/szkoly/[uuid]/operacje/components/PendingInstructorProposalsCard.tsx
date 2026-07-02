@@ -116,7 +116,7 @@ export const PendingInstructorProposalsCard = ({
                                                 className="truncate"
                                             >
                                                 <a
-                                                    href={`tel:${proposal.studentPhone}`}
+                                                    href={`tel:${proposal.studentPhone.replace(/\s/g, '')}`}
                                                     className="hover:text-primary transition-colors"
                                                 >
                                                     {proposal.studentPhone}

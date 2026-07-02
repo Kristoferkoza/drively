@@ -24,7 +24,7 @@ export const SchoolContactCard = ({
             <CardContent className="space-y-3">
                 <IconText icon={Phone} iconClassName="size-4">
                     <a
-                        href={`tel:${school.phone}`}
+                        href={`tel:${school.phone.replace(/\s/g, '')}`}
                         className="text-primary text-sm"
                     >
                         {school.phone}

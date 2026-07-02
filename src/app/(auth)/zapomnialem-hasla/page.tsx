@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
                                 <InputFormField
                                     control={form.control}
                                     name="email"
-                                    label="Adres email"
+                                    label="Adres e-mail"
                                     type="email"
                                     placeholder="jan@example.com"
                                     autoComplete="email"

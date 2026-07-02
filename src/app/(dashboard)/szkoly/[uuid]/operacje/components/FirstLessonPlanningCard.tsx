@@ -101,7 +101,7 @@ export const FirstLessonPlanningCard = ({
                                                 className="truncate"
                                             >
                                                 <a
-                                                    href={`tel:${student.phoneNumber}`}
+                                                    href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
                                                     className="hover:text-primary transition-colors"
                                                 >
                                                     {student.phoneNumber}

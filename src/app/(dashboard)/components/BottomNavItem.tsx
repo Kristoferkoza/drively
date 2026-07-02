@@ -6,12 +6,14 @@ import { cn } from '@/lib/cn';
 
 export const BottomNavItem = ({
     label,
+    shortLabel,
     href,
     icon: Icon,
     isActive,
     badge,
 }: {
     label: string;
+    shortLabel?: string;
     href: string;
     icon: React.ComponentType<{ className?: string }>;
     isActive: boolean;
@@ -49,7 +51,7 @@ export const BottomNavItem = ({
         </div>
 
         <span className="max-w-20 min-w-0 truncate text-center text-xs font-bold">
-            {label}
+            {shortLabel ?? label}
         </span>
     </Link>
 );

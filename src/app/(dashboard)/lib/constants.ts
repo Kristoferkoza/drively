@@ -26,6 +26,8 @@ interface NavItem {
     key: string;
     icon: React.ComponentType<{ className?: string }>;
     label: string;
+    /** Compact label for the mobile bottom bar; full `label` stays the accessible name. */
+    shortLabel?: string;
     href: string | ((nav: DashboardNavState) => string);
     show: (nav: DashboardNavState) => boolean;
     badge?: (nav: DashboardNavState) => number | null;
@@ -37,6 +39,7 @@ export interface ResolvedNavItem {
     key: string;
     icon: React.ComponentType<{ className?: string }>;
     label: string;
+    shortLabel?: string;
     href: string;
     badge?: (nav: DashboardNavState) => number | null;
 }
@@ -52,6 +55,7 @@ const navItems: NavItem[] = [
         key: 'home',
         icon: Home,
         label: 'Strona główna',
+        shortLabel: 'Start',
         href: '/strona-glowna',
         show: () => true,
         mobile: 'tab',
@@ -72,6 +76,7 @@ const navItems: NavItem[] = [
         key: 'myCourses',
         icon: ClipboardList,
         label: 'Moje kursy',
+        shortLabel: 'Kursy',
         href: myCourseRoutes.list.format(),
         show: (nav) => !nav.hideLearningSection,
         mobile: 'tab',
@@ -81,6 +86,7 @@ const navItems: NavItem[] = [
         key: 'myCalendar',
         icon: CalendarDays,
         label: 'Mój kalendarz',
+        shortLabel: 'Kalendarz',
         href: calendarRoutes.root.format(),
         show: () => true,
         mobile: 'tab',
@@ -90,6 +96,7 @@ const navItems: NavItem[] = [
         key: 'theory',
         icon: BookOpen,
         label: 'Nauka teorii',
+        shortLabel: 'Teoria',
         href: theoryRoutes.dashboard.format(),
         show: (nav) => !nav.hideLearningSection,
         mobile: 'tab',
@@ -99,6 +106,7 @@ const navItems: NavItem[] = [
         key: 'driverZone',
         icon: Compass,
         label: 'Strefa kierowcy',
+        shortLabel: 'Strefa',
         href: driverZoneRoutes.hub.format(),
         show: () => true,
         mobile: 'tab',
@@ -108,6 +116,7 @@ const navItems: NavItem[] = [
         key: 'search',
         icon: Search,
         label: 'Wyszukiwarka',
+        shortLabel: 'Szukaj',
         href: searchRoutes.root.format(),
         show: (nav) => !nav.hideLearningSection,
         mobile: 'overflow',
@@ -119,6 +128,7 @@ const navItems: NavItem[] = [
         key: 'notifications',
         icon: Bell,
         label: 'Powiadomienia',
+        shortLabel: 'Alerty',
         href: '/powiadomienia',
         show: () => true,
         badge: (nav) =>

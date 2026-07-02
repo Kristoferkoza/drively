@@ -45,7 +45,7 @@ export const StepPersonal = () => {
             <InputFormField
                 control={control}
                 name="email"
-                label="Adres email"
+                label="Adres e-mail"
                 placeholder="jan@example.com"
                 autoComplete="email"
                 inputComponent={EmailInput}

@@ -59,6 +59,7 @@ export const ProgressCard = ({
 
             <Progress
                 value={overallProgress}
+                aria-label={`Postęp nauki teorii: ${formatPercent(overallProgress)}`}
                 className="h-2 bg-white/20 [&>div]:bg-white"
             />
 
