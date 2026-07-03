@@ -1,5 +1,7 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import { formatMoney } from '@/lib/formatters/money';
+
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 
 export const getSubmissionStatusBadgeVariant = (
@@ -19,9 +21,8 @@ export const getSubmissionSalaryRangeLabel = (
     }
 
     const salaryMin = post.jobSalaryMin.toLocaleString('pl-PL');
-    const salaryMax = post.jobSalaryMax.toLocaleString('pl-PL');
 
-    return `${salaryMin} - ${salaryMax} PLN`;
+    return `${salaryMin} - ${formatMoney(post.jobSalaryMax)}`;
 };
 
 export const getBooleanLabel = (value: boolean | null): string | null => {
