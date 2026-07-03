@@ -7,6 +7,8 @@ import { usePathname } from 'next/navigation';
 import * as NavigationMenuPrimitive from '@radix-ui/react-navigation-menu';
 import type { LucideIcon } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+
 import { cn } from '@/lib/cn';
 
 import type { TabOption } from './types';
@@ -65,6 +67,7 @@ export const TabNav = ({
                             href={option.href}
                             active={option.active}
                             icon={option.icon}
+                            badge={option.badge}
                             startTransition={startTransition}
                         >
                             {option.label}
@@ -106,6 +109,7 @@ interface TabNavLinkProps {
     href: string;
     active: boolean;
     icon: LucideIcon;
+    badge?: number;
     startTransition: TransitionStartFunction;
     children: React.ReactNode;
 }
@@ -114,6 +118,7 @@ const TabNavLink = ({
     href,
     active,
     icon: Icon,
+    badge,
     startTransition,
     children,
 }: TabNavLinkProps) => (
@@ -142,6 +147,9 @@ const TabNavLink = ({
                     aria-hidden="true"
                 />
                 <span className="sr-only sm:not-sr-only">{children}</span>
+                {badge != null && badge > 0 && (
+                    <Badge variant="secondary">{badge}</Badge>
+                )}
             </Link>
         </NavigationMenuPrimitive.Link>
     </NavigationMenuPrimitive.Item>
