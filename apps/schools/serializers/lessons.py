@@ -392,6 +392,10 @@ class MyCourseLessonCancelSerializer(serializers.Serializer):
     )
 
 
+class MyCourseLessonRescheduleSerializer(serializers.Serializer):
+    bookableSlotUuid = serializers.UUIDField()
+
+
 class MyCourseCalendarRangeQuerySerializer(serializers.Serializer):
     dateFrom = serializers.DateField(required=False)
     dateTo = serializers.DateField(required=False)

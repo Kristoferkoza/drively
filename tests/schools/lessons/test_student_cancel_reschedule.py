@@ -185,3 +185,165 @@ def test_student_cancel_does_not_reactivate_past_slot():
     assert response.status_code == 200
     past_slot.refresh_from_db()
     assert past_slot.is_active is False
+
+
+def _create_second_slot(school, instructor, *, days_ahead=4, start=time(12, 0), end=time(13, 30)):
+    from tests.helpers.schools import get_next_available_lesson_start
+
+    target = get_next_available_lesson_start(days_ahead=days_ahead)
+    return create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target.date(),
+        start=start,
+        end=end,
+    )
+
+
+def test_student_can_reschedule_lesson_to_another_slot():
+    student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    new_slot = _create_second_slot(school, instructor)
+    client = APIClient()
+    client.force_authenticate(user=student)
+    lesson = _reserve_lesson(client, enrollment, bookable_slot)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/reschedule/",
+        {"bookableSlotUuid": str(new_slot.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    new_lesson = DrivingLesson.objects.get(uuid=response.data["uuid"])
+    assert new_lesson.status == DrivingLessonStatus.SCHEDULED
+    assert new_lesson.rescheduled_from == lesson
+    assert new_lesson.booked_slot == new_slot
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.CANCELLED
+    assert lesson.cancellation_reason == "Przełożona przez kursanta na inny termin."
+    assert lesson.cancelled_by == student
+    bookable_slot.refresh_from_db()
+    assert bookable_slot.is_active is True
+    new_slot.refresh_from_db()
+    assert new_slot.is_active is False
+    enrollment.refresh_from_db()
+    assert enrollment.next_lesson_at == new_lesson.starts_at
+    assert UserNotification.objects.filter(
+        user=student, type=UserNotificationType.LESSON_RESCHEDULED
+    ).exists()
+    assert UserNotification.objects.filter(
+        user=instructor.user, type=UserNotificationType.LESSON_RESCHEDULED
+    ).exists()
+
+
+def test_student_reschedule_blocked_inside_policy_window():
+    student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    new_slot = _create_second_slot(school, instructor)
+    client = APIClient()
+    client.force_authenticate(user=student)
+    lesson = _reserve_lesson(client, enrollment, bookable_slot)
+    school.cancellation_policy_hours = 96
+    school.save(update_fields=["cancellation_policy_hours"])
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/reschedule/",
+        {"bookableSlotUuid": str(new_slot.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
+    new_slot.refresh_from_db()
+    assert new_slot.is_active is True
+
+
+def test_student_reschedule_fails_when_new_slot_is_taken_and_keeps_lesson():
+    student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    new_slot = _create_second_slot(school, instructor)
+    new_slot.is_active = False
+    new_slot.save(update_fields=["is_active"])
+    client = APIClient()
+    client.force_authenticate(user=student)
+    lesson = _reserve_lesson(client, enrollment, bookable_slot)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/reschedule/",
+        {"bookableSlotUuid": str(new_slot.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "nie jest już dostępny" in str(response.data)
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
+    bookable_slot.refresh_from_db()
+    assert bookable_slot.is_active is False
+
+
+def test_student_reschedule_rolls_back_cancel_when_no_vehicle_available():
+    student, school, enrollment, instructor, vehicle, _category, bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    new_slot = _create_second_slot(school, instructor)
+    client = APIClient()
+    client.force_authenticate(user=student)
+    lesson = _reserve_lesson(client, enrollment, bookable_slot)
+    vehicle.is_active = False
+    vehicle.save(update_fields=["is_active"])
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/reschedule/",
+        {"bookableSlotUuid": str(new_slot.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "Brak wolnego pojazdu" in str(response.data)
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
+    bookable_slot.refresh_from_db()
+    assert bookable_slot.is_active is False
+
+
+def test_student_reschedule_works_at_full_practice_capacity():
+    # Kursant bez zapasu godzin: cancel-first musi zwolnic jednostki starej
+    # lekcji, inaczej rezerwacja nowego slotu odbije sie o limit praktyki.
+    student, school, enrollment, instructor, _vehicle, _category, _slot = (
+        _create_student_booking_fixture(practice_done=29, practice_required=30)
+    )
+    from tests.helpers.schools import get_next_available_lesson_start
+
+    first_start = get_next_available_lesson_start(days_ahead=2)
+    one_hour_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=first_start.date(),
+        start=time(9, 0),
+        end=time(10, 0),
+    )
+    new_slot = _create_second_slot(
+        school,
+        instructor,
+        start=time(9, 0),
+        end=time(10, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=student)
+    lesson = _reserve_lesson(client, enrollment, one_hour_slot)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/reschedule/",
+        {"bookableSlotUuid": str(new_slot.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.CANCELLED

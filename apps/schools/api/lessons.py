@@ -36,6 +36,7 @@ from ..serializers.lessons import (
     MyCourseCalendarRangeResponseSerializer,
     MyCourseLessonCancelSerializer,
     MyCourseLessonProposalResponseSerializer,
+    MyCourseLessonRescheduleSerializer,
     MyCourseLessonReservationSerializer,
     MyCourseLessonSlotQuerySerializer,
     MyCourseLessonSlotResponseSerializer,
@@ -71,7 +72,10 @@ from ..services.lessons import (
 )
 from ..services.student_calendar import build_student_course_calendar_range
 from ..services.student_lesson_booking import reserve_student_course_lesson
-from ..services.student_lesson_changes import cancel_student_course_lesson
+from ..services.student_lesson_changes import (
+    cancel_student_course_lesson,
+    reschedule_student_course_lesson,
+)
 from ..services.student_lesson_portal import (
     build_student_course_lesson_slot_response,
     get_student_upcoming_driving_lessons,
@@ -224,6 +228,26 @@ class MyCourseLessonCancelView(APIView):
             context={"request": request},
         )
         return Response(response_serializer.data)
+
+
+class MyCourseLessonRescheduleView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, course_uuid, lesson_uuid):
+        serializer = MyCourseLessonRescheduleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        lesson = reschedule_student_course_lesson(
+            student_user=request.user,
+            course_uuid=course_uuid,
+            lesson_uuid=lesson_uuid,
+            data=serializer.validated_data,
+        )
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
 class SchoolDrivingLessonOptionsView(APIView):

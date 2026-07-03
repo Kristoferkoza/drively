@@ -17,6 +17,7 @@ from ..api.lessons import (
     MyCourseLessonAvailableSlotListView,
     MyCourseLessonCancelView,
     MyCourseLessonProposalResponseView,
+    MyCourseLessonRescheduleView,
     MyCourseLessonReservationView,
     MyUpcomingDrivingLessonListView,
 )
@@ -81,6 +82,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/lessons/<uuid:lesson_uuid>/cancel/",
         MyCourseLessonCancelView.as_view(),
         name="my-course-lesson-cancel",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/lessons/<uuid:lesson_uuid>/reschedule/",
+        MyCourseLessonRescheduleView.as_view(),
+        name="my-course-lesson-reschedule",
     ),
     path(
         "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",
