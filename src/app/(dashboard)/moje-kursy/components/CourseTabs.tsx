@@ -1,25 +1,42 @@
 'use client';
 
-import { Car, ClipboardCheck, GraduationCap, LayoutGrid } from 'lucide-react';
+import {
+    Car,
+    ClipboardCheck,
+    GraduationCap,
+    LayoutGrid,
+    MessageCircle,
+} from 'lucide-react';
 
 import { TabNav, type TabOption } from '@/components/tab-nav';
 
-const courseTabOptions: TabOption[] = [
+const getCourseTabOptions = (chatUnreadCount?: number): TabOption[] => [
     { value: '', label: 'Przegląd', icon: LayoutGrid, exact: true },
     { value: 'jazdy', label: 'Jazdy', icon: Car },
     { value: 'formalnosci', label: 'Formalności', icon: ClipboardCheck },
     { value: 'egzaminy', label: 'Egzaminy', icon: GraduationCap },
+    {
+        value: 'wiadomosci',
+        label: 'Wiadomości',
+        icon: MessageCircle,
+        badge: chatUnreadCount,
+    },
 ];
 
 interface CourseTabsProps {
     baseHref: string;
+    chatUnreadCount?: number;
     children: React.ReactNode;
 }
 
-export const CourseTabs = ({ baseHref, children }: CourseTabsProps) => (
+export const CourseTabs = ({
+    baseHref,
+    chatUnreadCount,
+    children,
+}: CourseTabsProps) => (
     <TabNav
         baseHref={baseHref}
-        options={courseTabOptions}
+        options={getCourseTabOptions(chatUnreadCount)}
         contentClassName="border-0 bg-transparent p-0 shadow-none"
     >
         {children}

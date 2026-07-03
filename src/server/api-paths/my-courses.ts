@@ -29,6 +29,11 @@ export const myCoursesApiPaths = {
         '/api/v1/schools/my-courses/{courseUuid}/instructor-proposals/{proposalUuid}/response/',
     ),
     exams: path('/api/v1/schools/my-courses/{courseUuid}/exams/'),
+    chat: path('/api/v1/schools/my-courses/{courseUuid}/chat/'),
+    chatMessages: path(
+        '/api/v1/schools/my-courses/{courseUuid}/chat/messages/',
+    ),
+    chatRead: path('/api/v1/schools/my-courses/{courseUuid}/chat/read/'),
     documentUpload: path(
         '/api/v1/schools/my-courses/{courseUuid}/documents/{documentUuid}/upload/',
     ),
