@@ -1,56 +1,126 @@
-import type { ComponentType } from 'react';
+'use client';
 
+import { useEffect } from 'react';
+
+import { Archive, RotateCcw, type LucideIcon } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { TextareaFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Form } from '@/components/ui/form';
+import { Spinner } from '@/components/ui/spinner';
+
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 
 import { resolveDriverZoneReports } from '../../lib/actions';
-import type { DriverZoneModerationAction } from '../../lib/schemas';
+import {
+    reportModerationFormSchema,
+    type DriverZoneModerationAction,
+    type ReportModerationFormState,
+} from '../../lib/schemas';
 
 interface ReportModerationActionFormProps {
     postUuid: string;
     action: DriverZoneModerationAction;
     label: string;
     description: string;
-    icon: ComponentType<{ className?: string }>;
     variant: 'default' | 'destructive';
 }
+
+const getReportActionIcon = (action: DriverZoneModerationAction): LucideIcon =>
+    action === 'RESTORE' ? RotateCcw : Archive;
+
+const getDefaultFormValues = (action: DriverZoneModerationAction) => ({
+    action,
+    note: '',
+});
 
 export const ReportModerationActionForm = ({
     postUuid,
     action,
     label,
     description,
-    icon: Icon,
     variant,
-}: ReportModerationActionFormProps) => (
-    <form
-        action={resolveDriverZoneReports.bind(null, postUuid, action)}
-        className="space-y-3 rounded-lg border p-4"
-    >
-        <div className="space-y-1">
-            <p className="text-sm font-bold">{label}</p>
-            <p className="text-muted-foreground text-sm">{description}</p>
-        </div>
-        <div className="space-y-2">
-            <Label htmlFor={`${postUuid}-${action}-note`}>
-                Notatka moderatora
-            </Label>
-            <Textarea
-                id={`${postUuid}-${action}-note`}
-                name="note"
-                maxLength={500}
-                placeholder="Dodaj krótkie uzasadnienie decyzji."
-            />
-        </div>
-        <Button
-            type="submit"
-            variant={variant}
-            size="sm"
-            className="w-full sm:w-auto"
-        >
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
-            {label}
-        </Button>
-    </form>
-);
+}: ReportModerationActionFormProps) => {
+    const Icon = getReportActionIcon(action);
+
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: async (
+                previousState: ReportModerationFormState,
+                formData: FormData,
+            ) => {
+                const result = await resolveDriverZoneReports(
+                    postUuid,
+                    previousState,
+                    formData,
+                );
+
+                // Po udanej decyzji karta znika z kolejki (revalidate) i ten
+                // komponent odmontowuje sie zanim efekt useFormStateToast
+                // zdazy wystartowac - toast sukcesu pokazujemy od razu.
+                if (result.success && result.message) {
+                    toast.success(result.message);
+                }
+
+                return result;
+            },
+            schema: reportModerationFormSchema,
+            defaultFormValues: getDefaultFormValues(action),
+        });
+
+    useFormStateToast(state, { showSuccessToast: false });
+
+    useEffect(() => {
+        if (!state.success) return;
+        form.reset(getDefaultFormValues(action));
+    }, [action, form, state]);
+
+    useEffect(() => {
+        applyFieldErrors(form, state.fieldErrors, { note: 'note' });
+    }, [form, state]);
+
+    return (
+        <Form {...form}>
+            <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                className="space-y-3 rounded-lg border p-4"
+                noValidate
+            >
+                <div className="space-y-1">
+                    <p className="text-sm font-bold">{label}</p>
+                    <p className="text-muted-foreground text-sm">
+                        {description}
+                    </p>
+                </div>
+
+                <TextareaFormField
+                    control={form.control}
+                    name="note"
+                    label="Notatka moderatora"
+                    maxLength={500}
+                    rows={3}
+                    placeholder="Dodaj krótkie uzasadnienie decyzji."
+                />
+
+                <Button
+                    type="submit"
+                    variant={variant}
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    disabled={pending}
+                >
+                    {pending ? (
+                        <Spinner />
+                    ) : (
+                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    )}
+                    {label}
+                </Button>
+            </form>
+        </Form>
+    );
+};

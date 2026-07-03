@@ -1,5 +1,3 @@
-import { ArchiveX, CheckCircle2, PencilLine } from 'lucide-react';
-
 import { Separator } from '@/components/ui/separator';
 
 import { SubmissionModerationActionForm } from './SubmissionModerationActionForm';
@@ -27,7 +25,6 @@ export const SubmissionModerationActions = ({
                 action="PUBLISH"
                 label="Opublikuj wpis"
                 description={PUBLISH_SUBMISSION_DESCRIPTION}
-                icon={CheckCircle2}
                 variant="default"
             />
             <SubmissionModerationActionForm
@@ -35,18 +32,14 @@ export const SubmissionModerationActions = ({
                 action="REQUEST_CHANGES"
                 label="Poproś o poprawki"
                 description={REQUEST_CHANGES_SUBMISSION_DESCRIPTION}
-                icon={PencilLine}
                 variant="outline"
-                requiresNote
             />
             <SubmissionModerationActionForm
                 postUuid={postUuid}
                 action="REJECT"
                 label="Odrzuć zgłoszenie"
                 description={REJECT_SUBMISSION_DESCRIPTION}
-                icon={ArchiveX}
                 variant="destructive"
-                requiresRejectionReason
             />
         </div>
     </>

@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
+import type { FormState } from '@/types/formState';
+
 import {
     driverZoneContentReportReasonSchema,
+    driverZoneModerationActionSchema,
+    driverZoneSubmissionModerationActionSchema,
     driverZoneSubmissionRejectionReasonSchema,
 } from './enums';
 
@@ -9,10 +13,41 @@ export const materialRatingFormSchema = z.object({
     value: z.coerce.number().int().min(1).max(5),
 });
 
-export const submissionModerationFormSchema = z.object({
-    rejectionReason: z
-        .union([driverZoneSubmissionRejectionReasonSchema, z.literal('')])
-        .default(''),
+// Lustrzane reguly walidacji backendu (submission_moderation.py), zeby blad
+// pojawial sie przy polu jeszcze przed wyslaniem zapytania.
+export const submissionModerationFormSchema = z
+    .object({
+        action: driverZoneSubmissionModerationActionSchema,
+        rejectionReason: z
+            .union([driverZoneSubmissionRejectionReasonSchema, z.literal('')])
+            .default(''),
+        note: z
+            .string()
+            .trim()
+            .max(500, 'Notatka może mieć maksymalnie 500 znaków.')
+            .default(''),
+    })
+    .superRefine((data, ctx) => {
+        if (data.action === 'REJECT' && !data.rejectionReason) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['rejectionReason'],
+                message: 'Wybierz powód odrzucenia zgłoszenia.',
+            });
+        }
+
+        if (data.action === 'REQUEST_CHANGES' && !data.note) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['note'],
+                message:
+                    'Napisz, co autor powinien poprawić przed ponowną publikacją.',
+            });
+        }
+    });
+
+export const reportModerationFormSchema = z.object({
+    action: driverZoneModerationActionSchema,
     note: z
         .string()
         .trim()
@@ -41,5 +76,18 @@ export type MaterialRatingFormData = z.infer<typeof materialRatingFormSchema>;
 export type SubmissionModerationFormData = z.infer<
     typeof submissionModerationFormSchema
 >;
+export type SubmissionModerationFormField = 'rejectionReason' | 'note';
+export type ReportModerationFormData = z.infer<
+    typeof reportModerationFormSchema
+>;
+export type ReportModerationFormField = 'note';
 export type ContentReportFormData = z.infer<typeof contentReportFormSchema>;
 export type ContentReportResponse = z.infer<typeof contentReportResponseSchema>;
+
+export interface SubmissionModerationFormState extends FormState {
+    fieldErrors?: Partial<Record<SubmissionModerationFormField, string>>;
+}
+
+export interface ReportModerationFormState extends FormState {
+    fieldErrors?: Partial<Record<ReportModerationFormField, string>>;
+}
