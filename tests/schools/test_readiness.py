@@ -1,6 +1,7 @@
 from datetime import date
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
@@ -18,7 +19,13 @@ pytestmark = pytest.mark.django_db
 
 
 def test_my_course_readiness_marks_missing_documents_and_lessons():
-    user = create_user("readiness-student@example.com", birth_date=date(2008, 7, 1))
+    # Wiek liczony jest wzgledem realnego dnia (readiness -> build_eligibility
+    # uzywa timezone.localdate()), wiec data urodzenia musi byc wzgledna, aby
+    # kandydat zawsze byl <18 i guardianConsentRequired stabilnie True. Zaszyta
+    # wczesniej data 2008-07-01 przestala byc <18 z uplywem czasu (time-bomb).
+    today = timezone.localdate()
+    minor_birth_date = date(today.year - 17, 1, 15)
+    user = create_user("readiness-student@example.com", birth_date=minor_birth_date)
     school = create_school("OSK Readiness")
     enrollment = CourseEnrollment.objects.create(
         user=user,
