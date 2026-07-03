@@ -70,9 +70,15 @@ export const StudentCourseCalendar = ({
     // Tryb przelozenia to przejsciowy stan interakcji, wiec zyje w stanie
     // komponentu, nie w URL: rewalidacja po akcji serwerowej przywraca
     // wewnetrzny URL Nexta z chwili submitu i nadpisywala parametr z nuqs.
-    const [rescheduleLessonUuid, setRescheduleLessonUuid] = useState<
-        string | null
-    >(null);
+    // Snapshot przekladanej jazdy (nie sam uuid): kalendarz ma zaladowany
+    // tylko biezacy tydzien, a kursant zwykle przeklada jazde NA INNY
+    // tydzien - kredyt godzin i data w banerze musza przezyc nawigacje.
+    const [rescheduleTarget, setRescheduleTarget] = useState<{
+        lessonUuid: string;
+        durationMinutes: number;
+        startsAt: Date;
+        startTime: string;
+    } | null>(null);
     // Stany akcji odwolania i przelozenia zyja tutaj, nie w komponentach
     // drawera: po sukcesie rewalidacja usuwa event z kalendarza i drawer
     // (wraz z formularzem) sie odmontowuje, wiec toast i wyjscie z trybu
@@ -89,25 +95,23 @@ export const StudentCourseCalendar = ({
 
     useFormStateToast(rescheduleState, {
         onSuccess: () => {
-            setRescheduleLessonUuid(null);
+            setRescheduleTarget(null);
             router.refresh();
         },
     });
     useFormStateToast(cancelState, {
-        onSuccess: () => router.refresh(),
+        onSuccess: () => {
+            // Odwolana jazda mogla byc celem przelozenia - tryb bez celu
+            // pokazywalby pusty baner i konczyl sie bledem 400 z backendu.
+            setRescheduleTarget(null);
+            router.refresh();
+        },
     });
-    const rescheduledEvent = rescheduleLessonUuid
-        ? events.find(
-              (event) =>
-                  event.type === 'lesson' &&
-                  event.uuid === rescheduleLessonUuid,
-          )
-        : undefined;
     // Godziny zwalniane przez przekladana jazde licza sie na korzysc nowego
     // slotu - bez tego kursant przy pelnym wykorzystaniu limitu nie moglby
     // przelozyc jazdy 1:1 (backend robi to samo po stronie transakcji).
     const rescheduledUnits =
-        (rescheduledEvent?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
+        (rescheduleTarget?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
     const legend = getStudentScheduleCalendarLegend(calendar.legend);
     const bookableSlotCount = events.filter(
         (event) => event.type === 'bookable_slot',
@@ -128,7 +132,14 @@ export const StudentCourseCalendar = ({
                     lessonUuid={event.uuid}
                     startsAt={event.startsAt}
                     policyHours={calendar.cancellationPolicyHours}
-                    onReschedule={() => setRescheduleLessonUuid(event.uuid)}
+                    onReschedule={() =>
+                        setRescheduleTarget({
+                            lessonUuid: event.uuid,
+                            durationMinutes: event.durationMinutes ?? 0,
+                            startsAt: event.startsAt,
+                            startTime: event.startTime,
+                        })
+                    }
                     cancelFormAction={cancelFormAction}
                     cancelPending={cancelPending}
                 />
@@ -139,7 +150,7 @@ export const StudentCourseCalendar = ({
             return null;
         }
 
-        if (rescheduleLessonUuid) {
+        if (rescheduleTarget) {
             const requiredUnits =
                 (event.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
             const canReserveForReschedule =
@@ -149,7 +160,7 @@ export const StudentCourseCalendar = ({
             return (
                 <StudentSlotRescheduleAction
                     courseUuid={courseUuid}
-                    lessonUuid={rescheduleLessonUuid}
+                    lessonUuid={rescheduleTarget.lessonUuid}
                     bookableSlotUuid={event.bookableSlotUuid}
                     canReserve={canReserveForReschedule}
                     formAction={rescheduleFormAction}
@@ -204,26 +215,23 @@ export const StudentCourseCalendar = ({
                     </div>
                 ) : null}
 
-                {rescheduleLessonUuid ? (
+                {rescheduleTarget ? (
                     <div className="border-primary/40 bg-primary/5 flex flex-wrap items-center justify-between gap-3 rounded-md border p-4 text-sm">
                         <IconText icon={CalendarClock} iconTone="primary">
                             <span>
-                                Przekładasz jazdę
-                                {rescheduledEvent
-                                    ? ` z ${new Intl.DateTimeFormat('pl-PL', {
-                                          dateStyle: 'long',
-                                      }).format(
-                                          rescheduledEvent.startsAt,
-                                      )}, ${rescheduledEvent.startTime}`
-                                    : ''}
-                                . Wybierz nowy wolny termin w kalendarzu.
+                                Przekładasz jazdę z{' '}
+                                {new Intl.DateTimeFormat('pl-PL', {
+                                    dateStyle: 'long',
+                                }).format(rescheduleTarget.startsAt)}
+                                , {rescheduleTarget.startTime}. Wybierz nowy
+                                wolny termin w kalendarzu.
                             </span>
                         </IconText>
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => setRescheduleLessonUuid(null)}
+                            onClick={() => setRescheduleTarget(null)}
                         >
                             Zrezygnuj z przełożenia
                         </Button>
