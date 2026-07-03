@@ -1,3 +1,5 @@
+import { formatMoney } from '@/lib/formatters/money';
+
 import type { DriverZonePost } from '../schemas';
 
 export const getDriverZoneMaterialPriceSummary = (
@@ -10,5 +12,10 @@ export const getDriverZoneMaterialPriceSummary = (
     if (post.priceType === 'FREE') return post.priceTypeLabel || 'Darmowy';
     if (post.priceAmount === null) return post.priceTypeLabel || post.priceType;
 
-    return `${post.priceTypeLabel || post.priceType} · ${post.priceAmount.toFixed(2)} ${post.priceCurrency || 'PLN'}`;
+    const price = formatMoney(post.priceAmount, {
+        currency: post.priceCurrency || 'PLN',
+        withDecimals: !Number.isInteger(post.priceAmount),
+    });
+
+    return `${post.priceTypeLabel || post.priceType} · ${price}`;
 };
