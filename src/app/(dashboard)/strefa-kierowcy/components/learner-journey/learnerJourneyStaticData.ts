@@ -83,7 +83,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         id: 'school',
         order: '03',
         stage: 'Wybór szkoły',
-        title: 'Porównaj szkoły w Warszawie i okolicy',
+        title: 'Porównaj szkoły w Twojej okolicy',
         description:
             'Przejdź do wyszukiwarki, porównaj oferty, opinie i dostępność, a potem wybierz szkołę pasującą do Twojego celu.',
         checklist: [

@@ -1,4 +1,4 @@
-import { parseAsString } from 'nuqs/server';
+import { createLoader, parseAsString } from 'nuqs/server';
 
 import { createPaginationLoader } from '@/lib/pagination';
 
@@ -28,4 +28,8 @@ export const loadDriverZoneSearchParams = createPaginationLoader({
     doswiadczenie: parseAsString.withDefault(''),
     wynagrodzenie: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault('NEWEST'),
+});
+
+export const loadCareerCalculatorSearchParams = createLoader({
+    cel: parseAsString.withDefault(''),
 });
