@@ -76,6 +76,9 @@ def build_school_student_practice_balance(enrollment) -> dict:
     )
     cancelled_units = _sum_practice_units(lessons.filter(status=DrivingLessonStatus.CANCELLED))
     no_show_units = _sum_practice_units(lessons.filter(status=DrivingLessonStatus.NO_SHOW))
+    late_cancellation_lost_units = _sum_practice_units(
+        lessons.filter(status=DrivingLessonStatus.CANCELLED, hours_forfeited=True)
+    )
     required_units = enrollment.practice_required
     completed_units = min(enrollment.practice_done, required_units)
     remaining_units = max(required_units - completed_units, Decimal("0.00"))
@@ -105,7 +108,7 @@ def build_school_student_practice_balance(enrollment) -> dict:
         "noShowUnits": no_show_units,
         "remainingUnits": remaining_units,
         "remainingAfterScheduledUnits": remaining_after_scheduled_units,
-        "lateCancellationLostUnits": 0,
+        "lateCancellationLostUnits": late_cancellation_lost_units,
         "completionPercent": completion_percent,
         "additionalPurchasedUnits": sum(balance["purchasedUnits"] for balance in balances),
         "additionalUsedUnits": sum(balance["usedUnits"] for balance in balances),

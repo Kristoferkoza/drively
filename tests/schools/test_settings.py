@@ -109,6 +109,39 @@ def test_school_settings_can_be_updated_by_settings_manager():
     assert school.is_active is False
 
 
+def test_school_settings_expose_and_update_cancellation_policy_hours():
+    manager = create_user("settings-policy@example.com")
+    school = create_school("OSK Polityka")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    settings_url = f"/api/v1/schools/memberships/{school.uuid}/settings/"
+
+    read_response = client.get(settings_url)
+    update_response = client.patch(
+        settings_url,
+        {"preferences": {"cancellationPolicyHours": 48}},
+        format="json",
+    )
+    invalid_response = client.patch(
+        settings_url,
+        {"preferences": {"cancellationPolicyHours": 500}},
+        format="json",
+    )
+
+    assert read_response.status_code == 200
+    assert read_response.data["preferences"]["cancellationPolicyHours"] == 24
+    assert update_response.status_code == 200
+    assert update_response.data["preferences"]["cancellationPolicyHours"] == 48
+    assert invalid_response.status_code == 400
+    school.refresh_from_db()
+    assert school.cancellation_policy_hours == 48
+
+
 def create_uploaded_school_image(name="school.png", size=(1600, 900), content_type="image/png"):
     buffer = BytesIO()
     Image.new("RGB", size, color=(60, 90, 140)).save(buffer, format="PNG")

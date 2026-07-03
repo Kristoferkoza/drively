@@ -166,7 +166,7 @@ def reserve_student_course_lesson(*, student_user, course_uuid, data):
             "startLocationNote": data.get("startLocationNote", ""),
         },
     )
-    lesson = DrivingLesson.objects.create(**payload)
+    lesson = DrivingLesson.objects.create(**payload, booked_slot=slot)
     slot.is_active = False
     slot.save(update_fields=["is_active", "updated_at"])
     update_enrollment_next_lesson(enrollment)

@@ -108,6 +108,17 @@ class DrivingLesson(models.Model):
         null=True,
         blank=True,
     )
+    booked_slot = models.ForeignKey(
+        "schools.InstructorBookableLessonSlot",
+        related_name="booked_lessons",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    # Odwolanie przez kursanta po oknie polityki szkoly: godziny licza sie
+    # rozliczeniowo jako stracone (jak no-show), ale nie zmniejszaja puli
+    # bookable - kursant musi moc dojezdzic wymagane godziny kursu.
+    hours_forfeited = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
