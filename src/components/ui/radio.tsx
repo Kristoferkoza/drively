@@ -23,6 +23,7 @@ function RadioGroup({
 function Radio({
     className,
     hideIndicator = false,
+    children,
     ...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Item> & {
     hideIndicator?: boolean;
@@ -36,14 +37,15 @@ function Radio({
             )}
             {...props}
         >
-            {!hideIndicator && (
-                <RadioGroupPrimitive.Indicator
-                    data-slot="radio-indicator"
-                    className="flex items-center justify-center"
-                >
-                    <CircleIcon className="fill-primary text-primary size-2.5" />
-                </RadioGroupPrimitive.Indicator>
-            )}
+            {children ??
+                (!hideIndicator && (
+                    <RadioGroupPrimitive.Indicator
+                        data-slot="radio-indicator"
+                        className="flex items-center justify-center"
+                    >
+                        <CircleIcon className="fill-primary text-primary size-2.5" />
+                    </RadioGroupPrimitive.Indicator>
+                ))}
         </RadioGroupPrimitive.Item>
     );
 }
