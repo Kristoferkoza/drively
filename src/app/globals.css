@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Dark mode via .dark class — toggled by next-themes ThemeProvider */
+/* Dark mode via .dark class - toggled by next-themes ThemeProvider */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -71,7 +71,7 @@
     --color-foreground: var(--foreground);
     --color-surface: var(--surface);
 
-    /* Marketing surfaces — unified ink (dark sections) + soft sky wash */
+    /* Marketing surfaces - unified ink (dark sections) + soft sky wash */
     --color-ink: var(--ink);
     --color-ink-foreground: var(--ink-foreground);
     --color-sky: var(--sky);
@@ -97,7 +97,7 @@
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
 
-    /* Status text — dark-aware foregrounds for colored text on app/wash bg.
+    /* Status text - dark-aware foregrounds for colored text on app/wash bg.
        Light = the -600 brand shades; dark = lifted shades so colored text
        clears WCAG AA. Solid bg-*-600 fills keep using the primitives. */
     --color-info-text: var(--info-text);
@@ -227,22 +227,22 @@
     --gray-100: oklch(0.9401 0.0067 233.64); /* #E7ECEF */
 
     /* App background + surfaces */
-    /* Subtle cool tint — clear sky over an asphalt road */
+    /* Subtle cool tint - clear sky over an asphalt road */
     --background: oklch(0.972 0.005 242); /* ~#F2F6FB */
     --surface: oklch(1 0 89.88); /* #FFFFFF */
 
     /* Marketing surfaces (landing + auth) */
     --ink: oklch(
         0.29 0.09 256
-    ); /* deep brand navy — dark sections (~#173A68) */
+    ); /* deep brand navy - dark sections (~#173A68) */
     --ink-foreground: oklch(0.95 0.01 240); /* cool near-white on ink */
     --sky: oklch(0.957 0.016 247); /* soft sky-blue wash (~#E7F0FB) */
 
-    /* Blue — L-plate brand blue, unchanged */
+    /* Blue - L-plate brand blue, unchanged */
     --blue-600: oklch(0.5351 0.1661 254.4); /* #0E6CCA */
     --blue-100: oklch(0.9175 0.02837 256.548); /* #D0F0FD */
 
-    /* Secondary — brand navy (clearly blue, not near-black) */
+    /* Secondary - brand navy (clearly blue, not near-black) */
     --navy-700: oklch(0.4 0.11 256); /* ~#23497F */
 
     /* Status */
@@ -251,7 +251,7 @@
 
     --yellow-700: oklch(0.7106 0.13991 68.202); /* #E39228 */
     --yellow-500: oklch(0.7686 0.1647 70.08); /* #F59E0B */
-    --yellow-400: oklch(0.908 0.175 95); /* #FFD600 — tabliczka L */
+    --yellow-400: oklch(0.908 0.175 95); /* #FFD600 - tabliczka L */
     --yellow-300: oklch(0.8369 0.1644 84.43); /* #FBBF24 */
     --yellow-100: oklch(0.9619 0.058 95.62); /* #FEF3C7 */
 
@@ -354,20 +354,20 @@
      * fill contrast against the page is subtle.
      */
 
-    /* App background — night road, deep navy */
+    /* App background - night road, deep navy */
     --background: oklch(0.116 0.018 258); /* ~#0B1628 */
     --surface: oklch(0.188 0.022 257); /* lifted card so it pops on bg + sky */
 
-    /* Marketing surfaces — ink recesses below page; sky is a subtle wash */
+    /* Marketing surfaces - ink recesses below page; sky is a subtle wash */
     --ink: oklch(0.108 0.02 259);
     --ink-foreground: oklch(0.95 0.01 240);
     --sky: oklch(0.138 0.02 257);
 
-    /* Foreground — cool white, easy on the eyes */
+    /* Foreground - cool white, easy on the eyes */
     --foreground: oklch(0.918 0.008 240); /* ~#DDE6F5 */
 
     --muted: oklch(0.21 0.022 257); /* dark muted bg */
-    /* cool gray text — lifted to clear WCAG AA (>=4.5:1) on bg/surface/muted/popover */
+    /* cool gray text - lifted to clear WCAG AA (>=4.5:1) on bg/surface/muted/popover */
     --muted-foreground: oklch(0.62 0.018 248);
 
     --accent: oklch(0.21 0.022 257);
@@ -379,7 +379,7 @@
     --info: oklch(0.21 0.022 257);
     --info-foreground: var(--blue-600);
 
-    /* Status text — lifted shades so colored text clears WCAG AA on dark
+    /* Status text - lifted shades so colored text clears WCAG AA on dark
        surfaces (worst-case: info 5.78, success 7.51, danger 5.48, warning 9.56). */
     --info-text: oklch(0.68 0.145 254.4);
     --success-text: oklch(0.74 0.155 150.07);
@@ -388,7 +388,7 @@
 
     --border: oklch(
         0.32 0.028 255
-    ); /* dark divider — strong enough to outline cards on the page bg */
+    ); /* dark divider - strong enough to outline cards on the page bg */
     --input: oklch(0.32 0.028 255);
 
     --card: var(--surface);

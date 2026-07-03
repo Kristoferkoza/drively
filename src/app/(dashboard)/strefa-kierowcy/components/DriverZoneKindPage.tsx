@@ -9,7 +9,6 @@ import type { DriverZonePostKind } from '../lib/schemas';
 import { loadDriverZoneSearchParams } from '../lib/searchParams';
 import { getDriverZoneSectionByKind } from '../lib/utils';
 import { DriverZoneFilters } from './DriverZoneFilters';
-import { DriverZoneModerationInfo } from './DriverZoneModerationInfo';
 import { DriverZonePagination } from './DriverZonePagination';
 import { DriverZoneSection } from './DriverZoneSection';
 import { DriverZoneKindPageHeaderActions } from './list-page/DriverZoneKindPageHeaderActions';
@@ -50,8 +49,6 @@ export const DriverZoneKindPage = async ({
             >
                 <DriverZoneKindPageHeaderActions kind={kind} />
             </DashboardHeader>
-
-            <DriverZoneModerationInfo />
 
             <DriverZoneFilters kind={kind} filterOptions={filterOptions} />
 

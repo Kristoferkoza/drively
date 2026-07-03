@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { getDriverZonePosts } from '../lib/api';
 import { CareerComparisonTable } from './components/CareerComparisonTable';
 import { CareerFeaturedSections } from './components/CareerFeaturedSections';
@@ -62,8 +61,6 @@ export default async function DriverZoneCareerGuidePage() {
                     </Button>
                 </div>
             </DashboardHeader>
-
-            <DriverZoneModerationInfo />
 
             <CareerGuideSummaryGrid />
             <CareerPathGrid />
