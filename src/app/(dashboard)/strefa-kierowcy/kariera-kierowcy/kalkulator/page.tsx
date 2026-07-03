@@ -25,6 +25,7 @@ import type {
     DriverZoneCareerGoal,
     DriverZoneCareerGoalCostLevel,
 } from '../../lib/schemas';
+import { loadCareerCalculatorSearchParams } from '../../lib/searchParams';
 
 type CareerCalculatorSearchParams = {
     searchParams: Promise<SearchParams>;
@@ -34,17 +35,6 @@ const costLevelLabels: Record<DriverZoneCareerGoalCostLevel, string> = {
     LOW: 'Niski koszt wejścia',
     MEDIUM: 'Średni koszt wejścia',
     HIGH: 'Wysoki koszt wejścia',
-};
-
-const getSelectedGoalSlug = async (searchParams: Promise<SearchParams>) => {
-    const params = await searchParams;
-    const value = params.cel;
-
-    if (Array.isArray(value)) {
-        return value[0] ?? '';
-    }
-
-    return value ?? '';
 };
 
 const createGoalHref = (slug: string) =>
@@ -267,9 +257,9 @@ export const metadata: Metadata = {
 export default async function DriverZoneCareerRequirementCalculatorPage({
     searchParams,
 }: CareerCalculatorSearchParams) {
-    const [goals, selectedGoalSlug] = await Promise.all([
+    const [goals, { cel: selectedGoalSlug }] = await Promise.all([
         getDriverZoneCareerGoals(),
-        getSelectedGoalSlug(searchParams),
+        loadCareerCalculatorSearchParams(searchParams),
     ]);
     const selectedGoal =
         goals.find((goal) => goal.slug === selectedGoalSlug) ?? goals[0];

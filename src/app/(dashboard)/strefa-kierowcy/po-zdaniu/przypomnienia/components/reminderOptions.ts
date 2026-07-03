@@ -18,6 +18,7 @@ export const REPEAT_INTERVAL_OPTIONS: SelectOption[] = [
     { value: '6', label: 'Co 6 miesięcy' },
     { value: '12', label: 'Co 12 miesięcy' },
     { value: '24', label: 'Co 24 miesiące' },
+    { value: '36', label: 'Co 36 miesięcy' },
 ];
 
 export const getReminderTypeLabel = (type: DriverZoneReminderType): string =>
