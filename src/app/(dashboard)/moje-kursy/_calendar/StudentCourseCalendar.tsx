@@ -1,10 +1,12 @@
 'use client';
 
 import { CalendarClock, Info } from 'lucide-react';
+import { useQueryState } from 'nuqs';
 
 import { IconText } from '@/components/IconText';
 import { ScheduleCalendar } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -13,6 +15,11 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import {
+    RESCHEDULE_QUERY_PARAM,
+    StudentLessonActions,
+} from './StudentLessonActions';
+import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';
 import {
     getStudentScheduleCalendarEventDetails,
@@ -51,6 +58,22 @@ export const StudentCourseCalendar = ({
     selectedDate,
 }: StudentCourseCalendarProps) => {
     const events = toStudentScheduleCalendarEvents(calendar.events);
+    const [rescheduleLessonUuid, setRescheduleLessonUuid] = useQueryState(
+        RESCHEDULE_QUERY_PARAM,
+        { history: 'replace' },
+    );
+    const rescheduledEvent = rescheduleLessonUuid
+        ? events.find(
+              (event) =>
+                  event.type === 'lesson' &&
+                  event.uuid === rescheduleLessonUuid,
+          )
+        : undefined;
+    // Godziny zwalniane przez przekladana jazde licza sie na korzysc nowego
+    // slotu - bez tego kursant przy pelnym wykorzystaniu limitu nie moglby
+    // przelozyc jazdy 1:1 (backend robi to samo po stronie transakcji).
+    const rescheduledUnits =
+        (rescheduledEvent?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
     const legend = getStudentScheduleCalendarLegend(calendar.legend);
     const bookableSlotCount = events.filter(
         (event) => event.type === 'bookable_slot',
@@ -60,8 +83,42 @@ export const StudentCourseCalendar = ({
         calendar.bookablePracticeUnits >= smallestSlotUnits;
 
     const renderEventActions = (event: StudentScheduleCalendarEvent) => {
+        if (
+            event.type === 'lesson' &&
+            event.isOwnLesson &&
+            event.status === 'scheduled'
+        ) {
+            return (
+                <StudentLessonActions
+                    courseUuid={courseUuid}
+                    lessonUuid={event.uuid}
+                    startsAt={event.startsAt}
+                    policyHours={calendar.cancellationPolicyHours}
+                    onReschedule={() => setRescheduleLessonUuid(event.uuid)}
+                />
+            );
+        }
+
         if (event.type !== 'bookable_slot' || !event.bookableSlotUuid) {
             return null;
+        }
+
+        if (rescheduleLessonUuid) {
+            const requiredUnits =
+                (event.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
+            const canReserveForReschedule =
+                requiredUnits <=
+                calendar.bookablePracticeUnits + rescheduledUnits;
+
+            return (
+                <StudentSlotRescheduleAction
+                    courseUuid={courseUuid}
+                    lessonUuid={rescheduleLessonUuid}
+                    bookableSlotUuid={event.bookableSlotUuid}
+                    canReserve={canReserveForReschedule}
+                    onRescheduled={() => setRescheduleLessonUuid(null)}
+                />
+            );
         }
 
         return (
@@ -107,6 +164,32 @@ export const StudentCourseCalendar = ({
                             Skontaktuj się ze szkołą, aby zaplanować kolejne
                             jazdy.
                         </p>
+                    </div>
+                ) : null}
+
+                {rescheduleLessonUuid ? (
+                    <div className="border-primary/40 bg-primary/5 flex flex-wrap items-center justify-between gap-3 rounded-md border p-4 text-sm">
+                        <IconText icon={CalendarClock} iconTone="primary">
+                            <span>
+                                Przekładasz jazdę
+                                {rescheduledEvent
+                                    ? ` z ${new Intl.DateTimeFormat('pl-PL', {
+                                          dateStyle: 'long',
+                                      }).format(
+                                          rescheduledEvent.startsAt,
+                                      )}, ${rescheduledEvent.startTime}`
+                                    : ''}
+                                . Wybierz nowy wolny termin w kalendarzu.
+                            </span>
+                        </IconText>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setRescheduleLessonUuid(null)}
+                        >
+                            Zrezygnuj z przełożenia
+                        </Button>
                     </div>
                 ) : null}
 
