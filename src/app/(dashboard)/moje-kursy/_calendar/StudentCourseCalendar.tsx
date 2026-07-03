@@ -1,7 +1,9 @@
 'use client';
 
+import { useActionState, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
 import { CalendarClock, Info } from 'lucide-react';
-import { useQueryState } from 'nuqs';
 
 import { IconText } from '@/components/IconText';
 import { ScheduleCalendar } from '@/components/schedule-calendar';
@@ -15,10 +17,11 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import {
-    RESCHEDULE_QUERY_PARAM,
-    StudentLessonActions,
-} from './StudentLessonActions';
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import type { FormState } from '@/types/formState';
+
+import { rescheduleMyCourseLessonAction } from '../lib/actions';
+import { StudentLessonActions } from './StudentLessonActions';
 import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';
 import {
@@ -30,6 +33,8 @@ import {
 import type { StudentCalendarRange } from './student-calendar-schemas';
 
 const MINUTES_PER_PRACTICE_UNIT = 60;
+
+const initialRescheduleState: FormState = { success: false };
 
 const formatPracticeUnits = (units: number) =>
     `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(units)} h`;
@@ -57,11 +62,26 @@ export const StudentCourseCalendar = ({
     weekDays,
     selectedDate,
 }: StudentCourseCalendarProps) => {
+    const router = useRouter();
     const events = toStudentScheduleCalendarEvents(calendar.events);
-    const [rescheduleLessonUuid, setRescheduleLessonUuid] = useQueryState(
-        RESCHEDULE_QUERY_PARAM,
-        { history: 'replace' },
-    );
+    // Tryb przelozenia to przejsciowy stan interakcji, wiec zyje w stanie
+    // komponentu, nie w URL: rewalidacja po akcji serwerowej przywraca
+    // wewnetrzny URL Nexta z chwili submitu i nadpisywala parametr z nuqs.
+    const [rescheduleLessonUuid, setRescheduleLessonUuid] = useState<
+        string | null
+    >(null);
+    // Stan akcji przelozenia zyje tutaj, nie w akcji slotu: po sukcesie
+    // rewalidacja usuwa slot z kalendarza i drawer (wraz z formularzem)
+    // sie odmontowuje, wiec toast i wyjscie z trybu musza przezyc w rodzicu.
+    const [rescheduleState, rescheduleFormAction, reschedulePending] =
+        useActionState(rescheduleMyCourseLessonAction, initialRescheduleState);
+
+    useFormStateToast(rescheduleState, {
+        onSuccess: () => {
+            setRescheduleLessonUuid(null);
+            router.refresh();
+        },
+    });
     const rescheduledEvent = rescheduleLessonUuid
         ? events.find(
               (event) =>
@@ -116,7 +136,8 @@ export const StudentCourseCalendar = ({
                     lessonUuid={rescheduleLessonUuid}
                     bookableSlotUuid={event.bookableSlotUuid}
                     canReserve={canReserveForReschedule}
-                    onRescheduled={() => setRescheduleLessonUuid(null)}
+                    formAction={rescheduleFormAction}
+                    pending={reschedulePending}
                 />
             );
         }

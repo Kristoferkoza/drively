@@ -29,8 +29,6 @@ import {
     formatStudentLessonPolicyLine,
 } from './student-lesson-policy';
 
-export const RESCHEDULE_QUERY_PARAM = 'przeloz';
-
 interface StudentLessonActionsProps {
     courseUuid: string;
     lessonUuid: string;
