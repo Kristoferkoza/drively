@@ -13,7 +13,14 @@ class ExistingLicenseInfo:
     issued_at: date | None = None
 
 
-COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE = {"B+E"}
+# Kategorie "zespolu pojazdow" (z przyczepa/naczepa: B+E, C1+E, C+E, D1+E, D+E).
+# W praktyce prowadzone sa kursy zintegrowane/laczone (np. kat. C i C+E razem,
+# por. seedowany "Kurs zintegrowany C+E do C"), a posiadanie kategorii bazowej
+# (B/C1/C/D1/D) jest warunkiem UZYSKANIA uprawnien / przystapienia do egzaminu
+# panstwowego - nie rozpoczecia szkolenia. Dlatego brak kategorii bazowej
+# blokuje tylko canObtainLicense, nie canStartCourse (i tym samym nie blokuje
+# zapisu na kurs w apps/schools/serializers/enrollments/create.py).
+COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE = {"B+E", "C1+E", "C+E", "D1+E", "D+E"}
 
 
 def can_start_course_before_existing_license(category: LicenseCategory) -> bool:
