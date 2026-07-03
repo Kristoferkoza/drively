@@ -77,14 +77,22 @@ export {
 export {
     driverZoneJobAlertSchema,
     driverZoneJobAlertsResponseSchema,
+    jobAlertFormSchema,
     type DriverZoneJobAlert,
     type DriverZoneJobAlertsResponse,
+    type JobAlertFormData,
+    type JobAlertFormField,
+    type JobAlertFormState,
 } from './schemas/jobAlerts';
 export {
     driverZoneLegalUpdateSubscriptionSchema,
     driverZoneLegalUpdateSubscriptionsResponseSchema,
+    legalUpdateSubscriptionFormSchema,
     type DriverZoneLegalUpdateSubscription,
     type DriverZoneLegalUpdateSubscriptionsResponse,
+    type LegalUpdateSubscriptionFormData,
+    type LegalUpdateSubscriptionFormField,
+    type LegalUpdateSubscriptionFormState,
 } from './schemas/legalUpdateSubscriptions';
 export {
     driverZoneRecommendationPreferenceSummarySchema,
@@ -98,8 +106,12 @@ export {
 export {
     driverZoneReminderSchema,
     driverZoneRemindersResponseSchema,
+    reminderFormSchema,
     type DriverZoneReminder,
     type DriverZoneRemindersResponse,
+    type ReminderFormData,
+    type ReminderFormField,
+    type ReminderFormState,
 } from './schemas/reminders';
 export {
     driverZoneUserPreferencesSchema,
