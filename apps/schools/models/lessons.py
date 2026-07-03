@@ -108,6 +108,13 @@ class DrivingLesson(models.Model):
         null=True,
         blank=True,
     )
+    booked_slot = models.ForeignKey(
+        "schools.InstructorBookableLessonSlot",
+        related_name="booked_lessons",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
