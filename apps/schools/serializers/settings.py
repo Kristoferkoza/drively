@@ -95,10 +95,11 @@ class SchoolSettingsOrganizationSerializer(serializers.ModelSerializer):
 
 class SchoolSettingsPreferencesSerializer(serializers.ModelSerializer):
     isActive = serializers.BooleanField(source="is_active")
+    cancellationPolicyHours = serializers.IntegerField(source="cancellation_policy_hours")
 
     class Meta:
         model = DrivingSchool
-        fields = ("isActive",)
+        fields = ("isActive", "cancellationPolicyHours")
 
 
 class SchoolSettingsSerializer(serializers.Serializer):
@@ -174,6 +175,11 @@ class SchoolSettingsOrganizationWriteSerializer(serializers.Serializer):
 
 class SchoolSettingsPreferencesWriteSerializer(serializers.Serializer):
     isActive = serializers.BooleanField(required=False)
+    cancellationPolicyHours = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=168,
+    )
 
 
 class SchoolSettingsUpdateSerializer(serializers.Serializer):
@@ -206,6 +212,7 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
             "registryNumber": "registry_number",
             "registryAuthority": "registry_authority",
             "isActive": "is_active",
+            "cancellationPolicyHours": "cancellation_policy_hours",
         }
         values = {**data, **organization, **preferences}
         update_fields = []
