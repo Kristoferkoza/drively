@@ -122,7 +122,7 @@ export const getLearnerJourneyProfile = (
     const hasPreferences = hasLearnerJourneyPreferences(preferences);
     const activeStepId = getLearnerJourneyActiveStepId(preferences);
     const preferredCategory = getPreferredLicenseCategory(preferences);
-    const city = preferences.city || 'Warszawa i okolice';
+    const city = preferences.city || 'Nie ustawiono';
     const courseStageLabel = getCourseStageLabel(preferences.courseStage);
     const activeStepTitle = getStepTitle(activeStepId);
 
@@ -164,7 +164,7 @@ export const getLearnerJourneyProfile = (
                 value: city,
                 description: preferences.city
                     ? 'miasto zapisane w preferencjach'
-                    : 'pierwszy rynek wdrożenia aplikacji',
+                    : 'uzupełnij miasto w preferencjach',
             },
         ],
         recommendedActions: getRecommendedActions(activeStepId),
@@ -276,7 +276,7 @@ export const getLearnerJourneyChecklist = (
             id: 'school',
             title: 'Porównaj i wybierz szkołę jazdy',
             description:
-                'Porównaj szkoły w Warszawie i okolicy pod kątem lokalizacji, opinii, oferty, cen oraz dostępności.',
+                'Porównaj szkoły w Twojej okolicy pod kątem lokalizacji, opinii, oferty, cen oraz dostępności.',
             status: getStepChecklistStatus(
                 'school',
                 activeStepId,

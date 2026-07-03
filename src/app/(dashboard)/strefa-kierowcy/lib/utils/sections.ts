@@ -6,7 +6,6 @@ import {
     ClipboardCheck,
     FileText,
     GraduationCap,
-    MapPinned,
     Route,
     Sparkles,
 } from 'lucide-react';
@@ -65,17 +64,6 @@ const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {
     emptyTitle: 'Brak opublikowanych ofert pracy',
     emptyDescription:
         'Po akceptacji przez moderację nowe oferty pracy pojawią się w tej sekcji.',
-};
-
-const DRIVER_ZONE_LEARNER_JOURNEY_TOPIC: DriverZoneTopicDefinition = {
-    id: 'learner-journey',
-    title: 'Droga do prawa jazdy',
-    description:
-        'Jeden plan od wyboru kategorii, przez PKK i szkołę, po teorię, jazdy, egzamin oraz pierwsze kroki po zdaniu.',
-    icon: MapPinned,
-    color: 'green',
-    href: driverZoneRoutes.learnerJourney.format(),
-    actionLabel: 'Zobacz plan krok po kroku',
 };
 
 const DRIVER_ZONE_FOR_ME_TOPIC: DriverZoneTopicDefinition = {
@@ -144,8 +132,9 @@ const DRIVER_ZONE_TOOLS_TOPIC: DriverZoneTopicDefinition = {
     actionLabel: 'Otwórz narzędzia',
 };
 
+// Kafel "Droga do prawa jazdy" celowo nie ma odpowiednika w tym gridzie -
+// na hubie reprezentuje go hero DriverZoneLearnerJourneyPreview.
 export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
-    DRIVER_ZONE_LEARNER_JOURNEY_TOPIC,
     DRIVER_ZONE_FOR_ME_TOPIC,
     DRIVER_ZONE_EXAM_TOPIC,
     DRIVER_ZONE_FORMALITIES_TOPIC,

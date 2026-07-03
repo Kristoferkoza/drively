@@ -93,6 +93,7 @@ const CareerGoalPicker = ({
                         key={goal.uuid}
                         href={createGoalHref(goal.slug)}
                         className="block rounded-xl"
+                        aria-current={isSelected ? 'true' : undefined}
                     >
                         <Card
                             className={

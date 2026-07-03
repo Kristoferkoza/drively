@@ -70,7 +70,7 @@ export const ExamMistakesSection = ({ mistakes }: ExamMistakesSectionProps) => (
             </p>
         </div>
         {mistakes.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {mistakes.map((mistake) => (
                     <ExamMistakeCard key={mistake.uuid} mistake={mistake} />
                 ))}

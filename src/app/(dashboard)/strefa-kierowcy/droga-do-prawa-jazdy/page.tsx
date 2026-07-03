@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 
-import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { LearnerJourneyChecklistPanel } from '../components/learner-journey/LearnerJourneyChecklistPanel';
 import { LearnerJourneyMetricGrid } from '../components/learner-journey/LearnerJourneyMetricGrid';
 import { LearnerJourneyStatusPanel } from '../components/learner-journey/LearnerJourneyStatusPanel';
@@ -66,8 +65,6 @@ export default async function LearnerJourneyPage() {
                 </div>
             </DashboardHeader>
 
-            <DriverZoneModerationInfo />
-
             <LearnerJourneyMetricGrid metrics={learnerJourneyMetrics} />
 
             <LearnerJourneyStatusPanel profile={learnerJourneyProfile} />
@@ -119,10 +116,10 @@ export default async function LearnerJourneyPage() {
                 <div className="space-y-1">
                     <h2 className="text-xl font-bold">Plan krok po kroku</h2>
                     <p className="text-muted-foreground max-w-3xl text-sm">
-                        Każdy krok prowadzi do istniejącej funkcji Strefy
-                        Kierowcy, wyszukiwarki szkół albo modułu kursu. Dzięki
-                        temu hub przestaje być listą dodatków, a zaczyna
-                        prowadzić użytkownika przez cały proces.
+                        Każdy krok prowadzi do konkretnej funkcji: preferencji,
+                        wyszukiwarki szkół, materiałów albo modułu kursu.
+                        Przechodź po kolei albo wskocz od razu do etapu, na
+                        którym jesteś.
                     </p>
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">

@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { getDriverZoneGlossaryTerms, getDriverZonePosts } from '../lib/api';
 import { getDriverZoneSectionByKind } from '../lib/utils';
 import { FormalityContentSections } from './components/FormalityContentSections';
@@ -82,8 +81,6 @@ export default async function DriverZoneFormalitiesPage() {
                     </Link>
                 </Button>
             </DashboardHeader>
-
-            <DriverZoneModerationInfo />
 
             <FormalitySummarySection
                 formalLegalUpdatesCount={formalLegalUpdates.totalCount}

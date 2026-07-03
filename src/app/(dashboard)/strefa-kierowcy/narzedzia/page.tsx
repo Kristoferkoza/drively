@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { DriverZoneSection } from '../components/DriverZoneSection';
 import { DriverZoneToolsPanel } from '../components/DriverZoneToolsPanel';
 import { getDriverZonePosts } from '../lib/api';
@@ -64,8 +63,6 @@ export default async function DriverZoneToolsPage() {
                     </Button>
                 </div>
             </DashboardHeader>
-
-            <DriverZoneModerationInfo />
 
             <DriverZoneToolsPanel />
 

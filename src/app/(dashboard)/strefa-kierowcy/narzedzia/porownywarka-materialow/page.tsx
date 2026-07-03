@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { appendQueryString, driverZoneRoutes } from '@/lib/routes';
 
 import { DriverZoneMaterialComparison } from '../../components/DriverZoneMaterialComparison';
-import { DriverZoneModerationInfo } from '../../components/DriverZoneModerationInfo';
 import { getDriverZonePosts } from '../../lib/api';
 import type { DriverZonePost } from '../../lib/schemas';
 
@@ -115,8 +114,6 @@ export default async function DriverZoneMaterialComparisonPage() {
                     </Link>
                 </Button>
             </DashboardHeader>
-
-            <DriverZoneModerationInfo />
 
             <Card>
                 <CardHeader className="space-y-2">

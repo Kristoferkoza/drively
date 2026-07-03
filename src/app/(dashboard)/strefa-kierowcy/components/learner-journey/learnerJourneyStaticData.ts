@@ -30,9 +30,9 @@ export const learnerJourneyMetrics: LearnerJourneyMetric[] = [
         description: 'formalny start kursu i zapis do szkoły jazdy',
     },
     {
-        label: 'Rynek startowy',
-        value: 'Warszawa',
-        description: 'ścieżka przygotowana pod pierwsze wdrożenie w regionie',
+        label: 'Zasięg',
+        value: 'Cała Polska',
+        description: 'te same formalności i kroki w każdym WORD',
     },
 ];
 

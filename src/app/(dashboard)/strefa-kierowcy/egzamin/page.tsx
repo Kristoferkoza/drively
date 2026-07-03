@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { getDriverZoneExamMistakes, getDriverZonePosts } from '../lib/api';
 import { getDriverZoneSectionByKind } from '../lib/utils';
 import { ExamLegalUpdatesSection } from './components/ExamLegalUpdatesSection';
@@ -93,8 +92,6 @@ export default async function DriverZoneExamPage() {
                     </Link>
                 </Button>
             </DashboardHeader>
-
-            <DriverZoneModerationInfo />
 
             <ExamSummarySection
                 allExamMaterialsCount={allExamMaterials.totalCount}
