@@ -169,6 +169,16 @@ export const schoolsApiPaths = {
     membershipReviews: path(
         '/api/v1/schools/memberships/{schoolUuid}/reviews/',
     ),
+    chatThreads: path('/api/v1/schools/memberships/{schoolUuid}/chat/threads/'),
+    studentChat: path(
+        '/api/v1/schools/memberships/{schoolUuid}/students/{enrollmentUuid}/chat/',
+    ),
+    studentChatMessages: path(
+        '/api/v1/schools/memberships/{schoolUuid}/students/{enrollmentUuid}/chat/messages/',
+    ),
+    studentChatRead: path(
+        '/api/v1/schools/memberships/{schoolUuid}/students/{enrollmentUuid}/chat/read/',
+    ),
     membershipVehicles: path(
         '/api/v1/schools/memberships/{schoolUuid}/vehicles/',
     ),

@@ -61,7 +61,11 @@ export const StudentCourseDetails = ({
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
     <div className="space-y-4">
-        <StudentDetailsSummaryCard student={student} />
+        <StudentDetailsSummaryCard
+            schoolUuid={schoolUuid}
+            courseUuid={courseUuid}
+            student={student}
+        />
 
         <StudentDetailsTabNav
             baseHref={schoolRoutes.student.format({ schoolUuid, courseUuid })}

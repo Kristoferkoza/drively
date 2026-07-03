@@ -46,4 +46,8 @@ export const schoolRoutes = {
     reviews: routePath('/szkoly/{schoolUuid}/opinie'),
     reviewsTab: routePath('/szkoly/{schoolUuid}/opinie/{tab}'),
     announcements: routePath('/szkoly/{schoolUuid}/szkola/ogloszenia'),
+    messages: routePath('/szkoly/{schoolUuid}/wiadomosci'),
+    messageThread: routePath(
+        '/szkoly/{schoolUuid}/wiadomosci/{enrollmentUuid}',
+    ),
 } as const;
