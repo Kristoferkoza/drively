@@ -6,23 +6,29 @@ import { myCourseRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
+    cancelMyCourseLesson,
     createMyCourseReview,
     createMyCourseStateExam,
     reserveMyCourseLesson,
+    rescheduleMyCourseLesson,
     respondToMyCourseInstructorProposal,
     respondToMyCourseLessonProposal,
     uploadMyCourseDocumentFile,
 } from './api';
 import {
+    cancelMyCourseLessonSchema,
     createMyCourseReviewSchema,
     createMyCourseStateExamSchema,
     myCourseInstructorProposalResponseSchema,
     myCourseLessonProposalResponseSchema,
+    rescheduleMyCourseLessonSchema,
     reserveMyCourseLessonSchema,
+    type CancelMyCourseLesson,
     type CreateMyCourseReview,
     type CreateMyCourseStateExam,
     type MyCourseInstructorProposalResponse,
     type MyCourseLessonProposalResponse,
+    type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
 } from './schemas';
 
@@ -145,6 +151,86 @@ export const reserveMyCourseLessonAction = async (
         invalidMessage: 'Wybierz dostępny termin jazdy.',
         errorMessage: 'Nie udało się zarezerwować jazdy.',
         logLabel: 'reserveMyCourseLessonAction',
+    });
+
+    return mutation(_prev, formData);
+};
+
+const getLessonCancelInput = (
+    formData: FormData,
+): ValidationResult<CancelMyCourseLesson> => {
+    const parsed = cancelMyCourseLessonSchema.safeParse({
+        courseUuid: String(formData.get('courseUuid') ?? ''),
+        lessonUuid: String(formData.get('lessonUuid') ?? ''),
+        reason: String(formData.get('reason') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const cancelMyCourseLessonAction = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getLessonCancelInput,
+        mutate: cancelMyCourseLesson,
+        isSuccess: (result) => Boolean(result.lesson),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się odwołać jazdy.',
+        }),
+        revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Jazda została odwołana.',
+            description: 'Zwolniony termin wrócił do puli wolnych slotów.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane odwołania jazdy.',
+        errorMessage: 'Nie udało się odwołać jazdy.',
+        logLabel: 'cancelMyCourseLessonAction',
+    });
+
+    return mutation(_prev, formData);
+};
+
+const getLessonRescheduleInput = (
+    formData: FormData,
+): ValidationResult<RescheduleMyCourseLesson> => {
+    const parsed = rescheduleMyCourseLessonSchema.safeParse({
+        courseUuid: String(formData.get('courseUuid') ?? ''),
+        lessonUuid: String(formData.get('lessonUuid') ?? ''),
+        bookableSlotUuid: String(formData.get('bookableSlotUuid') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const rescheduleMyCourseLessonAction = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getLessonRescheduleInput,
+        mutate: rescheduleMyCourseLesson,
+        isSuccess: (result) => Boolean(result.lesson),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się przełożyć jazdy.',
+        }),
+        revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Jazda została przełożona.',
+            description: 'Nowy termin trafił do Twojego kursu i planu instruktora.',
+        }),
+        invalidMessage: 'Wybierz dostępny nowy termin jazdy.',
+        errorMessage: 'Nie udało się przełożyć jazdy.',
+        logLabel: 'rescheduleMyCourseLessonAction',
     });
 
     return mutation(_prev, formData);
