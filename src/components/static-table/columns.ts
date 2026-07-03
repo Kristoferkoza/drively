@@ -3,6 +3,7 @@
 
 export type ColumnWidth = 'auto' | 'fit' | 'full';
 export type StickyPosition = 'left' | 'right';
+export type ColumnRole = 'title' | 'action' | 'meta' | 'hidden';
 
 type ColumnCell<TData, TValue> = {
     render(row: TData, value: TValue): React.ReactNode;
@@ -31,6 +32,20 @@ interface ColumnDefBase {
      * `'right'` - stick to right side
      * */
     sticky?: StickyPosition;
+    /**
+     * Role of the column in the responsive card layout (rendered below `md`).
+     * `'title'`  - the card heading / identity block.
+     * `'meta'`   - a badge shown in the header next to the title (no label).
+     * `'action'` - a full-width button in the card footer.
+     * `'hidden'` - omitted from the card (deferred to the details view); still
+     *              rendered in the desktop table.
+     * Columns without a role render as `header` -> value rows in the card body.
+     * The `role` is ignored entirely in the desktop table view.
+     *
+     * If no column is marked `'title'`, the first `width: 'full'` column (or the
+     * first column) is used as the card heading.
+     * */
+    role?: ColumnRole;
 }
 
 // Column Definitions

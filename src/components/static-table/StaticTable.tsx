@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import {
     Table,
     TableBody,
@@ -139,6 +141,117 @@ const StaticTableBody = <TData,>({
 };
 
 /**
+ * Mobile card layout, used below `md`. Each row becomes a card built from the
+ * same column definitions:
+ * - `role: 'title'` (or the first `width: 'full'` column) is the heading;
+ * - `role: 'meta'` columns render as badges in the header, next to the title;
+ * - `role: 'action'` columns are full-width buttons in the footer;
+ * - `role: 'hidden'` columns are dropped from the card (kept in the table);
+ * - the rest render as `header` -> value rows in the card body.
+ */
+const StaticTableCards = <TData,>({
+    data,
+    columns,
+    getRowKey,
+    getRowClassName,
+    getRowAttributes,
+}: StaticTableProps<TData>) => {
+    if (!data.length) {
+        return (
+            <div className="bg-card text-muted-foreground rounded-xl border p-4 text-center shadow-sm">
+                Brak wyników.
+            </div>
+        );
+    }
+
+    const titleColumn =
+        columns.find((col) => col.role === 'title') ??
+        columns.find((col) => col.width === 'full') ??
+        columns[0];
+    const metaColumns = columns.filter((col) => col.role === 'meta');
+    const actionColumns = columns.filter((col) => col.role === 'action');
+    const bodyColumns = columns.filter(
+        (col) =>
+            col !== titleColumn &&
+            col.role !== 'meta' &&
+            col.role !== 'action' &&
+            col.role !== 'hidden',
+    );
+
+    return (
+        <ul className="flex flex-col gap-3">
+            {data.map((row, rowIdx) => {
+                const rowKey = getRowKey?.(row) ?? rowIdx;
+
+                return (
+                    <li
+                        key={rowKey}
+                        className={cn(
+                            'bg-card border-border flex flex-col gap-3 rounded-xl border p-4 shadow-sm',
+                            getRowClassName?.(row),
+                        )}
+                        {...getRowAttributes?.(row)}
+                    >
+                        {(titleColumn || metaColumns.length > 0) && (
+                            <div className="flex items-start justify-between gap-3">
+                                {titleColumn && (
+                                    <div className="min-w-0">
+                                        {getCellData(titleColumn, row)}
+                                    </div>
+                                )}
+                                {metaColumns.length > 0 && (
+                                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                                        {metaColumns.map((col, colIdx) => (
+                                            <div key={colIdx}>
+                                                {getCellData(col, row)}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {bodyColumns.length > 0 && (
+                            <dl className="border-border grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t pt-3 text-sm">
+                                {bodyColumns.map((col, colIdx) =>
+                                    col.header ? (
+                                        <Fragment key={colIdx}>
+                                            <dt className="text-muted-foreground">
+                                                {col.header}
+                                            </dt>
+                                            <dd className="text-foreground min-w-0">
+                                                {getCellData(col, row)}
+                                            </dd>
+                                        </Fragment>
+                                    ) : (
+                                        <dd
+                                            key={colIdx}
+                                            className="col-span-2 min-w-0"
+                                        >
+                                            {getCellData(col, row)}
+                                        </dd>
+                                    ),
+                                )}
+                            </dl>
+                        )}
+
+                        {actionColumns.length > 0 && (
+                            <div className="flex flex-col gap-2">
+                                {actionColumns.map((col, colIdx) => (
+                                    <div key={colIdx}>
+                                        {getCellData(col, row)}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </li>
+                );
+            })}
+        </ul>
+    );
+};
+
+/**
  * A static table component designed for React Server Components.
  * Rendered entirely on the server.
  *
@@ -167,37 +280,56 @@ export const StaticTable = <TData,>({
     disabled,
     classNames,
 }: StaticTableProps<TData>) => (
-    <Table
-        className={cn(
-            disabled && 'pointer-events-none opacity-50 select-none',
-            classNames?.table,
-        )}
-    >
-        <TableHeader>
-            <TableRow className={classNames?.row}>
-                {columns.map((col, idx) => (
-                    <TableHead
-                        key={idx}
-                        className={cn(
-                            classNames?.header,
-                            getStickyClassName('head', col.sticky),
-                            col.headerClassName,
-                        )}
-                    >
-                        {col.header}
-                    </TableHead>
-                ))}
-            </TableRow>
-        </TableHeader>
-        <TableBody>
-            <StaticTableBody
+    <>
+        <div
+            className={cn(
+                'hidden md:block',
+                disabled && 'pointer-events-none opacity-50 select-none',
+            )}
+        >
+            <Table className={classNames?.table}>
+                <TableHeader>
+                    <TableRow className={classNames?.row}>
+                        {columns.map((col, idx) => (
+                            <TableHead
+                                key={idx}
+                                className={cn(
+                                    classNames?.header,
+                                    getStickyClassName('head', col.sticky),
+                                    col.headerClassName,
+                                )}
+                            >
+                                {col.header}
+                            </TableHead>
+                        ))}
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <StaticTableBody
+                        data={data}
+                        columns={columns}
+                        getRowKey={getRowKey}
+                        getRowClassName={getRowClassName}
+                        getRowAttributes={getRowAttributes}
+                        classNames={classNames}
+                    />
+                </TableBody>
+            </Table>
+        </div>
+
+        <div
+            className={cn(
+                'md:hidden',
+                disabled && 'pointer-events-none opacity-50 select-none',
+            )}
+        >
+            <StaticTableCards
                 data={data}
                 columns={columns}
                 getRowKey={getRowKey}
                 getRowClassName={getRowClassName}
                 getRowAttributes={getRowAttributes}
-                classNames={classNames}
             />
-        </TableBody>
-    </Table>
+        </div>
+    </>
 );
