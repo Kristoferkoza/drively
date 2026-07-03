@@ -347,3 +347,20 @@ def test_student_reschedule_works_at_full_practice_capacity():
     assert response.status_code == 201
     lesson.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.CANCELLED
+
+
+def test_my_course_calendar_range_exposes_cancellation_policy_hours():
+    student, school, enrollment, _instructor, _vehicle, _category, _slot = (
+        _create_student_booking_fixture()
+    )
+    school.cancellation_policy_hours = 48
+    school.save(update_fields=["cancellation_policy_hours"])
+    client = APIClient()
+    client.force_authenticate(user=student)
+
+    response = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/calendar/range/",
+    )
+
+    assert response.status_code == 200
+    assert response.data["cancellationPolicyHours"] == 48

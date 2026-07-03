@@ -218,6 +218,7 @@ def build_student_course_calendar_range(*, student_user, course_uuid, query):
         "dateTo": date_to,
         "timezone": timezone.get_current_timezone_name(),
         "bookablePracticeUnits": float(bookable_practice_units),
+        "cancellationPolicyHours": enrollment.school.cancellation_policy_hours,
         "events": events,
         "legend": [
             {"type": "lesson", "label": "Twoje jazdy"},

@@ -460,5 +460,6 @@ class MyCourseCalendarRangeResponseSerializer(serializers.Serializer):
     dateTo = serializers.DateField()
     timezone = serializers.CharField()
     bookablePracticeUnits = serializers.FloatField()
+    cancellationPolicyHours = serializers.IntegerField()
     events = MyCourseCalendarEventSerializer(many=True)
     legend = MyCourseCalendarLegendItemSerializer(many=True)
