@@ -77,7 +77,10 @@ const DriverZoneChecklistPanel = ({
                         Wyczyść
                     </Button>
                 </div>
-                <Progress value={progress} />
+                <Progress
+                    value={progress}
+                    aria-label={`Postęp: ${progress}%`}
+                />
             </div>
             <div className="space-y-3">
                 {checklistItems.map((item) => (

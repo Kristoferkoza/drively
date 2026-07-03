@@ -42,7 +42,10 @@ export const LearnerJourneyStatusPanel = ({
                                 {profile.progressPercent}%
                             </span>
                         </div>
-                        <Progress value={profile.progressPercent} />
+                        <Progress
+                            value={profile.progressPercent}
+                            aria-label={`Postęp ścieżki: ${profile.progressPercent}%`}
+                        />
                     </div>
 
                     <div className="grid gap-3 sm:grid-cols-2">

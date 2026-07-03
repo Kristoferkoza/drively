@@ -125,7 +125,10 @@ export const DrivingHourBalanceCard = ({
                             {formatNumber(progress)}% salda zajęte
                         </span>
                     </div>
-                    <Progress value={progress} />
+                    <Progress
+                        value={progress}
+                        aria-label={`${formatNumber(progress)}% salda zajęte`}
+                    />
                 </div>
 
                 <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-2 text-xs">
