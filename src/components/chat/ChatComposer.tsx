@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Send } from 'lucide-react';
 
@@ -23,6 +23,11 @@ interface ChatComposerProps {
  * Wolajacy dostarcza akcje serwerowa (`useActionState`) oraz hidden inputy
  * identyfikujace watek (np. `courseUuid` albo `schoolUuid`+`enrollmentUuid`)
  * przez `children`.
+ *
+ * Textarea jest KONTROLOWANA: React 19 resetuje niekontrolowane pola po
+ * kazdym zakonczeniu form action (takze przy bledzie), a tresc ma przezyc
+ * nieudana wysylke. Czyszczenie po sukcesie robi wolajacy, remountujac
+ * komponent przez `key`.
  */
 export const ChatComposer = ({
     formAction,
@@ -31,33 +36,39 @@ export const ChatComposer = ({
     disabledNote,
     errorMessage,
     children,
-}: ChatComposerProps) => (
-    <form action={formAction} className="space-y-3">
-        {children}
+}: ChatComposerProps) => {
+    const [body, setBody] = useState('');
 
-        {errorMessage && <ErrorBox>{errorMessage}</ErrorBox>}
+    return (
+        <form action={formAction} className="space-y-3">
+            {children}
 
-        <Textarea
-            name="body"
-            maxLength={2000}
-            placeholder="Napisz wiadomość..."
-            disabled={disabled || pending}
-            aria-label="Treść wiadomości"
-        />
+            {errorMessage && <ErrorBox>{errorMessage}</ErrorBox>}
 
-        <div className="flex items-center justify-between gap-3">
-            <Button type="submit" disabled={disabled || pending}>
-                {pending ? (
-                    <Spinner />
-                ) : (
-                    <Send className="size-4" aria-hidden="true" />
-                )}
-                Wyślij
-            </Button>
-        </div>
+            <Textarea
+                name="body"
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                maxLength={2000}
+                placeholder="Napisz wiadomość..."
+                disabled={disabled || pending}
+                aria-label="Treść wiadomości"
+            />
 
-        {disabled && disabledNote && (
-            <p className="text-muted-foreground text-sm">{disabledNote}</p>
-        )}
-    </form>
-);
+            <div className="flex items-center gap-3">
+                <Button type="submit" disabled={disabled || pending}>
+                    {pending ? (
+                        <Spinner />
+                    ) : (
+                        <Send className="size-4" aria-hidden="true" />
+                    )}
+                    Wyślij
+                </Button>
+            </div>
+
+            {disabled && disabledNote && (
+                <p className="text-muted-foreground text-sm">{disabledNote}</p>
+            )}
+        </form>
+    );
+};
