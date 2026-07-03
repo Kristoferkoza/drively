@@ -1,3 +1,4 @@
+from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.lessons import (
     get_scheduled_course_practice_units,
     get_used_course_practice_units,
@@ -39,6 +40,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     exams = serializers.SerializerMethodField()
     review = serializers.SerializerMethodField()
     instructorAssignmentProposals = serializers.SerializerMethodField()
+    chatUnreadCount = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseEnrollment
@@ -65,6 +67,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "exams",
             "review",
             "instructorAssignmentProposals",
+            "chatUnreadCount",
         )
 
     def get_school(self, enrollment):
@@ -159,6 +162,16 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         if review is None:
             return None
         return SchoolReviewSerializer(review, context=self.context).data
+
+    def get_chatUnreadCount(self, enrollment):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user is None or not getattr(user, "is_authenticated", False):
+            return 0
+        last_read_at = _get_last_read_at(enrollment, user)
+        return enrollment.chat_messages.filter(
+            _unread_filter(enrollment, user, last_read_at)
+        ).count()
 
     def get_progress(self, enrollment):
         return {

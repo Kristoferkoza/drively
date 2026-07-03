@@ -116,6 +116,11 @@ def _message_payload(message, enrollment, user):
     }
 
 
+def build_course_chat_message_payload(message, enrollment, user):
+    """Publiczny wrapper na payload pojedynczej wiadomosci (np. odpowiedz POST-a)."""
+    return _message_payload(message, enrollment, user)
+
+
 def get_course_chat_payload(*, enrollment, user):
     recent = list(
         enrollment.chat_messages.select_related("sender").order_by("-created_at", "-id")[
