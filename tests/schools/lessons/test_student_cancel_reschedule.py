@@ -4,7 +4,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.schools.models import DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicleStatus
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import create_bookable_lesson_slot, create_user
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
@@ -295,8 +295,8 @@ def test_student_reschedule_rolls_back_cancel_when_no_vehicle_available():
     client = APIClient()
     client.force_authenticate(user=student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
-    vehicle.is_active = False
-    vehicle.save(update_fields=["is_active"])
+    vehicle.status = SchoolVehicleStatus.SERVICE
+    vehicle.save(update_fields=["status"])
 
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/reschedule/",
