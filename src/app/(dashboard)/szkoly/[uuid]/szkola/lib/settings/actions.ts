@@ -96,6 +96,10 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
             schoolUuid: getStringValue(formData, 'schoolUuid'),
             section,
             isActive: getBooleanValue(formData, 'isActive'),
+            cancellationPolicyHours: getStringValue(
+                formData,
+                'cancellationPolicyHours',
+            ),
         });
 
         if (!parsed.success) return {};
@@ -103,6 +107,9 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
         return {
             preferences: {
                 isActive: parsed.data.isActive,
+                cancellationPolicyHours: Number(
+                    parsed.data.cancellationPolicyHours,
+                ),
             },
         };
     }
