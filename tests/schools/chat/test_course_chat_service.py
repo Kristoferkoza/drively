@@ -1,7 +1,12 @@
 import pytest
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.schools.models import CourseEnrollmentStatus, SchoolStaffMembership
+from apps.schools.models import (
+    CourseChatMessage,
+    CourseEnrollmentStatus,
+    SchoolStaffMembership,
+)
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.course_chat import (
     get_course_chat_payload,
@@ -65,6 +70,58 @@ def test_school_chat_threads_scope_sort_and_unread():
     assert threads[0]["enrollmentUuid"] == enrollment.uuid
     assert threads[0]["unreadCount"] == 1
     assert threads[0]["lastMessageBody"] == "Pytanie"
+
+
+def test_null_sender_message_counts_as_staff_side_for_student():
+    # Konto nadawcy moze zniknac (SET_NULL) - wiadomosc ma byc widoczna jako
+    # wiadomosc szkoly i liczyc sie do nieprzeczytanych kursanta.
+    student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    CourseChatMessage.objects.create(enrollment=enrollment, sender=None, body="Archiwalna")
+
+    payload = get_course_chat_payload(enrollment=enrollment, user=student)
+    assert payload["unreadCount"] == 1
+    assert payload["messages"][0]["senderName"] == "Konto usunięte"
+    assert payload["messages"][0]["senderRole"] == "staff"
+    assert payload["messages"][0]["isOwn"] is False
+
+    threads = get_school_chat_threads(instructor)
+    assert threads[0]["lastMessageIsOwn"] is False
+    # Wiadomosc bez nadawcy nie jest wiadomoscia kursanta - staff nie ma unread.
+    assert threads[0]["unreadCount"] == 0
+
+
+def test_staff_payload_counts_only_student_messages_and_can_send_flag():
+    student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    send_course_chat_message(enrollment=enrollment, sender=instructor.user, body="Od staffu")
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Od kursanta")
+
+    payload = get_course_chat_payload(enrollment=enrollment, user=instructor.user)
+    assert payload["unreadCount"] == 1  # tylko wiadomosc kursanta
+    assert payload["messages"][0]["isOwn"] is True
+    assert payload["canSend"] is True
+
+    enrollment.status = CourseEnrollmentStatus.INACTIVE
+    enrollment.save(update_fields=["status"])
+    payload = get_course_chat_payload(enrollment=enrollment, user=instructor.user)
+    assert payload["canSend"] is False
+
+
+def test_notification_dedup_resets_after_previous_is_read():
+    student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Pierwsza")
+    notification = UserNotification.objects.get(
+        user=instructor.user, type=UserNotificationType.CHAT_MESSAGE
+    )
+    notification.read_at = timezone.now()
+    notification.save(update_fields=["read_at"])
+
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Druga")
+    assert (
+        UserNotification.objects.filter(
+            user=instructor.user, type=UserNotificationType.CHAT_MESSAGE
+        ).count()
+        == 2
+    )
 
 
 def test_school_chat_threads_scope_by_permission():
