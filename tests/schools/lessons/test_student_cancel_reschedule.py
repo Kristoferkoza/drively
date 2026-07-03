@@ -115,9 +115,7 @@ def test_student_cancel_requires_scheduled_status():
     client = APIClient()
     client.force_authenticate(user=student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
-    cancel_url = (
-        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/cancel/"
-    )
+    cancel_url = f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/cancel/"
     assert client.post(cancel_url, {}, format="json").status_code == 200
 
     second_response = client.post(cancel_url, {}, format="json")
