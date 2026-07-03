@@ -42,12 +42,12 @@ import {
     submitJobOffer as submitJobOfferAction,
 } from './actions/submissions';
 import type {
-    DriverZoneModerationAction,
     DriverZonePostKind,
-    DriverZoneSubmissionModerationAction,
     JobAlertFormState,
     LegalUpdateSubscriptionFormState,
     ReminderFormState,
+    ReportModerationFormState,
+    SubmissionModerationFormState,
 } from './schemas';
 
 export const saveMaterial = async (
@@ -206,18 +206,26 @@ export const updateDriverZoneUserPreferences = async (
 
 export const resolveDriverZoneReports = async (
     postUuid: string,
-    action: DriverZoneModerationAction,
+    previousState: ReportModerationFormState,
     formData: FormData,
-): Promise<void> => {
-    await resolveDriverZoneReportsAction(postUuid, action, formData);
+): Promise<ReportModerationFormState> => {
+    return await resolveDriverZoneReportsAction(
+        postUuid,
+        previousState,
+        formData,
+    );
 };
 
 export const resolveDriverZoneSubmission = async (
     postUuid: string,
-    action: DriverZoneSubmissionModerationAction,
+    previousState: SubmissionModerationFormState,
     formData: FormData,
-): Promise<void> => {
-    await resolveDriverZoneSubmissionAction(postUuid, action, formData);
+): Promise<SubmissionModerationFormState> => {
+    return await resolveDriverZoneSubmissionAction(
+        postUuid,
+        previousState,
+        formData,
+    );
 };
 
 export const renewJobOffer = async (

@@ -13,6 +13,7 @@ import {
     legalUpdateSubscriptionFormSchema,
     materialRatingFormSchema,
     reminderFormSchema,
+    reportModerationFormSchema,
     submissionModerationFormSchema,
     type ContentReportFormData,
     type EducationalMaterialSubmissionFormData,
@@ -21,6 +22,7 @@ import {
     type LegalUpdateSubscriptionFormData,
     type MaterialRatingFormData,
     type ReminderFormData,
+    type ReportModerationFormData,
     type SubmissionModerationFormData,
 } from '../schemas';
 
@@ -170,7 +172,21 @@ export const getSubmissionModerationInput = (
     formData: FormData,
 ): ValidationResult<SubmissionModerationFormData> => {
     const parsed = submissionModerationFormSchema.safeParse({
+        action: getStringValue(formData, 'action'),
         rejectionReason: getStringValue(formData, 'rejectionReason'),
+        note: getStringValue(formData, 'note'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getReportModerationInput = (
+    formData: FormData,
+): ValidationResult<ReportModerationFormData> => {
+    const parsed = reportModerationFormSchema.safeParse({
+        action: getStringValue(formData, 'action'),
         note: getStringValue(formData, 'note'),
     });
 

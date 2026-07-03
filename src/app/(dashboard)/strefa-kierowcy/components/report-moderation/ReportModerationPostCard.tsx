@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Archive, ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -96,7 +96,6 @@ export const ReportModerationPostCard = ({
                         action="RESTORE"
                         label="Przywróć publikację"
                         description={RESTORE_REPORTS_DESCRIPTION}
-                        icon={RotateCcw}
                         variant="default"
                     />
                     <ReportModerationActionForm
@@ -104,7 +103,6 @@ export const ReportModerationPostCard = ({
                         action="ARCHIVE"
                         label="Zarchiwizuj wpis"
                         description={ARCHIVE_REPORTS_DESCRIPTION}
-                        icon={Archive}
                         variant="destructive"
                     />
                 </div>
