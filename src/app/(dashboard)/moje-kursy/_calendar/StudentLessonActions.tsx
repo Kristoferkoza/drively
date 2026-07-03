@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 
-import { CalendarClock, Info, XCircle } from 'lucide-react';
+import { CalendarClock, Info, TriangleAlert, XCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +19,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 import {
+    canStudentCancelLesson,
     canStudentModifyLesson,
     formatStudentLessonPolicyLine,
 } from './student-lesson-policy';
@@ -36,8 +37,10 @@ interface StudentLessonActionsProps {
 /**
  * Akcje kursanta dla wlasnej zaplanowanej jazdy w drawerze kalendarza.
  *
- * Widocznosc akcji odzwierciedla okno polityki szkoly; backend waliduje
- * autorytatywnie te same reguly, wiec helper i serwis musza byc zgodne.
+ * Trzy stany: w oknie polityki (odwolanie + przelozenie), po oknie a przed
+ * startem (tylko odwolanie, z ostrzezeniem o przepadku godzin), po starcie
+ * (bez akcji). Backend waliduje autorytatywnie te same reguly, wiec helpery
+ * i serwis musza byc zgodne.
  *
  * Stan akcji odwolania (useActionState + toast) zyje w StudentCourseCalendar:
  * po udanym odwolaniu rewalidacja usuwa jazde z kalendarza i drawer sie
@@ -55,7 +58,7 @@ export const StudentLessonActions = ({
     const [cancelOpen, setCancelOpen] = useState(false);
     const reasonFieldId = useId();
 
-    if (!canStudentModifyLesson(startsAt, policyHours)) {
+    if (!canStudentCancelLesson(startsAt)) {
         return (
             <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-md p-3 text-sm">
                 <Info
@@ -63,23 +66,42 @@ export const StudentLessonActions = ({
                     aria-hidden="true"
                 />
                 <p>
-                    Zmiany tego terminu nie są już możliwe (wymagane
-                    wyprzedzenie {policyHours} h). Skontaktuj się ze szkołą.
+                    Ta jazda już się rozpoczęła - zmiany nie są możliwe.
+                    Skontaktuj się ze szkołą.
                 </p>
             </div>
         );
     }
 
+    const isLateCancel = !canStudentModifyLesson(startsAt, policyHours);
+
     return (
         <div className="space-y-3">
-            <p className="text-muted-foreground text-sm">
-                {formatStudentLessonPolicyLine(policyHours)}
-            </p>
+            {isLateCancel ? (
+                <div className="bg-destructive/10 text-destructive flex gap-3 rounded-md p-3 text-sm">
+                    <TriangleAlert
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <p>
+                        Minęło wymagane wyprzedzenie {policyHours} h, więc
+                        przełożenie terminu nie jest już możliwe. Jazdę możesz
+                        odwołać do jej startu, ale te godziny przepadną zgodnie
+                        z polityką szkoły.
+                    </p>
+                </div>
+            ) : (
+                <p className="text-muted-foreground text-sm">
+                    {formatStudentLessonPolicyLine(policyHours)}
+                </p>
+            )}
             <div className="flex flex-col gap-2">
-                <Button type="button" onClick={onReschedule}>
-                    <CalendarClock className="size-4" aria-hidden="true" />
-                    Przełóż termin
-                </Button>
+                {!isLateCancel && (
+                    <Button type="button" onClick={onReschedule}>
+                        <CalendarClock className="size-4" aria-hidden="true" />
+                        Przełóż termin
+                    </Button>
+                )}
 
                 <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
                     <DialogTrigger asChild>
@@ -110,6 +132,21 @@ export const StudentLessonActions = ({
                                 value={lessonUuid}
                             />
 
+                            {isLateCancel && (
+                                <div className="bg-destructive/10 text-destructive flex gap-3 rounded-md p-3 text-sm">
+                                    <TriangleAlert
+                                        className="mt-0.5 size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <p>
+                                        Odwołujesz jazdę później niż{' '}
+                                        {policyHours} h przed startem. Te
+                                        godziny przepadną zgodnie z polityką
+                                        szkoły.
+                                    </p>
+                                </div>
+                            )}
+
                             <div className="space-y-2">
                                 <Label htmlFor={reasonFieldId}>
                                     Powód (opcjonalnie)
@@ -129,7 +166,9 @@ export const StudentLessonActions = ({
                                     disabled={cancelPending}
                                 >
                                     {cancelPending && <Spinner />}
-                                    Odwołaj jazdę
+                                    {isLateCancel
+                                        ? 'Odwołaj mimo to'
+                                        : 'Odwołaj jazdę'}
                                 </Button>
                             </DialogFooter>
                         </form>

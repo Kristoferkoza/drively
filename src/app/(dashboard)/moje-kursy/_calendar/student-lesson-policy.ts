@@ -14,6 +14,15 @@ export const canStudentModifyLesson = (
 ): boolean =>
     now.getTime() + policyHours * MILLISECONDS_PER_HOUR <= startsAt.getTime();
 
+/**
+ * Odwołanie (w przeciwieństwie do przełożenia) jest możliwe aż do startu
+ * jazdy - po oknie polityki godziny przepadają (BE: hours_forfeited).
+ */
+export const canStudentCancelLesson = (
+    startsAt: Date,
+    now: Date = new Date(),
+): boolean => now.getTime() < startsAt.getTime();
+
 export const formatStudentLessonPolicyLine = (policyHours: number): string =>
     policyHours === 0
         ? 'Możesz odwołać lub przełożyć jazdę do jej startu.'

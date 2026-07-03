@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    canStudentCancelLesson,
     canStudentModifyLesson,
     formatStudentLessonPolicyLine,
 } from '@/app/(dashboard)/moje-kursy/_calendar/student-lesson-policy';
@@ -57,6 +58,28 @@ describe('canStudentModifyLesson', () => {
                 0,
                 now,
             ),
+            false,
+        );
+    });
+});
+
+describe('canStudentCancelLesson', () => {
+    const now = new Date('2026-07-03T12:00:00+02:00');
+
+    it('pozwala odwolac az do startu jazdy (takze wewnatrz okna polityki)', () => {
+        assert.equal(
+            canStudentCancelLesson(new Date('2026-07-03T12:00:01+02:00'), now),
+            true,
+        );
+    });
+
+    it('blokuje odwolanie od momentu startu jazdy', () => {
+        assert.equal(
+            canStudentCancelLesson(new Date('2026-07-03T12:00:00+02:00'), now),
+            false,
+        );
+        assert.equal(
+            canStudentCancelLesson(new Date('2026-07-03T11:00:00+02:00'), now),
             false,
         );
     });
