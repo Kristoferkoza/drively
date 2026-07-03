@@ -9,8 +9,8 @@ import {
     cancelMyCourseLesson,
     createMyCourseReview,
     createMyCourseStateExam,
-    reserveMyCourseLesson,
     rescheduleMyCourseLesson,
+    reserveMyCourseLesson,
     respondToMyCourseInstructorProposal,
     respondToMyCourseLessonProposal,
     uploadMyCourseDocumentFile,
@@ -226,7 +226,8 @@ export const rescheduleMyCourseLessonAction = async (
         success: () => ({
             success: true,
             message: 'Jazda została przełożona.',
-            description: 'Nowy termin trafił do Twojego kursu i planu instruktora.',
+            description:
+                'Nowy termin trafił do Twojego kursu i planu instruktora.',
         }),
         invalidMessage: 'Wybierz dostępny nowy termin jazdy.',
         errorMessage: 'Nie udało się przełożyć jazdy.',
