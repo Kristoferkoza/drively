@@ -67,6 +67,7 @@ export const rawStudentCalendarRangeSchema = z.object({
     dateTo: z.iso.date(),
     timezone: z.string(),
     bookablePracticeUnits: z.number(),
+    cancellationPolicyHours: z.number().int().min(0),
     events: z.array(rawStudentCalendarEventSchema),
     legend: z.array(rawStudentCalendarLegendItemSchema),
 });
