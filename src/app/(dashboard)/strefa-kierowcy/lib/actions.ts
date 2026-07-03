@@ -45,6 +45,9 @@ import type {
     DriverZoneModerationAction,
     DriverZonePostKind,
     DriverZoneSubmissionModerationAction,
+    JobAlertFormState,
+    LegalUpdateSubscriptionFormState,
+    ReminderFormState,
 } from './schemas';
 
 export const saveMaterial = async (
@@ -89,8 +92,11 @@ export const removeMaterialRating = async (
     await removeMaterialRatingAction(postUuid, formData);
 };
 
-export const createJobAlert = async (formData: FormData): Promise<void> => {
-    await createJobAlertAction(formData);
+export const createJobAlert = async (
+    previousState: JobAlertFormState,
+    formData: FormData,
+): Promise<JobAlertFormState> => {
+    return await createJobAlertAction(previousState, formData);
 };
 
 export const toggleJobAlert = async (
@@ -108,8 +114,11 @@ export const deleteJobAlert = async (
     await deleteJobAlertAction(alertUuid, formData);
 };
 
-export const createReminder = async (formData: FormData): Promise<void> => {
-    await createReminderAction(formData);
+export const createReminder = async (
+    previousState: ReminderFormState,
+    formData: FormData,
+): Promise<ReminderFormState> => {
+    return await createReminderAction(previousState, formData);
 };
 
 export const toggleReminder = async (
@@ -135,9 +144,10 @@ export const deleteReminder = async (
 };
 
 export const createLegalUpdateSubscription = async (
+    previousState: LegalUpdateSubscriptionFormState,
     formData: FormData,
-): Promise<void> => {
-    await createLegalUpdateSubscriptionAction(formData);
+): Promise<LegalUpdateSubscriptionFormState> => {
+    return await createLegalUpdateSubscriptionAction(previousState, formData);
 };
 
 export const toggleLegalUpdateSubscription = async (

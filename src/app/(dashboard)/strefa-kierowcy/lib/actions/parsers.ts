@@ -8,15 +8,73 @@ import {
 import {
     contentReportFormSchema,
     educationalMaterialSubmissionFormSchema,
+    jobAlertFormSchema,
     jobOfferSubmissionFormSchema,
+    legalUpdateSubscriptionFormSchema,
     materialRatingFormSchema,
+    reminderFormSchema,
     submissionModerationFormSchema,
     type ContentReportFormData,
     type EducationalMaterialSubmissionFormData,
+    type JobAlertFormData,
     type JobOfferSubmissionFormData,
+    type LegalUpdateSubscriptionFormData,
     type MaterialRatingFormData,
+    type ReminderFormData,
     type SubmissionModerationFormData,
 } from '../schemas';
+
+export const getReminderFormInput = (
+    formData: FormData,
+): ValidationResult<ReminderFormData> => {
+    const parsed = reminderFormSchema.safeParse({
+        title: getStringValue(formData, 'title'),
+        reminderType: getStringValue(formData, 'reminderType'),
+        dueDate: getStringValue(formData, 'dueDate'),
+        notifyDaysBefore: getStringValue(formData, 'notifyDaysBefore'),
+        repeatIntervalMonths: getStringValue(formData, 'repeatIntervalMonths'),
+        note: getStringValue(formData, 'note'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getJobAlertFormInput = (
+    formData: FormData,
+): ValidationResult<JobAlertFormData> => {
+    const parsed = jobAlertFormSchema.safeParse({
+        name: getStringValue(formData, 'name'),
+        city: getStringValue(formData, 'city'),
+        licenseCategory: getStringValue(formData, 'licenseCategory'),
+        jobOfferType: getStringValue(formData, 'jobOfferType'),
+        jobContractType: getStringValue(formData, 'jobContractType'),
+        jobWorkMode: getStringValue(formData, 'jobWorkMode'),
+        jobExperienceLevel: getStringValue(formData, 'jobExperienceLevel'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getLegalUpdateSubscriptionFormInput = (
+    formData: FormData,
+): ValidationResult<LegalUpdateSubscriptionFormData> => {
+    const parsed = legalUpdateSubscriptionFormSchema.safeParse({
+        name: getStringValue(formData, 'name'),
+        city: getStringValue(formData, 'city'),
+        licenseCategory: getStringValue(formData, 'licenseCategory'),
+        legalScope: getStringValue(formData, 'legalScope'),
+        legalImpactLevel: getStringValue(formData, 'legalImpactLevel'),
+        importantOnly: getBooleanValue(formData, 'importantOnly'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
 
 export const getEducationalMaterialSubmissionInput = (
     formData: FormData,

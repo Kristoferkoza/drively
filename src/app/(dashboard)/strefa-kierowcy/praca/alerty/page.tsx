@@ -1,25 +1,19 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 
 import { BellRing, PauseCircle, PlayCircle, Trash2 } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
-import { SingleSelect, type SelectOption } from '@/components/select';
+import type { SelectOption } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 import { getLicenseCategoryShortOptions } from '@/lib/category';
 import { getLicenseCategories } from '@/lib/category/api';
 import { driverZoneRoutes } from '@/lib/routes';
 
-import {
-    createJobAlert,
-    deleteJobAlert,
-    toggleJobAlert,
-} from '../../lib/actions';
+import { PendingActionButton } from '../../components/PendingActionButton';
+import { deleteJobAlert, toggleJobAlert } from '../../lib/actions';
 import {
     getDriverZoneJobAlerts,
     getDriverZonePostFilterOptions,
@@ -28,30 +22,11 @@ import type {
     DriverZoneJobAlert,
     DriverZonePostFilterOptions,
 } from '../../lib/schemas';
+import { JobAlertCreateForm } from './components/JobAlertCreateForm';
 
 export const metadata: Metadata = {
     title: 'Alerty ofert pracy - Strefa kierowcy',
 };
-
-const ALL_OPTION_VALUE = '';
-
-interface AlertSelectProps {
-    label: string;
-    name: string;
-    options: SelectOption[];
-}
-
-const AlertSelect = ({ label, name, options }: AlertSelectProps) => (
-    <SingleSelect
-        id={name}
-        name={name}
-        label={label}
-        options={options}
-        placeholder="Dowolnie"
-        defaultValue={ALL_OPTION_VALUE}
-        clearOptionText="Dowolnie"
-    />
-);
 
 const getOptionLabel = (options: SelectOption[], value: string): string => {
     if (!value) return '';
@@ -103,8 +78,7 @@ const JobAlertCard = ({
             </CardHeader>
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                 <form action={toggleAction}>
-                    <Button
-                        type="submit"
+                    <PendingActionButton
                         variant="outline"
                         className="w-full sm:w-auto"
                     >
@@ -120,11 +94,10 @@ const JobAlertCard = ({
                             />
                         )}
                         {alert.isActive ? 'Wstrzymaj' : 'Wznów'}
-                    </Button>
+                    </PendingActionButton>
                 </form>
                 <form action={deleteAction}>
-                    <Button
-                        type="submit"
+                    <PendingActionButton
                         variant="ghost"
                         className="w-full sm:w-auto"
                     >
@@ -133,77 +106,12 @@ const JobAlertCard = ({
                             aria-hidden="true"
                         />
                         Usuń
-                    </Button>
+                    </PendingActionButton>
                 </form>
             </CardContent>
         </Card>
     );
 };
-
-const JobAlertCreateForm = ({
-    licenseCategoryOptions,
-    options,
-}: {
-    licenseCategoryOptions: SelectOption[];
-    options: DriverZonePostFilterOptions;
-}) => (
-    <Card>
-        <CardHeader>
-            <CardTitle>Nowy alert</CardTitle>
-        </CardHeader>
-        <CardContent>
-            <form action={createJobAlert} className="space-y-6">
-                <div className="grid gap-4 lg:grid-cols-2">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Nazwa alertu</Label>
-                        <Input
-                            id="name"
-                            name="name"
-                            placeholder="np. Kat. B w Warszawie"
-                            required
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="city">Miasto</Label>
-                        <Input
-                            id="city"
-                            name="city"
-                            placeholder="np. Warszawa"
-                        />
-                    </div>
-                    <AlertSelect
-                        label="Kategoria prawa jazdy"
-                        name="licenseCategory"
-                        options={licenseCategoryOptions}
-                    />
-                    <AlertSelect
-                        label="Typ pracy"
-                        name="jobOfferType"
-                        options={options.jobOfferTypes}
-                    />
-                    <AlertSelect
-                        label="Typ umowy"
-                        name="jobContractType"
-                        options={options.jobContractTypes}
-                    />
-                    <AlertSelect
-                        label="Tryb pracy"
-                        name="jobWorkMode"
-                        options={options.jobWorkModes}
-                    />
-                    <AlertSelect
-                        label="Doświadczenie"
-                        name="jobExperienceLevel"
-                        options={options.jobExperienceLevels}
-                    />
-                </div>
-                <div className="flex justify-end">
-                    <Button type="submit">Utwórz alert</Button>
-                </div>
-            </form>
-        </CardContent>
-    </Card>
-);
 
 export default async function DriverZoneJobAlertsPage() {
     const [alerts, filterOptions, categories] = await Promise.all([
@@ -230,7 +138,10 @@ export default async function DriverZoneJobAlertsPage() {
                 licenseCategoryOptions={getLicenseCategoryShortOptions(
                     categories,
                 )}
-                options={filterOptions}
+                jobOfferTypeOptions={filterOptions.jobOfferTypes}
+                jobContractTypeOptions={filterOptions.jobContractTypes}
+                jobWorkModeOptions={filterOptions.jobWorkModes}
+                jobExperienceLevelOptions={filterOptions.jobExperienceLevels}
             />
 
             <section className="space-y-4">

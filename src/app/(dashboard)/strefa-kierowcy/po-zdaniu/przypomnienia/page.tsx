@@ -1,4 +1,4 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 
 import {
     AlarmClock,
@@ -10,53 +10,27 @@ import {
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
-import { DatePicker } from '@/components/date-picker';
-import { SingleSelect } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 
 import { formatDate } from '@/lib/formatters/date';
 import { driverZoneRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralizePl';
 
+import { PendingActionButton } from '../../components/PendingActionButton';
 import {
     completeReminder,
-    createReminder,
     deleteReminder,
     toggleReminder,
 } from '../../lib/actions';
 import { getDriverZoneReminders } from '../../lib/api';
-import type {
-    DriverZoneReminder,
-    DriverZoneReminderType,
-} from '../../lib/schemas';
+import type { DriverZoneReminder } from '../../lib/schemas';
+import { ReminderCreateForm } from './components/ReminderCreateForm';
+import { getReminderTypeLabel } from './components/reminderOptions';
 
 export const metadata: Metadata = {
     title: 'Przypomnienia kierowcy - Strefa kierowcy',
 };
-
-const REMINDER_TYPES: { value: DriverZoneReminderType; label: string }[] = [
-    { value: 'OC_INSURANCE', label: 'OC' },
-    { value: 'TECHNICAL_INSPECTION', label: 'Przegląd techniczny' },
-    { value: 'TIRE_CHANGE', label: 'Wymiana opon' },
-    { value: 'MEDICAL_EXAM', label: 'Badanie lekarskie' },
-    { value: 'LICENSE_EXPIRY', label: 'Ważność prawa jazdy' },
-    { value: 'OTHER', label: 'Inny termin' },
-];
-
-const REPEAT_INTERVALS = [
-    { value: '', label: 'Bez powtarzania' },
-    { value: '6', label: 'Co 6 miesięcy' },
-    { value: '12', label: 'Co 12 miesięcy' },
-    { value: '24', label: 'Co 24 miesiące' },
-];
-
-const getReminderTypeLabel = (type: DriverZoneReminderType): string =>
-    REMINDER_TYPES.find((item) => item.value === type)?.label ?? type;
 
 const getRepeatLabel = (months: number | null): string => {
     if (!months) return '';
@@ -73,77 +47,6 @@ const getReminderStatus = (reminder: DriverZoneReminder) => {
     }
     return { label: 'Aktywne', variant: 'success' as const };
 };
-
-const ReminderCreateForm = () => (
-    <Card>
-        <CardHeader>
-            <CardTitle>Nowe przypomnienie</CardTitle>
-        </CardHeader>
-        <CardContent>
-            <form action={createReminder} className="space-y-6">
-                <div className="grid gap-4 lg:grid-cols-2">
-                    <div className="space-y-2">
-                        <Label htmlFor="title">Nazwa</Label>
-                        <Input
-                            id="title"
-                            name="title"
-                            placeholder="np. OC samochodu"
-                            required
-                        />
-                    </div>
-                    <SingleSelect
-                        id="reminderType"
-                        name="reminderType"
-                        label="Typ terminu"
-                        options={REMINDER_TYPES}
-                        defaultValue="OC_INSURANCE"
-                        showClearOption={false}
-                    />
-                    <div className="space-y-2">
-                        <Label htmlFor="dueDate">Termin</Label>
-                        <DatePicker id="dueDate" name="dueDate" required />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="notifyDaysBefore">
-                            Przypomnij ile dni wcześniej
-                        </Label>
-                        <Input
-                            id="notifyDaysBefore"
-                            name="notifyDaysBefore"
-                            type="number"
-                            min={0}
-                            max={60}
-                            defaultValue={7}
-                        />
-                    </div>
-                    <SingleSelect
-                        id="repeatIntervalMonths"
-                        name="repeatIntervalMonths"
-                        label="Powtarzanie"
-                        options={REPEAT_INTERVALS.filter(
-                            (interval) => interval.value,
-                        )}
-                        placeholder="Bez powtarzania"
-                        defaultValue=""
-                        clearOptionText="Bez powtarzania"
-                    />
-                    <div className="space-y-2 lg:col-span-2">
-                        <Label htmlFor="note">Notatka</Label>
-                        <Textarea
-                            id="note"
-                            name="note"
-                            placeholder="np. Sprawdzić ofertę ubezpieczenia i termin w dowodzie rejestracyjnym."
-                            rows={3}
-                        />
-                    </div>
-                </div>
-                <div className="flex justify-end">
-                    <Button type="submit">Dodaj przypomnienie</Button>
-                </div>
-            </form>
-        </CardContent>
-    </Card>
-);
 
 const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
     const status = getReminderStatus(reminder);
@@ -198,8 +101,7 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     {!reminder.completedAt ? (
                         <form action={completeAction}>
-                            <Button
-                                type="submit"
+                            <PendingActionButton
                                 variant="outline"
                                 className="w-full sm:w-auto"
                             >
@@ -208,13 +110,12 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                                     aria-hidden="true"
                                 />
                                 Oznacz jako zrobione
-                            </Button>
+                            </PendingActionButton>
                         </form>
                     ) : null}
                     {!reminder.completedAt ? (
                         <form action={toggleAction}>
-                            <Button
-                                type="submit"
+                            <PendingActionButton
                                 variant="outline"
                                 className="w-full sm:w-auto"
                             >
@@ -230,12 +131,11 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                                     />
                                 )}
                                 {reminder.isActive ? 'Wstrzymaj' : 'Wznów'}
-                            </Button>
+                            </PendingActionButton>
                         </form>
                     ) : null}
                     <form action={deleteAction}>
-                        <Button
-                            type="submit"
+                        <PendingActionButton
                             variant="ghost"
                             className="w-full sm:w-auto"
                         >
@@ -244,7 +144,7 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                                 aria-hidden="true"
                             />
                             Usuń
-                        </Button>
+                        </PendingActionButton>
                     </form>
                 </div>
             </CardContent>

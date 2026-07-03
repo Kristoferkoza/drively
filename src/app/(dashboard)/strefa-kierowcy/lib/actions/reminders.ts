@@ -1,45 +1,61 @@
-import { revalidatePaths } from '@/lib/actions';
-import { getStringValue } from '@/lib/forms/formData';
+import { createMutationAction, revalidatePaths } from '@/lib/actions';
 
 import {
     createReminderService,
     deleteReminderService,
     updateReminderService,
-    type DriverZoneReminderInput,
 } from '../api';
+import type {
+    DriverZoneReminder,
+    ReminderFormData,
+    ReminderFormField,
+    ReminderFormState,
+} from '../schemas';
+import { getDriverZoneErrorFormState } from './errorState';
+import { getReminderFormInput } from './parsers';
 import { getReminderRevalidationPaths } from './revalidationPaths';
 
-const getOptionalNumberValue = (
+const INVALID_REMINDER_DATA_MESSAGE = 'Nieprawidłowe dane przypomnienia.';
+const UNEXPECTED_REMINDER_ERROR_MESSAGE =
+    'Nie udało się zapisać przypomnienia.';
+
+const REMINDER_FIELD_MAP: Partial<Record<string, ReminderFormField>> = {
+    title: 'title',
+    reminderType: 'reminderType',
+    dueDate: 'dueDate',
+    notifyDaysBefore: 'notifyDaysBefore',
+    repeatIntervalMonths: 'repeatIntervalMonths',
+    note: 'note',
+};
+
+const createReminderMutation = createMutationAction<
+    ReminderFormData,
+    DriverZoneReminder,
+    ReminderFormState
+>({
+    parse: getReminderFormInput,
+    mutate: createReminderService,
+    revalidate: () => getReminderRevalidationPaths(),
+    success: () => ({
+        success: true,
+        message: 'Przypomnienie zostało dodane.',
+    }),
+    catchError: ({ error }) =>
+        getDriverZoneErrorFormState(
+            error,
+            UNEXPECTED_REMINDER_ERROR_MESSAGE,
+            REMINDER_FIELD_MAP,
+        ),
+    invalidMessage: INVALID_REMINDER_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_REMINDER_ERROR_MESSAGE,
+    logLabel: 'createReminder',
+});
+
+export const createReminder = async (
+    previousState: ReminderFormState,
     formData: FormData,
-    key: string,
-): number | null => {
-    const value = getStringValue(formData, key);
-    if (!value) return null;
-
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-};
-
-const getReminderInput = (formData: FormData): DriverZoneReminderInput => {
-    const repeatIntervalMonths = getOptionalNumberValue(
-        formData,
-        'repeatIntervalMonths',
-    );
-
-    return {
-        title: getStringValue(formData, 'title'),
-        reminderType: getStringValue(formData, 'reminderType'),
-        dueDate: getStringValue(formData, 'dueDate'),
-        notifyDaysBefore:
-            getOptionalNumberValue(formData, 'notifyDaysBefore') ?? 7,
-        repeatIntervalMonths,
-        note: getStringValue(formData, 'note'),
-    };
-};
-
-export const createReminder = async (formData: FormData): Promise<void> => {
-    await createReminderService(getReminderInput(formData));
-    revalidatePaths(getReminderRevalidationPaths());
+): Promise<ReminderFormState> => {
+    return await createReminderMutation(previousState, formData);
 };
 
 export const toggleReminder = async (
