@@ -22,6 +22,7 @@ export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
     durationMinutes?: number;
     vehicleName?: string;
     proposalActionable?: boolean;
+    isOwnLesson?: boolean;
 }
 
 const STUDENT_EVENT_KIND_LABELS: Record<StudentCalendarEventType, string> = {
@@ -61,9 +62,14 @@ export const toStudentScheduleCalendarEvents = (
         visualRole: 'event',
         bookableSlotUuid: event.bookableSlotUuid,
         canReserve: event.canReserve,
-        durationMinutes: event.durationMinutes,
+        durationMinutes:
+            event.durationMinutes ??
+            Math.round(
+                (event.endsAt.getTime() - event.startsAt.getTime()) / 60_000,
+            ),
         vehicleName: event.vehicleName,
         proposalActionable: event.proposalActionable,
+        isOwnLesson: event.isOwnLesson,
     }));
 
 /** Builds drawer detail rows highlighting vehicle, duration and category. */

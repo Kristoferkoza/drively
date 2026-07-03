@@ -89,6 +89,13 @@ describe('toStudentScheduleCalendarEvents', () => {
         assert.equal(event.kindLabel, 'Jazda');
         assert.equal(event.note, 'Plac manewrowy');
     });
+
+    it('wylicza durationMinutes dla lekcji z czasu trwania', () => {
+        const [event] = toStudentScheduleCalendarEvents([makeLessonEvent()]);
+
+        assert.equal(event.durationMinutes, 60);
+        assert.equal(event.isOwnLesson, true);
+    });
 });
 
 describe('getStudentScheduleCalendarEventDetails', () => {

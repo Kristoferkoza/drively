@@ -2,7 +2,7 @@
 
 import { Save } from 'lucide-react';
 
-import { CheckboxFormField } from '@/components/form-fields';
+import { CheckboxFormField, InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -43,6 +43,9 @@ export const SchoolPreferencesSettingsForm = ({
                 schoolUuid,
                 section: 'preferences',
                 isActive: preferences.isActive,
+                cancellationPolicyHours: String(
+                    preferences.cancellationPolicyHours,
+                ),
             },
         });
 
@@ -85,6 +88,16 @@ export const SchoolPreferencesSettingsForm = ({
                             description="Aktywna szkoła jest dostępna w publicznej wyszukiwarce i może obsługiwać bieżące przepływy zapisów oraz panelu pracy. Wyłączenie tej opcji ukrywa ją z publicznych wyników."
                             disabled={!canEdit || pending}
                             labelClassName="cursor-pointer font-bold"
+                        />
+
+                        <InputFormField
+                            control={form.control}
+                            name="cancellationPolicyHours"
+                            label="Minimalne wyprzedzenie zmian rezerwacji przez kursanta (h)"
+                            description="Kursant może samodzielnie odwołać lub przełożyć jazdę najpóźniej tyle godzin przed jej startem. 0 oznacza możliwość zmian do samego startu."
+                            inputMode="numeric"
+                            placeholder="24"
+                            disabled={!canEdit || pending}
                         />
 
                         <div className="bg-muted/40 text-muted-foreground rounded-xl border p-4 text-sm">

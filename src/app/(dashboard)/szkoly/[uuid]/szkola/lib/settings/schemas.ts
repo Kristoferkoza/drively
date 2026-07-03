@@ -67,6 +67,7 @@ export const rawSchoolSettingsSchema = z.object({
     }),
     preferences: z.object({
         isActive: z.boolean(),
+        cancellationPolicyHours: z.number().int().min(0),
     }),
 });
 
@@ -120,6 +121,15 @@ export const schoolSettingsPreferencesUpdateSchema = z.object({
     schoolUuid: z.uuid(),
     section: z.literal('preferences'),
     isActive: z.boolean(),
+    cancellationPolicyHours: z
+        .string()
+        .trim()
+        .refine((value) => /^\d+$/.test(value), {
+            error: 'Podaj liczbę godzin (0-168).',
+        })
+        .refine((value) => Number(value) <= 168, {
+            error: 'Maksymalne wyprzedzenie to 168 h (7 dni).',
+        }),
 });
 
 export type SchoolSettingsPreferencesUpdateInput = z.output<

@@ -33,10 +33,12 @@ import {
     rawCourseReviewSchema,
     rawMyCourseSchema,
     rawMyCoursesSchema,
+    type CancelMyCourseLesson,
     type CourseReview,
     type MyCourse,
     type MyCourseInstructorProposalResponse,
     type MyCourseLessonProposalResponse,
+    type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
 } from './schemas';
 import type { MyServiceOrderParams } from './service-order-params';
@@ -210,6 +212,73 @@ export const respondToMyCourseLessonProposal = async (
     }
     if (!response.ok) {
         throw new Error('MY_COURSE_LESSON_PROPOSAL_RESPONSE_FAILED');
+    }
+
+    const raw = await response.json();
+    return { lesson: rawDrivingLessonSchema.parse(raw) };
+};
+
+const LESSON_CANCEL_ERROR_MESSAGE = 'Nie udało się odwołać jazdy.';
+const LESSON_RESCHEDULE_ERROR_MESSAGE = 'Nie udało się przełożyć jazdy.';
+
+export const cancelMyCourseLesson = async (
+    input: CancelMyCourseLesson,
+): Promise<MyCourseLessonReservationMutationResult> => {
+    const response = await api.post(
+        myCoursesApiPaths.lessonCancel.format({
+            courseUuid: input.courseUuid,
+            lessonUuid: input.lessonUuid,
+        }),
+        { reason: input.reason },
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return {
+            lesson: null,
+            errorMessage: await parseApiErrorMessage(
+                response,
+                LESSON_CANCEL_ERROR_MESSAGE,
+            ),
+        };
+    }
+    if (!response.ok) {
+        throw new Error('MY_COURSE_LESSON_CANCEL_FAILED');
+    }
+
+    const raw = await response.json();
+    return { lesson: rawDrivingLessonSchema.parse(raw) };
+};
+
+export const rescheduleMyCourseLesson = async (
+    input: RescheduleMyCourseLesson,
+): Promise<MyCourseLessonReservationMutationResult> => {
+    const response = await api.post(
+        myCoursesApiPaths.lessonReschedule.format({
+            courseUuid: input.courseUuid,
+            lessonUuid: input.lessonUuid,
+        }),
+        { bookableSlotUuid: input.bookableSlotUuid },
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return {
+            lesson: null,
+            errorMessage: await parseApiErrorMessage(
+                response,
+                LESSON_RESCHEDULE_ERROR_MESSAGE,
+            ),
+        };
+    }
+    if (!response.ok) {
+        throw new Error('MY_COURSE_LESSON_RESCHEDULE_FAILED');
     }
 
     const raw = await response.json();

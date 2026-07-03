@@ -70,6 +70,18 @@ export const reserveMyCourseLessonSchema = z.object({
     bookableSlotUuid: z.uuid(),
 });
 
+export const cancelMyCourseLessonSchema = z.object({
+    courseUuid: z.uuid(),
+    lessonUuid: z.uuid(),
+    reason: z.string().trim().max(255),
+});
+
+export const rescheduleMyCourseLessonSchema = z.object({
+    courseUuid: z.uuid(),
+    lessonUuid: z.uuid(),
+    bookableSlotUuid: z.uuid(),
+});
+
 export const myCourseLessonProposalResponseSchema = z
     .object({
         courseUuid: z.uuid(),
@@ -224,6 +236,10 @@ export type CreateMyCourseStateExam = z.output<
 export type CreateMyCourseReview = z.output<typeof createMyCourseReviewSchema>;
 export type ReserveMyCourseLesson = z.output<
     typeof reserveMyCourseLessonSchema
+>;
+export type CancelMyCourseLesson = z.output<typeof cancelMyCourseLessonSchema>;
+export type RescheduleMyCourseLesson = z.output<
+    typeof rescheduleMyCourseLessonSchema
 >;
 export type MyCourseLessonProposalResponse = z.output<
     typeof myCourseLessonProposalResponseSchema

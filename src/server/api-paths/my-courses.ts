@@ -19,6 +19,12 @@ export const myCoursesApiPaths = {
     lessonProposalResponse: path(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/response/',
     ),
+    lessonCancel: path(
+        '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/cancel/',
+    ),
+    lessonReschedule: path(
+        '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/reschedule/',
+    ),
     instructorProposalResponse: path(
         '/api/v1/schools/my-courses/{courseUuid}/instructor-proposals/{proposalUuid}/response/',
     ),
