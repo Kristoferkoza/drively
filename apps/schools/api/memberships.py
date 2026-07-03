@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404
 
 from ..permissions import (
     AVAILABILITY_VIEW_PERMISSION_KEYS,
+    CHAT_PERMISSION_KEYS,
     DOCUMENT_MANAGE_PERMISSION_KEYS,
     DOCUMENT_VIEW_PERMISSION_KEYS,
     EXAM_MANAGE_PERMISSION_KEYS,
@@ -220,6 +221,15 @@ def get_school_availability_membership(user, school_uuid):
         school_uuid,
         AVAILABILITY_VIEW_PERMISSION_KEYS,
         "Nie masz uprawnień do przeglądania dostępności tej szkoły.",
+    )
+
+
+def get_school_chat_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        CHAT_PERMISSION_KEYS,
+        "Nie masz uprawnień do wiadomości tej szkoły.",
     )
 
 

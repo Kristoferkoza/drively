@@ -27,8 +27,20 @@ class CourseChatSendSerializer(serializers.Serializer):
     body = serializers.CharField(max_length=COURSE_CHAT_MESSAGE_MAX_LENGTH)
 
 
+class SchoolChatThreadSerializer(serializers.Serializer):
+    enrollmentUuid = serializers.UUIDField()
+    studentName = serializers.CharField()
+    courseLabel = serializers.CharField(allow_blank=True)
+    category = serializers.CharField()
+    lastMessageBody = serializers.CharField(allow_null=True, allow_blank=True)
+    lastMessageAt = serializers.DateTimeField()
+    lastMessageIsOwn = serializers.BooleanField()
+    unreadCount = serializers.IntegerField(min_value=0)
+
+
 __all__ = [
     "CourseChatMessageSerializer",
     "CourseChatSendSerializer",
     "MyCourseChatResponseSerializer",
+    "SchoolChatThreadSerializer",
 ]

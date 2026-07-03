@@ -16,6 +16,12 @@ from ..api.availability import (
     SchoolAvailabilityPreviewView,
     SchoolAvailabilityView,
 )
+from ..api.course_chat import (
+    SchoolChatThreadListView,
+    SchoolCourseChatMessageCreateView,
+    SchoolCourseChatReadView,
+    SchoolCourseChatView,
+)
 from ..api.documents import (
     SchoolCourseDocumentDetailView,
     SchoolCourseDocumentListView,
@@ -235,5 +241,25 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/no-show/",
         SchoolDrivingLessonNoShowView.as_view(),
         name="school-driving-lesson-no-show",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/chat/threads/",
+        SchoolChatThreadListView.as_view(),
+        name="school-chat-thread-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/chat/",
+        SchoolCourseChatView.as_view(),
+        name="school-course-chat",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/chat/messages/",
+        SchoolCourseChatMessageCreateView.as_view(),
+        name="school-course-chat-message-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/chat/read/",
+        SchoolCourseChatReadView.as_view(),
+        name="school-course-chat-read",
     ),
 ]
