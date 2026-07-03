@@ -43,6 +43,7 @@ export const getStudentColumns = (schoolUuid: string) => [
     createColumn<SchoolStudent>({
         header: 'Status',
         cell: (row) => <StudentStatusBadge status={row.status} />,
+        role: 'meta',
     }),
     createColumn<SchoolStudent>({
         header: 'Instruktor',
@@ -84,8 +85,12 @@ export const getStudentColumns = (schoolUuid: string) => [
             ) : (
                 <span className="text-muted-foreground">Brak</span>
             ),
+        role: 'hidden',
     }),
-    createDateColumn<SchoolStudent>('startedAt', 'Start', 'date'),
+    {
+        ...createDateColumn<SchoolStudent>('startedAt', 'Start', 'date'),
+        role: 'hidden' as const,
+    },
     createDetailsColumn<SchoolStudent>(
         (row) =>
             schoolRoutes.student.format({

@@ -142,9 +142,12 @@ const StaticTableBody = <TData,>({
 
 /**
  * Mobile card layout, used below `md`. Each row becomes a card built from the
- * same column definitions: the `role: 'title'` column (or the first `width:
- * 'full'` column) is the heading, `role: 'action'` columns are full-width
- * buttons in the footer, and the rest render as `header` -> value rows.
+ * same column definitions:
+ * - `role: 'title'` (or the first `width: 'full'` column) is the heading;
+ * - `role: 'meta'` columns render as badges in the header, next to the title;
+ * - `role: 'action'` columns are full-width buttons in the footer;
+ * - `role: 'hidden'` columns are dropped from the card (kept in the table);
+ * - the rest render as `header` -> value rows in the card body.
  */
 const StaticTableCards = <TData,>({
     data,
@@ -155,7 +158,7 @@ const StaticTableCards = <TData,>({
 }: StaticTableProps<TData>) => {
     if (!data.length) {
         return (
-            <div className="bg-card text-muted-foreground rounded-md border p-4 text-center shadow-sm">
+            <div className="bg-card text-muted-foreground rounded-xl border p-4 text-center shadow-sm">
                 Brak wyników.
             </div>
         );
@@ -165,13 +168,18 @@ const StaticTableCards = <TData,>({
         columns.find((col) => col.role === 'title') ??
         columns.find((col) => col.width === 'full') ??
         columns[0];
+    const metaColumns = columns.filter((col) => col.role === 'meta');
     const actionColumns = columns.filter((col) => col.role === 'action');
     const bodyColumns = columns.filter(
-        (col) => col !== titleColumn && col.role !== 'action',
+        (col) =>
+            col !== titleColumn &&
+            col.role !== 'meta' &&
+            col.role !== 'action' &&
+            col.role !== 'hidden',
     );
 
     return (
-        <ul className="space-y-3">
+        <ul className="flex flex-col gap-3">
             {data.map((row, rowIdx) => {
                 const rowKey = getRowKey?.(row) ?? rowIdx;
 
@@ -179,29 +187,47 @@ const StaticTableCards = <TData,>({
                     <li
                         key={rowKey}
                         className={cn(
-                            'bg-card space-y-3 rounded-md border p-4 shadow-sm',
+                            'bg-card border-border flex flex-col gap-3 rounded-xl border p-4 shadow-sm',
                             getRowClassName?.(row),
                         )}
                         {...getRowAttributes?.(row)}
                     >
-                        {titleColumn && (
-                            <div>{getCellData(titleColumn, row)}</div>
+                        {(titleColumn || metaColumns.length > 0) && (
+                            <div className="flex items-start justify-between gap-3">
+                                {titleColumn && (
+                                    <div className="min-w-0">
+                                        {getCellData(titleColumn, row)}
+                                    </div>
+                                )}
+                                {metaColumns.length > 0 && (
+                                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                                        {metaColumns.map((col, colIdx) => (
+                                            <div key={colIdx}>
+                                                {getCellData(col, row)}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         )}
 
                         {bodyColumns.length > 0 && (
-                            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                            <dl className="border-border grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t pt-3 text-sm">
                                 {bodyColumns.map((col, colIdx) =>
                                     col.header ? (
                                         <Fragment key={colIdx}>
                                             <dt className="text-muted-foreground">
                                                 {col.header}
                                             </dt>
-                                            <dd className="justify-self-end text-right">
+                                            <dd className="text-foreground min-w-0">
                                                 {getCellData(col, row)}
                                             </dd>
                                         </Fragment>
                                     ) : (
-                                        <dd key={colIdx} className="col-span-2">
+                                        <dd
+                                            key={colIdx}
+                                            className="col-span-2 min-w-0"
+                                        >
                                             {getCellData(col, row)}
                                         </dd>
                                     ),
@@ -210,7 +236,7 @@ const StaticTableCards = <TData,>({
                         )}
 
                         {actionColumns.length > 0 && (
-                            <div className="flex flex-col gap-2 pt-1">
+                            <div className="flex flex-col gap-2">
                                 {actionColumns.map((col, colIdx) => (
                                     <div key={colIdx}>
                                         {getCellData(col, row)}
