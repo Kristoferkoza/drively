@@ -1,10 +1,12 @@
 from datetime import time, timedelta
+from decimal import Decimal
 
 import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicleStatus
+from apps.schools.services.lessons import get_used_course_practice_units
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import create_bookable_lesson_slot, create_user
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
@@ -54,6 +56,7 @@ def test_student_can_cancel_scheduled_lesson_and_slot_returns_to_pool():
     assert lesson.status == DrivingLessonStatus.CANCELLED
     assert lesson.cancelled_by == student
     assert lesson.cancellation_reason == "Choroba"
+    assert lesson.hours_forfeited is False
     bookable_slot.refresh_from_db()
     assert bookable_slot.is_active is True
     enrollment.refresh_from_db()
@@ -85,14 +88,14 @@ def test_student_cancel_uses_default_reason_when_blank():
     assert lesson.cancellation_reason == "Odwołana przez kursanta."
 
 
-def test_student_cancel_blocked_inside_policy_window():
-    student, school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
+def test_student_late_cancel_succeeds_with_hours_forfeited():
+    student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
     client = APIClient()
     client.force_authenticate(user=student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
-    # Slot jest ~2 dni w przod; polityka 96 h wpycha go w zabronione okno.
+    # Slot jest ~2 dni w przod; polityka 96 h wpycha go w okno przepadku.
     school.cancellation_policy_hours = 96
     school.save(update_fields=["cancellation_policy_hours"])
 
@@ -102,8 +105,49 @@ def test_student_cancel_blocked_inside_policy_window():
         format="json",
     )
 
+    assert response.status_code == 200
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.CANCELLED
+    assert lesson.hours_forfeited is True
+    # Slot wraca do puli: instruktor moze go jeszcze obsadzic.
+    bookable_slot.refresh_from_db()
+    assert bookable_slot.is_active is True
+    # Stracone godziny licza sie rozliczeniowo jak no-show, ale nie zmniejszaja
+    # puli bookable (kursant musi moc dojezdzic wymagane godziny kursu).
+    assert get_used_course_practice_units(enrollment) == enrollment.practice_done + Decimal(
+        str(lesson.practice_units)
+    )
+    staff_notification = UserNotification.objects.get(
+        user=instructor.user, type=UserNotificationType.LESSON_CANCELLED
+    )
+    assert "przepada" in staff_notification.message
+
+
+def test_student_cannot_cancel_lesson_after_its_start():
+    student, school, enrollment, instructor, vehicle, category, _bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() - timedelta(hours=1),
+        ends_at=timezone.now() + timedelta(hours=1),
+    )
+    client = APIClient()
+    client.force_authenticate(user=student)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/cancel/",
+        {},
+        format="json",
+    )
+
     assert response.status_code == 400
-    assert "96 h" in str(response.data)
+    assert "rozpoczęła" in str(response.data)
     lesson.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.SCHEDULED
 

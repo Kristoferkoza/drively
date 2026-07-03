@@ -177,22 +177,31 @@ def get_bookable_course_practice_units(enrollment, *, excluded_lesson=None):
 
 
 def get_no_show_course_practice_units(enrollment):
-    return (
-        enrollment.driving_lessons.filter(status=DrivingLessonStatus.NO_SHOW)
-        .aggregate(total=Sum("practice_units"))["total"]
-        or Decimal("0.00")
-    )
+    return enrollment.driving_lessons.filter(status=DrivingLessonStatus.NO_SHOW).aggregate(
+        total=Sum("practice_units")
+    )["total"] or Decimal("0.00")
+
+
+def get_forfeited_course_practice_units(enrollment):
+    return enrollment.driving_lessons.filter(
+        status=DrivingLessonStatus.CANCELLED,
+        hours_forfeited=True,
+    ).aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
 
 
 def get_used_course_practice_units(enrollment):
     """Course practice hours that are permanently gone.
 
-    Completed lessons consume hours, and a no-show is lost as well. Ordinary
-    cancellations release the hour back into the bookable pool, so they are
-    intentionally excluded from used hours; only realized and forfeited hours
-    count here.
+    Completed lessons consume hours; a no-show and a late student cancellation
+    (`hours_forfeited`) are lost as well. Ordinary cancellations release the
+    hour back into the bookable pool, so they are intentionally excluded from
+    used hours; only realized and forfeited hours count here.
     """
-    return enrollment.practice_done + get_no_show_course_practice_units(enrollment)
+    return (
+        enrollment.practice_done
+        + get_no_show_course_practice_units(enrollment)
+        + get_forfeited_course_practice_units(enrollment)
+    )
 
 
 def validate_course_practice_capacity(

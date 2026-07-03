@@ -1,8 +1,10 @@
 """Student-initiated changes (cancel / reschedule) of existing course lessons.
 
-Both operations are self-service marketplace actions guarded by the school's
-`cancellation_policy_hours` window and always release the originally booked
-bookable slot back to the pool when it still lies in the future.
+Both operations are self-service marketplace actions. Reschedule is allowed
+only inside the school's `cancellation_policy_hours` window; cancel works up
+to the lesson start, but inside the window the practice hours are forfeited
+(`hours_forfeited`, counted like a no-show). Both release the originally
+booked bookable slot back to the pool when it still lies in the future.
 """
 
 from datetime import datetime, timedelta
@@ -50,14 +52,33 @@ def _get_student_lesson_for_update(enrollment, lesson_uuid):
     )
 
 
-def ensure_student_lesson_change_allowed(lesson):
+def _ensure_lesson_is_scheduled(lesson):
     if lesson.status != DrivingLessonStatus.SCHEDULED:
         raise ValidationError("Możesz zmienić tylko zaplanowaną jazdę.")
+
+
+def is_lesson_inside_policy_window(lesson):
     policy_hours = lesson.school.cancellation_policy_hours
-    if timezone.now() + timedelta(hours=policy_hours) > lesson.starts_at:
+    return timezone.now() + timedelta(hours=policy_hours) > lesson.starts_at
+
+
+def ensure_student_lesson_change_allowed(lesson):
+    _ensure_lesson_is_scheduled(lesson)
+    if is_lesson_inside_policy_window(lesson):
+        policy_hours = lesson.school.cancellation_policy_hours
         raise ValidationError(
             f"Zmiany terminu jazdy są możliwe najpóźniej {policy_hours} h "
             "przed jej startem. Skontaktuj się ze szkołą."
+        )
+
+
+def ensure_student_lesson_cancel_allowed(lesson):
+    # Pozne odwolanie jest dozwolone (instruktor nie czeka na darmo), ale
+    # tylko do startu jazdy; po starcie decyzje podejmuje szkola.
+    _ensure_lesson_is_scheduled(lesson)
+    if timezone.now() >= lesson.starts_at:
+        raise ValidationError(
+            "Nie możesz odwołać jazdy, która już się rozpoczęła. Skontaktuj się ze szkołą."
         )
 
 
@@ -72,17 +93,19 @@ def _reactivate_booked_slot(lesson):
     slot.save(update_fields=["is_active", "updated_at"])
 
 
-def _cancel_lesson_as_student(lesson, *, student_user, reason):
+def _cancel_lesson_as_student(lesson, *, student_user, reason, hours_forfeited=False):
     lesson.status = DrivingLessonStatus.CANCELLED
     lesson.cancellation_reason = reason
     lesson.cancelled_by = student_user
     lesson.cancelled_at = timezone.now()
+    lesson.hours_forfeited = hours_forfeited
     lesson.save(
         update_fields=[
             "status",
             "cancellation_reason",
             "cancelled_by",
             "cancelled_at",
+            "hours_forfeited",
             "updated_at",
         ]
     )
@@ -97,14 +120,22 @@ def cancel_student_course_lesson(*, student_user, course_uuid, lesson_uuid, reas
         for_update=True,
     )
     lesson = _get_student_lesson_for_update(enrollment, lesson_uuid)
-    ensure_student_lesson_change_allowed(lesson)
+    ensure_student_lesson_cancel_allowed(lesson)
+    hours_forfeited = is_lesson_inside_policy_window(lesson)
 
     _cancel_lesson_as_student(
         lesson,
         student_user=student_user,
         reason=reason.strip() or DEFAULT_STUDENT_CANCELLATION_REASON,
+        hours_forfeited=hours_forfeited,
     )
     update_enrollment_next_lesson(enrollment)
+    student_forfeit_note = (
+        " Odwołanie nastąpiło po wymaganym wyprzedzeniu, więc godziny jazdy "
+        "przepadają zgodnie z polityką szkoły."
+        if hours_forfeited
+        else ""
+    )
     create_lesson_notification(
         lesson,
         UserNotificationType.LESSON_CANCELLED,
@@ -112,7 +143,11 @@ def cancel_student_course_lesson(*, student_user, course_uuid, lesson_uuid, reas
         (
             f"Twoja jazda w {lesson.school.name} zaplanowana "
             f"na {build_lesson_time_label(lesson)} została odwołana."
+            f"{student_forfeit_note}"
         ),
+    )
+    staff_forfeit_note = (
+        " Odwołanie po terminie polityki - godziny jazdy przepadają." if hours_forfeited else ""
     )
     create_staff_lesson_notification(
         lesson,
@@ -122,6 +157,7 @@ def cancel_student_course_lesson(*, student_user, course_uuid, lesson_uuid, reas
             f"{get_user_display_name(student_user)} odwołał jazdę zaplanowaną "
             f"na {build_lesson_time_label(lesson)}. "
             f"Powód: {lesson.cancellation_reason}"
+            f"{staff_forfeit_note}"
         ),
     )
     return lesson

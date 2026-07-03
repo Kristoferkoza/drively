@@ -462,6 +462,17 @@ def test_school_student_detail_returns_practice_balance():
         ends_at=starts_at + timedelta(days=1, minutes=90),
         practice_units=1,
     )
+    # Pozne odwolanie przez kursanta: godziny przepadaja rozliczeniowo.
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=starts_at + timedelta(days=2),
+        ends_at=starts_at + timedelta(days=2, minutes=90),
+        practice_units=1,
+        hours_forfeited=True,
+    )
 
     client = APIClient()
     client.force_authenticate(user=manager)
@@ -473,11 +484,11 @@ def test_school_student_detail_returns_practice_balance():
         "requiredUnits": 30,
         "completedUnits": 8,
         "scheduledUnits": 2,
-        "cancelledUnits": 1,
+        "cancelledUnits": 2,
         "noShowUnits": 0,
         "remainingUnits": 22,
         "remainingAfterScheduledUnits": 20,
-        "lateCancellationLostUnits": 0,
+        "lateCancellationLostUnits": 1,
         "completionPercent": 27,
         "additionalPurchasedUnits": 0,
         "additionalUsedUnits": 0,
