@@ -1,11 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useId, useState } from 'react';
 
 import { CalendarClock, Info, XCircle } from 'lucide-react';
 
-import { TextareaFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -16,14 +14,10 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-
-import { cancelMyCourseLessonAction } from '../lib/actions';
-import { cancelMyCourseLessonSchema } from '../lib/schemas';
 import {
     canStudentModifyLesson,
     formatStudentLessonPolicyLine,
@@ -35,6 +29,8 @@ interface StudentLessonActionsProps {
     startsAt: Date;
     policyHours: number;
     onReschedule: () => void;
+    cancelFormAction: (formData: FormData) => void;
+    cancelPending: boolean;
 }
 
 /**
@@ -42,6 +38,10 @@ interface StudentLessonActionsProps {
  *
  * Widocznosc akcji odzwierciedla okno polityki szkoly; backend waliduje
  * autorytatywnie te same reguly, wiec helper i serwis musza byc zgodne.
+ *
+ * Stan akcji odwolania (useActionState + toast) zyje w StudentCourseCalendar:
+ * po udanym odwolaniu rewalidacja usuwa jazde z kalendarza i drawer sie
+ * odmontowuje, wiec wynik akcji trzymany tutaj przepadlby bez toastu.
  */
 export const StudentLessonActions = ({
     courseUuid,
@@ -49,27 +49,11 @@ export const StudentLessonActions = ({
     startsAt,
     policyHours,
     onReschedule,
+    cancelFormAction,
+    cancelPending,
 }: StudentLessonActionsProps) => {
-    const router = useRouter();
     const [cancelOpen, setCancelOpen] = useState(false);
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: cancelMyCourseLessonAction,
-            schema: cancelMyCourseLessonSchema,
-            defaultFormValues: {
-                courseUuid,
-                lessonUuid,
-                reason: '',
-            },
-        });
-
-    useFormStateToast(state, {
-        onSuccess: () => {
-            form.reset({ courseUuid, lessonUuid, reason: '' });
-            setCancelOpen(false);
-            router.refresh();
-        },
-    });
+    const reasonFieldId = useId();
 
     if (!canStudentModifyLesson(startsAt, policyHours)) {
         return (
@@ -114,44 +98,41 @@ export const StudentLessonActions = ({
                             </DialogDescription>
                         </DialogHeader>
 
-                        <Form {...form}>
-                            <form
-                                ref={formRef}
-                                onSubmit={handleSubmit}
-                                className="space-y-4"
-                                noValidate
-                            >
-                                <input
-                                    type="hidden"
-                                    value={courseUuid}
-                                    {...form.register('courseUuid')}
-                                />
-                                <input
-                                    type="hidden"
-                                    value={lessonUuid}
-                                    {...form.register('lessonUuid')}
-                                />
+                        <form action={cancelFormAction} className="space-y-4">
+                            <input
+                                type="hidden"
+                                name="courseUuid"
+                                value={courseUuid}
+                            />
+                            <input
+                                type="hidden"
+                                name="lessonUuid"
+                                value={lessonUuid}
+                            />
 
-                                <TextareaFormField
-                                    control={form.control}
+                            <div className="space-y-2">
+                                <Label htmlFor={reasonFieldId}>
+                                    Powód (opcjonalnie)
+                                </Label>
+                                <Textarea
+                                    id={reasonFieldId}
                                     name="reason"
-                                    label="Powód (opcjonalnie)"
                                     maxLength={255}
                                     placeholder="np. Choroba, nie dam rady dojechać."
                                 />
+                            </div>
 
-                                <DialogFooter>
-                                    <Button
-                                        type="submit"
-                                        variant="destructive"
-                                        disabled={pending}
-                                    >
-                                        {pending && <Spinner />}
-                                        Odwołaj jazdę
-                                    </Button>
-                                </DialogFooter>
-                            </form>
-                        </Form>
+                            <DialogFooter>
+                                <Button
+                                    type="submit"
+                                    variant="destructive"
+                                    disabled={cancelPending}
+                                >
+                                    {cancelPending && <Spinner />}
+                                    Odwołaj jazdę
+                                </Button>
+                            </DialogFooter>
+                        </form>
                     </DialogContent>
                 </Dialog>
             </div>

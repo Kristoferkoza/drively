@@ -20,7 +20,10 @@ import {
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import type { FormState } from '@/types/formState';
 
-import { rescheduleMyCourseLessonAction } from '../lib/actions';
+import {
+    cancelMyCourseLessonAction,
+    rescheduleMyCourseLessonAction,
+} from '../lib/actions';
 import { StudentLessonActions } from './StudentLessonActions';
 import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';
@@ -34,7 +37,7 @@ import type { StudentCalendarRange } from './student-calendar-schemas';
 
 const MINUTES_PER_PRACTICE_UNIT = 60;
 
-const initialRescheduleState: FormState = { success: false };
+const initialLessonActionState: FormState = { success: false };
 
 const formatPracticeUnits = (units: number) =>
     `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(units)} h`;
@@ -70,17 +73,28 @@ export const StudentCourseCalendar = ({
     const [rescheduleLessonUuid, setRescheduleLessonUuid] = useState<
         string | null
     >(null);
-    // Stan akcji przelozenia zyje tutaj, nie w akcji slotu: po sukcesie
-    // rewalidacja usuwa slot z kalendarza i drawer (wraz z formularzem)
-    // sie odmontowuje, wiec toast i wyjscie z trybu musza przezyc w rodzicu.
+    // Stany akcji odwolania i przelozenia zyja tutaj, nie w komponentach
+    // drawera: po sukcesie rewalidacja usuwa event z kalendarza i drawer
+    // (wraz z formularzem) sie odmontowuje, wiec toast i wyjscie z trybu
+    // przelozenia musza przezyc w rodzicu.
     const [rescheduleState, rescheduleFormAction, reschedulePending] =
-        useActionState(rescheduleMyCourseLessonAction, initialRescheduleState);
+        useActionState(
+            rescheduleMyCourseLessonAction,
+            initialLessonActionState,
+        );
+    const [cancelState, cancelFormAction, cancelPending] = useActionState(
+        cancelMyCourseLessonAction,
+        initialLessonActionState,
+    );
 
     useFormStateToast(rescheduleState, {
         onSuccess: () => {
             setRescheduleLessonUuid(null);
             router.refresh();
         },
+    });
+    useFormStateToast(cancelState, {
+        onSuccess: () => router.refresh(),
     });
     const rescheduledEvent = rescheduleLessonUuid
         ? events.find(
@@ -115,6 +129,8 @@ export const StudentCourseCalendar = ({
                     startsAt={event.startsAt}
                     policyHours={calendar.cancellationPolicyHours}
                     onReschedule={() => setRescheduleLessonUuid(event.uuid)}
+                    cancelFormAction={cancelFormAction}
+                    cancelPending={cancelPending}
                 />
             );
         }
