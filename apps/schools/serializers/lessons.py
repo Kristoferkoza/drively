@@ -383,6 +383,15 @@ class MyCourseLessonReservationSerializer(serializers.Serializer):
     )
 
 
+class MyCourseLessonCancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+
+
 class MyCourseCalendarRangeQuerySerializer(serializers.Serializer):
     dateFrom = serializers.DateField(required=False)
     dateTo = serializers.DateField(required=False)
