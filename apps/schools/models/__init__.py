@@ -77,12 +77,12 @@ from .vehicles import SchoolVehicle
 
 __all__ = [
     "AvailabilityWeekday",
+    "CourseChatMessage",
+    "CourseChatReadState",
     "CourseDocument",
     "CourseDocumentAttachment",
     "CourseDocumentStatus",
     "CourseDocumentType",
-    "CourseChatMessage",
-    "CourseChatReadState",
     "CourseEnrollment",
     "CourseInstructorAssignmentHistory",
     "CourseInstructorAssignmentHistoryAction",
