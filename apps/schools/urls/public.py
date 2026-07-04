@@ -10,6 +10,7 @@ from ..api.public_search import (
     PublicDrivingSchoolDetailView,
     PublicDrivingSchoolReviewListView,
     PublicDrivingSchoolSearchView,
+    PublicSitemapView,
 )
 
 urlpatterns = [
@@ -22,6 +23,11 @@ urlpatterns = [
         "public/cities/",
         PublicCityListView.as_view(),
         name="public-city-list",
+    ),
+    path(
+        "public/sitemap/",
+        PublicSitemapView.as_view(),
+        name="public-sitemap",
     ),
     path(
         "public/by-slug/<slug:school_slug>/",

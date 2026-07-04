@@ -15,6 +15,7 @@ from ..selectors.public_search import (
     get_public_school_search_page,
 )
 from ..selectors.public_search.cities import get_public_city_index
+from ..selectors.public_search.sitemap import get_public_sitemap_index
 from ..serializers.public_search.course_offers import PublicCourseOfferDetailSerializer
 from ..serializers.public_search.detail import PublicDrivingSchoolDetailSerializer
 from ..serializers.public_search.list import DrivingSchoolSearchResponseSerializer
@@ -119,3 +120,10 @@ class PublicCityListView(APIView):
 
     def get(self, request):
         return Response(get_public_city_index())
+
+
+class PublicSitemapView(APIView):
+    permission_classes = (AllowAny,)
+
+    def get(self, request):
+        return Response(get_public_sitemap_index())
