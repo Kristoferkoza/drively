@@ -1,0 +1,90 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+
+import { EmptyState } from '@/components/EmptyState';
+import { JsonLd } from '@/components/JsonLd';
+
+import { publicRoutes } from '@/lib/routes';
+
+import { PublicSchoolCard } from '../components/PublicSchoolCard';
+import { findCityBySlug, getCitySchools } from '../lib/api';
+import { schoolCountLabel } from '../lib/pluralize';
+import { buildBreadcrumbJsonLd, buildCityItemListJsonLd } from '../lib/seo';
+
+export const revalidate = 3600;
+
+interface CityPageProps {
+    params: Promise<{ citySlug: string }>;
+}
+
+export async function generateMetadata({
+    params,
+}: CityPageProps): Promise<Metadata> {
+    const { citySlug } = await params;
+    const city = await findCityBySlug(citySlug);
+    if (!city) return {};
+
+    return {
+        title: `Szkoły jazdy ${city.city} - ranking ${city.schoolCount} szkół, ceny i opinie`,
+        description: `Porównaj szkoły jazdy w mieście ${city.city}: oceny kursantów, zdawalność egzaminów, ceny kursów kat. B i opinie. Zapisz się na kurs prawa jazdy online.`,
+        alternates: {
+            canonical: publicRoutes.city.format({ citySlug }),
+        },
+    };
+}
+
+export default async function CityPage({ params }: CityPageProps) {
+    const { citySlug } = await params;
+    const city = await findCityBySlug(citySlug);
+    if (!city) notFound();
+
+    const schools = await getCitySchools(city);
+    const cityPath = publicRoutes.city.format({ citySlug });
+
+    return (
+        <div className="space-y-8">
+            <JsonLd
+                data={buildBreadcrumbJsonLd([
+                    { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
+                    { name: city.city, path: cityPath },
+                ])}
+            />
+            <JsonLd
+                data={buildCityItemListJsonLd(
+                    city.city,
+                    schools.map((school) => ({
+                        name: school.name,
+                        path: publicRoutes.school.format({
+                            citySlug: school.citySlug,
+                            schoolSlug: school.slug,
+                        }),
+                    })),
+                )}
+            />
+
+            <div className="max-w-2xl space-y-2">
+                <h1 className="font-archivo text-3xl font-bold tracking-tight">
+                    Szkoły jazdy {city.city} - ranking, ceny i opinie
+                </h1>
+                <p className="text-muted-foreground">
+                    {schoolCountLabel(city.schoolCount)} w mieście {city.city}.
+                    Porównaj oceny, zdawalność i ceny kursów, a potem zapisz się
+                    online.
+                </p>
+            </div>
+
+            {schools.length === 0 ? (
+                <EmptyState
+                    title="Brak szkół do wyświetlenia"
+                    description="Żadna szkoła w tym mieście nie przyjmuje teraz zapisów."
+                />
+            ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {schools.map((school) => (
+                        <PublicSchoolCard key={school.uuid} school={school} />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}

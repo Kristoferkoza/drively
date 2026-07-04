@@ -138,7 +138,9 @@ export const drivingSchoolDetailsSchema = z.object({
     categories: z.array(licenseCategoryCodeSchema),
     description: z.string(),
     phone: z.string(),
-    email: z.email(),
+    // Pusty e-mail to realny stan: szkola bez publicznego adresu (karta kontaktu
+    // go pomija). z.email() odrzuca "" i wywalaloby cala strone profilu.
+    email: z.union([z.email(), z.literal('')]),
     website: z.string().nullable(),
     openingHours: z.string(),
     location: schoolLocationSchema.nullable(),

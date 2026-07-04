@@ -41,7 +41,11 @@ const isEmailNotVerifiedResponse = (data: Record<string, unknown>): boolean => {
     return (detail as Record<string, unknown>).code === 'email_not_verified';
 };
 
-export const loginService = async (email: string, password: string) => {
+export const loginService = async (
+    email: string,
+    password: string,
+    nextPath: string | null = null,
+) => {
     let response: Response;
 
     try {
@@ -55,7 +59,7 @@ export const loginService = async (email: string, password: string) => {
     if (response.status === 200) {
         const tokens = await readAuthTokens(response);
         await setAuthCookies(tokens);
-        redirect('/strona-glowna');
+        redirect(nextPath ?? '/strona-glowna');
     }
 
     if (

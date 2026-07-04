@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { getSiteOrigin } from '@/lib/site-origin';
 
 const manrope = Manrope({
     variable: '--font-manrope',
@@ -28,7 +29,7 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://drivingo.pl'),
+    metadataBase: new URL(getSiteOrigin()),
     applicationName: BRAND_NAME,
     title: {
         template: `%s · ${BRAND_NAME}`,

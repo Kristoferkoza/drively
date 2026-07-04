@@ -2,6 +2,7 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
+import { sanitizeNextPath } from '@/lib/auth/next-path';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { createFieldGetter } from '@/lib/form';
 import type { FormState } from '@/types/formState';
@@ -28,7 +29,8 @@ export const login = async (
 
     try {
         const { email, password } = validatedFields.data;
-        await loginService(email, password);
+        const nextPath = sanitizeNextPath(field('next'));
+        await loginService(email, password, nextPath);
 
         return { success: true };
     } catch (error) {

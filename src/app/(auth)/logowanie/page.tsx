@@ -4,6 +4,8 @@ import { ErrorBox } from '@/components/ErrorBox';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
 
+import { sanitizeNextPath } from '@/lib/auth/next-path';
+
 import { FacebookButton } from './components/FacebookButton';
 import { GoogleButton } from './components/GoogleButton';
 import { LoginForm } from './components/LoginForm';
@@ -31,7 +33,7 @@ const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
 ]);
 
 type LoginPageProps = {
-    searchParams: Promise<{ socialAuthError?: string }>;
+    searchParams: Promise<{ socialAuthError?: string; next?: string }>;
 };
 
 const getSocialAuthErrorMessage = (code?: string): string | null => {
@@ -40,8 +42,9 @@ const getSocialAuthErrorMessage = (code?: string): string | null => {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-    const { socialAuthError } = await searchParams;
+    const { socialAuthError, next } = await searchParams;
     const socialAuthErrorMessage = getSocialAuthErrorMessage(socialAuthError);
+    const nextPath = sanitizeNextPath(next);
 
     return (
         <div className="flex min-h-full flex-col justify-center space-y-8 p-6 sm:p-10 lg:py-12">
@@ -68,7 +71,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     <ErrorBox>{socialAuthErrorMessage}</ErrorBox>
                 )}
 
-                <LoginForm />
+                <LoginForm nextPath={nextPath} />
 
                 <SeparatorWithText text="lub" />
 

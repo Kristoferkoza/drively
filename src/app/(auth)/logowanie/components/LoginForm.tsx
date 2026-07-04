@@ -19,7 +19,11 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { login } from '../lib/actions';
 import { loginSchema } from '../lib/schemas';
 
-export const LoginForm = () => {
+interface LoginFormProps {
+    nextPath?: string | null;
+}
+
+export const LoginForm = ({ nextPath }: LoginFormProps) => {
     const alertRef = useRef<HTMLDivElement>(null);
 
     const { form, formRef, handleSubmit, pending, state } =
@@ -55,6 +59,10 @@ export const LoginForm = () => {
                 aria-label="Formularz logowania"
                 noValidate
             >
+                {nextPath && (
+                    <input type="hidden" name="next" value={nextPath} />
+                )}
+
                 <InputFormField
                     control={form.control}
                     name="email"
