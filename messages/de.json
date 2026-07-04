@@ -8,5 +8,68 @@
         "languageSwitcher": {
             "label": "Sprache ändern"
         }
+    },
+    "landing": {
+        "nav": {
+            "ariaLabel": "Landingpage-Navigation",
+            "howItWorks": "So funktioniert's",
+            "features": "Funktionen",
+            "forSchools": "Für Fahrschulen",
+            "faq": "FAQ",
+            "menuLabel": "Menü",
+            "openMenu": "Navigationsmenü öffnen"
+        },
+        "hero": {
+            "eyebrow": "Die Plattform zum Lernen für den Führerschein",
+            "titleLead": "Hol dir den Führerschein -",
+            "titleHighlight": "alles an einem Ort.",
+            "subtitle": "Theorie mit der offiziellen WORD-Fragendatenbank, Auswahl von Fahrschule und Kurs, Fahrstundenplan und Lernfortschritt - von der ersten Frage bis zur Führerscheinabholung.",
+            "howItWorksCta": "So funktioniert's",
+            "trustPoints": {
+                "questionBank": "Vollständige WORD-Fragendatenbank",
+                "schoolAndCourse": "Auswahl von Fahrschule und Kurs",
+                "scheduleAndProgress": "Fahrstundenplan und Fortschritt"
+            },
+            "examCard": {
+                "progressLabel": "Frage 7 von 32 · Gebotszeichen",
+                "question": "Ein Fahrer, der sich einer mit diesem Zeichen markierten Kreuzung nähert, ist verpflichtet:",
+                "answerA": "Geradeaus fahren und die Spur wechseln",
+                "answerB": "Nach rechts abbiegen (Gebot)",
+                "answerC": "Anhalten und warten",
+                "examLabel": "Probeprüfung",
+                "correctLabel": "Richtig"
+            }
+        },
+        "features": {
+            "eyebrow": "Funktionen",
+            "title": "Alles, was du brauchst",
+            "description": "Von der Theorie über die Auswahl von Fahrschule und Kurs bis zu Fahrstunden und Fortschritt - in einer App.",
+            "items": {
+                "questionBank": {
+                    "title": "Vollständige WORD-Fragendatenbank",
+                    "description": "Alle offiziellen Prüfungsfragen der Klasse B aus dem Jahr 2025, regelmäßig gemäß der WORD-Datenbank aktualisiert. Mit Videos und Fotos - genau wie bei der echten Prüfung."
+                },
+                "examSimulations": {
+                    "title": "Prüfungssimulationen",
+                    "description": "Tests identisch mit der echten Prüfung: 32 Fragen, 25 Minuten, offizielle WORD-Bewertung. Übe so oft du willst - ganz ohne Limit."
+                },
+                "progressTracking": {
+                    "title": "Fortschrittsverfolgung",
+                    "description": "Detaillierte Lernstatistiken - wisse, was du wiederholen musst."
+                },
+                "drivingSchedule": {
+                    "title": "Fahrstundenplan",
+                    "description": "Plane Fahrstunden und behalte die Stunden im Kalender im Blick."
+                },
+                "notifications": {
+                    "title": "Benachrichtigungen",
+                    "description": "Erinnerungen an Fahrstunden und wichtige Termine."
+                },
+                "schoolPanel": {
+                    "title": "Fahrschul-Panel",
+                    "description": "Fahrschüler, Zeitplan und Finanzen an einem Ort."
+                }
+            }
+        }
     }
 }

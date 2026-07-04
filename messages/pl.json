@@ -8,5 +8,68 @@
         "languageSwitcher": {
             "label": "Zmień język"
         }
+    },
+    "landing": {
+        "nav": {
+            "ariaLabel": "Nawigacja landing page",
+            "howItWorks": "Jak to działa",
+            "features": "Funkcje",
+            "forSchools": "Dla szkół",
+            "faq": "FAQ",
+            "menuLabel": "Menu",
+            "openMenu": "Otwórz menu nawigacji"
+        },
+        "hero": {
+            "eyebrow": "Platforma do nauki na prawo jazdy",
+            "titleLead": "Zdobądź prawo jazdy -",
+            "titleHighlight": "wszystko w jednym miejscu.",
+            "subtitle": "Teoria z oficjalną bazą pytań WORD, wybór szkoły i kursu, harmonogram jazd i postęp nauki - od pierwszego pytania po odbiór prawa jazdy.",
+            "howItWorksCta": "Jak to działa",
+            "trustPoints": {
+                "questionBank": "Pełna baza pytań WORD",
+                "schoolAndCourse": "Wybór szkoły i kursu",
+                "scheduleAndProgress": "Harmonogram jazd i postęp"
+            },
+            "examCard": {
+                "progressLabel": "Pytanie 7 z 32 · Znaki nakazu",
+                "question": "Kierujący zbliżający się do skrzyżowania oznaczonego tym znakiem jest zobowiązany:",
+                "answerA": "Jechać prosto i zmienić pas",
+                "answerB": "Skręcić w prawo (nakaz)",
+                "answerC": "Zatrzymać się i oczekiwać",
+                "examLabel": "Egzamin próbny",
+                "correctLabel": "Prawidłowo"
+            }
+        },
+        "features": {
+            "eyebrow": "Funkcje",
+            "title": "Wszystko, czego potrzebujesz",
+            "description": "Od teorii, przez wybór szkoły i kursu, po jazdy i postęp - w jednej aplikacji.",
+            "items": {
+                "questionBank": {
+                    "title": "Pełna baza pytań WORD",
+                    "description": "Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD. Z filmami i zdjęciami - identycznie jak na prawdziwym egzaminie."
+                },
+                "examSimulations": {
+                    "title": "Symulacje egzaminu",
+                    "description": "Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Ćwicz tyle razy, ile potrzebujesz - bez żadnych limitów."
+                },
+                "progressTracking": {
+                    "title": "Śledzenie postępów",
+                    "description": "Szczegółowe statystyki nauki - wiedz, co powtórzyć."
+                },
+                "drivingSchedule": {
+                    "title": "Harmonogram jazd",
+                    "description": "Planuj lekcje i śledź godziny w kalendarzu."
+                },
+                "notifications": {
+                    "title": "Powiadomienia",
+                    "description": "Przypomnienia o jazdach i ważnych terminach."
+                },
+                "schoolPanel": {
+                    "title": "Panel szkoły jazdy",
+                    "description": "Kursanci, grafik i finanse w jednym miejscu."
+                }
+            }
+        }
     }
 }

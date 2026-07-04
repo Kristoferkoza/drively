@@ -8,5 +8,68 @@
         "languageSwitcher": {
             "label": "Change language"
         }
+    },
+    "landing": {
+        "nav": {
+            "ariaLabel": "Landing page navigation",
+            "howItWorks": "How it works",
+            "features": "Features",
+            "forSchools": "For schools",
+            "faq": "FAQ",
+            "menuLabel": "Menu",
+            "openMenu": "Open navigation menu"
+        },
+        "hero": {
+            "eyebrow": "The platform for learning to drive",
+            "titleLead": "Get your driving licence -",
+            "titleHighlight": "everything in one place.",
+            "subtitle": "Theory with the official WORD question bank, choice of driving school and course, lesson schedule and learning progress - from the very first question to picking up your licence.",
+            "howItWorksCta": "How it works",
+            "trustPoints": {
+                "questionBank": "Full WORD question bank",
+                "schoolAndCourse": "Choice of school and course",
+                "scheduleAndProgress": "Lesson schedule and progress"
+            },
+            "examCard": {
+                "progressLabel": "Question 7 of 32 · Mandatory signs",
+                "question": "A driver approaching an intersection marked with this sign is required to:",
+                "answerA": "Go straight and change lanes",
+                "answerB": "Turn right (mandatory)",
+                "answerC": "Stop and wait",
+                "examLabel": "Mock exam",
+                "correctLabel": "Correct"
+            }
+        },
+        "features": {
+            "eyebrow": "Features",
+            "title": "Everything you need",
+            "description": "From theory, through choosing a school and course, to driving lessons and progress - in one app.",
+            "items": {
+                "questionBank": {
+                    "title": "Full WORD question bank",
+                    "description": "All official category B exam questions from 2025, regularly updated in line with the WORD database. With videos and photos - just like the real exam."
+                },
+                "examSimulations": {
+                    "title": "Exam simulations",
+                    "description": "Tests identical to the real exam: 32 questions, 25 minutes, official WORD scoring. Practise as many times as you need - with no limits at all."
+                },
+                "progressTracking": {
+                    "title": "Progress tracking",
+                    "description": "Detailed learning statistics - know what to review."
+                },
+                "drivingSchedule": {
+                    "title": "Lesson schedule",
+                    "description": "Plan driving lessons and keep track of hours in the calendar."
+                },
+                "notifications": {
+                    "title": "Notifications",
+                    "description": "Reminders about lessons and important deadlines."
+                },
+                "schoolPanel": {
+                    "title": "Driving school panel",
+                    "description": "Students, schedule, and finances in one place."
+                }
+            }
+        }
     }
 }
