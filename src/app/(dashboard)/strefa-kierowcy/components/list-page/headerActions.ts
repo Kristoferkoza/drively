@@ -22,8 +22,8 @@ export interface DriverZoneHeaderPrimaryAction {
 }
 
 /**
- * Akcje drugorzedne headera listy (na mobile chowane do menu "Wiecej",
- * na desktopie widoczne jako przyciski). Kolejnosc = kolejnosc renderu.
+ * Akcje drugorzędne headera listy (na mobile chowane do menu "Więcej",
+ * na desktopie widoczne jako przyciski). Kolejność = kolejność renderu.
  */
 export const getDriverZoneHeaderSecondaryActions = (
     kind: DriverZonePostKind,
@@ -43,7 +43,7 @@ export const getDriverZoneHeaderSecondaryActions = (
                 },
                 {
                     href: driverZoneRoutes.mySubmissions.format(),
-                    label: 'Moje zgloszenia',
+                    label: 'Moje zgłoszenia',
                     icon: ClipboardList,
                 },
             ];
@@ -61,7 +61,7 @@ export const getDriverZoneHeaderSecondaryActions = (
                 },
                 {
                     href: driverZoneRoutes.mySubmissions.format(),
-                    label: 'Moje zgloszenia',
+                    label: 'Moje zgłoszenia',
                     icon: ClipboardList,
                 },
             ];
@@ -75,7 +75,7 @@ export const getDriverZoneHeaderSecondaryActions = (
 };
 
 /**
- * Akcja glowna headera listy (submission), na mobile zawsze widoczna obok menu.
+ * Akcja główna headera listy (submission), na mobile zawsze widoczna obok menu.
  * LEGAL_UPDATE nie ma submission.
  */
 export const getDriverZoneHeaderPrimaryAction = (
@@ -85,12 +85,12 @@ export const getDriverZoneHeaderPrimaryAction = (
         case 'EDUCATIONAL_MATERIAL':
             return {
                 href: driverZoneRoutes.educationalMaterialSubmission.format(),
-                label: 'Zglos material',
+                label: 'Zgłoś materiał',
             };
         case 'JOB_OFFER':
             return {
                 href: driverZoneRoutes.jobOfferSubmission.format(),
-                label: 'Zglos oferte',
+                label: 'Zgłoś ofertę',
             };
         case 'LEGAL_UPDATE':
             return null;

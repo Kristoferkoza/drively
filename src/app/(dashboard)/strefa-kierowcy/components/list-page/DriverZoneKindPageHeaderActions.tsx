@@ -55,7 +55,7 @@ export const DriverZoneKindPageHeaderActions = ({
 
     return (
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            {/* Desktop: pelen zestaw przyciskow */}
+            {/* Desktop: pełen zestaw przycisków */}
             <div className="hidden gap-2 sm:flex sm:flex-wrap">
                 {secondaryActions.map(({ href, label, icon: Icon }) => (
                     <Button key={href} asChild size="sm" variant="outline">
@@ -82,7 +82,7 @@ export const DriverZoneKindPageHeaderActions = ({
                 )}
             </div>
 
-            {/* Mobile: primary + menu "Wiecej" */}
+            {/* Mobile: primary + menu "Więcej" */}
             <div className="flex gap-2 sm:hidden">
                 {primaryAction && (
                     <Button asChild size="sm" className="flex-1">
@@ -104,7 +104,7 @@ export const DriverZoneKindPageHeaderActions = ({
                                     className="size-4 shrink-0"
                                     aria-hidden="true"
                                 />
-                                Wiecej
+                                Więcej
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>

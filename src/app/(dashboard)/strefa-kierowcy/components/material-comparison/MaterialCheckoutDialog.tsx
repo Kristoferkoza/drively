@@ -46,7 +46,7 @@ export const MaterialCheckoutDialog = ({
                     <DialogDescription>
                         {priceSummary
                             ? `Cena: ${priceSummary}`
-                            : 'Dokoncz zakup materialu przez Drivingo.'}
+                            : 'Dokończ zakup materiału przez Drivingo.'}
                     </DialogDescription>
                 </DialogHeader>
                 <PaymentCheckoutButton
