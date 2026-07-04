@@ -1,8 +1,6 @@
 import {
     BookOpenCheck,
     CircleDollarSign,
-    Gauge,
-    GraduationCap,
     Star,
     TimerReset,
 } from 'lucide-react';
@@ -21,25 +19,12 @@ export const DriverZonePostCardMaterialMeta = ({
     if (post.kind !== 'EDUCATIONAL_MATERIAL') return null;
 
     const priceSummary = getDriverZoneMaterialPriceSummary(post);
-    const ratingLabel = `${post.ratingAverage.toFixed(1)} (${post.ratingCount})`;
 
     return (
         <>
             {post.materialTypeLabel && (
                 <DriverZonePostCardMetaItem icon={BookOpenCheck}>
                     {post.materialTypeLabel}
-                </DriverZonePostCardMetaItem>
-            )}
-
-            {post.courseStageLabel && (
-                <DriverZonePostCardMetaItem icon={GraduationCap}>
-                    {post.courseStageLabel}
-                </DriverZonePostCardMetaItem>
-            )}
-
-            {post.materialDifficultyLevelLabel && (
-                <DriverZonePostCardMetaItem icon={Gauge}>
-                    {post.materialDifficultyLevelLabel}
                 </DriverZonePostCardMetaItem>
             )}
 
@@ -57,7 +42,7 @@ export const DriverZonePostCardMaterialMeta = ({
 
             {post.ratingCount > 0 && (
                 <DriverZonePostCardMetaItem icon={Star}>
-                    Ocena {ratingLabel}
+                    Ocena {post.ratingAverage.toFixed(1)} ({post.ratingCount})
                 </DriverZonePostCardMetaItem>
             )}
         </>

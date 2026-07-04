@@ -1,4 +1,9 @@
-import { AlertTriangle, CalendarClock, Globe2 } from 'lucide-react';
+import {
+    AlertTriangle,
+    CalendarClock,
+    CalendarDays,
+    Globe2,
+} from 'lucide-react';
 
 import { formatDate } from '@/lib/formatters/date';
 
@@ -28,17 +33,15 @@ export const DriverZonePostCardLegalMeta = ({
                 </DriverZonePostCardMetaItem>
             )}
 
-            {post.isLegalAlert && (
-                <DriverZonePostCardMetaItem icon={AlertTriangle}>
-                    {post.legalAlertTitle || 'Ważny alert prawny'}
-                </DriverZonePostCardMetaItem>
-            )}
-
             {post.effectiveFrom && (
                 <DriverZonePostCardMetaItem icon={CalendarClock}>
                     Obowiązuje od {formatDate(post.effectiveFrom)}
                 </DriverZonePostCardMetaItem>
             )}
+
+            <DriverZonePostCardMetaItem icon={CalendarDays}>
+                {formatDate(post.publishedAt, { long: true })}
+            </DriverZonePostCardMetaItem>
         </>
     );
 };

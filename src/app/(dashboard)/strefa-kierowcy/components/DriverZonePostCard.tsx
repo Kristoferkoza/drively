@@ -9,7 +9,6 @@ import {
 import { DriverZonePostCardActions } from './post-card/DriverZonePostCardActions';
 import { DriverZonePostCardBadges } from './post-card/DriverZonePostCardBadges';
 import { DriverZonePostCardMetaList } from './post-card/DriverZonePostCardMetaList';
-import { DriverZonePostCardTags } from './post-card/DriverZonePostCardTags';
 
 interface DriverZonePostCardProps {
     post: DriverZonePost;
@@ -35,8 +34,6 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         {post.excerpt}
                     </p>
                 </div>
-
-                <DriverZonePostCardTags post={post} />
             </CardHeader>
 
             <CardContent className="space-y-4">
