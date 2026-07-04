@@ -17,6 +17,22 @@ const JobOfferSheetFilters = ({
             />
 
             <DriverZoneFilterSelect
+                label="Miasto"
+                placeholder="Miasto"
+                options={filterOptions.cities}
+                value={values.miasto}
+                onValueChange={actions.onCityChange}
+            />
+
+            <DriverZoneFilterSelect
+                label="Typ pracy"
+                placeholder="Typ pracy"
+                options={filterOptions.jobOfferTypes}
+                value={values.typPracy}
+                onValueChange={actions.onJobOfferTypeChange}
+            />
+
+            <DriverZoneFilterSelect
                 label="Tag"
                 placeholder="Tag"
                 options={filterOptions.tags}

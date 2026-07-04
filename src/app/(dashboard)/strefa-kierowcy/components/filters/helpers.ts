@@ -11,6 +11,8 @@ export const getActiveSheetFiltersCount = (
 
     if (visibility.showMaterialFilters) {
         return [
+            values.kategoria,
+            values.typMaterialu,
             ...commonFilters,
             values.miasto,
             values.tematNauki,
@@ -24,6 +26,8 @@ export const getActiveSheetFiltersCount = (
 
     if (visibility.showLegalUpdateFilters) {
         return [
+            values.kategoria,
+            values.zakres,
             ...commonFilters,
             values.miasto,
             values.poziomWplywu,
@@ -37,6 +41,8 @@ export const getActiveSheetFiltersCount = (
     return [
         values.kategoria,
         ...commonFilters,
+        values.miasto,
+        values.typPracy,
         values.statusFirmy,
         values.typUmowy,
         values.trybPracy,

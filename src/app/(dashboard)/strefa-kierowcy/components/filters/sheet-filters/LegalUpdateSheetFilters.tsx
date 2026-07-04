@@ -10,6 +10,22 @@ const LegalUpdateSheetFilters = ({
     return (
         <>
             <DriverZoneFilterSelect
+                label="Kategoria prawa jazdy"
+                placeholder="Kategoria"
+                options={filterOptions.licenseCategories}
+                value={values.kategoria}
+                onValueChange={actions.onLicenseCategoryChange}
+            />
+
+            <DriverZoneFilterSelect
+                label="Zakres aktualności"
+                placeholder="Zakres"
+                options={filterOptions.legalScopes}
+                value={values.zakres}
+                onValueChange={actions.onLegalScopeChange}
+            />
+
+            <DriverZoneFilterSelect
                 label="Tag"
                 placeholder="Tag"
                 options={filterOptions.tags}
