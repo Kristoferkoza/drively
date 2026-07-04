@@ -32,6 +32,7 @@ class UserNotificationType(models.TextChoices):
     EXAM_RESULT = "exam_result", "Wynik egzaminu"
     PAYMENT_DUE = "payment_due", "Płatność wymagana"
     PAYMENT_OVERDUE = "payment_overdue", "Płatność po terminie"
+    CHAT_MESSAGE = "chat_message", "Nowa wiadomość"
     PAYMENT_STATUS = "payment_status", "Status płatności"
     PAYMENT_REFUND = "payment_refund", "Zwrot płatności"
     PAYMENT_SUBSCRIPTION = "payment_subscription", "Subskrypcja płatnicza"

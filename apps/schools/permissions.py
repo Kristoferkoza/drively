@@ -117,6 +117,7 @@ LESSON_DOCUMENTATION_CORRECTION_PERMISSION_KEYS = (
 )
 STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
 STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
+CHAT_PERMISSION_KEYS = ("canManageStudents", "canTeachLessons")
 DOCUMENT_VIEW_PERMISSION_KEYS = (
     "canViewDocuments",
     "canManageDocuments",

@@ -6,6 +6,7 @@ The domain models are split into small modules, but existing imports should use
 
 from .announcements import SchoolAnnouncement
 from .availability import InstructorAvailabilitySlot, InstructorBookableLessonSlot
+from .chat import CourseChatMessage, CourseChatReadState
 from .choices import (
     AvailabilityWeekday,
     CourseDocumentStatus,
@@ -76,6 +77,8 @@ from .vehicles import SchoolVehicle
 
 __all__ = [
     "AvailabilityWeekday",
+    "CourseChatMessage",
+    "CourseChatReadState",
     "CourseDocument",
     "CourseDocumentAttachment",
     "CourseDocumentStatus",

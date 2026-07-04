@@ -1,0 +1,199 @@
+"""Czat kursu: kursant <-> biuro/przypisany instruktor, jeden watek per kurs."""
+
+from datetime import datetime, timezone as dt_timezone
+
+from django.db.models import Count, F, OuterRef, Q, Subquery, Value
+from django.db.models.functions import Coalesce
+from rest_framework.exceptions import ValidationError
+
+from apps.users.models import UserNotification, UserNotificationType
+from apps.users.services.notifications import create_user_notification
+
+from ..models import (
+    CourseChatMessage,
+    CourseChatReadState,
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+)
+from ..permissions import has_school_permission
+from ..presenters.users import get_user_display_name
+
+COURSE_CHAT_MESSAGE_MAX_LENGTH = 2000
+COURSE_CHAT_HISTORY_LIMIT = 200
+_EPOCH = datetime(1970, 1, 1, tzinfo=dt_timezone.utc)
+
+
+def _student_chat_url(enrollment):
+    return f"/moje-kursy/{enrollment.uuid}/wiadomosci"
+
+
+def _staff_chat_url(enrollment):
+    return f"/szkoly/{enrollment.school.uuid}/wiadomosci/{enrollment.uuid}"
+
+
+def _notify_chat_recipient(*, user, enrollment, action_url, message):
+    if UserNotification.objects.filter(
+        user=user,
+        type=UserNotificationType.CHAT_MESSAGE,
+        read_at__isnull=True,
+        action_url=action_url,
+    ).exists():
+        return
+    create_user_notification(
+        user=user,
+        notification_type=UserNotificationType.CHAT_MESSAGE,
+        title="Nowa wiadomość",
+        message=message,
+        school_name=enrollment.school.name,
+        action_url=action_url,
+        action_label="Otwórz wiadomości",
+    )
+
+
+def send_course_chat_message(*, enrollment, sender, body):
+    if enrollment.status != CourseEnrollmentStatus.ACTIVE:
+        raise ValidationError(
+            "Ten kurs nie jest już aktywny - nie można wysyłać nowych wiadomości."
+        )
+    body = (body or "").strip()
+    if not body:
+        raise ValidationError("Wiadomość nie może być pusta.")
+    if len(body) > COURSE_CHAT_MESSAGE_MAX_LENGTH:
+        raise ValidationError(
+            f"Wiadomość może mieć najwyżej {COURSE_CHAT_MESSAGE_MAX_LENGTH} znaków."
+        )
+    message = CourseChatMessage.objects.create(enrollment=enrollment, sender=sender, body=body)
+    sender_is_student = sender is not None and sender.pk == enrollment.user_id
+    if sender_is_student:
+        instructor = enrollment.assigned_instructor
+        if instructor is not None and instructor.is_active:
+            _notify_chat_recipient(
+                user=instructor.user,
+                enrollment=enrollment,
+                action_url=_staff_chat_url(enrollment),
+                message=(
+                    f"{get_user_display_name(sender)} napisał wiadomość "
+                    f"w kursie kat. {enrollment.category}."
+                ),
+            )
+    else:
+        _notify_chat_recipient(
+            user=enrollment.user,
+            enrollment=enrollment,
+            action_url=_student_chat_url(enrollment),
+            message=f"Szkoła {enrollment.school.name} odpowiedziała w Twoim kursie.",
+        )
+    return message
+
+
+def _get_last_read_at(enrollment, user):
+    state = CourseChatReadState.objects.filter(enrollment=enrollment, user=user).first()
+    return state.last_read_at if state else _EPOCH
+
+
+def _unread_filter(enrollment, user, last_read_at):
+    # Strona kursanta liczy wiadomosci staffu (sender != kursant, w tym NULL);
+    # strona staffu liczy wiadomosci kursanta.
+    base = Q(created_at__gt=last_read_at)
+    if user.pk == enrollment.user_id:
+        return base & ~Q(sender_id=enrollment.user_id)
+    return base & Q(sender_id=enrollment.user_id)
+
+
+def _message_payload(message, enrollment, user):
+    sender_id = message.sender_id
+    return {
+        "uuid": message.uuid,
+        "body": message.body,
+        "senderName": (
+            get_user_display_name(message.sender)
+            if message.sender is not None
+            else "Konto usunięte"
+        ),
+        "senderRole": "student" if sender_id == enrollment.user_id else "staff",
+        "isOwn": sender_id == (user.pk if user else None),
+        "createdAt": message.created_at,
+    }
+
+
+def build_course_chat_message_payload(message, enrollment, user):
+    """Publiczny wrapper na payload pojedynczej wiadomosci (np. odpowiedz POST-a)."""
+    return _message_payload(message, enrollment, user)
+
+
+def get_course_chat_payload(*, enrollment, user):
+    recent = list(
+        enrollment.chat_messages.select_related("sender").order_by("-created_at", "-id")[
+            :COURSE_CHAT_HISTORY_LIMIT
+        ]
+    )[::-1]
+    last_read_at = _get_last_read_at(enrollment, user)
+    unread_count = enrollment.chat_messages.filter(
+        _unread_filter(enrollment, user, last_read_at)
+    ).count()
+    return {
+        "messages": [_message_payload(m, enrollment, user) for m in recent],
+        "unreadCount": unread_count,
+        "canSend": enrollment.status == CourseEnrollmentStatus.ACTIVE,
+        "courseLabel": enrollment.course_label,
+        "category": enrollment.category,
+        "schoolName": enrollment.school.name,
+        "studentName": get_user_display_name(enrollment.user),
+    }
+
+
+def mark_course_chat_read(*, enrollment, user):
+    from django.utils import timezone
+
+    CourseChatReadState.objects.update_or_create(
+        enrollment=enrollment,
+        user=user,
+        defaults={"last_read_at": timezone.now()},
+    )
+
+
+def get_staff_chat_enrollments(membership):
+    queryset = CourseEnrollment.objects.filter(school=membership.school)
+    if has_school_permission(membership, "canManageStudents"):
+        return queryset
+    return queryset.filter(assigned_instructor=membership)
+
+
+def get_school_chat_threads(membership):
+    read_state_sq = CourseChatReadState.objects.filter(
+        enrollment=OuterRef("pk"), user=membership.user
+    ).values("last_read_at")[:1]
+    last_message_sq = CourseChatMessage.objects.filter(enrollment=OuterRef("pk")).order_by(
+        "-created_at", "-id"
+    )
+    enrollments = (
+        get_staff_chat_enrollments(membership)
+        .select_related("user")
+        .annotate(
+            last_message_at=Subquery(last_message_sq.values("created_at")[:1]),
+            last_message_body=Subquery(last_message_sq.values("body")[:1]),
+            last_message_sender_id=Subquery(last_message_sq.values("sender_id")[:1]),
+            unread_count=Count(
+                "chat_messages",
+                filter=Q(
+                    chat_messages__sender_id=F("user_id"),
+                    chat_messages__created_at__gt=Coalesce(Subquery(read_state_sq), Value(_EPOCH)),
+                ),
+            ),
+        )
+        .filter(last_message_at__isnull=False)
+        .order_by("-last_message_at")
+    )
+    return [
+        {
+            "enrollmentUuid": e.uuid,
+            "studentName": get_user_display_name(e.user),
+            "courseLabel": e.course_label,
+            "category": e.category,
+            "lastMessageBody": e.last_message_body,
+            "lastMessageAt": e.last_message_at,
+            "lastMessageIsOwn": e.last_message_sender_id == membership.user_id,
+            "unreadCount": e.unread_count,
+        }
+        for e in enrollments
+    ]

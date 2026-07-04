@@ -3,6 +3,11 @@
 from django.urls import path
 
 from ..api.connections import UserConnectionsView
+from ..api.course_chat import (
+    MyCourseChatMessageCreateView,
+    MyCourseChatReadView,
+    MyCourseChatView,
+)
 from ..api.courses import (
     MyCourseEnrollmentDetailView,
     MyCourseEnrollmentListView,
@@ -87,6 +92,21 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/lessons/<uuid:lesson_uuid>/reschedule/",
         MyCourseLessonRescheduleView.as_view(),
         name="my-course-lesson-reschedule",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/chat/",
+        MyCourseChatView.as_view(),
+        name="my-course-chat",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/chat/messages/",
+        MyCourseChatMessageCreateView.as_view(),
+        name="my-course-chat-message-create",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/chat/read/",
+        MyCourseChatReadView.as_view(),
+        name="my-course-chat-read",
     ),
     path(
         "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",
