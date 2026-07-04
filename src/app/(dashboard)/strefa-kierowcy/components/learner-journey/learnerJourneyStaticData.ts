@@ -175,7 +175,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         description:
             'Po zdanym egzaminie przejdź przez odbiór dokumentu, pierwsze trasy, koszty samochodu i przypomnienia świeżego kierowcy.',
         checklist: [
-            'sprawdź, co dzieje się po zdanym egzaminie',
+            'sprawdź zasady okresu próbnego świeżego kierowcy',
             'ustaw przypomnienia o ważnych terminach',
             'wróć do materiałów o bezpiecznych nawykach',
         ],
