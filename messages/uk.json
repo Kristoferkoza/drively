@@ -1,0 +1,12 @@
+{
+    "common": {
+        "brand": "Drivingo",
+        "signIn": "Увійти",
+        "signInShort": "Вхід",
+        "signUp": "Створити безкоштовний акаунт",
+        "signUpShort": "Реєстрація",
+        "languageSwitcher": {
+            "label": "Змінити мову"
+        }
+    }
+}

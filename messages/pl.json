@@ -1,0 +1,12 @@
+{
+    "common": {
+        "brand": "Drivingo",
+        "signIn": "Zaloguj się",
+        "signInShort": "Logowanie",
+        "signUp": "Załóż darmowe konto",
+        "signUpShort": "Załóż konto",
+        "languageSwitcher": {
+            "label": "Zmień język"
+        }
+    }
+}
