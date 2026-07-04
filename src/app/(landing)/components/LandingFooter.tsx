@@ -27,6 +27,14 @@ export const LandingFooter = () => (
                     <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                         <li>
                             <Link
+                                href="/szkoly-jazdy"
+                                className={footerLinkClass}
+                            >
+                                Szkoły jazdy
+                            </Link>
+                        </li>
+                        <li>
+                            <Link
                                 href="/polityka-prywatnosci"
                                 className={footerLinkClass}
                             >
