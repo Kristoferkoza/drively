@@ -183,6 +183,15 @@
         }
     },
     "auth": {
+        "visual": {
+            "heading": "Your path to a driving licence",
+            "subtitle": "Theory, courses, and progress in one place. Start today - the exam will be a formality.",
+            "benefits": {
+                "examQuestions": "All official WORD exam questions",
+                "simulations": "Real simulations and progress tracking",
+                "schedule": "Lesson schedule and notifications"
+            }
+        },
         "login": {
             "backToHome": "Home",
             "title": "Welcome back",

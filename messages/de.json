@@ -183,6 +183,15 @@
         }
     },
     "auth": {
+        "visual": {
+            "heading": "Dein Weg zum Führerschein",
+            "subtitle": "Theorie, Kurse und Fortschritt an einem Ort. Starte noch heute - die Prüfung wird zur Formsache.",
+            "benefits": {
+                "examQuestions": "Alle offiziellen WORD-Prüfungsfragen",
+                "simulations": "Echte Simulationen und Fortschrittsverfolgung",
+                "schedule": "Fahrstundenplan und Benachrichtigungen"
+            }
+        },
         "login": {
             "backToHome": "Startseite",
             "title": "Willkommen zurück",

@@ -183,6 +183,15 @@
         }
     },
     "auth": {
+        "visual": {
+            "heading": "Twoja droga do prawa jazdy",
+            "subtitle": "Teoria, kursy i postęp w jednym miejscu. Zacznij dziś - egzamin będzie formalnością.",
+            "benefits": {
+                "examQuestions": "Wszystkie pytania egzaminacyjne WORD",
+                "simulations": "Realne symulacje i śledzenie postępu",
+                "schedule": "Harmonogram jazd i powiadomienia"
+            }
+        },
         "login": {
             "backToHome": "Strona główna",
             "title": "Witaj ponownie",
