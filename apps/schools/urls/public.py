@@ -5,6 +5,7 @@ from django.urls import path
 from ..api.courses import CourseOfferEnrollmentCreateView
 from ..api.public_search import (
     PublicCourseOfferDetailView,
+    PublicDrivingSchoolBySlugView,
     PublicDrivingSchoolDetailView,
     PublicDrivingSchoolReviewListView,
     PublicDrivingSchoolSearchView,
@@ -15,6 +16,11 @@ urlpatterns = [
         "search/",
         PublicDrivingSchoolSearchView.as_view(),
         name="public-school-search",
+    ),
+    path(
+        "public/by-slug/<slug:school_slug>/",
+        PublicDrivingSchoolBySlugView.as_view(),
+        name="public-school-by-slug",
     ),
     path(
         "public/<uuid:school_uuid>/",

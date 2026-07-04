@@ -1,3 +1,4 @@
+from ...models import polish_slugify
 from ...selectors.pass_rate import get_school_practical_exam_pass_rate
 from ...selectors.services import user_has_school_course
 from ..common import (
@@ -57,12 +58,15 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     registryAuthority = serializers.CharField(source="registry_authority", allow_blank=True)
     registryVerifiedAt = serializers.DateTimeField(source="registry_verified_at", allow_null=True)
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
+    citySlug = serializers.SerializerMethodField()
 
     class Meta:
         model = DrivingSchool
         fields = (
             "uuid",
             "name",
+            "slug",
+            "citySlug",
             "imageUrl",
             "logoUrl",
             "rating",
@@ -110,6 +114,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     def get_location(self, school):
         return build_public_school_location(school)
 
+    def get_citySlug(self, school):
+        return polish_slugify(school.city)
+
     def get_instructors(self, school):
         instructors = school.instructors.filter(is_active=True)
         return PublicInstructorSerializer(instructors, many=True).data
@@ -124,7 +131,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     def get_reviews(self, school):
         reviews = school.reviews.filter(
             status=SchoolReviewStatus.PUBLIC,
-        ).select_related("category")[:5]
+        ).select_related(
+            "category"
+        )[:5]
         return PublicReviewSerializer(reviews, many=True).data
 
     def get_courses(self, school):

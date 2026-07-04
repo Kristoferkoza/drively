@@ -1,3 +1,4 @@
+from ...models import polish_slugify
 from ...selectors.pass_rate import get_school_practical_exam_pass_rate
 from ..common import (
     DrivingSchool,
@@ -98,12 +99,15 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     location = serializers.SerializerMethodField()
     distanceKm = serializers.SerializerMethodField()
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
+    citySlug = serializers.SerializerMethodField()
 
     class Meta:
         model = DrivingSchool
         fields = (
             "uuid",
             "name",
+            "slug",
+            "citySlug",
             "imageUrl",
             "logoUrl",
             "rating",
@@ -148,6 +152,9 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
 
     def get_distanceKm(self, school):
         return build_public_school_distance(school)
+
+    def get_citySlug(self, school):
+        return polish_slugify(school.city)
 
 
 class DrivingSchoolSearchResponseSerializer(serializers.Serializer):

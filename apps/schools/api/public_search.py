@@ -52,6 +52,16 @@ class PublicDrivingSchoolDetailView(generics.RetrieveAPIView):
         return get_public_driving_school_detail_queryset()
 
 
+class PublicDrivingSchoolBySlugView(generics.RetrieveAPIView):
+    permission_classes = (AllowAny,)
+    serializer_class = PublicDrivingSchoolDetailSerializer
+    lookup_field = "slug"
+    lookup_url_kwarg = "school_slug"
+
+    def get_queryset(self):
+        return get_public_driving_school_detail_queryset()
+
+
 class PublicDrivingSchoolReviewListView(APIView):
     permission_classes = (AllowAny,)
 
