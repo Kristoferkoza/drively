@@ -181,5 +181,108 @@
             },
             "copyright": "© {year} {brand}. All rights reserved."
         }
+    },
+    "auth": {
+        "login": {
+            "backToHome": "Home",
+            "title": "Welcome back",
+            "subtitle": "Sign in to continue learning",
+            "formAriaLabel": "Sign-in form",
+            "emailLabel": "Email address",
+            "passwordLabel": "Password",
+            "passwordPlaceholder": "Your password",
+            "forgotPasswordLink": "Forgot your password?",
+            "separator": "or",
+            "noAccount": "Don't have an account yet?",
+            "registerCta": "Sign up",
+            "errors": {
+                "invalidEmail": "Invalid email address format",
+                "passwordTooShort": "Password should be at least 10 characters"
+            },
+            "socialErrors": {
+                "emailExists": "An account with this email already exists. Sign in with your password.",
+                "inactiveAccount": "This account is inactive.",
+                "invalidProvider": "The selected sign-in provider isn't supported.",
+                "sessionExpired": "Your sign-in session has expired. Please try again.",
+                "missingCode": "The provider didn't return an authorization code.",
+                "missingEmail": "The provider didn't share an email address. Please allow access to your email and try again.",
+                "providerCancelled": "Sign-in was cancelled at the provider.",
+                "providerError": "We couldn't confirm your sign-in with the provider.",
+                "providerNotConfigured": "Social sign-in isn't configured yet.",
+                "default": "Sign-in failed."
+            }
+        },
+        "social": {
+            "unavailableTitle": "Social sign-in is unavailable because PUBLIC_API_URL isn't configured as a full backend URL.",
+            "continueWithGoogle": "Continue with Google",
+            "continueWithFacebook": "Continue with Facebook"
+        },
+        "forgotPassword": {
+            "backToLogin": "Back to sign in",
+            "title": "Reset your password",
+            "subtitle": "Enter the email address linked to your account and we'll send you a password reset link",
+            "formAriaLabel": "Password reset request form",
+            "emailLabel": "Email address",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Sending...",
+            "submit": "Send reset link",
+            "rememberPassword": "Remember your password?",
+            "successTitle": "Check your inbox",
+            "successMessage": "If the account exists, we've sent a password reset link to <bold>{email}</bold>.",
+            "notReceivedHint": "Didn't get the email? Check your spam folder or try again in a few minutes.",
+            "resendCta": "Send again",
+            "requestSuccessDefault": "If the account exists, we've sent a password reset link.",
+            "errors": {
+                "invalidEmail": "Enter a valid email address"
+            }
+        },
+        "resetPassword": {
+            "backToLogin": "Back to sign in",
+            "formAriaLabel": "New password form",
+            "title": "Set a new password",
+            "subtitle": "Enter a new password for your account. The password must be at least 10 characters.",
+            "newPasswordLabel": "New password",
+            "confirmPasswordLabel": "Confirm new password",
+            "saving": "Saving...",
+            "submit": "Change password",
+            "successTitle": "Password changed",
+            "successMessage": "You can now sign in with your new password.",
+            "goToLogin": "Go to sign in",
+            "errors": {
+                "submitFailed": "We couldn't set your new password.",
+                "passwordTooShort": "Password must be at least 10 characters",
+                "passwordsDoNotMatch": "Passwords don't match"
+            }
+        },
+        "checkEmail": {
+            "backToLogin": "Back to sign in",
+            "formAriaLabel": "Resend verification link form",
+            "title": "Confirm your email address",
+            "subtitle": "We've sent an activation link to the address provided. Your account will only be available once you confirm your email.",
+            "emailLabel": "Email address",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Sending...",
+            "resendCta": "Resend link",
+            "goToLogin": "Go to sign in",
+            "resendSuccessDefault": "If the account needs verification, we've sent a confirmation link.",
+            "errors": {
+                "resendFailed": "We couldn't send the verification link.",
+                "invalidEmail": "Invalid email address format"
+            }
+        },
+        "confirmEmail": {
+            "backToLogin": "Back to sign in",
+            "backToAccount": "Back to account",
+            "pendingTitle": "Confirming your email address",
+            "pendingMessage": "We're checking the verification link. This will only take a moment.",
+            "successTitle": "Email confirmed",
+            "successMessage": "Thank you. Your account's verification status will refresh next time you visit your profile.",
+            "goToLogin": "Go to sign in",
+            "errorTitle": "We couldn't confirm your email",
+            "errorFallbackMessage": "The confirmation link is invalid or has expired.",
+            "errors": {
+                "confirmFailed": "We couldn't confirm your email address."
+            }
+        }
     }
 }

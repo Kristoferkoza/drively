@@ -2,20 +2,23 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
+import { getTranslations } from 'next-intl/server';
+
 import { sanitizeNextPath } from '@/lib/auth/next-path';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { createFieldGetter } from '@/lib/form';
 import type { FormState } from '@/types/formState';
 
-import { loginSchema } from './schemas';
+import { createLoginSchema } from './schemas';
 import { LoginUnauthorizedError, loginService } from './service';
 
 export const login = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
+    const t = await getTranslations('auth.login.errors');
     const field = createFieldGetter(formData);
-    const validatedFields = loginSchema.safeParse({
+    const validatedFields = createLoginSchema(t).safeParse({
         email: field('email'),
         password: field('password'),
     });

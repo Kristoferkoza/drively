@@ -181,5 +181,108 @@
             },
             "copyright": "© {year} {brand}. Wszelkie prawa zastrzeżone."
         }
+    },
+    "auth": {
+        "login": {
+            "backToHome": "Strona główna",
+            "title": "Witaj ponownie",
+            "subtitle": "Zaloguj się, aby kontynuować naukę",
+            "formAriaLabel": "Formularz logowania",
+            "emailLabel": "Adres e-mail",
+            "passwordLabel": "Hasło",
+            "passwordPlaceholder": "Twoje hasło",
+            "forgotPasswordLink": "Nie pamiętasz hasła?",
+            "separator": "lub",
+            "noAccount": "Nie masz jeszcze konta?",
+            "registerCta": "Zarejestruj się",
+            "errors": {
+                "invalidEmail": "Niepoprawna forma adresu e-mail",
+                "passwordTooShort": "Hasło powinno zawierać minimum 10 znaków"
+            },
+            "socialErrors": {
+                "emailExists": "Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem.",
+                "inactiveAccount": "To konto jest nieaktywne.",
+                "invalidProvider": "Wybrany dostawca logowania nie jest obsługiwany.",
+                "sessionExpired": "Sesja logowania wygasła. Spróbuj ponownie.",
+                "missingCode": "Dostawca nie zwrócił kodu autoryzacyjnego.",
+                "missingEmail": "Dostawca nie przekazał adresu e-mail. Udostępnij e-mail i spróbuj ponownie.",
+                "providerCancelled": "Logowanie zostało przerwane u dostawcy.",
+                "providerError": "Nie udało się potwierdzić logowania u dostawcy.",
+                "providerNotConfigured": "Logowanie społecznościowe nie jest jeszcze skonfigurowane.",
+                "default": "Nie udało się zalogować."
+            }
+        },
+        "social": {
+            "unavailableTitle": "Logowanie społecznościowe jest niedostępne, ponieważ PUBLIC_API_URL nie jest skonfigurowany jako pełny adres URL backendu.",
+            "continueWithGoogle": "Kontynuuj przy użyciu konta Google",
+            "continueWithFacebook": "Kontynuuj przy użyciu konta Facebook"
+        },
+        "forgotPassword": {
+            "backToLogin": "Powrót do logowania",
+            "title": "Resetuj hasło",
+            "subtitle": "Podaj adres email powiązany z Twoim kontem, a wyślemy Ci link do zresetowania hasła",
+            "formAriaLabel": "Formularz resetowania hasła",
+            "emailLabel": "Adres e-mail",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Wysyłanie...",
+            "submit": "Wyślij link resetujący",
+            "rememberPassword": "Pamiętasz hasło?",
+            "successTitle": "Sprawdź swoją skrzynkę",
+            "successMessage": "Jeśli konto istnieje, wysłaliśmy link do resetowania hasła na adres <bold>{email}</bold>.",
+            "notReceivedHint": "Wiadomość nie dotarła? Sprawdź folder spam lub spróbuj ponownie za kilka minut.",
+            "resendCta": "Wyślij ponownie",
+            "requestSuccessDefault": "Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.",
+            "errors": {
+                "invalidEmail": "Podaj poprawny adres email"
+            }
+        },
+        "resetPassword": {
+            "backToLogin": "Powrót do logowania",
+            "formAriaLabel": "Formularz ustawienia nowego hasła",
+            "title": "Ustaw nowe hasło",
+            "subtitle": "Wpisz nowe hasło do swojego konta. Hasło musi mieć co najmniej 10 znaków.",
+            "newPasswordLabel": "Nowe hasło",
+            "confirmPasswordLabel": "Powtórz nowe hasło",
+            "saving": "Zapisywanie...",
+            "submit": "Zmień hasło",
+            "successTitle": "Hasło zostało zmienione",
+            "successMessage": "Możesz teraz zalogować się przy użyciu nowego hasła.",
+            "goToLogin": "Przejdź do logowania",
+            "errors": {
+                "submitFailed": "Nie udało się ustawić nowego hasła.",
+                "passwordTooShort": "Hasło musi mieć minimum 10 znaków",
+                "passwordsDoNotMatch": "Hasła nie są zgodne"
+            }
+        },
+        "checkEmail": {
+            "backToLogin": "Powrót do logowania",
+            "formAriaLabel": "Formularz ponownej wysyłki linku weryfikacyjnego",
+            "title": "Potwierdź adres e-mail",
+            "subtitle": "Wysłaliśmy link aktywacyjny na podany adres. Konto będzie dostępne dopiero po potwierdzeniu e-maila.",
+            "emailLabel": "Adres e-mail",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Wysyłanie...",
+            "resendCta": "Wyślij link ponownie",
+            "goToLogin": "Przejdź do logowania",
+            "resendSuccessDefault": "Jeśli konto wymaga weryfikacji, wysłaliśmy link potwierdzający.",
+            "errors": {
+                "resendFailed": "Nie udało się wysłać linku weryfikacyjnego.",
+                "invalidEmail": "Niepoprawna forma adresu e-mail"
+            }
+        },
+        "confirmEmail": {
+            "backToLogin": "Powrót do logowania",
+            "backToAccount": "Wróć do konta",
+            "pendingTitle": "Potwierdzamy adres e-mail",
+            "pendingMessage": "Sprawdzamy link weryfikacyjny. To potrwa tylko chwilę.",
+            "successTitle": "E-mail został potwierdzony",
+            "successMessage": "Dziękujemy. Status weryfikacji konta zostanie odświeżony po ponownym wejściu w profil.",
+            "goToLogin": "Przejdź do logowania",
+            "errorTitle": "Nie udało się potwierdzić e-maila",
+            "errorFallbackMessage": "Link potwierdzający jest nieprawidłowy albo wygasł.",
+            "errors": {
+                "confirmFailed": "Nie udało się potwierdzić adresu e-mail."
+            }
+        }
     }
 }

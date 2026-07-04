@@ -1,12 +1,15 @@
 import { z } from 'zod';
 
-export const passwordResetRequestSchema = z.object({
-    email: z
-        .string()
-        .trim()
-        .pipe(z.email({ error: 'Podaj poprawny adres email' })),
-});
+type Translate = (key: string) => string;
+
+export const createPasswordResetRequestSchema = (t: Translate) =>
+    z.object({
+        email: z
+            .string()
+            .trim()
+            .pipe(z.email({ error: t('invalidEmail') })),
+    });
 
 export type PasswordResetRequestFormValues = z.infer<
-    typeof passwordResetRequestSchema
+    ReturnType<typeof createPasswordResetRequestSchema>
 >;

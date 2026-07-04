@@ -1,11 +1,14 @@
 import { z } from 'zod';
 
-export const loginSchema = z.object({
-    email: z
-        .string()
-        .trim()
-        .pipe(z.email({ error: 'Niepoprawna forma adresu e-mail' })),
-    password: z
-        .string()
-        .min(10, { error: 'Hasło powinno zawierać minimum 10 znaków' }),
-});
+type Translate = (key: string) => string;
+
+export const createLoginSchema = (t: Translate) =>
+    z.object({
+        email: z
+            .string()
+            .trim()
+            .pipe(z.email({ error: t('invalidEmail') })),
+        password: z.string().min(10, { error: t('passwordTooShort') }),
+    });
+
+export type LoginFormValues = z.infer<ReturnType<typeof createLoginSchema>>;

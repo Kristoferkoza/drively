@@ -181,5 +181,108 @@
             },
             "copyright": "© {year} {brand}. Alle Rechte vorbehalten."
         }
+    },
+    "auth": {
+        "login": {
+            "backToHome": "Startseite",
+            "title": "Willkommen zurück",
+            "subtitle": "Melde dich an, um weiterzulernen",
+            "formAriaLabel": "Anmeldeformular",
+            "emailLabel": "E-Mail-Adresse",
+            "passwordLabel": "Passwort",
+            "passwordPlaceholder": "Dein Passwort",
+            "forgotPasswordLink": "Passwort vergessen?",
+            "separator": "oder",
+            "noAccount": "Du hast noch kein Konto?",
+            "registerCta": "Registrieren",
+            "errors": {
+                "invalidEmail": "Ungültiges E-Mail-Format",
+                "passwordTooShort": "Das Passwort sollte mindestens 10 Zeichen haben"
+            },
+            "socialErrors": {
+                "emailExists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melde dich mit deinem Passwort an.",
+                "inactiveAccount": "Dieses Konto ist inaktiv.",
+                "invalidProvider": "Der ausgewählte Anmeldeanbieter wird nicht unterstützt.",
+                "sessionExpired": "Deine Anmeldesitzung ist abgelaufen. Bitte versuche es erneut.",
+                "missingCode": "Der Anbieter hat keinen Autorisierungscode zurückgegeben.",
+                "missingEmail": "Der Anbieter hat keine E-Mail-Adresse übermittelt. Bitte gib die E-Mail-Adresse frei und versuche es erneut.",
+                "providerCancelled": "Die Anmeldung wurde beim Anbieter abgebrochen.",
+                "providerError": "Die Anmeldung beim Anbieter konnte nicht bestätigt werden.",
+                "providerNotConfigured": "Die soziale Anmeldung ist noch nicht konfiguriert.",
+                "default": "Anmeldung fehlgeschlagen."
+            }
+        },
+        "social": {
+            "unavailableTitle": "Die soziale Anmeldung ist nicht verfügbar, da PUBLIC_API_URL nicht als vollständige Backend-URL konfiguriert ist.",
+            "continueWithGoogle": "Weiter mit Google",
+            "continueWithFacebook": "Weiter mit Facebook"
+        },
+        "forgotPassword": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "title": "Passwort zurücksetzen",
+            "subtitle": "Gib die mit deinem Konto verknüpfte E-Mail-Adresse an, und wir senden dir einen Link zum Zurücksetzen des Passworts",
+            "formAriaLabel": "Formular zur Passwort-Zurücksetzung",
+            "emailLabel": "E-Mail-Adresse",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Wird gesendet...",
+            "submit": "Link zum Zurücksetzen senden",
+            "rememberPassword": "Erinnerst du dich an dein Passwort?",
+            "successTitle": "Überprüfe dein Postfach",
+            "successMessage": "Falls das Konto existiert, haben wir einen Link zum Zurücksetzen des Passworts an <bold>{email}</bold> gesendet.",
+            "notReceivedHint": "Keine E-Mail erhalten? Überprüfe deinen Spam-Ordner oder versuche es in ein paar Minuten erneut.",
+            "resendCta": "Erneut senden",
+            "requestSuccessDefault": "Falls das Konto existiert, haben wir einen Link zum Zurücksetzen des Passworts gesendet.",
+            "errors": {
+                "invalidEmail": "Gib eine gültige E-Mail-Adresse ein"
+            }
+        },
+        "resetPassword": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "formAriaLabel": "Formular für neues Passwort",
+            "title": "Neues Passwort festlegen",
+            "subtitle": "Gib ein neues Passwort für dein Konto ein. Das Passwort muss mindestens 10 Zeichen haben.",
+            "newPasswordLabel": "Neues Passwort",
+            "confirmPasswordLabel": "Neues Passwort wiederholen",
+            "saving": "Wird gespeichert...",
+            "submit": "Passwort ändern",
+            "successTitle": "Passwort geändert",
+            "successMessage": "Du kannst dich jetzt mit deinem neuen Passwort anmelden.",
+            "goToLogin": "Zur Anmeldung",
+            "errors": {
+                "submitFailed": "Das neue Passwort konnte nicht festgelegt werden.",
+                "passwordTooShort": "Das Passwort muss mindestens 10 Zeichen haben",
+                "passwordsDoNotMatch": "Die Passwörter stimmen nicht überein"
+            }
+        },
+        "checkEmail": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "formAriaLabel": "Formular zum erneuten Senden des Bestätigungslinks",
+            "title": "Bestätige deine E-Mail-Adresse",
+            "subtitle": "Wir haben einen Aktivierungslink an die angegebene Adresse gesendet. Dein Konto ist erst nach Bestätigung der E-Mail-Adresse verfügbar.",
+            "emailLabel": "E-Mail-Adresse",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Wird gesendet...",
+            "resendCta": "Link erneut senden",
+            "goToLogin": "Zur Anmeldung",
+            "resendSuccessDefault": "Falls das Konto eine Verifizierung benötigt, haben wir einen Bestätigungslink gesendet.",
+            "errors": {
+                "resendFailed": "Der Verifizierungslink konnte nicht gesendet werden.",
+                "invalidEmail": "Ungültiges E-Mail-Format"
+            }
+        },
+        "confirmEmail": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "backToAccount": "Zurück zum Konto",
+            "pendingTitle": "Wir bestätigen deine E-Mail-Adresse",
+            "pendingMessage": "Wir überprüfen den Verifizierungslink. Das dauert nur einen Moment.",
+            "successTitle": "E-Mail bestätigt",
+            "successMessage": "Vielen Dank. Der Verifizierungsstatus deines Kontos wird aktualisiert, sobald du dein Profil erneut aufrufst.",
+            "goToLogin": "Zur Anmeldung",
+            "errorTitle": "E-Mail konnte nicht bestätigt werden",
+            "errorFallbackMessage": "Der Bestätigungslink ist ungültig oder abgelaufen.",
+            "errors": {
+                "confirmFailed": "Die E-Mail-Adresse konnte nicht bestätigt werden."
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
@@ -7,7 +8,7 @@ import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
-import { passwordResetRequestSchema } from './schemas';
+import { createPasswordResetRequestSchema } from './schemas';
 
 const passwordResetResponseSchema = z.object({
     detail: z.string().optional(),
@@ -20,7 +21,11 @@ const getAuthUrl = (path: string): string => {
 export const requestPasswordReset = async (
     email: string,
 ): Promise<{ success: boolean; message: string }> => {
-    const validated = passwordResetRequestSchema.safeParse({ email });
+    const t = await getTranslations('auth.forgotPassword');
+    const tErrors = await getTranslations('auth.forgotPassword.errors');
+    const validated = createPasswordResetRequestSchema(tErrors).safeParse({
+        email,
+    });
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
@@ -45,9 +50,7 @@ export const requestPasswordReset = async (
 
             return {
                 success: true,
-                message:
-                    parsed.data.detail ??
-                    'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
+                message: parsed.data.detail ?? t('requestSuccessDefault'),
             };
         },
         errorMessage: UNEXPECTED_SERVER_ERROR,
