@@ -2,10 +2,12 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
+import { getTranslations } from 'next-intl/server';
+
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
-import { registerSchema, type RegisterApiPayload } from './schemas';
+import { createRegisterSchema, type RegisterApiPayload } from './schemas';
 import { RegisterConflictError, registerService } from './service';
 
 export const register = async (
@@ -25,7 +27,8 @@ export const register = async (
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
-    const validated = registerSchema.safeParse(payload);
+    const t = await getTranslations('auth.register.errors');
+    const validated = createRegisterSchema(t).safeParse(payload);
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }

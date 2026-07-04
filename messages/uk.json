@@ -283,6 +283,114 @@
             "errors": {
                 "confirmFailed": "Не вдалося підтвердити адресу електронної пошти."
             }
+        },
+        "register": {
+            "title": "Створіть акаунт",
+            "subtitle": "Безкоштовний доступ до повної бази екзаменаційних питань.",
+            "haveAccountLink": "Вже маєте акаунт? Увійдіть",
+            "formAriaLabel": "Форма реєстрації",
+            "back": "Назад",
+            "backToLogin": "Повернутися",
+            "next": "Далі",
+            "submit": "Створити акаунт",
+            "submitting": "Створення акаунту...",
+            "haveAccountQuestion": "Вже маєте акаунт?",
+            "stepIndicator": {
+                "ariaLabel": "Прогрес реєстрації",
+                "stepFallback": "Крок {number}",
+                "stepAriaLabel": "{label} - {state}",
+                "state": {
+                    "completed": "завершено",
+                    "current": "поточний",
+                    "incomplete": "не завершено"
+                }
+            },
+            "steps": {
+                "personal": {
+                    "label": "Дані",
+                    "title": "Особисті дані",
+                    "description": "Вкажіть основну інформацію про себе",
+                    "firstNameLabel": "Ім'я",
+                    "firstNamePlaceholder": "Іван",
+                    "lastNameLabel": "Прізвище",
+                    "lastNamePlaceholder": "Коваль",
+                    "birthDateLabel": "Дата народження",
+                    "birthDateDescription": "Вкажіть день, місяць і рік (напр. 05.11.2001)",
+                    "emailLabel": "Адреса електронної пошти",
+                    "emailPlaceholder": "jan@example.com",
+                    "phoneLabel": "Номер телефону",
+                    "phonePlaceholder": "+48 123 456 789",
+                    "passwordLabel": "Пароль",
+                    "passwordPlaceholder": "Мін. 10 символів",
+                    "confirmPasswordLabel": "Підтвердіть пароль",
+                    "confirmPasswordPlaceholder": "Повторіть пароль"
+                },
+                "confirm": {
+                    "label": "Згоди",
+                    "title": "Підтвердження",
+                    "description": "Перевірте дані та надайте необхідні згоди",
+                    "summaryFullName": "Ім'я та прізвище",
+                    "summaryBirthDate": "Дата народження",
+                    "summaryEmail": "Email",
+                    "summaryPhone": "Телефон",
+                    "confirmDataLabel": "Підтверджую, що надані мною дані є правдивими",
+                    "agreePrefix": "Приймаю",
+                    "termsLinkText": "умови користування",
+                    "privacyLinkText": "політику конфіденційності"
+                }
+            },
+            "errors": {
+                "firstNameRequired": "Вкажіть ім'я",
+                "lastNameRequired": "Вкажіть прізвище",
+                "birthDateRequired": "Вкажіть дату народження",
+                "invalidBirthDate": "Вкажіть правильну дату народження",
+                "invalidEmail": "Вкажіть правильну адресу електронної пошти",
+                "phoneRequired": "Вкажіть номер телефону",
+                "invalidPhone": "Вкажіть правильний номер телефону",
+                "passwordTooShort": "Пароль повинен містити щонайменше 10 символів",
+                "confirmDataRequired": "Ви повинні підтвердити правильність даних",
+                "acceptTermsRequired": "Ви повинні прийняти умови користування",
+                "acceptPrivacyRequired": "Ви повинні прийняти політику конфіденційності",
+                "passwordsDoNotMatch": "Паролі не збігаються"
+            }
+        },
+        "socialOnboarding": {
+            "title": "Завершіть реєстрацію",
+            "subtitle": "Нам потрібно ще кілька даних, необхідних для використання {brand}.",
+            "formAriaLabel": "Форма завершення реєстрації через соцмережі",
+            "lockedFieldDescription": "Це поле отримано від постачальника входу і не може бути змінене під час реєстрації.",
+            "dataFromProvider": "Дані отримано з акаунту {provider}",
+            "completeInfoPrompt": "Заповніть відсутню інформацію, щоб активувати акаунт {brand}.",
+            "emailLabel": "Адреса електронної пошти",
+            "emailPlaceholder": "jan@example.com",
+            "firstNameLabel": "Ім'я",
+            "firstNamePlaceholder": "Іван",
+            "lastNameLabel": "Прізвище",
+            "lastNamePlaceholder": "Коваль",
+            "birthDateLabel": "Дата народження",
+            "birthDateDescription": "Вкажіть день, місяць і рік (напр. 05.11.2001)",
+            "phoneLabel": "Номер телефону",
+            "phonePlaceholder": "+48 123 456 789",
+            "confirmDataLabel": "Підтверджую, що надані мною дані є правдивими",
+            "agreePrefix": "Приймаю",
+            "termsLinkText": "умови користування",
+            "privacyLinkText": "політику конфіденційності",
+            "submit": "Завершити реєстрацію",
+            "errors": {
+                "firstNameRequired": "Вкажіть ім'я",
+                "lastNameRequired": "Вкажіть прізвище",
+                "birthDateRequired": "Вкажіть дату народження",
+                "invalidBirthDate": "Вкажіть правильну дату народження",
+                "invalidEmail": "Вкажіть правильну адресу електронної пошти",
+                "phoneRequired": "Вкажіть номер телефону",
+                "invalidPhone": "Вкажіть правильний номер телефону",
+                "confirmDataRequired": "Ви повинні підтвердити правильність даних",
+                "acceptTermsRequired": "Ви повинні прийняти умови користування",
+                "acceptPrivacyRequired": "Ви повинні прийняти політику конфіденційності"
+            }
+        },
+        "logout": {
+            "message": "Вихід із системи..."
         }
     }
 }

@@ -283,6 +283,114 @@
             "errors": {
                 "confirmFailed": "Die E-Mail-Adresse konnte nicht bestätigt werden."
             }
+        },
+        "register": {
+            "title": "Konto erstellen",
+            "subtitle": "Kostenloser Zugang zur vollständigen Datenbank der Prüfungsfragen.",
+            "haveAccountLink": "Du hast schon ein Konto? Anmelden",
+            "formAriaLabel": "Registrierungsformular",
+            "back": "Zurück",
+            "backToLogin": "Zurück",
+            "next": "Weiter",
+            "submit": "Konto erstellen",
+            "submitting": "Konto wird erstellt...",
+            "haveAccountQuestion": "Du hast schon ein Konto?",
+            "stepIndicator": {
+                "ariaLabel": "Registrierungsfortschritt",
+                "stepFallback": "Schritt {number}",
+                "stepAriaLabel": "{label} - {state}",
+                "state": {
+                    "completed": "abgeschlossen",
+                    "current": "aktuell",
+                    "incomplete": "nicht abgeschlossen"
+                }
+            },
+            "steps": {
+                "personal": {
+                    "label": "Daten",
+                    "title": "Persönliche Daten",
+                    "description": "Gib deine grundlegenden Informationen an",
+                    "firstNameLabel": "Vorname",
+                    "firstNamePlaceholder": "Jan",
+                    "lastNameLabel": "Nachname",
+                    "lastNamePlaceholder": "Kowalski",
+                    "birthDateLabel": "Geburtsdatum",
+                    "birthDateDescription": "Gib Tag, Monat und Jahr an (z. B. 05.11.2001)",
+                    "emailLabel": "E-Mail-Adresse",
+                    "emailPlaceholder": "jan@example.com",
+                    "phoneLabel": "Telefonnummer",
+                    "phonePlaceholder": "+48 123 456 789",
+                    "passwordLabel": "Passwort",
+                    "passwordPlaceholder": "Mind. 10 Zeichen",
+                    "confirmPasswordLabel": "Passwort bestätigen",
+                    "confirmPasswordPlaceholder": "Passwort wiederholen"
+                },
+                "confirm": {
+                    "label": "Zustimmungen",
+                    "title": "Bestätigung",
+                    "description": "Überprüfe deine Daten und erteile die erforderlichen Zustimmungen",
+                    "summaryFullName": "Vor- und Nachname",
+                    "summaryBirthDate": "Geburtsdatum",
+                    "summaryEmail": "E-Mail",
+                    "summaryPhone": "Telefon",
+                    "confirmDataLabel": "Ich bestätige, dass die von mir angegebenen Daten wahrheitsgemäß sind",
+                    "agreePrefix": "Ich akzeptiere",
+                    "termsLinkText": "die Nutzungsbedingungen",
+                    "privacyLinkText": "die Datenschutzerklärung"
+                }
+            },
+            "errors": {
+                "firstNameRequired": "Gib deinen Vornamen an",
+                "lastNameRequired": "Gib deinen Nachnamen an",
+                "birthDateRequired": "Gib dein Geburtsdatum an",
+                "invalidBirthDate": "Gib ein gültiges Geburtsdatum an",
+                "invalidEmail": "Gib eine gültige E-Mail-Adresse an",
+                "phoneRequired": "Gib deine Telefonnummer an",
+                "invalidPhone": "Gib eine gültige Telefonnummer an",
+                "passwordTooShort": "Das Passwort muss mindestens 10 Zeichen haben",
+                "confirmDataRequired": "Du musst die Richtigkeit der Daten bestätigen",
+                "acceptTermsRequired": "Du musst die Nutzungsbedingungen akzeptieren",
+                "acceptPrivacyRequired": "Du musst die Datenschutzerklärung akzeptieren",
+                "passwordsDoNotMatch": "Die Passwörter stimmen nicht überein"
+            }
+        },
+        "socialOnboarding": {
+            "title": "Registrierung abschließen",
+            "subtitle": "Wir benötigen noch ein paar Angaben, die für die Nutzung von {brand} erforderlich sind.",
+            "formAriaLabel": "Formular zum Abschluss der Registrierung über soziale Netzwerke",
+            "lockedFieldDescription": "Dieses Feld stammt vom Anmeldeanbieter und kann während der Registrierung nicht bearbeitet werden.",
+            "dataFromProvider": "Daten vom Konto {provider} übernommen",
+            "completeInfoPrompt": "Vervollständige die fehlenden Angaben, um dein {brand}-Konto zu aktivieren.",
+            "emailLabel": "E-Mail-Adresse",
+            "emailPlaceholder": "jan@example.com",
+            "firstNameLabel": "Vorname",
+            "firstNamePlaceholder": "Jan",
+            "lastNameLabel": "Nachname",
+            "lastNamePlaceholder": "Kowalski",
+            "birthDateLabel": "Geburtsdatum",
+            "birthDateDescription": "Gib Tag, Monat und Jahr an (z. B. 05.11.2001)",
+            "phoneLabel": "Telefonnummer",
+            "phonePlaceholder": "+48 123 456 789",
+            "confirmDataLabel": "Ich bestätige, dass die von mir angegebenen Daten wahrheitsgemäß sind",
+            "agreePrefix": "Ich akzeptiere",
+            "termsLinkText": "die Nutzungsbedingungen",
+            "privacyLinkText": "die Datenschutzerklärung",
+            "submit": "Registrierung abschließen",
+            "errors": {
+                "firstNameRequired": "Gib deinen Vornamen an",
+                "lastNameRequired": "Gib deinen Nachnamen an",
+                "birthDateRequired": "Gib dein Geburtsdatum an",
+                "invalidBirthDate": "Gib ein gültiges Geburtsdatum an",
+                "invalidEmail": "Gib eine gültige E-Mail-Adresse an",
+                "phoneRequired": "Gib deine Telefonnummer an",
+                "invalidPhone": "Gib eine gültige Telefonnummer an",
+                "confirmDataRequired": "Du musst die Richtigkeit der Daten bestätigen",
+                "acceptTermsRequired": "Du musst die Nutzungsbedingungen akzeptieren",
+                "acceptPrivacyRequired": "Du musst die Datenschutzerklärung akzeptieren"
+            }
+        },
+        "logout": {
+            "message": "Abmeldung läuft..."
         }
     }
 }

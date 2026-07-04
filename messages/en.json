@@ -283,6 +283,114 @@
             "errors": {
                 "confirmFailed": "We couldn't confirm your email address."
             }
+        },
+        "register": {
+            "title": "Create an account",
+            "subtitle": "Free access to the full exam question database.",
+            "haveAccountLink": "Have an account? Sign in",
+            "formAriaLabel": "Registration form",
+            "back": "Back",
+            "backToLogin": "Back",
+            "next": "Next",
+            "submit": "Create account",
+            "submitting": "Creating account...",
+            "haveAccountQuestion": "Already have an account?",
+            "stepIndicator": {
+                "ariaLabel": "Registration progress",
+                "stepFallback": "Step {number}",
+                "stepAriaLabel": "{label} - {state}",
+                "state": {
+                    "completed": "completed",
+                    "current": "current",
+                    "incomplete": "not completed"
+                }
+            },
+            "steps": {
+                "personal": {
+                    "label": "Details",
+                    "title": "Personal details",
+                    "description": "Provide your basic information",
+                    "firstNameLabel": "First name",
+                    "firstNamePlaceholder": "Jan",
+                    "lastNameLabel": "Last name",
+                    "lastNamePlaceholder": "Kowalski",
+                    "birthDateLabel": "Date of birth",
+                    "birthDateDescription": "Enter the day, month, and year (e.g. 05.11.2001)",
+                    "emailLabel": "Email address",
+                    "emailPlaceholder": "jan@example.com",
+                    "phoneLabel": "Phone number",
+                    "phonePlaceholder": "+48 123 456 789",
+                    "passwordLabel": "Password",
+                    "passwordPlaceholder": "Min. 10 characters",
+                    "confirmPasswordLabel": "Confirm password",
+                    "confirmPasswordPlaceholder": "Repeat password"
+                },
+                "confirm": {
+                    "label": "Consents",
+                    "title": "Confirmation",
+                    "description": "Review your details and give the required consents",
+                    "summaryFullName": "Full name",
+                    "summaryBirthDate": "Date of birth",
+                    "summaryEmail": "Email",
+                    "summaryPhone": "Phone",
+                    "confirmDataLabel": "I confirm that the details I provided are accurate",
+                    "agreePrefix": "I accept the",
+                    "termsLinkText": "terms of service",
+                    "privacyLinkText": "privacy policy"
+                }
+            },
+            "errors": {
+                "firstNameRequired": "Enter your first name",
+                "lastNameRequired": "Enter your last name",
+                "birthDateRequired": "Enter your date of birth",
+                "invalidBirthDate": "Enter a valid date of birth",
+                "invalidEmail": "Enter a valid email address",
+                "phoneRequired": "Enter your phone number",
+                "invalidPhone": "Enter a valid phone number",
+                "passwordTooShort": "Password must be at least 10 characters",
+                "confirmDataRequired": "You must confirm that your details are accurate",
+                "acceptTermsRequired": "You must accept the terms of service",
+                "acceptPrivacyRequired": "You must accept the privacy policy",
+                "passwordsDoNotMatch": "Passwords don't match"
+            }
+        },
+        "socialOnboarding": {
+            "title": "Complete your registration",
+            "subtitle": "We need a few more details required to use {brand}.",
+            "formAriaLabel": "Social registration completion form",
+            "lockedFieldDescription": "This field comes from your sign-in provider and can't be edited during registration.",
+            "dataFromProvider": "Data retrieved from your {provider} account",
+            "completeInfoPrompt": "Complete the missing information to activate your {brand} account.",
+            "emailLabel": "Email address",
+            "emailPlaceholder": "jan@example.com",
+            "firstNameLabel": "First name",
+            "firstNamePlaceholder": "Jan",
+            "lastNameLabel": "Last name",
+            "lastNamePlaceholder": "Kowalski",
+            "birthDateLabel": "Date of birth",
+            "birthDateDescription": "Enter the day, month, and year (e.g. 05.11.2001)",
+            "phoneLabel": "Phone number",
+            "phonePlaceholder": "+48 123 456 789",
+            "confirmDataLabel": "I confirm that the details I provided are accurate",
+            "agreePrefix": "I accept the",
+            "termsLinkText": "terms of service",
+            "privacyLinkText": "privacy policy",
+            "submit": "Complete registration",
+            "errors": {
+                "firstNameRequired": "Enter your first name",
+                "lastNameRequired": "Enter your last name",
+                "birthDateRequired": "Enter your date of birth",
+                "invalidBirthDate": "Enter a valid date of birth",
+                "invalidEmail": "Enter a valid email address",
+                "phoneRequired": "Enter your phone number",
+                "invalidPhone": "Enter a valid phone number",
+                "confirmDataRequired": "You must confirm that your details are accurate",
+                "acceptTermsRequired": "You must accept the terms of service",
+                "acceptPrivacyRequired": "You must accept the privacy policy"
+            }
+        },
+        "logout": {
+            "message": "Signing out..."
         }
     }
 }

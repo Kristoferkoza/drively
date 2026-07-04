@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/cn';
 
@@ -15,6 +16,8 @@ export const StepElement = ({
     isCurrent,
     isCompleted,
 }: StepElementProps) => {
+    const t = useTranslations('auth.register.stepIndicator');
+
     const dotClass = cn(
         'flex size-10 items-center justify-center rounded-full text-sm font-bold shadow-sm transition-colors',
         isCompleted && 'bg-primary text-primary-foreground',
@@ -24,17 +27,17 @@ export const StepElement = ({
     );
 
     const stateLabel = isCompleted
-        ? 'ukończony'
+        ? t('state.completed')
         : isCurrent
-          ? 'bieżący'
-          : 'nieukończony';
+          ? t('state.current')
+          : t('state.incomplete');
 
     return (
         <div role="listitem" className="flex shrink-0 flex-col items-center">
             <div
                 className={dotClass}
                 aria-current={isCurrent ? 'step' : undefined}
-                aria-label={`${label} - ${stateLabel}`}
+                aria-label={t('stepAriaLabel', { label, state: stateLabel })}
             >
                 {isCompleted ? (
                     <Check className="size-5 shrink-0" aria-hidden="true" />

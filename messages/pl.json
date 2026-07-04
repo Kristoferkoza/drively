@@ -283,6 +283,114 @@
             "errors": {
                 "confirmFailed": "Nie udało się potwierdzić adresu e-mail."
             }
+        },
+        "register": {
+            "title": "Załóż konto",
+            "subtitle": "Bezpłatny dostęp do pełnej bazy pytań egzaminacyjnych.",
+            "haveAccountLink": "Masz konto? Zaloguj się",
+            "formAriaLabel": "Formularz rejestracji",
+            "back": "Wstecz",
+            "backToLogin": "Powrót",
+            "next": "Dalej",
+            "submit": "Utwórz konto",
+            "submitting": "Tworzenie konta...",
+            "haveAccountQuestion": "Masz już konto?",
+            "stepIndicator": {
+                "ariaLabel": "Postęp rejestracji",
+                "stepFallback": "Krok {number}",
+                "stepAriaLabel": "{label} - {state}",
+                "state": {
+                    "completed": "ukończony",
+                    "current": "bieżący",
+                    "incomplete": "nieukończony"
+                }
+            },
+            "steps": {
+                "personal": {
+                    "label": "Dane",
+                    "title": "Dane osobowe",
+                    "description": "Podaj podstawowe informacje o sobie",
+                    "firstNameLabel": "Imię",
+                    "firstNamePlaceholder": "Jan",
+                    "lastNameLabel": "Nazwisko",
+                    "lastNamePlaceholder": "Kowalski",
+                    "birthDateLabel": "Data urodzenia",
+                    "birthDateDescription": "Podaj dzień, miesiąc i rok (np. 05.11.2001)",
+                    "emailLabel": "Adres e-mail",
+                    "emailPlaceholder": "jan@example.com",
+                    "phoneLabel": "Numer telefonu",
+                    "phonePlaceholder": "+48 123 456 789",
+                    "passwordLabel": "Hasło",
+                    "passwordPlaceholder": "Min. 10 znaków",
+                    "confirmPasswordLabel": "Potwierdź hasło",
+                    "confirmPasswordPlaceholder": "Powtórz hasło"
+                },
+                "confirm": {
+                    "label": "Zgody",
+                    "title": "Potwierdzenie",
+                    "description": "Sprawdź dane i zaakceptuj wymagane zgody",
+                    "summaryFullName": "Imię i nazwisko",
+                    "summaryBirthDate": "Data urodzenia",
+                    "summaryEmail": "Email",
+                    "summaryPhone": "Telefon",
+                    "confirmDataLabel": "Potwierdzam, że podane przeze mnie dane są zgodne z prawdą",
+                    "agreePrefix": "Akceptuję",
+                    "termsLinkText": "regulamin",
+                    "privacyLinkText": "politykę prywatności"
+                }
+            },
+            "errors": {
+                "firstNameRequired": "Podaj imię",
+                "lastNameRequired": "Podaj nazwisko",
+                "birthDateRequired": "Podaj datę urodzenia",
+                "invalidBirthDate": "Podaj poprawną datę urodzenia",
+                "invalidEmail": "Podaj poprawny adres email",
+                "phoneRequired": "Podaj numer telefonu",
+                "invalidPhone": "Podaj poprawny numer telefonu",
+                "passwordTooShort": "Hasło musi mieć minimum 10 znaków",
+                "confirmDataRequired": "Musisz potwierdzić poprawność danych",
+                "acceptTermsRequired": "Musisz zaakceptować regulamin",
+                "acceptPrivacyRequired": "Musisz zaakceptować politykę prywatności",
+                "passwordsDoNotMatch": "Hasła nie są zgodne"
+            }
+        },
+        "socialOnboarding": {
+            "title": "Dokończ rejestrację",
+            "subtitle": "Potrzebujemy jeszcze kilku danych wymaganych do korzystania z {brand}.",
+            "formAriaLabel": "Formularz uzupełnienia rejestracji społecznościowej",
+            "lockedFieldDescription": "To pole pochodzi od dostawcy logowania i nie może być edytowane podczas rejestracji.",
+            "dataFromProvider": "Dane pobrane z konta {provider}",
+            "completeInfoPrompt": "Uzupełnij brakujące informacje, aby aktywować konto {brand}.",
+            "emailLabel": "Adres e-mail",
+            "emailPlaceholder": "jan@example.com",
+            "firstNameLabel": "Imię",
+            "firstNamePlaceholder": "Jan",
+            "lastNameLabel": "Nazwisko",
+            "lastNamePlaceholder": "Kowalski",
+            "birthDateLabel": "Data urodzenia",
+            "birthDateDescription": "Podaj dzień, miesiąc i rok (np. 05.11.2001)",
+            "phoneLabel": "Numer telefonu",
+            "phonePlaceholder": "+48 123 456 789",
+            "confirmDataLabel": "Potwierdzam, że podane przeze mnie dane są zgodne z prawdą",
+            "agreePrefix": "Akceptuję",
+            "termsLinkText": "regulamin",
+            "privacyLinkText": "politykę prywatności",
+            "submit": "Dokończ rejestrację",
+            "errors": {
+                "firstNameRequired": "Podaj imię",
+                "lastNameRequired": "Podaj nazwisko",
+                "birthDateRequired": "Podaj datę urodzenia",
+                "invalidBirthDate": "Podaj poprawną datę urodzenia",
+                "invalidEmail": "Podaj poprawny adres email",
+                "phoneRequired": "Podaj numer telefonu",
+                "invalidPhone": "Podaj poprawny numer telefonu",
+                "confirmDataRequired": "Musisz potwierdzić poprawność danych",
+                "acceptTermsRequired": "Musisz zaakceptować regulamin",
+                "acceptPrivacyRequired": "Musisz zaakceptować politykę prywatności"
+            }
+        },
+        "logout": {
+            "message": "Wylogowywanie..."
         }
     }
 }
