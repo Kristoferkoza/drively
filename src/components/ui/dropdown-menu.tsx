@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
+import { Circle } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
@@ -64,7 +65,7 @@ function DropdownMenuItem({
 function DropdownMenuRadioGroup({
     ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
-    return <DropdownMenuPrimitive.RadioGroup {...props} />;
+    return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
 }
 
 function DropdownMenuRadioItem({
@@ -75,11 +76,17 @@ function DropdownMenuRadioItem({
         <DropdownMenuPrimitive.RadioItem
             data-slot="dropdown-menu-radio-item"
             className={cn(
-                "focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+                "focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-sm pl-8 pr-2 py-1.5 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
                 className,
             )}
             {...props}
-        />
+        >
+            <span className="absolute left-2 flex h-full items-center justify-center">
+                <DropdownMenuPrimitive.ItemIndicator>
+                    <Circle className="size-2 fill-current" />
+                </DropdownMenuPrimitive.ItemIndicator>
+            </span>
+        </DropdownMenuPrimitive.RadioItem>
     );
 }
 
