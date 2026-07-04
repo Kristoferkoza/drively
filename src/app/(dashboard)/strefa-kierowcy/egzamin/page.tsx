@@ -10,6 +10,7 @@ import { driverZoneRoutes } from '@/lib/routes';
 
 import { getDriverZoneExamMistakes, getDriverZonePosts } from '../lib/api';
 import { getDriverZoneSectionByKind } from '../lib/utils';
+import { dedupeDriverZonePostsAcrossSections } from '../lib/utils/dedupePosts';
 import { ExamLegalUpdatesSection } from './components/ExamLegalUpdatesSection';
 import { ExamMaterialsSections } from './components/ExamMaterialsSections';
 import { ExamMistakesSection } from './components/ExamMistakesSection';
@@ -48,14 +49,14 @@ export default async function DriverZoneExamPage() {
             kind: 'EDUCATIONAL_MATERIAL',
             learningCategory: 'THEORY_EXAM',
             sort: 'FEATURED',
-            limit: 3,
+            limit: 6,
             offset: 0,
         }),
         getDriverZonePosts({
             kind: 'EDUCATIONAL_MATERIAL',
             learningCategory: 'PRACTICAL_EXAM',
             sort: 'FEATURED',
-            limit: 3,
+            limit: 6,
             offset: 0,
         }),
         getDriverZonePosts({
@@ -63,7 +64,7 @@ export default async function DriverZoneExamPage() {
             materialType: 'CHECKLIST',
             courseStage: 'BEFORE_STATE_EXAM',
             sort: 'FEATURED',
-            limit: 3,
+            limit: 6,
             offset: 0,
         }),
         getDriverZonePosts({
@@ -75,6 +76,19 @@ export default async function DriverZoneExamPage() {
         }),
         getDriverZoneExamMistakes(),
     ]);
+
+    const [
+        checklistMaterialsDeduped,
+        theoryMaterialsDeduped,
+        practicalMaterialsDeduped,
+    ] = dedupeDriverZonePostsAcrossSections(
+        [
+            checklistMaterials.items,
+            theoryMaterials.items,
+            practicalMaterials.items,
+        ],
+        3,
+    );
 
     return (
         <div className="space-y-6">
@@ -105,9 +119,9 @@ export default async function DriverZoneExamPage() {
 
             <ExamMaterialsSections
                 materialSection={materialSection}
-                checklistMaterials={checklistMaterials.items}
-                theoryMaterials={theoryMaterials.items}
-                practicalMaterials={practicalMaterials.items}
+                checklistMaterials={checklistMaterialsDeduped}
+                theoryMaterials={theoryMaterialsDeduped}
+                practicalMaterials={practicalMaterialsDeduped}
             />
 
             <ExamLegalUpdatesSection
