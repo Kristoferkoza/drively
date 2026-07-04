@@ -91,8 +91,6 @@ export const ProbationScheduleCalculator = () => {
 
     const todayIso = formatISO(new Date(), { representation: 'date' });
 
-    // Kolejnosc chronologiczna: przy B17 18. urodziny wypadaja zawsze przed
-    // uplywem roku od wydania (wydanie miedzy 17. a 18. urodzinami).
     const rows: ScheduleRow[] =
         schedule.status === 'COVERED'
             ? [
@@ -128,6 +126,12 @@ export const ProbationScheduleCalculator = () => {
                   },
               ]
             : [];
+
+    // Sortowanie rosnaco po dacie: walidacja celowo nie narzuca progu wieku,
+    // wiec 18. urodziny moga wypasc po koncu okna punktowego - kolejnosc
+    // budowania tablicy nie gwarantuje chronologii. Daty ISO porownuja sie
+    // leksykograficznie zgodnie z chronologia; sort jest stabilny.
+    rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
     return (
         <Card>
