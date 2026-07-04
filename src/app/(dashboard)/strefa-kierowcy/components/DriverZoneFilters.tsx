@@ -181,6 +181,8 @@ export const DriverZoneFilters = ({
     const clearSheetFilters = () => {
         if (visibility.showMaterialFilters) {
             setFiltersWithPageReset(setFilters, {
+                kategoria: '',
+                typMaterialu: '',
                 aktualnoscTresci: '',
                 tag: '',
                 miasto: '',
@@ -196,6 +198,8 @@ export const DriverZoneFilters = ({
 
         if (visibility.showLegalUpdateFilters) {
             setFiltersWithPageReset(setFilters, {
+                kategoria: '',
+                zakres: '',
                 aktualnoscTresci: '',
                 tag: '',
                 miasto: '',
@@ -212,6 +216,8 @@ export const DriverZoneFilters = ({
             kategoria: '',
             aktualnoscTresci: '',
             tag: '',
+            miasto: '',
+            typPracy: '',
             statusFirmy: '',
             typUmowy: '',
             trybPracy: '',
@@ -231,7 +237,6 @@ export const DriverZoneFilters = ({
                 onSearchClear={() => setSearch(null)}
                 activeFiltersCount={activeSheetFiltersCount}
                 onClearSheetFilters={clearSheetFilters}
-                inlineControlsClassName="flex-col items-stretch lg:flex-row lg:items-center"
                 sheetFilters={
                     <DriverZoneSheetFilters
                         filterOptions={filterOptions}

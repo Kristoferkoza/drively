@@ -9,6 +9,22 @@ const MaterialSheetFilters = ({
     return (
         <>
             <DriverZoneFilterSelect
+                label="Kategoria prawa jazdy"
+                placeholder="Kategoria"
+                options={filterOptions.licenseCategories}
+                value={values.kategoria}
+                onValueChange={actions.onLicenseCategoryChange}
+            />
+
+            <DriverZoneFilterSelect
+                label="Typ materiału"
+                placeholder="Typ materiału"
+                options={filterOptions.materialTypes}
+                value={values.typMaterialu}
+                onValueChange={actions.onMaterialTypeChange}
+            />
+
+            <DriverZoneFilterSelect
                 label="Tag"
                 placeholder="Tag"
                 options={filterOptions.tags}

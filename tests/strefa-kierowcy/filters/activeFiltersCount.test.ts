@@ -113,4 +113,34 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, legalVisibility), 2);
         assert.equal(getActiveSheetFiltersCount(values, jobOfferVisibility), 2);
     });
+
+    it('liczy selecty kind-specific materiałów (kategoria, typ materiału)', () => {
+        const values: DriverZoneFilterValues = {
+            ...emptyValues,
+            kategoria: 'B',
+            typMaterialu: 'CHECKLIST',
+        };
+
+        assert.equal(getActiveSheetFiltersCount(values, materialVisibility), 2);
+    });
+
+    it('liczy selecty kind-specific aktualności prawnych (kategoria, zakres)', () => {
+        const values: DriverZoneFilterValues = {
+            ...emptyValues,
+            kategoria: 'B',
+            zakres: 'NATIONAL',
+        };
+
+        assert.equal(getActiveSheetFiltersCount(values, legalVisibility), 2);
+    });
+
+    it('liczy selecty kind-specific ofert pracy (miasto, typ pracy)', () => {
+        const values: DriverZoneFilterValues = {
+            ...emptyValues,
+            miasto: 'Warszawa',
+            typPracy: 'INSTRUCTOR',
+        };
+
+        assert.equal(getActiveSheetFiltersCount(values, jobOfferVisibility), 2);
+    });
 });

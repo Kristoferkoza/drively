@@ -33,6 +33,7 @@ export const DriverZoneInlineFilters = ({
                         value={values.kategoria}
                         onValueChange={actions.onLicenseCategoryChange}
                         variant="inline"
+                        containerClassName="hidden lg:block"
                     />
 
                     <DriverZoneFilterSelect
@@ -42,6 +43,7 @@ export const DriverZoneInlineFilters = ({
                         value={values.typMaterialu}
                         onValueChange={actions.onMaterialTypeChange}
                         variant="inline"
+                        containerClassName="hidden lg:block"
                     />
                 </>
             )}
@@ -55,6 +57,7 @@ export const DriverZoneInlineFilters = ({
                         value={values.kategoria}
                         onValueChange={actions.onLicenseCategoryChange}
                         variant="inline"
+                        containerClassName="hidden lg:block"
                     />
 
                     <DriverZoneFilterSelect
@@ -64,6 +67,7 @@ export const DriverZoneInlineFilters = ({
                         value={values.zakres}
                         onValueChange={actions.onLegalScopeChange}
                         variant="inline"
+                        containerClassName="hidden lg:block"
                     />
                 </>
             )}
@@ -77,6 +81,7 @@ export const DriverZoneInlineFilters = ({
                         value={values.miasto}
                         onValueChange={actions.onCityChange}
                         variant="inline"
+                        containerClassName="hidden lg:block"
                     />
 
                     <DriverZoneFilterSelect
@@ -86,6 +91,7 @@ export const DriverZoneInlineFilters = ({
                         value={values.typPracy}
                         onValueChange={actions.onJobOfferTypeChange}
                         variant="inline"
+                        containerClassName="hidden lg:block"
                     />
                 </>
             )}

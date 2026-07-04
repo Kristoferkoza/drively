@@ -1,6 +1,4 @@
-import { Banknote, Briefcase, CalendarClock, Route } from 'lucide-react';
-
-import { formatDate } from '@/lib/formatters/date';
+import { Banknote, Briefcase, MapPin, UserRound } from 'lucide-react';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { DriverZonePostCardMetaItem } from './DriverZonePostCardMetaItem';
@@ -14,26 +12,17 @@ export const DriverZonePostCardJobMeta = ({
 }: DriverZonePostCardJobMetaProps) => {
     if (post.kind !== 'JOB_OFFER') return null;
 
-    const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
     const contractType = post.jobContractTypeLabel || post.jobContractType;
-    const workMode = post.jobWorkModeLabel || post.jobWorkMode;
-    const experienceLevel =
-        post.jobExperienceLevelLabel || post.jobExperienceLevel;
-    const workSummary = [workMode, post.jobWorkSystem, experienceLevel]
-        .filter(Boolean)
-        .join(' · ');
 
     return (
         <>
-            {jobOfferType && (
-                <DriverZonePostCardMetaItem icon={Briefcase}>
-                    {jobOfferType}
-                </DriverZonePostCardMetaItem>
-            )}
+            <DriverZonePostCardMetaItem icon={UserRound}>
+                {post.organizationName || post.authorName}
+            </DriverZonePostCardMetaItem>
 
-            {contractType && (
-                <DriverZonePostCardMetaItem icon={Briefcase}>
-                    {contractType}
+            {post.city && (
+                <DriverZonePostCardMetaItem icon={MapPin}>
+                    {post.city}
                 </DriverZonePostCardMetaItem>
             )}
 
@@ -43,21 +32,9 @@ export const DriverZonePostCardJobMeta = ({
                 </DriverZonePostCardMetaItem>
             )}
 
-            {workSummary && (
-                <DriverZonePostCardMetaItem icon={Route}>
-                    {workSummary}
-                </DriverZonePostCardMetaItem>
-            )}
-
-            {post.jobApplicationDeadline && (
-                <DriverZonePostCardMetaItem icon={CalendarClock}>
-                    Aplikuj do {formatDate(post.jobApplicationDeadline)}
-                </DriverZonePostCardMetaItem>
-            )}
-
-            {post.expiresAt && (
-                <DriverZonePostCardMetaItem icon={CalendarClock}>
-                    Ważna do {formatDate(post.expiresAt)}
+            {contractType && (
+                <DriverZonePostCardMetaItem icon={Briefcase}>
+                    {contractType}
                 </DriverZonePostCardMetaItem>
             )}
         </>
