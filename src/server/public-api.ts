@@ -58,8 +58,19 @@ export const publicQuery = async <S extends z.ZodTypeAny>(
 
     if (!response.ok) {
         const text = await response.text().catch(() => '');
+        // Log dla obserwowalnosci - inaczej blad BE przy rewalidacji ISR
+        // bublby cicho do error boundary bez sladu w logach serwera.
+        console.error(
+            `[publicQuery] API request failed for ${path}:`,
+            response.status,
+        );
         throw new HttpError(path, response.status, text.slice(0, 500));
     }
 
-    return schema.parse(await response.json()) as z.output<S>;
+    try {
+        return schema.parse(await response.json()) as z.output<S>;
+    } catch (error) {
+        console.error(`[publicQuery] Invalid API response for ${path}:`, error);
+        throw error;
+    }
 };

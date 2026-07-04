@@ -34,14 +34,20 @@ export const findCityBySlug = async (
 };
 
 export const getCitySchools = async (
-    cityName: string,
+    city: PublicCity,
 ): Promise<PublicSchoolListItem[]> => {
     const page = await publicQuery(
         schoolsApiPaths.search.format(),
         rawPublicSchoolsSchema,
-        { params: { miasto: cityName, limit: CITY_SCHOOLS_LIMIT, offset: 0 } },
+        { params: { miasto: city.city, limit: CITY_SCHOOLS_LIMIT, offset: 0 } },
     );
-    return page?.items ?? [];
+    // Publiczny search filtruje miasto po `icontains`, wiec dla nazw bedacych
+    // podciagiem innych (np. "Ruda" w "Ruda Slaska") zwrocilby szkoly z obcych
+    // miast. Landing i JSON-LD ItemList musza dotyczyc dokladnie tego miasta -
+    // filtrujemy po citySlug (liczonym po stronie BE, jedno zrodlo prawdy).
+    return (page?.items ?? []).filter(
+        (school) => school.citySlug === city.citySlug,
+    );
 };
 
 export const getSchoolBySlug = async (

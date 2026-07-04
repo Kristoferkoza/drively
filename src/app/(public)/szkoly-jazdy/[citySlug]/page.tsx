@@ -38,7 +38,7 @@ export default async function CityPage({ params }: CityPageProps) {
     const city = await findCityBySlug(citySlug);
     if (!city) notFound();
 
-    const schools = await getCitySchools(city.city);
+    const schools = await getCitySchools(city);
     const cityPath = publicRoutes.city.format({ citySlug });
 
     return (
