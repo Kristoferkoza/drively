@@ -14,6 +14,7 @@ from ..selectors.public_search import (
     get_public_review_list_page,
     get_public_school_search_page,
 )
+from ..selectors.public_search.cities import get_public_city_index
 from ..serializers.public_search.course_offers import PublicCourseOfferDetailSerializer
 from ..serializers.public_search.detail import PublicDrivingSchoolDetailSerializer
 from ..serializers.public_search.list import DrivingSchoolSearchResponseSerializer
@@ -111,3 +112,10 @@ class PublicCourseOfferDetailView(generics.RetrieveAPIView):
         context = super().get_serializer_context()
         context["request"] = self.request
         return context
+
+
+class PublicCityListView(APIView):
+    permission_classes = (AllowAny,)
+
+    def get(self, request):
+        return Response(get_public_city_index())

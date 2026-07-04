@@ -4,6 +4,7 @@ from django.urls import path
 
 from ..api.courses import CourseOfferEnrollmentCreateView
 from ..api.public_search import (
+    PublicCityListView,
     PublicCourseOfferDetailView,
     PublicDrivingSchoolBySlugView,
     PublicDrivingSchoolDetailView,
@@ -16,6 +17,11 @@ urlpatterns = [
         "search/",
         PublicDrivingSchoolSearchView.as_view(),
         name="public-school-search",
+    ),
+    path(
+        "public/cities/",
+        PublicCityListView.as_view(),
+        name="public-city-list",
     ),
     path(
         "public/by-slug/<slug:school_slug>/",
