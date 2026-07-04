@@ -122,7 +122,7 @@ export const ProbationScheduleCalculator = () => {
                           ? 'skrócony przez 20. urodziny'
                           : schedule.b17WithoutBirthDate
                             ? 'przy B17 podaj datę urodzenia, bo 20. urodziny mogą skrócić ten termin'
-                            : 'przy założeniu czystej kartoteki',
+                            : 'jeśli nic go nie przedłuży',
                   },
               ]
             : [];
@@ -198,39 +198,47 @@ export const ProbationScheduleCalculator = () => {
                 )}
 
                 {schedule.status === 'COVERED' && (
-                    <ol className="space-y-3">
-                        {rows.map((row) => (
-                            <li
-                                key={row.label}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4"
-                            >
-                                <div>
-                                    <p className="text-sm font-bold">
-                                        {row.label}
-                                    </p>
-                                    <p className="text-muted-foreground text-sm">
-                                        {row.description}
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-sm font-bold">
-                                        {formatDate(row.date)}
-                                    </span>
-                                    <Badge
-                                        variant={
-                                            row.date < todayIso
-                                                ? 'secondary'
-                                                : 'default'
-                                        }
-                                    >
-                                        {row.date < todayIso
-                                            ? 'za Tobą'
-                                            : 'przed Tobą'}
-                                    </Badge>
-                                </div>
-                            </li>
-                        ))}
-                    </ol>
+                    <>
+                        <ol className="space-y-3">
+                            {rows.map((row) => (
+                                <li
+                                    key={row.label}
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4"
+                                >
+                                    <div>
+                                        <p className="text-sm font-bold">
+                                            {row.label}
+                                        </p>
+                                        <p className="text-muted-foreground text-sm">
+                                            {row.description}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm font-bold">
+                                            {formatDate(row.date)}
+                                        </span>
+                                        <Badge
+                                            variant={
+                                                row.date < todayIso
+                                                    ? 'secondary'
+                                                    : 'default'
+                                            }
+                                        >
+                                            {row.date < todayIso
+                                                ? 'za Tobą'
+                                                : 'przed Tobą'}
+                                        </Badge>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                        <p className="text-muted-foreground text-sm">
+                            Wyliczone daty zakładają czystą kartotekę: dwa
+                            wykroczenia przeciwko bezpieczeństwu ruchu drogowego
+                            w okresie próbnym przedłużają go o kolejne 2 lata
+                            (art. 92).
+                        </p>
+                    </>
                 )}
             </CardContent>
         </Card>

@@ -28,7 +28,7 @@ export const probationRules: ProbationRule[] = [
     {
         title: 'Szkolenie po 12 punktach',
         description:
-            'Po przekroczeniu 12 punktów w okresie próbnym musisz odbyć praktyczne szkolenie w ośrodku doskonalenia techniki jazdy - na własny koszt (do 500 zł), w ciągu 12 miesięcy od naruszenia. Niedopełnienie grozi zatrzymaniem prawa jazdy (art. 91 ust. 6-7).',
+            'Po przekroczeniu 12 punktów w okresie próbnym musisz odbyć praktyczne szkolenie w ośrodku doskonalenia techniki jazdy - na własny koszt (do 500 zł), w ciągu 12 miesięcy od naruszenia. Niedopełnienie grozi zatrzymaniem prawa jazdy (art. 91 ust. 6-7, art. 102 ust. 1 pkt 1a).',
         icon: TriangleAlert,
         color: 'yellow',
     },
