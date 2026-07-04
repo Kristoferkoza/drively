@@ -1,10 +1,10 @@
 'use client';
 
 import { useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 
 import {
     DropdownMenu,
@@ -14,7 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-import { type Locale, localeNames, locales } from '@/i18n/config';
+import { localeNames, locales, type Locale } from '@/i18n/config';
 import { setUserLocale } from '@/i18n/locale';
 import { cn } from '@/lib/cn';
 
