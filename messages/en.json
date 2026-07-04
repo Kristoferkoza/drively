@@ -70,6 +70,116 @@
                     "description": "Students, schedule, and finances in one place."
                 }
             }
+        },
+        "howItWorks": {
+            "eyebrow": "How it works",
+            "title": "Three steps to your driving licence",
+            "description": "Get started in seconds - no credit card, no commitment.",
+            "stepAriaLabel": "Step {number}: {title}",
+            "steps": {
+                "createAccount": {
+                    "title": "Create a free account",
+                    "description": "Registration takes less than a minute. No credit card, no commitment."
+                },
+                "learnAndChoose": {
+                    "title": "Learn and choose a school",
+                    "description": "Work through theory and WORD simulations, track your progress, and find the right school and course for you."
+                },
+                "driveAndPass": {
+                    "title": "Drive and pass the exam",
+                    "description": "Schedule lessons, track your course progress, and prepare for the exam - theory and practice."
+                }
+            }
+        },
+        "journey": {
+            "eyebrow": "Your path to a driving licence",
+            "steps": {
+                "theory": {
+                    "title": "Theory",
+                    "description": "WORD question bank and exam simulations"
+                },
+                "schoolAndCourse": {
+                    "title": "School and course",
+                    "description": "Find the right school and course for you"
+                },
+                "lessons": {
+                    "title": "Driving lessons",
+                    "description": "Lesson schedule and course progress"
+                },
+                "exam": {
+                    "title": "Exam",
+                    "description": "Prepare and pass on your first attempt"
+                }
+            }
+        },
+        "school": {
+            "eyebrow": "For driving schools",
+            "title": "Manage your school, not paperwork",
+            "description": "A complete admin panel tailored to the needs of Polish driving schools.",
+            "benefits": {
+                "students": {
+                    "title": "Student management",
+                    "description": "A full list of students, course statuses, and documentation - all in one panel, with no paperwork."
+                },
+                "schedule": {
+                    "title": "Instructor scheduling",
+                    "description": "Plan lessons, manage instructor availability, and sync your school's calendars."
+                },
+                "reports": {
+                    "title": "Reports and finances",
+                    "description": "Clear financial statements, student progress reporting, and school statistics."
+                }
+            },
+            "contactCta": "Contact us",
+            "contactNote": "Implementation tailored to your school's needs"
+        },
+        "faq": {
+            "eyebrow": "FAQ",
+            "title": "Frequently asked questions",
+            "moreQuestions": "Have other questions?",
+            "contactCta": "Write to us.",
+            "items": {
+                "isFree": {
+                    "question": "Is the app really free?",
+                    "answer": "Yes! Access to the full exam question bank and exam simulations is free. You can optionally purchase extra learning materials in the Driver Zone, but they aren't required to pass the theory exam."
+                },
+                "questionsUpToDate": {
+                    "question": "Are the questions up to date?",
+                    "answer": "Yes. The question bank is regularly updated in line with official WORD materials. All questions match the standards of the 2025 category B theory driving exam."
+                },
+                "examSimulations": {
+                    "question": "How do the exam simulations work?",
+                    "answer": "The simulations are identical to the real theory exam: 32 questions, a 25-minute limit, official WORD scoring. Questions include videos, photos, and multiple-choice items - exactly like the real test."
+                },
+                "mobile": {
+                    "question": "Can I use the app on my phone?",
+                    "answer": "Yes! {brand} works in the browser on any device - phone, tablet, and computer. Your progress syncs automatically across devices."
+                },
+                "prepTime": {
+                    "question": "How much time do I need to prepare?",
+                    "answer": "It depends on your learning pace. The app shows your progress in every question category and tells you when you're ready for the test. Most students practise 30-60 minutes a day."
+                },
+                "forSchools": {
+                    "question": "Is {brand} only for students?",
+                    "answer": "No. {brand} also has a panel for driving schools - to manage students, instructor scheduling, and finances. If you run a school, write to us at {email}."
+                }
+            }
+        },
+        "cta": {
+            "title": "Start your path to a driving licence",
+            "subtitle": "Free access to theory and exam simulations. For students and driving schools in Poland.",
+            "signUpCta": "Create free account",
+            "noCard": "No credit card. No commitment."
+        },
+        "footer": {
+            "tagline": "Learning theory for a driving licence",
+            "navAriaLabel": "Footer links",
+            "links": {
+                "schools": "Driving schools",
+                "privacyPolicy": "Privacy policy",
+                "terms": "Terms of service"
+            },
+            "copyright": "© {year} {brand}. All rights reserved."
         }
     }
 }

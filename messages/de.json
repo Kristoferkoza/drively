@@ -70,6 +70,116 @@
                     "description": "Fahrschüler, Zeitplan und Finanzen an einem Ort."
                 }
             }
+        },
+        "howItWorks": {
+            "eyebrow": "So funktioniert's",
+            "title": "Drei Schritte zum Führerschein",
+            "description": "Starte in wenigen Sekunden - ohne Kreditkarte, ohne Verpflichtungen.",
+            "stepAriaLabel": "Schritt {number}: {title}",
+            "steps": {
+                "createAccount": {
+                    "title": "Kostenloses Konto erstellen",
+                    "description": "Die Registrierung dauert weniger als eine Minute. Ohne Kreditkarte, ohne Verpflichtungen."
+                },
+                "learnAndChoose": {
+                    "title": "Lerne und wähle eine Fahrschule",
+                    "description": "Bearbeite Theorie und WORD-Simulationen, verfolge deinen Fortschritt und finde die passende Fahrschule und den passenden Kurs."
+                },
+                "driveAndPass": {
+                    "title": "Fahre und bestehe die Prüfung",
+                    "description": "Plane Fahrstunden, verfolge deinen Kursfortschritt und bereite dich auf die Prüfung vor - Theorie und Praxis."
+                }
+            }
+        },
+        "journey": {
+            "eyebrow": "Dein Weg zum Führerschein",
+            "steps": {
+                "theory": {
+                    "title": "Theorie",
+                    "description": "WORD-Fragendatenbank und Prüfungssimulationen"
+                },
+                "schoolAndCourse": {
+                    "title": "Fahrschule und Kurs",
+                    "description": "Finde die passende Fahrschule und den passenden Kurs"
+                },
+                "lessons": {
+                    "title": "Fahrstunden",
+                    "description": "Stundenplan und Kursfortschritt"
+                },
+                "exam": {
+                    "title": "Prüfung",
+                    "description": "Bereite dich vor und bestehe beim ersten Mal"
+                }
+            }
+        },
+        "school": {
+            "eyebrow": "Für Fahrschulen",
+            "title": "Verwalte deine Fahrschule, nicht den Papierkram",
+            "description": "Ein vollständiges Verwaltungspanel, zugeschnitten auf die Bedürfnisse polnischer Fahrschulen.",
+            "benefits": {
+                "students": {
+                    "title": "Fahrschülerverwaltung",
+                    "description": "Vollständige Liste der Fahrschüler, Kursstatus, Dokumentation - alles in einem Panel ohne Papierkram."
+                },
+                "schedule": {
+                    "title": "Fahrlehrer-Zeitplan",
+                    "description": "Plane Fahrstunden, verwalte die Verfügbarkeit der Fahrlehrer und synchronisiere die Kalender der Fahrschule."
+                },
+                "reports": {
+                    "title": "Berichte und Finanzen",
+                    "description": "Übersichtliche Finanzberichte, Fortschrittsberichte der Fahrschüler und Statistiken der Fahrschule."
+                }
+            },
+            "contactCta": "Kontaktiere uns",
+            "contactNote": "Implementierung angepasst an die Bedürfnisse deiner Fahrschule"
+        },
+        "faq": {
+            "eyebrow": "FAQ",
+            "title": "Häufig gestellte Fragen",
+            "moreQuestions": "Hast du weitere Fragen?",
+            "contactCta": "Schreib uns.",
+            "items": {
+                "isFree": {
+                    "question": "Ist die App wirklich kostenlos?",
+                    "answer": "Ja! Der Zugang zur vollständigen Prüfungsfragendatenbank und den Prüfungssimulationen ist kostenlos. Optional kannst du zusätzliche Lernmaterialien im Fahrer-Bereich dazukaufen, diese sind jedoch nicht erforderlich, um die Theorieprüfung zu bestehen."
+                },
+                "questionsUpToDate": {
+                    "question": "Sind die Fragen aktuell?",
+                    "answer": "Ja. Die Fragendatenbank wird regelmäßig gemäß den offiziellen WORD-Materialien aktualisiert. Alle Fragen entsprechen den Standards der Theorieprüfung für den Führerschein der Klasse B im Jahr 2025."
+                },
+                "examSimulations": {
+                    "question": "Wie funktionieren die Prüfungssimulationen?",
+                    "answer": "Die Simulationen sind identisch mit der echten Theorieprüfung: 32 Fragen, ein Limit von 25 Minuten, offizielle WORD-Bewertung. Die Fragen umfassen Videos, Fotos und Multiple-Choice-Fragen - genau wie beim echten Test."
+                },
+                "mobile": {
+                    "question": "Kann ich die App auf dem Handy nutzen?",
+                    "answer": "Ja! {brand} funktioniert im Browser auf jedem Gerät - Handy, Tablet und Computer. Dein Fortschritt wird automatisch zwischen den Geräten synchronisiert."
+                },
+                "prepTime": {
+                    "question": "Wie viel Zeit brauche ich zur Vorbereitung?",
+                    "answer": "Das hängt von deinem Lerntempo ab. Die App zeigt deinen Fortschritt in jeder Fragenkategorie und sagt dir, wann du bereit für den Test bist. Die meisten Fahrschüler üben 30-60 Minuten pro Tag."
+                },
+                "forSchools": {
+                    "question": "Ist {brand} nur für Fahrschüler gedacht?",
+                    "answer": "Nein. {brand} hat auch ein Panel für Fahrschulen - zur Verwaltung von Fahrschülern, dem Fahrlehrer-Zeitplan und den Finanzen. Wenn du eine Fahrschule leitest, schreib uns an {email}."
+                }
+            }
+        },
+        "cta": {
+            "title": "Starte deinen Weg zum Führerschein",
+            "subtitle": "Kostenloser Zugang zu Theorie und Prüfungssimulationen. Für Fahrschüler und Fahrschulen in Polen.",
+            "signUpCta": "Kostenloses Konto erstellen",
+            "noCard": "Ohne Kreditkarte. Ohne Verpflichtungen."
+        },
+        "footer": {
+            "tagline": "Lernen der Theorie für den Führerschein",
+            "navAriaLabel": "Links im Footer",
+            "links": {
+                "schools": "Fahrschulen",
+                "privacyPolicy": "Datenschutzrichtlinie",
+                "terms": "Nutzungsbedingungen"
+            },
+            "copyright": "© {year} {brand}. Alle Rechte vorbehalten."
         }
     }
 }

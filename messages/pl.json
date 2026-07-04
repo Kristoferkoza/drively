@@ -70,6 +70,116 @@
                     "description": "Kursanci, grafik i finanse w jednym miejscu."
                 }
             }
+        },
+        "howItWorks": {
+            "eyebrow": "Jak to działa?",
+            "title": "Trzy kroki do prawa jazdy",
+            "description": "Zacznij w kilka sekund - bez karty kredytowej, bez zobowiązań.",
+            "stepAriaLabel": "Krok {number}: {title}",
+            "steps": {
+                "createAccount": {
+                    "title": "Załóż darmowe konto",
+                    "description": "Rejestracja zajmuje mniej niż minutę. Bez karty kredytowej, bez zobowiązań."
+                },
+                "learnAndChoose": {
+                    "title": "Ucz się i wybierz szkołę",
+                    "description": "Przerabiaj teorię i symulacje WORD, śledź postęp i znajdź szkołę oraz kurs dla siebie."
+                },
+                "driveAndPass": {
+                    "title": "Jeźdź i zdaj egzamin",
+                    "description": "Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin - teorię i praktykę."
+                }
+            }
+        },
+        "journey": {
+            "eyebrow": "Twoja droga do prawa jazdy",
+            "steps": {
+                "theory": {
+                    "title": "Teoria",
+                    "description": "Baza pytań WORD i symulacje egzaminu"
+                },
+                "schoolAndCourse": {
+                    "title": "Szkoła i kurs",
+                    "description": "Znajdź szkołę i kurs dla siebie"
+                },
+                "lessons": {
+                    "title": "Jazdy",
+                    "description": "Harmonogram lekcji i postęp kursu"
+                },
+                "exam": {
+                    "title": "Egzamin",
+                    "description": "Przygotuj się i zdaj za pierwszym razem"
+                }
+            }
+        },
+        "school": {
+            "eyebrow": "Dla szkół jazdy",
+            "title": "Zarządzaj szkołą, nie papierkową robotą",
+            "description": "Kompletny panel administracyjny dopasowany do potrzeb polskich szkół nauki jazdy.",
+            "benefits": {
+                "students": {
+                    "title": "Zarządzanie kursantami",
+                    "description": "Pełna lista kursantów, statusy kursów, dokumentacja - w jednym panelu bez papierowej roboty."
+                },
+                "schedule": {
+                    "title": "Harmonogram instruktorów",
+                    "description": "Planuj jazdy, zarządzaj dostępnością instruktorów i synchronizuj kalendarze szkoły."
+                },
+                "reports": {
+                    "title": "Raporty i finanse",
+                    "description": "Przejrzyste zestawienia finansowe, raportowanie postępów kursantów i statystyki szkoły."
+                }
+            },
+            "contactCta": "Skontaktuj się z nami",
+            "contactNote": "Wdrożenie dostosowane do potrzeb Twojej szkoły"
+        },
+        "faq": {
+            "eyebrow": "FAQ",
+            "title": "Często zadawane pytania",
+            "moreQuestions": "Masz inne pytania?",
+            "contactCta": "Napisz do nas.",
+            "items": {
+                "isFree": {
+                    "question": "Czy aplikacja jest naprawdę darmowa?",
+                    "answer": "Tak! Dostęp do pełnej bazy pytań egzaminacyjnych i symulacji egzaminu jest bezpłatny. Opcjonalnie możesz dokupić dodatkowe materiały edukacyjne w Strefie Kierowcy, ale nie są one wymagane do zdania egzaminu teorii."
+                },
+                "questionsUpToDate": {
+                    "question": "Czy pytania są aktualne?",
+                    "answer": "Tak. Baza pytań jest regularnie aktualizowana zgodnie z oficjalnymi materiałami WORD. Wszystkie pytania odpowiadają standardom egzaminu teoretycznego na prawo jazdy kategorii B w 2025 roku."
+                },
+                "examSimulations": {
+                    "question": "Jak działają symulacje egzaminu?",
+                    "answer": "Symulacje są identyczne z prawdziwym egzaminem teorii: 32 pytania, limit 25 minut, oficjalna punktacja WORD. Pytania obejmują filmy, zdjęcia i pytania wielokrotnego wyboru - dokładnie tak, jak na prawdziwym teście."
+                },
+                "mobile": {
+                    "question": "Czy mogę korzystać z aplikacji na telefonie?",
+                    "answer": "Tak! {brand} działa w przeglądarce na każdym urządzeniu - telefonie, tablecie i komputerze. Twój postęp synchronizuje się automatycznie między urządzeniami."
+                },
+                "prepTime": {
+                    "question": "Ile czasu potrzebuję na przygotowanie?",
+                    "answer": "To zależy od Twojego tempa nauki. Aplikacja pokazuje Twój postęp w każdej kategorii pytań i podpowiada, kiedy jesteś gotowy do testu. Większość kursantów ćwiczy po 30-60 minut dziennie."
+                },
+                "forSchools": {
+                    "question": "Czy {brand} jest przeznaczona tylko dla kursantów?",
+                    "answer": "Nie. {brand} ma też panel dla szkół jazdy - do zarządzania kursantami, harmonogramem instruktorów i finansami. Jeśli prowadzisz szkołę, napisz do nas na {email}."
+                }
+            }
+        },
+        "cta": {
+            "title": "Zacznij swoją drogę do prawa jazdy",
+            "subtitle": "Bezpłatny dostęp do teorii i symulacji egzaminu. Dla kursantów i szkół jazdy w Polsce.",
+            "signUpCta": "Załóż darmowe konto",
+            "noCard": "Bez karty kredytowej. Bez zobowiązań."
+        },
+        "footer": {
+            "tagline": "Nauka teorii na prawo jazdy",
+            "navAriaLabel": "Linki w stopce",
+            "links": {
+                "schools": "Szkoły jazdy",
+                "privacyPolicy": "Polityka prywatności",
+                "terms": "Regulamin"
+            },
+            "copyright": "© {year} {brand}. Wszelkie prawa zastrzeżone."
         }
     }
 }
