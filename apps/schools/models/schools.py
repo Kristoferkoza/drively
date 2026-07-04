@@ -3,7 +3,11 @@ import uuid
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from .utils import SCHOOL_JOIN_CODE_LENGTH, generate_school_join_code
+from .utils import (
+    SCHOOL_JOIN_CODE_LENGTH,
+    generate_school_join_code,
+    generate_unique_school_slug,
+)
 
 GOOGLE_MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query="
 
@@ -16,7 +20,7 @@ class DrivingSchool(models.Model):
         default=generate_school_join_code,
     )
     name = models.CharField(max_length=255)
-    slug = models.SlugField(max_length=255, blank=True)
+    slug = models.SlugField(max_length=255, blank=True, unique=True)
     description = models.TextField(blank=True)
     city = models.CharField(max_length=120)
     street = models.CharField(max_length=255, blank=True)
@@ -85,6 +89,11 @@ class DrivingSchool(models.Model):
         if not self.has_location:
             return None
         return f"{GOOGLE_MAPS_SEARCH_URL}{self.latitude},{self.longitude}"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = generate_unique_school_slug(type(self), self.name, exclude_pk=self.pk)
+        super().save(*args, **kwargs)
 
     def clean(self):
         super().clean()
