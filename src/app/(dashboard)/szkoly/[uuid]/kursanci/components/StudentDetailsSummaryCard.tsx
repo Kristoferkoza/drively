@@ -26,12 +26,14 @@ interface StudentDetailsSummaryCardProps {
     schoolUuid: string;
     courseUuid: string;
     student: SchoolStudentDetail;
+    canOpenChat?: boolean;
 }
 
 export const StudentDetailsSummaryCard = ({
     schoolUuid,
     courseUuid,
     student,
+    canOpenChat = false,
 }: StudentDetailsSummaryCardProps) => (
     <Card>
         <CardHeader className="space-y-3">
@@ -88,20 +90,22 @@ export const StudentDetailsSummaryCard = ({
                         </a>
                     </Button>
                 )}
-                <Button variant="outline" size="sm" asChild>
-                    <Link
-                        href={schoolRoutes.messageThread.format({
-                            schoolUuid,
-                            enrollmentUuid: courseUuid,
-                        })}
-                    >
-                        <MessageCircle
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Wiadomości
-                    </Link>
-                </Button>
+                {canOpenChat && (
+                    <Button variant="outline" size="sm" asChild>
+                        <Link
+                            href={schoolRoutes.messageThread.format({
+                                schoolUuid,
+                                enrollmentUuid: courseUuid,
+                            })}
+                        >
+                            <MessageCircle
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Wiadomości
+                        </Link>
+                    </Button>
+                )}
             </div>
         </CardContent>
     </Card>

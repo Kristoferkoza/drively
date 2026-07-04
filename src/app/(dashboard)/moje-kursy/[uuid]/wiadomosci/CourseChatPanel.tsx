@@ -51,12 +51,16 @@ export const CourseChatPanel = ({ courseUuid, chat }: CourseChatPanelProps) => {
         sendMyCourseChatMessageAction,
         initialSendState,
     );
-    // Composer jest niekontrolowanym formularzem - po udanej wysylce zmieniamy
-    // klucz, zeby go zamontowac na nowo i wyczyscic pole tresci.
+    // Po udanej wysylce zmieniamy klucz composera, zeby zamontowac go na nowo
+    // i wyczyscic kontrolowane pole tresci (blad zostawia tresc nietknieta).
     const [composerKey, setComposerKey] = useState(0);
 
+    // Bez toastow: wyslana wiadomosc od razu widac na liscie, a blad
+    // pokazuje inline ErrorBox w composerze.
     useFormStateToast(sendState, {
         onSuccess: () => setComposerKey((key) => key + 1),
+        showSuccessToast: false,
+        showErrorToast: false,
     });
 
     const [, startTransition] = useTransition();

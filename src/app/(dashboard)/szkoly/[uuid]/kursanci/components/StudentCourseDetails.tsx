@@ -34,6 +34,7 @@ interface StudentCourseDetailsProps {
     canManageReadiness: boolean;
     canManageInstructor?: boolean;
     canManageLessons?: boolean;
+    canOpenChat?: boolean;
     instructorOptions?: StudentInstructorOption[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
     updateReadinessAction: (
@@ -55,6 +56,7 @@ export const StudentCourseDetails = ({
     canManageReadiness,
     canManageInstructor = false,
     canManageLessons = false,
+    canOpenChat = false,
     instructorOptions = [],
     lessonSchedulingOptions = null,
     updateReadinessAction,
@@ -65,6 +67,7 @@ export const StudentCourseDetails = ({
             schoolUuid={schoolUuid}
             courseUuid={courseUuid}
             student={student}
+            canOpenChat={canOpenChat}
         />
 
         <StudentDetailsTabNav

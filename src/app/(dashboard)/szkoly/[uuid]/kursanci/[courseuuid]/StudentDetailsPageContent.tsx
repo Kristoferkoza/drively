@@ -72,6 +72,7 @@ export const StudentDetailsPageContent = async ({
                 canManageReadiness={access.canManageStudents}
                 canManageInstructor={Boolean(instructorOptions)}
                 canManageLessons={access.canManageLessons}
+                canOpenChat={access.canManageStudents || access.canTeachLessons}
                 instructorOptions={instructorOptions?.options ?? []}
                 lessonSchedulingOptions={lessonSchedulingOptions}
                 updateReadinessAction={updateReadinessAction}
