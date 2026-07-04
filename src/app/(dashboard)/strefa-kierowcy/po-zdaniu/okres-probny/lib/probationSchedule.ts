@@ -1,13 +1,18 @@
-import { addMonths, addYears, formatISO, isBefore, parseISO } from 'date-fns';
+import { addYears, formatISO, isBefore, isValid, parseISO } from 'date-fns';
 
 // Data, od ktorej wydane po raz pierwszy prawo jazdy kat. B podlega
 // okresowi probnemu (rozdzial 14 ustawy o kierujacych pojazdami w brzmieniu
 // nadanym ustawa z 17.10.2025, Dz.U. 2025 poz. 1676).
 export const PROBATION_LAW_START = '2026-09-03';
 
-const RESTRICTIONS_MONTHS = 8;
+// Okno "przekroczenie 20 punktow w ciagu roku od pierwszego wydania prawa
+// jazdy = cofniecie uprawnien" (art. 103 ust. 1 pkt 3 ustawy o kierujacych).
+const POINTS_WINDOW_YEARS = 1;
 const STANDARD_YEARS = 2;
 const B17_YEARS = 3;
+// Ograniczenia B17 (art. 91 ust. 5) obowiazuja do 18. urodzin.
+const B17_RESTRICTIONS_AGE_YEARS = 18;
+// Okres probny B17 trwa maksymalnie do 20. urodzin (art. 91 ust. 1 pkt 2).
 const B17_AGE_CAP_YEARS = 20;
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -24,7 +29,8 @@ export type ProbationSchedule =
     | {
           status: 'COVERED';
           probationStart: string;
-          restrictionsEnd: string;
+          pointsWindowEnd: string;
+          b17RestrictionsEnd: string | null;
           probationEnd: string;
           endCappedByBirthday: boolean;
           b17WithoutBirthDate: boolean;
@@ -33,10 +39,14 @@ export type ProbationSchedule =
 const toIsoDate = (date: Date): string =>
     formatISO(date, { representation: 'date' });
 
+// Format ISO + poprawnosc kalendarzowa (regex przepuszcza np. '2026-13-45').
+const isValidIsoDate = (value: string): boolean =>
+    ISO_DATE_PATTERN.test(value) && isValid(parseISO(value));
+
 export const getProbationSchedule = (
     input: ProbationScheduleInput,
 ): ProbationSchedule => {
-    if (!ISO_DATE_PATTERN.test(input.issueDate)) {
+    if (!isValidIsoDate(input.issueDate)) {
         return { status: 'EMPTY' };
     }
     // Stringi ISO porownuja sie leksykograficznie zgodnie z chronologia.
@@ -45,10 +55,18 @@ export const getProbationSchedule = (
     }
 
     const issue = parseISO(input.issueDate);
+    // Data urodzenia jest sensowna dla B17 tylko, gdy wydanie nastapilo
+    // miedzy 17. a 18. urodzinami: musi byc przed data wydania, a 18.
+    // urodziny musza wypadac po dacie wydania. Inny input traktujemy jak
+    // brak daty urodzenia.
+    const adultBirthday = isValidIsoDate(input.birthDate)
+        ? addYears(parseISO(input.birthDate), B17_RESTRICTIONS_AGE_YEARS)
+        : null;
     const hasBirthDate =
         input.isB17 &&
-        ISO_DATE_PATTERN.test(input.birthDate) &&
-        input.birthDate < input.issueDate;
+        adultBirthday !== null &&
+        input.birthDate < input.issueDate &&
+        isBefore(issue, adultBirthday);
 
     let probationEnd = addYears(
         issue,
@@ -70,7 +88,11 @@ export const getProbationSchedule = (
     return {
         status: 'COVERED',
         probationStart: input.issueDate,
-        restrictionsEnd: toIsoDate(addMonths(issue, RESTRICTIONS_MONTHS)),
+        pointsWindowEnd: toIsoDate(addYears(issue, POINTS_WINDOW_YEARS)),
+        b17RestrictionsEnd:
+            hasBirthDate && adultBirthday !== null
+                ? toIsoDate(adultBirthday)
+                : null,
         probationEnd: toIsoDate(probationEnd),
         endCappedByBirthday,
         b17WithoutBirthDate: input.isB17 && !hasBirthDate,
