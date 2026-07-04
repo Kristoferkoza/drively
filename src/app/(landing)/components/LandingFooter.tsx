@@ -1,6 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { DrivingoLogo } from '@/components/LogoLink';
 
@@ -9,8 +11,8 @@ import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
 const footerLinkClass =
     'focus-ring rounded-sm text-white/60 transition-colors hover:text-white';
 
-export const LandingFooter = async () => {
-    const t = await getTranslations('landing.footer');
+export const LandingFooter = () => {
+    const t = useTranslations('landing.footer');
 
     return (
         <footer className="bg-ink px-10 py-12 lg:px-16">
