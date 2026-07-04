@@ -34,6 +34,12 @@ describe('sanitizeNextPath', () => {
         assert.equal(sanitizeNextPath('/sciezka\\..\\admin'), null);
     });
 
+    it('odrzuca znaki sterujace (tab/CR/LF - przegladarki je usuwaja)', () => {
+        assert.equal(sanitizeNextPath('/\t/evil.example'), null);
+        assert.equal(sanitizeNextPath('/\n/evil.example'), null);
+        assert.equal(sanitizeNextPath('/\r/evil.example'), null);
+    });
+
     it('odrzuca wartosci puste i nie-stringi', () => {
         assert.equal(sanitizeNextPath(''), null);
         assert.equal(sanitizeNextPath(undefined), null);
@@ -47,5 +53,11 @@ describe('sanitizeNextPath', () => {
 
     it('odrzuca przesadnie dlugie wartosci', () => {
         assert.equal(sanitizeNextPath(`/${'a'.repeat(600)}`), null);
+    });
+
+    it('akceptuje dokladnie 512 znakow, odrzuca 513', () => {
+        const maxLength = `/${'a'.repeat(511)}`;
+        assert.equal(sanitizeNextPath(maxLength), maxLength);
+        assert.equal(sanitizeNextPath(`/${'a'.repeat(512)}`), null);
     });
 });
