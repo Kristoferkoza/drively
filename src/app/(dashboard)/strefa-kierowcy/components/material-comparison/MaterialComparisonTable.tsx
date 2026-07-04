@@ -19,7 +19,7 @@ import {
     getDriverZoneMaterialPriceSummary,
     getDriverZonePostDetailsHref,
 } from '../../lib/utils';
-import { DriverZoneMaterialCheckoutButton } from '../DriverZoneMaterialCheckoutButton';
+import { MaterialCheckoutDialog } from './MaterialCheckoutDialog';
 import {
     formatLearningTime,
     formatMaterialRating,
@@ -139,11 +139,13 @@ export const MaterialComparisonTable = ({
                                             </Link>
                                         </Button>
                                         {material.requiresPayment ? (
-                                            <DriverZoneMaterialCheckoutButton
+                                            <MaterialCheckoutDialog
                                                 postUuid={material.uuid}
+                                                title={material.title}
+                                                priceSummary={getDriverZoneMaterialPriceSummary(
+                                                    material,
+                                                )}
                                                 hasAccess={material.hasAccess}
-                                                size="sm"
-                                                variant="outline"
                                             />
                                         ) : (
                                             material.purchaseUrl && (
