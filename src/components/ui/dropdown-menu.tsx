@@ -75,6 +75,7 @@ function DropdownMenuRadioGroup({
 
 function DropdownMenuRadioItem({
     className,
+    children,
     ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
     return (
@@ -91,6 +92,7 @@ function DropdownMenuRadioItem({
                     <Circle className="size-2 fill-current" />
                 </DropdownMenuPrimitive.ItemIndicator>
             </span>
+            {children}
         </DropdownMenuPrimitive.RadioItem>
     );
 }
