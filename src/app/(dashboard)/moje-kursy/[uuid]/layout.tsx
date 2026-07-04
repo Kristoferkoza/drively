@@ -40,6 +40,7 @@ export default async function MyCourseDetailsLayout({
 
             <CourseTabs
                 baseHref={myCourseRoutes.details.format({ courseUuid: uuid })}
+                chatUnreadCount={course.chatUnreadCount}
             >
                 {children}
             </CourseTabs>

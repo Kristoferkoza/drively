@@ -22,7 +22,7 @@ import {
     rawDrivingHourBalancesSchema,
     type DrivingHourBalance,
 } from '@/lib/school-services';
-import { api, query, type QueryParams } from '@/server';
+import { api, query, queryRequired, type QueryParams } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
 import {
@@ -31,15 +31,20 @@ import {
 } from '../_calendar/student-calendar-schemas';
 import {
     rawCourseReviewSchema,
+    rawMyCourseChatMessageSchema,
+    rawMyCourseChatPayloadSchema,
     rawMyCourseSchema,
     rawMyCoursesSchema,
     type CancelMyCourseLesson,
     type CourseReview,
     type MyCourse,
+    type MyCourseChatMessage,
+    type MyCourseChatPayload,
     type MyCourseInstructorProposalResponse,
     type MyCourseLessonProposalResponse,
     type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
+    type SendMyCourseChatMessage,
 } from './schemas';
 import type { MyServiceOrderParams } from './service-order-params';
 import {
@@ -450,4 +455,58 @@ export const createMyCourseReview = async (
 
     const raw = await response.json();
     return { review: rawCourseReviewSchema.parse(raw) };
+};
+
+export const getMyCourseChat = async (
+    courseUuid: string,
+): Promise<MyCourseChatPayload> => {
+    return queryRequired(
+        myCoursesApiPaths.chat.format({ courseUuid }),
+        rawMyCourseChatPayloadSchema,
+    );
+};
+
+export interface MyCourseChatMessageMutationResult {
+    message: MyCourseChatMessage | null;
+    errorMessage?: string;
+}
+
+const CHAT_MESSAGE_SEND_ERROR_MESSAGE = 'Nie udało się wysłać wiadomości.';
+
+export const sendMyCourseChatMessage = async (
+    input: SendMyCourseChatMessage,
+): Promise<MyCourseChatMessageMutationResult> => {
+    const response = await api.post(
+        myCoursesApiPaths.chatMessages.format({ courseUuid: input.courseUuid }),
+        { body: input.body },
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return {
+            message: null,
+            errorMessage: await parseApiErrorMessage(
+                response,
+                CHAT_MESSAGE_SEND_ERROR_MESSAGE,
+            ),
+        };
+    }
+    if (!response.ok) {
+        throw new Error('MY_COURSE_CHAT_MESSAGE_SEND_FAILED');
+    }
+
+    const raw = await response.json();
+    return { message: rawMyCourseChatMessageSchema.parse(raw) };
+};
+
+export const markMyCourseChatRead = async (
+    courseUuid: string,
+): Promise<boolean> => {
+    const response = await api.post(
+        myCoursesApiPaths.chatRead.format({ courseUuid }),
+    );
+    return response.ok;
 };

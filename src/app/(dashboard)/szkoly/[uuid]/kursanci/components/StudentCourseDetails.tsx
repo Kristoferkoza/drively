@@ -34,6 +34,7 @@ interface StudentCourseDetailsProps {
     canManageReadiness: boolean;
     canManageInstructor?: boolean;
     canManageLessons?: boolean;
+    canOpenChat?: boolean;
     instructorOptions?: StudentInstructorOption[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
     updateReadinessAction: (
@@ -55,13 +56,19 @@ export const StudentCourseDetails = ({
     canManageReadiness,
     canManageInstructor = false,
     canManageLessons = false,
+    canOpenChat = false,
     instructorOptions = [],
     lessonSchedulingOptions = null,
     updateReadinessAction,
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
     <div className="space-y-4">
-        <StudentDetailsSummaryCard student={student} />
+        <StudentDetailsSummaryCard
+            schoolUuid={schoolUuid}
+            courseUuid={courseUuid}
+            student={student}
+            canOpenChat={canOpenChat}
+        />
 
         <StudentDetailsTabNav
             baseHref={schoolRoutes.student.format({ schoolUuid, courseUuid })}

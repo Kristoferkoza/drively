@@ -25,6 +25,8 @@ const getAreaIconColor = (key: SchoolAreaDefinition['key']): BgIconColor => {
             return 'green';
         case 'students':
             return 'navy';
+        case 'messages':
+            return 'blue';
         case 'staff':
             return 'blue';
         case 'vehicles':
@@ -95,6 +97,8 @@ const getAreaMetrics = (
                     value: dashboard.studentsWithoutFirstLesson.length,
                 },
             ];
+        case 'messages':
+            return [];
         case 'staff':
             return [
                 { label: 'Aktywni', value: dashboard.staff.presentCount },
@@ -146,7 +150,7 @@ export const SchoolAreaGrid = ({
 }) => {
     const areas = getAccessibleSchoolAreas(schoolDetails.permissions).slice(
         0,
-        8,
+        9,
     );
 
     return (

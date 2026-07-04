@@ -7,6 +7,7 @@ export type SchoolAreaKey =
     | 'operations'
     | 'lessons'
     | 'students'
+    | 'messages'
     | 'staff'
     | 'vehicles'
     | 'finances'

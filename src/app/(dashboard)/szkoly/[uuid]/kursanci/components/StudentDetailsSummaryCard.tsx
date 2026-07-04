@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 
 import {
     Calendar,
     Car,
     Mail,
+    MessageCircle,
     Phone,
     UserRound,
     type LucideIcon,
@@ -14,16 +16,24 @@ import { DateTime } from '@/components/time/DateTime';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { StudentStatusBadge } from './StudentStatusBadge';
 
 interface StudentDetailsSummaryCardProps {
+    schoolUuid: string;
+    courseUuid: string;
     student: SchoolStudentDetail;
+    canOpenChat?: boolean;
 }
 
 export const StudentDetailsSummaryCard = ({
+    schoolUuid,
+    courseUuid,
     student,
+    canOpenChat = false,
 }: StudentDetailsSummaryCardProps) => (
     <Card>
         <CardHeader className="space-y-3">
@@ -78,6 +88,22 @@ export const StudentDetailsSummaryCard = ({
                             />
                             {student.phoneNumber}
                         </a>
+                    </Button>
+                )}
+                {canOpenChat && (
+                    <Button variant="outline" size="sm" asChild>
+                        <Link
+                            href={schoolRoutes.messageThread.format({
+                                schoolUuid,
+                                enrollmentUuid: courseUuid,
+                            })}
+                        >
+                            <MessageCircle
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Wiadomości
+                        </Link>
                     </Button>
                 )}
             </div>

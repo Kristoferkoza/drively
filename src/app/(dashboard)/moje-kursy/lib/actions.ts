@@ -1,6 +1,10 @@
 'use server';
 
-import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    createMutationAction,
+    runMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import { myCourseRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
@@ -9,10 +13,12 @@ import {
     cancelMyCourseLesson,
     createMyCourseReview,
     createMyCourseStateExam,
+    markMyCourseChatRead,
     rescheduleMyCourseLesson,
     reserveMyCourseLesson,
     respondToMyCourseInstructorProposal,
     respondToMyCourseLessonProposal,
+    sendMyCourseChatMessage,
     uploadMyCourseDocumentFile,
 } from './api';
 import {
@@ -23,6 +29,7 @@ import {
     myCourseLessonProposalResponseSchema,
     rescheduleMyCourseLessonSchema,
     reserveMyCourseLessonSchema,
+    sendMyCourseChatMessageSchema,
     type CancelMyCourseLesson,
     type CreateMyCourseReview,
     type CreateMyCourseStateExam,
@@ -30,6 +37,7 @@ import {
     type MyCourseLessonProposalResponse,
     type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
+    type SendMyCourseChatMessage,
 } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
@@ -343,6 +351,65 @@ export const uploadMyCourseDocumentAction = async (
     });
 
     return mutation(_prev, formData);
+};
+
+const CHAT_MESSAGE_SEND_ERROR_MESSAGE = 'Nie udało się wysłać wiadomości.';
+const CHAT_MESSAGE_INVALID_MESSAGE = 'Wiadomość nie może być pusta.';
+
+const getSendChatMessageInput = (
+    formData: FormData,
+): ValidationResult<SendMyCourseChatMessage> => {
+    const parsed = sendMyCourseChatMessageSchema.safeParse({
+        courseUuid: String(formData.get('courseUuid') ?? ''),
+        body: String(formData.get('body') ?? ''),
+    });
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            message:
+                parsed.error.issues[0]?.message ?? CHAT_MESSAGE_INVALID_MESSAGE,
+        };
+    }
+
+    return { success: true, data: parsed.data };
+};
+
+export const sendMyCourseChatMessageAction = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getSendChatMessageInput,
+        mutate: sendMyCourseChatMessage,
+        isSuccess: (result) => Boolean(result.message),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? CHAT_MESSAGE_SEND_ERROR_MESSAGE,
+        }),
+        revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Wysłano.',
+        }),
+        invalidMessage: CHAT_MESSAGE_INVALID_MESSAGE,
+        errorMessage: CHAT_MESSAGE_SEND_ERROR_MESSAGE,
+        logLabel: 'sendMyCourseChatMessageAction',
+    });
+
+    return mutation(_prev, formData);
+};
+
+export const markMyCourseChatReadAction = async (
+    courseUuid: string,
+): Promise<FormState> => {
+    return runMutationAction({
+        mutate: () => markMyCourseChatRead(courseUuid),
+        revalidate: () => COURSE_PATHS(courseUuid),
+        success: () => ({ success: true }),
+        errorMessage: 'Nie udało się oznaczyć wiadomości jako przeczytanych.',
+        logLabel: 'markMyCourseChatReadAction',
+    });
 };
 
 const REVIEW_CREATE_ERROR_MESSAGE = 'Nie udało się dodać opinii.';

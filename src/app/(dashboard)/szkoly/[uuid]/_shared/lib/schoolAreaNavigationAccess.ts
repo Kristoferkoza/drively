@@ -36,6 +36,9 @@ export const canAccessStudentArea = (permissions: WorkPermissions) =>
     canAccessStudentDocuments(permissions) ||
     canAccessStudentExams(permissions);
 
+export const canAccessMessagesArea = (permissions: WorkPermissions) =>
+    permissions.canManageStudents || permissions.canTeachLessons;
+
 export const canAccessLessonArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'lessons');
 
