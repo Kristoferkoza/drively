@@ -77,6 +77,16 @@ export const afterPassingMaterialFilters: AfterPassingMaterialFilter[] = [
 
 export const freshDriverTerms: FreshDriverTerm[] = [
     {
+        term: 'Okres próbny',
+        description:
+            'Pierwsze 2 lata (przy B17 do 3 lat) po uzyskaniu pierwszego prawa jazdy kat. B wydanego od 3 września 2026 r. Obowiązuje m.in. zero alkoholu i ostrzejsze zasady punktowe.',
+    },
+    {
+        term: 'Szkolenie po 12 punktach',
+        description:
+            'Obowiązkowe praktyczne szkolenie w ośrodku doskonalenia techniki jazdy dla kierowcy, który w okresie próbnym przekroczy 12 punktów karnych. Niedopełnienie grozi zatrzymaniem prawa jazdy.',
+    },
+    {
         term: 'OC',
         description:
             'Obowiązkowe ubezpieczenie odpowiedzialności cywilnej właściciela pojazdu.',
