@@ -409,6 +409,14 @@
             "headerTitle": "Learning theory",
             "headerDescription": "Practice theory questions",
             "licenseSelectLabel": "Driving licence category"
+        },
+        "progress": {
+            "eyebrow": "Overall learning progress",
+            "ofQuestions": "/ {count, plural, one {# question} other {# questions}}",
+            "accuracy": "{percent} accuracy",
+            "progressAriaLabel": "Theory learning progress: {percent}",
+            "completed": "{percent} complete",
+            "remaining": "{count, plural, one {# question} other {# questions}} more to master"
         }
     }
 }

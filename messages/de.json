@@ -409,6 +409,14 @@
             "headerTitle": "Theorie lernen",
             "headerDescription": "Übe Theoriefragen",
             "licenseSelectLabel": "Führerscheinklasse"
+        },
+        "progress": {
+            "eyebrow": "Globaler Lernfortschritt",
+            "ofQuestions": "/ {count, plural, one {# Frage} other {# Fragen}}",
+            "accuracy": "{percent} Genauigkeit",
+            "progressAriaLabel": "Theorie-Lernfortschritt: {percent}",
+            "completed": "{percent} abgeschlossen",
+            "remaining": "Noch {count, plural, one {# Frage} other {# Fragen}} bis zum Meistern"
         }
     }
 }

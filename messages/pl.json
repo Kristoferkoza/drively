@@ -409,6 +409,14 @@
             "headerTitle": "Nauka teorii",
             "headerDescription": "Ćwicz pytania teoretyczne",
             "licenseSelectLabel": "Kategoria prawa jazdy"
+        },
+        "progress": {
+            "eyebrow": "Globalny postęp nauki",
+            "ofQuestions": "/ {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}",
+            "accuracy": "{percent} skuteczność",
+            "progressAriaLabel": "Postęp nauki teorii: {percent}",
+            "completed": "{percent} ukończone",
+            "remaining": "Jeszcze {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}} do mistrzostwa"
         }
     }
 }

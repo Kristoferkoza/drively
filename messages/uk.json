@@ -409,6 +409,14 @@
             "headerTitle": "Навчання теорії",
             "headerDescription": "Тренуй теоретичні питання",
             "licenseSelectLabel": "Категорія посвідчення водія"
+        },
+        "progress": {
+            "eyebrow": "Загальний прогрес навчання",
+            "ofQuestions": "/ {count, plural, one {# питання} few {# питання} many {# питань} other {# питання}}",
+            "accuracy": "{percent} точність",
+            "progressAriaLabel": "Прогрес навчання теорії: {percent}",
+            "completed": "{percent} завершено",
+            "remaining": "Ще {count, plural, one {# питання} few {# питання} many {# питань} other {# питання}} до майстерності"
         }
     }
 }
