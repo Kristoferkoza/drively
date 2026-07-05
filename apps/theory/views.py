@@ -13,7 +13,7 @@ from .constants import (
     LICENSE_CATEGORY_CODES,
     THEORY_CATEGORY_IDS,
 )
-from .models import ExamSession, Question
+from .models import ExamSession, Question, TranslationLanguage
 from .serializers import (
     CreateExamSessionSerializer,
     QuestionListSerializer,
@@ -51,6 +51,13 @@ def get_license_category_code(request) -> str:
     if code not in LICENSE_CATEGORY_CODES:
         raise Http404
     return code
+
+
+def resolve_language(request) -> str | None:
+    raw = request.query_params.get("lang") or request.query_params.get("language")
+    if raw and raw in TranslationLanguage.values:
+        return raw
+    return None
 
 
 def ensure_theory_paid_access(request):
@@ -91,6 +98,11 @@ class TheoryCategoryQuestionListView(generics.ListAPIView):
     def list(self, request, *args, **kwargs):
         ensure_theory_paid_access(request)
         return super().list(request, *args, **kwargs)
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["language"] = resolve_language(self.request)
+        return context
 
     def get_queryset(self):
         category_id = self.kwargs["category_id"]
@@ -143,6 +155,7 @@ class TheoryQuickReviewListView(APIView):
             get_quick_review_questions(
                 request.user,
                 license_category_code=get_license_category_code(request),
+                language=resolve_language(request),
             )
         )
 
@@ -194,6 +207,7 @@ class TheoryMistakeListView(APIView):
             get_theory_mistakes(
                 request.user,
                 license_category_code=get_license_category_code(request),
+                language=resolve_language(request),
             )
         )
 
@@ -232,6 +246,11 @@ class QuestionListView(generics.ListAPIView):
         ensure_theory_paid_access(request)
         return super().list(request, *args, **kwargs)
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["language"] = resolve_language(self.request)
+        return context
+
     def get_queryset(self):
         return (
             Question.objects.filter(
@@ -239,7 +258,7 @@ class QuestionListView(generics.ListAPIView):
                 license_categories__code=get_license_category_code(self.request),
             )
             .distinct()
-            .prefetch_related("options")
+            .prefetch_related("options", "options__translations", "translations")
         )
 
 

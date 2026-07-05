@@ -10,7 +10,13 @@ from apps.theory.constants import (
     EXAM_SESSION_BLUEPRINT,
     SPECIALIST_TOTAL_SECONDS,
 )
-from apps.theory.models import LicenseCategory, Question, QuestionOption, QuestionScope
+from apps.theory.models import (
+    LicenseCategory,
+    Question,
+    QuestionOption,
+    QuestionScope,
+    TranslationLanguage,
+)
 from apps.theory.services.common import NotEnoughQuestionsError, QuestionTiming
 
 
@@ -82,11 +88,40 @@ def build_media_snapshot(question: Question) -> dict[str, Any] | None:
     }
 
 
-def build_options_snapshot(question: Question) -> list[dict[str, str]]:
-    return [{"key": option.key, "label": option.label} for option in question.options.all()]
+def _is_translatable_language(language: str | None) -> bool:
+    return bool(language) and language in TranslationLanguage.values
 
 
-def serialize_question_from_model(question: Question, *, last_answered_at=None) -> dict[str, Any]:
+def localized_question_text(question: Question, language: str | None) -> str:
+    if not _is_translatable_language(language):
+        return question.text
+    for translation in question.translations.all():
+        if translation.language == language:
+            return translation.text or question.text
+    return question.text
+
+
+def localized_option_label(option: QuestionOption, language: str | None) -> str:
+    if not _is_translatable_language(language):
+        return option.label
+    for translation in option.translations.all():
+        if translation.language == language:
+            return translation.label or option.label
+    return option.label
+
+
+def build_options_snapshot(
+    question: Question, *, language: str | None = None
+) -> list[dict[str, str]]:
+    return [
+        {"key": option.key, "label": localized_option_label(option, language)}
+        for option in question.options.all()
+    ]
+
+
+def serialize_question_from_model(
+    question: Question, *, last_answered_at=None, language: str | None = None
+) -> dict[str, Any]:
     data = {
         "id": question.id,
         "sourceQuestionId": question.external_id,
@@ -94,8 +129,8 @@ def serialize_question_from_model(question: Question, *, last_answered_at=None) 
         "points": question.points,
         "category": question.category,
         "topic": question.topic,
-        "text": question.text,
-        "options": build_options_snapshot(question),
+        "text": localized_question_text(question, language),
+        "options": build_options_snapshot(question, language=language),
         "media": build_media_snapshot(question),
     }
     if last_answered_at is not None:
