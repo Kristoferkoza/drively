@@ -18,45 +18,56 @@ export const socialOnboardingPreviewSchema = z.object({
     lockedFields: z.array(socialLockedFieldSchema),
 });
 
-export const socialOnboardingSchema = z.object({
-    firstName: z.string().trim().min(1, { error: 'Podaj imię' }),
-    lastName: z.string().trim().min(1, { error: 'Podaj nazwisko' }),
-    birthDate: z
-        .string()
-        .trim()
-        .min(1, { error: 'Podaj datę urodzenia' })
-        .regex(/^\d{4}-\d{2}-\d{2}$/, {
-            error: 'Podaj poprawną datę urodzenia',
-        })
-        .refine(isBirthDateWithinRange, {
-            error: 'Podaj poprawną datę urodzenia',
+type Translate = (key: string) => string;
+
+export const createSocialOnboardingSchema = (t: Translate) =>
+    z.object({
+        firstName: z
+            .string()
+            .trim()
+            .min(1, { error: t('firstNameRequired') }),
+        lastName: z
+            .string()
+            .trim()
+            .min(1, { error: t('lastNameRequired') }),
+        birthDate: z
+            .string()
+            .trim()
+            .min(1, { error: t('birthDateRequired') })
+            .regex(/^\d{4}-\d{2}-\d{2}$/, {
+                error: t('invalidBirthDate'),
+            })
+            .refine(isBirthDateWithinRange, {
+                error: t('invalidBirthDate'),
+            }),
+        email: z
+            .string()
+            .trim()
+            .pipe(z.email({ error: t('invalidEmail') })),
+        phone: z
+            .string()
+            .trim()
+            .min(1, { error: t('phoneRequired') })
+            .regex(/^\+?[0-9\s-]{7,}$/, {
+                error: t('invalidPhone'),
+            }),
+        confirmData: z.boolean().refine((v) => v === true, {
+            error: t('confirmDataRequired'),
         }),
-    email: z
-        .string()
-        .trim()
-        .pipe(z.email({ error: 'Podaj poprawny adres email' })),
-    phone: z
-        .string()
-        .trim()
-        .min(1, { error: 'Podaj numer telefonu' })
-        .regex(/^\+?[0-9\s-]{7,}$/, {
-            error: 'Podaj poprawny numer telefonu',
+        acceptTerms: z.boolean().refine((v) => v === true, {
+            error: t('acceptTermsRequired'),
         }),
-    confirmData: z.boolean().refine((v) => v === true, {
-        error: 'Musisz potwierdzić poprawność danych',
-    }),
-    acceptTerms: z.boolean().refine((v) => v === true, {
-        error: 'Musisz zaakceptować regulamin',
-    }),
-    acceptPrivacy: z.boolean().refine((v) => v === true, {
-        error: 'Musisz zaakceptować politykę prywatności',
-    }),
-});
+        acceptPrivacy: z.boolean().refine((v) => v === true, {
+            error: t('acceptPrivacyRequired'),
+        }),
+    });
 
 export type SocialOnboardingPreview = z.infer<
     typeof socialOnboardingPreviewSchema
 >;
-export type SocialOnboardingFormValues = z.infer<typeof socialOnboardingSchema>;
+export type SocialOnboardingFormValues = z.infer<
+    ReturnType<typeof createSocialOnboardingSchema>
+>;
 export type SocialOnboardingApiPayload = Omit<
     SocialOnboardingFormValues,
     'email'

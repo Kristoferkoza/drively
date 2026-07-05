@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 
 import { ArrowRightIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { ErrorBox } from '@/components/ErrorBox';
 import { InputFormField } from '@/components/form-fields';
@@ -17,19 +18,24 @@ import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { login } from '../lib/actions';
-import { loginSchema } from '../lib/schemas';
+import { createLoginSchema } from '../lib/schemas';
 
 interface LoginFormProps {
     nextPath?: string | null;
 }
 
 export const LoginForm = ({ nextPath }: LoginFormProps) => {
+    const t = useTranslations('auth.login');
+    const tErrors = useTranslations('auth.login.errors');
+    const tCommon = useTranslations('common');
     const alertRef = useRef<HTMLDivElement>(null);
+
+    const schema = useMemo(() => createLoginSchema(tErrors), [tErrors]);
 
     const { form, formRef, handleSubmit, pending, state } =
         useHookFormActionState({
             action: login,
-            schema: loginSchema,
+            schema,
             defaultFormValues: {
                 email: '',
                 password: '',
@@ -56,7 +62,7 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                 onSubmit={handleSubmit}
                 className="space-y-4"
                 ref={formRef}
-                aria-label="Formularz logowania"
+                aria-label={t('formAriaLabel')}
                 noValidate
             >
                 {nextPath && (
@@ -66,9 +72,9 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                 <InputFormField
                     control={form.control}
                     name="email"
-                    label="Adres e-mail"
+                    label={t('emailLabel')}
                     showLabel={false}
-                    placeholder="Adres e-mail"
+                    placeholder={t('emailLabel')}
                     autoComplete="email"
                     inputComponent={EmailInput}
                 />
@@ -76,9 +82,9 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                 <InputFormField
                     control={form.control}
                     name="password"
-                    label="Hasło"
+                    label={t('passwordLabel')}
                     showLabel={false}
-                    placeholder="Twoje hasło"
+                    placeholder={t('passwordPlaceholder')}
                     autoComplete="current-password"
                     inputComponent={PasswordInput}
                     messageClassName="m-0"
@@ -89,7 +95,7 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                         href="/zapomnialem-hasla"
                         className="text-primary hover:text-primary/80 text-sm whitespace-nowrap transition-colors"
                     >
-                        Nie pamiętasz hasła?
+                        {t('forgotPasswordLink')}
                     </Link>
                 </div>
 
@@ -98,7 +104,7 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                 )}
 
                 <Button type="submit" className="w-full" disabled={pending}>
-                    Zaloguj się
+                    {tCommon('signIn')}
                     {pending ? (
                         <Spinner />
                     ) : (

@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { CheckCircle2, MailCheck, XCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -16,6 +17,7 @@ interface ConfirmEmailCardProps {
 }
 
 export const ConfirmEmailCard = ({ uid, token }: ConfirmEmailCardProps) => {
+    const t = useTranslations('auth.confirmEmail');
     const [isPending, startTransition] = useTransition();
     const [status, setStatus] = useState<'pending' | 'success' | 'error'>(
         'pending',
@@ -27,15 +29,13 @@ export const ConfirmEmailCard = ({ uid, token }: ConfirmEmailCardProps) => {
             const result = await confirmEmail({ uid, token });
             if (!result.success) {
                 setStatus('error');
-                setMessage(
-                    result.message ??
-                        'Nie udało się potwierdzić adresu e-mail.',
-                );
+                setMessage(result.message ?? t('errors.confirmFailed'));
                 return;
             }
 
             setStatus('success');
         });
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- t jest stabilne w ramach locale, nie chcemy ponawiac zadania przy kazdym renderze
     }, [token, uid]);
 
     if (status === 'success') {
@@ -48,14 +48,13 @@ export const ConfirmEmailCard = ({ uid, token }: ConfirmEmailCardProps) => {
                     />
                 </div>
                 <h1 className="text-foreground mb-3 text-3xl font-bold">
-                    E-mail został potwierdzony
+                    {t('successTitle')}
                 </h1>
                 <p className="text-muted-foreground mb-6">
-                    Dziękujemy. Status weryfikacji konta zostanie odświeżony po
-                    ponownym wejściu w profil.
+                    {t('successMessage')}
                 </p>
                 <Button asChild className="w-full">
-                    <Link href="/logowanie">Przejdź do logowania</Link>
+                    <Link href="/logowanie">{t('goToLogin')}</Link>
                 </Button>
             </div>
         );
@@ -71,14 +70,13 @@ export const ConfirmEmailCard = ({ uid, token }: ConfirmEmailCardProps) => {
                     />
                 </div>
                 <h1 className="text-foreground mb-3 text-3xl font-bold">
-                    Nie udało się potwierdzić e-maila
+                    {t('errorTitle')}
                 </h1>
                 <p className="text-muted-foreground mb-6">
-                    {message ??
-                        'Link potwierdzający jest nieprawidłowy albo wygasł.'}
+                    {message ?? t('errorFallbackMessage')}
                 </p>
                 <Button asChild className="w-full">
-                    <Link href="/profil/konto">Wróć do konta</Link>
+                    <Link href="/profil/konto">{t('backToAccount')}</Link>
                 </Button>
             </div>
         );
@@ -97,11 +95,9 @@ export const ConfirmEmailCard = ({ uid, token }: ConfirmEmailCardProps) => {
                 )}
             </div>
             <h1 className="text-foreground mb-3 text-3xl font-bold">
-                Potwierdzamy adres e-mail
+                {t('pendingTitle')}
             </h1>
-            <p className="text-muted-foreground">
-                Sprawdzamy link weryfikacyjny. To potrwa tylko chwilę.
-            </p>
+            <p className="text-muted-foreground">{t('pendingMessage')}</p>
         </div>
     );
 };

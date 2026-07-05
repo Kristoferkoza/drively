@@ -1,12 +1,14 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
-import { emailVerificationRequestSchema } from './schemas';
+import { createEmailVerificationRequestSchema } from './schemas';
 
 interface EmailVerificationRequestResult {
     success: boolean;
@@ -20,7 +22,11 @@ const getAuthUrl = (path: string): string => {
 export async function requestPublicEmailVerificationAction(
     email: string,
 ): Promise<EmailVerificationRequestResult> {
-    const validated = emailVerificationRequestSchema.safeParse({ email });
+    const t = await getTranslations('auth.checkEmail');
+    const tErrors = await getTranslations('auth.checkEmail.errors');
+    const validated = createEmailVerificationRequestSchema(tErrors).safeParse({
+        email,
+    });
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
@@ -52,7 +58,7 @@ export async function requestPublicEmailVerificationAction(
                 message:
                     typeof raw.detail === 'string'
                         ? raw.detail
-                        : 'Jeśli konto wymaga weryfikacji, wysłaliśmy link potwierdzający.',
+                        : t('resendSuccessDefault'),
             };
         },
         errorMessage: UNEXPECTED_SERVER_ERROR,

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 export default async function ConfirmEmailPage({
     params,
 }: ConfirmEmailPageProps) {
+    const t = await getTranslations('auth.confirmEmail');
     const { uid, token } = await params;
 
     return (
@@ -37,7 +39,7 @@ export default async function ConfirmEmailPage({
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            Powrót do logowania
+                            {t('backToLogin')}
                         </Link>
                     </Button>
                 </div>

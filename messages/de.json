@@ -1,0 +1,405 @@
+{
+    "common": {
+        "brand": "Drivingo",
+        "signIn": "Anmelden",
+        "signInShort": "Login",
+        "signUp": "Kostenloses Konto erstellen",
+        "signUpShort": "Konto erstellen",
+        "languageSwitcher": {
+            "label": "Sprache ändern"
+        }
+    },
+    "landing": {
+        "nav": {
+            "ariaLabel": "Landingpage-Navigation",
+            "howItWorks": "So funktioniert's",
+            "features": "Funktionen",
+            "forSchools": "Für Fahrschulen",
+            "faq": "FAQ",
+            "menuLabel": "Menü",
+            "openMenu": "Navigationsmenü öffnen"
+        },
+        "hero": {
+            "eyebrow": "Die Plattform zum Lernen für den Führerschein",
+            "titleLead": "Hol dir den Führerschein -",
+            "titleHighlight": "alles an einem Ort.",
+            "subtitle": "Theorie mit der offiziellen WORD-Fragendatenbank, Auswahl von Fahrschule und Kurs, Fahrstundenplan und Lernfortschritt - von der ersten Frage bis zur Führerscheinabholung.",
+            "howItWorksCta": "So funktioniert's",
+            "trustPoints": {
+                "questionBank": "Vollständige WORD-Fragendatenbank",
+                "schoolAndCourse": "Auswahl von Fahrschule und Kurs",
+                "scheduleAndProgress": "Fahrstundenplan und Fortschritt"
+            },
+            "examCard": {
+                "progressLabel": "Frage 7 von 32 · Gebotszeichen",
+                "question": "Ein Fahrer, der sich einer mit diesem Zeichen markierten Kreuzung nähert, ist verpflichtet:",
+                "answerA": "Geradeaus fahren und die Spur wechseln",
+                "answerB": "Nach rechts abbiegen (Gebot)",
+                "answerC": "Anhalten und warten",
+                "examLabel": "Probeprüfung",
+                "correctLabel": "Richtig"
+            }
+        },
+        "features": {
+            "eyebrow": "Funktionen",
+            "title": "Alles, was du brauchst",
+            "description": "Von der Theorie über die Auswahl von Fahrschule und Kurs bis zu Fahrstunden und Fortschritt - in einer App.",
+            "items": {
+                "questionBank": {
+                    "title": "Vollständige WORD-Fragendatenbank",
+                    "description": "Alle offiziellen Prüfungsfragen der Klasse B aus dem Jahr 2025, regelmäßig gemäß der WORD-Datenbank aktualisiert. Mit Videos und Fotos - genau wie bei der echten Prüfung."
+                },
+                "examSimulations": {
+                    "title": "Prüfungssimulationen",
+                    "description": "Tests identisch mit der echten Prüfung: 32 Fragen, 25 Minuten, offizielle WORD-Bewertung. Übe so oft du willst - ganz ohne Limit."
+                },
+                "progressTracking": {
+                    "title": "Fortschrittsverfolgung",
+                    "description": "Detaillierte Lernstatistiken - wisse, was du wiederholen musst."
+                },
+                "drivingSchedule": {
+                    "title": "Fahrstundenplan",
+                    "description": "Plane Fahrstunden und behalte die Stunden im Kalender im Blick."
+                },
+                "notifications": {
+                    "title": "Benachrichtigungen",
+                    "description": "Erinnerungen an Fahrstunden und wichtige Termine."
+                },
+                "schoolPanel": {
+                    "title": "Fahrschul-Panel",
+                    "description": "Fahrschüler, Zeitplan und Finanzen an einem Ort."
+                }
+            }
+        },
+        "howItWorks": {
+            "eyebrow": "So funktioniert's",
+            "title": "Drei Schritte zum Führerschein",
+            "description": "Starte in wenigen Sekunden - ohne Kreditkarte, ohne Verpflichtungen.",
+            "stepAriaLabel": "Schritt {number}: {title}",
+            "steps": {
+                "createAccount": {
+                    "title": "Kostenloses Konto erstellen",
+                    "description": "Die Registrierung dauert weniger als eine Minute. Ohne Kreditkarte, ohne Verpflichtungen."
+                },
+                "learnAndChoose": {
+                    "title": "Lerne und wähle eine Fahrschule",
+                    "description": "Bearbeite Theorie und WORD-Simulationen, verfolge deinen Fortschritt und finde die passende Fahrschule und den passenden Kurs."
+                },
+                "driveAndPass": {
+                    "title": "Fahre und bestehe die Prüfung",
+                    "description": "Plane Fahrstunden, verfolge deinen Kursfortschritt und bereite dich auf die Prüfung vor - Theorie und Praxis."
+                }
+            }
+        },
+        "journey": {
+            "eyebrow": "Dein Weg zum Führerschein",
+            "steps": {
+                "theory": {
+                    "title": "Theorie",
+                    "description": "WORD-Fragendatenbank und Prüfungssimulationen"
+                },
+                "schoolAndCourse": {
+                    "title": "Fahrschule und Kurs",
+                    "description": "Finde die passende Fahrschule und den passenden Kurs"
+                },
+                "lessons": {
+                    "title": "Fahrstunden",
+                    "description": "Stundenplan und Kursfortschritt"
+                },
+                "exam": {
+                    "title": "Prüfung",
+                    "description": "Bereite dich vor und bestehe beim ersten Mal"
+                }
+            }
+        },
+        "school": {
+            "eyebrow": "Für Fahrschulen",
+            "title": "Verwalte deine Fahrschule, nicht den Papierkram",
+            "description": "Ein vollständiges Verwaltungspanel, zugeschnitten auf die Bedürfnisse polnischer Fahrschulen.",
+            "benefits": {
+                "students": {
+                    "title": "Fahrschülerverwaltung",
+                    "description": "Vollständige Liste der Fahrschüler, Kursstatus, Dokumentation - alles in einem Panel ohne Papierkram."
+                },
+                "schedule": {
+                    "title": "Fahrlehrer-Zeitplan",
+                    "description": "Plane Fahrstunden, verwalte die Verfügbarkeit der Fahrlehrer und synchronisiere die Kalender der Fahrschule."
+                },
+                "reports": {
+                    "title": "Berichte und Finanzen",
+                    "description": "Übersichtliche Finanzberichte, Fortschrittsberichte der Fahrschüler und Statistiken der Fahrschule."
+                }
+            },
+            "contactCta": "Kontaktiere uns",
+            "contactNote": "Implementierung angepasst an die Bedürfnisse deiner Fahrschule"
+        },
+        "faq": {
+            "eyebrow": "FAQ",
+            "title": "Häufig gestellte Fragen",
+            "moreQuestions": "Hast du weitere Fragen?",
+            "contactCta": "Schreib uns.",
+            "items": {
+                "isFree": {
+                    "question": "Ist die App wirklich kostenlos?",
+                    "answer": "Ja! Der Zugang zur vollständigen Prüfungsfragendatenbank und den Prüfungssimulationen ist kostenlos. Optional kannst du zusätzliche Lernmaterialien im Fahrer-Bereich dazukaufen, diese sind jedoch nicht erforderlich, um die Theorieprüfung zu bestehen."
+                },
+                "questionsUpToDate": {
+                    "question": "Sind die Fragen aktuell?",
+                    "answer": "Ja. Die Fragendatenbank wird regelmäßig gemäß den offiziellen WORD-Materialien aktualisiert. Alle Fragen entsprechen den Standards der Theorieprüfung für den Führerschein der Klasse B im Jahr 2025."
+                },
+                "examSimulations": {
+                    "question": "Wie funktionieren die Prüfungssimulationen?",
+                    "answer": "Die Simulationen sind identisch mit der echten Theorieprüfung: 32 Fragen, ein Limit von 25 Minuten, offizielle WORD-Bewertung. Die Fragen umfassen Videos, Fotos und Multiple-Choice-Fragen - genau wie beim echten Test."
+                },
+                "mobile": {
+                    "question": "Kann ich die App auf dem Handy nutzen?",
+                    "answer": "Ja! {brand} funktioniert im Browser auf jedem Gerät - Handy, Tablet und Computer. Dein Fortschritt wird automatisch zwischen den Geräten synchronisiert."
+                },
+                "prepTime": {
+                    "question": "Wie viel Zeit brauche ich zur Vorbereitung?",
+                    "answer": "Das hängt von deinem Lerntempo ab. Die App zeigt deinen Fortschritt in jeder Fragenkategorie und sagt dir, wann du bereit für den Test bist. Die meisten Fahrschüler üben 30-60 Minuten pro Tag."
+                },
+                "forSchools": {
+                    "question": "Ist {brand} nur für Fahrschüler gedacht?",
+                    "answer": "Nein. {brand} hat auch ein Panel für Fahrschulen - zur Verwaltung von Fahrschülern, dem Fahrlehrer-Zeitplan und den Finanzen. Wenn du eine Fahrschule leitest, schreib uns an {email}."
+                }
+            }
+        },
+        "cta": {
+            "title": "Starte deinen Weg zum Führerschein",
+            "subtitle": "Kostenloser Zugang zu Theorie und Prüfungssimulationen. Für Fahrschüler und Fahrschulen in Polen.",
+            "signUpCta": "Kostenloses Konto erstellen",
+            "noCard": "Ohne Kreditkarte. Ohne Verpflichtungen."
+        },
+        "footer": {
+            "tagline": "Lernen der Theorie für den Führerschein",
+            "navAriaLabel": "Links im Footer",
+            "links": {
+                "schools": "Fahrschulen",
+                "privacyPolicy": "Datenschutzrichtlinie",
+                "terms": "Nutzungsbedingungen"
+            },
+            "copyright": "© {year} {brand}. Alle Rechte vorbehalten."
+        }
+    },
+    "auth": {
+        "visual": {
+            "heading": "Dein Weg zum Führerschein",
+            "subtitle": "Theorie, Kurse und Fortschritt an einem Ort. Starte noch heute - die Prüfung wird zur Formsache.",
+            "benefits": {
+                "examQuestions": "Alle offiziellen WORD-Prüfungsfragen",
+                "simulations": "Echte Simulationen und Fortschrittsverfolgung",
+                "schedule": "Fahrstundenplan und Benachrichtigungen"
+            }
+        },
+        "login": {
+            "backToHome": "Startseite",
+            "title": "Willkommen zurück",
+            "subtitle": "Melde dich an, um weiterzulernen",
+            "formAriaLabel": "Anmeldeformular",
+            "emailLabel": "E-Mail-Adresse",
+            "passwordLabel": "Passwort",
+            "passwordPlaceholder": "Dein Passwort",
+            "forgotPasswordLink": "Passwort vergessen?",
+            "separator": "oder",
+            "noAccount": "Du hast noch kein Konto?",
+            "registerCta": "Registrieren",
+            "errors": {
+                "invalidEmail": "Ungültiges E-Mail-Format",
+                "passwordTooShort": "Das Passwort sollte mindestens 10 Zeichen haben"
+            },
+            "socialErrors": {
+                "emailExists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melde dich mit deinem Passwort an.",
+                "inactiveAccount": "Dieses Konto ist inaktiv.",
+                "invalidProvider": "Der ausgewählte Anmeldeanbieter wird nicht unterstützt.",
+                "sessionExpired": "Deine Anmeldesitzung ist abgelaufen. Bitte versuche es erneut.",
+                "missingCode": "Der Anbieter hat keinen Autorisierungscode zurückgegeben.",
+                "missingEmail": "Der Anbieter hat keine E-Mail-Adresse übermittelt. Bitte gib die E-Mail-Adresse frei und versuche es erneut.",
+                "providerCancelled": "Die Anmeldung wurde beim Anbieter abgebrochen.",
+                "providerError": "Die Anmeldung beim Anbieter konnte nicht bestätigt werden.",
+                "providerNotConfigured": "Die soziale Anmeldung ist noch nicht konfiguriert.",
+                "default": "Anmeldung fehlgeschlagen."
+            }
+        },
+        "social": {
+            "unavailableTitle": "Die soziale Anmeldung ist nicht verfügbar, da PUBLIC_API_URL nicht als vollständige Backend-URL konfiguriert ist.",
+            "continueWithGoogle": "Weiter mit Google",
+            "continueWithFacebook": "Weiter mit Facebook"
+        },
+        "forgotPassword": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "title": "Passwort zurücksetzen",
+            "subtitle": "Gib die mit deinem Konto verknüpfte E-Mail-Adresse an, und wir senden dir einen Link zum Zurücksetzen des Passworts",
+            "formAriaLabel": "Formular zur Passwort-Zurücksetzung",
+            "emailLabel": "E-Mail-Adresse",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Wird gesendet...",
+            "submit": "Link zum Zurücksetzen senden",
+            "rememberPassword": "Erinnerst du dich an dein Passwort?",
+            "successTitle": "Überprüfe dein Postfach",
+            "successMessage": "Falls das Konto existiert, haben wir einen Link zum Zurücksetzen des Passworts an <bold>{email}</bold> gesendet.",
+            "notReceivedHint": "Keine E-Mail erhalten? Überprüfe deinen Spam-Ordner oder versuche es in ein paar Minuten erneut.",
+            "resendCta": "Erneut senden",
+            "requestSuccessDefault": "Falls das Konto existiert, haben wir einen Link zum Zurücksetzen des Passworts gesendet.",
+            "errors": {
+                "invalidEmail": "Gib eine gültige E-Mail-Adresse ein"
+            }
+        },
+        "resetPassword": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "formAriaLabel": "Formular für neues Passwort",
+            "title": "Neues Passwort festlegen",
+            "subtitle": "Gib ein neues Passwort für dein Konto ein. Das Passwort muss mindestens 10 Zeichen haben.",
+            "newPasswordLabel": "Neues Passwort",
+            "confirmPasswordLabel": "Neues Passwort wiederholen",
+            "saving": "Wird gespeichert...",
+            "submit": "Passwort ändern",
+            "successTitle": "Passwort geändert",
+            "successMessage": "Du kannst dich jetzt mit deinem neuen Passwort anmelden.",
+            "goToLogin": "Zur Anmeldung",
+            "errors": {
+                "submitFailed": "Das neue Passwort konnte nicht festgelegt werden.",
+                "passwordTooShort": "Das Passwort muss mindestens 10 Zeichen haben",
+                "passwordsDoNotMatch": "Die Passwörter stimmen nicht überein"
+            }
+        },
+        "checkEmail": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "formAriaLabel": "Formular zum erneuten Senden des Bestätigungslinks",
+            "title": "Bestätige deine E-Mail-Adresse",
+            "subtitle": "Wir haben einen Aktivierungslink an die angegebene Adresse gesendet. Dein Konto ist erst nach Bestätigung der E-Mail-Adresse verfügbar.",
+            "emailLabel": "E-Mail-Adresse",
+            "emailPlaceholder": "jan@example.com",
+            "sending": "Wird gesendet...",
+            "resendCta": "Link erneut senden",
+            "goToLogin": "Zur Anmeldung",
+            "resendSuccessDefault": "Falls das Konto eine Verifizierung benötigt, haben wir einen Bestätigungslink gesendet.",
+            "errors": {
+                "resendFailed": "Der Verifizierungslink konnte nicht gesendet werden.",
+                "invalidEmail": "Ungültiges E-Mail-Format"
+            }
+        },
+        "confirmEmail": {
+            "backToLogin": "Zurück zur Anmeldung",
+            "backToAccount": "Zurück zum Konto",
+            "pendingTitle": "Wir bestätigen deine E-Mail-Adresse",
+            "pendingMessage": "Wir überprüfen den Verifizierungslink. Das dauert nur einen Moment.",
+            "successTitle": "E-Mail bestätigt",
+            "successMessage": "Vielen Dank. Der Verifizierungsstatus deines Kontos wird aktualisiert, sobald du dein Profil erneut aufrufst.",
+            "goToLogin": "Zur Anmeldung",
+            "errorTitle": "E-Mail konnte nicht bestätigt werden",
+            "errorFallbackMessage": "Der Bestätigungslink ist ungültig oder abgelaufen.",
+            "errors": {
+                "confirmFailed": "Die E-Mail-Adresse konnte nicht bestätigt werden."
+            }
+        },
+        "register": {
+            "title": "Konto erstellen",
+            "subtitle": "Kostenloser Zugang zur vollständigen Datenbank der Prüfungsfragen.",
+            "haveAccountLink": "Du hast schon ein Konto? Anmelden",
+            "formAriaLabel": "Registrierungsformular",
+            "back": "Zurück",
+            "backToLogin": "Zurück",
+            "next": "Weiter",
+            "submit": "Konto erstellen",
+            "submitting": "Konto wird erstellt...",
+            "haveAccountQuestion": "Du hast schon ein Konto?",
+            "stepIndicator": {
+                "ariaLabel": "Registrierungsfortschritt",
+                "stepFallback": "Schritt {number}",
+                "stepAriaLabel": "{label} - {state}",
+                "state": {
+                    "completed": "abgeschlossen",
+                    "current": "aktuell",
+                    "incomplete": "nicht abgeschlossen"
+                }
+            },
+            "steps": {
+                "personal": {
+                    "label": "Daten",
+                    "title": "Persönliche Daten",
+                    "description": "Gib deine grundlegenden Informationen an",
+                    "firstNameLabel": "Vorname",
+                    "firstNamePlaceholder": "Jan",
+                    "lastNameLabel": "Nachname",
+                    "lastNamePlaceholder": "Kowalski",
+                    "birthDateLabel": "Geburtsdatum",
+                    "birthDateDescription": "Gib Tag, Monat und Jahr an (z. B. 05.11.2001)",
+                    "emailLabel": "E-Mail-Adresse",
+                    "emailPlaceholder": "jan@example.com",
+                    "phoneLabel": "Telefonnummer",
+                    "phonePlaceholder": "+48 123 456 789",
+                    "passwordLabel": "Passwort",
+                    "passwordPlaceholder": "Mind. 10 Zeichen",
+                    "confirmPasswordLabel": "Passwort bestätigen",
+                    "confirmPasswordPlaceholder": "Passwort wiederholen"
+                },
+                "confirm": {
+                    "label": "Zustimmungen",
+                    "title": "Bestätigung",
+                    "description": "Überprüfe deine Daten und erteile die erforderlichen Zustimmungen",
+                    "summaryFullName": "Vor- und Nachname",
+                    "summaryBirthDate": "Geburtsdatum",
+                    "summaryEmail": "E-Mail",
+                    "summaryPhone": "Telefon",
+                    "confirmDataLabel": "Ich bestätige, dass die von mir angegebenen Daten wahrheitsgemäß sind",
+                    "agreePrefix": "Ich akzeptiere",
+                    "termsLinkText": "die Nutzungsbedingungen",
+                    "privacyLinkText": "die Datenschutzerklärung"
+                }
+            },
+            "errors": {
+                "firstNameRequired": "Gib deinen Vornamen an",
+                "lastNameRequired": "Gib deinen Nachnamen an",
+                "birthDateRequired": "Gib dein Geburtsdatum an",
+                "invalidBirthDate": "Gib ein gültiges Geburtsdatum an",
+                "invalidEmail": "Gib eine gültige E-Mail-Adresse an",
+                "phoneRequired": "Gib deine Telefonnummer an",
+                "invalidPhone": "Gib eine gültige Telefonnummer an",
+                "passwordTooShort": "Das Passwort muss mindestens 10 Zeichen haben",
+                "confirmDataRequired": "Du musst die Richtigkeit der Daten bestätigen",
+                "acceptTermsRequired": "Du musst die Nutzungsbedingungen akzeptieren",
+                "acceptPrivacyRequired": "Du musst die Datenschutzerklärung akzeptieren",
+                "passwordsDoNotMatch": "Die Passwörter stimmen nicht überein"
+            }
+        },
+        "socialOnboarding": {
+            "title": "Registrierung abschließen",
+            "subtitle": "Wir benötigen noch ein paar Angaben, die für die Nutzung von {brand} erforderlich sind.",
+            "formAriaLabel": "Formular zum Abschluss der Registrierung über soziale Netzwerke",
+            "lockedFieldDescription": "Dieses Feld stammt vom Anmeldeanbieter und kann während der Registrierung nicht bearbeitet werden.",
+            "dataFromProvider": "Daten vom Konto {provider} übernommen",
+            "completeInfoPrompt": "Vervollständige die fehlenden Angaben, um dein {brand}-Konto zu aktivieren.",
+            "emailLabel": "E-Mail-Adresse",
+            "emailPlaceholder": "jan@example.com",
+            "firstNameLabel": "Vorname",
+            "firstNamePlaceholder": "Jan",
+            "lastNameLabel": "Nachname",
+            "lastNamePlaceholder": "Kowalski",
+            "birthDateLabel": "Geburtsdatum",
+            "birthDateDescription": "Gib Tag, Monat und Jahr an (z. B. 05.11.2001)",
+            "phoneLabel": "Telefonnummer",
+            "phonePlaceholder": "+48 123 456 789",
+            "confirmDataLabel": "Ich bestätige, dass die von mir angegebenen Daten wahrheitsgemäß sind",
+            "agreePrefix": "Ich akzeptiere",
+            "termsLinkText": "die Nutzungsbedingungen",
+            "privacyLinkText": "die Datenschutzerklärung",
+            "submit": "Registrierung abschließen",
+            "errors": {
+                "firstNameRequired": "Gib deinen Vornamen an",
+                "lastNameRequired": "Gib deinen Nachnamen an",
+                "birthDateRequired": "Gib dein Geburtsdatum an",
+                "invalidBirthDate": "Gib ein gültiges Geburtsdatum an",
+                "invalidEmail": "Gib eine gültige E-Mail-Adresse an",
+                "phoneRequired": "Gib deine Telefonnummer an",
+                "invalidPhone": "Gib eine gültige Telefonnummer an",
+                "confirmDataRequired": "Du musst die Richtigkeit der Daten bestätigen",
+                "acceptTermsRequired": "Du musst die Nutzungsbedingungen akzeptieren",
+                "acceptPrivacyRequired": "Du musst die Datenschutzerklärung akzeptieren"
+            }
+        },
+        "logout": {
+            "message": "Abmeldung läuft..."
+        }
+    }
+}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { useTranslations } from 'next-intl';
 import { useFormContext } from 'react-hook-form';
 
 import { CheckboxFormField } from '@/components/form-fields';
@@ -15,34 +16,32 @@ const DataSummary = ({ label, value }: { label: string; value: string }) => (
 );
 
 export const StepConfirmation = () => {
+    const t = useTranslations('auth.register.steps.confirm');
     const { control, watch } = useFormContext<RegisterFormValues>();
     const v = watch();
 
     return (
         <div className="space-y-5">
-            <StepHeader
-                title="Potwierdzenie"
-                description="Sprawdź dane i zaakceptuj wymagane zgody"
-            />
+            <StepHeader title={t('title')} description={t('description')} />
 
             <div className="bg-muted/30 space-y-3 rounded-2xl p-5">
                 <DataSummary
-                    label="Imię i nazwisko"
+                    label={t('summaryFullName')}
                     value={`${v.firstName} ${v.lastName}`}
                 />
                 <DataSummary
-                    label="Data urodzenia"
+                    label={t('summaryBirthDate')}
                     value={v.birthDate || '-'}
                 />
-                <DataSummary label="Email" value={v.email || '-'} />
-                <DataSummary label="Telefon" value={v.phone || '-'} />
+                <DataSummary label={t('summaryEmail')} value={v.email || '-'} />
+                <DataSummary label={t('summaryPhone')} value={v.phone || '-'} />
             </div>
 
             <div className="space-y-4">
                 <CheckboxFormField
                     control={control}
                     name="confirmData"
-                    label="Potwierdzam, że podane przeze mnie dane są zgodne z prawdą"
+                    label={t('confirmDataLabel')}
                     className="rounded-none border-0 p-0"
                     labelClassName="cursor-pointer text-sm leading-relaxed"
                     submitValue={false}
@@ -53,12 +52,12 @@ export const StepConfirmation = () => {
                     name="acceptTerms"
                     label={
                         <>
-                            Akceptuję{' '}
+                            {t('agreePrefix')}{' '}
                             <Link
                                 href="/regulamin"
                                 className="text-primary hover:underline"
                             >
-                                regulamin
+                                {t('termsLinkText')}
                             </Link>
                         </>
                     }
@@ -72,12 +71,12 @@ export const StepConfirmation = () => {
                     name="acceptPrivacy"
                     label={
                         <>
-                            Akceptuję{' '}
+                            {t('agreePrefix')}{' '}
                             <Link
                                 href="/polityka-prywatnosci"
                                 className="text-primary hover:underline"
                             >
-                                politykę prywatności
+                                {t('privacyLinkText')}
                             </Link>
                         </>
                     }

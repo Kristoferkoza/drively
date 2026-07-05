@@ -2,11 +2,13 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
+import { getTranslations } from 'next-intl/server';
+
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import { getSocialOnboardingTokenCookie } from './cookies';
-import { socialOnboardingSchema } from './schemas';
+import { createSocialOnboardingSchema } from './schemas';
 import {
     SocialOnboardingValidationError,
     completeSocialOnboardingService,
@@ -29,7 +31,8 @@ export const completeSocialOnboarding = async (
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
-    const validated = socialOnboardingSchema.safeParse(payload);
+    const t = await getTranslations('auth.socialOnboarding.errors');
+    const validated = createSocialOnboardingSchema(t).safeParse(payload);
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }

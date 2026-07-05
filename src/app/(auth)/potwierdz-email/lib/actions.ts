@@ -1,5 +1,6 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
@@ -26,6 +27,8 @@ export const confirmEmail = async (payload: {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
+    const t = await getTranslations('auth.confirmEmail.errors');
+
     return runMutationAction<Response, { success: boolean; message?: string }>({
         mutate: () =>
             fetch(getAuthUrl(authApiPaths.emailVerificationConfirm.format()), {
@@ -36,10 +39,7 @@ export const confirmEmail = async (payload: {
         isSuccess: responseSucceeded,
         failure: async (response) => ({
             success: false,
-            message: await parseApiErrorMessage(
-                response,
-                'Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł.',
-            ),
+            message: await parseApiErrorMessage(response, t('confirmFailed')),
         }),
         success: () => ({ success: true }),
         errorMessage: UNEXPECTED_SERVER_ERROR,
