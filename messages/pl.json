@@ -417,6 +417,28 @@
             "progressAriaLabel": "Postęp nauki teorii: {percent}",
             "completed": "{percent} ukończone",
             "remaining": "Jeszcze {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}} do mistrzostwa"
+        },
+        "categories": {
+            "title": "Kategorie pytań",
+            "subscriptionBadge": "Subskrypcja",
+            "lockedTitle": "Kategorie są częścią płatnego modułu teorii",
+            "lockedDescription": "Darmowy plan zostawia 1 egzamin próbny dziennie. Nauka po kategoriach, szybka powtórka i praca na błędach wymagają aktywnej subskrypcji.",
+            "lockedCopy": "Wybierz jeden z planów powyżej, aby odblokować pełną naukę teorii dla wybranej kategorii prawa jazdy.",
+            "loadError": "Nie udało się pobrać kategorii pytań. Spróbuj ponownie za chwilę."
+        },
+        "attempts": {
+            "historyLink": "Historia egzaminów",
+            "title": "Ostatnie podejścia",
+            "dashboardDescription": "Na dashboardzie pokazujemy 3 ostatnie egzaminy próbne. Kliknij kartę, aby przejść do pełnej historii podejść.",
+            "fullHistoryDescription": "Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy.",
+            "passed": "Zdany",
+            "failed": "Niezdany",
+            "unknownDate": "Nieznana data",
+            "resultLine": "Czas: {duration} · poprawne odpowiedzi: {correct}/{total}",
+            "thresholdLine": "próg: {points} pkt",
+            "emptyTitle": "Nie masz jeszcze zakończonych egzaminów.",
+            "emptyDescription": "Rozwiąż pierwszy egzamin próbny, a jego wynik pojawi się w historii.",
+            "startExam": "Rozpocznij egzamin"
         }
     }
 }

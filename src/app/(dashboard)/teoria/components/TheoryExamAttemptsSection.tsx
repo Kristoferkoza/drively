@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { CalendarClock, ClipboardList, Trophy } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
 import { IconText } from '@/components/IconText';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -29,7 +30,15 @@ interface TheoryExamAttemptsSectionProps {
     showFullHistoryLink?: boolean;
 }
 
-const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
+type AttemptsT = Awaited<ReturnType<typeof getTranslations<'theory.attempts'>>>;
+
+const AttemptList = ({
+    attempts,
+    t,
+}: {
+    attempts: ExamAttempt[];
+    t: AttemptsT;
+}) => (
     <div className="space-y-2">
         {attempts.map((attempt) => (
             <div
@@ -45,7 +54,7 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
                         <div className="flex flex-wrap items-center gap-2">
                             <p className="font-bold">
                                 {formatDateTime(attempt.startedAt, {
-                                    fallback: 'Nieznana data',
+                                    fallback: t('unknownDate'),
                                 })}
                             </p>
 
@@ -54,14 +63,18 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
                                     attempt.passed ? 'success' : 'destructive'
                                 }
                             >
-                                {attempt.passed ? 'Zdany' : 'Niezdany'}
+                                {attempt.passed ? t('passed') : t('failed')}
                             </Badge>
                         </div>
 
                         <p className="text-muted-foreground text-sm">
-                            Czas: {formatDuration(attempt.durationSeconds)} ·
-                            poprawne odpowiedzi: {attempt.correctAnswers}/
-                            {attempt.totalAnswers}
+                            {t('resultLine', {
+                                duration: formatDuration(
+                                    attempt.durationSeconds,
+                                ),
+                                correct: attempt.correctAnswers,
+                                total: attempt.totalAnswers,
+                            })}
                         </p>
                     </div>
                 </div>
@@ -71,7 +84,7 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
                         {attempt.score}/{attempt.maxScore}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                        próg: {attempt.passScore} pkt
+                        {t('thresholdLine', { points: attempt.passScore })}
                     </p>
                 </div>
             </div>
@@ -79,12 +92,13 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
     </div>
 );
 
-export const TheoryExamAttemptsSection = ({
+export const TheoryExamAttemptsSection = async ({
     attempts,
     licenseCategoryCode,
     limit = 3,
     showFullHistoryLink = true,
 }: TheoryExamAttemptsSectionProps) => {
+    const t = await getTranslations('theory.attempts');
     const visibleAttempts = attempts.slice(0, limit);
     const historyHref = getTheoryHrefWithLicenseCategory(
         theoryRoutes.examHistory.format(),
@@ -92,8 +106,8 @@ export const TheoryExamAttemptsSection = ({
     );
     const hasAttempts = visibleAttempts.length > 0;
     const description = showFullHistoryLink
-        ? 'Na dashboardzie pokazujemy 3 ostatnie egzaminy próbne. Kliknij kartę, aby przejść do pełnej historii podejść.'
-        : 'Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy.';
+        ? t('dashboardDescription')
+        : t('fullHistoryDescription');
 
     const card = (
         <Card
@@ -107,7 +121,7 @@ export const TheoryExamAttemptsSection = ({
             <CardHeader className="gap-1">
                 <CardTitle>
                     <IconText icon={Trophy} iconTone="primary">
-                        Ostatnie podejścia
+                        {t('title')}
                     </IconText>
                 </CardTitle>
                 <CardDescription>{description}</CardDescription>
@@ -122,12 +136,9 @@ export const TheoryExamAttemptsSection = ({
                             </div>
 
                             <div className="space-y-1">
-                                <p className="font-bold">
-                                    Nie masz jeszcze zakończonych egzaminów.
-                                </p>
+                                <p className="font-bold">{t('emptyTitle')}</p>
                                 <p className="text-muted-foreground text-sm">
-                                    Rozwiąż pierwszy egzamin próbny, a jego
-                                    wynik pojawi się w historii.
+                                    {t('emptyDescription')}
                                 </p>
                             </div>
                         </div>
@@ -139,13 +150,13 @@ export const TheoryExamAttemptsSection = ({
                                     licenseCategoryCode,
                                 )}
                             >
-                                Rozpocznij egzamin
+                                {t('startExam')}
                             </Link>
                         </Button>
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        <AttemptList attempts={visibleAttempts} />
+                        <AttemptList attempts={visibleAttempts} t={t} />
                     </div>
                 )}
             </CardContent>
@@ -154,7 +165,7 @@ export const TheoryExamAttemptsSection = ({
 
     return (
         <section className="space-y-3">
-            <SectionHeader label="Historia egzaminów" />
+            <SectionHeader label={t('historyLink')} />
 
             {hasAttempts && showFullHistoryLink ? (
                 <Link

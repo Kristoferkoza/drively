@@ -1,4 +1,5 @@
 import { LockKeyhole } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
 import { IconText } from '@/components/IconText';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -22,58 +23,60 @@ interface TheoryCategoriesSectionProps {
     hasTheoryAccess: boolean;
 }
 
-export const TheoryCategoriesSection = ({
+export const TheoryCategoriesSection = async ({
     modules,
     licenseCategoryCode,
     hasTheoryAccess,
-}: TheoryCategoriesSectionProps) => (
-    <div className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-            <SectionHeader label="Kategorie pytań" />
-            {!hasTheoryAccess && <Badge variant="secondary">Subskrypcja</Badge>}
-        </div>
+}: TheoryCategoriesSectionProps) => {
+    const t = await getTranslations('theory.categories');
 
-        {!hasTheoryAccess ? (
-            <Card>
-                <CardHeader className="gap-1">
-                    <CardTitle>
-                        <IconText icon={LockKeyhole} iconTone="primary">
-                            Kategorie są częścią płatnego modułu teorii
-                        </IconText>
-                    </CardTitle>
-                    <CardDescription>
-                        Darmowy plan zostawia 1 egzamin próbny dziennie. Nauka
-                        po kategoriach, szybka powtórka i praca na błędach
-                        wymagają aktywnej subskrypcji.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
+    return (
+        <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+                <SectionHeader label={t('title')} />
+                {!hasTheoryAccess && (
+                    <Badge variant="secondary">{t('subscriptionBadge')}</Badge>
+                )}
+            </div>
+
+            {!hasTheoryAccess ? (
+                <Card>
+                    <CardHeader className="gap-1">
+                        <CardTitle>
+                            <IconText icon={LockKeyhole} iconTone="primary">
+                                {t('lockedTitle')}
+                            </IconText>
+                        </CardTitle>
+                        <CardDescription>
+                            {t('lockedDescription')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground text-sm">
+                            {t('lockedCopy')}
+                        </p>
+                    </CardContent>
+                </Card>
+            ) : modules.length > 0 ? (
+                <div className="grid gap-2 sm:gap-3 lg:grid-cols-2">
+                    {modules.map((module) => (
+                        <CategoryListItem
+                            key={module.id}
+                            module={module}
+                            href={getTheoryHrefWithLicenseCategory(
+                                getTheoryCategoryHref(module),
+                                licenseCategoryCode,
+                            )}
+                        />
+                    ))}
+                </div>
+            ) : (
+                <div className="border-border bg-card rounded-lg border p-4">
                     <p className="text-muted-foreground text-sm">
-                        Wybierz jeden z planów powyżej, aby odblokować pełną
-                        naukę teorii dla wybranej kategorii prawa jazdy.
+                        {t('loadError')}
                     </p>
-                </CardContent>
-            </Card>
-        ) : modules.length > 0 ? (
-            <div className="grid gap-2 sm:gap-3 lg:grid-cols-2">
-                {modules.map((module) => (
-                    <CategoryListItem
-                        key={module.id}
-                        module={module}
-                        href={getTheoryHrefWithLicenseCategory(
-                            getTheoryCategoryHref(module),
-                            licenseCategoryCode,
-                        )}
-                    />
-                ))}
-            </div>
-        ) : (
-            <div className="border-border bg-card rounded-lg border p-4">
-                <p className="text-muted-foreground text-sm">
-                    Nie udało się pobrać kategorii pytań. Spróbuj ponownie za
-                    chwilę.
-                </p>
-            </div>
-        )}
-    </div>
-);
+                </div>
+            )}
+        </div>
+    );
+};

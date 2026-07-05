@@ -417,6 +417,28 @@
             "progressAriaLabel": "Theory learning progress: {percent}",
             "completed": "{percent} complete",
             "remaining": "{count, plural, one {# question} other {# questions}} more to master"
+        },
+        "categories": {
+            "title": "Question categories",
+            "subscriptionBadge": "Subscription",
+            "lockedTitle": "Categories are part of the paid theory module",
+            "lockedDescription": "The free plan allows 1 mock exam per day. Learning by category, quick review, and working through mistakes require an active subscription.",
+            "lockedCopy": "Choose one of the plans above to unlock full theory learning for the selected driving licence category.",
+            "loadError": "We couldn't load the question categories. Please try again shortly."
+        },
+        "attempts": {
+            "historyLink": "Exam history",
+            "title": "Recent attempts",
+            "dashboardDescription": "The dashboard shows your 3 most recent mock exams. Click the card to see the full attempt history.",
+            "fullHistoryDescription": "Full list of completed mock exams for the selected driving licence category.",
+            "passed": "Passed",
+            "failed": "Failed",
+            "unknownDate": "Unknown date",
+            "resultLine": "Time: {duration} · correct answers: {correct}/{total}",
+            "thresholdLine": "threshold: {points} pts",
+            "emptyTitle": "You don't have any completed exams yet.",
+            "emptyDescription": "Complete your first mock exam and its result will appear in your history.",
+            "startExam": "Start exam"
         }
     }
 }

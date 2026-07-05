@@ -417,6 +417,28 @@
             "progressAriaLabel": "Theorie-Lernfortschritt: {percent}",
             "completed": "{percent} abgeschlossen",
             "remaining": "Noch {count, plural, one {# Frage} other {# Fragen}} bis zum Meistern"
+        },
+        "categories": {
+            "title": "Fragenkategorien",
+            "subscriptionBadge": "Abonnement",
+            "lockedTitle": "Kategorien sind Teil des kostenpflichtigen Theoriemoduls",
+            "lockedDescription": "Der kostenlose Plan lässt 1 Probeprüfung pro Tag zu. Lernen nach Kategorien, schnelle Wiederholung und die Arbeit an Fehlern erfordern ein aktives Abonnement.",
+            "lockedCopy": "Wähle einen der Pläne oben, um das vollständige Theorielernen für die gewählte Führerscheinklasse freizuschalten.",
+            "loadError": "Die Fragenkategorien konnten nicht geladen werden. Versuche es gleich noch einmal."
+        },
+        "attempts": {
+            "historyLink": "Prüfungsverlauf",
+            "title": "Letzte Versuche",
+            "dashboardDescription": "Im Dashboard zeigen wir die letzten 3 Probeprüfungen. Klicke auf die Karte, um zum vollständigen Verlauf der Versuche zu gelangen.",
+            "fullHistoryDescription": "Vollständige Liste der abgeschlossenen Probeprüfungen für die gewählte Führerscheinklasse.",
+            "passed": "Bestanden",
+            "failed": "Nicht bestanden",
+            "unknownDate": "Unbekanntes Datum",
+            "resultLine": "Zeit: {duration} · richtige Antworten: {correct}/{total}",
+            "thresholdLine": "Schwelle: {points} Pkt.",
+            "emptyTitle": "Du hast noch keine abgeschlossenen Prüfungen.",
+            "emptyDescription": "Löse deine erste Probeprüfung, und das Ergebnis erscheint in deiner Historie.",
+            "startExam": "Prüfung starten"
         }
     }
 }
