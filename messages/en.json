@@ -401,5 +401,14 @@
         "logout": {
             "message": "Signing out..."
         }
+    },
+    "theory": {
+        "dashboard": {
+            "metaTitle": "Theory",
+            "metaDescription": "Practice theory questions and pass your exam with ease",
+            "headerTitle": "Learning theory",
+            "headerDescription": "Practice theory questions",
+            "licenseSelectLabel": "Driving licence category"
+        }
     }
 }

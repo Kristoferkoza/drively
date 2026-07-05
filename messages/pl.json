@@ -401,5 +401,14 @@
         "logout": {
             "message": "Wylogowywanie..."
         }
+    },
+    "theory": {
+        "dashboard": {
+            "metaTitle": "Teoria",
+            "metaDescription": "Ćwicz pytania teoretyczne i zdaj egzamin bez problemów",
+            "headerTitle": "Nauka teorii",
+            "headerDescription": "Ćwicz pytania teoretyczne",
+            "licenseSelectLabel": "Kategoria prawa jazdy"
+        }
     }
 }

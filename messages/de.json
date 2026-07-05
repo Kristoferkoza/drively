@@ -401,5 +401,14 @@
         "logout": {
             "message": "Abmeldung läuft..."
         }
+    },
+    "theory": {
+        "dashboard": {
+            "metaTitle": "Theorie",
+            "metaDescription": "Übe Theoriefragen und bestehe die Prüfung ohne Probleme",
+            "headerTitle": "Theorie lernen",
+            "headerDescription": "Übe Theoriefragen",
+            "licenseSelectLabel": "Führerscheinklasse"
+        }
     }
 }

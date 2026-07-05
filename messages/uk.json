@@ -401,5 +401,14 @@
         "logout": {
             "message": "Вихід із системи..."
         }
+    },
+    "theory": {
+        "dashboard": {
+            "metaTitle": "Теорія",
+            "metaDescription": "Тренуй теоретичні питання і склади іспит без проблем",
+            "headerTitle": "Навчання теорії",
+            "headerDescription": "Тренуй теоретичні питання",
+            "licenseSelectLabel": "Категорія посвідчення водія"
+        }
     }
 }
