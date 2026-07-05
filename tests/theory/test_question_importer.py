@@ -8,7 +8,6 @@ from apps.theory.importers import (
     parse_question_row,
     parse_theory_question_spreadsheet,
 )
-from apps.theory.importers.dtos import TranslatedContent
 from apps.theory.models import (
     AnswerKey,
     LicenseCategory,
