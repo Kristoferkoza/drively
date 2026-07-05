@@ -151,9 +151,7 @@ class TranslationLanguage(models.TextChoices):
 
 
 class QuestionTranslation(models.Model):
-    question = models.ForeignKey(
-        Question, related_name="translations", on_delete=models.CASCADE
-    )
+    question = models.ForeignKey(Question, related_name="translations", on_delete=models.CASCADE)
     language = models.CharField(max_length=5, choices=TranslationLanguage.choices)
     text = models.TextField()
 
