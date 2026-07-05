@@ -469,6 +469,13 @@
             "descriptionLimitReached": "Darmowy limit na dziś został wykorzystany",
             "start": "Rozpocznij egzamin",
             "limitReached": "Limit na dziś wykorzystany"
+        },
+        "history": {
+            "metaTitle": "Historia egzaminów",
+            "metaDescription": "Pełna historia Twoich egzaminów próbnych z teorii",
+            "headerTitle": "Historia egzaminów",
+            "headerDescription": "Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy.",
+            "backLink": "Wróć do teorii"
         }
     }
 }

@@ -469,6 +469,13 @@
             "descriptionLimitReached": "Today's free limit has been used up",
             "start": "Start exam",
             "limitReached": "Today's limit used up"
+        },
+        "history": {
+            "metaTitle": "Exam history",
+            "metaDescription": "Full history of your theory mock exams",
+            "headerTitle": "Exam history",
+            "headerDescription": "Full list of completed mock exams for the selected driving licence category.",
+            "backLink": "Back to theory"
         }
     }
 }

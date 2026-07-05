@@ -469,6 +469,13 @@
             "descriptionLimitReached": "Das kostenlose Kontingent für heute ist aufgebraucht",
             "start": "Prüfung starten",
             "limitReached": "Kontingent für heute aufgebraucht"
+        },
+        "history": {
+            "metaTitle": "Prüfungsverlauf",
+            "metaDescription": "Vollständiger Verlauf deiner Theorie-Probeprüfungen",
+            "headerTitle": "Prüfungsverlauf",
+            "headerDescription": "Vollständige Liste der abgeschlossenen Probeprüfungen für die gewählte Führerscheinklasse.",
+            "backLink": "Zurück zur Theorie"
         }
     }
 }
