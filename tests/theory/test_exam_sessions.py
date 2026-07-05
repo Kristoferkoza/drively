@@ -5,7 +5,14 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.theory.constants import MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
-from apps.theory.models import ExamAnswer, ExamSessionStatus
+from apps.theory.models import (
+    ExamAnswer,
+    ExamSession,
+    ExamSessionStatus,
+    QuestionOptionTranslation,
+    QuestionTranslation,
+    TranslationLanguage,
+)
 from apps.theory.services import (
     create_exam_session,
     finish_exam_session,
@@ -132,6 +139,32 @@ def test_exam_attempt_list_returns_compact_history(user, seeded_questions):
     assert isinstance(attempt["durationSeconds"], int)
     assert "reviewQuestions" not in attempt
     assert "answers" not in attempt
+
+
+def test_create_exam_session_localizes_snapshots_and_stores_language(user, seeded_questions):
+    for question in seeded_questions:
+        QuestionTranslation.objects.create(
+            question=question, language=TranslationLanguage.EN, text=f"EN {question.external_id}"
+        )
+        for option in question.options.all():
+            QuestionOptionTranslation.objects.create(
+                option=option, language=TranslationLanguage.EN, label=f"EN {option.key}"
+            )
+
+    session = create_exam_session(user, language="en")
+
+    stored = ExamSession.objects.get(id=session.id)
+    assert stored.language == "en"
+    first = stored.session_questions.order_by("order").first()
+    assert first.snapshot_text.startswith("EN ")
+    assert all(option["label"].startswith("EN ") for option in first.snapshot_options)
+
+
+def test_create_exam_session_defaults_to_pl_language(user, seeded_questions):
+    session = create_exam_session(user)
+
+    stored = ExamSession.objects.get(id=session.id)
+    assert stored.language == "pl"
 
 
 def test_exam_attempt_list_hides_other_users_attempts(user, seeded_questions):

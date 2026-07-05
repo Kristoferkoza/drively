@@ -48,9 +48,15 @@ def get_question_timing(scope: str) -> QuestionTiming:
     return QuestionTiming(read_seconds=0, answer_seconds=SPECIALIST_TOTAL_SECONDS)
 
 
-def get_active_questions_for_blueprint(license_category_code: str | None = None) -> list[Question]:
+def get_active_questions_for_blueprint(
+    license_category_code: str | None = None, *, language: str | None = None
+) -> list[Question]:
     selected: list[Question] = []
-    option_prefetch = Prefetch("options", queryset=QuestionOption.objects.order_by("order", "key"))
+    option_prefetch = Prefetch(
+        "options",
+        queryset=QuestionOption.objects.order_by("order", "key").prefetch_related("translations"),
+    )
+    base_prefetch = [option_prefetch, "translations"]
 
     for entry in EXAM_SESSION_BLUEPRINT:
         qs = list(
@@ -59,7 +65,7 @@ def get_active_questions_for_blueprint(license_category_code: str | None = None)
                 scope=entry["scope"],
                 points=entry["points"],
             )
-            .prefetch_related(option_prefetch)
+            .prefetch_related(*base_prefetch)
         )
         if len(qs) < entry["count"]:
             raise NotEnoughQuestionsError(

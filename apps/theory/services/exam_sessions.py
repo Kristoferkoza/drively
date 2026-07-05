@@ -13,6 +13,7 @@ from apps.theory.services.question_selection import (
     build_options_snapshot,
     get_active_questions_for_blueprint,
     get_question_timing,
+    localized_question_text,
     normalize_license_category_code,
 )
 
@@ -36,10 +37,12 @@ def create_exam_session(
     user,
     *,
     license_category_code: str | None = None,
+    language: str | None = None,
 ) -> ExamSession:
     now = timezone.now()
     normalized_license_category = normalize_license_category_code(license_category_code)
-    questions = get_active_questions_for_blueprint(normalized_license_category)
+    questions = get_active_questions_for_blueprint(normalized_license_category, language=language)
+    stored_language = language if language in {"uk", "de", "en"} else "pl"
 
     with transaction.atomic():
         session = ExamSession.objects.create(
@@ -51,6 +54,7 @@ def create_exam_session(
             total_seconds=EXAM_TOTAL_SECONDS,
             pass_score=PASS_SCORE,
             max_score=MAX_SCORE,
+            language=stored_language,
         )
 
         session_questions = []
@@ -66,8 +70,8 @@ def create_exam_session(
                     snapshot_external_id=question.external_id,
                     snapshot_scope=question.scope,
                     snapshot_points=question.points,
-                    snapshot_text=question.text,
-                    snapshot_options=build_options_snapshot(question),
+                    snapshot_text=localized_question_text(question, stored_language),
+                    snapshot_options=build_options_snapshot(question, language=stored_language),
                     snapshot_correct_answer=question.correct_answer,
                     snapshot_explanation=question.explanation,
                     snapshot_media=build_media_snapshot(question),

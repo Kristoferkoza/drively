@@ -280,9 +280,12 @@ class ExamSessionCreateView(APIView):
         serializer = CreateExamSessionSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
 
+        raw_language = serializer.validated_data.get("language") or ""
+        language = raw_language if raw_language in TranslationLanguage.values else None
         session = create_exam_session(
             request.user,
             license_category_code=serializer.validated_data["licenseCategory"],
+            language=language,
         )
         return Response(serialize_session_payload(session), status=status.HTTP_201_CREATED)
 

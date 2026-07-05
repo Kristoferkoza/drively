@@ -72,6 +72,7 @@ class CreateExamSessionSerializer(serializers.Serializer):
         choices=[(code, code) for code in LICENSE_CATEGORY_CODES],
         default=DEFAULT_LICENSE_CATEGORY_CODE,
     )
+    language = serializers.CharField(required=False, allow_blank=True, default="")
 
 
 class SubmitMistakeAnswerSerializer(serializers.Serializer):
