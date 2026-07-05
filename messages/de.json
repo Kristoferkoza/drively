@@ -418,6 +418,21 @@
             "completed": "{percent} abgeschlossen",
             "remaining": "Noch {count, plural, one {# Frage} other {# Fragen}} bis zum Meistern"
         },
+        "access": {
+            "unlockedTitle": "Voller Zugang zur Theorie aktiv",
+            "unlockedDescription": "Du hast Übungen, schnelle Wiederholung, die Arbeit an Fehlern und Probeprüfungen freigeschaltet.",
+            "subscriptionBadge": "Abonnement",
+            "lockedTitle": "Voller Zugang zur Theorie ist gesperrt",
+            "lockedDescription": "Im Theoriemodul bleiben Lernen, Fortschritt und das kostenlose Kontingent an Probeprüfungen erhalten. Die Wahl des Plans und die Zahlung haben wir auf die eigene Drivingo-Preisseite verlegt.",
+            "unlockCta": "Theorie freischalten",
+            "premiumCta": "Drivingo Premium ansehen",
+            "headerTitle": "Zugang zur Theorie",
+            "headerDescription": "Kostenlos kannst du 1 Probeprüfung pro Tag machen. Übungen, schnelle Wiederholung, Fehler und weitere Prüfungen schaltest du auf der eigenen Preisseite frei.",
+            "activeBadge": "Aktives Abonnement",
+            "freeBadge": "Kostenloser Plan",
+            "freeLimitTitle": "Heutiges kostenloses Kontingent",
+            "freeLimitRemaining": "Verbleibend: {remaining}/{total, plural, one {# Probeprüfung} other {# Probeprüfungen}}."
+        },
         "categories": {
             "title": "Fragenkategorien",
             "subscriptionBadge": "Abonnement",

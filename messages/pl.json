@@ -418,6 +418,21 @@
             "completed": "{percent} ukończone",
             "remaining": "Jeszcze {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}} do mistrzostwa"
         },
+        "access": {
+            "unlockedTitle": "Pełny dostęp do teorii aktywny",
+            "unlockedDescription": "Masz odblokowane ćwiczenia, szybką powtórkę, pracę na błędach i egzaminy próbne.",
+            "subscriptionBadge": "Subskrypcja",
+            "lockedTitle": "Pełny dostęp do teorii jest zablokowany",
+            "lockedDescription": "W module teorii zostawiamy naukę, postępy i darmowy limit egzaminu próbnego. Wybór planu oraz płatność przenieśliśmy do dedykowanego cennika Drivingo.",
+            "unlockCta": "Odblokuj teorię",
+            "premiumCta": "Zobacz Drivingo Premium",
+            "headerTitle": "Dostęp do teorii",
+            "headerDescription": "Darmowo możesz wykonać 1 egzamin próbny dziennie. Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy odblokujesz na dedykowanej stronie cennika.",
+            "activeBadge": "Aktywna subskrypcja",
+            "freeBadge": "Plan darmowy",
+            "freeLimitTitle": "Dzisiejszy darmowy limit",
+            "freeLimitRemaining": "Pozostało: {remaining}/{total, plural, one {# egzamin próbny} few {# egzaminy próbne} many {# egzaminów próbnych} other {# egzaminu próbnego}}."
+        },
         "categories": {
             "title": "Kategorie pytań",
             "subscriptionBadge": "Subskrypcja",

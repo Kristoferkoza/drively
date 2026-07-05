@@ -418,6 +418,21 @@
             "completed": "{percent} complete",
             "remaining": "{count, plural, one {# question} other {# questions}} more to master"
         },
+        "access": {
+            "unlockedTitle": "Full theory access active",
+            "unlockedDescription": "You have exercises, quick review, working through mistakes, and mock exams unlocked.",
+            "subscriptionBadge": "Subscription",
+            "lockedTitle": "Full theory access is locked",
+            "lockedDescription": "In the theory module we keep learning, progress, and the free mock exam limit. We moved plan selection and payment to a dedicated Drivingo pricing page.",
+            "unlockCta": "Unlock theory",
+            "premiumCta": "See Drivingo Premium",
+            "headerTitle": "Theory access",
+            "headerDescription": "You can take 1 mock exam per day for free. Exercises, quick review, mistakes, and further exams unlock on the dedicated pricing page.",
+            "activeBadge": "Active subscription",
+            "freeBadge": "Free plan",
+            "freeLimitTitle": "Today's free limit",
+            "freeLimitRemaining": "Remaining: {remaining}/{total, plural, one {# mock exam} other {# mock exams}}."
+        },
         "categories": {
             "title": "Question categories",
             "subscriptionBadge": "Subscription",
