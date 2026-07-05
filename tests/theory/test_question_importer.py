@@ -165,6 +165,72 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
     assert QuestionOption.objects.filter(question=question).count() == 2
 
 
+def test_import_persists_translations_and_reports_coverage():
+    imported = parse_question_row(
+        make_row(
+            {
+                "Numer pytania": "290",
+                "Pytanie": "Jaka odleglosc?",
+                "Odpowiedź A": "800 m.",
+                "Odpowiedź B": "500 m.",
+                "Odpowiedź C": "200 m.",
+                "Poprawna odp": "B",
+                "Zakres struktury": "SPECJALISTYCZNY",
+                "Liczba punktów": "3",
+                "Kategorie": "C",
+                "Pytanie [EN]": "What distance?",
+                "Odpowiedź A [EN]": "800 m.",
+                "Odpowiedź B [EN]": "500 m.",
+                "Odpowiedź C [EN]": "200 m.",
+                "Pytanie [UA]": "Яка відстань?",
+                "Odpowiedź A [UA]": "800 м.",
+                "Odpowiedź B [UA]": "500 м.",
+                "Odpowiedź C [UA]": "200 м.",
+            }
+        )
+    )
+
+    result = import_theory_questions([imported])
+
+    assert result.translation_counts == {"en": 1, "de": 0, "uk": 1}
+    question = Question.objects.get(external_id="290")
+    assert question.translations.get(language="en").text == "What distance?"
+    assert question.translations.get(language="uk").text == "Яка відстань?"
+    option_b = question.options.get(key="B")
+    assert option_b.translations.get(language="en").label == "500 m."
+    assert option_b.translations.get(language="uk").label == "500 м."
+
+
+def test_reimport_updates_translations_without_duplicates():
+    def build(text_en):
+        return parse_question_row(
+            make_row(
+                {
+                    "Numer pytania": "290",
+                    "Pytanie": "Jaka odleglosc?",
+                    "Odpowiedź A": "800 m.",
+                    "Odpowiedź B": "500 m.",
+                    "Odpowiedź C": "200 m.",
+                    "Poprawna odp": "B",
+                    "Zakres struktury": "SPECJALISTYCZNY",
+                    "Liczba punktów": "3",
+                    "Kategorie": "C",
+                    "Pytanie [EN]": text_en,
+                    "Odpowiedź A [EN]": "800 m.",
+                    "Odpowiedź B [EN]": "500 m.",
+                    "Odpowiedź C [EN]": "200 m.",
+                }
+            )
+        )
+
+    import_theory_questions([build("What distance?")])
+    import_theory_questions([build("What is the distance?")])
+
+    question = Question.objects.get(external_id="290")
+    assert question.translations.filter(language="en").count() == 1
+    assert question.translations.get(language="en").text == "What is the distance?"
+
+
 SPREADSHEET_HEADERS = [
     "Numer pytania",
     "Pytanie",
@@ -327,3 +393,81 @@ def test_parse_spreadsheet_builds_media_url_and_mime_type(tmp_path):
     assert question.media_type == MediaType.IMAGE
     assert question.media_mime_type == "image/jpeg"
     assert question.media_url == "https://cdn.example.com/theory/questions/znak%20ostrzegawczy.jpg"
+
+
+def test_parse_question_reads_translations_for_abc_question():
+    question = parse_question_row(
+        make_row(
+            {
+                "Numer pytania": "290",
+                "Pytanie": "Jaka odleglosc nalezy zachowac?",
+                "Odpowiedź A": "Nie mniejsza niz 800 metrow.",
+                "Odpowiedź B": "Nie mniejsza niz 500 metrow.",
+                "Odpowiedź C": "Nie mniejsza niz 200 metrow.",
+                "Poprawna odp": "B",
+                "Zakres struktury": "SPECJALISTYCZNY",
+                "Liczba punktów": "3",
+                "Kategorie": "C",
+                "Pytanie [EN]": "What distance must be kept?",
+                "Odpowiedź A [EN]": "No less than 800 metres.",
+                "Odpowiedź B [EN]": "No less than 500 metres.",
+                "Odpowiedź C [EN]": "No less than 200 metres.",
+                "Pytanie [UA]": "Яку відстань потрібно зберігати?",
+                "Odpowiedź A [UA]": "Не менше 800 метрів.",
+                "Odpowiedź B [UA]": "Не менше 500 метрів.",
+                "Odpowiedź C [UA]": "Не менше 200 метрів.",
+            }
+        )
+    )
+
+    assert question.translations["en"].text == "What distance must be kept?"
+    assert question.translations["en"].options == {
+        "A": "No less than 800 metres.",
+        "B": "No less than 500 metres.",
+        "C": "No less than 200 metres.",
+    }
+    assert question.translations["uk"].text == "Яку відстань потрібно зберігати?"
+    # brak kolumn [D] -> brak jezyka de
+    assert "de" not in question.translations
+    # kategoria z PL, nie z tlumaczen
+    assert question.category in QuestionCategory.values
+
+
+def test_parse_yes_no_question_localizes_options_from_constants():
+    question = parse_question_row(
+        make_row(
+            {
+                "Numer pytania": "99",
+                "Pytanie": "Czy masz obowiazek zatrzymac pojazd?",
+                "Poprawna odp": "T",
+                "Zakres struktury": "PODSTAWOWY",
+                "Liczba punktów": "3",
+                "Kategorie": "B",
+                "Pytanie [EN]": "Are you obliged to stop?",
+                "Pytanie [D]": "Bist du verpflichtet anzuhalten?",
+                "Pytanie [UA]": "Чи зобов'язані Ви зупинитися?",
+            }
+        )
+    )
+
+    assert question.translations["en"].text == "Are you obliged to stop?"
+    assert question.translations["en"].options == {AnswerKey.YES: "Yes", AnswerKey.NO: "No"}
+    assert question.translations["de"].options == {AnswerKey.YES: "Ja", AnswerKey.NO: "Nein"}
+    assert question.translations["uk"].options == {AnswerKey.YES: "Так", AnswerKey.NO: "Ні"}
+
+
+def test_parse_without_translation_columns_yields_empty_translations():
+    question = parse_question_row(
+        make_row(
+            {
+                "Numer pytania": "1",
+                "Pytanie": "Czy wolno jechac?",
+                "Poprawna odp": "T",
+                "Zakres struktury": "PODSTAWOWY",
+                "Liczba punktów": "1",
+                "Kategorie": "B",
+            }
+        )
+    )
+
+    assert question.translations == {}

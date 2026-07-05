@@ -86,7 +86,7 @@ def get_category_practice_questions(
         get_active_questions_for_license_category(license_category_code)
         .filter(category=category_id)
         .exclude(id__in=completed_question_ids)
-        .prefetch_related("options")
+        .prefetch_related("options", "options__translations", "translations")
         .order_by("scope", "-points", "external_id")
     )
 
@@ -178,6 +178,7 @@ def get_quick_review_questions(
     *,
     limit: int = 5,
     license_category_code: str | None = None,
+    language: str | None = None,
 ) -> list[dict[str, Any]]:
     priority_questions: list[Question] = []
     priority_ids: set[int] = set()
@@ -200,7 +201,7 @@ def get_quick_review_questions(
     unanswered_questions = list(
         get_active_questions_for_license_category(normalized_license_category)
         .exclude(id__in=answered_question_ids | priority_ids)
-        .prefetch_related("options")
+        .prefetch_related("options", "options__translations", "translations")
     )
 
     priority_questions.extend(unanswered_questions)
@@ -218,10 +219,13 @@ def get_quick_review_questions(
             .exclude(
                 id__in=selected_ids,
             )
-            .prefetch_related("options")
+            .prefetch_related("options", "options__translations", "translations")
             .order_by("?")[:remaining]
         )
 
         selected_questions.extend(fallback_questions)
 
-    return [serialize_question_from_model(question) for question in selected_questions]
+    return [
+        serialize_question_from_model(question, language=language)
+        for question in selected_questions
+    ]

@@ -144,6 +144,48 @@ class QuestionOption(models.Model):
         return f"{self.question.external_id}: {self.key}"
 
 
+class TranslationLanguage(models.TextChoices):
+    UK = "uk", "Ukrainski"
+    DE = "de", "Niemiecki"
+    EN = "en", "Angielski"
+
+
+class QuestionTranslation(models.Model):
+    question = models.ForeignKey(Question, related_name="translations", on_delete=models.CASCADE)
+    language = models.CharField(max_length=5, choices=TranslationLanguage.choices)
+    text = models.TextField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("question", "language"), name="unique_question_translation_language"
+            ),
+        ]
+        indexes = [models.Index(fields=("question", "language"))]
+
+    def __str__(self) -> str:
+        return f"{self.question.external_id} [{self.language}]"
+
+
+class QuestionOptionTranslation(models.Model):
+    option = models.ForeignKey(
+        QuestionOption, related_name="translations", on_delete=models.CASCADE
+    )
+    language = models.CharField(max_length=5, choices=TranslationLanguage.choices)
+    label = models.CharField(max_length=500)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("option", "language"), name="unique_question_option_translation_language"
+            ),
+        ]
+        indexes = [models.Index(fields=("option", "language"))]
+
+    def __str__(self) -> str:
+        return f"{self.option_id} [{self.language}]"
+
+
 class ExamSession(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
@@ -155,6 +197,7 @@ class ExamSession(models.Model):
         on_delete=models.PROTECT,
         default="B",
     )
+    language = models.CharField(max_length=5, default="pl")
     status = models.CharField(
         max_length=20,
         choices=ExamSessionStatus.choices,

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -8,6 +8,12 @@ class SpreadsheetQuestionRow:
     sheet_name: str
     row_number: int
     values: dict[str, str]
+
+
+@dataclass(frozen=True)
+class TranslatedContent:
+    text: str
+    options: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -25,6 +31,7 @@ class ImportedTheoryQuestion:
     media_mime_type: str
     media_title: str
     media_alt: str
+    translations: dict[str, TranslatedContent] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -48,3 +55,4 @@ class QuestionImportResult:
     deactivated: int
     skipped_rows: int
     issues: list[ImportIssue]
+    translation_counts: dict[str, int] = field(default_factory=dict)

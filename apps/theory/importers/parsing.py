@@ -19,15 +19,18 @@ from apps.theory.importers.constants import (
     QUESTION_NUMBER_HEADER,
     QUESTION_TEXT_HEADER,
     SCOPE_HEADER,
+    TRANSLATION_COLUMN_HEADERS,
     VALID_LICENSE_CATEGORY_CODES,
     VIDEO_EXTENSIONS,
     YES_NO_OPTIONS,
+    YES_NO_OPTIONS_BY_LANGUAGE,
 )
 from apps.theory.importers.dtos import (
     ImportedTheoryQuestion,
     ImportIssue,
     ParseResult,
     SpreadsheetQuestionRow,
+    TranslatedContent,
 )
 from apps.theory.models import AnswerKey, MediaType, QuestionScope
 
@@ -138,6 +141,35 @@ def build_options(values: dict[str, str], correct_answer: str) -> list[dict[str,
     return options
 
 
+def build_translations(
+    values: dict[str, str],
+    correct_answer: str,
+    options: list[dict[str, str | int]],
+) -> dict[str, TranslatedContent]:
+    translations: dict[str, TranslatedContent] = {}
+    is_yes_no = correct_answer in {AnswerKey.YES, AnswerKey.NO}
+    option_keys = [str(option["key"]) for option in options]
+
+    for language, headers in TRANSLATION_COLUMN_HEADERS.items():
+        text = normalize_text(values.get(headers["question"]))
+        if not text:
+            continue
+
+        if is_yes_no:
+            translated_options = dict(YES_NO_OPTIONS_BY_LANGUAGE[language])
+        else:
+            translated_options = {}
+            for key in option_keys:
+                label = normalize_text(values.get(headers[key]))
+                if label:
+                    translated_options[key] = label
+
+        translations[language] = TranslatedContent(
+            text=text, options=translated_options
+        )
+    return translations
+
+
 def parse_question_row(
     row: SpreadsheetQuestionRow,
     *,
@@ -161,6 +193,7 @@ def parse_question_row(
     option_labels = [str(option["label"]) for option in options]
     points = int(normalize_text(values.get(POINTS_HEADER)))
     media_name = normalize_text(values.get(MEDIA_HEADER))
+    translations = build_translations(values, correct_answer, options)
 
     return ImportedTheoryQuestion(
         external_id=external_id,
@@ -176,6 +209,7 @@ def parse_question_row(
         media_mime_type=get_media_mime_type(media_name),
         media_title=media_name,
         media_alt=build_media_alt(media_name, external_id),
+        translations=translations,
     )
 
 

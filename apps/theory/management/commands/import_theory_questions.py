@@ -7,6 +7,7 @@ from apps.theory.importers import (
     import_theory_questions,
     parse_theory_question_spreadsheet,
 )
+from apps.theory.importers.constants import TRANSLATION_COLUMN_HEADERS
 
 
 class Command(BaseCommand):
@@ -82,6 +83,21 @@ class Command(BaseCommand):
                 f"skipped rows: {parse_result.skipped_rows}."
             )
         )
+
+        if options["dry_run"]:
+            dry_counts = {language: 0 for language in TRANSLATION_COLUMN_HEADERS}
+            for question in parse_result.questions:
+                for language in question.translations:
+                    dry_counts[language] += 1
+            self.stdout.write(
+                "Translations per language (dry-run): "
+                + ", ".join(f"{language}: {count}" for language, count in dry_counts.items())
+            )
+        else:
+            coverage = ", ".join(
+                f"{language}: {count}" for language, count in import_result.translation_counts.items()
+            )
+            self.stdout.write(f"Translations per language: {coverage}")
 
         if parse_result.issues:
             self.stdout.write(self.style.WARNING("Skipped rows with issues:"))

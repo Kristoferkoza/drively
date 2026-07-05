@@ -37,6 +37,33 @@ YES_NO_OPTIONS = (
     {"key": AnswerKey.NO, "label": "Nie", "order": 1},
 )
 
+# Suffix w naglowku XLSX -> kod jezyka (wartosc TranslationLanguage).
+TRANSLATION_HEADER_SUFFIXES = (
+    ("EN", "en"),
+    ("D", "de"),
+    ("UA", "uk"),
+)
+
+
+def _translation_headers(suffix: str) -> dict[str, str]:
+    return {
+        "question": f"{QUESTION_TEXT_HEADER} [{suffix}]",
+        AnswerKey.A: f"{ANSWER_A_HEADER} [{suffix}]",
+        AnswerKey.B: f"{ANSWER_B_HEADER} [{suffix}]",
+        AnswerKey.C: f"{ANSWER_C_HEADER} [{suffix}]",
+    }
+
+
+TRANSLATION_COLUMN_HEADERS = {
+    language: _translation_headers(suffix) for suffix, language in TRANSLATION_HEADER_SUFFIXES
+}
+
+YES_NO_OPTIONS_BY_LANGUAGE = {
+    "en": {AnswerKey.YES: "Yes", AnswerKey.NO: "No"},
+    "de": {AnswerKey.YES: "Ja", AnswerKey.NO: "Nein"},
+    "uk": {AnswerKey.YES: "Так", AnswerKey.NO: "Ні"},
+}
+
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".wmv"}
 MEDIA_MIME_TYPES = {

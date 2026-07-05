@@ -26,6 +26,11 @@ def get_latest_theory_answer_events(
         )
         .exclude(session__status=ExamSessionStatus.IN_PROGRESS)
         .select_related("session_question", "session_question__question")
+        .prefetch_related(
+            "session_question__question__options",
+            "session_question__question__options__translations",
+            "session_question__question__translations",
+        )
         .order_by("-answered_at", "-pk")
     )
     practice_answers = (
@@ -34,6 +39,11 @@ def get_latest_theory_answer_events(
             question__license_categories__code=normalized_license_category,
         )
         .select_related("question")
+        .prefetch_related(
+            "question__options",
+            "question__options__translations",
+            "question__translations",
+        )
         .distinct()
         .order_by("-answered_at", "-pk")
     )
@@ -90,8 +100,12 @@ def get_latest_theory_mistake_events(
     return mistakes
 
 
-def serialize_theory_mistake(event: TheoryAnswerEvent) -> dict[str, Any]:
-    return serialize_question_from_model(event.question, last_answered_at=event.answered_at)
+def serialize_theory_mistake(
+    event: TheoryAnswerEvent, *, language: str | None = None
+) -> dict[str, Any]:
+    return serialize_question_from_model(
+        event.question, last_answered_at=event.answered_at, language=language
+    )
 
 
 def get_theory_mistakes(
@@ -99,9 +113,10 @@ def get_theory_mistakes(
     *,
     limit: int = 50,
     license_category_code: str | None = None,
+    language: str | None = None,
 ) -> list[dict[str, Any]]:
     return [
-        serialize_theory_mistake(event)
+        serialize_theory_mistake(event, language=language)
         for event in get_latest_theory_mistake_events(
             user,
             limit=limit,

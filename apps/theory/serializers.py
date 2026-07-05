@@ -2,12 +2,14 @@ from rest_framework import serializers
 
 from .constants import DEFAULT_LICENSE_CATEGORY_CODE, LICENSE_CATEGORY_CODES
 from .models import AnswerKey, Question
+from .services.question_selection import localized_option_label, localized_question_text
 
 
 class QuestionListSerializer(serializers.ModelSerializer):
     options = serializers.SerializerMethodField()
     media = serializers.SerializerMethodField()
     sourceQuestionId = serializers.CharField(source="external_id")
+    text = serializers.SerializerMethodField()
 
     class Meta:
         model = Question
@@ -24,8 +26,18 @@ class QuestionListSerializer(serializers.ModelSerializer):
             "is_active",
         )
 
+    @property
+    def _language(self):
+        return self.context.get("language")
+
+    def get_text(self, obj):
+        return localized_question_text(obj, self._language)
+
     def get_options(self, obj):
-        return [{"key": option.key, "label": option.label} for option in obj.options.all()]
+        return [
+            {"key": option.key, "label": localized_option_label(option, self._language)}
+            for option in obj.options.all()
+        ]
 
     def get_media(self, obj):
         if not obj.media_url:
@@ -60,6 +72,7 @@ class CreateExamSessionSerializer(serializers.Serializer):
         choices=[(code, code) for code in LICENSE_CATEGORY_CODES],
         default=DEFAULT_LICENSE_CATEGORY_CODE,
     )
+    language = serializers.CharField(required=False, allow_blank=True, default="")
 
 
 class SubmitMistakeAnswerSerializer(serializers.Serializer):
