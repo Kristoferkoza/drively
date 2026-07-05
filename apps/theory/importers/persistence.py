@@ -5,8 +5,15 @@ from collections.abc import Iterable
 from django.db import transaction
 
 from apps.theory.constants import LICENSE_CATEGORY_CONFIG
+from apps.theory.importers.constants import TRANSLATION_COLUMN_HEADERS
 from apps.theory.importers.dtos import ImportedTheoryQuestion, QuestionImportResult
-from apps.theory.models import LicenseCategory, Question, QuestionOption
+from apps.theory.models import (
+    LicenseCategory,
+    Question,
+    QuestionOption,
+    QuestionOptionTranslation,
+    QuestionTranslation,
+)
 
 
 def ensure_license_categories() -> None:
@@ -34,12 +41,14 @@ def import_theory_questions(
             deactivated=0,
             skipped_rows=0,
             issues=[],
+            translation_counts={language: 0 for language in TRANSLATION_COLUMN_HEADERS},
         )
 
     created = 0
     updated = 0
     imported_external_ids = []
     question_list = list(questions)
+    translation_counts = {language: 0 for language in TRANSLATION_COLUMN_HEADERS}
 
     with transaction.atomic():
         ensure_license_categories()
@@ -71,6 +80,27 @@ def import_theory_questions(
                 QuestionOption(question=question, **option_data)
                 for option_data in imported_question.options
             )
+
+            options_by_key = {
+                option.key: option for option in QuestionOption.objects.filter(question=question)
+            }
+            for language, content in imported_question.translations.items():
+                QuestionTranslation.objects.update_or_create(
+                    question=question,
+                    language=language,
+                    defaults={"text": content.text},
+                )
+                translation_counts[language] += 1
+                for option_key, label in content.options.items():
+                    option = options_by_key.get(option_key)
+                    if option is None:
+                        continue
+                    QuestionOptionTranslation.objects.update_or_create(
+                        option=option,
+                        language=language,
+                        defaults={"label": label},
+                    )
+
             if was_created:
                 created += 1
             else:
@@ -88,4 +118,5 @@ def import_theory_questions(
         deactivated=deactivated,
         skipped_rows=0,
         issues=[],
+        translation_counts=translation_counts,
     )

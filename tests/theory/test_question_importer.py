@@ -166,6 +166,72 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
     assert QuestionOption.objects.filter(question=question).count() == 2
 
 
+def test_import_persists_translations_and_reports_coverage():
+    imported = parse_question_row(
+        make_row(
+            {
+                "Numer pytania": "290",
+                "Pytanie": "Jaka odleglosc?",
+                "Odpowiedź A": "800 m.",
+                "Odpowiedź B": "500 m.",
+                "Odpowiedź C": "200 m.",
+                "Poprawna odp": "B",
+                "Zakres struktury": "SPECJALISTYCZNY",
+                "Liczba punktów": "3",
+                "Kategorie": "C",
+                "Pytanie [EN]": "What distance?",
+                "Odpowiedź A [EN]": "800 m.",
+                "Odpowiedź B [EN]": "500 m.",
+                "Odpowiedź C [EN]": "200 m.",
+                "Pytanie [UA]": "Яка відстань?",
+                "Odpowiedź A [UA]": "800 м.",
+                "Odpowiedź B [UA]": "500 м.",
+                "Odpowiedź C [UA]": "200 м.",
+            }
+        )
+    )
+
+    result = import_theory_questions([imported])
+
+    assert result.translation_counts == {"en": 1, "de": 0, "uk": 1}
+    question = Question.objects.get(external_id="290")
+    assert question.translations.get(language="en").text == "What distance?"
+    assert question.translations.get(language="uk").text == "Яка відстань?"
+    option_b = question.options.get(key="B")
+    assert option_b.translations.get(language="en").label == "500 m."
+    assert option_b.translations.get(language="uk").label == "500 м."
+
+
+def test_reimport_updates_translations_without_duplicates():
+    def build(text_en):
+        return parse_question_row(
+            make_row(
+                {
+                    "Numer pytania": "290",
+                    "Pytanie": "Jaka odleglosc?",
+                    "Odpowiedź A": "800 m.",
+                    "Odpowiedź B": "500 m.",
+                    "Odpowiedź C": "200 m.",
+                    "Poprawna odp": "B",
+                    "Zakres struktury": "SPECJALISTYCZNY",
+                    "Liczba punktów": "3",
+                    "Kategorie": "C",
+                    "Pytanie [EN]": text_en,
+                    "Odpowiedź A [EN]": "800 m.",
+                    "Odpowiedź B [EN]": "500 m.",
+                    "Odpowiedź C [EN]": "200 m.",
+                }
+            )
+        )
+
+    import_theory_questions([build("What distance?")])
+    import_theory_questions([build("What is the distance?")])
+
+    question = Question.objects.get(external_id="290")
+    assert question.translations.filter(language="en").count() == 1
+    assert question.translations.get(language="en").text == "What is the distance?"
+
+
 SPREADSHEET_HEADERS = [
     "Numer pytania",
     "Pytanie",
