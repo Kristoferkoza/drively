@@ -7,6 +7,7 @@ import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from './categories';
 import { theoryQuestionMediaSchema } from './media';
+import { getTheoryLang } from './theory-locale';
 
 const answerKeySchema = z.enum(['TAK', 'NIE', 'A', 'B', 'C']);
 
@@ -42,11 +43,15 @@ export const getTheoryCategoryQuestions = async (
     categoryId: string,
     licenseCategoryCode: string,
 ): Promise<TheoryCategoryQuestionsResult> => {
+    const lang = await getTheoryLang();
     const questions = await query(
         theoryApiPaths.categoryQuestions.format({ categoryId }),
         categoryQuestionListSchema,
         {
-            params: { license_category: licenseCategoryCode },
+            params: {
+                license_category: licenseCategoryCode,
+                ...(lang ? { lang } : {}),
+            },
             nullableStatuses: [401, 403, 404],
         },
     );
