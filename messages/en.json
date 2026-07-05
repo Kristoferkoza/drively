@@ -454,6 +454,21 @@
             "emptyTitle": "You don't have any completed exams yet.",
             "emptyDescription": "Complete your first mock exam and its result will appear in your history.",
             "startExam": "Start exam"
+        },
+        "quickModes": {
+            "quickReviewTitle": "Quick review",
+            "quickReviewPaid": "5 random questions · approx. 2 minutes",
+            "lockedHint": "Available after activating the theory subscription",
+            "mistakesTitle": "Your mistakes",
+            "mistakesEmpty": "No mistakes to review",
+            "mistakesDescription": "Review {count, plural, one {# question} other {# questions}} you got wrong"
+        },
+        "examHero": {
+            "title": "Mock exam",
+            "description": "32 questions · 25 min · WORD conditions",
+            "descriptionLimitReached": "Today's free limit has been used up",
+            "start": "Start exam",
+            "limitReached": "Today's limit used up"
         }
     }
 }

@@ -454,6 +454,21 @@
             "emptyTitle": "Nie masz jeszcze zakończonych egzaminów.",
             "emptyDescription": "Rozwiąż pierwszy egzamin próbny, a jego wynik pojawi się w historii.",
             "startExam": "Rozpocznij egzamin"
+        },
+        "quickModes": {
+            "quickReviewTitle": "Szybka powtórka",
+            "quickReviewPaid": "5 losowych pytań · ok. 2 minuty",
+            "lockedHint": "Dostępne po aktywacji subskrypcji teorii",
+            "mistakesTitle": "Twoje błędy",
+            "mistakesEmpty": "Brak błędów do powtórzenia",
+            "mistakesDescription": "Powtórz {count, plural, one {# pytanie, w którym wystąpił błąd} few {# pytania, w których wystąpił błąd} many {# pytań, w których wystąpił błąd} other {# pytania, w których wystąpił błąd}}"
+        },
+        "examHero": {
+            "title": "Egzamin próbny",
+            "description": "32 pytania · 25 min · warunki WORD",
+            "descriptionLimitReached": "Darmowy limit na dziś został wykorzystany",
+            "start": "Rozpocznij egzamin",
+            "limitReached": "Limit na dziś wykorzystany"
         }
     }
 }

@@ -454,6 +454,21 @@
             "emptyTitle": "Du hast noch keine abgeschlossenen Prüfungen.",
             "emptyDescription": "Löse deine erste Probeprüfung, und das Ergebnis erscheint in deiner Historie.",
             "startExam": "Prüfung starten"
+        },
+        "quickModes": {
+            "quickReviewTitle": "Schnelle Wiederholung",
+            "quickReviewPaid": "5 zufällige Fragen · ca. 2 Minuten",
+            "lockedHint": "Verfügbar nach Aktivierung des Theorie-Abonnements",
+            "mistakesTitle": "Deine Fehler",
+            "mistakesEmpty": "Keine Fehler zu wiederholen",
+            "mistakesDescription": "Wiederhole {count, plural, one {# fehlerhafte Frage} other {# fehlerhafte Fragen}}"
+        },
+        "examHero": {
+            "title": "Probeprüfung",
+            "description": "32 Fragen · 25 Min. · WORD-Bedingungen",
+            "descriptionLimitReached": "Das kostenlose Kontingent für heute ist aufgebraucht",
+            "start": "Prüfung starten",
+            "limitReached": "Kontingent für heute aufgebraucht"
         }
     }
 }
