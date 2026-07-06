@@ -2,6 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
+import { useTranslations } from 'next-intl';
+
 import { SingleSelect } from '@/components/select';
 
 import type { TheoryLicenseCategory } from '../lib/license-category-types';
@@ -19,6 +21,7 @@ export const TheoryLicenseCategorySelect = ({
     const pathname = usePathname();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const t = useTranslations('theory.dashboard');
 
     if (licenseCategories.length === 0) return null;
 
@@ -35,7 +38,7 @@ export const TheoryLicenseCategorySelect = ({
 
     return (
         <SingleSelect
-            label="Kategoria prawa jazdy"
+            label={t('licenseSelectLabel')}
             showLabel={false}
             options={options}
             value={selectedLicenseCategoryCode}

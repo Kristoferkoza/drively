@@ -401,5 +401,81 @@
         "logout": {
             "message": "Signing out..."
         }
+    },
+    "theory": {
+        "dashboard": {
+            "metaTitle": "Theory",
+            "metaDescription": "Practice theory questions and pass your exam with ease",
+            "headerTitle": "Learning theory",
+            "headerDescription": "Practice theory questions",
+            "licenseSelectLabel": "Driving licence category"
+        },
+        "progress": {
+            "eyebrow": "Overall learning progress",
+            "ofQuestions": "/ {count, plural, one {# question} other {# questions}}",
+            "accuracy": "{percent} accuracy",
+            "progressAriaLabel": "Theory learning progress: {percent}",
+            "completed": "{percent} complete",
+            "remaining": "{count, plural, one {# question} other {# questions}} more to master"
+        },
+        "access": {
+            "unlockedTitle": "Full theory access active",
+            "unlockedDescription": "You have exercises, quick review, working through mistakes, and mock exams unlocked.",
+            "subscriptionBadge": "Subscription",
+            "lockedTitle": "Full theory access is locked",
+            "lockedDescription": "In the theory module we keep learning, progress, and the free mock exam limit. We moved plan selection and payment to a dedicated Drivingo pricing page.",
+            "unlockCta": "Unlock theory",
+            "premiumCta": "See Drivingo Premium",
+            "headerTitle": "Theory access",
+            "headerDescription": "You can take 1 mock exam per day for free. Exercises, quick review, mistakes, and further exams unlock on the dedicated pricing page.",
+            "activeBadge": "Active subscription",
+            "freeBadge": "Free plan",
+            "freeLimitTitle": "Today's free limit",
+            "freeLimitRemaining": "Remaining: {remaining}/{total, plural, one {# mock exam} other {# mock exams}}."
+        },
+        "categories": {
+            "title": "Question categories",
+            "subscriptionBadge": "Subscription",
+            "lockedTitle": "Categories are part of the paid theory module",
+            "lockedDescription": "The free plan allows 1 mock exam per day. Learning by category, quick review, and working through mistakes require an active subscription.",
+            "lockedCopy": "Choose one of the plans above to unlock full theory learning for the selected driving licence category.",
+            "loadError": "We couldn't load the question categories. Please try again shortly."
+        },
+        "attempts": {
+            "historyLink": "Exam history",
+            "title": "Recent attempts",
+            "dashboardDescription": "The dashboard shows your 3 most recent mock exams. Click the card to see the full attempt history.",
+            "fullHistoryDescription": "Full list of completed mock exams for the selected driving licence category.",
+            "passed": "Passed",
+            "failed": "Failed",
+            "unknownDate": "Unknown date",
+            "resultLine": "Time: {duration} · correct answers: {correct}/{total}",
+            "thresholdLine": "threshold: {points} pts",
+            "emptyTitle": "You don't have any completed exams yet.",
+            "emptyDescription": "Complete your first mock exam and its result will appear in your history.",
+            "startExam": "Start exam"
+        },
+        "quickModes": {
+            "quickReviewTitle": "Quick review",
+            "quickReviewPaid": "5 random questions · approx. 2 minutes",
+            "lockedHint": "Available after activating the theory subscription",
+            "mistakesTitle": "Your mistakes",
+            "mistakesEmpty": "No mistakes to review",
+            "mistakesDescription": "Review {count, plural, one {# question} other {# questions}} you got wrong"
+        },
+        "examHero": {
+            "title": "Mock exam",
+            "description": "32 questions · 25 min · WORD conditions",
+            "descriptionLimitReached": "Today's free limit has been used up",
+            "start": "Start exam",
+            "limitReached": "Today's limit used up"
+        },
+        "history": {
+            "metaTitle": "Exam history",
+            "metaDescription": "Full history of your theory mock exams",
+            "headerTitle": "Exam history",
+            "headerDescription": "Full list of completed mock exams for the selected driving licence category.",
+            "backLink": "Back to theory"
+        }
     }
 }
