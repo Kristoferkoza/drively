@@ -1,17 +1,12 @@
 'use server';
 
-import { getTranslations } from 'next-intl/server';
-
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
-import {
-    createResetPasswordSchema,
-    type ResetPasswordPayload,
-} from './schemas';
+import { resetPasswordSchema, type ResetPasswordPayload } from './schemas';
 
 const getAuthUrl = (path: string): string => {
     return new URL(path, getInternalApiUrl()).toString();
@@ -20,8 +15,7 @@ const getAuthUrl = (path: string): string => {
 export const resetPassword = async (
     payload: ResetPasswordPayload,
 ): Promise<{ success: boolean; message?: string }> => {
-    const t = await getTranslations('auth.resetPassword.errors');
-    const validated = createResetPasswordSchema(t).safeParse(payload);
+    const validated = resetPasswordSchema.safeParse(payload);
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }

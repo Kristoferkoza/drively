@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -21,9 +20,6 @@ export const WizardNav = ({
     onBack,
     onNext,
 }: WizardNavProps) => {
-    const t = useTranslations('auth.register');
-    const tCommon = useTranslations('common');
-
     return (
         <>
             <div className="flex gap-3 pt-2">
@@ -34,7 +30,7 @@ export const WizardNav = ({
                     disabled={pending}
                 >
                     <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-                    {isFirst ? t('backToLogin') : t('back')}
+                    {isFirst ? 'Powrót' : 'Wstecz'}
                 </Button>
 
                 {!isLast ? (
@@ -44,7 +40,7 @@ export const WizardNav = ({
                         onClick={onNext}
                         disabled={pending}
                     >
-                        {t('next')}
+                        Dalej
                         <ArrowRight
                             className="size-4 shrink-0"
                             aria-hidden="true"
@@ -55,22 +51,22 @@ export const WizardNav = ({
                         {pending ? (
                             <>
                                 <Spinner />
-                                {t('submitting')}
+                                Tworzenie konta...
                             </>
                         ) : (
-                            t('submit')
+                            'Utwórz konto'
                         )}
                     </Button>
                 )}
             </div>
 
             <p className="text-muted-foreground pt-4 text-center text-sm">
-                {t('haveAccountQuestion')}{' '}
+                Masz już konto?{' '}
                 <Link
                     href="/logowanie"
                     className="text-primary font-bold hover:underline"
                 >
-                    {tCommon('signIn')}
+                    Zaloguj się
                 </Link>
             </p>
         </>

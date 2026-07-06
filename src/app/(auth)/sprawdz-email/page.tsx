@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,6 @@ export const metadata: Metadata = {
 export default async function CheckEmailPage({
     searchParams,
 }: CheckEmailPageProps) {
-    const t = await getTranslations('auth.checkEmail');
     const { email } = await searchParams;
 
     return (
@@ -38,7 +36,7 @@ export default async function CheckEmailPage({
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            {t('backToLogin')}
+                            Powrót do logowania
                         </Link>
                     </Button>
                 </div>

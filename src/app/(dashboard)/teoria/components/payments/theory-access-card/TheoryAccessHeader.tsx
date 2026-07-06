@@ -1,5 +1,4 @@
 import { CheckCircle2, LockKeyhole } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
@@ -9,10 +8,7 @@ interface TheoryAccessHeaderProps {
     isUnlocked: boolean;
 }
 
-export const TheoryAccessHeader = async ({
-    isUnlocked,
-}: TheoryAccessHeaderProps) => {
-    const t = await getTranslations('theory.access');
+export const TheoryAccessHeader = ({ isUnlocked }: TheoryAccessHeaderProps) => {
     const Icon = isUnlocked ? CheckCircle2 : LockKeyhole;
 
     return (
@@ -21,14 +17,18 @@ export const TheoryAccessHeader = async ({
                 <div className="space-y-1">
                     <CardTitle>
                         <IconText icon={Icon} iconTone="primary">
-                            {t('headerTitle')}
+                            Dostęp do teorii
                         </IconText>
                     </CardTitle>
-                    <CardDescription>{t('headerDescription')}</CardDescription>
+                    <CardDescription>
+                        Darmowo możesz wykonać 1 egzamin próbny dziennie.
+                        Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy
+                        odblokujesz na dedykowanej stronie cennika.
+                    </CardDescription>
                 </div>
 
                 <Badge variant={isUnlocked ? 'success' : 'secondary'}>
-                    {isUnlocked ? t('activeBadge') : t('freeBadge')}
+                    {isUnlocked ? 'Aktywna subskrypcja' : 'Plan darmowy'}
                 </Badge>
             </div>
         </CardHeader>

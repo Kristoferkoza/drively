@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { getTranslations } from 'next-intl/server';
-
 import { cn } from '@/lib/cn';
 
 type SocialLoginButtonProps = {
@@ -12,15 +10,15 @@ type SocialLoginButtonProps = {
 };
 
 const unavailableStyles = 'pointer-events-none cursor-not-allowed opacity-60';
+const unavailableTitle =
+    'Logowanie społecznościowe jest niedostępne, ponieważ PUBLIC_API_URL nie jest skonfigurowany jako pełny adres URL backendu.';
 
-export const SocialLoginButton = async ({
+export const SocialLoginButton = ({
     children,
     className,
     href,
     icon,
 }: SocialLoginButtonProps) => {
-    const t = await getTranslations('auth.social');
-
     const content = (
         <>
             {icon}
@@ -33,7 +31,7 @@ export const SocialLoginButton = async ({
             <span
                 aria-disabled="true"
                 className={cn(className, unavailableStyles)}
-                title={t('unavailableTitle')}
+                title={unavailableTitle}
             >
                 {content}
             </span>

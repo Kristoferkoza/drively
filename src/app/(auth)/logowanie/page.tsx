@@ -1,7 +1,5 @@
 import Link from 'next/link';
 
-import { getTranslations } from 'next-intl/server';
-
 import { ErrorBox } from '@/components/ErrorBox';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
@@ -12,32 +10,41 @@ import { FacebookButton } from './components/FacebookButton';
 import { GoogleButton } from './components/GoogleButton';
 import { LoginForm } from './components/LoginForm';
 
+const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
+    [
+        'email_exists',
+        'Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem.',
+    ],
+    ['inactive_account', 'To konto jest nieaktywne.'],
+    ['invalid_provider', 'Wybrany dostawca logowania nie jest obsługiwany.'],
+    ['invalid_session', 'Sesja logowania wygasła. Spróbuj ponownie.'],
+    ['invalid_state', 'Sesja logowania wygasła. Spróbuj ponownie.'],
+    ['missing_code', 'Dostawca nie zwrócił kodu autoryzacyjnego.'],
+    [
+        'missing_email',
+        'Dostawca nie przekazał adresu e-mail. Udostępnij e-mail i spróbuj ponownie.',
+    ],
+    ['provider_cancelled', 'Logowanie zostało przerwane u dostawcy.'],
+    ['provider_error', 'Nie udało się potwierdzić logowania u dostawcy.'],
+    [
+        'provider_not_configured',
+        'Logowanie społecznościowe nie jest jeszcze skonfigurowane.',
+    ],
+]);
+
 type LoginPageProps = {
     searchParams: Promise<{ socialAuthError?: string; next?: string }>;
 };
 
+const getSocialAuthErrorMessage = (code?: string): string | null => {
+    if (!code) return null;
+    return SOCIAL_AUTH_ERROR_MESSAGES.get(code) ?? 'Nie udało się zalogować.';
+};
+
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-    const t = await getTranslations('auth.login');
     const { socialAuthError, next } = await searchParams;
+    const socialAuthErrorMessage = getSocialAuthErrorMessage(socialAuthError);
     const nextPath = sanitizeNextPath(next);
-
-    const socialAuthErrorMessages = new Map([
-        ['email_exists', t('socialErrors.emailExists')],
-        ['inactive_account', t('socialErrors.inactiveAccount')],
-        ['invalid_provider', t('socialErrors.invalidProvider')],
-        ['invalid_session', t('socialErrors.sessionExpired')],
-        ['invalid_state', t('socialErrors.sessionExpired')],
-        ['missing_code', t('socialErrors.missingCode')],
-        ['missing_email', t('socialErrors.missingEmail')],
-        ['provider_cancelled', t('socialErrors.providerCancelled')],
-        ['provider_error', t('socialErrors.providerError')],
-        ['provider_not_configured', t('socialErrors.providerNotConfigured')],
-    ]);
-
-    const socialAuthErrorMessage = socialAuthError
-        ? (socialAuthErrorMessages.get(socialAuthError) ??
-          t('socialErrors.default'))
-        : null;
 
     return (
         <div className="flex min-h-full flex-col justify-center space-y-8 p-6 sm:p-10 lg:py-12">
@@ -47,15 +54,17 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     href="/"
                     className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
                 >
-                    {t('backToHome')}
+                    Strona główna
                 </Link>
             </div>
             <div className="mx-auto w-full max-w-md space-y-6">
                 <div className="space-y-1 text-center">
                     <h1 className="font-archivo text-3xl font-bold tracking-tight">
-                        {t('title')}
+                        Witaj ponownie
                     </h1>
-                    <p className="text-muted-foreground">{t('subtitle')}</p>
+                    <p className="text-muted-foreground">
+                        Zaloguj się, aby kontynuować naukę
+                    </p>
                 </div>
 
                 {socialAuthErrorMessage && (
@@ -64,7 +73,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
                 <LoginForm nextPath={nextPath} />
 
-                <SeparatorWithText text={t('separator')} />
+                <SeparatorWithText text="lub" />
 
                 <div className="space-y-3">
                     <GoogleButton />
@@ -72,12 +81,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 </div>
 
                 <p className="text-muted-foreground text-center text-sm">
-                    {t('noAccount')}{' '}
+                    Nie masz jeszcze konta?{' '}
                     <Link
                         href="/rejestracja"
                         className="text-primary font-bold hover:underline"
                     >
-                        {t('registerCta')}
+                        Zarejestruj się
                     </Link>
                 </p>
             </div>

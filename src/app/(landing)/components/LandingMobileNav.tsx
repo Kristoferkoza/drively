@@ -3,11 +3,8 @@
 import { useState } from 'react';
 
 import { Menu } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 
-import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import {
     Sheet,
     SheetContent,
@@ -26,7 +23,6 @@ export const LandingMobileNav = ({
 }: {
     items: LandingMobileNavItem[];
 }) => {
-    const t = useTranslations('landing.nav');
     const [open, setOpen] = useState(false);
 
     return (
@@ -36,7 +32,7 @@ export const LandingMobileNav = ({
                     variant="ghost"
                     size="xs"
                     className="md:hidden"
-                    aria-label={t('openMenu')}
+                    aria-label="Otwórz menu nawigacji"
                     aria-haspopup="dialog"
                 >
                     <Menu className="size-5 shrink-0" aria-hidden="true" />
@@ -45,10 +41,10 @@ export const LandingMobileNav = ({
 
             <SheetContent side="right" className="w-72">
                 <SheetHeader>
-                    <SheetTitle>{t('menuLabel')}</SheetTitle>
+                    <SheetTitle>Menu</SheetTitle>
                 </SheetHeader>
 
-                <nav aria-label={t('ariaLabel')}>
+                <nav aria-label="Nawigacja landing page">
                     <ul className="mt-4 flex flex-col gap-1">
                         {items.map(({ href, text }) => (
                             <li key={href}>
@@ -63,12 +59,6 @@ export const LandingMobileNav = ({
                         ))}
                     </ul>
                 </nav>
-
-                <Separator className="mt-4" />
-
-                <div className="mt-4">
-                    <LanguageSwitcher />
-                </div>
             </SheetContent>
         </Sheet>
     );

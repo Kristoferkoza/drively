@@ -1,10 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
 import Link from 'next/link';
 
 import { ArrowRightIcon, ShieldCheckIcon } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 import { useWatch } from 'react-hook-form';
 
 import { UserAvatar } from '@/components/UserAvatar';
@@ -24,7 +22,7 @@ import { BRAND_NAME } from '@/lib/brand';
 
 import { completeSocialOnboarding } from '../lib/actions';
 import {
-    createSocialOnboardingSchema,
+    socialOnboardingSchema,
     type SocialOnboardingFormValues,
     type SocialOnboardingPreview,
 } from '../lib/schemas';
@@ -38,6 +36,9 @@ const getProviderLabel = (provider: SocialOnboardingPreview['provider']) => {
     }
 };
 
+const lockedFieldDescription =
+    'To pole pochodzi od dostawcy logowania i nie może być edytowane podczas rejestracji.';
+
 interface SocialOnboardingFormProps {
     preview: SocialOnboardingPreview;
 }
@@ -45,14 +46,6 @@ interface SocialOnboardingFormProps {
 export const SocialOnboardingForm = ({
     preview,
 }: SocialOnboardingFormProps) => {
-    const t = useTranslations('auth.socialOnboarding');
-    const tErrors = useTranslations('auth.socialOnboarding.errors');
-
-    const schema = useMemo(
-        () => createSocialOnboardingSchema(tErrors),
-        [tErrors],
-    );
-
     const defaultValues: SocialOnboardingFormValues = {
         firstName: preview.firstName,
         lastName: preview.lastName,
@@ -67,7 +60,7 @@ export const SocialOnboardingForm = ({
     const { form, formRef, handleSubmit, pending, state } =
         useHookFormActionState({
             action: completeSocialOnboarding,
-            schema,
+            schema: socialOnboardingSchema,
             defaultFormValues: defaultValues,
         });
 
@@ -79,7 +72,6 @@ export const SocialOnboardingForm = ({
         preview.lockedFields.includes(field);
     const fullName =
         `${preview.firstName} ${preview.lastName}`.trim() || preview.email;
-    const lockedFieldDescription = t('lockedFieldDescription');
 
     return (
         <Form {...form}>
@@ -87,7 +79,7 @@ export const SocialOnboardingForm = ({
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-6"
-                aria-label={t('formAriaLabel')}
+                aria-label="Formularz uzupełnienia rejestracji społecznościowej"
                 noValidate
             >
                 <input type="hidden" name="payload" value={payload} />
@@ -100,12 +92,12 @@ export const SocialOnboardingForm = ({
                     />
                     <div className="min-w-0 space-y-1">
                         <p className="text-sm font-bold">
-                            {t('dataFromProvider', {
-                                provider: getProviderLabel(preview.provider),
-                            })}
+                            Dane pobrane z konta{' '}
+                            {getProviderLabel(preview.provider)}
                         </p>
                         <p className="text-muted-foreground text-sm">
-                            {t('completeInfoPrompt', { brand: BRAND_NAME })}
+                            Uzupełnij brakujące informacje, aby aktywować konto{' '}
+                            {BRAND_NAME}.
                         </p>
                     </div>
                     <ShieldCheckIcon
@@ -117,8 +109,8 @@ export const SocialOnboardingForm = ({
                 <InputFormField
                     control={form.control}
                     name="email"
-                    label={t('emailLabel')}
-                    placeholder={t('emailPlaceholder')}
+                    label="Adres e-mail"
+                    placeholder="jan@example.com"
                     autoComplete="email"
                     inputComponent={EmailInput}
                     disabled
@@ -129,8 +121,8 @@ export const SocialOnboardingForm = ({
                     <InputFormField
                         control={form.control}
                         name="firstName"
-                        label={t('firstNameLabel')}
-                        placeholder={t('firstNamePlaceholder')}
+                        label="Imię"
+                        placeholder="Jan"
                         autoComplete="given-name"
                         disabled={isLocked('firstName')}
                         description={
@@ -143,8 +135,8 @@ export const SocialOnboardingForm = ({
                     <InputFormField
                         control={form.control}
                         name="lastName"
-                        label={t('lastNameLabel')}
-                        placeholder={t('lastNamePlaceholder')}
+                        label="Nazwisko"
+                        placeholder="Kowalski"
                         autoComplete="family-name"
                         disabled={isLocked('lastName')}
                         description={
@@ -158,16 +150,16 @@ export const SocialOnboardingForm = ({
                 <DateFieldFormField
                     control={form.control}
                     name="birthDate"
-                    label={t('birthDateLabel')}
-                    description={t('birthDateDescription')}
+                    label="Data urodzenia"
+                    description="Podaj dzień, miesiąc i rok (np. 05.11.2001)"
                 />
 
                 <InputFormField
                     control={form.control}
                     name="phone"
-                    label={t('phoneLabel')}
+                    label="Numer telefonu"
                     type="tel"
-                    placeholder={t('phonePlaceholder')}
+                    placeholder="+48 123 456 789"
                     autoComplete="tel"
                 />
 
@@ -175,7 +167,7 @@ export const SocialOnboardingForm = ({
                     <CheckboxFormField
                         control={form.control}
                         name="confirmData"
-                        label={t('confirmDataLabel')}
+                        label="Potwierdzam, że podane przeze mnie dane są zgodne z prawdą"
                         className="rounded-none border-0 p-0"
                         labelClassName="cursor-pointer text-sm leading-relaxed"
                         submitValue={false}
@@ -186,12 +178,12 @@ export const SocialOnboardingForm = ({
                         name="acceptTerms"
                         label={
                             <>
-                                {t('agreePrefix')}{' '}
+                                Akceptuję{' '}
                                 <Link
                                     href="/regulamin"
                                     className="text-primary hover:underline"
                                 >
-                                    {t('termsLinkText')}
+                                    regulamin
                                 </Link>
                             </>
                         }
@@ -205,12 +197,12 @@ export const SocialOnboardingForm = ({
                         name="acceptPrivacy"
                         label={
                             <>
-                                {t('agreePrefix')}{' '}
+                                Akceptuję{' '}
                                 <Link
                                     href="/polityka-prywatnosci"
                                     className="text-primary hover:underline"
                                 >
-                                    {t('privacyLinkText')}
+                                    politykę prywatności
                                 </Link>
                             </>
                         }
@@ -221,7 +213,7 @@ export const SocialOnboardingForm = ({
                 </div>
 
                 <Button type="submit" className="w-full" disabled={pending}>
-                    {t('submit')}
+                    Dokończ rejestrację
                     {pending ? (
                         <Spinner />
                     ) : (

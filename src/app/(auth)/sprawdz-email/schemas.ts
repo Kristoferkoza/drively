@@ -1,13 +1,12 @@
 import { z } from 'zod';
 
-type Translate = (key: string) => string;
-
-export const createEmailVerificationRequestSchema = (t: Translate) =>
-    z.object({ email: z.email({ error: t('invalidEmail') }) });
+export const emailVerificationRequestSchema = z.object({
+    email: z.email(),
+});
 
 export type EmailVerificationRequestInput = z.input<
-    ReturnType<typeof createEmailVerificationRequestSchema>
+    typeof emailVerificationRequestSchema
 >;
 export type EmailVerificationRequestData = z.output<
-    ReturnType<typeof createEmailVerificationRequestSchema>
+    typeof emailVerificationRequestSchema
 >;

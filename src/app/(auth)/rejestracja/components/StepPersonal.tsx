@@ -1,4 +1,3 @@
-import { useTranslations } from 'next-intl';
 import { useFormContext } from 'react-hook-form';
 
 import { DateFieldFormField, InputFormField } from '@/components/form-fields';
@@ -9,27 +8,29 @@ import type { RegisterFormValues } from '../lib/schemas';
 import { StepHeader } from './StepHeader';
 
 export const StepPersonal = () => {
-    const t = useTranslations('auth.register.steps.personal');
     const { control } = useFormContext<RegisterFormValues>();
 
     return (
         <div className="space-y-4">
-            <StepHeader title={t('title')} description={t('description')} />
+            <StepHeader
+                title="Dane osobowe"
+                description="Podaj podstawowe informacje o sobie"
+            />
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <InputFormField
                     control={control}
                     name="firstName"
-                    label={t('firstNameLabel')}
-                    placeholder={t('firstNamePlaceholder')}
+                    label="Imię"
+                    placeholder="Jan"
                     autoComplete="given-name"
                 />
 
                 <InputFormField
                     control={control}
                     name="lastName"
-                    label={t('lastNameLabel')}
-                    placeholder={t('lastNamePlaceholder')}
+                    label="Nazwisko"
+                    placeholder="Kowalski"
                     autoComplete="family-name"
                 />
             </div>
@@ -37,15 +38,15 @@ export const StepPersonal = () => {
             <DateFieldFormField
                 control={control}
                 name="birthDate"
-                label={t('birthDateLabel')}
-                description={t('birthDateDescription')}
+                label="Data urodzenia"
+                description="Podaj dzień, miesiąc i rok (np. 05.11.2001)"
             />
 
             <InputFormField
                 control={control}
                 name="email"
-                label={t('emailLabel')}
-                placeholder={t('emailPlaceholder')}
+                label="Adres e-mail"
+                placeholder="jan@example.com"
                 autoComplete="email"
                 inputComponent={EmailInput}
             />
@@ -53,17 +54,17 @@ export const StepPersonal = () => {
             <InputFormField
                 control={control}
                 name="phone"
-                label={t('phoneLabel')}
+                label="Numer telefonu"
                 type="tel"
-                placeholder={t('phonePlaceholder')}
+                placeholder="+48 123 456 789"
                 autoComplete="tel"
             />
 
             <InputFormField
                 control={control}
                 name="password"
-                label={t('passwordLabel')}
-                placeholder={t('passwordPlaceholder')}
+                label="Hasło"
+                placeholder="Min. 10 znaków"
                 autoComplete="new-password"
                 inputComponent={PasswordInput}
             />
@@ -71,8 +72,8 @@ export const StepPersonal = () => {
             <InputFormField
                 control={control}
                 name="confirmPassword"
-                label={t('confirmPasswordLabel')}
-                placeholder={t('confirmPasswordPlaceholder')}
+                label="Potwierdź hasło"
+                placeholder="Powtórz hasło"
                 autoComplete="new-password"
                 inputComponent={PasswordInput}
             />

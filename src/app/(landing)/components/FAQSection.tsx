@@ -1,5 +1,3 @@
-import { getTranslations } from 'next-intl/server';
-
 import { SectionEyebrow } from '@/components/brand';
 import {
     Accordion,
@@ -10,61 +8,73 @@ import {
 
 import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
 
-const faqSlugs = [
-    'isFree',
-    'questionsUpToDate',
-    'examSimulations',
-    'mobile',
-    'prepTime',
-    'forSchools',
-] as const;
+interface Faq {
+    question: string;
+    answer: string;
+}
 
-export const FAQSection = async () => {
-    const t = await getTranslations('landing.faq');
+const faqs: Faq[] = [
+    {
+        question: 'Czy aplikacja jest naprawdę darmowa?',
+        answer: `Tak! Dostęp do pełnej bazy pytań egzaminacyjnych i symulacji egzaminu jest bezpłatny. Opcjonalnie możesz dokupić dodatkowe materiały edukacyjne w Strefie Kierowcy, ale nie są one wymagane do zdania egzaminu teorii.`,
+    },
+    {
+        question: 'Czy pytania są aktualne?',
+        answer: 'Tak. Baza pytań jest regularnie aktualizowana zgodnie z oficjalnymi materiałami WORD. Wszystkie pytania odpowiadają standardom egzaminu teoretycznego na prawo jazdy kategorii B w 2025 roku.',
+    },
+    {
+        question: 'Jak działają symulacje egzaminu?',
+        answer: 'Symulacje są identyczne z prawdziwym egzaminem teorii: 32 pytania, limit 25 minut, oficjalna punktacja WORD. Pytania obejmują filmy, zdjęcia i pytania wielokrotnego wyboru - dokładnie tak, jak na prawdziwym teście.',
+    },
+    {
+        question: 'Czy mogę korzystać z aplikacji na telefonie?',
+        answer: `Tak! ${BRAND_NAME} działa w przeglądarce na każdym urządzeniu - telefonie, tablecie i komputerze. Twój postęp synchronizuje się automatycznie między urządzeniami.`,
+    },
+    {
+        question: 'Ile czasu potrzebuję na przygotowanie?',
+        answer: 'To zależy od Twojego tempa nauki. Aplikacja pokazuje Twój postęp w każdej kategorii pytań i podpowiada, kiedy jesteś gotowy do testu. Większość kursantów ćwiczy po 30-60 minut dziennie.',
+    },
+    {
+        question: `Czy ${BRAND_NAME} jest przeznaczona tylko dla kursantów?`,
+        answer: `Nie. ${BRAND_NAME} ma też panel dla szkół jazdy - do zarządzania kursantami, harmonogramem instruktorów i finansami. Jeśli prowadzisz szkołę, napisz do nas na ${BRAND_EMAIL}.`,
+    },
+];
 
-    return (
-        <section id="faq" className="bg-surface px-10 py-24 lg:px-16">
-            <div className="mx-auto max-w-6xl">
-                <div className="grid gap-12 lg:grid-cols-[280px_1fr] lg:gap-20">
-                    {/* Left: header stays at the top of its column */}
-                    <div className="lg:self-start">
-                        <div className="mb-5">
-                            <SectionEyebrow>{t('eyebrow')}</SectionEyebrow>
-                        </div>
-                        <h2 className="font-archivo text-foreground mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                            {t('title')}
-                        </h2>
-                        <p className="text-muted-foreground text-sm">
-                            {t('moreQuestions')}{' '}
-                            <a
-                                href={`mailto:${BRAND_EMAIL}`}
-                                className="text-info-text underline-offset-4 hover:underline"
-                            >
-                                {t('contactCta')}
-                            </a>
-                        </p>
+export const FAQSection = () => (
+    <section id="faq" className="bg-surface px-10 py-24 lg:px-16">
+        <div className="mx-auto max-w-6xl">
+            <div className="grid gap-12 lg:grid-cols-[280px_1fr] lg:gap-20">
+                {/* Left: header stays at the top of its column */}
+                <div className="lg:self-start">
+                    <div className="mb-5">
+                        <SectionEyebrow>FAQ</SectionEyebrow>
                     </div>
-
-                    {/* Right: accordion */}
-                    <Accordion type="single" collapsible className="space-y-3">
-                        {faqSlugs.map((slug, index) => (
-                            <AccordionItem key={slug} value={`item-${index}`}>
-                                <AccordionTrigger>
-                                    {t(`items.${slug}.question`, {
-                                        brand: BRAND_NAME,
-                                    })}
-                                </AccordionTrigger>
-                                <AccordionContent className="text-muted-foreground">
-                                    {t(`items.${slug}.answer`, {
-                                        brand: BRAND_NAME,
-                                        email: BRAND_EMAIL,
-                                    })}
-                                </AccordionContent>
-                            </AccordionItem>
-                        ))}
-                    </Accordion>
+                    <h2 className="font-archivo text-foreground mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+                        Często zadawane pytania
+                    </h2>
+                    <p className="text-muted-foreground text-sm">
+                        Masz inne pytania?{' '}
+                        <a
+                            href={`mailto:${BRAND_EMAIL}`}
+                            className="text-info-text underline-offset-4 hover:underline"
+                        >
+                            Napisz do nas.
+                        </a>
+                    </p>
                 </div>
+
+                {/* Right: accordion */}
+                <Accordion type="single" collapsible className="space-y-3">
+                    {faqs.map(({ question, answer }, index) => (
+                        <AccordionItem key={index} value={`item-${index}`}>
+                            <AccordionTrigger>{question}</AccordionTrigger>
+                            <AccordionContent className="text-muted-foreground">
+                                {answer}
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
             </div>
-        </section>
-    );
-};
+        </div>
+    </section>
+);

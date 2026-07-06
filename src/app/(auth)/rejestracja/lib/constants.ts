@@ -8,12 +8,10 @@ export interface WizardStep {
     fields: (keyof RegisterFormValues)[];
 }
 
-type Translate = (key: string) => string;
-
-export const getWizardSteps = (t: Translate): WizardStep[] => [
+export const getWizardSteps = (): WizardStep[] => [
     {
         id: 'personal',
-        label: t('steps.personal.label'),
+        label: 'Dane',
         fields: [
             'firstName',
             'lastName',
@@ -26,7 +24,7 @@ export const getWizardSteps = (t: Translate): WizardStep[] => [
     },
     {
         id: 'confirm',
-        label: t('steps.confirm.label'),
+        label: 'Zgody',
         fields: ['confirmData', 'acceptTerms', 'acceptPrivacy'],
     },
 ];

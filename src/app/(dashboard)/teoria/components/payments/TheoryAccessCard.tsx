@@ -1,7 +1,6 @@
 ﻿import Link from 'next/link';
 
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,8 +16,7 @@ interface TheoryAccessCardProps {
     access: PaymentAccessSummary['theory'];
 }
 
-export const TheoryAccessCard = async ({ access }: TheoryAccessCardProps) => {
-    const t = await getTranslations('theory.access');
+export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
     const isUnlocked = access.hasTheoryAccess;
 
     if (isUnlocked) {
@@ -29,16 +27,17 @@ export const TheoryAccessCard = async ({ access }: TheoryAccessCardProps) => {
                     aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                    <p className="font-bold">{t('unlockedTitle')}</p>
+                    <p className="font-bold">Pełny dostęp do teorii aktywny</p>
                     <p className="text-muted-foreground text-sm">
-                        {t('unlockedDescription')}
+                        Masz odblokowane ćwiczenia, szybką powtórkę, pracę na
+                        błędach i egzaminy próbne.
                     </p>
                 </div>
                 <Badge
                     variant="success"
                     className="hidden shrink-0 sm:inline-flex"
                 >
-                    {t('subscriptionBadge')}
+                    Subskrypcja
                 </Badge>
             </div>
         );
@@ -54,16 +53,21 @@ export const TheoryAccessCard = async ({ access }: TheoryAccessCardProps) => {
                 <div className="rounded-lg border border-dashed p-4">
                     <div className="max-w-3xl space-y-3">
                         <div className="space-y-1">
-                            <p className="font-bold">{t('lockedTitle')}</p>
+                            <p className="font-bold">
+                                Pełny dostęp do teorii jest zablokowany
+                            </p>
                             <p className="text-muted-foreground text-sm">
-                                {t('lockedDescription')}
+                                W module teorii zostawiamy naukę, postępy i
+                                darmowy limit egzaminu próbnego. Wybór planu
+                                oraz płatność przenieśliśmy do dedykowanego
+                                cennika Drivingo.
                             </p>
                         </div>
 
                         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                             <Button asChild className="w-full sm:w-auto">
                                 <Link href={getPaymentPricingPath('theory')}>
-                                    {t('unlockCta')}
+                                    Odblokuj teorię
                                     <ArrowRight
                                         className="size-4 shrink-0"
                                         aria-hidden="true"
@@ -76,7 +80,7 @@ export const TheoryAccessCard = async ({ access }: TheoryAccessCardProps) => {
                                 className="w-full sm:w-auto"
                             >
                                 <Link href={getPaymentPricingPath('premium')}>
-                                    {t('premiumCta')}
+                                    Zobacz Drivingo Premium
                                 </Link>
                             </Button>
                         </div>

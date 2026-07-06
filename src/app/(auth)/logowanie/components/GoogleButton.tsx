@@ -1,5 +1,3 @@
-import { getTranslations } from 'next-intl/server';
-
 import { cn } from '@/lib/cn';
 import { getPublicApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
@@ -35,16 +33,12 @@ const focusStyles = `
     focus:after:opacity-[12%] active:after:opacity-[12%]
 `;
 
-export const GoogleButton = async () => {
-    const t = await getTranslations('auth.social');
-
-    return (
-        <SocialLoginButton
-            href={getGoogleLoginUrl()}
-            className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
-            icon={<GoogleIcon className="size-5 shrink-0" aria-hidden="true" />}
-        >
-            {t('continueWithGoogle')}
-        </SocialLoginButton>
-    );
-};
+export const GoogleButton = () => (
+    <SocialLoginButton
+        href={getGoogleLoginUrl()}
+        className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
+        icon={<GoogleIcon className="size-5 shrink-0" aria-hidden="true" />}
+    >
+        Kontynuuj przy użyciu konta Google
+    </SocialLoginButton>
+);

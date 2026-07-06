@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 
 import { AlertCircle, Zap } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { theoryRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import { QuickModeCard } from './QuickModeCard';
@@ -24,12 +24,11 @@ export const TheoryQuickModesSection = ({
     access,
 }: TheoryQuickModesSectionProps) => {
     const router = useRouter();
-    const t = useTranslations('theory.quickModes');
     const hasTheoryAccess = access.hasTheoryAccess;
     const canCreateExamSession = access.canCreateExamSession;
     const paidModeDescription = hasTheoryAccess
-        ? t('quickReviewPaid')
-        : t('lockedHint');
+        ? '5 losowych pytań · ok. 2 minuty'
+        : 'Dostępne po aktywacji subskrypcji teorii';
 
     return (
         <section className="grid gap-3 lg:grid-cols-2 lg:items-stretch">
@@ -38,12 +37,17 @@ export const TheoryQuickModesSection = ({
                     theoryRoutes.exam.format(),
                     licenseCategoryCode,
                 )}
+                description={
+                    canCreateExamSession
+                        ? '32 pytania · 25 min · warunki WORD'
+                        : 'Darmowy limit na dziś został wykorzystany'
+                }
                 canStart={canCreateExamSession}
             />
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 <QuickModeCard
-                    title={t('quickReviewTitle')}
+                    title="Szybka powtórka"
                     description={paidModeDescription}
                     icon={Zap}
                     accent="success"
@@ -60,15 +64,17 @@ export const TheoryQuickModesSection = ({
                 />
 
                 <QuickModeCard
-                    title={t('mistakesTitle')}
+                    title="Twoje błędy"
                     description={
                         !hasTheoryAccess
-                            ? t('lockedHint')
+                            ? 'Dostępne po aktywacji subskrypcji teorii'
                             : mistakesCount > 0
-                              ? t('mistakesDescription', {
-                                    count: mistakesCount,
-                                })
-                              : t('mistakesEmpty')
+                              ? `Powtórz ${formatCountPl(mistakesCount, {
+                                    one: 'pytanie',
+                                    few: 'pytania',
+                                    many: 'pytań',
+                                })}, w których wystąpił błąd`
+                              : 'Brak błędów do powtórzenia'
                     }
                     icon={AlertCircle}
                     accent="destructive"
