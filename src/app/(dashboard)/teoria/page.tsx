@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import { BookOpen } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
@@ -21,20 +20,16 @@ import {
 } from './lib/license-categories';
 import { getTheorySummary } from './lib/theory-summary';
 
-export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations('theory.dashboard');
-    return {
-        title: t('metaTitle'),
-        description: t('metaDescription'),
-    };
-}
+export const metadata: Metadata = {
+    title: 'Teoria',
+    description: 'Ćwicz pytania teoretyczne i zdaj egzamin bez problemów',
+};
 
 interface TheoryPageProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function TheoryPage({ searchParams }: TheoryPageProps) {
-    const t = await getTranslations('theory.dashboard');
     const resolvedSearchParams = await searchParams;
     const licenseCategories = await getTheoryLicenseCategories();
     const selectedLicenseCategoryCode =
@@ -55,8 +50,8 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
         <div className="space-y-6">
             <DashboardHeader
                 icon={BookOpen}
-                title={t('headerTitle')}
-                description={t('headerDescription')}
+                title="Nauka teorii"
+                description="Ćwicz pytania teoretyczne"
             >
                 <TheoryLicenseCategorySelect
                     licenseCategories={licenseCategories}

@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { useTranslations } from 'next-intl';
 import { useWatch } from 'react-hook-form';
 
 import { Form } from '@/components/ui/form';
@@ -13,7 +12,7 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { register } from '../lib/actions';
 import { getWizardSteps } from '../lib/constants';
-import { createRegisterSchema, type RegisterFormValues } from '../lib/schemas';
+import { registerSchema, type RegisterFormValues } from '../lib/schemas';
 import { StepConfirmation } from './StepConfirmation';
 import { StepIndicator } from './StepIndicator';
 import { StepPersonal } from './StepPersonal';
@@ -33,23 +32,19 @@ const defaultValues: RegisterFormValues = {
 };
 
 export const RegisterWizard = () => {
-    const t = useTranslations('auth.register');
-    const tErrors = useTranslations('auth.register.errors');
     const router = useRouter();
     const [stepIndex, setStepIndex] = useState(0);
-
-    const schema = useMemo(() => createRegisterSchema(tErrors), [tErrors]);
 
     const { form, formRef, handleSubmit, pending, state } =
         useHookFormActionState({
             action: register,
-            schema,
+            schema: registerSchema,
             defaultFormValues: defaultValues,
         });
 
     useFormStateErrorToast(state);
 
-    const steps = useMemo(() => getWizardSteps(t), [t]);
+    const steps = useMemo(() => getWizardSteps(), []);
     const step = steps.at(stepIndex) ?? null;
     if (!step) throw Error('REGISTER ERROR');
 
@@ -73,7 +68,7 @@ export const RegisterWizard = () => {
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-6"
-                aria-label={t('formAriaLabel')}
+                aria-label="Formularz rejestracji"
             >
                 <StepIndicator
                     currentStep={stepIndex + 1}

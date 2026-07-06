@@ -2,70 +2,59 @@ import { z } from 'zod';
 
 import { isBirthDateWithinRange } from '@/lib/birth-date';
 
-type Translate = (key: string) => string;
+export const registerSchema = z
+    .object({
+        firstName: z.string().trim().min(1, { error: 'Podaj imię' }),
+        lastName: z.string().trim().min(1, { error: 'Podaj nazwisko' }),
 
-export const createRegisterSchema = (t: Translate) =>
-    z
-        .object({
-            firstName: z
-                .string()
-                .trim()
-                .min(1, { error: t('firstNameRequired') }),
-            lastName: z
-                .string()
-                .trim()
-                .min(1, { error: t('lastNameRequired') }),
-
-            birthDate: z
-                .string()
-                .trim()
-                .min(1, { error: t('birthDateRequired') })
-                .regex(/^\d{4}-\d{2}-\d{2}$/, {
-                    error: t('invalidBirthDate'),
-                })
-                .refine(isBirthDateWithinRange, {
-                    error: t('invalidBirthDate'),
-                }),
-
-            email: z
-                .string()
-                .trim()
-                .pipe(z.email({ error: t('invalidEmail') })),
-
-            phone: z
-                .string()
-                .trim()
-                .min(1, { error: t('phoneRequired') })
-                .regex(/^\+?[0-9\s-]{7,}$/, {
-                    error: t('invalidPhone'),
-                }),
-
-            password: z.string().min(10, {
-                error: t('passwordTooShort'),
-            }),
-            confirmPassword: z.string().min(10, {
-                error: t('passwordTooShort'),
+        birthDate: z
+            .string()
+            .trim()
+            .min(1, { error: 'Podaj datę urodzenia' })
+            .regex(/^\d{4}-\d{2}-\d{2}$/, {
+                error: 'Podaj poprawną datę urodzenia',
+            })
+            .refine(isBirthDateWithinRange, {
+                error: 'Podaj poprawną datę urodzenia',
             }),
 
-            confirmData: z.boolean().refine((v) => v === true, {
-                error: t('confirmDataRequired'),
+        email: z
+            .string()
+            .trim()
+            .pipe(z.email({ error: 'Podaj poprawny adres email' })),
+
+        phone: z
+            .string()
+            .trim()
+            .min(1, { error: 'Podaj numer telefonu' })
+            .regex(/^\+?[0-9\s-]{7,}$/, {
+                error: 'Podaj poprawny numer telefonu',
             }),
 
-            acceptTerms: z.boolean().refine((v) => v === true, {
-                error: t('acceptTermsRequired'),
-            }),
+        password: z.string().min(10, {
+            error: 'Hasło musi mieć minimum 10 znaków',
+        }),
+        confirmPassword: z.string().min(10, {
+            error: 'Hasło musi mieć minimum 10 znaków',
+        }),
 
-            acceptPrivacy: z.boolean().refine((v) => v === true, {
-                error: t('acceptPrivacyRequired'),
-            }),
-        })
-        .refine((data) => data.password === data.confirmPassword, {
-            path: ['confirmPassword'],
-            error: t('passwordsDoNotMatch'),
-        });
+        confirmData: z.boolean().refine((v) => v === true, {
+            error: 'Musisz potwierdzić poprawność danych',
+        }),
 
-export type RegisterFormValues = z.infer<
-    ReturnType<typeof createRegisterSchema>
->;
+        acceptTerms: z.boolean().refine((v) => v === true, {
+            error: 'Musisz zaakceptować regulamin',
+        }),
+
+        acceptPrivacy: z.boolean().refine((v) => v === true, {
+            error: 'Musisz zaakceptować politykę prywatności',
+        }),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+        path: ['confirmPassword'],
+        error: 'Hasła nie są zgodne',
+    });
+
+export type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export type RegisterApiPayload = Omit<RegisterFormValues, 'confirmPassword'>;

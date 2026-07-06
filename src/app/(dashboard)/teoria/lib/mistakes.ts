@@ -6,7 +6,6 @@ import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryQuestionMediaSchema } from './media';
-import { getTheoryLang } from './theory-locale';
 
 const answerKeySchema = z.enum(['TAK', 'NIE', 'A', 'B', 'C']);
 
@@ -34,13 +33,8 @@ export type AnswerKey = z.infer<typeof answerKeySchema>;
 export const getMistakeQuestions = async (
     licenseCategoryCode: string,
 ): Promise<MistakeQuestion[]> => {
-    const lang = await getTheoryLang();
-
     return query(theoryApiPaths.mistakes.format(), mistakeQuestionListSchema, {
-        params: {
-            license_category: licenseCategoryCode,
-            ...(lang ? { lang } : {}),
-        },
+        params: { license_category: licenseCategoryCode },
         fallback: [],
         fallbackStatuses: [401, 403, 404],
     });

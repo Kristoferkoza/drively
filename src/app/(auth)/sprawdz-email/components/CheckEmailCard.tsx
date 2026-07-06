@@ -1,11 +1,10 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MailCheck, Repeat2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
@@ -17,7 +16,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { requestPublicEmailVerificationAction } from '../actions';
 import {
-    createEmailVerificationRequestSchema,
+    emailVerificationRequestSchema,
     type EmailVerificationRequestData,
     type EmailVerificationRequestInput,
 } from '../schemas';
@@ -27,23 +26,16 @@ interface CheckEmailCardProps {
 }
 
 export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
-    const t = useTranslations('auth.checkEmail');
-    const tErrors = useTranslations('auth.checkEmail.errors');
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
-
-    const schema = useMemo(
-        () => createEmailVerificationRequestSchema(tErrors),
-        [tErrors],
-    );
 
     const form = useForm<
         EmailVerificationRequestInput,
         unknown,
         EmailVerificationRequestData
     >({
-        resolver: zodResolver(schema),
+        resolver: zodResolver(emailVerificationRequestSchema),
         defaultValues: { email: initialEmail },
     });
 
@@ -53,11 +45,17 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
         startTransition(async () => {
             const result = await requestPublicEmailVerificationAction(email);
             if (!result.success) {
-                setError(result.message ?? t('errors.resendFailed'));
+                setError(
+                    result.message ??
+                        'Nie udało się wysłać linku weryfikacyjnego.',
+                );
                 return;
             }
 
-            setMessage(result.message ?? t('resendSuccessDefault'));
+            setMessage(
+                result.message ??
+                    'Jeśli konto wymaga weryfikacji, wysłaliśmy link potwierdzający.',
+            );
         });
     });
 
@@ -68,23 +66,26 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
             </div>
 
             <h1 className="text-foreground mb-3 text-3xl font-bold">
-                {t('title')}
+                Potwierdź adres e-mail
             </h1>
-            <p className="text-muted-foreground mb-6">{t('subtitle')}</p>
+            <p className="text-muted-foreground mb-6">
+                Wysłaliśmy link aktywacyjny na podany adres. Konto będzie
+                dostępne dopiero po potwierdzeniu e-maila.
+            </p>
 
             <Form {...form}>
                 <form
                     onSubmit={handleResend}
                     className="space-y-4 text-left"
-                    aria-label={t('formAriaLabel')}
+                    aria-label="Formularz ponownej wysyłki linku weryfikacyjnego"
                     noValidate
                 >
                     <InputFormField
                         control={form.control}
                         name="email"
-                        label={t('emailLabel')}
+                        label="Adres e-mail"
                         type="email"
-                        placeholder={t('emailPlaceholder')}
+                        placeholder="jan@example.com"
                         disabled={pending}
                         inputComponent={EmailInput}
                     />
@@ -101,7 +102,7 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                         {pending ? (
                             <>
                                 <Spinner />
-                                {t('sending')}
+                                Wysyłanie...
                             </>
                         ) : (
                             <>
@@ -109,13 +110,13 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                                     className="size-4 shrink-0"
                                     aria-hidden="true"
                                 />
-                                {t('resendCta')}
+                                Wyślij link ponownie
                             </>
                         )}
                     </Button>
 
                     <Button variant="outline" asChild className="w-full">
-                        <Link href="/logowanie">{t('goToLogin')}</Link>
+                        <Link href="/logowanie">Przejdź do logowania</Link>
                     </Button>
                 </form>
             </Form>

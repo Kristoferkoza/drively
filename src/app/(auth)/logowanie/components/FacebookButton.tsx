@@ -1,5 +1,3 @@
-import { getTranslations } from 'next-intl/server';
-
 import { cn } from '@/lib/cn';
 import { getPublicApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
@@ -35,18 +33,12 @@ const focusStyles = `
     focus:after:opacity-[12%] active:after:opacity-[12%]
 `;
 
-export const FacebookButton = async () => {
-    const t = await getTranslations('auth.social');
-
-    return (
-        <SocialLoginButton
-            href={getFacebookLoginUrl()}
-            className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
-            icon={
-                <FacebookIcon className="size-5 shrink-0" aria-hidden="true" />
-            }
-        >
-            {t('continueWithFacebook')}
-        </SocialLoginButton>
-    );
-};
+export const FacebookButton = () => (
+    <SocialLoginButton
+        href={getFacebookLoginUrl()}
+        className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
+        icon={<FacebookIcon className="size-5 shrink-0" aria-hidden="true" />}
+    >
+        Kontynuuj przy użyciu konta Facebook
+    </SocialLoginButton>
+);

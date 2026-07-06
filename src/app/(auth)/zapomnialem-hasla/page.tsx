@@ -1,11 +1,10 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, CheckCircle2, Mail, Repeat2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
@@ -18,7 +17,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { requestPasswordReset } from './lib/actions';
 import {
-    createPasswordResetRequestSchema,
+    passwordResetRequestSchema,
     type PasswordResetRequestFormValues,
 } from './lib/schemas';
 
@@ -27,21 +26,13 @@ const defaultValues: PasswordResetRequestFormValues = {
 };
 
 export default function ForgotPasswordPage() {
-    const t = useTranslations('auth.forgotPassword');
-    const tErrors = useTranslations('auth.forgotPassword.errors');
-    const tCommon = useTranslations('common');
     const [isPending, startTransition] = useTransition();
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submittedEmail, setSubmittedEmail] = useState('');
     const [error, setError] = useState<string | null>(null);
 
-    const schema = useMemo(
-        () => createPasswordResetRequestSchema(tErrors),
-        [tErrors],
-    );
-
     const form = useForm<PasswordResetRequestFormValues>({
-        resolver: zodResolver(schema),
+        resolver: zodResolver(passwordResetRequestSchema),
         defaultValues,
     });
 
@@ -71,7 +62,7 @@ export default function ForgotPasswordPage() {
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            {t('backToLogin')}
+                            Powrót do logowania
                         </Link>
                     </Button>
                 </div>
@@ -80,10 +71,11 @@ export default function ForgotPasswordPage() {
                     <>
                         <div className="space-y-2">
                             <h1 className="text-foreground text-3xl font-bold">
-                                {t('title')}
+                                Resetuj hasło
                             </h1>
                             <p className="text-muted-foreground">
-                                {t('subtitle')}
+                                Podaj adres email powiązany z Twoim kontem, a
+                                wyślemy Ci link do zresetowania hasła
                             </p>
                         </div>
 
@@ -93,15 +85,15 @@ export default function ForgotPasswordPage() {
                             <form
                                 onSubmit={handleSubmit}
                                 className="space-y-4"
-                                aria-label={t('formAriaLabel')}
+                                aria-label="Formularz resetowania hasła"
                                 noValidate
                             >
                                 <InputFormField
                                     control={form.control}
                                     name="email"
-                                    label={t('emailLabel')}
+                                    label="Adres e-mail"
                                     type="email"
-                                    placeholder={t('emailPlaceholder')}
+                                    placeholder="jan@example.com"
                                     autoComplete="email"
                                     inputComponent={EmailInput}
                                     disabled={isPending}
@@ -115,7 +107,7 @@ export default function ForgotPasswordPage() {
                                     {isPending ? (
                                         <>
                                             <Spinner />
-                                            {t('sending')}
+                                            Wysyłanie...
                                         </>
                                     ) : (
                                         <>
@@ -123,7 +115,7 @@ export default function ForgotPasswordPage() {
                                                 className="size-5 shrink-0"
                                                 aria-hidden="true"
                                             />
-                                            {t('submit')}
+                                            Wyślij link resetujący
                                         </>
                                     )}
                                 </Button>
@@ -131,12 +123,12 @@ export default function ForgotPasswordPage() {
                         </Form>
 
                         <p className="text-muted-foreground text-center text-sm">
-                            {t('rememberPassword')}{' '}
+                            Pamiętasz hasło?{' '}
                             <Link
                                 href="/logowanie"
                                 className="text-primary hover:text-primary/80 font-bold transition-colors"
                             >
-                                {tCommon('signIn')}
+                                Zaloguj się
                             </Link>
                         </p>
                     </>
@@ -149,27 +141,28 @@ export default function ForgotPasswordPage() {
                             />
                         </div>
                         <h2 className="text-foreground mb-3 text-2xl font-bold">
-                            {t('successTitle')}
+                            Sprawdź swoją skrzynkę
                         </h2>
                         <p className="text-muted-foreground mb-6">
-                            {t.rich('successMessage', {
-                                email: submittedEmail,
-                                bold: (chunks) => (
-                                    <span className="text-foreground font-bold">
-                                        {chunks}
-                                    </span>
-                                ),
-                            })}
+                            Jeśli konto istnieje, wysłaliśmy link do resetowania
+                            hasła na adres{' '}
+                            <span className="text-foreground font-bold">
+                                {submittedEmail}
+                            </span>
+                            .
                         </p>
 
                         <div className="bg-secondary/50 mb-6 rounded-xl p-4 text-sm">
-                            <p>{t('notReceivedHint')}</p>
+                            <p>
+                                Wiadomość nie dotarła? Sprawdź folder spam lub
+                                spróbuj ponownie za kilka minut.
+                            </p>
                         </div>
                         <Button
                             variant="outline"
                             onClick={() => setIsSubmitted(false)}
                         >
-                            {t('resendCta')}
+                            Wyślij ponownie
                             <Repeat2
                                 className="size-5 shrink-0"
                                 aria-hidden="true"

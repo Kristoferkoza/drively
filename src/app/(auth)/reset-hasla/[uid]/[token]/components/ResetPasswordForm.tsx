@@ -1,11 +1,10 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, LockKeyhole } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
@@ -17,7 +16,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { resetPassword } from '../../../lib/actions';
 import {
-    createResetPasswordFormSchema,
+    resetPasswordFormSchema,
     type ResetPasswordFormValues,
 } from '../../../lib/schemas';
 
@@ -32,19 +31,12 @@ const defaultValues: ResetPasswordFormValues = {
 };
 
 export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
-    const t = useTranslations('auth.resetPassword');
-    const tErrors = useTranslations('auth.resetPassword.errors');
     const [error, setError] = useState<string | null>(null);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isPending, startTransition] = useTransition();
 
-    const schema = useMemo(
-        () => createResetPasswordFormSchema(tErrors),
-        [tErrors],
-    );
-
     const form = useForm<ResetPasswordFormValues>({
-        resolver: zodResolver(schema),
+        resolver: zodResolver(resetPasswordFormSchema),
         defaultValues,
     });
 
@@ -59,7 +51,9 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
             });
 
             if (!result.success) {
-                setError(result.message ?? t('errors.submitFailed'));
+                setError(
+                    result.message ?? 'Nie udało się ustawić nowego hasła.',
+                );
                 return;
             }
 
@@ -77,13 +71,13 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                     />
                 </div>
                 <h1 className="text-foreground mb-3 text-3xl font-bold">
-                    {t('successTitle')}
+                    Hasło zostało zmienione
                 </h1>
                 <p className="text-muted-foreground mb-6">
-                    {t('successMessage')}
+                    Możesz teraz zalogować się przy użyciu nowego hasła.
                 </p>
                 <Button asChild className="w-full">
-                    <Link href="/logowanie">{t('goToLogin')}</Link>
+                    <Link href="/logowanie">Przejdź do logowania</Link>
                 </Button>
             </div>
         );
@@ -93,9 +87,12 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
         <>
             <div className="space-y-2">
                 <h1 className="text-foreground text-3xl font-bold">
-                    {t('title')}
+                    Ustaw nowe hasło
                 </h1>
-                <p className="text-muted-foreground">{t('subtitle')}</p>
+                <p className="text-muted-foreground">
+                    Wpisz nowe hasło do swojego konta. Hasło musi mieć co
+                    najmniej 10 znaków.
+                </p>
             </div>
 
             {error && <ErrorBox>{error}</ErrorBox>}
@@ -104,14 +101,14 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                 <form
                     onSubmit={handleSubmit}
                     className="space-y-4"
-                    aria-label={t('formAriaLabel')}
+                    aria-label="Formularz ustawienia nowego hasła"
                     noValidate
                 >
                     <InputFormField
                         control={form.control}
                         name="newPassword"
-                        label={t('newPasswordLabel')}
-                        placeholder={t('newPasswordLabel')}
+                        label="Nowe hasło"
+                        placeholder="Nowe hasło"
                         autoComplete="new-password"
                         inputComponent={PasswordInput}
                         disabled={isPending}
@@ -120,8 +117,8 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                     <InputFormField
                         control={form.control}
                         name="confirmPassword"
-                        label={t('confirmPasswordLabel')}
-                        placeholder={t('confirmPasswordLabel')}
+                        label="Powtórz nowe hasło"
+                        placeholder="Powtórz nowe hasło"
                         autoComplete="new-password"
                         inputComponent={PasswordInput}
                         disabled={isPending}
@@ -135,7 +132,7 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                         {isPending ? (
                             <>
                                 <Spinner />
-                                {t('saving')}
+                                Zapisywanie...
                             </>
                         ) : (
                             <>
@@ -143,7 +140,7 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                                     className="size-5 shrink-0"
                                     aria-hidden="true"
                                 />
-                                {t('submit')}
+                                Zmień hasło
                             </>
                         )}
                     </Button>

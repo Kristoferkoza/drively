@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import { History } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
@@ -14,13 +13,10 @@ import {
     resolveTheoryLicenseCategoryCodeFromSearchParams,
 } from '../lib/license-categories';
 
-export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations('theory.history');
-    return {
-        title: t('metaTitle'),
-        description: t('metaDescription'),
-    };
-}
+export const metadata: Metadata = {
+    title: 'Historia egzaminów',
+    description: 'Pełna historia Twoich egzaminów próbnych z teorii',
+};
 
 interface TheoryExamHistoryPageProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -29,7 +25,6 @@ interface TheoryExamHistoryPageProps {
 export default async function TheoryExamHistoryPage({
     searchParams,
 }: TheoryExamHistoryPageProps) {
-    const t = await getTranslations('theory.history');
     const resolvedSearchParams = await searchParams;
     const licenseCategories = await getTheoryLicenseCategories();
     const selectedLicenseCategoryCode =
@@ -43,12 +38,12 @@ export default async function TheoryExamHistoryPage({
         <div className="space-y-6">
             <DashboardHeader
                 icon={History}
-                title={t('headerTitle')}
-                description={t('headerDescription')}
+                title="Historia egzaminów"
+                description="Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy."
                 backLinkHref={getTheoryDashboardPath(
                     selectedLicenseCategoryCode,
                 )}
-                backLinkText={t('backLink')}
+                backLinkText="Wróć do teorii"
             />
 
             <TheoryExamAttemptsSection

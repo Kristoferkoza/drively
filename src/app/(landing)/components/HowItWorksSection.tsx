@@ -1,57 +1,58 @@
 import { Award, BookOpen, UserPlus, type LucideIcon } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 
 import { SectionHeader } from './SectionHeader';
 import { StepCard } from './StepCard';
 
 interface Step {
-    slug: string;
+    title: string;
+    description: string;
     icon: LucideIcon;
 }
 
 const steps: Step[] = [
-    { slug: 'createAccount', icon: UserPlus },
-    { slug: 'learnAndChoose', icon: BookOpen },
-    { slug: 'driveAndPass', icon: Award },
+    {
+        icon: UserPlus,
+        title: 'Załóż darmowe konto',
+        description:
+            'Rejestracja zajmuje mniej niż minutę. Bez karty kredytowej, bez zobowiązań.',
+    },
+    {
+        icon: BookOpen,
+        title: 'Ucz się i wybierz szkołę',
+        description:
+            'Przerabiaj teorię i symulacje WORD, śledź postęp i znajdź szkołę oraz kurs dla siebie.',
+    },
+    {
+        icon: Award,
+        title: 'Jeźdź i zdaj egzamin',
+        description:
+            'Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin - teorię i praktykę.',
+    },
 ];
 
-export const HowItWorksSection = async () => {
-    const t = await getTranslations('landing.howItWorks');
+export const HowItWorksSection = () => (
+    <section
+        id="jak-to-dziala"
+        className="bg-surface px-10 py-24 lg:px-16"
+        aria-labelledby="how-it-works-title"
+    >
+        <SectionHeader
+            eyebrow="Jak to działa?"
+            title="Trzy kroki do prawa jazdy"
+            description="Zacznij w kilka sekund - bez karty kredytowej, bez zobowiązań."
+        />
 
-    return (
-        <section
-            id="jak-to-dziala"
-            className="bg-surface px-10 py-24 lg:px-16"
-            aria-labelledby="how-it-works-title"
-        >
-            <SectionHeader
-                eyebrow={t('eyebrow')}
-                title={t('title')}
-                description={t('description')}
-            />
-
-            <ol className="divide-border mx-auto mt-14 grid max-w-5xl grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
-                {steps.map(({ slug, icon }, index) => {
-                    const title = t(`steps.${slug}.title`);
-
-                    return (
-                        <li
-                            key={slug}
-                            aria-label={t('stepAriaLabel', {
-                                number: index + 1,
-                                title,
-                            })}
-                        >
-                            <StepCard
-                                stepNumber={String(index + 1).padStart(2, '0')}
-                                title={title}
-                                description={t(`steps.${slug}.description`)}
-                                icon={icon}
-                            />
-                        </li>
-                    );
-                })}
-            </ol>
-        </section>
-    );
-};
+        <ol className="divide-border mx-auto mt-14 grid max-w-5xl grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
+            {steps.map(({ title, description, icon }, index) => (
+                <li key={title} aria-label={`Krok ${index + 1}: ${title}`}>
+                    <StepCard
+                        stepNumber={String(index + 1).padStart(2, '0')}
+                        title={title}
+                        description={description}
+                        icon={icon}
+                    />
+                </li>
+            ))}
+        </ol>
+    </section>
+);

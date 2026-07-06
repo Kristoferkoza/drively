@@ -7,7 +7,6 @@ import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from './categories';
 import { theoryQuestionMediaSchema } from './media';
-import { getTheoryLang } from './theory-locale';
 
 const answerKeySchema = z.enum(['TAK', 'NIE', 'A', 'B', 'C']);
 
@@ -36,16 +35,11 @@ export type QuickReviewQuestion = z.infer<typeof quickReviewQuestionSchema>;
 export const getQuickReviewQuestions = async (
     licenseCategoryCode: string,
 ): Promise<QuickReviewQuestion[]> => {
-    const lang = await getTheoryLang();
-
     return query(
         theoryApiPaths.quickReview.format(),
         quickReviewQuestionListSchema,
         {
-            params: {
-                license_category: licenseCategoryCode,
-                ...(lang ? { lang } : {}),
-            },
+            params: { license_category: licenseCategoryCode },
             fallback: [],
             fallbackStatuses: [401, 403, 404],
         },
