@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
-import type { PublicSiteNavItem } from './navigation';
 import { PublicSiteLink } from './PublicSiteLink';
+import type { PublicSiteNavItem } from './navigation';
 
 type PublicSiteNavbarVariant = 'landing' | 'public' | 'legal';
 
@@ -20,47 +20,6 @@ interface PublicSiteNavbarProps {
     showAuthActions?: boolean;
     showHomeAction?: boolean;
 }
-
-const getHeaderClassName = (variant: PublicSiteNavbarVariant) => {
-    switch (variant) {
-        case 'landing':
-            return 'border-border/70 bg-background/80 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-md';
-        case 'public':
-            return 'border-border/70 bg-background/85 sticky top-0 z-40 border-b backdrop-blur-md';
-        case 'legal':
-            return 'border-border/70 bg-background/85 shrink-0 border-b backdrop-blur-md';
-    }
-};
-
-const getContainerClassName = (variant: PublicSiteNavbarVariant) => {
-    switch (variant) {
-        case 'landing':
-            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 lg:px-16';
-        case 'public':
-            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 lg:px-16';
-        case 'legal':
-            return 'mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10';
-    }
-};
-
-const getDesktopNavClassName = (variant: PublicSiteNavbarVariant) => {
-    switch (variant) {
-        case 'landing':
-        case 'public':
-        case 'legal':
-            return 'hidden md:block';
-    }
-};
-
-const getActionClassName = (variant: PublicSiteNavbarVariant) => {
-    switch (variant) {
-        case 'landing':
-        case 'legal':
-            return 'flex items-center gap-1 sm:gap-2';
-        case 'public':
-            return 'flex shrink-0 items-center gap-1 sm:gap-2';
-    }
-};
 
 const NavItem = ({ href, label }: PublicSiteNavItem) => (
     <li>
@@ -117,6 +76,17 @@ const AuthActions = ({
     );
 };
 
+const getHeaderPositionClassName = (variant: PublicSiteNavbarVariant) => {
+    switch (variant) {
+        case 'landing':
+            return 'fixed inset-x-0 top-0 z-50';
+        case 'public':
+            return 'sticky top-0 z-40';
+        case 'legal':
+            return 'shrink-0';
+    }
+};
+
 export const PublicSiteNavbar = ({
     items = [],
     variant = 'public',
@@ -127,15 +97,17 @@ export const PublicSiteNavbar = ({
     showAuthActions = true,
     showHomeAction = false,
 }: PublicSiteNavbarProps) => (
-    <header className={getHeaderClassName(variant)}>
-        <div className={getContainerClassName(variant)}>
+    <header
+        className={cn(
+            'border-border/70 bg-background/85 border-b backdrop-blur-md',
+            getHeaderPositionClassName(variant),
+        )}
+    >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 lg:px-16">
             <LogoLink />
 
             {items.length > 0 ? (
-                <nav
-                    className={getDesktopNavClassName(variant)}
-                    aria-label={navLabel}
-                >
+                <nav className="hidden md:block" aria-label={navLabel}>
                     <ul className="flex items-center gap-7 lg:gap-9">
                         {items.map((item) => (
                             <NavItem key={item.href} {...item} />
@@ -144,7 +116,7 @@ export const PublicSiteNavbar = ({
                 </nav>
             ) : null}
 
-            <div className={getActionClassName(variant)}>
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 {showThemeToggle ? (
                     <ThemeToggle
                         compact

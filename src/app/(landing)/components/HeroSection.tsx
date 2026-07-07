@@ -14,8 +14,8 @@ const trustPoints = [
 ];
 
 export const HeroSection = () => (
-    <section className="bg-sky pt-16">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-16 lg:py-28">
+    <section className="bg-sky">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-16 lg:py-24">
             <div className="max-w-xl">
                 <div className="animate-landing-in mb-6">
                     <SectionEyebrow>
