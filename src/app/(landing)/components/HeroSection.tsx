@@ -14,18 +14,8 @@ const trustPoints = [
 ];
 
 export const HeroSection = () => (
-    <section className="bg-sky relative overflow-hidden pt-16">
-        {/* Ambient road atmosphere */}
-        <div
-            className="pointer-events-none absolute inset-0"
-            aria-hidden="true"
-        >
-            <div className="absolute top-[-15%] right-[-10%] size-130 rounded-full bg-blue-600/10 blur-3xl" />
-            <div className="absolute bottom-10 left-1/2 h-px w-full max-w-5xl -translate-x-1/2 border-t-2 border-dashed border-blue-600/15" />
-        </div>
-
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-16 lg:py-28">
-            {/* Left: message */}
+    <section className="bg-sky pt-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-16 lg:py-28">
             <div className="max-w-xl">
                 <div className="animate-landing-in mb-6">
                     <SectionEyebrow>
@@ -56,6 +46,7 @@ export const HeroSection = () => (
                             />
                         </Link>
                     </Button>
+
                     <Button variant="outline" asChild>
                         <Link href="#jak-to-dziala">Jak to działa</Link>
                     </Button>
@@ -82,8 +73,7 @@ export const HeroSection = () => (
                 </ul>
             </div>
 
-            {/* Right: product preview */}
-            <div className="flex justify-center lg:justify-end">
+            <div className="justify-self-center lg:justify-self-end">
                 <HeroExamCard />
             </div>
         </div>
