@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ExamPreviewCard } from './ExamPreviewCard';
 
 export const PublicTheoryExamHeroSection = () => (
-    <section className="bg-sky -mx-4 -mt-8 px-4 py-12 sm:-mx-10 sm:px-10 sm:py-16 lg:-mx-16 lg:px-16">
+    <section className="bg-sky relative left-1/2 w-screen -translate-x-1/2 -mt-8 px-4 py-12 sm:px-10 sm:py-16 lg:px-16">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-16">
             <div className="max-w-3xl space-y-7">
                 <SectionEyebrow>Egzamin teoretyczny online</SectionEyebrow>

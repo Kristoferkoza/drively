@@ -61,7 +61,18 @@ export const LandingFooter = () => (
                 </div>
 
                 <nav aria-label="Linki główne w stopce">
-                    <FooterLink href="/szkoly-jazdy">Szkoły jazdy</FooterLink>
+                    <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                        <li>
+                            <FooterLink href="/egzamin-teoretyczny">
+                                Egzamin teoretyczny
+                            </FooterLink>
+                        </li>
+                        <li>
+                            <FooterLink href="/szkoly-jazdy">
+                                Szkoły jazdy
+                            </FooterLink>
+                        </li>
+                    </ul>
                 </nav>
             </div>
 

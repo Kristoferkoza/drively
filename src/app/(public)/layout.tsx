@@ -13,7 +13,7 @@ export default function PublicLayout({
         // strona musi miec wlasny wewnetrzny scroller, inaczej tresc powyzej
         // viewportu jest ucinana bez mozliwosci przewiniecia.
         <div className="bg-background flex h-screen flex-col">
-            <div className="flex flex-1 flex-col overflow-auto">
+            <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
                 <header className="border-border bg-background/95 sticky top-0 z-40 border-b backdrop-blur">
                     <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16">
                         <div className="flex items-center gap-6">
