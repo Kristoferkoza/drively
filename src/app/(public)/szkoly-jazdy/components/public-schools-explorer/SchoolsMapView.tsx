@@ -1,0 +1,58 @@
+import { useEffect, useMemo, useRef } from 'react';
+
+import type { Map as LeafletMap } from 'leaflet';
+
+import type { PublicCity } from '../../lib/schemas';
+import { CitySearch } from './CitySearch';
+import { SchoolsMap } from './SchoolsMap';
+import { SelectedCityPanel } from './SelectedCityPanel';
+import { getCityPosition, hasCityCoordinates } from './cityMapUtils';
+import { SELECTED_CITY_ZOOM } from './mapConfig';
+import type { CitySelectHandler } from './types';
+
+interface SchoolsMapViewProps {
+    cities: PublicCity[];
+    selectedCity: PublicCity | null;
+    onSelectCity: CitySelectHandler;
+}
+
+export const SchoolsMapView = ({
+    cities,
+    selectedCity,
+    onSelectCity,
+}: SchoolsMapViewProps) => {
+    const mapRef = useRef<LeafletMap | null>(null);
+    const markerCities = useMemo(() => cities.filter(hasCityCoordinates), [cities]);
+
+    useEffect(() => {
+        if (!selectedCity || !hasCityCoordinates(selectedCity)) return;
+        const map = mapRef.current;
+        if (!map) return;
+        map.flyTo(
+            getCityPosition(selectedCity),
+            Math.max(map.getZoom(), SELECTED_CITY_ZOOM),
+            { duration: 0.7 },
+        );
+    }, [selectedCity]);
+
+    return (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="space-y-4">
+                <CitySearch
+                    cities={cities}
+                    selectedCity={selectedCity}
+                    onSelectCity={onSelectCity}
+                />
+
+                <SchoolsMap
+                    ref={mapRef}
+                    markerCities={markerCities}
+                    selectedCity={selectedCity}
+                    onSelectCity={onSelectCity}
+                />
+            </div>
+
+            <SelectedCityPanel city={selectedCity} />
+        </div>
+    );
+};
