@@ -8,7 +8,6 @@ import { cn } from '@/lib/cn';
 
 import type { PublicSiteNavItem } from './navigation';
 import { PublicSiteLink } from './PublicSiteLink';
-import { PublicSiteMobileNav } from './PublicSiteMobileNav';
 
 type PublicSiteNavbarVariant = 'landing' | 'public' | 'legal';
 
@@ -25,7 +24,7 @@ interface PublicSiteNavbarProps {
 const headerClassByVariant: Record<PublicSiteNavbarVariant, string> = {
     landing:
         'border-border/70 bg-background/80 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-md',
-    public: 'border-border bg-background/95 sticky top-0 z-40 border-b backdrop-blur',
+    public: 'border-border/70 bg-background/85 sticky top-0 z-40 border-b backdrop-blur-md',
     legal: 'border-border/70 bg-background/85 shrink-0 border-b backdrop-blur-md',
 };
 
@@ -33,20 +32,20 @@ const containerClassByVariant: Record<PublicSiteNavbarVariant, string> = {
     landing:
         'mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16',
     public:
-        'mx-auto grid h-16 w-full max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-10 lg:px-16',
+        'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-10 lg:px-16',
     legal:
         'mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10',
 };
 
 const desktopNavClassByVariant: Record<PublicSiteNavbarVariant, string> = {
     landing: 'hidden md:block',
-    public: 'hidden justify-self-center md:block',
+    public: 'hidden md:block',
     legal: 'hidden md:block',
 };
 
 const actionClassByVariant: Record<PublicSiteNavbarVariant, string> = {
     landing: 'flex items-center gap-1 sm:gap-2',
-    public: 'flex items-center gap-2 justify-self-end',
+    public: 'flex shrink-0 items-center gap-1 sm:gap-2',
     legal: 'flex items-center gap-1 sm:gap-2',
 };
 
@@ -68,32 +67,57 @@ const NavItem = ({ href, label }: PublicSiteNavItem) => (
     </li>
 );
 
-const AuthActions = ({ size }: { size: 'xs' | 'default' }) => (
-    <>
-        <Button asChild variant="ghost" size={size === 'xs' ? 'xs' : undefined}>
-            <Link href="/logowanie">
-                <span className="sm:hidden">Logowanie</span>
-                <span className="hidden sm:inline">Zaloguj się</span>
-            </Link>
-        </Button>
+const AuthActions = ({
+    size,
+    variant,
+}: {
+    size: 'xs' | 'default';
+    variant: PublicSiteNavbarVariant;
+}) => {
+    const publicCompactButtonClass =
+        variant === 'public'
+            ? 'h-9 px-2.5 text-xs sm:px-4 sm:text-sm'
+            : undefined;
 
-        <Button asChild size={size === 'xs' ? 'xs' : undefined}>
-            <Link href="/rejestracja">
-                <span className="sm:hidden">Załóż konto</span>
-                <span className="hidden sm:inline">
-                    {size === 'xs' ? 'Załóż darmowe konto' : 'Załóż konto'}
-                </span>
-            </Link>
-        </Button>
-    </>
-);
+    return (
+        <>
+            <Button
+                asChild
+                variant="ghost"
+                size={size === 'xs' ? 'xs' : undefined}
+                className={publicCompactButtonClass}
+            >
+                <Link href="/logowanie">
+                    <span className="sm:hidden">Logowanie</span>
+                    <span className="hidden sm:inline">Zaloguj się</span>
+                </Link>
+            </Button>
+
+            <Button
+                asChild
+                size={size === 'xs' ? 'xs' : undefined}
+                className={publicCompactButtonClass}
+            >
+                <Link href="/rejestracja">
+                    <span className="sm:hidden">Załóż konto</span>
+                    <span className="hidden sm:inline">
+                        {variant === 'landing'
+                            ? 'Załóż darmowe konto'
+                            : 'Załóż konto'}
+                    </span>
+                </Link>
+            </Button>
+        </>
+    );
+};
 
 export const PublicSiteNavbar = ({
     items = [],
     variant = 'public',
     navLabel = 'Nawigacja publiczna',
-    showThemeToggle = false,
-    authActionSize = variant === 'landing' ? 'xs' : 'default',
+    showThemeToggle = variant === 'public',
+    authActionSize =
+        variant === 'landing' || variant === 'public' ? 'xs' : 'default',
     showAuthActions = true,
     showHomeAction = false,
 }: PublicSiteNavbarProps) => (
@@ -115,7 +139,12 @@ export const PublicSiteNavbar = ({
             ) : null}
 
             <div className={actionClassByVariant[variant]}>
-                {showThemeToggle ? <ThemeToggle compact /> : null}
+                {showThemeToggle ? (
+                    <ThemeToggle
+                        compact
+                        className={variant === 'public' ? 'size-9' : undefined}
+                    />
+                ) : null}
 
                 {showHomeAction ? (
                     <Button asChild variant="ghost" size="xs">
@@ -123,9 +152,9 @@ export const PublicSiteNavbar = ({
                     </Button>
                 ) : null}
 
-                {showAuthActions ? <AuthActions size={authActionSize} /> : null}
-
-                <PublicSiteMobileNav items={items} />
+                {showAuthActions ? (
+                    <AuthActions size={authActionSize} variant={variant} />
+                ) : null}
             </div>
         </div>
     </header>
