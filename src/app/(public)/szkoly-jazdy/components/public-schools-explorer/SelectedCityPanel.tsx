@@ -27,8 +27,8 @@ const EmptyCityPanel = () => (
                     Wybierz miasto
                 </h2>
                 <p className="text-muted-foreground text-sm leading-6">
-                    Kliknij pinezkę na mapie albo skorzystaj z wyszukiwarki, aby
-                    zobaczyć szkoły jazdy w wybranym mieście.
+                    Kliknij pinezkę na mapie, aby zobaczyć szkoły jazdy w
+                    wybranym mieście.
                 </p>
             </div>
         </CardContent>

@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
 
 import type { PublicCity } from '../../lib/schemas';
-import { CitySearch } from './CitySearch';
 import { SchoolsMap } from './SchoolsMap';
 import { SelectedCityPanel } from './SelectedCityPanel';
 import { getCityPosition, hasCityCoordinates } from './cityMapUtils';
@@ -40,20 +39,12 @@ export const SchoolsMapView = ({
 
     return (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="space-y-4">
-                <CitySearch
-                    cities={cities}
-                    selectedCity={selectedCity}
-                    onSelectCity={onSelectCity}
-                />
-
-                <SchoolsMap
-                    ref={mapRef}
-                    markerCities={markerCities}
-                    selectedCity={selectedCity}
-                    onSelectCity={onSelectCity}
-                />
-            </div>
+            <SchoolsMap
+                ref={mapRef}
+                markerCities={markerCities}
+                selectedCity={selectedCity}
+                onSelectCity={onSelectCity}
+            />
 
             <SelectedCityPanel city={selectedCity} />
         </div>
