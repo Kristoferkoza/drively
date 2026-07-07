@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 
+import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
 import { CTASection } from './components/CTASection';
@@ -11,6 +12,13 @@ import { JourneyStrip } from './components/JourneyStrip';
 import { LandingFooter } from './components/LandingFooter';
 import { LandingNavbar } from './components/LandingNavbar';
 import { SchoolSection } from './components/SchoolSection';
+
+export const metadata = publicPageMetadata({
+    title: 'Prawo jazdy online - teoria, kursy i szkoły jazdy',
+    description:
+        'Ucz się teorii na prawo jazdy, porównuj szkoły jazdy i prowadź cały kurs w jednym miejscu. Drivingo pomaga przygotować się do egzaminu krok po kroku.',
+    canonical: '/',
+});
 
 export default async function LandingPage() {
     const currentUser = await getCurrentUser();

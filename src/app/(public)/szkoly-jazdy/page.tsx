@@ -1,18 +1,17 @@
-import type { Metadata } from 'next';
-
 import { EmptyState } from '@/components/EmptyState';
+import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { CityCard } from './components/CityCard';
 import { getPublicCities } from './lib/api';
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
     title: 'Szkoły jazdy w Polsce - znajdź szkołę w swoim mieście',
     description:
         'Porównaj szkoły jazdy w swoim mieście: oceny kursantów, zdawalność, ceny kursów i opinie. Wybierz szkołę i zapisz się na kurs prawa jazdy online.',
-    alternates: { canonical: '/szkoly-jazdy' },
-};
+    canonical: '/szkoly-jazdy',
+});
 
 export default async function PublicCitiesPage() {
     const cities = await getPublicCities();

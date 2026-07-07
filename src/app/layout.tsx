@@ -33,11 +33,23 @@ export const metadata: Metadata = {
     applicationName: BRAND_NAME,
     title: {
         template: `%s · ${BRAND_NAME}`,
-        default: BRAND_NAME,
+        default: `${BRAND_NAME} - prawo jazdy, teoria i szkoły jazdy`,
     },
-    description: `${BRAND_NAME} to platforma do nauki na prawo jazdy - teoria, kursy, postęp i wszystko, czego potrzebujesz, żeby zdać egzamin.`,
+    description: `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`,
     appleWebApp: {
         title: BRAND_NAME,
+    },
+    openGraph: {
+        title: `${BRAND_NAME} - prawo jazdy, teoria i szkoły jazdy`,
+        description: `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`,
+        siteName: BRAND_NAME,
+        locale: 'pl_PL',
+        type: 'website',
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: `${BRAND_NAME} - prawo jazdy, teoria i szkoły jazdy`,
+        description: `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`,
     },
     icons: {
         icon: '/favicon.ico',

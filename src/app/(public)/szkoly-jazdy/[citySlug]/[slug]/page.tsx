@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
-
 import { publicRoutes } from '@/lib/routes';
+import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolBySlug } from '../../lib/api';
 import {
@@ -28,16 +29,14 @@ export async function generateMetadata({
     const school = await getSchoolBySlug(slug);
     if (!school || school.citySlug !== citySlug) return {};
 
-    return {
+    return publicPageMetadata({
         title: `${school.name} - szkoła jazdy ${school.city} | opinie i cennik`,
         description: `${school.name} w mieście ${school.city}: ocena ${school.rating.toFixed(1)}/5 (${school.reviewCount} opinii), zdawalność ${school.passRate}%. Sprawdź cennik kursów i zapisz się online.`,
-        alternates: {
-            canonical: publicRoutes.school.format({
-                citySlug,
-                schoolSlug: slug,
-            }),
-        },
-    };
+        canonical: publicRoutes.school.format({
+            citySlug,
+            schoolSlug: slug,
+        }),
+    });
 }
 
 export default async function PublicSchoolPage({ params }: SchoolPageProps) {

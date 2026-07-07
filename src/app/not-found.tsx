@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Home } from 'lucide-react';
@@ -5,6 +6,16 @@ import { Home } from 'lucide-react';
 import { Footer } from '@/components/Footer';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
+
+export const metadata: Metadata = {
+    title: 'Nie znaleziono strony',
+    description:
+        'Nie znaleźliśmy tej strony. Wróć na stronę główną Drivingo i spróbuj ponownie.',
+    robots: {
+        index: false,
+        follow: false,
+    },
+};
 
 export default function NotFound() {
     return (

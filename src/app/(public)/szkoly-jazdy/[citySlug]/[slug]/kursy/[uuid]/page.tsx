@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
+
+import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 
-import { ArrowRightIcon } from 'lucide-react';
-
 import { JsonLd } from '@/components/JsonLd';
 import { Button } from '@/components/ui/button';
-
 import { formatMoney } from '@/lib/formatters/money';
 import { publicRoutes, searchRoutes } from '@/lib/routes';
+import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { getPublicCourseOffer, getSchoolBySlug } from '../../../../lib/api';
 import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '../../../../lib/seo';
@@ -37,17 +37,15 @@ export async function generateMetadata({
     if (!data || data.school.citySlug !== citySlug) return {};
 
     const { school, offer } = data;
-    return {
+    return publicPageMetadata({
         title: `${offer.name} - ${school.name}, ${school.city} | cena ${formatMoney(offer.price)}`,
         description: `Kurs prawa jazdy kategorii ${offer.category} w szkole ${school.name} (${school.city}). Cena od ${formatMoney(offer.price)}, ${offer.theoryHours} h teorii i ${offer.practiceHours} h praktyki. Zapisz się online.`,
-        alternates: {
-            canonical: publicRoutes.courseOffer.format({
-                citySlug,
-                schoolSlug: slug,
-                courseUuid: uuid,
-            }),
-        },
-    };
+        canonical: publicRoutes.courseOffer.format({
+            citySlug,
+            schoolSlug: slug,
+            courseUuid: uuid,
+        }),
+    });
 }
 
 export default async function PublicOfferPage({ params }: OfferPageProps) {
