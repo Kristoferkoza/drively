@@ -2,6 +2,7 @@ import { BookOpen, Car, CheckCircle } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { StepRow } from './components/StepRow';

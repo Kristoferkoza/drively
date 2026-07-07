@@ -1,10 +1,12 @@
-import { CalendarPlus } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+
+import { CalendarPlus } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+
 import { myCourseRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 

@@ -1,10 +1,11 @@
-import type { SearchParams } from 'nuqs/server';
+import Link from 'next/link';
 
 import { CheckCircle2 } from 'lucide-react';
-import Link from 'next/link';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
+
 import { driverZoneRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 

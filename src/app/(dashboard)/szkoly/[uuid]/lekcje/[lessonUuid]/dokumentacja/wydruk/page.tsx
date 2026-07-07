@@ -1,7 +1,9 @@
-import { AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
+import { AlertCircle } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api';

@@ -2,6 +2,7 @@ import { MessageCircle } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
+
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 

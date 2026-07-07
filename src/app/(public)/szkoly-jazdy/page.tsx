@@ -1,4 +1,5 @@
 import { EmptyState } from '@/components/EmptyState';
+
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { CityCard } from './components/CityCard';

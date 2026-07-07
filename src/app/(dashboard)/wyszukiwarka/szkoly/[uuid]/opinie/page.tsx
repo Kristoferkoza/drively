@@ -1,9 +1,9 @@
-import type { SearchParams } from 'nuqs/server';
-
 import { Star } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+
 import { searchRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-
 import { notFound } from 'next/navigation';
 
 import { EmptyState } from '@/components/EmptyState';
 import { JsonLd } from '@/components/JsonLd';
+
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 

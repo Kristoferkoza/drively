@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+
 import { searchRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 

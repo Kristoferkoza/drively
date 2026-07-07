@@ -7,6 +7,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigation';

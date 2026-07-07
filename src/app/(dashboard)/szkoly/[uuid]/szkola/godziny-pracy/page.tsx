@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';

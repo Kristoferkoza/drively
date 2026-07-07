@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
+
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 

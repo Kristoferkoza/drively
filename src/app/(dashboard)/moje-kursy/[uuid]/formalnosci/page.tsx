@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { uploadMyCourseDocumentAction } from '../../lib/actions';

@@ -1,7 +1,9 @@
-import { Building2 } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
+import { Building2 } from 'lucide-react';
+
 import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolAreaGrid } from './_shared/components/SchoolAreaGrid';

@@ -1,6 +1,7 @@
 import { ScrollText } from 'lucide-react';
 
 import { SignTile } from '@/components/brand/SignTile';
+
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { LegalDocument } from '../components/legal/LegalDocument';

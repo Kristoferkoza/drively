@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { NoticeBox } from '@/components/NoticeBox';
+
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';

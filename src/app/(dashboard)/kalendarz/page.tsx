@@ -6,6 +6,7 @@ import {
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { GlobalUserCalendar } from './_calendar/GlobalUserCalendar';

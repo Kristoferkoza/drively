@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { LogoLink } from '@/components/LogoLink';
+
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { RegisterWizard } from './components/RegisterWizard';

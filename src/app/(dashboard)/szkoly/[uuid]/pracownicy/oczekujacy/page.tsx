@@ -1,4 +1,5 @@
 import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';

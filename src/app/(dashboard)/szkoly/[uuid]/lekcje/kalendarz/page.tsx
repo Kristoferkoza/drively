@@ -1,5 +1,3 @@
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
-
 import { notFound } from 'next/navigation';
 
 import {
@@ -8,6 +6,7 @@ import {
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl } from '@/utils/pluralizePl';
 
@@ -19,6 +18,7 @@ import {
     getSchoolCalendarRange,
     getSchoolLessonSchedulingOptions,
 } from '../../lib/api';
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 
 export const metadata = privatePageMetadata(

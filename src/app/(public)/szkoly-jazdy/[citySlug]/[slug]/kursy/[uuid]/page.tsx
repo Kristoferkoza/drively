@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-
-import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 
+import { ArrowRightIcon } from 'lucide-react';
+
 import { JsonLd } from '@/components/JsonLd';
 import { Button } from '@/components/ui/button';
+
 import { formatMoney } from '@/lib/formatters/money';
 import { publicRoutes, searchRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';

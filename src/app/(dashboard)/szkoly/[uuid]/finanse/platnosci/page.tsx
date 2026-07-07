@@ -1,6 +1,6 @@
-import type { SearchParams } from 'nuqs/server';
-
 import { notFound } from 'next/navigation';
+
+import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';

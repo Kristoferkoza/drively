@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { LogoLink } from '@/components/LogoLink';
+
 import { BRAND_NAME } from '@/lib/brand';
 import { authPageMetadata } from '@/lib/seo/metadata';
 

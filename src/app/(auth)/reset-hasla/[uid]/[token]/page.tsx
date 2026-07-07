@@ -1,8 +1,10 @@
-import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+
+import { ArrowLeft } from 'lucide-react';
 
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
+
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { ResetPasswordForm } from './components/ResetPasswordForm';

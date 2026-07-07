@@ -1,5 +1,6 @@
-import { CalendarOff } from 'lucide-react';
 import { notFound } from 'next/navigation';
+
+import { CalendarOff } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import {
@@ -8,6 +9,7 @@ import {
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
 import { Card, CardContent } from '@/components/ui/card';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { StudentCourseCalendar } from '../../_calendar/StudentCourseCalendar';

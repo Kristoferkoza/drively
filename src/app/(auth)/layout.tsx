@@ -5,7 +5,6 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 import { AuthVisualGradient } from './components/AuthVisualGradient';
 
-
 export const metadata: Metadata = {
     title: 'Konto użytkownika',
     description:

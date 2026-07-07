@@ -1,8 +1,8 @@
+import { Car } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
-import { Car } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getLicenseCategories } from '../wybierz-kategorie/lib/api';

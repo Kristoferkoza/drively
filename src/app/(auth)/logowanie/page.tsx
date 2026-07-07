@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ErrorBox } from '@/components/ErrorBox';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
+
 import { sanitizeNextPath } from '@/lib/auth/next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
