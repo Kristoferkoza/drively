@@ -292,6 +292,7 @@ REST_FRAMEWORK = {
         "guest_exam_create": "5/day",
         "guest_exam_answer": "160/hour",
         "guest_exam_read": "240/hour",
+        "guest_exam_claim": "20/day",
     },
 }
 

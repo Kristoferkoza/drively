@@ -181,3 +181,49 @@ def test_exam_attempt_list_hides_other_users_attempts(user, seeded_questions):
 
     assert response.status_code == 200
     assert response.data == []
+
+
+def test_claim_guest_exam_session_assigns_attempt_to_authenticated_user(user, seeded_questions):
+    client = APIClient()
+    response = client.post(
+        "/api/v1/theory/public/exam-sessions/",
+        {"licenseCategory": "B"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    session = ExamSession.objects.get(id=response.data["sessionId"])
+    assert session.user is None
+
+    client.force_authenticate(user=user)
+    response = client.post("/api/v1/theory/public/exam-sessions/claim/")
+
+    assert response.status_code == 200
+    assert response.data == {"claimedCount": 1}
+
+    session.refresh_from_db()
+    assert session.user == user
+
+
+def test_claimed_guest_exam_still_uses_guest_daily_limit(user, seeded_questions):
+    client = APIClient()
+    response = client.post(
+        "/api/v1/theory/public/exam-sessions/",
+        {"licenseCategory": "B"},
+        format="json",
+    )
+    assert response.status_code == 201
+
+    client.force_authenticate(user=user)
+    response = client.post("/api/v1/theory/public/exam-sessions/claim/")
+    assert response.status_code == 200
+
+    client.force_authenticate(user=None)
+    response = client.post(
+        "/api/v1/theory/public/exam-sessions/",
+        {"licenseCategory": "B"},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    assert response.data["code"] == "theory-guest-daily-exam-limit"

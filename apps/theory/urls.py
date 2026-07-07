@@ -7,6 +7,7 @@ from .views import (
     ExamSessionDetailView,
     ExamSessionFinishView,
     GuestExamSessionAnswerView,
+    GuestExamSessionClaimView,
     GuestExamSessionCreateView,
     GuestExamSessionDetailView,
     GuestExamSessionFinishView,
@@ -27,6 +28,11 @@ urlpatterns = [
         "public/exam-sessions/",
         GuestExamSessionCreateView.as_view(),
         name="theory-public-exam-session-create",
+    ),
+    path(
+        "public/exam-sessions/claim/",
+        GuestExamSessionClaimView.as_view(),
+        name="theory-public-exam-session-claim",
     ),
     path(
         "public/exam-sessions/<uuid:session_id>/",

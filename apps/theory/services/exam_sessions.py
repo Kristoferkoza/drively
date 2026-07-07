@@ -142,6 +142,26 @@ def create_guest_exam_session(
     return get_session_for_guest(guest_key_hash=guest_key_hash, session_id=session.id)
 
 
+def claim_guest_exam_sessions_for_user(*, user, guest_key_hash: str) -> int:
+    if not guest_key_hash:
+        return 0
+
+    with transaction.atomic():
+        sessions = list(
+            ExamSession.objects.select_for_update().filter(
+                access_mode=ExamSessionAccessMode.GUEST_FREE,
+                guest_key_hash=guest_key_hash,
+                user__isnull=True,
+            )
+        )
+
+        if not sessions:
+            return 0
+
+        session_ids = [session.id for session in sessions]
+        return ExamSession.objects.filter(id__in=session_ids).update(user=user)
+
+
 def get_session_queryset():
     return ExamSession.objects.prefetch_related(
         "answers",

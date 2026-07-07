@@ -29,6 +29,7 @@ from .services import (
     GuestExamLimitReachedError,
     InvalidAnswerError,
     StaleQuestionError,
+    claim_guest_exam_sessions_for_user,
     create_exam_session,
     create_guest_exam_session,
     finish_exam_session,
@@ -448,6 +449,24 @@ class GuestExamSessionCreateView(APIView):
         if cookie_created:
             set_guest_exam_cookie(response, token)
         return response
+
+
+class GuestExamSessionClaimView(APIView):
+    permission_classes = (IsAuthenticated,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "guest_exam_claim"
+
+    def post(self, request):
+        try:
+            guest_key_hash = require_guest_exam_hash(request)
+        except Http404:
+            return Response({"claimedCount": 0}, status=status.HTTP_200_OK)
+
+        claimed_count = claim_guest_exam_sessions_for_user(
+            user=request.user,
+            guest_key_hash=guest_key_hash,
+        )
+        return Response({"claimedCount": claimed_count}, status=status.HTTP_200_OK)
 
 
 class GuestExamSessionDetailView(APIView):
