@@ -15,29 +15,35 @@ export default function PublicLayout({
         <div className="bg-background flex h-screen flex-col">
             <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
                 <header className="border-border bg-background/95 sticky top-0 z-40 border-b backdrop-blur">
-                    <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16">
-                        <div className="flex items-center gap-6">
-                            <LogoLink />
-                            <nav
-                                className="hidden items-center gap-5 md:flex"
-                                aria-label="Nawigacja publiczna"
-                            >
-                                <Link
-                                    href="/egzamin-teoretyczny"
-                                    className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
-                                >
-                                    Egzamin teoretyczny
-                                </Link>
-                                <Link
-                                    href="/szkoly-jazdy"
-                                    className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
-                                >
-                                    Znajdź szkołę
-                                </Link>
-                            </nav>
-                        </div>
+                    <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-10 lg:px-16">
+                        <LogoLink />
+
                         <nav
-                            className="flex items-center gap-2"
+                            className="hidden justify-self-center md:block"
+                            aria-label="Nawigacja publiczna"
+                        >
+                            <ul className="flex items-center gap-7 lg:gap-9">
+                                <li>
+                                    <Link
+                                        href="/egzamin-teoretyczny"
+                                        className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
+                                    >
+                                        Egzamin teoretyczny
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        href="/szkoly-jazdy"
+                                        className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
+                                    >
+                                        Znajdź szkołę
+                                    </Link>
+                                </li>
+                            </ul>
+                        </nav>
+
+                        <nav
+                            className="flex items-center gap-2 justify-self-end"
                             aria-label="Logowanie i rejestracja"
                         >
                             <Button asChild variant="ghost">
