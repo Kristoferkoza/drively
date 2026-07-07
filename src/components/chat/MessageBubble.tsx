@@ -33,7 +33,7 @@ export const MessageBubble = ({
                     {formatChatTime(createdAt)}
                 </span>
             </div>
-            <p className="break-words whitespace-pre-wrap">{body}</p>
+            <p className="wrap-break-word whitespace-pre-wrap">{body}</p>
         </div>
     </div>
 );

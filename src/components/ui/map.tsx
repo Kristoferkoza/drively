@@ -795,7 +795,7 @@ function MapTooltip({
             {children}
             <div
                 className={cn(
-                    'bg-foreground fill-foreground absolute z-50 size-2.5 rotate-45 rounded-[2px]',
+                    'bg-foreground fill-foreground absolute z-50 size-2.5 rotate-45 rounded-xs',
                     arrowPositionClass,
                 )}
             />
