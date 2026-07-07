@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
 
 import type { PublicCity } from '../../lib/schemas';
+import { FeaturedSchoolsSection } from './FeaturedSchoolsSection';
 import { SchoolsMap } from './SchoolsMap';
 import { SelectedCityPanel } from './SelectedCityPanel';
 import { getCityPosition, hasCityCoordinates } from './cityMapUtils';
@@ -38,15 +39,22 @@ export const SchoolsMapView = ({
     }, [selectedCity]);
 
     return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <SchoolsMap
-                ref={mapRef}
-                markerCities={markerCities}
-                selectedCity={selectedCity}
-                onSelectCity={onSelectCity}
-            />
+        <div className="space-y-4">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <SchoolsMap
+                    ref={mapRef}
+                    markerCities={markerCities}
+                    selectedCity={selectedCity}
+                    onSelectCity={onSelectCity}
+                />
 
-            <SelectedCityPanel city={selectedCity} />
+                <SelectedCityPanel
+                    city={selectedCity}
+                    markerCitiesCount={markerCities.length}
+                />
+            </div>
+
+            <FeaturedSchoolsSection city={selectedCity} />
         </div>
     );
 };
