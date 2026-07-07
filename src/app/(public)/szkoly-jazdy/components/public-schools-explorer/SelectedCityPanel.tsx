@@ -78,8 +78,6 @@ export const SelectedCityPanel = ({
     }
 
     const cityPath = publicRoutes.city.format({ citySlug: city.citySlug });
-    const hasFeaturedSchools = city.featuredSchools.length > 0;
-
     return (
         <Card className="h-full">
             <CardContent className="flex h-full flex-col gap-5 p-6">
@@ -94,10 +92,9 @@ export const SelectedCityPanel = ({
                     </div>
                     <p className="text-muted-foreground text-sm leading-6">
                         Znaleźliśmy {schoolCountLabel(city.schoolCount)} w tym
-                        mieście. Otwórz pełną listę
-                        {hasFeaturedSchools
-                            ? ' albo przejrzyj przykładowe szkoły pod mapą.'
-                            : '.'}
+                        mieście. Przejdź do pełnej listy, aby zobaczyć dostępne
+                        ośrodki i wybrać szkołę dopasowaną do Twojego planu
+                        nauki.
                     </p>
                     {!hasCityCoordinates(city) && (
                         <p className="text-muted-foreground rounded-lg border p-3 text-sm">
@@ -108,7 +105,7 @@ export const SelectedCityPanel = ({
 
                 <Button asChild className="mt-auto w-full">
                     <Link href={cityPath}>
-                        Zobacz wszystkie szkoły w {city.city}
+                        Zobacz wszystkie szkoły w mieście {city.city}
                         <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                 </Button>

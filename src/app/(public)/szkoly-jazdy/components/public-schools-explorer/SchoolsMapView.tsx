@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
 
 import type { PublicCity } from '../../lib/schemas';
-import { FeaturedSchoolsSection } from './FeaturedSchoolsSection';
 import { SchoolsMap } from './SchoolsMap';
 import { SelectedCityPanel } from './SelectedCityPanel';
 import { getCityPosition, hasCityCoordinates } from './cityMapUtils';
@@ -53,8 +52,6 @@ export const SchoolsMapView = ({
                     markerCitiesCount={markerCities.length}
                 />
             </div>
-
-            <FeaturedSchoolsSection city={selectedCity} />
         </div>
     );
 };
