@@ -10,6 +10,7 @@ import { publicRoutes } from '@/lib/routes';
 
 import { schoolCountLabel } from '../../lib/pluralize';
 import type { PublicCity } from '../../lib/schemas';
+import { FeaturedSchoolCard } from './FeaturedSchoolCard';
 import { hasCityCoordinates } from './cityMapUtils';
 
 interface SelectedCityPanelProps {
@@ -67,28 +68,36 @@ export const SelectedCityPanel = ({ city }: SelectedCityPanelProps) => {
                 </div>
 
                 {featuredSchools.length > 0 && (
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold">Wybrane szkoły</h3>
-                        <ul className="space-y-2" aria-label="Wybrane szkoły">
+                    <section
+                        className="space-y-3"
+                        aria-labelledby="featured-schools-heading"
+                    >
+                        <div className="space-y-1">
+                            <h3
+                                id="featured-schools-heading"
+                                className="text-sm font-bold"
+                            >
+                                Wybrane szkoły
+                            </h3>
+                            <p className="text-muted-foreground text-xs leading-5">
+                                Sprawdź kilka przykładowych ośrodków albo
+                                przejdź do pełnej listy szkół w tym mieście.
+                            </p>
+                        </div>
+
+                        <ul
+                            className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1"
+                            aria-label="Wybrane szkoły jazdy"
+                        >
                             {featuredSchools.map((school) => (
-                                <li
+                                <FeaturedSchoolCard
                                     key={school.slug}
-                                    className="border-border flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
-                                >
-                                    <span className="min-w-0 truncate font-bold">
-                                        {school.name}
-                                    </span>
-                                    {school.rating !== null &&
-                                        school.rating !== undefined &&
-                                        school.rating > 0 && (
-                                            <span className="text-muted-foreground shrink-0 text-xs">
-                                                {school.rating.toFixed(1)}/5
-                                            </span>
-                                        )}
-                                </li>
+                                    citySlug={city.citySlug}
+                                    school={school}
+                                />
                             ))}
                         </ul>
-                    </div>
+                    </section>
                 )}
 
                 <Button asChild className="w-full">
