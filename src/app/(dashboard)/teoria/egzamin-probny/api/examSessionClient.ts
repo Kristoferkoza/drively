@@ -4,6 +4,10 @@ import type {
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 
+export interface FinishExamSessionParams {
+    sessionId: string;
+}
+
 export interface SubmitExamAnswerParams {
     sessionId: string;
     questionId: string;
@@ -11,10 +15,15 @@ export interface SubmitExamAnswerParams {
 }
 
 export interface ExamSessionApiClient {
-    createExamSession: (licenseCategoryCode: string) => Promise<ExamSessionPayload>;
+    createExamSession: (
+        licenseCategoryCode: string,
+    ) => Promise<ExamSessionPayload>;
     getExamSession: (sessionId: string) => Promise<ExamSessionPayload>;
     submitExamAnswer: (
         params: SubmitExamAnswerParams,
+    ) => Promise<ExamSessionPayload>;
+    finishExamSession: (
+        params: FinishExamSessionParams,
     ) => Promise<ExamSessionPayload>;
 }
 
@@ -76,10 +85,27 @@ export const submitExamAnswer = async ({
     );
 };
 
+export const finishExamSession = async ({
+    sessionId,
+}: FinishExamSessionParams) => {
+    const response = await fetch(
+        `/api/theory/exam-session/${sessionId}/finish`,
+        {
+            method: 'POST',
+        },
+    );
+
+    return readExamSessionResponse(
+        response,
+        'Nie udało się zakończyć egzaminu.',
+    );
+};
+
 export const authenticatedExamSessionClient: ExamSessionApiClient = {
     createExamSession,
     getExamSession,
     submitExamAnswer,
+    finishExamSession,
 };
 
 export const publicExamSessionClient: ExamSessionApiClient = {
@@ -131,6 +157,19 @@ export const publicExamSessionClient: ExamSessionApiClient = {
         return readExamSessionResponse(
             response,
             'Nie udało się zapisać odpowiedzi.',
+        );
+    },
+    finishExamSession: async ({ sessionId }: FinishExamSessionParams) => {
+        const response = await fetch(
+            `/api/public/theory/exam-session/${sessionId}/finish`,
+            {
+                method: 'POST',
+            },
+        );
+
+        return readExamSessionResponse(
+            response,
+            'Nie udało się zakończyć egzaminu.',
         );
     },
 };

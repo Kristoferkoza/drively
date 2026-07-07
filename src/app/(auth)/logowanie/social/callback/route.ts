@@ -10,6 +10,7 @@ import {
     authCookieOptions,
 } from '@/lib/auth/cookies';
 import { getInternalApiUrl } from '@/server';
+import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 export const dynamic = 'force-dynamic';
@@ -53,6 +54,11 @@ export async function GET(request: NextRequest) {
     const payload = await response.json().catch(() => null);
     const tokens = authTokensSchema.safeParse(payload);
     if (!tokens.success) return redirectToLoginError(request);
+
+    await claimGuestTheoryExamSessions({
+        accessToken: tokens.data.access,
+        cookieHeader: request.headers.get('cookie'),
+    });
 
     const redirectResponse = buildRedirect(request, '/strona-glowna');
     redirectResponse.cookies.set(ACCESS_TOKEN_COOKIE, tokens.data.access, {

@@ -6,6 +6,7 @@ import {
 } from '@/lib/auth/remembered-next-path';
 
 import { readAuthTokens, setAuthCookies } from '@/server';
+import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 
 import { loginGateway } from './gateway';
 
@@ -64,6 +65,7 @@ export const loginService = async (
     if (response.status === 200) {
         const tokens = await readAuthTokens(response);
         await setAuthCookies(tokens);
+        await claimGuestTheoryExamSessions({ accessToken: tokens.access });
         await clearRememberedNextPath();
         redirect(nextPath ?? '/strona-glowna');
     }
