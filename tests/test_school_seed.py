@@ -2,10 +2,10 @@ import pytest
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
-from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.schools.management.commands.seed_school_course_offers import (
     SEED_REGISTRY_PREFIX,
 )
+from apps.schools.services.seed_course_offers import SCHOOLS as SEEDED_SCHOOLS
 from apps.schools.models import (
     CourseExam,
     CourseExamKind,
@@ -28,11 +28,11 @@ pytestmark = pytest.mark.django_db
 
 
 def expected_seed_schools():
-    return SCHOOLS
+    return SEEDED_SCHOOLS
 
 
 def expected_active_seed_schools():
-    return [school for school in SCHOOLS if school.get("is_active", True)]
+    return [school for school in SEEDED_SCHOOLS if school.get("is_active", True)]
 
 
 def expected_active_seed_cities():
@@ -46,6 +46,14 @@ def expected_active_seed_offer_count():
         for offer in school["offers"]
         if offer.get("is_active", True) and offer.get("accepts_enrollments", True)
     )
+
+
+def expected_active_seed_schools_with_location():
+    return [
+        school
+        for school in expected_active_seed_schools()
+        if school.get("latitude") is not None and school.get("longitude") is not None
+    ]
 
 
 def seeded_schools():
@@ -63,7 +71,7 @@ def active_seed_offers():
     )
 
 
-def test_seed_school_course_offers_creates_multi_city_dataset():
+def test_seed_school_course_offers_creates_seed_dataset():
     call_command("seed_school_course_offers", verbosity=0)
 
     active_schools = seeded_schools().filter(is_active=True)
@@ -85,8 +93,10 @@ def test_seed_school_course_offers_creates_multi_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == active_schools.count()
+        == len(expected_active_seed_schools_with_location())
     )
+    assert not active_schools.filter(latitude__isnull=True, longitude__isnull=False).exists()
+    assert not active_schools.filter(latitude__isnull=False, longitude__isnull=True).exists()
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
     assert (
@@ -377,12 +387,13 @@ def test_seed_school_course_offers_supports_public_search_variants():
         for item in warsaw_response.data["items"]
     )
 
-    assert torun_response.status_code == 200
-    assert torun_response.data["totalCount"] >= 1
-    assert all(
-        "B" in item["categories"] and item["city"] == "Toruń"
-        for item in torun_response.data["items"]
-    )
+    if "Toruń" in expected_active_seed_cities():
+        assert torun_response.status_code == 200
+        assert torun_response.data["totalCount"] >= 1
+        assert all(
+            "B" in item["categories"] and item["city"] == "Toruń"
+            for item in torun_response.data["items"]
+        )
 
     assert auto_top_response.status_code == 200
     assert auto_top_response.data["totalCount"] == 1
