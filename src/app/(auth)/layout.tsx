@@ -1,7 +1,20 @@
+import type { Metadata } from 'next';
+
 import { Footer } from '@/components/Footer';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 import { AuthVisualGradient } from './components/AuthVisualGradient';
+
+
+export const metadata: Metadata = {
+    title: 'Konto użytkownika',
+    description:
+        'Zaloguj się lub załóż konto, aby kontynuować naukę i korzystać z platformy Drivingo.',
+    robots: {
+        index: false,
+        follow: false,
+    },
+};
 
 export default async function AuthLayout({
     children,

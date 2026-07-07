@@ -1,10 +1,9 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-
 import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
+import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { ResetPasswordForm } from './components/ResetPasswordForm';
 
@@ -15,11 +14,10 @@ interface ResetPasswordPageProps {
     }>;
 }
 
-export const metadata: Metadata = {
-    title: 'Reset hasła',
-    description: 'Ustaw nowe hasło do konta Drivingo',
-};
-
+export const metadata = authPageMetadata(
+    'Ustaw nowe hasło',
+    'Ustaw nowe hasło i odzyskaj dostęp do swojego konta Drivingo.',
+);
 export default async function ResetPasswordPage({
     params,
 }: ResetPasswordPageProps) {

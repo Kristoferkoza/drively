@@ -1,13 +1,17 @@
 import { redirect } from 'next/navigation';
 
 import { LogoLink } from '@/components/LogoLink';
-
 import { BRAND_NAME } from '@/lib/brand';
+import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { SocialOnboardingForm } from './components/SocialOnboardingForm';
 import { getSocialOnboardingPreview } from './lib/api';
 import { getSocialOnboardingTokenCookie } from './lib/cookies';
 
+export const metadata = authPageMetadata(
+    'Dokończ rejestrację',
+    'Uzupełnij brakujące dane, aby aktywować konto Drivingo po logowaniu społecznościowym.',
+);
 export default async function SocialOnboardingPage() {
     const token = await getSocialOnboardingTokenCookie();
     if (!token) redirect('/logowanie?socialAuthError=invalid_session');

@@ -1,20 +1,12 @@
-'use client';
+import { authPageMetadata } from '@/lib/seo/metadata';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { LogoutClientPage } from './LogoutClientPage';
 
-import { logout } from './actions';
+export const metadata = authPageMetadata(
+    'Wylogowywanie',
+    'Bezpiecznie kończymy Twoją sesję i przekierowujemy Cię do logowania.',
+);
 
 export default function WylogujPage() {
-    const router = useRouter();
-
-    useEffect(() => {
-        void (async () => {
-            await logout();
-            router.replace('/logowanie');
-            router.refresh();
-        })();
-    }, [router]);
-
-    return null;
+    return <LogoutClientPage />;
 }

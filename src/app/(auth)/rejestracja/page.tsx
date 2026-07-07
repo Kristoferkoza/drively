@@ -1,9 +1,14 @@
 import Link from 'next/link';
 
 import { LogoLink } from '@/components/LogoLink';
+import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { RegisterWizard } from './components/RegisterWizard';
 
+export const metadata = authPageMetadata(
+    'Rejestracja',
+    'Załóż konto w Drivingo i rozpocznij naukę teorii oraz wygodne prowadzenie kursu prawa jazdy.',
+);
 export default function RegistrationPage() {
     return (
         <div className="flex flex-col gap-8 p-6 sm:p-10 lg:py-12">

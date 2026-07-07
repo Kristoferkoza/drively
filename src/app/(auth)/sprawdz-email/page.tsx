@@ -1,10 +1,9 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-
 import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
+import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { CheckEmailCard } from './components/CheckEmailCard';
 
@@ -14,11 +13,10 @@ interface CheckEmailPageProps {
     }>;
 }
 
-export const metadata: Metadata = {
-    title: 'Potwierdź adres e-mail',
-    description: 'Potwierdź adres e-mail, aby aktywować konto Drivingo',
-};
-
+export const metadata = authPageMetadata(
+    'Sprawdź e-mail',
+    'Potwierdź adres e-mail, aby bezpiecznie korzystać ze swojego konta Drivingo.',
+);
 export default async function CheckEmailPage({
     searchParams,
 }: CheckEmailPageProps) {

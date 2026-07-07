@@ -3,13 +3,17 @@ import Link from 'next/link';
 import { ErrorBox } from '@/components/ErrorBox';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
-
 import { sanitizeNextPath } from '@/lib/auth/next-path';
+import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { FacebookButton } from './components/FacebookButton';
 import { GoogleButton } from './components/GoogleButton';
 import { LoginForm } from './components/LoginForm';
 
+export const metadata = authPageMetadata(
+    'Logowanie',
+    'Zaloguj się do Drivingo, aby wrócić do nauki teorii, kursów i komunikacji ze szkołą jazdy.',
+);
 const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
     [
         'email_exists',

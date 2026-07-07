@@ -1,10 +1,11 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
 
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
+
+import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { ConfirmEmailCard } from './components/ConfirmEmailCard';
 
@@ -15,11 +16,10 @@ interface ConfirmEmailPageProps {
     }>;
 }
 
-export const metadata: Metadata = {
-    title: 'Potwierdzenie adresu e-mail',
-    description: 'Potwierdź adres e-mail konta Drivingo',
-};
-
+export const metadata = authPageMetadata(
+    'Potwierdzenie e-maila',
+    'Kończymy potwierdzanie adresu e-mail i przygotowujemy Twoje konto Drivingo.',
+);
 export default async function ConfirmEmailPage({
     params,
 }: ConfirmEmailPageProps) {
