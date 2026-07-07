@@ -1,49 +1,14 @@
-import Link from 'next/link';
-
 import { DrivingoLogo } from '@/components/LogoLink';
 
-import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+import { BRAND_NAME } from '@/lib/brand';
+
+import { footerLegalLinks, footerMainLinks } from './navigation';
+import { PublicSiteLink } from './PublicSiteLink';
 
 const footerLinkClass =
     'focus-ring rounded-sm text-white/60 transition-colors hover:text-white';
 
-interface FooterLinkProps {
-    href: string;
-    children: React.ReactNode;
-}
-
-const FooterLink = ({ href, children }: FooterLinkProps) => {
-    if (href.startsWith('mailto:')) {
-        return (
-            <a href={href} className={footerLinkClass}>
-                {children}
-            </a>
-        );
-    }
-
-    return (
-        <Link href={href} className={footerLinkClass}>
-            {children}
-        </Link>
-    );
-};
-
-const legalLinks = [
-    {
-        href: '/polityka-prywatnosci',
-        label: 'Polityka prywatności',
-    },
-    {
-        href: '/regulamin',
-        label: 'Regulamin',
-    },
-    {
-        href: `mailto:${BRAND_EMAIL}`,
-        label: BRAND_EMAIL,
-    },
-];
-
-export const LandingFooter = () => (
+export const PublicSiteFooter = () => (
     <footer className="bg-ink px-10 py-12 lg:px-16">
         <div className="mx-auto max-w-7xl">
             <div className="flex flex-col gap-8 border-b border-white/10 pb-8 md:flex-row md:items-center md:justify-between">
@@ -62,16 +27,16 @@ export const LandingFooter = () => (
 
                 <nav aria-label="Linki główne w stopce">
                     <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                        <li>
-                            <FooterLink href="/egzamin-teoretyczny">
-                                Egzamin teoretyczny
-                            </FooterLink>
-                        </li>
-                        <li>
-                            <FooterLink href="/szkoly-jazdy">
-                                Szkoły jazdy
-                            </FooterLink>
-                        </li>
+                        {footerMainLinks.map((link) => (
+                            <li key={link.href}>
+                                <PublicSiteLink
+                                    href={link.href}
+                                    className={footerLinkClass}
+                                >
+                                    {link.label}
+                                </PublicSiteLink>
+                            </li>
+                        ))}
                     </ul>
                 </nav>
             </div>
@@ -84,11 +49,14 @@ export const LandingFooter = () => (
 
                 <nav aria-label="Informacje prawne i kontakt">
                     <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                        {legalLinks.map((link) => (
+                        {footerLegalLinks.map((link) => (
                             <li key={link.href}>
-                                <FooterLink href={link.href}>
+                                <PublicSiteLink
+                                    href={link.href}
+                                    className={footerLinkClass}
+                                >
                                     {link.label}
-                                </FooterLink>
+                                </PublicSiteLink>
                             </li>
                         ))}
                     </ul>

@@ -1,5 +1,11 @@
 import { redirect } from 'next/navigation';
 
+import {
+    landingNavItems,
+    PublicSiteFooter,
+    PublicSiteNavbar,
+} from '@/components/public-site';
+
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
@@ -9,8 +15,6 @@ import { FeaturesSection } from './components/FeaturesSection';
 import { HeroSection } from './components/HeroSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { JourneyStrip } from './components/JourneyStrip';
-import { LandingFooter } from './components/LandingFooter';
-import { LandingNavbar } from './components/LandingNavbar';
 import { SchoolSection } from './components/SchoolSection';
 
 export const metadata = publicPageMetadata({
@@ -29,7 +33,12 @@ export default async function LandingPage() {
 
     return (
         <div className="bg-background flex h-screen w-full">
-            <LandingNavbar />
+            <PublicSiteNavbar
+                items={landingNavItems}
+                variant="landing"
+                navLabel="Nawigacja landing page"
+                showThemeToggle
+            />
             <main className="min-w-0 flex-1 overflow-auto">
                 <HeroSection />
                 <JourneyStrip />
@@ -38,7 +47,7 @@ export default async function LandingPage() {
                 <SchoolSection />
                 <FAQSection />
                 <CTASection />
-                <LandingFooter />
+                <PublicSiteFooter />
             </main>
         </div>
     );

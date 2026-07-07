@@ -1,19 +1,14 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-
 import { ChevronDown, Mail } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { LogoLink } from '@/components/LogoLink';
 import { SectionEyebrow } from '@/components/brand/SectionEyebrow';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { Button } from '@/components/ui/button';
+import { PublicSiteFooter, PublicSiteNavbar } from '@/components/public-site';
 
 import { BRAND_EMAIL } from '@/lib/brand';
 
-import { LandingFooter } from '../LandingFooter';
 import { LegalLaneNav } from './LegalLaneNav';
 import { LegalSection } from './LegalSection';
 import type { LegalDocumentMeta, LegalSectionData } from './legal-types';
@@ -43,17 +38,12 @@ export const LegalDocument = ({
 
     return (
         <div className="bg-background flex h-screen w-full flex-col">
-            <header className="border-border/70 bg-background/85 shrink-0 border-b backdrop-blur-md">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10">
-                    <LogoLink />
-                    <div className="flex items-center gap-1 sm:gap-2">
-                        <ThemeToggle compact />
-                        <Button asChild variant="ghost" size="xs">
-                            <Link href="/">Strona główna</Link>
-                        </Button>
-                    </div>
-                </div>
-            </header>
+            <PublicSiteNavbar
+                variant="legal"
+                showAuthActions={false}
+                showHomeAction
+                showThemeToggle
+            />
 
             <main className="min-w-0 flex-1 overflow-auto scroll-smooth motion-reduce:scroll-auto">
                 <div className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8 lg:px-10">
@@ -165,7 +155,7 @@ export const LegalDocument = ({
                     </div>
                 </div>
 
-                <LandingFooter />
+                <PublicSiteFooter />
             </main>
         </div>
     );
