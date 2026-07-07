@@ -7,12 +7,49 @@ import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
 const footerLinkClass =
     'focus-ring rounded-sm text-white/60 transition-colors hover:text-white';
 
+interface FooterLinkProps {
+    href: string;
+    children: React.ReactNode;
+}
+
+const FooterLink = ({ href, children }: FooterLinkProps) => {
+    if (href.startsWith('mailto:')) {
+        return (
+            <a href={href} className={footerLinkClass}>
+                {children}
+            </a>
+        );
+    }
+
+    return (
+        <Link href={href} className={footerLinkClass}>
+            {children}
+        </Link>
+    );
+};
+
+const legalLinks = [
+    {
+        href: '/polityka-prywatnosci',
+        label: 'Polityka prywatności',
+    },
+    {
+        href: '/regulamin',
+        label: 'Regulamin',
+    },
+    {
+        href: `mailto:${BRAND_EMAIL}`,
+        label: BRAND_EMAIL,
+    },
+];
+
 export const LandingFooter = () => (
     <footer className="bg-ink px-10 py-12 lg:px-16">
         <div className="mx-auto max-w-7xl">
             <div className="flex flex-col gap-8 border-b border-white/10 pb-8 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-3">
                     <DrivingoLogo size={36} />
+
                     <div>
                         <span className="font-archivo block text-lg font-bold text-white">
                             {BRAND_NAME}
@@ -23,45 +60,29 @@ export const LandingFooter = () => (
                     </div>
                 </div>
 
-                <nav aria-label="Linki w stopce">
-                    <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                        <li>
-                            <Link
-                                href="/szkoly-jazdy"
-                                className={footerLinkClass}
-                            >
-                                Szkoły jazdy
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/polityka-prywatnosci"
-                                className={footerLinkClass}
-                            >
-                                Polityka prywatności
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/regulamin" className={footerLinkClass}>
-                                Regulamin
-                            </Link>
-                        </li>
-                        <li>
-                            <a
-                                href={`mailto:${BRAND_EMAIL}`}
-                                className={footerLinkClass}
-                            >
-                                {BRAND_EMAIL}
-                            </a>
-                        </li>
-                    </ul>
+                <nav aria-label="Linki główne w stopce">
+                    <FooterLink href="/szkoly-jazdy">Szkoły jazdy</FooterLink>
                 </nav>
             </div>
 
-            <small className="mt-6 block text-sm text-white/40">
-                © {new Date().getFullYear()} {BRAND_NAME}. Wszelkie prawa
-                zastrzeżone.
-            </small>
+            <div className="mt-6 flex flex-col gap-4 text-sm md:flex-row md:items-center md:justify-between">
+                <small className="text-white/40">
+                    © {new Date().getFullYear()} {BRAND_NAME}. Wszelkie prawa
+                    zastrzeżone.
+                </small>
+
+                <nav aria-label="Informacje prawne i kontakt">
+                    <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                        {legalLinks.map((link) => (
+                            <li key={link.href}>
+                                <FooterLink href={link.href}>
+                                    {link.label}
+                                </FooterLink>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            </div>
         </div>
     </footer>
 );
