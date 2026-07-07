@@ -32,14 +32,14 @@ export default async function LandingPage() {
     }
 
     return (
-        <div className="bg-background min-h-screen w-full">
+        <div className="bg-background flex h-screen w-full flex-col">
             <PublicSiteNavbar
                 items={landingNavItems}
                 variant="landing"
                 navLabel="Nawigacja landing page"
                 showThemeToggle
             />
-            <main>
+            <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
                 <HeroSection />
                 <JourneyStrip />
                 <HowItWorksSection />

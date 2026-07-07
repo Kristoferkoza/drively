@@ -79,9 +79,8 @@ const AuthActions = ({
 const getHeaderPositionClassName = (variant: PublicSiteNavbarVariant) => {
     switch (variant) {
         case 'landing':
-            return 'fixed inset-x-0 top-0 z-50';
         case 'public':
-            return 'sticky top-0 z-40';
+            return 'sticky top-0 z-50';
         case 'legal':
             return 'shrink-0';
     }
