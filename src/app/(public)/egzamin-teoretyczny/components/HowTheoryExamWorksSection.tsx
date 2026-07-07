@@ -7,7 +7,7 @@ export const HowTheoryExamWorksSection = () => (
     <section
         id="jak-dziala-egzamin"
         aria-labelledby="how-it-works-heading"
-        className="space-y-8 scroll-mt-24"
+        className="scroll-mt-24 space-y-8"
     >
         <div className="max-w-2xl space-y-4">
             <SectionEyebrow>Jak to działa</SectionEyebrow>
@@ -30,7 +30,7 @@ export const HowTheoryExamWorksSection = () => (
                 <Card key={title} className="h-full">
                     <CardContent className="space-y-4 p-6">
                         <span
-                            className="bg-blue-600 text-white flex size-10 items-center justify-center rounded-full font-bold"
+                            className="flex size-10 items-center justify-center rounded-full bg-blue-600 font-bold text-white"
                             aria-hidden="true"
                         >
                             {index + 1}

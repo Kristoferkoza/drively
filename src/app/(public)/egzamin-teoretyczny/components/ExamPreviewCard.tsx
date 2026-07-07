@@ -6,7 +6,7 @@ import { examFacts } from '../lib/content';
 const previewAnswers = ['Tak', 'Nie', 'Tylko poza obszarem zabudowanym'];
 
 export const ExamPreviewCard = () => (
-    <Card className="relative overflow-hidden border-blue-600/15 bg-white/90 shadow-card dark:bg-card/95">
+    <Card className="shadow-card dark:bg-card/95 relative overflow-hidden border-blue-600/15 bg-white/90">
         <div
             className="absolute inset-x-0 top-0 h-1 bg-blue-600"
             aria-hidden="true"
@@ -32,8 +32,8 @@ export const ExamPreviewCard = () => (
             <div className="bg-sky rounded-xl border p-4">
                 <p className="text-sm font-bold">Pytanie przykładowe</p>
                 <p className="mt-2 text-pretty">
-                    Czy kierujący pojazdem powinien zachować szczególną ostrożność
-                    podczas zbliżania się do przejścia dla pieszych?
+                    Czy kierujący pojazdem powinien zachować szczególną
+                    ostrożność podczas zbliżania się do przejścia dla pieszych?
                 </p>
             </div>
 

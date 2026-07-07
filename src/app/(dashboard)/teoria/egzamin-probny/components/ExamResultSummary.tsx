@@ -1,4 +1,10 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    CheckCircle2,
+    RotateCcw,
+    XCircle,
+} from 'lucide-react';
 
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';

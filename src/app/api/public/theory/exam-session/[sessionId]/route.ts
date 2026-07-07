@@ -1,6 +1,5 @@
-import { theoryApiPaths } from '@/server/api-paths/theory';
-
 import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/_lib/django-exam-session';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import {
     fetchPublicTheoryApi,

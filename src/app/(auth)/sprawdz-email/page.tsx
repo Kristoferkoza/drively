@@ -5,8 +5,8 @@ import { ArrowLeft } from 'lucide-react';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
-import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
+import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { CheckEmailCard } from './components/CheckEmailCard';
@@ -48,7 +48,10 @@ export default async function CheckEmailPage({
                     </Button>
                 </div>
 
-                <CheckEmailCard initialEmail={email ?? ''} nextPath={nextPath} />
+                <CheckEmailCard
+                    initialEmail={email ?? ''}
+                    nextPath={nextPath}
+                />
             </div>
         </div>
     );

@@ -5,7 +5,7 @@
     "tsx": true,
     "tailwind": {
         "config": "",
-        "css": "app/globals.css",
+        "css": "src/app/globals.css",
         "baseColor": "gray",
         "cssVariables": true,
         "prefix": ""
@@ -19,6 +19,7 @@
         "hooks": "@/hooks"
     },
     "registries": {
-        "@diceui": "https://diceui.com/r/{style}/{name}.json"
+        "@diceui": "https://diceui.com/r/{style}/{name}.json",
+        "@shadcn-map": "http://shadcn-map.vercel.app/r/{name}.json"
     }
 }

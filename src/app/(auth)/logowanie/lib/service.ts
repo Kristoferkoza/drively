@@ -4,7 +4,6 @@ import {
     clearRememberedNextPath,
     rememberNextPath,
 } from '@/lib/auth/remembered-next-path';
-
 import { readAuthTokens, setAuthCookies } from '@/server';
 import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 

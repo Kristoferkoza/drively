@@ -3,10 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { featureCards } from '../lib/content';
 
 export const TheoryExamFeatureSection = () => (
-    <section
-        aria-labelledby="exam-features-heading"
-        className="space-y-6"
-    >
+    <section aria-labelledby="exam-features-heading" className="space-y-6">
         <h2 id="exam-features-heading" className="sr-only">
             Dlaczego warto sprawdzić egzamin próbny
         </h2>
@@ -15,7 +12,7 @@ export const TheoryExamFeatureSection = () => (
                 <Card key={title} className="h-full">
                     <CardContent className="space-y-4 p-6">
                         <span
-                            className="bg-blue-600/10 text-info-text flex size-11 items-center justify-center rounded-xl"
+                            className="text-info-text flex size-11 items-center justify-center rounded-xl bg-blue-600/10"
                             aria-hidden="true"
                         >
                             <Icon className="size-5" />

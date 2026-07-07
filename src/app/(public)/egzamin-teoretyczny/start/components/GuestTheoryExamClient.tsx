@@ -9,7 +9,6 @@ import { ExamQuestionCard } from '@/app/(dashboard)/teoria/egzamin-probny/compon
 import { ExamResultView } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamResultView';
 import { ExamSessionHeader } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamSessionHeader';
 import { useExamSession } from '@/app/(dashboard)/teoria/egzamin-probny/hooks/useExamSession';
-
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { getPaymentPricingPath, publicRoutes } from '@/lib/routes';
 

@@ -10,8 +10,8 @@ import {
     authCookieOptions,
 } from '@/lib/auth/cookies';
 import { getInternalApiUrl } from '@/server';
-import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 import { authApiPaths } from '@/server/api-paths/auth';
+import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 
 export const dynamic = 'force-dynamic';
 

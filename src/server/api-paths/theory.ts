@@ -26,14 +26,10 @@ export const theoryApiPaths = {
     publicExamSessionFinish: path(
         '/api/v1/theory/public/exam-sessions/{sessionId}/finish/',
     ),
-    publicExamSessionClaim: path(
-        '/api/v1/theory/public/exam-sessions/claim/',
-    ),
+    publicExamSessionClaim: path('/api/v1/theory/public/exam-sessions/claim/'),
     examSession: path('/api/v1/theory/exam-sessions/{sessionId}/'),
     examSessionAnswers: path(
         '/api/v1/theory/exam-sessions/{sessionId}/answers/',
     ),
-    examSessionFinish: path(
-        '/api/v1/theory/exam-sessions/{sessionId}/finish/',
-    ),
+    examSessionFinish: path('/api/v1/theory/exam-sessions/{sessionId}/finish/'),
 } as const;

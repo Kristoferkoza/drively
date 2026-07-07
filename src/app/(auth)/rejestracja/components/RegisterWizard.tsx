@@ -7,10 +7,9 @@ import { useWatch } from 'react-hook-form';
 
 import { Form } from '@/components/ui/form';
 
-import { createNextPathHref } from '@/lib/auth/next-path';
-
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { createNextPathHref } from '@/lib/auth/next-path';
 
 import { register } from '../lib/actions';
 import { getWizardSteps } from '../lib/constants';

@@ -49,9 +49,8 @@ export const useExamSessionLifecycle = ({
         setError(null);
 
         try {
-            const nextSession = await apiClient.createExamSession(
-                licenseCategoryCode,
-            );
+            const nextSession =
+                await apiClient.createExamSession(licenseCategoryCode);
             applySession(nextSession);
         } catch (err) {
             setError(
