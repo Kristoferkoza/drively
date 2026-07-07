@@ -1,12 +1,17 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { loadPaginationParams } from '@/lib/pagination';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { WaitingInstructorQueue } from '../components/WaitingInstructorQueue';
 import { getSchoolStudentsWaitingInstructor } from '../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Oczekujący kursanci',
+    'Obsługuj kursantów czekających na przypisanie instruktora lub dalsze działania szkoły.',
+);
 export default async function WaitingInstructorStudentsPage({
     params,
     searchParams,

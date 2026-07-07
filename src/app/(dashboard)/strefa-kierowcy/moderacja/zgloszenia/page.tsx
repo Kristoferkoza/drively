@@ -1,12 +1,12 @@
-import Link from 'next/link';
+import type { SearchParams } from 'nuqs/server';
 
 import { ShieldAlert } from 'lucide-react';
-import type { SearchParams } from 'nuqs/server';
+import Link from 'next/link';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
-
 import { driverZoneRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { DriverZoneModerationQueue } from '../../components/DriverZoneModerationQueue';
 import { DriverZoneModerationStats } from '../../components/DriverZoneModerationStats';
@@ -17,6 +17,10 @@ import {
 } from '../../lib/api';
 import { loadDriverZoneSearchParams } from '../../lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Zgłoszenia treści',
+    'Obsługuj zgłoszenia użytkowników i dbaj o jakość treści w Strefie kierowcy.',
+);
 const PAGE_DESCRIPTION =
     'Kolejka wpisów, które użytkownicy zgłosili do ponownej weryfikacji.';
 

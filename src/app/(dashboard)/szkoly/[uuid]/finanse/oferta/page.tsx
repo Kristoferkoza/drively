@@ -1,6 +1,12 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { FinanceOfferPanel } from '../components/FinanceOfferPanel';
 
+export const metadata = privatePageMetadata(
+    'Oferta szkoły',
+    'Ustawiaj ofertę kursów, usług i pakietów dostępnych dla kursantów szkoły jazdy.',
+);
 export default async function FinanceOfferPage({
     params,
 }: {

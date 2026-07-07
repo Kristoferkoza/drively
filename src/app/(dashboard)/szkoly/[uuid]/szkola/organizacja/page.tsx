@@ -1,10 +1,16 @@
 import { notFound } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolOrganizationSettingsForm } from '../components/settings/SchoolOrganizationSettingsForm';
 import { getSchoolSettings } from '../lib/settings/api';
 
+export const metadata = privatePageMetadata(
+    'Organizacja szkoły',
+    'Konfiguruj strukturę, ustawienia organizacyjne i zasady działania szkoły.',
+);
 export default async function SchoolOrganizationPage({
     params,
 }: {

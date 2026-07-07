@@ -1,5 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { ReviewsAreaShell } from './components/ReviewsAreaShell';
 import { ReviewsSection } from './components/ReviewsSection';
@@ -7,6 +9,10 @@ import { ReviewsSummaryCards } from './components/ReviewsSummaryCards';
 import { getSchoolReviews } from './lib/api';
 import { loadReviewListSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Opinie szkoły',
+    'Przeglądaj opinie kursantów i dbaj o jakość doświadczenia w szkole jazdy.',
+);
 export default async function ReviewsPage({
     params,
     searchParams,

@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { CourseExamsCard } from '../../components/CourseExamsCard';
 import { CourseReviewCard } from '../../components/CourseReviewCard';
 import {
@@ -8,6 +10,10 @@ import {
 } from '../../lib/actions';
 import { getMyCourse } from '../../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Egzaminy kursu',
+    'Śledź terminy, statusy i wyniki egzaminów przypisanych do wybranego kursu.',
+);
 export default async function MyCourseExamsPage({
     params,
 }: {

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolAvailability } from '../../lib/api';
@@ -13,6 +14,10 @@ import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { AvailabilityDateExceptionsEditor } from '../moj-grafik/components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from '../moj-grafik/components/AvailabilityWeeklyEditor';
 
+export const metadata = privatePageMetadata(
+    'Godziny pracy szkoły',
+    'Ustawiaj tygodniowe godziny pracy, zamknięcia i nietypowe terminy szkoły jazdy.',
+);
 export default async function SchoolWorkingHoursPage({
     params,
 }: {

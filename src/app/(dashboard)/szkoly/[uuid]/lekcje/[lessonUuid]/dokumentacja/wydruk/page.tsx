@@ -1,14 +1,18 @@
+import { AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
-import { AlertCircle } from 'lucide-react';
-
 import { Button } from '@/components/ui/button';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api';
 import { LessonDocumentationPrintDocument } from '../../../nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument';
 import { LessonDocumentationPrintPageActions } from './LessonDocumentationPrintPageActions';
 import { LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES } from './lesson-documentation-print-route-styles';
 
+export const metadata = privatePageMetadata(
+    'Wydruk dokumentacji jazdy',
+    'Przygotuj czytelny wydruk dokumentacji wybranej lekcji praktycznej.',
+);
 interface LessonDocumentationPrintPageProps {
     params: Promise<{ uuid: string; lessonUuid: string }>;
 }

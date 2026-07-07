@@ -1,10 +1,15 @@
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { VehiclesAreaShell } from './components/VehiclesAreaShell';
 import { VehiclesList } from './components/VehiclesList';
 import { getSchoolVehicles } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Pojazdy szkoły',
+    'Zarządzaj flotą pojazdów szkoleniowych, ich dostępnością i stanem obsługi.',
+);
 export default async function VehiclesPage({
     params,
 }: {

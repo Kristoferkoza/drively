@@ -1,10 +1,16 @@
 import { notFound } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { canAccessSchoolOperations } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolDashboard } from '../lib/api';
 import { OperationsOverview } from './components/OperationsOverview';
 
+export const metadata = privatePageMetadata(
+    'Operacje szkoły',
+    'Zarządzaj bieżącą pracą szkoły, zadaniami zespołu i wyjątkami w procesach.',
+);
 export default async function SchoolOperationsPage({
     params,
 }: {

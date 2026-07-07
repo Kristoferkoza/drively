@@ -1,10 +1,15 @@
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../../lib/access';
 import { CourseOfferDialog } from './components/CourseOfferDialog';
 import { CourseOffersList } from './components/CourseOffersList';
 import { getSchoolCourseOffers } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Cennik szkoły',
+    'Zarządzaj cenami kursów, usług i dodatków oferowanych przez szkołę jazdy.',
+);
 export default async function PricingPage({
     params,
 }: {

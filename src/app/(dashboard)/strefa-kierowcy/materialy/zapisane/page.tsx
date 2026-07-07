@@ -1,12 +1,12 @@
-import Link from 'next/link';
+import type { SearchParams } from 'nuqs/server';
 
 import { BookmarkCheck } from 'lucide-react';
-import type { SearchParams } from 'nuqs/server';
+import Link from 'next/link';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
-
 import { driverZoneRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { DriverZonePagination } from '../../components/DriverZonePagination';
 import { DriverZoneSection } from '../../components/DriverZoneSection';
@@ -14,6 +14,10 @@ import { getSavedDriverZoneMaterials } from '../../lib/api';
 import { loadDriverZoneSearchParams } from '../../lib/searchParams';
 import { getDriverZoneSectionByKind } from '../../lib/utils';
 
+export const metadata = privatePageMetadata(
+    'Zapisane materiały',
+    'Przeglądaj materiały dodane do listy i wracaj do nich wtedy, gdy są potrzebne.',
+);
 interface SavedMaterialsPageProps {
     searchParams: Promise<SearchParams>;
 }

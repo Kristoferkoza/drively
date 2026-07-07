@@ -1,18 +1,22 @@
-import Link from 'next/link';
+import type { SearchParams } from 'nuqs/server';
 
 import { ClipboardList, Plus } from 'lucide-react';
-import type { SearchParams } from 'nuqs/server';
+import Link from 'next/link';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
-
 import { driverZoneRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { DriverZoneMySubmissions } from '../components/DriverZoneMySubmissions';
 import { DriverZonePagination } from '../components/DriverZonePagination';
 import { getDriverZoneMySubmissions } from '../lib/api';
 import { loadDriverZoneSearchParams } from '../lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Moje zgłoszenia',
+    'Śledź status materiałów i ofert pracy, które zgłaszasz do Strefy kierowcy.',
+);
 interface DriverZoneMySubmissionsPageProps {
     searchParams: Promise<SearchParams>;
 }

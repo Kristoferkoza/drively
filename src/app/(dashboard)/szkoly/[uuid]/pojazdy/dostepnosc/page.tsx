@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { canAccessVehicleTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -8,6 +9,10 @@ import { VehicleAvailabilityPanel } from '../components/VehicleAvailabilityPanel
 import { VehiclesAreaShell } from '../components/VehiclesAreaShell';
 import { getSchoolVehicles } from '../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Dostępność pojazdów',
+    'Planuj dostępność pojazdów szkoleniowych i unikaj konfliktów w grafiku.',
+);
 export default async function VehicleAvailabilityPage({
     params,
 }: {

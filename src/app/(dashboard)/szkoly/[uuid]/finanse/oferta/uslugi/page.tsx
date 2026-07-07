@@ -1,10 +1,15 @@
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../../lib/access';
 import { ServiceDialog } from './components/ServiceDialog';
 import { ServicesList } from './components/ServicesList';
 import { getSchoolServices } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Usługi szkoły',
+    'Zarządzaj dodatkowymi usługami i opcjami, które kursanci mogą dokupić do kursu.',
+);
 export default async function ServicesPage({
     params,
 }: {

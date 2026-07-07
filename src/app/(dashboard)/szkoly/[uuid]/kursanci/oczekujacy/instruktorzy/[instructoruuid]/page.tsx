@@ -2,12 +2,17 @@ import type { SearchParams } from 'nuqs/server';
 
 import { loadPaginationParams } from '@/lib/pagination';
 import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../../../lib/access';
 import { StudentsAreaShell } from '../../../components/StudentsAreaShell';
 import { WaitingInstructorQueue } from '../../../components/WaitingInstructorQueue';
 import { getSchoolPreferredInstructorQueue } from '../../../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Kolejka instruktora',
+    'Sprawdzaj kursantów oczekujących na przypisanie do wybranego instruktora.',
+);
 export default async function PreferredInstructorQueuePage({
     params,
     searchParams,

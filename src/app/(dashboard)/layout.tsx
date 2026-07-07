@@ -12,6 +12,9 @@ import { Sidebar } from './components/Sidebar';
 import { getDashboardNavState } from './lib/api';
 
 export const metadata: Metadata = {
+    title: 'Panel użytkownika',
+    description:
+        'Bezpieczny panel do nauki teorii, obsługi kursów, płatności i komunikacji ze szkołą jazdy.',
     robots: {
         index: false,
         follow: false,

@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
@@ -11,6 +12,10 @@ import { ExamsSummaryCards } from './components/ExamsSummaryCards';
 import { getSchoolCourseExams } from './lib/api';
 import { loadSchoolExamsSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Egzaminy kursantów',
+    'Monitoruj egzaminy kursantów, statusy podejść i wyniki szkolenia.',
+);
 export default async function SchoolExamsPage({
     params,
     searchParams,

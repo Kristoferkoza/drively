@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { StudentsAreaShell } from './components/StudentsAreaShell';
@@ -9,6 +10,10 @@ import { StudentsSummaryCards } from './components/StudentsSummaryCards';
 import { getSchoolStudents } from './lib/api';
 import { loadSchoolStudentsSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Kursanci szkoły',
+    'Przeglądaj listę kursantów, ich statusy i najważniejsze informacje o szkoleniu.',
+);
 export default async function StudentsPage({
     params,
     searchParams,

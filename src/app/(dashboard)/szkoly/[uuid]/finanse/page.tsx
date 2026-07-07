@@ -1,8 +1,14 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { FinanceOverviewPanel } from './components/FinanceOverviewPanel';
 import { FinancesAreaShell } from './components/FinancesAreaShell';
 import { getSchoolFinances } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Finanse szkoły',
+    'Monitoruj przychody, płatności i rozliczenia szkoły jazdy.',
+);
 export default async function FinanceOverviewPage({
     params,
 }: {

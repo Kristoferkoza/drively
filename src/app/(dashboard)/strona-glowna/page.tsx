@@ -1,3 +1,4 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
 import { getMyCourses } from '../moje-kursy/lib/api';
@@ -12,6 +13,10 @@ import { TheoryProgressCard } from './components/TheoryProgressCard';
 import { WelcomeHeader } from './components/WelcomeHeader';
 import { buildHomeDashboardData } from './lib/dashboard';
 
+export const metadata = privatePageMetadata(
+    'Strona główna',
+    'Szybko sprawdź najważniejsze zadania, postępy i skróty do nauki oraz kursów.',
+);
 const getWelcomeName = (
     user: Awaited<ReturnType<typeof getCurrentUser>>,
 ): string => {

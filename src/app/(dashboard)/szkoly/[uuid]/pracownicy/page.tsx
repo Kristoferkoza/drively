@@ -1,8 +1,8 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { NoticeBox } from '@/components/NoticeBox';
-
 import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -11,6 +11,10 @@ import { StaffList } from './components/StaffList';
 import { getSchoolStaff } from './lib/api';
 import { loadStaffListSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Pracownicy szkoły',
+    'Zarządzaj zespołem szkoły jazdy, rolami, instruktorami i uprawnieniami.',
+);
 export default async function StaffPage({
     params,
     searchParams,

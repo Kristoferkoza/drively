@@ -2,13 +2,17 @@ import { MessageCircle } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
-
 import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { ThreadListItem } from './components/ThreadListItem';
 import { getSchoolChatThreads } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Wiadomości szkoły',
+    'Obsługuj wiadomości od kursantów i komunikację prowadzoną przez szkołę jazdy.',
+);
 export default async function SchoolMessagesPage({
     params,
 }: {

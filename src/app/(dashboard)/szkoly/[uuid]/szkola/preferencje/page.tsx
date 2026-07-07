@@ -1,10 +1,16 @@
 import { notFound } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolPreferencesSettingsForm } from '../components/settings/SchoolPreferencesSettingsForm';
 import { getSchoolSettings } from '../lib/settings/api';
 
+export const metadata = privatePageMetadata(
+    'Preferencje szkoły',
+    'Dostosuj ustawienia pracy szkoły i domyślne preferencje obsługi kursantów.',
+);
 export default async function SchoolPreferencesPage({
     params,
 }: {

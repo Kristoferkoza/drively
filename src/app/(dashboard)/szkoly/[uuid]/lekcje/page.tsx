@@ -1,8 +1,14 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { canAccessLessonSettlements } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolLessons } from '../lib/api';
 import { LessonsOverview } from './components/LessonsOverview';
 
+export const metadata = privatePageMetadata(
+    'Jazdy w szkole',
+    'Zarządzaj lekcjami praktycznymi, grafikiem i dokumentacją jazd.',
+);
 interface LessonsPageProps {
     params: Promise<{ uuid: string }>;
 }

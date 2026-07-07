@@ -1,11 +1,17 @@
 import { notFound } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolDataSettingsForm } from '../components/settings/SchoolDataSettingsForm';
 import { SchoolMediaSettingsSection } from '../components/settings/SchoolMediaSettingsSection';
 import { getSchoolSettings } from '../lib/settings/api';
 
+export const metadata = privatePageMetadata(
+    'Dane szkoły',
+    'Aktualizuj podstawowe dane szkoły jazdy widoczne w panelu i ofercie.',
+);
 export default async function SchoolDataPage({
     params,
 }: {

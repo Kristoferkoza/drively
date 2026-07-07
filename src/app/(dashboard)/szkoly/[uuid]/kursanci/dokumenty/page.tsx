@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
@@ -9,6 +10,10 @@ import { DocumentsSummaryCards } from './components/DocumentsSummaryCards';
 import { getSchoolCourseDocuments } from './lib/api';
 import { loadSchoolDocumentsSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Dokumenty kursantów',
+    'Kontroluj dokumenty kursantów i formalności wymagane do prowadzenia kursu.',
+);
 export default async function DocumentsPage({
     params,
     searchParams,

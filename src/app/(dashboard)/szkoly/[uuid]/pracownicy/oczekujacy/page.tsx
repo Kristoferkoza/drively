@@ -1,10 +1,15 @@
 import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StaffAreaShell } from '../components/StaffAreaShell';
 import { PendingStaffList } from './components/PendingStaffList';
 import { getPendingStaffRequests } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Oczekujący pracownicy',
+    'Obsługuj zaproszenia i osoby oczekujące na dołączenie do zespołu szkoły.',
+);
 export default async function PendingStaffPage({
     params,
 }: {

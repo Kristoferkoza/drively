@@ -1,5 +1,11 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { DriverZonePostDetailsPage } from '../../components/DriverZonePostDetailsPage';
 
+export const metadata = privatePageMetadata(
+    'Oferta pracy dla kierowcy',
+    'Zobacz szczegóły oferty pracy i oceń, czy pasuje do Twoich planów zawodowych.',
+);
 export default async function DriverZoneJobOfferDetailsPage({
     params,
 }: {

@@ -1,6 +1,8 @@
+import type { SearchParams } from 'nuqs/server';
+
 import { notFound } from 'next/navigation';
 
-import type { SearchParams } from 'nuqs/server';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { canAccessQualityTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -10,6 +12,10 @@ import { ReviewsSummaryCards } from '../components/ReviewsSummaryCards';
 import { getSchoolReviews } from '../lib/api';
 import { loadReviewListSearchParams } from '../lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Opinie do obsługi',
+    'Reaguj na opinie kursantów, które wymagają odpowiedzi lub dalszych działań.',
+);
 export default async function PendingReviewsPage({
     params,
     searchParams,

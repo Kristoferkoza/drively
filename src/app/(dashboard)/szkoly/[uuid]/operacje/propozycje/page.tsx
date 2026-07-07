@@ -1,10 +1,16 @@
 import { notFound } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { canAccessOperationTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolDashboard } from '../../lib/api';
 import { PendingInstructorProposalsCard } from '../components/PendingInstructorProposalsCard';
 
+export const metadata = privatePageMetadata(
+    'Propozycje terminów',
+    'Obsługuj propozycje terminów i decyzje związane z grafikiem jazd.',
+);
 export default async function SchoolOperationsProposalsPage({
     params,
 }: {

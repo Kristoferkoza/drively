@@ -1,5 +1,11 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { DriverZonePostDetailsPage } from '../../components/DriverZonePostDetailsPage';
 
+export const metadata = privatePageMetadata(
+    'Materiał edukacyjny',
+    'Otwórz wybrany materiał edukacyjny i wykorzystaj go w przygotowaniach do jazdy lub egzaminu.',
+);
 export default async function DriverZoneEducationalMaterialDetailsPage({
     params,
 }: {

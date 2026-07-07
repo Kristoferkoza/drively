@@ -1,8 +1,14 @@
 import { notFound } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { CourseEnrollment } from './components/CourseEnrollment';
 import { getCourseOffer } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Szczegóły kursu w wyszukiwarce',
+    'Sprawdź warianty kursu, instruktorów, dodatki i warunki zapisu.',
+);
 export default async function CourseEnrollmentPage({
     params,
 }: {

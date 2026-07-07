@@ -1,8 +1,14 @@
 import { redirect } from 'next/navigation';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { ProfilePaymentsTab } from './components/ProfilePaymentsTab';
 import { getProfilePaymentsAction } from './lib/actions';
 
+export const metadata = privatePageMetadata(
+    'Płatności profilu',
+    'Przeglądaj subskrypcje, płatności, uprawnienia i kody promocyjne przypisane do konta.',
+);
 export default async function ProfilePaymentsPage() {
     const payments = await getProfilePaymentsAction().catch(() => null);
     if (!payments) redirect('/logowanie');

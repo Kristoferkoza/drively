@@ -1,10 +1,16 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolLessons } from '../../lib/api';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from '../nadchodzace/components/UpcomingLessons';
 import { groupPastLessonsByDay } from '../nadchodzace/lib/utils';
 
+export const metadata = privatePageMetadata(
+    'Historia jazd',
+    'Przeglądaj zrealizowane lekcje praktyczne i ich dokumentację.',
+);
 export default async function PastLessonsPage({
     params,
     searchParams,

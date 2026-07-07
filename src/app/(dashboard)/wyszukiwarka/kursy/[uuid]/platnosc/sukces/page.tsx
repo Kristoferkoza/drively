@@ -2,10 +2,15 @@ import { BookOpen, Car, CheckCircle } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { StepRow } from './components/StepRow';
 import { SuccessActions } from './components/SuccessActions';
 
+export const metadata = privatePageMetadata(
+    'Płatność zakończona',
+    'Zobacz potwierdzenie płatności i kolejne kroki po zapisaniu się na kurs.',
+);
 export default function CoursePaymentSuccessPage() {
     return (
         <div className="mx-auto flex w-full flex-col items-center justify-center gap-6 px-4 py-6">

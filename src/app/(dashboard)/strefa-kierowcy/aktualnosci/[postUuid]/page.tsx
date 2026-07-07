@@ -1,5 +1,11 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { DriverZonePostDetailsPage } from '../../components/DriverZonePostDetailsPage';
 
+export const metadata = privatePageMetadata(
+    'Aktualność kierowcy',
+    'Czytaj szczegóły wybranej aktualności i sprawdzaj, co zmienia się dla kierowców.',
+);
 export default async function DriverZoneLegalUpdateDetailsPage({
     params,
 }: {

@@ -7,12 +7,17 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../../lib/access';
 import { ServiceOrdersSection } from './components/ServiceOrdersSection';
 import { getSchoolServiceOrders } from './lib/api';
 import { loadSchoolServiceOrdersSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Zamówienia usług',
+    'Przeglądaj zamówienia usług i obsługuj dodatkowe potrzeby kursantów.',
+);
 export default async function SchoolServiceOrdersPage({
     params,
     searchParams,

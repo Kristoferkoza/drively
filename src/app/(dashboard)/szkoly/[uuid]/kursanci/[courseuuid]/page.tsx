@@ -1,9 +1,14 @@
 import { redirect } from 'next/navigation';
 
 import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { defaultStudentDetailTab } from '../lib/constants';
 
+export const metadata = privatePageMetadata(
+    'Karta kursanta',
+    'Zobacz pełny profil kursanta, postęp szkolenia, jazdy, dokumenty i płatności.',
+);
 export default async function StudentDetailsPage({
     params,
 }: {

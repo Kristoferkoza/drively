@@ -1,10 +1,15 @@
 import { notFound } from 'next/navigation';
 
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { uploadMyCourseDocumentAction } from '../../lib/actions';
 import { getMyCourseReadiness } from '../../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Formalności kursu',
+    'Pilnuj dokumentów, zgód i zadań formalnych potrzebnych do sprawnego ukończenia kursu.',
+);
 export default async function MyCourseFormalitiesPage({
     params,
 }: {

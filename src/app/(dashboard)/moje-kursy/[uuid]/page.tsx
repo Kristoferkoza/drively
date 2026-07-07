@@ -1,13 +1,12 @@
+import { CalendarPlus } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-
-import { CalendarPlus } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-
 import { myCourseRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { CourseInstructorCard } from '../components/CourseInstructorCard';
 import { CourseInstructorProposalsCard } from '../components/CourseInstructorProposalsCard';
@@ -20,6 +19,10 @@ import {
 } from '../lib/actions';
 import { getMyCourse } from '../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Szczegóły kursu',
+    'Zobacz najważniejsze informacje, postęp, płatności i kolejne kroki w swoim kursie.',
+);
 const NoNextLessonCard = ({ courseUuid }: { courseUuid: string }) => (
     <Card>
         <CardContent className="flex flex-col items-start gap-3 p-6">

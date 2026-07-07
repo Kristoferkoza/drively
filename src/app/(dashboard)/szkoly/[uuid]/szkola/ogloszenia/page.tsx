@@ -1,9 +1,15 @@
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { AnnouncementCreateDialog } from './components/AnnouncementCreateDialog';
 import { AnnouncementsDialogsController } from './components/AnnouncementsDialogsController';
 import { getSchoolAnnouncements } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Ogłoszenia szkoły',
+    'Publikuj i przeglądaj komunikaty ważne dla kursantów oraz zespołu szkoły.',
+);
 export default async function AnnouncementsPage({
     params,
 }: {

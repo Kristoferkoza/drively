@@ -1,3 +1,5 @@
+import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+
 import { notFound } from 'next/navigation';
 
 import {
@@ -7,15 +9,18 @@ import {
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
-
+import { privatePageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 
+export const metadata = privatePageMetadata(
+    'Kalendarz szkoły',
+    'Sprawdzaj wydarzenia szkoły, lekcje i dostępność w jednym kalendarzu.',
+);
 interface SchoolCalendarSearchParams {
     dzien?: string | string[];
     ukryteTypyKalendarza?: string | string[];

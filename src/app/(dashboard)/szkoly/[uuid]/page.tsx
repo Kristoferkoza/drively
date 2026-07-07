@@ -1,13 +1,17 @@
+import { Building2 } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
-import { Building2 } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolAreaGrid } from './_shared/components/SchoolAreaGrid';
 import { getSchoolAccessOrNotFound } from './lib/access';
 import { getSchoolDashboard } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Centrum szkoły',
+    'Przejdź do najważniejszych obszarów zarządzania wybraną szkołą jazdy.',
+);
 export default async function SchoolDetailsPage({
     params,
 }: {

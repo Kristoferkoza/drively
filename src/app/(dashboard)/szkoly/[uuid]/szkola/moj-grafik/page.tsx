@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
@@ -22,6 +23,10 @@ import { VacationLeaveEditor } from '../urlopy/components/VacationLeaveEditor';
 import { AvailabilityWeeklyEditor } from './components/AvailabilityWeeklyEditor';
 import { PreferredLessonDurationCard } from './components/PreferredLessonDurationCard';
 
+export const metadata = privatePageMetadata(
+    'Mój grafik instruktora',
+    'Zarządzaj własną dostępnością i tygodniowym grafikiem pracy instruktora.',
+);
 export default async function MySchedulePage({
     params,
 }: {

@@ -1,8 +1,9 @@
-import { notFound } from 'next/navigation';
-
 import type { SearchParams } from 'nuqs/server';
 
+import { notFound } from 'next/navigation';
+
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -12,6 +13,10 @@ import { getSchoolFinances } from '../lib/api';
 import { buildFinanceExportHref } from '../lib/export-href';
 import { loadSchoolFinancesSearchParams } from '../lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Płatności szkoły',
+    'Przeglądaj płatności kursantów i kontroluj status transakcji szkoły.',
+);
 export default async function FinancePaymentsPage({
     params,
     searchParams,

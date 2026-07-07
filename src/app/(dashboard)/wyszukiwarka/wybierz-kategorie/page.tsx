@@ -1,10 +1,15 @@
 import { GraduationCap } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { CategorySelect } from './components/CategorySelect';
 import { getLicenseCategories } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Wybierz kategorię kursu',
+    'Wskaż kategorię prawa jazdy, aby znaleźć dopasowane kursy i szkoły.',
+);
 export default async function CourseCategorySelectPage() {
     const categories = await getLicenseCategories();
 

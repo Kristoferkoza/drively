@@ -1,13 +1,19 @@
-import { Car } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
+import { Car } from 'lucide-react';
+
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getLicenseCategories } from '../wybierz-kategorie/lib/api';
 import { SchoolsList } from './components/SchoolsList';
 import { getDrivingSchools } from './lib/api';
 import { loadDrivingSchoolsSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Wyszukiwarka szkół jazdy',
+    'Porównuj szkoły jazdy, filtruj wyniki i wybierz miejsce najlepiej dopasowane do nauki.',
+);
 export default async function SchoolsPage({
     searchParams,
 }: {

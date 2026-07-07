@@ -1,12 +1,12 @@
-import Link from 'next/link';
+import type { SearchParams } from 'nuqs/server';
 
 import { ClipboardCheck } from 'lucide-react';
-import type { SearchParams } from 'nuqs/server';
+import Link from 'next/link';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
-
 import { driverZoneRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { DriverZoneModerationStats } from '../../components/DriverZoneModerationStats';
 import { DriverZonePagination } from '../../components/DriverZonePagination';
@@ -17,6 +17,10 @@ import {
 } from '../../lib/api';
 import { loadDriverZoneSearchParams } from '../../lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Moderacja zgłoszeń',
+    'Sprawdzaj materiały i oferty czekające na decyzję przed publikacją w Strefie kierowcy.',
+);
 const PAGE_DESCRIPTION =
     'Kolejka nowych materiałów i ofert pracy, które czekają na publikację albo odrzucenie.';
 

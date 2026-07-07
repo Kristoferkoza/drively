@@ -1,6 +1,5 @@
-import { notFound } from 'next/navigation';
-
 import { CalendarOff } from 'lucide-react';
+import { notFound } from 'next/navigation';
 
 import { EmptyState } from '@/components/EmptyState';
 import {
@@ -9,11 +8,16 @@ import {
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
 import { Card, CardContent } from '@/components/ui/card';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { StudentCourseCalendar } from '../../_calendar/StudentCourseCalendar';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
 import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Jazdy kursu',
+    'Rezerwuj jazdy, sprawdzaj grafik i kontroluj postęp praktyki w wybranym kursie.',
+);
 const getSearchParam = (
     value: string | string[] | undefined,
 ): string | undefined => (Array.isArray(value) ? value.at(0) : value);

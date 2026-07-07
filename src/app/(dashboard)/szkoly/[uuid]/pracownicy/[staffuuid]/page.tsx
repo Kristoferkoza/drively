@@ -1,15 +1,18 @@
+import { User } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
-import { User } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
-
 import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
 import { getSchoolStaffMember } from '../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Szczegóły pracownika',
+    'Zobacz dane, role i uprawnienia wybranego pracownika szkoły jazdy.',
+);
 export default async function StaffMemberDetailsPage({
     params,
 }: {

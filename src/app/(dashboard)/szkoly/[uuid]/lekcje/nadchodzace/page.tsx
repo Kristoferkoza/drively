@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import {
     getSchoolLessonSchedulingOptions,
@@ -10,6 +11,10 @@ import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from './components/UpcomingLessons';
 import { groupUpcomingLessonsByDay } from './lib/utils';
 
+export const metadata = privatePageMetadata(
+    'Nadchodzące jazdy',
+    'Sprawdzaj najbliższe lekcje praktyczne i przygotuj zespół do realizacji grafiku.',
+);
 interface UpcomingLessonsPageProps {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;

@@ -1,15 +1,20 @@
-import { Star } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
+
+import { Star } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
-
 import { searchRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getPublicSchoolReviews, getSchoolDetails } from '../lib/api';
 import { PublicReviewsSection } from './components/PublicReviewsSection';
 import { loadPublicReviewListSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Opinie o szkole',
+    'Przeczytaj opinie kursantów i oceń jakość wybranej szkoły jazdy.',
+);
 interface PublicSchoolReviewsPageProps {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;

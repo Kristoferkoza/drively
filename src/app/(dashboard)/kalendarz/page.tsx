@@ -6,10 +6,15 @@ import {
     getScheduleCalendarWeekDays,
     parseScheduleCalendarDate,
 } from '@/components/schedule-calendar';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { GlobalUserCalendar } from './_calendar/GlobalUserCalendar';
 import { getUserCalendarRange } from './lib/api';
 
+export const metadata = privatePageMetadata(
+    'Kalendarz',
+    'Sprawdzaj zaplanowane jazdy, terminy i ważne wydarzenia kursu w jednym widoku.',
+);
 const getSearchParam = (
     value: string | string[] | undefined,
 ): string | undefined => (Array.isArray(value) ? value.at(0) : value);

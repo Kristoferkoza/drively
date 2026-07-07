@@ -1,13 +1,17 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
-
 import { searchRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolDetails } from './components/SchoolDetails';
 import { getSchoolDetails } from './lib/api';
 import { loadSchoolDetailsSearchParams } from './lib/searchParams';
 
+export const metadata = privatePageMetadata(
+    'Szczegóły szkoły jazdy',
+    'Poznaj ofertę, instruktorów, opinie i dane kontaktowe wybranej szkoły jazdy.',
+);
 interface SchoolDetailsPageProps {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;

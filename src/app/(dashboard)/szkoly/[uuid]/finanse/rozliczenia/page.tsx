@@ -7,6 +7,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -16,6 +17,10 @@ import { SettlementSummaryCards } from '../components/settlements/SettlementSumm
 import { SettlementTransactionsList } from '../components/settlements/SettlementTransactionsList';
 import { getSchoolFinanceSettlement } from '../lib/api';
 
+export const metadata = privatePageMetadata(
+    'Rozliczenia szkoły',
+    'Analizuj rozliczenia, salda i finansowe podsumowania pracy szkoły jazdy.',
+);
 export default async function FinanceSettlementsPage({
     params,
 }: {
