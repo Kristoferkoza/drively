@@ -21,32 +21,45 @@ interface PublicSiteNavbarProps {
     showHomeAction?: boolean;
 }
 
-const headerClassByVariant: Record<PublicSiteNavbarVariant, string> = {
-    landing:
-        'border-border/70 bg-background/80 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-md',
-    public: 'border-border/70 bg-background/85 sticky top-0 z-40 border-b backdrop-blur-md',
-    legal: 'border-border/70 bg-background/85 shrink-0 border-b backdrop-blur-md',
+const getHeaderClassName = (variant: PublicSiteNavbarVariant) => {
+    switch (variant) {
+        case 'landing':
+            return 'border-border/70 bg-background/80 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-md';
+        case 'public':
+            return 'border-border/70 bg-background/85 sticky top-0 z-40 border-b backdrop-blur-md';
+        case 'legal':
+            return 'border-border/70 bg-background/85 shrink-0 border-b backdrop-blur-md';
+    }
 };
 
-const containerClassByVariant: Record<PublicSiteNavbarVariant, string> = {
-    landing:
-        'mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16',
-    public:
-        'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-10 lg:px-16',
-    legal:
-        'mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10',
+const getContainerClassName = (variant: PublicSiteNavbarVariant) => {
+    switch (variant) {
+        case 'landing':
+            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16';
+        case 'public':
+            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-10 lg:px-16';
+        case 'legal':
+            return 'mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10';
+    }
 };
 
-const desktopNavClassByVariant: Record<PublicSiteNavbarVariant, string> = {
-    landing: 'hidden md:block',
-    public: 'hidden md:block',
-    legal: 'hidden md:block',
+const getDesktopNavClassName = (variant: PublicSiteNavbarVariant) => {
+    switch (variant) {
+        case 'landing':
+        case 'public':
+        case 'legal':
+            return 'hidden md:block';
+    }
 };
 
-const actionClassByVariant: Record<PublicSiteNavbarVariant, string> = {
-    landing: 'flex items-center gap-1 sm:gap-2',
-    public: 'flex shrink-0 items-center gap-1 sm:gap-2',
-    legal: 'flex items-center gap-1 sm:gap-2',
+const getActionClassName = (variant: PublicSiteNavbarVariant) => {
+    switch (variant) {
+        case 'landing':
+        case 'legal':
+            return 'flex items-center gap-1 sm:gap-2';
+        case 'public':
+            return 'flex shrink-0 items-center gap-1 sm:gap-2';
+    }
 };
 
 const NavItem = ({ href, label }: PublicSiteNavItem) => (
@@ -121,13 +134,13 @@ export const PublicSiteNavbar = ({
     showAuthActions = true,
     showHomeAction = false,
 }: PublicSiteNavbarProps) => (
-    <header className={headerClassByVariant[variant]}>
-        <div className={containerClassByVariant[variant]}>
+    <header className={getHeaderClassName(variant)}>
+        <div className={getContainerClassName(variant)}>
             <LogoLink />
 
             {items.length > 0 ? (
                 <nav
-                    className={desktopNavClassByVariant[variant]}
+                    className={getDesktopNavClassName(variant)}
                     aria-label={navLabel}
                 >
                     <ul className="flex items-center gap-7 lg:gap-9">
@@ -138,7 +151,7 @@ export const PublicSiteNavbar = ({
                 </nav>
             ) : null}
 
-            <div className={actionClassByVariant[variant]}>
+            <div className={getActionClassName(variant)}>
                 {showThemeToggle ? (
                     <ThemeToggle
                         compact
