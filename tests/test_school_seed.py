@@ -2,6 +2,7 @@ import pytest
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
+from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.schools.management.commands.seed_school_course_offers import (
     SEED_REGISTRY_PREFIX,
 )
@@ -26,6 +27,27 @@ from apps.schools.models import (
 pytestmark = pytest.mark.django_db
 
 
+def expected_seed_schools():
+    return SCHOOLS
+
+
+def expected_active_seed_schools():
+    return [school for school in SCHOOLS if school.get("is_active", True)]
+
+
+def expected_active_seed_cities():
+    return {school["city"] for school in expected_active_seed_schools()}
+
+
+def expected_active_seed_offer_count():
+    return sum(
+        1
+        for school in expected_active_seed_schools()
+        for offer in school["offers"]
+        if offer.get("is_active", True) and offer.get("accepts_enrollments", True)
+    )
+
+
 def seeded_schools():
     return DrivingSchool.objects.filter(
         registry_number__startswith=SEED_REGISTRY_PREFIX,
@@ -41,22 +63,17 @@ def active_seed_offers():
     )
 
 
-def test_seed_school_course_offers_creates_warsaw_city_dataset():
+def test_seed_school_course_offers_creates_multi_city_dataset():
     call_command("seed_school_course_offers", verbosity=0)
 
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 15
-    assert active_schools.count() == 15
-    assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
-    assert (
-        active_schools.filter(
-            registry_authority="Prezydent m.st. Warszawy",
-        ).count()
-        == active_schools.count()
-    )
-    assert active_offers.count() == 37
+    assert seeded_schools().count() == len(expected_seed_schools())
+    assert active_schools.count() == len(expected_active_seed_schools())
+    assert set(active_schools.values_list("city", flat=True)) == expected_active_seed_cities()
+    assert not active_schools.filter(registry_authority="").exists()
+    assert active_offers.count() == expected_active_seed_offer_count()
     assert (
         SchoolService.objects.filter(
             school__registry_number__startswith=SEED_REGISTRY_PREFIX,
@@ -122,9 +139,10 @@ def test_seed_school_course_offers_deletes_deprecated_seed_schools():
     call_command("seed_school_course_offers", verbosity=0)
 
     assert not DrivingSchool.objects.filter(city="Pruszków").exists()
-    assert set(seeded_schools().filter(is_active=True).values_list("city", flat=True)) == {
-        "Warszawa"
-    }
+    assert (
+        set(seeded_schools().filter(is_active=True).values_list("city", flat=True))
+        == expected_active_seed_cities()
+    )
 
 
 def test_seed_school_course_offers_is_idempotent():
@@ -317,6 +335,10 @@ def test_seed_school_course_offers_supports_public_search_variants():
         "/api/v1/schools/search/",
         {"kategoria": "B", "miasto": "Warszawa", "sortowanie": "price"},
     )
+    torun_response = client.get(
+        "/api/v1/schools/search/",
+        {"kategoria": "B", "miasto": "Toruń", "sortowanie": "price"},
+    )
     auto_top_response = client.get(
         "/api/v1/schools/search/",
         {"kategoria": "B", "nazwa": "Auto-Top"},
@@ -355,13 +377,24 @@ def test_seed_school_course_offers_supports_public_search_variants():
         for item in warsaw_response.data["items"]
     )
 
+    assert torun_response.status_code == 200
+    assert torun_response.data["totalCount"] >= 1
+    assert all(
+        "B" in item["categories"] and item["city"] == "Toruń"
+        for item in torun_response.data["items"]
+    )
+
     assert auto_top_response.status_code == 200
     assert auto_top_response.data["totalCount"] == 1
     assert auto_top_response.data["items"][0]["name"] == "Auto-Top"
 
     assert professional_response.status_code == 200
     assert professional_response.data["totalCount"] >= 1
-    assert all(item["city"] == "Warszawa" for item in professional_response.data["items"])
+    assert all("D" in item["categories"] for item in professional_response.data["items"])
+    assert all(
+        item["city"] in expected_active_seed_cities()
+        for item in professional_response.data["items"]
+    )
 
     assert distance_response.status_code == 200
     assert distance_response.data["totalCount"] >= 1

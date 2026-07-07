@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 import pytest
+from django.conf import settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -8,6 +9,7 @@ from apps.theory.constants import MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
 from apps.theory.models import (
     ExamAnswer,
     ExamSession,
+    ExamSessionAccessMode,
     ExamSessionStatus,
     QuestionOptionTranslation,
     QuestionTranslation,
@@ -213,13 +215,15 @@ def test_claimed_guest_exam_still_uses_guest_daily_limit(user, seeded_questions)
         format="json",
     )
     assert response.status_code == 201
+    guest_cookie = client.cookies[settings.THEORY_GUEST_EXAM_COOKIE_NAME].value
 
     client.force_authenticate(user=user)
     response = client.post("/api/v1/theory/public/exam-sessions/claim/")
     assert response.status_code == 200
 
-    client.force_authenticate(user=None)
-    response = client.post(
+    anonymous_client = APIClient()
+    anonymous_client.cookies[settings.THEORY_GUEST_EXAM_COOKIE_NAME] = guest_cookie
+    response = anonymous_client.post(
         "/api/v1/theory/public/exam-sessions/",
         {"licenseCategory": "B"},
         format="json",
@@ -227,3 +231,85 @@ def test_claimed_guest_exam_still_uses_guest_daily_limit(user, seeded_questions)
 
     assert response.status_code == 403
     assert response.data["code"] == "theory-guest-daily-exam-limit"
+
+
+def test_guest_exam_flow_allows_create_answer_finish_with_cookie(seeded_questions):
+    client = APIClient()
+    create_response = client.post(
+        "/api/v1/theory/public/exam-sessions/",
+        {"licenseCategory": "B"},
+        format="json",
+    )
+
+    assert create_response.status_code == 201
+    assert settings.THEORY_GUEST_EXAM_COOKIE_NAME in client.cookies
+
+    session_id = create_response.data["sessionId"]
+    session = ExamSession.objects.get(id=session_id)
+    assert session.user is None
+    assert session.access_mode == ExamSessionAccessMode.GUEST_FREE
+    assert session.guest_key_hash
+
+    detail_response = client.get(f"/api/v1/theory/public/exam-sessions/{session_id}/")
+    assert detail_response.status_code == 200
+    assert detail_response.data["sessionId"] == session_id
+    assert detail_response.data["currentQuestion"] is not None
+    assert "correctAnswer" not in detail_response.data["currentQuestion"]
+
+    current_question = detail_response.data["currentQuestion"]
+    selected_answer = current_question["options"][0]["key"]
+    answer_response = client.post(
+        f"/api/v1/theory/public/exam-sessions/{session_id}/answers/",
+        {
+            "questionId": current_question["id"],
+            "selectedAnswer": selected_answer,
+        },
+        format="json",
+    )
+    assert answer_response.status_code == 200
+    assert answer_response.data["currentIndex"] == 1
+    assert answer_response.data["reviewQuestions"] is None
+
+    finish_response = client.post(
+        f"/api/v1/theory/public/exam-sessions/{session_id}/finish/",
+    )
+    assert finish_response.status_code == 200
+    assert finish_response.data["status"] == ExamSessionStatus.FINISHED
+    assert finish_response.data["result"] is not None
+    assert finish_response.data["reviewQuestions"]
+    assert "correctAnswer" in finish_response.data["reviewQuestions"][0]
+
+
+def test_guest_exam_session_cannot_be_read_with_different_cookie(seeded_questions):
+    owner = APIClient()
+    create_response = owner.post(
+        "/api/v1/theory/public/exam-sessions/",
+        {"licenseCategory": "B"},
+        format="json",
+    )
+    assert create_response.status_code == 201
+
+    stranger = APIClient()
+    stranger.cookies[settings.THEORY_GUEST_EXAM_COOKIE_NAME] = "different-guest-token"
+    detail_response = stranger.get(
+        f"/api/v1/theory/public/exam-sessions/{create_response.data['sessionId']}/"
+    )
+
+    assert detail_response.status_code == 404
+
+
+def test_guest_exam_session_requires_cookie_after_creation(seeded_questions):
+    client = APIClient()
+    create_response = client.post(
+        "/api/v1/theory/public/exam-sessions/",
+        {"licenseCategory": "B"},
+        format="json",
+    )
+    assert create_response.status_code == 201
+
+    client.cookies.clear()
+    detail_response = client.get(
+        f"/api/v1/theory/public/exam-sessions/{create_response.data['sessionId']}/"
+    )
+
+    assert detail_response.status_code == 404

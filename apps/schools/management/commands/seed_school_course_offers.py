@@ -12,7 +12,7 @@ from apps.schools.services.seed_course_offers import (
 
 
 class Command(BaseCommand):
-    help = "Seed a Warsaw-only driving school dataset for public search testing."
+    help = "Seed a multi-city driving school dataset for public search testing."
 
     def add_arguments(self, parser):
         parser.add_argument(
