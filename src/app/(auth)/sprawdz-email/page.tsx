@@ -5,6 +5,8 @@ import { ArrowLeft } from 'lucide-react';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
+import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
+import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { CheckEmailCard } from './components/CheckEmailCard';
@@ -12,6 +14,7 @@ import { CheckEmailCard } from './components/CheckEmailCard';
 interface CheckEmailPageProps {
     searchParams: Promise<{
         email?: string;
+        next?: string;
     }>;
 }
 
@@ -22,7 +25,11 @@ export const metadata = authPageMetadata(
 export default async function CheckEmailPage({
     searchParams,
 }: CheckEmailPageProps) {
-    const { email } = await searchParams;
+    const { email, next } = await searchParams;
+    const nextPath = sanitizeNextPath(next) ?? (await getRememberedNextPath());
+    const loginHref = nextPath
+        ? createNextPathHref('/logowanie', nextPath)
+        : '/logowanie';
 
     return (
         <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
@@ -31,7 +38,7 @@ export default async function CheckEmailPage({
                     <LogoLink />
 
                     <Button variant="link" asChild>
-                        <Link href="/logowanie">
+                        <Link href={loginHref}>
                             <ArrowLeft
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
@@ -41,7 +48,7 @@ export default async function CheckEmailPage({
                     </Button>
                 </div>
 
-                <CheckEmailCard initialEmail={email ?? ''} />
+                <CheckEmailCard initialEmail={email ?? ''} nextPath={nextPath} />
             </div>
         </div>
     );

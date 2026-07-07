@@ -1,5 +1,10 @@
 import { redirect } from 'next/navigation';
 
+import {
+    clearRememberedNextPath,
+    rememberNextPath,
+} from '@/lib/auth/remembered-next-path';
+
 import { readAuthTokens, setAuthCookies } from '@/server';
 
 import { loginGateway } from './gateway';
@@ -59,6 +64,7 @@ export const loginService = async (
     if (response.status === 200) {
         const tokens = await readAuthTokens(response);
         await setAuthCookies(tokens);
+        await clearRememberedNextPath();
         redirect(nextPath ?? '/strona-glowna');
     }
 
@@ -69,7 +75,12 @@ export const loginService = async (
     ) {
         const data = await readJson(response);
         if (isEmailNotVerifiedResponse(data)) {
-            redirect(`/sprawdz-email?email=${encodeURIComponent(email)}`);
+            await rememberNextPath(nextPath);
+
+            const searchParams = new URLSearchParams({ email });
+            if (nextPath) searchParams.set('next', nextPath);
+
+            redirect(`/sprawdz-email?${searchParams.toString()}`);
         }
 
         throw new LoginUnauthorizedError(`${response.status}`);

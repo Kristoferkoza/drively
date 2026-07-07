@@ -8,19 +8,29 @@ import { CheckCircle2, MailCheck, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
+
 import { confirmEmail } from '../../../lib/actions';
 
 interface ConfirmEmailCardProps {
     uid: string;
     token: string;
+    nextPath?: string | null;
 }
 
-export const ConfirmEmailCard = ({ uid, token }: ConfirmEmailCardProps) => {
+export const ConfirmEmailCard = ({
+    uid,
+    token,
+    nextPath,
+}: ConfirmEmailCardProps) => {
     const [isPending, startTransition] = useTransition();
     const [status, setStatus] = useState<'pending' | 'success' | 'error'>(
         'pending',
     );
     const [message, setMessage] = useState<string | null>(null);
+    const loginHref = nextPath
+        ? createNextPathHref('/logowanie', nextPath)
+        : '/logowanie';
 
     useEffect(() => {
         startTransition(async () => {
@@ -55,7 +65,7 @@ export const ConfirmEmailCard = ({ uid, token }: ConfirmEmailCardProps) => {
                     ponownym wejściu w profil.
                 </p>
                 <Button asChild className="w-full">
-                    <Link href="/logowanie">Przejdź do logowania</Link>
+                    <Link href={loginHref}>Przejdź do logowania</Link>
                 </Button>
             </div>
         );

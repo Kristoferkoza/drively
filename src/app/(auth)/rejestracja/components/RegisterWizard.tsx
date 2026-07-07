@@ -7,6 +7,8 @@ import { useWatch } from 'react-hook-form';
 
 import { Form } from '@/components/ui/form';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
+
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
@@ -31,7 +33,11 @@ const defaultValues: RegisterFormValues = {
     acceptPrivacy: false,
 };
 
-export const RegisterWizard = () => {
+interface RegisterWizardProps {
+    nextPath?: string | null;
+}
+
+export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
     const router = useRouter();
     const [stepIndex, setStepIndex] = useState(0);
 
@@ -52,8 +58,12 @@ export const RegisterWizard = () => {
     const payload = JSON.stringify(allValues ?? defaultValues);
 
     const handleBack = () => {
-        if (stepIndex === 0) router.push('/logowanie');
-        else setStepIndex((i) => i - 1);
+        if (stepIndex === 0) {
+            router.push(createNextPathHref('/logowanie', nextPath));
+            return;
+        }
+
+        setStepIndex((i) => i - 1);
     };
 
     const handleNext = async () => {
@@ -77,6 +87,9 @@ export const RegisterWizard = () => {
                 />
 
                 <input type="hidden" name="payload" value={payload} />
+                {nextPath && (
+                    <input type="hidden" name="next" value={nextPath} />
+                )}
 
                 {step.id === 'personal' && <StepPersonal />}
                 {step.id === 'confirm' && <StepConfirmation />}

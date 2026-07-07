@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { rememberNextPath } from '@/lib/auth/remembered-next-path';
 
 import { registerGateway } from './gateway';
 import type { RegisterApiPayload } from './schemas';
@@ -23,7 +24,10 @@ export class RegisterUnexpectedError extends Error {
 
 const REGISTER_CONFLICT_MESSAGE = 'Nieprawidłowe dane lub konto już istnieje';
 
-export const registerService = async (payload: RegisterApiPayload) => {
+export const registerService = async (
+    payload: RegisterApiPayload,
+    nextPath: string | null = null,
+) => {
     let response: Response;
 
     try {
@@ -34,7 +38,12 @@ export const registerService = async (payload: RegisterApiPayload) => {
     }
 
     if (response.status === 201) {
-        redirect(`/sprawdz-email?email=${encodeURIComponent(payload.email)}`);
+        await rememberNextPath(nextPath);
+
+        const searchParams = new URLSearchParams({ email: payload.email });
+        if (nextPath) searchParams.set('next', nextPath);
+
+        redirect(`/sprawdz-email?${searchParams.toString()}`);
     }
 
     if (response.status === 409 || response.status === 400) {

@@ -2,6 +2,7 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
+import { sanitizeNextPath } from '@/lib/auth/next-path';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
@@ -13,6 +14,7 @@ export const register = async (
     formData: FormData,
 ): Promise<FormState> => {
     const payloadRaw = formData.get('payload');
+    const nextPath = sanitizeNextPath(formData.get('next'));
 
     if (typeof payloadRaw !== 'string' || payloadRaw.length === 0) {
         return { success: false, message: INVALID_DATA_MESSAGE };
@@ -43,7 +45,7 @@ export const register = async (
     };
 
     try {
-        await registerService(apiPayload);
+        await registerService(apiPayload, nextPath);
         return { success: true };
     } catch (error) {
         if (isRedirectError(error)) throw error;

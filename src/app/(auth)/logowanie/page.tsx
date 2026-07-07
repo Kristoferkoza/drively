@@ -4,7 +4,8 @@ import { ErrorBox } from '@/components/ErrorBox';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
 
-import { sanitizeNextPath } from '@/lib/auth/next-path';
+import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
+import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { FacebookButton } from './components/FacebookButton';
@@ -49,7 +50,10 @@ const getSocialAuthErrorMessage = (code?: string): string | null => {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
     const { socialAuthError, next } = await searchParams;
     const socialAuthErrorMessage = getSocialAuthErrorMessage(socialAuthError);
-    const nextPath = sanitizeNextPath(next);
+    const nextPath = sanitizeNextPath(next) ?? (await getRememberedNextPath());
+    const registerHref = nextPath
+        ? createNextPathHref('/rejestracja', nextPath)
+        : '/rejestracja';
 
     return (
         <div className="flex min-h-full flex-col justify-center space-y-8 p-6 sm:p-10 lg:py-12">
@@ -88,7 +92,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 <p className="text-muted-foreground text-center text-sm">
                     Nie masz jeszcze konta?{' '}
                     <Link
-                        href="/rejestracja"
+                        href={registerHref}
                         className="text-primary font-bold hover:underline"
                     >
                         Zarejestruj się

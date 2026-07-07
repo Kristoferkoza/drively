@@ -1,0 +1,48 @@
+import Link from 'next/link';
+
+import { CalendarClock } from 'lucide-react';
+
+import { BgIcon } from '@/components/BgIcon';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+
+import { getPaymentPricingPath, publicRoutes } from '@/lib/routes';
+
+const theoryPricingPath = getPaymentPricingPath('theory');
+
+export const GuestExamLimitState = () => (
+    <Card className="rounded-lg shadow-sm" role="status">
+        <CardContent className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div className="flex items-start gap-4">
+                <BgIcon icon={CalendarClock} color="blue" size="xl" />
+                <div className="space-y-2">
+                    <h2 className="text-xl font-bold">
+                        Dzisiejsze darmowe podejście jest już wykorzystane
+                    </h2>
+                    <p className="text-muted-foreground text-sm text-pretty sm:text-base">
+                        Bez logowania możesz wykonać jeden egzamin próbny
+                        dziennie. Załóż konto, aby wrócić do nauki, odblokować
+                        pełną teorię i przejść do planu z kolejnymi funkcjami.
+                    </p>
+                </div>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                <Button asChild>
+                    <Link
+                        href={`/rejestracja?next=${encodeURIComponent(
+                            theoryPricingPath,
+                        )}`}
+                    >
+                        Kontynuuj naukę
+                    </Link>
+                </Button>
+                <Button variant="outline" asChild>
+                    <Link href={publicRoutes.theoryExam.format()}>
+                        Wróć do opisu egzaminu
+                    </Link>
+                </Button>
+            </div>
+        </CardContent>
+    </Card>
+);

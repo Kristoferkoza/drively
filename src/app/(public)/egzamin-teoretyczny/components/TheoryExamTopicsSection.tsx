@@ -6,7 +6,12 @@ import { SectionEyebrow } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
+import { getPaymentPricingPath } from '@/lib/routes';
+
 import { CheckItem } from './CheckItem';
+
+const theoryPricingPath = getPaymentPricingPath('theory');
 
 export const TheoryExamTopicsSection = () => (
     <section
@@ -58,7 +63,12 @@ export const TheoryExamTopicsSection = () => (
                     </div>
                 </div>
                 <Button asChild className="w-full sm:w-fit">
-                    <Link href="/rejestracja?next=%2Fplatnosci%2Fcennik%23teoria">
+                    <Link
+                        href={createNextPathHref(
+                            '/rejestracja',
+                            theoryPricingPath,
+                        )}
+                    >
                         Odblokuj pełną naukę teorii
                         <LockKeyhole className="size-4" aria-hidden="true" />
                     </Link>

@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
+
 import { requestPublicEmailVerificationAction } from '../actions';
 import {
     emailVerificationRequestSchema,
@@ -23,12 +25,20 @@ import {
 
 interface CheckEmailCardProps {
     initialEmail?: string;
+    nextPath?: string | null;
 }
 
-export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
+export const CheckEmailCard = ({
+    initialEmail = '',
+    nextPath,
+}: CheckEmailCardProps) => {
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
+
+    const loginHref = nextPath
+        ? createNextPathHref('/logowanie', nextPath)
+        : '/logowanie';
 
     const form = useForm<
         EmailVerificationRequestInput,
@@ -116,7 +126,7 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                     </Button>
 
                     <Button variant="outline" asChild className="w-full">
-                        <Link href="/logowanie">Przejdź do logowania</Link>
+                        <Link href={loginHref}>Przejdź do logowania</Link>
                     </Button>
                 </form>
             </Form>

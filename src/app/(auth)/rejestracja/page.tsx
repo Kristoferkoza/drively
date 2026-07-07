@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { LogoLink } from '@/components/LogoLink';
 
+import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { RegisterWizard } from './components/RegisterWizard';
@@ -10,13 +11,24 @@ export const metadata = authPageMetadata(
     'Rejestracja',
     'Załóż konto w Drivingo i rozpocznij naukę teorii oraz wygodne prowadzenie kursu prawa jazdy.',
 );
-export default function RegistrationPage() {
+interface RegistrationPageProps {
+    searchParams: Promise<{ next?: string }>;
+}
+
+export default async function RegistrationPage({
+    searchParams,
+}: RegistrationPageProps) {
+    const { next } = await searchParams;
+    const nextPath = sanitizeNextPath(next);
+    const loginHref = nextPath
+        ? createNextPathHref('/logowanie', nextPath)
+        : '/logowanie';
     return (
         <div className="flex flex-col gap-8 p-6 sm:p-10 lg:py-12">
             <div className="flex items-center justify-between">
                 <LogoLink />
                 <Link
-                    href="/logowanie"
+                    href={loginHref}
                     className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
                 >
                     Masz konto? Zaloguj się
@@ -30,7 +42,7 @@ export default function RegistrationPage() {
                         Bezpłatny dostęp do pełnej bazy pytań egzaminacyjnych.
                     </p>
                 </div>
-                <RegisterWizard />
+                <RegisterWizard nextPath={nextPath} />
             </div>
         </div>
     );

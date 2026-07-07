@@ -21,3 +21,14 @@ export const sanitizeNextPath = (value: unknown): string | null => {
     if (CONTROL_CHARS_PATTERN.test(value)) return null;
     return value;
 };
+
+export const createNextPathHref = (
+    pathname: string,
+    nextPath: string | null | undefined,
+): string => {
+    const sanitizedNextPath = sanitizeNextPath(nextPath);
+    if (!sanitizedNextPath) return pathname;
+
+    const searchParams = new URLSearchParams({ next: sanitizedNextPath });
+    return `${pathname}?${searchParams.toString()}`;
+};

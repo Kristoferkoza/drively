@@ -5,6 +5,8 @@ import { ArrowLeft } from 'lucide-react';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
+import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { ConfirmEmailCard } from './components/ConfirmEmailCard';
@@ -24,6 +26,10 @@ export default async function ConfirmEmailPage({
     params,
 }: ConfirmEmailPageProps) {
     const { uid, token } = await params;
+    const nextPath = await getRememberedNextPath();
+    const loginHref = nextPath
+        ? createNextPathHref('/logowanie', nextPath)
+        : '/logowanie';
 
     return (
         <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
@@ -32,7 +38,7 @@ export default async function ConfirmEmailPage({
                     <LogoLink />
 
                     <Button variant="link" asChild>
-                        <Link href="/logowanie">
+                        <Link href={loginHref}>
                             <ArrowLeft
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
@@ -42,7 +48,7 @@ export default async function ConfirmEmailPage({
                     </Button>
                 </div>
 
-                <ConfirmEmailCard uid={uid} token={token} />
+                <ConfirmEmailCard uid={uid} token={token} nextPath={nextPath} />
             </div>
         </div>
     );
