@@ -16,7 +16,7 @@ interface PublicSiteNavbarProps {
     variant?: PublicSiteNavbarVariant;
     navLabel?: string;
     showThemeToggle?: boolean;
-    authActionSize?: 'xs' | 'default';
+    authActionSize?: 'xs' | 'sm' | 'default';
     showAuthActions?: boolean;
     showHomeAction?: boolean;
 }
@@ -35,9 +35,9 @@ const getHeaderClassName = (variant: PublicSiteNavbarVariant) => {
 const getContainerClassName = (variant: PublicSiteNavbarVariant) => {
     switch (variant) {
         case 'landing':
-            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16';
+            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 lg:px-16';
         case 'public':
-            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-10 lg:px-16';
+            return 'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 lg:px-16';
         case 'legal':
             return 'mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8 lg:px-10';
     }
@@ -84,21 +84,18 @@ const AuthActions = ({
     size,
     variant,
 }: {
-    size: 'xs' | 'default';
+    size: 'xs' | 'sm' | 'default';
     variant: PublicSiteNavbarVariant;
 }) => {
-    const publicCompactButtonClass =
-        variant === 'public'
-            ? 'h-9 px-2.5 text-xs sm:px-4 sm:text-sm'
-            : undefined;
+    const buttonSize = size === 'default' ? undefined : size;
 
     return (
         <>
             <Button
                 asChild
                 variant="ghost"
-                size={size === 'xs' ? 'xs' : undefined}
-                className={publicCompactButtonClass}
+                size={buttonSize}
+                className="hidden whitespace-nowrap sm:inline-flex"
             >
                 <Link href="/logowanie">
                     <span className="sm:hidden">Logowanie</span>
@@ -106,11 +103,7 @@ const AuthActions = ({
                 </Link>
             </Button>
 
-            <Button
-                asChild
-                size={size === 'xs' ? 'xs' : undefined}
-                className={publicCompactButtonClass}
-            >
+            <Button asChild size={buttonSize} className="whitespace-nowrap">
                 <Link href="/rejestracja">
                     <span className="sm:hidden">Załóż konto</span>
                     <span className="hidden sm:inline">
@@ -130,7 +123,7 @@ export const PublicSiteNavbar = ({
     navLabel = 'Nawigacja publiczna',
     showThemeToggle = variant === 'public',
     authActionSize =
-        variant === 'landing' || variant === 'public' ? 'xs' : 'default',
+        variant === 'landing' || variant === 'public' ? 'sm' : 'default',
     showAuthActions = true,
     showHomeAction = false,
 }: PublicSiteNavbarProps) => (
@@ -155,7 +148,11 @@ export const PublicSiteNavbar = ({
                 {showThemeToggle ? (
                     <ThemeToggle
                         compact
-                        className={variant === 'public' ? 'size-9' : undefined}
+                        className={
+                            variant === 'landing' || variant === 'public'
+                                ? 'size-9'
+                                : undefined
+                        }
                     />
                 ) : null}
 
