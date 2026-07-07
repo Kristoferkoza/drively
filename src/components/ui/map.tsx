@@ -595,6 +595,7 @@ function MapMarker({
     return (
         <LeafletMarker
             icon={L.divIcon({
+                className: '',
                 html: renderToString(icon),
                 iconAnchor,
                 ...(bgPos ? { bgPos } : {}),
@@ -628,6 +629,7 @@ function MapMarkerClusterGroup({
               const markerCount = cluster.getChildCount();
               const iconNode = icon(markerCount);
               return L.divIcon({
+                  className: '',
                   html: renderToString(iconNode),
               });
           }
