@@ -22,7 +22,10 @@ export const SchoolsMapView = ({
     onSelectCity,
 }: SchoolsMapViewProps) => {
     const mapRef = useRef<LeafletMap | null>(null);
-    const markerCities = useMemo(() => cities.filter(hasCityCoordinates), [cities]);
+    const markerCities = useMemo(
+        () => cities.filter(hasCityCoordinates),
+        [cities],
+    );
 
     useEffect(() => {
         if (!selectedCity || !hasCityCoordinates(selectedCity)) return;

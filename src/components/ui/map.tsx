@@ -12,8 +12,8 @@ import type {
     ErrorEvent,
     FeatureGroup,
     LatLngExpression,
-    LeafletEventHandlerFn,
     LayerGroup,
+    LeafletEventHandlerFn,
     Map as LeafletMap,
     LocateOptions,
     LocationEvent,
@@ -57,8 +57,8 @@ import 'leaflet/dist/leaflet.css';
 import React, {
     Suspense,
     createContext,
-    useCallback,
     lazy,
+    useCallback,
     useContext,
     useEffect,
     useRef,
@@ -68,6 +68,8 @@ import React, {
     type Ref,
 } from 'react';
 
+import type * as LeafletModule from 'leaflet';
+import type * as LeafletDrawModule from 'leaflet-draw';
 import {
     CircleIcon,
     LayersIcon,
@@ -102,8 +104,6 @@ import {
     type TileLayerProps,
     type TooltipProps,
 } from 'react-leaflet';
-import type * as LeafletModule from 'leaflet';
-import type * as LeafletDrawModule from 'leaflet-draw';
 import type { MarkerClusterGroupProps } from 'react-leaflet-markercluster';
 
 // The third-party Leaflet wrappers expose heterogeneous component props.

@@ -247,16 +247,7 @@ function usePlaceSearch({
         void fetchResults();
 
         return () => abortController.abort();
-    }, [
-        debouncedQuery,
-        lang,
-        limit,
-        bbox,
-        lat,
-        lon,
-        zoom,
-        locationBiasScale,
-    ]);
+    }, [debouncedQuery, lang, limit, bbox, lat, lon, zoom, locationBiasScale]);
 
     return { results, isLoading, error, hasSearched };
 }

@@ -21,7 +21,10 @@ export const publicCitySchema = z.object({
     schoolCount: z.number().int().nonnegative(),
     lat: z.coerce.number().nullable().optional(),
     lng: z.coerce.number().nullable().optional(),
-    featuredSchools: z.array(publicCityFeaturedSchoolSchema).optional().default([]),
+    featuredSchools: z
+        .array(publicCityFeaturedSchoolSchema)
+        .optional()
+        .default([]),
 });
 
 export const publicCitiesSchema = z.array(publicCitySchema);

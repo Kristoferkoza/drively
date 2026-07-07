@@ -58,7 +58,9 @@ export const CitySearch = ({
                 <Command>
                     <CommandInput placeholder="Szukaj miasta" />
                     <CommandList>
-                        <CommandEmpty>Nie znaleźliśmy takiego miasta.</CommandEmpty>
+                        <CommandEmpty>
+                            Nie znaleźliśmy takiego miasta.
+                        </CommandEmpty>
                         <CommandGroup>
                             {cities.map((city) => (
                                 <CommandItem

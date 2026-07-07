@@ -6,8 +6,8 @@ import { Search } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
 
-import { CityCard } from './CityCard';
 import type { PublicCity } from '../lib/schemas';
+import { CityCard } from './CityCard';
 
 interface CityListViewProps {
     cities: PublicCity[];

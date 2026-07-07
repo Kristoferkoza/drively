@@ -6,9 +6,9 @@ import { List, MapIcon } from 'lucide-react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+import type { PublicCity } from '../lib/schemas';
 import { CityListView } from './CityListView';
 import { SchoolsMapView } from './public-schools-explorer/SchoolsMapView';
-import type { PublicCity } from '../lib/schemas';
 
 interface PublicSchoolsExplorerProps {
     cities: PublicCity[];
@@ -16,9 +16,13 @@ interface PublicSchoolsExplorerProps {
 
 type ViewMode = 'map' | 'list';
 
-export const PublicSchoolsExplorer = ({ cities }: PublicSchoolsExplorerProps) => {
+export const PublicSchoolsExplorer = ({
+    cities,
+}: PublicSchoolsExplorerProps) => {
     const [view, setView] = useState<ViewMode>('map');
-    const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
+    const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(
+        null,
+    );
 
     const selectedCity = useMemo(
         () => cities.find((city) => city.citySlug === selectedCitySlug) ?? null,
@@ -30,8 +34,14 @@ export const PublicSchoolsExplorer = ({ cities }: PublicSchoolsExplorerProps) =>
     };
 
     return (
-        <Tabs value={view} onValueChange={(value) => setView(value as ViewMode)}>
-            <TabsList className="max-w-md" aria-label="Przełącz widok szkół jazdy">
+        <Tabs
+            value={view}
+            onValueChange={(value) => setView(value as ViewMode)}
+        >
+            <TabsList
+                className="max-w-md"
+                aria-label="Przełącz widok szkół jazdy"
+            >
                 <TabsTrigger value="map">
                     <MapIcon className="size-4" aria-hidden="true" />
                     Mapa
