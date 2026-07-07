@@ -4,6 +4,8 @@ import { GraduationCap } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
+import { publicRoutes } from '@/lib/routes';
+
 export const TheoryExamFinalCtaSection = () => (
     <section
         aria-labelledby="final-cta-heading"
@@ -22,15 +24,15 @@ export const TheoryExamFinalCtaSection = () => (
                     Chcesz przejść dalej niż jedno próbne podejście?
                 </h2>
                 <p className="text-muted-foreground text-pretty">
-                    Załóż konto, aby kontynuować naukę, wrócić do teorii i
-                    przejść do planu, który odblokowuje pełne funkcje
-                    przygotowania do egzaminu.
+                    Rozpocznij darmowy test bez logowania. Po wyniku możesz
+                    założyć konto, wrócić do teorii i przejść do planu, który
+                    odblokowuje pełne funkcje przygotowania do egzaminu.
                 </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
                 <Button asChild>
-                    <Link href="/rejestracja?next=%2Fplatnosci%2Fcennik%23teoria">
-                        Załóż konto i kontynuuj
+                    <Link href={publicRoutes.theoryExamStart.format()}>
+                        Rozpocznij darmowy egzamin
                     </Link>
                 </Button>
                 <Button variant="outline" asChild>

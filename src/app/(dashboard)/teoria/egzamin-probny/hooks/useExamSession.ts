@@ -1,5 +1,9 @@
 'use client';
 
+import {
+    authenticatedExamSessionClient,
+    type ExamSessionApiClient,
+} from '../api/examSessionClient';
 import { useExamAnswerSubmission } from './exam-session/useExamAnswerSubmission';
 import { useExamSessionLifecycle } from './exam-session/useExamSessionLifecycle';
 import { useExamClock } from './useExamClock';
@@ -7,15 +11,23 @@ import { useNow } from './useNow';
 
 interface UseExamSessionOptions {
     licenseCategoryCode: string;
+    apiClient?: ExamSessionApiClient;
+    storageScope?: string;
 }
 
 export const useExamSession = ({
     licenseCategoryCode,
+    apiClient = authenticatedExamSessionClient,
+    storageScope = 'authenticated',
 }: UseExamSessionOptions) => {
     const nowMs = useNow(500);
 
     const { session, loading, error, setError, applySession, startNewSession } =
-        useExamSessionLifecycle({ licenseCategoryCode });
+        useExamSessionLifecycle({
+            licenseCategoryCode,
+            apiClient,
+            storageScope,
+        });
 
     const {
         currentQuestion,
@@ -43,6 +55,7 @@ export const useExamSession = ({
         sessionId,
         questionRemainingMs,
         globalRemainingMs,
+        apiClient,
         applySession,
         setError,
     });

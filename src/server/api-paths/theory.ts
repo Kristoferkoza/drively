@@ -18,6 +18,14 @@ export const theoryApiPaths = {
     mistakeAnswer: path('/api/v1/theory/mistakes/{sourceQuestionId}/answer/'),
     examAttempts: path('/api/v1/theory/exam-attempts/'),
     examSessions: path('/api/v1/theory/exam-sessions/'),
+    publicExamSessions: path('/api/v1/theory/public/exam-sessions/'),
+    publicExamSession: path('/api/v1/theory/public/exam-sessions/{sessionId}/'),
+    publicExamSessionAnswers: path(
+        '/api/v1/theory/public/exam-sessions/{sessionId}/answers/',
+    ),
+    publicExamSessionFinish: path(
+        '/api/v1/theory/public/exam-sessions/{sessionId}/finish/',
+    ),
     examSession: path('/api/v1/theory/exam-sessions/{sessionId}/'),
     examSessionAnswers: path(
         '/api/v1/theory/exam-sessions/{sessionId}/answers/',

@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +14,9 @@ interface ExamResultSummaryProps {
     session: ExamSessionPayload;
     onRestart: () => void;
     onBack: () => void;
+    restartLabel?: string;
+    backLabel?: string;
+    restartIcon?: 'restart' | 'continue';
 }
 
 const getScoreDeltaLabel = (score: number, passScore: number) => {
@@ -34,6 +37,9 @@ export const ExamResultSummary = ({
     session,
     onRestart,
     onBack,
+    restartLabel = 'Kolejny egzamin',
+    backLabel = 'Wróć do teorii',
+    restartIcon = 'restart',
 }: ExamResultSummaryProps) => {
     const result = session.result;
     const score = result?.score ?? 0;
@@ -44,6 +50,7 @@ export const ExamResultSummary = ({
     const passed = Boolean(result?.passed);
     const scorePercentage = calculatePercent(score, maxScore);
     const StatusIcon = passed ? CheckCircle2 : XCircle;
+    const RestartIcon = restartIcon === 'continue' ? ArrowRight : RotateCcw;
     const iconColor: BgIconColor = passed ? 'green' : 'red';
 
     return (
@@ -90,11 +97,11 @@ export const ExamResultSummary = ({
                             onClick={onRestart}
                             className="w-full sm:w-auto"
                         >
-                            <RotateCcw
+                            <RestartIcon
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            Kolejny egzamin
+                            {restartLabel}
                         </Button>
 
                         <Button
@@ -107,7 +114,7 @@ export const ExamResultSummary = ({
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            Wróć do teorii
+                            {backLabel}
                         </Button>
                     </div>
                 </div>

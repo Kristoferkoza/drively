@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
-import { createExamSession, getExamSession } from '../../api/examSessionClient';
+import type { ExamSessionApiClient } from '../../api/examSessionClient';
 import {
     clearActiveExamSessionId,
     getActiveExamSessionId,
@@ -11,10 +11,14 @@ import {
 
 interface UseExamSessionLifecycleOptions {
     licenseCategoryCode: string;
+    storageScope: string;
+    apiClient: ExamSessionApiClient;
 }
 
 export const useExamSessionLifecycle = ({
     licenseCategoryCode,
+    storageScope,
+    apiClient,
 }: UseExamSessionLifecycleOptions) => {
     const [session, setSession] = useState<ExamSessionPayload | null>(null);
     const [loading, setLoading] = useState(true);
@@ -30,13 +34,14 @@ export const useExamSessionLifecycle = ({
                 setActiveExamSessionId(
                     licenseCategoryCode,
                     nextSession.sessionId,
+                    storageScope,
                 );
                 return;
             }
 
-            clearActiveExamSessionId(licenseCategoryCode);
+            clearActiveExamSessionId(licenseCategoryCode, storageScope);
         },
-        [licenseCategoryCode],
+        [licenseCategoryCode, storageScope],
     );
 
     const startNewSession = useCallback(async () => {
@@ -44,7 +49,9 @@ export const useExamSessionLifecycle = ({
         setError(null);
 
         try {
-            const nextSession = await createExamSession(licenseCategoryCode);
+            const nextSession = await apiClient.createExamSession(
+                licenseCategoryCode,
+            );
             applySession(nextSession);
         } catch (err) {
             setError(
@@ -53,25 +60,28 @@ export const useExamSessionLifecycle = ({
         } finally {
             setLoading(false);
         }
-    }, [applySession, licenseCategoryCode]);
+    }, [apiClient, applySession, licenseCategoryCode]);
 
     const restoreOrCreateSession = useCallback(async () => {
         setLoading(true);
         setError(null);
 
         try {
-            const storedSessionId = getActiveExamSessionId(licenseCategoryCode);
+            const storedSessionId = getActiveExamSessionId(
+                licenseCategoryCode,
+                storageScope,
+            );
 
             if (storedSessionId) {
                 try {
                     const restoredSession =
-                        await getExamSession(storedSessionId);
+                        await apiClient.getExamSession(storedSessionId);
 
                     applySession(restoredSession);
                     setLoading(false);
                     return;
                 } catch {
-                    clearActiveExamSessionId(licenseCategoryCode);
+                    clearActiveExamSessionId(licenseCategoryCode, storageScope);
                 }
             }
 
@@ -84,7 +94,13 @@ export const useExamSessionLifecycle = ({
             );
             setLoading(false);
         }
-    }, [applySession, licenseCategoryCode, startNewSession]);
+    }, [
+        apiClient,
+        applySession,
+        licenseCategoryCode,
+        startNewSession,
+        storageScope,
+    ]);
 
     useEffect(() => {
         if (bootRef.current) {

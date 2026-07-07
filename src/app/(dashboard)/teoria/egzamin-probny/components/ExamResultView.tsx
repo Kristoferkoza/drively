@@ -11,18 +11,27 @@ interface ExamResultViewProps {
     session: ExamSessionPayload;
     onRestart: () => void;
     onBack: () => void;
+    restartLabel?: string;
+    backLabel?: string;
+    restartIcon?: 'restart' | 'continue';
 }
 
 export const ExamResultView = ({
     session,
     onRestart,
     onBack,
+    restartLabel,
+    backLabel,
+    restartIcon,
 }: ExamResultViewProps) => (
     <section className="space-y-4" aria-labelledby="exam-session-result-title">
         <ExamResultSummary
             session={session}
             onRestart={onRestart}
             onBack={onBack}
+            restartLabel={restartLabel}
+            backLabel={backLabel}
+            restartIcon={restartIcon}
         />
 
         {session.status === 'expired' && (

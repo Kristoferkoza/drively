@@ -1,7 +1,9 @@
 const ACTIVE_SESSION_STORAGE_KEY_PREFIX = 'active-exam-session-id';
 
-const getActiveSessionStorageKey = (licenseCategoryCode: string) =>
-    `${ACTIVE_SESSION_STORAGE_KEY_PREFIX}:${licenseCategoryCode}`;
+const getActiveSessionStorageKey = (
+    licenseCategoryCode: string,
+    scope: string,
+) => `${ACTIVE_SESSION_STORAGE_KEY_PREFIX}:${scope}:${licenseCategoryCode}`;
 
 const getLocalStorage = () => {
     if (typeof window === 'undefined') {
@@ -11,11 +13,14 @@ const getLocalStorage = () => {
     return window.localStorage;
 };
 
-export const getActiveExamSessionId = (licenseCategoryCode: string) => {
+export const getActiveExamSessionId = (
+    licenseCategoryCode: string,
+    scope = 'authenticated',
+) => {
     try {
         return (
             getLocalStorage()?.getItem(
-                getActiveSessionStorageKey(licenseCategoryCode),
+                getActiveSessionStorageKey(licenseCategoryCode, scope),
             ) ?? null
         );
     } catch {
@@ -26,10 +31,11 @@ export const getActiveExamSessionId = (licenseCategoryCode: string) => {
 export const setActiveExamSessionId = (
     licenseCategoryCode: string,
     sessionId: string,
+    scope = 'authenticated',
 ) => {
     try {
         getLocalStorage()?.setItem(
-            getActiveSessionStorageKey(licenseCategoryCode),
+            getActiveSessionStorageKey(licenseCategoryCode, scope),
             sessionId,
         );
     } catch {
@@ -37,10 +43,13 @@ export const setActiveExamSessionId = (
     }
 };
 
-export const clearActiveExamSessionId = (licenseCategoryCode: string) => {
+export const clearActiveExamSessionId = (
+    licenseCategoryCode: string,
+    scope = 'authenticated',
+) => {
     try {
         getLocalStorage()?.removeItem(
-            getActiveSessionStorageKey(licenseCategoryCode),
+            getActiveSessionStorageKey(licenseCategoryCode, scope),
         );
     } catch {
         // Nothing to clean up if storage is unavailable.

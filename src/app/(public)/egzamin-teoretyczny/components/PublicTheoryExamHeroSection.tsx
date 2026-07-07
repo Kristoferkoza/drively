@@ -5,6 +5,8 @@ import { ArrowRight } from 'lucide-react';
 import { SectionEyebrow } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 
+import { publicRoutes } from '@/lib/routes';
+
 import { ExamPreviewCard } from './ExamPreviewCard';
 
 export const PublicTheoryExamHeroSection = () => (
@@ -27,8 +29,8 @@ export const PublicTheoryExamHeroSection = () => (
 
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <Button asChild>
-                        <Link href="/rejestracja?next=%2Fteoria%2Fegzamin-probny">
-                            Chcę kontynuować naukę
+                        <Link href={publicRoutes.theoryExamStart.format()}>
+                            Rozpocznij darmowy egzamin
                             <ArrowRight
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
@@ -41,9 +43,9 @@ export const PublicTheoryExamHeroSection = () => (
                 </div>
 
                 <p className="text-muted-foreground text-sm text-pretty">
-                    Docelowo pierwsze podejście będzie dostępne bez logowania.
-                    Pełna nauka teorii, historia wyników i kolejne tryby będą
-                    prowadzić do konta oraz subskrypcji.
+                    Pierwsze podejście jest dostępne bez logowania. Pełna nauka
+                    teorii, historia wyników i kolejne tryby prowadzą do konta
+                    oraz subskrypcji.
                 </p>
             </div>
 

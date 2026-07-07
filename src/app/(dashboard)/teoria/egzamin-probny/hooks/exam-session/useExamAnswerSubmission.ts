@@ -7,7 +7,7 @@ import type {
     ExamSessionPayload,
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
-import { submitExamAnswer } from '../../api/examSessionClient';
+import type { ExamSessionApiClient } from '../../api/examSessionClient';
 
 interface SubmitAnswerOptions {
     forceEmptyAnswer?: boolean;
@@ -20,6 +20,7 @@ interface UseExamAnswerSubmissionOptions {
     sessionId: string | null;
     questionRemainingMs: number;
     globalRemainingMs: number;
+    apiClient: ExamSessionApiClient;
     applySession: (session: ExamSessionPayload) => void;
     setError: Dispatch<SetStateAction<string | null>>;
 }
@@ -31,6 +32,7 @@ export const useExamAnswerSubmission = ({
     sessionId,
     questionRemainingMs,
     globalRemainingMs,
+    apiClient,
     applySession,
     setError,
 }: UseExamAnswerSubmissionOptions) => {
@@ -56,7 +58,7 @@ export const useExamAnswerSubmission = ({
                     ? null
                     : selectedAnswer;
 
-                const nextSession = await submitExamAnswer({
+                const nextSession = await apiClient.submitExamAnswer({
                     sessionId,
                     questionId: currentQuestionId,
                     selectedAnswer: answerToSubmit,
@@ -76,7 +78,14 @@ export const useExamAnswerSubmission = ({
                 submitLockRef.current = false;
             }
         },
-        [applySession, currentQuestionId, selectedAnswer, sessionId, setError],
+        [
+            apiClient,
+            applySession,
+            currentQuestionId,
+            selectedAnswer,
+            sessionId,
+            setError,
+        ],
     );
 
     useEffect(() => {
