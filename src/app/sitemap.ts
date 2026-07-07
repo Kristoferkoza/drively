@@ -8,6 +8,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticEntries: MetadataRoute.Sitemap = [
         { url: absoluteUrl('/'), changeFrequency: 'weekly', priority: 1 },
         {
+            url: absoluteUrl(publicRoutes.theoryExam.format()),
+            changeFrequency: 'weekly',
+            priority: 0.9,
+        },
+        {
             url: absoluteUrl(publicRoutes.schoolsIndex.format()),
             changeFrequency: 'daily',
             priority: 0.9,

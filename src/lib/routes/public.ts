@@ -1,6 +1,7 @@
 import { routePath } from './path';
 
 export const publicRoutes = {
+    theoryExam: routePath('/egzamin-teoretyczny'),
     schoolsIndex: routePath('/szkoly-jazdy'),
     city: routePath('/szkoly-jazdy/{citySlug}'),
     school: routePath('/szkoly-jazdy/{citySlug}/{schoolSlug}'),

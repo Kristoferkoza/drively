@@ -48,7 +48,9 @@ export const HeroSection = () => (
                     </Button>
 
                     <Button variant="outline" asChild>
-                        <Link href="#jak-to-dziala">Jak to działa</Link>
+                        <Link href="/egzamin-teoretyczny">
+                            Sprawdź egzamin teoretyczny
+                        </Link>
                     </Button>
                 </div>
 

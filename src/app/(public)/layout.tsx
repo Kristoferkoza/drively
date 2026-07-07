@@ -18,12 +18,23 @@ export default function PublicLayout({
                     <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-10 lg:px-16">
                         <div className="flex items-center gap-6">
                             <LogoLink />
-                            <Link
-                                href="/szkoly-jazdy"
-                                className="focus-ring text-muted-foreground hover:text-foreground hidden rounded-sm text-sm transition-colors sm:block"
+                            <nav
+                                className="hidden items-center gap-5 md:flex"
+                                aria-label="Nawigacja publiczna"
                             >
-                                Znajdź szkołę
-                            </Link>
+                                <Link
+                                    href="/egzamin-teoretyczny"
+                                    className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
+                                >
+                                    Egzamin teoretyczny
+                                </Link>
+                                <Link
+                                    href="/szkoly-jazdy"
+                                    className="focus-ring text-muted-foreground hover:text-foreground rounded-sm text-sm transition-colors"
+                                >
+                                    Znajdź szkołę
+                                </Link>
+                            </nav>
                         </div>
                         <nav
                             className="flex items-center gap-2"
