@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import type { NextResponse } from 'next/server';
 
 import { getInternalApiUrl } from '@/server';
 

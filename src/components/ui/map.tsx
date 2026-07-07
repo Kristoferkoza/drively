@@ -12,6 +12,7 @@ import type {
     ErrorEvent,
     FeatureGroup,
     LatLngExpression,
+    LeafletEventHandlerFn,
     LayerGroup,
     Map as LeafletMap,
     LocateOptions,
@@ -56,6 +57,7 @@ import 'leaflet/dist/leaflet.css';
 import React, {
     Suspense,
     createContext,
+    useCallback,
     lazy,
     useContext,
     useEffect,
@@ -100,14 +102,18 @@ import {
     type TileLayerProps,
     type TooltipProps,
 } from 'react-leaflet';
+import type * as LeafletModule from 'leaflet';
+import type * as LeafletDrawModule from 'leaflet-draw';
 import type { MarkerClusterGroupProps } from 'react-leaflet-markercluster';
 
+// The third-party Leaflet wrappers expose heterogeneous component props.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function createLazyComponent<T extends ComponentType<any>>(
     factory: () => Promise<{ default: T }>,
 ) {
     const LazyComponent = lazy(factory);
 
-    return (props: React.ComponentProps<T>) => {
+    function LazyMapComponent(props: React.ComponentProps<T>) {
         const [isMounted, setIsMounted] = useState(false);
 
         useEffect(() => {
@@ -123,7 +129,11 @@ function createLazyComponent<T extends ComponentType<any>>(
                 <LazyComponent {...props} />
             </Suspense>
         );
-    };
+    }
+
+    LazyMapComponent.displayName = 'LazyMapComponent';
+
+    return LazyMapComponent;
 }
 
 const LeafletMapContainer = createLazyComponent(() =>
@@ -289,7 +299,7 @@ function MapTileLayer({
                 attribution: resolvedAttribution,
             });
         }
-    }, [context, name, url, attribution]);
+    }, [context, name, resolvedUrl, resolvedAttribution]);
 
     if (context && context.selectedTileLayer !== name) {
         return null;
@@ -496,7 +506,7 @@ function MapLayersControl({
                 <Button
                     type="button"
                     variant="secondary"
-                    size="icon-sm"
+                    size="circle"
                     aria-label="Select layers"
                     title="Select layers"
                     className={cn(
@@ -550,7 +560,7 @@ function MapLayersControl({
                                 onCheckedChange={(checked) =>
                                     handleLayerGroupToggle(
                                         layerGroup.name,
-                                        checked,
+                                        checked === true,
                                     )
                                 }
                             >
@@ -723,6 +733,39 @@ function MapPopup({
     );
 }
 
+type MapTooltipSide = 'top' | 'right' | 'bottom' | 'left';
+
+function getTooltipArrowPositionClass(side: MapTooltipSide): string {
+    switch (side) {
+        case 'bottom':
+            return 'top-0.5 left-1/2 -translate-x-1/2 -translate-y-1/2';
+        case 'left':
+            return 'right-0.5 top-1/2 translate-x-1/2 -translate-y-1/2';
+        case 'right':
+            return 'left-0.5 top-1/2 -translate-x-1/2 -translate-y-1/2';
+        case 'top':
+        default:
+            return 'bottom-0.5 left-1/2 -translate-x-1/2 translate-y-1/2';
+    }
+}
+
+function getTooltipOffset(
+    side: MapTooltipSide,
+    sideOffset: number,
+): PointExpression {
+    switch (side) {
+        case 'bottom':
+            return [0, sideOffset];
+        case 'left':
+            return [-sideOffset, 0];
+        case 'right':
+            return [sideOffset, 0];
+        case 'top':
+        default:
+            return [0, -sideOffset];
+    }
+}
+
 function MapTooltip({
     className,
     children,
@@ -730,22 +773,12 @@ function MapTooltip({
     sideOffset = 15,
     ...props
 }: Omit<TooltipProps, 'offset'> & {
-    side?: 'top' | 'right' | 'bottom' | 'left';
+    side?: MapTooltipSide;
     sideOffset?: number;
     ref?: Ref<Tooltip>;
 }) {
-    const ARROW_POSITION_CLASSES = {
-        top: 'bottom-0.5 left-1/2 -translate-x-1/2 translate-y-1/2',
-        bottom: 'top-0.5 left-1/2 -translate-x-1/2 -translate-y-1/2',
-        left: 'right-0.5 top-1/2 translate-x-1/2 -translate-y-1/2',
-        right: 'left-0.5 top-1/2 -translate-x-1/2 -translate-y-1/2',
-    };
-    const DEFAULT_OFFSET = {
-        top: [0, -sideOffset] satisfies PointExpression,
-        bottom: [0, sideOffset] satisfies PointExpression,
-        left: [-sideOffset, 0] satisfies PointExpression,
-        right: [sideOffset, 0] satisfies PointExpression,
-    };
+    const arrowPositionClass = getTooltipArrowPositionClass(side);
+    const offset = getTooltipOffset(side, sideOffset);
 
     return (
         <LeafletTooltip
@@ -755,7 +788,7 @@ function MapTooltip({
             )}
             data-side={side}
             direction={side}
-            offset={DEFAULT_OFFSET[side]}
+            offset={offset}
             opacity={1}
             {...props}
         >
@@ -763,7 +796,7 @@ function MapTooltip({
             <div
                 className={cn(
                     'bg-foreground fill-foreground absolute z-50 size-2.5 rotate-45 rounded-[2px]',
-                    ARROW_POSITION_CLASSES[side],
+                    arrowPositionClass,
                 )}
             />
         </LeafletTooltip>
@@ -793,7 +826,7 @@ function MapZoomControl({
             >
                 <Button
                     type="button"
-                    size="icon-sm"
+                    size="circle"
                     variant="secondary"
                     aria-label="Zoom in"
                     title="Zoom in"
@@ -805,7 +838,7 @@ function MapZoomControl({
                 </Button>
                 <Button
                     type="button"
-                    size="icon-sm"
+                    size="circle"
                     variant="secondary"
                     aria-label="Zoom out"
                     title="Zoom out"
@@ -858,7 +891,7 @@ function MapFullscreenControl({
         <MapControlContainer className={cn(position, className)}>
             <Button
                 type="button"
-                size="icon-sm"
+                size="circle"
                 variant="secondary"
                 onClick={() => map.toggleFullscreen()}
                 aria-label={
@@ -899,7 +932,15 @@ function MapLocateControl({
     const [isLocating, setIsLocating] = useDebounceLoadingState(200);
     const [location, setLocation] = useState<LatLngExpression | null>(null);
 
-    function startLocating() {
+    const stopLocating = useCallback(() => {
+        map.stopLocate();
+        map.off('locationfound');
+        map.off('locationerror');
+        setLocation(null);
+        setIsLocating(false);
+    }, [map, setIsLocating]);
+
+    const startLocating = useCallback(() => {
         setIsLocating(true);
         map.locate({ setView: true, maxZoom: map.getMaxZoom(), watch });
         map.on('locationfound', (location: LocationEvent) => {
@@ -912,23 +953,15 @@ function MapLocateControl({
             setIsLocating(false);
             onLocationError?.(error);
         });
-    }
+    }, [map, onLocationError, onLocationFound, setIsLocating, watch]);
 
-    function stopLocating() {
-        map.stopLocate();
-        map.off('locationfound');
-        map.off('locationerror');
-        setLocation(null);
-        setIsLocating(false);
-    }
-
-    useEffect(() => () => stopLocating(), []);
+    useEffect(() => () => stopLocating(), [stopLocating]);
 
     return (
         <MapControlContainer className={cn(position, className)}>
             <Button
                 type="button"
-                size="icon-sm"
+                size="circle"
                 variant={location ? 'default' : 'secondary'}
                 onClick={location ? stopLocating : startLocating}
                 disabled={isLocating}
@@ -978,7 +1011,7 @@ type MapDrawShape = 'marker' | 'polyline' | 'circle' | 'rectangle' | 'polygon';
 type MapDrawAction = 'edit' | 'delete';
 type MapDrawMode = MapDrawShape | MapDrawAction | null;
 interface MapDrawContextType {
-    readonly featureGroup: L.FeatureGroup | null;
+    readonly featureGroup: FeatureGroup | null;
     activeMode: MapDrawMode;
     setActiveMode: (mode: MapDrawMode) => void;
     readonly editControlRef: React.RefObject<EditToolbar.Edit | null>;
@@ -998,45 +1031,48 @@ function MapDrawControl({
     className,
     ...props
 }: React.ComponentProps<'div'> & {
-    onLayersChange?: (layers: L.FeatureGroup) => void;
+    onLayersChange?: (layers: FeatureGroup) => void;
     position?: string;
 }) {
     const { L, LeafletDraw } = useLeaflet();
     const map = useMap();
-    const featureGroupRef = useRef<L.FeatureGroup | null>(null);
+    const featureGroupRef = useRef<FeatureGroup | null>(null);
     const editControlRef = useRef<EditToolbar.Edit | null>(null);
     const deleteControlRef = useRef<EditToolbar.Delete | null>(null);
     const [activeMode, setActiveMode] = useState<MapDrawMode>(null);
     const [layersCount, setLayersCount] = useState(0);
 
-    function updateLayersCount() {
+    const updateLayersCount = useCallback(() => {
         if (featureGroupRef.current) {
             setLayersCount(featureGroupRef.current.getLayers().length);
         }
-    }
+    }, []);
 
-    function handleDrawCreated(event: DrawEvents.Created) {
+    const handleDrawCreated = useCallback(
+        (event: DrawEvents.Created) => {
+            if (!featureGroupRef.current) return;
+            const { layer } = event;
+            featureGroupRef.current.addLayer(layer);
+            onLayersChange?.(featureGroupRef.current);
+            updateLayersCount();
+            setActiveMode(null);
+        },
+        [onLayersChange, updateLayersCount],
+    );
+
+    const handleDrawEditedOrDeleted = useCallback(() => {
         if (!featureGroupRef.current) return;
-        const { layer } = event;
-        featureGroupRef.current.addLayer(layer);
         onLayersChange?.(featureGroupRef.current);
         updateLayersCount();
         setActiveMode(null);
-    }
-
-    function handleDrawEditedOrDeleted() {
-        if (!featureGroupRef.current) return;
-        onLayersChange?.(featureGroupRef.current);
-        updateLayersCount();
-        setActiveMode(null);
-    }
+    }, [onLayersChange, updateLayersCount]);
 
     useEffect(() => {
         if (!L || !LeafletDraw || !map) return;
 
         map.on(
             L.Draw.Event.CREATED,
-            handleDrawCreated as L.LeafletEventHandlerFn,
+            handleDrawCreated as LeafletEventHandlerFn,
         );
         map.on(L.Draw.Event.EDITED, handleDrawEditedOrDeleted);
         map.on(L.Draw.Event.DELETED, handleDrawEditedOrDeleted);
@@ -1044,12 +1080,12 @@ function MapDrawControl({
         return () => {
             map.off(
                 L.Draw.Event.CREATED,
-                handleDrawCreated as L.LeafletEventHandlerFn,
+                handleDrawCreated as LeafletEventHandlerFn,
             );
             map.off(L.Draw.Event.EDITED, handleDrawEditedOrDeleted);
             map.off(L.Draw.Event.DELETED, handleDrawEditedOrDeleted);
         };
-    }, [L, LeafletDraw, map, onLayersChange]);
+    }, [L, LeafletDraw, handleDrawCreated, handleDrawEditedOrDeleted, map]);
 
     return (
         <MapDrawContext.Provider
@@ -1077,7 +1113,7 @@ function MapDrawShapeButton<T extends Draw.Feature>({
     ...props
 }: React.ComponentProps<'button'> & {
     drawMode: MapDrawShape;
-    createDrawTool: (L: typeof import('leaflet'), map: DrawMap) => T;
+    createDrawTool: (L: typeof LeafletModule, map: DrawMap) => T;
 }) {
     const drawContext = useMapDrawContext();
     if (!drawContext) {
@@ -1113,7 +1149,7 @@ function MapDrawShapeButton<T extends Draw.Feature>({
     return (
         <Button
             type="button"
-            size="icon-sm"
+            size="circle"
             aria-label={`Draw ${drawMode}`}
             title={`Draw ${drawMode}`}
             className={cn('border', className)}
@@ -1276,9 +1312,9 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
 }: React.ComponentProps<'button'> & {
     drawAction: MapDrawAction;
     createDrawTool: (
-        L: typeof import('leaflet'),
+        L: typeof LeafletModule,
         map: DrawMap,
-        featureGroup: L.FeatureGroup,
+        featureGroup: FeatureGroup,
     ) => T;
     controlRef: React.RefObject<T | null>;
 }) {
@@ -1308,7 +1344,7 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
             control.disable?.();
             controlRef.current = null;
         };
-    }, [L, map, isActive, featureGroup, createDrawTool]);
+    }, [L, map, isActive, featureGroup, createDrawTool, controlRef]);
 
     function handleClick() {
         controlRef.current?.save();
@@ -1318,7 +1354,7 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
     return (
         <Button
             type="button"
-            size="icon-sm"
+            size="circle"
             aria-label={`${drawAction === 'edit' ? 'Edit' : 'Remove'} shapes`}
             title={`${drawAction === 'edit' ? 'Edit' : 'Remove'} shapes`}
             variant={isActive ? 'default' : 'secondary'}
@@ -1368,7 +1404,7 @@ function MapDrawEdit({
         L.drawLocal.edit.handlers.remove.tooltip = {
             text: 'Click on a shape to remove.',
         };
-    }, [mapDrawHandleIcon]);
+    }, [L, mapDrawHandleIcon]);
 
     return (
         <MapDrawActionButton
@@ -1434,7 +1470,7 @@ function MapDrawUndo({ className, ...props }: React.ComponentProps<'button'>) {
     return (
         <Button
             type="button"
-            size="icon-sm"
+            size="circle"
             variant="secondary"
             aria-label={`Undo ${activeMode}`}
             title={`Undo ${activeMode}`}
@@ -1485,9 +1521,9 @@ function useMapDrawHandleIcon() {
 }
 
 function useLeaflet() {
-    const [L, setL] = useState<typeof import('leaflet') | null>(null);
+    const [L, setL] = useState<typeof LeafletModule | null>(null);
     const [LeafletDraw, setLeafletDraw] = useState<
-        typeof import('leaflet-draw') | null
+        typeof LeafletDrawModule | null
     >(null);
 
     useEffect(() => {
@@ -1509,7 +1545,7 @@ function useLeaflet() {
         if (L && LeafletDraw) return;
         if (typeof window === 'undefined') return;
 
-        loadLeaflet();
+        void loadLeaflet();
     }, [L, LeafletDraw]);
 
     return { L, LeafletDraw };

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { Circle } from 'lucide-react';
+import { Check, Circle } from 'lucide-react';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
@@ -24,14 +24,23 @@ function DropdownMenuTrigger({
     );
 }
 
+type DropdownMenuContentProps = React.ComponentProps<
+    typeof DropdownMenuPrimitive.Content
+> & {
+    container?: React.ComponentProps<
+        typeof DropdownMenuPrimitive.Portal
+    >['container'];
+};
+
 function DropdownMenuContent({
     className,
     sideOffset = 4,
     align = 'end',
+    container,
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+}: DropdownMenuContentProps) {
     return (
-        <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Portal container={container}>
             <DropdownMenuPrimitive.Content
                 data-slot="dropdown-menu-content"
                 sideOffset={sideOffset}
@@ -57,6 +66,58 @@ function DropdownMenuItem({
                 "focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
                 className,
             )}
+            {...props}
+        />
+    );
+}
+
+function DropdownMenuCheckboxItem({
+    className,
+    children,
+    checked,
+    ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+    return (
+        <DropdownMenuPrimitive.CheckboxItem
+            data-slot="dropdown-menu-checkbox-item"
+            checked={checked}
+            className={cn(
+                "focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+                className,
+            )}
+            {...props}
+        >
+            <span className="absolute left-2 flex h-full items-center justify-center">
+                <DropdownMenuPrimitive.ItemIndicator>
+                    <Check className="size-4" />
+                </DropdownMenuPrimitive.ItemIndicator>
+            </span>
+            {children}
+        </DropdownMenuPrimitive.CheckboxItem>
+    );
+}
+
+function DropdownMenuLabel({
+    className,
+    ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Label>) {
+    return (
+        <DropdownMenuPrimitive.Label
+            data-slot="dropdown-menu-label"
+            className={cn('px-2 py-1.5 text-sm font-bold', className)}
+            {...props}
+        />
+    );
+}
+
+function DropdownMenuSeparator({
+    className,
+    ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+    return (
+        <DropdownMenuPrimitive.Separator
+            data-slot="dropdown-menu-separator"
+            className={cn('bg-border -mx-1 my-1 h-px', className)}
             {...props}
         />
     );
@@ -99,9 +160,12 @@ function DropdownMenuRadioItem({
 
 export {
     DropdownMenu,
+    DropdownMenuCheckboxItem,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuLabel,
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 };
