@@ -35,6 +35,7 @@ env = environ.Env(
     THEORY_MEDIA_BASE_URL=(str, ""),
     THEORY_MEDIA_STORAGE_BACKEND=(str, "local"),
     THEORY_MEDIA_STORAGE_PREFIX=(str, "theory/questions"),
+    THEORY_GUEST_EXAM_COOKIE_NAME=(str, "drivingo_guest_exam"),
     AWS_ACCESS_KEY_ID=(str, ""),
     AWS_SECRET_ACCESS_KEY=(str, ""),
     AWS_STORAGE_BUCKET_NAME=(str, ""),
@@ -156,6 +157,8 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 THEORY_MEDIA_BASE_URL = env("THEORY_MEDIA_BASE_URL")
 THEORY_MEDIA_STORAGE_PREFIX = env("THEORY_MEDIA_STORAGE_PREFIX").strip("/")
+THEORY_GUEST_EXAM_COOKIE_NAME = env("THEORY_GUEST_EXAM_COOKIE_NAME")
+THEORY_GUEST_EXAM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 90
 
 STORAGES = {
     "default": {
@@ -286,6 +289,9 @@ REST_FRAMEWORK = {
         "school_cover_delete": "3/12h",
         "school_logo_upload": "1/12h",
         "school_logo_delete": "3/12h",
+        "guest_exam_create": "5/day",
+        "guest_exam_answer": "160/hour",
+        "guest_exam_read": "240/hour",
     },
 }
 

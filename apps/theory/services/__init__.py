@@ -18,13 +18,16 @@ from apps.theory.services.common import (
 )
 from apps.theory.services.exam_sessions import (
     calculate_result,
+    GuestExamLimitReachedError,
     create_exam_session,
+    create_guest_exam_session,
     create_timeout_answer,
     finish_exam_session,
     get_current_session_question,
     get_effective_question_deadline_at,
     get_global_deadline_at,
     get_question_deadline_at,
+    get_session_for_guest,
     get_session_for_user,
     mark_session_finished,
     serialize_answer,
@@ -55,6 +58,7 @@ from apps.theory.services.question_selection import (
 
 __all__ = [
     "ExamSessionError",
+    "GuestExamLimitReachedError",
     "InvalidAnswerError",
     "NotEnoughQuestionsError",
     "QuestionTiming",
@@ -64,6 +68,7 @@ __all__ = [
     "build_options_snapshot",
     "calculate_result",
     "create_exam_session",
+    "create_guest_exam_session",
     "create_timeout_answer",
     "finish_exam_session",
     "get_active_questions_for_blueprint",
@@ -80,6 +85,7 @@ __all__ = [
     "get_question_deadline_at",
     "get_question_timing",
     "get_quick_review_questions",
+    "get_session_for_guest",
     "get_session_for_user",
     "get_theory_categories",
     "get_theory_mistakes",

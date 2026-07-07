@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -57,6 +58,11 @@ class ExamSessionStatus(models.TextChoices):
     IN_PROGRESS = "in-progress", "W trakcie"
     FINISHED = "finished", "Zakończona"
     EXPIRED = "expired", "Przedawniona"
+
+
+class ExamSessionAccessMode(models.TextChoices):
+    USER = "user", "Zalogowany użytkownik"
+    GUEST_FREE = "guest-free", "Anonimowy egzamin próbny"
 
 
 class Question(models.Model):
@@ -189,8 +195,19 @@ class QuestionOptionTranslation(models.Model):
 class ExamSession(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, related_name="theory_exam_sessions", on_delete=models.CASCADE
+        settings.AUTH_USER_MODEL,
+        related_name="theory_exam_sessions",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
     )
+    access_mode = models.CharField(
+        max_length=20,
+        choices=ExamSessionAccessMode.choices,
+        default=ExamSessionAccessMode.USER,
+    )
+    guest_key_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    started_local_date = models.DateField(null=True, blank=True, db_index=True)
     license_category = models.ForeignKey(
         LicenseCategory,
         related_name="exam_sessions",
@@ -219,12 +236,21 @@ class ExamSession(models.Model):
         ordering = ("-created_at",)
         indexes = [
             models.Index(fields=("user", "status")),
+            models.Index(fields=("access_mode", "guest_key_hash", "started_local_date")),
             models.Index(fields=("license_category", "status")),
             models.Index(fields=("started_at",)),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("guest_key_hash", "started_local_date"),
+                condition=Q(access_mode=ExamSessionAccessMode.GUEST_FREE),
+                name="unique_guest_theory_exam_per_day",
+            ),
+        ]
 
     def __str__(self) -> str:
-        return f"Theory exam {self.id} - {self.user} - {self.status}"
+        owner = self.user or self.access_mode
+        return f"Theory exam {self.id} - {owner} - {self.status}"
 
 
 class ExamSessionQuestion(models.Model):

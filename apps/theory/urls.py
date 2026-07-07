@@ -6,6 +6,10 @@ from .views import (
     ExamSessionCreateView,
     ExamSessionDetailView,
     ExamSessionFinishView,
+    GuestExamSessionAnswerView,
+    GuestExamSessionCreateView,
+    GuestExamSessionDetailView,
+    GuestExamSessionFinishView,
     QuestionListView,
     TheoryCategoryListView,
     TheoryCategoryQuestionAnswerView,
@@ -19,6 +23,26 @@ from .views import (
 )
 
 urlpatterns = [
+    path(
+        "public/exam-sessions/",
+        GuestExamSessionCreateView.as_view(),
+        name="theory-public-exam-session-create",
+    ),
+    path(
+        "public/exam-sessions/<uuid:session_id>/",
+        GuestExamSessionDetailView.as_view(),
+        name="theory-public-exam-session-detail",
+    ),
+    path(
+        "public/exam-sessions/<uuid:session_id>/answers/",
+        GuestExamSessionAnswerView.as_view(),
+        name="theory-public-exam-session-answer",
+    ),
+    path(
+        "public/exam-sessions/<uuid:session_id>/finish/",
+        GuestExamSessionFinishView.as_view(),
+        name="theory-public-exam-session-finish",
+    ),
     path("summary/", TheorySummaryView.as_view(), name="theory-summary"),
     path(
         "license-categories/",

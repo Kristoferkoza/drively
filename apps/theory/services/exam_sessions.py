@@ -1,12 +1,18 @@
 from datetime import timedelta
 from typing import Any
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.utils import timezone
 
 from apps.theory.constants import EXAM_TOTAL_SECONDS, MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
-from apps.theory.models import ExamAnswer, ExamSession, ExamSessionQuestion, ExamSessionStatus
+from apps.theory.models import (
+    ExamAnswer,
+    ExamSession,
+    ExamSessionAccessMode,
+    ExamSessionQuestion,
+    ExamSessionStatus,
+)
 from apps.theory.services.common import InvalidAnswerError, StaleQuestionError
 from apps.theory.services.question_selection import (
     build_media_snapshot,
@@ -16,6 +22,10 @@ from apps.theory.services.question_selection import (
     localized_question_text,
     normalize_license_category_code,
 )
+
+
+class GuestExamLimitReachedError(Exception):
+    """Raised when an anonymous visitor already used today's free exam attempt."""
 
 
 def get_global_deadline_at(session: ExamSession):
@@ -33,6 +43,34 @@ def get_effective_question_deadline_at(session: ExamSession, session_question: E
     )
 
 
+def get_stored_language(language: str | None) -> str:
+    return language if language in {"uk", "de", "en"} else "pl"
+
+
+def build_session_questions(session: ExamSession, questions, stored_language: str) -> list[ExamSessionQuestion]:
+    session_questions = []
+    for index, question in enumerate(questions):
+        timing = get_question_timing(question.scope)
+        session_questions.append(
+            ExamSessionQuestion(
+                session=session,
+                question=question,
+                order=index,
+                read_seconds=timing.read_seconds,
+                answer_seconds=timing.answer_seconds,
+                snapshot_external_id=question.external_id,
+                snapshot_scope=question.scope,
+                snapshot_points=question.points,
+                snapshot_text=localized_question_text(question, stored_language),
+                snapshot_options=build_options_snapshot(question, language=stored_language),
+                snapshot_correct_answer=question.correct_answer,
+                snapshot_explanation=question.explanation,
+                snapshot_media=build_media_snapshot(question),
+            )
+        )
+    return session_questions
+
+
 def create_exam_session(
     user,
     *,
@@ -42,13 +80,15 @@ def create_exam_session(
     now = timezone.now()
     normalized_license_category = normalize_license_category_code(license_category_code)
     questions = get_active_questions_for_blueprint(normalized_license_category, language=language)
-    stored_language = language if language in {"uk", "de", "en"} else "pl"
+    stored_language = get_stored_language(language)
 
     with transaction.atomic():
         session = ExamSession.objects.create(
             user=user,
+            access_mode=ExamSessionAccessMode.USER,
             license_category_id=normalized_license_category,
             started_at=now,
+            started_local_date=timezone.localdate(now),
             current_question_started_at=now,
             total_questions=TOTAL_QUESTIONS,
             total_seconds=EXAM_TOTAL_SECONDS,
@@ -57,43 +97,99 @@ def create_exam_session(
             language=stored_language,
         )
 
-        session_questions = []
-        for index, question in enumerate(questions):
-            timing = get_question_timing(question.scope)
-            session_questions.append(
-                ExamSessionQuestion(
-                    session=session,
-                    question=question,
-                    order=index,
-                    read_seconds=timing.read_seconds,
-                    answer_seconds=timing.answer_seconds,
-                    snapshot_external_id=question.external_id,
-                    snapshot_scope=question.scope,
-                    snapshot_points=question.points,
-                    snapshot_text=localized_question_text(question, stored_language),
-                    snapshot_options=build_options_snapshot(question, language=stored_language),
-                    snapshot_correct_answer=question.correct_answer,
-                    snapshot_explanation=question.explanation,
-                    snapshot_media=build_media_snapshot(question),
-                )
-            )
-
-        ExamSessionQuestion.objects.bulk_create(session_questions)
+        ExamSessionQuestion.objects.bulk_create(
+            build_session_questions(session, questions, stored_language)
+        )
 
     return get_session_for_user(user=user, session_id=session.id, for_update=False)
 
 
-def get_session_for_user(*, user, session_id, for_update: bool = False) -> ExamSession:
-    qs = ExamSession.objects.filter(user=user).prefetch_related(
+def create_guest_exam_session(
+    *,
+    guest_key_hash: str,
+    license_category_code: str | None = None,
+    language: str | None = None,
+) -> ExamSession:
+    now = timezone.now()
+    started_local_date = timezone.localdate(now)
+    normalized_license_category = normalize_license_category_code(license_category_code)
+    questions = get_active_questions_for_blueprint(normalized_license_category, language=language)
+    stored_language = get_stored_language(language)
+
+    try:
+        with transaction.atomic():
+            session = ExamSession.objects.create(
+                user=None,
+                access_mode=ExamSessionAccessMode.GUEST_FREE,
+                guest_key_hash=guest_key_hash,
+                started_local_date=started_local_date,
+                license_category_id=normalized_license_category,
+                started_at=now,
+                current_question_started_at=now,
+                total_questions=TOTAL_QUESTIONS,
+                total_seconds=EXAM_TOTAL_SECONDS,
+                pass_score=PASS_SCORE,
+                max_score=MAX_SCORE,
+                language=stored_language,
+            )
+
+            ExamSessionQuestion.objects.bulk_create(
+                build_session_questions(session, questions, stored_language)
+            )
+    except IntegrityError as exc:
+        raise GuestExamLimitReachedError from exc
+
+    return get_session_for_guest(guest_key_hash=guest_key_hash, session_id=session.id)
+
+
+def get_session_queryset():
+    return ExamSession.objects.prefetch_related(
         "answers",
         Prefetch(
             "session_questions",
             queryset=ExamSessionQuestion.objects.order_by("order").select_related("question"),
         ),
     )
+
+
+def get_session_for_user(*, user, session_id, for_update: bool = False) -> ExamSession:
+    qs = get_session_queryset().filter(user=user)
     if for_update:
         qs = qs.select_for_update()
     return qs.get(id=session_id)
+
+
+def get_session_for_guest(
+    *,
+    guest_key_hash: str,
+    session_id,
+    for_update: bool = False,
+) -> ExamSession:
+    qs = get_session_queryset().filter(
+        access_mode=ExamSessionAccessMode.GUEST_FREE,
+        guest_key_hash=guest_key_hash,
+    )
+    if for_update:
+        qs = qs.select_for_update()
+    return qs.get(id=session_id)
+
+
+def get_session_for_exam_identity(
+    *,
+    session_id,
+    user=None,
+    guest_key_hash: str | None = None,
+    for_update: bool = False,
+) -> ExamSession:
+    if user is not None:
+        return get_session_for_user(user=user, session_id=session_id, for_update=for_update)
+    if guest_key_hash:
+        return get_session_for_guest(
+            guest_key_hash=guest_key_hash,
+            session_id=session_id,
+            for_update=for_update,
+        )
+    raise ExamSession.DoesNotExist
 
 
 def get_current_session_question(session: ExamSession) -> ExamSessionQuestion | None:
@@ -159,7 +255,8 @@ def sync_session_with_now(session: ExamSession, now=None) -> ExamSession:
 
 def submit_exam_answer(
     *,
-    user,
+    user=None,
+    guest_key_hash: str | None = None,
     session_id,
     question_id: str,
     selected_answer: str | None,
@@ -167,7 +264,12 @@ def submit_exam_answer(
     now = timezone.now()
 
     with transaction.atomic():
-        session = get_session_for_user(user=user, session_id=session_id, for_update=True)
+        session = get_session_for_exam_identity(
+            user=user,
+            guest_key_hash=guest_key_hash,
+            session_id=session_id,
+            for_update=True,
+        )
 
         if session.status != ExamSessionStatus.IN_PROGRESS:
             return session
@@ -215,17 +317,20 @@ def submit_exam_answer(
             mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
         else:
             session.current_question_started_at = now
-            session.save(
-                update_fields=("current_index", "current_question_started_at", "updated_at")
-            )
+            session.save(update_fields=("current_index", "current_question_started_at", "updated_at"))
 
         return session
 
 
-def finish_exam_session(*, user, session_id) -> ExamSession:
+def finish_exam_session(*, user=None, guest_key_hash: str | None = None, session_id) -> ExamSession:
     now = timezone.now()
     with transaction.atomic():
-        session = get_session_for_user(user=user, session_id=session_id, for_update=True)
+        session = get_session_for_exam_identity(
+            user=user,
+            guest_key_hash=guest_key_hash,
+            session_id=session_id,
+            for_update=True,
+        )
         if session.status != ExamSessionStatus.IN_PROGRESS:
             return session
 

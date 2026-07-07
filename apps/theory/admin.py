@@ -82,14 +82,15 @@ class ExamSessionAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "user",
+        "access_mode",
         "license_category",
         "status",
         "started_at",
         "finished_at",
         "current_index",
     )
-    list_filter = ("license_category", "status", "started_at")
-    search_fields = ("id", "user__email")
+    list_filter = ("access_mode", "license_category", "status", "started_at")
+    search_fields = ("id", "user__email", "guest_key_hash")
     readonly_fields = ("id", "created_at", "updated_at")
     inlines = (ExamSessionQuestionInline, ExamAnswerInline)
 
