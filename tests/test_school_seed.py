@@ -56,6 +56,10 @@ def expected_active_seed_schools_with_location():
     ]
 
 
+def expected_active_seed_cities_with_location():
+    return {school["city"] for school in expected_active_seed_schools_with_location()}
+
+
 def seeded_schools():
     return DrivingSchool.objects.filter(
         registry_number__startswith=SEED_REGISTRY_PREFIX,
@@ -69,6 +73,41 @@ def active_seed_offers():
         is_active=True,
         accepts_enrollments=True,
     )
+
+
+def test_seed_school_course_offers_has_map_coordinates_for_every_active_city():
+    missing_cities = expected_active_seed_cities() - expected_active_seed_cities_with_location()
+
+    assert missing_cities == set(), (
+        "Every active city in the school seed must have at least one school with "
+        "latitude and longitude so /api/v1/schools/public/cities/ can expose a "
+        f"map marker. Missing cities: {', '.join(sorted(missing_cities))}"
+    )
+
+
+def test_seed_school_course_offers_exposes_coordinates_for_seeded_city_markers():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    response = APIClient().get("/api/v1/schools/public/cities/")
+
+    assert response.status_code == 200
+    city_rows = {row["city"]: row for row in response.data}
+    assert set(city_rows) == expected_active_seed_cities()
+
+    missing_coordinate_cities = sorted(
+        city
+        for city, row in city_rows.items()
+        if row["lat"] is None or row["lng"] is None
+    )
+    assert missing_coordinate_cities == [], (
+        "Seeded public cities must be mappable. Missing city coordinates for: "
+        f"{', '.join(missing_coordinate_cities)}"
+    )
+
+    torun = city_rows["Toruń"]
+    assert torun["lat"] is not None
+    assert torun["lng"] is not None
+    assert torun["schoolCount"] >= 1
 
 
 def test_seed_school_course_offers_creates_seed_dataset():
