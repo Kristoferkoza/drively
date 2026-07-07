@@ -21,7 +21,7 @@ export const CareerComparisonTable = () => (
         </div>
         {/* Tabela na duzych ekranach */}
         <div className="hidden overflow-x-auto rounded-xl border lg:block">
-            <Table className="min-w-[920px]">
+            <Table className="min-w-230">
                 <TableHeader>
                     <TableRow>
                         <TableHead>Ścieżka</TableHead>

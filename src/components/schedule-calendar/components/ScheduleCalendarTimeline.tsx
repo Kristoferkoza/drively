@@ -135,7 +135,7 @@ export const ScheduleCalendarTimeline = ({
                         )}
                         aria-hidden="true"
                     >
-                        <div className="bg-muted border-border sticky top-0 z-30 h-[65px] border-b" />
+                        <div className="bg-muted border-border sticky top-0 z-30 h-16.25 border-b" />
                         <div
                             style={{
                                 height: `${getScheduleCalendarBodyHeight()}px`,
@@ -144,7 +144,7 @@ export const ScheduleCalendarTimeline = ({
                             {scheduleCalendarHours.slice(0, -1).map((hour) => (
                                 <div
                                     key={hour}
-                                    className="text-muted-foreground border-border/70 h-[72px] border-b pt-1.5 pr-2 text-right text-xs font-bold"
+                                    className="text-muted-foreground border-border/70 h-18 border-b pt-1.5 pr-2 text-right text-xs font-bold"
                                 >
                                     {String(hour).padStart(2, '0')}:00
                                 </div>

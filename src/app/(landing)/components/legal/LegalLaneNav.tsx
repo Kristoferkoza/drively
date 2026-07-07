@@ -25,7 +25,7 @@ export const LegalLaneNav = ({ sections, activeId }: LegalLaneNavProps) => (
             {/* The lane marking - a dashed line threaded through the stops. */}
             <span
                 aria-hidden="true"
-                className="border-border absolute top-3 bottom-3 left-[6px] border-l-2 border-dashed"
+                className="border-border absolute top-3 bottom-3 left-1.5 border-l-2 border-dashed"
             />
 
             {sections.map((section) => {

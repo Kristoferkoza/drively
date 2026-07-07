@@ -100,7 +100,7 @@ export const DateFieldFormField = <
                                     'dark:bg-input/30',
                                     'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]',
                                     'data-[invalid=true]:border-destructive',
-                                    'has-[[data-disabled=true]]:pointer-events-none has-[[data-disabled=true]]:opacity-50',
+                                    'has-data-[disabled=true]:pointer-events-none has-data-[disabled=true]:opacity-50',
                                     inputClassName,
                                 )}
                             >
