@@ -180,6 +180,7 @@ const eslintConfig = [
                     },
                 },
             ],
+            '@typescript-eslint/no-unnecessary-type-assertion': ['error'],
             '@typescript-eslint/switch-exhaustiveness-check': ['error'],
             '@typescript-eslint/restrict-template-expressions': [
                 'error',

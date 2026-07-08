@@ -7,11 +7,11 @@
         "dev": "next dev --turbopack -p 3001",
         "build": "next build",
         "start": "next start -p 3001",
-        "lint": "eslint src tests eslint.config.mjs next.config.ts --max-warnings=0",
+        "lint": "eslint src tests scripts eslint.config.mjs next.config.ts --max-warnings=0",
         "format": "prettier --write .",
         "typecheck": "tsc --noEmit",
         "test": "node scripts/run-unit-tests.mjs",
-        "lint:fix": "eslint src tests eslint.config.mjs next.config.ts --fix",
+        "lint:fix": "eslint src tests scripts eslint.config.mjs next.config.ts --fix",
         "format:check": "prettier --check .",
         "check": "pnpm typecheck && pnpm lint && pnpm format:check",
         "knip": "knip"
