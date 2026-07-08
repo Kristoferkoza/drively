@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { isBirthDateWithinRange } from '@/lib/birth-date';
+import { getBirthDateValidationError } from '@/lib/birth-date';
 import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
 
 const phoneRegex = /^\+?[0-9][0-9\s-]{6,31}$/;
@@ -30,11 +30,16 @@ const userProfileFieldsSchema = z.object({
         .string()
         .trim()
         .min(1, { error: 'Data urodzenia jest wymagana' })
-        .regex(/^\d{4}-\d{2}-\d{2}$/, {
-            error: 'Nieprawidłowa data urodzenia',
-        })
-        .refine(isBirthDateWithinRange, {
-            error: 'Podaj prawidłową datę urodzenia',
+        .superRefine((value, ctx) => {
+            if (value.length === 0) return;
+
+            const error = getBirthDateValidationError(value);
+            if (!error) return;
+
+            ctx.addIssue({
+                code: 'custom',
+                message: error,
+            });
         }),
 
     phone: z

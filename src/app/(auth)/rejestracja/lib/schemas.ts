@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { isBirthDateWithinRange } from '@/lib/birth-date';
+import { getBirthDateValidationError } from '@/lib/birth-date';
 
 export const registerSchema = z
     .object({
@@ -11,11 +11,16 @@ export const registerSchema = z
             .string()
             .trim()
             .min(1, { error: 'Podaj datę urodzenia' })
-            .regex(/^\d{4}-\d{2}-\d{2}$/, {
-                error: 'Podaj poprawną datę urodzenia',
-            })
-            .refine(isBirthDateWithinRange, {
-                error: 'Podaj poprawną datę urodzenia',
+            .superRefine((value, ctx) => {
+                if (value.length === 0) return;
+
+                const error = getBirthDateValidationError(value);
+                if (!error) return;
+
+                ctx.addIssue({
+                    code: 'custom',
+                    message: error,
+                });
             }),
 
         email: z

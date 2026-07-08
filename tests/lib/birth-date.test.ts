@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isBirthDateWithinRange } from '@/lib/birth-date';
+import {
+    getBirthDateValidationError,
+    isBirthDateWithinRange,
+    MAX_BIRTH_AGE_YEARS,
+} from '@/lib/birth-date';
 
 const toIso = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
@@ -52,5 +56,39 @@ describe('isBirthDateWithinRange', () => {
         assert.equal(isBirthDateWithinRange(''), false);
         assert.equal(isBirthDateWithinRange('15.03.1990'), false);
         assert.equal(isBirthDateWithinRange('1990-3-5'), false);
+    });
+});
+
+describe('getBirthDateValidationError', () => {
+    it('returns null for a valid birth date', () => {
+        assert.equal(getBirthDateValidationError('1990-03-15'), null);
+    });
+
+    it('explains dates in the future', () => {
+        assert.equal(
+            getBirthDateValidationError('3333-02-11'),
+            'Data urodzenia nie może być z przyszłości',
+        );
+    });
+
+    it('explains impossible calendar dates', () => {
+        assert.equal(
+            getBirthDateValidationError('2023-02-31'),
+            'Podana data urodzenia nie istnieje w kalendarzu',
+        );
+    });
+
+    it('explains dates beyond the typo guard', () => {
+        assert.equal(
+            getBirthDateValidationError(toIso(shiftYears(121))),
+            `Podaj datę urodzenia nie starszą niż ${MAX_BIRTH_AGE_YEARS} lat`,
+        );
+    });
+
+    it('explains malformed input', () => {
+        assert.equal(
+            getBirthDateValidationError('15.03.1990'),
+            'Podaj datę urodzenia w formacie DD.MM.RRRR',
+        );
     });
 });
