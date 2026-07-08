@@ -29,7 +29,7 @@ import {
     getCourseTheoryHours,
     getSelectedCourseVariant,
 } from '../lib/course-variant-selection';
-import type { Instructor, SchoolCourse } from '../lib/schemas';
+import type { SchoolCourse } from '../lib/schemas';
 import { CourseEnrollmentHeader } from './CourseEnrollmentHeader';
 import { CourseRequirementsCard } from './CourseRequirementsCard';
 import { CourseServiceAddonsSection } from './CourseServiceAddonsSection';
@@ -278,7 +278,7 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
 
             <InstructorSection
                 category={course.category}
-                instructors={availableInstructors as Instructor[]}
+                instructors={availableInstructors}
                 selectedInstructorUuid={selectedInstructorUuid}
                 onSelectInstructor={selectInstructor}
             />

@@ -40,7 +40,7 @@ describe('setFiltersWithPageReset', () => {
 
         setFiltersWithPageReset(setFilters, { page: 5 } as Patch);
 
-        assert.equal((calls[0] as Patch)['page'], 0);
+        assert.equal(calls[0]['page'], 0);
     });
 });
 

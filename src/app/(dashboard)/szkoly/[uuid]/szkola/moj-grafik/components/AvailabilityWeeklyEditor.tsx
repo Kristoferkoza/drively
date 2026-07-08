@@ -119,7 +119,7 @@ const AvailabilityDaySlotsEditor = ({
     if (!paths) return null;
 
     const enabled = form.watch(paths.enabled) === true;
-    const ranges = (form.watch(paths.ranges) ?? []) as RangeInput;
+    const ranges = form.watch(paths.ranges) ?? [];
     const dayError = safeGet(form.formState.errors, day)?.ranges?.message;
 
     const setRanges = (nextRanges: RangeInput) => {

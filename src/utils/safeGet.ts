@@ -5,5 +5,6 @@ export const safeGet = <T, K extends keyof T>(obj: T, key: Optional<K>): T[K] | 
     if (!key) return null;
     if (!Object.prototype.hasOwnProperty.call(obj, key)) return null;
 
-    return obj[key as K];
+    // eslint-disable-next-line security/detect-object-injection -- key is verified against own properties before indexed access.
+    return obj[key];
 };

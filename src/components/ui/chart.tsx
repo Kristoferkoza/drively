@@ -140,7 +140,7 @@ function ChartTooltipContent({
         const itemConfig = getPayloadConfigFromPayload(config, item, key);
         const value =
             !labelKey && typeof label === 'string'
-                ? config[label as keyof typeof config]?.label || label
+                ? safeGet(config, label)?.label || label
                 : itemConfig?.label;
 
         if (labelFormatter) {

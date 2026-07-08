@@ -51,7 +51,7 @@ describe('reminderFormSchema', () => {
         });
 
         assert.equal(result.success, false);
-        assert.ok(getIssuePaths(result.error!).includes('title'));
+        assert.ok(getIssuePaths(result.error).includes('title'));
     });
 
     it('wymaga terminu i odrzuca niepoprawną datę', () => {
@@ -66,8 +66,8 @@ describe('reminderFormSchema', () => {
 
         assert.equal(missing.success, false);
         assert.equal(invalid.success, false);
-        assert.ok(getIssuePaths(missing.error!).includes('dueDate'));
-        assert.ok(getIssuePaths(invalid.error!).includes('dueDate'));
+        assert.ok(getIssuePaths(missing.error).includes('dueDate'));
+        assert.ok(getIssuePaths(invalid.error).includes('dueDate'));
     });
 
     it('pilnuje zakresu dni wyprzedzenia (0-60)', () => {
@@ -110,7 +110,7 @@ describe('jobAlertFormSchema', () => {
         });
 
         assert.equal(result.success, false);
-        assert.ok(getIssuePaths(result.error!).includes('city'));
+        assert.ok(getIssuePaths(result.error).includes('city'));
     });
 
     it('wymaga nazwy i odrzuca nieznany typ pracy', () => {
@@ -162,6 +162,6 @@ describe('legalUpdateSubscriptionFormSchema', () => {
         });
 
         assert.equal(result.success, false);
-        assert.ok(getIssuePaths(result.error!).includes('city'));
+        assert.ok(getIssuePaths(result.error).includes('city'));
     });
 });

@@ -16,17 +16,14 @@ export const SchoolCategories = ({
     categories: LicenseCategoryCode[];
     selectedCategory: LicenseCategoryCode | null;
 }) => {
-    const hasSelected =
-        !!selectedCategory && categories.includes(selectedCategory);
-
     let visible: string[] = [];
 
-    if (!hasSelected) {
+    if (!selectedCategory || !categories.includes(selectedCategory)) {
         visible = categories.slice(0, MAX_VISIBLE);
     } else {
         const first = categories.slice(0, MAX_VISIBLE);
 
-        if (first.includes(selectedCategory!)) {
+        if (first.includes(selectedCategory)) {
             visible = first;
         } else {
             const withoutSelected = categories.filter(
@@ -34,7 +31,7 @@ export const SchoolCategories = ({
             );
             visible = [
                 ...withoutSelected.slice(0, MAX_VISIBLE - 1),
-                selectedCategory!,
+                selectedCategory,
             ];
         }
     }

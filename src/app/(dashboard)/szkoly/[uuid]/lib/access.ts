@@ -8,7 +8,6 @@ import {
     hasPermission,
     hasPermissionGroup,
     type PermissionGroupKey,
-    type PermissionKey,
     type SchoolSectionKey,
     type WorkPermissions,
 } from '@/lib/work-permissions';
@@ -130,7 +129,7 @@ export const buildSchoolAccess = (
 const hasSchoolAccessRequirement = (
     access: SchoolAccess,
     requirement: SchoolAccessRequirement,
-): boolean => hasPermission(access, requirement as PermissionKey);
+): boolean => hasPermission(access, requirement);
 
 export const canAccessSchool = (
     access: SchoolAccess,
@@ -158,7 +157,7 @@ export const canAccessSchool = (
         options.requireAll?.length &&
         !hasAllPermissions(
             permissions,
-            options.requireAll as readonly PermissionKey[],
+            options.requireAll,
         )
     ) {
         return false;
