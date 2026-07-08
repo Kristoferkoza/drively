@@ -1,0 +1,35 @@
+from datetime import date
+
+from django.utils import timezone
+from rest_framework import serializers
+
+MAX_BIRTH_AGE_YEARS = 120
+FUTURE_BIRTH_DATE_MESSAGE = "Data urodzenia nie może być z przyszłości."
+TOO_OLD_BIRTH_DATE_MESSAGE = (
+    f"Podaj datę urodzenia nie starszą niż {MAX_BIRTH_AGE_YEARS} lat."
+)
+
+
+def _subtract_years(value: date, years: int) -> date:
+    try:
+        return value.replace(year=value.year - years)
+    except ValueError:
+        # 29 lutego nie istnieje w latach nieprzestepnych. Wtedy przyjmujemy
+        # 28 lutego jako granice, tak jak typowo liczy sie rocznice wieku.
+        return value.replace(year=value.year - years, day=28)
+
+
+def validate_birth_date(value: date | None) -> date | None:
+    if value is None:
+        return value
+
+    today = timezone.localdate()
+    oldest_allowed = _subtract_years(today, MAX_BIRTH_AGE_YEARS)
+
+    if value > today:
+        raise serializers.ValidationError(FUTURE_BIRTH_DATE_MESSAGE)
+
+    if value < oldest_allowed:
+        raise serializers.ValidationError(TOO_OLD_BIRTH_DATE_MESSAGE)
+
+    return value

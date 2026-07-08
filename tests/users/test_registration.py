@@ -1,6 +1,11 @@
+from datetime import date
+
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from rest_framework.test import APIClient
+
+from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
 
 pytestmark = pytest.mark.django_db
 
@@ -70,4 +75,60 @@ def test_registration_requires_terms_privacy_and_data_confirmation():
     assert "confirmData" in response.data
     assert "acceptTerms" in response.data
     assert "acceptPrivacy" in response.data
+    assert not get_user_model().objects.filter(email="new-driver@example.com").exists()
+
+
+def test_registration_rejects_birth_date_older_than_typo_guard():
+    client = APIClient()
+    too_old_birth_date = date(
+        timezone.localdate().year - MAX_BIRTH_AGE_YEARS - 1,
+        1,
+        1,
+    )
+
+    response = client.post(
+        "/api/v1/auth/register/",
+        {
+            "email": "new-driver@example.com",
+            "password": "StrongPass123!",
+            "firstName": "Anna",
+            "lastName": "Nowak",
+            "birthDate": too_old_birth_date.isoformat(),
+            "phone": "+48 600 700 800",
+            "confirmData": True,
+            "acceptTerms": True,
+            "acceptPrivacy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["birthDate"][0] == (
+        f"Podaj datę urodzenia nie starszą niż {MAX_BIRTH_AGE_YEARS} lat."
+    )
+    assert not get_user_model().objects.filter(email="new-driver@example.com").exists()
+
+
+def test_registration_rejects_future_birth_date():
+    client = APIClient()
+    future_birth_date = date(timezone.localdate().year + 1, 1, 1)
+
+    response = client.post(
+        "/api/v1/auth/register/",
+        {
+            "email": "new-driver@example.com",
+            "password": "StrongPass123!",
+            "firstName": "Anna",
+            "lastName": "Nowak",
+            "birthDate": future_birth_date.isoformat(),
+            "phone": "+48 600 700 800",
+            "confirmData": True,
+            "acceptTerms": True,
+            "acceptPrivacy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["birthDate"][0] == "Data urodzenia nie może być z przyszłości."
     assert not get_user_model().objects.filter(email="new-driver@example.com").exists()

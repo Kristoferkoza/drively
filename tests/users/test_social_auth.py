@@ -1,3 +1,4 @@
+from datetime import date
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -12,6 +13,7 @@ from apps.users.models import (
     SocialAuthToken,
     SocialAuthTokenKind,
 )
+from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
 from apps.users.services import social_auth as social_auth_service
 from apps.users.services.social_auth import (
     SocialOAuthError,
@@ -260,6 +262,41 @@ def test_social_onboarding_preview_and_complete_creates_verified_user(settings, 
 
     token = SocialAuthToken.objects.get(email="social-driver@example.com")
     assert token.used_at is not None
+
+
+def test_social_onboarding_rejects_birth_date_older_than_typo_guard(settings, monkeypatch):
+    configure_social_auth(settings)
+    mock_google_profile(monkeypatch)
+    client = APIClient()
+    state = start_google_flow(client)
+    callback_response = finish_google_callback(client, state)
+    raw_token = get_redirect_query(callback_response)["token"][0]
+    too_old_birth_date = date(
+        timezone.localdate().year - MAX_BIRTH_AGE_YEARS - 1,
+        1,
+        1,
+    )
+
+    response = client.post(
+        "/api/v1/auth/oauth/onboarding/complete/",
+        {
+            "token": raw_token,
+            "firstName": "Ignored",
+            "lastName": "Ignored",
+            "birthDate": too_old_birth_date.isoformat(),
+            "phone": "+48 600 700 800",
+            "confirmData": True,
+            "acceptTerms": True,
+            "acceptPrivacy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["birthDate"][0] == (
+        f"Podaj datę urodzenia nie starszą niż {MAX_BIRTH_AGE_YEARS} lat."
+    )
+    assert not get_user_model().objects.filter(email="social-driver@example.com").exists()
 
 
 def test_social_login_for_existing_linked_account_uses_one_time_session(settings, monkeypatch):

@@ -1,3 +1,4 @@
+from datetime import date
 from io import BytesIO
 
 import pytest
@@ -10,6 +11,7 @@ from rest_framework.test import APIClient
 
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
 from apps.users.models import UserLoginEvent
+from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -56,6 +58,40 @@ def test_authenticated_user_can_update_profile_details():
     assert str(user.birth_date) == "1999-05-10"
     assert user.phone == "+48 700 800 900"
     assert user.avatar_url == ""
+
+
+def test_authenticated_user_cannot_set_birth_date_older_than_typo_guard():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        first_name="Jan",
+        last_name="Kowalski",
+        phone="+48 600 111 222",
+        birth_date="2000-01-20",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+    too_old_birth_date = date(
+        timezone.localdate().year - MAX_BIRTH_AGE_YEARS - 1,
+        1,
+        1,
+    )
+
+    response = client.patch(
+        "/api/v1/auth/me/",
+        {
+            "birthDate": too_old_birth_date.isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["birthDate"][0] == (
+        f"Podaj datę urodzenia nie starszą niż {MAX_BIRTH_AGE_YEARS} lat."
+    )
+
+    user.refresh_from_db()
+    assert str(user.birth_date) == "2000-01-20"
 
 
 def test_authenticated_user_can_read_account_overview():

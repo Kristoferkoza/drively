@@ -11,6 +11,7 @@ from rest_framework_simplejwt.serializers import (
 )
 from rest_framework_simplejwt.settings import api_settings
 
+from .birth_date import validate_birth_date
 from .common import User, record_login_event
 from .profile import UserSerializer
 
@@ -56,9 +57,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate_birthDate(self, value):
-        if value > timezone.localdate():
-            raise serializers.ValidationError("Data urodzenia nie może być z przyszłości.")
-        return value
+        return validate_birth_date(value)
 
     def validate_confirmData(self, value: bool) -> bool:
         if value is not True:

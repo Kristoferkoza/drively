@@ -1,9 +1,9 @@
-from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.throttling import get_throttle_status
 from apps.users.models import UserLoginEvent
 
+from .birth_date import validate_birth_date
 from .common import User
 
 
@@ -55,9 +55,7 @@ class UserSerializer(serializers.ModelSerializer):
         }
 
     def validate_birthDate(self, value):
-        if value and value > timezone.localdate():
-            raise serializers.ValidationError("Data urodzenia nie może być z przyszłości.")
-        return value
+        return validate_birth_date(value)
 
 
 class UserLoginEventSerializer(serializers.ModelSerializer):
