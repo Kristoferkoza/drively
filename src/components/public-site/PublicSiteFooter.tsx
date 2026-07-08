@@ -2,8 +2,8 @@ import { DrivingoLogo } from '@/components/LogoLink';
 
 import { BRAND_NAME } from '@/lib/brand';
 
-import { footerLegalLinks, footerMainLinks } from './navigation';
 import { PublicSiteLink } from './PublicSiteLink';
+import { footerLegalLinks, footerMainLinks } from './navigation';
 
 const footerLinkClass =
     'focus-ring rounded-sm text-white/60 transition-colors hover:text-white';

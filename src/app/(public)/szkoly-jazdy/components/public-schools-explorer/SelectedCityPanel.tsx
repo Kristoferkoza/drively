@@ -39,7 +39,7 @@ const EmptyCityPanel = ({
 }: {
     markerCitiesCount: number;
 }) => (
-    <Card className="border-dashed bg-muted/30 h-full overflow-hidden">
+    <Card className="bg-muted/30 h-full overflow-hidden border-dashed">
         <CardContent className="flex h-full min-h-72 flex-col justify-between gap-6 p-6">
             <div className="space-y-4">
                 <div className="bg-primary/10 text-primary flex size-12 items-center justify-center rounded-full">

@@ -155,10 +155,7 @@ export const canAccessSchool = (
 
     if (
         options.requireAll?.length &&
-        !hasAllPermissions(
-            permissions,
-            options.requireAll,
-        )
+        !hasAllPermissions(permissions, options.requireAll)
     ) {
         return false;
     }

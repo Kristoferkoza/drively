@@ -1,7 +1,7 @@
 import {
-    publicNavItems,
     PublicSiteFooter,
     PublicSiteNavbar,
+    publicNavItems,
 } from '@/components/public-site';
 
 export default function PublicLayout({

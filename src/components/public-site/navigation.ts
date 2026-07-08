@@ -1,5 +1,4 @@
 import { BRAND_EMAIL } from '@/lib/brand';
-
 import { publicRoutes } from '@/lib/routes';
 
 export interface PublicSiteNavItem {

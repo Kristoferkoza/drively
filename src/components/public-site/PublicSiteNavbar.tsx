@@ -91,8 +91,9 @@ export const PublicSiteNavbar = ({
     variant = 'public',
     navLabel = 'Nawigacja publiczna',
     showThemeToggle = variant === 'public',
-    authActionSize =
-        variant === 'landing' || variant === 'public' ? 'sm' : 'default',
+    authActionSize = variant === 'landing' || variant === 'public'
+        ? 'sm'
+        : 'default',
     showAuthActions = true,
     showHomeAction = false,
 }: PublicSiteNavbarProps) => (

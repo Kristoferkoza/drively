@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
 
 import {
-    landingNavItems,
     PublicSiteFooter,
     PublicSiteNavbar,
+    landingNavItems,
 } from '@/components/public-site';
 
 import { publicPageMetadata } from '@/lib/seo/metadata';
