@@ -1,5 +1,5 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from apps.driver_zone.choices import DriverZonePostSort
 from apps.driver_zone.models import DriverZonePost

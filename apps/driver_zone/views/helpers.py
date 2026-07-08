@@ -10,7 +10,6 @@ from apps.driver_zone.selectors.posts import (
     get_reported_driver_zone_post_ids,
     get_saved_driver_zone_post_ids,
 )
-from apps.payments.entitlements import get_active_entitlement_codes
 from apps.driver_zone.serializers import (
     DriverZoneModerationQueueResponseSerializer,
     DriverZoneModerationSubmissionQueueResponseSerializer,
@@ -19,6 +18,7 @@ from apps.driver_zone.serializers import (
     DriverZoneSubmissionModerationResponseSerializer,
     DriverZoneUserSubmissionQueueResponseSerializer,
 )
+from apps.payments.entitlements import get_active_entitlement_codes
 
 
 def get_driver_zone_post_cta_url(post, target: str = "") -> str:
