@@ -112,7 +112,9 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
             try:
                 uuid.UUID(str(instructor))
             except (ValueError, TypeError):
-                raise DRFValidationError({"instructor": "Nieprawidłowy identyfikator instruktora."})
+                raise DRFValidationError(
+                    {"instructor": "Nieprawidłowy identyfikator instruktora."}
+                ) from None
             qs = qs.filter(lesson__instructor__user__uuid=instructor)
 
         total_count = qs.count()

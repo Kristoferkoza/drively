@@ -25,7 +25,7 @@ from apps.schools.services.lesson_documentation import (
 
 
 def _aware(year, month, day, hour, minute=0):
-    return timezone.make_aware(datetime(year, month, day, hour, minute))
+    return datetime(year, month, day, hour, minute, tzinfo=timezone.get_current_timezone())
 
 
 # --- czas trwania -------------------------------------------------------
@@ -55,7 +55,7 @@ def test_normalize_value_for_hash_handles_none_dates_and_numbers():
 
 
 def test_hash_old_value_is_deterministic_sha256():
-    expected = hashlib.sha256("Temat".encode("utf-8")).hexdigest()
+    expected = hashlib.sha256(b"Temat").hexdigest()
 
     assert _hash_old_value("Temat") == expected
     # None normalizuje sie do pustego stringa.

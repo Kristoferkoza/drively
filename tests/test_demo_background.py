@@ -198,7 +198,7 @@ def test_background_lessons_have_standard_times():
 
 def _has_overlap(intervals):
     intervals = sorted(intervals)
-    for earlier, later in zip(intervals, intervals[1:]):
+    for earlier, later in zip(intervals, intervals[1:], strict=False):
         if later[0] < earlier[1]:
             return True
     return False

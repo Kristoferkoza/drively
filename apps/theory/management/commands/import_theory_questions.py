@@ -85,7 +85,7 @@ class Command(BaseCommand):
         )
 
         if options["dry_run"]:
-            dry_counts = {language: 0 for language in TRANSLATION_COLUMN_HEADERS}
+            dry_counts = dict.fromkeys(TRANSLATION_COLUMN_HEADERS, 0)
             for question in parse_result.questions:
                 for language in question.translations:
                     dry_counts[language] += 1
@@ -95,7 +95,8 @@ class Command(BaseCommand):
             )
         else:
             coverage = ", ".join(
-                f"{language}: {count}" for language, count in import_result.translation_counts.items()
+                f"{language}: {count}"
+                for language, count in import_result.translation_counts.items()
             )
             self.stdout.write(f"Translations per language: {coverage}")
 

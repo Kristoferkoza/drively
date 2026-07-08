@@ -129,4 +129,4 @@ def blend(
     second: tuple[int, int, int],
     ratio: float,
 ) -> tuple[int, int, int]:
-    return tuple(int(a * (1 - ratio) + b * ratio) for a, b in zip(first, second))
+    return tuple(int(a * (1 - ratio) + b * ratio) for a, b in zip(first, second, strict=False))

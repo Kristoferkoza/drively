@@ -131,11 +131,9 @@ def update_questions(conversion: VideoConversion) -> int:
     media_url = build_media_url(conversion.target_title)
 
     with transaction.atomic():
-        updated = Question.objects.filter(id__in=conversion.question_ids).update(
+        return Question.objects.filter(id__in=conversion.question_ids).update(
             media_type=MediaType.VIDEO,
             media_url=media_url,
             media_mime_type=MP4_MIME_TYPE,
             media_title=conversion.target_title,
         )
-
-    return updated

@@ -1,6 +1,6 @@
 """Czat kursu: kursant <-> biuro/przypisany instruktor, jeden watek per kurs."""
 
-from datetime import datetime, timezone as dt_timezone
+from datetime import UTC, datetime
 
 from django.db.models import Count, F, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
@@ -20,7 +20,7 @@ from ..presenters.users import get_user_display_name
 
 COURSE_CHAT_MESSAGE_MAX_LENGTH = 2000
 COURSE_CHAT_HISTORY_LIMIT = 200
-_EPOCH = datetime(1970, 1, 1, tzinfo=dt_timezone.utc)
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 def _student_chat_url(enrollment):

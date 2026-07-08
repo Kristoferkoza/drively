@@ -41,14 +41,14 @@ def import_theory_questions(
             deactivated=0,
             skipped_rows=0,
             issues=[],
-            translation_counts={language: 0 for language in TRANSLATION_COLUMN_HEADERS},
+            translation_counts=dict.fromkeys(TRANSLATION_COLUMN_HEADERS, 0),
         )
 
     created = 0
     updated = 0
     imported_external_ids = []
     question_list = list(questions)
-    translation_counts = {language: 0 for language in TRANSLATION_COLUMN_HEADERS}
+    translation_counts = dict.fromkeys(TRANSLATION_COLUMN_HEADERS, 0)
 
     with transaction.atomic():
         ensure_license_categories()

@@ -23,7 +23,7 @@ from apps.schools.services.availability import (
 
 
 def _aware(year, month, day, hour, minute=0):
-    return timezone.make_aware(datetime(year, month, day, hour, minute))
+    return datetime(year, month, day, hour, minute, tzinfo=timezone.get_current_timezone())
 
 
 def _weekly_slot(weekday, start, end, *, is_available=True):

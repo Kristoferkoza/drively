@@ -49,7 +49,7 @@ WORK_PERMISSION_LABELS = {
 
 WORK_PERMISSION_KEYS = tuple(WORK_PERMISSION_LABELS.keys())
 
-EMPTY_WORK_PERMISSIONS = {key: False for key in WORK_PERMISSION_KEYS}
+EMPTY_WORK_PERMISSIONS = dict.fromkeys(WORK_PERMISSION_KEYS, False)
 
 INSTRUCTOR_WORK_PERMISSIONS = {
     **EMPTY_WORK_PERMISSIONS,
@@ -71,7 +71,7 @@ INSTRUCTOR_WORK_PERMISSIONS = {
 # (src/lib/work-permissions/presets.ts). Keep the two in sync — the parity test
 # tests/schools/test_work_permission_presets.py pins the enabled keys here.
 
-MANAGER_WORK_PERMISSIONS = {key: True for key in WORK_PERMISSION_KEYS}
+MANAGER_WORK_PERMISSIONS = dict.fromkeys(WORK_PERMISSION_KEYS, True)
 
 LESSON_VIEW_PERMISSION_KEYS = (
     "canTeachLessons",

@@ -17,9 +17,9 @@ from apps.theory.services.common import (
     TheoryAnswerEvent,
 )
 from apps.theory.services.exam_sessions import (
+    GuestExamLimitReachedError,
     calculate_result,
     claim_guest_exam_sessions_for_user,
-    GuestExamLimitReachedError,
     create_exam_session,
     create_guest_exam_session,
     create_timeout_answer,

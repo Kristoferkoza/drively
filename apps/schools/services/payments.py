@@ -143,7 +143,7 @@ def build_school_finance_rows(school, request):
 
 def build_finance_monthly_revenue(rows):
     current_year = timezone.localdate().year
-    revenue_by_month = {month: 0 for month in range(1, 13)}
+    revenue_by_month = dict.fromkeys(range(1, 13), 0)
 
     for row in rows:
         paid_at = row["paidAt"]

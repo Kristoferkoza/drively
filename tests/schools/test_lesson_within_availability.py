@@ -11,7 +11,7 @@ from apps.schools.services.availability import is_lesson_within_availability_slo
 
 def _dt(hour, minute=0, day=29):
     # 2026-06-29 to poniedzialek; strefa projektu = Europe/Warsaw.
-    return timezone.make_aware(datetime(2026, 6, day, hour, minute))
+    return datetime(2026, 6, day, hour, minute, tzinfo=timezone.get_current_timezone())
 
 
 def _weekly_slot(start_hour, end_hour, weekday, *, is_available=True):

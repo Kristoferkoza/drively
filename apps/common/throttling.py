@@ -7,7 +7,6 @@ from rest_framework.exceptions import APIException
 from rest_framework.settings import api_settings
 from rest_framework.throttling import SimpleRateThrottle
 
-
 DURATION_UNITS = {
     "s": 1,
     "m": 60,
@@ -74,11 +73,7 @@ def get_throttle_status(scope, ident):
 
     now = time.time()
     cache_key = SimpleRateThrottle.cache_format % {"scope": scope, "ident": ident}
-    history = [
-        timestamp
-        for timestamp in cache.get(cache_key, [])
-        if timestamp > now - duration
-    ]
+    history = [timestamp for timestamp in cache.get(cache_key, []) if timestamp > now - duration]
 
     if len(history) < num_requests:
         return build_available_media_limit()

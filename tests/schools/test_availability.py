@@ -670,6 +670,7 @@ def test_my_instructor_availability_preview_reports_conflict_after_extra_slot_re
     from datetime import datetime, time, timedelta
 
     from django.utils import timezone
+
     from tests.helpers.schools import create_lesson_fixture
 
     _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
@@ -709,6 +710,7 @@ def test_my_instructor_date_exception_delete_rejects_if_lesson_depends_on_extra_
     from datetime import datetime, time, timedelta
 
     from django.utils import timezone
+
     from tests.helpers.schools import create_lesson_fixture
 
     _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()

@@ -155,7 +155,7 @@ def request_json(
     try:
         with urlopen(request, timeout=settings.OAUTH_HTTP_TIMEOUT_SECONDS) as response:
             payload = response.read().decode("utf-8")
-    except Exception as exc:  # noqa: BLE001 - provider transport errors should be normalized
+    except Exception as exc:
         raise SocialOAuthError("Nie udało się pobrać danych od dostawcy logowania.") from exc
 
     try:

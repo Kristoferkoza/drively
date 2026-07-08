@@ -159,7 +159,7 @@ class EmailVerifiedTokenRefreshSerializer(TokenRefreshSerializer):
             raise AuthenticationFailed(
                 "Nie znaleziono aktywnego konta dla tego tokenu.",
                 code="user_not_found",
-            )
+            ) from None
 
         if not user.email_verified_at:
             raise AuthenticationFailed(
@@ -216,7 +216,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             raise serializers.ValidationError(
                 {"token": "Link resetowania hasła jest nieprawidłowy albo wygasł."}
-            )
+            ) from None
 
         if not default_token_generator.check_token(user, attrs["token"]):
             raise serializers.ValidationError(
@@ -246,7 +246,7 @@ class EmailVerificationConfirmSerializer(serializers.Serializer):
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             raise serializers.ValidationError(
                 {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."}
-            )
+            ) from None
 
         if not default_token_generator.check_token(user, attrs["token"]):
             raise serializers.ValidationError(

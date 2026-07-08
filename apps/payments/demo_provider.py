@@ -76,7 +76,7 @@ def update_latest_transaction_for_webhook(
 ) -> PaymentTransaction:
     payment_transaction = get_latest_transaction_for_session(session)
     if payment_transaction is None:
-        payment_transaction = PaymentTransaction.objects.create(
+        return PaymentTransaction.objects.create(
             checkout_session=session,
             provider=session.provider,
             provider_reference=f"{session.provider_reference}-TXN-1",
@@ -92,7 +92,6 @@ def update_latest_transaction_for_webhook(
                 "sourceId": session.source_id,
             },
         )
-        return payment_transaction
 
     metadata = dict(payment_transaction.metadata or {})
     metadata["lastWebhookStatus"] = provider_status["transaction_status"]

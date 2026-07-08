@@ -5,7 +5,6 @@ from rest_framework.test import APIClient
 from apps.schools.management.commands.seed_school_course_offers import (
     SEED_REGISTRY_PREFIX,
 )
-from apps.schools.services.seed_course_offers import SCHOOLS as SEEDED_SCHOOLS
 from apps.schools.models import (
     CourseExam,
     CourseExamKind,
@@ -23,6 +22,7 @@ from apps.schools.models import (
     SchoolServiceType,
     SchoolVehicle,
 )
+from apps.schools.services.seed_course_offers import SCHOOLS as SEEDED_SCHOOLS
 
 pytestmark = pytest.mark.django_db
 
@@ -95,9 +95,7 @@ def test_seed_school_course_offers_exposes_coordinates_for_seeded_city_markers()
     assert set(city_rows) == expected_active_seed_cities()
 
     missing_coordinate_cities = sorted(
-        city
-        for city, row in city_rows.items()
-        if row["lat"] is None or row["lng"] is None
+        city for city, row in city_rows.items() if row["lat"] is None or row["lng"] is None
     )
     assert missing_coordinate_cities == [], (
         "Seeded public cities must be mappable. Missing city coordinates for: "
@@ -127,13 +125,10 @@ def test_seed_school_course_offers_creates_seed_dataset():
         ).count()
         >= 40
     )
-    assert (
-        active_schools.filter(
-            latitude__isnull=False,
-            longitude__isnull=False,
-        ).count()
-        == len(expected_active_seed_schools_with_location())
-    )
+    assert active_schools.filter(
+        latitude__isnull=False,
+        longitude__isnull=False,
+    ).count() == len(expected_active_seed_schools_with_location())
     assert not active_schools.filter(latitude__isnull=True, longitude__isnull=False).exists()
     assert not active_schools.filter(latitude__isnull=False, longitude__isnull=True).exists()
     assert active_offers.filter(category__code="B").count() >= 10

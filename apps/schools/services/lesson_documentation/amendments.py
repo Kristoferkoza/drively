@@ -272,10 +272,8 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     current_value = getattr(official_entry, model_field)
     if _hash_old_value(current_value) != amendment.old_value_hash:
         raise ValidationError(
-            (
-                "Nie można zatwierdzić korekty, bo aktualna wartość pola "
-                "zmieniła się po jej zgłoszeniu."
-            )
+            "Nie można zatwierdzić korekty, bo aktualna wartość pola "
+            "zmieniła się po jej zgłoszeniu."
         )
 
     parsed_value = _parse_amendment_value(amendment.field_name, amendment.new_value)
