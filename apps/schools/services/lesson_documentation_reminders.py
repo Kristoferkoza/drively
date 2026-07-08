@@ -37,11 +37,11 @@ def escalation_recipients(entry, *, level):
         user = _instructor_user(entry)
         return [user] if user is not None else []
     # MANAGER_ESCALATION: memberships allowed to lock this entry's documentation.
-    recipients = []
-    for membership in entry.school.staff_memberships.select_related("user").all():
-        if can_lock_lesson_official_entry(membership, entry.lesson):
-            recipients.append(membership.user)
-    return recipients
+    return [
+        membership.user
+        for membership in entry.school.staff_memberships.select_related("user").all()
+        if can_lock_lesson_official_entry(membership, entry.lesson)
+    ]
 
 
 def _message_for(entry, level) -> tuple[str, str, str, str]:

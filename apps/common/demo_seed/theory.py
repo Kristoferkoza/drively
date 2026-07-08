@@ -263,7 +263,7 @@ def create_failed_exam_theory_progress(*, user, questions: list[Question], now):
         user=user,
         questions=questions,
         started_at=now - timedelta(days=12, minutes=30),
-        wrong_orders=set(range(0, 16)),
+        wrong_orders=set(range(16)),
     )
     create_finished_attempt(
         user=user,

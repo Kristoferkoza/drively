@@ -331,9 +331,11 @@ def build_school_calendar_range(
 
         if slot.weekday is None:
             continue
-        for day in _date_range(date_from, date_to):
-            if day.weekday() == slot.weekday:
-                events.append(_build_availability_event(slot, day))
+        events.extend(
+            _build_availability_event(slot, day)
+            for day in _date_range(date_from, date_to)
+            if day.weekday() == slot.weekday
+        )
 
     if instructor_ids:
         bookable_slots = (

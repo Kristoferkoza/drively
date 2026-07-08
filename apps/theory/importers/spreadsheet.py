@@ -27,10 +27,10 @@ def get_shared_strings(workbook: ZipFile) -> list[str]:
         return []
 
     root = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
-    strings = []
-    for item in root.findall("m:si", SPREADSHEET_NS):
-        strings.append("".join(node.text or "" for node in item.findall(".//m:t", SPREADSHEET_NS)))
-    return strings
+    return [
+        "".join(node.text or "" for node in item.findall(".//m:t", SPREADSHEET_NS))
+        for item in root.findall("m:si", SPREADSHEET_NS)
+    ]
 
 
 def get_sheet_paths_by_name(workbook: ZipFile) -> dict[str, str]:

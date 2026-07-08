@@ -190,22 +190,22 @@ def create_demo_course_exams(*, enrollments, manager, now):
     created_exams = []
     for enrollment_key, scenarios in DEMO_EXAM_SCENARIOS.items():
         enrollment = enrollments[enrollment_key]
-        for scenario in scenarios:
-            created_exams.append(
-                CourseExam.objects.create(
-                    enrollment=enrollment,
-                    school=enrollment.school,
-                    kind=scenario["kind"],
-                    type=scenario["type"],
-                    status=scenario["status"],
-                    scheduled_at=now + scenario["scheduled_offset"],
-                    theory_points=scenario.get("theory_points"),
-                    practice_passed=scenario.get("practice_passed"),
-                    result_note=scenario["result_note"],
-                    created_by=manager,
-                    updated_by=manager,
-                )
+        created_exams.extend(
+            CourseExam.objects.create(
+                enrollment=enrollment,
+                school=enrollment.school,
+                kind=scenario["kind"],
+                type=scenario["type"],
+                status=scenario["status"],
+                scheduled_at=now + scenario["scheduled_offset"],
+                theory_points=scenario.get("theory_points"),
+                practice_passed=scenario.get("practice_passed"),
+                result_note=scenario["result_note"],
+                created_by=manager,
+                updated_by=manager,
             )
+            for scenario in scenarios
+        )
         sync_readiness_from_exams(enrollment, updated_by=manager)
 
     return created_exams

@@ -47,7 +47,9 @@ def get_stored_language(language: str | None) -> str:
     return language if language in {"uk", "de", "en"} else "pl"
 
 
-def build_session_questions(session: ExamSession, questions, stored_language: str) -> list[ExamSessionQuestion]:
+def build_session_questions(
+    session: ExamSession, questions, stored_language: str
+) -> list[ExamSessionQuestion]:
     session_questions = []
     for index, question in enumerate(questions):
         timing = get_question_timing(question.scope)
@@ -337,7 +339,9 @@ def submit_exam_answer(
             mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
         else:
             session.current_question_started_at = now
-            session.save(update_fields=("current_index", "current_question_started_at", "updated_at"))
+            session.save(
+                update_fields=("current_index", "current_question_started_at", "updated_at")
+            )
 
         return session
 
@@ -357,20 +361,19 @@ def finish_exam_session(*, user=None, guest_key_hash: str | None = None, session
         existing_answer_question_ids = set(
             session.answers.values_list("session_question_id", flat=True)
         )
-        missing_answers = []
-        for session_question in session.session_questions.all():
-            if session_question.id not in existing_answer_question_ids:
-                missing_answers.append(
-                    ExamAnswer(
-                        session=session,
-                        session_question=session_question,
-                        selected_answer=None,
-                        is_correct=False,
-                        awarded_points=0,
-                        timed_out=False,
-                        answered_at=now,
-                    )
-                )
+        missing_answers = [
+            ExamAnswer(
+                session=session,
+                session_question=session_question,
+                selected_answer=None,
+                is_correct=False,
+                awarded_points=0,
+                timed_out=False,
+                answered_at=now,
+            )
+            for session_question in session.session_questions.all()
+            if session_question.id not in existing_answer_question_ids
+        ]
         ExamAnswer.objects.bulk_create(missing_answers)
         session.current_index = session.total_questions
         session.status = ExamSessionStatus.FINISHED
@@ -507,10 +510,10 @@ def serialize_session_payload(session: ExamSession) -> dict[str, Any]:
             serialize_answer(answer, include_correctness=is_finished)
             for answer in session.answers.all()
         ],
-        "reviewQuestions": [
-            serialize_question(question, include_correct_answer=True) for question in questions
-        ]
-        if is_finished
-        else None,
+        "reviewQuestions": (
+            [serialize_question(question, include_correct_answer=True) for question in questions]
+            if is_finished
+            else None
+        ),
         "result": calculate_result(session) if is_finished else None,
     }

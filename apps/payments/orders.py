@@ -57,9 +57,9 @@ def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
             "metadata": {
                 "checkoutSessionUuid": str(session.uuid),
                 "providerReference": session.provider_reference,
-                "sellerAccountUuid": str(session.seller_account.uuid)
-                if session.seller_account_id
-                else None,
+                "sellerAccountUuid": (
+                    str(session.seller_account.uuid) if session.seller_account_id else None
+                ),
             },
         },
     )
@@ -267,32 +267,32 @@ def ensure_course_enrollment_order_lines(
         }
     ]
 
-    for addon in metadata.get("serviceAddons") or []:
-        gross_items.append(
-            {
-                "line_key": f"school-service:{addon['uuid']}",
-                "product": service_product,
-                "price": None,
-                "label": addon["name"][:180],
+    gross_items.extend(
+        {
+            "line_key": f"school-service:{addon['uuid']}",
+            "product": service_product,
+            "price": None,
+            "label": addon["name"][:180],
+            "quantity": int(addon["quantity"]),
+            "unit_amount": int(addon["unitPrice"]),
+            "gross_amount": int(addon["totalPrice"]),
+            "source_type": "school_service",
+            "source_id": str(addon["uuid"]),
+            "metadata": {
+                "lineType": "school_service_addon",
+                "purchaseContext": "COURSE_ADDON",
+                "courseOfferUuid": metadata.get("courseOfferUuid", session.source_id),
+                "serviceUuid": str(addon["uuid"]),
+                "serviceType": addon.get("serviceType", ""),
+                "fulfillmentType": addon.get("fulfillmentType", ""),
                 "quantity": int(addon["quantity"]),
-                "unit_amount": int(addon["unitPrice"]),
-                "gross_amount": int(addon["totalPrice"]),
-                "source_type": "school_service",
-                "source_id": str(addon["uuid"]),
-                "metadata": {
-                    "lineType": "school_service_addon",
-                    "purchaseContext": "COURSE_ADDON",
-                    "courseOfferUuid": metadata.get("courseOfferUuid", session.source_id),
-                    "serviceUuid": str(addon["uuid"]),
-                    "serviceType": addon.get("serviceType", ""),
-                    "fulfillmentType": addon.get("fulfillmentType", ""),
-                    "quantity": int(addon["quantity"]),
-                    "unitLabel": addon.get("unitLabel", "szt."),
-                    "unitAmount": int(addon["unitPrice"]),
-                    "grossAmount": int(addon["totalPrice"]),
-                },
-            }
-        )
+                "unitLabel": addon.get("unitLabel", "szt."),
+                "unitAmount": int(addon["unitPrice"]),
+                "grossAmount": int(addon["totalPrice"]),
+            },
+        }
+        for addon in metadata.get("serviceAddons") or []
+    )
 
     discounted_totals = allocate_discounted_line_totals(
         session_amount=session.amount,

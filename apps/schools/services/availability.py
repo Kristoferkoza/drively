@@ -57,12 +57,8 @@ def validate_availability_slot_overlaps(slots):
         ordered_slots = sorted(group, key=_slot_starts_at)
         previous_slot = None
         for slot in ordered_slots:
-            if previous_slot is not None and _slot_starts_at(slot) < _slot_ends_at(
-                previous_slot
-            ):
-                raise ValidationError(
-                    {field: [_format_availability_overlap_message(field)]}
-                )
+            if previous_slot is not None and _slot_starts_at(slot) < _slot_ends_at(previous_slot):
+                raise ValidationError({field: [_format_availability_overlap_message(field)]})
             previous_slot = slot
 
 
@@ -148,19 +144,19 @@ def _build_weekly_slot_dicts(school, instructor, weekly_availability):
             "SATURDAY",
             "SUNDAY",
         ).index(day_key)
-        for availability_range in day_value["ranges"]:
-            slots.append(
-                {
-                    "school": school,
-                    "instructor": instructor,
-                    "weekday": weekday,
-                    "date": None,
-                    "starts_at": availability_range["from"],
-                    "ends_at": availability_range["to"],
-                    "is_available": True,
-                    "note": "",
-                }
-            )
+        slots.extend(
+            {
+                "school": school,
+                "instructor": instructor,
+                "weekday": weekday,
+                "date": None,
+                "starts_at": availability_range["from"],
+                "ends_at": availability_range["to"],
+                "is_available": True,
+                "note": "",
+            }
+            for availability_range in day_value["ranges"]
+        )
     return slots
 
 

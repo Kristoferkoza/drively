@@ -21,6 +21,12 @@ select = [
     "T20",
     "UP",
     "RUF100",
+    "PIE",
+    "PERF",
+    "DJ003",
+    "DJ006",
+    "DJ007",
+    "DJ013",
 ]
 ignore = [
     # Long human-readable strings, URLs and OpenAPI examples are allowed;

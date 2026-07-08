@@ -23,13 +23,11 @@ def upsert_reviews(
     categories: dict[str, LicenseCategory],
 ) -> None:
     offer_categories = [categories[offer_data["category"]] for offer_data in school_data["offers"]]
-    expected_public_reviews = []
     target_review_count = school_data["review_count"]
-
-    for index in range(target_review_count):
-        expected_public_reviews.append(
-            build_review_seed_data(index, offer_categories, school_data["rating"])
-        )
+    expected_public_reviews = [
+        build_review_seed_data(index, offer_categories, school_data["rating"])
+        for index in range(target_review_count)
+    ]
 
     for review_data in expected_public_reviews:
         SchoolReview.objects.update_or_create(
