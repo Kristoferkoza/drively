@@ -20,7 +20,6 @@ import {
 
 import { safeGet } from '@/utils/safeGet';
 
-import { PERMISSION_AREAS } from './constants';
 import type { WorkPermissions } from './schemas';
 
 export type PermissionKey = keyof WorkPermissions;
@@ -214,10 +213,6 @@ export const hasPermission = (
     }
 
     return permissionValue;
-};
-
-export const getEnabledPermissionAreas = (permissions: WorkPermissions) => {
-    return PERMISSION_AREAS.filter((area) => area.enabled(permissions));
 };
 
 export const getMembershipAccessLabel = (

@@ -10,7 +10,7 @@ import {
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigation';
+import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { SettlementPayoutsList } from '../components/settlements/SettlementPayoutsList';

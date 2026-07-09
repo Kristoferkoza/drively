@@ -1,5 +1,4 @@
-import type { WorkPermissions } from '@/lib/work-permissions';
-
+import type { WorkPermissions } from './schemas';
 import { PERMISSION_META, type PermissionKey } from './utils';
 
 export const PERMISSION_KEYS = Object.keys(PERMISSION_META) as PermissionKey[];
@@ -100,3 +99,6 @@ export const PERMISSION_AREAS: PermissionArea[] = [
         enabled: (p) => p.canViewSchoolSettings || p.canEditSchoolSettings,
     },
 ];
+
+export const getEnabledPermissionAreas = (permissions: WorkPermissions) =>
+    PERMISSION_AREAS.filter((area) => area.enabled(permissions));

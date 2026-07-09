@@ -1,8 +1,8 @@
 import { schoolRoutes } from '@/lib/routes';
-import {
-    canAccessSchoolSection,
-    type WorkPermissions,
-} from '@/lib/work-permissions';
+import { canAccessSchoolSection } from '@/lib/work-permissions/access';
+import type { WorkPermissions } from '@/lib/work-permissions/schemas';
+
+import type { SchoolFinanceTabKey } from './schoolAreaNavigationTypes';
 
 export const canAccessStudentOperations = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
@@ -57,6 +57,20 @@ export const canAccessQualityArea = (permissions: WorkPermissions) =>
 export const canAccessFinanceOffer = (permissions: WorkPermissions) =>
     canAccessFinanceArea(permissions) ||
     canAccessSchoolSection(permissions, 'pricing');
+
+export const canAccessFinanceTab = (
+    permissions: WorkPermissions,
+    tab: SchoolFinanceTabKey,
+) => {
+    switch (tab) {
+        case 'overview':
+        case 'payments':
+        case 'settlements':
+            return canAccessFinanceArea(permissions);
+        case 'offer':
+            return canAccessFinanceOffer(permissions);
+    }
+};
 
 export const getDefaultFinanceAreaHref = (
     schoolUuid: string,

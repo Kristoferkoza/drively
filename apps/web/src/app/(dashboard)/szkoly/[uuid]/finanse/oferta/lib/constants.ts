@@ -8,10 +8,8 @@ import {
 import type { TabOption } from '@/components/tab-nav';
 
 import { schoolRoutes } from '@/lib/routes';
-import {
-    canAccessSchoolSection,
-    type WorkPermissions,
-} from '@/lib/work-permissions';
+import { canAccessSchoolSection } from '@/lib/work-permissions/access';
+import type { WorkPermissions } from '@/lib/work-permissions/schemas';
 
 export type FinanceOfferTabValue = '' | 'cennik' | 'uslugi' | 'zamowienia';
 

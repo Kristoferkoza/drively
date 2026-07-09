@@ -1,4 +1,8 @@
-export { PERMISSION_KEYS, PERMISSION_AREAS } from './constants';
+export {
+    PERMISSION_KEYS,
+    PERMISSION_AREAS,
+    getEnabledPermissionAreas,
+} from './constants';
 export { type WorkPermissions, workPermissionsSchema } from './schemas';
 export {
     EMPTY_WORK_PERMISSIONS,
@@ -18,6 +22,5 @@ export {
     getPermissionIcon,
     getPermissionLabel,
     hasPermission,
-    getEnabledPermissionAreas,
     getMembershipAccessLabel,
 } from './utils';
