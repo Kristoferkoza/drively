@@ -13,6 +13,7 @@
         },
         "build": {
             "executor": "nx:run-commands",
+            "outputs": ["{projectRoot}/.next"],
             "options": {
                 "command": "pnpm build",
                 "cwd": "apps/web"
