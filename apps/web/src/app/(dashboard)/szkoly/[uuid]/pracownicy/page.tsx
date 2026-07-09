@@ -1,0 +1,77 @@
+import type { SearchParams } from 'nuqs/server';
+
+import { NoticeBox } from '@/components/NoticeBox';
+
+import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
+import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';
+
+import { getSchoolAccessOrNotFound } from '../lib/access';
+import { StaffAreaShell } from './components/StaffAreaShell';
+import { StaffList } from './components/StaffList';
+import { getSchoolStaff } from './lib/api';
+import { loadStaffListSearchParams } from './lib/searchParams';
+
+export const metadata = privatePageMetadata(
+    'Pracownicy szkoły',
+    'Zarządzaj zespołem szkoły jazdy, rolami, instruktorami i uprawnieniami.',
+);
+const StaffPage = async ({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ uuid: string }>;
+    searchParams: Promise<SearchParams>;
+}) => {
+    const { uuid } = await params;
+    const { szukaj, rola, sortowanie, status, dostep, limit, offset } =
+        await loadStaffListSearchParams(searchParams);
+    const { canManageStaff, canManageStaffPermissions, schoolDetails } =
+        await getSchoolAccessOrNotFound(uuid, {
+            requireGroupsAny: ['staffView'],
+        });
+
+    const staff = await getSchoolStaff(uuid, {
+        search: szukaj,
+        role: rola,
+        sortBy: sortowanie,
+        status,
+        access: dostep,
+        limit,
+        offset,
+    });
+    const canReviewStaffRequests = canManageStaff || canManageStaffPermissions;
+    const numberOfPendingStaff = canReviewStaffRequests
+        ? staff.pendingRequestsCount
+        : 0;
+
+    return (
+        <StaffAreaShell schoolDetails={schoolDetails}>
+            <div className="space-y-4">
+                {canReviewStaffRequests && numberOfPendingStaff > 0 ? (
+                    <NoticeBox
+                        variant="warning"
+                        title={`${formatCountPl(numberOfPendingStaff, {
+                            one: 'pracownik',
+                            few: 'pracownicy',
+                            many: 'pracowników',
+                        })} ${pluralizePl(numberOfPendingStaff, {
+                            one: 'oczekuje',
+                            few: 'oczekują',
+                            many: 'oczekuje',
+                        })} na zatwierdzenie`}
+                        description="Sprawdź listę zgłoszeń i zarządzaj dostępem do szkoły."
+                        actionText="Przejdź do zgłoszeń"
+                        actionHref={schoolRoutes.staffRequests.format({
+                            schoolUuid: uuid,
+                        })}
+                    />
+                ) : null}
+
+                <StaffList staff={staff.items} totalCount={staff.totalCount} />
+            </div>
+        </StaffAreaShell>
+    );
+};
+
+export default StaffPage;

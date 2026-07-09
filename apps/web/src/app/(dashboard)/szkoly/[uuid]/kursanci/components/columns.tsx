@@ -1,0 +1,102 @@
+import { createDateColumn, createDetailsColumn } from '@/components/columns';
+import { createColumn } from '@/components/static-table';
+import { DateTime } from '@/components/time/DateTime';
+import { Badge } from '@/components/ui/badge';
+
+import { formatMoney } from '@/lib/formatters/money';
+import { schoolRoutes } from '@/lib/routes';
+
+import type { SchoolStudent } from '../lib/schemas';
+import { PaymentStatusBadge } from './PaymentStatusBadge';
+import { ProgressSummary } from './ProgressSummary';
+import { StudentStatusBadge } from './StudentStatusBadge';
+
+export const getStudentColumns = (schoolUuid: string) => [
+    createColumn<SchoolStudent>({
+        header: 'Kursant',
+        cell: (row) => (
+            <div className="space-y-1">
+                <div className="font-bold">{row.fullName}</div>
+                <div className="text-muted-foreground text-xs">{row.email}</div>
+                {row.phoneNumber && (
+                    <div className="text-muted-foreground text-xs">
+                        {row.phoneNumber}
+                    </div>
+                )}
+            </div>
+        ),
+        width: 'full',
+    }),
+    createColumn<SchoolStudent>({
+        header: 'Kurs',
+        cell: (row) => (
+            <div className="space-y-1">
+                <Badge variant="primary" showIcon={false}>
+                    Kat. {row.category}
+                </Badge>
+                <div className="text-muted-foreground text-xs">
+                    {row.courseLabel || `Kurs kategorii ${row.category}`}
+                </div>
+            </div>
+        ),
+    }),
+    createColumn<SchoolStudent>({
+        header: 'Status',
+        cell: (row) => <StudentStatusBadge status={row.status} />,
+        role: 'meta',
+    }),
+    createColumn<SchoolStudent>({
+        header: 'Instruktor',
+        cell: (row) => (
+            <div className="space-y-1">
+                <div>{row.instructor.name}</div>
+                {row.instructor.phone && (
+                    <div className="text-muted-foreground text-xs">
+                        {row.instructor.phone}
+                    </div>
+                )}
+            </div>
+        ),
+    }),
+    createColumn<SchoolStudent>({
+        header: 'Płatność',
+        cell: (row) => (
+            <div className="space-y-1">
+                <PaymentStatusBadge status={row.payment.status} />
+                <div className="text-muted-foreground text-xs">
+                    {formatMoney(row.payment.amount || row.totalPrice)}
+                </div>
+            </div>
+        ),
+    }),
+    createColumn<SchoolStudent>({
+        header: 'Praktyka',
+        cell: (row) => (
+            <div className="min-w-36">
+                <ProgressSummary label="Jazdy" value={row.progress.practice} />
+            </div>
+        ),
+    }),
+    createColumn<SchoolStudent>({
+        header: 'Najbliższa lekcja',
+        cell: (row) =>
+            row.nextLessonAt ? (
+                <DateTime date={row.nextLessonAt} format="datetime" />
+            ) : (
+                <span className="text-muted-foreground">Brak</span>
+            ),
+        role: 'hidden',
+    }),
+    {
+        ...createDateColumn<SchoolStudent>('startedAt', 'Start', 'date'),
+        role: 'hidden' as const,
+    },
+    createDetailsColumn<SchoolStudent>(
+        (row) =>
+            schoolRoutes.student.format({
+                schoolUuid,
+                courseUuid: row.uuid,
+            }),
+        'Szczegóły',
+    ),
+];

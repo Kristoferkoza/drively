@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+    getScheduleCalendarEventAccentClassName,
+    getScheduleCalendarEventClassName,
+    getScheduleCalendarEventCollisionIndicatorClassName,
+    getScheduleCalendarEventCollisionStyle,
+    getScheduleCalendarEventKindLabelVisibilityClassName,
+    getScheduleCalendarEventPlacementClassName,
+} from '@/components/schedule-calendar/styles';
+import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
+
+const makeEvent = (
+    overrides: Partial<ScheduleCalendarEvent>,
+): ScheduleCalendarEvent => ({
+    uuid: 'event-1',
+    type: 'instructor_availability',
+    date: '2026-07-06',
+    startsAt: new Date('2026-07-06T08:00:00.000Z'),
+    startTime: '08:00',
+    endTime: '16:00',
+    title: 'Grafik instruktora',
+    tone: 'secondary',
+    visualRole: 'event',
+    ...overrides,
+});
+
+describe('schedule calendar styles', () => {
+    it('uses quiet background colors for background overlays', () => {
+        const className = getScheduleCalendarEventClassName(
+            makeEvent({ visualRole: 'background-overlay' }),
+        );
+
+        assert.match(className, /bg-secondary\/10/);
+        assert.doesNotMatch(className, /bg-navy-700/);
+    });
+
+    it('keeps availability backgrounds wider than concrete events', () => {
+        const backgroundClassName = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: 'background' }),
+        );
+        const overlayClassName = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: 'background-overlay' }),
+        );
+        const foregroundClassName = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: 'event' }),
+        );
+
+        assert.match(backgroundClassName, /left-0/);
+        assert.match(backgroundClassName, /right-0/);
+        assert.match(overlayClassName, /left-1/);
+        assert.match(overlayClassName, /right-1/);
+        assert.match(foregroundClassName, /left-2\.5/);
+        assert.match(foregroundClassName, /right-2\.5/);
+    });
+
+    it('uses the foreground placement for legacy events without a visual role', () => {
+        const className = getScheduleCalendarEventPlacementClassName(
+            makeEvent({ visualRole: undefined }),
+        );
+
+        assert.match(className, /left-2\.5/);
+        assert.match(className, /right-2\.5/);
+    });
+
+    it('shows event kind chips only on mobile and wide timeline cards', () => {
+        assert.equal(
+            getScheduleCalendarEventKindLabelVisibilityClassName('absolute'),
+            'md:hidden 2xl:inline-flex',
+        );
+        assert.equal(
+            getScheduleCalendarEventKindLabelVisibilityClassName('list'),
+            'inline-flex',
+        );
+    });
+
+    it('returns inline placement for colliding event columns', () => {
+        const firstColumnStyle = getScheduleCalendarEventCollisionStyle({
+            columnIndex: 0,
+            columnCount: 2,
+        });
+        const secondColumnStyle = getScheduleCalendarEventCollisionStyle({
+            columnIndex: 1,
+            columnCount: 2,
+        });
+
+        assert.deepEqual(firstColumnStyle, {
+            left: 'calc(0% + 0.375rem)',
+            right: 'auto',
+            width: 'calc(50% - 0.5rem)',
+        });
+        assert.deepEqual(secondColumnStyle, {
+            left: 'calc(50% + 0.375rem)',
+            right: 'auto',
+            width: 'calc(50% - 0.5rem)',
+        });
+        assert.equal(
+            getScheduleCalendarEventCollisionStyle({
+                columnIndex: 0,
+                columnCount: 1,
+            }),
+            undefined,
+        );
+    });
+
+    it('maps foreground tones to leading accent strips', () => {
+        const className = getScheduleCalendarEventAccentClassName(
+            makeEvent({ tone: 'primary' }),
+        );
+
+        assert.match(className, /before:bg-blue-600/);
+    });
+
+    it('returns compact collision indicator classes for crowded cards', () => {
+        const className = getScheduleCalendarEventCollisionIndicatorClassName(
+            makeEvent({ tone: 'primary' }),
+        );
+
+        assert.match(className, /bg-black\/25/);
+        assert.match(className, /text-white/);
+    });
+});

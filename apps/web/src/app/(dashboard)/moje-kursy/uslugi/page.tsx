@@ -1,0 +1,65 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+import { PackageCheck } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
+
+import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
+
+import { myCourseRoutes } from '@/lib/routes';
+
+import { getMyServiceOrders } from '../lib/api';
+import { MyServiceOrdersSection } from './components/MyServiceOrdersSection';
+import { loadMyServiceOrdersSearchParams } from './lib/searchParams';
+
+export const metadata: Metadata = {
+    title: 'Moje usługi',
+    description: 'Zobacz usługi dodatkowe kupione w szkołach jazdy.',
+};
+
+const MyServiceOrdersPage = async ({
+    searchParams,
+}: {
+    searchParams: Promise<SearchParams>;
+}) => {
+    const parsedSearchParams =
+        await loadMyServiceOrdersSearchParams(searchParams);
+    const { szukaj, status, realizacja, typ, sposob, limit, offset } =
+        parsedSearchParams;
+
+    const ordersResponse = await getMyServiceOrders({
+        search: szukaj,
+        status,
+        fulfillmentStatus: realizacja,
+        serviceType: typ,
+        fulfillmentType: sposob,
+        limit,
+        offset,
+    });
+
+    return (
+        <div className="space-y-6">
+            <DashboardHeader
+                icon={PackageCheck}
+                title="Moje usługi"
+                description="Sprawdzaj status usług dodatkowych kupionych poza pełnym kursem."
+                backLinkHref={myCourseRoutes.list.format()}
+                backLinkText="Wróć do kursów"
+            >
+                <Button variant="outline" asChild>
+                    <Link href={myCourseRoutes.drivingHourBalances.format()}>
+                        Jazdy doszkalające
+                    </Link>
+                </Button>
+            </DashboardHeader>
+
+            <MyServiceOrdersSection
+                orders={ordersResponse.orders}
+                ordersTotalCount={ordersResponse.ordersTotalCount}
+            />
+        </div>
+    );
+};
+
+export default MyServiceOrdersPage;

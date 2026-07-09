@@ -1,0 +1,130 @@
+'use client';
+
+import Link from 'next/link';
+
+import { ArrowRight, RotateCcw } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+import { formatDateTime } from '@/lib/formatters/date';
+import { theoryRoutes } from '@/lib/routes';
+
+import { TheoryPracticeEmptyState } from '../components/TheoryPracticeEmptyState';
+import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
+import { useTheoryPracticeFlow } from '../hooks/useTheoryPracticeFlow';
+import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
+import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
+import { theoryQuestionScopeLabels } from '../lib/question-format';
+import { submitMistakeAnswerAction } from './actions';
+import type { MistakeAnswerResult } from './types';
+
+interface MistakesQuizClientProps {
+    initialMistakes: MistakeQuestion[];
+    licenseCategoryCode: string;
+}
+
+const getNextButtonLabel = (result: MistakeAnswerResult) =>
+    result.resolved ? (
+        <>
+            Następne pytanie
+            <ArrowRight className="size-4 shrink-0" />
+        </>
+    ) : (
+        <>
+            Spróbuj kolejnego
+            <RotateCcw className="size-4 shrink-0" />
+        </>
+    );
+
+export const MistakesQuizClient = ({
+    initialMistakes,
+    licenseCategoryCode,
+}: MistakesQuizClientProps) => {
+    const quiz = useTheoryPracticeFlow<
+        MistakeQuestion,
+        AnswerKey,
+        MistakeAnswerResult
+    >({
+        initialQuestions: initialMistakes,
+        mode: {
+            type: 'feedback',
+            shouldRemoveQuestion: (result) => result.resolved,
+        },
+        submitAnswer: (question, selectedAnswer) =>
+            submitMistakeAnswerAction(
+                question.sourceQuestionId,
+                selectedAnswer,
+                licenseCategoryCode,
+            ),
+    });
+
+    const currentQuestion = quiz.currentQuestion;
+    const theoryHref = getTheoryHrefWithLicenseCategory(
+        theoryRoutes.dashboard.format(),
+        licenseCategoryCode,
+    );
+    const trialExamHref = getTheoryHrefWithLicenseCategory(
+        theoryRoutes.exam.format(),
+        licenseCategoryCode,
+    );
+
+    if (!currentQuestion) {
+        return (
+            <TheoryPracticeEmptyState
+                title="Nie masz aktualnych błędów do powtórzenia."
+                description="Pytania znikają z tej listy, gdy odpowiesz na nie poprawnie w quizie albo w kolejnym egzaminie próbnym."
+                actions={
+                    <>
+                        <Button asChild>
+                            <Link href={trialExamHref}>Rozpocznij egzamin</Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href={theoryHref}>Wróć do teorii</Link>
+                        </Button>
+                    </>
+                }
+            />
+        );
+    }
+
+    return (
+        <TheoryPracticeSessionView
+            question={currentQuestion}
+            badges={
+                <>
+                    <Badge variant="destructive">Twoje błędy</Badge>
+                    <Badge showIcon={false}>{quiz.progressLabel}</Badge>
+                    <Badge showIcon={false}>
+                        {theoryQuestionScopeLabels[currentQuestion.scope]}
+                    </Badge>
+                    <Badge showIcon={false}>{currentQuestion.points} pkt</Badge>
+                </>
+            }
+            description={
+                <>
+                    Ostatni błąd:{' '}
+                    {formatDateTime(currentQuestion.lastAnsweredAt, {
+                        fallback: 'Nieznana data',
+                    })}
+                </>
+            }
+            selectedAnswer={quiz.selectedAnswer}
+            result={quiz.result}
+            error={quiz.error}
+            isPending={quiz.isPending}
+            correctFeedbackTitle="Dobra odpowiedź - pytanie znika z Twoich błędów."
+            wrongFeedbackTitle="Jeszcze nie. To pytanie zostaje w Twoich błędach."
+            nextButtonLabel={getNextButtonLabel}
+            secondaryAction={
+                <Button asChild variant="outline">
+                    <Link href={trialExamHref}>Pełny egzamin próbny</Link>
+                </Button>
+            }
+            actionsClassName="gap-3"
+            onSelectAnswer={quiz.handleSelectAnswer}
+            onSubmitAnswer={quiz.handleSubmit}
+            onNextQuestion={quiz.handleNext}
+        />
+    );
+};

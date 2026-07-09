@@ -1,0 +1,167 @@
+import { AlertTriangle, Clock3 } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { NoticeBox } from '@/components/NoticeBox';
+import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
+import { Card, CardContent } from '@/components/ui/card';
+import { RadioGroup } from '@/components/ui/radio';
+
+import type {
+    ExamAnswerKey,
+    ExamQuestionPhase,
+    ExamQuestionState,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import { cn } from '@/lib/cn';
+
+import { getAnswerGridClassName } from '../lib/utils';
+import { ExamAnswerOption } from './ExamAnswerOption';
+import { ExamQuestionActions } from './ExamQuestionActions';
+import { ExamQuestionMedia } from './ExamQuestionMedia';
+
+interface ExamQuestionCardProps {
+    question: ExamQuestionState;
+    phase: ExamQuestionPhase;
+    selectedAnswer: ExamAnswerKey | null;
+    canAnswer: boolean;
+    submitting: boolean;
+    error: string | null;
+    onSelectAnswer: (answer: ExamAnswerKey) => void;
+    onClearAnswer: () => void;
+    onSubmit: () => void;
+}
+
+const getTimingLabel = (question: ExamQuestionState) =>
+    question.scope === 'basic'
+        ? '20 s na zapoznanie + 15 s na odpowiedź'
+        : '50 s na przeczytanie i odpowiedź';
+
+export const ExamQuestionCard = ({
+    question,
+    phase,
+    selectedAnswer,
+    canAnswer,
+    submitting,
+    error,
+    onSelectAnswer,
+    onClearAnswer,
+    onSubmit,
+}: ExamQuestionCardProps) => {
+    const hasMedia = Boolean(question.media);
+
+    const submitButtonLabel = submitting
+        ? 'Zapisywanie...'
+        : phase === 'expired'
+          ? 'Czas minął'
+          : 'Dalej';
+
+    const actions = {
+        canAnswer,
+        submitting,
+        selectedAnswer,
+        submitButtonLabel,
+        onClearAnswer,
+        onSubmit,
+    };
+
+    return (
+        <>
+            <Card className="overflow-hidden rounded-lg shadow-sm">
+                <CardContent
+                    className={cn(
+                        'grid gap-5 p-4 sm:p-5',
+                        hasMedia
+                            ? 'xl:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] xl:gap-6'
+                            : 'w-full',
+                    )}
+                >
+                    {question.media && (
+                        <ExamQuestionMedia
+                            media={question.media}
+                            className="lg:self-center"
+                            priority
+                        />
+                    )}
+
+                    <div
+                        className={cn(
+                            'space-y-5',
+                            hasMedia && 'xl:self-center',
+                        )}
+                    >
+                        {phase === 'read' && (
+                            <NoticeBox
+                                variant="warning"
+                                title="Zapoznaj się z pytaniem"
+                                description="Odpowiedzi odblokują się po zakończeniu fazy czytania."
+                                Icon={AlertTriangle}
+                            />
+                        )}
+
+                        <div className="space-y-2">
+                            <IconText
+                                icon={Clock3}
+                                iconClassName="size-4 text-muted-foreground"
+                                className="text-muted-foreground text-sm"
+                            >
+                                <span>{getTimingLabel(question)}</span>
+                            </IconText>
+
+                            <h2 className="text-xl leading-tight font-bold">
+                                {question.text}
+                            </h2>
+                        </div>
+
+                        <fieldset disabled={!canAnswer}>
+                            <legend className="sr-only">
+                                Dostępne odpowiedzi
+                            </legend>
+
+                            <RadioGroup
+                                className={cn(
+                                    getAnswerGridClassName(
+                                        question.options.length,
+                                    ),
+                                )}
+                                value={selectedAnswer ?? undefined}
+                                onValueChange={(value) =>
+                                    onSelectAnswer(value as ExamAnswerKey)
+                                }
+                                disabled={!canAnswer}
+                            >
+                                {question.options.map((option) => (
+                                    <ExamAnswerOption
+                                        key={option.key}
+                                        answerKey={option.key}
+                                        label={option.label}
+                                        isSelected={
+                                            selectedAnswer === option.key
+                                        }
+                                        disabled={!canAnswer}
+                                    />
+                                ))}
+                            </RadioGroup>
+                        </fieldset>
+
+                        {error && (
+                            <p
+                                className="text-destructive text-sm font-bold"
+                                role="alert"
+                            >
+                                {error}
+                            </p>
+                        )}
+
+                        <ExamQuestionActions
+                            {...actions}
+                            className="hidden pt-2 sm:flex"
+                        />
+                    </div>
+                </CardContent>
+            </Card>
+
+            <StickyCTAWrapper className="sm:hidden">
+                <ExamQuestionActions {...actions} size="sm" />
+            </StickyCTAWrapper>
+        </>
+    );
+};

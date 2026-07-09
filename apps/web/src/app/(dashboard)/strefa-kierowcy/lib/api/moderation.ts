@@ -1,0 +1,126 @@
+import 'server-only';
+
+import { notFound } from 'next/navigation';
+
+import { api, query, queryRequired } from '@/server';
+import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
+
+import {
+    driverZoneModerationQueueResponseSchema,
+    driverZoneModerationResolveResponseSchema,
+    driverZoneModerationStatsSchema,
+    driverZoneModerationSubmissionQueueResponseSchema,
+    driverZoneMySubmissionQueueResponseSchema,
+    driverZoneSubmissionModerationResponseSchema,
+    type DriverZoneModerationAction,
+    type DriverZoneModerationQueueResponse,
+    type DriverZoneModerationResolveResponse,
+    type DriverZoneModerationStats,
+    type DriverZoneModerationSubmissionQueueResponse,
+    type DriverZoneMySubmissionQueueResponse,
+    type DriverZoneSubmissionModerationAction,
+    type DriverZoneSubmissionModerationResponse,
+} from '../schemas';
+import { ensureDriverZoneMutationResponse } from './errors';
+import {
+    buildDriverZonePaginationParams,
+    type DriverZonePaginationParams,
+} from './params';
+
+export const getDriverZoneModerationStats =
+    async (): Promise<DriverZoneModerationStats> => {
+        return queryRequired(
+            driverZoneApiPaths.moderationStats.format(),
+            driverZoneModerationStatsSchema,
+        );
+    };
+
+// Bramka uprawnien (defense-in-depth): backend zwraca 401/403 dla uzytkownikow
+// bez uprawnien moderacji. Zamiast brzydkiego bledu (queryRequired rzuca) strony
+// moderacji pokazuja czyste notFound(), spojnie z getSchoolAccessOrNotFound.
+export const getDriverZoneModerationStatsOrNotFound =
+    async (): Promise<DriverZoneModerationStats> => {
+        const stats = await query(
+            driverZoneApiPaths.moderationStats.format(),
+            driverZoneModerationStatsSchema,
+            { nullableStatuses: [401, 403, 404] },
+        );
+
+        if (!stats) {
+            notFound();
+        }
+
+        return stats;
+    };
+
+export const getDriverZoneModerationSubmissions = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZoneModerationSubmissionQueueResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.moderationSubmissions.format(),
+        driverZoneModerationSubmissionQueueResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
+export const getDriverZoneMySubmissions = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZoneMySubmissionQueueResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.mySubmissions.format(),
+        driverZoneMySubmissionQueueResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
+export const resolveDriverZoneSubmissionService = async (
+    postUuid: string,
+    input: {
+        action: DriverZoneSubmissionModerationAction;
+        rejectionReason: string;
+        note: string;
+    },
+): Promise<DriverZoneSubmissionModerationResponse> => {
+    const response = await api.post(
+        driverZoneApiPaths.moderationResolveSubmission.format({ postUuid }),
+        input,
+    );
+
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zaktualizować zgłoszenia moderacyjnego.',
+    );
+
+    return driverZoneSubmissionModerationResponseSchema.parse(
+        await response.json(),
+    );
+};
+
+export const getDriverZoneModerationReports = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZoneModerationQueueResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.moderationReports.format(),
+        driverZoneModerationQueueResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
+export const resolveDriverZoneReportsService = async (
+    postUuid: string,
+    input: { action: DriverZoneModerationAction; note: string },
+): Promise<DriverZoneModerationResolveResponse> => {
+    const response = await api.post(
+        driverZoneApiPaths.moderationResolveReports.format({ postUuid }),
+        input,
+    );
+
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zaktualizować zgłoszeń treści.',
+    );
+
+    return driverZoneModerationResolveResponseSchema.parse(
+        await response.json(),
+    );
+};

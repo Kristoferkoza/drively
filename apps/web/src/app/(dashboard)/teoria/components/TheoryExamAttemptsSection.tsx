@@ -1,0 +1,171 @@
+import Link from 'next/link';
+
+import { CalendarClock, ClipboardList, Trophy } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { SectionHeader } from '@/components/SectionHeader';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+
+import { cn } from '@/lib/cn';
+import { formatDateTime } from '@/lib/formatters/date';
+import { formatDuration } from '@/lib/formatters/number';
+import { theoryRoutes } from '@/lib/routes';
+
+import type { ExamAttempt } from '../lib/exam-attempts';
+import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
+
+interface TheoryExamAttemptsSectionProps {
+    attempts: ExamAttempt[];
+    licenseCategoryCode: string;
+    limit?: number;
+    showFullHistoryLink?: boolean;
+}
+
+const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
+    <div className="space-y-2">
+        {attempts.map((attempt) => (
+            <div
+                key={attempt.sessionId}
+                className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <div className="flex items-start gap-3">
+                    <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+                        <CalendarClock className="size-5 shrink-0" />
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-bold">
+                                {formatDateTime(attempt.startedAt, {
+                                    fallback: 'Nieznana data',
+                                })}
+                            </p>
+
+                            <Badge
+                                variant={
+                                    attempt.passed ? 'success' : 'destructive'
+                                }
+                            >
+                                {attempt.passed ? 'Zdany' : 'Niezdany'}
+                            </Badge>
+                        </div>
+
+                        <p className="text-muted-foreground text-sm">
+                            Czas: {formatDuration(attempt.durationSeconds)} ·
+                            poprawne odpowiedzi: {attempt.correctAnswers}/
+                            {attempt.totalAnswers}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="sm:text-right">
+                    <p className="text-2xl font-bold tabular-nums">
+                        {attempt.score}/{attempt.maxScore}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                        próg: {attempt.passScore} pkt
+                    </p>
+                </div>
+            </div>
+        ))}
+    </div>
+);
+
+export const TheoryExamAttemptsSection = ({
+    attempts,
+    licenseCategoryCode,
+    limit = 3,
+    showFullHistoryLink = true,
+}: TheoryExamAttemptsSectionProps) => {
+    const visibleAttempts = attempts.slice(0, limit);
+    const historyHref = getTheoryHrefWithLicenseCategory(
+        theoryRoutes.examHistory.format(),
+        licenseCategoryCode,
+    );
+    const hasAttempts = visibleAttempts.length > 0;
+    const description = showFullHistoryLink
+        ? 'Na dashboardzie pokazujemy 3 ostatnie egzaminy próbne. Kliknij kartę, aby przejść do pełnej historii podejść.'
+        : 'Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy.';
+
+    const card = (
+        <Card
+            variant={
+                hasAttempts && showFullHistoryLink ? 'interactive' : undefined
+            }
+            className={cn(
+                hasAttempts && showFullHistoryLink && 'cursor-pointer',
+            )}
+        >
+            <CardHeader className="gap-1">
+                <CardTitle>
+                    <IconText icon={Trophy} iconTone="primary">
+                        Ostatnie podejścia
+                    </IconText>
+                </CardTitle>
+                <CardDescription>{description}</CardDescription>
+            </CardHeader>
+
+            <CardContent>
+                {!hasAttempts ? (
+                    <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-start gap-3">
+                            <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+                                <ClipboardList className="size-5 shrink-0" />
+                            </div>
+
+                            <div className="space-y-1">
+                                <p className="font-bold">
+                                    Nie masz jeszcze zakończonych egzaminów.
+                                </p>
+                                <p className="text-muted-foreground text-sm">
+                                    Rozwiąż pierwszy egzamin próbny, a jego
+                                    wynik pojawi się w historii.
+                                </p>
+                            </div>
+                        </div>
+
+                        <Button asChild size="sm">
+                            <Link
+                                href={getTheoryHrefWithLicenseCategory(
+                                    theoryRoutes.exam.format(),
+                                    licenseCategoryCode,
+                                )}
+                            >
+                                Rozpocznij egzamin
+                            </Link>
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        <AttemptList attempts={visibleAttempts} />
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+
+    return (
+        <section className="space-y-3">
+            <SectionHeader label="Historia egzaminów" />
+
+            {hasAttempts && showFullHistoryLink ? (
+                <Link
+                    href={historyHref}
+                    className="focus-ring block rounded-xl"
+                >
+                    {card}
+                </Link>
+            ) : (
+                card
+            )}
+        </section>
+    );
+};

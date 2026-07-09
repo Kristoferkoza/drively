@@ -1,0 +1,74 @@
+import { createColumn } from '@/components/static-table';
+import { Badge } from '@/components/ui/badge';
+
+import { formatDate } from '@/lib/formatters/date';
+import { formatMoney } from '@/lib/formatters/money';
+
+import type { FinancePayment } from '../lib/schemas';
+import { FinanceStatusBadge } from './FinanceStatusBadge';
+
+export const financePaymentColumns = [
+    createColumn<FinancePayment>({
+        header: 'Kursant',
+        cell: (payment) => (
+            <div className="space-y-1">
+                <div className="font-bold">{payment.studentName}</div>
+                <div className="text-muted-foreground text-xs">
+                    {payment.studentEmail}
+                </div>
+            </div>
+        ),
+    }),
+    createColumn<FinancePayment>({
+        header: 'Kurs',
+        cell: (payment) => (
+            <div className="flex flex-wrap items-center gap-2">
+                <Badge showIcon={false}>{payment.category}</Badge>
+                <span>{payment.courseLabel}</span>
+            </div>
+        ),
+    }),
+    createColumn<FinancePayment>({
+        header: 'Status',
+        cell: (payment) => <FinanceStatusBadge status={payment.status} />,
+    }),
+    createColumn<FinancePayment, number>({
+        accessorKey: 'amount',
+        header: 'Kwota brutto',
+        cell: (_payment, amount) => formatMoney(amount),
+        cellClassName: 'font-bold tabular-nums',
+    }),
+    createColumn<FinancePayment, number>({
+        accessorKey: 'platformFeeAmount',
+        header: 'Prowizja',
+        cell: (_payment, platformFeeAmount) =>
+            platformFeeAmount > 0 ? formatMoney(platformFeeAmount) : '-',
+        cellClassName: 'tabular-nums',
+    }),
+    createColumn<FinancePayment, number>({
+        accessorKey: 'providerFeeAmount',
+        header: 'Koszt płatności',
+        cell: (_payment, providerFeeAmount) =>
+            providerFeeAmount > 0 ? formatMoney(providerFeeAmount) : '-',
+        cellClassName: 'tabular-nums',
+    }),
+    createColumn<FinancePayment, number>({
+        accessorKey: 'sellerAmount',
+        header: 'Należne szkole',
+        cell: (_payment, sellerAmount) =>
+            sellerAmount > 0 ? formatMoney(sellerAmount) : '-',
+        cellClassName: 'font-bold tabular-nums',
+    }),
+    createColumn<FinancePayment, Date | null>({
+        accessorKey: 'paidAt',
+        header: 'Data',
+        cell: (_payment, paidAt) => formatDate(paidAt),
+    }),
+    createColumn<FinancePayment, number>({
+        accessorKey: 'outstandingAmount',
+        header: 'Zaległość',
+        cell: (_payment, outstandingAmount) =>
+            outstandingAmount > 0 ? formatMoney(outstandingAmount) : '-',
+        cellClassName: 'tabular-nums',
+    }),
+];

@@ -1,0 +1,60 @@
+import z from 'zod';
+
+export const workPermissionsSchema = z.object({
+    // Lessons & instructor workflow
+    canTeachLessons: z.boolean(), // Allows the employee to conduct assigned driving lessons.
+    canViewLessons: z.boolean(), // Allows access to lesson schedules and lesson details.
+    canManageLessons: z.boolean(), // Allows creating, editing, assigning, canceling, and rescheduling lessons.
+    canViewLessonDocumentation: z.boolean(), // Allows viewing official lesson documentation entries.
+    canEditLessonDocumentation: z.boolean(), // Allows editing lesson documentation before it is locked.
+    canSignLessonDocumentation: z.boolean(), // Allows signing or confirming lesson documentation.
+    canViewTeachingNotes: z.boolean(), // Allows viewing internal teaching notes.
+    canEditTeachingNotes: z.boolean(), // Allows editing internal teaching notes.
+    canExportLessonDocumentation: z.boolean(), // Allows exporting lesson documentation outside the app.
+    canViewLessonDocumentationAuditLog: z.boolean(), // Allows viewing lesson documentation audit log.
+    canCorrectLessonDocumentation: z.boolean(), // Allows requesting corrections for signed or locked lesson documentation.
+    canManageAvailability: z.boolean(), // Allows editing availability for other instructors or staff.
+
+    // Students
+    canViewStudents: z.boolean(), // Allows access to student lists, profiles, and learning progress.
+    canManageStudents: z.boolean(), // Allows creating and editing student data and handling student lifecycle actions.
+    canViewDocuments: z.boolean(), // Allows access to candidate document checklists and verification status.
+    canManageDocuments: z.boolean(), // Allows updating received, correction, and accepted document statuses.
+    canViewExams: z.boolean(), // Allows viewing internal and WORD exam statuses for students.
+    canManageExams: z.boolean(), // Allows creating and updating internal and WORD exam statuses.
+
+    // Staff
+    canViewStaff: z.boolean(), // Allows access to staff lists, profiles, and roles.
+    canManageStaff: z.boolean(), // Allows creating, editing, deactivating, and organizing staff accounts.
+    canManageStaffPermissions: z.boolean(), // Allows granting and changing permissions for employees.
+
+    // Vehicles
+    canViewVehicles: z.boolean(), // Allows access to the vehicle fleet, statuses, and assignments.
+    canManageVehicles: z.boolean(), // Allows adding, editing, servicing, and assigning vehicles.
+
+    // Announcements & internal communication
+    canManageAnnouncements: z.boolean(), // Allows creating, editing, publishing, and deleting announcements.
+
+    // Pricing & course offer
+    canViewPricing: z.boolean(), // Allows viewing pricing, packages, and course offer details.
+    canManagePricing: z.boolean(), // Allows editing pricing, packages, discounts, and offer configuration.
+    canManageCourseCatalog: z.boolean(), // Allows managing course types, categories, and training variants.
+
+    // Reviews & quality metrics
+    canViewReviews: z.boolean(), // Allows viewing opinions, ratings, and quality feedback.
+    canManageReviews: z.boolean(), // Allows moderating reviews or publishing official responses.
+
+    // Reports & analytics
+    canViewReports: z.boolean(), // Allows access to operational and performance reports.
+    canExportReports: z.boolean(), // Allows exporting reports and analytics data outside the system.
+
+    // Finances
+    canViewFinances: z.boolean(), // Allows access to revenue, payment, and finance-related data.
+    canManageFinances: z.boolean(), // Allows recording payments, issuing corrections, and managing financial operations.
+
+    // School configuration
+    canViewSchoolSettings: z.boolean(), // Allows access to school configuration and organizational settings.
+    canEditSchoolSettings: z.boolean(), // Allows changing school settings, policies, and key configuration values.
+});
+
+export type WorkPermissions = z.infer<typeof workPermissionsSchema>;

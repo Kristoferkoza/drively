@@ -1,0 +1,98 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
+import { CalendarPlus } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+
+import { myCourseRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
+import { CourseInstructorCard } from '../components/CourseInstructorCard';
+import { CourseInstructorProposalsCard } from '../components/CourseInstructorProposalsCard';
+import { CourseNextLessonCard } from '../components/CourseNextLessonCard';
+import { CoursePaymentCard } from '../components/CoursePaymentCard';
+import { CourseSchoolContactCard } from '../components/CourseSchoolContactCard';
+import {
+    respondToMyCourseInstructorProposalAction,
+    respondToMyCourseLessonProposalAction,
+} from '../lib/actions';
+import { getMyCourse } from '../lib/api';
+
+export const metadata = privatePageMetadata(
+    'Szczegóły kursu',
+    'Zobacz najważniejsze informacje, postęp, płatności i kolejne kroki w swoim kursie.',
+);
+const NoNextLessonCard = ({ courseUuid }: { courseUuid: string }) => (
+    <Card>
+        <CardContent className="flex flex-col items-start gap-3 p-6">
+            <IconText
+                icon={CalendarPlus}
+                iconTone="primary"
+                className="font-bold"
+            >
+                Brak zaplanowanej jazdy
+            </IconText>
+            <p className="text-muted-foreground text-sm">
+                Nie masz teraz umówionej jazdy. Wybierz wolny termin
+                przygotowany przez instruktora.
+            </p>
+            <Button asChild>
+                <Link
+                    href={myCourseRoutes.detailsBooking.format({ courseUuid })}
+                >
+                    Umów jazdę
+                </Link>
+            </Button>
+        </CardContent>
+    </Card>
+);
+
+const MyCourseOverviewPage = async ({
+    params,
+}: {
+    params: Promise<{ uuid: string }>;
+}) => {
+    const { uuid } = await params;
+    const course = await getMyCourse(uuid);
+    if (!course) notFound();
+
+    const paymentStatus = course.payment?.status ?? 'MISSING';
+
+    return (
+        <div className="space-y-4">
+            {course.nextLesson ? (
+                <CourseNextLessonCard
+                    courseUuid={course.uuid}
+                    lesson={course.nextLesson}
+                    respondToLessonProposalAction={
+                        respondToMyCourseLessonProposalAction
+                    }
+                />
+            ) : (
+                course.status === 'ACTIVE' && (
+                    <NoNextLessonCard courseUuid={course.uuid} />
+                )
+            )}
+
+            <CourseInstructorProposalsCard
+                courseUuid={course.uuid}
+                proposals={course.instructorAssignmentProposals}
+                respondAction={respondToMyCourseInstructorProposalAction}
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <CourseInstructorCard instructor={course.instructor} />
+                <CoursePaymentCard
+                    payment={course.payment}
+                    paymentStatus={paymentStatus}
+                />
+                <CourseSchoolContactCard school={course.school} />
+            </div>
+        </div>
+    );
+};
+
+export default MyCourseOverviewPage;

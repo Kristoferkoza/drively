@@ -1,0 +1,36 @@
+import { z } from 'zod';
+
+import { paymentRefundSchema } from './refunds';
+
+export const paymentComplaintSchema = z.object({
+    uuid: z.uuid(),
+    checkoutSessionUuid: z.uuid(),
+    complaintType: z.enum([
+        'REFUND_REQUEST',
+        'ACCESS_PROBLEM',
+        'INVOICE_REQUEST',
+        'OTHER',
+    ]),
+    status: z.enum(['NEW', 'IN_REVIEW', 'RESOLVED', 'REJECTED', 'CANCELLED']),
+    subject: z.string().min(1),
+    message: z.string().min(1),
+    contactEmail: z.string(),
+    requestedAmount: z.number().int().nonnegative().nullable(),
+    currency: z.string().min(1),
+    // Internal support PII: only returned by staff/admin endpoints, omitted on
+    // user-facing complaint responses. Optional so both payloads validate.
+    handledByEmail: z.string().nullable().optional(),
+    handledAt: z.string().nullable(),
+    resolvedAt: z.string().nullable(),
+    resolutionNote: z.string(),
+    refund: paymentRefundSchema.nullable(),
+    refundableAmount: z.number().int().nonnegative(),
+    canBeCancelledByUser: z.boolean(),
+    createdAt: z.string().min(1),
+    updatedAt: z.string().min(1),
+});
+
+export const paymentComplaintResponseSchema = paymentComplaintSchema;
+export const paymentComplaintAdminListSchema = z.array(paymentComplaintSchema);
+
+export type PaymentComplaint = z.infer<typeof paymentComplaintSchema>;

@@ -1,0 +1,535 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Dark mode via .dark class - toggled by next-themes ThemeProvider */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --color-*: initial;
+
+    /* ========= Color Palette (Primitives) ========= */
+    --color-white: var(--white);
+    --color-black: var(--black);
+
+    /* Neutrals */
+    --color-gray-100: var(--gray-100);
+    --color-gray-200: var(--gray-200);
+    --color-gray-500: var(--gray-500);
+    --color-gray-600: var(--gray-600);
+    --color-gray-800: var(--gray-800);
+    --color-gray-900: var(--gray-900);
+    --color-gray-950: var(--gray-950);
+
+    /* Brand */
+    --color-blue-600: var(--blue-600);
+    --color-blue-100: var(--blue-100);
+    --color-navy-700: var(--navy-700);
+
+    /* Status */
+    --color-green-300: var(--green-300);
+    --color-green-600: var(--green-600);
+
+    --color-yellow-100: var(--yellow-100);
+    --color-yellow-300: var(--yellow-300);
+    --color-yellow-400: var(--yellow-400);
+    --color-yellow-500: var(--yellow-500);
+    --color-yellow-700: var(--yellow-700);
+
+    --color-red-100: var(--red-100);
+    --color-red-600: var(--red-600);
+
+    /* ========= Typography ========= */
+    --font-manrope: var(--font-manrope); /* body */
+    --font-archivo: var(--font-archivo); /* display / headlines */
+    --font-roboto: var(--font-roboto); /* social-brand buttons */
+
+    --text-xxs: 0.625rem; /* 10px */
+    --text-xs: 0.75rem; /* 12px */
+    --text-sm: 0.875rem; /* 14px */
+    --text-base: 1rem; /* 16px */
+    --text-lg: 1.25rem; /* 20px */
+    --text-xl: 1.5rem; /* 24px */
+    --text-2xl: 2rem; /* 32px */
+    --text-3xl: 3rem; /* 48px */
+    --text-4xl: 3.5rem; /* 56px */
+    --text-5xl: 4.5rem; /* 72px */
+
+    --text-xxs--line-height: 150%;
+    --text-xs--line-height: 150%;
+    --text-sm--line-height: 150%;
+    --text-base--line-height: 150%;
+    --text-lg--line-height: 150%;
+    --text-xl--line-height: 150%;
+    --text-2xl--line-height: 150%;
+    /* Display sizes run tight for confident headlines */
+    --text-3xl--line-height: 1.08;
+    --text-4xl--line-height: 1.04;
+    --text-5xl--line-height: 1;
+
+    /* ========= Semantic Variables (Shadcn-like) ========= */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
+
+    /* Marketing surfaces - unified ink (dark sections) + soft sky wash */
+    --color-ink: var(--ink);
+    --color-ink-foreground: var(--ink-foreground);
+    --color-sky: var(--sky);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    /* Status text - dark-aware foregrounds for colored text on app/wash bg.
+       Light = the -600 brand shades; dark = lifted shades so colored text
+       clears WCAG AA. Solid bg-*-600 fills keep using the primitives. */
+    --color-info-text: var(--info-text);
+    --color-success-text: var(--success-text);
+    --color-warning-text: var(--warning-text);
+    --color-danger-text: var(--danger-text);
+
+    --color-border: var(--border);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    /* ========= Table ========= */
+    --color-table-header: var(--table-header);
+    --color-table-row-alt: var(--table-row-alt);
+    --color-table-row-hover: var(--table-row-hover);
+    --color-table-row-selected: var(--table-row-selected);
+
+    /* ========= Radius ========= */
+    --radius-sm: calc(var(--radius) - 12px); /* 4px */
+    --radius-md: calc(var(--radius) - 8px); /* 8px */
+    --radius-lg: var(--radius); /* 16px */
+    --radius-xl: calc(var(--radius) + 8px); /* 24px */
+
+    /* ========= Shadows ========= */
+    --shadow-sm:
+        0px 2px 4px 0px rgba(0, 0, 0, 0.08),
+        0px 4px 10px 0px rgba(0, 0, 0, 0.06);
+
+    --shadow-lg: 0px 8px 24px 0px oklch(from var(--gray-950) l c h / 0.18);
+
+    --shadow-card:
+        0px 1px 2px 0px rgba(0, 0, 0, 0.05), 0px 2px 8px 0px rgba(0, 0, 0, 0.04);
+
+    --shadow-card-hover:
+        0px 4px 16px 0px rgba(0, 0, 0, 0.1), 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+
+    /* ========= Utility Backgrounds ========= */
+    --background-image-dashed-h: repeating-linear-gradient(
+        to right,
+        var(--border),
+        var(--border) 4px,
+        transparent 4px,
+        transparent 8px
+    );
+    --background-image-dashed-v: repeating-linear-gradient(
+        to bottom,
+        var(--border),
+        var(--border) 4px,
+        transparent 4px,
+        transparent 8px
+    );
+
+    /* Spinners */
+    --background-image-spinner-white: conic-gradient(
+        from 90deg,
+        rgba(255, 255, 255, 0.6815) 0deg,
+        rgba(255, 255, 255, 1) 82.234deg,
+        rgba(255, 255, 255, 0) 184.067deg,
+        rgba(255, 255, 255, 0.6815) 360deg
+    );
+    --background-image-spinner-primary: conic-gradient(
+        from 90deg,
+        rgba(14, 108, 202, 0.6815) 0deg,
+        rgba(14, 108, 202, 1) 82.234deg,
+        rgba(14, 108, 202, 0) 184.067deg,
+        rgba(14, 108, 202, 0.6815) 360deg
+    );
+    --background-image-spinner-warning: conic-gradient(
+        from 90deg,
+        rgba(245, 158, 11, 0.6815) 0deg,
+        rgba(245, 158, 11, 1) 82.234deg,
+        rgba(245, 158, 11, 0) 184.067deg,
+        rgba(245, 158, 11, 0.6815) 360deg
+    );
+
+    /* ========= Optional: component tokens (buttons) ========= */
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-active: var(--primary-active);
+
+    --color-secondary-hover: var(--secondary-hover);
+    --color-secondary-active: var(--secondary-active);
+
+    --color-success-hover: var(--success-hover);
+    --color-success-active: var(--success-active);
+
+    --color-destructive-hover: var(--destructive-hover);
+    --color-destructive-active: var(--destructive-active);
+
+    --color-warning-hover: var(--warning-hover);
+    --color-warning-active: var(--warning-active);
+
+    /* ========= Shadcn Sidebar + Charts (mapped to your palette) ========= */
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+}
+
+:root {
+    /* ========= Primitives (OKLCH + hex comments) ========= */
+    --white: oklch(1 0 89.88); /* #FFFFFF */
+    --black: oklch(0 0 0); /* #000000 */
+
+    /* Neutrals */
+    --gray-950: oklch(0.2827 0.0168 275.41); /* #272932 */
+    --gray-900: oklch(0.2808 0.0286 252.97); /* #1F2A37 */
+    --gray-800: oklch(0.3729 0.0306 259.73); /* #374151 */
+    --gray-600: oklch(0.4461 0.0263 256.8); /* #4B5563 */
+    --gray-500: oklch(0.551 0.0234 264.36); /* #6B7280 */
+    --gray-200: oklch(0.771 0.00746 248.183); /* #B1B5B9 */
+    --gray-100: oklch(0.9401 0.0067 233.64); /* #E7ECEF */
+
+    /* App background + surfaces */
+    /* Subtle cool tint - clear sky over an asphalt road */
+    --background: oklch(0.972 0.005 242); /* ~#F2F6FB */
+    --surface: oklch(1 0 89.88); /* #FFFFFF */
+
+    /* Marketing surfaces (landing + auth) */
+    --ink: oklch(
+        0.29 0.09 256
+    ); /* deep brand navy - dark sections (~#173A68) */
+    --ink-foreground: oklch(0.95 0.01 240); /* cool near-white on ink */
+    --sky: oklch(0.957 0.016 247); /* soft sky-blue wash (~#E7F0FB) */
+
+    /* Blue - L-plate brand blue, unchanged */
+    --blue-600: oklch(0.5351 0.1661 254.4); /* #0E6CCA */
+    --blue-100: oklch(0.9175 0.02837 256.548); /* #D0F0FD */
+
+    /* Secondary - brand navy (clearly blue, not near-black) */
+    --navy-700: oklch(0.4 0.11 256); /* ~#23497F */
+
+    /* Status */
+    --green-600: oklch(0.5273 0.1371 150.07); /* #15803D */
+    --green-300: oklch(0.8003 0.1821 151.71); /* #4ADE80 */
+
+    --yellow-700: oklch(0.7106 0.13991 68.202); /* #E39228 */
+    --yellow-500: oklch(0.7686 0.1647 70.08); /* #F59E0B */
+    --yellow-400: oklch(0.908 0.175 95); /* #FFD600 - tabliczka L */
+    --yellow-300: oklch(0.8369 0.1644 84.43); /* #FBBF24 */
+    --yellow-100: oklch(0.9619 0.058 95.62); /* #FEF3C7 */
+
+    --red-600: oklch(0.5771 0.2152 27.33); /* #DC2626 */
+    --red-100: oklch(0.9383 0.0551 20.63); /* #FEE2E2 */
+
+    /* Table */
+    --table-header: var(--gray-100);
+    --table-row-alt: oklch(0.9725 0.0038 233.64);
+    --table-row-hover: oklch(0.955 0.015 245);
+    --table-row-selected: oklch(0.93 0.022 245);
+
+    /* ========= Button state tokens ========= */
+    --primary-hover: oklch(0.5034 0.156 254.47); /* #0D63BA */
+    --primary-active: oklch(0.4884 0.1504 254.27); /* #0C5FB2 */
+
+    /* Navy secondary hover/active */
+    --secondary-hover: oklch(0.36 0.105 256); /* deeper navy */
+    --secondary-active: oklch(0.33 0.1 256); /* deepest navy */
+
+    --success-hover: oklch(0.4975 0.1289 150.12); /* #137638 */
+    --success-active: oklch(0.4825 0.1243 150.33); /* #127136 */
+
+    --destructive-hover: oklch(0.542 0.2011 27.24); /* #CA2323 */
+    --destructive-active: oklch(0.5258 0.1953 27.26); /* #C22121 */
+
+    --warning-hover: oklch(0.7213 0.1542 70.21); /* #E1910A */
+    --warning-active: oklch(0.6994 0.1495 70.16); /* #D88B0A */
+
+    /* ========= Semantic Variables ========= */
+    --foreground: var(--gray-900);
+
+    --primary: var(--blue-600);
+    --primary-foreground: var(--white);
+
+    --secondary: var(--navy-700);
+    --secondary-foreground: var(--white);
+
+    --muted: var(--gray-100);
+    --muted-foreground: var(--gray-600);
+
+    --accent: var(--gray-100);
+    --accent-foreground: var(--gray-900);
+
+    --warning: var(--yellow-100);
+    --warning-foreground: var(--gray-900);
+
+    --info: var(--gray-100);
+    --info-foreground: var(--blue-600);
+
+    --destructive: var(--red-600);
+    --destructive-foreground: var(--white);
+
+    /* Status text colors (see @theme note). Light = brand -600 shades. */
+    --info-text: var(--blue-600);
+    --success-text: var(--green-600);
+    --warning-text: var(--yellow-700);
+    --danger-text: var(--red-600);
+
+    --border: var(--gray-200);
+    --input: var(--gray-200);
+
+    --ring: var(--blue-600);
+
+    --card: var(--surface);
+    --card-foreground: var(--foreground);
+
+    --popover: var(--surface);
+    --popover-foreground: var(--foreground);
+
+    --radius: 1rem; /* 16px */
+
+    /* ========= Charts (mapped to palette) ========= */
+    --chart-1: var(--blue-600); /* primary */
+    --chart-2: var(--navy-700); /* secondary */
+    --chart-3: var(--green-600); /* success */
+    --chart-4: var(--yellow-500); /* warning */
+    --chart-5: var(--red-600); /* error */
+
+    /* ========= Sidebar (mapped to palette) ========= */
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--gray-100);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+}
+
+/* ========= Dark Mode ========= */
+.dark {
+    /*
+     * Dark elevation scale (OKLCH lightness), low → high:
+     *   ink 0.108  (recessed band) < background 0.116 (page)
+     *   < sky 0.138 (section wash) < surface/card 0.188
+     *   < popover 0.205 < muted/accent 0.215 (hover, chips)
+     * Each step is a clear jump so cards separate from sections, and the
+     * card border (0.32) is light enough to outline cards even where the
+     * fill contrast against the page is subtle.
+     */
+
+    /* App background - night road, deep navy */
+    --background: oklch(0.116 0.018 258); /* ~#0B1628 */
+    --surface: oklch(0.188 0.022 257); /* lifted card so it pops on bg + sky */
+
+    /* Marketing surfaces - ink recesses below page; sky is a subtle wash */
+    --ink: oklch(0.108 0.02 259);
+    --ink-foreground: oklch(0.95 0.01 240);
+    --sky: oklch(0.138 0.02 257);
+
+    /* Foreground - cool white, easy on the eyes */
+    --foreground: oklch(0.918 0.008 240); /* ~#DDE6F5 */
+
+    --muted: oklch(0.21 0.022 257); /* dark muted bg */
+    /* cool gray text - lifted to clear WCAG AA (>=4.5:1) on bg/surface/muted/popover */
+    --muted-foreground: oklch(0.62 0.018 248);
+
+    --accent: oklch(0.21 0.022 257);
+    --accent-foreground: oklch(0.918 0.008 240);
+
+    --warning: oklch(0.26 0.055 88); /* dark amber bg */
+    --warning-foreground: oklch(0.85 0.12 78); /* warm amber text */
+
+    --info: oklch(0.21 0.022 257);
+    --info-foreground: var(--blue-600);
+
+    /* Status text - lifted shades so colored text clears WCAG AA on dark
+       surfaces (worst-case: info 5.78, success 7.51, danger 5.48, warning 9.56). */
+    --info-text: oklch(0.68 0.145 254.4);
+    --success-text: oklch(0.74 0.155 150.07);
+    --warning-text: var(--yellow-300);
+    --danger-text: oklch(0.68 0.185 27.33);
+
+    --border: oklch(
+        0.32 0.028 255
+    ); /* dark divider - strong enough to outline cards on the page bg */
+    --input: oklch(0.32 0.028 255);
+
+    --card: var(--surface);
+    --card-foreground: var(--foreground);
+
+    --popover: oklch(0.205 0.022 257); /* floats above surface */
+    --popover-foreground: var(--foreground);
+
+    /* ========= Table dark ========= */
+    --table-header: oklch(0.21 0.022 257);
+    --table-row-alt: oklch(0.175 0.02 257);
+    --table-row-hover: oklch(0.235 0.025 255);
+    --table-row-selected: oklch(0.265 0.03 253);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground font-manrope overflow-hidden;
+    }
+    abbr {
+        @apply no-underline;
+    }
+    .leaflet-container {
+        @apply bg-card! font-[inherit]!;
+    }
+    .leaflet-container a {
+        @apply text-inherit!;
+    }
+    .leaflet-div-icon {
+        @apply border-none! bg-transparent!;
+    }
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-content,
+    .leaflet-popup-content p {
+        @apply [all:unset]!;
+    }
+    .leaflet-popup {
+        @apply animate-none!;
+    }
+    .leaflet-popup-close-button {
+        @apply ring-offset-background focus:ring-ring bg-secondary rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-hidden;
+    }
+    .leaflet-tooltip,
+    .leaflet-draw-tooltip {
+        @apply bg-foreground! text-background! animate-none! rounded-md! border-none! p-0! px-3! py-1.5! shadow-none!;
+    }
+    .leaflet-draw-tooltip:before {
+        @apply bg-foreground top-1/2! right-0.5! size-2.5 translate-x-1/2 -translate-y-1/2 rotate-45 rounded-xs border-none!;
+    }
+    .leaflet-error-draw-tooltip {
+        @apply bg-destructive! text-white!;
+    }
+    .leaflet-error-draw-tooltip:before {
+        @apply bg-destructive;
+    }
+    .leaflet-draw-tooltip-subtext {
+        @apply text-background!;
+    }
+    .leaflet-popup-tip-container,
+    .leaflet-tooltip-top:before,
+    .leaflet-tooltip-bottom:before,
+    .leaflet-tooltip-left:before,
+    .leaflet-tooltip-right:before {
+        @apply hidden;
+    }
+    .leaflet-control-attribution {
+        @apply bg-muted! rounded-md px-1! py-0.5! text-[10px] leading-none! text-inherit!;
+    }
+    .leaflet-draw-guide-dash {
+        @apply rounded-full;
+    }
+    .leaflet-edit-marker-selected {
+        @apply border-transparent! bg-transparent!;
+    }
+    .marker-cluster div {
+        @apply font-[inherit];
+    }
+}
+
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(156, 163, 175, 0.4) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(156, 163, 175, 0.4);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(107, 114, 128, 0.6);
+}
+
+@layer utilities {
+    .focus-ring {
+        @apply focus-visible:ring-ring/30 focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
+    }
+}
+
+/* ======= Landing page entrance animations ======= */
+@keyframes landingFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .animate-landing-in {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-landing-in-d1 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+    .animate-landing-in-d2 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+    }
+    .animate-landing-in-d3 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+    }
+    .animate-landing-in-d4 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+    }
+    .animate-landing-in-d5 {
+        animation: landingFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.62s both;
+    }
+}

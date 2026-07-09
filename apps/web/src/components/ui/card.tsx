@@ -1,0 +1,123 @@
+import * as React from 'react';
+
+import { cva, type VariantProps } from 'class-variance-authority';
+
+import { cn } from '@/lib/cn';
+
+const cardVariants = cva(
+    'bg-card text-card-foreground flex flex-col rounded-xl border shadow-sm transition-all',
+    {
+        variants: {
+            variant: {
+                default: '',
+                interactive: 'hover:border-primary/60 hover:shadow-md',
+                summary: 'border-primary/20 bg-primary/5 shadow-sm',
+                compact: 'rounded-xl shadow-none',
+                flat: 'border-transparent bg-transparent shadow-none',
+            },
+        },
+        defaultVariants: {
+            variant: 'default',
+        },
+    },
+);
+
+export type CardVariant = NonNullable<
+    VariantProps<typeof cardVariants>['variant']
+>;
+
+const Card = ({
+    className,
+    variant,
+    ...props
+}: React.ComponentProps<'div'> & VariantProps<typeof cardVariants>) => {
+    return (
+        <div
+            data-slot="card"
+            className={cn(cardVariants({ variant }), className)}
+            {...props}
+        />
+    );
+};
+
+const CardHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
+    return (
+        <div
+            data-slot="card-header"
+            className={cn(
+                '@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 p-6 pb-0 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6',
+                className,
+            )}
+            {...props}
+        />
+    );
+};
+
+const CardTitle = ({ className, ...props }: React.ComponentProps<'div'>) => {
+    return (
+        <div
+            data-slot="card-title"
+            className={cn(
+                'font-archivo text-lg leading-none font-bold tracking-tight',
+                className,
+            )}
+            {...props}
+        />
+    );
+};
+
+const CardDescription = ({
+    className,
+    ...props
+}: React.ComponentProps<'div'>) => {
+    return (
+        <div
+            data-slot="card-description"
+            className={cn('text-muted-foreground text-sm', className)}
+            {...props}
+        />
+    );
+};
+
+const CardAction = ({ className, ...props }: React.ComponentProps<'div'>) => {
+    return (
+        <div
+            data-slot="card-action"
+            className={cn(
+                'col-start-2 row-span-2 row-start-1 self-start justify-self-end',
+                className,
+            )}
+            {...props}
+        />
+    );
+};
+
+const CardContent = ({ className, ...props }: React.ComponentProps<'div'>) => {
+    return (
+        <div
+            data-slot="card-content"
+            className={cn('p-6 pt-3', className)}
+            {...props}
+        />
+    );
+};
+
+const CardFooter = ({ className, ...props }: React.ComponentProps<'div'>) => {
+    return (
+        <div
+            data-slot="card-footer"
+            className={cn('flex items-center px-6 [.border-t]:pt-6', className)}
+            {...props}
+        />
+    );
+};
+
+export {
+    Card,
+    CardHeader,
+    CardFooter,
+    CardTitle,
+    CardAction,
+    CardDescription,
+    CardContent,
+};

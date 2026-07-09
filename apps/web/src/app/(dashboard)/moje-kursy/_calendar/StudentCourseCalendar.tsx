@@ -1,0 +1,259 @@
+'use client';
+
+import { useActionState, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { CalendarClock, Info } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { ScheduleCalendar } from '@/components/schedule-calendar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import type { FormState } from '@/types/formState';
+
+import {
+    cancelMyCourseLessonAction,
+    rescheduleMyCourseLessonAction,
+} from '../lib/actions';
+import { StudentLessonActions } from './StudentLessonActions';
+import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
+import { StudentSlotReserveAction } from './StudentSlotReserveAction';
+import {
+    getStudentScheduleCalendarEventDetails,
+    getStudentScheduleCalendarLegend,
+    toStudentScheduleCalendarEvents,
+    type StudentScheduleCalendarEvent,
+} from './student-calendar-adapter';
+import type { StudentCalendarRange } from './student-calendar-schemas';
+
+const MINUTES_PER_PRACTICE_UNIT = 60;
+
+const initialLessonActionState: FormState = { success: false };
+
+const formatPracticeUnits = (units: number) =>
+    `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(units)} h`;
+
+interface StudentCourseCalendarProps {
+    courseUuid: string;
+    calendar: StudentCalendarRange;
+    selectedDay: Date;
+    weekDays: readonly Date[];
+    selectedDate: string;
+}
+
+/**
+ * Learner-facing course calendar built on the shared schedule calendar.
+ *
+ * It shows the learner's own lessons and every materialized bookable slot from
+ * the assigned instructor. Reservation is wired through the slot drawer action,
+ * so a click always reserves a concrete prepared slot rather than a free-form
+ * time range.
+ */
+export const StudentCourseCalendar = ({
+    courseUuid,
+    calendar,
+    selectedDay,
+    weekDays,
+    selectedDate,
+}: StudentCourseCalendarProps) => {
+    const router = useRouter();
+    const events = toStudentScheduleCalendarEvents(calendar.events);
+    // Tryb przelozenia to przejsciowy stan interakcji, wiec zyje w stanie
+    // komponentu, nie w URL: rewalidacja po akcji serwerowej przywraca
+    // wewnetrzny URL Nexta z chwili submitu i nadpisywala parametr z nuqs.
+    // Snapshot przekladanej jazdy (nie sam uuid): kalendarz ma zaladowany
+    // tylko biezacy tydzien, a kursant zwykle przeklada jazde NA INNY
+    // tydzien - kredyt godzin i data w banerze musza przezyc nawigacje.
+    const [rescheduleTarget, setRescheduleTarget] = useState<{
+        lessonUuid: string;
+        durationMinutes: number;
+        startsAt: Date;
+        startTime: string;
+    } | null>(null);
+    // Stany akcji odwolania i przelozenia zyja tutaj, nie w komponentach
+    // drawera: po sukcesie rewalidacja usuwa event z kalendarza i drawer
+    // (wraz z formularzem) sie odmontowuje, wiec toast i wyjscie z trybu
+    // przelozenia musza przezyc w rodzicu.
+    const [rescheduleState, rescheduleFormAction, reschedulePending] =
+        useActionState(
+            rescheduleMyCourseLessonAction,
+            initialLessonActionState,
+        );
+    const [cancelState, cancelFormAction, cancelPending] = useActionState(
+        cancelMyCourseLessonAction,
+        initialLessonActionState,
+    );
+
+    useFormStateToast(rescheduleState, {
+        onSuccess: () => {
+            setRescheduleTarget(null);
+            router.refresh();
+        },
+    });
+    useFormStateToast(cancelState, {
+        onSuccess: () => {
+            // Odwolana jazda mogla byc celem przelozenia - tryb bez celu
+            // pokazywalby pusty baner i konczyl sie bledem 400 z backendu.
+            setRescheduleTarget(null);
+            router.refresh();
+        },
+    });
+    // Godziny zwalniane przez przekladana jazde licza sie na korzysc nowego
+    // slotu - bez tego kursant przy pelnym wykorzystaniu limitu nie moglby
+    // przelozyc jazdy 1:1 (backend robi to samo po stronie transakcji).
+    const rescheduledUnits =
+        (rescheduleTarget?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
+    const legend = getStudentScheduleCalendarLegend(calendar.legend);
+    const bookableSlotCount = events.filter(
+        (event) => event.type === 'bookable_slot',
+    ).length;
+    const smallestSlotUnits = 60 / MINUTES_PER_PRACTICE_UNIT;
+    const hasPracticeCapacity =
+        calendar.bookablePracticeUnits >= smallestSlotUnits;
+
+    const renderEventActions = (event: StudentScheduleCalendarEvent) => {
+        if (
+            event.type === 'lesson' &&
+            event.isOwnLesson &&
+            event.status === 'scheduled'
+        ) {
+            return (
+                <StudentLessonActions
+                    courseUuid={courseUuid}
+                    lessonUuid={event.uuid}
+                    startsAt={event.startsAt}
+                    policyHours={calendar.cancellationPolicyHours}
+                    onReschedule={() =>
+                        setRescheduleTarget({
+                            lessonUuid: event.uuid,
+                            durationMinutes: event.durationMinutes ?? 0,
+                            startsAt: event.startsAt,
+                            startTime: event.startTime,
+                        })
+                    }
+                    cancelFormAction={cancelFormAction}
+                    cancelPending={cancelPending}
+                />
+            );
+        }
+
+        if (event.type !== 'bookable_slot' || !event.bookableSlotUuid) {
+            return null;
+        }
+
+        if (rescheduleTarget) {
+            const requiredUnits =
+                (event.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
+            const canReserveForReschedule =
+                requiredUnits <=
+                calendar.bookablePracticeUnits + rescheduledUnits;
+
+            return (
+                <StudentSlotRescheduleAction
+                    courseUuid={courseUuid}
+                    lessonUuid={rescheduleTarget.lessonUuid}
+                    bookableSlotUuid={event.bookableSlotUuid}
+                    canReserve={canReserveForReschedule}
+                    formAction={rescheduleFormAction}
+                    pending={reschedulePending}
+                />
+            );
+        }
+
+        return (
+            <StudentSlotReserveAction
+                courseUuid={courseUuid}
+                bookableSlotUuid={event.bookableSlotUuid}
+                canReserve={event.canReserve ?? false}
+            />
+        );
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                        <IconText icon={CalendarClock} iconTone="primary">
+                            <CardTitle>Twój kalendarz jazd</CardTitle>
+                        </IconText>
+                        <CardDescription>
+                            Wybierz wolny termin przygotowany przez instruktora{' '}
+                            {calendar.instructorName}. Rezerwujesz konkretny
+                            slot, bez ręcznego wpisywania godziny.
+                        </CardDescription>
+                    </div>
+                    <Badge variant="secondary" showIcon={false}>
+                        Pozostało{' '}
+                        {formatPracticeUnits(calendar.bookablePracticeUnits)}{' '}
+                        jazd
+                    </Badge>
+                </div>
+            </CardHeader>
+
+            <CardContent className="space-y-4">
+                {!hasPracticeCapacity ? (
+                    <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-md p-4 text-sm">
+                        <Info
+                            className="text-primary mt-0.5 size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <p>
+                            Wykorzystano limit godzin praktyki w tym kursie.
+                            Skontaktuj się ze szkołą, aby zaplanować kolejne
+                            jazdy.
+                        </p>
+                    </div>
+                ) : null}
+
+                {rescheduleTarget ? (
+                    <div className="border-primary/40 bg-primary/5 flex flex-wrap items-center justify-between gap-3 rounded-md border p-4 text-sm">
+                        <IconText icon={CalendarClock} iconTone="primary">
+                            <span>
+                                Przekładasz jazdę z{' '}
+                                {new Intl.DateTimeFormat('pl-PL', {
+                                    dateStyle: 'long',
+                                }).format(rescheduleTarget.startsAt)}
+                                , {rescheduleTarget.startTime}. Wybierz nowy
+                                wolny termin w kalendarzu.
+                            </span>
+                        </IconText>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setRescheduleTarget(null)}
+                        >
+                            Zrezygnuj z przełożenia
+                        </Button>
+                    </div>
+                ) : null}
+
+                <ScheduleCalendar<StudentScheduleCalendarEvent>
+                    selectedDay={selectedDay}
+                    weekDays={weekDays}
+                    selectedDate={selectedDate}
+                    events={events}
+                    legend={legend}
+                    emptyTitle={
+                        bookableSlotCount === 0
+                            ? 'Brak wolnych terminów tego dnia'
+                            : 'Brak wpisów tego dnia'
+                    }
+                    emptyDescription="Zmień dzień albo poproś szkołę o wystawienie dodatkowych terminów jazd."
+                    renderEventActions={renderEventActions}
+                    getEventDetails={getStudentScheduleCalendarEventDetails}
+                />
+            </CardContent>
+        </Card>
+    );
+};

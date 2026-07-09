@@ -1,0 +1,46 @@
+import { z } from 'zod';
+
+import { licenseCategoryCodeSchema } from '@/lib/category';
+
+export const vehicleStatusSchema = z.enum(['ACTIVE', 'SERVICE', 'RETIRED']);
+export const vehicleTransmissionSchema = z.enum(['MANUAL', 'AUTOMATIC']);
+
+export const schoolVehicleSchema = z.object({
+    uuid: z.uuid(),
+    brand: z.string(),
+    model: z.string(),
+    year: z.number().int(),
+    registrationNumber: z.string().default(''),
+    licenseCategory: licenseCategoryCodeSchema,
+    licenseCategoryName: z.string().default(''),
+    transmission: vehicleTransmissionSchema,
+    status: vehicleStatusSchema,
+    inspectionValidUntil: z.string().nullable(),
+    insuranceValidUntil: z.string().nullable(),
+    serviceNotes: z.string().default(''),
+    isActive: z.boolean(),
+    scheduledLessonsCount: z.number().int().nonnegative(),
+    completedLessonsCount: z.number().int().nonnegative(),
+});
+
+export const schoolVehiclesSchema = z.array(schoolVehicleSchema);
+
+export const schoolVehicleFormSchema = z.object({
+    schoolUuid: z.uuid(),
+    vehicleUuid: z.uuid().optional(),
+    brand: z.string().trim().min(2).max(120),
+    model: z.string().trim().min(1).max(120),
+    year: z.coerce.number().int().min(1950).max(2100),
+    registrationNumber: z.string().trim().max(32).default(''),
+    licenseCategory: licenseCategoryCodeSchema,
+    transmission: vehicleTransmissionSchema,
+    status: vehicleStatusSchema,
+    inspectionValidUntil: z.string().trim().optional().nullable(),
+    insuranceValidUntil: z.string().trim().optional().nullable(),
+    serviceNotes: z.string().trim().max(2000).default(''),
+});
+
+export type SchoolVehicle = z.infer<typeof schoolVehicleSchema>;
+export type SchoolVehicleFormInput = z.infer<typeof schoolVehicleFormSchema>;
+export type VehicleStatus = z.infer<typeof vehicleStatusSchema>;
+export type VehicleTransmission = z.infer<typeof vehicleTransmissionSchema>;

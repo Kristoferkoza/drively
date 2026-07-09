@@ -1,0 +1,96 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+
+import { AlertCircle, Zap } from 'lucide-react';
+
+import type { PaymentAccessSummary } from '@/lib/payments/schemas';
+import { theoryRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
+
+import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
+import { QuickModeCard } from './QuickModeCard';
+import { TheoryExamHeroCard } from './TheoryExamHeroCard';
+
+interface TheoryQuickModesSectionProps {
+    mistakesCount: number;
+    licenseCategoryCode: string;
+    access: PaymentAccessSummary['theory'];
+}
+
+export const TheoryQuickModesSection = ({
+    mistakesCount,
+    licenseCategoryCode,
+    access,
+}: TheoryQuickModesSectionProps) => {
+    const router = useRouter();
+    const hasTheoryAccess = access.hasTheoryAccess;
+    const canCreateExamSession = access.canCreateExamSession;
+    const paidModeDescription = hasTheoryAccess
+        ? '5 losowych pytań · ok. 2 minuty'
+        : 'Dostępne po aktywacji subskrypcji teorii';
+
+    return (
+        <section className="grid gap-3 lg:grid-cols-2 lg:items-stretch">
+            <TheoryExamHeroCard
+                href={getTheoryHrefWithLicenseCategory(
+                    theoryRoutes.exam.format(),
+                    licenseCategoryCode,
+                )}
+                description={
+                    canCreateExamSession
+                        ? '32 pytania · 25 min · warunki WORD'
+                        : 'Darmowy limit na dziś został wykorzystany'
+                }
+                canStart={canCreateExamSession}
+            />
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                <QuickModeCard
+                    title="Szybka powtórka"
+                    description={paidModeDescription}
+                    icon={Zap}
+                    accent="success"
+                    onClick={() =>
+                        router.push(
+                            getTheoryHrefWithLicenseCategory(
+                                theoryRoutes.quickReview.format(),
+                                licenseCategoryCode,
+                            ),
+                        )
+                    }
+                    className="h-full"
+                    disabled={!hasTheoryAccess}
+                />
+
+                <QuickModeCard
+                    title="Twoje błędy"
+                    description={
+                        !hasTheoryAccess
+                            ? 'Dostępne po aktywacji subskrypcji teorii'
+                            : mistakesCount > 0
+                              ? `Powtórz ${formatCountPl(mistakesCount, {
+                                    one: 'pytanie',
+                                    few: 'pytania',
+                                    many: 'pytań',
+                                })}, w których wystąpił błąd`
+                              : 'Brak błędów do powtórzenia'
+                    }
+                    icon={AlertCircle}
+                    accent="destructive"
+                    onClick={() =>
+                        router.push(
+                            getTheoryHrefWithLicenseCategory(
+                                theoryRoutes.mistakes.format(),
+                                licenseCategoryCode,
+                            ),
+                        )
+                    }
+                    className="h-full"
+                    disabled={!hasTheoryAccess || mistakesCount === 0}
+                    badgeCount={hasTheoryAccess ? mistakesCount : undefined}
+                />
+            </div>
+        </section>
+    );
+};

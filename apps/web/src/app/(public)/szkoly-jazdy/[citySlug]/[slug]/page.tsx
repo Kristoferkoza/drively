@@ -1,0 +1,91 @@
+import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
+
+import { JsonLd } from '@/components/JsonLd';
+
+import { publicRoutes } from '@/lib/routes';
+import { publicPageMetadata } from '@/lib/seo/metadata';
+
+import { getSchoolBySlug } from '../../lib/api';
+import {
+    buildBreadcrumbJsonLd,
+    buildSchoolLocalBusinessJsonLd,
+} from '../../lib/seo';
+import { PublicSchoolContactCard } from './components/PublicSchoolContactCard';
+import { PublicSchoolHeader } from './components/PublicSchoolHeader';
+import { PublicSchoolOffersSection } from './components/PublicSchoolOffersSection';
+import { PublicSchoolReviewsSection } from './components/PublicSchoolReviewsSection';
+
+export const revalidate = 3600;
+
+interface SchoolPageProps {
+    params: Promise<{ citySlug: string; slug: string }>;
+}
+
+export async function generateMetadata({
+    params,
+}: SchoolPageProps): Promise<Metadata> {
+    const { citySlug, slug } = await params;
+    const school = await getSchoolBySlug(slug);
+    if (!school || school.citySlug !== citySlug) return {};
+
+    return publicPageMetadata({
+        title: `${school.name} - szkoła jazdy ${school.city} | opinie i cennik`,
+        description: `${school.name} w mieście ${school.city}: ocena ${school.rating.toFixed(1)}/5 (${school.reviewCount} opinii), zdawalność ${school.passRate}%. Sprawdź cennik kursów i zapisz się online.`,
+        canonical: publicRoutes.school.format({
+            citySlug,
+            schoolSlug: slug,
+        }),
+    });
+}
+
+const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
+    const { citySlug, slug } = await params;
+    const school = await getSchoolBySlug(slug);
+    if (!school) notFound();
+
+    // Zly citySlug w URL -> 308 na sciezke kanoniczna (jedna wersja dla Google)
+    if (school.citySlug !== citySlug) {
+        permanentRedirect(
+            publicRoutes.school.format({
+                citySlug: school.citySlug,
+                schoolSlug: school.slug,
+            }),
+        );
+    }
+
+    const schoolPath = publicRoutes.school.format({
+        citySlug: school.citySlug,
+        schoolSlug: school.slug,
+    });
+
+    return (
+        <div className="space-y-8">
+            <JsonLd
+                data={buildBreadcrumbJsonLd([
+                    { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
+                    {
+                        name: school.city,
+                        path: publicRoutes.city.format({
+                            citySlug: school.citySlug,
+                        }),
+                    },
+                    { name: school.name, path: schoolPath },
+                ])}
+            />
+            <JsonLd data={buildSchoolLocalBusinessJsonLd(school)} />
+
+            <PublicSchoolHeader school={school} />
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="space-y-6 lg:col-span-2">
+                    <PublicSchoolOffersSection school={school} />
+                    <PublicSchoolReviewsSection school={school} />
+                </div>
+                <PublicSchoolContactCard school={school} />
+            </div>
+        </div>
+    );
+};
+
+export default PublicSchoolPage;

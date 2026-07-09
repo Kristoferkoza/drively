@@ -1,0 +1,195 @@
+import Image from 'next/image';
+import Link from 'next/link';
+
+import { CheckCircle, ExternalLink, MapPin, Star } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { SchoolLogo } from '@/components/SchoolLogo';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+
+import type { LicenseCategoryCode } from '@/lib/category';
+import { getCourseVariantTypeLabel } from '@/lib/course-variants';
+import { formatMoney } from '@/lib/formatters/money';
+import { formatPercent, formatRating } from '@/lib/formatters/number';
+import { resolveMediaUrl } from '@/lib/media-url';
+import { searchRoutes } from '@/lib/routes';
+
+import type { DrivingSchool } from '../lib/schemas';
+import {
+    getCourseLowestPrice,
+    getDefaultCourseVariant,
+    pickCourse,
+} from '../lib/utils';
+import { SchoolCategories } from './SchoolCategories';
+
+interface SchoolCardProps {
+    school: DrivingSchool;
+    selectedCategory: LicenseCategoryCode | null;
+    selectedCourseMode: string | null;
+}
+
+export const SchoolCard = ({
+    school,
+    selectedCategory,
+    selectedCourseMode,
+}: SchoolCardProps) => {
+    const course = pickCourse(school.courses, selectedCategory);
+    const defaultVariant = course ? getDefaultCourseVariant(course) : null;
+    const previewVariants = course?.variants.slice(0, 3) ?? [];
+    const hasDistance = school.distanceKm !== null;
+
+    const imageSrc =
+        resolveMediaUrl(school.imageUrl) ||
+        'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
+
+    const hrefParams = new URLSearchParams();
+    if (selectedCategory) hrefParams.set('kategoria', selectedCategory);
+    if (selectedCourseMode) hrefParams.set('trybKursu', selectedCourseMode);
+
+    const hrefQuery = hrefParams.toString();
+    const href = `${searchRoutes.school.format({ schoolUuid: school.uuid })}${
+        hrefQuery ? `?${hrefQuery}` : ''
+    }`;
+
+    return (
+        <Card className="border-border group focus-within:ring-primary relative overflow-hidden transition-all duration-200 focus-within:ring-2 hover:shadow-lg">
+            <div className="relative h-36 overflow-hidden">
+                <Image
+                    src={imageSrc}
+                    alt={`Zdjęcie szkoły: ${school.name}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 600px"
+                    className="object-cover"
+                    priority={false}
+                />
+                <div className="absolute top-3 right-3 flex gap-2">
+                    <Badge className="bg-background/90 text-foreground border-0 backdrop-blur-sm">
+                        <Star
+                            className="size-3 shrink-0 fill-yellow-500 text-yellow-500"
+                            aria-hidden="true"
+                        />
+                        {formatRating(school.rating)}
+                    </Badge>
+                </div>
+            </div>
+
+            <CardContent className="space-y-4 p-4">
+                <div className="space-y-1">
+                    <div className="flex items-start gap-3">
+                        <SchoolLogo
+                            logoUrl={school.logoUrl}
+                            schoolName={school.name}
+                            className="mt-0.5 size-12"
+                        />
+                        <h3 className="text-foreground min-w-0 text-lg font-bold">
+                            <Link
+                                href={href}
+                                className="after:absolute after:inset-0 focus:outline-none"
+                            >
+                                {school.name}
+                            </Link>
+                        </h3>
+                    </div>
+
+                    <IconText
+                        icon={MapPin}
+                        size="sm"
+                        className="text-muted-foreground"
+                        textClassName="truncate"
+                        childrenAsText
+                    >
+                        {school.address}, {school.city}
+                    </IconText>
+
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                        {hasDistance && (
+                            <span className="text-muted-foreground">
+                                {school.distanceKm} km od Ciebie
+                            </span>
+                        )}
+
+                        {school.location && (
+                            <a
+                                href={school.location.googleMapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary relative z-10 inline-flex items-center gap-1 text-sm font-bold"
+                            >
+                                Google Maps
+                                <ExternalLink
+                                    className="size-3"
+                                    aria-hidden="true"
+                                />
+                            </a>
+                        )}
+                    </div>
+                </div>
+
+                <div className="space-y-2">
+                    <SchoolCategories
+                        categories={school.categories}
+                        selectedCategory={selectedCategory}
+                    />
+                    <div className="flex flex-wrap gap-2">
+                        {school.isRegistryVerified && (
+                            <Badge variant="success">Zweryfikowany OSK</Badge>
+                        )}
+                        {course?.installmentsAvailable && (
+                            <Badge showIcon={false}>Raty dostępne</Badge>
+                        )}
+                        {defaultVariant && (
+                            <Badge showIcon={false}>
+                                {getCourseVariantTypeLabel(
+                                    defaultVariant.variantType,
+                                )}
+                            </Badge>
+                        )}
+                        {typeof course?.practiceHours === 'number' && (
+                            <Badge showIcon={false}>
+                                {course.practiceHours} h praktyki
+                            </Badge>
+                        )}
+                    </div>
+                </div>
+
+                {previewVariants.length > 0 && (
+                    <div className="text-muted-foreground flex flex-wrap gap-1 text-xs">
+                        {previewVariants.map((variant) => (
+                            <span
+                                key={variant.uuid}
+                                className="rounded-full border px-2 py-1"
+                            >
+                                {getCourseVariantTypeLabel(variant.variantType)}
+                                {' · '}
+                                {formatMoney(variant.price)}
+                            </span>
+                        ))}
+                    </div>
+                )}
+
+                <div className="border-border flex items-center justify-between border-t pt-3">
+                    <IconText
+                        icon={CheckCircle}
+                        size="sm"
+                        iconTone="success"
+                        className="text-muted-foreground"
+                        childrenAsText
+                    >
+                        Zdawalność {formatPercent(school.passRate)}
+                    </IconText>
+                    {course && (
+                        <div className="text-right">
+                            <span className="text-muted-foreground text-xs">
+                                od{' '}
+                            </span>
+                            <span className="text-primary font-bold">
+                                {formatMoney(getCourseLowestPrice(course))}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    );
+};

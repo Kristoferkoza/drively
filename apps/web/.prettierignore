@@ -1,0 +1,10 @@
+pnpm*
+.next
+out
+dist
+coverage
+.claude/
+
+# Internal working docs (append-heavy logs, backlog, audit findings, specs).
+# Not product docs - keep them out of code formatting.
+docs/superpowers/

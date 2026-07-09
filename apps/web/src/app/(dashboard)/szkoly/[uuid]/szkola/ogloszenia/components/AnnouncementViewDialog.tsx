@@ -1,0 +1,78 @@
+'use client';
+
+import { Calendar, Pin, User } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+
+import { formatDate } from '@/lib/formatters/date';
+
+import type { Announcement } from '../lib/schemas';
+import { AnnouncementViewDialogActions } from './AnnouncementViewDialogActions';
+
+export const AnnouncementViewDialog = ({
+    item,
+    open,
+    onOpenChange,
+    canManageAnnouncements,
+    onTogglePin,
+    onEdit,
+    onDelete,
+}: {
+    item: Announcement;
+    open: boolean;
+    onOpenChange(open: boolean): void;
+    canManageAnnouncements: boolean;
+    onTogglePin(): void;
+    onEdit(): void;
+    onDelete(): void;
+}) => (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+            <DialogHeader>
+                {item.pinned ? (
+                    <IconText icon={Pin} iconTone="danger" size="sm">
+                        <DialogTitle>{item.title}</DialogTitle>
+                    </IconText>
+                ) : (
+                    <DialogTitle>{item.title}</DialogTitle>
+                )}
+
+                <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
+                    <IconText as="span" icon={Calendar} size="sm">
+                        {formatDate(item.date)}
+                    </IconText>
+
+                    <IconText as="span" icon={User} size="sm">
+                        {item.authorName}
+                    </IconText>
+
+                    {item.editedAt && (
+                        <span className="italic">
+                            edytowano {formatDate(item.editedAt)}
+                        </span>
+                    )}
+                </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-2 text-sm whitespace-pre-line">
+                {item?.content}
+            </div>
+
+            {canManageAnnouncements && (
+                <AnnouncementViewDialogActions
+                    pinned={item.pinned}
+                    onTogglePin={onTogglePin}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                />
+            )}
+        </DialogContent>
+    </Dialog>
+);

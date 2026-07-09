@@ -1,0 +1,77 @@
+'use client';
+
+import { useId } from 'react';
+
+import { Calendar, Clock } from 'lucide-react';
+
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
+
+import type { UserAccount } from '../lib/schemas';
+import { AccountInfoTile } from './AccountInfoTile';
+import { AccountSecurityTile } from './AccountSecurityTile';
+import { AccountStatusTile } from './AccountStatusTile';
+import { AccountVerificationPanel } from './AccountVerificationPanel';
+
+interface ProfileAccountTabProps {
+    initialAccount: UserAccount;
+}
+
+export const ProfileAccountTab = ({
+    initialAccount,
+}: ProfileAccountTabProps) => {
+    const id = useId();
+    const titleId = `${id}-profile-account-title`;
+
+    const createdAtLabel = formatDate(initialAccount.createdAt, { long: true });
+    const lastLoginLabel = initialAccount.lastLoginAt
+        ? formatDateTime(initialAccount.lastLoginAt)
+        : '-';
+
+    return (
+        <section aria-labelledby={titleId} className="space-y-6">
+            <header className="space-y-1">
+                <h2 id={titleId} className="text-lg leading-tight font-bold">
+                    Informacje o koncie
+                </h2>
+                <p className="text-muted-foreground text-sm">
+                    Dane systemowe Twojego konta
+                </p>
+            </header>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <AccountStatusTile status={initialAccount.status} />
+
+                <AccountInfoTile icon={Calendar} label="Data rejestracji">
+                    <time
+                        className="text-sm font-bold"
+                        dateTime={initialAccount.createdAt.toISOString()}
+                    >
+                        {createdAtLabel}
+                    </time>
+                </AccountInfoTile>
+
+                <AccountInfoTile icon={Clock} label="Ostatnie logowanie">
+                    {initialAccount.lastLoginAt ? (
+                        <time
+                            className="text-sm font-bold"
+                            dateTime={initialAccount.lastLoginAt.toISOString()}
+                        >
+                            {lastLoginLabel}
+                        </time>
+                    ) : (
+                        <span className="text-sm font-bold">
+                            {lastLoginLabel}
+                        </span>
+                    )}
+                </AccountInfoTile>
+
+                <AccountSecurityTile
+                    twoFactorEnabled={initialAccount.twoFactorEnabled}
+                    lastPasswordChangeAt={initialAccount.lastPasswordChangeAt}
+                />
+            </div>
+
+            <AccountVerificationPanel account={initialAccount} />
+        </section>
+    );
+};

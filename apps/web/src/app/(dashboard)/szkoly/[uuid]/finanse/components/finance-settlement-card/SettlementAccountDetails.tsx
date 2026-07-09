@@ -1,0 +1,82 @@
+import { Badge } from '@/components/ui/badge';
+
+import { formatDate } from '@/lib/formatters/date';
+import { formatMoney } from '@/lib/formatters/money';
+
+import type { FinanceSettlement } from '../../lib/schemas';
+import {
+    getFinanceOnboardingStatusLabel,
+    getFinancePayoutStatusLabel,
+    getFinanceSellerStatusLabel,
+} from '../../lib/settlement-labels';
+import { SettlementInfoItem } from './SettlementInfoItem';
+
+interface SettlementAccountDetailsProps {
+    settlement: FinanceSettlement;
+}
+
+export const SettlementAccountDetails = ({
+    settlement,
+}: SettlementAccountDetailsProps) => {
+    const lastPayout = settlement.lastProviderPayout;
+
+    return (
+        <div className="rounded-lg border p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <p className="font-bold">{settlement.sellerName}</p>
+                    <p className="text-muted-foreground text-sm">
+                        Konto rozliczeniowe szkoły. Płatności trafiają na konto
+                        szkoły zgodnie z harmonogramem rozliczeń; Drivingo nie
+                        przechowuje środków szkoły na własnym rachunku.
+                    </p>
+                </div>
+                <Badge className="w-fit" showIcon={false}>
+                    {getFinanceSellerStatusLabel(settlement.sellerStatus)}
+                </Badge>
+            </div>
+            <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-6">
+                <SettlementInfoItem
+                    label="Prowizja Drivingo"
+                    value={formatMoney(settlement.platformFeeAmount, {
+                        currency: settlement.currency,
+                    })}
+                />
+                <SettlementInfoItem
+                    label="Koszt obsługi płatności"
+                    value={formatMoney(settlement.providerFeeAmount, {
+                        currency: settlement.currency,
+                    })}
+                />
+                <SettlementInfoItem
+                    label="Należne szkole"
+                    value={formatMoney(settlement.sellerAmount, {
+                        currency: settlement.currency,
+                    })}
+                />
+                <SettlementInfoItem
+                    label="Po kosztach płatności"
+                    value={formatMoney(settlement.providerNetAmount, {
+                        currency: settlement.currency,
+                    })}
+                />
+                <SettlementInfoItem
+                    label="Onboarding"
+                    value={getFinanceOnboardingStatusLabel(
+                        settlement.onboardingStatus,
+                    )}
+                />
+                <SettlementInfoItem
+                    label="Ostatnia wypłata"
+                    value={
+                        lastPayout
+                            ? `${getFinancePayoutStatusLabel(
+                                  lastPayout.status,
+                              )} · ${formatDate(lastPayout.paidAt)}`
+                            : 'Brak wypłat'
+                    }
+                />
+            </div>
+        </div>
+    );
+};

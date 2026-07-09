@@ -1,0 +1,45 @@
+export const getStringValue = (formData: FormData, name: string): string => {
+    const value = formData.get(name);
+    return typeof value === 'string' ? value.trim() : '';
+};
+
+export const getOptionalStringValue = (
+    formData: FormData,
+    name: string,
+): string | undefined => getStringValue(formData, name) || undefined;
+
+export const getStringArrayValue = (
+    formData: FormData,
+    name: string,
+): string[] =>
+    formData
+        .getAll(name)
+        .filter((value): value is string => typeof value === 'string')
+        .map((value) => value.trim())
+        .filter(Boolean);
+
+export const getBooleanValue = (formData: FormData, name: string): boolean => {
+    const value = formData.get(name);
+    return value === 'true' || value === 'on';
+};
+
+export const getFormArrayIndexes = (
+    formData: FormData,
+    fieldName: string,
+): number[] => {
+    const indexes = new Set<number>();
+    const prefix = `${fieldName}.`;
+
+    for (const key of formData.keys()) {
+        if (!key.startsWith(prefix)) continue;
+
+        const [index] = key.slice(prefix.length).split('.');
+        const numericIndex = Number(index);
+
+        if (!Number.isInteger(numericIndex) || numericIndex < 0) continue;
+
+        indexes.add(numericIndex);
+    }
+
+    return [...indexes].sort((first, second) => first - second);
+};

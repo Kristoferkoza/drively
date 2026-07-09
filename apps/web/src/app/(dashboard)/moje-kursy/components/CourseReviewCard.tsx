@@ -1,0 +1,156 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+
+import { MessageSquareText, Save } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import {
+    StarRatingFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
+import { ReviewStars } from '@/components/reviews/ReviewStars';
+import { ReviewStatusBadge } from '@/components/status';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Form } from '@/components/ui/form';
+import { Spinner } from '@/components/ui/spinner';
+
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { formatDate } from '@/lib/formatters/date';
+import type { FormState } from '@/types/formState';
+
+import {
+    createMyCourseReviewSchema,
+    type CourseReview,
+    type MyCourse,
+} from '../lib/schemas';
+
+interface CourseReviewCardProps {
+    course: MyCourse;
+    createReviewAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
+}
+
+const canCreateReview = (course: MyCourse): boolean => {
+    if (course.review) return false;
+    return course.status === 'INACTIVE' || course.progress.practice.done > 0;
+};
+
+const ReviewPreview = ({ review }: { review: CourseReview }) => (
+    <div className="bg-muted/40 space-y-3 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+                <ReviewStars rating={review.rating} />
+                <span className="text-sm font-bold">{review.rating}/5</span>
+                <span className="text-muted-foreground text-xs">
+                    {formatDate(review.date, { long: true })}
+                </span>
+            </div>
+            <ReviewStatusBadge status={review.status} context="course" />
+        </div>
+
+        <p className="text-muted-foreground text-sm leading-relaxed">
+            {review.comment || 'Opinia została dodana bez komentarza.'}
+        </p>
+    </div>
+);
+
+export const CourseReviewCard = ({
+    course,
+    createReviewAction,
+}: CourseReviewCardProps) => {
+    const router = useRouter();
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: createReviewAction,
+            schema: createMyCourseReviewSchema,
+            defaultFormValues: {
+                rating: '5',
+                comment: '',
+            },
+        });
+    const eligible = canCreateReview(course);
+
+    useFormStateToast(state, {
+        onSuccess: () => {
+            form.reset();
+            router.refresh();
+        },
+    });
+
+    return (
+        <Card>
+            <CardHeader>
+                <IconText icon={MessageSquareText} iconTone="primary">
+                    <CardTitle>Opinia o kursie</CardTitle>
+                </IconText>
+                <CardDescription>
+                    Twoja opinia pomaga innym kursantom wybrać szkołę.
+                </CardDescription>
+            </CardHeader>
+
+            <CardContent>
+                {course.review ? (
+                    <ReviewPreview review={course.review} />
+                ) : eligible ? (
+                    <Form {...form}>
+                        <form
+                            ref={formRef}
+                            onSubmit={handleSubmit}
+                            className="bg-muted/40 grid gap-3 rounded-xl p-4"
+                            noValidate
+                        >
+                            <p className="text-muted-foreground text-sm">
+                                Podziel się opinią po pierwszych jazdach. Opinia
+                                zostanie opublikowana od razu i będzie widoczna
+                                na profilu szkoły.
+                            </p>
+
+                            <StarRatingFormField
+                                control={form.control}
+                                name="rating"
+                                label="Ocena"
+                                disabled={pending}
+                            />
+
+                            <TextareaFormField
+                                control={form.control}
+                                name="comment"
+                                label="Komentarz"
+                                maxLength={2000}
+                                placeholder="Napisz, co działa dobrze albo co warto poprawić..."
+                            />
+
+                            <Button type="submit" size="sm" disabled={pending}>
+                                {pending ? (
+                                    <Spinner />
+                                ) : (
+                                    <Save
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                Dodaj opinię
+                            </Button>
+                        </form>
+                    </Form>
+                ) : (
+                    <p className="text-muted-foreground bg-muted/40 rounded-xl p-4 text-sm">
+                        Opinię będzie można dodać po pierwszej zakończonej
+                        jeździe albo po zakończeniu kursu.
+                    </p>
+                )}
+            </CardContent>
+        </Card>
+    );
+};

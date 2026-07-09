@@ -1,0 +1,66 @@
+'use client';
+
+import type { FieldPath, FieldValues } from 'react-hook-form';
+
+import { BoolSelect } from '@/components/select/bool-select';
+import type { BoolSelectProps } from '@/components/select/bool-select/BoolSelect';
+import {
+    FormControl,
+    FormDescription,
+    FormField,
+    FormItem,
+    FormMessage,
+} from '@/components/ui/form';
+
+import type { SelectFormFieldProps } from './types';
+
+type BoolSelectFormFieldProps<
+    TFieldValues extends FieldValues,
+    TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
+> = SelectFormFieldProps<TFieldValues, TName, TTransformedValues> &
+    Omit<BoolSelectProps, 'label' | 'onValueChange' | 'value'>;
+
+export const BoolSelectFormField = <
+    TFieldValues extends FieldValues,
+    TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
+>({
+    control,
+    name,
+    label,
+    description,
+    className,
+    messageClassName,
+    showLabel = true,
+    ...selectProps
+}: BoolSelectFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
+        control={control}
+        name={name}
+        render={({ field }) => (
+            <FormItem className={className}>
+                <FormControl>
+                    <BoolSelect
+                        {...selectProps}
+                        label={label}
+                        name={field.name}
+                        showLabel={showLabel}
+                        value={
+                            field.value === true
+                                ? true
+                                : field.value === false
+                                  ? false
+                                  : null
+                        }
+                        onValueChange={field.onChange}
+                    />
+                </FormControl>
+                {description && (
+                    <FormDescription>{description}</FormDescription>
+                )}
+                <FormMessage className={messageClassName} />
+            </FormItem>
+        )}
+    />
+);

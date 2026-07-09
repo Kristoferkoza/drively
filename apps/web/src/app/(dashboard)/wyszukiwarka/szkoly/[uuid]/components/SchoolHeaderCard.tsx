@@ -1,0 +1,129 @@
+import { MapPin, Star } from 'lucide-react';
+
+import { SchoolLogo } from '@/components/SchoolLogo';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+
+import type { LicenseCategoryCode } from '@/lib/category';
+import { cn } from '@/lib/cn';
+import { formatPercent, formatRating } from '@/lib/formatters/number';
+import { formatReviewsCount } from '@/utils/reviewHelper';
+
+import type { DrivingSchoolDetails } from '../lib/schemas';
+
+interface MetricProps {
+    label: string;
+    value: string;
+    valueClassName?: string;
+}
+
+const Metric = ({ label, value, valueClassName }: MetricProps) => (
+    <div className="flex-1 text-center">
+        <p className={cn('text-2xl font-bold', valueClassName)}>{value}</p>
+        <p className="text-muted-foreground text-xs">{label}</p>
+    </div>
+);
+
+interface SchoolHeaderCardProps {
+    school: DrivingSchoolDetails;
+    selectedCategory: LicenseCategoryCode | null;
+}
+
+export const SchoolHeaderCard = ({
+    school,
+    selectedCategory,
+}: SchoolHeaderCardProps) => (
+    <Card>
+        <CardContent className="space-y-4">
+            <div className="flex items-start justify-between gap-4">
+                <div className="flex min-w-0 items-start gap-3">
+                    <SchoolLogo
+                        logoUrl={school.logoUrl}
+                        schoolName={school.name}
+                        className="size-14"
+                    />
+                    <div className="min-w-0">
+                        <h1 className="truncate text-xl font-bold">
+                            {school.name}
+                        </h1>
+
+                        <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                            <MapPin
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                {school.address}, {school.city}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                    <div
+                        className="flex items-center gap-1"
+                        aria-label={`Ocena: ${formatRating(school.rating)}`}
+                    >
+                        <Star
+                            className="size-5 shrink-0 fill-yellow-500 text-yellow-500"
+                            aria-hidden="true"
+                        />
+                        <span className="text-lg font-bold">
+                            {formatRating(school.rating)}
+                        </span>
+                    </div>
+                    <span className="text-muted-foreground text-xs">
+                        {formatReviewsCount(school.reviewCount)}
+                    </span>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+                {school.isRegistryVerified && (
+                    <Badge variant="success">Zweryfikowany OSK</Badge>
+                )}
+
+                {school.categories.map((cat) => {
+                    const isSelected = cat === selectedCategory;
+
+                    return (
+                        <Badge
+                            key={cat}
+                            variant={isSelected ? 'secondary' : 'default'}
+                        >
+                            Kat. {cat}
+                        </Badge>
+                    );
+                })}
+            </div>
+
+            <div className="border-border flex items-center gap-4 border-y py-3">
+                <Metric
+                    label="Zdawalność"
+                    value={formatPercent(school.passRate)}
+                    valueClassName="text-success-text"
+                />
+                <Metric
+                    label="Instruktorów"
+                    value={`${school.instructors.length}`}
+                />
+                <Metric label="Pojazdów" value={`${school.vehicles.length}`} />
+            </div>
+
+            <div className="space-y-2">
+                <p className="text-muted-foreground text-sm">
+                    {school.description}
+                </p>
+
+                {school.registryNumber && (
+                    <p className="text-muted-foreground text-xs">
+                        Nr wpisu OSK: {school.registryNumber}
+                        {school.registryAuthority
+                            ? ` · ${school.registryAuthority}`
+                            : ''}
+                    </p>
+                )}
+            </div>
+        </CardContent>
+    </Card>
+);

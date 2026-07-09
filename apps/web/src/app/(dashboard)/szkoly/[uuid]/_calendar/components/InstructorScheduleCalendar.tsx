@@ -1,0 +1,194 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+
+import {
+    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
+    ScheduleCalendar,
+    isScheduleCalendarEventEditable,
+    type ScheduleCalendarEvent,
+    type ScheduleCalendarEventDraft,
+    type ScheduleCalendarLegendItem,
+} from '@/components/schedule-calendar';
+
+import type { AvailabilityDateException } from '@/lib/availability';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import type { WeeklyAvailability } from '@/lib/time';
+
+import type {
+    SchoolCalendarEvent,
+    SchoolCalendarInstructor,
+} from '../../lib/calendar-schemas';
+import { isBookableSlotEditable } from '../lib/bookable-slot-drag';
+import {
+    isOwnDateExceptionEditable,
+    isOwnWeeklyGrafikEditable,
+} from '../lib/grafik-drag';
+import { createBookableSlotCalendarRenderers } from './BookableSlotCalendarActions';
+import { BookableSlotDragConfirmDialog } from './BookableSlotDragConfirmDialog';
+import { DateExceptionDragConfirmDialog } from './DateExceptionDragConfirmDialog';
+import { GrafikDragConfirmDialog } from './GrafikDragConfirmDialog';
+import { LessonDragConfirmDialog } from './LessonDragConfirmDialog';
+
+interface InstructorScheduleCalendarProps {
+    schoolUuid: string;
+    selectedDay: Date;
+    weekDays: readonly Date[];
+    selectedDate: string;
+    events: readonly SchoolCalendarEvent[];
+    legend: readonly ScheduleCalendarLegendItem[];
+    canManageBookableSlots: boolean;
+    selectedInstructorUuid?: string;
+    instructors: SchoolCalendarInstructor[];
+    lessonSchedulingOptions: LessonSchedulingOptions | null;
+    emptyTitle?: string;
+    emptyDescription?: string;
+    selfScoped: boolean;
+    weeklyAvailability: WeeklyAvailability | null;
+    dateExceptions: AvailabilityDateException[];
+}
+
+/**
+ * Client wrapper that renders the instructor calendar on the shared component.
+ *
+ * `ScheduleCalendar` is a client component, so its `renderEventActions` and
+ * `renderEmptySlotAction` hooks cannot be passed from the server page. This
+ * wrapper builds those bookable-slot renderers inside the client boundary while
+ * the page keeps fetching and filtering the calendar data on the server.
+ */
+export const InstructorScheduleCalendar = ({
+    schoolUuid,
+    selectedDay,
+    weekDays,
+    selectedDate,
+    events,
+    legend,
+    canManageBookableSlots,
+    selectedInstructorUuid,
+    instructors,
+    lessonSchedulingOptions,
+    emptyTitle,
+    emptyDescription,
+    selfScoped,
+    weeklyAvailability,
+    dateExceptions,
+}: InstructorScheduleCalendarProps) => {
+    const [draft, setDraft] = useState<ScheduleCalendarEventDraft | null>(null);
+
+    const isEventEditable = useCallback(
+        (event: ScheduleCalendarEvent) =>
+            isScheduleCalendarEventEditable(event) ||
+            isOwnWeeklyGrafikEditable(event, {
+                selfScoped,
+                weeklyAvailability,
+            }) ||
+            isOwnDateExceptionEditable(event, { selfScoped, dateExceptions }) ||
+            isBookableSlotEditable(event, { canManageBookableSlots }),
+        [
+            selfScoped,
+            weeklyAvailability,
+            dateExceptions,
+            canManageBookableSlots,
+        ],
+    );
+
+    // Promocja własnego grafiku i edytowalnych wyjątków do foreground gdy
+    // self-scoped, żeby instruktor widział blok jako interaktywny (nie ciche
+    // tło). isBlocking pozostaje bez zmian - puste sloty wewnątrz dostępności
+    // nadal można rezerwować. (Bloki niedostępności już są foreground.)
+    const mappedEvents = useMemo(
+        () =>
+            events.map((event) =>
+                isOwnWeeklyGrafikEditable(event, {
+                    selfScoped,
+                    weeklyAvailability,
+                }) ||
+                isOwnDateExceptionEditable(event, {
+                    selfScoped,
+                    dateExceptions,
+                })
+                    ? { ...event, visualRole: 'event' as const }
+                    : event,
+            ),
+        [events, selfScoped, weeklyAvailability, dateExceptions],
+    );
+
+    const { renderEventActions, renderEmptySlotAction } =
+        createBookableSlotCalendarRenderers({
+            schoolUuid,
+            canManageBookableSlots,
+            selectedInstructorUuid,
+            instructors,
+            calendarEvents: mappedEvents,
+            lessonSchedulingOptions,
+        });
+
+    // Rozdzielenie draftu wg rodziny zdarzenia i źródła:
+    // - slot rezerwacyjny -> BookableSlotDragConfirmDialog
+    // - lekcja -> LessonDragConfirmDialog
+    // - dostępność z grafiku tygodniowego (source != availability_exception) -> GrafikDragConfirmDialog (co tydzień / ten tydzień)
+    // - dostępność/niedostępność z wyjątku dnia (source == availability_exception) -> DateExceptionDragConfirmDialog
+    const draftEventSource = (draft?.event as { source?: string } | undefined)
+        ?.source;
+    const isAvailabilityDraft =
+        draft?.event.type === 'instructor_availability' ||
+        draft?.event.type === 'instructor_unavailable';
+    const bookableSlotDraft =
+        draft?.event.type === 'bookable_slot' ? draft : null;
+    const exceptionDraft =
+        isAvailabilityDraft && draftEventSource === 'availability_exception'
+            ? draft
+            : null;
+    const grafikDraft =
+        isAvailabilityDraft && draftEventSource !== 'availability_exception'
+            ? draft
+            : null;
+    const lessonDraft =
+        draft && !isAvailabilityDraft && draft.event.type !== 'bookable_slot'
+            ? draft
+            : null;
+
+    return (
+        <>
+            <ScheduleCalendar
+                selectedDay={selectedDay}
+                weekDays={weekDays}
+                selectedDate={selectedDate}
+                events={mappedEvents}
+                legend={legend}
+                legendFilterParamName={
+                    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME
+                }
+                emptyTitle={emptyTitle}
+                emptyDescription={emptyDescription}
+                renderEventActions={renderEventActions}
+                renderEmptySlotAction={renderEmptySlotAction}
+                isEventEditable={isEventEditable}
+                onEventDraftChange={setDraft}
+            />
+            <LessonDragConfirmDialog
+                schoolUuid={schoolUuid}
+                draft={lessonDraft}
+                onClose={() => setDraft(null)}
+            />
+            <GrafikDragConfirmDialog
+                schoolUuid={schoolUuid}
+                draft={grafikDraft}
+                weeklyAvailability={weeklyAvailability}
+                dateExceptions={dateExceptions}
+                onClose={() => setDraft(null)}
+            />
+            <DateExceptionDragConfirmDialog
+                schoolUuid={schoolUuid}
+                draft={exceptionDraft}
+                dateExceptions={dateExceptions}
+                onClose={() => setDraft(null)}
+            />
+            <BookableSlotDragConfirmDialog
+                schoolUuid={schoolUuid}
+                draft={bookableSlotDraft}
+                onClose={() => setDraft(null)}
+            />
+        </>
+    );
+};

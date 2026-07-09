@@ -1,0 +1,36 @@
+import { CheckCircle2, LockKeyhole } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { Badge } from '@/components/ui/badge';
+import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+interface TheoryAccessHeaderProps {
+    isUnlocked: boolean;
+}
+
+export const TheoryAccessHeader = ({ isUnlocked }: TheoryAccessHeaderProps) => {
+    const Icon = isUnlocked ? CheckCircle2 : LockKeyhole;
+
+    return (
+        <CardHeader className="gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-1">
+                    <CardTitle>
+                        <IconText icon={Icon} iconTone="primary">
+                            Dostęp do teorii
+                        </IconText>
+                    </CardTitle>
+                    <CardDescription>
+                        Darmowo możesz wykonać 1 egzamin próbny dziennie.
+                        Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy
+                        odblokujesz na dedykowanej stronie cennika.
+                    </CardDescription>
+                </div>
+
+                <Badge variant={isUnlocked ? 'success' : 'secondary'}>
+                    {isUnlocked ? 'Aktywna subskrypcja' : 'Plan darmowy'}
+                </Badge>
+            </div>
+        </CardHeader>
+    );
+};

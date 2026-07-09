@@ -1,0 +1,62 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(pnpm check)",
+            "Bash(pnpm typecheck)",
+            "Bash(pnpm lint)",
+            "Bash(pnpm format:check)",
+            "Bash(pnpm test)",
+            "Bash(pnpm format)",
+            "Bash(pnpm lint:fix)",
+            "Bash(git status)",
+            "Bash(git diff *)",
+            "Bash(git log *)",
+            "Bash(git branch *)",
+            "Bash(git checkout *)",
+            "Bash(git switch *)",
+            "Bash(git add *)",
+            "Bash(git commit *)",
+            "Bash(gh auth status)",
+            "Bash(gh repo view *)",
+            "Bash(gh pr list *)",
+            "Bash(gh pr view *)",
+            "Bash(gh pr checks *)",
+            "Bash(gh pr diff *)",
+            "Bash(gh issue list *)",
+            "Bash(gh issue view *)"
+        ],
+        "deny": [
+            "Bash(git push --force *)",
+            "Bash(git reset --hard *)",
+            "Bash(git clean *)",
+            "Bash(git rebase *)",
+            "Bash(pnpm publish *)",
+            "Bash(pnpm add *)",
+            "Bash(pnpm remove *)",
+            "Bash(pnpm dlx *)",
+            "Bash(gh repo delete *)",
+            "Bash(gh auth token *)",
+            "Bash(gh secret *)",
+            "Read(./.env)",
+            "Read(./.env.*)",
+            "Read(./**/.env)",
+            "Read(./**/.env.*)"
+        ]
+    },
+    "enabledPlugins": {
+        "frontend-design@claude-plugins-official": true,
+        "superpowers@claude-plugins-official": true,
+        "code-review@claude-plugins-official": true,
+        "context7@claude-plugins-official": true,
+        "skill-creator@claude-plugins-official": true,
+        "code-simplifier@claude-plugins-official": true,
+        "github@claude-plugins-official": true,
+        "claude-md-management@claude-plugins-official": true,
+        "playwright@claude-plugins-official": true,
+        "typescript-lsp@claude-plugins-official": true,
+        "claude-code-setup@claude-plugins-official": true,
+        "security-guidance@claude-plugins-official": true,
+        "pyright-lsp@claude-plugins-official": true,
+        "feature-dev@claude-plugins-official": true
+    }
+}

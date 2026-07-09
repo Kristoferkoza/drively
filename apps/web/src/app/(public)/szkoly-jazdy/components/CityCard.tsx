@@ -1,0 +1,38 @@
+import Link from 'next/link';
+
+import { MapPin } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { Card, CardContent } from '@/components/ui/card';
+
+import { publicRoutes } from '@/lib/routes';
+
+import { schoolCountLabel } from '../lib/pluralize';
+import type { PublicCity } from '../lib/schemas';
+
+interface CityCardProps {
+    city: PublicCity;
+}
+
+export const CityCard = ({ city }: CityCardProps) => (
+    <Card className="focus-within:ring-primary relative transition-all duration-200 focus-within:ring-2 hover:shadow-lg">
+        <CardContent className="space-y-1 p-4">
+            <h2 className="text-lg font-bold">
+                <Link
+                    href={publicRoutes.city.format({ citySlug: city.citySlug })}
+                    className="after:absolute after:inset-0 focus:outline-none"
+                >
+                    {city.city}
+                </Link>
+            </h2>
+            <IconText
+                icon={MapPin}
+                size="sm"
+                className="text-muted-foreground"
+                childrenAsText
+            >
+                {schoolCountLabel(city.schoolCount)}
+            </IconText>
+        </CardContent>
+    </Card>
+);

@@ -1,0 +1,46 @@
+import { FileText } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
+import { DocumentStatusBadge } from '@/components/status';
+
+import type { SchoolStudentDetail } from '../lib/schemas';
+
+interface StudentCourseDocumentsCardProps {
+    documents: SchoolStudentDetail['documents'];
+}
+
+export const StudentCourseDocumentsCard = ({
+    documents,
+}: StudentCourseDocumentsCardProps) => (
+    <div className="space-y-3 rounded-xl border p-4">
+        <h2 className="text-sm font-bold">Dokumenty</h2>
+        {documents.length > 0 ? (
+            <div className="space-y-2">
+                {documents.map((document) => (
+                    <div
+                        key={document.uuid}
+                        className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <div className="space-y-1 text-sm">
+                            <div className="font-bold">
+                                {document.typeLabel}
+                            </div>
+                            <div className="text-muted-foreground text-xs">
+                                {document.documentNumber ||
+                                    document.typeDescription}
+                            </div>
+                        </div>
+                        <DocumentStatusBadge status={document.status} />
+                    </div>
+                ))}
+            </div>
+        ) : (
+            <EmptyState
+                icon={FileText}
+                title="Brak dokumentów"
+                description="Do tego kursu nie przypisano jeszcze dokumentów."
+                variant="inline"
+            />
+        )}
+    </div>
+);

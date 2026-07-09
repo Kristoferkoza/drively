@@ -1,0 +1,37 @@
+import { FileText } from 'lucide-react';
+
+import { EntityListEmptyState } from '@/components/entity';
+import { StaticTable } from '@/components/static-table';
+
+import type { SchoolCourseDocument } from '../lib/schemas';
+import { getDocumentColumns } from './columns';
+
+interface DocumentsTableProps {
+    schoolUuid: string;
+    documents: SchoolCourseDocument[];
+    canManageDocuments: boolean;
+}
+
+export const DocumentsTable = ({
+    schoolUuid,
+    documents,
+    canManageDocuments,
+}: DocumentsTableProps) => {
+    if (documents.length === 0) {
+        return (
+            <EntityListEmptyState
+                icon={FileText}
+                title="Brak dokumentów"
+                description="Nie znaleziono dokumentów dla wybranych filtrów."
+            />
+        );
+    }
+
+    return (
+        <StaticTable
+            data={documents}
+            columns={getDocumentColumns({ schoolUuid, canManageDocuments })}
+            getRowKey={(document) => document.uuid}
+        />
+    );
+};

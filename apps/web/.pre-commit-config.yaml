@@ -1,0 +1,47 @@
+repos:
+    # Standard hooks
+    - repo: https://github.com/pre-commit/pre-commit-hooks
+      rev: v6.0.0
+      hooks:
+          - id: trailing-whitespace
+            additional_dependencies: &ruamel_pin
+                - ruamel.yaml==0.18.17
+          - id: end-of-file-fixer
+            additional_dependencies: *ruamel_pin
+          - id: check-yaml
+            additional_dependencies: *ruamel_pin
+          - id: check-json
+            additional_dependencies: *ruamel_pin
+          - id: check-merge-conflict
+            additional_dependencies: *ruamel_pin
+          - id: check-added-large-files
+            additional_dependencies: *ruamel_pin
+          - id: detect-private-key
+            additional_dependencies: *ruamel_pin
+
+    # Secret detection
+    - repo: https://github.com/gitleaks/gitleaks
+      rev: v8.27.0
+      hooks:
+          - id: gitleaks
+
+    # ESLint hook
+    - repo: local
+      hooks:
+          - id: eslint
+            name: eslint
+            entry: pnpm lint
+            language: node
+            types_or: [javascript, jsx, ts, tsx]
+            pass_filenames: false
+
+    # Prettier hook: Triggered via lint-staged script
+    - repo: local
+      hooks:
+          - id: prettier
+            name: prettier
+            entry: pnpm exec lint-staged
+            language: node
+            types_or: [javascript, jsx, ts, tsx, css, html, json, yaml]
+            pass_filenames: false
+            always_run: true

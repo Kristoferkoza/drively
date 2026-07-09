@@ -1,0 +1,158 @@
+import { notFound } from 'next/navigation';
+
+import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
+import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getMyInstructorAvailability,
+    getSchoolCalendarInstructorPreferences,
+    getSchoolLessonSchedulingOptions,
+    getSchoolLessons,
+} from '../../lib/api';
+import {
+    createMyAvailabilityDateExceptionsAction,
+    deleteMyAvailabilityDateExceptionAction,
+    previewMyAvailabilityDateExceptionsAction,
+    updateMyAvailabilityAction,
+} from '../../lib/availability-actions';
+import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
+import { ExtraAvailabilityEditor } from '../dodatkowa-dostepnosc/components/ExtraAvailabilityEditor';
+import { VacationLeaveEditor } from '../urlopy/components/VacationLeaveEditor';
+import { AvailabilityWeeklyEditor } from './components/AvailabilityWeeklyEditor';
+import { PreferredLessonDurationCard } from './components/PreferredLessonDurationCard';
+
+export const metadata = privatePageMetadata(
+    'Mój grafik instruktora',
+    'Zarządzaj własną dostępnością i tygodniowym grafikiem pracy instruktora.',
+);
+const MySchedulePage = async ({
+    params,
+}: {
+    params: Promise<{ uuid: string }>;
+}) => {
+    const { uuid } = await params;
+
+    const access = await getSchoolAccessOrNotFound(uuid, {
+        requireGroupsAny: ['instructorAvailabilityManage'],
+    });
+    const [
+        availability,
+        instructorPreferences,
+        schedulingOptions,
+        upcomingLessons,
+    ] = await Promise.all([
+        getMyInstructorAvailability(uuid),
+        getSchoolCalendarInstructorPreferences(uuid),
+        getSchoolLessonSchedulingOptions(uuid),
+        getSchoolLessons(uuid, {
+            status: 'SCHEDULED',
+            scope: 'upcoming',
+            limit: 200,
+        }),
+    ]);
+    if (!availability || !instructorPreferences) notFound();
+
+    return (
+        <SchoolProfileAreaShell
+            schoolUuid={uuid}
+            permissions={access.permissions}
+        >
+            <div className="space-y-8">
+                <section className="space-y-4">
+                    <div className="space-y-1">
+                        <h2 className="text-lg font-bold">
+                            Grafik i dostępność
+                        </h2>
+                        <p className="text-muted-foreground text-sm">
+                            Ustaw stały tygodniowy grafik instruktora oraz
+                            wyjątki: urlopy i jednorazowe dodatkowe terminy
+                            pracy - wszystko w jednym miejscu.
+                        </p>
+                    </div>
+
+                    <PreferredLessonDurationCard
+                        schoolUuid={uuid}
+                        instructorUuid={instructorPreferences.instructorUuid}
+                        preferredLessonDurationMinutes={
+                            instructorPreferences.preferredLessonDurationMinutes
+                        }
+                    />
+
+                    <AvailabilityWeeklyEditor
+                        schoolUuid={uuid}
+                        title="Tygodniowy grafik instruktora"
+                        description="Zaznacz stałe dni pracy i dodaj jeden lub wiele slotów godzinowych. Urlopy oraz jednorazowe wyjątki nadpisują ten tygodniowy grafik."
+                        availability={availability.weeklyAvailability}
+                        action={updateMyAvailabilityAction}
+                    />
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Aktualny podgląd</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <WeeklyAvailabilityHours
+                                availability={availability.weeklyAvailability}
+                                showClosedDays
+                            />
+                        </CardContent>
+                    </Card>
+                </section>
+
+                <section
+                    id="urlopy"
+                    className="scroll-mt-24 space-y-4 border-t pt-8"
+                >
+                    <div className="space-y-1">
+                        <h3 className="font-bold">Urlopy</h3>
+                        <p className="text-muted-foreground text-sm">
+                            Dodaj urlop jako zakres dni. Wpis nadpisuje
+                            tygodniowy grafik na wybrane dni.
+                        </p>
+                    </div>
+
+                    <VacationLeaveEditor
+                        schoolUuid={uuid}
+                        exceptions={availability.dateExceptions}
+                        weeklyAvailability={availability.weeklyAvailability}
+                        upcomingLessons={upcomingLessons.items}
+                        schedulingOptions={schedulingOptions}
+                        createAction={createMyAvailabilityDateExceptionsAction}
+                        deleteAction={deleteMyAvailabilityDateExceptionAction}
+                        previewAction={
+                            previewMyAvailabilityDateExceptionsAction
+                        }
+                    />
+                </section>
+
+                <section
+                    id="dodatkowe-terminy"
+                    className="scroll-mt-24 space-y-4 border-t pt-8"
+                >
+                    <div className="space-y-1">
+                        <h3 className="font-bold">Dodatkowe terminy</h3>
+                        <p className="text-muted-foreground text-sm">
+                            Dodaj pojedynczy termin pracy poza standardowym
+                            grafikiem instruktora.
+                        </p>
+                    </div>
+
+                    <ExtraAvailabilityEditor
+                        schoolUuid={uuid}
+                        exceptions={availability.dateExceptions}
+                        createAction={createMyAvailabilityDateExceptionsAction}
+                        deleteAction={deleteMyAvailabilityDateExceptionAction}
+                        previewAction={
+                            previewMyAvailabilityDateExceptionsAction
+                        }
+                    />
+                </section>
+            </div>
+        </SchoolProfileAreaShell>
+    );
+};
+
+export default MySchedulePage;

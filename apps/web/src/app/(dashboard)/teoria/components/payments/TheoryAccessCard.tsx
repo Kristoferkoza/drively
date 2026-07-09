@@ -1,0 +1,92 @@
+﻿import Link from 'next/link';
+
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+
+import type { PaymentAccessSummary } from '@/lib/payments/schemas';
+import { getPaymentPricingPath } from '@/lib/routes';
+
+import { TheoryAccessHeader } from './theory-access-card/TheoryAccessHeader';
+import { TheoryFreeLimitCard } from './theory-access-card/TheoryFreeLimitCard';
+
+interface TheoryAccessCardProps {
+    access: PaymentAccessSummary['theory'];
+}
+
+export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
+    const isUnlocked = access.hasTheoryAccess;
+
+    if (isUnlocked) {
+        return (
+            <div className="flex items-center gap-3 rounded-xl border border-green-600/30 bg-green-600/10 px-4 py-3">
+                <CheckCircle2
+                    className="text-success-text size-5 shrink-0"
+                    aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                    <p className="font-bold">Pełny dostęp do teorii aktywny</p>
+                    <p className="text-muted-foreground text-sm">
+                        Masz odblokowane ćwiczenia, szybką powtórkę, pracę na
+                        błędach i egzaminy próbne.
+                    </p>
+                </div>
+                <Badge
+                    variant="success"
+                    className="hidden shrink-0 sm:inline-flex"
+                >
+                    Subskrypcja
+                </Badge>
+            </div>
+        );
+    }
+
+    return (
+        <Card className="overflow-hidden">
+            <TheoryAccessHeader isUnlocked={false} />
+
+            <CardContent className="space-y-5">
+                <TheoryFreeLimitCard access={access} />
+
+                <div className="rounded-lg border border-dashed p-4">
+                    <div className="max-w-3xl space-y-3">
+                        <div className="space-y-1">
+                            <p className="font-bold">
+                                Pełny dostęp do teorii jest zablokowany
+                            </p>
+                            <p className="text-muted-foreground text-sm">
+                                W module teorii zostawiamy naukę, postępy i
+                                darmowy limit egzaminu próbnego. Wybór planu
+                                oraz płatność przenieśliśmy do dedykowanego
+                                cennika Drivingo.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                            <Button asChild className="w-full sm:w-auto">
+                                <Link href={getPaymentPricingPath('theory')}>
+                                    Odblokuj teorię
+                                    <ArrowRight
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
+                                variant="outline"
+                                className="w-full sm:w-auto"
+                            >
+                                <Link href={getPaymentPricingPath('premium')}>
+                                    Zobacz Drivingo Premium
+                                </Link>
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};

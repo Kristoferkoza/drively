@@ -1,0 +1,10 @@
+export const CourseReadinessNotes = ({ notes }: { notes: string }) => {
+    if (!notes) return null;
+
+    return (
+        <div className="rounded-xl border p-4">
+            <h3 className="text-sm font-bold">Notatka szkoły</h3>
+            <p className="text-muted-foreground mt-2 text-sm">{notes}</p>
+        </div>
+    );
+};
