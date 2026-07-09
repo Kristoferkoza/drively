@@ -1,10 +1,13 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import comments from '@eslint-community/eslint-plugin-eslint-comments';
+import js from '@eslint/js';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import prettier from 'eslint-config-prettier';
 import security from 'eslint-plugin-security';
+import tailwindcss from 'eslint-plugin-better-tailwindcss';
 import { defineConfig } from 'eslint/config';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -97,8 +100,46 @@ export default defineConfig([
         ],
     },
 
+    {
+        ...js.configs.recommended,
+        files: ['**/*.{js,jsx,mjs,cjs}'],
+        languageOptions: {
+            globals: {
+                process: 'readonly',
+            },
+        },
+    },
+
+    {
+        plugins: {
+            '@eslint-community/eslint-comments': comments,
+        },
+        rules: {
+            '@eslint-community/eslint-comments/disable-enable-pair': 'error',
+            '@eslint-community/eslint-comments/no-aggregating-enable': 'error',
+            '@eslint-community/eslint-comments/no-duplicate-disable': 'error',
+            '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+            '@eslint-community/eslint-comments/no-unused-enable': 'error',
+        },
+    },
+
     ...nextVitals,
     ...nextTs,
+
+    {
+        files: ['**/*.{js,jsx,ts,tsx}'],
+        plugins: {
+            'better-tailwindcss': tailwindcss,
+        },
+        settings: {
+            'better-tailwindcss': {
+                entryPoint: 'src/app/globals.css',
+            },
+        },
+        rules: {
+            ...tailwindcss.configs.correctness.rules,
+        },
+    },
 
     {
         linterOptions: {
@@ -116,6 +157,13 @@ export default defineConfig([
             'prefer-arrow-callback': ['error'],
             'prefer-const': ['error', { destructuring: 'all' }],
             'prefer-template': ['error'],
+            'react/function-component-definition': [
+                'error',
+                {
+                    namedComponents: 'arrow-function',
+                    unnamedComponents: 'arrow-function',
+                },
+            ],
 
             '@typescript-eslint/consistent-type-imports': [
                 'error',
