@@ -42,7 +42,7 @@ export const MultiSelect = <T extends readonly string[]>({
 
     const { open, value, setLocalValue, handleOpenChange } = useLocalValue(
         initialValue as string[],
-        onValueChange as ((value: string[]) => void) | undefined,
+        onValueChange,
     );
 
     const options = useMemo(

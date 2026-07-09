@@ -76,7 +76,7 @@ describe('applyFieldErrors', () => {
         applyFieldErrors(
             form,
             { count: 42 } as unknown as Record<string, string>,
-            { count: 'count' } as Record<string, string>,
+            { count: 'count' },
         );
 
         assert.equal(errors.size, 0);

@@ -28,7 +28,7 @@ export class RoutePath<
             ? []
             : [params: TParams]
     ): string {
-        if (!params) return this.template as string;
+        if (!params) return this.template;
 
         const values = new Map<string, string>(Object.entries(params));
 

@@ -68,7 +68,7 @@ export const SingleSelect = <T extends readonly string[]>({
             }
 
             if (value === undefined) setLocalValue(normalizedValue);
-            onValueChange?.(normalizedValue as never);
+            onValueChange?.(normalizedValue);
         },
         [disabled, onValueChange, allowedValues, value],
     );

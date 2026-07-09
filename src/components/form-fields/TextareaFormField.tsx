@@ -66,7 +66,7 @@ export const TextareaFormField = <
                     <Textarea
                         {...textareaProps}
                         {...field}
-                        value={(field.value ?? '') as string}
+                        value={(field.value ?? '')}
                         className={textareaClassName}
                     />
                 </FormControl>

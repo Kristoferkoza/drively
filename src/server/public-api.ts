@@ -68,7 +68,7 @@ export const publicQuery = async <S extends z.ZodTypeAny>(
     }
 
     try {
-        return schema.parse(await response.json()) as z.output<S>;
+        return schema.parse(await response.json());
     } catch (error) {
         console.error(`[publicQuery] Invalid API response for ${path}:`, error);
         throw error;

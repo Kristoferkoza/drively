@@ -72,7 +72,7 @@ export const InputFormField = <
                     <InputComponent
                         {...inputProps}
                         {...field}
-                        value={(field.value ?? '') as InputValue}
+                        value={(field.value ?? '')}
                         className={inputClassName}
                         onChange={(event) => {
                             if (!formatValue) {

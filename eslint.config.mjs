@@ -1,18 +1,14 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FlatCompat } from '@eslint/eslintrc';
-import js from '@eslint/js';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import prettier from 'eslint-config-prettier';
 import security from 'eslint-plugin-security';
+import { defineConfig } from 'eslint/config';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-const compat = new FlatCompat({
-    baseDirectory: __dirname,
-    recommendedConfig: js.configs.recommended,
-    allConfig: js.configs.all,
-});
 
 const restrictedExportAllDeclarations = [
     {
@@ -50,12 +46,12 @@ const restrictedNativeChoiceInputs = [
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='checkbox']",
         message:
-            'Użyj wspólnego Checkbox zamiast natywnego input type="checkbox".',
+            'Użyj wspólnego Checkbox zamiast natywnego input type=\"checkbox\".',
     },
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='radio']",
-        message: 'Użyj wspólnego Radio zamiast natywnego input type="radio".',
+        message: 'Użyj wspólnego Radio zamiast natywnego input type=\"radio\".',
     },
 ];
 
@@ -64,19 +60,19 @@ const restrictedNativeDateTimeInputs = [
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='date']",
         message:
-            'Użyj wspólnego DatePicker zamiast natywnego input type="date".',
+            'Użyj wspólnego DatePicker zamiast natywnego input type=\"date\".',
     },
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='time']",
         message:
-            'Użyj wspólnego TimeInput zamiast natywnego input type="time".',
+            'Użyj wspólnego TimeInput zamiast natywnego input type=\"time\".',
     },
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='datetime-local']",
         message:
-            'Rozdziel datę i godzinę na DatePicker oraz TimeInput zamiast natywnego input type="datetime-local".',
+            'Rozdziel datę i godzinę na DatePicker oraz TimeInput zamiast natywnego input type=\"datetime-local\".',
     },
 ];
 
@@ -89,7 +85,7 @@ const restrictedZodStringFormats = [
     },
 ];
 
-const eslintConfig = [
+export default defineConfig([
     {
         ignores: [
             '**/.next/**',
@@ -100,18 +96,18 @@ const eslintConfig = [
             'next-env.d.ts',
         ],
     },
+
+    ...nextVitals,
+    ...nextTs,
+
     {
         linterOptions: {
             reportUnusedDisableDirectives: 'error',
         },
     },
-    ...compat.config({
-        extends: [
-            'next/core-web-vitals',
-            'next/typescript',
-            'prettier',
-            'plugin:jsx-a11y/recommended',
-        ],
+
+    {
+        files: ['**/*.{js,jsx,ts,tsx}'],
         rules: {
             eqeqeq: ['error', 'always', { null: 'ignore' }],
             'no-console': ['error', { allow: ['warn', 'error'] }],
@@ -120,6 +116,7 @@ const eslintConfig = [
             'prefer-arrow-callback': ['error'],
             'prefer-const': ['error', { destructuring: 'all' }],
             'prefer-template': ['error'],
+
             '@typescript-eslint/consistent-type-imports': [
                 'error',
                 {
@@ -136,6 +133,7 @@ const eslintConfig = [
                     varsIgnorePattern: '^_',
                 },
             ],
+
             'no-restricted-syntax': [
                 'error',
                 ...restrictedExportAllDeclarations,
@@ -143,7 +141,8 @@ const eslintConfig = [
                 ...restrictedZodStringFormats,
             ],
         },
-    }),
+    },
+
     {
         files: ['**/*.{ts,tsx}'],
         ignores: [
@@ -201,13 +200,22 @@ const eslintConfig = [
             ],
         },
     },
+
     {
         files: ['**/*.{test,spec}.{ts,tsx}', '**/__tests__/**/*.{ts,tsx}'],
         rules: {
             '@typescript-eslint/no-floating-promises': 'off',
         },
     },
-    security.configs.recommended,
-];
 
-export default eslintConfig;
+    {
+        plugins: {
+            security,
+        },
+        rules: {
+            ...security.configs.recommended.rules,
+        },
+    },
+
+    prettier,
+]);

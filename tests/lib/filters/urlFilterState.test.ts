@@ -30,7 +30,7 @@ describe('setFiltersWithPageReset', () => {
     it('dodaje page: 0 do przekazanego patcha', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
-        setFiltersWithPageReset(setFilters, { szukaj: 'Jan' } as Patch);
+        setFiltersWithPageReset(setFilters, { szukaj: 'Jan' });
 
         assert.deepEqual(calls[0], { szukaj: 'Jan', page: 0 });
     });
@@ -38,7 +38,7 @@ describe('setFiltersWithPageReset', () => {
     it('nadpisuje page: 0 nawet gdy patch zawiera inną stronę', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
-        setFiltersWithPageReset(setFilters, { page: 5 } as Patch);
+        setFiltersWithPageReset(setFilters, { page: 5 });
 
         assert.equal(calls[0]['page'], 0);
     });
@@ -77,7 +77,7 @@ describe('createClearFiltersHandler', () => {
         const clearFilters = createClearFiltersHandler(setFilters, {
             szukaj: '',
             status: '',
-        } as Patch);
+        });
 
         clearFilters();
 

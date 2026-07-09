@@ -96,7 +96,7 @@ const setResponseAuthCookies = (
     }
 };
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     if (request.cookies.has(ACCESS_TOKEN_COOKIE)) {
         return NextResponse.next();
     }

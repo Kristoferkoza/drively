@@ -103,7 +103,7 @@ const toTheoryModule = (
     ...category,
     slug: category.slug ?? CATEGORY_SLUGS[category.id],
     icon: CATEGORY_ICONS[category.id] ?? BadgeCheck,
-    iconColor: category.iconColor as BgIconColor,
+    iconColor: category.iconColor,
 });
 
 export const getTheoryCategories = async (

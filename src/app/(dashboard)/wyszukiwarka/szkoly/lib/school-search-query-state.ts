@@ -75,7 +75,7 @@ export const setFilterValue = (
 ) => {
     updateSchoolSearchFilters(setFilters, {
         [key]: value || fallbackValue || null,
-    } as SchoolSearchQueryPatch);
+    });
 };
 
 export const setBooleanFilter = (
@@ -85,7 +85,7 @@ export const setBooleanFilter = (
 ) => {
     updateSchoolSearchFilters(setFilters, {
         [key]: checked ? 'true' : null,
-    } as SchoolSearchQueryPatch);
+    });
 };
 
 export const createStringFilterSetter = (

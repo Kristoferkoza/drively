@@ -1114,7 +1114,7 @@ function CropperImpl(props: CropperImplProps) {
         );
         document.removeEventListener(
             'gestureend',
-            onGestureEnd as EventListener,
+            onGestureEnd,
         );
     }, [onGestureChange]);
 
@@ -1127,7 +1127,7 @@ function CropperImpl(props: CropperImplProps) {
             );
             document.addEventListener(
                 'gestureend',
-                onGestureEnd as EventListener,
+                onGestureEnd,
             );
             gestureZoomStartRef.current = zoom;
             gestureRotationStartRef.current = rotation;
@@ -1149,7 +1149,7 @@ function CropperImpl(props: CropperImplProps) {
         );
         document.removeEventListener(
             'gestureend',
-            onGestureEnd as EventListener,
+            onGestureEnd,
         );
     }, [onMouseMove, onTouchMove, onGestureChange, onGestureEnd]);
 

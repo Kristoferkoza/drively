@@ -74,7 +74,7 @@ export class Path<
             ? []
             : [params: TParams]
     ): string {
-        if (!params) return this.template as string;
+        if (!params) return this.template;
 
         return this.template.replace(TOKEN_REGEX, (_, rawKey: string) => {
             const key = rawKey as keyof TParams;
