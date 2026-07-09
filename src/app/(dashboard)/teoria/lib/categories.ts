@@ -15,8 +15,6 @@ import {
 } from 'lucide-react';
 import { z } from 'zod';
 
-import type { BgIconColor } from '@/components/BgIcon';
-
 import { theoryRoutes } from '@/lib/routes';
 import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';

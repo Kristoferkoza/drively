@@ -7,6 +7,8 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import { Form } from '@/components/ui/form';
 
+import { useIsClient } from '@/hooks/use-is-client';
+
 import type { LicenseCategoryCode } from '@/lib/category';
 import type { CourseTheoryMode } from '@/lib/course-theory-options';
 
@@ -41,19 +43,80 @@ interface CourseCheckoutProps {
     category: LicenseCategoryCode;
 }
 
+interface CourseCheckoutSelectionState {
+    selectedInstructorUuid: string | null;
+    storedSelectedVariantUuid: string | null;
+    selectedServiceAddons: SelectedCourseServiceAddon[];
+    selectedTheoryMode: CourseTheoryMode | null;
+}
+
+const getInitialCourseCheckoutSelection = (
+    course: SchoolCourse,
+): CourseCheckoutSelectionState => {
+    const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
+    const draft = readCourseCheckoutDraft(course.uuid);
+    const allowedInstructors = new Set(
+        course.instructors.map((item) => item.uuid),
+    );
+    const selectedDraftVariant = getSelectedCourseVariant(
+        course,
+        draft.selectedVariantUuid ?? '',
+    );
+    const selectedTheoryHours = getCourseTheoryHours(
+        course,
+        selectedDraftVariant,
+    );
+
+    return {
+        selectedInstructorUuid:
+            draft.selectedInstructorUuid &&
+            allowedInstructors.has(draft.selectedInstructorUuid)
+                ? draft.selectedInstructorUuid
+                : null,
+        storedSelectedVariantUuid: selectedDraftVariant?.uuid ?? null,
+        selectedServiceAddons: hasStoredDraft
+            ? sanitizeCourseServiceAddonSelection(
+                  course.serviceAddons,
+                  draft.selectedServiceAddons,
+              )
+            : getDefaultCourseServiceAddonSelection(course.serviceAddons),
+        selectedTheoryMode: sanitizeCourseTheoryMode(
+            course.theoryOptions,
+            selectedTheoryHours,
+            draft.selectedTheoryMode,
+        ),
+    };
+};
+
+
 export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
-    const [selectedInstructorUuid, setSelectedInstructorUuid] = useState<
-        string | null
-    >(null);
-    const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState<
-        string | null
-    >(null);
-    const [selectedServiceAddons, setSelectedServiceAddons] = useState<
-        SelectedCourseServiceAddon[]
-    >([]);
-    const [selectedTheoryMode, setSelectedTheoryMode] =
-        useState<CourseTheoryMode | null>(null);
-    const [isDraftHydrated, setIsDraftHydrated] = useState(false);
+    const isClient = useIsClient();
+
+    if (!isClient) return null;
+
+    return (
+        <CourseCheckoutContent
+            key={course.uuid}
+            course={course}
+            category={category}
+        />
+    );
+};
+
+const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
+    const initialSelection = getInitialCourseCheckoutSelection(course);
+    const [selectedInstructorUuid, setSelectedInstructorUuid] = useState(
+        initialSelection.selectedInstructorUuid,
+    );
+    const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState(
+        initialSelection.storedSelectedVariantUuid,
+    );
+    const [selectedServiceAddons, setSelectedServiceAddons] = useState(
+        initialSelection.selectedServiceAddons,
+    );
+    const [selectedTheoryMode, setSelectedTheoryMode] = useState(
+        initialSelection.selectedTheoryMode,
+    );
 
     const selectedVariant = useMemo(
         () => getSelectedCourseVariant(course, storedSelectedVariantUuid ?? ''),
@@ -62,49 +125,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const selectedVariantUuid = selectedVariant?.uuid ?? null;
 
     useEffect(() => {
-        const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
-        const draft = readCourseCheckoutDraft(course.uuid);
-        const allowedInstructors = new Set(
-            course.instructors.map((item) => item.uuid),
-        );
-        const selectedDraftVariant = getSelectedCourseVariant(
-            course,
-            draft.selectedVariantUuid ?? '',
-        );
-
-        setSelectedInstructorUuid(
-            draft.selectedInstructorUuid &&
-                allowedInstructors.has(draft.selectedInstructorUuid)
-                ? draft.selectedInstructorUuid
-                : null,
-        );
-        setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
-        const selectedTheoryHours = getCourseTheoryHours(
-            course,
-            selectedDraftVariant,
-        );
-
-        setSelectedServiceAddons(
-            hasStoredDraft
-                ? sanitizeCourseServiceAddonSelection(
-                      course.serviceAddons,
-                      draft.selectedServiceAddons,
-                  )
-                : getDefaultCourseServiceAddonSelection(course.serviceAddons),
-        );
-        setSelectedTheoryMode(
-            sanitizeCourseTheoryMode(
-                course.theoryOptions,
-                selectedTheoryHours,
-                draft.selectedTheoryMode,
-            ),
-        );
-        setIsDraftHydrated(true);
-    }, [course]);
-
-    useEffect(() => {
-        if (!isDraftHydrated) return;
-
         saveCourseCheckoutDraft(course.uuid, {
             selectedInstructorUuid,
             selectedVariantUuid,
@@ -113,7 +133,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
         });
     }, [
         course.uuid,
-        isDraftHydrated,
         selectedInstructorUuid,
         selectedServiceAddons,
         selectedTheoryMode,

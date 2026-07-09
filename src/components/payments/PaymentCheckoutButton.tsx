@@ -1,13 +1,6 @@
 'use client';
 
-import {
-    useEffect,
-    useId,
-    useRef,
-    useState,
-    useTransition,
-    type ReactNode,
-} from 'react';
+import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
 
 import { CreditCard } from 'lucide-react';
 
@@ -62,10 +55,39 @@ export const PaymentCheckoutButton = ({
     const [isPreviewPending, startPreviewTransition] = useTransition();
     const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
     const [promotionCode, setPromotionCode] = useState('');
-    const [promotionPreview, setPromotionPreview] =
-        useState<PaymentPromotionCodePreview | null>(null);
-    const [error, setError] = useState('');
-    const idempotencyKeyRef = useRef<string | null>(null);
+    const checkoutContextKey = JSON.stringify({
+        priceCode,
+        sourceType,
+        sourceUuid,
+        quantity,
+        schoolServiceItems: schoolServiceItems ?? [],
+    });
+    const [promotionPreviewState, setPromotionPreviewState] = useState<{
+        key: string;
+        preview: PaymentPromotionCodePreview | null;
+    }>(() => ({ key: checkoutContextKey, preview: null }));
+    const [errorState, setErrorState] = useState(() => ({
+        key: checkoutContextKey,
+        message: '',
+    }));
+    const idempotencyKeyRef = useRef<{
+        key: string;
+        value: string | null;
+    }>({ key: checkoutContextKey, value: null });
+    const promotionPreview =
+        promotionPreviewState.key === checkoutContextKey
+            ? promotionPreviewState.preview
+            : null;
+    const error =
+        errorState.key === checkoutContextKey ? errorState.message : '';
+    const setPromotionPreview = (
+        preview: PaymentPromotionCodePreview | null,
+    ) => {
+        setPromotionPreviewState({ key: checkoutContextKey, preview });
+    };
+    const setError = (message: string) => {
+        setErrorState({ key: checkoutContextKey, message });
+    };
     const isCheckoutDisabled =
         disabled ||
         isCheckoutPending ||
@@ -74,13 +96,6 @@ export const PaymentCheckoutButton = ({
         disabled || isPreviewPending || !promotionCode.trim();
     const consentDescription = getConsentDescription(sourceType);
     const promotionInputId = `${consentId}-promotion`;
-    const schoolServiceItemsKey = JSON.stringify(schoolServiceItems ?? []);
-
-    useEffect(() => {
-        setPromotionPreview(null);
-        setError('');
-        idempotencyKeyRef.current = null;
-    }, [priceCode, sourceType, sourceUuid, quantity, schoolServiceItemsKey]);
 
     const startCheckout = () => {
         if (requiresConsents && !hasAcceptedConsents) {
@@ -91,9 +106,16 @@ export const PaymentCheckoutButton = ({
         }
 
         setError('');
+        const currentIdempotencyKey =
+            idempotencyKeyRef.current.key === checkoutContextKey
+                ? idempotencyKeyRef.current.value
+                : null;
         const idempotencyKey =
-            idempotencyKeyRef.current ?? createCheckoutIdempotencyKey();
-        idempotencyKeyRef.current = idempotencyKey;
+            currentIdempotencyKey ?? createCheckoutIdempotencyKey();
+        idempotencyKeyRef.current = {
+            key: checkoutContextKey,
+            value: idempotencyKey,
+        };
 
         startCheckoutTransition(async () => {
             const checkoutPayload = getCheckoutPayload({
@@ -118,7 +140,10 @@ export const PaymentCheckoutButton = ({
 
             const data = await response.json().catch(() => null);
             if (!response.ok || !data?.checkoutUrl) {
-                idempotencyKeyRef.current = null;
+                idempotencyKeyRef.current = {
+                    key: checkoutContextKey,
+                    value: null,
+                };
                 setError(data?.message || errorMessage);
                 return;
             }

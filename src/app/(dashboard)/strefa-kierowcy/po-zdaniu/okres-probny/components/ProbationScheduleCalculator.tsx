@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { formatISO } from 'date-fns';
 import { CalendarClock } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { IconText } from '@/components/IconText';
@@ -66,8 +66,10 @@ export const ProbationScheduleCalculator = () => {
         },
     });
 
-    const values = form.watch();
-    const { issueDate, isB17, birthDate } = values;
+    const values = useWatch({ control: form.control });
+    const issueDate = values.issueDate ?? '';
+    const isB17 = values.isB17 ?? false;
+    const birthDate = values.birthDate ?? '';
 
     // Lustrzany zapis stanu do URL - nuqs pomija wartosci domyslne, wiec
     // pusty kalkulator nie smieci parametrami.

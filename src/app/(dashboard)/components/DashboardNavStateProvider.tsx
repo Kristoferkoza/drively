@@ -3,7 +3,6 @@
 import {
     createContext,
     useContext,
-    useEffect,
     useMemo,
     useState,
     type Dispatch,
@@ -21,7 +20,25 @@ interface DashboardNavStateContextValue {
 const DashboardNavStateContext =
     createContext<DashboardNavStateContextValue | null>(null);
 
+const getDashboardNavStateKey = (navState: DashboardNavState) =>
+    JSON.stringify(navState);
+
 export const DashboardNavStateProvider = ({
+    initialNavState,
+    children,
+}: {
+    initialNavState: DashboardNavState;
+    children: ReactNode;
+}) => (
+    <DashboardNavStateProviderInner
+        key={getDashboardNavStateKey(initialNavState)}
+        initialNavState={initialNavState}
+    >
+        {children}
+    </DashboardNavStateProviderInner>
+);
+
+const DashboardNavStateProviderInner = ({
     initialNavState,
     children,
 }: {
@@ -29,10 +46,6 @@ export const DashboardNavStateProvider = ({
     children: ReactNode;
 }) => {
     const [navState, setNavState] = useState(initialNavState);
-
-    useEffect(() => {
-        setNavState(initialNavState);
-    }, [initialNavState]);
 
     const value = useMemo(
         () => ({

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Check, Minus, Plus } from 'lucide-react';
 
@@ -41,13 +41,11 @@ export const CourseServiceAddonCard = ({
     const canIncrease =
         isQuantitySelectable && selectedQuantity < addon.maxQuantity;
     const hasQuantityDiscount = isSelected && unitPrice < addon.price;
-    const [quantityInputValue, setQuantityInputValue] = useState(
-        String(selectedQuantity),
-    );
-
-    useEffect(() => {
-        setQuantityInputValue(String(selectedQuantity));
-    }, [selectedQuantity]);
+    const [quantityInputDraftValue, setQuantityInputDraftValue] = useState<
+        string | null
+    >(null);
+    const quantityInputValue =
+        quantityInputDraftValue ?? String(selectedQuantity);
 
     const select = () => {
         onChangeQuantity(isSelected ? 0 : addon.minQuantity);
@@ -74,7 +72,7 @@ export const CourseServiceAddonCard = ({
     };
 
     const updateQuantityInput = (value: string) => {
-        setQuantityInputValue(value);
+        setQuantityInputDraftValue(value);
 
         if (value.trim() === '') return;
 
@@ -91,6 +89,7 @@ export const CourseServiceAddonCard = ({
         onChangeQuantity(
             normalizeCourseServiceAddonQuantity(addon, nextQuantity),
         );
+        setQuantityInputDraftValue(null);
     };
 
     return (

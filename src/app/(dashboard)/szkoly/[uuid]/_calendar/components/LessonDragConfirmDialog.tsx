@@ -47,14 +47,23 @@ export const LessonDragConfirmDialog = ({
 }: LessonDragConfirmDialogProps) => {
     const router = useRouter();
     const [pending, setPending] = useState(false);
-    const [needsAvailability, setNeedsAvailability] = useState(false);
+    const draftKey = draft
+        ? `${draft.event.uuid}:${draft.newStartTime}:${draft.newEndTime}`
+        : 'none';
+    const [needsAvailabilityState, setNeedsAvailabilityState] = useState({
+        draftKey,
+        value: false,
+    });
+    const needsAvailability =
+        needsAvailabilityState.draftKey === draftKey
+            ? needsAvailabilityState.value
+            : false;
+    const setNeedsAvailability = (value: boolean) => {
+        setNeedsAvailabilityState({ draftKey, value });
+    };
     const [schoolHours, setSchoolHours] = useState<SchoolAvailability | null>(
         null,
     );
-
-    useEffect(() => {
-        setNeedsAvailability(false);
-    }, [draft]);
 
     useEffect(() => {
         let active = true;

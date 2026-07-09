@@ -25,6 +25,11 @@ interface UseExamAnswerSubmissionOptions {
     setError: Dispatch<SetStateAction<string | null>>;
 }
 
+interface SelectedAnswerState {
+    questionId: string | null;
+    answer: ExamAnswerKey | null;
+}
+
 export const useExamAnswerSubmission = ({
     session,
     currentQuestion,
@@ -36,8 +41,32 @@ export const useExamAnswerSubmission = ({
     applySession,
     setError,
 }: UseExamAnswerSubmissionOptions) => {
-    const [selectedAnswer, setSelectedAnswer] = useState<ExamAnswerKey | null>(
-        null,
+    const [selectedAnswerState, setSelectedAnswerState] =
+        useState<SelectedAnswerState>({
+            questionId: currentQuestionId,
+            answer: null,
+        });
+    const selectedAnswer =
+        selectedAnswerState.questionId === currentQuestionId
+            ? selectedAnswerState.answer
+            : null;
+    const setSelectedAnswer = useCallback(
+        (nextAnswer: SetStateAction<ExamAnswerKey | null>) => {
+            setSelectedAnswerState((previousState) => {
+                const currentAnswer =
+                    previousState.questionId === currentQuestionId
+                        ? previousState.answer
+                        : null;
+                return {
+                    questionId: currentQuestionId,
+                    answer:
+                        typeof nextAnswer === 'function'
+                            ? nextAnswer(currentAnswer)
+                            : nextAnswer,
+                };
+            });
+        },
+        [currentQuestionId],
     );
     const [submitting, setSubmitting] = useState(false);
 
@@ -89,10 +118,6 @@ export const useExamAnswerSubmission = ({
     );
 
     useEffect(() => {
-        setSelectedAnswer(null);
-    }, [currentQuestionId]);
-
-    useEffect(() => {
         if (!session || session.status !== 'in-progress' || !currentQuestion) {
             return;
         }
@@ -101,7 +126,11 @@ export const useExamAnswerSubmission = ({
             return;
         }
 
-        void submitAnswer({ forceEmptyAnswer: true });
+        const timeoutId = setTimeout(() => {
+            void submitAnswer({ forceEmptyAnswer: true });
+        }, 0);
+
+        return () => clearTimeout(timeoutId);
     }, [
         currentQuestion,
         globalRemainingMs,

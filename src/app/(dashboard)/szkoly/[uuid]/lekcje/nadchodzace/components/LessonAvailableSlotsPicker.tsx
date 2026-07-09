@@ -49,12 +49,35 @@ interface SlotsState {
     message: string;
 }
 
+interface SlotsRequest {
+    instructorUuid: string;
+    lessonDate: string;
+    dateTo: string;
+    durationMinutes: number;
+    vehicleUuid?: string;
+    enrollmentUuid?: string;
+    drivingHourBalanceUuid?: string;
+}
+
+interface CachedSlotsState {
+    requestKey: string;
+    state: SlotsState;
+}
+
 const INITIAL_SLOTS_STATE: SlotsState = {
     status: 'idle',
     days: [],
     message:
         'Wybierz instruktora, datę i długość jazdy, aby zobaczyć wolne godziny.',
 };
+
+const LOADING_SLOTS_STATE: SlotsState = {
+    status: 'loading',
+    days: [],
+    message: 'Szukam wolnych godzin...',
+};
+
+const buildSlotsRequestKey = (request: SlotsRequest) => JSON.stringify(request);
 
 const isUuidString = (value: unknown): value is string =>
     typeof value === 'string' &&
@@ -76,7 +99,9 @@ export const LessonAvailableSlotsPicker = ({
     form,
     schoolUuid,
 }: LessonAvailableSlotsPickerProps) => {
-    const [state, setState] = useState<SlotsState>(INITIAL_SLOTS_STATE);
+    const [cachedState, setCachedState] = useState<CachedSlotsState | null>(
+        null,
+    );
     const instructorUuid = useWatch({
         control: form.control,
         name: 'instructorUuid',
@@ -123,69 +148,23 @@ export const LessonAvailableSlotsPicker = ({
             ? lessonSource.uuid
             : undefined;
 
-    useEffect(() => {
+    const slotsRequest = useMemo<SlotsRequest | null>(() => {
         if (
             !instructorUuid ||
             !isIsoDateString(lessonDate) ||
             !durationMinutes
         ) {
-            setState(INITIAL_SLOTS_STATE);
-            return;
+            return null;
         }
 
-        const dateTo = getLessonSlotsDateTo(lessonDate);
-        let active = true;
-        setState({
-            status: 'loading',
-            days: [],
-            message: 'Szukam wolnych godzin...',
-        });
-
-        void getLessonAvailableSlotsAction({
-            schoolUuid,
+        return {
             instructorUuid,
             lessonDate,
-            dateTo,
+            dateTo: getLessonSlotsDateTo(lessonDate),
             durationMinutes,
             vehicleUuid: isUuidString(vehicleUuid) ? vehicleUuid : undefined,
             enrollmentUuid,
             drivingHourBalanceUuid,
-        })
-            .then((result) => {
-                if (!active) return;
-
-                if (!result.success) {
-                    setState({
-                        status: 'error',
-                        days: [],
-                        message: result.message,
-                    });
-                    return;
-                }
-
-                const days = result.data.days;
-                setState({
-                    status: 'success',
-                    days,
-                    message: getLessonAvailableSlotsMessage(
-                        days,
-                        durationMinutes,
-                        lessonDate,
-                    ),
-                });
-            })
-            .catch(() => {
-                if (!active) return;
-
-                setState({
-                    status: 'error',
-                    days: [],
-                    message: 'Nie udało się pobrać wolnych terminów.',
-                });
-            });
-
-        return () => {
-            active = false;
         };
     }, [
         drivingHourBalanceUuid,
@@ -193,9 +172,72 @@ export const LessonAvailableSlotsPicker = ({
         enrollmentUuid,
         instructorUuid,
         lessonDate,
-        schoolUuid,
         vehicleUuid,
     ]);
+    const slotsRequestKey = slotsRequest
+        ? buildSlotsRequestKey(slotsRequest)
+        : null;
+    const state = !slotsRequest
+        ? INITIAL_SLOTS_STATE
+        : cachedState?.requestKey === slotsRequestKey
+          ? cachedState.state
+          : LOADING_SLOTS_STATE;
+
+    useEffect(() => {
+        if (!slotsRequest || !slotsRequestKey) return;
+
+        let active = true;
+
+        void getLessonAvailableSlotsAction({
+            schoolUuid,
+            ...slotsRequest,
+        })
+            .then((result) => {
+                if (!active) return;
+
+                if (!result.success) {
+                    setCachedState({
+                        requestKey: slotsRequestKey,
+                        state: {
+                            status: 'error',
+                            days: [],
+                            message: result.message,
+                        },
+                    });
+                    return;
+                }
+
+                const days = result.data.days;
+                setCachedState({
+                    requestKey: slotsRequestKey,
+                    state: {
+                        status: 'success',
+                        days,
+                        message: getLessonAvailableSlotsMessage(
+                            days,
+                            slotsRequest.durationMinutes,
+                            slotsRequest.lessonDate,
+                        ),
+                    },
+                });
+            })
+            .catch(() => {
+                if (!active) return;
+
+                setCachedState({
+                    requestKey: slotsRequestKey,
+                    state: {
+                        status: 'error',
+                        days: [],
+                        message: 'Nie udało się pobrać wolnych terminów.',
+                    },
+                });
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [schoolUuid, slotsRequest, slotsRequestKey]);
 
     const visibleDays = useMemo(
         () =>

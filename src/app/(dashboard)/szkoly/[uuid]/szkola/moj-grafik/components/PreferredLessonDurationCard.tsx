@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useState } from 'react';
 
 import { Clock, Save } from 'lucide-react';
 
@@ -27,7 +27,16 @@ interface PreferredLessonDurationCardProps {
     preferredLessonDurationMinutes: PreferredLessonDurationMinutes;
 }
 
-export const PreferredLessonDurationCard = ({
+export const PreferredLessonDurationCard = (
+    props: PreferredLessonDurationCardProps,
+) => (
+    <PreferredLessonDurationCardForm
+        key={props.preferredLessonDurationMinutes}
+        {...props}
+    />
+);
+
+const PreferredLessonDurationCardForm = ({
     schoolUuid,
     instructorUuid,
     preferredLessonDurationMinutes,
@@ -40,10 +49,6 @@ export const PreferredLessonDurationCard = ({
     );
 
     useFormStateToast(state);
-
-    useEffect(() => {
-        setDurationMinutes(defaultValue);
-    }, [defaultValue]);
 
     const hasChanged = durationMinutes !== defaultValue;
     const currentLabel = getPreferredLessonDurationLabel(

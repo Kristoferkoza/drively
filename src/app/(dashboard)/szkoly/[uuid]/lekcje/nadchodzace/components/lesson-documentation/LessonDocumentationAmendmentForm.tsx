@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -25,17 +25,27 @@ import {
     getAmendmentFieldDescription,
 } from './lesson-documentation-amendment-fields';
 
-export const LessonDocumentationAmendmentForm = ({
-    amendmentsCount,
-    pending,
-    submitting,
-    onSubmit,
-}: {
+interface LessonDocumentationAmendmentFormProps {
     amendmentsCount: number | null;
     pending: boolean;
     submitting: boolean;
     onSubmit: (payload: LessonEntryAmendmentCreatePayload) => void;
-}) => {
+}
+
+export const LessonDocumentationAmendmentForm = (
+    props: LessonDocumentationAmendmentFormProps,
+) => (
+    <LessonDocumentationAmendmentFormFields
+        key={props.amendmentsCount ?? 'none'}
+        {...props}
+    />
+);
+
+const LessonDocumentationAmendmentFormFields = ({
+    pending,
+    submitting,
+    onSubmit,
+}: LessonDocumentationAmendmentFormProps) => {
     const [fieldName, setFieldName] =
         useState<LessonEntryAmendmentFieldName>('kilometers');
     const [newValue, setNewValue] = useState('');
@@ -46,12 +56,6 @@ export const LessonDocumentationAmendmentForm = ({
     const reasonId = useId();
     const formErrorId = useId();
     const selectedField = getAmendmentFieldDescription(fieldName);
-
-    useEffect(() => {
-        setNewValue('');
-        setReason('');
-        setFormError('');
-    }, [amendmentsCount]);
 
     const submit = () => {
         const parsed = lessonEntryAmendmentCreatePayloadSchema.safeParse({

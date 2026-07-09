@@ -1,12 +1,6 @@
 'use client';
 
-import {
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-    useTransition,
-} from 'react';
+import { useCallback, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -23,6 +17,17 @@ interface UseNotificationsListStateParams {
     sections: NotificationSection[];
     unreadCount: number;
 }
+
+interface LocalNotificationsState {
+    sourceKey: string;
+    sections: NotificationSection[];
+    unreadCount: number;
+}
+
+const buildNotificationsSourceKey = (
+    sections: NotificationSection[],
+    unreadCount: number,
+) => JSON.stringify({ sections, unreadCount });
 
 const setNotificationReadInSections = (
     sections: NotificationSection[],
@@ -56,14 +61,38 @@ export const useNotificationsListState = ({
     const router = useRouter();
     const { setNavState } = useDashboardNavState();
     const [pending, startTransition] = useTransition();
-    const [localSections, setLocalSections] =
-        useState<NotificationSection[]>(sections);
-    const [localUnreadCount, setLocalUnreadCount] = useState(unreadCount);
+    const sourceKey = useMemo(
+        () => buildNotificationsSourceKey(sections, unreadCount),
+        [sections, unreadCount],
+    );
+    const [localState, setLocalState] = useState<LocalNotificationsState>(() => ({
+        sourceKey,
+        sections,
+        unreadCount,
+    }));
+    const resolvedLocalState =
+        localState.sourceKey === sourceKey
+            ? localState
+            : { sourceKey, sections, unreadCount };
+    const localSections = resolvedLocalState.sections;
+    const localUnreadCount = resolvedLocalState.unreadCount;
 
-    useEffect(() => {
-        setLocalSections(sections);
-        setLocalUnreadCount(unreadCount);
-    }, [sections, unreadCount]);
+    const updateLocalState = useCallback(
+        (
+            updater: (
+                state: LocalNotificationsState,
+            ) => LocalNotificationsState,
+        ) => {
+            setLocalState((prev) =>
+                updater(
+                    prev.sourceKey === sourceKey
+                        ? prev
+                        : { sourceKey, sections, unreadCount },
+                ),
+            );
+        },
+        [sections, sourceKey, unreadCount],
+    );
 
     const updateUnreadBadge = useCallback(
         (nextUnreadCount: number) => {
@@ -75,11 +104,19 @@ export const useNotificationsListState = ({
         [setNavState],
     );
 
-    const setNotificationRead = useCallback((uuid: string, read: boolean) => {
-        setLocalSections((prev) =>
-            setNotificationReadInSections(prev, uuid, read),
-        );
-    }, []);
+    const setNotificationRead = useCallback(
+        (uuid: string, read: boolean) => {
+            updateLocalState((prev) => ({
+                ...prev,
+                sections: setNotificationReadInSections(
+                    prev.sections,
+                    uuid,
+                    read,
+                ),
+            }));
+        },
+        [updateLocalState],
+    );
 
     const findNotification = useCallback(
         (uuid: string): Notification | undefined =>
@@ -95,32 +132,44 @@ export const useNotificationsListState = ({
             if (!notification || notification.read) return;
 
             setNotificationRead(uuid, true);
-            setLocalUnreadCount((prev) => Math.max(prev - 1, 0));
+            updateLocalState((prev) => ({
+                ...prev,
+                unreadCount: Math.max(prev.unreadCount - 1, 0),
+            }));
 
             startTransition(async () => {
                 const result = await markNotificationAsReadAction(uuid);
 
                 if (result.success && typeof result.unreadCount === 'number') {
-                    setLocalUnreadCount(result.unreadCount);
+                    updateLocalState((prev) => ({
+                        ...prev,
+                        unreadCount: result.unreadCount,
+                    }));
                     updateUnreadBadge(result.unreadCount);
                     router.refresh();
                     return;
                 }
 
                 setNotificationRead(uuid, false);
-                setLocalUnreadCount((prev) => prev + 1);
+                updateLocalState((prev) => ({
+                    ...prev,
+                    unreadCount: prev.unreadCount + 1,
+                }));
                 toast.error(
                     result.message ??
                         'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
                 );
             });
         },
-        [findNotification, router, setNotificationRead, updateUnreadBadge],
+        [findNotification, router, setNotificationRead, updateLocalState, updateUnreadBadge],
     );
 
     const markAllAsRead = useCallback(() => {
-        setLocalSections((prev) => markAllSectionsAsRead(prev));
-        setLocalUnreadCount(0);
+        updateLocalState((prev) => ({
+            ...prev,
+            sections: markAllSectionsAsRead(prev.sections),
+            unreadCount: 0,
+        }));
 
         startTransition(async () => {
             const result = await markAllNotificationsAsReadAction();
@@ -135,14 +184,17 @@ export const useNotificationsListState = ({
                 return;
             }
 
-            setLocalSections(sections);
-            setLocalUnreadCount(unreadCount);
+            updateLocalState(() => ({
+                sourceKey,
+                sections,
+                unreadCount,
+            }));
             toast.error(
                 result.message ??
                     'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
             );
         });
-    }, [router, sections, unreadCount, updateUnreadBadge]);
+    }, [router, sections, sourceKey, unreadCount, updateLocalState, updateUnreadBadge]);
 
     const nonEmptySections = useMemo(
         () => localSections.filter((section) => section.items.length > 0),

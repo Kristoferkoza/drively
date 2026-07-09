@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { ChevronRight } from 'lucide-react';
@@ -22,7 +22,27 @@ interface CoursePricingSectionProps {
     selectedCourseMode: string | null;
 }
 
-export const CoursePricingSection = ({
+const getCoursePricingResetKey = ({
+    courses,
+    categories,
+    selectedCategory,
+    selectedCourseMode,
+}: CoursePricingSectionProps) =>
+    JSON.stringify({
+        courseUuids: courses.map((course) => course.uuid),
+        categories,
+        selectedCategory,
+        selectedCourseMode,
+    });
+
+export const CoursePricingSection = (props: CoursePricingSectionProps) => (
+    <CoursePricingSectionContent
+        key={getCoursePricingResetKey(props)}
+        {...props}
+    />
+);
+
+const CoursePricingSectionContent = ({
     courses,
     categories,
     selectedCategory: selectedCategoryFromUrl,
@@ -78,11 +98,6 @@ export const CoursePricingSection = ({
             return acc;
         }, {});
     }, [courses]);
-
-    useEffect(() => {
-        setSelectedCategory(resolvedInitialCategory);
-        setSelectedCourseUuid(resolvedInitialCourseUuid);
-    }, [resolvedInitialCategory, resolvedInitialCourseUuid]);
 
     const filteredCourses = useMemo(() => {
         if (!selectedCategory) return courses;

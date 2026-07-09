@@ -189,13 +189,10 @@ function usePlaceSearch({
 
     const debouncedQuery = useDebounce(query, debounceMs);
 
+    const shouldSearch = Boolean(debouncedQuery.trim());
+
     React.useEffect(() => {
-        if (!debouncedQuery.trim()) {
-            setResults([]);
-            setIsLoading(false);
-            setHasSearched(false);
-            return;
-        }
+        if (!shouldSearch) return;
 
         const abortController = new AbortController();
 
@@ -247,9 +244,24 @@ function usePlaceSearch({
         void fetchResults();
 
         return () => abortController.abort();
-    }, [debouncedQuery, lang, limit, bbox, lat, lon, zoom, locationBiasScale]);
+    }, [
+        debouncedQuery,
+        lang,
+        limit,
+        bbox,
+        lat,
+        lon,
+        zoom,
+        locationBiasScale,
+        shouldSearch,
+    ]);
 
-    return { results, isLoading, error, hasSearched };
+    return {
+        results: shouldSearch ? results : [],
+        isLoading: shouldSearch ? isLoading : false,
+        error: shouldSearch ? error : null,
+        hasSearched: shouldSearch ? hasSearched : false,
+    };
 }
 
 function PlaceAutocomplete({

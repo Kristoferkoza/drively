@@ -18,8 +18,6 @@ import { cn } from '@/lib/cn';
 
 import type { SharedFormFieldProps } from './types';
 
-type InputValue = ComponentProps<'input'>['value'];
-
 type InputFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,

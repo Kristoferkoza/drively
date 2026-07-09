@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
+import { useActionState, useCallback, useMemo, useRef, useState } from 'react';
 
 import type { DateRangeValue } from '@/components/date-picker';
 
@@ -83,8 +83,31 @@ export const useBookableSlotGenerationDialog = ({
     const [commitErrorNotice, setCommitErrorNotice] =
         useState<BookableSlotCommitErrorNotice | null>(null);
     const draftIdCounterRef = useRef(0);
+    const previewActionHandler = useCallback(
+        async (
+            previousState: BookableSlotGenerationPreviewState,
+            formData: FormData,
+        ) => {
+            const result = await generateBookableSlotsPreviewAction(
+                previousState,
+                formData,
+            );
+
+            if (result.preview) {
+                setHasVisiblePreview(true);
+                setDraftSlots(
+                    addBookableSlotDraftIds(
+                        flattenBookableSlotGenerationPreview(result.preview),
+                    ),
+                );
+            }
+
+            return result;
+        },
+        [],
+    );
     const [previewState, previewAction, previewPending] = useActionState(
-        generateBookableSlotsPreviewAction,
+        previewActionHandler,
         previewInitialState,
     );
     const [commitState, commitAction, commitPending] = useActionState(
@@ -111,30 +134,25 @@ export const useBookableSlotGenerationDialog = ({
         },
     });
 
-    useEffect(() => {
-        if (!open) return;
-        setDateFrom(selectedDateFrom);
-        setDateTo(selectedDateTo);
-        setPreferredDurationMinutes(selectedInstructorPreferredDuration);
-        setHasVisiblePreview(false);
-        setDraftSlots([]);
-        setCommitErrorNotice(null);
-    }, [
-        open,
-        selectedDateFrom,
-        selectedDateTo,
-        selectedInstructorPreferredDuration,
-    ]);
+    const setDialogOpen = useCallback(
+        (nextOpen: boolean) => {
+            setOpen(nextOpen);
 
-    useEffect(() => {
-        if (!previewState.preview) return;
-        setHasVisiblePreview(true);
-        setDraftSlots(
-            addBookableSlotDraftIds(
-                flattenBookableSlotGenerationPreview(previewState.preview),
-            ),
-        );
-    }, [previewState.preview]);
+            if (!nextOpen) return;
+
+            setDateFrom(selectedDateFrom);
+            setDateTo(selectedDateTo);
+            setPreferredDurationMinutes(selectedInstructorPreferredDuration);
+            setHasVisiblePreview(false);
+            setDraftSlots([]);
+            setCommitErrorNotice(null);
+        },
+        [
+            selectedDateFrom,
+            selectedDateTo,
+            selectedInstructorPreferredDuration,
+        ],
+    );
 
     const instructorName = getCalendarInstructorName(
         instructors,
@@ -313,7 +331,7 @@ export const useBookableSlotGenerationDialog = ({
 
     return {
         open,
-        setOpen,
+        setOpen: setDialogOpen,
         dateFrom,
         dateTo,
         preferredDurationMinutes,

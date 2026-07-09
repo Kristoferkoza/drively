@@ -2,39 +2,83 @@
 
 import * as React from 'react';
 
-export const useImageUploadState = () => {
-    const [files, setFiles] = React.useState<File[]>([]);
-    const [imageUrl, setImageUrl] = React.useState<string | null>(null);
-    const [dialogOpen, setDialogOpen] = React.useState(false);
-    const selectedFile = files[0] ?? null;
+interface ImageUploadState {
+    files: File[];
+    imageUrl: string | null;
+    dialogOpen: boolean;
+}
 
-    React.useEffect(() => {
-        if (!selectedFile) {
-            setImageUrl(null);
-            return undefined;
+const initialImageUploadState: ImageUploadState = {
+    files: [],
+    imageUrl: null,
+    dialogOpen: false,
+};
+
+export const useImageUploadState = () => {
+    const imageUrlRef = React.useRef<string | null>(null);
+    const [state, setState] = React.useState<ImageUploadState>(
+        initialImageUploadState,
+    );
+
+    const replaceImageUrl = React.useCallback((file: File | null) => {
+        if (imageUrlRef.current) {
+            URL.revokeObjectURL(imageUrlRef.current);
         }
 
-        const nextUrl = URL.createObjectURL(selectedFile);
-        setImageUrl(nextUrl);
-        setDialogOpen(true);
-
-        return () => {
-            URL.revokeObjectURL(nextUrl);
-        };
-    }, [selectedFile]);
-
-    const reset = React.useCallback(() => {
-        setDialogOpen(false);
-        setFiles([]);
-        setImageUrl(null);
+        const nextUrl = file ? URL.createObjectURL(file) : null;
+        imageUrlRef.current = nextUrl;
+        return nextUrl;
     }, []);
 
+    const setFiles = React.useCallback(
+        (nextFiles: File[] | ((previousFiles: File[]) => File[])) => {
+            setState((previousState) => {
+                const files =
+                    typeof nextFiles === 'function'
+                        ? nextFiles(previousState.files)
+                        : nextFiles;
+                const selectedFile = files[0] ?? null;
+                const imageUrl = replaceImageUrl(selectedFile);
+
+                return {
+                    files,
+                    imageUrl,
+                    dialogOpen: Boolean(selectedFile),
+                };
+            });
+        },
+        [replaceImageUrl],
+    );
+
+    const setDialogOpen = React.useCallback((dialogOpen: boolean) => {
+        setState((previousState) => ({
+            ...previousState,
+            dialogOpen,
+        }));
+    }, []);
+
+    const reset = React.useCallback(() => {
+        replaceImageUrl(null);
+        setState(initialImageUploadState);
+    }, [replaceImageUrl]);
+
+    React.useEffect(
+        () => () => {
+            if (imageUrlRef.current) {
+                URL.revokeObjectURL(imageUrlRef.current);
+            }
+        },
+        [],
+    );
+
+    const selectedFile = state.files[0] ?? null;
+
     return {
-        files,
+        files: state.files,
         setFiles,
         selectedFile,
-        imageUrl,
-        dialogOpen,
+        imageUrl: state.imageUrl,
+        dialogOpen: state.dialogOpen,
         setDialogOpen,
         reset,
     };

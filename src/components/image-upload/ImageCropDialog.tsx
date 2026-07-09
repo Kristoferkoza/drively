@@ -41,7 +41,14 @@ type ImageCropDialogProps = {
     onSave: (cropArea: CropperAreaData | null) => void;
 };
 
-export const ImageCropDialog = ({
+export const ImageCropDialog = (props: ImageCropDialogProps) => (
+    <ImageCropDialogContent
+        key={props.open && props.imageUrl ? props.imageUrl : 'closed'}
+        {...props}
+    />
+);
+
+const ImageCropDialogContent = ({
     open,
     imageUrl,
     config,
@@ -61,14 +68,6 @@ export const ImageCropDialog = ({
     const [cropArea, setCropArea] = React.useState<CropperAreaData | null>(
         null,
     );
-    React.useEffect(() => {
-        if (!open || !imageUrl) {
-            setZoom(1);
-            setCrop({ x: 0, y: 0 });
-            setCropArea(null);
-        }
-    }, [imageUrl, open]);
-
     const resetCrop = () => {
         setZoom(1);
         setCrop({ x: 0, y: 0 });
