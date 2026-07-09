@@ -114,6 +114,7 @@ export const useExamAnswerSubmission = ({
             selectedAnswer,
             sessionId,
             setError,
+            setSelectedAnswer,
         ],
     );
 

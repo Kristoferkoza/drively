@@ -105,18 +105,16 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
 
 const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
     const initialSelection = getInitialCourseCheckoutSelection(course);
-    const [selectedInstructorUuid, setSelectedInstructorUuid] = useState(
+    const [selectedInstructorUuid] = useState(
         initialSelection.selectedInstructorUuid,
     );
-    const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState(
+    const [storedSelectedVariantUuid] = useState(
         initialSelection.storedSelectedVariantUuid,
     );
-    const [selectedServiceAddons, setSelectedServiceAddons] = useState(
+    const [selectedServiceAddons] = useState(
         initialSelection.selectedServiceAddons,
     );
-    const [selectedTheoryMode, setSelectedTheoryMode] = useState(
-        initialSelection.selectedTheoryMode,
-    );
+    const [selectedTheoryMode] = useState(initialSelection.selectedTheoryMode);
 
     const selectedVariant = useMemo(
         () => getSelectedCourseVariant(course, storedSelectedVariantUuid ?? ''),

@@ -482,14 +482,13 @@ function Cropper(props: CropperProps) {
 
     const rootRef = React.useRef<RootElement | null>(null);
     const isBatchingRef = React.useRef(false);
+    const cropAreaChangeRafRef = React.useRef<number | null>(null);
 
     const store = React.useMemo<Store>(() => {
-        let raf: number | null = null;
-
         function notifyCropAreaChange() {
-            if (raf != null) return;
-            raf = requestAnimationFrame(() => {
-                raf = null;
+            if (cropAreaChangeRafRef.current != null) return;
+            cropAreaChangeRafRef.current = requestAnimationFrame(() => {
+                cropAreaChangeRafRef.current = null;
                 const s = stateRef.current;
                 if (
                     s?.mediaSize &&
@@ -666,7 +665,14 @@ function Cropper(props: CropperProps) {
                 }
             },
         };
-    }, [listenersRef, stateRef, propsRef, aspectRatio]);
+    }, [
+        listenersRef,
+        stateRef,
+        propsRef,
+        aspectRatio,
+        isBatchingRef,
+        cropAreaChangeRafRef,
+    ]);
 
     useIsomorphicLayoutEffect(() => {
         const updates: Partial<StoreState> = {};
@@ -1121,7 +1127,7 @@ function CropperImpl(props: CropperImplProps) {
     }, [onGestureChange]);
 
     useIsomorphicLayoutEffect(() => {
-        onGestureEndRef.current = onGestureEnd as EventListener;
+        onGestureEndRef.current = onGestureEnd;
     }, [onGestureEnd]);
 
     const onGestureStart = React.useCallback(
@@ -1400,7 +1406,7 @@ function CropperImpl(props: CropperImplProps) {
             onRefsCleanup();
         };
     }, [
-        context.rootRef?.current,
+        context.rootRef,
         context.preventScrollZoom,
         onWheelZoom,
         onRefsCleanup,
@@ -1466,7 +1472,7 @@ function useMediaComputation<T extends HTMLImageElement | HTMLVideoElement>({
     rotation,
     getNaturalDimensions,
 }: UseMediaComputationProps<T>) {
-    const computeSizes = React.useCallback(() => {
+    const computeSizes = () => {
         const media = mediaRef.current;
         const content = context.rootRef?.current;
         if (!media || !content) return;
@@ -1573,15 +1579,7 @@ function useMediaComputation<T extends HTMLImageElement | HTMLVideoElement>({
         });
 
         return { mediaSize, cropSize };
-    }, [
-        mediaRef,
-        context.aspectRatio,
-        context.rootRef?.current,
-        context.objectFit,
-        store,
-        rotation,
-        getNaturalDimensions,
-    ]);
+    };
 
     return { computeSizes };
 }

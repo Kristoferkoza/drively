@@ -141,11 +141,13 @@ export const useNotificationsListState = ({
                 const result = await markNotificationAsReadAction(uuid);
 
                 if (result.success && typeof result.unreadCount === 'number') {
+                    const nextUnreadCount = result.unreadCount;
+
                     updateLocalState((prev) => ({
                         ...prev,
-                        unreadCount: result.unreadCount,
+                        unreadCount: nextUnreadCount,
                     }));
-                    updateUnreadBadge(result.unreadCount);
+                    updateUnreadBadge(nextUnreadCount);
                     router.refresh();
                     return;
                 }

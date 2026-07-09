@@ -54,7 +54,9 @@ function BadgeVariantIcon({
             return <CircleXIcon className={className} aria-hidden="true" />;
         case 'pending':
             return <ClockIcon className={className} aria-hidden="true" />;
-        default:
+        case 'default':
+        case 'primary':
+        case 'secondary':
             return null;
     }
 }
@@ -95,14 +97,18 @@ function Badge({
     ...props
 }: BadgeProps) {
     const Comp = asChild ? Slot : 'span';
+    const resolvedVariant = variant ?? 'default';
 
     return (
         <Comp
             data-slot="badge"
-            className={cn(badgeVariants({ variant }), className)}
+            className={cn(
+                badgeVariants({ variant: resolvedVariant }),
+                className,
+            )}
             {...props}
         >
-            {showIcon && <BadgeIcon icon={icon} variant={variant} />}
+            {showIcon && <BadgeIcon icon={icon} variant={resolvedVariant} />}
             {children}
         </Comp>
     );

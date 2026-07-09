@@ -122,7 +122,7 @@ export const useRovingFocus = <T extends RovingFocusItem>({
                     break;
             }
         },
-        [open, focusedIndex, enabledIndices, items, onSelect],
+        [open, focusedIndex, enabledIndices, items, onSelect, setFocusedIndex],
     );
 
     // Trigger Key Down Handler
@@ -138,16 +138,19 @@ export const useRovingFocus = <T extends RovingFocusItem>({
         [open, onOpenChange],
     );
 
-    const focusElement = (el: HTMLElement) => {
-        const idx = el.dataset.index;
-        if (idx) setFocusedIndex(Number(idx));
-    };
+    const focusElement = useCallback(
+        (el: HTMLElement) => {
+            const idx = el.dataset.index;
+            if (idx) setFocusedIndex(Number(idx));
+        },
+        [setFocusedIndex],
+    );
 
     const handleItemMouseEnter: React.MouseEventHandler<HTMLButtonElement> =
-        useCallback((e) => focusElement(e.currentTarget), []);
+        useCallback((e) => focusElement(e.currentTarget), [focusElement]);
 
     const handleItemFocus: React.FocusEventHandler<HTMLButtonElement> =
-        useCallback((e) => focusElement(e.currentTarget), []);
+        useCallback((e) => focusElement(e.currentTarget), [focusElement]);
 
     const getContainerProps = useCallback(
         () => ({ onKeyDown: handleContainerKeyDown }),

@@ -30,7 +30,7 @@ export const useLocalValue = (
                 }
             }
         },
-        [onValueChange, value],
+        [localValueRef, onValueChange, value],
     );
 
     return {
