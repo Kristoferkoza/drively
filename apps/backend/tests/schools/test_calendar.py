@@ -1,0 +1,709 @@
+from datetime import date, time, timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.schools import (
+    create_bookable_lesson_slot,
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+    get_next_available_lesson_start,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def _create_calendar_fixture():
+    manager = create_user("calendar-manager@example.com")
+    instructor_user = create_user(
+        "calendar-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    student = create_user(
+        "calendar-student@example.com",
+        first_name="Julia",
+        last_name="Nowak",
+    )
+    school = create_school("OSK Kalendarz")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    category = get_category("B")
+    create_weekly_availability(school, start=time(8, 0), end=time(16, 0))
+    create_weekly_availability(
+        school,
+        instructor,
+        start=time(8, 0),
+        end=time(16, 0),
+    )
+    target_start = get_next_available_lesson_start(days_ahead=3)
+    target_date = target_start.date()
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=target_date,
+        starts_at=time(12, 0),
+        ends_at=time(13, 0),
+        is_available=False,
+        note="Przerwa w pracy",
+    )
+    bookable_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(8, 0),
+        end=time(9, 30),
+        note="Poranny slot",
+    )
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor,
+        started_at=date(2026, 1, 10),
+        practice_done=4,
+        practice_required=30,
+    )
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.PROPOSED,
+        starts_at=target_start,
+        ends_at=target_start + timedelta(minutes=90),
+        practice_units=1.5,
+    )
+    return manager, instructor_user, school, instructor, target_date, bookable_slot, lesson
+
+
+def test_school_calendar_range_returns_calendar_layers():
+    manager, _instructor_user, school, instructor, target_date, bookable_slot, lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["schoolUuid"] == str(school.uuid)
+    assert response.data["dateFrom"] == target_date.isoformat()
+    assert response.data["dateTo"] == target_date.isoformat()
+    assert response.data["instructors"] == [
+        {
+            "uuid": str(instructor.user.uuid),
+            "name": "Adam Instruktor",
+            "email": instructor.user.email,
+            "categories": ["B"],
+            "isCurrentUser": False,
+            "preferredLessonDurationMinutes": 90,
+        }
+    ]
+    assert response.data["legend"] == [
+        {"type": "lesson", "label": "Jazdy i propozycje terminów"},
+        {"type": "bookable_slot", "label": "Sloty dostępne do rezerwacji"},
+        {"type": "school_extra_availability", "label": "Dodatkowa dostępność szkoły"},
+        {"type": "instructor_availability", "label": "Grafik instruktora"},
+        {"type": "unavailable", "label": "Urlopy i niedostępność"},
+    ]
+    event_types = {event["type"] for event in response.data["events"]}
+    assert "school_availability" not in event_types
+    assert {
+        "instructor_availability",
+        "instructor_unavailable",
+        "bookable_slot",
+        "lesson",
+    }.issubset(event_types)
+    instructor_availability_event = next(
+        event
+        for event in response.data["events"]
+        if event["type"] == "instructor_availability"
+    )
+    assert instructor_availability_event["title"] == "Grafik instruktora"
+    assert instructor_availability_event["tone"] == "secondary"
+    bookable_event = next(
+        event for event in response.data["events"] if event["type"] == "bookable_slot"
+    )
+    assert bookable_event["uuid"] == str(bookable_slot.uuid)
+    assert bookable_event["startTime"] == "08:00"
+    assert bookable_event["statusLabel"] == "Dostępny dla kursantów"
+
+    lesson_event = next(
+        event for event in response.data["events"] if event["uuid"] == str(lesson.uuid)
+    )
+    assert lesson_event["type"] == "lesson"
+    assert lesson_event["status"] == "proposed"
+    assert lesson_event["statusLabel"] == "Oczekuje na potwierdzenie"
+    assert lesson_event["studentName"] == "Julia Nowak"
+
+
+def test_school_calendar_range_hides_inactive_bookable_slots():
+    manager, _instructor_user, school, instructor, target_date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    bookable_slot.is_active = False
+    bookable_slot.save(update_fields=["is_active", "updated_at"])
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    assert all(
+        event["type"] != "bookable_slot" for event in response.data["events"]
+    )
+
+
+def test_instructor_calendar_defaults_to_own_calendar():
+    _manager, instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructors"][0]["uuid"] == str(instructor.user.uuid)
+    assert response.data["instructors"][0]["isCurrentUser"] is True
+    assert any(event["type"] == "lesson" for event in response.data["events"])
+
+
+def test_manager_calendar_scopes_events_to_default_instructor():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, lesson = (
+        _create_calendar_fixture()
+    )
+    # Demote the manager to a back-office viewer who may see every instructor but
+    # does not teach, so the default scope falls to the first teaching instructor
+    # in the roster instead of their own (empty) calendar.
+    SchoolStaffMembership.objects.filter(user=manager, school=school).update(
+        permissions={"canViewStaff": True, "canManageLessons": True},
+    )
+    # A second teaching instructor sorting after the default ("Instruktor" <
+    # "Zielinski") with their own lesson on the same day.
+    other_instructor_user = create_user(
+        "calendar-other-instructor@example.com",
+        first_name="Bartek",
+        last_name="Zielinski",
+    )
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    category = get_category("B")
+    other_vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Skoda",
+        model="Fabia",
+        year=2025,
+    )
+    other_enrollment = CourseEnrollment.objects.create(
+        user=create_user("calendar-other-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=other_instructor,
+        started_at=date(2026, 1, 10),
+        practice_done=2,
+        practice_required=30,
+    )
+    other_lesson = DrivingLesson.objects.create(
+        enrollment=other_enrollment,
+        school=school,
+        instructor=other_instructor,
+        vehicle=other_vehicle,
+        category=category,
+        status=DrivingLessonStatus.PROPOSED,
+        starts_at=lesson.starts_at,
+        ends_at=lesson.ends_at,
+        practice_units=1.5,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    # The picker still lists the full teaching roster...
+    instructor_uuids = {row["uuid"] for row in response.data["instructors"]}
+    assert instructor_uuids == {
+        str(instructor.user.uuid),
+        str(other_instructor.user.uuid),
+    }
+    # ...but events are scoped to the default instructor, so the other
+    # instructor's lesson is not fetched.
+    event_uuids = {event["uuid"] for event in response.data["events"]}
+    assert str(lesson.uuid) in event_uuids
+    assert str(other_lesson.uuid) not in event_uuids
+    lesson_instructor_uuids = {
+        event["instructorUuid"]
+        for event in response.data["events"]
+        if event["type"] == "lesson"
+    }
+    assert lesson_instructor_uuids == {str(instructor.user.uuid)}
+
+
+def test_calendar_range_rejects_too_long_period():
+    manager = create_user("calendar-range-manager@example.com")
+    school = create_school("OSK Długi Kalendarz")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    date_from = timezone.localdate()
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": date_from.isoformat(),
+            "dateTo": (date_from + timedelta(days=32)).isoformat(),
+        },
+    )
+
+    assert response.status_code == 400
+    assert "31 dni" in str(response.data)
+
+
+def test_manager_can_create_bookable_lesson_slots_from_calendar():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "13:00",
+            "endTime": "15:00",
+            "durationMinutes": 60,
+            "note": "Sloty z kalendarza",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["createdCount"] == 2
+    assert [slot["startTime"] for slot in response.data["slots"]] == ["13:00", "14:00"]
+
+
+def test_bookable_slot_creation_rejects_window_with_leftover_time():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "13:00",
+            "endTime": "15:30",
+            "durationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "nie zostawiać pustej przerwy" in str(response.data)
+
+
+def test_bookable_slot_creation_rejects_range_overlapping_existing_slot():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "09:00",
+            "endTime": "10:00",
+            "durationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "już wystawionym slotem rezerwacyjnym" in str(response.data)
+    assert not InstructorBookableLessonSlot.objects.filter(
+        school=school,
+        instructor=instructor,
+        date=target_date,
+        starts_at=time(9, 0),
+        ends_at=time(10, 0),
+        is_active=True,
+    ).exists()
+
+
+def test_school_calendar_range_marks_school_date_exceptions():
+    manager, _instructor_user, school, instructor, target_date, _bookable, _lesson = (
+        _create_calendar_fixture()
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=target_date,
+        starts_at=time(18, 0),
+        ends_at=time(20, 0),
+        is_available=True,
+        note="Dzień otwarty",
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=target_date,
+        starts_at=time(6, 0),
+        ends_at=time(7, 0),
+        is_available=False,
+        note="Zamknięte rano",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    types = {event["type"] for event in response.data["events"]}
+    assert "school_extra_availability" in types
+    assert "school_unavailable" in types
+    # Weekly school hours (08-16) are no longer emitted as a background layer.
+    assert "school_availability" not in types
+    extra = next(
+        e for e in response.data["events"] if e["type"] == "school_extra_availability"
+    )
+    assert extra["title"] == "Dodatkowa dostępność szkoły"
+
+
+def test_instructor_cannot_hide_another_instructors_bookable_slot():
+    manager, instructor_user, school, _instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    other_user = create_user("calendar-other-instructor@example.com")
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other_slot = create_bookable_lesson_slot(
+        school,
+        other_instructor,
+        date_value=target_date,
+        start=time(14, 0),
+        end=time(15, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.delete(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{other_slot.uuid}/"
+    )
+
+    assert response.status_code == 403
+    other_slot.refresh_from_db()
+    assert other_slot.is_active is True
+
+    client.force_authenticate(user=manager)
+    manager_response = client.delete(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{other_slot.uuid}/"
+    )
+
+    assert manager_response.status_code == 200
+    other_slot.refresh_from_db()
+    assert other_slot.is_active is False
+
+def _reschedule_url(school, slot):
+    return f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{slot.uuid}/"
+
+
+def test_instructor_can_reschedule_own_bookable_slot():
+    _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        _reschedule_url(school, bookable_slot),
+        {"startTime": "13:00", "endTime": "14:30"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["startTime"] == "13:00"
+    assert response.data["endTime"] == "14:30"
+    bookable_slot.refresh_from_db()
+    assert bookable_slot.starts_at == time(13, 0)
+    assert bookable_slot.ends_at == time(14, 30)
+
+
+def test_reschedule_bookable_slot_resizes_to_valid_duration():
+    _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        _reschedule_url(school, bookable_slot),
+        {"startTime": "08:00", "endTime": "09:00"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    bookable_slot.refresh_from_db()
+    assert bookable_slot.starts_at == time(8, 0)
+    assert bookable_slot.ends_at == time(9, 0)
+
+
+def test_reschedule_bookable_slot_rejects_invalid_duration():
+    _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        _reschedule_url(school, bookable_slot),
+        {"startTime": "13:00", "endTime": "13:45"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "60, 90 albo 120" in str(response.data)
+
+
+def test_reschedule_bookable_slot_rejects_overlap_with_lesson():
+    _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    # Fixture lesson sits at 10:00-11:30 on the target date.
+    response = client.patch(
+        _reschedule_url(school, bookable_slot),
+        {"startTime": "10:00", "endTime": "11:30"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "zaplanowaną jazdą" in str(response.data)
+
+
+def test_reschedule_bookable_slot_rejects_range_outside_availability():
+    _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    # Instructor availability is 08:00-16:00; 06:00-07:30 falls outside it.
+    response = client.patch(
+        _reschedule_url(school, bookable_slot),
+        {"startTime": "06:00", "endTime": "07:30"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "dostępności instruktora" in str(response.data)
+
+
+def test_reschedule_bookable_slot_rejects_overlap_with_other_slot():
+    _manager, instructor_user, school, instructor, target_date, bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(13, 0),
+        end=time(14, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        _reschedule_url(school, bookable_slot),
+        {"startTime": "13:00", "endTime": "14:30"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "już wystawionym slotem rezerwacyjnym" in str(response.data)
+
+
+def test_reschedule_bookable_slot_rejects_past_slot():
+    _manager, instructor_user, school, instructor, _date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    past_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=timezone.localdate() - timedelta(days=1),
+        start=time(8, 0),
+        end=time(9, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        _reschedule_url(school, past_slot),
+        {"startTime": "09:00", "endTime": "10:00"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "przeszłości" in str(response.data)
+
+
+def test_reschedule_bookable_slot_rejects_hidden_slot():
+    _manager, instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    hidden_slot = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=target_date,
+        start=time(14, 0),
+        end=time(15, 0),
+    )
+    hidden_slot.is_active = False
+    hidden_slot.save(update_fields=["is_active"])
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        _reschedule_url(school, hidden_slot),
+        {"startTime": "13:00", "endTime": "14:00"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "ukrytego slotu" in str(response.data)
+
+
+def test_instructor_cannot_reschedule_another_instructors_slot_but_manager_can():
+    manager, instructor_user, school, _instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    other_user = create_user("calendar-other-reschedule@example.com")
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, other_instructor, start=time(8, 0), end=time(16, 0))
+    other_slot = create_bookable_lesson_slot(
+        school,
+        other_instructor,
+        date_value=target_date,
+        start=time(14, 0),
+        end=time(15, 0),
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    forbidden = client.patch(
+        _reschedule_url(school, other_slot),
+        {"startTime": "09:00", "endTime": "10:00"},
+        format="json",
+    )
+
+    assert forbidden.status_code == 403
+    other_slot.refresh_from_db()
+    assert other_slot.starts_at == time(14, 0)
+
+    client.force_authenticate(user=manager)
+    allowed = client.patch(
+        _reschedule_url(school, other_slot),
+        {"startTime": "09:00", "endTime": "10:00"},
+        format="json",
+    )
+
+    assert allowed.status_code == 200
+    other_slot.refresh_from_db()
+    assert other_slot.starts_at == time(9, 0)
+    assert other_slot.ends_at == time(10, 0)

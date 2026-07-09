@@ -1,0 +1,129 @@
+from rest_framework import generics, status
+from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+
+from apps.common.image_uploads import (
+    PROFILE_AVATAR_UPLOAD,
+    delete_owned_media_url,
+    save_normalized_image,
+    validate_content_length,
+)
+from apps.common.throttling import MediaUploadThrottled, UserScopedRateThrottle
+from apps.users.models import UserLoginEvent
+from apps.users.serializers.profile import (
+    AccountDeactivationSerializer,
+    AccountOverviewSerializer,
+    UserLoginEventSerializer,
+    UserSerializer,
+)
+
+
+class MeView(generics.RetrieveUpdateAPIView):
+    serializer_class = UserSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def get_object(self):
+        return self.request.user
+
+
+class ProfileAvatarView(APIView):
+    permission_classes = (IsAuthenticated,)
+    parser_classes = (MultiPartParser,)
+    throttle_classes = (UserScopedRateThrottle,)
+    upload_throttle_scope = "profile_avatar_upload"
+    delete_throttle_scope = "profile_avatar_delete"
+    throttle_message = (
+        "Zdjęcie profilowe było niedawno zmieniane. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )
+
+    def get_throttles(self):
+        self.throttle_scope = (
+            self.delete_throttle_scope
+            if self.request.method == "DELETE"
+            else self.upload_throttle_scope
+        )
+        return super().get_throttles()
+
+    def throttled(self, request, wait):
+        raise MediaUploadThrottled(self.throttle_message, wait)
+
+    def post(self, request):
+        validate_content_length(request, PROFILE_AVATAR_UPLOAD.max_file_size + 64 * 1024)
+        previous_avatar_url = request.user.avatar_url
+        avatar_url = save_normalized_image(
+            request,
+            request.FILES.get("image"),
+            owner_uuid=request.user.uuid,
+            spec=PROFILE_AVATAR_UPLOAD,
+        )
+        request.user.avatar_url = avatar_url
+        request.user.save(update_fields=["avatar_url"])
+        delete_owned_media_url(
+            previous_avatar_url,
+            allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
+        )
+        return Response(UserSerializer(request.user).data)
+
+    def delete(self, request):
+        previous_avatar_url = request.user.avatar_url
+        request.user.avatar_url = ""
+        request.user.save(update_fields=["avatar_url"])
+        delete_owned_media_url(
+            previous_avatar_url,
+            allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
+        )
+        return Response(UserSerializer(request.user).data)
+
+
+class AccountOverviewView(generics.RetrieveAPIView):
+    serializer_class = AccountOverviewSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def get_object(self):
+        return self.request.user
+
+    def delete(self, request):
+        serializer = AccountDeactivationSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+
+        refresh = serializer.validated_data.get("refresh")
+        if refresh:
+            try:
+                token = RefreshToken(refresh)
+                token.blacklist()
+            except TokenError:
+                return Response(
+                    {"detail": "Nieprawidłowy albo wygasły refresh token."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        request.user.is_active = False
+        request.user.save(update_fields=["is_active"])
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProfileSecurityView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        events = list(
+            UserLoginEvent.objects.filter(user=request.user).order_by(
+                "-logged_at",
+                "-id",
+            )[:10]
+        )
+        current_login_event_id = events[0].pk if events else None
+        serializer = UserLoginEventSerializer(
+            events,
+            many=True,
+            context={"current_login_event_id": current_login_event_id},
+        )
+        return Response({"loginHistory": serializer.data})

@@ -1,0 +1,225 @@
+"""School work permission definitions and helpers.
+
+This module is the single backend source of truth for work-panel permission keys,
+default permission sets, and access checks used by school APIs.
+"""
+
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from rest_framework.exceptions import PermissionDenied
+
+WORK_PERMISSION_LABELS = {
+    "canTeachLessons": "Prowadzenie zajęć",
+    "canViewLessons": "Podgląd zajęć",
+    "canManageLessons": "Zarządzanie zajęciami",
+    "canViewLessonDocumentation": "Podgląd dokumentacji lekcji",
+    "canEditLessonDocumentation": "Edycja dokumentacji lekcji",
+    "canSignLessonDocumentation": "Podpisywanie dokumentacji lekcji",
+    "canViewTeachingNotes": "Podgląd notatek instruktorskich",
+    "canEditTeachingNotes": "Edycja notatek instruktorskich",
+    "canExportLessonDocumentation": "Eksport dokumentacji lekcji",
+    "canViewLessonDocumentationAuditLog": "Audyt dokumentacji lekcji",
+    "canCorrectLessonDocumentation": "Korekty dokumentacji lekcji",
+    "canManageAvailability": "Dostępność kadry",
+    "canViewStudents": "Kursanci",
+    "canManageStudents": "Edycja kursantów",
+    "canViewExams": "Egzaminy kursantów",
+    "canManageExams": "Edycja egzaminów kursantów",
+    "canViewDocuments": "Dokumenty kursantów",
+    "canManageDocuments": "Edycja dokumentów kursantów",
+    "canViewStaff": "Kadra",
+    "canManageStaff": "Edycja kadry",
+    "canManageStaffPermissions": "Uprawnienia kadry",
+    "canViewVehicles": "Pojazdy",
+    "canManageVehicles": "Zarządzanie pojazdami",
+    "canManageAnnouncements": "Zarządzanie ogłoszeniami",
+    "canViewPricing": "Cennik",
+    "canManagePricing": "Edycja cennika",
+    "canManageCourseCatalog": "Katalog kursów",
+    "canViewReviews": "Opinie i zdawalność",
+    "canManageReviews": "Zarządzanie opiniami",
+    "canViewReports": "Raporty",
+    "canExportReports": "Eksport raportów",
+    "canViewFinances": "Finanse",
+    "canManageFinances": "Zarządzanie finansami",
+    "canViewSchoolSettings": "Podgląd ustawień szkoły",
+    "canEditSchoolSettings": "Ustawienia szkoły",
+}
+
+WORK_PERMISSION_KEYS = tuple(WORK_PERMISSION_LABELS.keys())
+
+EMPTY_WORK_PERMISSIONS = dict.fromkeys(WORK_PERMISSION_KEYS, False)
+
+INSTRUCTOR_WORK_PERMISSIONS = {
+    **EMPTY_WORK_PERMISSIONS,
+    "canTeachLessons": True,
+    "canViewLessons": True,
+    "canViewLessonDocumentation": True,
+    "canSignLessonDocumentation": True,
+    "canViewTeachingNotes": True,
+    "canEditTeachingNotes": True,
+    "canViewStudents": True,
+    "canViewExams": True,
+    "canViewDocuments": True,
+    "canViewVehicles": True,
+    "canViewPricing": True,
+    "canViewReviews": True,
+    "canViewSchoolSettings": True,
+}
+# NOTE: this preset is mirrored in the frontend
+# (src/lib/work-permissions/presets.ts). Keep the two in sync — the parity test
+# tests/schools/test_work_permission_presets.py pins the enabled keys here.
+
+MANAGER_WORK_PERMISSIONS = dict.fromkeys(WORK_PERMISSION_KEYS, True)
+
+LESSON_VIEW_PERMISSION_KEYS = (
+    "canTeachLessons",
+    "canViewLessons",
+    "canManageLessons",
+)
+LESSON_MANAGE_PERMISSION_KEYS = ("canManageLessons",)
+LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS = (
+    "canViewLessonDocumentation",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS = (
+    "canEditLessonDocumentation",
+    "canManageLessons",
+)
+LESSON_DOCUMENTATION_SIGN_PERMISSION_KEYS = (
+    "canSignLessonDocumentation",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS = (
+    "canViewTeachingNotes",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS = (
+    "canEditTeachingNotes",
+    "canManageLessons",
+    "canTeachLessons",
+)
+LESSON_DOCUMENTATION_EXPORT_PERMISSION_KEYS = (
+    "canExportLessonDocumentation",
+    "canManageLessons",
+)
+LESSON_DOCUMENTATION_AUDIT_PERMISSION_KEYS = (
+    "canViewLessonDocumentationAuditLog",
+    "canManageLessons",
+)
+LESSON_DOCUMENTATION_CORRECTION_PERMISSION_KEYS = (
+    "canCorrectLessonDocumentation",
+    "canManageLessons",
+)
+STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
+STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
+CHAT_PERMISSION_KEYS = ("canManageStudents", "canTeachLessons")
+DOCUMENT_VIEW_PERMISSION_KEYS = (
+    "canViewDocuments",
+    "canManageDocuments",
+    "canViewStudents",
+    "canManageStudents",
+)
+DOCUMENT_MANAGE_PERMISSION_KEYS = ("canManageDocuments", "canManageStudents")
+EXAM_VIEW_PERMISSION_KEYS = (
+    "canViewExams",
+    "canManageExams",
+    "canViewStudents",
+    "canManageStudents",
+)
+EXAM_MANAGE_PERMISSION_KEYS = ("canManageExams", "canManageStudents")
+STAFF_VIEW_PERMISSION_KEYS = (
+    "canViewStaff",
+    "canManageStaff",
+    "canManageStaffPermissions",
+)
+STAFF_MANAGE_PERMISSION_KEYS = ("canManageStaff", "canManageStaffPermissions")
+VEHICLE_VIEW_PERMISSION_KEYS = ("canViewVehicles", "canManageVehicles")
+VEHICLE_MANAGE_PERMISSION_KEYS = ("canManageVehicles",)
+PRICING_VIEW_PERMISSION_KEYS = (
+    "canViewPricing",
+    "canManagePricing",
+    "canManageCourseCatalog",
+)
+PRICING_MANAGE_PERMISSION_KEYS = ("canManagePricing", "canManageCourseCatalog")
+REVIEW_VIEW_PERMISSION_KEYS = ("canViewReviews", "canManageReviews")
+REPORT_VIEW_PERMISSION_KEYS = ("canViewReports", "canExportReports")
+FINANCE_VIEW_PERMISSION_KEYS = ("canViewFinances", "canManageFinances")
+SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS = (
+    "canViewSchoolSettings",
+    "canEditSchoolSettings",
+)
+AVAILABILITY_VIEW_PERMISSION_KEYS = (
+    "canTeachLessons",
+    "canManageAvailability",
+    "canViewSchoolSettings",
+    "canEditSchoolSettings",
+)
+INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
+    "canTeachLessons",
+    "canManageAvailability",
+)
+SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
+    "canManageAvailability",
+    "canEditSchoolSettings",
+)
+
+
+def normalize_work_permissions(
+    permissions: Mapping[str, Any] | None,
+) -> dict[str, bool]:
+    """Return a complete permission map containing every known work permission."""
+    source = permissions or {}
+    return {key: bool(source.get(key)) for key in WORK_PERMISSION_KEYS}
+
+
+def has_work_permission(
+    permissions: Mapping[str, Any] | None,
+    permission_key: str,
+) -> bool:
+    """Check a raw permission mapping for a single permission key."""
+    return bool((permissions or {}).get(permission_key))
+
+
+def has_any_work_permission(
+    permissions: Mapping[str, Any] | None,
+    permission_keys: Iterable[str],
+) -> bool:
+    """Check a raw permission mapping for any permission key from a group."""
+    return any(
+        has_work_permission(permissions, permission_key) for permission_key in permission_keys
+    )
+
+
+def has_school_permission(membership: Any, permission_key: str) -> bool:
+    """Check whether a school staff membership has a single permission."""
+    return has_work_permission(getattr(membership, "permissions", None), permission_key)
+
+
+def has_any_school_permission(membership: Any, permission_keys: Iterable[str]) -> bool:
+    """Check whether a school staff membership has any permission from a group."""
+    return has_any_work_permission(getattr(membership, "permissions", None), permission_keys)
+
+
+def require_school_permission(
+    membership: Any,
+    permission_key: str,
+    error_message: str,
+) -> None:
+    """Raise PermissionDenied unless a membership has a single permission."""
+    if not has_school_permission(membership, permission_key):
+        raise PermissionDenied(error_message)
+
+
+def require_any_school_permission(
+    membership: Any,
+    permission_keys: Iterable[str],
+    error_message: str,
+) -> None:
+    """Raise PermissionDenied unless a membership has at least one permission."""
+    if not has_any_school_permission(membership, permission_keys):
+        raise PermissionDenied(error_message)

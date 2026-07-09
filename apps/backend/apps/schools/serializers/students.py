@@ -1,0 +1,491 @@
+from ..presenters.users import get_user_display_name
+from .common import (
+    CourseDocumentStatus,
+    CourseEnrollment,
+    CourseInstructorAssignmentHistory,
+    CourseRequirementStatus,
+    InstructorAssignmentProposalReason,
+    InstructorAssignmentProposalStatus,
+    get_required_course_document_types,
+    serializers,
+)
+from .documents import CourseDocumentSerializer
+from .enrollments.instructors import get_enrollment_instructor_payload
+from .exams import CourseExamSerializer
+from .instructor_proposals import (
+    InstructorAssignmentProposalSerializer,
+    get_membership_display_name,
+)
+from .lessons import DrivingLessonSerializer
+from .student_practice_balance import (
+    SchoolStudentPracticeBalanceSerializer,
+    build_school_student_practice_balance,
+)
+from .student_risks import (
+    SchoolStudentRiskSerializer,
+    build_school_student_risks,
+)
+from .student_timeline import (
+    SchoolStudentTimelineItemSerializer,
+    build_school_student_timeline,
+)
+from .student_wait_estimates import (
+    build_school_student_wait_estimate,
+    get_enrollment_waiting_days,
+)
+
+
+class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):
+    previousInstructorUuid = serializers.UUIDField(
+        source="previous_instructor.user.uuid",
+        allow_null=True,
+    )
+    previousInstructorName = serializers.SerializerMethodField()
+    assignedInstructorUuid = serializers.UUIDField(
+        source="assigned_instructor.user.uuid",
+        allow_null=True,
+    )
+    assignedInstructorName = serializers.SerializerMethodField()
+    changedByName = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = CourseInstructorAssignmentHistory
+        fields = (
+            "uuid",
+            "action",
+            "previousInstructorUuid",
+            "previousInstructorName",
+            "assignedInstructorUuid",
+            "assignedInstructorName",
+            "changedByName",
+            "note",
+            "createdAt",
+        )
+
+    def get_previousInstructorName(self, history):
+        return get_membership_display_name(history.previous_instructor)
+
+    def get_assignedInstructorName(self, history):
+        return get_membership_display_name(history.assigned_instructor)
+
+    def get_changedByName(self, history):
+        if history.changed_by is None:
+            return ""
+        return get_user_display_name(history.changed_by)
+
+
+class SchoolStudentWaitEstimateSerializer(serializers.Serializer):
+    level = serializers.CharField()
+    label = serializers.CharField()
+    description = serializers.CharField()
+    queuePosition = serializers.IntegerField(allow_null=True)
+    waitingStudentsCount = serializers.IntegerField(min_value=0)
+    instructorActiveStudentsCount = serializers.IntegerField(allow_null=True, min_value=0)
+
+
+class SchoolStudentListItemSerializer(serializers.ModelSerializer):
+    studentUuid = serializers.UUIDField(source="user.uuid")
+    firstName = serializers.CharField(source="user.first_name", allow_blank=True)
+    lastName = serializers.CharField(source="user.last_name", allow_blank=True)
+    fullName = serializers.SerializerMethodField()
+    email = serializers.EmailField(source="user.email")
+    phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
+    courseLabel = serializers.CharField(source="course_label", allow_blank=True)
+    startedAt = serializers.DateField(source="started_at")
+    lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
+    nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
+    instructor = serializers.SerializerMethodField()
+    totalPrice = serializers.IntegerField(source="total_price")
+    progress = serializers.SerializerMethodField()
+    payment = serializers.SerializerMethodField()
+    lessons = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseEnrollment
+        fields = (
+            "uuid",
+            "studentUuid",
+            "firstName",
+            "lastName",
+            "fullName",
+            "email",
+            "phoneNumber",
+            "category",
+            "courseLabel",
+            "status",
+            "startedAt",
+            "lastLessonAt",
+            "nextLessonAt",
+            "instructor",
+            "totalPrice",
+            "progress",
+            "payment",
+            "lessons",
+        )
+
+    def get_fullName(self, enrollment):
+        return get_user_display_name(enrollment.user)
+
+    def get_instructor(self, enrollment):
+        return get_enrollment_instructor_payload(enrollment)
+
+    def get_progress(self, enrollment):
+        return {
+            "theory": {
+                "done": enrollment.theory_done,
+                "required": enrollment.theory_required,
+            },
+            "firstAid": {
+                "done": enrollment.first_aid_done,
+                "required": enrollment.first_aid_required,
+            },
+            "practice": {
+                "done": enrollment.practice_done,
+                "required": enrollment.practice_required,
+            },
+        }
+
+    def get_payment(self, enrollment):
+        payment = getattr(enrollment, "payment", None)
+        if payment is None:
+            return {"status": "MISSING", "amount": enrollment.total_price, "paidAt": None}
+
+        return {
+            "status": payment.status,
+            "amount": payment.amount,
+            "paidAt": payment.paid_at,
+        }
+
+    def get_lessons(self, enrollment):
+        return {
+            "scheduled": getattr(enrollment, "scheduled_lessons_count", 0),
+            "completed": getattr(enrollment, "completed_lessons_count", 0),
+            "cancelled": getattr(enrollment, "cancelled_lessons_count", 0),
+            "noShow": getattr(enrollment, "no_show_lessons_count", 0),
+        }
+
+
+class SchoolStudentListResponseSerializer(serializers.Serializer):
+    items = SchoolStudentListItemSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
+class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializer):
+    preferredInstructorUuid = serializers.UUIDField(
+        source="preferred_instructor.uuid",
+        allow_null=True,
+    )
+    waitingSince = serializers.DateField(source="started_at")
+    waitingDays = serializers.SerializerMethodField()
+    waitEstimate = serializers.SerializerMethodField()
+    preferredInstructorName = serializers.SerializerMethodField()
+    waitingForLabel = serializers.SerializerMethodField()
+    formalities = serializers.SerializerMethodField()
+    activeProposal = serializers.SerializerMethodField()
+    actionHint = serializers.SerializerMethodField()
+
+    class Meta(SchoolStudentListItemSerializer.Meta):
+        fields = SchoolStudentListItemSerializer.Meta.fields + (
+            "preferredInstructorUuid",
+            "waitingSince",
+            "waitingDays",
+            "waitEstimate",
+            "preferredInstructorName",
+            "waitingForLabel",
+            "formalities",
+            "activeProposal",
+            "actionHint",
+        )
+
+    def get_waitingDays(self, enrollment):
+        return get_enrollment_waiting_days(enrollment)
+
+    def get_waitEstimate(self, enrollment):
+        estimate = build_school_student_wait_estimate(enrollment)
+        return SchoolStudentWaitEstimateSerializer(estimate).data
+
+    def get_preferredInstructorName(self, enrollment):
+        if enrollment.preferred_instructor_id:
+            return enrollment.preferred_instructor.name
+        return enrollment.preferred_instructor_name
+
+    def get_waitingForLabel(self, enrollment):
+        preferred_name = self.get_preferredInstructorName(enrollment)
+        if preferred_name:
+            return f"Oczekuje na {preferred_name}"
+        return "Oczekuje na przypisanie dowolnego instruktora"
+
+    def get_formalities(self, enrollment):
+        required_types = get_required_course_document_types(enrollment)
+        documents = getattr(enrollment, "prefetched_course_documents", None)
+        if documents is None:
+            documents = enrollment.documents.all()
+        documents_by_type = {document.type: document for document in documents}
+
+        accepted_count = 0
+        missing_count = 0
+        needs_correction = False
+        for document_type in required_types:
+            document = documents_by_type.get(document_type)
+            if document is None or document.status == CourseDocumentStatus.MISSING:
+                missing_count += 1
+                continue
+            if document.status == CourseDocumentStatus.ACCEPTED:
+                accepted_count += 1
+                continue
+            if document.status in (
+                CourseDocumentStatus.NEEDS_CORRECTION,
+                CourseDocumentStatus.REJECTED,
+            ):
+                needs_correction = True
+
+        if missing_count == 0 and not needs_correction:
+            status = "READY"
+            label = "Formalności kompletne"
+        elif needs_correction:
+            status = "NEEDS_CORRECTION"
+            label = "Dokumenty do poprawy"
+        else:
+            status = "MISSING_DOCUMENTS"
+            label = "Braki formalne"
+
+        return {
+            "status": status,
+            "label": label,
+            "missingCount": missing_count,
+            "acceptedCount": accepted_count,
+            "requiredCount": len(required_types),
+        }
+
+    def get_activeProposal(self, enrollment):
+        proposals = getattr(
+            enrollment,
+            "prefetched_active_instructor_assignment_proposals",
+            None,
+        )
+        if proposals is None:
+            proposals = enrollment.instructor_assignment_proposals.filter(
+                status=InstructorAssignmentProposalStatus.PENDING,
+            ).select_related("proposed_instructor", "proposed_instructor__user")
+        proposal = next(iter(proposals), None)
+        if proposal is None:
+            return None
+
+        return {
+            "uuid": proposal.uuid,
+            "proposedInstructorName": get_membership_display_name(proposal.proposed_instructor),
+            "reason": proposal.reason,
+            "reasonLabel": proposal.get_reason_display(),
+            "expiresAt": proposal.expires_at,
+            "createdAt": proposal.created_at,
+        }
+
+    def get_actionHint(self, enrollment):
+        active_proposal = self.get_activeProposal(enrollment)
+        if active_proposal:
+            return "Poczekaj na decyzję kursanta albo anuluj propozycję."
+        if self.get_preferredInstructorName(enrollment):
+            return "Przypisz preferowanego instruktora albo zaproponuj krótsze oczekiwanie."
+        return "Przypisz dostępnego instruktora i zaplanuj pierwszą jazdę."
+
+
+class SchoolStudentWaitingInstructorResponseSerializer(serializers.Serializer):
+    items = SchoolStudentWaitingInstructorItemSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
+class SchoolPreferredInstructorQueueInstructorSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    categories = serializers.JSONField()
+    isActive = serializers.BooleanField(source="is_active")
+
+
+class SchoolPreferredInstructorQueueResponseSerializer(serializers.Serializer):
+    instructor = SchoolPreferredInstructorQueueInstructorSerializer()
+    items = SchoolStudentWaitingInstructorItemSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
+class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
+    documents = serializers.SerializerMethodField()
+    payments = serializers.SerializerMethodField()
+    recentLessons = serializers.SerializerMethodField()
+    exams = serializers.SerializerMethodField()
+    schoolNotes = serializers.SerializerMethodField()
+    instructorAssignmentHistory = serializers.SerializerMethodField()
+    instructorAssignmentProposals = serializers.SerializerMethodField()
+    risks = serializers.SerializerMethodField()
+    timeline = serializers.SerializerMethodField()
+    waitEstimate = serializers.SerializerMethodField()
+    practiceBalance = serializers.SerializerMethodField()
+
+    class Meta(SchoolStudentListItemSerializer.Meta):
+        fields = SchoolStudentListItemSerializer.Meta.fields + (
+            "documents",
+            "payments",
+            "recentLessons",
+            "exams",
+            "schoolNotes",
+            "instructorAssignmentHistory",
+            "instructorAssignmentProposals",
+            "risks",
+            "timeline",
+            "waitEstimate",
+            "practiceBalance",
+        )
+
+    def get_documents(self, enrollment):
+        documents = getattr(enrollment, "prefetched_course_documents", None)
+        if documents is None:
+            documents = enrollment.documents.select_related("verified_by")
+        return CourseDocumentSerializer(
+            documents,
+            many=True,
+            context={"required_document_types": get_required_course_document_types(enrollment)},
+        ).data
+
+    def get_payments(self, enrollment):
+        payment = getattr(enrollment, "payment", None)
+        if payment is None:
+            return []
+        return [
+            {
+                "uuid": str(payment.uuid),
+                "status": payment.status,
+                "amount": payment.amount,
+                "provider": payment.provider,
+                "providerReference": payment.provider_reference,
+                "paidAt": payment.paid_at,
+            }
+        ]
+
+    def get_exams(self, enrollment):
+        exams = getattr(enrollment, "prefetched_course_exams", None)
+        if exams is None:
+            exams = enrollment.exams.select_related("enrollment", "enrollment__user").order_by(
+                "scheduled_at",
+                "created_at",
+                "id",
+            )
+        return CourseExamSerializer(exams, many=True).data
+
+    def get_schoolNotes(self, enrollment):
+        try:
+            requirement_status = enrollment.requirement_status
+        except CourseRequirementStatus.DoesNotExist:
+            return ""
+        return requirement_status.notes
+
+    def get_instructorAssignmentHistory(self, enrollment):
+        history = getattr(enrollment, "prefetched_instructor_assignment_history", None)
+        if history is None:
+            history = enrollment.instructor_assignment_history.select_related(
+                "previous_instructor",
+                "previous_instructor__user",
+                "assigned_instructor",
+                "assigned_instructor__user",
+                "changed_by",
+            ).order_by("-created_at", "-id")[:10]
+
+        return CourseInstructorAssignmentHistorySerializer(history, many=True).data
+
+    def get_instructorAssignmentProposals(self, enrollment):
+        proposals = getattr(enrollment, "prefetched_instructor_assignment_proposals", None)
+        if proposals is None:
+            proposals = enrollment.instructor_assignment_proposals.select_related(
+                "proposed_instructor",
+                "proposed_instructor__user",
+                "previous_preferred_instructor",
+                "previous_assigned_instructor",
+                "previous_assigned_instructor__user",
+                "created_by",
+            ).order_by("-created_at", "-id")[:10]
+
+        return InstructorAssignmentProposalSerializer(proposals, many=True).data
+
+    def get_risks(self, enrollment):
+        risks = build_school_student_risks(enrollment)
+        return SchoolStudentRiskSerializer(risks, many=True).data
+
+    def get_timeline(self, enrollment):
+        timeline = build_school_student_timeline(enrollment)
+        return SchoolStudentTimelineItemSerializer(timeline, many=True).data
+
+    def get_waitEstimate(self, enrollment):
+        estimate = build_school_student_wait_estimate(enrollment)
+        return SchoolStudentWaitEstimateSerializer(estimate).data
+
+    def get_practiceBalance(self, enrollment):
+        balance = build_school_student_practice_balance(enrollment)
+        return SchoolStudentPracticeBalanceSerializer(balance).data
+
+    def get_recentLessons(self, enrollment):
+        lessons = getattr(enrollment, "prefetched_recent_lessons", None)
+        if lessons is None:
+            lessons = enrollment.driving_lessons.select_related(
+                "category",
+                "enrollment",
+                "enrollment__user",
+                "completed_by",
+                "no_show_marked_by",
+                "instructor",
+                "instructor__user",
+                "school",
+                "vehicle",
+            ).order_by("-starts_at", "-id")[:10]
+
+        return DrivingLessonSerializer(lessons, many=True).data
+
+
+class SchoolStudentInstructorOptionSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(source="user.uuid")
+    fullName = serializers.SerializerMethodField()
+    email = serializers.EmailField(source="user.email")
+    phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
+    categories = serializers.JSONField()
+    activeStudentsCount = serializers.IntegerField(source="active_students_count")
+
+    def get_fullName(self, membership):
+        return get_user_display_name(membership.user)
+
+
+class SchoolStudentInstructorPreferredSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(allow_null=True)
+    name = serializers.CharField(allow_blank=True)
+    selected = serializers.BooleanField()
+
+
+class SchoolStudentInstructorPayloadSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(allow_null=True)
+    name = serializers.CharField()
+    phone = serializers.CharField(allow_null=True, allow_blank=True)
+    assigned = serializers.BooleanField()
+    assignedAt = serializers.DateTimeField(allow_null=True)
+    preferred = SchoolStudentInstructorPreferredSerializer()
+    assignmentNote = serializers.CharField(allow_blank=True)
+
+
+class SchoolStudentInstructorOptionsResponseSerializer(serializers.Serializer):
+    current = SchoolStudentInstructorPayloadSerializer()
+    options = SchoolStudentInstructorOptionSerializer(many=True)
+
+
+class SchoolStudentInstructorAssignmentSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField(required=False, allow_null=True)
+    note = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+
+class SchoolStudentInstructorProposalSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField()
+    reason = serializers.ChoiceField(
+        choices=InstructorAssignmentProposalReason.choices,
+        default=InstructorAssignmentProposalReason.LONG_WAIT,
+    )
+    message = serializers.CharField(required=False, allow_blank=True, max_length=1200)
+    expiresAt = serializers.DateTimeField(required=False, allow_null=True)
+
+
+class SchoolStudentInstructorProposalCancelSerializer(serializers.Serializer):
+    note = serializers.CharField(required=False, allow_blank=True, max_length=1200)

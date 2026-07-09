@@ -1,0 +1,199 @@
+import hashlib
+from datetime import date, datetime
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from apps.schools.models import LessonOfficialEntryStatus
+from apps.schools.services.lesson_documentation import (
+    _build_signature_readiness_errors,
+    _get_duration_minutes_from_times,
+    _hash_old_value,
+    _is_official_entry_frozen,
+    _normalize_value_for_hash,
+    _parse_amendment_value,
+    get_lesson_entry_amendment_fields,
+)
+
+# Testy jednostkowe czystej logiki dokumentacji lekcji (bez bazy). Modul jest
+# krytyczny prawnie (podpisy, audyt, sprostowania, blokada wpisu), a nie mial
+# zadnego pokrycia - te testy zabezpieczaja obecne zachowanie helperow przed
+# regresja (m.in. przed planowanym podzialem pliku na pakiet).
+
+
+def _aware(year, month, day, hour, minute=0):
+    return datetime(year, month, day, hour, minute, tzinfo=timezone.get_current_timezone())
+
+
+# --- czas trwania -------------------------------------------------------
+
+
+def test_duration_minutes_from_times_counts_full_minutes():
+    starts = _aware(2026, 6, 29, 9, 0)
+    ends = _aware(2026, 6, 29, 10, 30)
+
+    assert _get_duration_minutes_from_times(starts, ends) == 90
+
+
+def test_duration_minutes_from_times_is_at_least_one():
+    moment = _aware(2026, 6, 29, 9, 0)
+
+    assert _get_duration_minutes_from_times(moment, moment) == 1
+
+
+# --- hash starej wartosci (integralnosc sladu audytowego) ---------------
+
+
+def test_normalize_value_for_hash_handles_none_dates_and_numbers():
+    assert _normalize_value_for_hash(None) == ""
+    assert _normalize_value_for_hash(date(2026, 6, 29)) == "2026-06-29"
+    assert _normalize_value_for_hash(Decimal("2.50")) == "2.50"
+    assert _normalize_value_for_hash(90) == "90"
+
+
+def test_hash_old_value_is_deterministic_sha256():
+    expected = hashlib.sha256(b"Temat").hexdigest()
+
+    assert _hash_old_value("Temat") == expected
+    # None normalizuje sie do pustego stringa.
+    assert _hash_old_value(None) == hashlib.sha256(b"").hexdigest()
+
+
+# --- zamrozenie wpisu oficjalnego ---------------------------------------
+
+
+def _entry(**overrides):
+    base = {
+        "is_locked": False,
+        "status": LessonOfficialEntryStatus.DRAFT,
+        "instructor_signed_at": None,
+        "student_signed_at": None,
+    }
+    base.update(overrides)
+    return SimpleNamespace(**base)
+
+
+def test_draft_entry_is_not_frozen():
+    assert _is_official_entry_frozen(_entry()) is False
+
+
+def test_entry_is_frozen_when_locked():
+    assert _is_official_entry_frozen(_entry(is_locked=True)) is True
+
+
+@pytest.mark.parametrize(
+    "status",
+    [LessonOfficialEntryStatus.SIGNED, LessonOfficialEntryStatus.LOCKED],
+)
+def test_entry_is_frozen_for_signed_or_locked_status(status):
+    assert _is_official_entry_frozen(_entry(status=status)) is True
+
+
+def test_entry_is_frozen_once_any_signature_recorded():
+    signed_at = _aware(2026, 6, 29, 12, 0)
+
+    assert _is_official_entry_frozen(_entry(instructor_signed_at=signed_at)) is True
+    assert _is_official_entry_frozen(_entry(student_signed_at=signed_at)) is True
+
+
+# --- gotowosc do podpisu ------------------------------------------------
+
+
+def _complete_signable_entry(**overrides):
+    base = {
+        "student_name_snapshot": "Jan Kowalski",
+        "category_snapshot": "B",
+        "vehicle_registration_snapshot": "WA12345",
+        "instructor_name_snapshot": "Anna Nowak",
+        "instructor_record_number_snapshot": "INS/1",
+        "lesson_date": date(2026, 6, 29),
+        "started_at": _aware(2026, 6, 29, 9, 0),
+        "ended_at": _aware(2026, 6, 29, 10, 30),
+        "duration_minutes": 90,
+        "practice_units": Decimal("2.00"),
+    }
+    base.update(overrides)
+    return SimpleNamespace(**base)
+
+
+def test_complete_entry_has_no_signature_errors():
+    assert _build_signature_readiness_errors(_complete_signable_entry()) == {}
+
+
+def test_missing_required_field_is_reported():
+    errors = _build_signature_readiness_errors(
+        _complete_signable_entry(vehicle_registration_snapshot="")
+    )
+
+    assert "vehicleRegistrationSnapshot" in errors
+
+
+def test_end_before_start_is_reported():
+    errors = _build_signature_readiness_errors(
+        _complete_signable_entry(
+            started_at=_aware(2026, 6, 29, 11, 0),
+            ended_at=_aware(2026, 6, 29, 10, 0),
+        )
+    )
+
+    assert "endedAt" in errors
+
+
+# --- parsowanie wartosci sprostowania -----------------------------------
+
+
+def test_parse_amendment_lesson_date():
+    assert _parse_amendment_value("lessonDate", "2026-06-29") == date(2026, 6, 29)
+
+
+def test_parse_amendment_lesson_date_rejects_garbage():
+    with pytest.raises(ValidationError):
+        _parse_amendment_value("lessonDate", "29-06-2026")
+
+
+def test_parse_amendment_datetime_makes_naive_value_aware():
+    parsed = _parse_amendment_value("startedAt", "2026-06-29T09:00:00")
+
+    assert timezone.is_aware(parsed)
+
+
+def test_parse_amendment_duration_within_range():
+    assert _parse_amendment_value("durationMinutes", "90") == 90
+
+
+@pytest.mark.parametrize("raw", ["0", "601", "abc"])
+def test_parse_amendment_duration_out_of_range_or_invalid(raw):
+    with pytest.raises(ValidationError):
+        _parse_amendment_value("durationMinutes", raw)
+
+
+def test_parse_amendment_practice_units_accepts_comma_decimal():
+    assert _parse_amendment_value("practiceUnits", "2,5") == Decimal("2.5")
+
+
+@pytest.mark.parametrize("raw", ["0.1", "10.5"])
+def test_parse_amendment_practice_units_out_of_range(raw):
+    with pytest.raises(ValidationError):
+        _parse_amendment_value("practiceUnits", raw)
+
+
+def test_parse_amendment_kilometers_out_of_range():
+    with pytest.raises(ValidationError):
+        _parse_amendment_value("kilometers", "1001")
+
+
+def test_parse_amendment_text_field_is_trimmed():
+    assert _parse_amendment_value("officialTopic", "  Zawracanie  ") == "Zawracanie"
+
+
+# --- mapa pol sprostowania ----------------------------------------------
+
+
+def test_amendment_fields_expose_model_and_label_mapping():
+    fields = get_lesson_entry_amendment_fields()
+
+    assert fields["lessonDate"] == ("lesson_date", "Data lekcji")
+    assert "durationMinutes" in fields

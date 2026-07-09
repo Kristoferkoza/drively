@@ -1,0 +1,182 @@
+from __future__ import annotations
+
+import calendar
+from dataclasses import dataclass
+from datetime import date
+
+from .models import LicenseCategory
+
+
+@dataclass(frozen=True)
+class ExistingLicenseInfo:
+    category: str | None = None
+    issued_at: date | None = None
+
+
+# Kategorie "zespolu pojazdow" (z przyczepa/naczepa: B+E, C1+E, C+E, D1+E, D+E).
+# W praktyce prowadzone sa kursy zintegrowane/laczone (np. kat. C i C+E razem,
+# por. seedowany "Kurs zintegrowany C+E do C"), a posiadanie kategorii bazowej
+# (B/C1/C/D1/D) jest warunkiem UZYSKANIA uprawnien / przystapienia do egzaminu
+# panstwowego - nie rozpoczecia szkolenia. Dlatego brak kategorii bazowej
+# blokuje tylko canObtainLicense, nie canStartCourse (i tym samym nie blokuje
+# zapisu na kurs w apps/schools/serializers/enrollments/create.py).
+COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE = {"B+E", "C1+E", "C+E", "D1+E", "D+E"}
+
+
+def can_start_course_before_existing_license(category: LicenseCategory) -> bool:
+    return category.code in COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE
+
+
+def add_years(value: date, years: int) -> date:
+    try:
+        return value.replace(year=value.year + years)
+    except ValueError:
+        return value.replace(year=value.year + years, month=2, day=28)
+
+
+def subtract_months(value: date, months: int) -> date:
+    month_index = value.month - 1 - months
+    year = value.year + month_index // 12
+    month = month_index % 12 + 1
+    day = min(value.day, calendar.monthrange(year, month)[1])
+    return date(year, month, day)
+
+
+def has_existing_license_for_years(
+    existing_license: ExistingLicenseInfo | None,
+    required_category: str,
+    min_years: int | None,
+    today: date,
+) -> bool:
+    if not required_category:
+        return True
+    if not existing_license or existing_license.category != required_category:
+        return False
+    if min_years is None:
+        return True
+    if not existing_license.issued_at:
+        return False
+    return add_years(existing_license.issued_at, min_years) <= today
+
+
+def resolve_required_age(
+    category: LicenseCategory,
+    existing_license: ExistingLicenseInfo | None,
+    today: date,
+) -> tuple[int, list[str]]:
+    notes: list[str] = []
+
+    if category.alternative_min_age_years:
+        required_category = category.alternative_requires_existing_license_category
+        min_years = category.alternative_existing_license_min_years
+        if has_existing_license_for_years(existing_license, required_category, min_years, today):
+            if required_category:
+                notes.append(
+                    f"Zastosowano niższy próg wieku: {category.alternative_min_age_years} lat, "
+                    f"bo kandydat spełnia warunek posiadania kat. {required_category}."
+                )
+            return category.alternative_min_age_years, notes
+
+    return category.min_age_years, notes
+
+
+def build_eligibility(
+    category: LicenseCategory,
+    birth_date: date | None,
+    *,
+    today: date,
+    existing_license: ExistingLicenseInfo | None = None,
+) -> dict:
+    required_age_years, legal_notes = resolve_required_age(category, existing_license, today)
+
+    if category.legal_note:
+        legal_notes.append(category.legal_note)
+    if category.underage_restriction_note:
+        legal_notes.append(category.underage_restriction_note)
+    if category.professional_qualification_note:
+        legal_notes.append(category.professional_qualification_note)
+    legal_notes.append(
+        "Kurs i egzamin można rozpocząć najwcześniej 3 miesiące przed osiągnięciem wymaganego wieku."
+    )
+
+    required_documents = [
+        "wniosek o wydanie prawa jazdy",
+        "orzeczenie lekarskie",
+        "aktualne zdjęcie",
+        "dowód osobisty albo paszport",
+        "numer PKK",
+    ]
+
+    if category.requires_psychological_certificate:
+        required_documents.append("orzeczenie psychologiczne")
+    if category.requires_existing_license_category:
+        required_documents.append(
+            f"kopia dotychczasowego prawa jazdy kat. {category.requires_existing_license_category}"
+        )
+
+    if birth_date is None:
+        return {
+            "status": "MISSING_BIRTH_DATE",
+            "minAgeYears": required_age_years,
+            "eligibleFrom": None,
+            "licenseAgeDate": None,
+            "canStartCourse": False,
+            "canObtainLicense": False,
+            "requiresGuardianConsent": False,
+            "requiresMedicalCertificate": category.requires_medical_certificate,
+            "requiresPsychologicalCertificate": category.requires_psychological_certificate,
+            "requiresExistingLicenseCategory": category.requires_existing_license_category or None,
+            "requiredDocuments": required_documents,
+            "legalNotes": legal_notes,
+        }
+
+    license_age_date = add_years(birth_date, required_age_years)
+    eligible_from = subtract_months(license_age_date, category.course_start_offset_months)
+    can_start_course = today >= eligible_from
+    can_obtain_license = today >= license_age_date
+    is_under_18 = today < add_years(birth_date, 18)
+    requires_guardian_consent = category.requires_guardian_consent_under_18 and is_under_18
+
+    status = "NOT_ELIGIBLE"
+    if can_obtain_license:
+        status = "CAN_OBTAIN_LICENSE"
+    elif can_start_course and requires_guardian_consent:
+        status = "CAN_START_WITH_GUARDIAN_CONSENT"
+    elif can_start_course:
+        status = "CAN_START_COURSE"
+
+    required_existing_category = category.requires_existing_license_category
+    required_existing_years = category.existing_license_min_years
+    missing_existing_license = required_existing_category and not has_existing_license_for_years(
+        existing_license,
+        required_existing_category,
+        required_existing_years,
+        today,
+    )
+    if missing_existing_license:
+        can_obtain_license = False
+        if can_start_course_before_existing_license(category):
+            if status == "CAN_OBTAIN_LICENSE":
+                status = "CAN_START_COURSE"
+            legal_notes.append(
+                f"Kat. {required_existing_category} będzie wymagana przed uzyskaniem uprawnień, "
+                "ale nie blokuje rozpoczęcia szkolenia w tej kategorii."
+            )
+        else:
+            status = "REQUIRES_EXISTING_LICENSE"
+            can_start_course = False
+
+    return {
+        "status": status,
+        "minAgeYears": required_age_years,
+        "eligibleFrom": eligible_from,
+        "licenseAgeDate": license_age_date,
+        "canStartCourse": can_start_course,
+        "canObtainLicense": can_obtain_license,
+        "requiresGuardianConsent": requires_guardian_consent,
+        "requiresMedicalCertificate": category.requires_medical_certificate,
+        "requiresPsychologicalCertificate": category.requires_psychological_certificate,
+        "requiresExistingLicenseCategory": required_existing_category or None,
+        "requiredDocuments": required_documents,
+        "legalNotes": legal_notes,
+    }

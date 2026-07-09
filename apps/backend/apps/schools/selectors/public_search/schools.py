@@ -1,0 +1,185 @@
+from dataclasses import dataclass
+
+from django.db.models import Prefetch, Q
+from django.utils import timezone
+
+from apps.licensing.services import build_eligibility
+
+from ...models import DrivingSchool, SchoolService
+from ..course_offers import active_course_offers
+from ..pass_rate import (
+    annotate_practical_exam_pass_rate,
+    get_school_practical_exam_pass_rate,
+)
+from .filters import (
+    PUBLIC_SCHOOL_SORT_VALUES,
+    apply_course_offer_filters,
+    apply_school_filters,
+    get_public_school_search_filters,
+)
+from .location import apply_location_filter
+
+
+@dataclass(frozen=True)
+class PublicSchoolSearchPage:
+    items: list
+    total_count: int
+
+
+def get_school_course_offers(school):
+    return list(getattr(school, "prefetched_active_offers", []))
+
+
+def can_user_start_course(user, category):
+    birth_date = user.birth_date if user and user.is_authenticated else None
+    eligibility = build_eligibility(
+        category,
+        birth_date,
+        today=timezone.localdate(),
+    )
+    return eligibility["canStartCourse"]
+
+
+def apply_available_now_filter(items, user, *, enabled):
+    if not enabled:
+        return items
+
+    available_items = []
+    for school in items:
+        available_offers = [
+            offer
+            for offer in get_school_course_offers(school)
+            if can_user_start_course(user, offer.category)
+        ]
+        if not available_offers:
+            continue
+        school.prefetched_active_offers = available_offers
+        available_items.append(school)
+    return available_items
+
+
+def get_school_min_course_price(school):
+    prices = [offer.base_price for offer in get_school_course_offers(school)]
+    return min(prices) if prices else None
+
+
+def apply_min_pass_rate_filter(items, min_pass_rate):
+    if min_pass_rate is None:
+        return items
+    return [
+        school for school in items if get_school_practical_exam_pass_rate(school) >= min_pass_rate
+    ]
+
+
+def sort_public_school_items(items, sort):
+    if sort not in PUBLIC_SCHOOL_SORT_VALUES:
+        sort = "rating"
+    if sort == "distance" and not any(
+        getattr(school, "distance_km", None) is not None for school in items
+    ):
+        sort = "rating"
+
+    if sort == "price":
+        return sorted(
+            items,
+            key=lambda school: (
+                get_school_min_course_price(school) is None,
+                get_school_min_course_price(school) or 0,
+                school.name,
+            ),
+        )
+    if sort == "pass_rate":
+        return sorted(
+            items,
+            key=lambda school: (
+                -get_school_practical_exam_pass_rate(school),
+                school.name,
+            ),
+        )
+    if sort == "distance":
+        return sorted(
+            items,
+            key=lambda school: (
+                getattr(school, "distance_km", None) is None,
+                getattr(school, "distance_km", 0) or 0,
+                school.name,
+            ),
+        )
+    return sorted(items, key=lambda school: (-float(school.rating), school.name))
+
+
+def get_public_driving_school_detail_queryset():
+    return annotate_practical_exam_pass_rate(
+        DrivingSchool.objects.filter(is_active=True)
+    ).prefetch_related(
+        Prefetch(
+            "services",
+            queryset=SchoolService.objects.filter(
+                is_active=True,
+                available_standalone=True,
+                standalone_price__gt=0,
+            )
+            .prefetch_related("categories")
+            .order_by("sort_order", "name"),
+            to_attr="prefetched_public_standalone_services",
+        ),
+        "course_offers__category",
+        "course_offers__variants",
+        "course_offers__theory_options",
+        "instructors",
+        "vehicles__license_category",
+        "reviews__category",
+    )
+
+
+def get_public_school_search_page(*, query_params, user, offset, limit):
+    filters = get_public_school_search_filters(query_params)
+
+    offers_queryset = active_course_offers()
+    if filters.category:
+        offers_queryset = offers_queryset.filter(category__code=filters.category)
+    offers_queryset = apply_course_offer_filters(offers_queryset, filters.course)
+
+    schools = annotate_practical_exam_pass_rate(
+        DrivingSchool.objects.filter(
+            is_active=True,
+            course_offers__in=offers_queryset,
+        ).distinct()
+    )
+    schools = apply_school_filters(schools, filters.school)
+
+    if filters.query:
+        schools = schools.filter(
+            Q(name__icontains=filters.query)
+            | Q(description__icontains=filters.query)
+            | Q(city__icontains=filters.query)
+            | Q(street__icontains=filters.query)
+        )
+
+    if filters.city:
+        schools = schools.filter(city__icontains=filters.city)
+
+    schools = schools.prefetch_related(
+        Prefetch(
+            "course_offers",
+            queryset=offers_queryset.order_by("category__display_order", "base_price"),
+            to_attr="prefetched_active_offers",
+        )
+    ).order_by("name")
+
+    items = apply_location_filter(schools, filters.location)
+    items = apply_available_now_filter(
+        items,
+        user,
+        enabled=filters.course.available_now,
+    )
+    items = apply_min_pass_rate_filter(
+        items,
+        filters.school.min_pass_rate,
+    )
+    sorted_items = sort_public_school_items(items, filters.sort)
+
+    return PublicSchoolSearchPage(
+        items=sorted_items[offset : offset + limit],
+        total_count=len(sorted_items),
+    )

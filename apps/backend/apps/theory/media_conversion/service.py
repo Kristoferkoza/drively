@@ -1,0 +1,139 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from django.db import transaction
+
+from apps.theory.media_conversion.ffmpeg import convert_video
+from apps.theory.media_conversion.files import (
+    MP4_MIME_TYPE,
+    VideoConversion,
+    build_media_url,
+    build_video_conversion,
+)
+from apps.theory.models import MediaType, Question
+
+
+@dataclass(frozen=True)
+class VideoConversionOptions:
+    ffmpeg_binary: str
+    crf: int
+    preset: str
+    force: bool = False
+    delete_source: bool = False
+    dry_run: bool = False
+
+
+@dataclass(frozen=True)
+class VideoConversionPlan:
+    conversions: list[VideoConversion]
+    missing_files: list[str]
+
+
+@dataclass(frozen=True)
+class VideoConversionSummary:
+    planned_files: int
+    converted_files: int
+    skipped_existing_files: int
+    updated_questions: int
+    deleted_source_files: int
+    missing_files: tuple[str, ...]
+    dry_run: bool
+
+
+def build_video_conversion_plan(
+    *,
+    media_directory: Path,
+    source_extensions: tuple[str, ...],
+    target_extension: str,
+) -> VideoConversionPlan:
+    questions_by_source_title: dict[str, list[int]] = {}
+
+    for question in Question.objects.exclude(media_title="").only("id", "media_title"):
+        source_title = question.media_title.strip()
+        if Path(source_title).suffix.lower() not in source_extensions:
+            continue
+        questions_by_source_title.setdefault(source_title, []).append(question.id)
+
+    conversions = []
+    missing_files = []
+
+    for source_title, question_ids in sorted(questions_by_source_title.items()):
+        conversion = build_video_conversion(
+            media_directory=media_directory,
+            source_title=source_title,
+            question_ids=question_ids,
+            target_extension=target_extension,
+        )
+        if conversion is None:
+            missing_files.append(source_title)
+            continue
+        conversions.append(conversion)
+
+    return VideoConversionPlan(conversions=conversions, missing_files=missing_files)
+
+
+def convert_theory_question_videos(
+    *,
+    media_directory: Path,
+    source_extensions: tuple[str, ...],
+    target_extension: str,
+    options: VideoConversionOptions,
+) -> VideoConversionSummary:
+    plan = build_video_conversion_plan(
+        media_directory=media_directory,
+        source_extensions=source_extensions,
+        target_extension=target_extension,
+    )
+
+    converted = 0
+    skipped_existing = 0
+    updated_questions = 0
+    deleted_sources = 0
+
+    for conversion in plan.conversions:
+        if conversion.target_path.exists() and not options.force:
+            skipped_existing += 1
+        else:
+            if not options.dry_run:
+                convert_video(
+                    conversion.source_path,
+                    conversion.target_path,
+                    ffmpeg_binary=options.ffmpeg_binary,
+                    crf=options.crf,
+                    preset=options.preset,
+                )
+            converted += 1
+
+        if options.dry_run:
+            updated_questions += len(conversion.question_ids)
+            continue
+
+        updated_questions += update_questions(conversion)
+
+        if options.delete_source:
+            conversion.source_path.unlink(missing_ok=True)
+            deleted_sources += 1
+
+    return VideoConversionSummary(
+        planned_files=len(plan.conversions),
+        converted_files=converted,
+        skipped_existing_files=skipped_existing,
+        updated_questions=updated_questions,
+        deleted_source_files=deleted_sources,
+        missing_files=tuple(plan.missing_files),
+        dry_run=options.dry_run,
+    )
+
+
+def update_questions(conversion: VideoConversion) -> int:
+    media_url = build_media_url(conversion.target_title)
+
+    with transaction.atomic():
+        return Question.objects.filter(id__in=conversion.question_ids).update(
+            media_type=MediaType.VIDEO,
+            media_url=media_url,
+            media_mime_type=MP4_MIME_TYPE,
+            media_title=conversion.target_title,
+        )

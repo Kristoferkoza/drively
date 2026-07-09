@@ -1,0 +1,445 @@
+from datetime import timedelta
+
+from django.core.management.base import CommandError
+
+from apps.schools.models import (
+    DrivingSchool,
+    InstructorAssignmentProposal,
+    SchoolCourseOffer,
+    SchoolStaffJoinRequest,
+    SchoolStaffJoinRequestStatus,
+    SchoolStaffMembership,
+)
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
+from apps.schools.services.instructor_proposals import create_instructor_assignment_proposal
+from apps.schools.services.student_instructors import assign_course_instructor
+
+from .announcements import create_demo_announcements
+from .availability import create_demo_availability
+from .background import create_demo_background_operations
+from .documents import create_demo_readiness
+from .enrollments import create_demo_enrollments
+from .exams import create_demo_course_exams
+from .lessons import create_demo_lessons
+from .notifications import create_demo_notifications
+from .payments import create_demo_payments
+from .time_helpers import demo_datetime_at
+from .vehicles import create_demo_vehicle_operations
+
+DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
+DEMO_SECONDARY_SCHOOL_NAME = "OSK Bulwar"
+DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
+    {"name": "OSK AutoStart", "city": "Kraków"},
+    {"name": "OSK AutoStart Warszawa", "city": "Warszawa"},
+    {"name": "Ośrodek Szkolenia Kierowców V-Max", "city": "Warszawa"},
+)
+
+
+def delete_deprecated_demo_schools() -> None:
+    for lookup in DEPRECATED_DEMO_SCHOOL_LOOKUPS:
+        DrivingSchool.objects.filter(**lookup).delete()
+
+
+def get_demo_secondary_school() -> DrivingSchool:
+    try:
+        return DrivingSchool.objects.get(
+            name=DEMO_SECONDARY_SCHOOL_NAME,
+            city="Warszawa",
+        )
+    except DrivingSchool.DoesNotExist as exc:
+        raise CommandError(
+            f"Demo multi-school instructor workflow requires {DEMO_SECONDARY_SCHOOL_NAME} "
+            "from the real Warsaw seed. Run seed_school_course_offers before "
+            "seed_demo_data or omit --skip-offers."
+        ) from exc
+
+
+def get_demo_managed_school() -> DrivingSchool:
+    try:
+        return DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME, city="Warszawa")
+    except DrivingSchool.DoesNotExist as exc:
+        raise CommandError(
+            f"Demo school workflow requires {DEMO_MANAGED_SCHOOL_NAME} from the real "
+            "Warsaw seed. Run seed_school_course_offers before seed_demo_data or omit "
+            "--skip-offers."
+        ) from exc
+
+
+def get_demo_course_offer(*, school: DrivingSchool, category: str) -> SchoolCourseOffer:
+    offer = (
+        SchoolCourseOffer.objects.filter(
+            school=school,
+            category__code=category,
+            is_active=True,
+            accepts_enrollments=True,
+        )
+        .order_by("base_price", "name")
+        .first()
+    )
+    if offer is None:
+        raise CommandError(
+            f"Demo school workflow requires an active {category} offer for {school.name}."
+        )
+    return offer
+
+
+def get_demo_course_offers(*, school: DrivingSchool) -> dict[str, SchoolCourseOffer]:
+    return {
+        "a": get_demo_course_offer(school=school, category="A"),
+        "b": get_demo_course_offer(school=school, category="B"),
+    }
+
+
+def create_demo_school_data(
+    *,
+    student,
+    enrolled,
+    paperwork,
+    exam_ready,
+    failed_exam,
+    passed,
+    owner,
+    manager,
+    instructor,
+    instructor_two_schools,
+    support,
+    candidate,
+    now,
+):
+    delete_deprecated_demo_schools()
+
+    school = get_demo_managed_school()
+    secondary_school = get_demo_secondary_school()
+    offers = get_demo_course_offers(school=school)
+    create_demo_vehicle_operations(school=school, now=now)
+
+    enrollments = create_demo_enrollments(
+        student=student,
+        enrolled=enrolled,
+        paperwork=paperwork,
+        exam_ready=exam_ready,
+        failed_exam=failed_exam,
+        passed=passed,
+        school=school,
+        offers=offers,
+        now=now,
+    )
+
+    memberships = create_demo_staff_memberships(
+        student=student,
+        owner=owner,
+        manager=manager,
+        instructor=instructor,
+        instructor_two_schools=instructor_two_schools,
+        support=support,
+        school=school,
+        secondary_school=secondary_school,
+        now=now,
+    )
+    create_demo_instructor_assignments(
+        enrollments=enrollments,
+        memberships=memberships,
+        changed_by=manager,
+    )
+    create_demo_instructor_assignment_proposals(
+        enrollments=enrollments,
+        memberships=memberships,
+        changed_by=manager,
+        now=now,
+    )
+
+    create_demo_announcements(
+        school=school,
+        author=manager,
+        now=now,
+    )
+    create_demo_join_requests(
+        candidate=candidate,
+        passed=passed,
+        school=school,
+    )
+    create_demo_payments(
+        enrollments=list(enrollments.values()),
+        now=now,
+    )
+    create_demo_readiness(
+        enrollments=enrollments,
+        manager=manager,
+        now=now,
+    )
+    create_demo_course_exams(
+        enrollments=enrollments,
+        manager=manager,
+        now=now,
+    )
+    create_demo_availability(
+        school=school,
+        memberships=memberships,
+        now=now,
+    )
+
+    create_demo_lessons(
+        enrollments=enrollments,
+        student_membership=memberships["student"],
+        owner_membership=memberships["owner"],
+        manager_membership=memberships["manager"],
+        instructor_membership=memberships["instructor"],
+        instructor_two_schools_membership=memberships["instructor_two_schools"],
+        now=now,
+    )
+    create_demo_background_operations(
+        school=school,
+        offer=offers["b"],
+        now=now,
+    )
+    create_demo_notifications(
+        student=student,
+        enrolled=enrolled,
+        paperwork=paperwork,
+        passed=passed,
+        manager=manager,
+        instructor=instructor,
+        support=support,
+        candidate=candidate,
+        school=school,
+        now=now,
+    )
+
+
+def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
+    assignments = {
+        "student_b": (
+            memberships["instructor"],
+            "Kontynuacja kursu u instruktora prowadzącego jazdy kat. B.",
+        ),
+        "student_a": (
+            memberships["manager"],
+            "Historyczny kurs motocyklowy prowadzony przez kadrę zarządzającą.",
+        ),
+        "enrolled_b": (
+            memberships["instructor_two_schools"],
+            "Przypisanie po zapisie, pierwsza jazda czeka na termin.",
+        ),
+        "paperwork_b": (
+            memberships["manager"],
+            (
+                "Kursantka ma instruktora, ale biuro musi zaplanować pierwszą "
+                "jazdę po domknięciu formalności."
+            ),
+        ),
+        "exam_ready_b": (
+            memberships["manager"],
+            "Kursant gotowy do egzaminu, opieka koordynatora szkolenia.",
+        ),
+        "failed_exam_b": (
+            memberships["instructor"],
+            "Jazdy po niezdanym egzaminie zaplanowane u stałego instruktora.",
+        ),
+        "passed_b": (
+            memberships["owner"],
+            "Zamknięty kurs pozostaje w historii przypisań szkoły.",
+        ),
+    }
+
+    for enrollment_key, (instructor, note) in assignments.items():
+        assign_course_instructor(
+            enrollments[enrollment_key],
+            instructor=instructor,
+            note=note,
+            changed_by=changed_by,
+        )
+
+
+def create_demo_instructor_assignment_proposals(*, enrollments, memberships, changed_by, now):
+    enrollment = enrollments["paperwork_b"]
+    proposed_instructor = memberships["instructor_two_schools"]
+    message = (
+        "Preferowany instruktor nie ma wolnych terminów w najbliższych dniach. "
+        "Łukasz może rozpocząć jazdy szybciej i prowadzi kategorię B."
+    )
+    proposal = InstructorAssignmentProposal.objects.filter(enrollment=enrollment).first()
+    if proposal is None:
+        create_instructor_assignment_proposal(
+            enrollment,
+            proposed_instructor=proposed_instructor,
+            reason="NO_AVAILABILITY",
+            message=message,
+            expires_at=now + timedelta(days=5),
+            created_by=changed_by,
+        )
+        return
+
+    proposal.school = enrollment.school
+    proposal.proposed_instructor = proposed_instructor
+    proposal.previous_preferred_instructor = enrollment.preferred_instructor
+    proposal.previous_assigned_instructor = enrollment.assigned_instructor
+    proposal.created_by = changed_by
+    proposal.status = "PENDING"
+    proposal.reason = "NO_AVAILABILITY"
+    proposal.message = message
+    proposal.response_note = ""
+    proposal.expires_at = now + timedelta(days=5)
+    proposal.responded_at = None
+    proposal.save(
+        update_fields=[
+            "school",
+            "proposed_instructor",
+            "previous_preferred_instructor",
+            "previous_assigned_instructor",
+            "created_by",
+            "status",
+            "reason",
+            "message",
+            "response_note",
+            "expires_at",
+            "responded_at",
+            "updated_at",
+        ]
+    )
+
+
+def create_demo_staff_memberships(
+    *,
+    student,
+    owner,
+    manager,
+    instructor,
+    instructor_two_schools,
+    support,
+    school,
+    secondary_school,
+    now,
+):
+    office_permissions = {
+        **EMPTY_WORK_PERMISSIONS,
+        "canViewLessons": True,
+        "canViewLessonDocumentation": True,
+        "canViewStudents": True,
+        "canViewExams": True,
+        "canViewDocuments": True,
+        "canManageDocuments": True,
+        "canViewStaff": True,
+        "canViewPricing": True,
+        "canViewVehicles": True,
+        "canViewSchoolSettings": True,
+    }
+
+    memberships = {}
+    memberships["student"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=student,
+        school=school,
+        defaults={
+            "position": "Manager szkoły",
+            "instructor_record_number": "EWI-DR-0001",
+            "categories": ["A", "B", "B+E"],
+            "permissions": MANAGER_WORK_PERMISSIONS,
+            "active_students_count": 37,
+            "preferred_lesson_duration_minutes": 90,
+            "next_lesson_at": demo_datetime_at(now, days_offset=0, hour=17),
+            "is_active": True,
+        },
+    )
+    memberships["owner"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=owner,
+        school=school,
+        defaults={
+            "position": "Właścicielka szkoły",
+            "instructor_record_number": "EWI-DR-0002",
+            "categories": ["A", "B", "B+E"],
+            "permissions": MANAGER_WORK_PERMISSIONS,
+            "active_students_count": 54,
+            "preferred_lesson_duration_minutes": 120,
+            "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=10),
+            "is_active": True,
+        },
+    )
+    memberships["manager"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=manager,
+        school=school,
+        defaults={
+            "position": "Kierownik szkoły",
+            "instructor_record_number": "EWI-DR-0003",
+            "categories": ["A", "B", "B+E"],
+            "permissions": MANAGER_WORK_PERMISSIONS,
+            "active_students_count": 42,
+            "preferred_lesson_duration_minutes": 60,
+            "next_lesson_at": demo_datetime_at(now, days_offset=2, hour=13, minute=30),
+            "is_active": True,
+        },
+    )
+    memberships["instructor"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=instructor,
+        school=school,
+        defaults={
+            "position": "Instruktor",
+            "instructor_record_number": "EWI-DR-0101",
+            "categories": ["B"],
+            "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+            "active_students_count": 18,
+            "preferred_lesson_duration_minutes": 90,
+            "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=15),
+            "is_active": True,
+        },
+    )
+    memberships["instructor_two_schools"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=instructor_two_schools,
+        school=school,
+        defaults={
+            "position": "Instruktor kat. B i jazdy doszkalające",
+            "instructor_record_number": "EWI-DR-0102",
+            "categories": ["B"],
+            "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+            "active_students_count": 21,
+            "preferred_lesson_duration_minutes": 120,
+            "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=16, minute=30),
+            "is_active": True,
+        },
+    )
+    memberships["instructor_two_schools_bulwar"], _ = (
+        SchoolStaffMembership.objects.update_or_create(
+            user=instructor_two_schools,
+            school=secondary_school,
+            defaults={
+                "position": "Instruktor współpracujący",
+                "instructor_record_number": "EWI-PD-0201",
+                "categories": ["B"],
+                "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+                "active_students_count": 7,
+                "preferred_lesson_duration_minutes": 60,
+                "next_lesson_at": demo_datetime_at(now, days_offset=3, hour=17),
+                "is_active": True,
+            },
+        )
+    )
+    memberships["support"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=support,
+        school=school,
+        defaults={
+            "position": "Biuro obsługi kursanta",
+            "instructor_record_number": "",
+            "categories": [],
+            "permissions": office_permissions,
+            "active_students_count": 0,
+            "preferred_lesson_duration_minutes": 90,
+            "next_lesson_at": None,
+            "is_active": True,
+        },
+    )
+    return memberships
+
+
+def create_demo_join_requests(*, candidate, passed, school):
+    for user in (candidate, passed):
+        SchoolStaffJoinRequest.objects.update_or_create(
+            user=user,
+            school=school,
+            status=SchoolStaffJoinRequestStatus.PENDING,
+            defaults={
+                "reviewed_by": None,
+                "responded_at": None,
+            },
+        )

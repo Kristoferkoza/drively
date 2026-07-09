@@ -1,0 +1,270 @@
+"""School panel administration and overview routes."""
+
+from django.urls import path
+
+from ..api.announcements import (
+    SchoolAnnouncementDetailView,
+    SchoolAnnouncementListCreateView,
+)
+from ..api.calendar import (
+    SchoolCalendarBookableSlotDetailView,
+    SchoolCalendarBookableSlotGenerationCommitView,
+    SchoolCalendarBookableSlotGenerationPreviewView,
+    SchoolCalendarBookableSlotListCreateView,
+    SchoolCalendarInstructorPreferencesView,
+    SchoolCalendarRangeView,
+)
+from ..api.dashboard import (
+    SchoolDashboardView,
+    SchoolMembershipDetailView,
+    SchoolMembershipListView,
+)
+from ..api.finances import (
+    SchoolFinanceExportView,
+    SchoolFinanceOverviewView,
+    SchoolFinanceSettlementView,
+)
+from ..api.join_requests import (
+    SchoolStaffJoinRequestApproveView,
+    SchoolStaffJoinRequestListView,
+    SchoolStaffJoinRequestRejectView,
+)
+from ..api.pricing import (
+    SchoolCourseOfferDeactivateView,
+    SchoolCourseOfferDetailView,
+    SchoolCourseOfferListCreateView,
+)
+from ..api.service_orders import (
+    SchoolServiceOrderDetailView,
+    SchoolServiceOrderListView,
+)
+from ..api.services import (
+    SchoolServiceDeactivateView,
+    SchoolServiceDetailView,
+    SchoolServiceListCreateView,
+)
+from ..api.settings import SchoolCoverImageView, SchoolLogoView, SchoolSettingsView
+from ..api.staff import SchoolStaffDetailView, SchoolStaffListView
+from ..api.students import (
+    SchoolPreferredInstructorQueueView,
+    SchoolStudentDetailView,
+    SchoolStudentInstructorAssignmentView,
+    SchoolStudentInstructorProposalCancelView,
+    SchoolStudentInstructorProposalView,
+    SchoolStudentListView,
+    SchoolStudentReadinessView,
+    SchoolStudentWaitingInstructorListView,
+)
+from ..api.vehicles import (
+    SchoolVehicleDeactivateView,
+    SchoolVehicleDetailView,
+    SchoolVehicleListCreateView,
+)
+
+urlpatterns = [
+    path(
+        "memberships/",
+        SchoolMembershipListView.as_view(),
+        name="school-membership-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/",
+        SchoolMembershipDetailView.as_view(),
+        name="school-membership-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/dashboard/",
+        SchoolDashboardView.as_view(),
+        name="school-dashboard",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/range/",
+        SchoolCalendarRangeView.as_view(),
+        name="school-calendar-range",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/bookable-slots/",
+        SchoolCalendarBookableSlotListCreateView.as_view(),
+        name="school-calendar-bookable-slot-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/instructor-preferences/",
+        SchoolCalendarInstructorPreferencesView.as_view(),
+        name="school-calendar-instructor-preferences",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/bookable-slots/generate-preview/",
+        SchoolCalendarBookableSlotGenerationPreviewView.as_view(),
+        name="school-calendar-bookable-slot-generate-preview",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/bookable-slots/generate-commit/",
+        SchoolCalendarBookableSlotGenerationCommitView.as_view(),
+        name="school-calendar-bookable-slot-generate-commit",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/calendar/bookable-slots/<uuid:slot_uuid>/",
+        SchoolCalendarBookableSlotDetailView.as_view(),
+        name="school-calendar-bookable-slot-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/settings/",
+        SchoolSettingsView.as_view(),
+        name="school-settings",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/settings/cover-image/",
+        SchoolCoverImageView.as_view(),
+        name="school-settings-cover-image",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/settings/logo/",
+        SchoolLogoView.as_view(),
+        name="school-settings-logo",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/announcements/",
+        SchoolAnnouncementListCreateView.as_view(),
+        name="school-announcement-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/announcements/<uuid:announcement_uuid>/",
+        SchoolAnnouncementDetailView.as_view(),
+        name="school-announcement-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/course-offers/",
+        SchoolCourseOfferListCreateView.as_view(),
+        name="school-course-offer-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/course-offers/<uuid:offer_uuid>/",
+        SchoolCourseOfferDetailView.as_view(),
+        name="school-course-offer-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/course-offers/<uuid:offer_uuid>/deactivate/",
+        SchoolCourseOfferDeactivateView.as_view(),
+        name="school-course-offer-deactivate",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/services/",
+        SchoolServiceListCreateView.as_view(),
+        name="school-service-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/services/<uuid:service_uuid>/",
+        SchoolServiceDetailView.as_view(),
+        name="school-service-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/services/<uuid:service_uuid>/deactivate/",
+        SchoolServiceDeactivateView.as_view(),
+        name="school-service-deactivate",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/service-orders/",
+        SchoolServiceOrderListView.as_view(),
+        name="school-service-order-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/service-orders/<uuid:order_uuid>/",
+        SchoolServiceOrderDetailView.as_view(),
+        name="school-service-order-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/finances/",
+        SchoolFinanceOverviewView.as_view(),
+        name="school-finance-overview",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/finances/export/",
+        SchoolFinanceExportView.as_view(),
+        name="school-finance-export",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/finances/settlement/",
+        SchoolFinanceSettlementView.as_view(),
+        name="school-finance-settlement",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/vehicles/",
+        SchoolVehicleListCreateView.as_view(),
+        name="school-vehicle-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/vehicles/<uuid:vehicle_uuid>/",
+        SchoolVehicleDetailView.as_view(),
+        name="school-vehicle-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/vehicles/<uuid:vehicle_uuid>/deactivate/",
+        SchoolVehicleDeactivateView.as_view(),
+        name="school-vehicle-deactivate",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/staff/",
+        SchoolStaffListView.as_view(),
+        name="school-staff-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/staff/<uuid:staff_uuid>/",
+        SchoolStaffDetailView.as_view(),
+        name="school-staff-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/",
+        SchoolStudentListView.as_view(),
+        name="school-student-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/waiting-instructor/",
+        SchoolStudentWaitingInstructorListView.as_view(),
+        name="school-student-waiting-instructor-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/preferred-instructors/<uuid:instructor_uuid>/queue/",
+        SchoolPreferredInstructorQueueView.as_view(),
+        name="school-student-preferred-instructor-queue",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/",
+        SchoolStudentDetailView.as_view(),
+        name="school-student-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/instructor/",
+        SchoolStudentInstructorAssignmentView.as_view(),
+        name="school-student-instructor",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/instructor-proposals/",
+        SchoolStudentInstructorProposalView.as_view(),
+        name="school-student-instructor-proposal",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/instructor-proposals/<uuid:proposal_uuid>/cancel/",
+        SchoolStudentInstructorProposalCancelView.as_view(),
+        name="school-student-instructor-proposal-cancel",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/readiness/",
+        SchoolStudentReadinessView.as_view(),
+        name="school-student-readiness",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/join-requests/",
+        SchoolStaffJoinRequestListView.as_view(),
+        name="school-staff-join-request-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/join-requests/<uuid:request_uuid>/approve/",
+        SchoolStaffJoinRequestApproveView.as_view(),
+        name="school-staff-join-request-approve",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/join-requests/<uuid:request_uuid>/reject/",
+        SchoolStaffJoinRequestRejectView.as_view(),
+        name="school-staff-join-request-reject",
+    ),
+]

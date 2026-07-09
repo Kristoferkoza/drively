@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from django.db import transaction
+
+from apps.theory.constants import LICENSE_CATEGORY_CONFIG
+from apps.theory.importers.constants import TRANSLATION_COLUMN_HEADERS
+from apps.theory.importers.dtos import ImportedTheoryQuestion, QuestionImportResult
+from apps.theory.models import (
+    LicenseCategory,
+    Question,
+    QuestionOption,
+    QuestionOptionTranslation,
+    QuestionTranslation,
+)
+
+
+def ensure_license_categories() -> None:
+    for category in LICENSE_CATEGORY_CONFIG:
+        LicenseCategory.objects.update_or_create(
+            code=category["code"],
+            defaults={
+                "name": category["name"],
+                "order": category["order"],
+                "is_active": True,
+            },
+        )
+
+
+def import_theory_questions(
+    questions: Iterable[ImportedTheoryQuestion],
+    *,
+    deactivate_missing: bool = False,
+    dry_run: bool = False,
+) -> QuestionImportResult:
+    if dry_run:
+        return QuestionImportResult(
+            created=0,
+            updated=0,
+            deactivated=0,
+            skipped_rows=0,
+            issues=[],
+            translation_counts=dict.fromkeys(TRANSLATION_COLUMN_HEADERS, 0),
+        )
+
+    created = 0
+    updated = 0
+    imported_external_ids = []
+    question_list = list(questions)
+    translation_counts = dict.fromkeys(TRANSLATION_COLUMN_HEADERS, 0)
+
+    with transaction.atomic():
+        ensure_license_categories()
+
+        for imported_question in question_list:
+            imported_external_ids.append(imported_question.external_id)
+
+            question, was_created = Question.objects.update_or_create(
+                external_id=imported_question.external_id,
+                defaults={
+                    "scope": imported_question.scope,
+                    "points": imported_question.points,
+                    "category": imported_question.category,
+                    "topic": "",
+                    "text": imported_question.text,
+                    "correct_answer": imported_question.correct_answer,
+                    "explanation": "",
+                    "is_active": True,
+                    "media_type": imported_question.media_type,
+                    "media_url": imported_question.media_url,
+                    "media_mime_type": imported_question.media_mime_type,
+                    "media_title": imported_question.media_title,
+                    "media_alt": imported_question.media_alt,
+                },
+            )
+            question.license_categories.set(imported_question.license_categories)
+            question.options.all().delete()
+            QuestionOption.objects.bulk_create(
+                QuestionOption(question=question, **option_data)
+                for option_data in imported_question.options
+            )
+
+            options_by_key = {
+                option.key: option for option in QuestionOption.objects.filter(question=question)
+            }
+            for language, content in imported_question.translations.items():
+                QuestionTranslation.objects.update_or_create(
+                    question=question,
+                    language=language,
+                    defaults={"text": content.text},
+                )
+                translation_counts[language] += 1
+                for option_key, label in content.options.items():
+                    option = options_by_key.get(option_key)
+                    if option is None:
+                        continue
+                    QuestionOptionTranslation.objects.update_or_create(
+                        option=option,
+                        language=language,
+                        defaults={"label": label},
+                    )
+
+            if was_created:
+                created += 1
+            else:
+                updated += 1
+
+        deactivated = 0
+        if deactivate_missing:
+            deactivated = Question.objects.exclude(external_id__in=imported_external_ids).update(
+                is_active=False
+            )
+
+    return QuestionImportResult(
+        created=created,
+        updated=updated,
+        deactivated=deactivated,
+        skipped_rows=0,
+        issues=[],
+        translation_counts=translation_counts,
+    )

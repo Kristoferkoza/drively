@@ -1,0 +1,219 @@
+import random
+from datetime import timedelta
+
+from apps.licensing.models import LicenseCategory
+from apps.schools.models import (
+    DrivingLesson,
+    DrivingLessonStatus,
+    DrivingLessonTopic,
+    LessonOfficialEntryStatus,
+    LessonSignatureMethod,
+)
+from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
+
+from ..time_helpers import demo_datetime_on_date
+from .constants import (
+    BACKGROUND_TOTAL_WEEKS,
+    DEMO_BACKGROUND_LESSON_SEED,
+    LESSON_DURATION_MINUTES,
+)
+from .people import background_week_index, background_window_start_date
+from .scheduler_core import (
+    VehicleAllocator,
+    choose_lesson_status,
+    daily_blocks,
+    slots_in_block,
+)
+
+_TOPICS = [
+    DrivingLessonTopic.CITY_TRAFFIC,
+    DrivingLessonTopic.MANEUVERS,
+    DrivingLessonTopic.PARKING,
+    DrivingLessonTopic.GENERAL,
+    DrivingLessonTopic.EXAM_ROUTES,
+]
+
+_SIGNED_FRACTION = 0.4
+_LOCKED_FRACTION = 0.2
+
+
+def create_background_lessons(
+    *, school, background_instructors, vehicles, now
+) -> list[DrivingLesson]:
+    category_b = LicenseCategory.objects.get(code="B")
+    rng = random.Random(DEMO_BACKGROUND_LESSON_SEED)
+    allocator = VehicleAllocator([vehicle.id for vehicle in vehicles])
+    vehicles_by_id = {vehicle.id: vehicle for vehicle in vehicles}
+    window_start = background_window_start_date(now)
+
+    created: list[DrivingLesson] = []
+
+    for instructor in background_instructors:
+        placed_week: set[tuple[int, int]] = set()  # (enrollment_id, week_index)
+        for day_offset in range(BACKGROUND_TOTAL_WEEKS * 7):
+            day = window_start + timedelta(days=day_offset)
+            week = background_week_index(now, day)
+            blocks = daily_blocks(instructor.weekly_pattern, day.weekday())
+            if not blocks:
+                continue
+            day_slots = [
+                slot for block in blocks for slot in slots_in_block(*block, LESSON_DURATION_MINUTES)
+            ]
+            slot_index = 0
+            for student in instructor.roster:
+                if week not in student.week_plan.active_weeks:
+                    continue
+                if (student.enrollment.id, week) in placed_week:
+                    continue
+                lesson = _place_lesson(
+                    school=school,
+                    instructor=instructor.membership,
+                    student=student,
+                    category=category_b,
+                    day=day,
+                    day_slots=day_slots,
+                    slot_index_start=slot_index,
+                    allocator=allocator,
+                    vehicles_by_id=vehicles_by_id,
+                    rng=rng,
+                    now=now,
+                )
+                if lesson is None:
+                    continue
+                created.append(lesson[0])
+                slot_index = lesson[1] + 1
+                placed_week.add((student.enrollment.id, week))
+
+        _refresh_enrollment_markers(instructor, now)
+
+    return created
+
+
+def _place_lesson(
+    *,
+    school,
+    instructor,
+    student,
+    category,
+    day,
+    day_slots,
+    slot_index_start,
+    allocator,
+    vehicles_by_id,
+    rng,
+    now,
+):
+    for slot_index in range(slot_index_start, len(day_slots)):
+        start_time, end_time = day_slots[slot_index]
+        vehicle_id = allocator.pick_and_book(day, start_time, end_time)
+        if vehicle_id is None:
+            continue
+        starts_at = demo_datetime_on_date(day, hour=start_time.hour, minute=start_time.minute)
+        ends_at = starts_at + timedelta(minutes=LESSON_DURATION_MINUTES)
+        is_past = starts_at < now
+        status = choose_lesson_status(rng, is_past=is_past)
+        topic = _TOPICS[rng.randrange(len(_TOPICS))]
+        lesson = _persist_lesson(
+            school=school,
+            enrollment=student.enrollment,
+            instructor=instructor,
+            vehicle=vehicles_by_id[vehicle_id],
+            category=category,
+            starts_at=starts_at,
+            ends_at=ends_at,
+            status=status,
+            topic=topic,
+            rng=rng,
+        )
+        return lesson, slot_index
+    return None
+
+
+def _persist_lesson(
+    *,
+    school,
+    enrollment,
+    instructor,
+    vehicle,
+    category,
+    starts_at,
+    ends_at,
+    status,
+    topic,
+    rng,
+):
+    completed = status == DrivingLessonStatus.COMPLETED
+    cancelled = status == DrivingLessonStatus.CANCELLED
+    no_show = status == DrivingLessonStatus.NO_SHOW
+    lesson, _created = DrivingLesson.objects.update_or_create(
+        enrollment=enrollment,
+        starts_at=starts_at,
+        defaults={
+            "school": school,
+            "instructor": instructor,
+            "vehicle": vehicle,
+            "category": category,
+            "status": status,
+            "ends_at": ends_at,
+            "practice_units": 2,
+            "topic": topic,
+            "completion_note": "Jazda tła zaliczona w seedzie demo." if completed else "",
+            "completed_by": instructor.user if completed else None,
+            "completed_at": ends_at if completed else None,
+            "cancellation_reason": "Termin przeniesiony w seedzie demo." if cancelled else "",
+            "cancelled_at": starts_at - timedelta(hours=6) if cancelled else None,
+            "no_show_note": "Kursant nie pojawił się (tło demo)." if no_show else "",
+            "no_show_marked_by": instructor.user if no_show else None,
+            "no_show_marked_at": starts_at + timedelta(minutes=15) if no_show else None,
+        },
+    )
+    if completed:
+        _apply_completion_documentation(lesson=lesson, rng=rng)
+    return lesson
+
+
+def _apply_completion_documentation(*, lesson, rng):
+    official_entry, _teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=lesson.completed_by,
+    )
+    # One draw gates both branches; since _LOCKED_FRACTION < _SIGNED_FRACTION every
+    # locked entry is also signed.
+    roll = rng.random()
+    if roll < _SIGNED_FRACTION and official_entry.instructor_signed_at is None:
+        official_entry.instructor_signed_at = lesson.ends_at + timedelta(minutes=5)
+        official_entry.instructor_signature_method = LessonSignatureMethod.SESSION_CONFIRMATION
+        official_entry.updated_by = lesson.completed_by
+        official_entry.save(
+            update_fields=[
+                "instructor_signed_at",
+                "instructor_signature_method",
+                "updated_by",
+                "updated_at",
+            ]
+        )
+    if roll < _LOCKED_FRACTION and official_entry.status != LessonOfficialEntryStatus.LOCKED:
+        official_entry.status = LessonOfficialEntryStatus.SIGNED
+        official_entry.save(update_fields=["status", "updated_at"])
+        official_entry.lock(locked_by=lesson.completed_by)
+
+
+def _refresh_enrollment_markers(instructor, now):
+    for student in instructor.roster:
+        enrollment = student.enrollment
+        next_lesson = (
+            enrollment.driving_lessons.filter(
+                status=DrivingLessonStatus.SCHEDULED,
+                starts_at__gt=now,
+            )
+            .order_by("starts_at")
+            .first()
+        )
+        last_lesson = (
+            enrollment.driving_lessons.filter(status=DrivingLessonStatus.COMPLETED)
+            .order_by("-starts_at")
+            .first()
+        )
+        enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
+        enrollment.last_lesson_at = last_lesson.starts_at if last_lesson else None
+        enrollment.save(update_fields=["next_lesson_at", "last_lesson_at", "updated_at"])

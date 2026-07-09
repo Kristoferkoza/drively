@@ -1,0 +1,66 @@
+from django.conf import settings
+from rest_framework import generics, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from apps.users.emails import send_email_verification_message
+from apps.users.serializers.auth import (
+    EmailTokenObtainPairSerializer,
+    EmailVerifiedTokenRefreshSerializer,
+    LogoutSerializer,
+    RegisterSerializer,
+)
+from apps.users.serializers.profile import UserSerializer
+from apps.users.throttling import LoginEmailRateThrottle
+
+
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegisterSerializer
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "register"
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        verification_url = send_email_verification_message(user)
+        data = UserSerializer(user).data
+        if settings.EMAIL_DEBUG_LINKS:
+            data["debugEmailVerificationUrl"] = verification_url
+        return Response(data, status=status.HTTP_201_CREATED)
+
+
+class EmailTokenObtainPairView(TokenObtainPairView):
+    serializer_class = EmailTokenObtainPairSerializer
+    throttle_classes = (ScopedRateThrottle, LoginEmailRateThrottle)
+    throttle_scope = "login"
+
+
+class EmailVerifiedTokenRefreshView(TokenRefreshView):
+    serializer_class = EmailVerifiedTokenRefreshSerializer
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "token_refresh"
+
+
+class LogoutView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = LogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            token = RefreshToken(serializer.validated_data["refresh"])
+            token.blacklist()
+        except TokenError:
+            return Response(
+                {"detail": "Nieprawidłowy albo wygasły refresh token."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

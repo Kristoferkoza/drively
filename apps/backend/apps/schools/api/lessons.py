@@ -1,0 +1,652 @@
+import uuid
+
+from django.shortcuts import get_object_or_404
+from rest_framework import generics, status
+from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.users.serializers.common import get_client_ip
+
+from ..models import LessonDocumentationAuditAction
+from ..selectors.lesson_documentation import outstanding_official_entries
+from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
+from ..serializers.lesson_documentation import (
+    LessonDocumentationAuditLogListSerializer,
+    LessonDocumentationExportPayloadSerializer,
+    LessonDocumentationExportQuerySerializer,
+    LessonDocumentationResponseSerializer,
+    LessonDocumentationUpdateSerializer,
+    LessonEntryAmendmentCreateSerializer,
+    LessonEntryAmendmentListSerializer,
+    LessonEntryAmendmentResolutionSerializer,
+    LessonEntryAmendmentSerializer,
+    LessonOfficialEntrySignatureSerializer,
+)
+from ..serializers.lesson_documentation_outstanding import LessonDocumentationOutstandingSerializer
+from ..serializers.lessons import (
+    DrivingLessonCancelSerializer,
+    DrivingLessonCompleteSerializer,
+    DrivingLessonNoShowSerializer,
+    DrivingLessonSerializer,
+    DrivingLessonWriteSerializer,
+    MyCourseCalendarRangeQuerySerializer,
+    MyCourseCalendarRangeResponseSerializer,
+    MyCourseLessonCancelSerializer,
+    MyCourseLessonProposalResponseSerializer,
+    MyCourseLessonRescheduleSerializer,
+    MyCourseLessonReservationSerializer,
+    MyCourseLessonSlotQuerySerializer,
+    MyCourseLessonSlotResponseSerializer,
+    SchoolDrivingLessonListResponseSerializer,
+)
+from ..services.lesson_documentation import (
+    approve_lesson_entry_amendment,
+    build_lesson_documentation_export_payload,
+    build_lesson_documentation_payload,
+    can_view_lesson_documentation,
+    confirm_lesson_official_entry_student_signature,
+    get_lesson_documentation_audit_log_queryset,
+    get_lesson_entry_amendment_fields,
+    get_lesson_entry_amendments_queryset,
+    lock_lesson_official_entry,
+    record_lesson_documentation_audit_event,
+    reject_lesson_entry_amendment,
+    request_lesson_entry_amendment,
+    sign_lesson_official_entry_as_instructor,
+    update_lesson_documentation,
+)
+from ..services.lesson_mutations import (
+    cancel_school_driving_lesson,
+    complete_school_driving_lesson,
+    create_school_driving_lesson,
+    mark_school_driving_lesson_no_show,
+    reschedule_school_driving_lesson,
+)
+from ..services.lesson_options import build_school_driving_lesson_options
+from ..services.lessons import (
+    build_lesson_serializer_context,
+    expire_unconfirmed_lesson_proposals,
+)
+from ..services.student_calendar import build_student_course_calendar_range
+from ..services.student_lesson_booking import reserve_student_course_lesson
+from ..services.student_lesson_changes import (
+    cancel_student_course_lesson,
+    reschedule_student_course_lesson,
+)
+from ..services.student_lesson_portal import (
+    build_student_course_lesson_slot_response,
+    get_student_upcoming_driving_lessons,
+    respond_to_student_course_lesson_proposal,
+)
+from .memberships import (
+    get_school_lesson_documentation_membership,
+    get_school_lesson_management_membership,
+    get_school_lesson_membership,
+)
+
+
+def _get_request_user_agent(request):
+    return request.META.get("HTTP_USER_AGENT", "")[:512]
+
+
+class SchoolLessonDocumentationOutstandingListView(APIView):
+    """Read-only list of outstanding (unsigned) lesson documentation entries for a school.
+
+    Returns entries in DRAFT or COMPLETED status where the school's documentation
+    workflow is enabled.  Optionally filter by instructor UUID via ``?instructor=<uuid>``.
+
+    This is a pure read-only projection — no LessonOfficialEntry field, status,
+    signature, or retention data is mutated.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        qs = outstanding_official_entries().filter(school=membership.school)
+        instructor = request.query_params.get("instructor")
+        if instructor:
+            try:
+                uuid.UUID(str(instructor))
+            except (ValueError, TypeError):
+                raise DRFValidationError(
+                    {"instructor": "Nieprawidłowy identyfikator instruktora."}
+                ) from None
+            qs = qs.filter(lesson__instructor__user__uuid=instructor)
+
+        total_count = qs.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        entries = list(qs[offset : offset + limit])
+
+        serializer = LessonDocumentationOutstandingSerializer(
+            entries,
+            many=True,
+        )
+        return Response({"count": total_count, "results": serializer.data})
+
+
+class MyUpcomingDrivingLessonListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = DrivingLessonSerializer
+
+    def get_queryset(self):
+        return get_student_upcoming_driving_lessons(
+            student_user=self.request.user,
+            limit=get_limit_query_param(self.request),
+        )
+
+
+class MyCourseLessonAvailableSlotListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid):
+        serializer = MyCourseLessonSlotQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        response_serializer = MyCourseLessonSlotResponseSerializer(
+            build_student_course_lesson_slot_response(
+                student_user=request.user,
+                course_uuid=course_uuid,
+                query=serializer.validated_data,
+            )
+        )
+        return Response(response_serializer.data)
+
+
+class MyCourseCalendarRangeView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid):
+        serializer = MyCourseCalendarRangeQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        response_serializer = MyCourseCalendarRangeResponseSerializer(
+            build_student_course_calendar_range(
+                student_user=request.user,
+                course_uuid=course_uuid,
+                query=serializer.validated_data,
+            )
+        )
+        return Response(response_serializer.data)
+
+
+class MyCourseLessonReservationView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, course_uuid):
+        serializer = MyCourseLessonReservationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        lesson = reserve_student_course_lesson(
+            student_user=request.user,
+            course_uuid=course_uuid,
+            data=serializer.validated_data,
+        )
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class MyCourseLessonProposalResponseView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def patch(self, request, course_uuid, lesson_uuid):
+        serializer = MyCourseLessonProposalResponseSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        lesson = respond_to_student_course_lesson_proposal(
+            student_user=request.user,
+            course_uuid=course_uuid,
+            lesson_uuid=lesson_uuid,
+            accepted=serializer.validated_data["accepted"],
+        )
+
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context={"request": request},
+        )
+        return Response(response_serializer.data)
+
+
+class MyCourseLessonCancelView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, course_uuid, lesson_uuid):
+        serializer = MyCourseLessonCancelSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        lesson = cancel_student_course_lesson(
+            student_user=request.user,
+            course_uuid=course_uuid,
+            lesson_uuid=lesson_uuid,
+            reason=serializer.validated_data.get("reason", ""),
+        )
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context={"request": request},
+        )
+        return Response(response_serializer.data)
+
+
+class MyCourseLessonRescheduleView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, course_uuid, lesson_uuid):
+        serializer = MyCourseLessonRescheduleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        lesson = reschedule_student_course_lesson(
+            student_user=request.user,
+            course_uuid=course_uuid,
+            lesson_uuid=lesson_uuid,
+            data=serializer.validated_data,
+        )
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolDrivingLessonOptionsView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        category = request.query_params.get("category") or request.query_params.get("kategoria")
+        return Response(
+            build_school_driving_lesson_options(
+                membership.school,
+                category=category,
+            )
+        )
+
+
+class SchoolDrivingLessonListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_lesson_membership(request.user, school_uuid)
+        expire_unconfirmed_lesson_proposals()
+        queryset = (
+            get_driving_lesson_queryset()
+            .filter(school=membership.school)
+            .order_by("starts_at", "id")
+        )
+        queryset = apply_school_lesson_filters(queryset, request)
+
+        total_count = queryset.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        lessons = list(queryset[offset : offset + limit])
+
+        serializer = SchoolDrivingLessonListResponseSerializer(
+            {
+                "items": lessons,
+                "totalCount": total_count,
+            },
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(serializer.data)
+
+    def post(self, request, school_uuid):
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        serializer = DrivingLessonWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lesson = create_school_driving_lesson(
+            membership=membership,
+            data=serializer.validated_data,
+        )
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolDrivingLessonDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def patch(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        serializer = DrivingLessonWriteSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        lesson = reschedule_school_driving_lesson(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            data=serializer.validated_data,
+            cancelled_by=request.user,
+        )
+
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(response_serializer.data)
+
+
+class SchoolDrivingLessonDocumentationView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        lesson = get_object_or_404(
+            get_driving_lesson_queryset()
+            .select_related(
+                "official_entry",
+                "official_entry__locked_by",
+                "teaching_note",
+                "teaching_note__created_by",
+                "teaching_note__updated_by",
+            )
+            .filter(school=membership.school),
+            uuid=lesson_uuid,
+        )
+        if not can_view_lesson_documentation(membership, lesson):
+            raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+
+        payload = build_lesson_documentation_payload(membership=membership, lesson=lesson)
+        record_lesson_documentation_audit_event(
+            action=LessonDocumentationAuditAction.VIEWED,
+            membership=membership,
+            lesson=lesson,
+            actor=request.user,
+            official_entry=payload["officialEntry"],
+            teaching_note=payload["teachingNote"],
+            metadata={
+                "teachingNoteVisible": payload["teachingNote"] is not None,
+                "officialEntryVisible": payload["officialEntry"] is not None,
+            },
+            ip_address=get_client_ip(request),
+            user_agent=_get_request_user_agent(request),
+        )
+
+        serializer = LessonDocumentationResponseSerializer(
+            payload,
+            context={"request": request},
+        )
+        return Response(serializer.data)
+
+    def patch(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonDocumentationUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response_payload = update_lesson_documentation(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            data=serializer.validated_data,
+            updated_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data)
+
+
+class SchoolDrivingLessonDocumentationAmendmentView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        queryset = get_lesson_entry_amendments_queryset(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+        )
+        total_count = queryset.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        amendments = list(queryset[offset : offset + limit])
+        serializer = LessonEntryAmendmentListSerializer(
+            {
+                "items": amendments,
+                "totalCount": total_count,
+            },
+            context={"request": request},
+        )
+        return Response(serializer.data)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonEntryAmendmentCreateSerializer(
+            data=request.data,
+            context={"allowed_fields": get_lesson_entry_amendment_fields()},
+        )
+        serializer.is_valid(raise_exception=True)
+        amendment = request_lesson_entry_amendment(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            data=serializer.validated_data,
+            requested_by=request.user,
+        )
+        response_serializer = LessonEntryAmendmentSerializer(
+            amendment,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonEntryAmendmentResolutionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        amendment = approve_lesson_entry_amendment(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            amendment_uuid=amendment_uuid,
+            data=serializer.validated_data,
+            resolved_by=request.user,
+        )
+        response_serializer = LessonEntryAmendmentSerializer(
+            amendment,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonDocumentationAmendmentRejectView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonEntryAmendmentResolutionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        amendment = reject_lesson_entry_amendment(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            amendment_uuid=amendment_uuid,
+            data=serializer.validated_data,
+            resolved_by=request.user,
+        )
+        response_serializer = LessonEntryAmendmentSerializer(
+            amendment,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonDocumentationAuditLogView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        queryset = get_lesson_documentation_audit_log_queryset(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+        )
+        total_count = queryset.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        audit_logs = list(queryset[offset : offset + limit])
+        serializer = LessonDocumentationAuditLogListSerializer(
+            {
+                "items": audit_logs,
+                "totalCount": total_count,
+            },
+            context={"request": request},
+        )
+        return Response(serializer.data)
+
+
+class SchoolDrivingLessonDocumentationExportView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonDocumentationExportQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        payload = build_lesson_documentation_export_payload(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            exported_by=request.user,
+        )
+        record_lesson_documentation_audit_event(
+            action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_EXPORTED,
+            membership=membership,
+            lesson=payload["lesson"],
+            actor=request.user,
+            official_entry=payload["officialEntry"],
+            metadata={
+                "format": serializer.validated_data["format"],
+                "containsTeachingNotes": False,
+                "containsPrivateNotes": False,
+                "amendmentCount": payload["auditMetadata"]["amendmentCount"],
+            },
+            ip_address=get_client_ip(request),
+            user_agent=_get_request_user_agent(request),
+        )
+        response_serializer = LessonDocumentationExportPayloadSerializer(
+            payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonInstructorSignatureView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonOfficialEntrySignatureSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response_payload = sign_lesson_official_entry_as_instructor(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            signature_method=serializer.validated_data["signatureMethod"],
+            signed_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonStudentSignatureView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        serializer = LessonOfficialEntrySignatureSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response_payload = confirm_lesson_official_entry_student_signature(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            signature_method=serializer.validated_data["signatureMethod"],
+            confirmed_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonDocumentationLockView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        response_payload = lock_lesson_official_entry(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            locked_by=request.user,
+        )
+        response_serializer = LessonDocumentationResponseSerializer(
+            response_payload,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolDrivingLessonCancelView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        serializer = DrivingLessonCancelSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lesson = cancel_school_driving_lesson(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            reason=serializer.validated_data["reason"],
+            cancelled_by=request.user,
+        )
+
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(response_serializer.data)
+
+
+class SchoolDrivingLessonCompleteView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        serializer = DrivingLessonCompleteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lesson = complete_school_driving_lesson(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            completed_by=request.user,
+            completion_note=serializer.validated_data.get("completionNote", ""),
+        )
+
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(response_serializer.data)
+
+
+class SchoolDrivingLessonNoShowView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        serializer = DrivingLessonNoShowSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lesson = mark_school_driving_lesson_no_show(
+            membership=membership,
+            lesson_uuid=lesson_uuid,
+            marked_by=request.user,
+            note=serializer.validated_data.get("note", ""),
+        )
+
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(response_serializer.data)

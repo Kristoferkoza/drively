@@ -1,0 +1,118 @@
+import uuid
+
+from django.db import transaction
+from django.utils import timezone
+
+from ..billing_documents import issue_demo_billing_document_for_session
+from ..choices import CheckoutSessionStatus, PaymentProvider, PaymentProviderEventType
+from ..entitlements import grant_entitlements_for_session
+from ..events import record_provider_event
+from ..exceptions import PaymentCheckoutError
+from ..models import PaymentCheckoutSession
+from ..notifications import notify_checkout_terminal_status
+from ..orders import ensure_order_for_session
+from ..promotions import cancel_promotion_redemptions_for_session
+from ..statuses import is_terminal_checkout_status
+from .transactions import (
+    get_manual_checkout_failure_reason,
+    update_latest_transaction_for_manual_checkout_resolution,
+)
+
+MANUAL_CHECKOUT_STATUS_EVENT_TYPES = {
+    CheckoutSessionStatus.SUCCEEDED: PaymentProviderEventType.CHECKOUT_SUCCEEDED,
+    CheckoutSessionStatus.FAILED: PaymentProviderEventType.CHECKOUT_FAILED,
+    CheckoutSessionStatus.CANCELLED: PaymentProviderEventType.CHECKOUT_CANCELLED,
+    CheckoutSessionStatus.EXPIRED: PaymentProviderEventType.CHECKOUT_EXPIRED,
+}
+
+
+@transaction.atomic
+def manually_resolve_checkout_session(
+    *,
+    session: PaymentCheckoutSession,
+    target_status: str,
+    reason: str,
+    actor,
+) -> PaymentCheckoutSession:
+    normalized_reason = reason.strip()
+    if target_status not in MANUAL_CHECKOUT_STATUS_EVENT_TYPES:
+        raise PaymentCheckoutError("Nieobsługiwany docelowy status checkoutu.")
+    if len(normalized_reason) < 5:
+        raise PaymentCheckoutError("Podaj powód ręcznej zmiany statusu płatności.")
+
+    session = (
+        PaymentCheckoutSession.objects.select_for_update(of=("self",))
+        .select_related("product", "price", "seller_account")
+        .get(pk=session.pk)
+    )
+    if is_terminal_checkout_status(session.status):
+        raise PaymentCheckoutError("Checkout ma już status końcowy.")
+
+    resolved_at = timezone.now()
+    previous_status = session.status
+    metadata = dict(session.metadata or {})
+    metadata["manualResolution"] = {
+        "previousStatus": previous_status,
+        "targetStatus": target_status,
+        "reason": normalized_reason,
+        "resolvedAt": resolved_at.isoformat(),
+        "resolvedById": actor.id,
+        "resolvedByEmail": actor.email,
+    }
+
+    session.status = target_status
+    session.failure_reason = get_manual_checkout_failure_reason(
+        target_status=target_status,
+        reason=normalized_reason,
+    )
+    session.completed_at = resolved_at if target_status == CheckoutSessionStatus.SUCCEEDED else None
+    session.metadata = metadata
+    session.save(
+        update_fields=(
+            "status",
+            "failure_reason",
+            "completed_at",
+            "metadata",
+            "updated_at",
+        )
+    )
+
+    payment_transaction = update_latest_transaction_for_manual_checkout_resolution(
+        session=session,
+        target_status=target_status,
+        reason=normalized_reason,
+        actor=actor,
+        processed_at=resolved_at,
+    )
+    order = ensure_order_for_session(session)
+
+    if target_status == CheckoutSessionStatus.SUCCEEDED:
+        grant_entitlements_for_session(session)
+        issue_demo_billing_document_for_session(session=session)
+    else:
+        cancel_promotion_redemptions_for_session(
+            session=session,
+            reason=session.failure_reason or normalized_reason,
+        )
+
+    record_provider_event(
+        provider=PaymentProvider.MANUAL,
+        event_type=MANUAL_CHECKOUT_STATUS_EVENT_TYPES[target_status],
+        event_id=(
+            f"MANUAL:{session.uuid}:{MANUAL_CHECKOUT_STATUS_EVENT_TYPES[target_status]}:"
+            f"{uuid.uuid4().hex[:12]}"
+        ),
+        checkout_session=session,
+        payment_transaction=payment_transaction,
+        payload={
+            "previousStatus": previous_status,
+            "status": session.status,
+            "orderStatus": order.status,
+            "reason": normalized_reason,
+            "resolvedAt": resolved_at.isoformat(),
+            "resolvedById": actor.id,
+            "resolvedByEmail": actor.email,
+        },
+    )
+    notify_checkout_terminal_status(session)
+    return session

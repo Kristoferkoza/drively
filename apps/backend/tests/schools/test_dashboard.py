@@ -1,0 +1,748 @@
+from datetime import date, datetime, time, timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    CoursePayment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    InstructorAssignmentProposal,
+    InstructorAssignmentProposalReason,
+    InstructorAssignmentProposalStatus,
+    SchoolAnnouncement,
+    SchoolCourseOffer,
+    SchoolInstructor,
+    SchoolReview,
+    SchoolReviewStatus,
+    SchoolStaffJoinRequest,
+    SchoolStaffMembership,
+)
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.users.models import UserNotification, UserNotificationPreferences
+from tests.helpers.schools import (
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def test_dashboard_nav_state_reflects_user_school_and_course_data():
+    user = create_user()
+    school = create_school()
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    UserNotificationPreferences.objects.create(
+        user=user,
+        show_learning_section=False,
+    )
+    UserNotification.objects.create(
+        user=user,
+        title="Nieprzeczytane powiadomienie",
+        message="To powiadomienie powinno zwiększać licznik w nawigacji.",
+    )
+    UserNotification.objects.create(
+        user=user,
+        title="Przeczytane powiadomienie",
+        message="To powiadomienie nie powinno zwiększać licznika.",
+        read_at=timezone.now(),
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/dashboard/nav/")
+
+    assert response.status_code == 200
+    assert response.data["hideLearningSection"] is True
+    assert response.data["hasEnrollments"] is True
+    assert response.data["unreadNotificationsCount"] == 1
+    assert response.data["schools"] == [{"uuid": str(school.uuid), "name": "OSK AutoStart"}]
+
+
+def test_school_dashboard_returns_card_data_for_manager():
+    manager = create_user("dashboard-manager@example.com")
+    student = create_user("dashboard-student@example.com")
+    candidate = create_user("dashboard-candidate@example.com")
+    school = create_school("OSK Dashboard")
+    create_weekly_availability(school)
+    category = get_category("B")
+    category_a = get_category("A")
+    membership = SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="",
+        started_at=timezone.localdate(),
+        total_price=3200,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="Adam Nowak",
+        started_at=date(2026, 1, 10),
+        total_price=3200,
+    )
+    CoursePayment.objects.create(
+        user=student,
+        enrollment=enrollment,
+        amount=3200,
+        provider_reference="DEMO-DASHBOARD",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(days=1),
+        ends_at=timezone.now() + timedelta(days=1, minutes=90),
+    )
+    SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
+    SchoolReview.objects.create(
+        school=school,
+        author_name="Kursant",
+        category=category,
+        rating=5,
+        date=timezone.localdate(),
+        comment="Bardzo dobra szkoła jazdy.",
+        status=SchoolReviewStatus.PUBLIC,
+    )
+    SchoolReview.objects.create(
+        school=school,
+        author_name="Kursant oczekujący",
+        category=category,
+        rating=1,
+        date=timezone.localdate(),
+        comment="Opinia czeka na weryfikację.",
+        status=SchoolReviewStatus.PENDING,
+    )
+    SchoolReview.objects.create(
+        school=school,
+        author_name="Kursant ukryty",
+        category=category,
+        rating=2,
+        date=timezone.localdate(),
+        comment="Opinia ukryta w panelu szkoły.",
+        status=SchoolReviewStatus.HIDDEN,
+    )
+    SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        name="Kurs standardowy B",
+        base_price=3200,
+        accepts_enrollments=True,
+    )
+    SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_a,
+        name="Kurs ekspresowy A",
+        base_price=2600,
+        accepts_enrollments=False,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["upcomingLessons"]) == 1
+    assert len(response.data["tomorrowLessons"]) == 1
+    assert response.data["tomorrowLessons"][0]["studentName"]
+    assert response.data["myTodayLessons"] == []
+    assert response.data["myPendingLessons"] == []
+    assert response.data["myStudents"] == []
+    assert len(response.data["studentsWaitingForInstructor"]) == 1
+    assert response.data["studentsWaitingForInstructor"][0]["fullName"]
+    assert response.data["studentsWithoutFirstLesson"] == []
+    assert response.data["pendingInstructorProposals"] == []
+    assert response.data["students"] == {
+        "activeStudents": 2,
+        "newStudentsThisMonth": 1,
+        "unassignedActiveStudents": 1,
+    }
+    assert response.data["staff"]["totalCount"] == 1
+    assert response.data["staff"]["pendingCount"] == 1
+    assert response.data["vehicles"] == {
+        "allCount": 0,
+        "availableCount": 0,
+        "inServiceCount": 0,
+        "retiredCount": 0,
+    }
+    assert response.data["reviews"]["averageRating"] == 5.0
+    assert response.data["reviews"]["allCount"] == 3
+    assert response.data["reviews"]["publicCount"] == 1
+    assert response.data["reviews"]["pendingCount"] == 1
+    assert response.data["reviews"]["hiddenCount"] == 1
+    assert len(response.data["reviews"]["latestReviews"]) == 3
+    assert response.data["reviews"]["latestReviews"][0]["status"] == SchoolReviewStatus.HIDDEN
+    assert response.data["reviews"]["latestReviews"][0]["categoryName"] == category.name
+    assert response.data["pricing"] == {
+        "totalOffersCount": 2,
+        "activeOffersCount": 2,
+        "activeCategoriesCount": 2,
+        "acceptingEnrollmentsCount": 1,
+        "lowestPrice": 2600,
+    }
+    assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
+    assert response.data["announcements"] == {"items": []}
+    assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
+
+def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
+    manager = create_user("tomorrow-dashboard-manager@example.com")
+    student = create_user(
+        "tomorrow-dashboard-student@example.com",
+        first_name="Ola",
+        last_name="Jutro",
+    )
+    school = create_school("OSK Jutro")
+    category = get_category("B")
+    membership = SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="Adam Instruktor",
+        started_at=timezone.localdate(),
+        total_price=3200,
+    )
+    tomorrow_at_9 = timezone.make_aware(
+        datetime.combine(timezone.localdate() + timedelta(days=1), time(hour=9)),
+    )
+    today_at_9 = tomorrow_at_9 - timedelta(days=1)
+    day_after_tomorrow_at_9 = tomorrow_at_9 + timedelta(days=1)
+
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=today_at_9,
+        ends_at=today_at_9 + timedelta(minutes=90),
+    )
+    tomorrow_lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=tomorrow_at_9,
+        ends_at=tomorrow_at_9 + timedelta(minutes=90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=tomorrow_at_9 + timedelta(hours=2),
+        ends_at=tomorrow_at_9 + timedelta(hours=3, minutes=30),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=day_after_tomorrow_at_9,
+        ends_at=day_after_tomorrow_at_9 + timedelta(minutes=90),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data["tomorrowLessons"]] == [
+        str(tomorrow_lesson.uuid),
+    ]
+    assert response.data["tomorrowLessons"][0]["studentName"] == "Ola Jutro"
+    assert response.data["tomorrowLessons"][0]["startTime"] == "09:00:00"
+
+
+def test_school_dashboard_returns_students_waiting_for_instructor():
+    manager = create_user("waiting-dashboard-manager@example.com")
+    student = create_user(
+        "waiting-dashboard-student@example.com",
+        first_name="Anna",
+        last_name="Czekająca",
+        phone="+48 511 777 888",
+    )
+    assigned_student = create_user("waiting-dashboard-assigned@example.com")
+    preferred_instructor = create_user(
+        "waiting-dashboard-preferred@example.com",
+        first_name="Marta",
+        last_name="Preferowana",
+    )
+    proposed_instructor = create_user(
+        "waiting-dashboard-proposed@example.com",
+        first_name="Adam",
+        last_name="Alternatywny",
+    )
+    school = create_school("OSK Kolejka Dashboard")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    preferred_membership = SchoolStaffMembership.objects.create(
+        user=preferred_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    preferred_public_instructor = SchoolInstructor.objects.create(
+        school=school,
+        name="Marta Preferowana",
+        categories=["B"],
+    )
+    proposed_membership = SchoolStaffMembership.objects.create(
+        user=proposed_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    waiting_enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Kurs standardowy",
+        status="ACTIVE",
+        preferred_instructor=preferred_public_instructor,
+        started_at=timezone.localdate() - timedelta(days=9),
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=waiting_enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_preferred_instructor=preferred_public_instructor,
+        created_by=manager,
+        reason=InstructorAssignmentProposalReason.LONG_WAIT,
+        expires_at=timezone.now() + timedelta(days=2),
+    )
+    CourseEnrollment.objects.create(
+        user=assigned_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=preferred_membership,
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["studentsWaitingForInstructor"]) == 1
+    item = response.data["studentsWaitingForInstructor"][0]
+    assert item["uuid"] == str(waiting_enrollment.uuid)
+    assert item["fullName"] == "Anna Czekająca"
+    assert item["phoneNumber"] == "+48 511 777 888"
+    assert item["courseLabel"] == "Kurs standardowy"
+    assert item["waitingDays"] == 9
+    assert item["waitingForLabel"] == "Oczekuje na Marta Preferowana"
+    assert item["preferredInstructorName"] == "Marta Preferowana"
+    assert item["activeProposal"]["proposedInstructorName"] == "Adam Alternatywny"
+    assert item["actionHint"] == "Poczekaj na decyzję kursanta albo anuluj propozycję."
+
+
+def test_school_dashboard_returns_students_without_first_lesson():
+    manager = create_user("first-lesson-manager@example.com")
+    instructor = create_user(
+        "first-lesson-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    student = create_user(
+        "first-lesson-student@example.com",
+        first_name="Ola",
+        last_name="Startowa",
+        phone="+48 511 222 333",
+    )
+    scheduled_student = create_user("first-lesson-scheduled@example.com")
+    completed_student = create_user("first-lesson-completed@example.com")
+    unassigned_student = create_user("first-lesson-unassigned@example.com")
+    school = create_school("OSK Pierwsze Jazdy")
+    assigned_at = timezone.now() - timedelta(days=4)
+    instructor_membership = SchoolStaffMembership.objects.create(
+        user=instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    missing_first_lesson = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Kurs standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+    CourseEnrollment.objects.create(
+        user=scheduled_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+        next_lesson_at=timezone.now() + timedelta(days=2),
+    )
+    CourseEnrollment.objects.create(
+        user=completed_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+        last_lesson_at=timezone.now() - timedelta(days=1),
+    )
+    CourseEnrollment.objects.create(
+        user=unassigned_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["studentsWithoutFirstLesson"]) == 1
+    item = response.data["studentsWithoutFirstLesson"][0]
+    assert item["uuid"] == str(missing_first_lesson.uuid)
+    assert item["fullName"] == "Ola Startowa"
+    assert item["phoneNumber"] == "+48 511 222 333"
+    assert item["courseLabel"] == "Kurs standardowy"
+    assert item["assignedInstructorName"] == "Adam Instruktor"
+    assert item["daysSinceInstructorAssigned"] == 4
+
+
+def test_school_dashboard_returns_pending_instructor_proposals():
+    manager = create_user(
+        "proposal-dashboard-manager@example.com",
+        first_name="Maria",
+        last_name="Biuro",
+    )
+    current_instructor = create_user(
+        "proposal-current-instructor@example.com",
+        first_name="Ewa",
+        last_name="Poprzednia",
+    )
+    proposed_instructor = create_user(
+        "proposal-new-instructor@example.com",
+        first_name="Jan",
+        last_name="Nowy",
+    )
+    student = create_user(
+        "proposal-student@example.com",
+        first_name="Marta",
+        last_name="Czekająca",
+        phone="+48 512 333 444",
+    )
+    accepted_student = create_user("proposal-accepted-student@example.com")
+    expired_student = create_user("proposal-expired-student@example.com")
+    school = create_school("OSK Propozycji")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    current_membership = SchoolStaffMembership.objects.create(
+        user=current_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    proposed_membership = SchoolStaffMembership.objects.create(
+        user=proposed_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Kurs standardowy",
+        status="ACTIVE",
+        assigned_instructor=current_membership,
+        assigned_instructor_at=timezone.now() - timedelta(days=8),
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+    active_proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_assigned_instructor=current_membership,
+        created_by=manager,
+        reason=InstructorAssignmentProposalReason.NO_AVAILABILITY,
+        message="Jan ma wolne terminy popołudniami.",
+        expires_at=timezone.now() + timedelta(days=2),
+    )
+    accepted_enrollment = CourseEnrollment.objects.create(
+        user=accepted_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=current_membership,
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=accepted_enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_assigned_instructor=current_membership,
+        created_by=manager,
+        status=InstructorAssignmentProposalStatus.ACCEPTED,
+        expires_at=timezone.now() + timedelta(days=2),
+    )
+    expired_enrollment = CourseEnrollment.objects.create(
+        user=expired_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=current_membership,
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=expired_enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_assigned_instructor=current_membership,
+        created_by=manager,
+        expires_at=timezone.now() - timedelta(hours=1),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["pendingInstructorProposals"]) == 1
+    item = response.data["pendingInstructorProposals"][0]
+    assert item["uuid"] == str(active_proposal.uuid)
+    assert item["enrollmentUuid"] == str(enrollment.uuid)
+    assert item["studentName"] == "Marta Czekająca"
+    assert item["studentPhone"] == "+48 512 333 444"
+    assert item["courseLabel"] == "Kurs standardowy"
+    assert item["proposedInstructorName"] == "Jan Nowy"
+    assert item["previousAssignedInstructorName"] == "Ewa Poprzednia"
+    assert item["reason"] == InstructorAssignmentProposalReason.NO_AVAILABILITY
+    assert item["reasonLabel"] == "Brak wolnych terminów"
+    assert item["message"] == "Jan ma wolne terminy popołudniami."
+    assert item["createdByName"] == "Maria Biuro"
+    assert item["daysUntilExpires"] == 2
+
+
+def test_school_dashboard_returns_instructor_today_lessons():
+    instructor = create_user(
+        "today-instructor@example.com",
+        first_name="Adam",
+        last_name="Dzisiejszy",
+    )
+    other_instructor = create_user("today-other-instructor@example.com")
+    student = create_user(
+        "today-student@example.com",
+        first_name="Kasia",
+        last_name="Kursantka",
+        phone="+48 501 222 333",
+    )
+    school = create_school("OSK Dzisiaj")
+    category = get_category("B")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other_membership = SchoolStaffMembership.objects.create(
+        user=other_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    today_at_10 = timezone.make_aware(
+        datetime.combine(timezone.localdate(), time(hour=10)),
+    )
+    today_at_12 = timezone.make_aware(
+        datetime.combine(timezone.localdate(), time(hour=12)),
+    )
+    tomorrow_at_10 = today_at_10 + timedelta(days=1)
+    yesterday_at_10 = today_at_10 - timedelta(days=1)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=membership,
+        assigned_instructor_at=timezone.now() - timedelta(days=1),
+        started_at=timezone.localdate(),
+        next_lesson_at=today_at_12,
+        practice_done=6,
+        practice_required=30,
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=today_at_12,
+        ends_at=today_at_12 + timedelta(minutes=90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=tomorrow_at_10,
+        ends_at=tomorrow_at_10 + timedelta(minutes=90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=yesterday_at_10,
+        ends_at=yesterday_at_10 + timedelta(minutes=90),
+        topic="MANEUVERS",
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=other_membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=today_at_10,
+        ends_at=today_at_10 + timedelta(minutes=90),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=instructor)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["myTodayLessons"]) == 1
+    today_lesson = response.data["myTodayLessons"][0]
+    assert today_lesson["studentName"] == "Kasia Kursantka"
+    assert today_lesson["studentPhone"] == "+48 501 222 333"
+    assert today_lesson["startTime"] == "12:00:00"
+    assert today_lesson["canComplete"] is True
+    assert today_lesson["canMarkNoShow"] is True
+    assert len(response.data["myPendingLessons"]) == 1
+    pending_lesson = response.data["myPendingLessons"][0]
+    assert pending_lesson["studentName"] == "Kasia Kursantka"
+    assert pending_lesson["topic"] == "MANEUVERS"
+    assert pending_lesson["startTime"] == "10:00:00"
+    assert pending_lesson["canComplete"] is True
+    assert pending_lesson["canMarkNoShow"] is True
+    assert len(response.data["myStudents"]) == 1
+    my_student = response.data["myStudents"][0]
+    assert my_student["fullName"] == "Kasia Kursantka"
+    assert my_student["phoneNumber"] == "+48 501 222 333"
+    assert my_student["category"] == "B"
+    assert my_student["practice"] == {"done": 6, "required": 30}
+    assert response.data["studentsWaitingForInstructor"] == []
+    assert response.data["studentsWithoutFirstLesson"] == []
+    assert response.data["pendingInstructorProposals"] == []
+
+
+def test_school_dashboard_requires_school_membership():
+    user = create_user("dashboard-outside@example.com")
+    school = create_school("OSK Dashboard Private")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 404
+
+
+def test_school_dashboard_includes_announcement_preview():
+    user = create_user("dashboard-ann@example.com")
+    school = create_school("OSK Dashboard Ogłoszeń")
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    SchoolAnnouncement.objects.create(
+        school=school,
+        author=user,
+        title="Przypięte ogłoszenie dashboardowe",
+        content="To ogłoszenie powinno pojawić się w podglądzie dashboardu szkoły.",
+        pinned=True,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert response.data["announcements"]["items"][0]["title"] == (
+        "Przypięte ogłoszenie dashboardowe"
+    )
+    assert response.data["announcements"]["items"][0]["preview"]

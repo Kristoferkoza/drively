@@ -1,0 +1,2 @@
+class PaymentCheckoutError(ValueError):
+    pass

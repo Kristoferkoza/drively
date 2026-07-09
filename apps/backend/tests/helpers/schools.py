@@ -1,0 +1,158 @@
+"""Reusable factories for school API tests.
+
+The helpers intentionally use plain Django ORM calls instead of factory_boy so
+that the test suite keeps the same dependency footprint while avoiding repeated
+setup code in large school-related test modules.
+"""
+
+from datetime import date, datetime, time, timedelta
+
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from apps.licensing.models import LicenseCategory
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    DrivingSchool,
+    InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+
+
+def create_user(email="driver@example.com", **extra_fields):
+    """Create an email-verified user for API tests."""
+    return get_user_model().objects.create_user(
+        email=email,
+        password="StrongPass123!",
+        email_verified_at=timezone.now(),
+        **extra_fields,
+    )
+
+
+def create_school(name="OSK AutoStart"):
+    """Create a driving school with stable default contact data."""
+    return DrivingSchool.objects.create(
+        name=name,
+        city="Kraków",
+        street="ul. Karmelicka 12",
+        postal_code="31-128",
+        phone="+48 12 345 67 89",
+        email="kontakt@example.com",
+    )
+
+
+def get_category(code="B"):
+    """Return an active license category used by school test fixtures."""
+    return LicenseCategory.objects.get(code=code)
+
+
+def create_weekly_availability(
+    school,
+    instructor=None,
+    start=time(8, 0),
+    end=time(18, 0),
+):
+    """Create Monday-Friday availability slots for a school or instructor."""
+    for weekday in range(5):
+        InstructorAvailabilitySlot.objects.create(
+            school=school,
+            instructor=instructor,
+            weekday=weekday,
+            starts_at=start,
+            ends_at=end,
+            is_available=True,
+        )
+
+
+def create_bookable_lesson_slot(
+    school,
+    instructor,
+    *,
+    date_value=None,
+    start=time(10, 0),
+    end=time(11, 30),
+    note="",
+):
+    if date_value is None:
+        date_value = get_next_available_lesson_start().date()
+    return InstructorBookableLessonSlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=date_value,
+        starts_at=start,
+        ends_at=end,
+        note=note,
+    )
+
+
+def get_next_available_lesson_start(days_ahead=1):
+    """Return a weekday-aware lesson start timestamp."""
+    target_date = timezone.localdate() + timedelta(days=days_ahead)
+    while target_date.weekday() >= 5:
+        target_date += timedelta(days=1)
+    return timezone.make_aware(datetime.combine(target_date, time(10, 0)))
+
+
+def create_lesson_fixture():
+    """Create a complete scheduled lesson fixture.
+
+    Returns student user, instructor user, school, enrollment, instructor
+    membership and the scheduled lesson, matching the tuple shape used by the
+    existing lesson API tests.
+    """
+    student = create_user(
+        "lesson-student@example.com",
+        first_name="Lena",
+        last_name="Kursantka",
+    )
+    instructor_user = create_user(
+        "lesson-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    school = create_school("OSK Lekcje")
+    create_weekly_availability(school)
+    category = get_category("B")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=5,
+        practice_required=30,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor)
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    starts_at = get_next_available_lesson_start()
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+        practice_units=2,
+    )
+    return student, instructor_user, school, enrollment, instructor, lesson

@@ -1,0 +1,168 @@
+from datetime import datetime, timedelta
+
+from django.utils import timezone
+
+from ..models import CourseEnrollment, CourseEnrollmentStatus, SchoolStaffMembership
+from .calendar import _local_datetime, build_school_calendar_range
+from .lessons import get_bookable_course_practice_units
+from .student_calendar import (
+    _build_student_bookable_slot_events,
+    _build_student_lesson_events,
+)
+from .student_lesson_booking import get_course_category
+
+ROLE_STUDENT = "Kursant"
+ROLE_INSTRUCTOR = "Instruktor"
+
+# Canonical type -> (label, default_hidden). Order here is the legend order.
+USER_CALENDAR_LEGEND = (
+    ("student_lesson", "Twoje jazdy (kursant)", False),
+    ("instructor_lesson", "Jazdy, które prowadzisz", False),
+    ("instructor_unavailable", "Twoje urlopy i niedostępność", False),
+    ("student_bookable_slot", "Wolne terminy do rezerwacji", True),
+    ("instructor_bookable_slot", "Twoje sloty do rezerwacji", True),
+    ("instructor_availability", "Twój grafik instruktora", True),
+    ("school_extra_availability", "Dodatkowa dostępność szkoły", True),
+    ("school_unavailable", "Niedostępność szkoły", True),
+)
+_STUDENT_TYPE_REMAP = {
+    "lesson": "student_lesson",
+    "bookable_slot": "student_bookable_slot",
+}
+_INSTRUCTOR_TYPE_REMAP = {
+    "lesson": "instructor_lesson",
+    "bookable_slot": "instructor_bookable_slot",
+}
+
+# Lessons the school calendar still returns but that no longer occupy the
+# instructor's plan; hidden to match the student side's status filter.
+_HIDDEN_INSTRUCTOR_LESSON_STATUSES = {"cancelled", "expired"}
+
+
+def _stamp_event(event, *, source_type, school, role_label, source_label, manageable,
+                 source_context_kind, source_context_uuid):
+    event["type"] = source_type
+    event["schoolUuid"] = str(school.uuid)
+    event["schoolName"] = school.name
+    event["roleLabel"] = role_label
+    event["sourceLabel"] = source_label
+    event["manageable"] = manageable
+    event["sourceContextKind"] = source_context_kind
+    event["sourceContextUuid"] = source_context_uuid
+    return event
+
+
+def _build_student_source_events(enrollment, date_from, date_to):
+    start_bound = _local_datetime(date_from, datetime.min.time())
+    end_bound = _local_datetime(date_to + timedelta(days=1), datetime.min.time())
+    events = _build_student_lesson_events(enrollment, start_bound, end_bound)
+    # Bookable slots need an assigned, active instructor; skip when missing so a
+    # learner's own lessons still show even before the school assigns one.
+    if enrollment.assigned_instructor_id and enrollment.assigned_instructor.is_active:
+        events.extend(
+            _build_student_bookable_slot_events(
+                school=enrollment.school,
+                instructor=enrollment.assigned_instructor,
+                category=get_course_category(enrollment),
+                student_user=enrollment.user,
+                date_from=date_from,
+                date_to=date_to,
+                bookable_practice_units=get_bookable_course_practice_units(enrollment),
+            )
+        )
+    source_label = enrollment.course_label or f"Kurs kat. {enrollment.category}"
+    for event in events:
+        _stamp_event(
+            event,
+            source_type=_STUDENT_TYPE_REMAP.get(event["type"], event["type"]),
+            school=enrollment.school,
+            role_label=ROLE_STUDENT,
+            source_label=source_label,
+            manageable=False,
+            source_context_kind="course",
+            source_context_uuid=str(enrollment.uuid),
+        )
+    return events
+
+
+def _build_instructor_source_events(membership, date_from, date_to):
+    payload = build_school_calendar_range(
+        membership.school, membership, date_from, date_to,
+        [membership], event_instructors=[membership],
+    )
+    events = [
+        event for event in payload["events"]
+        if not (
+            event["type"] == "lesson"
+            and event["status"] in _HIDDEN_INSTRUCTOR_LESSON_STATUSES
+        )
+    ]
+    for event in events:
+        _stamp_event(
+            event,
+            source_type=_INSTRUCTOR_TYPE_REMAP.get(event["type"], event["type"]),
+            school=membership.school,
+            role_label=ROLE_INSTRUCTOR,
+            source_label="Grafik szkoły",
+            manageable=True,
+            source_context_kind="school",
+            source_context_uuid=str(membership.school.uuid),
+        )
+    return events
+
+
+def _build_legend(events):
+    present = {event["type"] for event in events}
+    return [
+        {"type": row[0], "label": row[1], "defaultHidden": row[2]}
+        for row in USER_CALENDAR_LEGEND
+        if row[0] in present
+    ]
+
+
+def build_user_calendar_range(*, user, date_from, date_to):
+    """Aggregate the signed-in user's own calendar events across all roles.
+
+    Learner lessons/slots come from every active enrollment; teaching events
+    come from every active membership that may teach lessons. Each event is
+    re-typed per role and stamped with its school, role and deep-link source so
+    one timeline can mix the user's roles without mixing other people's events.
+    """
+    events = []
+
+    enrollments = (
+        CourseEnrollment.objects.filter(user=user, status=CourseEnrollmentStatus.ACTIVE)
+        .select_related("school", "assigned_instructor", "assigned_instructor__user")
+        .order_by("id")
+    )
+    for enrollment in enrollments:
+        events.extend(_build_student_source_events(enrollment, date_from, date_to))
+
+    memberships = (
+        SchoolStaffMembership.objects.filter(user=user, is_active=True)
+        .select_related("school")
+        .order_by("id")
+    )
+    for membership in memberships:
+        if not membership.permissions.get("canTeachLessons"):
+            continue
+        events.extend(_build_instructor_source_events(membership, date_from, date_to))
+
+    # Defensive dedupe by (uuid, role) before sorting.
+    seen = set()
+    deduped = []
+    for event in events:
+        key = (event["uuid"], event["roleLabel"])
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(event)
+    deduped.sort(key=lambda item: (item["startsAt"], item["type"], item["uuid"]))
+
+    return {
+        "dateFrom": date_from,
+        "dateTo": date_to,
+        "timezone": timezone.get_current_timezone_name(),
+        "events": deduped,
+        "legend": _build_legend(deduped),
+    }

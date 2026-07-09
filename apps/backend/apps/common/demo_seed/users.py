@@ -1,0 +1,258 @@
+from datetime import date
+
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from apps.users.models import SocialAccount, SocialAuthProvider
+
+from .constants import (
+    ADMIN_USER_EMAIL,
+    CANDIDATE_USER_EMAIL,
+    DEMO_EMAILS,
+    DEMO_PASSWORD,
+    DEMO_USER_EMAIL,
+    DEPRECATED_DEMO_EMAILS,
+    ENROLLED_USER_EMAIL,
+    EXAM_READY_USER_EMAIL,
+    FAILED_EXAM_USER_EMAIL,
+    INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
+    INSTRUCTOR_USER_EMAIL,
+    MANAGER_USER_EMAIL,
+    NEW_USER_EMAIL,
+    OWNER_USER_EMAIL,
+    PAPERWORK_USER_EMAIL,
+    PASSED_USER_EMAIL,
+    PAYMENTS_STAFF_USER_EMAIL,
+    SUPPORT_USER_EMAIL,
+    THEORY_HEAVY_USER_EMAIL,
+)
+from .media import save_demo_avatar
+
+DEMO_SOCIAL_ACCOUNT_SPECS = {
+    "student": {
+        "provider": SocialAuthProvider.GOOGLE,
+        "provider_user_id": "demo-google-student",
+        "avatar_url": "https://lh3.googleusercontent.com/a/demo-student",
+    },
+    "candidate": {
+        "provider": SocialAuthProvider.FACEBOOK,
+        "provider_user_id": "demo-facebook-candidate",
+        "avatar_url": "https://graph.facebook.com/demo-facebook-candidate/picture",
+    },
+}
+
+
+DEMO_USER_SPECS = (
+    {
+        "key": "new",
+        "email": NEW_USER_EMAIL,
+        "first_name": "Natalia",
+        "last_name": "Nowa",
+        "birth_date": date(2004, 4, 17),
+        "phone": "+48 500 010 020",
+    },
+    {
+        "key": "student",
+        "email": DEMO_USER_EMAIL,
+        "first_name": "Jan",
+        "last_name": "Testowy",
+        "birth_date": date(1997, 5, 12),
+        "phone": "+48 500 100 200",
+    },
+    {
+        "key": "theory_heavy",
+        "email": THEORY_HEAVY_USER_EMAIL,
+        "first_name": "Tomasz",
+        "last_name": "Teoretyczny",
+        "birth_date": date(1999, 10, 3),
+        "phone": "+48 500 210 220",
+    },
+    {
+        "key": "enrolled",
+        "email": ENROLLED_USER_EMAIL,
+        "first_name": "Anna",
+        "last_name": "Zapisana",
+        "birth_date": date(2001, 9, 21),
+        "phone": "+48 500 300 400",
+    },
+    {
+        "key": "paperwork",
+        "email": PAPERWORK_USER_EMAIL,
+        "first_name": "Karolina",
+        "last_name": "Dokumenty",
+        "birth_date": date(2002, 1, 19),
+        "phone": "+48 500 310 320",
+    },
+    {
+        "key": "exam_ready",
+        "email": EXAM_READY_USER_EMAIL,
+        "first_name": "Michał",
+        "last_name": "Gotowy",
+        "birth_date": date(1998, 12, 5),
+        "phone": "+48 500 410 420",
+    },
+    {
+        "key": "failed_exam",
+        "email": FAILED_EXAM_USER_EMAIL,
+        "first_name": "Ewa",
+        "last_name": "Poprawka",
+        "birth_date": date(1995, 6, 24),
+        "phone": "+48 500 430 440",
+    },
+    {
+        "key": "passed",
+        "email": PASSED_USER_EMAIL,
+        "first_name": "Piotr",
+        "last_name": "Zdany",
+        "birth_date": date(1994, 2, 8),
+        "phone": "+48 500 500 600",
+    },
+    {
+        "key": "owner",
+        "email": OWNER_USER_EMAIL,
+        "first_name": "Marta",
+        "last_name": "Właścicielka",
+        "birth_date": date(1986, 8, 13),
+        "phone": "+48 501 010 020",
+    },
+    {
+        "key": "manager",
+        "email": MANAGER_USER_EMAIL,
+        "first_name": "Marta",
+        "last_name": "Manager",
+        "birth_date": date(1988, 3, 14),
+        "phone": "+48 501 100 200",
+    },
+    {
+        "key": "instructor",
+        "email": INSTRUCTOR_USER_EMAIL,
+        "first_name": "Adam",
+        "last_name": "Instruktor",
+        "birth_date": date(1985, 7, 9),
+        "phone": "+48 501 300 400",
+    },
+    {
+        "key": "instructor_two_schools",
+        "email": INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
+        "first_name": "Łukasz",
+        "last_name": "Mobilny",
+        "birth_date": date(1983, 4, 11),
+        "phone": "+48 501 330 340",
+    },
+    {
+        "key": "support",
+        "email": SUPPORT_USER_EMAIL,
+        "first_name": "Olga",
+        "last_name": "Biuro",
+        "birth_date": date(1992, 11, 2),
+        "phone": "+48 501 500 600",
+    },
+    {
+        "key": "payments_staff",
+        "email": PAYMENTS_STAFF_USER_EMAIL,
+        "first_name": "Paweł",
+        "last_name": "Płatności",
+        "birth_date": date(1990, 5, 28),
+        "phone": "+48 501 550 560",
+        "is_staff": True,
+    },
+    {
+        "key": "candidate",
+        "email": CANDIDATE_USER_EMAIL,
+        "first_name": "Kamil",
+        "last_name": "Kandydat",
+        "birth_date": date(1996, 8, 18),
+        "phone": "+48 501 700 800",
+    },
+)
+
+
+def reset_demo_users():
+    get_user_model().objects.filter(
+        email__in=(*DEMO_EMAILS, *DEPRECATED_DEMO_EMAILS),
+    ).delete()
+
+
+def create_demo_user(
+    *,
+    email: str,
+    first_name: str,
+    last_name: str,
+    birth_date: date,
+    phone: str,
+    is_staff: bool = False,
+):
+    now = timezone.now()
+    user = get_user_model().objects.create_user(
+        email=email,
+        password=DEMO_PASSWORD,
+        first_name=first_name,
+        last_name=last_name,
+        birth_date=birth_date,
+        phone=phone,
+        data_confirmed_at=now,
+        terms_accepted_at=now,
+        privacy_accepted_at=now,
+        email_verified_at=now,
+        is_staff=is_staff,
+    )
+    user.avatar_url = save_demo_avatar(
+        user_key=email.split("@")[0],
+        first_name=first_name,
+        last_name=last_name,
+    )
+    user.save(update_fields=["avatar_url"])
+    return user
+
+
+def create_demo_social_accounts(users):
+    now = timezone.now()
+    for user_key, social_spec in DEMO_SOCIAL_ACCOUNT_SPECS.items():
+        user = users[user_key]
+        SocialAccount.objects.create(
+            user=user,
+            provider=social_spec["provider"],
+            provider_user_id=social_spec["provider_user_id"],
+            email=user.email,
+            display_name=f"{user.first_name} {user.last_name}",
+            avatar_url=social_spec["avatar_url"],
+            last_login_at=now,
+        )
+
+
+def create_demo_users():
+    users = {
+        spec["key"]: create_demo_user(
+            email=spec["email"],
+            first_name=spec["first_name"],
+            last_name=spec["last_name"],
+            birth_date=spec["birth_date"],
+            phone=spec["phone"],
+            is_staff=spec.get("is_staff", False),
+        )
+        for spec in DEMO_USER_SPECS
+    }
+    create_demo_social_accounts(users)
+    return users
+
+
+def create_demo_admin_user(*, now):
+    user = get_user_model().objects.create_superuser(
+        email=ADMIN_USER_EMAIL,
+        password=DEMO_PASSWORD,
+        first_name="Admin",
+        last_name="Drivingo",
+        birth_date=date(1990, 1, 1),
+        phone="+48 500 700 800",
+        data_confirmed_at=now,
+        terms_accepted_at=now,
+        privacy_accepted_at=now,
+        email_verified_at=now,
+    )
+    user.avatar_url = save_demo_avatar(
+        user_key="admin",
+        first_name="Admin",
+        last_name="Drivingo",
+    )
+    user.save(update_fields=["avatar_url"])
+    return user

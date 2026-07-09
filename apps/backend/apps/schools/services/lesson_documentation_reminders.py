@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from apps.schools.models import LessonDocumentationReminder
+from apps.schools.models.choices import LessonDocumentationReminderLevel
+from apps.schools.selectors.lesson_documentation import (
+    entry_due_level,
+    outstanding_official_entries,
+)
+from apps.schools.services.lesson_documentation import can_lock_lesson_official_entry
+from apps.users.models import (
+    UserNotificationPriority,
+    UserNotificationStatus,
+    UserNotificationType,
+)
+from apps.users.services.notifications import create_user_notification
+
+INSTRUCTOR_LEVELS = (
+    LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE,
+    LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE,
+)
+
+
+def _documentation_action_url(entry) -> str:
+    return f"/szkoly/{entry.school.uuid}/lekcje/do-uzupelnienia"
+
+
+def _instructor_user(entry):
+    instructor = getattr(entry.lesson, "instructor", None)
+    return getattr(instructor, "user", None)
+
+
+def escalation_recipients(entry, *, level):
+    if level in INSTRUCTOR_LEVELS:
+        user = _instructor_user(entry)
+        return [user] if user is not None else []
+    # MANAGER_ESCALATION: memberships allowed to lock this entry's documentation.
+    return [
+        membership.user
+        for membership in entry.school.staff_memberships.select_related("user").all()
+        if can_lock_lesson_official_entry(membership, entry.lesson)
+    ]
+
+
+def _message_for(entry, level) -> tuple[str, str, str, str]:
+    student = entry.student_name_snapshot or "kursantem"
+    date_label = entry.lesson_date.strftime("%d.%m.%Y")
+    if level == LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE:
+        return (
+            "Podpisz wpis z jazdy",
+            f"Uzupełnij i podpisz wpis z jazdy z {student} ({date_label}).",
+            UserNotificationStatus.INFO,
+            UserNotificationPriority.MEDIUM,
+        )
+    if level == LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE:
+        return (
+            "Wpis wciąż niepodpisany",
+            f"Wpis z jazdy z {student} ({date_label}) wciąż czeka na podpis.",
+            UserNotificationStatus.WARNING,
+            UserNotificationPriority.HIGH,
+        )
+    return (
+        "Wpis po terminie",
+        f"Wpis instruktora ({date_label}) z {student} jest po terminie.",
+        UserNotificationStatus.WARNING,
+        UserNotificationPriority.HIGH,
+    )
+
+
+def send_documentation_reminder(*, entry, level, now=None) -> int:
+    now = now or timezone.now()
+    title, message, status, priority = _message_for(entry, level)
+    created = 0
+    for recipient in escalation_recipients(entry, level=level):
+        try:
+            with transaction.atomic():
+                notification = create_user_notification(
+                    user=recipient,
+                    title=title,
+                    message=message,
+                    notification_type=UserNotificationType.DEADLINE_REMINDER,
+                    status=status,
+                    priority=priority,
+                    school_name=entry.school.name,
+                    action_url=_documentation_action_url(entry),
+                    action_label="Otwórz wpis",
+                )
+                LessonDocumentationReminder.objects.create(
+                    official_entry=entry,
+                    level=level,
+                    recipient=recipient,
+                    notification=notification,
+                )
+                created += 1
+        except IntegrityError:
+            # Unique (entry, level, recipient) already exists — idempotent skip.
+            continue
+    return created
+
+
+def notify_lesson_documentation_reminders(*, now=None) -> int:
+    now = now or timezone.now()
+    total = 0
+    for entry in outstanding_official_entries(now=now).iterator():
+        level = entry_due_level(entry, now=now)
+        if level is None:
+            continue
+        total += send_documentation_reminder(entry=entry, level=level, now=now)
+    return total

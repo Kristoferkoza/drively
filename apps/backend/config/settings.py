@@ -1,0 +1,311 @@
+from datetime import timedelta
+from pathlib import Path
+
+import environ
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env(
+    DJANGO_DEBUG=(bool, False),
+    DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
+    DJANGO_CORS_ALLOWED_ORIGINS=(list, ["http://localhost:3001"]),
+    ACCESS_TOKEN_LIFETIME_MINUTES=(int, 15),
+    REFRESH_TOKEN_LIFETIME_DAYS=(int, 7),
+    FRONTEND_APP_URL=(str, "http://localhost:3001"),
+    DEFAULT_FROM_EMAIL=(str, "no-reply@drively.local"),
+    EMAIL_DEBUG_LINKS=(bool, False),
+    EMAIL_HOST=(str, ""),
+    EMAIL_PORT=(int, 587),
+    EMAIL_HOST_USER=(str, ""),
+    EMAIL_HOST_PASSWORD=(str, ""),
+    EMAIL_USE_TLS=(bool, True),
+    EMAIL_USE_SSL=(bool, False),
+    EMAIL_TIMEOUT=(int, 10),
+    OAUTH_HTTP_TIMEOUT_SECONDS=(int, 8),
+    OAUTH_STATE_MAX_AGE_SECONDS=(int, 300),
+    SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES=(int, 10),
+    GOOGLE_OAUTH_CLIENT_ID=(str, ""),
+    GOOGLE_OAUTH_CLIENT_SECRET=(str, ""),
+    GOOGLE_OAUTH_REDIRECT_URI=(str, ""),
+    FACEBOOK_OAUTH_CLIENT_ID=(str, ""),
+    FACEBOOK_OAUTH_CLIENT_SECRET=(str, ""),
+    FACEBOOK_OAUTH_REDIRECT_URI=(str, ""),
+    FACEBOOK_GRAPH_API_VERSION=(str, "v25.0"),
+    THEORY_MEDIA_BASE_URL=(str, ""),
+    THEORY_MEDIA_STORAGE_BACKEND=(str, "local"),
+    THEORY_MEDIA_STORAGE_PREFIX=(str, "theory/questions"),
+    THEORY_GUEST_EXAM_COOKIE_NAME=(str, "drivingo_guest_exam"),
+    AWS_ACCESS_KEY_ID=(str, ""),
+    AWS_SECRET_ACCESS_KEY=(str, ""),
+    AWS_STORAGE_BUCKET_NAME=(str, ""),
+    AWS_S3_REGION_NAME=(str, ""),
+    AWS_S3_ENDPOINT_URL=(str, ""),
+    AWS_S3_CUSTOM_DOMAIN=(str, ""),
+    AWS_QUERYSTRING_AUTH=(bool, False),
+)
+
+env_file = BASE_DIR / ".env"
+if env_file.exists():
+    environ.Env.read_env(env_file)
+
+
+def optional_env_value(value: str) -> str | None:
+    return value or None
+
+
+SECRET_KEY = env("DJANGO_SECRET_KEY", default="unsafe-dev-key-change-me")
+DEBUG = env("DJANGO_DEBUG")
+ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
+
+_INSECURE_KEY = "unsafe-dev-key-change-me"
+if not DEBUG and SECRET_KEY == _INSECURE_KEY:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set in production. "
+        "The default key is publicly known and must not be used outside local development."
+    )
+
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "corsheaders",
+    "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
+    "drf_spectacular",
+    "apps.common",
+    "apps.users",
+    "apps.theory",
+    "apps.licensing",
+    "apps.payments",
+    "apps.schools",
+    "apps.driver_zone",
+]
+
+THEORY_MEDIA_STORAGE_BACKEND = env("THEORY_MEDIA_STORAGE_BACKEND").lower()
+if THEORY_MEDIA_STORAGE_BACKEND == "s3":
+    INSTALLED_APPS.append("storages")
+
+MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+
+POSTGRES_DB = env("POSTGRES_DB", default="drively")
+POSTGRES_USER = env("POSTGRES_USER", default="drively")
+POSTGRES_PASSWORD = env("POSTGRES_PASSWORD", default="drively")
+POSTGRES_HOST = env("POSTGRES_HOST", default="db")
+POSTGRES_PORT = env("POSTGRES_PORT", default="5432")
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": POSTGRES_DB,
+        "USER": POSTGRES_USER,
+        "PASSWORD": POSTGRES_PASSWORD,
+        "HOST": POSTGRES_HOST,
+        "PORT": POSTGRES_PORT,
+    }
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 10},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+LANGUAGE_CODE = "pl-pl"
+TIME_ZONE = "Europe/Warsaw"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+THEORY_MEDIA_BASE_URL = env("THEORY_MEDIA_BASE_URL")
+THEORY_MEDIA_STORAGE_PREFIX = env("THEORY_MEDIA_STORAGE_PREFIX").strip("/")
+THEORY_GUEST_EXAM_COOKIE_NAME = env("THEORY_GUEST_EXAM_COOKIE_NAME")
+THEORY_GUEST_EXAM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 90
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+if THEORY_MEDIA_STORAGE_BACKEND == "s3":
+    if not env("AWS_STORAGE_BUCKET_NAME"):
+        raise ImproperlyConfigured(
+            "AWS_STORAGE_BUCKET_NAME is required when THEORY_MEDIA_STORAGE_BACKEND=s3."
+        )
+
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": optional_env_value(env("AWS_ACCESS_KEY_ID")),
+            "secret_key": optional_env_value(env("AWS_SECRET_ACCESS_KEY")),
+            "bucket_name": env("AWS_STORAGE_BUCKET_NAME"),
+            "region_name": optional_env_value(env("AWS_S3_REGION_NAME")),
+            "endpoint_url": optional_env_value(env("AWS_S3_ENDPOINT_URL")),
+            "custom_domain": optional_env_value(env("AWS_S3_CUSTOM_DOMAIN")),
+            "querystring_auth": env("AWS_QUERYSTRING_AUTH"),
+            "default_acl": None,
+            "file_overwrite": True,
+            "object_parameters": {
+                "CacheControl": "public, max-age=31536000, immutable",
+            },
+        },
+    }
+
+FRONTEND_APP_URL = env("FRONTEND_APP_URL")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default="django.core.mail.backends.console.EmailBackend",
+)
+EMAIL_HOST = env("EMAIL_HOST")
+EMAIL_PORT = env("EMAIL_PORT")
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = env("EMAIL_USE_TLS")
+EMAIL_USE_SSL = env("EMAIL_USE_SSL")
+EMAIL_TIMEOUT = env("EMAIL_TIMEOUT")
+EMAIL_DEBUG_LINKS = env("EMAIL_DEBUG_LINKS")
+
+if not DEBUG and EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+    raise ImproperlyConfigured(
+        "EMAIL_BACKEND is set to ConsoleEmailBackend in a non-DEBUG environment. "
+        "Emails will be silently lost. Set EMAIL_BACKEND to a real mail backend or "
+        "set DJANGO_DEBUG=true for local development."
+    )
+
+if EMAIL_DEBUG_LINKS and not DEBUG:
+    raise ImproperlyConfigured(
+        "EMAIL_DEBUG_LINKS must not be enabled outside DEBUG mode — "
+        "it exposes one-time account tokens (password reset, email verification) in API responses."
+    )
+
+OAUTH_HTTP_TIMEOUT_SECONDS = env("OAUTH_HTTP_TIMEOUT_SECONDS")
+OAUTH_STATE_COOKIE_NAME = "drively_oauth_state"
+OAUTH_STATE_MAX_AGE_SECONDS = env("OAUTH_STATE_MAX_AGE_SECONDS")
+SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES = env("SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES")
+GOOGLE_OAUTH_CLIENT_ID = env("GOOGLE_OAUTH_CLIENT_ID")
+GOOGLE_OAUTH_CLIENT_SECRET = env("GOOGLE_OAUTH_CLIENT_SECRET")
+GOOGLE_OAUTH_REDIRECT_URI = env("GOOGLE_OAUTH_REDIRECT_URI")
+FACEBOOK_OAUTH_CLIENT_ID = env("FACEBOOK_OAUTH_CLIENT_ID")
+FACEBOOK_OAUTH_CLIENT_SECRET = env("FACEBOOK_OAUTH_CLIENT_SECRET")
+FACEBOOK_OAUTH_REDIRECT_URI = env("FACEBOOK_OAUTH_REDIRECT_URI")
+FACEBOOK_GRAPH_API_VERSION = env("FACEBOOK_GRAPH_API_VERSION").strip().lstrip("v")
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+AUTH_USER_MODEL = "users.User"
+
+CORS_ALLOWED_ORIGINS = env("DJANGO_CORS_ALLOWED_ORIGINS")
+CORS_ALLOW_CREDENTIALS = True
+
+# --- Security hardening -----------------------------------------------------
+# Defence-in-depth headers that are safe in every environment.
+SESSION_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Transport/cookie hardening only makes sense behind HTTPS, so it is enabled
+# outside local development. In production the app runs behind a TLS-terminating
+# proxy, so Django must trust the forwarded-proto header to detect HTTPS and
+# avoid a redirect loop. SSL redirect stays env-overridable for deployments that
+# already redirect at the edge.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env("DJANGO_SECURE_SSL_REDIRECT", default=True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = env("DJANGO_SECURE_HSTS_SECONDS", default=31_536_000)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ("apps.users.authentication.EmailVerifiedJWTAuthentication",),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "100/day",
+        "user": "1000/day",
+        # Auth endpoints use dedicated scopes so one of them cannot exhaust the
+        # budget of the others, plus per-account (e-mail) limits on the actions
+        # that are brute-forced or abused against a specific account.
+        "login": "10/min",
+        "login_email": "5/min",
+        "register": "5/min",
+        "token_refresh": "120/min",
+        "password_reset": "5/min",
+        "password_reset_email": "3/hour",
+        "password_reset_confirm": "10/min",
+        "password_reset_confirm_uid": "10/min",
+        "email_verify": "5/min",
+        "email_verify_confirm": "10/min",
+        "oauth": "30/min",
+        "profile_avatar_upload": "1/12h",
+        "profile_avatar_delete": "3/12h",
+        "school_cover_upload": "1/12h",
+        "school_cover_delete": "3/12h",
+        "school_logo_upload": "1/12h",
+        "school_logo_delete": "3/12h",
+        "guest_exam_create": "5/day",
+        "guest_exam_answer": "160/hour",
+        "guest_exam_read": "240/hour",
+        "guest_exam_claim": "20/day",
+    },
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env("ACCESS_TOKEN_LIFETIME_MINUTES")),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=env("REFRESH_TOKEN_LIFETIME_DAYS")),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Drivingo API",
+    "DESCRIPTION": "Backend API for Drivingo.",
+    "VERSION": "0.1.0",
+}

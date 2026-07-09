@@ -1,0 +1,408 @@
+from datetime import date
+from io import BytesIO
+
+import pytest
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from django.utils import timezone
+from PIL import Image
+from rest_framework.test import APIClient
+
+from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
+from apps.users.models import UserLoginEvent
+from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
+from tests.helpers.users import create_user
+
+pytestmark = pytest.mark.django_db
+
+
+def test_authenticated_user_can_update_profile_details():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        first_name="Jan",
+        last_name="Kowalski",
+        phone="+48 600 111 222",
+        birth_date="2000-01-20",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.patch(
+        "/api/v1/auth/me/",
+        {
+            "firstName": "Anna",
+            "lastName": "Nowak",
+            "birthDate": "1999-05-10",
+            "phone": "+48 700 800 900",
+            "avatarUrl": "https://example.com/avatar.png",
+            "email": "ignored@example.com",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["uuid"] == str(user.uuid)
+    assert response.data["email"] == "driver@example.com"
+    assert response.data["firstName"] == "Anna"
+    assert response.data["lastName"] == "Nowak"
+    assert response.data["birthDate"] == "1999-05-10"
+    assert response.data["phone"] == "+48 700 800 900"
+    assert response.data["avatarUrl"] == ""
+
+    user.refresh_from_db()
+    assert user.email == "driver@example.com"
+    assert user.first_name == "Anna"
+    assert user.last_name == "Nowak"
+    assert str(user.birth_date) == "1999-05-10"
+    assert user.phone == "+48 700 800 900"
+    assert user.avatar_url == ""
+
+
+def test_authenticated_user_cannot_set_birth_date_older_than_typo_guard():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        first_name="Jan",
+        last_name="Kowalski",
+        phone="+48 600 111 222",
+        birth_date="2000-01-20",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+    too_old_birth_date = date(
+        timezone.localdate().year - MAX_BIRTH_AGE_YEARS - 1,
+        1,
+        1,
+    )
+
+    response = client.patch(
+        "/api/v1/auth/me/",
+        {
+            "birthDate": too_old_birth_date.isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["birthDate"][0] == (
+        f"Podaj datę urodzenia nie starszą niż {MAX_BIRTH_AGE_YEARS} lat."
+    )
+
+    user.refresh_from_db()
+    assert str(user.birth_date) == "2000-01-20"
+
+
+def test_authenticated_user_can_read_account_overview():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/auth/account/")
+
+    assert response.status_code == 200
+    assert response.data["createdAt"]
+    assert response.data["status"] == "ACTIVE"
+    assert response.data["verificationStatus"] == "UNVERIFIED"
+    assert response.data["twoFactorEnabled"] is False
+    assert response.data["lastLoginAt"] is None
+    assert response.data["lastPasswordChangeAt"] is None
+
+
+def test_authenticated_user_can_deactivate_account():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO", "currentPassword": "StrongPass123!"},
+        format="json",
+    )
+
+    assert response.status_code == 204
+
+    user.refresh_from_db()
+    assert user.is_active is False
+
+
+def test_account_deactivation_requires_current_password_for_password_users():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "currentPassword" in response.data
+
+    user.refresh_from_db()
+    assert user.is_active is True
+
+
+def test_account_deactivation_rejects_wrong_password():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO", "currentPassword": "WrongPass999!"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "currentPassword" in response.data
+
+    user.refresh_from_db()
+    assert user.is_active is True
+
+
+def test_social_account_without_password_can_deactivate_without_password():
+    user = create_user(
+        email="social@example.com",
+        password="StrongPass123!",
+    )
+    user.set_unusable_password()
+    user.save(update_fields=["password"])
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO"},
+        format="json",
+    )
+
+    assert response.status_code == 204
+
+    user.refresh_from_db()
+    assert user.is_active is False
+
+
+def test_account_deactivation_requires_confirmation_phrase():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "usuń"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+
+    user.refresh_from_db()
+    assert user.is_active is True
+
+
+def test_account_overview_reports_verified_email():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        email_verified_at=timezone.now(),
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/auth/account/")
+
+    assert response.status_code == 200
+    assert response.data["verificationStatus"] == "VERIFIED"
+    assert response.data["emailVerifiedAt"] is not None
+
+
+def test_authenticated_user_can_read_profile_security_overview():
+    user = create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    older = UserLoginEvent.objects.create(
+        user=user,
+        device="Safari na iPhone",
+        location="Lokalizacja niedostępna",
+    )
+    latest = UserLoginEvent.objects.create(
+        user=user,
+        device="Chrome na Windows",
+        location="Lokalizacja niedostępna",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/auth/profile/security/")
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.data["loginHistory"]] == [
+        latest.id,
+        older.id,
+    ]
+    assert response.data["loginHistory"][0]["current"] is True
+    assert response.data["loginHistory"][1]["current"] is False
+    assert response.data["loginHistory"][0]["device"] == "Chrome na Windows"
+
+
+def create_uploaded_image(name="avatar.png", size=(700, 700), content_type="image/png"):
+    buffer = BytesIO()
+    Image.new("RGB", size, color=(30, 80, 120)).save(buffer, format="PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type=content_type)
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_authenticated_user_can_upload_profile_avatar():
+    cache.clear()
+    user = create_user(email="avatar@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": create_uploaded_image()},
+        format="multipart",
+    )
+
+    assert response.status_code == 200
+    assert response.data["avatarUrl"].endswith(".webp")
+    assert response.data["mediaLimits"]["avatar"]["available"] is False
+    assert response.data["mediaLimits"]["avatar"]["retryAfterSeconds"] > 0
+    assert "profile-avatars" in response.data["avatarUrl"]
+
+    user.refresh_from_db()
+    assert user.avatar_url == response.data["avatarUrl"]
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_rejects_non_image_file():
+    cache.clear()
+    user = create_user(email="avatar-invalid@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": SimpleUploadedFile("avatar.txt", b"not-an-image", content_type="text/plain")},
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert user.avatar_url == ""
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_rejects_oversized_file():
+    cache.clear()
+    user = create_user(email="avatar-too-large@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {
+            "image": SimpleUploadedFile(
+                "avatar.png",
+                b"x" * (PROFILE_AVATAR_UPLOAD.max_file_size + 1),
+                content_type="image/png",
+            )
+        },
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert "image" in response.data
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_rejects_corrupted_image():
+    cache.clear()
+    user = create_user(email="avatar-corrupted@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {
+            "image": SimpleUploadedFile(
+                "avatar.png",
+                b"not-a-real-png",
+                content_type="image/png",
+            )
+        },
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert "image" in response.data
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
+    cache.clear()
+    user = create_user(email="avatar-throttle@example.com", password="StrongPass123!")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    first_response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": create_uploaded_image("first.png")},
+        format="multipart",
+    )
+    status_response = client.get("/api/v1/auth/me/")
+    second_response = client.post(
+        "/api/v1/auth/me/avatar/",
+        {"image": create_uploaded_image("second.png")},
+        format="multipart",
+    )
+
+    assert first_response.status_code == 200
+    assert status_response.data["mediaLimits"]["avatar"]["available"] is False
+    assert second_response.status_code == 429
+    assert second_response.data["detail"] == (
+        "Zdjęcie profilowe było niedawno zmieniane. "
+        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    )
+    assert second_response.data["mediaLimit"]["available"] is False
+    assert second_response.data["mediaLimit"]["retryAfterSeconds"] > 0
+    assert second_response.data["mediaLimit"]["availableAt"] is not None
+    assert int(second_response.headers["Retry-After"]) > 0
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_authenticated_user_can_delete_profile_avatar():
+    cache.clear()
+    user = create_user(
+        email="avatar-delete@example.com",
+        password="StrongPass123!",
+        avatar_url="/media/profile-avatars/demo/avatar.webp",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete("/api/v1/auth/me/avatar/")
+
+    assert response.status_code == 200
+    assert response.data["avatarUrl"] == ""
+    assert response.data["mediaLimits"]["avatar"]["available"] is True
+
+    user.refresh_from_db()
+    assert user.avatar_url == ""

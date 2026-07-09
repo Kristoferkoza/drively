@@ -1,0 +1,199 @@
+from django.db import models
+
+
+class PaymentProductType(models.TextChoices):
+    COURSE_ENROLLMENT = "COURSE_ENROLLMENT", "Zapis na kurs"
+    SCHOOL_SERVICE = "SCHOOL_SERVICE", "Usługa szkoły"
+    THEORY_ACCESS = "THEORY_ACCESS", "Dostęp do teorii"
+    PREMIUM_ACCESS = "PREMIUM_ACCESS", "Premium Drivingo"
+    DRIVER_ZONE_MATERIAL = "DRIVER_ZONE_MATERIAL", "Materiał w Strefie kierowcy"
+
+
+class PaymentAccessMode(models.TextChoices):
+    ONE_TIME = "ONE_TIME", "Jednorazowo"
+    LIFETIME = "LIFETIME", "Dożywotni dostęp"
+    SUBSCRIPTION = "SUBSCRIPTION", "Subskrypcja"
+
+
+class PaymentBillingPeriod(models.TextChoices):
+    ONE_TIME = "ONE_TIME", "Jednorazowo"
+    TWO_WEEKS = "TWO_WEEKS", "2 tygodnie"
+    MONTHLY = "MONTHLY", "Miesięcznie"
+    QUARTERLY = "QUARTERLY", "Kwartalnie"
+    YEARLY = "YEARLY", "Rocznie"
+
+
+class PaymentCheckoutConsentType(models.TextChoices):
+    TERMS_AND_CONDITIONS = "TERMS_AND_CONDITIONS", "Regulamin i polityka prywatności"
+    DIGITAL_CONTENT_ACCESS = "DIGITAL_CONTENT_ACCESS", "Dostęp do treści cyfrowych"
+    REFUND_POLICY = "REFUND_POLICY", "Polityka odstąpienia i zwrotów"
+    SUBSCRIPTION_RENEWAL = "SUBSCRIPTION_RENEWAL", "Automatyczne odnowienie subskrypcji"
+
+
+class PaymentProvider(models.TextChoices):
+    DEMO = "DEMO", "Demo"
+    MANUAL = "MANUAL", "Ręczna"
+    EXTERNAL = "EXTERNAL", "Zewnętrzna"
+
+
+class PaymentScenario(models.TextChoices):
+    SUCCESS = "success", "Sukces"
+    FAILURE = "failure", "Odrzucona"
+    PENDING = "pending", "Oczekuje"
+    REQUIRES_ACTION = "requires_action", "Wymaga działania"
+    CANCELLED = "cancelled", "Anulowana"
+    EXPIRED = "expired", "Wygasła"
+
+
+class CheckoutSessionStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje"
+    REQUIRES_ACTION = "REQUIRES_ACTION", "Wymaga działania"
+    SUCCEEDED = "SUCCEEDED", "Opłacona"
+    FAILED = "FAILED", "Odrzucona"
+    CANCELLED = "CANCELLED", "Anulowana"
+    EXPIRED = "EXPIRED", "Wygasła"
+
+
+class PaymentOrderStatus(models.TextChoices):
+    DRAFT = "DRAFT", "Szkic"
+    PENDING_PAYMENT = "PENDING_PAYMENT", "Oczekuje na płatność"
+    PAID = "PAID", "Opłacone"
+    FAILED = "FAILED", "Odrzucone"
+    CANCELLED = "CANCELLED", "Anulowane"
+    EXPIRED = "EXPIRED", "Wygasłe"
+    REFUNDED = "REFUNDED", "Zwrócone"
+    PARTIALLY_REFUNDED = "PARTIALLY_REFUNDED", "Częściowo zwrócone"
+
+
+class PaymentTransactionStatus(models.TextChoices):
+    CREATED = "CREATED", "Utworzona"
+    REQUIRES_ACTION = "REQUIRES_ACTION", "Wymaga działania"
+    SUCCEEDED = "SUCCEEDED", "Udana"
+    FAILED = "FAILED", "Nieudana"
+    CANCELLED = "CANCELLED", "Anulowana"
+    EXPIRED = "EXPIRED", "Wygasła"
+    REFUNDED = "REFUNDED", "Zwrócona"
+
+
+class PaymentRefundStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje"
+    SUCCEEDED = "SUCCEEDED", "Zwrócony"
+    FAILED = "FAILED", "Nieudany"
+    CANCELLED = "CANCELLED", "Anulowany"
+
+
+class PaymentBillingDocumentType(models.TextChoices):
+    RECEIPT = "RECEIPT", "Rachunek"
+    INVOICE = "INVOICE", "Faktura"
+
+
+class PaymentBillingDocumentStatus(models.TextChoices):
+    ISSUED = "ISSUED", "Wystawiony"
+    CANCELLED = "CANCELLED", "Anulowany"
+
+
+class PaymentEntitlementStatus(models.TextChoices):
+    ACTIVE = "ACTIVE", "Aktywne"
+    EXPIRED = "EXPIRED", "Wygasłe"
+    REVOKED = "REVOKED", "Cofnięte"
+
+
+class PaymentEntitlementGrantSource(models.TextChoices):
+    CHECKOUT = "CHECKOUT", "Checkout"
+    MANUAL = "MANUAL", "Ręczny grant"
+    PROMOTION = "PROMOTION", "Promocja"
+    SUPPORT = "SUPPORT", "Obsługa klienta"
+
+
+class PaymentSubscriptionStatus(models.TextChoices):
+    ACTIVE = "ACTIVE", "Aktywna"
+    CANCELLED = "CANCELLED", "Anulowana"
+    EXPIRED = "EXPIRED", "Wygasła"
+    PAST_DUE = "PAST_DUE", "Wymaga płatności"
+
+
+class PaymentSellerAccountType(models.TextChoices):
+    PLATFORM = "PLATFORM", "Drivingo"
+    SCHOOL = "SCHOOL", "Szkoła jazdy"
+    AUTHOR = "AUTHOR", "Autor materiałów"
+
+
+class PaymentSellerAccountStatus(models.TextChoices):
+    ACTIVE = "ACTIVE", "Aktywne"
+    NEEDS_VERIFICATION = "NEEDS_VERIFICATION", "Wymaga weryfikacji"
+    DISABLED = "DISABLED", "Wyłączone"
+
+
+class PaymentSellerOnboardingStatus(models.TextChoices):
+    NOT_STARTED = "NOT_STARTED", "Nie rozpoczęto"
+    PENDING = "PENDING", "W toku"
+    ACTIVE = "ACTIVE", "Aktywny"
+    RESTRICTED = "RESTRICTED", "Ograniczony"
+
+
+class PaymentSettlementModel(models.TextChoices):
+    PROVIDER_SPLIT = "PROVIDER_SPLIT", "Split payment u operatora"
+    PLATFORM_DIRECT = "PLATFORM_DIRECT", "Sprzedaż własna Drivingo"
+
+
+class PaymentPayoutStatus(models.TextChoices):
+    DRAFT = "DRAFT", "Szkic"
+    PENDING = "PENDING", "Oczekuje"
+    PAID = "PAID", "Wypłacona"
+    FAILED = "FAILED", "Odrzucona"
+    CANCELLED = "CANCELLED", "Anulowana"
+
+
+class PaymentProviderEventStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje"
+    PROCESSED = "PROCESSED", "Przetworzone"
+    SKIPPED = "SKIPPED", "Pominięte"
+    FAILED = "FAILED", "Błąd"
+
+
+class PaymentPromotionDiscountType(models.TextChoices):
+    NONE = "NONE", "Bez rabatu"
+    PERCENTAGE = "PERCENTAGE", "Rabat procentowy"
+    FIXED_AMOUNT = "FIXED_AMOUNT", "Rabat kwotowy"
+
+
+class PaymentPromotionRedemptionStatus(models.TextChoices):
+    APPLIED = "APPLIED", "Zastosowany"
+    REDEEMED = "REDEEMED", "Zrealizowany"
+    CANCELLED = "CANCELLED", "Anulowany"
+
+
+class PaymentComplaintType(models.TextChoices):
+    REFUND_REQUEST = "REFUND_REQUEST", "Prośba o zwrot"
+    ACCESS_PROBLEM = "ACCESS_PROBLEM", "Problem z dostępem"
+    INVOICE_REQUEST = "INVOICE_REQUEST", "Prośba o dokument sprzedaży"
+    OTHER = "OTHER", "Inna sprawa"
+
+
+class PaymentComplaintStatus(models.TextChoices):
+    NEW = "NEW", "Nowa"
+    IN_REVIEW = "IN_REVIEW", "W weryfikacji"
+    RESOLVED = "RESOLVED", "Rozwiązana"
+    REJECTED = "REJECTED", "Odrzucona"
+    CANCELLED = "CANCELLED", "Anulowana"
+
+
+class PaymentProviderEventType(models.TextChoices):
+    CHECKOUT_CREATED = "CHECKOUT_CREATED", "Utworzenie checkoutu"
+    CHECKOUT_SUCCEEDED = "CHECKOUT_SUCCEEDED", "Checkout opłacony"
+    CHECKOUT_FAILED = "CHECKOUT_FAILED", "Checkout odrzucony"
+    CHECKOUT_CANCELLED = "CHECKOUT_CANCELLED", "Checkout anulowany"
+    CHECKOUT_EXPIRED = "CHECKOUT_EXPIRED", "Checkout wygasł"
+    ORDER_CREATED = "ORDER_CREATED", "Utworzenie zamówienia"
+    TRANSACTION_CREATED = "TRANSACTION_CREATED", "Utworzenie transakcji"
+    ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"
+    SUBSCRIPTION_CREATED = "SUBSCRIPTION_CREATED", "Utworzenie subskrypcji"
+    SUBSCRIPTION_CANCELLED = "SUBSCRIPTION_CANCELLED", "Anulowanie odnowienia subskrypcji"
+    SUBSCRIPTION_ENDING_SOON = "SUBSCRIPTION_ENDING_SOON", "Subskrypcja kończy się wkrótce"
+    SUBSCRIPTION_EXPIRED = "SUBSCRIPTION_EXPIRED", "Wygaśnięcie subskrypcji"
+    PROMOTION_REDEEMED = "PROMOTION_REDEEMED", "Realizacja promocji"
+    REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
+    REFUND_SUCCEEDED = "REFUND_SUCCEEDED", "Zrealizowanie zwrotu"
+    BILLING_DOCUMENT_ISSUED = "BILLING_DOCUMENT_ISSUED", "Wystawienie dokumentu sprzedaży"
+    COMPLAINT_CREATED = "COMPLAINT_CREATED", "Utworzenie zgłoszenia płatniczego"
+    COMPLAINT_UPDATED = "COMPLAINT_UPDATED", "Aktualizacja zgłoszenia płatniczego"

@@ -1,0 +1,41 @@
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "B",
+    "BLE",
+    "C4",
+    "DTZ",
+    "RET",
+    "T20",
+    "UP",
+    "RUF100",
+    "PIE",
+    "PERF",
+    "DJ003",
+    "DJ006",
+    "DJ007",
+    "DJ013",
+]
+ignore = [
+    # Long human-readable strings, URLs and OpenAPI examples are allowed;
+    # Black still formats code structure consistently.
+    "E501",
+]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config", "tests"]
+combine-as-imports = true

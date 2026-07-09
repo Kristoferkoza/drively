@@ -1,0 +1,232 @@
+from apps.common.throttling import get_throttle_status
+
+from .common import DrivingSchool, serializers
+
+
+class SchoolSettingsDataSerializer(serializers.ModelSerializer):
+    postalCode = serializers.CharField(source="postal_code")
+    imageUrl = serializers.URLField(source="image_url", allow_blank=True)
+    logoUrl = serializers.URLField(source="logo_url", allow_blank=True)
+    openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
+    mediaLimits = serializers.SerializerMethodField()
+    latitude = serializers.FloatField(allow_null=True)
+    longitude = serializers.FloatField(allow_null=True)
+
+    class Meta:
+        model = DrivingSchool
+        fields = (
+            "uuid",
+            "name",
+            "description",
+            "city",
+            "street",
+            "postalCode",
+            "latitude",
+            "longitude",
+            "phone",
+            "email",
+            "website",
+            "imageUrl",
+            "logoUrl",
+            "openingHours",
+            "mediaLimits",
+        )
+
+    def get_mediaLimits(self, school):
+        request = self.context.get("request")
+        if not request or not request.user or not request.user.is_authenticated:
+            return {
+                "coverImage": {
+                    "available": True,
+                    "retryAfterSeconds": None,
+                    "availableAt": None,
+                },
+                "logo": {
+                    "available": True,
+                    "retryAfterSeconds": None,
+                    "availableAt": None,
+                },
+            }
+
+        ident = f"{request.user.pk}:{school.uuid}"
+        return {
+            "coverImage": get_throttle_status("school_cover_upload", ident),
+            "logo": get_throttle_status("school_logo_upload", ident),
+        }
+
+
+class SchoolSettingsOrganizationSerializer(serializers.ModelSerializer):
+    joinCode = serializers.CharField(source="join_code")
+    registryNumber = serializers.CharField(source="registry_number")
+    registryAuthority = serializers.CharField(source="registry_authority")
+    registryVerifiedAt = serializers.DateTimeField(source="registry_verified_at")
+    isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
+    activeStaffCount = serializers.SerializerMethodField()
+    activeVehiclesCount = serializers.SerializerMethodField()
+    activeCourseOffersCount = serializers.SerializerMethodField()
+    activeStudentsCount = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DrivingSchool
+        fields = (
+            "joinCode",
+            "registryNumber",
+            "registryAuthority",
+            "isRegistryVerified",
+            "registryVerifiedAt",
+            "activeStaffCount",
+            "activeVehiclesCount",
+            "activeCourseOffersCount",
+            "activeStudentsCount",
+        )
+
+    def get_activeStaffCount(self, school):
+        return school.staff_memberships.filter(is_active=True).count()
+
+    def get_activeVehiclesCount(self, school):
+        return school.vehicles.filter(status="ACTIVE").count()
+
+    def get_activeCourseOffersCount(self, school):
+        return school.course_offers.filter(is_active=True).count()
+
+    def get_activeStudentsCount(self, school):
+        return school.course_enrollments.filter(status="ACTIVE").count()
+
+
+class SchoolSettingsPreferencesSerializer(serializers.ModelSerializer):
+    isActive = serializers.BooleanField(source="is_active")
+    cancellationPolicyHours = serializers.IntegerField(source="cancellation_policy_hours")
+
+    class Meta:
+        model = DrivingSchool
+        fields = ("isActive", "cancellationPolicyHours")
+
+
+class SchoolSettingsSerializer(serializers.Serializer):
+    data = serializers.SerializerMethodField()
+    organization = serializers.SerializerMethodField()
+    preferences = serializers.SerializerMethodField()
+
+    def get_data(self, school):
+        return SchoolSettingsDataSerializer(
+            school,
+            context=self.context,
+        ).data
+
+    def get_organization(self, school):
+        return SchoolSettingsOrganizationSerializer(school).data
+
+    def get_preferences(self, school):
+        return SchoolSettingsPreferencesSerializer(school).data
+
+
+class SchoolSettingsDataWriteSerializer(serializers.Serializer):
+    name = serializers.CharField(required=False, max_length=255, allow_blank=False)
+    description = serializers.CharField(required=False, allow_blank=True)
+    city = serializers.CharField(required=False, max_length=120, allow_blank=False)
+    street = serializers.CharField(required=False, max_length=255, allow_blank=True)
+    postalCode = serializers.CharField(required=False, max_length=16, allow_blank=True)
+    phone = serializers.CharField(required=False, max_length=32, allow_blank=True)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    website = serializers.URLField(required=False, allow_blank=True)
+    openingHours = serializers.CharField(required=False, max_length=255, allow_blank=True)
+    latitude = serializers.FloatField(
+        required=False,
+        allow_null=True,
+        min_value=-90,
+        max_value=90,
+    )
+    longitude = serializers.FloatField(
+        required=False,
+        allow_null=True,
+        min_value=-180,
+        max_value=180,
+    )
+
+    def validate(self, attrs):
+        latitude_present = "latitude" in attrs
+        longitude_present = "longitude" in attrs
+        if latitude_present != longitude_present:
+            raise serializers.ValidationError(
+                "Szerokość i długość geograficzna muszą być zapisane razem."
+            )
+        if latitude_present and longitude_present:
+            latitude_is_empty = attrs["latitude"] is None
+            longitude_is_empty = attrs["longitude"] is None
+            if latitude_is_empty != longitude_is_empty:
+                raise serializers.ValidationError(
+                    "Szerokość i długość geograficzna muszą być zapisane razem."
+                )
+        return attrs
+
+
+class SchoolSettingsOrganizationWriteSerializer(serializers.Serializer):
+    registryNumber = serializers.CharField(
+        required=False,
+        max_length=120,
+        allow_blank=True,
+    )
+    registryAuthority = serializers.CharField(
+        required=False,
+        max_length=255,
+        allow_blank=True,
+    )
+
+
+class SchoolSettingsPreferencesWriteSerializer(serializers.Serializer):
+    isActive = serializers.BooleanField(required=False)
+    cancellationPolicyHours = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=168,
+    )
+
+
+class SchoolSettingsUpdateSerializer(serializers.Serializer):
+    data = SchoolSettingsDataWriteSerializer(required=False)
+    organization = SchoolSettingsOrganizationWriteSerializer(required=False)
+    preferences = SchoolSettingsPreferencesWriteSerializer(required=False)
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("Brakuje danych ustawień szkoły do zapisu.")
+        return attrs
+
+    def update(self, instance, validated_data):
+        data = validated_data.get("data", {})
+        organization = validated_data.get("organization", {})
+        preferences = validated_data.get("preferences", {})
+
+        field_map = {
+            "name": "name",
+            "description": "description",
+            "city": "city",
+            "street": "street",
+            "postalCode": "postal_code",
+            "phone": "phone",
+            "email": "email",
+            "website": "website",
+            "openingHours": "opening_hours",
+            "latitude": "latitude",
+            "longitude": "longitude",
+            "registryNumber": "registry_number",
+            "registryAuthority": "registry_authority",
+            "isActive": "is_active",
+            "cancellationPolicyHours": "cancellation_policy_hours",
+        }
+        values = {**data, **organization, **preferences}
+        update_fields = []
+
+        for input_key, model_field in field_map.items():
+            if input_key not in values:
+                continue
+            setattr(instance, model_field, values[input_key])
+            update_fields.append(model_field)
+
+        if update_fields:
+            instance.save(update_fields=(*update_fields, "updated_at"))
+
+        return instance
+
+    def create(self, validated_data):
+        raise NotImplementedError("School settings can only update an existing school.")
