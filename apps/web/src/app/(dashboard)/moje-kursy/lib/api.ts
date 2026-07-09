@@ -6,7 +6,7 @@ import { parseApiErrorMessage } from '@/lib/api-errors';
 import {
     rawCourseExamSchema,
     type CourseExam,
-    type CourseExamWriteInput,
+    type CourseExamStatus,
 } from '@/lib/course-exams/schemas';
 import {
     rawCourseDocumentSchema,
@@ -37,6 +37,7 @@ import {
     rawMyCoursesSchema,
     type CancelMyCourseLesson,
     type CourseReview,
+    type CreateMyCourseStateExam,
     type MyCourse,
     type MyCourseChatMessage,
     type MyCourseChatPayload,
@@ -341,12 +342,16 @@ export const getMyCourseReadiness = cache(
 
 const STATE_EXAM_CREATE_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 
+type MyCourseStateExamWriteInput = CreateMyCourseStateExam & {
+    examKind: 'STATE';
+    status: CourseExamStatus;
+    theoryPoints?: number | null;
+    practicePassed?: boolean | null;
+};
+
 export const createMyCourseStateExam = async (
     uuid: string,
-    input: Omit<
-        CourseExamWriteInput,
-        'schoolUuid' | 'examUuid' | 'enrollmentUuid'
-    >,
+    input: MyCourseStateExamWriteInput,
 ): Promise<{ exam: CourseExam | null; errorMessage?: string }> => {
     const payload: Record<string, unknown> = {
         examKind: input.examKind,
