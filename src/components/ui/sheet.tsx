@@ -7,7 +7,9 @@ import { XIcon } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
-const Sheet = ({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) => {
+const Sheet = ({
+    ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root>) => {
     return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 };
 

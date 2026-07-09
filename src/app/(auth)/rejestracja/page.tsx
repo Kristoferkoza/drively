@@ -15,9 +15,7 @@ interface RegistrationPageProps {
     searchParams: Promise<{ next?: string }>;
 }
 
-const RegistrationPage = async ({
-    searchParams,
-}: RegistrationPageProps) => {
+const RegistrationPage = async ({ searchParams }: RegistrationPageProps) => {
     const { next } = await searchParams;
     const nextPath = sanitizeNextPath(next);
     const loginHref = nextPath

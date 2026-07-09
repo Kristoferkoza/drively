@@ -4,11 +4,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { ProfileTabs } from './ProfileTabs';
 
-const ProfileLayout = async ({
-    children,
-}: {
-    children: React.ReactNode;
-}) => {
+const ProfileLayout = async ({ children }: { children: React.ReactNode }) => {
     return (
         <div className="space-y-6">
             <DashboardHeader

@@ -141,7 +141,7 @@ export const MultiSelect = <T extends readonly string[]>({
                     </span>
 
                     <ChevronDownIcon
-                        className="group-disabled:text-muted-foreground text-gray-500 size-6 shrink-0 group-data-[state=open]:rotate-180"
+                        className="group-disabled:text-muted-foreground size-6 shrink-0 text-gray-500 group-data-[state=open]:rotate-180"
                         aria-hidden="true"
                     />
                 </PopoverTrigger>

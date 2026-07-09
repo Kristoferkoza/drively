@@ -12,7 +12,10 @@ interface ThemeToggleProps {
     compact?: boolean;
 }
 
-export const ThemeToggle = ({ className, compact = false }: ThemeToggleProps) => {
+export const ThemeToggle = ({
+    className,
+    compact = false,
+}: ThemeToggleProps) => {
     // resolvedTheme reflects the real applied theme even when theme === 'system'
     const { resolvedTheme, setTheme } = useTheme();
     const isClient = useIsClient();

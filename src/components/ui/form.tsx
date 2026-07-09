@@ -126,7 +126,10 @@ const FormControl = ({ ...props }: React.ComponentProps<typeof Slot>) => {
     );
 };
 
-const FormDescription = ({ className, ...props }: React.ComponentProps<'p'>) => {
+const FormDescription = ({
+    className,
+    ...props
+}: React.ComponentProps<'p'>) => {
     const { formDescriptionId } = useFormField();
 
     return (

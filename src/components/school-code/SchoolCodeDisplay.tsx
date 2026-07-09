@@ -70,7 +70,7 @@ export const SchoolCodeDisplay = ({
                 >
                     {isCopied ? (
                         <Check
-                            className="size-5 shrink-0 text-success-text"
+                            className="text-success-text size-5 shrink-0"
                             aria-hidden="true"
                         />
                     ) : (

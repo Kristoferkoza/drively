@@ -22,9 +22,7 @@ export const metadata = authPageMetadata(
     'Potwierdzenie e-maila',
     'Kończymy potwierdzanie adresu e-mail i przygotowujemy Twoje konto Drivingo.',
 );
-const ConfirmEmailPage = async ({
-    params,
-}: ConfirmEmailPageProps) => {
+const ConfirmEmailPage = async ({ params }: ConfirmEmailPageProps) => {
     const { uid, token } = await params;
     const nextPath = await getRememberedNextPath();
     const loginHref = nextPath

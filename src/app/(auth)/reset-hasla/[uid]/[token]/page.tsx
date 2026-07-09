@@ -20,9 +20,7 @@ export const metadata = authPageMetadata(
     'Ustaw nowe hasło',
     'Ustaw nowe hasło i odzyskaj dostęp do swojego konta Drivingo.',
 );
-const ResetPasswordPage = async ({
-    params,
-}: ResetPasswordPageProps) => {
+const ResetPasswordPage = async ({ params }: ResetPasswordPageProps) => {
     const { uid, token } = await params;
 
     return (

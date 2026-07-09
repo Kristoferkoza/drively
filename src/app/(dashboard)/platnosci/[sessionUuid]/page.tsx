@@ -28,9 +28,7 @@ interface PaymentResultPageProps {
     params: Promise<{ sessionUuid: string }>;
 }
 
-const PaymentResultPage = async ({
-    params,
-}: PaymentResultPageProps) => {
+const PaymentResultPage = async ({ params }: PaymentResultPageProps) => {
     const { sessionUuid } = await params;
     const session = await getPaymentCheckoutSession(sessionUuid).catch(
         () => null,

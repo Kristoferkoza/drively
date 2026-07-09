@@ -67,7 +67,8 @@ const InputGroupAddon = ({
     align = 'inline-start',
     onPointerDown,
     ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) => {
+}: React.ComponentProps<'div'> &
+    VariantProps<typeof inputGroupAddonVariants>) => {
     const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (
         e,
     ) => {
@@ -142,7 +143,10 @@ const InputGroupButton = ({
     );
 };
 
-const InputGroupText = ({ className, ...props }: React.ComponentProps<'span'>) => {
+const InputGroupText = ({
+    className,
+    ...props
+}: React.ComponentProps<'span'>) => {
     return (
         <span
             className={cn(

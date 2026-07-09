@@ -1442,7 +1442,10 @@ const MapDrawDelete = () => {
     );
 };
 
-const MapDrawUndo = ({ className, ...props }: React.ComponentProps<'button'>) => {
+const MapDrawUndo = ({
+    className,
+    ...props
+}: React.ComponentProps<'button'>) => {
     const drawContext = useMapDrawContext();
     if (!drawContext)
         throw new Error('MapDrawUndo must be used within MapDrawControl');

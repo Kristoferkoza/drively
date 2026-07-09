@@ -6,8 +6,8 @@ import js from '@eslint/js';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import prettier from 'eslint-config-prettier';
-import security from 'eslint-plugin-security';
 import tailwindcss from 'eslint-plugin-better-tailwindcss';
+import security from 'eslint-plugin-security';
 import { defineConfig } from 'eslint/config';
 
 const __filename = fileURLToPath(import.meta.url);
