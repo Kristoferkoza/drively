@@ -1,0 +1,10 @@
+packages:
+  - "apps/web"
+  - "apps/mobile"
+  - "libs/**"
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - "nx"
+  - "sharp"
+  - "unrs-resolver"

@@ -1,0 +1,28 @@
+{
+  "name": "drively",
+  "private": true,
+  "packageManager": "pnpm@10.11.1",
+  "scripts": {
+    "nx": "nx",
+    "graph": "nx graph",
+    "dev:web": "nx serve web",
+    "build:web": "nx build web",
+    "check:web": "nx check web",
+    "test:web": "nx test web",
+    "dev:backend": "nx serve backend",
+    "test:backend": "nx test backend",
+    "lint:backend": "nx lint backend",
+    "affected:check": "nx affected -t check",
+    "affected:test": "nx affected -t test",
+    "affected:build": "nx affected -t build"
+  },
+  "devDependencies": {
+    "nx": "^23.0.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "19.2.17",
+      "@types/react-dom": "19.2.3"
+    }
+  }
+}

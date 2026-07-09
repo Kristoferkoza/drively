@@ -1,5 +1,5 @@
 {
-    "name": "drively-frontend",
+    "name": "@drively/web",
     "packageManager": "pnpm@10.11.1",
     "version": "0.1.0",
     "private": true,
@@ -87,11 +87,5 @@
         "tailwindcss": "^4",
         "tw-animate-css": "^1.3.3",
         "typescript": "^5"
-    },
-    "pnpm": {
-        "overrides": {
-            "@types/react": "19.2.17",
-            "@types/react-dom": "19.2.3"
-        }
     }
 }

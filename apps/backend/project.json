@@ -1,0 +1,66 @@
+{
+  "name": "backend",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/backend",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose up",
+        "cwd": "apps/backend"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose exec backend pytest",
+        "cwd": "apps/backend"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose exec backend ruff check .",
+        "cwd": "apps/backend"
+      }
+    },
+    "lint:fix": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose exec backend ruff check . --fix",
+        "cwd": "apps/backend"
+      }
+    },
+    "format:check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose exec backend black --check .",
+        "cwd": "apps/backend"
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["lint", "format:check", "test"],
+      "options": {
+        "command": "echo backend check complete",
+        "cwd": "apps/backend"
+      }
+    },
+    "migrate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose exec backend python manage.py migrate",
+        "cwd": "apps/backend"
+      }
+    },
+    "makemigrations": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose exec backend python manage.py makemigrations",
+        "cwd": "apps/backend"
+      }
+    }
+  },
+  "tags": ["scope:backend", "type:app"]
+}
