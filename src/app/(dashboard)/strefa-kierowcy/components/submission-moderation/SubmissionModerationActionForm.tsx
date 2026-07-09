@@ -2,12 +2,7 @@
 
 import { useEffect } from 'react';
 
-import {
-    ArchiveX,
-    CheckCircle2,
-    PencilLine,
-    type LucideIcon,
-} from 'lucide-react';
+import { ArchiveX, CheckCircle2, PencilLine } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -38,13 +33,22 @@ interface SubmissionModerationActionFormProps {
     variant: 'default' | 'destructive' | 'outline';
 }
 
-const getSubmissionActionIcon = (
-    action: DriverZoneSubmissionModerationAction,
-): LucideIcon => {
-    if (action === 'PUBLISH') return CheckCircle2;
-    if (action === 'REQUEST_CHANGES') return PencilLine;
+const SubmissionActionIcon = ({
+    action,
+    className,
+}: {
+    action: DriverZoneSubmissionModerationAction;
+    className?: string;
+}) => {
+    if (action === 'PUBLISH') {
+        return <CheckCircle2 className={className} aria-hidden="true" />;
+    }
 
-    return ArchiveX;
+    if (action === 'REQUEST_CHANGES') {
+        return <PencilLine className={className} aria-hidden="true" />;
+    }
+
+    return <ArchiveX className={className} aria-hidden="true" />;
 };
 
 const REJECTION_REASON_OPTIONS: Array<{
@@ -75,8 +79,6 @@ export const SubmissionModerationActionForm = ({
     description,
     variant,
 }: SubmissionModerationActionFormProps) => {
-    const Icon = getSubmissionActionIcon(action);
-
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: async (
@@ -164,7 +166,7 @@ export const SubmissionModerationActionForm = ({
                     {pending ? (
                         <Spinner />
                     ) : (
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <SubmissionActionIcon action={action} className="size-4 shrink-0" />
                     )}
                     {label}
                 </Button>

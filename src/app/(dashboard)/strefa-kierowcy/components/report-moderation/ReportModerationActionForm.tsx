@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { Archive, RotateCcw, type LucideIcon } from 'lucide-react';
+import { Archive, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { TextareaFormField } from '@/components/form-fields';
@@ -29,8 +29,19 @@ interface ReportModerationActionFormProps {
     variant: 'default' | 'destructive';
 }
 
-const getReportActionIcon = (action: DriverZoneModerationAction): LucideIcon =>
-    action === 'RESTORE' ? RotateCcw : Archive;
+const ReportActionIcon = ({
+    action,
+    className,
+}: {
+    action: DriverZoneModerationAction;
+    className?: string;
+}) => {
+    if (action === 'RESTORE') {
+        return <RotateCcw className={className} aria-hidden="true" />;
+    }
+
+    return <Archive className={className} aria-hidden="true" />;
+};
 
 const getDefaultFormValues = (action: DriverZoneModerationAction) => ({
     action,
@@ -44,8 +55,6 @@ export const ReportModerationActionForm = ({
     description,
     variant,
 }: ReportModerationActionFormProps) => {
-    const Icon = getReportActionIcon(action);
-
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: async (
@@ -116,7 +125,7 @@ export const ReportModerationActionForm = ({
                     {pending ? (
                         <Spinner />
                     ) : (
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <ReportActionIcon action={action} className="size-4 shrink-0" />
                     )}
                     {label}
                 </Button>

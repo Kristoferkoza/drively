@@ -5,7 +5,6 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { CheckCircle2, CircleXIcon, ClockIcon, InfoIcon } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
 
 const badgeVariants = cva(
     'flex items-center justify-center rounded-md px-2 has-[svg]:pl-1 py-0.5 text-xs w-fit whitespace-nowrap shrink-0 [&>svg]:size-4 gap-1 overflow-hidden',
@@ -34,18 +33,45 @@ type BadgeVariant = Exclude<
     undefined | null
 >;
 
-const badgeIcons: Record<
-    BadgeVariant,
-    React.ComponentType<{ className?: string }> | null
-> = {
-    default: null,
-    primary: null,
-    secondary: null,
-    success: CheckCircle2,
-    warning: InfoIcon,
-    destructive: CircleXIcon,
-    pending: ClockIcon,
-} as const;
+function BadgeVariantIcon({
+    variant,
+    className,
+}: {
+    variant: BadgeVariant;
+    className?: string;
+}) {
+    switch (variant) {
+        case 'success':
+            return <CheckCircle2 className={className} aria-hidden="true" />;
+        case 'warning':
+            return <InfoIcon className={className} aria-hidden="true" />;
+        case 'destructive':
+            return <CircleXIcon className={className} aria-hidden="true" />;
+        case 'pending':
+            return <ClockIcon className={className} aria-hidden="true" />;
+        default:
+            return null;
+    }
+}
+
+function BadgeIcon({
+    icon,
+    variant,
+}: {
+    icon?: React.ComponentType<{ className?: string }>;
+    variant: BadgeVariant;
+}) {
+    const className = 'size-4 shrink-0 text-current';
+
+    if (icon) {
+        return React.createElement(icon, {
+            className,
+            'aria-hidden': 'true',
+        });
+    }
+
+    return <BadgeVariantIcon variant={variant} className={className} />;
+}
 
 type BadgeProps = React.ComponentProps<'span'> &
     VariantProps<typeof badgeVariants> & {
@@ -65,21 +91,13 @@ function Badge({
 }: BadgeProps) {
     const Comp = asChild ? Slot : 'span';
 
-    const variantIcon = variant ? safeGet(badgeIcons, variant) : null;
-    const Icon = icon ?? variantIcon;
-
     return (
         <Comp
             data-slot="badge"
             className={cn(badgeVariants({ variant }), className)}
             {...props}
         >
-            {showIcon && Icon && (
-                <Icon
-                    className="size-4 shrink-0 text-current"
-                    aria-hidden="true"
-                />
-            )}
+            {showIcon && <BadgeIcon icon={icon} variant={variant} />}
             {children}
         </Comp>
     );

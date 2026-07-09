@@ -1,3 +1,4 @@
+import * as React from 'react';
 import Link from 'next/link';
 
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -5,7 +6,6 @@ import type { LucideIcon } from 'lucide-react';
 import { AlertCircle, ChevronRight, Info } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
 
 const noticeBoxVariants = cva('rounded-lg border', {
     variants: {
@@ -117,10 +117,37 @@ interface NoticeBoxProps extends Omit<
     actionHref?: string;
 }
 
-const DEFAULT_ICONS: Record<NoticeVariant, LucideIcon> = {
-    info: Info,
-    warning: AlertCircle,
-    alert: AlertCircle,
+const DefaultNoticeIcon = ({
+    variant,
+    className,
+}: {
+    variant: NoticeVariant;
+    className?: string;
+}) => {
+    if (variant === 'info') {
+        return <Info className={className} aria-hidden="true" />;
+    }
+
+    return <AlertCircle className={className} aria-hidden="true" />;
+};
+
+const NoticeIcon = ({
+    Icon,
+    variant,
+    className,
+}: {
+    Icon?: LucideIcon;
+    variant: NoticeVariant;
+    className?: string;
+}) => {
+    if (Icon) {
+        return React.createElement(Icon, {
+            className,
+            'aria-hidden': 'true',
+        });
+    }
+
+    return <DefaultNoticeIcon variant={variant} className={className} />;
 };
 
 export const NoticeBox = ({
@@ -135,18 +162,16 @@ export const NoticeBox = ({
     className,
     ...props
 }: NoticeBoxProps) => {
-    const IconComp = Icon ?? safeGet(DEFAULT_ICONS, variant);
-    if (!IconComp) return null;
-
     return (
         <div
             className={cn(noticeBoxVariants({ variant, size }), className)}
             {...props}
         >
             <div className="flex items-start gap-3">
-                <IconComp
+                <NoticeIcon
+                    Icon={Icon}
+                    variant={variant}
                     className={noticeBoxIconVariants({ variant, size })}
-                    aria-hidden="true"
                 />
 
                 <div className="min-w-0 flex-1">
