@@ -1137,10 +1137,7 @@ function CropperImpl(props: CropperImplProps) {
                 'gesturechange',
                 onGestureChange as EventListener,
             );
-            document.addEventListener(
-                'gestureend',
-                onGestureEnd,
-            );
+            document.addEventListener('gestureend', onGestureEnd);
             gestureZoomStartRef.current = zoom;
             gestureRotationStartRef.current = rotation;
         },
@@ -1159,10 +1156,7 @@ function CropperImpl(props: CropperImplProps) {
             'gesturechange',
             onGestureChange as EventListener,
         );
-        document.removeEventListener(
-            'gestureend',
-            onGestureEnd,
-        );
+        document.removeEventListener('gestureend', onGestureEnd);
     }, [onMouseMove, onTouchMove, onGestureChange, onGestureEnd]);
 
     const onDragStopped = React.useCallback(() => {

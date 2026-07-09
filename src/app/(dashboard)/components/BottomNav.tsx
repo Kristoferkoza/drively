@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 
+import { useIsClient } from '@/hooks/use-is-client';
+
 import {
     getOverflowMobileNavItems,
     getPrimaryMobileNavItems,
 } from '../lib/constants';
-import { useIsClient } from '@/hooks/use-is-client';
-
 import { isRouteActive } from '../lib/utils';
 import { BottomNavItem } from './BottomNavItem';
 import { BottomNavOverflowDrawer } from './BottomNavOverflowDrawer';

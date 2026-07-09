@@ -166,7 +166,10 @@ export const SubmissionModerationActionForm = ({
                     {pending ? (
                         <Spinner />
                     ) : (
-                        <SubmissionActionIcon action={action} className="size-4 shrink-0" />
+                        <SubmissionActionIcon
+                            action={action}
+                            className="size-4 shrink-0"
+                        />
                     )}
                     {label}
                 </Button>

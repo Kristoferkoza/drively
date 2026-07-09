@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    MAX_BIRTH_AGE_YEARS,
     getBirthDateValidationError,
     isBirthDateWithinRange,
-    MAX_BIRTH_AGE_YEARS,
 } from '@/lib/birth-date';
 
 const toIso = (date: Date) =>

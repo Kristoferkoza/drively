@@ -147,11 +147,7 @@ export const useBookableSlotGenerationDialog = ({
             setDraftSlots([]);
             setCommitErrorNotice(null);
         },
-        [
-            selectedDateFrom,
-            selectedDateTo,
-            selectedInstructorPreferredDuration,
-        ],
+        [selectedDateFrom, selectedDateTo, selectedInstructorPreferredDuration],
     );
 
     const instructorName = getCalendarInstructorName(

@@ -86,7 +86,6 @@ const getInitialCourseEnrollmentSelection = (
     };
 };
 
-
 export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const isClient = useIsClient();
 

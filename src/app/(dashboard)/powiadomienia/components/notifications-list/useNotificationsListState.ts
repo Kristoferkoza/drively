@@ -65,11 +65,13 @@ export const useNotificationsListState = ({
         () => buildNotificationsSourceKey(sections, unreadCount),
         [sections, unreadCount],
     );
-    const [localState, setLocalState] = useState<LocalNotificationsState>(() => ({
-        sourceKey,
-        sections,
-        unreadCount,
-    }));
+    const [localState, setLocalState] = useState<LocalNotificationsState>(
+        () => ({
+            sourceKey,
+            sections,
+            unreadCount,
+        }),
+    );
     const resolvedLocalState =
         localState.sourceKey === sourceKey
             ? localState
@@ -163,7 +165,13 @@ export const useNotificationsListState = ({
                 );
             });
         },
-        [findNotification, router, setNotificationRead, updateLocalState, updateUnreadBadge],
+        [
+            findNotification,
+            router,
+            setNotificationRead,
+            updateLocalState,
+            updateUnreadBadge,
+        ],
     );
 
     const markAllAsRead = useCallback(() => {
@@ -196,7 +204,14 @@ export const useNotificationsListState = ({
                     'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
             );
         });
-    }, [router, sections, sourceKey, unreadCount, updateLocalState, updateUnreadBadge]);
+    }, [
+        router,
+        sections,
+        sourceKey,
+        unreadCount,
+        updateLocalState,
+        updateUnreadBadge,
+    ]);
 
     const nonEmptySections = useMemo(
         () => localSections.filter((section) => section.items.length > 0),

@@ -429,12 +429,7 @@ function MapLayers({
                 `Invalid defaultLayerGroups value provided to MapLayers. All names must match a MapLayerGroup's name prop.`,
             );
         }
-    }, [
-        tileLayers,
-        defaultTileLayer,
-        layerGroups,
-        defaultLayerGroups,
-    ]);
+    }, [tileLayers, defaultTileLayer, layerGroups, defaultLayerGroups]);
 
     return (
         <MapLayersContext.Provider

@@ -125,7 +125,10 @@ export const ReportModerationActionForm = ({
                     {pending ? (
                         <Spinner />
                     ) : (
-                        <ReportActionIcon action={action} className="size-4 shrink-0" />
+                        <ReportActionIcon
+                            action={action}
+                            className="size-4 shrink-0"
+                        />
                     )}
                     {label}
                 </Button>

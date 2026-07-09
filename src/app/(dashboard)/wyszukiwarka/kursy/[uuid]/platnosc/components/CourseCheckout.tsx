@@ -8,7 +8,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 
 import { useIsClient } from '@/hooks/use-is-client';
-
 import type { LicenseCategoryCode } from '@/lib/category';
 import type { CourseTheoryMode } from '@/lib/course-theory-options';
 
@@ -87,7 +86,6 @@ const getInitialCourseCheckoutSelection = (
         ),
     };
 };
-
 
 export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const isClient = useIsClient();
