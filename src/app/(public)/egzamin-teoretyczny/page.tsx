@@ -19,7 +19,7 @@ export const metadata = publicPageMetadata({
     canonical: publicRoutes.theoryExam.format(),
 });
 
-export default function PublicTheoryExamPage() {
+const PublicTheoryExamPage = () => {
     return (
         <>
             <JsonLd data={breadcrumbJsonLd} />
@@ -36,4 +36,6 @@ export default function PublicTheoryExamPage() {
             </div>
         </>
     );
-}
+};
+
+export default PublicTheoryExamPage;

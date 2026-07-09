@@ -24,7 +24,7 @@ export const metadata: Metadata = {
         'Przewodnik po ścieżkach zawodowych kierowcy, kwalifikacjach dodatkowych i pierwszej pracy za kierownicą.',
 };
 
-export default async function DriverZoneCareerGuidePage() {
+const DriverZoneCareerGuidePage = async () => {
     const [careerMaterials, professionalJobOffers, entryJobOffers] =
         await Promise.all([
             getDriverZonePosts(careerGuidePostQueries.careerMaterials),
@@ -76,4 +76,6 @@ export default async function DriverZoneCareerGuidePage() {
             <FirstDriverJobNotice />
         </div>
     );
-}
+};
+
+export default DriverZoneCareerGuidePage;

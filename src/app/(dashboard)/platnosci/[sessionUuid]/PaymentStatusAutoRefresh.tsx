@@ -9,9 +9,9 @@ type PaymentStatusAutoRefreshProps = {
     enabled: boolean;
 };
 
-export function PaymentStatusAutoRefresh({
+export const PaymentStatusAutoRefresh = ({
     enabled,
-}: PaymentStatusAutoRefreshProps) {
+}: PaymentStatusAutoRefreshProps) => {
     const router = useRouter();
 
     useEffect(() => {
@@ -32,4 +32,4 @@ export function PaymentStatusAutoRefresh({
             automatycznie co kilka sekund.
         </p>
     );
-}
+};

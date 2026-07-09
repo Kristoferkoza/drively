@@ -14,13 +14,13 @@ export const metadata = privatePageMetadata(
     'Dokumenty kursantów',
     'Kontroluj dokumenty kursantów i formalności wymagane do prowadzenia kursu.',
 );
-export default async function DocumentsPage({
+const DocumentsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const { szukaj, kategoria, typ, status, limit, offset } =
         await loadSchoolDocumentsSearchParams(searchParams);
@@ -52,4 +52,6 @@ export default async function DocumentsPage({
             />
         </StudentsAreaShell>
     );
-}
+};
+
+export default DocumentsPage;

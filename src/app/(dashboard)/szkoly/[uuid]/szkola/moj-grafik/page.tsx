@@ -28,11 +28,11 @@ export const metadata = privatePageMetadata(
     'Mój grafik instruktora',
     'Zarządzaj własną dostępnością i tygodniowym grafikiem pracy instruktora.',
 );
-export default async function MySchedulePage({
+const MySchedulePage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
 
     const access = await getSchoolAccessOrNotFound(uuid, {
@@ -153,4 +153,6 @@ export default async function MySchedulePage({
             </div>
         </SchoolProfileAreaShell>
     );
-}
+};
+
+export default MySchedulePage;

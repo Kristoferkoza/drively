@@ -13,13 +13,13 @@ export const metadata = privatePageMetadata(
     'Opinie szkoły',
     'Przeglądaj opinie kursantów i dbaj o jakość doświadczenia w szkole jazdy.',
 );
-export default async function ReviewsPage({
+const ReviewsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['reviewView'],
@@ -50,4 +50,6 @@ export default async function ReviewsPage({
             />
         </ReviewsAreaShell>
     );
-}
+};
+
+export default ReviewsPage;

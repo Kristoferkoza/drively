@@ -18,11 +18,11 @@ export const metadata: Metadata = {
     description: 'Zobacz usługi dodatkowe kupione w szkołach jazdy.',
 };
 
-export default async function MyServiceOrdersPage({
+const MyServiceOrdersPage = async ({
     searchParams,
 }: {
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const parsedSearchParams =
         await loadMyServiceOrdersSearchParams(searchParams);
     const { szukaj, status, realizacja, typ, sposob, limit, offset } =
@@ -60,4 +60,6 @@ export default async function MyServiceOrdersPage({
             />
         </div>
     );
-}
+};
+
+export default MyServiceOrdersPage;

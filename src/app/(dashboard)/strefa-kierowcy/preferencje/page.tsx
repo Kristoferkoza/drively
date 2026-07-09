@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title: 'Preferencje - Strefa kierowcy',
 };
 
-export default async function DriverZonePreferencesPage() {
+const DriverZonePreferencesPage = async () => {
     const [preferences, categories, materialOptions, jobOptions] =
         await Promise.all([
             getDriverZoneUserPreferences(),
@@ -59,4 +59,6 @@ export default async function DriverZonePreferencesPage() {
             </Card>
         </div>
     );
-}
+};
+
+export default DriverZonePreferencesPage;

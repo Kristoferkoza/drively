@@ -11,13 +11,13 @@ export const metadata = privatePageMetadata(
     'Historia jazd',
     'Przeglądaj zrealizowane lekcje praktyczne i ich dokumentację.',
 );
-export default async function PastLessonsPage({
+const PastLessonsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const [{ uuid }, pagination] = await Promise.all([
         params,
         loadSchoolLessonsSearchParams(searchParams),
@@ -39,4 +39,6 @@ export default async function PastLessonsPage({
             showFilters={false}
         />
     );
-}
+};
+
+export default PastLessonsPage;

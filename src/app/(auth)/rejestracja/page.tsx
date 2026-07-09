@@ -15,9 +15,9 @@ interface RegistrationPageProps {
     searchParams: Promise<{ next?: string }>;
 }
 
-export default async function RegistrationPage({
+const RegistrationPage = async ({
     searchParams,
-}: RegistrationPageProps) {
+}: RegistrationPageProps) => {
     const { next } = await searchParams;
     const nextPath = sanitizeNextPath(next);
     const loginHref = nextPath
@@ -46,4 +46,6 @@ export default async function RegistrationPage({
             </div>
         </div>
     );
-}
+};
+
+export default RegistrationPage;

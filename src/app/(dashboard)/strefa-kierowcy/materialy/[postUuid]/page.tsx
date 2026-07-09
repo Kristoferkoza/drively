@@ -6,11 +6,11 @@ export const metadata = privatePageMetadata(
     'Materiał edukacyjny',
     'Otwórz wybrany materiał edukacyjny i wykorzystaj go w przygotowaniach do jazdy lub egzaminu.',
 );
-export default async function DriverZoneEducationalMaterialDetailsPage({
+const DriverZoneEducationalMaterialDetailsPage = async ({
     params,
 }: {
     params: Promise<{ postUuid: string }>;
-}) {
+}) => {
     const { postUuid } = await params;
 
     return (
@@ -19,4 +19,6 @@ export default async function DriverZoneEducationalMaterialDetailsPage({
             postUuid={postUuid}
         />
     );
-}
+};
+
+export default DriverZoneEducationalMaterialDetailsPage;

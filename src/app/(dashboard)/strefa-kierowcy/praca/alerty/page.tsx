@@ -113,7 +113,7 @@ const JobAlertCard = ({
     );
 };
 
-export default async function DriverZoneJobAlertsPage() {
+const DriverZoneJobAlertsPage = async () => {
     const [alerts, filterOptions, categories] = await Promise.all([
         getDriverZoneJobAlerts(),
         getDriverZonePostFilterOptions('JOB_OFFER'),
@@ -175,4 +175,6 @@ export default async function DriverZoneJobAlertsPage() {
             </section>
         </div>
     );
-}
+};
+
+export default DriverZoneJobAlertsPage;

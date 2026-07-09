@@ -24,9 +24,9 @@ interface TheoryMistakesPageProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function TheoryMistakesPage({
+const TheoryMistakesPage = async ({
     searchParams,
-}: TheoryMistakesPageProps) {
+}: TheoryMistakesPageProps) => {
     const resolvedSearchParams = await searchParams;
     const licenseCategories = await getTheoryLicenseCategories();
     const selectedLicenseCategoryCode =
@@ -65,4 +65,6 @@ export default async function TheoryMistakesPage({
             </section>
         </div>
     );
-}
+};
+
+export default TheoryMistakesPage;

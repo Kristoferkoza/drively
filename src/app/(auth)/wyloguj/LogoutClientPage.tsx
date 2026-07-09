@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { logout } from './actions';
 
-export function LogoutClientPage() {
+export const LogoutClientPage = () => {
     const router = useRouter();
 
     useEffect(() => {
@@ -17,4 +17,4 @@ export function LogoutClientPage() {
     }, [router]);
 
     return null;
-}
+};

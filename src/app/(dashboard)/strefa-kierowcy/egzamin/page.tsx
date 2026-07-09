@@ -29,7 +29,7 @@ export const metadata: Metadata = {
         'Checklisty, plan ostatniego tygodnia, typowe błędy i materiały pomagające przygotować się do egzaminu na prawo jazdy.',
 };
 
-export default async function DriverZoneExamPage() {
+const DriverZoneExamPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const [
         allExamMaterials,
@@ -132,4 +132,6 @@ export default async function DriverZoneExamPage() {
             <ExamPreparationNotice />
         </div>
     );
-}
+};
+
+export default DriverZoneExamPage;

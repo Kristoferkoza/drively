@@ -9,11 +9,11 @@ export const metadata = privatePageMetadata(
     'Finanse szkoły',
     'Monitoruj przychody, płatności i rozliczenia szkoły jazdy.',
 );
-export default async function FinanceOverviewPage({
+const FinanceOverviewPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
 
     const [access, finances] = await Promise.all([
@@ -31,4 +31,6 @@ export default async function FinanceOverviewPage({
             <FinanceOverviewPanel finances={finances} schoolUuid={uuid} />
         </FinancesAreaShell>
     );
-}
+};
+
+export default FinanceOverviewPage;

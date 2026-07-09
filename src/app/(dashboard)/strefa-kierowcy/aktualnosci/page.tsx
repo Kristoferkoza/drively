@@ -8,12 +8,14 @@ export const metadata: Metadata = {
     title: 'Aktualności prawne - Strefa kierowcy',
 };
 
-export default function DriverZoneLegalUpdatesPage({
+const DriverZoneLegalUpdatesPage = ({
     searchParams,
 }: {
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     return (
         <DriverZoneKindPage kind="LEGAL_UPDATE" searchParams={searchParams} />
     );
-}
+};
+
+export default DriverZoneLegalUpdatesPage;

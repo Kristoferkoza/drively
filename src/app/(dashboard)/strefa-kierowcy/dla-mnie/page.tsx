@@ -18,7 +18,7 @@ export const metadata: Metadata = {
         'Spersonalizowane rekomendacje materiałów, aktualności i ofert pracy w Strefie kierowcy.',
 };
 
-export default async function DriverZoneForMePage() {
+const DriverZoneForMePage = async () => {
     const recommendations = await getDriverZoneRecommendations();
 
     return (
@@ -76,4 +76,6 @@ export default async function DriverZoneForMePage() {
             </div>
         </div>
     );
-}
+};
+
+export default DriverZoneForMePage;

@@ -49,7 +49,7 @@ export async function generateMetadata({
     });
 }
 
-export default async function PublicOfferPage({ params }: OfferPageProps) {
+const PublicOfferPage = async ({ params }: OfferPageProps) => {
     const { citySlug, slug, uuid } = await params;
     const data = await loadOfferPage(slug, uuid);
     if (!data) notFound();
@@ -138,4 +138,6 @@ export default async function PublicOfferPage({ params }: OfferPageProps) {
             </div>
         </div>
     );
-}
+};
+
+export default PublicOfferPage;

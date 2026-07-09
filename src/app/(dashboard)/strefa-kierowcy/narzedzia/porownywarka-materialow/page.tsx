@@ -64,7 +64,7 @@ const sortMaterialsForComparison = (materials: DriverZonePost[]) =>
         return firstPrice - secondPrice;
     });
 
-export default async function DriverZoneMaterialComparisonPage() {
+const DriverZoneMaterialComparisonPage = async () => {
     const [comparisonMaterials, paidMaterials, freemiumMaterials] =
         await Promise.all([
             getDriverZonePosts({
@@ -161,4 +161,6 @@ export default async function DriverZoneMaterialComparisonPage() {
             <DriverZoneMaterialComparison materials={materials} />
         </div>
     );
-}
+};
+
+export default DriverZoneMaterialComparisonPage;

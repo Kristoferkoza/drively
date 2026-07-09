@@ -47,7 +47,7 @@ const getSocialAuthErrorMessage = (code?: string): string | null => {
     return SOCIAL_AUTH_ERROR_MESSAGES.get(code) ?? 'Nie udało się zalogować.';
 };
 
-export default async function LoginPage({ searchParams }: LoginPageProps) {
+const LoginPage = async ({ searchParams }: LoginPageProps) => {
     const { socialAuthError, next } = await searchParams;
     const socialAuthErrorMessage = getSocialAuthErrorMessage(socialAuthError);
     const nextPath = sanitizeNextPath(next) ?? (await getRememberedNextPath());
@@ -101,4 +101,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </div>
         </div>
     );
-}
+};
+
+export default LoginPage;

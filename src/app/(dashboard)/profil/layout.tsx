@@ -4,11 +4,11 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { ProfileTabs } from './ProfileTabs';
 
-export default async function ProfileLayout({
+const ProfileLayout = async ({
     children,
 }: {
     children: React.ReactNode;
-}) {
+}) => {
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -20,4 +20,6 @@ export default async function ProfileLayout({
             <ProfileTabs>{children}</ProfileTabs>
         </div>
     );
-}
+};
+
+export default ProfileLayout;

@@ -7,13 +7,15 @@ export const metadata = privatePageMetadata(
     'Dodatkowa dostępność',
     'Dodawaj wyjątki, dodatkowe terminy i zmiany dostępności szkoły.',
 );
-export default async function ExtraAvailabilityRedirectPage({
+const ExtraAvailabilityRedirectPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     redirect(
         `${schoolRoutes.mySchedule.format({ schoolUuid: uuid })}#dodatkowe-terminy`,
     );
-}
+};
+
+export default ExtraAvailabilityRedirectPage;

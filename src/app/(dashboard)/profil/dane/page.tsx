@@ -9,7 +9,7 @@ export const metadata = privatePageMetadata(
     'Dane osobowe',
     'Aktualizuj podstawowe dane profilu używane w kursach i komunikacji ze szkołą jazdy.',
 );
-export default async function ProfilePersonalPage() {
+const ProfilePersonalPage = async () => {
     const profile = await getUserProfileAction();
     if (!profile) redirect('/logowanie');
 
@@ -19,4 +19,6 @@ export default async function ProfilePersonalPage() {
             onSave={saveUserProfileAction}
         />
     );
-}
+};
+
+export default ProfilePersonalPage;

@@ -25,11 +25,11 @@ interface CalendarSearchParams {
     ukryteTypyKalendarza?: string | string[];
 }
 
-export default async function CalendarPage({
+const CalendarPage = async ({
     searchParams,
 }: {
     searchParams?: Promise<CalendarSearchParams>;
-}) {
+}) => {
     const resolvedSearchParams = searchParams ? await searchParams : {};
     const selectedDay = parseScheduleCalendarDate(
         getSearchParam(resolvedSearchParams.dzien),
@@ -59,4 +59,6 @@ export default async function CalendarPage({
             />
         </div>
     );
-}
+};
+
+export default CalendarPage;

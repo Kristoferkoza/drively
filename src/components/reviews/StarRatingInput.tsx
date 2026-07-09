@@ -51,7 +51,7 @@ const parseStarRatingValue = (value: string) => {
     return null;
 };
 
-export function StarRatingInput({
+export const StarRatingInput = ({
     value,
     name,
     disabled = false,
@@ -66,7 +66,7 @@ export function StarRatingInput({
     onMouseLeave,
     ref,
     ...props
-}: StarRatingInputProps) {
+}: StarRatingInputProps) => {
     const ratingGroupId = useId();
     const [hoveredRating, setHoveredRating] = useState<number | null>(null);
     const displayRating = hoveredRating ?? value ?? 0;
@@ -145,4 +145,4 @@ export function StarRatingInput({
             })}
         </RadioGroup>
     );
-}
+};

@@ -264,7 +264,7 @@ function usePlaceSearch({
     };
 }
 
-function PlaceAutocomplete({
+const PlaceAutocomplete = ({
     debounceMs = 300,
     lang,
     limit = 5,
@@ -280,7 +280,7 @@ function PlaceAutocomplete({
     onPlaceSelect,
     onResultsChange,
     ...props
-}: PlaceAutocompleteProps) {
+}: PlaceAutocompleteProps) => {
     const [internalValue, setInternalValue] = React.useState(defaultValue);
     const [searchQuery, setSearchQuery] = React.useState('');
 
@@ -414,6 +414,6 @@ function PlaceAutocomplete({
             </div>
         </Command>
     );
-}
+};
 
 export { PlaceAutocomplete, type PlaceAutocompleteProps, type PlaceFeature };

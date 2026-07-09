@@ -14,11 +14,11 @@ export const metadata = privatePageMetadata(
     'Wyszukiwarka szkół jazdy',
     'Porównuj szkoły jazdy, filtruj wyniki i wybierz miejsce najlepiej dopasowane do nauki.',
 );
-export default async function SchoolsPage({
+const SchoolsPage = async ({
     searchParams,
 }: {
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const {
         kategoria,
         trybKursu,
@@ -79,4 +79,6 @@ export default async function SchoolsPage({
             />
         </div>
     );
-}
+};
+
+export default SchoolsPage;

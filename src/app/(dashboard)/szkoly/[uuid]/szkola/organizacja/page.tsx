@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Organizacja szkoły',
     'Konfiguruj strukturę, ustawienia organizacyjne i zasady działania szkoły.',
 );
-export default async function SchoolOrganizationPage({
+const SchoolOrganizationPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['schoolSettingsView'],
@@ -45,4 +45,6 @@ export default async function SchoolOrganizationPage({
             </div>
         </SchoolProfileAreaShell>
     );
-}
+};
+
+export default SchoolOrganizationPage;

@@ -23,9 +23,9 @@ interface CompletedMaterialsPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function CompletedMaterialsPage({
+const CompletedMaterialsPage = async ({
     searchParams,
-}: CompletedMaterialsPageProps) {
+}: CompletedMaterialsPageProps) => {
     const { limit, offset } = await loadDriverZoneSearchParams(searchParams);
     const section = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const posts = await getCompletedDriverZoneMaterials({ limit, offset });
@@ -69,4 +69,6 @@ export default async function CompletedMaterialsPage({
             <DriverZonePagination totalItems={posts.totalCount} />
         </div>
     );
-}
+};
+
+export default CompletedMaterialsPage;

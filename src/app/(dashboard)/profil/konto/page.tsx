@@ -9,9 +9,11 @@ export const metadata = privatePageMetadata(
     'Konto',
     'Sprawdź status konta, weryfikację adresu e-mail i podstawowe ustawienia profilu.',
 );
-export default async function ProfileAccountPage() {
+const ProfileAccountPage = async () => {
     const account = await getUserAccountAction();
     if (!account) redirect('/logowanie');
 
     return <ProfileAccountTab initialAccount={account} />;
-}
+};
+
+export default ProfileAccountPage;

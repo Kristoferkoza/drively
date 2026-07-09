@@ -10,11 +10,11 @@ export const metadata = privatePageMetadata(
     'Pojazdy szkoły',
     'Zarządzaj flotą pojazdów szkoleniowych, ich dostępnością i stanem obsługi.',
 );
-export default async function VehiclesPage({
+const VehiclesPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [access, vehicles, categories] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['vehicleView'] }),
@@ -37,4 +37,6 @@ export default async function VehiclesPage({
             />
         </VehiclesAreaShell>
     );
-}
+};
+
+export default VehiclesPage;

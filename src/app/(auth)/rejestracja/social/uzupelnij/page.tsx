@@ -13,7 +13,7 @@ export const metadata = authPageMetadata(
     'Dokończ rejestrację',
     'Uzupełnij brakujące dane, aby aktywować konto Drivingo po logowaniu społecznościowym.',
 );
-export default async function SocialOnboardingPage() {
+const SocialOnboardingPage = async () => {
     const token = await getSocialOnboardingTokenCookie();
     if (!token) redirect('/logowanie?socialAuthError=invalid_session');
 
@@ -39,4 +39,6 @@ export default async function SocialOnboardingPage() {
             </div>
         </div>
     );
-}
+};
+
+export default SocialOnboardingPage;

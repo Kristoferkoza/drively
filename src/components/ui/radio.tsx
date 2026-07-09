@@ -7,10 +7,10 @@ import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
 
-function RadioGroup({
+const RadioGroup = ({
     className,
     ...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) => {
     return (
         <RadioGroupPrimitive.Root
             data-slot="radio-group"
@@ -18,16 +18,16 @@ function RadioGroup({
             {...props}
         />
     );
-}
+};
 
-function Radio({
+const Radio = ({
     className,
     hideIndicator = false,
     children,
     ...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Item> & {
     hideIndicator?: boolean;
-}) {
+}) => {
     return (
         <RadioGroupPrimitive.Item
             data-slot="radio"
@@ -48,6 +48,6 @@ function Radio({
                 ))}
         </RadioGroupPrimitive.Item>
     );
-}
+};
 
 export { Radio, RadioGroup };

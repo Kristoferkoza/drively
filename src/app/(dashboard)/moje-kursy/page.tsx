@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     description: 'Zobacz listę swoich kursów w aplikacji Drivingo.',
 };
 
-export default async function MyCoursesPage() {
+const MyCoursesPage = async () => {
     const courses = await getMyCourses();
     const nearestLessonCourse = findNearestLessonCourse(courses);
     const nextLesson = nearestLessonCourse?.nextLesson ?? null;
@@ -75,4 +75,6 @@ export default async function MyCoursesPage() {
             <CourseList courses={courses} />
         </div>
     );
-}
+};
+
+export default MyCoursesPage;

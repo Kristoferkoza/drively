@@ -14,11 +14,11 @@ export const metadata = privatePageMetadata(
     'Wiadomości szkoły',
     'Obsługuj wiadomości od kursantów i komunikację prowadzoną przez szkołę jazdy.',
 );
-export default async function SchoolMessagesPage({
+const SchoolMessagesPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     await getSchoolAccessOrNotFound(uuid, {
         requireAny: ['canManageStudents', 'canTeachLessons'],
@@ -58,4 +58,6 @@ export default async function SchoolMessagesPage({
             )}
         </div>
     );
-}
+};
+
+export default SchoolMessagesPage;

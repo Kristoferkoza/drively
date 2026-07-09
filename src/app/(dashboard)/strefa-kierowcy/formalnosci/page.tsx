@@ -23,7 +23,7 @@ export const metadata: Metadata = {
         'PKK, zapis na egzamin, dokumenty, checklisty i najważniejsze kroki formalne w kursie prawa jazdy.',
 };
 
-export default async function DriverZoneFormalitiesPage() {
+const DriverZoneFormalitiesPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const legalSection = getDriverZoneSectionByKind('LEGAL_UPDATE');
     const [
@@ -103,4 +103,6 @@ export default async function DriverZoneFormalitiesPage() {
             <FormalityUsageNotice />
         </div>
     );
-}
+};
+
+export default DriverZoneFormalitiesPage;

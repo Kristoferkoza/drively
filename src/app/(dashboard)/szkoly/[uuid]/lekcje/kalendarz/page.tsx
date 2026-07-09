@@ -85,10 +85,10 @@ const getInstructorCalendarEvents = (
                 event.instructorUuid === null),
     );
 
-export default async function LessonCalendarPage({
+const LessonCalendarPage = async ({
     params,
     searchParams,
-}: LessonCalendarPageProps) {
+}: LessonCalendarPageProps) => {
     const { uuid } = await params;
     const resolvedSearchParams = await searchParams;
     const access = await getSchoolAccessOrNotFound(uuid, {
@@ -202,4 +202,6 @@ export default async function LessonCalendarPage({
             />
         </div>
     );
-}
+};
+
+export default LessonCalendarPage;

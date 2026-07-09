@@ -29,7 +29,7 @@ export const metadata: Metadata = {
         'Zasady okresu próbnego dla świeżych kierowców od 3 września 2026: zero alkoholu, punkty karne, ograniczenia B17 i kalkulator Twoich dat.',
 };
 
-export default function ProbationPeriodPage() {
+const ProbationPeriodPage = () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -129,4 +129,6 @@ export default function ProbationPeriodPage() {
             </div>
         </div>
     );
-}
+};
+
+export default ProbationPeriodPage;

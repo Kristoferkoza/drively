@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     },
 };
 
-export default function GuestTheoryExamStartPage() {
+const GuestTheoryExamStartPage = () => {
     return (
         <div className="space-y-6 pb-10">
             <div className="space-y-3">
@@ -60,4 +60,6 @@ export default function GuestTheoryExamStartPage() {
             <GuestTheoryExamClient licenseCategoryCode="B" />
         </div>
     );
-}
+};
+
+export default GuestTheoryExamStartPage;

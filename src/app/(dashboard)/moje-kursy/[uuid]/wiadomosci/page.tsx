@@ -7,13 +7,15 @@ export const metadata = privatePageMetadata(
     'Wiadomości kursu',
     'Rozmawiaj ze szkołą i instruktorem w kontekście wybranego kursu.',
 );
-export default async function MyCourseChatPage({
+const MyCourseChatPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const chat = await getMyCourseChat(uuid);
 
     return <CourseChatPanel courseUuid={uuid} chat={chat} />;
-}
+};
+
+export default MyCourseChatPage;

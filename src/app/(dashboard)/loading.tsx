@@ -1,5 +1,7 @@
 import { RouteLoading } from '@/components/RouteLoading';
 
-export default function DashboardLoading() {
+const DashboardLoading = () => {
     return <RouteLoading />;
-}
+};
+
+export default DashboardLoading;

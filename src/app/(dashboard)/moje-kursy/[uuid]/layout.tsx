@@ -10,13 +10,13 @@ import { CourseHero } from '../components/CourseHero';
 import { CourseTabs } from '../components/CourseTabs';
 import { getMyCourse } from '../lib/api';
 
-export default async function MyCourseDetailsLayout({
+const MyCourseDetailsLayout = async ({
     params,
     children,
 }: {
     params: Promise<{ uuid: string }>;
     children: React.ReactNode;
-}) {
+}) => {
     const { uuid } = await params;
     const course = await getMyCourse(uuid);
     if (!course) notFound();
@@ -46,4 +46,6 @@ export default async function MyCourseDetailsLayout({
             </CourseTabs>
         </div>
     );
-}
+};
+
+export default MyCourseDetailsLayout;

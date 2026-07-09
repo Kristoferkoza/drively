@@ -10,11 +10,11 @@ export const metadata = privatePageMetadata(
     'Usługi szkoły',
     'Zarządzaj dodatkowymi usługami i opcjami, które kursanci mogą dokupić do kursu.',
 );
-export default async function ServicesPage({
+const ServicesPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [access, services, categories] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['pricingView'] }),
@@ -46,4 +46,6 @@ export default async function ServicesPage({
             />
         </div>
     );
-}
+};
+
+export default ServicesPage;

@@ -21,11 +21,11 @@ export const metadata: Metadata = {
     },
 };
 
-export default async function RootLayout({
+const RootLayout = async ({
     children,
 }: Readonly<{
     children: React.ReactNode;
-}>) {
+}>) => {
     const profile = await getCurrentUser();
     if (!profile) {
         redirect('/logowanie');
@@ -53,4 +53,6 @@ export default async function RootLayout({
             </DashboardNavStateProvider>
         </NuqsAdapter>
     );
-}
+};
+
+export default RootLayout;

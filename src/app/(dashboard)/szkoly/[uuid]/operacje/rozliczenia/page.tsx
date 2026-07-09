@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Operacje rozliczeniowe',
     'Śledź sprawy operacyjne związane z rozliczeniami kursów i jazd.',
 );
-export default async function SchoolOperationsSettlementsPage({
+const SchoolOperationsSettlementsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [{ schoolDetails }, dashboard] = await Promise.all([
         getSchoolAccessOrNotFound(uuid),
@@ -35,4 +35,6 @@ export default async function SchoolOperationsSettlementsPage({
             lessons={dashboard.myPendingLessons}
         />
     );
-}
+};
+
+export default SchoolOperationsSettlementsPage;

@@ -23,9 +23,9 @@ interface SavedJobOffersPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function SavedJobOffersPage({
+const SavedJobOffersPage = async ({
     searchParams,
-}: SavedJobOffersPageProps) {
+}: SavedJobOffersPageProps) => {
     const { limit, offset } = await loadDriverZoneSearchParams(searchParams);
     const section = getDriverZoneSectionByKind('JOB_OFFER');
     const posts = await getSavedDriverZoneJobOffers({ limit, offset });
@@ -58,4 +58,6 @@ export default async function SavedJobOffersPage({
             <DriverZonePagination totalItems={posts.totalCount} />
         </div>
     );
-}
+};
+
+export default SavedJobOffersPage;

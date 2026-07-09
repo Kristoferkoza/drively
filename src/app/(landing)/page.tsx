@@ -24,7 +24,7 @@ export const metadata = publicPageMetadata({
     canonical: '/',
 });
 
-export default async function LandingPage() {
+const LandingPage = async () => {
     const currentUser = await getCurrentUser();
 
     if (currentUser) {
@@ -51,4 +51,6 @@ export default async function LandingPage() {
             </main>
         </div>
     );
-}
+};
+
+export default LandingPage;

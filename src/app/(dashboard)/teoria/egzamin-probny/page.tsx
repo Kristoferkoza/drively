@@ -21,9 +21,9 @@ interface ExamSessionPageProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function ExamSessionPage({
+const ExamSessionPage = async ({
     searchParams,
-}: ExamSessionPageProps) {
+}: ExamSessionPageProps) => {
     const resolvedSearchParams = await searchParams;
     const licenseCategories = await getTheoryLicenseCategories();
     const selectedLicenseCategoryCode =
@@ -50,4 +50,6 @@ export default async function ExamSessionPage({
             />
         </div>
     );
-}
+};
+
+export default ExamSessionPage;

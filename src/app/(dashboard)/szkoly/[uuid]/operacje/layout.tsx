@@ -10,13 +10,13 @@ import { SchoolOperationsTabs } from '../_shared/components/SchoolAreaTabs';
 import { canAccessSchoolOperations } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 
-export default async function SchoolOperationsLayout({
+const SchoolOperationsLayout = async ({
     children,
     params,
 }: {
     children: React.ReactNode;
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid);
 
@@ -42,4 +42,6 @@ export default async function SchoolOperationsLayout({
             </SchoolOperationsTabs>
         </div>
     );
-}
+};
+
+export default SchoolOperationsLayout;

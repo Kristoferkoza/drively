@@ -127,7 +127,7 @@ const LegalUpdateSubscriptionCard = ({
     );
 };
 
-export default async function DriverZoneLegalUpdateSubscriptionsPage() {
+const DriverZoneLegalUpdateSubscriptionsPage = async () => {
     const [subscriptions, filterOptions, categories] = await Promise.all([
         getDriverZoneLegalUpdateSubscriptions(),
         getDriverZonePostFilterOptions('LEGAL_UPDATE'),
@@ -187,4 +187,6 @@ export default async function DriverZoneLegalUpdateSubscriptionsPage() {
             </section>
         </div>
     );
-}
+};
+
+export default DriverZoneLegalUpdateSubscriptionsPage;

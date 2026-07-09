@@ -7,22 +7,22 @@ import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
 
-function DropdownMenu({
+const DropdownMenu = ({
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) => {
     return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
-}
+};
 
-function DropdownMenuTrigger({
+const DropdownMenuTrigger = ({
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) => {
     return (
         <DropdownMenuPrimitive.Trigger
             data-slot="dropdown-menu-trigger"
             {...props}
         />
     );
-}
+};
 
 type DropdownMenuContentProps = React.ComponentProps<
     typeof DropdownMenuPrimitive.Content
@@ -32,13 +32,13 @@ type DropdownMenuContentProps = React.ComponentProps<
     >['container'];
 };
 
-function DropdownMenuContent({
+const DropdownMenuContent = ({
     className,
     sideOffset = 4,
     align = 'end',
     container,
     ...props
-}: DropdownMenuContentProps) {
+}: DropdownMenuContentProps) => {
     return (
         <DropdownMenuPrimitive.Portal container={container}>
             <DropdownMenuPrimitive.Content
@@ -53,12 +53,12 @@ function DropdownMenuContent({
             />
         </DropdownMenuPrimitive.Portal>
     );
-}
+};
 
-function DropdownMenuItem({
+const DropdownMenuItem = ({
     className,
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Item>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Item>) => {
     return (
         <DropdownMenuPrimitive.Item
             data-slot="dropdown-menu-item"
@@ -69,14 +69,14 @@ function DropdownMenuItem({
             {...props}
         />
     );
-}
+};
 
-function DropdownMenuCheckboxItem({
+const DropdownMenuCheckboxItem = ({
     className,
     children,
     checked,
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) => {
     return (
         <DropdownMenuPrimitive.CheckboxItem
             data-slot="dropdown-menu-checkbox-item"
@@ -95,12 +95,12 @@ function DropdownMenuCheckboxItem({
             {children}
         </DropdownMenuPrimitive.CheckboxItem>
     );
-}
+};
 
-function DropdownMenuLabel({
+const DropdownMenuLabel = ({
     className,
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Label>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Label>) => {
     return (
         <DropdownMenuPrimitive.Label
             data-slot="dropdown-menu-label"
@@ -108,12 +108,12 @@ function DropdownMenuLabel({
             {...props}
         />
     );
-}
+};
 
-function DropdownMenuSeparator({
+const DropdownMenuSeparator = ({
     className,
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) => {
     return (
         <DropdownMenuPrimitive.Separator
             data-slot="dropdown-menu-separator"
@@ -121,24 +121,24 @@ function DropdownMenuSeparator({
             {...props}
         />
     );
-}
+};
 
-function DropdownMenuRadioGroup({
+const DropdownMenuRadioGroup = ({
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) => {
     return (
         <DropdownMenuPrimitive.RadioGroup
             data-slot="dropdown-menu-radio-group"
             {...props}
         />
     );
-}
+};
 
-function DropdownMenuRadioItem({
+const DropdownMenuRadioItem = ({
     className,
     children,
     ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) => {
     return (
         <DropdownMenuPrimitive.RadioItem
             data-slot="dropdown-menu-radio-item"
@@ -156,7 +156,7 @@ function DropdownMenuRadioItem({
             {children}
         </DropdownMenuPrimitive.RadioItem>
     );
-}
+};
 
 export {
     DropdownMenu,

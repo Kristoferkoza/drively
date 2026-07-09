@@ -255,9 +255,9 @@ export const metadata: Metadata = {
         'Sprawdź wymagane uprawnienia, badania i dokumenty do wybranej ścieżki pracy kierowcy.',
 };
 
-export default async function DriverZoneCareerRequirementCalculatorPage({
+const DriverZoneCareerRequirementCalculatorPage = async ({
     searchParams,
-}: CareerCalculatorSearchParams) {
+}: CareerCalculatorSearchParams) => {
     const [goals, { cel: selectedGoalSlug }] = await Promise.all([
         getDriverZoneCareerGoals(),
         loadCareerCalculatorSearchParams(searchParams),
@@ -297,4 +297,6 @@ export default async function DriverZoneCareerRequirementCalculatorPage({
             )}
         </div>
     );
-}
+};
+
+export default DriverZoneCareerRequirementCalculatorPage;

@@ -23,10 +23,10 @@ interface LessonSettlementsPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function LessonSettlementsPage({
+const LessonSettlementsPage = async ({
     params,
     searchParams,
-}: LessonSettlementsPageProps) {
+}: LessonSettlementsPageProps) => {
     const [{ uuid }, pagination] = await Promise.all([
         params,
         loadSchoolLessonsSearchParams(searchParams),
@@ -58,4 +58,6 @@ export default async function LessonSettlementsPage({
             schedulingOptions={schedulingOptions}
         />
     );
-}
+};
+
+export default LessonSettlementsPage;

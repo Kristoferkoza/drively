@@ -33,7 +33,7 @@ export const metadata: Metadata = {
         'Materiały edukacyjne, aktualności prawne i oferty pracy dla kandydatów na kierowców oraz kierowców.',
 };
 
-export default async function DriverZonePage() {
+const DriverZonePage = async () => {
     const [legalAlerts, featuredPosts, preferences] = await Promise.all([
         getDriverZonePosts({
             kind: 'LEGAL_UPDATE',
@@ -115,4 +115,6 @@ export default async function DriverZonePage() {
             <DriverZoneModerationInfo />
         </div>
     );
-}
+};
+
+export default DriverZonePage;

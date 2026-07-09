@@ -23,9 +23,9 @@ interface SavedMaterialsPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function SavedMaterialsPage({
+const SavedMaterialsPage = async ({
     searchParams,
-}: SavedMaterialsPageProps) {
+}: SavedMaterialsPageProps) => {
     const { limit, offset } = await loadDriverZoneSearchParams(searchParams);
     const section = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const posts = await getSavedDriverZoneMaterials({ limit, offset });
@@ -58,4 +58,6 @@ export default async function SavedMaterialsPage({
             <DriverZonePagination totalItems={posts.totalCount} />
         </div>
     );
-}
+};
+
+export default SavedMaterialsPage;

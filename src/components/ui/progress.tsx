@@ -15,7 +15,7 @@ type ProgressProps = React.ComponentProps<typeof ProgressPrimitive.Root> & {
     'aria-label': string;
 };
 
-function Progress({ className, value, ...props }: ProgressProps) {
+const Progress = ({ className, value, ...props }: ProgressProps) => {
     return (
         <ProgressPrimitive.Root
             data-slot="progress"
@@ -32,6 +32,6 @@ function Progress({ className, value, ...props }: ProgressProps) {
             />
         </ProgressPrimitive.Root>
     );
-}
+};
 
 export { Progress };

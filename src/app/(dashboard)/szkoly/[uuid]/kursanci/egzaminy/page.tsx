@@ -16,13 +16,13 @@ export const metadata = privatePageMetadata(
     'Egzaminy kursantów',
     'Monitoruj egzaminy kursantów, statusy podejść i wyniki szkolenia.',
 );
-export default async function SchoolExamsPage({
+const SchoolExamsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const {
         szukaj,
@@ -88,4 +88,6 @@ export default async function SchoolExamsPage({
             />
         </StudentsAreaShell>
     );
-}
+};
+
+export default SchoolExamsPage;

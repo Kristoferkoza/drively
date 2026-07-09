@@ -39,7 +39,7 @@ export async function generateMetadata({
     });
 }
 
-export default async function PublicSchoolPage({ params }: SchoolPageProps) {
+const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
     const { citySlug, slug } = await params;
     const school = await getSchoolBySlug(slug);
     if (!school) notFound();
@@ -86,4 +86,6 @@ export default async function PublicSchoolPage({ params }: SchoolPageProps) {
             </div>
         </div>
     );
-}
+};
+
+export default PublicSchoolPage;

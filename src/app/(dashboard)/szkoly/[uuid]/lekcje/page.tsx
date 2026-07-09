@@ -13,7 +13,7 @@ interface LessonsPageProps {
     params: Promise<{ uuid: string }>;
 }
 
-export default async function LessonsPage({ params }: LessonsPageProps) {
+const LessonsPage = async ({ params }: LessonsPageProps) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['lessonView'],
@@ -71,4 +71,6 @@ export default async function LessonsPage({ params }: LessonsPageProps) {
             showSettlements={showSettlements}
         />
     );
-}
+};
+
+export default LessonsPage;

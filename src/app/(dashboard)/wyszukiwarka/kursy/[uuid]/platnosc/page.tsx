@@ -9,15 +9,17 @@ export const metadata = privatePageMetadata(
     'Płatność za kurs',
     'Potwierdź wybór kursu i przejdź przez bezpieczny proces płatności.',
 );
-export default async function CourseCheckoutPage({
+const CourseCheckoutPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
 
     const course = await getCourseOffer(uuid);
     if (!course) notFound();
 
     return <CourseCheckout course={course} category={course.category} />;
-}
+};
+
+export default CourseCheckoutPage;

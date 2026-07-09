@@ -152,7 +152,7 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
     );
 };
 
-export default async function DriverZoneRemindersPage() {
+const DriverZoneRemindersPage = async () => {
     const reminders = await getDriverZoneReminders();
 
     return (
@@ -198,4 +198,6 @@ export default async function DriverZoneRemindersPage() {
             </section>
         </div>
     );
-}
+};
+
+export default DriverZoneRemindersPage;

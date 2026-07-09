@@ -16,13 +16,13 @@ export const metadata = privatePageMetadata(
     'Pracownicy szkoły',
     'Zarządzaj zespołem szkoły jazdy, rolami, instruktorami i uprawnieniami.',
 );
-export default async function StaffPage({
+const StaffPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const { szukaj, rola, sortowanie, status, dostep, limit, offset } =
         await loadStaffListSearchParams(searchParams);
@@ -72,4 +72,6 @@ export default async function StaffPage({
             </div>
         </StaffAreaShell>
     );
-}
+};
+
+export default StaffPage;

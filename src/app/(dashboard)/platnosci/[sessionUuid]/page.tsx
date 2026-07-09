@@ -28,9 +28,9 @@ interface PaymentResultPageProps {
     params: Promise<{ sessionUuid: string }>;
 }
 
-export default async function PaymentResultPage({
+const PaymentResultPage = async ({
     params,
-}: PaymentResultPageProps) {
+}: PaymentResultPageProps) => {
     const { sessionUuid } = await params;
     const session = await getPaymentCheckoutSession(sessionUuid).catch(
         () => null,
@@ -83,4 +83,6 @@ export default async function PaymentResultPage({
             </Card>
         </div>
     );
-}
+};
+
+export default PaymentResultPage;

@@ -12,13 +12,13 @@ export const metadata = privatePageMetadata(
     'Oczekujący kursanci',
     'Obsługuj kursantów czekających na przypisanie instruktora lub dalsze działania szkoły.',
 );
-export default async function WaitingInstructorStudentsPage({
+const WaitingInstructorStudentsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const { limit, offset } = await loadPaginationParams(searchParams);
 
@@ -48,4 +48,6 @@ export default async function WaitingInstructorStudentsPage({
             />
         </StudentsAreaShell>
     );
-}
+};
+
+export default WaitingInstructorStudentsPage;

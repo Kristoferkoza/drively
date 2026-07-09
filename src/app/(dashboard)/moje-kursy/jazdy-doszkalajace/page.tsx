@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     description: 'Zobacz swoje salda godzin jazd doszkalających w Drivingo.',
 };
 
-export default async function MyDrivingHourBalancesPage() {
+const MyDrivingHourBalancesPage = async () => {
     const balances = await getMyDrivingHourBalances();
 
     return (
@@ -38,4 +38,6 @@ export default async function MyDrivingHourBalancesPage() {
             <DrivingHourBalanceList balances={balances} />
         </div>
     );
-}
+};
+
+export default MyDrivingHourBalancesPage;

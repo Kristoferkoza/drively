@@ -13,7 +13,7 @@ export const metadata = publicPageMetadata({
         'Sprawdź, jak Drivingo przetwarza i chroni dane osobowe użytkowników platformy.',
     canonical: '/polityka-prywatnosci',
 });
-export default function PolitykaPrywatnosciPage() {
+const PolitykaPrywatnosciPage = () => {
     return (
         <LegalDocument
             meta={politykaMeta}
@@ -21,4 +21,6 @@ export default function PolitykaPrywatnosciPage() {
             sections={politykaSections}
         />
     );
-}
+};
+
+export default PolitykaPrywatnosciPage;

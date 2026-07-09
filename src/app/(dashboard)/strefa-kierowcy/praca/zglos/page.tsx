@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: 'Zgłoś ofertę pracy - Strefa kierowcy',
 };
 
-export default async function DriverZoneJobOfferSubmissionPage() {
+const DriverZoneJobOfferSubmissionPage = async () => {
     const [categories, filterOptions, submissionLimits] = await Promise.all([
         getLicenseCategories(),
         getDriverZonePostFilterOptions('JOB_OFFER'),
@@ -58,4 +58,6 @@ export default async function DriverZoneJobOfferSubmissionPage() {
             />
         </div>
     );
-}
+};
+
+export default DriverZoneJobOfferSubmissionPage;

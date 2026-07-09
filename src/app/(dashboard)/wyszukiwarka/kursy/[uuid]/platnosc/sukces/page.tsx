@@ -12,7 +12,7 @@ export const metadata = privatePageMetadata(
     'Płatność zakończona',
     'Zobacz potwierdzenie płatności i kolejne kroki po zapisaniu się na kurs.',
 );
-export default function CoursePaymentSuccessPage() {
+const CoursePaymentSuccessPage = () => {
     return (
         <div className="mx-auto flex w-full flex-col items-center justify-center gap-6 px-4 py-6">
             <BgIcon
@@ -57,4 +57,6 @@ export default function CoursePaymentSuccessPage() {
             <SuccessActions />
         </div>
     );
-}
+};
+
+export default CoursePaymentSuccessPage;

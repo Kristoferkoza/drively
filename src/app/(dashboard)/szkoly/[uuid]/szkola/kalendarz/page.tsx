@@ -51,10 +51,10 @@ const getSchoolCalendarLegendEventTypes = (type: string): readonly string[] => {
     }
 };
 
-export default async function SchoolCalendarPage({
+const SchoolCalendarPage = async ({
     params,
     searchParams,
-}: SchoolCalendarPageProps) {
+}: SchoolCalendarPageProps) => {
     const { uuid } = await params;
     const resolvedSearchParams = await searchParams;
     const access = await getSchoolAccessOrNotFound(uuid, {
@@ -133,4 +133,6 @@ export default async function SchoolCalendarPage({
             </div>
         </SchoolProfileAreaShell>
     );
-}
+};
+
+export default SchoolCalendarPage;

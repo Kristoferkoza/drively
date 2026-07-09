@@ -19,11 +19,11 @@ export const metadata = privatePageMetadata(
     'Godziny pracy szkoły',
     'Ustawiaj tygodniowe godziny pracy, zamknięcia i nietypowe terminy szkoły jazdy.',
 );
-export default async function SchoolWorkingHoursPage({
+const SchoolWorkingHoursPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
 
     const access = await getSchoolAccessOrNotFound(uuid, {
@@ -78,4 +78,6 @@ export default async function SchoolWorkingHoursPage({
             </div>
         </SchoolProfileAreaShell>
     );
-}
+};
+
+export default SchoolWorkingHoursPage;

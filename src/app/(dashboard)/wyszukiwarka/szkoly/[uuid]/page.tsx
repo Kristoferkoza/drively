@@ -18,10 +18,10 @@ interface SchoolDetailsPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function SchoolDetailsPage({
+const SchoolDetailsPage = async ({
     params,
     searchParams,
-}: SchoolDetailsPageProps) {
+}: SchoolDetailsPageProps) => {
     const [{ uuid }, { kategoria: category, trybKursu: courseMode }] =
         await Promise.all([
             params,
@@ -48,4 +48,6 @@ export default async function SchoolDetailsPage({
             selectedCourseMode={courseMode}
         />
     );
-}
+};
+
+export default SchoolDetailsPage;

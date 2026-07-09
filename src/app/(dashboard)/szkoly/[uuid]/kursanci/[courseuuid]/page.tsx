@@ -9,11 +9,11 @@ export const metadata = privatePageMetadata(
     'Karta kursanta',
     'Zobacz pełny profil kursanta, postęp szkolenia, jazdy, dokumenty i płatności.',
 );
-export default async function StudentDetailsPage({
+const StudentDetailsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string; courseuuid: string }>;
-}) {
+}) => {
     const { uuid, courseuuid } = await params;
 
     redirect(
@@ -23,4 +23,6 @@ export default async function StudentDetailsPage({
             tab: defaultStudentDetailTab,
         }),
     );
-}
+};
+
+export default StudentDetailsPage;

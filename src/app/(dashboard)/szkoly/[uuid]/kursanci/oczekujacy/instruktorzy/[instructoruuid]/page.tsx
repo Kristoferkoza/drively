@@ -13,13 +13,13 @@ export const metadata = privatePageMetadata(
     'Kolejka instruktora',
     'Sprawdzaj kursantów oczekujących na przypisanie do wybranego instruktora.',
 );
-export default async function PreferredInstructorQueuePage({
+const PreferredInstructorQueuePage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string; instructoruuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid, instructoruuid } = await params;
     const { limit, offset } = await loadPaginationParams(searchParams);
 
@@ -65,4 +65,6 @@ export default async function PreferredInstructorQueuePage({
             />
         </StudentsAreaShell>
     );
-}
+};
+
+export default PreferredInstructorQueuePage;

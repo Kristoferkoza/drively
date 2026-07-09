@@ -9,14 +9,16 @@ export const metadata = privatePageMetadata(
     'Szczegóły kursu w wyszukiwarce',
     'Sprawdź warianty kursu, instruktorów, dodatki i warunki zapisu.',
 );
-export default async function CourseEnrollmentPage({
+const CourseEnrollmentPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const course = await getCourseOffer(uuid);
     if (!course) notFound();
 
     return <CourseEnrollment course={course} />;
-}
+};
+
+export default CourseEnrollmentPage;

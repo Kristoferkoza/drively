@@ -32,7 +32,7 @@ export async function generateMetadata({
     });
 }
 
-export default async function CityPage({ params }: CityPageProps) {
+const CityPage = async ({ params }: CityPageProps) => {
     const { citySlug } = await params;
     const city = await findCityBySlug(citySlug);
     if (!city) notFound();
@@ -86,4 +86,6 @@ export default async function CityPage({ params }: CityPageProps) {
             )}
         </div>
     );
-}
+};
+
+export default CityPage;

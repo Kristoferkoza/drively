@@ -29,7 +29,7 @@ interface TheoryPageProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function TheoryPage({ searchParams }: TheoryPageProps) {
+const TheoryPage = async ({ searchParams }: TheoryPageProps) => {
     const resolvedSearchParams = await searchParams;
     const licenseCategories = await getTheoryLicenseCategories();
     const selectedLicenseCategoryCode =
@@ -85,4 +85,6 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
             />
         </div>
     );
-}
+};
+
+export default TheoryPage;

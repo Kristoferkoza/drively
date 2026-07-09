@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Kolejka operacyjna',
     'Priorytetyzuj sprawy wymagające obsługi przez zespół szkoły jazdy.',
 );
-export default async function SchoolOperationsQueuePage({
+const SchoolOperationsQueuePage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [{ schoolDetails }, dashboard] = await Promise.all([
         getSchoolAccessOrNotFound(uuid),
@@ -31,4 +31,6 @@ export default async function SchoolOperationsQueuePage({
             students={dashboard.studentsWaitingForInstructor}
         />
     );
-}
+};
+
+export default SchoolOperationsQueuePage;

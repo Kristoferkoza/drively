@@ -429,7 +429,7 @@ interface CropperProps extends DivProps {
     onWheelZoom?: (event: WheelEvent) => void;
 }
 
-function Cropper(props: CropperProps) {
+const Cropper = (props: CropperProps) => {
     const {
         crop = { x: 0, y: 0 },
         zoom = 1,
@@ -783,13 +783,13 @@ function Cropper(props: CropperProps) {
             </CropperContext.Provider>
         </StoreContext.Provider>
     );
-}
+};
 
 interface CropperImplProps extends CropperProps {
     onWheelZoom?: (event: WheelEvent) => void;
 }
 
-function CropperImpl(props: CropperImplProps) {
+const CropperImpl = (props: CropperImplProps) => {
     const {
         onWheelZoom: onWheelZoomProp,
         onKeyUp: onKeyUpProp,
@@ -1433,7 +1433,7 @@ function CropperImpl(props: CropperImplProps) {
             onTouchStart={onTouchStart}
         />
     );
-}
+};
 
 const cropperMediaVariants = cva('will-change-transform', {
     variants: {
@@ -1586,7 +1586,7 @@ interface CropperImageProps
     snapPixels?: boolean;
 }
 
-function CropperImage(props: CropperImageProps) {
+const CropperImage = (props: CropperImageProps) => {
     const {
         className,
         style,
@@ -1711,7 +1711,7 @@ function CropperImage(props: CropperImageProps) {
             onLoad={onMediaLoad}
         />
     );
-}
+};
 
 interface CropperVideoProps
     extends
@@ -1721,7 +1721,7 @@ interface CropperVideoProps
     snapPixels?: boolean;
 }
 
-function CropperVideo(props: CropperVideoProps) {
+const CropperVideo = (props: CropperVideoProps) => {
     const {
         className,
         style,
@@ -1848,7 +1848,7 @@ function CropperVideo(props: CropperVideoProps) {
             onLoadedMetadata={onMediaLoad}
         />
     );
-}
+};
 
 const cropperAreaVariants = cva(
     'absolute top-1/2 left-1/2 box-border -translate-x-1/2 -translate-y-1/2 overflow-hidden border-[2.5px] border-solid border-white/90 shadow-[0_0_0_9999em_rgba(0,0,0,0.5)]',
@@ -1875,7 +1875,7 @@ interface CropperAreaProps
     snapPixels?: boolean;
 }
 
-function CropperArea(props: CropperAreaProps) {
+const CropperArea = (props: CropperAreaProps) => {
     const {
         className,
         style,
@@ -1915,7 +1915,7 @@ function CropperArea(props: CropperAreaProps) {
             }}
         />
     );
-}
+};
 
 export {
     type Area as CropperAreaData,

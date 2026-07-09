@@ -13,11 +13,11 @@ export const metadata = privatePageMetadata(
     'Serwis pojazdów',
     'Pilnuj przeglądów, napraw i prac serwisowych pojazdów szkoły jazdy.',
 );
-export default async function VehicleServicePage({
+const VehicleServicePage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [access, vehicles, categories] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['vehicleView'] }),
@@ -39,4 +39,6 @@ export default async function VehicleServicePage({
             <VehicleServicePanel vehicles={vehicles} />
         </VehiclesAreaShell>
     );
-}
+};
+
+export default VehicleServicePage;

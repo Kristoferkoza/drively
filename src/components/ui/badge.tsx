@@ -38,13 +38,13 @@ type BadgeIconComponent = React.ComponentType<{
     'aria-hidden'?: boolean;
 }>;
 
-function BadgeVariantIcon({
+const BadgeVariantIcon = ({
     variant,
     className,
 }: {
     variant: BadgeVariant;
     className?: string;
-}) {
+}) => {
     switch (variant) {
         case 'success':
             return <CheckCircle2 className={className} aria-hidden="true" />;
@@ -59,15 +59,15 @@ function BadgeVariantIcon({
         case 'secondary':
             return null;
     }
-}
+};
 
-function BadgeIcon({
+const BadgeIcon = ({
     icon,
     variant,
 }: {
     icon?: BadgeIconComponent;
     variant: BadgeVariant;
-}) {
+}) => {
     const className = 'size-4 shrink-0 text-current';
 
     if (icon) {
@@ -78,7 +78,7 @@ function BadgeIcon({
     }
 
     return <BadgeVariantIcon variant={variant} className={className} />;
-}
+};
 
 type BadgeProps = React.ComponentProps<'span'> &
     VariantProps<typeof badgeVariants> & {
@@ -87,7 +87,7 @@ type BadgeProps = React.ComponentProps<'span'> &
         showIcon?: boolean;
     };
 
-function Badge({
+const Badge = ({
     className,
     variant = 'default',
     icon,
@@ -95,7 +95,7 @@ function Badge({
     asChild = false,
     children,
     ...props
-}: BadgeProps) {
+}: BadgeProps) => {
     const Comp = asChild ? Slot : 'span';
     const resolvedVariant = variant ?? 'default';
 
@@ -112,6 +112,6 @@ function Badge({
             {children}
         </Comp>
     );
-}
+};
 
 export { Badge, type BadgeVariant };

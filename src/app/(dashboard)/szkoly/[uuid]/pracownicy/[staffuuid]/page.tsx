@@ -15,11 +15,11 @@ export const metadata = privatePageMetadata(
     'Szczegóły pracownika',
     'Zobacz dane, role i uprawnienia wybranego pracownika szkoły jazdy.',
 );
-export default async function StaffMemberDetailsPage({
+const StaffMemberDetailsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string; staffuuid: string }>;
-}) {
+}) => {
     const { uuid, staffuuid } = await params;
 
     await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['staffView'] });
@@ -39,4 +39,6 @@ export default async function StaffMemberDetailsPage({
             <StaffMemberDetails staff={staff} schoolUuid={uuid} />
         </div>
     );
-}
+};
+
+export default StaffMemberDetailsPage;

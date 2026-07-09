@@ -30,7 +30,7 @@ export const metadata: Metadata = {
         'Uporządkowany plan zdobycia prawa jazdy: preferencje, PKK, wybór szkoły, teoria, praktyka, egzamin i pierwsze kroki po zdaniu.',
 };
 
-export default async function LearnerJourneyPage() {
+const LearnerJourneyPage = async () => {
     const preferences = await getDriverZoneUserPreferences();
     const learnerJourneyProfile = getLearnerJourneyProfile(preferences);
     const learnerJourneyChecklist = getLearnerJourneyChecklist(
@@ -137,4 +137,6 @@ export default async function LearnerJourneyPage() {
             </section>
         </div>
     );
-}
+};
+
+export default LearnerJourneyPage;

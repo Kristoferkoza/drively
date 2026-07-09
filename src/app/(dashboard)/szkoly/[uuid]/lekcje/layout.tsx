@@ -9,13 +9,13 @@ import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../lib/api';
 import { LessonScheduleDialog } from './nadchodzace/components/LessonScheduleDialog';
 
-export default async function LessonsLayout({
+const LessonsLayout = async ({
     children,
     params,
 }: {
     children: React.ReactNode;
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['lessonView'],
@@ -55,4 +55,6 @@ export default async function LessonsLayout({
             </SchoolLessonsTabs>
         </div>
     );
-}
+};
+
+export default LessonsLayout;

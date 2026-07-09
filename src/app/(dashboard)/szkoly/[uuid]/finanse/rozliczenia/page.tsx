@@ -22,11 +22,11 @@ export const metadata = privatePageMetadata(
     'Rozliczenia szkoły',
     'Analizuj rozliczenia, salda i finansowe podsumowania pracy szkoły jazdy.',
 );
-export default async function FinanceSettlementsPage({
+const FinanceSettlementsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
 
     const [access, settlement] = await Promise.all([
@@ -92,4 +92,6 @@ export default async function FinanceSettlementsPage({
             </div>
         </FinancesAreaShell>
     );
-}
+};
+
+export default FinanceSettlementsPage;

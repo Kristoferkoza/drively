@@ -7,11 +7,11 @@ export const metadata = privatePageMetadata(
     'Oferta szkoły',
     'Ustawiaj ofertę kursów, usług i pakietów dostępnych dla kursantów szkoły jazdy.',
 );
-export default async function FinanceOfferPage({
+const FinanceOfferPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['financeView', 'pricingView'],
@@ -23,4 +23,6 @@ export default async function FinanceOfferPage({
             permissions={access.schoolDetails.permissions}
         />
     );
-}
+};
+
+export default FinanceOfferPage;

@@ -20,10 +20,10 @@ interface PublicSchoolReviewsPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function PublicSchoolReviewsPage({
+const PublicSchoolReviewsPage = async ({
     params,
     searchParams,
-}: PublicSchoolReviewsPageProps) {
+}: PublicSchoolReviewsPageProps) => {
     const [{ uuid }, { szukaj, ocena, kategoria, sortowanie, limit, offset }] =
         await Promise.all([
             params,
@@ -75,4 +75,6 @@ export default async function PublicSchoolReviewsPage({
             />
         </div>
     );
-}
+};
+
+export default PublicSchoolReviewsPage;

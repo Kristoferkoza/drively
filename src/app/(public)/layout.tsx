@@ -4,9 +4,9 @@ import {
     publicNavItems,
 } from '@/components/public-site';
 
-export default function PublicLayout({
+const PublicLayout = ({
     children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{ children: React.ReactNode }>) => {
     return (
         // body ma overflow-hidden (globals.css) - tak jak dashboard/landing
         // strona musi miec wlasny wewnetrzny scroller, inaczej tresc powyzej
@@ -25,4 +25,6 @@ export default function PublicLayout({
             </div>
         </div>
     );
-}
+};
+
+export default PublicLayout;

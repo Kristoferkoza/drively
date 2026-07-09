@@ -10,11 +10,11 @@ export const metadata = privatePageMetadata(
     'Rozmowa z kursantem',
     'Prowadź konwersację z kursantem w kontekście jego kursu i spraw szkoły.',
 );
-export default async function SchoolMessageThreadPage({
+const SchoolMessageThreadPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string; enrollmentUuid: string }>;
-}) {
+}) => {
     const { uuid, enrollmentUuid } = await params;
     await getSchoolAccessOrNotFound(uuid, {
         requireAny: ['canManageStudents', 'canTeachLessons'],
@@ -30,4 +30,6 @@ export default async function SchoolMessageThreadPage({
             chat={chat}
         />
     );
-}
+};
+
+export default SchoolMessageThreadPage;

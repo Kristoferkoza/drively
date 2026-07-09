@@ -17,13 +17,13 @@ export const metadata = privatePageMetadata(
     'Płatności szkoły',
     'Przeglądaj płatności kursantów i kontroluj status transakcji szkoły.',
 );
-export default async function FinancePaymentsPage({
+const FinancePaymentsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const parsedSearchParams =
         await loadSchoolFinancesSearchParams(searchParams);
@@ -70,4 +70,6 @@ export default async function FinancePaymentsPage({
             />
         </FinancesAreaShell>
     );
-}
+};
+
+export default FinancePaymentsPage;

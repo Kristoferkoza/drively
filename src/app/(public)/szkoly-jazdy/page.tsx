@@ -14,7 +14,7 @@ export const metadata = publicPageMetadata({
     canonical: '/szkoly-jazdy',
 });
 
-export default async function PublicCitiesPage() {
+const PublicCitiesPage = async () => {
     const cities = await getPublicCities();
 
     return (
@@ -39,4 +39,6 @@ export default async function PublicCitiesPage() {
             )}
         </div>
     );
-}
+};
+
+export default PublicCitiesPage;

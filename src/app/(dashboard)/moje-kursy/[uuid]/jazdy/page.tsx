@@ -29,13 +29,13 @@ interface MyCourseBookingSearchParams {
     ukryteTypyKalendarza?: string | string[];
 }
 
-export default async function MyCourseBookingPage({
+const MyCourseBookingPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams?: Promise<MyCourseBookingSearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const resolvedSearchParams = searchParams ? await searchParams : {};
 
@@ -89,4 +89,6 @@ export default async function MyCourseBookingPage({
             selectedDate={selectedDate}
         />
     );
-}
+};
+
+export default MyCourseBookingPage;

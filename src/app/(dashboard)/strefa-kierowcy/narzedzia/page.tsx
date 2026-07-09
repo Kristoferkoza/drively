@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         'Kalkulatory kosztów, interaktywna checklista, symulacja gotowości do egzaminu i generator pytań do instruktora.',
 };
 
-export default async function DriverZoneToolsPage() {
+const DriverZoneToolsPage = async () => {
     const toolMaterials = await getDriverZonePosts({
         kind: 'EDUCATIONAL_MATERIAL',
         tag: 'narzedzia',
@@ -75,4 +75,6 @@ export default async function DriverZoneToolsPage() {
             />
         </div>
     );
-}
+};
+
+export default DriverZoneToolsPage;

@@ -19,9 +19,9 @@ interface LessonDocumentationPrintPageProps {
     params: Promise<{ uuid: string; lessonUuid: string }>;
 }
 
-export default async function LessonDocumentationPrintPage({
+const LessonDocumentationPrintPage = async ({
     params,
-}: LessonDocumentationPrintPageProps) {
+}: LessonDocumentationPrintPageProps) => {
     const { uuid, lessonUuid } = await params;
     const backHref = `/szkoly/${uuid}/lekcje/nadchodzace`;
     const exportPayload = await getSchoolLessonDocumentationExportPayload(
@@ -65,4 +65,6 @@ export default async function LessonDocumentationPrintPage({
             />
         </main>
     );
-}
+};
+
+export default LessonDocumentationPrintPage;

@@ -50,11 +50,11 @@ const NoNextLessonCard = ({ courseUuid }: { courseUuid: string }) => (
     </Card>
 );
 
-export default async function MyCourseOverviewPage({
+const MyCourseOverviewPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const course = await getMyCourse(uuid);
     if (!course) notFound();
@@ -93,4 +93,6 @@ export default async function MyCourseOverviewPage({
             </div>
         </div>
     );
-}
+};
+
+export default MyCourseOverviewPage;

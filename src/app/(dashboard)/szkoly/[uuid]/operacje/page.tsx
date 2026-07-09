@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Operacje szkoły',
     'Zarządzaj bieżącą pracą szkoły, zadaniami zespołu i wyjątkami w procesach.',
 );
-export default async function SchoolOperationsPage({
+const SchoolOperationsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [{ schoolDetails }, dashboard] = await Promise.all([
         getSchoolAccessOrNotFound(uuid),
@@ -31,4 +31,6 @@ export default async function SchoolOperationsPage({
             dashboard={dashboard}
         />
     );
-}
+};
+
+export default SchoolOperationsPage;

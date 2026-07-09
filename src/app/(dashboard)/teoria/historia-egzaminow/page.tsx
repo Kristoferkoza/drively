@@ -22,9 +22,9 @@ interface TheoryExamHistoryPageProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function TheoryExamHistoryPage({
+const TheoryExamHistoryPage = async ({
     searchParams,
-}: TheoryExamHistoryPageProps) {
+}: TheoryExamHistoryPageProps) => {
     const resolvedSearchParams = await searchParams;
     const licenseCategories = await getTheoryLicenseCategories();
     const selectedLicenseCategoryCode =
@@ -54,4 +54,6 @@ export default async function TheoryExamHistoryPage({
             />
         </div>
     );
-}
+};
+
+export default TheoryExamHistoryPage;

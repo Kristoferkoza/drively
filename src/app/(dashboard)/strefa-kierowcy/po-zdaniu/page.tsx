@@ -24,7 +24,7 @@ export const metadata: Metadata = {
         'Pierwsze kroki po zdanym egzaminie, odbiór dokumentu, pierwszy samochód, eksploatacja auta i bezpieczna jazda po kursie.',
 };
 
-export default async function DriverZoneAfterPassingPage() {
+const DriverZoneAfterPassingPage = async () => {
     const legalUpdates = await getDriverZonePosts({
         kind: 'LEGAL_UPDATE',
         tag: 'po-egzaminie',
@@ -93,4 +93,6 @@ export default async function DriverZoneAfterPassingPage() {
             <FreshDriverGlossarySection items={freshDriverTerms} />
         </div>
     );
-}
+};
+
+export default DriverZoneAfterPassingPage;

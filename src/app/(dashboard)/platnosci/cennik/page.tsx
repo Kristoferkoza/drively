@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     description: 'Wybierz wygodny dostęp do nauki w Drivingo',
 };
 
-export default async function PaymentPricingPage() {
+const PaymentPricingPage = async () => {
     const [products, access] = await Promise.all([
         getPaymentProducts(),
         getPaymentAccessSummary(),
@@ -64,4 +64,6 @@ export default async function PaymentPricingPage() {
             </PricingSection>
         </div>
     );
-}
+};
+
+export default PaymentPricingPage;

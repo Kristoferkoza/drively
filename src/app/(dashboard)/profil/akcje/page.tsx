@@ -6,6 +6,8 @@ export const metadata = privatePageMetadata(
     'Akcje konta',
     'Zarządzaj wylogowaniem, usunięciem konta i innymi ważnymi akcjami profilu.',
 );
-export default function ProfileActionsPage() {
+const ProfileActionsPage = () => {
     return <ProfileActionsTab />;
-}
+};
+
+export default ProfileActionsPage;

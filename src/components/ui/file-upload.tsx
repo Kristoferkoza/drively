@@ -248,7 +248,7 @@ interface FileUploadProps extends Omit<
     required?: boolean;
 }
 
-function FileUpload(props: FileUploadProps) {
+const FileUpload = (props: FileUploadProps) => {
     const {
         value,
         defaultValue,
@@ -723,13 +723,13 @@ function FileUpload(props: FileUploadProps) {
             </FileUploadContext.Provider>
         </StoreContext.Provider>
     );
-}
+};
 
 interface FileUploadDropzoneProps extends React.ComponentProps<'div'> {
     asChild?: boolean;
 }
 
-function FileUploadDropzone(props: FileUploadDropzoneProps) {
+const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
     const {
         asChild,
         className,
@@ -914,13 +914,13 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
             onPaste={onPaste}
         />
     );
-}
+};
 
 interface FileUploadTriggerProps extends React.ComponentProps<'button'> {
     asChild?: boolean;
 }
 
-function FileUploadTrigger(props: FileUploadTriggerProps) {
+const FileUploadTrigger = (props: FileUploadTriggerProps) => {
     const { asChild, onClick: onClickProp, ...triggerProps } = props;
 
     const context = useFileUploadContext(TRIGGER_NAME);
@@ -953,7 +953,7 @@ function FileUploadTrigger(props: FileUploadTriggerProps) {
             onClick={onClick}
         />
     );
-}
+};
 
 interface FileUploadListProps extends React.ComponentProps<'div'> {
     orientation?: 'horizontal' | 'vertical';
@@ -961,7 +961,7 @@ interface FileUploadListProps extends React.ComponentProps<'div'> {
     forceMount?: boolean;
 }
 
-function FileUploadList(props: FileUploadListProps) {
+const FileUploadList = (props: FileUploadListProps) => {
     const {
         className,
         orientation = 'vertical',
@@ -995,7 +995,7 @@ function FileUploadList(props: FileUploadListProps) {
             )}
         />
     );
-}
+};
 
 interface FileUploadItemContextValue {
     id: string;
@@ -1024,7 +1024,7 @@ interface FileUploadItemProps extends React.ComponentProps<'div'> {
     asChild?: boolean;
 }
 
-function FileUploadItem(props: FileUploadItemProps) {
+const FileUploadItem = (props: FileUploadItemProps) => {
     const { value, asChild, className, ...itemProps } = props;
 
     const id = React.useId();
@@ -1091,14 +1091,14 @@ function FileUploadItem(props: FileUploadItemProps) {
             </ItemPrimitive>
         </FileUploadItemContext.Provider>
     );
-}
+};
 
 interface FileUploadItemPreviewProps extends React.ComponentProps<'div'> {
     render?: (file: File, fallback: () => React.ReactNode) => React.ReactNode;
     asChild?: boolean;
 }
 
-function FileUploadItemPreview(props: FileUploadItemPreviewProps) {
+const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
     const { render, asChild, children, className, ...previewProps } = props;
 
     const itemContext = useFileUploadItemContext(ITEM_PREVIEW_NAME);
@@ -1157,14 +1157,14 @@ function FileUploadItemPreview(props: FileUploadItemPreviewProps) {
             {children}
         </ItemPreviewPrimitive>
     );
-}
+};
 
 interface FileUploadItemMetadataProps extends React.ComponentProps<'div'> {
     asChild?: boolean;
     size?: 'default' | 'sm';
 }
 
-function FileUploadItemMetadata(props: FileUploadItemMetadataProps) {
+const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
     const {
         asChild,
         size = 'default',
@@ -1220,7 +1220,7 @@ function FileUploadItemMetadata(props: FileUploadItemMetadataProps) {
             )}
         </ItemMetadataPrimitive>
     );
-}
+};
 interface FileUploadItemProgressProps extends React.ComponentProps<'div'> {
     variant?: 'linear' | 'circular' | 'fill';
     size?: number;
@@ -1228,7 +1228,7 @@ interface FileUploadItemProgressProps extends React.ComponentProps<'div'> {
     forceMount?: boolean;
 }
 
-function FileUploadItemProgress(props: FileUploadItemProgressProps) {
+const FileUploadItemProgress = (props: FileUploadItemProgressProps) => {
     const {
         variant = 'linear',
         size = 40,
@@ -1350,13 +1350,13 @@ function FileUploadItemProgress(props: FileUploadItemProgressProps) {
                 </ItemProgressPrimitive>
             );
     }
-}
+};
 
 interface FileUploadItemDeleteProps extends React.ComponentProps<'button'> {
     asChild?: boolean;
 }
 
-function FileUploadItemDelete(props: FileUploadItemDeleteProps) {
+const FileUploadItemDelete = (props: FileUploadItemDeleteProps) => {
     const { asChild, onClick: onClickProp, ...deleteProps } = props;
 
     const store = useStoreContext(ITEM_DELETE_NAME);
@@ -1390,14 +1390,14 @@ function FileUploadItemDelete(props: FileUploadItemDeleteProps) {
             onClick={onClick}
         />
     );
-}
+};
 
 interface FileUploadClearProps extends React.ComponentProps<'button'> {
     forceMount?: boolean;
     asChild?: boolean;
 }
 
-function FileUploadClear(props: FileUploadClearProps) {
+const FileUploadClear = (props: FileUploadClearProps) => {
     const {
         asChild,
         forceMount,
@@ -1440,7 +1440,7 @@ function FileUploadClear(props: FileUploadClearProps) {
             onClick={onClick}
         />
     );
-}
+};
 
 export {
     FileUpload,

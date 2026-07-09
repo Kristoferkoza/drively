@@ -25,7 +25,7 @@ const defaultValues: PasswordResetRequestFormValues = {
     email: '',
 };
 
-export function ForgotPasswordClientPage() {
+export const ForgotPasswordClientPage = () => {
     const [isPending, startTransition] = useTransition();
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submittedEmail, setSubmittedEmail] = useState('');
@@ -173,4 +173,4 @@ export function ForgotPasswordClientPage() {
             </div>
         </div>
     );
-}
+};

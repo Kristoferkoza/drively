@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     description: 'Wybierz szkołę, aby przejść do odpowiedniego panelu pracy.',
 };
 
-export default async function SchoolsPickerPage() {
+const SchoolsPickerPage = async () => {
     const schoolMemberships = await getSchoolMemberships();
 
     return (
@@ -38,4 +38,6 @@ export default async function SchoolsPickerPage() {
             <SchoolCodeInput />
         </div>
     );
-}
+};
+
+export default SchoolsPickerPage;

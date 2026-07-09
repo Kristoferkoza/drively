@@ -10,11 +10,11 @@ export const metadata = privatePageMetadata(
     'Cennik szkoły',
     'Zarządzaj cenami kursów, usług i dodatków oferowanych przez szkołę jazdy.',
 );
-export default async function PricingPage({
+const PricingPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [{ canManagePricing }, offers, categories] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['pricingView'] }),
@@ -50,4 +50,6 @@ export default async function PricingPage({
             />
         </div>
     );
-}
+};
+
+export default PricingPage;

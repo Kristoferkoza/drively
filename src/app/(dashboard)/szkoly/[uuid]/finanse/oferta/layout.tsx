@@ -5,13 +5,13 @@ import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { FinanceOfferTabs } from './components/FinanceOfferTabs';
 
-export default async function FinanceOfferLayout({
+const FinanceOfferLayout = async ({
     children,
     params,
 }: {
     children: React.ReactNode;
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['financeView', 'pricingView'],
@@ -44,4 +44,6 @@ export default async function FinanceOfferLayout({
             </div>
         </FinancesAreaShell>
     );
-}
+};
+
+export default FinanceOfferLayout;

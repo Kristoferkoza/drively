@@ -22,9 +22,9 @@ export const metadata = authPageMetadata(
     'Sprawdź e-mail',
     'Potwierdź adres e-mail, aby bezpiecznie korzystać ze swojego konta Drivingo.',
 );
-export default async function CheckEmailPage({
+const CheckEmailPage = async ({
     searchParams,
-}: CheckEmailPageProps) {
+}: CheckEmailPageProps) => {
     const { email, next } = await searchParams;
     const nextPath = sanitizeNextPath(next) ?? (await getRememberedNextPath());
     const loginHref = nextPath
@@ -55,4 +55,6 @@ export default async function CheckEmailPage({
             </div>
         </div>
     );
-}
+};
+
+export default CheckEmailPage;

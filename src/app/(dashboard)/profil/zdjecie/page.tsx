@@ -10,7 +10,7 @@ export const metadata = privatePageMetadata(
     'Zdjęcie profilowe',
     'Zaktualizuj zdjęcie profilowe widoczne w Twoim koncie Drivingo.',
 );
-export default async function ProfileAvatarPage() {
+const ProfileAvatarPage = async () => {
     const profile = await getUserProfileAction();
     if (!profile) redirect('/logowanie');
 
@@ -21,4 +21,6 @@ export default async function ProfileAvatarPage() {
             onAvatarDelete={deleteUserAvatarAction}
         />
     );
-}
+};
+
+export default ProfileAvatarPage;

@@ -14,11 +14,11 @@ export const metadata = privatePageMetadata(
     'Egzaminy kursu',
     'Śledź terminy, statusy i wyniki egzaminów przypisanych do wybranego kursu.',
 );
-export default async function MyCourseExamsPage({
+const MyCourseExamsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const course = await getMyCourse(uuid);
     if (!course) notFound();
@@ -38,4 +38,6 @@ export default async function MyCourseExamsPage({
             />
         </div>
     );
-}
+};
+
+export default MyCourseExamsPage;

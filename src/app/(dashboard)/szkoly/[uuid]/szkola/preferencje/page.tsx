@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Preferencje szkoły',
     'Dostosuj ustawienia pracy szkoły i domyślne preferencje obsługi kursantów.',
 );
-export default async function SchoolPreferencesPage({
+const SchoolPreferencesPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['schoolSettingsView'],
@@ -45,4 +45,6 @@ export default async function SchoolPreferencesPage({
             </div>
         </SchoolProfileAreaShell>
     );
-}
+};
+
+export default SchoolPreferencesPage;

@@ -13,7 +13,7 @@ export const metadata = publicPageMetadata({
         'Poznaj zasady korzystania z Drivingo dla kursantów, instruktorów i szkół jazdy.',
     canonical: '/regulamin',
 });
-export default function RegulaminPage() {
+const RegulaminPage = () => {
     return (
         <LegalDocument
             meta={regulaminMeta}
@@ -21,4 +21,6 @@ export default function RegulaminPage() {
             sections={regulaminSections}
         />
     );
-}
+};
+
+export default RegulaminPage;

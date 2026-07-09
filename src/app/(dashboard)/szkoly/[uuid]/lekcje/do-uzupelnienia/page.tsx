@@ -17,10 +17,10 @@ interface OutstandingDocsPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function OutstandingDocsPage({
+const OutstandingDocsPage = async ({
     params,
     searchParams,
-}: OutstandingDocsPageProps) {
+}: OutstandingDocsPageProps) => {
     const [{ uuid }, pagination] = await Promise.all([
         params,
         loadOutstandingDocsSearchParams(searchParams),
@@ -47,4 +47,6 @@ export default async function OutstandingDocsPage({
             instructors={schedulingOptions?.instructors ?? []}
         />
     );
-}
+};
+
+export default OutstandingDocsPage;

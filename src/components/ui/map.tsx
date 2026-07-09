@@ -115,7 +115,7 @@ function createLazyComponent<T extends ComponentType<any>>(
 ) {
     const LazyComponent = lazy(factory);
 
-    function LazyMapComponent(props: React.ComponentProps<T>) {
+    const LazyMapComponent = (props: React.ComponentProps<T>) => {
         const isClient = useIsClient();
 
         if (!isClient) return null;
@@ -125,7 +125,7 @@ function createLazyComponent<T extends ComponentType<any>>(
                 <LazyComponent {...props} />
             </Suspense>
         );
-    }
+    };
 
     LazyMapComponent.displayName = 'LazyMapComponent';
 
@@ -198,7 +198,7 @@ const LeafletMarkerClusterGroup = createLazyComponent(async () =>
     })),
 );
 
-function Map({
+const Map = ({
     zoom = 15,
     maxZoom = 18,
     className,
@@ -206,7 +206,7 @@ function Map({
 }: Omit<MapContainerProps, 'zoomControl'> & {
     center: LatLngExpression;
     ref?: Ref<LeafletMap>;
-}) {
+}) => {
     return (
         <LeafletMapContainer
             zoom={zoom}
@@ -220,7 +220,7 @@ function Map({
             {...props}
         />
     );
-}
+};
 
 interface MapTileLayerOption {
     name: string;
@@ -252,7 +252,7 @@ function useMapLayersContext() {
     return useContext(MapLayersContext);
 }
 
-function MapTileLayer({
+const MapTileLayer = ({
     name = 'Default',
     url,
     attribution,
@@ -264,7 +264,7 @@ function MapTileLayer({
     darkUrl?: string;
     darkAttribution?: string;
     ref?: Ref<TileLayer>;
-}) {
+}) => {
     const map = useMap();
     if (map.attributionControl) {
         map.attributionControl.setPrefix('');
@@ -308,13 +308,13 @@ function MapTileLayer({
             {...props}
         />
     );
-}
+};
 
-function MapLayerGroup({
+const MapLayerGroup = ({
     name,
     disabled,
     ...props
-}: LayerGroupProps & MapLayerGroupOption & { ref?: Ref<LayerGroup> }) {
+}: LayerGroupProps & MapLayerGroupOption & { ref?: Ref<LayerGroup> }) => {
     const context = useMapLayersContext();
 
     useEffect(() => {
@@ -331,13 +331,13 @@ function MapLayerGroup({
     }
 
     return <LeafletLayerGroup {...props} />;
-}
+};
 
-function MapFeatureGroup({
+const MapFeatureGroup = ({
     name,
     disabled,
     ...props
-}: LayerGroupProps & MapLayerGroupOption & { ref?: Ref<FeatureGroup> }) {
+}: LayerGroupProps & MapLayerGroupOption & { ref?: Ref<FeatureGroup> }) => {
     const context = useMapLayersContext();
 
     useEffect(() => {
@@ -354,16 +354,16 @@ function MapFeatureGroup({
     }
 
     return <LeafletFeatureGroup {...props} />;
-}
+};
 
-function MapLayers({
+const MapLayers = ({
     defaultTileLayer,
     defaultLayerGroups = [],
     ...props
 }: Omit<React.ComponentProps<typeof MapLayersContext.Provider>, 'value'> & {
     defaultTileLayer?: string;
     defaultLayerGroups?: string[];
-}) {
+}) => {
     const [tileLayers, setTileLayers] = useState<MapTileLayerOption[]>([]);
     const [selectedTileLayer, setSelectedTileLayer] = useState<string>(
         defaultTileLayer || '',
@@ -446,9 +446,9 @@ function MapLayers({
             {...props}
         />
     );
-}
+};
 
-function MapLayersControl({
+const MapLayersControl = ({
     tileLayersLabel = 'Map Type',
     layerGroupsLabel = 'Layers',
     position = 'top-1 right-1',
@@ -458,7 +458,7 @@ function MapLayersControl({
     tileLayersLabel?: string;
     layerGroupsLabel?: string;
     position?: string;
-}) {
+}) => {
     const map = useMap();
     const layersContext = useMapLayersContext();
     if (!layersContext) {
@@ -565,9 +565,9 @@ function MapLayersControl({
             </DropdownMenuContent>
         </DropdownMenu>
     );
-}
+};
 
-function MapMarker({
+const MapMarker = ({
     icon = <MapPinIcon className="size-6" />,
     iconAnchor = [12, 12],
     bgPos,
@@ -581,7 +581,7 @@ function MapMarker({
     > & {
         icon?: ReactNode;
         ref?: Ref<Marker>;
-    }) {
+    }) => {
     const { L } = useLeaflet();
     if (!L) return null;
 
@@ -599,9 +599,9 @@ function MapMarker({
             {...props}
         />
     );
-}
+};
 
-function MapMarkerClusterGroup({
+const MapMarkerClusterGroup = ({
     polygonOptions = {
         className: 'fill-foreground stroke-foreground stroke-2',
     },
@@ -613,7 +613,7 @@ function MapMarkerClusterGroup({
 }: Omit<MarkerClusterGroupProps, 'iconCreateFunction'> & {
     children: ReactNode;
     icon?: (markerCount: number) => ReactNode;
-}) {
+}) => {
     const { L } = useLeaflet();
     if (!L) return null;
 
@@ -636,12 +636,12 @@ function MapMarkerClusterGroup({
             {...props}
         />
     );
-}
+};
 
-function MapCircle({
+const MapCircle = ({
     className,
     ...props
-}: CircleProps & { ref?: Ref<Circle> }) {
+}: CircleProps & { ref?: Ref<Circle> }) => {
     return (
         <LeafletCircle
             className={cn(
@@ -651,12 +651,12 @@ function MapCircle({
             {...props}
         />
     );
-}
+};
 
-function MapCircleMarker({
+const MapCircleMarker = ({
     className,
     ...props
-}: CircleMarkerProps & { ref?: Ref<CircleMarker> }) {
+}: CircleMarkerProps & { ref?: Ref<CircleMarker> }) => {
     return (
         <LeafletCircleMarker
             className={cn(
@@ -666,12 +666,12 @@ function MapCircleMarker({
             {...props}
         />
     );
-}
+};
 
-function MapPolyline({
+const MapPolyline = ({
     className,
     ...props
-}: PolylineProps & { ref?: Ref<Polyline> }) {
+}: PolylineProps & { ref?: Ref<Polyline> }) => {
     return (
         <LeafletPolyline
             className={cn(
@@ -681,12 +681,12 @@ function MapPolyline({
             {...props}
         />
     );
-}
+};
 
-function MapPolygon({
+const MapPolygon = ({
     className,
     ...props
-}: PolygonProps & { ref?: Ref<Polygon> }) {
+}: PolygonProps & { ref?: Ref<Polygon> }) => {
     return (
         <LeafletPolygon
             className={cn(
@@ -696,12 +696,12 @@ function MapPolygon({
             {...props}
         />
     );
-}
+};
 
-function MapRectangle({
+const MapRectangle = ({
     className,
     ...props
-}: RectangleProps & { ref?: Ref<Rectangle> }) {
+}: RectangleProps & { ref?: Ref<Rectangle> }) => {
     return (
         <LeafletRectangle
             className={cn(
@@ -711,12 +711,12 @@ function MapRectangle({
             {...props}
         />
     );
-}
+};
 
-function MapPopup({
+const MapPopup = ({
     className,
     ...props
-}: Omit<PopupProps, 'content'> & { ref?: Ref<Popup> }) {
+}: Omit<PopupProps, 'content'> & { ref?: Ref<Popup> }) => {
     return (
         <LeafletPopup
             className={cn(
@@ -726,7 +726,7 @@ function MapPopup({
             {...props}
         />
     );
-}
+};
 
 type MapTooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -761,7 +761,7 @@ function getTooltipOffset(
     }
 }
 
-function MapTooltip({
+const MapTooltip = ({
     className,
     children,
     side = 'top',
@@ -771,7 +771,7 @@ function MapTooltip({
     side?: MapTooltipSide;
     sideOffset?: number;
     ref?: Ref<Tooltip>;
-}) {
+}) => {
     const arrowPositionClass = getTooltipArrowPositionClass(side);
     const offset = getTooltipOffset(side, sideOffset);
 
@@ -796,13 +796,13 @@ function MapTooltip({
             />
         </LeafletTooltip>
     );
-}
+};
 
-function MapZoomControl({
+const MapZoomControl = ({
     position = 'top-1 left-1',
     className,
     ...props
-}: React.ComponentProps<'div'> & { position?: string }) {
+}: React.ComponentProps<'div'> & { position?: string }) => {
     const map = useMap();
     const [zoomLevel, setZoomLevel] = useState(map.getZoom());
 
@@ -846,13 +846,13 @@ function MapZoomControl({
             </ButtonGroup>
         </MapControlContainer>
     );
-}
+};
 
-function MapFullscreenControl({
+const MapFullscreenControl = ({
     position = 'top-1 right-1',
     className,
     ...props
-}: React.ComponentProps<'button'> & { position?: string }) {
+}: React.ComponentProps<'button'> & { position?: string }) => {
     const map = useMap();
     const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -900,18 +900,18 @@ function MapFullscreenControl({
             </Button>
         </MapControlContainer>
     );
-}
+};
 
-function MapLocatePulseIcon() {
+const MapLocatePulseIcon = () => {
     return (
         <div className="absolute -top-1 -right-1 flex size-3 rounded-full">
             <div className="bg-primary absolute inline-flex size-full animate-ping rounded-full opacity-75" />
             <div className="bg-primary relative inline-flex size-3 rounded-full" />
         </div>
     );
-}
+};
 
-function MapLocateControl({
+const MapLocateControl = ({
     watch = false,
     onLocationFound,
     onLocationError,
@@ -922,7 +922,7 @@ function MapLocateControl({
     Pick<LocateOptions, 'watch'> & {
         onLocationFound?: (location: LocationEvent) => void;
         onLocationError?: (error: ErrorEvent) => void;
-    } & { position?: string }) {
+    } & { position?: string }) => {
     const map = useMap();
     const [isLocating, setIsLocating] = useDebounceLoadingState(200);
     const [location, setLocation] = useState<LatLngExpression | null>(null);
@@ -988,19 +988,19 @@ function MapLocateControl({
             )}
         </MapControlContainer>
     );
-}
+};
 
-function MapSearchControl({
+const MapSearchControl = ({
     position = 'top-1 left-1',
     className,
     ...props
-}: PlaceAutocompleteProps & { position?: string }) {
+}: PlaceAutocompleteProps & { position?: string }) => {
     return (
         <MapControlContainer className={cn('z-1001 w-60', position, className)}>
             <PlaceAutocomplete {...props} />
         </MapControlContainer>
     );
-}
+};
 
 type MapDrawShape = 'marker' | 'polyline' | 'circle' | 'rectangle' | 'polygon';
 type MapDrawAction = 'edit' | 'delete';
@@ -1020,7 +1020,7 @@ function useMapDrawContext() {
     return useContext(MapDrawContext);
 }
 
-function MapDrawControl({
+const MapDrawControl = ({
     onLayersChange,
     position = 'bottom-1 left-1',
     className,
@@ -1028,7 +1028,7 @@ function MapDrawControl({
 }: React.ComponentProps<'div'> & {
     onLayersChange?: (layers: FeatureGroup) => void;
     position?: string;
-}) {
+}) => {
     const { L, LeafletDraw } = useLeaflet();
     const map = useMap();
     const featureGroupRef = useRef<FeatureGroup | null>(null);
@@ -1099,9 +1099,9 @@ function MapDrawControl({
             </MapControlContainer>
         </MapDrawContext.Provider>
     );
-}
+};
 
-function MapDrawShapeButton<T extends Draw.Feature>({
+const MapDrawShapeButton = <T extends Draw.Feature>({
     drawMode,
     createDrawTool,
     className,
@@ -1109,7 +1109,7 @@ function MapDrawShapeButton<T extends Draw.Feature>({
 }: React.ComponentProps<'button'> & {
     drawMode: MapDrawShape;
     createDrawTool: (L: typeof LeafletModule, map: DrawMap) => T;
-}) {
+}) => {
     const drawContext = useMapDrawContext();
     if (!drawContext) {
         throw new Error(
@@ -1154,9 +1154,9 @@ function MapDrawShapeButton<T extends Draw.Feature>({
             {...props}
         />
     );
-}
+};
 
-function MapDrawMarker({ ...props }: DrawOptions.MarkerOptions) {
+const MapDrawMarker = ({ ...props }: DrawOptions.MarkerOptions) => {
     return (
         <MapDrawShapeButton
             drawMode="marker"
@@ -1174,9 +1174,9 @@ function MapDrawMarker({ ...props }: DrawOptions.MarkerOptions) {
             <MapPinIcon />
         </MapDrawShapeButton>
     );
-}
+};
 
-function MapDrawPolyline({
+const MapDrawPolyline = ({
     showLength = false,
     drawError = {
         color: 'var(--color-destructive)',
@@ -1187,7 +1187,7 @@ function MapDrawPolyline({
         weight: 2,
     },
     ...props
-}: DrawOptions.PolylineOptions) {
+}: DrawOptions.PolylineOptions) => {
     const mapDrawHandleIcon = useMapDrawHandleIcon();
 
     return (
@@ -1211,9 +1211,9 @@ function MapDrawPolyline({
             <WaypointsIcon />
         </MapDrawShapeButton>
     );
-}
+};
 
-function MapDrawCircle({
+const MapDrawCircle = ({
     showRadius = false,
     shapeOptions = {
         color: 'var(--color-primary)',
@@ -1221,7 +1221,7 @@ function MapDrawCircle({
         weight: 2,
     },
     ...props
-}: DrawOptions.CircleOptions) {
+}: DrawOptions.CircleOptions) => {
     return (
         <MapDrawShapeButton
             drawMode="circle"
@@ -1236,9 +1236,9 @@ function MapDrawCircle({
             <CircleIcon />
         </MapDrawShapeButton>
     );
-}
+};
 
-function MapDrawRectangle({
+const MapDrawRectangle = ({
     showArea = false,
     shapeOptions = {
         color: 'var(--color-primary)',
@@ -1246,7 +1246,7 @@ function MapDrawRectangle({
         weight: 2,
     },
     ...props
-}: DrawOptions.RectangleOptions) {
+}: DrawOptions.RectangleOptions) => {
     return (
         <MapDrawShapeButton
             drawMode="rectangle"
@@ -1261,9 +1261,9 @@ function MapDrawRectangle({
             <SquareIcon />
         </MapDrawShapeButton>
     );
-}
+};
 
-function MapDrawPolygon({
+const MapDrawPolygon = ({
     drawError = {
         color: 'var(--color-destructive)',
     },
@@ -1273,7 +1273,7 @@ function MapDrawPolygon({
         weight: 2,
     },
     ...props
-}: DrawOptions.PolygonOptions) {
+}: DrawOptions.PolygonOptions) => {
     const mapDrawHandleIcon = useMapDrawHandleIcon();
 
     return (
@@ -1296,9 +1296,9 @@ function MapDrawPolygon({
             <PentagonIcon />
         </MapDrawShapeButton>
     );
-}
+};
 
-function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
+const MapDrawActionButton = <T extends EditToolbar.Edit | EditToolbar.Delete>({
     drawAction,
     createDrawTool,
     controlRef,
@@ -1312,7 +1312,7 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
         featureGroup: FeatureGroup,
     ) => T;
     controlRef: React.RefObject<T | null>;
-}) {
+}) => {
     const drawContext = useMapDrawContext();
     if (!drawContext)
         throw new Error(
@@ -1360,7 +1360,7 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
             {...props}
         />
     );
-}
+};
 
 function configureLeafletDrawEditTooltips(L: typeof LeafletModule) {
     L.drawLocal.edit.handlers.edit.tooltip = {
@@ -1372,14 +1372,14 @@ function configureLeafletDrawEditTooltips(L: typeof LeafletModule) {
     };
 }
 
-function MapDrawEdit({
+const MapDrawEdit = ({
     selectedPathOptions = {
         color: 'var(--color-primary)',
         fillColor: 'var(--color-primary)',
         weight: 2,
     },
     ...props
-}: Omit<EditToolbar.EditHandlerOptions, 'featureGroup'>) {
+}: Omit<EditToolbar.EditHandlerOptions, 'featureGroup'>) => {
     const { L } = useLeaflet();
     const mapDrawHandleIcon = useMapDrawHandleIcon();
     const drawContext = useMapDrawContext();
@@ -1421,9 +1421,9 @@ function MapDrawEdit({
             <PenLineIcon />
         </MapDrawActionButton>
     );
-}
+};
 
-function MapDrawDelete() {
+const MapDrawDelete = () => {
     const drawContext = useMapDrawContext();
     if (!drawContext) {
         throw new Error('MapDrawDelete must be used within MapDrawControl');
@@ -1440,9 +1440,9 @@ function MapDrawDelete() {
             <Trash2Icon />
         </MapDrawActionButton>
     );
-}
+};
 
-function MapDrawUndo({ className, ...props }: React.ComponentProps<'button'>) {
+const MapDrawUndo = ({ className, ...props }: React.ComponentProps<'button'>) => {
     const drawContext = useMapDrawContext();
     if (!drawContext)
         throw new Error('MapDrawUndo must be used within MapDrawControl');
@@ -1482,12 +1482,12 @@ function MapDrawUndo({ className, ...props }: React.ComponentProps<'button'>) {
             <Undo2Icon />
         </Button>
     );
-}
+};
 
-function MapControlContainer({
+const MapControlContainer = ({
     className,
     ...props
-}: React.ComponentPropsWithoutRef<'div'>) {
+}: React.ComponentPropsWithoutRef<'div'>) => {
     const { L } = useLeaflet();
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -1506,7 +1506,7 @@ function MapControlContainer({
             {...props}
         />
     );
-}
+};
 
 function useMapDrawHandleIcon() {
     const { L } = useLeaflet();

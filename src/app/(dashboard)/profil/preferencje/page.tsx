@@ -8,10 +8,12 @@ export const metadata = privatePageMetadata(
     'Preferencje profilu',
     'Dostosuj powiadomienia, kanały kontaktu i ustawienia wygody korzystania z platformy.',
 );
-export default async function ProfilePreferencesPage() {
+const ProfilePreferencesPage = async () => {
     const data =
         (await getNotificationPreferencesAction()) ??
         defaultNotificationPreferences;
 
     return <ProfilePreferencesTab initialData={data} />;
-}
+};
+
+export default ProfilePreferencesPage;

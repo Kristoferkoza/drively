@@ -12,11 +12,11 @@ export const metadata = privatePageMetadata(
     'Dane szkoły',
     'Aktualizuj podstawowe dane szkoły jazdy widoczne w panelu i ofercie.',
 );
-export default async function SchoolDataPage({
+const SchoolDataPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['schoolSettingsView'],
@@ -52,4 +52,6 @@ export default async function SchoolDataPage({
             </div>
         </SchoolProfileAreaShell>
     );
-}
+};
+
+export default SchoolDataPage;

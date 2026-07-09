@@ -15,36 +15,36 @@ function useSelectSize() {
     return React.useContext(SelectSizeContext);
 }
 
-function Select({
+const Select = ({
     size = 'default',
     ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root> & {
     size?: SelectSize;
-}) {
+}) => {
     return (
         <SelectSizeContext.Provider value={size}>
             <SelectPrimitive.Root data-slot="select" {...props} />
         </SelectSizeContext.Provider>
     );
-}
+};
 
-function SelectGroup({
+const SelectGroup = ({
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.Group>) {
+}: React.ComponentProps<typeof SelectPrimitive.Group>) => {
     return <SelectPrimitive.Group data-slot="select-group" {...props} />;
-}
+};
 
-function SelectValue({
+const SelectValue = ({
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.Value>) {
+}: React.ComponentProps<typeof SelectPrimitive.Value>) => {
     return <SelectPrimitive.Value data-slot="select-value" {...props} />;
-}
+};
 
-function SelectTrigger({
+const SelectTrigger = ({
     className,
     children,
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
+}: React.ComponentProps<typeof SelectPrimitive.Trigger>) => {
     const size = useSelectSize();
 
     return (
@@ -71,15 +71,15 @@ function SelectTrigger({
             </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
     );
-}
+};
 
-function SelectContent({
+const SelectContent = ({
     className,
     children,
     position = 'item-aligned',
     align = 'center',
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+}: React.ComponentProps<typeof SelectPrimitive.Content>) => {
     const size = useSelectSize();
 
     return (
@@ -111,12 +111,12 @@ function SelectContent({
             </SelectPrimitive.Content>
         </SelectPrimitive.Portal>
     );
-}
+};
 
-function SelectLabel({
+const SelectLabel = ({
     className,
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.Label>) {
+}: React.ComponentProps<typeof SelectPrimitive.Label>) => {
     const size = useSelectSize();
 
     return (
@@ -131,13 +131,13 @@ function SelectLabel({
             {...props}
         />
     );
-}
+};
 
-function SelectItem({
+const SelectItem = ({
     className,
     children,
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+}: React.ComponentProps<typeof SelectPrimitive.Item>) => {
     const size = useSelectSize();
 
     return (
@@ -173,12 +173,12 @@ function SelectItem({
             <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
         </SelectPrimitive.Item>
     );
-}
+};
 
-function SelectSeparator({
+const SelectSeparator = ({
     className,
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.Separator>) {
+}: React.ComponentProps<typeof SelectPrimitive.Separator>) => {
     return (
         <SelectPrimitive.Separator
             data-slot="select-separator"
@@ -189,12 +189,12 @@ function SelectSeparator({
             {...props}
         />
     );
-}
+};
 
-function SelectScrollUpButton({
+const SelectScrollUpButton = ({
     className,
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
+}: React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) => {
     const size = useSelectSize();
 
     return (
@@ -215,12 +215,12 @@ function SelectScrollUpButton({
             />
         </SelectPrimitive.ScrollUpButton>
     );
-}
+};
 
-function SelectScrollDownButton({
+const SelectScrollDownButton = ({
     className,
     ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
+}: React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>) => {
     const size = useSelectSize();
 
     return (
@@ -241,7 +241,7 @@ function SelectScrollDownButton({
             />
         </SelectPrimitive.ScrollDownButton>
     );
-}
+};
 
 export {
     Select,

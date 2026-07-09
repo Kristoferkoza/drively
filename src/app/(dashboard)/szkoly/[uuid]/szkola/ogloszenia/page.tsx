@@ -10,11 +10,11 @@ export const metadata = privatePageMetadata(
     'Ogłoszenia szkoły',
     'Publikuj i przeglądaj komunikaty ważne dla kursantów oraz zespołu szkoły.',
 );
-export default async function AnnouncementsPage({
+const AnnouncementsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [{ schoolDetails, canManageAnnouncements }, announcements] =
         await Promise.all([
@@ -50,4 +50,6 @@ export default async function AnnouncementsPage({
             </div>
         </SchoolProfileAreaShell>
     );
-}
+};
+
+export default AnnouncementsPage;

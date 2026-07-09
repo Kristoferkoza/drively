@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 import { cn } from '@/lib/cn';
 
-function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
+const InputGroup = ({ className, ...props }: React.ComponentProps<'div'>) => {
     return (
         <div
             data-slot="input-group"
@@ -39,7 +39,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
             {...props}
         />
     );
-}
+};
 
 const inputGroupAddonVariants = cva(
     "text-muted-foreground flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-bold select-none [&>svg:not([class*='size-'])]:size-4 [&>kbd]:rounded-[calc(var(--radius)-5px)] group-data-[disabled=true]/input-group:opacity-50",
@@ -62,12 +62,12 @@ const inputGroupAddonVariants = cva(
     },
 );
 
-function InputGroupAddon({
+const InputGroupAddon = ({
     className,
     align = 'inline-start',
     onPointerDown,
     ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) {
+}: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) => {
     const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (
         e,
     ) => {
@@ -103,7 +103,7 @@ function InputGroupAddon({
             {...props}
         />
     );
-}
+};
 
 const inputGroupButtonVariants = cva(
     'text-sm shadow-none flex gap-2 items-center',
@@ -123,14 +123,14 @@ const inputGroupButtonVariants = cva(
     },
 );
 
-function InputGroupButton({
+const InputGroupButton = ({
     className,
     type = 'button',
     variant = 'ghost',
     size = 'xs',
     ...props
 }: Omit<React.ComponentProps<typeof Button>, 'size'> &
-    VariantProps<typeof inputGroupButtonVariants>) {
+    VariantProps<typeof inputGroupButtonVariants>) => {
     return (
         <Button
             type={type}
@@ -140,9 +140,9 @@ function InputGroupButton({
             {...props}
         />
     );
-}
+};
 
-function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
+const InputGroupText = ({ className, ...props }: React.ComponentProps<'span'>) => {
     return (
         <span
             className={cn(
@@ -152,12 +152,12 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
             {...props}
         />
     );
-}
+};
 
-function InputGroupInput({
+const InputGroupInput = ({
     className,
     ...props
-}: React.ComponentProps<'input'>) {
+}: React.ComponentProps<'input'>) => {
     return (
         <Input
             {...props}
@@ -168,12 +168,12 @@ function InputGroupInput({
             )}
         />
     );
-}
+};
 
-function InputGroupTextarea({
+const InputGroupTextarea = ({
     className,
     ...props
-}: React.ComponentProps<'textarea'>) {
+}: React.ComponentProps<'textarea'>) => {
     return (
         <Textarea
             {...props}
@@ -184,7 +184,7 @@ function InputGroupTextarea({
             )}
         />
     );
-}
+};
 
 export {
     InputGroup,

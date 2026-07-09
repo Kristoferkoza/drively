@@ -7,7 +7,9 @@ export const metadata = privatePageMetadata(
     'Powiązania profilu',
     'Sprawdzaj powiązane kursy, szkoły i role, które masz w Drivingo.',
 );
-export default async function ProfileConnectionsPage() {
+const ProfileConnectionsPage = async () => {
     const connections = await getUserConnections();
     return <ProfileConnectionsTab connections={connections} />;
-}
+};
+
+export default ProfileConnectionsPage;

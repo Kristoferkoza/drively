@@ -14,13 +14,13 @@ export const metadata = privatePageMetadata(
     'Kursanci szkoły',
     'Przeglądaj listę kursantów, ich statusy i najważniejsze informacje o szkoleniu.',
 );
-export default async function StudentsPage({
+const StudentsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const {
         szukaj,
@@ -68,4 +68,6 @@ export default async function StudentsPage({
             />
         </StudentsAreaShell>
     );
-}
+};
+
+export default StudentsPage;

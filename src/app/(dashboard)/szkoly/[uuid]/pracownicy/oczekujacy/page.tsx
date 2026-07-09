@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Oczekujący pracownicy',
     'Obsługuj zaproszenia i osoby oczekujące na dołączenie do zespołu szkoły.',
 );
-export default async function PendingStaffPage({
+const PendingStaffPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['staffManage'],
@@ -35,4 +35,6 @@ export default async function PendingStaffPage({
             </div>
         </StaffAreaShell>
     );
-}
+};
+
+export default PendingStaffPage;

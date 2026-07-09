@@ -7,6 +7,8 @@ export const metadata = authPageMetadata(
     'Poproś o link do resetowania hasła i odzyskaj dostęp do swojego konta Drivingo.',
 );
 
-export default function ForgotPasswordPage() {
+const ForgotPasswordPage = () => {
     return <ForgotPasswordClientPage />;
-}
+};
+
+export default ForgotPasswordPage;

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     },
 };
 
-export default function NotFound() {
+const NotFound = () => {
     return (
         <div className="bg-background flex min-h-dvh w-full flex-col items-center overflow-hidden pt-8 md:pt-16">
             <header className="flex justify-center">
@@ -53,4 +53,6 @@ export default function NotFound() {
             <Footer />
         </div>
     );
-}
+};
+
+export default NotFound;

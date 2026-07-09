@@ -18,11 +18,11 @@ export const metadata: Metadata = {
         'Sprawdzaj nowe powiadomienia i bądź na bieżąco z ważnymi informacjami.',
 };
 
-export default async function NotificationsPage({
+const NotificationsPage = async ({
     searchParams,
 }: {
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { status, limit, offset } =
         await loadNotificationsSearchParams(searchParams);
     const notifications = await getMyNotifications({ status, limit, offset });
@@ -49,4 +49,6 @@ export default async function NotificationsPage({
             />
         </div>
     );
-}
+};
+
+export default NotificationsPage;

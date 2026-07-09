@@ -16,13 +16,13 @@ export const metadata = privatePageMetadata(
     'Zdawalność szkoły',
     'Analizuj wyniki egzaminów i wskaźniki zdawalności kursantów.',
 );
-export default async function PassRatePage({
+const PassRatePage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const { limit, offset } =
         await loadSchoolPassRateSearchParams(searchParams);
@@ -52,4 +52,6 @@ export default async function PassRatePage({
             />
         </ReviewsAreaShell>
     );
-}
+};
+
+export default PassRatePage;

@@ -20,10 +20,10 @@ interface UpcomingLessonsPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-export default async function UpcomingLessonsPage({
+const UpcomingLessonsPage = async ({
     params,
     searchParams,
-}: UpcomingLessonsPageProps) {
+}: UpcomingLessonsPageProps) => {
     const [{ uuid }, filters] = await Promise.all([
         params,
         loadSchoolLessonsSearchParams(searchParams),
@@ -52,4 +52,6 @@ export default async function UpcomingLessonsPage({
             categories={categories}
         />
     );
-}
+};
+
+export default UpcomingLessonsPage;

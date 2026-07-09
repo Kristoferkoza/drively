@@ -6,13 +6,13 @@ import { Footer } from '@/components/Footer';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
-export default function ErrorPage({
+const ErrorPage = ({
     error,
     reset,
 }: {
     error: Error & { digest?: string };
     reset: () => void;
-}) {
+}) => {
     const digest = error?.digest;
 
     const supportEmail = 'support@drivingo.pl';
@@ -85,4 +85,6 @@ export default function ErrorPage({
             <Footer />
         </div>
     );
-}
+};
+
+export default ErrorPage;

@@ -6,7 +6,7 @@ import type { WorkPermissions } from '@/lib/work-permissions';
 
 import { getFinanceOfferTabOptions } from '../lib/constants';
 
-export function FinanceOfferTabs({
+export const FinanceOfferTabs = ({
     schoolUuid,
     permissions,
     children,
@@ -14,7 +14,7 @@ export function FinanceOfferTabs({
     schoolUuid: string;
     permissions: WorkPermissions;
     children: React.ReactNode;
-}) {
+}) => {
     const options = getFinanceOfferTabOptions(schoolUuid, permissions);
 
     return (
@@ -22,4 +22,4 @@ export function FinanceOfferTabs({
             {children}
         </TabNav>
     );
-}
+};

@@ -2,12 +2,14 @@
 
 import { RouteError } from '@/components/RouteError';
 
-export default function DashboardError({
+const DashboardError = ({
     error,
     reset,
 }: {
     error: Error & { digest?: string };
     reset: () => void;
-}) {
+}) => {
     return <RouteError error={error} reset={reset} />;
-}
+};
+
+export default DashboardError;

@@ -16,13 +16,13 @@ export const metadata = privatePageMetadata(
     'Opinie do obsługi',
     'Reaguj na opinie kursantów, które wymagają odpowiedzi lub dalszych działań.',
 );
-export default async function PendingReviewsPage({
+const PendingReviewsPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const { limit, offset } = await loadReviewListSearchParams(searchParams);
     const access = await getSchoolAccessOrNotFound(uuid, {
@@ -55,4 +55,6 @@ export default async function PendingReviewsPage({
             />
         </ReviewsAreaShell>
     );
-}
+};
+
+export default PendingReviewsPage;

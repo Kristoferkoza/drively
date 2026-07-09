@@ -11,7 +11,7 @@ export const metadata = privatePageMetadata(
     'Wybierz kategorię kursu',
     'Wskaż kategorię prawa jazdy, aby znaleźć dopasowane kursy i szkoły.',
 );
-export default async function CourseCategorySelectPage() {
+const CourseCategorySelectPage = async () => {
     const categories = await getLicenseCategories();
 
     return (
@@ -25,4 +25,6 @@ export default async function CourseCategorySelectPage() {
             <CategorySelect categories={categories} />
         </div>
     );
-}
+};
+
+export default CourseCategorySelectPage;

@@ -28,7 +28,7 @@ const getWelcomeName = (
     return user.email.split('@')[0] || 'Kursancie';
 };
 
-export default async function DashboardPage() {
+const DashboardPage = async () => {
     const [currentUser, courses, licenseCategories] = await Promise.all([
         getCurrentUser(),
         getMyCourses(),
@@ -60,4 +60,6 @@ export default async function DashboardPage() {
             <QuickActions actions={dashboard.quickActions} />
         </div>
     );
-}
+};
+
+export default DashboardPage;

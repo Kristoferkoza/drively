@@ -12,7 +12,7 @@ interface ThemeToggleProps {
     compact?: boolean;
 }
 
-export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
+export const ThemeToggle = ({ className, compact = false }: ThemeToggleProps) => {
     // resolvedTheme reflects the real applied theme even when theme === 'system'
     const { resolvedTheme, setTheme } = useTheme();
     const isClient = useIsClient();
@@ -66,4 +66,4 @@ export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
             <span className="flex-1 text-left text-sm">{shortLabel}</span>
         </button>
     );
-}
+};

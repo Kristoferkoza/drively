@@ -8,15 +8,17 @@ export const metadata: Metadata = {
     title: 'Materiały edukacyjne - Strefa kierowcy',
 };
 
-export default function DriverZoneEducationalMaterialsPage({
+const DriverZoneEducationalMaterialsPage = ({
     searchParams,
 }: {
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     return (
         <DriverZoneKindPage
             kind="EDUCATIONAL_MATERIAL"
             searchParams={searchParams}
         />
     );
-}
+};
+
+export default DriverZoneEducationalMaterialsPage;

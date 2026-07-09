@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Propozycje terminów',
     'Obsługuj propozycje terminów i decyzje związane z grafikiem jazd.',
 );
-export default async function SchoolOperationsProposalsPage({
+const SchoolOperationsProposalsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [{ schoolDetails }, dashboard] = await Promise.all([
         getSchoolAccessOrNotFound(uuid),
@@ -33,4 +33,6 @@ export default async function SchoolOperationsProposalsPage({
             proposals={dashboard.pendingInstructorProposals}
         />
     );
-}
+};
+
+export default SchoolOperationsProposalsPage;

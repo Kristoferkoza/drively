@@ -19,13 +19,13 @@ export const metadata = privatePageMetadata(
     'Zamówienia usług',
     'Przeglądaj zamówienia usług i obsługuj dodatkowe potrzeby kursantów.',
 );
-export default async function SchoolServiceOrdersPage({
+const SchoolServiceOrdersPage = async ({
     params,
     searchParams,
 }: {
     params: Promise<{ uuid: string }>;
     searchParams: Promise<SearchParams>;
-}) {
+}) => {
     const { uuid } = await params;
     const parsedSearchParams =
         await loadSchoolServiceOrdersSearchParams(searchParams);
@@ -75,4 +75,6 @@ export default async function SchoolServiceOrdersPage({
             </Card>
         </div>
     );
-}
+};
+
+export default SchoolServiceOrdersPage;

@@ -7,8 +7,10 @@ export const metadata = privatePageMetadata(
     'Bezpieczeństwo profilu',
     'Zmień hasło i sprawdź informacje pomagające chronić dostęp do konta.',
 );
-export default async function ProfileSecurityPage() {
+const ProfileSecurityPage = async () => {
     const data = await getProfileSecurity();
 
     return <ProfileSecurityTab data={data} />;
-}
+};
+
+export default ProfileSecurityPage;

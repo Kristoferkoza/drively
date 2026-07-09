@@ -9,13 +9,15 @@ export const metadata = privatePageMetadata(
     'Ustawienia szkoły',
     'Zarządzaj profilem szkoły, godzinami pracy, ogłoszeniami i preferencjami.',
 );
-export default async function SchoolProfilePage({
+const SchoolProfilePage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid);
 
     redirect(getDefaultSchoolProfileAreaHref(uuid, schoolDetails.permissions));
-}
+};
+
+export default SchoolProfilePage;

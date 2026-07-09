@@ -29,10 +29,10 @@ export const metadata: Metadata = {
         'Ćwicz pytania teoretyczne z wybranej kategorii w formie quizu',
 };
 
-export default async function TheoryCategoryPage({
+const TheoryCategoryPage = async ({
     params,
     searchParams,
-}: TheoryCategoryPageProps) {
+}: TheoryCategoryPageProps) => {
     const [{ categoryId: categoryRouteParam }, resolvedSearchParams] =
         await Promise.all([params, searchParams]);
     const licenseCategories = await getTheoryLicenseCategories();
@@ -91,4 +91,6 @@ export default async function TheoryCategoryPage({
             />
         </div>
     );
-}
+};
+
+export default TheoryCategoryPage;

@@ -14,11 +14,11 @@ export const metadata = privatePageMetadata(
     'Centrum szkoły',
     'Przejdź do najważniejszych obszarów zarządzania wybraną szkołą jazdy.',
 );
-export default async function SchoolDetailsPage({
+const SchoolDetailsPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const [{ schoolDetails }, dashboard] = await Promise.all([
         getSchoolAccessOrNotFound(uuid),
@@ -41,4 +41,6 @@ export default async function SchoolDetailsPage({
             />
         </div>
     );
-}
+};
+
+export default SchoolDetailsPage;

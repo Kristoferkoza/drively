@@ -11,11 +11,11 @@ export const metadata = privatePageMetadata(
     'Formalności kursu',
     'Pilnuj dokumentów, zgód i zadań formalnych potrzebnych do sprawnego ukończenia kursu.',
 );
-export default async function MyCourseFormalitiesPage({
+const MyCourseFormalitiesPage = async ({
     params,
 }: {
     params: Promise<{ uuid: string }>;
-}) {
+}) => {
     const { uuid } = await params;
     const readiness = await getMyCourseReadiness(uuid);
     if (!readiness) notFound();
@@ -26,4 +26,6 @@ export default async function MyCourseFormalitiesPage({
             uploadDocumentAction={uploadMyCourseDocumentAction.bind(null, uuid)}
         />
     );
-}
+};
+
+export default MyCourseFormalitiesPage;

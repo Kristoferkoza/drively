@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: 'Zgłoś materiał edukacyjny - Strefa kierowcy',
 };
 
-export default async function DriverZoneEducationalMaterialSubmissionPage() {
+const DriverZoneEducationalMaterialSubmissionPage = async () => {
     const [categories, filterOptions, submissionLimits] = await Promise.all([
         getLicenseCategories(),
         getDriverZonePostFilterOptions('EDUCATIONAL_MATERIAL'),
@@ -55,4 +55,6 @@ export default async function DriverZoneEducationalMaterialSubmissionPage() {
             />
         </div>
     );
-}
+};
+
+export default DriverZoneEducationalMaterialSubmissionPage;
