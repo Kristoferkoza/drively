@@ -1,0 +1,40 @@
+.roadLines {
+    background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent 18px,
+        rgb(255 255 255 / 86%) 18px,
+        rgb(255 255 255 / 86%) 42px,
+        transparent 42px,
+        transparent 60px
+    );
+}
+
+@keyframes routeLoadingRoad {
+    from {
+        transform: translateX(0) translateY(-50%);
+    }
+    to {
+        transform: translateX(-60px) translateY(-50%);
+    }
+}
+
+@keyframes routeLoadingCar {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+    50% {
+        transform: translateY(-4px) rotate(1deg);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .roadLines {
+        animation: routeLoadingRoad 0.85s linear infinite;
+    }
+
+    .car {
+        animation: routeLoadingCar 1.15s ease-in-out infinite;
+    }
+}
