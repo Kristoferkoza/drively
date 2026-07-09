@@ -17,7 +17,7 @@ The `.env` file is ignored by Git and must contain only local or deployment-spec
 | `DJANGO_SECRET_KEY` | `unsafe-dev-key-change-me` | Django signing secret. Override it in every non-local environment. |
 | `DJANGO_DEBUG` | `False` | Enables Django debug mode. Use `True` only locally. |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host list accepted by Django. |
-| `DJANGO_CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated frontend origins allowed by CORS. |
+| `DJANGO_CORS_ALLOWED_ORIGINS` | `http://localhost:3001` | Comma-separated frontend origins allowed by CORS. |
 
 ## Database
 
@@ -35,7 +35,7 @@ The backend uses PostgreSQL. Docker Compose passes the same database variables t
 
 | Variable | Default in settings | Purpose |
 | --- | --- | --- |
-| `FRONTEND_APP_URL` | `http://localhost:3000` | Base URL used in e-mail links and frontend redirects. |
+| `FRONTEND_APP_URL` | `http://localhost:3001` | Base URL used in e-mail links and frontend redirects. |
 | `ACCESS_TOKEN_LIFETIME_MINUTES` | `15` | JWT access token lifetime. |
 | `REFRESH_TOKEN_LIFETIME_DAYS` | `7` | JWT refresh token lifetime. |
 
