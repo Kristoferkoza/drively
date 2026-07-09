@@ -3,7 +3,12 @@
  * Read more: https://ryanknight.io/posts/using-useactionstate-with-react-hook-form
  */
 
-import { startTransition, useActionState, useRef } from 'react';
+import {
+    startTransition,
+    useActionState,
+    useRef,
+    type BaseSyntheticEvent,
+} from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type DefaultValues, type FieldValues } from 'react-hook-form';
@@ -108,7 +113,8 @@ export const useHookFormActionState = <
         );
     };
 
-    const handleSubmit = form.handleSubmit(runAction);
+    const handleSubmit = (event?: BaseSyntheticEvent) =>
+        form.handleSubmit(runAction)(event);
 
     return {
         form,

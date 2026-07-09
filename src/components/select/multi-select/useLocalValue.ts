@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+
+import { useAsRef } from '@/hooks/use-as-ref';
 
 export const useLocalValue = (
     value: string[],
@@ -9,8 +11,7 @@ export const useLocalValue = (
     const [open, setOpen] = useState(false);
     const [localValue, setLocalValue] = useState(value);
 
-    const localValueRef = useRef(localValue);
-    localValueRef.current = localValue;
+    const localValueRef = useAsRef(localValue);
 
     const handleOpenChange = useCallback(
         (nextOpen: boolean) => {

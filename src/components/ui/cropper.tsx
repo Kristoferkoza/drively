@@ -481,9 +481,9 @@ function Cropper(props: CropperProps) {
     });
 
     const rootRef = React.useRef<RootElement | null>(null);
+    const isBatchingRef = React.useRef(false);
 
     const store = React.useMemo<Store>(() => {
-        let isBatching = false;
         let raf: number | null = null;
 
         function notifyCropAreaChange() {
@@ -643,7 +643,7 @@ function Cropper(props: CropperProps) {
                     notifyCropAreaChange();
                 }
 
-                if (!isBatching) {
+                if (!isBatchingRef.current) {
                     store.notify();
                 }
             },
@@ -653,15 +653,15 @@ function Cropper(props: CropperProps) {
                 }
             },
             batch: (fn: () => void) => {
-                if (isBatching) {
+                if (isBatchingRef.current) {
                     fn();
                     return;
                 }
-                isBatching = true;
+                isBatchingRef.current = true;
                 try {
                     fn();
                 } finally {
-                    isBatching = false;
+                    isBatchingRef.current = false;
                     store.notify();
                 }
             },
@@ -1086,6 +1086,9 @@ function CropperImpl(props: CropperImplProps) {
         [getTouchPoint, onDrag, zoom, onZoomChange, rotation, store],
     );
 
+    const onGestureEndRef = React.useRef<EventListener | null>(null);
+    const onDragStoppedRef = React.useRef<(() => void) | null>(null);
+
     const onGestureChange = React.useCallback(
         (event: GestureEvent) => {
             event.preventDefault();
@@ -1112,11 +1115,14 @@ function CropperImpl(props: CropperImplProps) {
             'gesturechange',
             onGestureChange as EventListener,
         );
-        document.removeEventListener(
-            'gestureend',
-            onGestureEnd,
-        );
+        if (onGestureEndRef.current) {
+            document.removeEventListener('gestureend', onGestureEndRef.current);
+        }
     }, [onGestureChange]);
+
+    useIsomorphicLayoutEffect(() => {
+        onGestureEndRef.current = onGestureEnd as EventListener;
+    }, [onGestureEnd]);
 
     const onGestureStart = React.useCallback(
         (event: GestureEvent) => {
@@ -1157,10 +1163,16 @@ function CropperImpl(props: CropperImplProps) {
         isTouchingRef.current = false;
         store.setState('isDragging', false);
         onRefsCleanup();
-        document.removeEventListener('mouseup', onDragStopped);
-        document.removeEventListener('touchend', onDragStopped);
+        if (onDragStoppedRef.current) {
+            document.removeEventListener('mouseup', onDragStoppedRef.current);
+            document.removeEventListener('touchend', onDragStoppedRef.current);
+        }
         onEventsCleanup();
     }, [store, onEventsCleanup, onRefsCleanup]);
+
+    useIsomorphicLayoutEffect(() => {
+        onDragStoppedRef.current = onDragStopped;
+    }, [onDragStopped]);
 
     const getWheelDelta = React.useCallback((event: WheelEvent) => {
         let deltaX = event.deltaX;
@@ -1388,7 +1400,7 @@ function CropperImpl(props: CropperImplProps) {
             onRefsCleanup();
         };
     }, [
-        context.rootRef,
+        context.rootRef?.current,
         context.preventScrollZoom,
         onWheelZoom,
         onRefsCleanup,
@@ -1564,7 +1576,7 @@ function useMediaComputation<T extends HTMLImageElement | HTMLVideoElement>({
     }, [
         mediaRef,
         context.aspectRatio,
-        context.rootRef,
+        context.rootRef?.current,
         context.objectFit,
         store,
         rotation,

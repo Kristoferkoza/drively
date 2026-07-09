@@ -391,6 +391,19 @@ function MapLayers({
         });
     }
 
+    const resolvedSelectedTileLayer = useMemo(() => {
+        if (selectedTileLayer) return selectedTileLayer;
+        if (!tileLayers.length) return '';
+        if (
+            defaultTileLayer &&
+            tileLayers.some((layer) => layer.name === defaultTileLayer)
+        ) {
+            return defaultTileLayer;
+        }
+
+        return tileLayers[0].name;
+    }, [defaultTileLayer, selectedTileLayer, tileLayers]);
+
     useEffect(() => {
         // Error: Invalid defaultValue
         if (
@@ -401,16 +414,6 @@ function MapLayers({
             throw new Error(
                 `Invalid defaultTileLayer "${defaultTileLayer}" provided to MapLayers. It must match a MapTileLayer's name prop.`,
             );
-        }
-
-        // Set initial selected tile layer
-        if (tileLayers.length > 0 && !selectedTileLayer) {
-            const validDefaultValue =
-                defaultTileLayer &&
-                tileLayers.some((layer) => layer.name === defaultTileLayer)
-                    ? defaultTileLayer
-                    : tileLayers[0].name;
-            setSelectedTileLayer(validDefaultValue);
         }
 
         // Error: Invalid defaultActiveLayerGroups
@@ -428,7 +431,6 @@ function MapLayers({
     }, [
         tileLayers,
         defaultTileLayer,
-        selectedTileLayer,
         layerGroups,
         defaultLayerGroups,
     ]);
@@ -438,7 +440,7 @@ function MapLayers({
             value={{
                 registerTileLayer,
                 tileLayers,
-                selectedTileLayer,
+                selectedTileLayer: resolvedSelectedTileLayer,
                 setSelectedTileLayer,
                 registerLayerGroup,
                 layerGroups,
@@ -1008,7 +1010,7 @@ type MapDrawShape = 'marker' | 'polyline' | 'circle' | 'rectangle' | 'polygon';
 type MapDrawAction = 'edit' | 'delete';
 type MapDrawMode = MapDrawShape | MapDrawAction | null;
 interface MapDrawContextType {
-    readonly featureGroup: FeatureGroup | null;
+    readonly featureGroupRef: React.RefObject<FeatureGroup | null>;
     activeMode: MapDrawMode;
     setActiveMode: (mode: MapDrawMode) => void;
     readonly editControlRef: React.RefObject<EditToolbar.Edit | null>;
@@ -1087,7 +1089,7 @@ function MapDrawControl({
     return (
         <MapDrawContext.Provider
             value={{
-                featureGroup: featureGroupRef.current,
+                featureGroupRef,
                 activeMode,
                 setActiveMode,
                 editControlRef,
@@ -1323,12 +1325,13 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
 
     const { L } = useLeaflet();
     const map = useMap();
-    const { featureGroup, activeMode, setActiveMode, layersCount } =
+    const { featureGroupRef, activeMode, setActiveMode, layersCount } =
         drawContext;
     const isActive = activeMode === drawAction;
     const hasFeatures = layersCount > 0;
 
     useEffect(() => {
+        const featureGroup = featureGroupRef.current;
         if (!L || !featureGroup || !isActive) {
             controlRef.current?.disable?.();
             controlRef.current = null;
@@ -1341,7 +1344,7 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
             control.disable?.();
             controlRef.current = null;
         };
-    }, [L, map, isActive, featureGroup, createDrawTool, controlRef]);
+    }, [L, map, isActive, featureGroupRef, createDrawTool, controlRef]);
 
     function handleClick() {
         controlRef.current?.save();
@@ -1361,6 +1364,16 @@ function MapDrawActionButton<T extends EditToolbar.Edit | EditToolbar.Delete>({
             {...props}
         />
     );
+}
+
+function configureLeafletDrawEditTooltips(L: typeof LeafletModule) {
+    L.drawLocal.edit.handlers.edit.tooltip = {
+        text: 'Drag handles or markers to edit.',
+        subtext: '',
+    };
+    L.drawLocal.edit.handlers.remove.tooltip = {
+        text: 'Click on a shape to remove.',
+    };
 }
 
 function MapDrawEdit({
@@ -1394,13 +1407,7 @@ function MapDrawEdit({
             touchMoveIcon: mapDrawHandleIcon,
             touchResizeIcon: mapDrawHandleIcon,
         });
-        L.drawLocal.edit.handlers.edit.tooltip = {
-            text: 'Drag handles or markers to edit.',
-            subtext: '',
-        };
-        L.drawLocal.edit.handlers.remove.tooltip = {
-            text: 'Click on a shape to remove.',
-        };
+        configureLeafletDrawEditTooltips(L);
     }, [L, mapDrawHandleIcon]);
 
     return (
@@ -1563,7 +1570,10 @@ function useDebounceLoadingState(delay = 200) {
                 clearTimeout(timeoutRef.current);
                 timeoutRef.current = null;
             }
-            setShowLoading(false);
+            timeoutRef.current = setTimeout(() => {
+                setShowLoading(false);
+                timeoutRef.current = null;
+            }, 0);
         }
 
         return () => {

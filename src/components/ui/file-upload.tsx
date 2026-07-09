@@ -112,6 +112,16 @@ function getFileIcon(file: File) {
 
 type Direction = 'ltr' | 'rtl';
 
+function assignFilesToInput(inputElement: HTMLInputElement, files: File[]) {
+    const dataTransfer = new DataTransfer();
+    for (const file of files) {
+        dataTransfer.items.add(file);
+    }
+
+    inputElement.files = dataTransfer.files;
+    inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 interface FileState {
     file: File;
     progress: number;
@@ -285,13 +295,13 @@ function FileUpload(props: FileUploadProps) {
         onUpload,
     });
 
-    const store = React.useMemo<Store>(() => {
-        let state: StoreState = {
-            files,
-            dragOver: false,
-            invalid,
-        };
+    const stateRef = React.useRef<StoreState>({
+        files,
+        dragOver: false,
+        invalid,
+    });
 
+    const store = React.useMemo<Store>(() => {
         function reducer(state: StoreState, action: StoreAction): StoreState {
             switch (action.type) {
                 case 'ADD_FILES': {
@@ -417,9 +427,9 @@ function FileUpload(props: FileUploadProps) {
         }
 
         return {
-            getState: () => state,
+            getState: () => stateRef.current,
             dispatch: (action) => {
-                state = reducer(state, action);
+                stateRef.current = reducer(stateRef.current, action);
                 for (const listener of listeners) {
                     listener();
                 }
@@ -429,7 +439,11 @@ function FileUpload(props: FileUploadProps) {
                 return () => listeners.delete(listener);
             },
         };
-    }, [listeners, files, invalid, propsRef, urlCache]);
+    }, [listeners, files, propsRef, stateRef, urlCache]);
+
+    React.useEffect(() => {
+        store.dispatch({ type: 'SET_INVALID', invalid });
+    }, [invalid, store]);
 
     const acceptTypes = React.useMemo(
         () => accept?.split(',').map((t) => t.trim()) ?? null,
@@ -821,13 +835,7 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
             const inputElement = context.inputRef.current;
             if (!inputElement) return;
 
-            const dataTransfer = new DataTransfer();
-            for (const file of files) {
-                dataTransfer.items.add(file);
-            }
-
-            inputElement.files = dataTransfer.files;
-            inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+            assignFilesToInput(inputElement, files);
         },
         [store, context.inputRef, propsRef],
     );
@@ -859,13 +867,7 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
             const inputElement = context.inputRef.current;
             if (!inputElement) return;
 
-            const dataTransfer = new DataTransfer();
-            for (const file of files) {
-                dataTransfer.items.add(file);
-            }
-
-            inputElement.files = dataTransfer.files;
-            inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+            assignFilesToInput(inputElement, files);
         },
         [store, context.inputRef, propsRef],
     );

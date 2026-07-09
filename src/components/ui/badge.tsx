@@ -33,6 +33,11 @@ type BadgeVariant = Exclude<
     undefined | null
 >;
 
+type BadgeIconComponent = React.ComponentType<{
+    className?: string;
+    'aria-hidden'?: boolean;
+}>;
+
 function BadgeVariantIcon({
     variant,
     className,
@@ -58,7 +63,7 @@ function BadgeIcon({
     icon,
     variant,
 }: {
-    icon?: React.ComponentType<{ className?: string }>;
+    icon?: BadgeIconComponent;
     variant: BadgeVariant;
 }) {
     const className = 'size-4 shrink-0 text-current';
@@ -66,7 +71,7 @@ function BadgeIcon({
     if (icon) {
         return React.createElement(icon, {
             className,
-            'aria-hidden': 'true',
+            'aria-hidden': true,
         });
     }
 
@@ -75,7 +80,7 @@ function BadgeIcon({
 
 type BadgeProps = React.ComponentProps<'span'> &
     VariantProps<typeof badgeVariants> & {
-        icon?: React.ComponentType<{ className?: string }>;
+        icon?: BadgeIconComponent;
         asChild?: boolean;
         showIcon?: boolean;
     };

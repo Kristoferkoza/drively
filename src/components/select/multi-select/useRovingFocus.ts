@@ -20,7 +20,6 @@ export const useRovingFocus = <T extends RovingFocusItem>({
     onOpenChange,
     onSelect,
 }: UseRovingFocusProps<T>) => {
-    const [focusedIndex, setFocusedIndex] = useState(-1);
     const itemRefsMap = useRef(new Map<number, HTMLElement | null>());
 
     // Get indices of all enabled items
@@ -32,21 +31,32 @@ export const useRovingFocus = <T extends RovingFocusItem>({
         [items],
     );
 
+    const focusScopeKey = `${open ? 'open' : 'closed'}:${enabledIndices.join(
+        ',',
+    )}`;
+    const [focusedState, setFocusedState] = useState({
+        scopeKey: focusScopeKey,
+        index: open ? (enabledIndices[0] ?? -1) : -1,
+    });
+    const focusedIndex =
+        focusedState.scopeKey === focusScopeKey
+            ? focusedState.index
+            : open
+              ? (enabledIndices[0] ?? -1)
+              : -1;
+    const setFocusedIndex = useCallback(
+        (index: number) => {
+            setFocusedState({ scopeKey: focusScopeKey, index });
+        },
+        [focusScopeKey],
+    );
+
     // Focus element when index changes
     useLayoutEffect(() => {
         if (focusedIndex >= 0 && focusedIndex < itemRefsMap.current.size) {
             itemRefsMap.current.get(focusedIndex)?.focus();
         }
     }, [focusedIndex]);
-
-    // Reset focus when closing/opening
-    useLayoutEffect(() => {
-        if (!open) {
-            setFocusedIndex(-1);
-        } else {
-            setFocusedIndex(enabledIndices[0]);
-        }
-    }, [open, enabledIndices]);
 
     // Container Key Down Handler
     const handleContainerKeyDown = useCallback(
