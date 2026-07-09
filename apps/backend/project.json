@@ -3,6 +3,22 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "sourceRoot": "apps/backend",
+  "namedInputs": {
+    "backendDefault": [
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/nx.json",
+      "!{projectRoot}/.venv/**/*",
+      "!{projectRoot}/__pycache__/**/*",
+      "!{projectRoot}/**/__pycache__/**/*",
+      "!{projectRoot}/.pytest_cache/**/*",
+      "!{projectRoot}/.ruff_cache/**/*",
+      "!{projectRoot}/htmlcov/**/*",
+      "!{projectRoot}/staticfiles/**/*",
+      "!{projectRoot}/media/**/*",
+      "!{projectRoot}/db.sqlite3",
+      "!{projectRoot}/**/*.sqlite3"
+    ]
+  },
   "targets": {
     "serve": {
       "executor": "nx:run-commands",
@@ -16,28 +32,40 @@
       "options": {
         "command": "podman compose run --rm backend pytest",
         "cwd": "apps/backend"
-      }
+      },
+      "inputs": [
+        "backendDefault"
+      ]
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
         "command": "podman compose run --rm --no-deps backend ruff check .",
         "cwd": "apps/backend"
-      }
+      },
+      "inputs": [
+        "backendDefault"
+      ]
     },
     "lint:fix": {
       "executor": "nx:run-commands",
       "options": {
         "command": "podman compose run --rm --no-deps backend ruff check . --fix",
         "cwd": "apps/backend"
-      }
+      },
+      "inputs": [
+        "backendDefault"
+      ]
     },
     "format:check": {
       "executor": "nx:run-commands",
       "options": {
         "command": "podman compose run --rm --no-deps backend black --check .",
         "cwd": "apps/backend"
-      }
+      },
+      "inputs": [
+        "backendDefault"
+      ]
     },
     "check": {
       "executor": "nx:run-commands",
@@ -49,7 +77,10 @@
       "options": {
         "command": "echo backend check complete",
         "cwd": "apps/backend"
-      }
+      },
+      "inputs": [
+        "backendDefault"
+      ]
     },
     "migrate": {
       "executor": "nx:run-commands",
