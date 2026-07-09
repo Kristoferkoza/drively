@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import {
     getOverflowMobileNavItems,
     getPrimaryMobileNavItems,
 } from '../lib/constants';
+import { useIsClient } from '@/hooks/use-is-client';
+
 import { isRouteActive } from '../lib/utils';
 import { BottomNavItem } from './BottomNavItem';
 import { BottomNavOverflowDrawer } from './BottomNavOverflowDrawer';
@@ -20,12 +22,9 @@ export const BottomNav = () => {
     // aria-controls that is not stable between the server and client render,
     // which caused a hydration mismatch on every dashboard page. This bar is
     // mobile-only (md:hidden) and the main content already reserves space for
-    // it (pb-20), so deferring to mount avoids the mismatch without any layout
-    // shift.
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+    // it (pb-20), so deferring to the client snapshot avoids the mismatch
+    // without scheduling an extra render from an effect.
+    const isClient = useIsClient();
 
     const primaryItems = getPrimaryMobileNavItems(navState);
     const overflowItems = getOverflowMobileNavItems(navState);
@@ -33,7 +32,7 @@ export const BottomNav = () => {
         isRouteActive(pathname, item.href),
     );
 
-    if (!mounted) return null;
+    if (!isClient) return null;
 
     return (
         <nav className="fixed right-0 bottom-0 left-0 z-50 md:hidden">

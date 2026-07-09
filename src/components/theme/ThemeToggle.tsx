@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
+import { useIsClient } from '@/hooks/use-is-client';
 import { cn } from '@/lib/cn';
 
 interface ThemeToggleProps {
@@ -16,14 +15,10 @@ interface ThemeToggleProps {
 export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
     // resolvedTheme reflects the real applied theme even when theme === 'system'
     const { resolvedTheme, setTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
+    const isClient = useIsClient();
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    // Avoid hydration mismatch - reserve the same footprint until mounted
-    if (!mounted) {
+    // Avoid hydration mismatch - reserve the same footprint until hydrated.
+    if (!isClient) {
         return (
             <div
                 className={cn(compact ? 'size-11' : 'h-11 w-full', className)}

@@ -45,6 +45,7 @@ import {
     type PlaceAutocompleteProps,
 } from '@/components/ui/place-autocomplete';
 
+import { useIsClient } from '@/hooks/use-is-client';
 import { cn } from '@/lib/cn';
 
 import 'leaflet-draw/dist/leaflet.draw.css';
@@ -114,15 +115,9 @@ function createLazyComponent<T extends ComponentType<any>>(
     const LazyComponent = lazy(factory);
 
     function LazyMapComponent(props: React.ComponentProps<T>) {
-        const [isMounted, setIsMounted] = useState(false);
+        const isClient = useIsClient();
 
-        useEffect(() => {
-            setIsMounted(true);
-        }, []);
-
-        if (!isMounted) {
-            return null;
-        }
+        if (!isClient) return null;
 
         return (
             <Suspense>
