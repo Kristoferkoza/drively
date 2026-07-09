@@ -125,7 +125,7 @@ export const MultiSelect = <T extends readonly string[]>({
                         'focus:border-ring focus:outline-none',
                         'disabled:data-placeholder:text-muted-foreground disabled:border-muted-foreground disabled:cursor-not-allowed',
                         'aria-invalid:border-destructive',
-                        'data-placeholder:text-gray-450',
+                        'data-placeholder:text-gray-500',
                         triggerClassName,
                     )}
                     {...getTriggerProps()}
@@ -141,7 +141,7 @@ export const MultiSelect = <T extends readonly string[]>({
                     </span>
 
                     <ChevronDownIcon
-                        className="group-disabled:text-muted-foreground text-gray-450 size-6 shrink-0 group-data-[state=open]:rotate-180"
+                        className="group-disabled:text-muted-foreground text-gray-500 size-6 shrink-0 group-data-[state=open]:rotate-180"
                         aria-hidden="true"
                     />
                 </PopoverTrigger>

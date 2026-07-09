@@ -46,7 +46,7 @@ export const PublicSchoolHeader = ({ school }: PublicSchoolHeaderProps) => (
             </Badge>
             <Badge showIcon={false}>
                 <CheckCircle
-                    className="size-3 shrink-0 text-emerald-600"
+                    className="size-3 shrink-0 text-green-600"
                     aria-hidden="true"
                 />
                 Zdawalność {formatPercent(school.passRate)}

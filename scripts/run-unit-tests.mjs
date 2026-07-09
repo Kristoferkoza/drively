@@ -110,3 +110,5 @@ execFileSync(process.execPath, ['--test', ...testFiles], {
     cwd: rootDir,
     stdio: 'inherit',
 });
+
+/* eslint-enable security/detect-non-literal-fs-filename */

@@ -136,7 +136,7 @@ export const ExamResultSummary = ({
                             'bg-muted h-2',
                             passed
                                 ? '[&>div]:bg-green-600'
-                                : '[&>div]:bg-red-500',
+                                : '[&>div]:bg-red-600',
                         )}
                     />
 

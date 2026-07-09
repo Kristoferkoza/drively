@@ -1851,7 +1851,7 @@ function CropperVideo(props: CropperVideoProps) {
 }
 
 const cropperAreaVariants = cva(
-    'absolute top-1/2 left-1/2 box-border -translate-x-1/2 -translate-y-1/2 overflow-hidden border border-[2.5px] border-white/90 shadow-[0_0_0_9999em_rgba(0,0,0,0.5)]',
+    'absolute top-1/2 left-1/2 box-border -translate-x-1/2 -translate-y-1/2 overflow-hidden border-[2.5px] border-solid border-white/90 shadow-[0_0_0_9999em_rgba(0,0,0,0.5)]',
     {
         variants: {
             shape: {

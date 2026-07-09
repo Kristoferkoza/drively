@@ -13,6 +13,18 @@ import { defineConfig } from 'eslint/config';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const customTailwindClassIgnorePatterns = [
+    '^animate-landing-in(?:-d[1-5])?$',
+    '^custom-scrollbar$',
+    '^focus-ring$',
+    '^h-safe-area-inset-bottom$',
+    '^has-\\[\\[data-slot=input-group-control\\]:focus-visible\\]:focus-ring$',
+    '^lesson-documentation-print-(?:actions|page-document|root)$',
+    '^print-(?:header|note|row|rows|section)$',
+    '^group-data-\\[variant=line\\]/tabs-list:$',
+    '^data-\\[side=(?:bottom|left|right|top)\\]:slide-in-from-(?:top|right|left|bottom)-1\\.5$',
+];
+
 const restrictedExportAllDeclarations = [
     {
         selector: 'ExportAllDeclaration',
@@ -49,12 +61,12 @@ const restrictedNativeChoiceInputs = [
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='checkbox']",
         message:
-            'Użyj wspólnego Checkbox zamiast natywnego input type=\"checkbox\".',
+            'Użyj wspólnego Checkbox zamiast natywnego input type="checkbox".',
     },
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='radio']",
-        message: 'Użyj wspólnego Radio zamiast natywnego input type=\"radio\".',
+        message: 'Użyj wspólnego Radio zamiast natywnego input type="radio".',
     },
 ];
 
@@ -63,19 +75,19 @@ const restrictedNativeDateTimeInputs = [
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='date']",
         message:
-            'Użyj wspólnego DatePicker zamiast natywnego input type=\"date\".',
+            'Użyj wspólnego DatePicker zamiast natywnego input type="date".',
     },
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='time']",
         message:
-            'Użyj wspólnego TimeInput zamiast natywnego input type=\"time\".',
+            'Użyj wspólnego TimeInput zamiast natywnego input type="time".',
     },
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='datetime-local']",
         message:
-            'Rozdziel datę i godzinę na DatePicker oraz TimeInput zamiast natywnego input type=\"datetime-local\".',
+            'Rozdziel datę i godzinę na DatePicker oraz TimeInput zamiast natywnego input type="datetime-local".',
     },
 ];
 
@@ -133,11 +145,20 @@ export default defineConfig([
         },
         settings: {
             'better-tailwindcss': {
+                detectComponentClasses: true,
                 entryPoint: 'src/app/globals.css',
+                tsconfig: 'tsconfig.json',
             },
         },
         rules: {
             ...tailwindcss.configs.correctness.rules,
+            'better-tailwindcss/no-unknown-classes': [
+                'error',
+                {
+                    detectComponentClasses: true,
+                    ignore: customTailwindClassIgnorePatterns,
+                },
+            ],
         },
     },
 
