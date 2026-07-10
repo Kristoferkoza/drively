@@ -12,7 +12,7 @@ Nx + pnpm monorepo for Drively, a Polish driving-school management platform.
 |------|------|
 | `apps/web` | Next.js 16 / React 19 / TypeScript frontend (see `apps/web/CLAUDE.md`) |
 | `apps/backend` | Django 5.2 + DRF API, run via Podman Compose (see `apps/backend/CLAUDE.md`) |
-| `apps/mobile` | Reserved for the future React Native app |
+| `apps/mobile` | Expo (SDK 57) + Expo Router React Native app (see `apps/mobile/CLAUDE.md`) |
 | `libs/` | Reserved for future shared libraries |
 | `docs/` | All project documentation (`docs/features`, `docs/development`, `docs/decisions`) |
 
@@ -29,6 +29,9 @@ pnpm nx build web
 pnpm nx serve backend    # podman compose up (API on port 8000)
 pnpm nx check backend    # ruff + black + fast tests (SQLite, no db service)
 pnpm nx test backend     # full pytest suite (PostgreSQL) - run before merge
+
+pnpm nx serve mobile     # Expo dev server (scan the QR with Expo Go)
+pnpm nx check mobile     # typecheck + prettier
 
 pnpm nx affected -t check   # only projects affected by your changes
 ```
@@ -53,5 +56,5 @@ inside each app; the Nx targets wrap them.
 - Polish comments and UI strings are normal throughout (Polish-market product).
 - Conventional Commits.
 - App-specific architecture, conventions, and commands live in
-  `apps/web/CLAUDE.md` and `apps/backend/CLAUDE.md`.
+  `apps/web/CLAUDE.md`, `apps/backend/CLAUDE.md`, and `apps/mobile/CLAUDE.md`.
 ```

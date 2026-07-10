@@ -1,0 +1,58 @@
+{
+    "name": "mobile",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "projectType": "application",
+    "sourceRoot": "apps/mobile",
+    "targets": {
+        "serve": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm start",
+                "cwd": "apps/mobile"
+            }
+        },
+        "android": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm android",
+                "cwd": "apps/mobile"
+            }
+        },
+        "ios": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm ios",
+                "cwd": "apps/mobile"
+            }
+        },
+        "format": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm format",
+                "cwd": "apps/mobile"
+            }
+        },
+        "format:check": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm format:check",
+                "cwd": "apps/mobile"
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm typecheck",
+                "cwd": "apps/mobile"
+            }
+        },
+        "check": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm check",
+                "cwd": "apps/mobile"
+            }
+        }
+    },
+    "tags": ["scope:mobile", "type:app"]
+}
