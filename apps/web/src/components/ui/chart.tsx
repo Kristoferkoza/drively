@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import * as RechartsPrimitive from 'recharts';
+import { type LegendPayload, type TooltipPayloadEntry } from 'recharts';
 
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
@@ -122,6 +123,10 @@ const ChartTooltipContent = ({
     labelKey,
 }: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
     React.ComponentProps<'div'> & {
+        // recharts 3 moved payload/label off the public Tooltip props
+        // (they are read from chart context), so declare what we read here.
+        payload?: ReadonlyArray<TooltipPayloadEntry>;
+        label?: React.ReactNode;
         hideLabel?: boolean;
         hideIndicator?: boolean;
         indicator?: 'line' | 'dot' | 'dashed';
@@ -136,7 +141,7 @@ const ChartTooltipContent = ({
         }
 
         const [item] = payload;
-        const key = `${labelKey || item?.dataKey || item?.name || 'value'}`;
+        const key = String(labelKey || item?.dataKey || item?.name || 'value');
         const itemConfig = getPayloadConfigFromPayload(config, item, key);
         const value =
             !labelKey && typeof label === 'string'
@@ -184,7 +189,9 @@ const ChartTooltipContent = ({
                 {payload
                     .filter((item) => item.type !== 'none')
                     .map((item, index) => {
-                        const key = `${nameKey || item.name || item.dataKey || 'value'}`;
+                        const key = String(
+                            nameKey || item.name || item.dataKey || 'value',
+                        );
                         const itemConfig = getPayloadConfigFromPayload(
                             config,
                             item,
@@ -195,7 +202,7 @@ const ChartTooltipContent = ({
 
                         return (
                             <div
-                                key={item.dataKey}
+                                key={String(item.dataKey)}
                                 className={cn(
                                     '[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:size-2.5',
                                     indicator === 'dot' && 'items-center',
@@ -286,11 +293,13 @@ const ChartLegendContent = ({
     payload,
     verticalAlign = 'bottom',
     nameKey,
-}: React.ComponentProps<'div'> &
-    Pick<RechartsPrimitive.LegendProps, 'payload' | 'verticalAlign'> & {
-        hideIcon?: boolean;
-        nameKey?: string;
-    }) => {
+}: React.ComponentProps<'div'> & {
+    // recharts 3 no longer exposes payload/verticalAlign on LegendProps.
+    payload?: ReadonlyArray<LegendPayload>;
+    verticalAlign?: 'top' | 'bottom' | 'middle';
+    hideIcon?: boolean;
+    nameKey?: string;
+}) => {
     const { config } = useChart();
 
     if (!payload?.length) {
