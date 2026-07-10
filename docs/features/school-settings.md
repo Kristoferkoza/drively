@@ -1,0 +1,52 @@
+# Ustawienia szkoly
+
+Pozwala szkole zarzadzac wlasnym profilem, danymi rejestrowymi i widocznoscia w
+serwisie. Ustawienia sa w panelu szkoly w sekcji **Szkola**, w zakladkach **Dane
+szkoly**, **Organizacja** i **Preferencje**. Wiekszosc tego, co szkola tu ustawi,
+kursanci widza pozniej w wyszukiwarce i na profilu szkoly.
+
+Dostep jest osobno kontrolowany - czlonek zespolu moze miec prawo tylko do
+podgladu ustawien albo takze do ich edycji, niezaleznie od dostepu do cennika,
+finansow czy pozostalych modulow.
+
+## Dane szkoly
+
+Publiczny profil szkoly widoczny dla kursantow. Szkola ustawia tu:
+
+- **nazwe** i **opis** szkoly,
+- **adres** - miasto, ulice i kod pocztowy,
+- **telefon**, **e-mail** i **strone www**,
+- **godziny kontaktu** - dowolny, wielolinijkowy opis (np. osobno biuro, infolinia, godziny jazd), z gotowymi szablonami do szybkiego uzupelnienia,
+- **dokladna lokalizacje na mapie** - wspolrzedne ustawia sie i czysci zawsze razem. Bez nich na profilu znika link do Map Google, a szkola nie pojawia sie w wynikach wyszukiwania wg odleglosci.
+
+## Logo i zdjecie szkoly
+
+Na tej samej zakladce szkola wgrywa **zdjecie w tle** (kadr 16:9) i **logo** (kadr
+kwadratowy), z podgladem karty szkoly i kadrowaniem przed zapisem. Obslugiwane
+formaty to JPG, PNG i WebP.
+
+Podmiana grafik jest ograniczona - zdjecie w tle i logo mozna zmienic najwyzej
+raz na 12 godzin. Gdy limit zostal wykorzystany, przyciski wgrywania sa chwilowo
+zablokowane z informacja, kiedy bedzie mozna sprobowac ponownie.
+
+## Organizacja
+
+Dane rejestrowe i podsumowanie dzialalnosci szkoly.
+
+Szkola edytuje tu:
+
+- **numer w rejestrze** (OSK),
+- **organ rejestrowy** (np. Prezydent miasta).
+
+Pozostale informacje sa tylko do odczytu:
+
+- **kod dolaczenia dla pracownikow** - kod, ktorym nowi czlonkowie zespolu dolaczaja do szkoly,
+- **stan weryfikacji w rejestrze**,
+- **liczniki aktywnych** pracownikow, pojazdow, ofert kursow i kursantow - kafelki prowadza wprost do odpowiednich modulow panelu.
+
+## Preferencje
+
+Steruje **widocznoscia szkoly** w serwisie. Przelacznik aktywnosci decyduje, czy
+szkola jest aktywna i widoczna w wyszukiwarce oraz innych publicznych miejscach,
+w ktorych kursanci znajduja szkoly. Po wylaczeniu szkola znika z publicznego
+wyszukiwania.

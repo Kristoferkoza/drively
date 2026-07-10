@@ -1,0 +1,148 @@
+# Frontend patterns
+
+Shared conventions for `apps/web` forms and reusable UI. Reach for the shared
+component or helper before hand-rolling one; `pnpm lint` enforces the hard rules.
+
+## Forms and server actions
+
+Server actions that validate input, call the backend, revalidate and return a
+`FormState` should use the shared helpers in `src/lib/actions.ts`:
+
+- `createMutationAction` for form-backed mutations driven by `FormData`
+  (from `useActionState`). It parses/validates, calls the backend, maps
+  failures to a `FormState`, revalidates and logs unexpected errors.
+- `runMutationAction` for imperative mutations without `FormData` (delete,
+  deactivate, complete, approve, notification read-state, public auth).
+
+Parse `FormData` with `src/lib/forms/formData.ts` (`getStringValue`,
+`getBooleanValue`, `getFormArrayIndexes`, ...) and parse backend errors with
+`src/lib/api-errors.ts`. Never `throw response`; use `throwApiErrorResponse`
+then map the typed error to a `FormState`. Map backend field errors to RHF with
+`applyFieldErrors` (`src/lib/forms/applyFieldErrors.ts`).
+
+Canonical action shape (keep the factory in a non-exported `*Mutation` const and
+expose an async wrapper, or Turbopack rejects the module):
+
+```ts
+const saveEntityMutation = createMutationAction<Input, Result, FormState>({
+    parse: getEntityInput,
+    mutate: saveEntityService,
+    isSuccess: (result) => result.success && Boolean(result.data),
+    failure: ({ result }) => ({ success: false, message: result.error?.message }),
+    revalidate: ({ input }) => [`/szkoly/${input.schoolUuid}`],
+    success: () => ({ success: true, message: 'ok' }),
+    logLabel: 'saveEntity',
+});
+
+export async function saveEntity(prev: FormState, data: FormData) {
+    return saveEntityMutation(prev, data);
+}
+```
+
+Rules:
+
+- `'use server'` files export only async server-action functions. No re-export
+  barrels, no type exports; import types from a sibling `types.ts`.
+- Zod v4: use `z.email()` / `z.uuid()` (not `z.string().email()`) and the
+  `{ error: '...' }` message param (not the deprecated second-arg string).
+- Post-submit UI is declarative: `useFormStateToast(state, options)` for
+  toast/refresh/close, plus `useDialogFormReset` / `useCloseDialogOnSuccess` for
+  dialog forms. Only drop to a local `useEffect` for unusual behavior.
+- RHF forms compose the adapters in `src/components/form-fields`
+  (`InputFormField`, `DatePickerFormField`, `SingleSelectFormField`,
+  `CheckboxFormField`, `TimeRangeFormFields`, ...). Even imperative dialogs that
+  do not submit `FormData` should use `useForm` + a shared Zod schema and call
+  the action from `form.handleSubmit`.
+- Hard rule (lint-enforced): no native `<select>`, `input type="date"`,
+  `input type="time"` or `input type="datetime-local"` in feature code. Use
+  `SingleSelect`/`MultiSelect`, `DatePicker` and `TimeInput` instead.
+
+## Date picker
+
+Use `DatePicker` from `@/components/date-picker` instead of native
+`input type="date"`. Values are stored as `yyyy-MM-dd` (time-zone independent);
+the trigger displays Polish `dd.MM.yyyy`. Supports `mode="single"` (default) and
+`mode="range"`. For date + time render separate `DatePicker` and `TimeInput`
+fields, never `input type="datetime-local"`.
+
+Plain `FormData` forms pass `id`/`name`/`required` (a hidden input carries the
+ISO value). RHF forms use `DatePickerFormField`.
+
+```tsx
+<DatePicker name="birth_date" value={birthDate} onValueChange={setBirthDate} />
+```
+
+## Time input
+
+Use `TimeInput` from `@/components/inputs/TimeInput` instead of native
+`input type="time"`. It keeps submit-safe `HH:mm` values (compact `1330` and
+spaced `13 : 30` typing both commit as `13:30`); arrows/step buttons move by 15
+min (`minuteStep` to change). It is the only file allowed to render the native
+time input.
+
+RHF forms compose it through `InputFormField`; use `TimeRangeFormFields` for
+paired from/to inputs. Keep time-to-payload conversion in the schema or action.
+
+```tsx
+<InputFormField control={form.control} name="startTime"
+    label="Godzina" inputComponent={TimeInput} required />
+```
+
+## Static table
+
+Read-only entity lists use `StaticTable` from `src/components/static-table`
+instead of assembling `TableHeader`/`TableRow`/`TableCell`. Do not import
+`@/components/ui/table` in feature code (add a comment for a deliberate one-off).
+
+Keep `columns.tsx` next to the list view; the list component owns empty states,
+mobile fallbacks, pagination and pending UI. Use a static `createColumn` array
+when columns never change, or a `get...Columns({ ... })` factory when cells need
+route ids, permission flags or option lists. Do not widen columns with `any`.
+
+```tsx
+export const paymentColumns = [
+    createColumn<Payment>({
+        header: 'Kursant',
+        cell: (payment) => <span>{payment.studentName}</span>,
+    }),
+];
+```
+
+## Conditional rendering
+
+Use the most direct form for the branch:
+
+- Optional JSX: `cond && <X />`, not `cond ? <X /> : null`.
+- Two real branches: keep a ternary (`pending ? <Spinner /> : <Icon />`).
+- Counts: compare explicitly (`items.length > 0 && ...`), never
+  `items.length && ...`, which can render a stray `0`.
+- Group `||` before `&&`: `(title || description) && (...)`.
+
+```tsx
+{exam.resultNote && <div className="text-xs">{exam.resultNote}</div>}
+```
+
+## School panel conventions
+
+School-panel list pages (students, finances, documents, reviews, staff, exams,
+lessons) share filter and layout wiring; do not copy the search + sheet markup
+per route.
+
+- Filters: `EntitySearchFilters` + `FilterSheetField` from
+  `src/components/entity/filters`. Keep search/category/sort inline; put
+  statuses, date ranges and flags in the sheet (active count = sheet-only
+  filters). Update state with the shared setters
+  (`setFiltersWithPageReset`, `createClearFiltersHandler`, ...), never a
+  hand-written `{ page: 0 }`.
+- URL state: filters live in search params; search inputs debounce; paginated
+  lists reset the page through the shared helpers.
+- Pagination: `createPaginationLoader()` in route-local `lib/searchParams.ts`,
+  pass `limit`/`offset` to the fetcher, render the shared `Pagination`.
+- Layout: area roots render an overview (counters/shortcuts), not an instant
+  redirect. Keep `DashboardHeader` + route-backed tabs in an area shell
+  (`StudentsAreaShell`, ...) using `SchoolAreaTabs`. Area cards, tabs and
+  permission predicates live in `_shared/lib/schoolAreaNavigation*`; add a tab
+  and its permission predicate together.
+- Copy: finance/settlement views use business labels (`wyplaty`,
+  `konto rozliczeniowe`, `srodki szkoly`), not operator internals; shared
+  labels in `finanse/lib/settlement-labels.ts`.

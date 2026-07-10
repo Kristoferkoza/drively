@@ -1,0 +1,176 @@
+# Platnosci
+
+Drively laczy wszystkie platnosci w jednym checkoucie: zapis na kurs, uslugi
+dodatkowe szkoly, subskrypcje teorii, Drively Premium i platne materialy w
+Strefie kierowcy. Uzytkownik placi, dostaje status platnosci i dostep do tego,
+co kupil, a szkola rozlicza swoja czesc w panelu finansow.
+
+## Co mozna kupic
+
+- **Zapis na kurs** - jednorazowa platnosc za kurs w wybranej szkole.
+- **Uslugi dodatkowe szkoly** - np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin; mozna je kupic razem z kursem albo samodzielnie.
+- **Subskrypcja teorii** - dostep do modulu teorii na wybrany okres.
+- **Drively Premium** - subskrypcja obejmujaca teorie i materialy edukacyjne Drively.
+- **Platne materialy w Strefie kierowcy** - jednorazowy, dozywotni dostep do konkretnego materialu.
+
+## Jak przebiega platnosc
+
+Przy kazdym zakupie uzytkownik:
+
+- wybiera produkt albo plan,
+- akceptuje wymagane zgody (regulamin, polityka zwrotow, dostep do tresci cyfrowej, a przy subskrypcji - odnowienie),
+- moze wpisac kod promocyjny i zobaczyc rabat, zanim zaplaci,
+- przechodzi do platnosci i wraca na strone statusu platnosci.
+
+Ponowne klikniecie "zaplac" nie tworzy drugiej platnosci - liczy sie jedna
+proba zakupu.
+
+Przy zapisie na kurs w jednym kroku uzytkownik wybiera tez instruktora, wariant
+kursu, sposob realizacji teorii (online, stacjonarnie albo bez teorii) oraz
+dodatki. Darmowe dodatki sa domyslnie zaznaczone, ale mozna je odznaczyc. Na
+kurs niedostepny dla danego uzytkownika nie da sie zapisac, nawet wchodzac
+prosto do platnosci.
+
+Uslugi samodzielne dzialaja jak koszyk: uzytkownik zaznacza uslugi i ilosci,
+widzi sume i placi jedna platnoscia. Zalogowany kursant szkoly moze dostac
+nizsza cene kursanta.
+
+## Cennik teorii i Premium
+
+Plany teorii i Premium sa na wspolnej stronie **Cennik**. Uzytkownik widzi, czy
+ma juz aktywny dostep, wybiera plan klikniciem w karte i placi z jednym panelem
+zgod i kodu promocyjnego.
+
+Plany teorii:
+
+- 2 tygodnie - 10 PLN,
+- miesiac - 15 PLN,
+- 3 miesiace - 30 PLN,
+- rok - 75 PLN.
+
+Premium ma plan miesieczny i roczny i obejmuje teorie oraz materialy edukacyjne
+nalezace do Drively.
+
+W module teorii darmowy uzytkownik moze zrobic jedno podejscie do egzaminu
+probnego dziennie. Pytania w kategoriach, quizy, szybka powtorka i praca nad
+bledami wymagaja aktywnego dostepu do teorii albo Premium; bez niego uzytkownik
+widzi zachete do cennika.
+
+## Status platnosci
+
+Po zakupie uzytkownik trafia na strone statusu danej platnosci. Widzi tam:
+
+- produkt oraz plan albo zrodlo zakupu,
+- status platnosci: sukces, oczekiwanie, wymagane dzialanie, odrzucenie, anulowanie albo wygasniecie,
+- kwote, ewentualny rabat i uzyty kod promocyjny,
+- zwrocona kwote i liste zwrotow, jesli byly,
+- informacje, czy dostep jest juz aktywny,
+- status zamowienia i jego pozycje,
+- rachunki i faktury z numerem, data, kwota i nabywca,
+- zaakceptowane zgody,
+- reklamacje i zgloszenia powiazane z ta platnoscia,
+- komunikat bledu przy platnosci odrzuconej, anulowanej, wygaslej albo wymagajacej dzialania.
+
+Dla platnosci oczekujacych i wymagajacych dzialania strona sama odswieza status,
+wiec uzytkownik nie musi jej przeladowywac. Zwykle widoki uzytkownika nie
+pokazuja prowizji Drively ani kosztow operatora - to zostaje w rozliczeniach
+szkoly i obslugi.
+
+## Kody promocyjne
+
+Sa dwa rodzaje kodow:
+
+- **Kod przy checkoucie** - obniza cene procentowo, kwotowo albo do 0 PLN. Przed platnoscia uzytkownik moze sprawdzic kod i zobaczyc kwote przed rabatem, rabat, kwote koncowa oraz warunki kampanii (minimalna kwota, produkt, plan, waznosc, limity uzyc). Sprawdzenie kodu nie rezerwuje jego uzycia.
+- **Samodzielny kod bonusowy** - wpisywany w profilu platnosci, nie tworzy platnosci, tylko nadaje dostep promocyjny, np. kilka dni Premium.
+
+Kod moze tez dac bonus po zakupie - np. przy zapisie na kurs nie obniza ceny, ale
+po udanej platnosci dodaje bonusowy dostep, taki jak tydzien teorii. Rabat zawsze
+wylicza system; kwota rabatu i warunki kampanii sa widoczne na stronie statusu i
+w historii profilu.
+
+## Zwroty
+
+Zwrot koryguje platnosc bez kasowania jej historii.
+
+- **Pelny zwrot** - oznacza zamowienie jako zwrocone, odbiera dostep z tego zakupu i anuluje powiazana subskrypcje.
+- **Czesciowy zwrot** - zwraca czesc kwoty, ale nie odbiera dostepu.
+
+Zwrot najczesciej powstaje po zaakceptowanej reklamacji z prosba o zwrot.
+Uzytkownik widzi zwrocona kwote i status zwrotu na stronie statusu platnosci
+oraz dostaje powiadomienie.
+
+## Reklamacje i zgloszenia
+
+Do kazdej platnosci uzytkownik moze zlozyc zgloszenie: prosbe o zwrot, prosbe o
+fakture albo inna sprawe do obslugi. Podaje temat, opis i ewentualnie kwote.
+
+- Samo zlozenie zgloszenia nie wykonuje zwrotu i nie zmienia statusu platnosci - decyzje podejmuje zespol obslugi.
+- Uzytkownik moze anulowac swoje zgloszenie, dopoki obsluga go nie zamknie.
+- Po decyzji obslugi uzytkownik widzi status sprawy, notatke decyzji i ewentualny zwrot, a takze dostaje powiadomienie.
+
+## Subskrypcje
+
+Subskrypcje teorii i Premium widac w profilu platnosci. Uzytkownik moze anulowac
+odnowienie - wtedy:
+
+- dostep zostaje aktywny do konca oplaconego okresu,
+- nie ma automatycznego zwrotu (UI wyraznie to komunikuje),
+- po koncu okresu subskrypcja jest oznaczana jako wygasla, a ponowny zakup planu zaczyna nowy okres.
+
+Przed koncem okresu uzytkownik dostaje przypomnienie, ze subskrypcja niedlugo
+sie konczy.
+
+## Profil platnosci
+
+W zakladce **Profil > Platnosci** uzytkownik ma w jednym miejscu:
+
+- historie platnosci ze statusem zamowienia, kodem promocyjnym, rabatem i numerami dokumentow sprzedazy,
+- aktywne i historyczne dostepy z przyjazna etykieta zrodla (zakup, promocja, obsluga klienta albo reczne nadanie) i powodem,
+- subskrypcje teorii i Premium z data konca okresu i stanem anulowania odnowienia,
+- formularz samodzielnego wpisania kodu bonusowego,
+- liste wykorzystanych kodow promocyjnych.
+
+## Twoje uslugi i jazdy doszkalajace
+
+Kupione uslugi samodzielne uzytkownik znajduje na stronie swoich uslug. Widzi
+tam status platnosci, status realizacji przez szkole, szkole, rodzaj uslugi,
+ilosc, kwote i ewentualne notatki. Jedna platnosc za kilka uslug pokazuje sie
+jako osobne pozycje, zeby szkola mogla obsluzyc kazda oddzielnie.
+
+Uslugi typu jazdy doszkalajace tworza saldo godzin. Na osobnej stronie
+uzytkownik widzi liczbe godzin kupionych, zaplanowanych, wykorzystanych i
+aktualnie dostepnych. Zaplanowanie i odbycie jazdy z salda aktualizuje te dane
+razem z lista jazd.
+
+## Panel finansow szkoly
+
+Szkola rozlicza sprzedaz w panelu finansow. Panel pokazuje:
+
+- kwote brutto platnosci,
+- prowizje Drively i koszt obslugi platnosci,
+- kwote nalezna szkole,
+- kwote oczekujaca na wyplate i kwote juz wyplacona,
+- status konta rozliczeniowego szkoly oraz status i date ostatniej wyplaty.
+
+Osobny widok rozliczen pokazuje historie wyplat i transakcje skladajace sie na
+saldo; te same wartosci sa w podsumowaniu i eksporcie CSV. Srodki szkoly
+rozdziela operator platnosci - Drively nie przyjmuje wnioskow o wyplate i nie
+trzyma pieniedzy szkoly na wlasnym rachunku. Jezyk panelu jest biznesowy:
+"wyplaty", "koszt obslugi platnosci", "konto rozliczeniowe", "srodki szkoly".
+
+Szkola zarzadza tez realizacja zamowien uslug. Status platnosci (oplacone,
+anulowane, zwrocone) jest tylko informacja finansowa, a osobny status realizacji
+(oczekuje, w toku, zrealizowane, anulowane) szkola ustawia sama. Jedna platnosc
+za koszyk uslug tworzy osobne zamowienie dla kazdej pozycji.
+
+## Obsluga i administracja
+
+Zespol obslugi i administracji Drively ma osobne, wewnetrzne widoki platnosci:
+
+- **Kolejka reklamacji** - lista zgloszen z filtrem po statusie; obsluga podejmuje decyzje (przyjecie, odrzucenie, zamkniecie) z notatka, a przy zaakceptowanej prosbie o zwrot moze od razu utworzyc zwrot w dostepnym limicie.
+- **Monitoring operacyjny** - liczniki przeterminowanych i za dlugo oczekujacych platnosci, otwartych reklamacji, zwrotow wymagajacych uwagi i zaleglych subskrypcji. Widok tylko wskazuje, co wymaga uwagi - nie zmienia sam stanu platnosci.
+- **Reczne rozstrzygniecia** - obsluga moze recznie oznaczyc utknieta platnosc jako oplacona, odrzucona, anulowana albo wygasla oraz utworzyc reczny zwrot (pelny albo czesciowy); kazda akcja wymaga podania powodu.
+- **Zarzadzanie kampaniami i katalogiem** - administracja tworzy i edytuje kody promocyjne (limity, zakres, dezaktywacja), sprawdza ich wykorzystanie oraz zarzadza produktami, cenami, politykami prowizji i oplat operatora, kontami sprzedajacych i rozliczeniami.
+
+Widoki obslugi i administracji sa dostepne tylko dla staffu; zwykly uzytkownik
+jest z nich przekierowywany do wlasnej historii platnosci.

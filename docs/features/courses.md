@@ -1,0 +1,105 @@
+# Kursy
+
+Kurs to nauka jazdy w konkretnej szkole na wybrana kategorie prawa jazdy - od
+zapisu i platnosci, przez dokumenty i jazdy, az po egzaminy. Kursant wybiera i
+kupuje kurs w wyszukiwarce oraz na profilu szkoly (**Wyszukiwarka > Szkoly**), a
+potem prowadzi go w sekcji **Moje kursy**. Szkola uklada oferte kursow w swoim
+panelu i obsluguje kursantow w zakladce **Kursanci**.
+
+## Czym jest kurs i jego warianty
+
+Szkola publikuje oferte kursu dla danej kategorii - z nazwa, cena bazowa oraz
+liczba godzin teorii i praktyki. W obrebie jednej oferty kurs moze miec kilka
+**wariantow**, czyli sposobow realizacji tego samego kursu bazowego. Przyklady
+wariantow:
+
+- **standardowy**,
+- **przyspieszony** (ekspres),
+- **weekendowy**,
+- **indywidualny**,
+- **automat**,
+- **tylko praktyka**.
+
+Wariant to nie to samo co sposob realizacji teorii - teorie wybiera sie osobno.
+Kazdy wariant ma wlasna cene oraz liczbe godzin teorii i praktyki, dlatego na
+karcie szkoly cena "od" uwzglednia najtanszy dostepny wariant. W szczegolach
+szkoly warianty widac w cenniku kursu, razem z cena i liczba godzin. Wariant
+kursu jest tez jednym z podstawowych filtrow wyszukiwarki - obok kategorii i
+sortowania.
+
+## Sposob realizacji teorii
+
+Teorie kursant wybiera osobno od wariantu, w trzech opcjach:
+
+- **online** - teoria zdalna,
+- **stacjonarnie** - teoria w szkole,
+- **bez teorii** - kurs bez czesci teoretycznej.
+
+Przy kazdej opcji widac jej status po prawej stronie: **w cenie kursu**,
+**doplata** albo **niedostepne**. Opcji, ktorej szkola nie oferuje, nie da sie
+wybrac, ale zostaje widoczna z wyjasnieniem. Jesli wybrany wariant zawiera
+obowiazkowe godziny teorii, opcja "bez teorii" jest niedostepna; a gdy wariant
+nie ma zadnych godzin teorii, "bez teorii" jest wybierane automatycznie.
+
+## Dodatki do kursu
+
+Do kursu mozna dokupic dodatkowe uslugi - to osobna rzecz niz wariant. Typowy
+dodatek to **jazdy doszkalajace**, ktore dobiera sie ilosciowo (np. 10 godzin), w
+zakresie ustawionym przez szkole i z progami rabatowymi (im wiecej godzin, tym
+nizsza cena za godzine). Darmowe dodatki, np. badanie lekarskie w cenie kursu, sa
+zaznaczone od razu i opisane jako **darmowe**. Wybor wariantu, teorii i dodatkow
+zostaje zapamietany, wiec mozna wrocic do niego z platnosci bez utraty ustawien.
+
+## Cykl zycia kursu
+
+Kurs przechodzi przez kolejne etapy - od wyboru oferty do egzaminu panstwowego:
+
+1. **Oferta** - kursant wybiera kurs, wariant, sposob realizacji teorii oraz
+   ewentualne dodatki.
+2. **Platnosc** - kursant placi za kurs; kurs zostaje zalozony dopiero po udanej
+   platnosci.
+3. **Zapis** - powstaje aktywny kurs kursanta w danej szkole i kategorii, z data
+   startu, cena i statusem.
+4. **Dokumenty** - kursant dostarcza wymagane dokumenty (m.in. PKK, orzeczenie
+   lekarskie, zgoda opiekuna dla niepelnoletnich), a szkola je akceptuje.
+5. **Lekcje** - kursant jezdzi na jazdach praktycznych; zakonczone jazdy zliczaja
+   sie do postepu praktyki.
+6. **Egzaminy wewnetrzne** - szkola przeprowadza wewnetrzny egzamin teoretyczny i
+   praktyczny.
+7. **Egzaminy WORD** - kursant wpisuje terminy i wyniki panstwowych egzaminow
+   WORD; na razie nie ma automatycznej integracji z WORD.
+
+Zaliczenie kolejnych elementow - zaakceptowane dokumenty, zdane egzaminy
+wewnetrzne, zdana teoria - odhacza pozycje na **liscie gotowosci** kursanta.
+
+## Postep kursu
+
+W szczegolach kursu kursant widzi swoj postep, przede wszystkim godziny praktyki.
+Postep pokazuje godziny **wykorzystane**, **zarezerwowane** (zaplanowane lub
+zaproponowane na przyszlosc) oraz **limit** kursu, w formie
+wykorzystane / wykorzystane+zarezerwowane / limit. Zaplanowane jazdy z gory
+rezerwuja godziny, wiec nie da sie zaplanowac wiecej jazd, niz przewiduje kurs;
+godzina liczy sie ostatecznie dopiero po zakonczonej jezdzie, a odwolanie zwalnia
+rezerwacje. Obok postepu kursant widzi tez swoje dokumenty, egzaminy i liste
+gotowosci.
+
+## Co widzi szkola
+
+Szkola prowadzi kursy kursantow w panelu (**Kursanci**). Dla kazdego kursu ma
+kompletna karte kursanta:
+
+- **os czasu** - historia kursu w jednym miejscu: zapis, platnosc, przypisania
+  instruktora, dokumenty, lekcje i egzaminy,
+- **ryzyka** - biezace ostrzezenia operacyjne, np. brak przypisanego instruktora,
+  brakujace dokumenty czy zblizajacy sie egzamin praktyczny,
+- **kolejka do instruktora** - dla kursantow czekajacych na preferowanego
+  instruktora szkola widzi pozycje w kolejce i szacowany czas oczekiwania,
+- **saldo godzin** - wymagane, zrealizowane, zaplanowane i pozostale godziny
+  praktyki kursanta.
+
+## Ukonczenie kursu
+
+Kurs jest gotowy do zamkniecia, gdy kursant przejdzie caly cykl - ma komplet
+zaakceptowanych dokumentow, zrealizowane godziny praktyki, zaliczone egzaminy
+wewnetrzne i zdany egzamin WORD. Ukonczony kurs przestaje byc aktywny i zostaje w
+historii kursanta, obok ewentualnych wczesniejszych kursow na inne kategorie.

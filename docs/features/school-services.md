@@ -1,0 +1,84 @@
+# Uslugi szkoly
+
+Poza samym kursem prawa jazdy szkola moze oferowac dodatkowe uslugi. To jeden
+katalog, z ktorego korzysta profil szkoly, szczegoly oferty kursu i platnosci.
+Te same uslugi moga byc dodatkiem do kursu, samodzielnym zakupem albo obiema
+rzeczami naraz, z osobnymi cenami.
+
+## Czym sa uslugi szkoly
+
+Usluga szkoly to produkt, ktory nie jest pelnym kursem, np.:
+
+- **jazdy doszkalajace** i pakiety godzin,
+- **podstawienie auta albo motocykla na egzamin**,
+- **badania lekarskie** i **psychologiczne**,
+- **dodatkowe zajecia pierwszej pomocy**,
+- **nauka online** oraz **materialy** drukowane lub cyfrowe,
+- **wypozyczenie pojazdu albo wyposazenia**,
+- **przechowywanie pojazdu**, np. zimowanie motocykla,
+- **oplata organizacyjna** i inne uslugi.
+
+Czesc uslug jest organizacyjna - nie tworzy kursu ani godzin praktyki, tylko
+zalatwia konkretna sprawe.
+
+## Dodatek do kursu czy osobny zakup
+
+Kazda usluga ma dwa niezalezne ustawienia: czy jest dostepna jako **dodatek do
+kursu** i czy jako **samodzielny zakup**. Daje to cztery mozliwosci:
+
+- **tylko z kursem** - np. automat zamiast manuala albo pakiet materialow dokupiony przy zapisie,
+- **tylko osobno** - np. badania lekarskie, zimowanie motocykla, wypozyczenie wyposazenia,
+- **z kursem i osobno** - np. jazdy doszkalajace, podstawienie auta na egzamin,
+- **archiwalna** - usluga wycofana ze sprzedazy, zachowana w historii panelu.
+
+Dodatki do kursu uzytkownik wybiera przy zapisie na kurs, razem z iloscia.
+Uslugi samodzielne mozna kupic niezaleznie od zapisu do szkoly - dzialaja jak
+koszyk: uzytkownik zaznacza uslugi, ustawia ilosci, widzi sume i placi jedna
+platnoscia. Koszyk moze laczyc rozne uslugi, ale wszystkie musza nalezec do
+jednej szkoly.
+
+## Ceny i rabaty
+
+Usluga ma osobna cene jako dodatek do kursu i osobna jako samodzielny zakup:
+
+- **cena kursanta** (dodatku do kursu) moze byc nizsza niz cena osobnego zakupu,
+- **zalogowany kursant szkoly** dostaje cene kursanta takze przy samodzielnym zakupie, jesli ma w tej szkole aktywny albo zakonczony kurs,
+- **rabaty ilosciowe** ustawia sie osobno dla dodatku do kursu i dla osobnego zakupu, np. 10 godzin jazd doszkalajacych taniej dla kursanta niz dla osoby z zewnatrz,
+- kazdy zakup ma ilosc w widelkach min-max ustawionych przez szkole.
+
+Dodatek do kursu moze byc **darmowy** - np. gdy szkola finansuje badania
+lekarskie przy zakupie kursu; darmowy dodatek jest oznaczony jako "darmowy".
+Darmowa cena dodatku nie zamienia jednak osobnego zakupu w darmowa platnosc -
+samodzielny zakup zawsze rozlicza sie wg ceny osobnej.
+
+Przy platnosci mozna wpisac kod promocyjny i zobaczyc rabat, zanim sie zaplaci,
+zarowno dla jednej uslugi, jak i dla calego koszyka.
+
+## Saldo godzin
+
+Jazdy doszkalajace i pakiety godzin tworza **saldo godzin**. Na osobnej stronie
+uzytkownik widzi liczbe godzin kupionych, wykorzystanych i aktualnie
+dostepnych. Saldo moze byc przypisane do konkretnej kategorii prawa jazdy, a
+jego godziny wykorzystuje sie przy planowaniu jazd w terminarzu. Saldo kupione
+razem z kursem dziala tak samo jak kupione osobno.
+
+## Twoje uslugi
+
+Kupione uslugi samodzielne uzytkownik znajduje na stronie swoich uslug. Widzi
+tam szkole, rodzaj uslugi, ilosc, kwote, status platnosci i status realizacji
+przez szkole oraz ewentualna notatke. Jedna platnosc za kilka uslug pokazuje
+sie jako osobne pozycje, zeby szkola mogla obsluzyc kazda oddzielnie. Liste
+mozna filtrowac i przeszukiwac.
+
+## Realizacja i panel szkoly
+
+Szkola prowadzi swoj katalog uslug w panelu i ustawia dla kazdej pozycji ceny,
+rabaty, ilosci oraz to, czy jest dostepna jako dodatek, osobno, czy wcale.
+Wycofana usluga nie znika z historii - zostaje oznaczona jako nieaktywna, zeby
+wczesniejsze zamowienia dalej na nia wskazywaly.
+
+Status realizacji jest niezalezny od statusu platnosci: oplacona usluga moze
+czekac na realizacje. Szkola sama ustawia status realizacji (oczekuje, w toku,
+zrealizowane, anulowane). Uslugi automatyczne, jak saldo godzin, sa oznaczane
+jako zrealizowane od razu po utworzeniu salda; uslugi wymagajace obslugi reka
+zostaja przy statusie "oczekuje", zeby szkola mogla sie nimi zajac.

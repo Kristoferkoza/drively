@@ -1,0 +1,49 @@
+# Wyszukiwarka szkol jazdy
+
+Pozwala kursantowi znalezc i porownac szkoly jazdy, obejrzec szczegoly oferty i
+przejsc do platnosci. Strona: **Wyszukiwarka > Szkoly**.
+
+## Czego szuka uzytkownik
+
+Wyszukiwarka startuje od **wyboru kategorii prawa jazdy** - bez niej lista nie
+pokazuje wynikow (widac zachete do wybrania kategorii). Po wyborze kategorii
+mozna zawezac wyniki:
+
+- **nazwa** szkoly i **miasto**,
+- **lokalizacja + promien** - po zgodzie na geolokalizacje wyniki sortuja sie wg odleglosci (domyslnie 10 km),
+- **cena kursu** (od-do) i **raty**,
+- **minimalna ocena** szkoly,
+- **zdawalnosc** - obliczony procent zdanych egzaminow praktycznych WORD,
+- **minimalna liczba godzin praktyki**,
+- **tylko zweryfikowane** szkoly (z rejestru),
+- **dostepne dla mnie teraz** - tylko kursy, ktore uzytkownik moze rozpoczac zgodnie z wymaganiami kategorii,
+- **wariant kursu** - np. standardowy, weekendowy, ekspres, indywidualny, automat, tylko praktyka,
+- **sortowanie**: ocena, cena, zdawalnosc albo odleglosc (odleglosc tylko przy wlaczonej lokalizacji).
+
+Podstawowe kontrolki (nazwa, kategoria, wariant, sortowanie) sa zawsze widoczne;
+reszta filtrow chowa sie w wysuwanym panelu. Aktywne filtry pokazuja sie jako
+klikalne chipy z opcja usuniecia, jest tez "Wyczysc wszystkie filtry".
+
+## Wyniki
+
+Kazda karta szkoly pokazuje to, co wazne dla filtrow: cene, dostepnosc rat,
+liczbe godzin praktyki i procent zdawalnosci WORD, a takze logo i zdjecie szkoly.
+Przy wyszukiwaniu z lokalizacja karta pokazuje odleglosc i link do Map Google.
+Publicznie pokazujemy tylko procent zdawalnosci, nigdy listy pojedynczych podejsc
+do egzaminu.
+
+## Szczegoly szkoly
+
+Profil szkoly pokazuje oferty kursow, opinie i uslugi do samodzielnego zakupu.
+
+- **Dostepnosc ofert** - kursy niedostepne dla danego uzytkownika zostaja widoczne, ale wyszarzone, z wyjasnieniem dlaczego (np. za wczesnie, brak daty urodzenia, wymagana inna kategoria). Ta sama zasada obowiazuje przy przejsciu do platnosci - zapisu na niedostepny kurs nie da sie obejsc.
+- **Wariant i teoria** - przy kursie uzytkownik wybiera wariant (zakres i tempo) oraz osobno sposob realizacji teorii: online, stacjonarnie albo bez teorii. Teoria moze miec doplate lub rabat.
+- **Dodatki** - do kursu mozna dokupic uslugi (np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin) z iloscia i progami rabatowymi. Darmowe dodatki sa oznaczone jako "darmowe".
+- **Uslugi samodzielne** - szkola moze oferowac uslugi do kupienia niezaleznie od zapisu na kurs. Dziala to jak koszyk: uzytkownik zaznacza uslugi, ustawia ilosci, widzi sume i placi jedna platnoscia. Zalogowany kursant szkoly moze dostac nizsza cene kursanta.
+
+## Opinie
+
+Na profilu jest krotki podglad opinii; pelna lista jest pod "Opinie". Mozna
+filtrowac po ocenie (1-5 gwiazdek), kategorii i frazie oraz sortowac po dacie i
+ocenie. Nad lista jest wykres rozkladu ocen (5-1 gwiazdek) - klikniecie slupka
+filtruje liste po tej ocenie.

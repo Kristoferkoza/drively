@@ -1,37 +1,83 @@
 # Drively - dokumentacja projektowa
 
-Jedno drzewo dokumentacji dla monorepo (powstalo po polaczeniu dawnych repo
-`drively-frontend` i `drively-backend`). Cala dokumentacja mieszka tutaj, w
+Jedno drzewo dokumentacji dla monorepo. Cala dokumentacja mieszka tutaj, w
 `docs/` - katalogi aplikacji (`apps/web`, `apps/backend`) trzymaja wylacznie kod.
+
+Dokumentacja funkcji opisuje **co uzytkownik moze zrobic** (jednym, wspolnym
+plikiem na temat - bez rozbicia na frontend i backend). Dokumentacja dla
+programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 
 ## Co gdzie trzymamy
 
 | Rodzaj dokumentu | Miejsce |
 |---|---|
-| Dokumentacja frontendu (konwencje, wzorce, domena web) | [`docs/web/`](web/README.md) |
-| Dokumentacja backendu (warstwy, permissions, testy, domena) | [`docs/backend/`](backend/README.md) |
+| Funkcje produktu (co robi aplikacja) | [`docs/features/`](features/) |
+| Dokumentacja dla programistow (architektura, wzorce, testy) | [`docs/development/`](development/) |
 | Decyzje architektoniczne (ADR) | [`docs/decisions/`](decisions/) |
-| Przekrojowe plany produktowe / techniczne | ten katalog (`docs/`) |
+| Backlogi i dane seed | [`web/backlog/`](web/backlog/README.md), [`backend/backlog/`](backend/backlog/README.md) |
+| Przekrojowe plany techniczne | ten katalog (`docs/`) |
 
-## Indeksy aplikacji
+## Funkcje
 
-- [Dokumentacja frontendu](web/README.md)
-- [Dokumentacja backendu](backend/README.md)
+### Konto uzytkownika
+
+- [Logowanie i rejestracja](features/auth.md) - zakladanie konta, logowanie e-mailem oraz przez Google i Facebook, weryfikacja e-maila i reset hasla.
+- [Profil uzytkownika](features/profile.md) - zarzadzanie kontem: dane osobowe, zdjecie, bezpieczenstwo, powiazania ze szkolami i akcje konta.
+- [Preferencje profilu](features/profile-preferences.md) - wybor powiadomien (kanaly, rodzaje, marketing) i widocznosc sekcji nauki w panelu.
+- [Powiadomienia](features/notifications.md) - jedna skrzynka waznych zdarzen (platnosci, jazdy, Strefa kierowcy) z wyborem kanalow.
+
+### Wyszukiwanie i zapis na kurs
+
+- [Wyszukiwarka szkol jazdy](features/public-school-search.md) - znajdowanie i porownywanie szkol, szczegoly oferty, opinie i przejscie do zapisu.
+- [Kategorie prawa jazdy](features/license-categories.md) - dostepne kategorie oraz jak wiek, wczesniejsze uprawnienia i dokumenty wplywaja na dostepnosc kursu.
+- [Kursy](features/courses.md) - warianty kursu, wybor sposobu realizacji teorii i cykl zycia kursu od zapisu przez dokumenty i jazdy po egzaminy.
+- [Uslugi szkoly](features/school-services.md) - dodatkowe uslugi jako dodatki do kursu i samodzielne zakupy, z cenami kursanta i saldem godzin.
+- [Platnosci](features/payments.md) - jeden checkout na kurs, uslugi i dostep premium; statusy platnosci, faktury i zwroty.
+
+### Nauka
+
+- [Nauka teorii](features/theory.md) - nauka wg kategorii, egzaminy probne na czas, szybkie powtorki, praca nad bledami i postep.
+- [Strefa kierowcy](features/driver-zone.md) - materialy, aktualnosci prawne, oferty pracy, droga do prawa jazdy i narzedzia dla kierowcy.
+
+### Panel szkoly
+
+- [Kursanci szkoly](features/school-students.md) - lista z filtrami, kolejki do instruktora, karta kursanta z postepem, formalnosciami i saldem godzin.
+- [Pracownicy szkoly](features/school-staff.md) - przegladanie zespolu, szczegoly instruktorow, dolaczanie przez kod i uprawnienia osob.
+- [Lekcje jazdy](features/school-lessons.md) - umawianie, prowadzenie i dokumentowanie jazd oraz kalendarz i rozliczenia.
+- [Dostepnosc i wolne terminy jazd](features/availability.md) - grafik szkoly i instruktorow oraz jak przeklada sie na wolne terminy jazd.
+- [Dokumenty kursanta](features/course-documents.md) - lista wymaganych dokumentow (PKK, badania, zgody) i ich weryfikacja przez szkole.
+- [Egzaminy](features/exams.md) - egzaminy wewnetrzne i WORD zwiazane z kursem, ich statusy i wplyw na gotowosc kursanta.
+- [Pojazdy](features/vehicles.md) - flota pojazdow uzywanych na jazdach: dodawanie aut i zarzadzanie statusami.
+- [Finanse szkoly](features/finances.md) - podglad przychodow, platnosci kursantow i rozliczen z platforma.
+- [Ustawienia szkoly](features/school-settings.md) - profil szkoly, dane rejestrowe i widocznosc w wyszukiwarce.
+- [Opinie o szkolach](features/reviews.md) - wystawianie i moderowanie opinii oraz statystyka zdawalnosci WORD.
+
+## Dla programistow
+
+- [Architektura](development/architecture.md) - warstwy backendu (api, selektory, serwisy, serializery) i konwencje frontendu (moduly, panel szkoly, nawigacja).
+- [API](development/api.md) - konwencje kontraktu API i integracja frontendu (warstwa api.ts, Zod, server actions).
+- [Wzorce frontendu](development/frontend-patterns.md) - wspoldzielone wzorce: formularze i akcje, DatePicker/TimeInput, StaticTable, renderowanie warunkowe.
+- [Testy](development/testing.md) - jak uruchamiac i pisac testy frontendu i backendu.
+- [Srodowisko](development/environment.md) - konfiguracja backendu przez zmienne srodowiskowe i Podman Compose.
+- [Uprawnienia](development/permissions.md) - system uprawnien panelu szkoly (grupy uprawnien, helpery na backendzie i froncie).
+- [Import pytan teorii](development/theory-question-import.md) - import oficjalnego katalogu pytan z XLSX przez komende zarzadzajaca.
 
 ## Decyzje architektoniczne (ADR)
 
-- [ADR 0001: Split school modules by domain](decisions/0001-school-modules.md) - podzial modulow szkoly wg domeny i warstwy (przekrojowy: dotyczy backendu i frontendu).
+- [ADR 0001: Split school modules by domain](decisions/0001-school-modules.md) - podzial modulow szkoly wg domeny i warstwy.
 
 ## Plany
 
-- [Plan majorow zaleznosci](major-upgrades.md) - status i warunki bumpow: lucide i recharts scalone, eslint 10 oraz TS 7 zaparkowane.
+- [Plan majorow zaleznosci](major-upgrades.md) - status i warunki bumpow: lucide, recharts i eslint 10 scalone, TS 7 zaparkowany.
 - [Granice modulow Nx](nx-module-boundaries.md) - jak wlaczyc egzekwowanie granic przy pierwszej `libs/shared/*`.
 
-## Znane uproszczenia
+## Backlogi
 
-- Dokumentacja domenowa frontendu i backendu miejscami opisuje ten sam temat z dwoch stron (np. `driver-zone`, `payments`, `notifications`). Swiadomie **nie scalamy** jej w jedno - to komplementarne perspektywy (web: UI / trasy; backend: modele / serializery). Temat zdepriorytetyzowany.
+- [Backlog frontendu](web/backlog/README.md) i [backlog backendu](backend/backlog/README.md) - planowane funkcje i refaktory.
+- Dane seed i realne szkoly (m.in. `seed-and-demo-data.md`, `real-school-*`) zyja w backlogach - to material do demo i testow, nie opis dzialajacej funkcji.
 
 ## Konwencje
 
-- Bez dlugich myslnikow (em / en dash) - zawsze zwykly `-` (spojnie z reszta dokumentacji produktu).
+- Pliki funkcji: polski, ASCII (bez polskich znakow diakrytycznych), zwykly `-` zamiast dlugich myslnikow (em / en dash). Opisuja dzialanie, nie implementacje.
+- Pliki dla programistow: techniczne, po angielsku, tez ASCII.
 - Dokumenty datowane (plany, audyty) prefiksuj `YYYY-MM-DD-`.

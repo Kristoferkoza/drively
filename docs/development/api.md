@@ -1,0 +1,176 @@
+# API reference
+
+Developer reference for the Drively API contract and how the Next.js
+frontend consumes it. Backend conventions come first, then the frontend
+layer that calls them; per-feature endpoint lists live in the code.
+
+## Backend API conventions
+
+### Versioning and discovery
+
+REST endpoints live under `/api/v1/`. The OpenAPI schema is served from
+`/api/schema/` and Swagger UI from `/api/docs/`.
+
+### Authentication
+
+JWT access + refresh tokens. Core endpoints under `/api/v1/auth/`:
+
+```text
+POST register/        create user, send email verification
+POST token/           log in with email + password
+POST token/refresh/   refresh the access token
+POST logout/          blacklist a refresh token
+```
+
+OAuth (Google, Facebook) uses a signed state cookie; the provider callback
+mints a one-time frontend exchange token, and `POST oauth/session/` (or
+`oauth/onboarding/complete/`) swaps it for Drively JWTs.
+
+### Payload casing
+
+Payloads are camelCase at the API boundary in both directions. Serializers
+(or explicit service code) convert camelCase fields to snake_case model
+fields and back; never leak snake_case into a response.
+
+### Pagination
+
+Paginated list endpoints return an object, not a bare array:
+
+```json
+{ "items": [ ... ], "totalCount": 42 }
+```
+
+`totalCount` is counted after filters and before pagination. `limit` and
+`offset` must be non-negative. Use the shared helpers in
+`apps.common.pagination`: `get_limit_query_param()` caps page size at 100
+by default, and `get_offset_query_param()` normalizes invalid or negative
+offsets to `0`.
+
+### Throttling
+
+Throttled responses (for example media uploads capped per interval) return
+a user-facing `detail`, a `Retry-After` header, and a structured
+`mediaLimit` object with `available`, `retryAfterSeconds` and `availableAt`
+so the frontend can render a precise message.
+
+### Adding an endpoint
+
+- Keep views thin: they orchestrate HTTP, serializers, selectors, services.
+- Put filtering and read-only query construction in selectors.
+- Put cross-model mutations and notification side effects in services.
+- Check permissions through helpers in `apps/schools/permissions.py`, not
+  ad hoc reads of membership permission dictionaries.
+- Import the concrete classes a module uses; avoid broad API barrel imports.
+
+## Frontend integration
+
+Browser components call server actions or route-level server functions, not
+backend URLs directly, unless a feature explicitly needs a public
+client-side request.
+
+### Base URLs
+
+Server code reads the backend from `INTERNAL_API_URL`. `PUBLIC_API_URL` and
+the `NEXT_PUBLIC_*` variants are for browser-visible absolute URLs (with
+protocol), such as OAuth provider buttons and resolving `/media/...` paths
+for `next/image` previews.
+
+### The api.ts client
+
+Server-only client at `src/server/api.ts`. It builds headers via
+`getRequestHeaders`, forwards the auth cookie as a bearer token, appends
+query params, and serializes JSON bodies for mutations. On a missing access
+cookie or a `401` it does a one-time refresh with the HTTP-only refresh
+cookie and retries. Read helpers retry with the refreshed token for the
+current request only; they must not persist cookies - cookie writes belong
+in middleware, route handlers and server actions.
+
+`api.*` returns the raw `Response` - use it for mutations, downloads and
+multipart. For `FormData` use `api.postForm()` and let the runtime set the
+multipart boundary; never set `Content-Type` manually.
+
+### Reads and validation
+
+For `GET` reads use `query()` / `queryRequired()` from `src/server/query.ts`
+instead of repeating `api.get()`, status checks and `schema.parse()` in
+route files. Validate every response with a Zod schema defined close to the
+route, so backend contract drift surfaces where it matters.
+
+```ts
+// page cannot render without this: log + rethrow to the error boundary
+return queryRequired(paths.documents.format({ schoolUuid }), schema, { params });
+
+// missing/forbidden is an expected null branch (notFound(), access msg)
+return query(paths.student.format({ schoolUuid, courseUuid }), schema, {
+    nullableStatuses: [401, 403, 404],
+});
+
+// intentional empty state (optional widget/list disappears)
+return query(paths.memberships.format(), schema, {
+    fallback: [],
+    fallbackStatuses: [401, 403, 404],
+});
+```
+
+Do not catch Zod errors locally to return empty data. A validation error
+means the backend contract changed; `query()` logs it with the endpoint
+path and rethrows so the break is visible in dev and monitoring.
+
+### Auth cookies and middleware
+
+Tokens live in HTTP-only cookies `drively_access` and `drively_refresh`
+(constants in `src/lib/auth/cookies.ts`, handling in `src/server/auth/`).
+Login, social-login exchange and social onboarding write both cookies;
+refresh updates the access token; logout clears them. Social OAuth exchanges
+short-lived one-time tokens server-side and sets the same HTTP-only cookies,
+so JWTs never reach browser JS.
+
+`src/middleware.ts` guards dashboard routes: if a request arrives with only
+`drively_refresh`, middleware refreshes the access token before the server
+component tree reads cookies, writes the new cookies to the response, and
+forwards the refreshed token. This keeps users off `/logowanie` when the
+15-minute access token expires but the 7-day refresh token is still valid.
+
+### Path builders
+
+Backend paths come from the domain builders in `src/server/api-paths/`,
+backed by `src/server/path.ts`, which gives compile-time checks for missing
+UUID/slug params and runtime URL encoding.
+
+```ts
+const url = schoolsApiPaths.membershipLessons.format({ schoolUuid });
+```
+
+Add repeated endpoints to the closest domain file; do not hand-compose
+`/api/v1/...` strings in route-level `lib/api.ts` or `lib/actions.ts`. A
+one-off contract can stay local until a second caller appears.
+
+### Mutations, errors and revalidation
+
+Keep mutations in server actions. After a successful write, revalidate the
+affected routes (and shared client state such as nav badges) in the same
+action, so reads stay consistent instead of scattering fetches into client
+components.
+
+Parse errors with `src/lib/api-errors.ts` instead of route-local schemas:
+
+- `parseApiErrorMessage(response, fallback)` when the UI needs one message.
+  It understands `detail`, `message`, `error`, `errors`, `fields`,
+  `nonFieldErrors`, `non_field_errors`, `conflicts` and top-level field
+  arrays.
+- `parseApiErrorResponse(response, fallback)` for the status, all messages
+  or the raw payload.
+- `parseApiFieldErrors(raw, fieldMap)` to map backend field names to form
+  fields before `applyFieldErrors`.
+
+A route may still pick a custom message for a known status, but response-body
+parsing stays centralized.
+
+### URL state for filters and pagination
+
+Prefer URL state for filters, sorting and pagination so pages stay shareable
+and reload-safe. The shared pagination helper validates `pageSize` against
+`PAGE_SIZE_OPTIONS` and falls back to the default for unsupported values
+before `limit`/`offset` reach the backend. Public school search is the
+reference implementation: it stores Polish query keys in the URL and
+converts them to backend params in the route loader.

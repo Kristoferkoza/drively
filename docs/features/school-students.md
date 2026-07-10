@@ -1,0 +1,110 @@
+# Kursanci szkoly
+
+Modul kursantow zbiera w panelu szkoly wszystkich zapisanych kursantow i pokazuje
+stan kazdego kursu - postep, formalnosci, instruktora, jazdy i platnosci. Szkola
+pracuje z sekcji **Szkoly > Kursanci**.
+
+## Obszar kursantow
+
+Obszar kursantow jest podzielony na zakladki. Domyslnie otwiera sie lista
+aktywnych kursantow. Pozostale zakladki - **Kolejka do instruktora**, **Dokumenty**
+i **Egzaminy** - widoczne sa tylko dla pracownikow z odpowiednimi uprawnieniami;
+kto ma dostep wylacznie do podgladu kursantow, nie zobaczy kolejki ani nie otworzy
+jej bezposrednio z adresu. Dokumenty i egzaminy celowo zyja wewnatrz obszaru
+kursantow, a nie jako osobne sekcje szkoly. Kafelek **Kursanci** na pulpicie
+pojawia sie, gdy pracownik moze otworzyc przynajmniej jedna z tych zakladek.
+
+## Lista kursantow
+
+Lista pokazuje kursy kursantow wraz z najwazniejszymi danymi: kursant i jego
+kontakt, kategoria, kurs, status, instruktor, postep, cena, status platnosci oraz
+daty ostatniej i najblizszej jazdy. Nad lista widac liczniki podsumowujace biezaca
+strone.
+
+Liste mozna filtrowac i sortowac:
+
+- **szukaj** - po imieniu, nazwisku lub e-mailu,
+- **kategoria** prawa jazdy,
+- **status** kursanta - aktywny, zawieszony albo nieaktywny,
+- **instruktor**,
+- **platnosc** - oplacona, nieudana albo brakujaca,
+- **postep**,
+- **sortowanie**.
+
+Filtry sa zapamietane w adresie strony, a dluga lista jest stronicowana.
+
+## Kolejka do instruktora
+
+Kolejka pokazuje aktywne kursy, ktore nie maja jeszcze faktycznie przypisanego
+instruktora. Dla kazdego kursanta widac kategorie, liczbe dni oczekiwania i
+szacowany czas oczekiwania, pozycje w kolejce, preferowanego instruktora,
+podsumowanie formalnosci, status platnosci oraz ewentualna aktywna propozycje
+przypisania. Z wiersza mozna przejsc do zakladki **Instruktor** na karcie kursanta.
+
+## Kolejka preferowanego instruktora
+
+Z kolejki ogolnej albo z karty kursanta mozna otworzyc kolejke konkretnego
+**preferowanego instruktora** - liste kursantow, ktorzy wskazali tego instruktora
+i wciaz czekaja na przypisanie. Widok korzysta z tych samych zakladek, metryk i
+tabeli co kolejka ogolna, a nad tabela pokazuje, ktorego instruktora dotyczy.
+
+## Karta kursanta
+
+Karta kursanta to widok jednego kursu, podzielony na zakladki. U gory zawsze widac
+skrocona karte z podstawowymi danymi: imie i nazwisko, kategoria, status, status
+platnosci, e-mail, telefon, instruktor i najblizsza jazda. Ponizej otwieraja sie
+zakladki:
+
+- **Podsumowanie** - kafelki z najwazniejszymi danymi kursu, postep, ryzyka i notatki szkoly.
+- **Instruktor** - obecne przypisanie, szacowany czas oczekiwania, propozycje przypisania, historia zmian i formularze przypisania instruktora.
+- **Lekcje** - podsumowanie jazd, saldo godzin praktyki i ostatnie jazdy.
+- **Formalnosci** - checklista gotowosci, dokumenty, platnosci i egzaminy kursanta.
+- **Historia** - os czasu kursu zbudowana ze zdarzen kursu, platnosci, instruktora, dokumentow, jazd i egzaminow.
+
+Ryzyka sa tylko podgladem wyliczonym z danych kursu - nie sa osobna lista zadan.
+
+## Postep kursu
+
+Postep jest pogrupowany na trzy czesci: **teoria**, **pierwsza pomoc** i
+**praktyka**. Kazda czesc pokazuje, ile juz zrobiono z wymaganej liczby.
+
+## Checklista gotowosci
+
+Na zakladce **Formalnosci** szkola prowadzi checkliste gotowosci kursanta do
+egzaminu. Recznie zaznacza spelnione wymagania formalne - m.in. numer i uzyskanie
+PKK, badanie lekarskie, zgode opiekuna, badanie psychologiczne, ukonczona teorie i
+teorie zdana w WORD, pierwsza pomoc oraz, jesli wymagane, zdane wewnetrzne egzaminy
+teoretyczny i praktyczny. Mozna tez dopisac notatki. Checklista jest jedynym
+miejscem recznych korekt gotowosci; zaktualizowany stan od razu widac na liscie
+kursantow i na karcie.
+
+Edycja checklisty i wgrywanie dokumentow z karty kursanta sa dostepne tylko dla
+pracownikow, ktorzy moga zarzadzac kursantami.
+
+## Saldo godzin praktyki
+
+Zakladka **Lekcje** pokazuje saldo godzin praktyki: liczbe godzin wymaganych w
+kursie, zrealizowanych, zaplanowanych, odwolanych i pozostalych. Obok pokazuje
+aktywne salda dodatkowych godzin jazd doszkalajacych w tej samej kategorii oraz
+osobna metryke **nieobecnosci**.
+
+## Planowanie jazd z karty kursanta
+
+Z zakladki **Lekcje** pracownik, ktory moze zarzadzac jazdami, otwiera to samo okno
+planowania co w module lekcji, ale juz zawezone do biezacego kursu i kategorii, z
+instruktorem ustawionym domyslnie na obecnie przypisanego. Przy planowaniu lub
+przekladaniu jazdy mozna ustawic **temat** jazdy oraz miejsce i notatke o miejscu
+startu. Ostatnie i najblizsze jazdy pokazuja etykiete tematu, a zakonczone jazdy -
+notatke po jezdzie.
+
+Liste jazd obsluguje tez akcje **Nieobecnosc** dla zaplanowanej jazdy - zamyka ja
+bez zwiekszania postepu praktyki, z opcjonalna notatka. Nieobecnosci widac w
+przeszlych jazdach, na zakladce **Lekcje** i jako metryke w saldzie godzin.
+
+## Dokumenty, egzaminy i platnosci
+
+Karta kursanta jest widokiem zbiorczym - pokazuje powiazane dokumenty, egzaminy,
+platnosci i jazdy, ale nie zastepuje ich wlasciwych modulow. Wgrac dokument mozna
+z karty w kontekscie kursu, natomiast weryfikacja dokumentow, tworzenie i edycja
+egzaminow oraz umawianie i zamykanie jazd dziala w swoich zakladkach i modulach.
+Zmiany tam wprowadzone od razu odswiezaja karte kursanta.
