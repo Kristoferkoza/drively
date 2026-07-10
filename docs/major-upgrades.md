@@ -34,12 +34,24 @@ brak ikony wyjdzie jako blad TS/budowania, nie cichy regres.
 
 ### 2. eslint `9.39.4` -> `10.6.0`  +  @eslint/js `9.39.4` -> `10.0.1`  +  eslint-plugin-security `3.0.1` -> `4.0.1`  (ryzyko: SREDNIE)
 
+**STATUS: ZAPARKOWANE (proba 2026-07-10).** Blokuje ekosystem `eslint-config-next`, nie sam eslint 10.
+
 Bumpujemy **razem** - eslint core, jego reguly bazowe i plugin musza pasowac do
 tej samej generacji. To dev-tooling: breakage = szum w lincie / CI, nie runtime.
 
-- **Glowne ryzyko:** zgodnosc `eslint-config-next@16.2.10` z eslint 10 (jego peer-dep moze celowac w eslint 9). Sprawdz peer-deps po instalacji: `pnpm why eslint`. Jesli config-next nie wspiera 10 - **park** tego PR-a do czasu kompatybilnego config-next.
-- **Flat config:** eslint 10 moze zmienic API flat-config / domyslne reguly; przejrzyj `eslint.config.mjs`.
-- **Co sprawdzic:** `pnpm lint` MUSI byc czysty (polityka zero-warnings), potem `pnpm lint:fix` na ewentualne autofixy. Zadnych zmian w kodzie produkcyjnym poza tym, co wymusza nowy zestaw regul.
+**Dlaczego zaparkowane:** `eslint-config-next@16.2.10` deklaruje wprawdzie peer
+`eslint >=9.0.0`, ale ciagnie **tranzytywnie** wtyczki spod eslint 10:
+`eslint-plugin-react@7.37.5`, `eslint-plugin-import@2.32.0`,
+`eslint-plugin-jsx-a11y@6.10.2` - wszystkie z peer `... ^9` (bez 10). To nie sa
+tylko ostrzezenia peer: pod eslint 10 `pnpm lint` **wywala sie w runtime** -
+`TypeError: ...getFilename is not a function` w regule `react/display-name`
+(eslint 10 usunal `context.getFilename()`, ktore `eslint-plugin-react@7.37.5`
+nadal wola). Nie da sie tego obejsc bez ryzykownej chirurgii `overrides` na
+wersjach wtyczek zaszytych w config-next.
+
+- **Warunek odparkowania:** nowy `eslint-config-next`, ktorego zaszyte wtyczki wspieraja eslint 10. Sprawdz: `pnpm why eslint-plugin-react` - peer musi obejmowac `^10`. Dopiero wtedy powtorz bump (calej trojki razem).
+- **Flat config:** przy powrocie przejrzyj `eslint.config.mjs` (eslint 10 moze zmienic API flat-config / domyslne reguly) oraz ksztalt `security.configs.recommended` w plugin-security 4.
+- **Co sprawdzic po odparkowaniu:** `pnpm lint` MUSI byc czysty (polityka zero-warnings), potem `pnpm lint:fix` na ewentualne autofixy. Zadnych zmian w kodzie produkcyjnym poza tym, co wymusza nowy zestaw regul.
 - **Rollback:** trywialny (tylko devDeps + config).
 
 ### 3. recharts  `2.15.4` -> `3.9.2`  (ryzyko: WYSOKIE, runtime UI)
