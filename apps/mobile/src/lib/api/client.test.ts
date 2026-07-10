@@ -1,0 +1,70 @@
+import { getTokens, saveTokens } from '@/lib/auth/storage';
+import { fakeResponse, mockFetch, mockFetchJson } from '@/test';
+
+import { ApiError, AuthError, apiFetch } from './client';
+
+describe('apiFetch', () => {
+    it('returns parsed JSON and attaches the Bearer token', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({ id: 7, name: 'Kurs' });
+
+        const data = await apiFetch<{ id: number; name: string }>(
+            '/api/v1/courses/7/',
+        );
+
+        expect(data).toEqual({ id: 7, name: 'Kurs' });
+        const [, init] = fetchMock.mock.calls[0];
+        expect((init as RequestInit).headers).toMatchObject({
+            Authorization: 'Bearer access-1',
+        });
+    });
+
+    it('throws ApiError with the backend detail on a non-401 error', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        mockFetchJson({ detail: 'Nie znaleziono.' }, 404);
+
+        await expect(apiFetch('/api/v1/courses/999/')).rejects.toMatchObject({
+            name: 'ApiError',
+            status: 404,
+            message: 'Nie znaleziono.',
+        });
+        await expect(apiFetch('/api/v1/courses/999/')).rejects.toBeInstanceOf(
+            ApiError,
+        );
+    });
+
+    it('throws AuthError when a 401 cannot be refreshed', async () => {
+        // No stored refresh token -> refresh is unrecoverable.
+        mockFetchJson({ detail: 'expired' }, 401);
+
+        await expect(apiFetch('/api/v1/auth/me/')).rejects.toBeInstanceOf(
+            AuthError,
+        );
+    });
+
+    it('refreshes once on 401, retries, and persists the rotated tokens', async () => {
+        await saveTokens('stale-access', 'refresh-1');
+        let dataCalls = 0;
+        mockFetch((url) => {
+            if (url.includes('/auth/token/refresh/')) {
+                return fakeResponse(
+                    { access: 'fresh-access', refresh: 'refresh-2' },
+                    200,
+                );
+            }
+            dataCalls += 1;
+            return dataCalls === 1
+                ? fakeResponse({ detail: 'expired' }, 401)
+                : fakeResponse({ ok: true }, 200);
+        });
+
+        const data = await apiFetch<{ ok: boolean }>('/api/v1/auth/me/');
+
+        expect(data).toEqual({ ok: true });
+        // Rotation is on: the new refresh token must be persisted for next time.
+        expect(await getTokens()).toEqual({
+            access: 'fresh-access',
+            refresh: 'refresh-2',
+        });
+    });
+});

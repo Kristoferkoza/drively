@@ -1,7 +1,11 @@
 import { type ReactElement, type ReactNode } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, type RenderOptions } from '@testing-library/react-native';
+import {
+    render,
+    renderHook,
+    type RenderOptions,
+} from '@testing-library/react-native';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { SessionProvider } from '@/lib/auth/session';
@@ -61,5 +65,17 @@ export function renderWithProviders(
             <AppProviders client={client}>{children}</AppProviders>
         ),
         ...options,
+    });
+}
+
+// Same wrapper, for testing query/mutation hooks in isolation.
+export function renderHookWithProviders<Result, Props>(
+    hook: (props: Props) => Result,
+    { client }: { client?: QueryClient } = {},
+) {
+    return renderHook(hook, {
+        wrapper: ({ children }) => (
+            <AppProviders client={client}>{children}</AppProviders>
+        ),
     });
 }

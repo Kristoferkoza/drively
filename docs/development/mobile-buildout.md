@@ -296,7 +296,7 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
 - [x] **A00** — Expand this roadmap for the approved multi-role scope, stacked-PR process, Driver Zone exclusion, city-first discovery, testing policy, overnight continuation.
 - [x] **A01** — Mobile unit-test foundation (`jest-expo` config + `test` script + a pure-util smoke test).
 - [x] **A02** — RN testing helpers (RNTL + react-test-renderer, `renderWithProviders`, in-memory SecureStore mock, `.mjs` transform, `@/test` barrel, representative render + session tests).
-- [ ] **A03** — API/test infra (React Query test setup, fetch mocks, Zod fixture helpers, error-state patterns).
+- [x] **A03** — API/test infra (`mockFetch`/`fakeResponse` fetch mocks, `renderHookWithProviders`, `parseFixture` Zod helper, and a representative `apiFetch` suite covering happy/error/401-refresh).
 - [ ] **A04** — Shared mobile data primitives (paginated parsing, query keys, API error mapping, refresh/retry, mutation feedback) where real duplication exists.
 - [ ] **A05** — School memberships + permission contract (Zod schemas/API for memberships, school access, permission keys — backend is source of truth).
 - [ ] **A06** — Active-school context (persist/select active school; removed/inactive memberships; multi-school users).
