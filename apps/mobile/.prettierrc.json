@@ -1,5 +1,20 @@
 {
+  "tabWidth": 4,
   "singleQuote": true,
-  "printWidth": 100,
-  "trailingComma": "all"
+  "endOfLine": "lf",
+  "plugins": [
+    "@ianvs/prettier-plugin-sort-imports",
+    "prettier-plugin-tailwindcss"
+  ],
+  "importOrder": [
+    "^react(-native)?(/.*)?$",
+    "^expo(-.*)?(/.*)?$",
+    "",
+    "<THIRD_PARTY_MODULES>",
+    "",
+    "^@/.*",
+    "",
+    "^[./]"
+  ],
+  "importOrderCaseSensitive": true
 }
