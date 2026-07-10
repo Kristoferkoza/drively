@@ -20,6 +20,14 @@ export function formatDate(iso: string): string {
     return day && month && year ? `${day}.${month}.${year}` : '';
 }
 
+// Elapsed/remaining time as mm:ss (e.g. 1499 -> "24:59"). Used by exam history
+// and the exam countdown clock.
+export function formatDuration(totalSeconds: number): string {
+    const safe = Math.max(0, Math.floor(totalSeconds));
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(Math.floor(safe / 60))}:${pad(safe % 60)}`;
+}
+
 const WEEKDAYS_PL = [
     'niedziela',
     'poniedziałek',

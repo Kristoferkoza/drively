@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
+
+import { useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react-native';
+
+import { Heading, Screen, Text } from '@/components/ui';
+import { ExamAttemptCard } from '@/features/theory/ExamAttemptCard';
+import { LicenseCategoryPicker } from '@/features/theory/LicenseCategoryPicker';
+import { TheoryAccessCard } from '@/features/theory/TheoryAccessCard';
+import { TheoryProgressCard } from '@/features/theory/TheoryProgressCard';
+import {
+    DEFAULT_LICENSE_CATEGORY,
+    fetchExamAttempts,
+    fetchLicenseCategories,
+    fetchTheoryAccess,
+    fetchTheorySummary,
+    resolveLicenseCategory,
+} from '@/features/theory/api';
+import { useThemeColors } from '@/theme/useThemeColors';
+
+const HISTORY_PREVIEW = 3;
+
+export default function TheoryHubScreen() {
+    const router = useRouter();
+    const colors = useThemeColors();
+    const [selected, setSelected] = useState<string | null>(null);
+
+    const categoriesQuery = useQuery({
+        queryKey: ['theory', 'categories'],
+        queryFn: fetchLicenseCategories,
+    });
+    const categories = categoriesQuery.data ?? [];
+    // The picker overrides; until then resolve the default (B) from the list.
+    const code =
+        selected ??
+        (categories.length
+            ? resolveLicenseCategory(categories)
+            : DEFAULT_LICENSE_CATEGORY);
+
+    const summaryQuery = useQuery({
+        queryKey: ['theory', 'summary', code],
+        queryFn: () => fetchTheorySummary(code),
+        enabled: categoriesQuery.isSuccess,
+    });
+    const accessQuery = useQuery({
+        queryKey: ['theory', 'access'],
+        queryFn: fetchTheoryAccess,
+    });
+    const attemptsQuery = useQuery({
+        queryKey: ['theory', 'attempts', code],
+        queryFn: () => fetchExamAttempts(code),
+        enabled: categoriesQuery.isSuccess,
+    });
+
+    const attempts = attemptsQuery.data ?? [];
+
+    return (
+        <Screen scroll className="gap-6 p-6">
+            <Heading>Teoria</Heading>
+
+            <LicenseCategoryPicker
+                categories={categories}
+                value={code}
+                onChange={setSelected}
+            />
+
+            {categoriesQuery.isLoading ? (
+                <View className="items-center py-10">
+                    <ActivityIndicator />
+                </View>
+            ) : (
+                <>
+                    {summaryQuery.data ? (
+                        <TheoryProgressCard summary={summaryQuery.data} />
+                    ) : null}
+
+                    {accessQuery.data ? (
+                        <TheoryAccessCard access={accessQuery.data} />
+                    ) : null}
+
+                    <View className="gap-3">
+                        <View className="flex-row items-center justify-between">
+                            <Text weight="bold">Historia egzaminów</Text>
+                            {attempts.length > HISTORY_PREVIEW ? (
+                                <Pressable
+                                    accessibilityRole="button"
+                                    className="flex-row items-center"
+                                    onPress={() =>
+                                        router.push({
+                                            pathname: '/teoria/historia',
+                                            params: { licenseCategory: code },
+                                        })
+                                    }
+                                >
+                                    <Text className="text-sm text-primary">
+                                        Zobacz wszystkie
+                                    </Text>
+                                    <ChevronRight
+                                        size={16}
+                                        color={colors.primary}
+                                    />
+                                </Pressable>
+                            ) : null}
+                        </View>
+
+                        {attempts.length === 0 ? (
+                            <Text className="text-sm text-muted-foreground">
+                                Nie masz jeszcze żadnych egzaminów próbnych.
+                            </Text>
+                        ) : (
+                            attempts
+                                .slice(0, HISTORY_PREVIEW)
+                                .map((attempt) => (
+                                    <ExamAttemptCard
+                                        key={attempt.sessionId}
+                                        attempt={attempt}
+                                    />
+                                ))
+                        )}
+                    </View>
+                </>
+            )}
+        </Screen>
+    );
+}

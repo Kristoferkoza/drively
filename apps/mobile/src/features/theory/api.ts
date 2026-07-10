@@ -75,12 +75,89 @@ export async function fetchTheorySummary(
     } catch (error) {
         // No data for this category yet -> empty summary (web falls back on
         // 403/404 too). 401 stays an AuthError so the session can sign out.
-        if (
-            error instanceof ApiError &&
-            (error.status === 403 || error.status === 404)
-        ) {
+        if (isGateStatus(error)) {
             return EMPTY_THEORY_SUMMARY;
         }
         throw error;
     }
+}
+
+// GET /api/v1/payments/access/ -> the single field the client reads to decide
+// whether to show the theory paywall. Body is { theory: {...} }.
+export const theoryAccessSchema = z.object({
+    hasTheoryAccess: z.boolean(),
+    hasPremiumAccess: z.boolean(),
+    freeExamAttemptsPerDay: z.number().int().nonnegative(),
+    freeExamAttemptsRemainingToday: z.number().int().nonnegative(),
+    canCreateExamSession: z.boolean(),
+});
+
+export type TheoryAccess = z.infer<typeof theoryAccessSchema>;
+
+// Fully-locked fallback (same as the web): on an unreachable access endpoint we
+// show the paywall rather than risk unlocking paid features by accident.
+export const LOCKED_THEORY_ACCESS: TheoryAccess = {
+    hasTheoryAccess: false,
+    hasPremiumAccess: false,
+    freeExamAttemptsPerDay: 1,
+    freeExamAttemptsRemainingToday: 0,
+    canCreateExamSession: false,
+};
+
+export async function fetchTheoryAccess(): Promise<TheoryAccess> {
+    try {
+        const data = await apiFetch('/api/v1/payments/access/');
+        return theoryAccessSchema.parse(
+            (data as { theory?: unknown }).theory ?? data,
+        );
+    } catch (error) {
+        if (isGateStatus(error)) return LOCKED_THEORY_ACCESS;
+        throw error;
+    }
+}
+
+// GET /api/v1/theory/exam-attempts/ (exam history, newest first).
+export const examAttemptSchema = z.object({
+    sessionId: z.string(),
+    licenseCategory: z.string().min(1).optional(),
+    status: z.enum(['finished', 'expired']),
+    startedAt: z.string(),
+    finishedAt: z.string().nullable(),
+    durationSeconds: z.number().int().nonnegative().nullable(),
+    score: z.number().int().nonnegative(),
+    maxScore: z.number().int().positive(),
+    passScore: z.number().int().positive(),
+    passed: z.boolean(),
+    correctAnswers: z.number().int().nonnegative(),
+    totalAnswers: z.number().int().positive(),
+});
+
+export type ExamAttempt = z.infer<typeof examAttemptSchema>;
+
+export async function fetchExamAttempts(
+    licenseCategory: string,
+): Promise<ExamAttempt[]> {
+    try {
+        const data = await apiFetch(
+            `/api/v1/theory/exam-attempts/?license_category=${encodeURIComponent(
+                licenseCategory,
+            )}`,
+        );
+        return z.array(examAttemptSchema).parse(data);
+    } catch (error) {
+        // No history for this category -> empty list, same as web (401 stays
+        // an AuthError so the session can sign out).
+        if (isGateStatus(error)) return [];
+        throw error;
+    }
+}
+
+// The "not entitled / nothing here" statuses that degrade to an empty view.
+// 401 is deliberately excluded: it must stay an AuthError so the session can
+// sign the user out.
+function isGateStatus(error: unknown): boolean {
+    return (
+        error instanceof ApiError &&
+        (error.status === 403 || error.status === 404)
+    );
 }
