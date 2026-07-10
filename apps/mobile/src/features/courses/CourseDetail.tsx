@@ -1,0 +1,168 @@
+import { Linking, View } from 'react-native';
+
+import { CalendarClock, CreditCard, User } from 'lucide-react-native';
+
+import { Badge, Button, Card, Heading, Text } from '@/components/ui';
+import { formatDate, formatDateTime } from '@/lib/date';
+import tokens from '@/theme/tokens.json';
+
+import { COURSE_STATUS } from './CourseCard';
+import { type MyCourseDetail } from './api';
+
+// Mirrors the web payment-status labels (SUCCEEDED/FAILED, else "brak").
+const PAYMENT: Record<
+    'SUCCEEDED' | 'FAILED' | 'MISSING',
+    { label: string; variant: 'success' | 'destructive' | 'pending' }
+> = {
+    SUCCEEDED: { label: 'Opłacone', variant: 'success' },
+    FAILED: { label: 'Płatność nieudana', variant: 'destructive' },
+    MISSING: { label: 'Brak płatności', variant: 'pending' },
+};
+
+export function CourseDetail({ course }: { course: MyCourseDetail }) {
+    const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;
+    const status = COURSE_STATUS[course.status];
+    const payment = PAYMENT[course.payment?.status ?? 'MISSING'];
+
+    return (
+        <View className="gap-4">
+            <Card className="gap-2">
+                <View className="flex-row items-start justify-between gap-2">
+                    <Heading className="flex-1 text-xl">{title}</Heading>
+                    <Badge variant={status.variant}>{status.label}</Badge>
+                </View>
+                <Text className="text-sm text-muted-foreground">
+                    {course.school.name}, {course.school.city}
+                </Text>
+                <Text className="text-sm text-muted-foreground">
+                    Rozpoczęty: {formatDate(course.startedAt)}
+                </Text>
+            </Card>
+
+            <Card className="flex-row items-center gap-3">
+                <CalendarClock size={20} color={tokens.colors.primary} />
+                <View className="flex-1">
+                    <Text weight="bold" className="text-sm">
+                        Najbliższa jazda
+                    </Text>
+                    <Text className="text-sm text-muted-foreground">
+                        {course.nextLessonAt
+                            ? formatDateTime(course.nextLessonAt)
+                            : 'Brak zaplanowanej jazdy'}
+                    </Text>
+                </View>
+            </Card>
+
+            <Card className="gap-3">
+                <Heading className="text-lg">Postępy</Heading>
+                <ProgressRow label="Teoria" part={course.progress.theory} />
+                <ProgressRow label="Praktyka" part={course.progress.practice} />
+                <ProgressRow
+                    label="Pierwsza pomoc"
+                    part={course.progress.firstAid}
+                />
+            </Card>
+
+            <Card className="gap-3">
+                <View className="flex-row items-center gap-2">
+                    <User size={18} color={tokens.colors.primary} />
+                    <Heading className="text-lg">Instruktor</Heading>
+                </View>
+                <View className="flex-row items-center justify-between gap-2">
+                    <Text weight="bold">{course.instructor.name}</Text>
+                    <Badge
+                        variant={
+                            course.instructor.assigned ? 'success' : 'pending'
+                        }
+                    >
+                        {course.instructor.assigned ? 'Przypisany' : 'Oczekuje'}
+                    </Badge>
+                </View>
+                {course.instructor.phone ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onPress={() => call(course.instructor.phone)}
+                    >
+                        Zadzwoń do instruktora
+                    </Button>
+                ) : null}
+            </Card>
+
+            <Card className="gap-2">
+                <View className="flex-row items-center gap-2">
+                    <CreditCard size={18} color={tokens.colors.primary} />
+                    <Heading className="text-lg">Płatność</Heading>
+                </View>
+                <View className="flex-row items-center justify-between gap-2">
+                    <Badge variant={payment.variant}>{payment.label}</Badge>
+                    {course.payment ? (
+                        <Text weight="bold">{course.payment.amount} zł</Text>
+                    ) : null}
+                </View>
+            </Card>
+
+            <Card className="gap-3">
+                <Heading className="text-lg">Kontakt ze szkołą</Heading>
+                {course.school.phone ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onPress={() => call(course.school.phone)}
+                    >
+                        {`Telefon: ${course.school.phone}`}
+                    </Button>
+                ) : null}
+                {course.school.email ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onPress={() =>
+                            Linking.openURL(`mailto:${course.school.email}`)
+                        }
+                    >
+                        {`E-mail: ${course.school.email}`}
+                    </Button>
+                ) : null}
+                {!course.school.phone && !course.school.email ? (
+                    <Text className="text-sm text-muted-foreground">
+                        Brak danych kontaktowych.
+                    </Text>
+                ) : null}
+            </Card>
+        </View>
+    );
+}
+
+function ProgressRow({
+    label,
+    part,
+}: {
+    label: string;
+    part: { done: number; required: number };
+}) {
+    const pct =
+        part.required > 0
+            ? Math.min(100, Math.round((part.done / part.required) * 100))
+            : 0;
+    return (
+        <View className="gap-1.5">
+            <View className="flex-row items-center justify-between">
+                <Text className="text-sm">{label}</Text>
+                <Text className="text-sm text-muted-foreground">
+                    {part.done}/{part.required}
+                </Text>
+            </View>
+            <View className="h-2 overflow-hidden rounded-full bg-muted">
+                <View
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${pct}%` }}
+                />
+            </View>
+        </View>
+    );
+}
+
+function call(phone: string | null | undefined) {
+    if (phone) void Linking.openURL(`tel:${phone.replace(/\s/g, '')}`);
+}

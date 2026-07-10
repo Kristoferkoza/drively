@@ -36,3 +36,55 @@ export function fetchMyCourses(): Promise<MyCourse[]> {
         myCoursesSchema.parse(data),
     );
 }
+
+const progressPartSchema = z.object({
+    done: z.number(),
+    required: z.number(),
+});
+
+// Overview subset of GET /api/v1/schools/my-courses/{uuid}/ (same
+// CourseEnrollmentSerializer, camelCase). Covers only the "Przegląd" tab the
+// mobile course-detail screen renders; Zod strips lessons/exams/chat/proposals.
+// ponytail: overview-only subset now; widen per tab (lessons/exams/messages)
+// as those PRs land. libs/shared extraction stays deferred - the web schema is
+// entangled with web-only transforms (createRawSchema/dateTimeSchema/exam+lesson
+// sub-schemas) and mobile needs a differently-validated subset, so there is no
+// 1:1 shape to dedup yet.
+const myCourseDetailSchema = z.object({
+    uuid: z.string(),
+    category: z.string().min(1),
+    courseLabel: z.string().optional(),
+    status: courseStatusSchema,
+    startedAt: z.string(),
+    nextLessonAt: z.string().nullable(),
+    school: z.object({
+        name: z.string().min(1),
+        city: z.string().min(1),
+        phone: z.string().optional(),
+        email: z.string().optional(),
+    }),
+    instructor: z.object({
+        name: z.string().min(1),
+        phone: z.string().nullable().optional(),
+        assigned: z.boolean().default(false),
+    }),
+    progress: z.object({
+        theory: progressPartSchema,
+        firstAid: progressPartSchema,
+        practice: progressPartSchema,
+    }),
+    payment: z
+        .object({
+            status: z.enum(['SUCCEEDED', 'FAILED']),
+            amount: z.number(),
+        })
+        .nullable(),
+});
+
+export type MyCourseDetail = z.infer<typeof myCourseDetailSchema>;
+
+export function fetchMyCourse(uuid: string): Promise<MyCourseDetail> {
+    return apiFetch(`/api/v1/schools/my-courses/${uuid}/`).then((data) =>
+        myCourseDetailSchema.parse(data),
+    );
+}

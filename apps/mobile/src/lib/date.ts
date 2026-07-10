@@ -12,3 +12,10 @@ export function formatDateTime(iso: string): string {
 
     return `${day}.${month}.${date.getFullYear()}, ${time}`;
 }
+
+// Date-only, e.g. "15.01.2026". Reformats the string parts directly (no Date)
+// so a "YYYY-MM-DD" value never drifts a day across the timezone boundary.
+export function formatDate(iso: string): string {
+    const [year, month, day] = iso.slice(0, 10).split('-');
+    return day && month && year ? `${day}.${month}.${year}` : '';
+}
