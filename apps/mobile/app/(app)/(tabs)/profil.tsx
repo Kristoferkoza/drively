@@ -1,12 +1,11 @@
-import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
 
 import { Badge, Button, Card, Heading, Screen, Text } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
-import { AuthError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemePreference } from '@/theme/ThemeProvider';
 import { type ThemePreference } from '@/theme/themePreference';
 
@@ -19,10 +18,7 @@ export default function ProfileScreen() {
         refetch,
     } = useQuery({ queryKey: ['me'], queryFn: fetchMe });
 
-    // Unrecoverable auth (refresh expired/blacklisted) -> back to the login screen.
-    useEffect(() => {
-        if (error instanceof AuthError) void signOut();
-    }, [error, signOut]);
+    useAuthErrorSignOut(error);
 
     const fullName = user
         ? [user.firstName, user.lastName].filter(Boolean).join(' ')

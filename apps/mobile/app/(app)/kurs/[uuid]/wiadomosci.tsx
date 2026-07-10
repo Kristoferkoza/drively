@@ -18,11 +18,9 @@ import {
     markCourseChatRead,
     sendCourseChatMessage,
 } from '@/features/courses/api';
-import { AuthError } from '@/lib/api/client';
-import { useSession } from '@/lib/auth/session';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function CourseChatScreen() {
-    const { signOut } = useSession();
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const queryClient = useQueryClient();
     const [text, setText] = useState('');
@@ -44,10 +42,7 @@ export default function CourseChatScreen() {
         if (uuid) void markCourseChatRead(uuid);
     }, [uuid]);
 
-    // Unrecoverable auth (refresh expired/blacklisted) -> back to the login screen.
-    useEffect(() => {
-        if (error instanceof AuthError) void signOut();
-    }, [error, signOut]);
+    useAuthErrorSignOut(error);
 
     const sendMutation = useMutation({
         mutationFn: (body: string) => sendCourseChatMessage(uuid, body),

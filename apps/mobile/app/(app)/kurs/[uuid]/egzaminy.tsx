@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
@@ -8,11 +7,9 @@ import { GraduationCap } from 'lucide-react-native';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { CourseExamCard } from '@/features/courses/CourseExamCard';
 import { fetchCourseExams } from '@/features/courses/api';
-import { AuthError } from '@/lib/api/client';
-import { useSession } from '@/lib/auth/session';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function CourseExamsScreen() {
-    const { signOut } = useSession();
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
     const {
@@ -26,10 +23,7 @@ export default function CourseExamsScreen() {
         enabled: Boolean(uuid),
     });
 
-    // Unrecoverable auth (refresh expired/blacklisted) -> back to the login screen.
-    useEffect(() => {
-        if (error instanceof AuthError) void signOut();
-    }, [error, signOut]);
+    useAuthErrorSignOut(error);
 
     return (
         // The native stack header owns the top inset, so only guard the bottom.

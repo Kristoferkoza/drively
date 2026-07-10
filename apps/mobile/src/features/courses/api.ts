@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ApiError, apiFetch } from '@/lib/api/client';
+import { ApiError, apiFetch, fetchValidated } from '@/lib/api/client';
 
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
@@ -32,9 +32,7 @@ const myCoursesSchema = z.array(myCourseSchema);
 export type MyCourse = z.infer<typeof myCourseSchema>;
 
 export function fetchMyCourses(): Promise<MyCourse[]> {
-    return apiFetch('/api/v1/schools/my-courses/').then((data) =>
-        myCoursesSchema.parse(data),
-    );
+    return fetchValidated(myCoursesSchema, '/api/v1/schools/my-courses/');
 }
 
 const progressPartSchema = z.object({
@@ -84,8 +82,9 @@ const myCourseDetailSchema = z.object({
 export type MyCourseDetail = z.infer<typeof myCourseDetailSchema>;
 
 export function fetchMyCourse(uuid: string): Promise<MyCourseDetail> {
-    return apiFetch(`/api/v1/schools/my-courses/${uuid}/`).then((data) =>
-        myCourseDetailSchema.parse(data),
+    return fetchValidated(
+        myCourseDetailSchema,
+        `/api/v1/schools/my-courses/${uuid}/`,
     );
 }
 
@@ -217,8 +216,9 @@ export type ChatMessage = z.infer<typeof chatMessageSchema>;
 export type CourseChat = z.infer<typeof chatPayloadSchema>;
 
 export function fetchCourseChat(uuid: string): Promise<CourseChat> {
-    return apiFetch(`/api/v1/schools/my-courses/${uuid}/chat/`).then((data) =>
-        chatPayloadSchema.parse(data),
+    return fetchValidated(
+        chatPayloadSchema,
+        `/api/v1/schools/my-courses/${uuid}/chat/`,
     );
 }
 

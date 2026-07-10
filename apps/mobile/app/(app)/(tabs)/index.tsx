@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 
@@ -28,13 +27,10 @@ import {
     resolveLicenseCategory,
     type TheorySummary,
 } from '@/features/theory/api';
-import { AuthError } from '@/lib/api/client';
-import { useSession } from '@/lib/auth/session';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function HomeScreen() {
-    const { signOut } = useSession();
-
     const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
     const coursesQuery = useQuery({
         queryKey: ['my-courses'],
@@ -56,10 +52,7 @@ export default function HomeScreen() {
     const error =
         categoriesQuery.error ?? summaryQuery.error ?? coursesQuery.error;
 
-    // Unrecoverable auth (refresh expired/blacklisted) -> back to the login screen.
-    useEffect(() => {
-        if (error instanceof AuthError) void signOut();
-    }, [error, signOut]);
+    useAuthErrorSignOut(error);
 
     const summary = summaryQuery.data;
     const primary = coursesQuery.data ? primaryCourse(coursesQuery.data) : null;

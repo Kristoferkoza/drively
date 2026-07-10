@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
@@ -7,11 +6,9 @@ import { BookOpen } from 'lucide-react-native';
 import { Button, EmptyState, Heading, Screen, Text } from '@/components/ui';
 import { CourseCard } from '@/features/courses/CourseCard';
 import { fetchMyCourses } from '@/features/courses/api';
-import { AuthError } from '@/lib/api/client';
-import { useSession } from '@/lib/auth/session';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function CoursesScreen() {
-    const { signOut } = useSession();
     const {
         data: courses,
         isLoading,
@@ -19,10 +16,7 @@ export default function CoursesScreen() {
         refetch,
     } = useQuery({ queryKey: ['my-courses'], queryFn: fetchMyCourses });
 
-    // Unrecoverable auth (refresh expired/blacklisted) -> back to the login screen.
-    useEffect(() => {
-        if (error instanceof AuthError) void signOut();
-    }, [error, signOut]);
+    useAuthErrorSignOut(error);
 
     return (
         <Screen className="gap-4 p-6">

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { apiFetch } from '@/lib/api/client';
+import { fetchValidated } from '@/lib/api/client';
 
 // Subset of GET /api/v1/auth/me/ (backend UserSerializer) the account screen shows.
 // Zod ignores unknown keys, so the many other fields pass through harmlessly.
@@ -17,5 +17,5 @@ export const userSchema = z.object({
 export type User = z.infer<typeof userSchema>;
 
 export function fetchMe(): Promise<User> {
-    return apiFetch('/api/v1/auth/me/').then((data) => userSchema.parse(data));
+    return fetchValidated(userSchema, '/api/v1/auth/me/');
 }

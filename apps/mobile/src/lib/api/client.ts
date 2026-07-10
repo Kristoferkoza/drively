@@ -1,3 +1,5 @@
+import { type ZodType } from 'zod';
+
 import { clearTokens, getTokens, saveTokens } from '@/lib/auth/storage';
 import { API_URL } from '@/lib/env';
 
@@ -122,6 +124,18 @@ export async function apiFetch<T = unknown>(
 
     if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
+}
+
+// apiFetch + Zod validation at the feature boundary. Replaces the
+// `apiFetch(path).then((data) => schema.parse(data))` pattern repeated in every
+// fetcher. Fetchers that post-process (unwrap `.items`, filter, fallback on
+// 4xx) still call apiFetch directly and validate the relevant slice.
+export async function fetchValidated<T>(
+    schema: ZodType<T>,
+    path: string,
+    options?: ApiOptions,
+): Promise<T> {
+    return schema.parse(await apiFetch(path, options));
 }
 
 type TokenPair = { access: string; refresh: string };
