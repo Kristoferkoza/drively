@@ -8,7 +8,7 @@ import { fetchMe } from '@/features/account/api';
 import { AuthError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
 
-export default function AccountScreen() {
+export default function ProfileScreen() {
     const { signOut } = useSession();
     const {
         data: user,
