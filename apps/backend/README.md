@@ -33,34 +33,34 @@ cp .env.example .env
 
 The example contains only local defaults and placeholders. Keep real secrets in `.env`, which is ignored by Git. Details are documented in [Environment configuration](docs/environment.md).
 
-Start containers:
+Start containers (commands below use Podman; with Docker replace `podman` with `docker`):
 
 ```bash
-docker compose up --build
+podman compose up --build
 ```
 
 Run migrations:
 
 ```bash
-docker compose exec backend python manage.py migrate
+podman compose exec backend python manage.py migrate
 ```
 
 Import the official theory question catalog before creating demo progress:
 
 ```bash
-docker compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx
+podman compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx
 ```
 
 Seed demo data when needed:
 
 ```bash
-docker compose exec backend python manage.py seed_demo_data
+podman compose exec backend python manage.py seed_demo_data
 ```
 
 Create an administrator account:
 
 ```bash
-docker compose exec backend python manage.py createsuperuser
+podman compose exec backend python manage.py createsuperuser
 ```
 
 The admin panel is available at:
@@ -74,21 +74,23 @@ http://localhost:8000/admin/
 Code quality settings live in `pyproject.toml`. Ruff uses the same line length as Black and also checks import sorting.
 
 ```bash
-docker compose exec backend pytest
-docker compose exec backend ruff check .
+podman compose run --rm backend pytest
+podman compose run --rm --no-deps backend ruff check .
 ```
 
 To apply Ruff autofixes, including import sorting, run:
 
 ```bash
-docker compose exec backend ruff check . --fix
+podman compose run --rm --no-deps backend ruff check . --fix
 ```
 
-Black uses the same line length from `pyproject.toml` and can be used as a formatting gate once the codebase is formatted consistently:
+Black uses the same line length from `pyproject.toml` and is enforced as a formatting gate (part of `nx check backend`):
 
 ```bash
-docker compose exec backend black --check .
+podman compose run --rm --no-deps backend black --check .
 ```
+
+From the workspace root the same checks are available through Nx: `nx test backend`, `nx lint backend`, `nx run backend:format:check`, `nx check backend`.
 
 ## API documentation
 

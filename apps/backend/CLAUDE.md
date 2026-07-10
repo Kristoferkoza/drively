@@ -8,34 +8,34 @@ Django 5.2 + Django REST Framework backend for a driving school SaaS platform. E
 
 ## Commands
 
-All commands run inside Docker (or Podman) containers:
+All commands run inside Podman containers (`docker compose` works the same way if you use Docker). Nx wrappers are available from the workspace root: `nx test backend`, `nx lint backend`, `nx run backend:format:check`, `nx check backend`, `nx serve backend`, `nx migrate backend`.
 
 ```bash
 # Start
-docker compose up --build
+podman compose up --build
 
 # Migrations
-docker compose exec backend python manage.py migrate
+podman compose exec backend python manage.py migrate
 
-# Tests
-docker compose exec backend pytest
-docker compose exec backend pytest tests/schools/test_exams.py   # single file
-docker compose exec backend pytest tests/schools                  # single domain
+# Tests (need the db service; compose run starts it automatically)
+podman compose run --rm backend pytest
+podman compose run --rm backend pytest tests/schools/test_exams.py   # single file
+podman compose run --rm backend pytest tests/schools                  # single domain
 
-# Linting & formatting
-docker compose exec backend ruff check .
-docker compose exec backend ruff check . --fix   # apply autofixes + sort imports
-docker compose exec backend black --check .
+# Linting & formatting (no db needed)
+podman compose run --rm --no-deps backend ruff check .
+podman compose run --rm --no-deps backend ruff check . --fix   # apply autofixes + sort imports
+podman compose run --rm --no-deps backend black --check .
 
-# Data setup
-docker compose exec backend python manage.py seed_demo_data
-docker compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx
-docker compose exec backend python manage.py createsuperuser
+# Data setup (requires running containers: podman compose up)
+podman compose exec backend python manage.py seed_demo_data
+podman compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx
+podman compose exec backend python manage.py createsuperuser
 ```
 
 Config: `pyproject.toml` — 100-char line length, Ruff checks E4/E7/E9/F/I, Black shares the same length.
 
-Test settings override DB to SQLite: `config.test_settings` (set via `pytest.ini`).
+Tests run against the compose PostgreSQL service (`config.settings`, set via `pytest.ini`). `config.test_settings` is an optional SQLite override (`pytest --ds=config.test_settings`) for quick runs without the db service; note `tests/payments/test_refund_concurrency.py` requires PostgreSQL and fails on SQLite.
 
 API schema: `GET /api/schema/` · Swagger: `GET /api/docs/` · Admin: `http://localhost:8000/admin/`
 
