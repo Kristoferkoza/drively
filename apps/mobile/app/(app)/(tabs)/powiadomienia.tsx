@@ -8,7 +8,7 @@ export default function NotificationsScreen() {
             <EmptyState
                 icon={Bell}
                 title="Powiadomienia"
-                description="Twoje powiadomienia pojawia sie tutaj wkrotce."
+                description="Twoje powiadomienia pojawią się tutaj wkrótce."
             />
         </Screen>
     );

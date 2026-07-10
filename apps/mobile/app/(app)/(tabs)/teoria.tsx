@@ -8,7 +8,7 @@ export default function TheoryScreen() {
             <EmptyState
                 icon={GraduationCap}
                 title="Teoria"
-                description="Nauka teorii pojawi sie tutaj wkrotce."
+                description="Nauka teorii pojawi się tutaj wkrótce."
             />
         </Screen>
     );

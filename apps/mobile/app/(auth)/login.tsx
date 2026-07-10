@@ -30,7 +30,7 @@ export default function LoginScreen() {
             setFormError(
                 error instanceof ApiError
                     ? error.message
-                    : 'Cos poszlo nie tak. Sprobuj ponownie.',
+                    : 'Coś poszło nie tak. Spróbuj ponownie.',
             );
         }
     };
@@ -45,7 +45,7 @@ export default function LoginScreen() {
                     <View className="gap-2">
                         <Heading className="text-3xl">Drively</Heading>
                         <Text className="text-muted-foreground">
-                            Zaloguj sie do swojego konta
+                            Zaloguj się do swojego konta
                         </Text>
                     </View>
 
@@ -72,7 +72,7 @@ export default function LoginScreen() {
                             />
                         </Field>
 
-                        <Field label="Haslo" error={errors.password?.message}>
+                        <Field label="Hasło" error={errors.password?.message}>
                             <Controller
                                 control={control}
                                 name="password"
@@ -80,14 +80,14 @@ export default function LoginScreen() {
                                     field: { onChange, onBlur, value },
                                 }) => (
                                     <Input
-                                        placeholder="Twoje haslo"
+                                        placeholder="Twoje hasło"
                                         secureTextEntry
                                         autoCapitalize="none"
                                         autoComplete="current-password"
                                         value={value}
                                         onChangeText={onChange}
                                         onBlur={onBlur}
-                                        accessibilityLabel="Haslo"
+                                        accessibilityLabel="Hasło"
                                     />
                                 )}
                             />
@@ -106,7 +106,7 @@ export default function LoginScreen() {
                             onPress={handleSubmit(onSubmit)}
                             loading={isSubmitting}
                         >
-                            Zaloguj sie
+                            Zaloguj się
                         </Button>
                     </View>
                 </View>

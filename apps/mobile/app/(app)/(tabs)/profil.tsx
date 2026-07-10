@@ -37,19 +37,19 @@ export default function ProfileScreen() {
             ) : error ? (
                 <View className="gap-3">
                     <Text className="text-destructive">
-                        Nie udalo sie wczytac konta.
+                        Nie udało się wczytać konta.
                     </Text>
                     <Button
                         variant="outline"
                         size="sm"
                         onPress={() => refetch()}
                     >
-                        Sprobuj ponownie
+                        Spróbuj ponownie
                     </Button>
                 </View>
             ) : user ? (
                 <Card className="gap-4">
-                    <Row label="Imie i nazwisko" value={fullName || '-'} />
+                    <Row label="Imię i nazwisko" value={fullName || '-'} />
                     <Row label="E-mail" value={user.email} />
                     <Row label="Telefon" value={user.phone || '-'} />
                     <View className="gap-1">
@@ -72,7 +72,7 @@ export default function ProfileScreen() {
                 className="self-start"
                 onPress={() => void signOut()}
             >
-                Wyloguj sie
+                Wyloguj się
             </Button>
         </Screen>
     );

@@ -14,7 +14,7 @@ const STATUS: Record<
 > = {
     ACTIVE: { label: 'Aktywny', variant: 'success' },
     SUSPENDED: { label: 'Zawieszony', variant: 'warning' },
-    INACTIVE: { label: 'Zakonczony', variant: 'pending' },
+    INACTIVE: { label: 'Zakończony', variant: 'pending' },
 };
 
 export function CourseCard({ course }: { course: MyCourse }) {
@@ -55,7 +55,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                         color={tokens.colors['muted-foreground']}
                     />
                     <Text className="text-sm">
-                        Najblizsza jazda: {formatDateTime(course.nextLessonAt)}
+                        Najbliższa jazda: {formatDateTime(course.nextLessonAt)}
                     </Text>
                 </View>
             ) : null}

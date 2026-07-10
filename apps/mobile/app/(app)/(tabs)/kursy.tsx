@@ -35,14 +35,14 @@ export default function CoursesScreen() {
             ) : error ? (
                 <View className="gap-3">
                     <Text className="text-destructive">
-                        Nie udalo sie wczytac kursow.
+                        Nie udało się wczytać kursów.
                     </Text>
                     <Button
                         variant="outline"
                         size="sm"
                         onPress={() => refetch()}
                     >
-                        Sprobuj ponownie
+                        Spróbuj ponownie
                     </Button>
                 </View>
             ) : (
@@ -56,8 +56,8 @@ export default function CoursesScreen() {
                     ListEmptyComponent={
                         <EmptyState
                             icon={BookOpen}
-                            title="Brak kursow"
-                            description="Nie masz jeszcze zapisanych kursow."
+                            title="Brak kursów"
+                            description="Nie masz jeszcze zapisanych kursów."
                         />
                     }
                 />

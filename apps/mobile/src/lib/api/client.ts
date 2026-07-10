@@ -18,7 +18,7 @@ export class ApiError extends Error {
  * rejected). Callers (React Query onError / the session) use it to sign out.
  */
 export class AuthError extends ApiError {
-    constructor(message = 'Sesja wygasla. Zaloguj sie ponownie.') {
+    constructor(message = 'Sesja wygasła. Zaloguj się ponownie.') {
         super(401, message);
         this.name = 'AuthError';
     }
@@ -115,7 +115,7 @@ export async function apiFetch<T = unknown>(
         const data = await res.json().catch(() => null);
         throw new ApiError(
             res.status,
-            messageFromBody(data, res.statusText || 'Blad zadania.'),
+            messageFromBody(data, res.statusText || 'Błąd żądania.'),
             data,
         );
     }
@@ -146,8 +146,8 @@ export async function login(email: string, password: string): Promise<void> {
             (data as { code?: string }).code === 'email_not_verified';
         const fallback =
             res.status === 401
-                ? 'Nieprawidlowy e-mail lub haslo.'
-                : 'Nie udalo sie zalogowac.';
+                ? 'Nieprawidłowy e-mail lub hasło.'
+                : 'Nie udało się zalogować.';
         throw new ApiError(
             res.status,
             isUnverified ? messageFromBody(data, fallback) : fallback,

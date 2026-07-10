@@ -72,9 +72,9 @@ export default function HomeScreen() {
     return (
         <Screen scroll className="gap-6 p-6">
             <View className="gap-1">
-                <Heading>Czesc, {welcomeName(meQuery.data)}</Heading>
+                <Heading>Cześć, {welcomeName(meQuery.data)}</Heading>
                 <Text className="text-muted-foreground">
-                    {summary ? progressLine(summary) : 'Twoje postepy nauki.'}
+                    {summary ? progressLine(summary) : 'Twoje postępy nauki.'}
                 </Text>
             </View>
 
@@ -85,7 +85,7 @@ export default function HomeScreen() {
             ) : error ? (
                 <View className="gap-3">
                     <Text className="text-destructive">
-                        Nie udalo sie wczytac postepow.
+                        Nie udało się wczytać postępów.
                     </Text>
                     <Button
                         variant="outline"
@@ -96,7 +96,7 @@ export default function HomeScreen() {
                             void coursesQuery.refetch();
                         }}
                     >
-                        Sprobuj ponownie
+                        Spróbuj ponownie
                     </Button>
                 </View>
             ) : ready && summary ? (
@@ -104,16 +104,16 @@ export default function HomeScreen() {
                     <MetricTile
                         className="min-w-[45%] flex-1"
                         icon={BookOpen}
-                        label="Rozwiazane pytania"
+                        label="Rozwiązane pytania"
                         value={`${summary.answeredQuestions}/${summary.totalQuestions}`}
-                        helper={`${percent(summary.answeredQuestions, summary.totalQuestions)}% ukonczone`}
+                        helper={`${percent(summary.answeredQuestions, summary.totalQuestions)}% ukończone`}
                     />
                     <MetricTile
                         className="min-w-[45%] flex-1"
                         icon={Target}
-                        label="Skutecznosc"
+                        label="Skuteczność"
                         value={`${summary.accuracy}%`}
-                        helper={`${summary.mistakesCount} bledow do powtorki`}
+                        helper={`${summary.mistakesCount} błędów do powtórki`}
                     />
                     <MetricTile
                         className="min-w-[45%] flex-1"
@@ -129,12 +129,12 @@ export default function HomeScreen() {
                     <MetricTile
                         className="min-w-[45%] flex-1"
                         icon={ClipboardList}
-                        label="Egzaminy probne"
+                        label="Egzaminy próbne"
                         value={`${summary.examAttemptsCount}`}
                         helper={
                             summary.bestExamScore !== null
                                 ? `Najlepszy wynik: ${summary.bestExamScore}%`
-                                : 'Brak podejsc'
+                                : 'Brak podejść'
                         }
                     />
                 </View>
@@ -144,14 +144,14 @@ export default function HomeScreen() {
                 <Heading className="text-lg">Szybkie akcje</Heading>
                 <QuickAction
                     icon={BookOpen}
-                    label="Ucz sie teorii"
-                    description="Cwicz pytania egzaminacyjne."
+                    label="Ucz się teorii"
+                    description="Ćwicz pytania egzaminacyjne."
                     onPress={() => router.push('/teoria')}
                 />
                 <QuickAction
                     icon={ClipboardList}
                     label="Moje kursy"
-                    description="Sprawdz postepy i jazdy."
+                    description="Sprawdź postępy i jazdy."
                     onPress={() => router.push('/kursy')}
                 />
             </View>
@@ -220,7 +220,7 @@ function welcomeName(user: User | undefined): string {
 
 function progressLine(summary: TheorySummary): string {
     if (summary.answeredQuestions > 0) {
-        return `Masz ${summary.answeredQuestions} rozwiazanych pytan teorii.`;
+        return `Masz ${summary.answeredQuestions} rozwiązanych pytań teorii.`;
     }
     return 'Zacznij od pierwszej sesji teorii.';
 }
