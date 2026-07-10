@@ -1,0 +1,22 @@
+# Normalize line endings: store and check out all text files as LF.
+# The repo's Prettier (endOfLine: "lf") and Black configs expect LF; without this,
+# Windows core.autocrlf checks out CRLF and marks every file modified. eol=lf
+# overrides autocrlf so the working tree stays LF and `git status` stays clean.
+* text=auto eol=lf
+
+# Binary assets: never apply text/eol conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.zip binary
+*.jar binary
+*.keystore binary
