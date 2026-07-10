@@ -6,6 +6,7 @@ import {
     ChevronRight,
     CreditCard,
     GraduationCap,
+    MessageCircle,
     User,
 } from 'lucide-react-native';
 
@@ -56,6 +57,24 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     <GraduationCap size={20} color={tokens.colors.primary} />
                     <Text weight="bold" className="flex-1">
                         Egzaminy
+                    </Text>
+                    <ChevronRight
+                        size={20}
+                        color={tokens.colors['muted-foreground']}
+                    />
+                </Card>
+            </Pressable>
+
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Wiadomości"
+                onPress={() => router.push(`/kurs/${course.uuid}/wiadomosci`)}
+                className="active:opacity-80"
+            >
+                <Card className="flex-row items-center gap-3">
+                    <MessageCircle size={20} color={tokens.colors.primary} />
+                    <Text weight="bold" className="flex-1">
+                        Wiadomości
                     </Text>
                     <ChevronRight
                         size={20}

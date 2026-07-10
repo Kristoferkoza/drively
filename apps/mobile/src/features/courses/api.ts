@@ -196,3 +196,47 @@ export async function fetchCourseLessons(
         throw error;
     }
 }
+
+// Read subset of GET /api/v1/schools/my-courses/{uuid}/chat/. The payload also
+// carries unreadCount + school/course labels; the screen only needs messages
+// and whether the learner may reply.
+const chatMessageSchema = z.object({
+    uuid: z.string(),
+    body: z.string(),
+    senderName: z.string(),
+    senderRole: z.enum(['student', 'staff']),
+    isOwn: z.boolean(),
+    createdAt: z.string(),
+});
+const chatPayloadSchema = z.object({
+    messages: z.array(chatMessageSchema),
+    canSend: z.boolean(),
+});
+
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+export type CourseChat = z.infer<typeof chatPayloadSchema>;
+
+export function fetchCourseChat(uuid: string): Promise<CourseChat> {
+    return apiFetch(`/api/v1/schools/my-courses/${uuid}/chat/`).then((data) =>
+        chatPayloadSchema.parse(data),
+    );
+}
+
+export function sendCourseChatMessage(
+    uuid: string,
+    body: string,
+): Promise<void> {
+    return apiFetch(`/api/v1/schools/my-courses/${uuid}/chat/messages/`, {
+        method: 'POST',
+        body: { body },
+    }).then(() => undefined);
+}
+
+// Best-effort: clear the unread badge once the thread is opened.
+export function markCourseChatRead(uuid: string): Promise<void> {
+    return apiFetch(`/api/v1/schools/my-courses/${uuid}/chat/read/`, {
+        method: 'POST',
+    })
+        .then(() => undefined)
+        .catch(() => undefined);
+}
