@@ -123,9 +123,7 @@ def get_payment_operations_summary(*, now=None) -> dict:
             "severity": (
                 "critical"
                 if failed_provider_event_count
-                else "warning"
-                if pending_provider_event_count
-                else "success"
+                else "warning" if pending_provider_event_count else "success"
             ),
             "count": failed_provider_event_count + pending_provider_event_count,
             "actionLabel": "Otwórz zdarzenia",

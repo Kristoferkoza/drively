@@ -61,8 +61,7 @@ def _audit_log_url(school, lesson):
 
 def _export_url(school, lesson):
     return (
-        f"/api/v1/schools/memberships/{school.uuid}/lessons/"
-        f"{lesson.uuid}/documentation/export/"
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/" f"{lesson.uuid}/documentation/export/"
     )
 
 
@@ -397,10 +396,7 @@ def _student_signature_url(school, lesson):
 
 
 def _lock_documentation_url(school, lesson):
-    return (
-        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}"
-        "/documentation/lock/"
-    )
+    return f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}" "/documentation/lock/"
 
 
 def _prepare_signable_lesson_documentation(lesson, instructor):
@@ -590,16 +586,22 @@ def test_signature_and_lock_actions_create_audit_log_entries():
 
     client = APIClient()
     client.force_authenticate(user=instructor_user)
-    assert client.post(
-        _instructor_signature_url(school, lesson),
-        {"signatureMethod": "session_confirmation"},
-        format="json",
-    ).status_code == 200
-    assert client.post(
-        _student_signature_url(school, lesson),
-        {"signatureMethod": "paper"},
-        format="json",
-    ).status_code == 200
+    assert (
+        client.post(
+            _instructor_signature_url(school, lesson),
+            {"signatureMethod": "session_confirmation"},
+            format="json",
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            _student_signature_url(school, lesson),
+            {"signatureMethod": "paper"},
+            format="json",
+        ).status_code
+        == 200
+    )
     lock_response = client.post(_lock_documentation_url(school, lesson), {}, format="json")
     assert lock_response.status_code == 200
 
@@ -817,19 +819,24 @@ def test_manager_can_request_amendment_for_locked_official_entry():
 
     client = APIClient()
     client.force_authenticate(user=instructor_user)
-    assert client.post(
-        _instructor_signature_url(school, lesson),
-        {"signatureMethod": "session_confirmation"},
-        format="json",
-    ).status_code == 200
-    assert client.post(
-        _student_signature_url(school, lesson),
-        {"signatureMethod": "paper"},
-        format="json",
-    ).status_code == 200
     assert (
-        client.post(_lock_documentation_url(school, lesson), {}, format="json").status_code
+        client.post(
+            _instructor_signature_url(school, lesson),
+            {"signatureMethod": "session_confirmation"},
+            format="json",
+        ).status_code
         == 200
+    )
+    assert (
+        client.post(
+            _student_signature_url(school, lesson),
+            {"signatureMethod": "paper"},
+            format="json",
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(_lock_documentation_url(school, lesson), {}, format="json").status_code == 200
     )
 
     manager = create_user("lesson-doc-api-amendment-manager@example.com")
@@ -905,16 +912,22 @@ def test_office_staff_without_correction_permission_cannot_request_amendment():
 
     client = APIClient()
     client.force_authenticate(user=instructor_user)
-    assert client.post(
-        _instructor_signature_url(school, lesson),
-        {"signatureMethod": "session_confirmation"},
-        format="json",
-    ).status_code == 200
-    assert client.post(
-        _student_signature_url(school, lesson),
-        {"signatureMethod": "paper"},
-        format="json",
-    ).status_code == 200
+    assert (
+        client.post(
+            _instructor_signature_url(school, lesson),
+            {"signatureMethod": "session_confirmation"},
+            format="json",
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            _student_signature_url(school, lesson),
+            {"signatureMethod": "paper"},
+            format="json",
+        ).status_code
+        == 200
+    )
 
     office_user = create_user("lesson-doc-api-amendment-office@example.com")
     SchoolStaffMembership.objects.create(
@@ -982,7 +995,6 @@ def test_manager_can_list_lesson_entry_amendments():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["fieldName"] == "officialTopic"
     assert response.data["items"][0]["oldValueHash"] == "a" * 64
-
 
 
 def test_manager_can_approve_lesson_entry_amendment():

@@ -84,9 +84,7 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
 
     content_type = (getattr(uploaded_file, "content_type", "") or "").lower()
     if content_type not in ALLOWED_CONTENT_TYPES:
-        raise serializers.ValidationError(
-            {"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."}
-        )
+        raise serializers.ValidationError({"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."})
 
     try:
         try:

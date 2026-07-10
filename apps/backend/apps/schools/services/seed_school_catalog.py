@@ -137,9 +137,7 @@ def build_default_course_theory_options(
         )
         for variant in normalized_variants
     )
-    has_on_site_variant = any(
-        variant["theory_hours"] > 0 for variant in normalized_variants
-    )
+    has_on_site_variant = any(variant["theory_hours"] > 0 for variant in normalized_variants)
 
     options = []
     if has_on_site_variant:

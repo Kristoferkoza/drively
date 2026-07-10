@@ -28,8 +28,7 @@ def get_student_upcoming_driving_lessons(*, student_user, limit):
     return (
         get_driving_lesson_queryset()
         .filter(
-            Q(enrollment__user=student_user)
-            | Q(driving_hour_balance__user=student_user),
+            Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user),
             status__in=get_student_response_lesson_statuses(),
             ends_at__gte=timezone.now(),
         )
@@ -44,9 +43,7 @@ def build_student_course_lesson_slot_response(*, student_user, course_uuid, quer
     if not has_school_permission(instructor, "canTeachLessons"):
         raise ValidationError("Przypisany pracownik nie ma uprawnień instruktora.")
     if enrollment.category not in instructor.categories:
-        raise ValidationError(
-            "Przypisany instruktor nie prowadzi lekcji w kategorii tego kursu."
-        )
+        raise ValidationError("Przypisany instruktor nie prowadzi lekcji w kategorii tego kursu.")
 
     duration_units = calculate_practice_units_from_time_range(
         timezone.now(),

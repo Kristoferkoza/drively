@@ -89,7 +89,6 @@ def create_legacy_lesson_documentation(apps, schema_editor):
         )
 
 
-
 class Migration(migrations.Migration):
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
@@ -365,11 +364,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="lessonofficialentry",
-            index=models.Index(fields=["school", "status", "lesson_date"], name="les_off_school_status_date_idx"),
+            index=models.Index(
+                fields=["school", "status", "lesson_date"], name="les_off_school_status_date_idx"
+            ),
         ),
         migrations.AddIndex(
             model_name="lessonofficialentry",
-            index=models.Index(fields=["enrollment", "lesson_date"], name="les_off_enrollment_date_idx"),
+            index=models.Index(
+                fields=["enrollment", "lesson_date"], name="les_off_enrollment_date_idx"
+            ),
         ),
         migrations.AddIndex(
             model_name="lessonofficialentry",
@@ -377,11 +380,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="lessonteachingnote",
-            index=models.Index(fields=["school", "visibility", "created_at"], name="les_note_school_vis_date_idx"),
+            index=models.Index(
+                fields=["school", "visibility", "created_at"], name="les_note_school_vis_date_idx"
+            ),
         ),
         migrations.AddIndex(
             model_name="lessonteachingnote",
-            index=models.Index(fields=["enrollment", "created_at"], name="les_note_enroll_created_idx"),
+            index=models.Index(
+                fields=["enrollment", "created_at"], name="les_note_enroll_created_idx"
+            ),
         ),
         migrations.AddIndex(
             model_name="lessonteachingnote",

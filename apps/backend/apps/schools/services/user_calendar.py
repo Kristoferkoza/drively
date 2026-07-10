@@ -39,8 +39,17 @@ _INSTRUCTOR_TYPE_REMAP = {
 _HIDDEN_INSTRUCTOR_LESSON_STATUSES = {"cancelled", "expired"}
 
 
-def _stamp_event(event, *, source_type, school, role_label, source_label, manageable,
-                 source_context_kind, source_context_uuid):
+def _stamp_event(
+    event,
+    *,
+    source_type,
+    school,
+    role_label,
+    source_label,
+    manageable,
+    source_context_kind,
+    source_context_uuid,
+):
     event["type"] = source_type
     event["schoolUuid"] = str(school.uuid)
     event["schoolName"] = school.name
@@ -87,15 +96,17 @@ def _build_student_source_events(enrollment, date_from, date_to):
 
 def _build_instructor_source_events(membership, date_from, date_to):
     payload = build_school_calendar_range(
-        membership.school, membership, date_from, date_to,
-        [membership], event_instructors=[membership],
+        membership.school,
+        membership,
+        date_from,
+        date_to,
+        [membership],
+        event_instructors=[membership],
     )
     events = [
-        event for event in payload["events"]
-        if not (
-            event["type"] == "lesson"
-            and event["status"] in _HIDDEN_INSTRUCTOR_LESSON_STATUSES
-        )
+        event
+        for event in payload["events"]
+        if not (event["type"] == "lesson" and event["status"] in _HIDDEN_INSTRUCTOR_LESSON_STATUSES)
     ]
     for event in events:
         _stamp_event(

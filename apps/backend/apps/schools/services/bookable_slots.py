@@ -88,16 +88,12 @@ def _get_active_bookable_slot_ranges_for_date(school, instructor, date_value):
 
 def _validate_slot_window(*, date_value, starts_at, ends_at, duration_minutes):
     if duration_minutes not in SLOT_DURATION_CHOICES:
-        raise ValidationError(
-            {"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."}
-        )
+        raise ValidationError({"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."})
 
     start_minutes = time_to_minutes(starts_at)
     end_minutes = time_to_minutes(ends_at)
     if end_minutes <= start_minutes:
-        raise ValidationError(
-            {"endTime": "Godzina zakończenia musi być późniejsza niż początek."}
-        )
+        raise ValidationError({"endTime": "Godzina zakończenia musi być późniejsza niż początek."})
 
     total_minutes = end_minutes - start_minutes
     if total_minutes < duration_minutes:
@@ -118,25 +114,19 @@ def _validate_slot_window(*, date_value, starts_at, ends_at, duration_minutes):
     now = timezone.now()
     first_start = timezone.make_aware(datetime.combine(date_value, starts_at))
     if first_start <= now:
-        raise ValidationError(
-            {"date": "Sloty można dodać tylko dla przyszłych terminów."}
-        )
+        raise ValidationError({"date": "Sloty można dodać tylko dla przyszłych terminów."})
 
     return start_minutes, end_minutes
 
 
 def _validate_single_slot_window(*, date_value, starts_at, ends_at, duration_minutes):
     if duration_minutes not in SLOT_DURATION_CHOICES:
-        raise ValidationError(
-            {"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."}
-        )
+        raise ValidationError({"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."})
 
     start_minutes = time_to_minutes(starts_at)
     end_minutes = time_to_minutes(ends_at)
     if end_minutes <= start_minutes:
-        raise ValidationError(
-            {"endTime": "Godzina zakończenia musi być późniejsza niż początek."}
-        )
+        raise ValidationError({"endTime": "Godzina zakończenia musi być późniejsza niż początek."})
 
     if end_minutes - start_minutes != duration_minutes:
         raise ValidationError(
@@ -145,9 +135,7 @@ def _validate_single_slot_window(*, date_value, starts_at, ends_at, duration_min
 
     starts_at_datetime = timezone.make_aware(datetime.combine(date_value, starts_at))
     if starts_at_datetime <= timezone.now():
-        raise ValidationError(
-            {"date": "Sloty można dodać tylko dla przyszłych terminów."}
-        )
+        raise ValidationError({"date": "Sloty można dodać tylko dla przyszłych terminów."})
 
     return start_minutes, end_minutes
 
@@ -275,9 +263,7 @@ def create_bookable_lesson_slots(*, school, membership, data):
         date_value,
     )
     if range_overlaps(start_minutes, end_minutes, blocked_ranges):
-        raise ValidationError(
-            {"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."}
-        )
+        raise ValidationError({"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."})
     if range_overlaps(start_minutes, end_minutes, existing_slot_ranges):
         raise ValidationError(
             {"startTime": "Ten zakres koliduje z już wystawionym slotem rezerwacyjnym."}
@@ -373,21 +359,14 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
             end_minutes,
             lesson_ranges_by_date.get(date_value, []),
         ):
-            raise ValidationError(
-                {"slots": "Jeden ze slotów koliduje z zaplanowaną jazdą."}
-            )
+            raise ValidationError({"slots": "Jeden ze slotów koliduje z zaplanowaną jazdą."})
         if range_overlaps(
             start_minutes,
             end_minutes,
             active_existing_ranges_by_date.get(date_value, []),
         ):
             raise ValidationError(
-                {
-                    "slots": (
-                        "Jeden ze slotów koliduje z już wystawionym "
-                        "slotem rezerwacyjnym."
-                    )
-                }
+                {"slots": ("Jeden ze slotów koliduje z już wystawionym " "slotem rezerwacyjnym.")}
             )
         slots.append(
             InstructorBookableLessonSlot(
@@ -477,9 +456,7 @@ def reschedule_bookable_lesson_slot(*, school, membership, slot_uuid, starts_at,
 
     blocked_ranges = _get_instructor_lesson_ranges_for_date(school, slot.instructor, date_value)
     if range_overlaps(start_minutes, end_minutes, blocked_ranges):
-        raise ValidationError(
-            {"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."}
-        )
+        raise ValidationError({"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."})
 
     other_slot_ranges = [
         (time_to_minutes(other.starts_at), time_to_minutes(other.ends_at))

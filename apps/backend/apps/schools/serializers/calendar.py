@@ -118,9 +118,7 @@ class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
                 "Data końcowa nie może być wcześniejsza niż data początkowa."
             )
         if (date_to - date_from).days + 1 > SLOT_GENERATION_MAX_RANGE_DAYS:
-            raise serializers.ValidationError(
-                "Wybierz zakres generowania nie dłuższy niż 31 dni."
-            )
+            raise serializers.ValidationError("Wybierz zakres generowania nie dłuższy niż 31 dni.")
         return attrs
 
 
@@ -237,13 +235,9 @@ class SchoolCalendarBookableSlotGenerationCommitRequestSerializer(
 
     def validate_slots(self, value):
         if not value:
-            raise serializers.ValidationError(
-                "Wybierz co najmniej jeden slot do zapisania."
-            )
+            raise serializers.ValidationError("Wybierz co najmniej jeden slot do zapisania.")
         if len(value) > 120:
-            raise serializers.ValidationError(
-                "Jednorazowo możesz zapisać maksymalnie 120 slotów."
-            )
+            raise serializers.ValidationError("Jednorazowo możesz zapisać maksymalnie 120 slotów.")
         return value
 
 

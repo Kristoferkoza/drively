@@ -159,12 +159,8 @@ def test_my_course_bookable_slots_use_instructor_availability_without_school_hou
     )
 
     assert slots_response.status_code == 200
-    assert slots_response.data["days"][0]["slots"][0]["bookableSlotUuid"] == str(
-        early_slot.uuid
-    )
-    assert slots_response.data["days"][0]["slots"][0]["vehicleUuid"] == str(
-        vehicle.uuid
-    )
+    assert slots_response.data["days"][0]["slots"][0]["bookableSlotUuid"] == str(early_slot.uuid)
+    assert slots_response.data["days"][0]["slots"][0]["vehicleUuid"] == str(vehicle.uuid)
     assert reserve_response.status_code == 201
     lesson = DrivingLesson.objects.get(uuid=reserve_response.data["uuid"])
     assert timezone.localtime(lesson.starts_at).time() == time(8, 0)

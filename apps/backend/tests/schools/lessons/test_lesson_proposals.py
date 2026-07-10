@@ -247,13 +247,18 @@ def test_late_lesson_proposal_response_persists_expiration():
 
 def test_proposed_lesson_cannot_be_completed():
     lesson, enrollment, _instructor = _create_proposed_lesson()
-    manager_membership = SchoolStaffMembership.objects.filter(
-        school=enrollment.school,
-    ).exclude(
-        user=enrollment.user,
-    ).filter(
-        permissions__canManageLessons=True,
-    ).first()
+    manager_membership = (
+        SchoolStaffMembership.objects.filter(
+            school=enrollment.school,
+        )
+        .exclude(
+            user=enrollment.user,
+        )
+        .filter(
+            permissions__canManageLessons=True,
+        )
+        .first()
+    )
 
     client = APIClient()
     client.force_authenticate(user=manager_membership.user)

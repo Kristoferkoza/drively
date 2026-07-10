@@ -48,9 +48,7 @@ def get_user_active_course_or_404(user, course_uuid, *, for_update=False):
 def get_course_assigned_instructor(enrollment):
     if enrollment.assigned_instructor_id and enrollment.assigned_instructor.is_active:
         return enrollment.assigned_instructor
-    raise ValidationError(
-        "Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę."
-    )
+    raise ValidationError("Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę.")
 
 
 def get_course_category(enrollment):
@@ -107,9 +105,7 @@ def _get_student_booking_slot(*, school, instructor, slot_uuid):
     if slot is None:
         raise ValidationError(
             {
-                "bookableSlotUuid": (
-                    "Ten termin nie jest już dostępny. Wybierz inny slot."
-                ),
+                "bookableSlotUuid": ("Ten termin nie jest już dostępny. Wybierz inny slot."),
             }
         )
 
@@ -118,9 +114,7 @@ def _get_student_booking_slot(*, school, instructor, slot_uuid):
     if starts_at <= timezone.now():
         raise ValidationError(
             {
-                "bookableSlotUuid": (
-                    "Ten termin już się rozpoczął. Wybierz inny slot."
-                ),
+                "bookableSlotUuid": ("Ten termin już się rozpoczął. Wybierz inny slot."),
             }
         )
     return slot, starts_at, ends_at
@@ -138,9 +132,7 @@ def reserve_student_course_lesson(*, student_user, course_uuid, data):
 
     # Row locks make the final availability/conflict validation deterministic
     # when two users try to reserve the same instructor or vehicle slot.
-    SchoolStaffMembership.objects.select_for_update(of=("self",)).get(
-        pk=instructor.pk
-    )
+    SchoolStaffMembership.objects.select_for_update(of=("self",)).get(pk=instructor.pk)
     slot, starts_at, ends_at = _get_student_booking_slot(
         school=enrollment.school,
         instructor=instructor,

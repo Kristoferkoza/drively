@@ -29,11 +29,11 @@ def record_provider_event(
         provider = (
             checkout_session.provider
             if checkout_session is not None
-            else payment_transaction.provider
-            if payment_transaction is not None
-            else refund.provider
-            if refund is not None
-            else PaymentProvider.DEMO
+            else (
+                payment_transaction.provider
+                if payment_transaction is not None
+                else refund.provider if refund is not None else PaymentProvider.DEMO
+            )
         )
     event, _created = PaymentProviderEvent.objects.update_or_create(
         event_id=event_id,

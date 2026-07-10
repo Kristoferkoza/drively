@@ -549,9 +549,11 @@ def create_demo_driver_zone_posts(
                 "is_premium_included": material_metadata.get("is_premium_included", False),
                 "commercial_label": item.get(
                     "commercial_label",
-                    DriverZoneCommercialLabel.EXTERNAL_OFFER
-                    if item["kind"] == DriverZonePostKind.JOB_OFFER
-                    else material_metadata.get("commercial_label", ""),
+                    (
+                        DriverZoneCommercialLabel.EXTERNAL_OFFER
+                        if item["kind"] == DriverZonePostKind.JOB_OFFER
+                        else material_metadata.get("commercial_label", "")
+                    ),
                 ),
                 "author_role": material_metadata.get("author_role", ""),
                 "author_city": material_metadata.get("author_city", ""),

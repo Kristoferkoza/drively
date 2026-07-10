@@ -155,9 +155,7 @@ def test_school_calendar_range_returns_calendar_layers():
         "lesson",
     }.issubset(event_types)
     instructor_availability_event = next(
-        event
-        for event in response.data["events"]
-        if event["type"] == "instructor_availability"
+        event for event in response.data["events"] if event["type"] == "instructor_availability"
     )
     assert instructor_availability_event["title"] == "Grafik instruktora"
     assert instructor_availability_event["tone"] == "secondary"
@@ -196,9 +194,7 @@ def test_school_calendar_range_hides_inactive_bookable_slots():
     )
 
     assert response.status_code == 200
-    assert all(
-        event["type"] != "bookable_slot" for event in response.data["events"]
-    )
+    assert all(event["type"] != "bookable_slot" for event in response.data["events"])
 
 
 def test_instructor_calendar_defaults_to_own_calendar():
@@ -299,9 +295,7 @@ def test_manager_calendar_scopes_events_to_default_instructor():
     assert str(lesson.uuid) in event_uuids
     assert str(other_lesson.uuid) not in event_uuids
     lesson_instructor_uuids = {
-        event["instructorUuid"]
-        for event in response.data["events"]
-        if event["type"] == "lesson"
+        event["instructorUuid"] for event in response.data["events"] if event["type"] == "lesson"
     }
     assert lesson_instructor_uuids == {str(instructor.user.uuid)}
 
@@ -449,9 +443,7 @@ def test_school_calendar_range_marks_school_date_exceptions():
     assert "school_unavailable" in types
     # Weekly school hours (08-16) are no longer emitted as a background layer.
     assert "school_availability" not in types
-    extra = next(
-        e for e in response.data["events"] if e["type"] == "school_extra_availability"
-    )
+    extra = next(e for e in response.data["events"] if e["type"] == "school_extra_availability")
     assert extra["title"] == "Dodatkowa dostępność szkoły"
 
 
@@ -492,6 +484,7 @@ def test_instructor_cannot_hide_another_instructors_bookable_slot():
     assert manager_response.status_code == 200
     other_slot.refresh_from_db()
     assert other_slot.is_active is False
+
 
 def _reschedule_url(school, slot):
     return f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{slot.uuid}/"

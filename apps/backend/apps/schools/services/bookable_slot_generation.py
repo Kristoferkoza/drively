@@ -123,16 +123,13 @@ def _is_exactly_composable(total_minutes):
 
 
 def _pick_next_duration(remaining_minutes, preferred_duration_minutes):
-    if (
-        preferred_duration_minutes <= remaining_minutes
-        and _is_exactly_composable(remaining_minutes - preferred_duration_minutes)
+    if preferred_duration_minutes <= remaining_minutes and _is_exactly_composable(
+        remaining_minutes - preferred_duration_minutes
     ):
         return preferred_duration_minutes
 
     for duration in sorted(SLOT_GENERATION_DURATIONS, reverse=True):
-        if duration <= remaining_minutes and _is_exactly_composable(
-            remaining_minutes - duration
-        ):
+        if duration <= remaining_minutes and _is_exactly_composable(remaining_minutes - duration):
             return duration
     return None
 
@@ -339,18 +336,12 @@ def _build_preview_diagnostics(
     message = ""
     if not availability_ranges:
         message = "Brak dostępności instruktora w tym dniu."
-        warnings.append(
-            _build_warning(SLOT_GENERATION_WARNING_NO_AVAILABILITY, message)
-        )
+        warnings.append(_build_warning(SLOT_GENERATION_WARNING_NO_AVAILABILITY, message))
     elif not remaining_ranges:
         message = "Dostępność instruktora jest w całości zajęta przez blokady."
-        warnings.append(
-            _build_warning(SLOT_GENERATION_WARNING_FULLY_BLOCKED, message)
-        )
+        warnings.append(_build_warning(SLOT_GENERATION_WARNING_FULLY_BLOCKED, message))
     elif not slots:
-        day_end = timezone.make_aware(
-            datetime.combine(date_value, datetime.max.time())
-        )
+        day_end = timezone.make_aware(datetime.combine(date_value, datetime.max.time()))
         if day_end <= now:
             message = "Ten dzień jest już w przeszłości."
             warnings.append(_build_warning(SLOT_GENERATION_WARNING_PAST_DAY, message))
@@ -374,9 +365,7 @@ def _build_preview_diagnostics(
         "availabilityRanges": [
             _build_range_payload(start, end) for start, end in availability_ranges
         ],
-        "remainingRanges": [
-            _build_range_payload(start, end) for start, end in remaining_ranges
-        ],
+        "remainingRanges": [_build_range_payload(start, end) for start, end in remaining_ranges],
         "replacementRanges": [
             _build_replacement_slot_payload(slot) for slot in existing_slots_to_delete
         ],
@@ -412,9 +401,7 @@ def _validate_generation_date_range(date_from, date_to):
             {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
         )
     if (date_to - date_from).days + 1 > SLOT_GENERATION_MAX_RANGE_DAYS:
-        raise ValidationError(
-            {"dateTo": "Wybierz zakres generowania nie dłuższy niż 31 dni."}
-        )
+        raise ValidationError({"dateTo": "Wybierz zakres generowania nie dłuższy niż 31 dni."})
 
 
 def generate_instructor_bookable_slot_preview(
@@ -472,8 +459,7 @@ def generate_instructor_bookable_slot_preview(
         existing_slots_to_delete = [
             slot
             for slot in existing_slots
-            if slot.date == date_value
-            and str(slot.uuid) in existing_slot_uuids_to_delete
+            if slot.date == date_value and str(slot.uuid) in existing_slot_uuids_to_delete
         ]
 
         slots = []

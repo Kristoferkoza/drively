@@ -76,17 +76,13 @@ def resolve_calendar_teaching_instructor(
     if membership.permissions.get("canTeachLessons"):
         return membership
 
-    raise ValidationError(
-        {"instructorUuid": "Wybierz instruktora do wygenerowania slotów."}
-    )
+    raise ValidationError({"instructorUuid": "Wybierz instruktora do wygenerowania slotów."})
 
 
 def _build_instructor_preferences_payload(instructor):
     return {
         "instructorUuid": instructor.user.uuid,
-        "preferredLessonDurationMinutes": (
-            instructor.preferred_lesson_duration_minutes
-        ),
+        "preferredLessonDurationMinutes": (instructor.preferred_lesson_duration_minutes),
     }
 
 
@@ -115,17 +111,13 @@ def resolve_calendar_instructor_preferences_target(
         )
         if not has_any_school_permission(membership, allowed_permission_keys):
             action = "zmieniać" if for_update else "przeglądać"
-            raise PermissionDenied(
-                f"Możesz {action} tylko własne preferencje generatora slotów."
-            )
+            raise PermissionDenied(f"Możesz {action} tylko własne preferencje generatora slotów.")
         return instructor
 
     if membership.permissions.get("canTeachLessons"):
         return membership
 
-    raise ValidationError(
-        {"instructorUuid": "Wybierz instruktora do ustawienia preferencji."}
-    )
+    raise ValidationError({"instructorUuid": "Wybierz instruktora do ustawienia preferencji."})
 
 
 class SchoolCalendarRangeView(APIView):
@@ -165,9 +157,7 @@ class SchoolCalendarRangeView(APIView):
             event_instructor = resolve_calendar_teaching_instructor(
                 membership,
                 instructor_uuid,
-                permission_message=(
-                    "Możesz przeglądać tylko swój kalendarz instruktora."
-                ),
+                permission_message=("Możesz przeglądać tylko swój kalendarz instruktora."),
             )
             return [event_instructor], [event_instructor]
 
@@ -236,10 +226,8 @@ class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
             ),
             replace_existing_free_slots=data["replaceExistingFreeSlots"],
         )
-        response_serializer = (
-            SchoolCalendarBookableSlotGenerationPreviewResponseSerializer(
-                payload,
-            )
+        response_serializer = SchoolCalendarBookableSlotGenerationPreviewResponseSerializer(
+            payload,
         )
         return Response(response_serializer.data)
 
@@ -295,9 +283,7 @@ class SchoolCalendarInstructorPreferencesView(APIView):
             data.get("instructorUuid"),
             for_update=True,
         )
-        instructor.preferred_lesson_duration_minutes = data[
-            "preferredLessonDurationMinutes"
-        ]
+        instructor.preferred_lesson_duration_minutes = data["preferredLessonDurationMinutes"]
         instructor.save(
             update_fields=[
                 "preferred_lesson_duration_minutes",

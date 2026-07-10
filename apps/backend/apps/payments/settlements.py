@@ -51,7 +51,9 @@ def get_seller_payout_amount(seller_account, *statuses: str) -> int:
         PaymentPayout.objects.filter(
             seller_account=seller_account,
             status__in=statuses,
-        ).aggregate(payout_amount=models.Sum("payout_amount"))["payout_amount"]
+        ).aggregate(
+            payout_amount=models.Sum("payout_amount")
+        )["payout_amount"]
         or 0
     )
 

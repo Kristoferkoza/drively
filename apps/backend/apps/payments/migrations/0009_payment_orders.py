@@ -35,9 +35,11 @@ def backfill_orders(apps, schema_editor):
                 "source_id": session.source_id,
                 "source_label": session.source_label,
                 "paid_at": session.completed_at if status == "PAID" else None,
-                "closed_at": session.completed_at
-                if status in {"PAID", "FAILED", "CANCELLED", "EXPIRED"}
-                else None,
+                "closed_at": (
+                    session.completed_at
+                    if status in {"PAID", "FAILED", "CANCELLED", "EXPIRED"}
+                    else None
+                ),
                 "expires_at": session.expires_at,
                 "metadata": {
                     "checkoutSessionUuid": str(session.uuid),

@@ -265,12 +265,12 @@ def create_checkout_session(
             "currency": session.currency,
             "idempotencyKey": session.idempotency_key,
             "acceptedConsents": sorted(normalized_consents),
-            "commissionPolicyCode": session.commission_policy.code
-            if session.commission_policy_id
-            else "",
-            "providerFeePolicyCode": session.provider_fee_policy.code
-            if session.provider_fee_policy_id
-            else "",
+            "commissionPolicyCode": (
+                session.commission_policy.code if session.commission_policy_id else ""
+            ),
+            "providerFeePolicyCode": (
+                session.provider_fee_policy.code if session.provider_fee_policy_id else ""
+            ),
             "providerFeeAmount": session.provider_fee_amount,
             "promotionCode": session.promotion_code.code if session.promotion_code_id else "",
             "promotionDiscountAmount": session.promotion_discount_amount,

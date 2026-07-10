@@ -93,9 +93,11 @@ def build_lesson_documentation_export_payload(*, membership, lesson_uuid, export
             "studentSignedAt": official_entry.student_signed_at,
             "studentSignatureMethod": official_entry.student_signature_method,
             "lockedAt": official_entry.locked_at,
-            "lockedByName": get_user_display_name(official_entry.locked_by)
-            if official_entry.locked_by_id
-            else "",
+            "lockedByName": (
+                get_user_display_name(official_entry.locked_by)
+                if official_entry.locked_by_id
+                else ""
+            ),
         },
         "amendments": amendments,
         "auditMetadata": {

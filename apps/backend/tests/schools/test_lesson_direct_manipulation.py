@@ -106,9 +106,7 @@ def test_resize_recomputes_practice_units(
     assert new_lesson.practice_units < scheduled_lesson.practice_units
 
 
-def test_reschedule_confirmed_within_24h_rejected(
-    staff_membership, scheduled_lesson
-):
+def test_reschedule_confirmed_within_24h_rejected(staff_membership, scheduled_lesson):
     """requiresStudentConfirmation=True on a slot <24 h ahead must be rejected.
 
     Deterministic: we pick a fixed weekday slot at 14:00 (always within the
@@ -134,16 +132,12 @@ def test_reschedule_confirmed_within_24h_rejected(
     # starts_at <= now guard) but inside the 24-hour proposal window.
     fake_now = near_starts_at - timedelta(hours=23)
 
-    with mock.patch(
-        "apps.schools.services.lessons.timezone.now", return_value=fake_now
-    ):
+    with mock.patch("apps.schools.services.lessons.timezone.now", return_value=fake_now):
         with pytest.raises(ValidationError) as exc:
             reschedule_school_driving_lesson(
                 membership=staff_membership,
                 lesson_uuid=scheduled_lesson.uuid,
-                data=_payload(
-                    near_starts_at, near_ends_at, requiresStudentConfirmation=True
-                ),
+                data=_payload(near_starts_at, near_ends_at, requiresStudentConfirmation=True),
                 cancelled_by=staff_membership.user,
             )
 
@@ -223,7 +217,8 @@ def test_reschedule_outside_availability_extend_and_confirm_combine(
         membership=staff_membership,
         lesson_uuid=scheduled_lesson.uuid,
         data=_payload(
-            starts_at, ends_at,
+            starts_at,
+            ends_at,
             extendAvailability=True,
             requiresStudentConfirmation=True,
         ),

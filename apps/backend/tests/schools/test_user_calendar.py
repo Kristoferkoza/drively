@@ -26,9 +26,7 @@ pytestmark = pytest.mark.django_db
 
 def _create_multi_role_fixture():
     # Viewer teaches at school A and learns at school B.
-    viewer = create_user(
-        "multi-role@example.com", first_name="Olga", last_name="Wielorola"
-    )
+    viewer = create_user("multi-role@example.com", first_name="Olga", last_name="Wielorola")
     other_instructor_user = create_user(
         "other-instructor@example.com", first_name="Piotr", last_name="Inny"
     )
@@ -72,43 +70,81 @@ def _create_multi_role_fixture():
 
     # Enrollment of someone the viewer teaches at school A.
     taught_enrollment = CourseEnrollment.objects.create(
-        user=teach_student, school=school_a, category="B", course_label="Kurs A",
-        status="ACTIVE", assigned_instructor=viewer_membership,
-        started_at=date(2026, 1, 10), practice_done=4, practice_required=30,
+        user=teach_student,
+        school=school_a,
+        category="B",
+        course_label="Kurs A",
+        status="ACTIVE",
+        assigned_instructor=viewer_membership,
+        started_at=date(2026, 1, 10),
+        practice_done=4,
+        practice_required=30,
     )
     taught_lesson = DrivingLesson.objects.create(
-        enrollment=taught_enrollment, school=school_a, instructor=viewer_membership,
-        vehicle=vehicle_a, category=category, status=DrivingLessonStatus.SCHEDULED,
-        starts_at=start, ends_at=start + timedelta(minutes=90), practice_units=1.5,
+        enrollment=taught_enrollment,
+        school=school_a,
+        instructor=viewer_membership,
+        vehicle=vehicle_a,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=start,
+        ends_at=start + timedelta(minutes=90),
+        practice_units=1.5,
     )
     # A lesson taught by the OTHER instructor at school A (must not appear).
     other_enrollment = CourseEnrollment.objects.create(
-        user=create_user("other-student@example.com"), school=school_a, category="B",
-        course_label="Kurs A2", status="ACTIVE", assigned_instructor=other_membership,
-        started_at=date(2026, 1, 10), practice_done=0, practice_required=30,
+        user=create_user("other-student@example.com"),
+        school=school_a,
+        category="B",
+        course_label="Kurs A2",
+        status="ACTIVE",
+        assigned_instructor=other_membership,
+        started_at=date(2026, 1, 10),
+        practice_done=0,
+        practice_required=30,
     )
     other_lesson = DrivingLesson.objects.create(
-        enrollment=other_enrollment, school=school_a, instructor=other_membership,
-        vehicle=vehicle_a, category=category, status=DrivingLessonStatus.SCHEDULED,
-        starts_at=start + timedelta(hours=2), ends_at=start + timedelta(hours=3, minutes=30),
+        enrollment=other_enrollment,
+        school=school_a,
+        instructor=other_membership,
+        vehicle=vehicle_a,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=start + timedelta(hours=2),
+        ends_at=start + timedelta(hours=3, minutes=30),
         practice_units=1.5,
     )
     # Viewer's OWN learner enrollment + lesson at school B.
     learner_enrollment = CourseEnrollment.objects.create(
-        user=viewer, school=school_b, category="B", course_label="Mój kurs B",
-        status="ACTIVE", assigned_instructor=learn_membership,
-        started_at=date(2026, 2, 1), practice_done=2, practice_required=30,
+        user=viewer,
+        school=school_b,
+        category="B",
+        course_label="Mój kurs B",
+        status="ACTIVE",
+        assigned_instructor=learn_membership,
+        started_at=date(2026, 2, 1),
+        practice_done=2,
+        practice_required=30,
     )
     learner_lesson = DrivingLesson.objects.create(
-        enrollment=learner_enrollment, school=school_b, instructor=learn_membership,
-        vehicle=vehicle_b, category=category, status=DrivingLessonStatus.SCHEDULED,
-        starts_at=start + timedelta(days=1), ends_at=start + timedelta(days=1, minutes=90),
+        enrollment=learner_enrollment,
+        school=school_b,
+        instructor=learn_membership,
+        vehicle=vehicle_b,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=start + timedelta(days=1),
+        ends_at=start + timedelta(days=1, minutes=90),
         practice_units=1.5,
     )
     return {
-        "viewer": viewer, "target_date": target_date,
-        "taught_lesson": taught_lesson, "other_lesson": other_lesson,
-        "learner_lesson": learner_lesson, "school_a": school_a, "school_b": school_b,
+        "viewer": viewer,
+        "target_date": target_date,
+        "taught_lesson": taught_lesson,
+        "other_lesson": other_lesson,
+        "learner_lesson": learner_lesson,
+        "school_a": school_a,
+        "school_b": school_b,
     }
 
 
@@ -117,9 +153,7 @@ def test_aggregates_own_student_and_instructor_lessons():
     date_from = data["target_date"]
     date_to = date_from + timedelta(days=7)
 
-    payload = build_user_calendar_range(
-        user=data["viewer"], date_from=date_from, date_to=date_to
-    )
+    payload = build_user_calendar_range(user=data["viewer"], date_from=date_from, date_to=date_to)
 
     by_uuid = {e["uuid"]: e for e in payload["events"]}
     assert str(data["taught_lesson"].uuid) in by_uuid
@@ -183,24 +217,33 @@ def test_cancelled_instructor_lesson_excluded():
 
     cancelled_student = create_user("cancelled-student@example.com")
     cancelled_enrollment = CourseEnrollment.objects.create(
-        user=cancelled_student, school=data["school_a"], category="B",
-        course_label="Kurs anulowany", status="ACTIVE",
+        user=cancelled_student,
+        school=data["school_a"],
+        category="B",
+        course_label="Kurs anulowany",
+        status="ACTIVE",
         assigned_instructor=viewer_membership,
-        started_at=date(2026, 1, 15), practice_done=0, practice_required=30,
+        started_at=date(2026, 1, 15),
+        practice_done=0,
+        practice_required=30,
     )
     cancelled_lesson = DrivingLesson.objects.create(
-        enrollment=cancelled_enrollment, school=data["school_a"],
-        instructor=viewer_membership, vehicle=vehicle, category=category,
+        enrollment=cancelled_enrollment,
+        school=data["school_a"],
+        instructor=viewer_membership,
+        vehicle=vehicle,
+        category=category,
         status=DrivingLessonStatus.CANCELLED,
-        starts_at=start, ends_at=start + timedelta(minutes=90),
+        starts_at=start,
+        ends_at=start + timedelta(minutes=90),
         practice_units=1.5,
     )
 
     payload = build_user_calendar_range(user=viewer, date_from=date_from, date_to=date_to)
     event_uuids = {e["uuid"] for e in payload["events"]}
-    assert str(cancelled_lesson.uuid) not in event_uuids, (
-        "Cancelled instructor lesson must be excluded from user calendar"
-    )
+    assert (
+        str(cancelled_lesson.uuid) not in event_uuids
+    ), "Cancelled instructor lesson must be excluded from user calendar"
 
 
 def test_endpoint_requires_authentication():

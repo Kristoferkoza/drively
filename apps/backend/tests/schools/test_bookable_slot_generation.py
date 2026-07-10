@@ -31,10 +31,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _bookable_slot_generation_url(school):
-    return (
-        f"/api/v1/schools/memberships/{school.uuid}"
-        "/calendar/bookable-slots/generate-preview/"
-    )
+    return f"/api/v1/schools/memberships/{school.uuid}" "/calendar/bookable-slots/generate-preview/"
 
 
 def _next_date_for_weekday(weekday):
@@ -365,8 +362,7 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
             "sourceLabel": "Istniejący slot",
             "label": "Istniejący wolny slot",
             "description": (
-                "Blokuje generator, bo tryb zastępowania wolnych slotów jest "
-                "wyłączony."
+                "Blokuje generator, bo tryb zastępowania wolnych slotów jest " "wyłączony."
             ),
         },
     ]
@@ -604,10 +600,7 @@ def test_bookable_slot_generation_preview_api_rejects_other_instructor():
 
 
 def _bookable_slot_generation_commit_url(school):
-    return (
-        f"/api/v1/schools/memberships/{school.uuid}"
-        "/calendar/bookable-slots/generate-commit/"
-    )
+    return f"/api/v1/schools/memberships/{school.uuid}" "/calendar/bookable-slots/generate-commit/"
 
 
 def test_bookable_slot_generation_commit_api_creates_slots_and_deletes_free_slots():
@@ -661,14 +654,15 @@ def test_bookable_slot_generation_commit_api_creates_slots_and_deletes_free_slot
     assert response.data["instructorUuid"] == str(instructor.user.uuid)
     assert response.data["createdCount"] == 3
     assert response.data["deletedCount"] == 1
-    assert not InstructorBookableLessonSlot.objects.filter(
-        pk=existing_slot.pk
-    ).exists()
-    assert InstructorBookableLessonSlot.objects.filter(
-        school=school,
-        instructor=instructor,
-        is_active=True,
-    ).count() == 3
+    assert not InstructorBookableLessonSlot.objects.filter(pk=existing_slot.pk).exists()
+    assert (
+        InstructorBookableLessonSlot.objects.filter(
+            school=school,
+            instructor=instructor,
+            is_active=True,
+        ).count()
+        == 3
+    )
 
 
 def test_bookable_slot_generation_commit_api_refuses_to_delete_occupied_slot():
@@ -730,12 +724,15 @@ def test_bookable_slot_generation_commit_api_refuses_to_delete_occupied_slot():
     assert response.status_code == 400
     occupied_slot.refresh_from_db()
     assert occupied_slot.is_active is True
-    assert InstructorBookableLessonSlot.objects.filter(
-        school=school,
-        instructor=instructor,
-        starts_at=time(8, 0),
-        ends_at=time(9, 30),
-    ).count() == 0
+    assert (
+        InstructorBookableLessonSlot.objects.filter(
+            school=school,
+            instructor=instructor,
+            starts_at=time(8, 0),
+            ends_at=time(9, 30),
+        ).count()
+        == 0
+    )
 
 
 def test_bookable_slot_generation_commit_api_validates_against_instructor_availability_only():
@@ -885,10 +882,7 @@ def test_bookable_slot_generation_commit_api_rejects_other_instructor():
 
 
 def _bookable_slot_instructor_preferences_url(school):
-    return (
-        f"/api/v1/schools/memberships/{school.uuid}"
-        "/calendar/instructor-preferences/"
-    )
+    return f"/api/v1/schools/memberships/{school.uuid}" "/calendar/instructor-preferences/"
 
 
 def _calendar_range_url(school):

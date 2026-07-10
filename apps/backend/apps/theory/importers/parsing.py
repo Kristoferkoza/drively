@@ -164,9 +164,7 @@ def build_translations(
                 if label:
                     translated_options[key] = label
 
-        translations[language] = TranslatedContent(
-            text=text, options=translated_options
-        )
+        translations[language] = TranslatedContent(text=text, options=translated_options)
     return translations
 
 

@@ -5,9 +5,7 @@ from rest_framework import serializers
 
 MAX_BIRTH_AGE_YEARS = 120
 FUTURE_BIRTH_DATE_MESSAGE = "Data urodzenia nie może być z przyszłości."
-TOO_OLD_BIRTH_DATE_MESSAGE = (
-    f"Podaj datę urodzenia nie starszą niż {MAX_BIRTH_AGE_YEARS} lat."
-)
+TOO_OLD_BIRTH_DATE_MESSAGE = f"Podaj datę urodzenia nie starszą niż {MAX_BIRTH_AGE_YEARS} lat."
 
 
 def _subtract_years(value: date, years: int) -> date:

@@ -68,12 +68,16 @@ def create_enrollment(
             "course_label": course_label,
             "selected_service_addons": selected_service_addons,
             "total_price": total_price,
-            "theory_required": variant.theory_hours
-            if variant is not None and variant.theory_hours is not None
-            else offer.theory_hours or 30,
-            "practice_required": variant.practice_hours
-            if variant is not None and variant.practice_hours is not None
-            else offer.practice_hours or 30,
+            "theory_required": (
+                variant.theory_hours
+                if variant is not None and variant.theory_hours is not None
+                else offer.theory_hours or 30
+            ),
+            "practice_required": (
+                variant.practice_hours
+                if variant is not None and variant.practice_hours is not None
+                else offer.practice_hours or 30
+            ),
             **defaults,
         },
     )

@@ -392,15 +392,21 @@ def create_demo_lessons(
                     if item["status"] == DrivingLessonStatus.NO_SHOW
                     else None
                 ),
-                "completed_at": starts_at + timedelta(minutes=90)
-                if item["status"] == DrivingLessonStatus.COMPLETED
-                else None,
-                "cancelled_at": starts_at - timedelta(hours=8)
-                if item["status"] == DrivingLessonStatus.CANCELLED
-                else None,
-                "no_show_marked_at": starts_at + timedelta(minutes=15)
-                if item["status"] == DrivingLessonStatus.NO_SHOW
-                else None,
+                "completed_at": (
+                    starts_at + timedelta(minutes=90)
+                    if item["status"] == DrivingLessonStatus.COMPLETED
+                    else None
+                ),
+                "cancelled_at": (
+                    starts_at - timedelta(hours=8)
+                    if item["status"] == DrivingLessonStatus.CANCELLED
+                    else None
+                ),
+                "no_show_marked_at": (
+                    starts_at + timedelta(minutes=15)
+                    if item["status"] == DrivingLessonStatus.NO_SHOW
+                    else None
+                ),
             },
         )
         if seeded_lesson.status == DrivingLessonStatus.COMPLETED:

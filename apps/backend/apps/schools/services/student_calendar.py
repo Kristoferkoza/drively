@@ -43,9 +43,7 @@ def _vehicle_label(vehicle):
 
 
 def _build_student_lesson_event(lesson):
-    vehicle_name = (
-        _vehicle_label(lesson.vehicle) if lesson.vehicle_id else "Pojazd nieprzypisany"
-    )
+    vehicle_name = _vehicle_label(lesson.vehicle) if lesson.vehicle_id else "Pojazd nieprzypisany"
     instructor_name = (
         get_user_display_name(lesson.instructor.user)
         if lesson.instructor_id
@@ -103,9 +101,7 @@ def _build_student_bookable_slot_event(
             instructor=bookable_slot.instructor,
             status="bookable" if can_reserve else "over_capacity",
             status_label=(
-                "Możesz zarezerwować"
-                if can_reserve
-                else "Brak godzin praktyki na ten termin"
+                "Możesz zarezerwować" if can_reserve else "Brak godzin praktyki na ten termin"
             ),
             tone="success" if can_reserve else "muted",
             note=bookable_slot.note,

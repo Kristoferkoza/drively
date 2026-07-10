@@ -30,18 +30,18 @@ def build_promotion_restrictions_payload(
         "maxRedemptions": promotion_code.max_redemptions,
         "maxRedemptionsPerUser": promotion_code.max_redemptions_per_user,
         "appliesToProductType": promotion_code.applies_to_product_type,
-        "appliesToProductCode": promotion_code.applies_to_product.code
-        if promotion_code.applies_to_product_id
-        else "",
-        "appliesToProductName": promotion_code.applies_to_product.name
-        if promotion_code.applies_to_product_id
-        else "",
-        "appliesToPriceCode": promotion_code.applies_to_price.code
-        if promotion_code.applies_to_price_id
-        else "",
-        "appliesToPriceLabel": promotion_code.applies_to_price.label
-        if promotion_code.applies_to_price_id
-        else "",
+        "appliesToProductCode": (
+            promotion_code.applies_to_product.code if promotion_code.applies_to_product_id else ""
+        ),
+        "appliesToProductName": (
+            promotion_code.applies_to_product.name if promotion_code.applies_to_product_id else ""
+        ),
+        "appliesToPriceCode": (
+            promotion_code.applies_to_price.code if promotion_code.applies_to_price_id else ""
+        ),
+        "appliesToPriceLabel": (
+            promotion_code.applies_to_price.label if promotion_code.applies_to_price_id else ""
+        ),
         "sourceType": promotion_code.source_type,
         "sourceId": promotion_code.source_id,
     }

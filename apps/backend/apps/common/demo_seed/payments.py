@@ -130,12 +130,16 @@ def record_checkout_seed_events(*, checkout_session, payment_transaction=None):
             "currency": checkout_session.currency,
             "demoSeed": True,
             "coursePaymentSeed": True,
-            "commissionPolicyCode": checkout_session.commission_policy.code
-            if checkout_session.commission_policy_id
-            else "",
-            "providerFeePolicyCode": checkout_session.provider_fee_policy.code
-            if checkout_session.provider_fee_policy_id
-            else "",
+            "commissionPolicyCode": (
+                checkout_session.commission_policy.code
+                if checkout_session.commission_policy_id
+                else ""
+            ),
+            "providerFeePolicyCode": (
+                checkout_session.provider_fee_policy.code
+                if checkout_session.provider_fee_policy_id
+                else ""
+            ),
             "providerFeeAmount": checkout_session.provider_fee_amount,
         },
     )
@@ -407,9 +411,9 @@ def create_demo_course_refund(
             "seller_amount": seller_amount,
             "currency": session.currency,
             "reason": reason,
-            "processed_at": now - timedelta(days=1)
-            if status == PaymentRefundStatus.SUCCEEDED
-            else None,
+            "processed_at": (
+                now - timedelta(days=1) if status == PaymentRefundStatus.SUCCEEDED else None
+            ),
             "metadata": {
                 "checkoutSessionUuid": str(session.uuid),
                 "providerReference": session.provider_reference,

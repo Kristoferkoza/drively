@@ -48,9 +48,7 @@ def student_user():
 
 @pytest.fixture()
 def instructor_user():
-    return create_user(
-        "fixture-instructor@example.com", first_name="Marek", last_name="Instruktor"
-    )
+    return create_user("fixture-instructor@example.com", first_name="Marek", last_name="Instruktor")
 
 
 @pytest.fixture()

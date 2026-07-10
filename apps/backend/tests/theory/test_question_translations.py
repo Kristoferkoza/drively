@@ -42,9 +42,7 @@ def test_question_translation_is_unique_per_language():
 
 def test_option_translation_round_trip():
     question = _make_question()
-    option = QuestionOption.objects.create(
-        question=question, key=AnswerKey.A, label="Tak", order=0
-    )
+    option = QuestionOption.objects.create(question=question, key=AnswerKey.A, label="Tak", order=0)
     QuestionOptionTranslation.objects.create(
         option=option, language=TranslationLanguage.EN, label="Yes"
     )
@@ -61,9 +59,7 @@ def _question_with_translations():
         correct_answer=AnswerKey.B,
     )
     for key, label, order in [("A", "800 m.", 0), ("B", "500 m.", 1), ("C", "200 m.", 2)]:
-        option = QuestionOption.objects.create(
-            question=question, key=key, label=label, order=order
-        )
+        option = QuestionOption.objects.create(question=question, key=key, label=label, order=order)
         if key == "B":
             QuestionOptionTranslation.objects.create(
                 option=option, language=TranslationLanguage.EN, label="500 metres."
