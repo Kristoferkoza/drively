@@ -46,7 +46,7 @@ const refreshTokens = async (refresh: string): Promise<AuthTokens | null> => {
         const payload = (await response.json()) as unknown;
         return isAuthTokens(payload) ? payload : null;
     } catch (error) {
-        console.error('[middleware] Token refresh failed:', error);
+        console.error('[proxy] Token refresh failed:', error);
         return null;
     }
 };

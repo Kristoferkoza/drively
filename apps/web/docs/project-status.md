@@ -6,7 +6,7 @@ This document tracks the frontend state that is important for manual testing and
 
 - Native date inputs were replaced with a shared shadcn-based date picker that supports single dates and date ranges, uses the scoped `@daypicker/react` v10 API without relying on optional helper exports, and keeps the popover accessible on mobile and desktop. Date-time form values are rendered as separate `DatePicker` and `TimeInput` controls; ESLint blocks new feature-code usage of native date, time and datetime-local inputs.
 - Legacy school-module mock fixtures were removed after the school dashboard and detail modules moved to backend-backed data.
-- Dashboard sessions now refresh the short-lived access token through middleware and a one-time API retry path before redirecting to `/logowanie`.
+- Dashboard sessions now refresh the short-lived access token through the request proxy (`src/proxy.ts`) and a one-time API retry path before redirecting to `/logowanie`.
 - Public school search pagination now stores `page` and `pageSize` in the URL and sends `limit` and `offset` to the backend.
 - Public school search now supports advanced course-decision filters, removable active-filter chips and a full filter reset action.
 - Changing `showLearningSection` in profile preferences updates the dashboard sidebar and mobile bottom navigation immediately through `DashboardNavStateProvider`.

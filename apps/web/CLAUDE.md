@@ -32,7 +32,7 @@ The Django backend must be running on port 8000 with CORS allowing `localhost:30
 
 ## Architecture
 
-Next.js 15 App Router frontend for a Polish driving school management platform. Key libraries: React 19, TypeScript 5, Tailwind CSS 4, React Hook Form, Zod, nuqs (URL state), Recharts, Lucide icons.
+Next.js 16 App Router frontend for a Polish driving school management platform. Key libraries: React 19, TypeScript 5, Tailwind CSS 4, React Hook Form, Zod, nuqs (URL state), Recharts, Lucide icons.
 
 ### Route structure
 
@@ -80,7 +80,7 @@ Error handling utilities: `parseApiErrorMessage()`, `parseApiFieldErrors()` in `
 
 ### Authentication
 
-HTTP-only cookies: `drively_access` and `drively_refresh`. `src/middleware.ts` automatically refreshes tokens on 401 so pages don't redirect on expiry. Protected routes are checked at both middleware and layout level.
+HTTP-only cookies: `drively_access` and `drively_refresh`. `src/proxy.ts` (the Next.js 16 replacement for `middleware.ts`) refreshes tokens when the access cookie is missing but a refresh cookie is present, so pages don't redirect on expiry. Protected routes are checked at both proxy and layout level.
 
 ### Server actions and forms
 
