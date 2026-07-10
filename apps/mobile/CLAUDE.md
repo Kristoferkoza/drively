@@ -4,12 +4,17 @@ Guidance for Claude Code when working in `apps/mobile`, the Drively React Native
 
 ## What this is
 
-Expo (SDK 57) + Expo Router + React Native app for the Drively driving-school
+Expo (SDK 54) + Expo Router + React Native app for the Drively driving-school
 platform. TypeScript, React 19. It talks to the same Django/DRF backend as the
 web app (`apps/backend`) over the REST API at `/api/v1/`.
 
+SDK 54 (not the newer 57) is deliberate: it is the latest SDK the public Expo Go
+from the app stores runs, so the app loads in Expo Go without a custom dev build.
+Bump the SDK only in lockstep with what Expo Go on the stores supports (or once we
+move to EAS dev builds).
+
 Expo changes fast - check the versioned docs at
-https://docs.expo.dev/versions/v57.0.0/ before writing native or config code.
+https://docs.expo.dev/versions/v54.0.0/ before writing native or config code.
 
 ## Commands
 
@@ -91,11 +96,19 @@ NativeWind v4 + Tailwind v3 (stable); the Tailwind v4 engine only ships in the
 NativeWind v5 pre-release. Class names match `apps/web`; align the full palette
 when a shared design system lands.
 
-`react-native-css-interop` is a direct dependency (not left as NativeWind's
-transitive one) because pnpm's isolated store otherwise hides its `jsx-runtime`
-from Metro, and NativeWind's Babel transform makes every JSX file import it.
-NativeWind's `className` only auto-maps core React Native components; for
-third-party components (e.g. `SafeAreaView`) use `style`.
+`react-native-css-interop`, `react-native-reanimated`, and `react-native-worklets`
+are all direct dependencies (not left as transitive ones) because pnpm's isolated
+store otherwise hides them from Metro/expo-doctor: css-interop provides the
+`jsx-runtime` NativeWind's Babel transform makes every JSX file import, and
+NativeWind (via css-interop) needs reanimated, which in SDK 54 needs worklets. The
+reanimated/worklets Babel plugin is wired automatically by `babel-preset-expo`, so
+`babel.config.js` stays minimal. NativeWind's `className` only auto-maps core React
+Native components; for third-party components (e.g. `SafeAreaView`) use `style`.
+
+`@types/react` is listed in `expo.install.exclude`: the repo-root pnpm `overrides`
+pin it to 19.2.17 (for `apps/web` on React 19.2), which is one minor ahead of what
+SDK 54 requests. Types-only, `tsc` is green, so we silence the doctor warning
+rather than fight the workspace-wide override.
 
 ## Conventions
 

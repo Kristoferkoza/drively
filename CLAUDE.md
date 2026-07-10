@@ -12,7 +12,7 @@ Nx + pnpm monorepo for Drively, a Polish driving-school management platform.
 |------|------|
 | `apps/web` | Next.js 16 / React 19 / TypeScript frontend (see `apps/web/CLAUDE.md`) |
 | `apps/backend` | Django 5.2 + DRF API, run via Podman Compose (see `apps/backend/CLAUDE.md`) |
-| `apps/mobile` | Expo (SDK 57) + Expo Router React Native app (see `apps/mobile/CLAUDE.md`) |
+| `apps/mobile` | Expo (SDK 54) + Expo Router React Native app (see `apps/mobile/CLAUDE.md`) |
 | `libs/` | Reserved for future shared libraries |
 | `docs/` | All project documentation (`docs/features`, `docs/development`, `docs/decisions`) |
 
