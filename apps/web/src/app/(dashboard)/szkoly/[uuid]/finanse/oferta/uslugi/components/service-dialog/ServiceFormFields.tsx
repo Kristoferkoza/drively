@@ -31,8 +31,7 @@ type SchoolServiceForm = UseFormReturn<
 >;
 
 type DiscountRulesFieldName =
-    | 'courseAddonDiscountRules'
-    | 'standaloneDiscountRules';
+    'courseAddonDiscountRules' | 'standaloneDiscountRules';
 
 interface ServiceFormFieldsProps {
     form: SchoolServiceForm;

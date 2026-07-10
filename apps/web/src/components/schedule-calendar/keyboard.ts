@@ -18,12 +18,7 @@ export const scheduleCalendarCreateShortcutTargetSelector =
 export const scheduleCalendarCreateShortcutAriaKey = 'Alt+N';
 
 export type ScheduleCalendarKeyboardDirection =
-    | 'up'
-    | 'down'
-    | 'left'
-    | 'right'
-    | 'first'
-    | 'last';
+    'up' | 'down' | 'left' | 'right' | 'first' | 'last';
 
 export interface ScheduleCalendarKeyboardItemDescriptor {
     date: string;

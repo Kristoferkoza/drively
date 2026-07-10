@@ -3,10 +3,7 @@ import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 
 export type BookableSlotAvailabilityStatusKind =
-    | 'success'
-    | 'warning'
-    | 'destructive'
-    | 'muted';
+    'success' | 'warning' | 'destructive' | 'muted';
 
 export interface BookableSlotAvailabilityStatus {
     kind: BookableSlotAvailabilityStatusKind;

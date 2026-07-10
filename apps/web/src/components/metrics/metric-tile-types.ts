@@ -3,12 +3,7 @@ import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 export type MetricTileVariant =
-    | 'card'
-    | 'summary'
-    | 'bordered'
-    | 'soft'
-    | 'centered'
-    | 'inline';
+    'card' | 'summary' | 'bordered' | 'soft' | 'centered' | 'inline';
 
 export interface MetricTileProps {
     label: ReactNode;

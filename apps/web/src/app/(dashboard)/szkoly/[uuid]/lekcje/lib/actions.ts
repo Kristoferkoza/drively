@@ -133,8 +133,7 @@ interface LessonAvailableSlotsActionFailure {
 }
 
 type LessonAvailableSlotsActionResult =
-    | LessonAvailableSlotsActionSuccess
-    | LessonAvailableSlotsActionFailure;
+    LessonAvailableSlotsActionSuccess | LessonAvailableSlotsActionFailure;
 
 interface LessonDocumentationActionSuccess {
     success: true;
@@ -147,8 +146,7 @@ interface LessonDocumentationActionFailure {
 }
 
 export type LessonDocumentationActionResult =
-    | LessonDocumentationActionSuccess
-    | LessonDocumentationActionFailure;
+    LessonDocumentationActionSuccess | LessonDocumentationActionFailure;
 
 interface LessonDocumentationMutationSuccess {
     success: true;
@@ -162,8 +160,7 @@ interface LessonDocumentationMutationFailure {
 }
 
 export type LessonDocumentationMutationResult =
-    | LessonDocumentationMutationSuccess
-    | LessonDocumentationMutationFailure;
+    LessonDocumentationMutationSuccess | LessonDocumentationMutationFailure;
 
 interface LessonDocumentationAuditLogActionSuccess {
     success: true;
@@ -219,8 +216,7 @@ interface LessonEntryAmendmentMutationFailure {
 }
 
 export type LessonEntryAmendmentMutationResult =
-    | LessonEntryAmendmentMutationSuccess
-    | LessonEntryAmendmentMutationFailure;
+    LessonEntryAmendmentMutationSuccess | LessonEntryAmendmentMutationFailure;
 
 const lessonDocumentationActionSchema = z.object({
     schoolUuid: z.uuid(),

@@ -8,11 +8,7 @@ import {
 import { safeGet } from '@/utils/safeGet';
 
 export type DateTimeFormat =
-    | 'date'
-    | 'time'
-    | 'datetime'
-    | 'monthYear'
-    | 'custom';
+    'date' | 'time' | 'datetime' | 'monthYear' | 'custom';
 
 const formatters = {
     date: formatDate,

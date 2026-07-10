@@ -24,9 +24,7 @@ export type ScheduleCalendarEventTone =
  * visually with concrete lessons, slots or unavailable blocks.
  */
 export type ScheduleCalendarEventVisualRole =
-    | 'event'
-    | 'background'
-    | 'background-overlay';
+    'event' | 'background' | 'background-overlay';
 
 /**
  * Serializable event summary passed to interactive calendar overlays.

@@ -2,10 +2,7 @@ import type { AvailabilityDateException } from '@/lib/availability';
 import { formatIsoDate } from '@/lib/formatters/date';
 
 export type AvailabilityDateExceptionPresetKind =
-    | 'empty'
-    | 'full-day-leave'
-    | 'hourly-leave'
-    | 'extra-availability';
+    'empty' | 'full-day-leave' | 'hourly-leave' | 'extra-availability';
 
 export interface EditableAvailabilityDateException {
     uuid?: string;

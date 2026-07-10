@@ -35,9 +35,7 @@ export type SchoolSearchQueryPatch = Partial<{
 
 type SchoolSearchFilterKey = keyof SchoolSearchFilters;
 type SchoolSearchBooleanFilterKey =
-    | 'dostepneTeraz'
-    | 'raty'
-    | 'tylkoZweryfikowane';
+    'dostepneTeraz' | 'raty' | 'tylkoZweryfikowane';
 
 export const getSchoolSearchFilters = (
     queryState: SchoolSearchQueryState,

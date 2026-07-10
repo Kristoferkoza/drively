@@ -1,7 +1,2 @@
 export type PaymentBadgeVariant =
-    | 'default'
-    | 'destructive'
-    | 'pending'
-    | 'secondary'
-    | 'success'
-    | 'warning';
+    'default' | 'destructive' | 'pending' | 'secondary' | 'success' | 'warning';

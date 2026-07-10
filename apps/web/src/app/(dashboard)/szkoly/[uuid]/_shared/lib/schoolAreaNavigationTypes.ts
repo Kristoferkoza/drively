@@ -23,11 +23,7 @@ export type SchoolProfileTabKey =
     | 'mySchedule';
 
 export type SchoolOperationTabKey =
-    | 'todo'
-    | 'queue'
-    | 'firstLesson'
-    | 'proposals'
-    | 'lessonSettlements';
+    'todo' | 'queue' | 'firstLesson' | 'proposals' | 'lessonSettlements';
 
 export type SchoolLessonTabKey =
     | 'overview'
@@ -38,18 +34,12 @@ export type SchoolLessonTabKey =
     | 'outstandingDocs';
 
 export type SchoolStudentTabKey =
-    | 'active'
-    | 'waitingInstructor'
-    | 'documents'
-    | 'exams';
+    'active' | 'waitingInstructor' | 'documents' | 'exams';
 
 export type SchoolStaffTabKey = 'team' | 'requests';
 export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
 export type SchoolFinanceTabKey =
-    | 'overview'
-    | 'payments'
-    | 'settlements'
-    | 'offer';
+    'overview' | 'payments' | 'settlements' | 'offer';
 export type SchoolQualityTabKey = 'reviews' | 'pending' | 'passRate';
 
 export interface SchoolAreaDefinition {

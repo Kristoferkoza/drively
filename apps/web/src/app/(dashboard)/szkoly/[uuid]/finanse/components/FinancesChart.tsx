@@ -48,8 +48,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => (
                     if (!active || !payload?.length) return null;
 
                     const data = payload[0]?.payload as
-                        | MonthlyIncome
-                        | undefined;
+                        MonthlyIncome | undefined;
                     if (!data) return null;
 
                     return (

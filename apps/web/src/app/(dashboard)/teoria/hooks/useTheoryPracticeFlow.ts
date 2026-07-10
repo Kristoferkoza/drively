@@ -12,8 +12,7 @@ import {
 } from './theory-practice-flow-state';
 
 type SubmitTheoryPracticeAnswerState<TResult extends TheoryPracticeFlowResult> =
-    | { success: true; result: TResult }
-    | { success: false; message: string };
+    { success: true; result: TResult } | { success: false; message: string };
 
 interface UseTheoryPracticeFlowOptions<
     TQuestion extends TheoryPracticeFlowQuestion,

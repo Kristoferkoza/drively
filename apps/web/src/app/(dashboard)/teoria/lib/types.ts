@@ -5,10 +5,7 @@ import type { BgIconColor } from '@/components/BgIcon';
 // QUICK MODES
 
 export type AccentVariants =
-    | 'primary'
-    | 'secondary'
-    | 'destructive'
-    | 'success';
+    'primary' | 'secondary' | 'destructive' | 'success';
 
 export interface QuickModeCardProps {
     title: string;

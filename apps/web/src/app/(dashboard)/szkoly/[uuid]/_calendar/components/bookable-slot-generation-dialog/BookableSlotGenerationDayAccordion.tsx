@@ -12,9 +12,7 @@ import {
 import { cn } from '@/lib/cn';
 
 export type BookableSlotGenerationDayAccordionTone =
-    | 'default'
-    | 'danger'
-    | 'warning';
+    'default' | 'danger' | 'warning';
 
 interface BookableSlotGenerationDayAccordionProps {
     children: ReactNode;

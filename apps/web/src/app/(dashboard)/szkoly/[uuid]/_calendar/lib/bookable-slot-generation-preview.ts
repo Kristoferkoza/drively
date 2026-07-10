@@ -23,9 +23,7 @@ export type GeneratedBookableSlotPreviewDayBadgeType =
     | 'replacement';
 
 export type GeneratedBookableSlotPreviewDayBadgeTone =
-    | 'default'
-    | 'danger'
-    | 'warning';
+    'default' | 'danger' | 'warning';
 
 export type GeneratedBookableSlotPreviewAttentionFilter =
     | 'all'

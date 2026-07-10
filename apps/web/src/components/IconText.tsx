@@ -10,12 +10,7 @@ type IconTextElement = 'div' | 'span';
 type IconTextAlign = 'center' | 'start';
 type IconTextSize = 'xs' | 'sm' | 'md' | 'lg';
 type IconTextIconTone =
-    | 'default'
-    | 'muted'
-    | 'primary'
-    | 'success'
-    | 'warning'
-    | 'danger';
+    'default' | 'muted' | 'primary' | 'success' | 'warning' | 'danger';
 type IconTextIconPosition = 'start' | 'end';
 
 interface IconTextProps extends HTMLAttributes<HTMLElement> {

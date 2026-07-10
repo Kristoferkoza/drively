@@ -45,9 +45,7 @@ export type LearnerJourneyRecommendedActions = [
 ];
 
 export type LearnerJourneyChecklistItemStatus =
-    | 'completed'
-    | 'active'
-    | 'upcoming';
+    'completed' | 'active' | 'upcoming';
 
 export interface LearnerJourneyChecklistItem {
     id: string;

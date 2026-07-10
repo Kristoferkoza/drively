@@ -6,10 +6,7 @@ import type {
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
 export type QuestionReviewStatus =
-    | 'correct'
-    | 'incorrect'
-    | 'unanswered'
-    | 'timed-out';
+    'correct' | 'incorrect' | 'unanswered' | 'timed-out';
 
 export interface QuestionReviewItem {
     question: ExamQuestion;
