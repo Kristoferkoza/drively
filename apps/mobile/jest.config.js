@@ -11,10 +11,17 @@
 // covers it). Unscoped prefixes like `react-native` also cover `react-native-*`.
 module.exports = {
     preset: 'jest-expo',
+    setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',
     },
+    // jest-expo's babel transform only matches `.[jt]sx?`, so ESM-only deps that
+    // ship `.mjs` (e.g. lucide-react-native) reach the runtime untranspiled and
+    // throw on `export`. Route `.mjs` through babel-jest too (uses babel.config.js).
+    transform: {
+        '^.+\\.mjs$': 'babel-jest',
+    },
     transformIgnorePatterns: [
-        'node_modules/.pnpm/(?!(jest-)?react-native|@react-native|react-navigation|@react-navigation|expo|@expo|nativewind|@unimodules|unimodules|sentry-expo|native-base)',
+        'node_modules/.pnpm/(?!(jest-)?react-native|@react-native|react-navigation|@react-navigation|expo|@expo|nativewind|lucide-react-native|@unimodules|unimodules|sentry-expo|native-base)',
     ],
 };
