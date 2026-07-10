@@ -1,3 +1,8 @@
+# Keep the pre-monorepo compose project name: the directory is now
+# apps/backend, which would otherwise yield the generic project name
+# "backend" and orphan the existing drively-backend_postgres_data volume.
+name: drively-backend
+
 services:
   backend:
     build: .
