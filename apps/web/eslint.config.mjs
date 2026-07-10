@@ -3,12 +3,13 @@ import { fileURLToPath } from 'node:url';
 
 import comments from '@eslint-community/eslint-plugin-eslint-comments';
 import js from '@eslint/js';
-import nextVitals from 'eslint-config-next/core-web-vitals';
-import nextTs from 'eslint-config-next/typescript';
+import next from '@next/eslint-plugin-next';
 import prettier from 'eslint-config-prettier';
 import tailwindcss from 'eslint-plugin-better-tailwindcss';
+import reactHooks from 'eslint-plugin-react-hooks';
 import security from 'eslint-plugin-security';
 import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -135,8 +136,22 @@ export default defineConfig([
         },
     },
 
-    ...nextVitals,
-    ...nextTs,
+    // Next.js rules, previously provided by eslint-config-next/core-web-vitals.
+    // eslint-config-next was dropped for eslint 10: its bundled eslint-plugin-react
+    // and jsx-a11y have no eslint-10-compatible release. We keep the Next rules and
+    // react-hooks directly; typescript-eslint provides the TS rules below.
+    {
+        name: 'next/rules',
+        plugins: { '@next/next': next },
+        rules: {
+            ...next.configs.recommended.rules,
+            ...next.configs['core-web-vitals'].rules,
+        },
+    },
+
+    ...tseslint.configs.recommended,
+
+    reactHooks.configs.flat.recommended,
 
     {
         files: ['**/*.{js,jsx,ts,tsx}'],
@@ -178,13 +193,6 @@ export default defineConfig([
             'prefer-arrow-callback': ['error'],
             'prefer-const': ['error', { destructuring: 'all' }],
             'prefer-template': ['error'],
-            'react/function-component-definition': [
-                'error',
-                {
-                    namedComponents: 'arrow-function',
-                    unnamedComponents: 'arrow-function',
-                },
-            ],
 
             '@typescript-eslint/consistent-type-imports': [
                 'error',
@@ -220,6 +228,7 @@ export default defineConfig([
             'src/components/inputs/TimeInput.tsx',
         ],
         languageOptions: {
+            parser: tseslint.parser,
             parserOptions: {
                 projectService: {
                     allowDefaultProject: ['next.config.ts'],
