@@ -11,6 +11,39 @@ root `CLAUDE.md`. Ponytail mode is always on (lazy = the smallest thing that wor
 
 ---
 
+## Scope update — approved multi-role buildout (2026-07)
+
+Phase 1 (§5 roadmap, learner MVP through PR 9B) is **complete**. The approved
+go-forward scope is broader and changes the process. When they conflict, the rules
+in this section win:
+
+1. **Two audiences, not one.** Mobile now serves both **learners/course participants**
+   and **school employees**. Navigation and actions for staff are derived from actual
+   backend **permission keys** (`canViewX` / `canManageX`, see
+   `docs/development/permissions.md`), not coarse role names. The backend stays the
+   single source of truth for memberships, permissions, eligibility, and state
+   transitions — mobile never builds a second permission system, and hiding a button
+   never substitutes for backend authorization.
+2. **Multi-school.** A user may belong to several schools and must be able to select an
+   active school; handle removed / inactive / pending memberships.
+3. **Driver Zone is out of scope.** The entire `strefa-kierowcy` / Driver Zone module
+   will be redesigned separately. Do not build or port it here; touch it only to avoid
+   regressions from shared code.
+4. **Discovery is redesigned, city-first.** The future discovery flow is based on the
+   **public city-first school search** (`docs/features/public-school-search.md`), not
+   the current authenticated dashboard search. Never show a flat nationwide list by
+   default.
+5. **Stacked PRs, never stop after one.** Work proceeds as multiple logical stacks
+   (A–I), each a chain of small stacked PRs. Continue to the next safe roadmap item; do
+   not stop after the first PR. Never merge — the user reviews and merges.
+
+The full ordered roadmap for this phase lives in the **"Phase 2 — multi-role stacks"**
+section at the bottom of this file. §1–§3 (code-sharing tiers, design system,
+engineering rules) still apply unchanged. §4 workflow is amended by the stacked-PR rules
+in that section.
+
+---
+
 ## 0. How each session works
 
 1. Look at §5 (Roadmap). The checklist is the source of truth for what's done. Cross-check with `git branch -a` / merged PRs.
@@ -162,7 +195,10 @@ media query — mirror with NativeWind `dark:` + a manual toggle (default to OS 
 
 ---
 
-## 5. Roadmap (ordered; this checklist is the state)
+## 5. Roadmap — Phase 1, learner MVP (COMPLETE)
+
+Phase 1 is finished (all items below shipped). The go-forward work is the Phase 2
+multi-role roadmap at the bottom of this file. Kept here as history.
 
 Tick items **in the PR that ships them**. Split any item that would exceed 500 lines.
 
@@ -219,3 +255,81 @@ see the build-gotchas in `apps/mobile/CLAUDE.md`.
 > branch `feat/mobile-<slug>` off `main`, build it following §2–§3, keep the diff
 > ≤500 lines, run the §6 verification, `/code-review`, tick the roadmap item in the
 > same commit, then `gh pr create` and STOP for my review. Don't merge.
+
+---
+
+# Phase 2 — multi-role stacks (A–I)
+
+This is the active roadmap. It supersedes the §5 checklist above (Phase 1 is done).
+See the **Scope update** section near the top for the non-negotiables (permission-driven
+staff nav, multi-school, Driver Zone excluded, city-first discovery).
+
+## Stacked-PR workflow (amends §4)
+
+- **Branch names:** `claude/mobile-<stack><number>-<short-slug>` — e.g.
+  `claude/mobile-a01-test-foundation`, `claude/mobile-b01-practice-engine`.
+- **Stacking:** the first PR of a stack branches from `main` (or the stated foundation
+  branch); every later PR branches from the immediately preceding branch in that stack,
+  and its GitHub PR **base** is that preceding branch, so each diff shows only its own
+  change. Feature stacks B–H branch from the final stable A-stack branch unless a more
+  specific parent is named.
+- **Never rebase or force-push a stack.** If an earlier PR needs a fix after children
+  exist, add a forward fix PR — do not rewrite history.
+- **~500 changed lines per PR** (excl. lockfiles/generated) as a reviewability target.
+  Split by API layer, shared engine, screen, mutation, tests.
+- **Never merge, never stop after one PR.** Continue to the next safe item; the user
+  merges later.
+- **Commit trailer:** `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+- **PR titles** are concise English Conventional-Commit style; **PR descriptions are in
+  Polish** using the template in the overnight prompt (`## Cel`, `## Zakres zmian`,
+  `## Odpowiednik w panelu webowym`, `## API i uprawnienia`, `## Adaptacja do mobile`,
+  `## Zależności w stosie`, `## Testy` table, `## Ryzyka i ograniczenia`,
+  `## Decyzje do przeglądu`, `## Rozmiar diffu`). Never hide failed/skipped checks.
+- **Verification** per §6, plus `pnpm --dir apps/mobile test` once the test script
+  exists. Native manual verification is **NOT AVAILABLE** (no emulator/sim/device) — never
+  claim it. Backend/web changes run their Nx checks (full backend suite for auth,
+  permissions, payments, migrations, school ops, shared contracts).
+
+## Roadmap checklist (tick in the shipping PR)
+
+### Stack A — roadmap, testing, multi-role foundation (base chain: main → A00 → A01 → …)
+- [x] **A00** — Expand this roadmap for the approved multi-role scope, stacked-PR process, Driver Zone exclusion, city-first discovery, testing policy, overnight continuation.
+- [ ] **A01** — Mobile unit-test foundation (`jest-expo` config + scripts).
+- [ ] **A02** — RN + Router testing helpers (RNTL, provider wrappers, SecureStore/API mocks, one representative test).
+- [ ] **A03** — API/test infra (React Query test setup, fetch mocks, Zod fixture helpers, error-state patterns).
+- [ ] **A04** — Shared mobile data primitives (paginated parsing, query keys, API error mapping, refresh/retry, mutation feedback) where real duplication exists.
+- [ ] **A05** — School memberships + permission contract (Zod schemas/API for memberships, school access, permission keys — backend is source of truth).
+- [ ] **A06** — Active-school context (persist/select active school; removed/inactive memberships; multi-school users).
+- [ ] **A07** — Role/permission-aware app shell (school-work entry point + dynamic nav from real permissions; preserve learner nav).
+- [ ] **A08** — School switcher + access states (switch UX, no-school, pending, denied, stale-membership recovery).
+- [ ] **A09** — Reusable operational UI primitives (paginated list states, filter sheet, section header, confirmation flow, date/time field adapters, mutation status) — only what the next screens need.
+- [ ] **A10** — Demo data for multi-role work: extend `seed_demo_data` (multiple schools, learner-only, instructor, office worker, manager, mixed permissions, pending membership, vehicles, lessons, documents, exams, payments, notifications, edge states).
+
+### Stack B — learner theory (base: final A-stack branch)
+- [ ] **B01** Practice engine data model + tests · [ ] **B02** Shared practice UI · [ ] **B03** Szybka powtórka · [ ] **B04** Twoje błędy · [ ] **B05** Category list + progress · [ ] **B06** Category quiz · [ ] **B07** Mock-exam session API/state · [ ] **B08** Mock-exam runner · [ ] **B09** Mock-exam result + review.
+  > Note: much of Stack B shipped in Phase 1 (PRs 6A–6D). Before starting each B item, cross-check the existing Teoria module and only fill genuine gaps / refactor toward the shared engine.
+
+### Stack C — learner account, notifications, courses, bookings, payments (base: final A-stack branch)
+- [ ] **C01** Notifications list + unread · [ ] **C02** Notification actions + filters · [ ] **C03** Profile info · [ ] **C04** Profile photo · [ ] **C05** Account security · [ ] **C06** Preferences + account actions · [ ] **C07** Course formalities overview · [ ] **C08** Learner documents list · [ ] **C09** Document upload/replace · [ ] **C10** Full learner calendar · [ ] **C11** Available lesson slots · [ ] **C12** Book a lesson · [ ] **C13** Lesson proposals · [ ] **C14** Reschedule/cancel · [ ] **C15** Additional lessons + balances · [ ] **C16** Learner services · [ ] **C17** Payments overview · [ ] **C18** Payment operations + complaints · [ ] **C19** Safe checkout handoff.
+
+### Stack D — school-work shell + instructor workflow (base: final A-stack branch)
+- [ ] **D01** School-work home shell · [ ] **D02** Employee dashboard contract · [ ] **D03** Instructor dashboard · [ ] **D04** Instructor calendar · [ ] **D05** Lesson details · [ ] **D06** Lesson status actions · [ ] **D07** Documentation form · [ ] **D08** Signatures · [ ] **D09** Lessons requiring completion · [ ] **D10** Corrections + audit · [ ] **D11** Weekly schedule · [ ] **D12** Absences/vacations · [ ] **D13** Additional availability · [ ] **D14** Bookable slot management · [ ] **D15** Assigned learners · [ ] **D16** Instructor messaging.
+
+### Stack E — school learner management (base: stable school-work shell, prefer D02)
+- [ ] **E01** Learner list · [ ] **E02** Pending/assignment queues · [ ] **E03** Learner course card · [ ] **E04** Progress + readiness · [ ] **E05** Practice-hour balance · [ ] **E06** Plan lesson from card · [ ] **E07** Propose instructor/time · [ ] **E08** Document queue · [ ] **E09** Approve/reject document · [ ] **E10** Exam list · [ ] **E11** Add/edit exam + result · [ ] **E12** Payment snapshot · [ ] **E13** Conversation list · [ ] **E14** Learner chat.
+
+### Stack F — school lessons + operations (base: stable school-work shell)
+- [ ] **F01** Lesson lists · [ ] **F02** Lesson details + actions · [ ] **F03** School calendar · [ ] **F04** Lessons requiring documentation · [ ] **F05** Settlements overview · [ ] **F06** Operations dashboard · [ ] **F07** Instructor assignment queue · [ ] **F08** First-lesson queue · [ ] **F09** Pending proposals · [ ] **F10** Operational settlements · [ ] **F11** Fast actions (existing-API only).
+
+### Stack G — staff, vehicles, settings, reviews, finance (base: stable school-work shell)
+- Staff: [ ] **G01** list · [ ] **G02** profile · [ ] **G03** pending requests · [ ] **G04** permission management.
+- Vehicles: [ ] **G05** fleet list · [ ] **G06** details · [ ] **G07** add/edit · [ ] **G08** availability · [ ] **G09** service.
+- Settings/scheduling: [ ] **G10** school data · [ ] **G11** organization · [ ] **G12** hours · [ ] **G13** preferences · [ ] **G14** announcements · [ ] **G15** vacations/closures · [ ] **G16** additional availability · [ ] **G17** my schedule.
+- Reviews: [ ] **G18** overview · [ ] **G19** requiring handling · [ ] **G20** pass-rate stats (privacy-preserving).
+- Finance/offer: [ ] **G21** finance overview · [ ] **G22** payments list · [ ] **G23** platform settlements · [ ] **G24** offer overview · [ ] **G25** pricing/variants · [ ] **G26** services management · [ ] **G27** service orders.
+
+### Stack H — city-first discovery, school search, enrollment (base: final A-stack; after core flows stable)
+- [ ] **H01** Discovery audit + IA · [ ] **H02** City-first entry · [ ] **H03** Local results · [ ] **H04** Local filters/sorting · [ ] **H05** School profile · [ ] **H06** Reviews · [ ] **H07** Course/offer detail · [ ] **H08** Enrollment selection · [ ] **H09** Checkout handoff + success · [ ] **H10** Lightweight comparison.
+
+### Stack I — hardening + cross-cutting quality (focused PRs when surface exists)
+- [ ] **I01** a11y · [ ] **I02** error/empty/loading consistency · [ ] **I03** query invalidation/cache · [ ] **I04** permission + multi-school isolation · [ ] **I05** auth/session-expiry · [ ] **I06** upload/personal-data security · [ ] **I07** payment/destructive-action security · [ ] **I08** performance · [ ] **I09** seed coverage · [ ] **I10** docs + roadmap reconciliation.
