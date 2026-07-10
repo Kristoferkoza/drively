@@ -41,7 +41,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
             <SessionProvider>
                 <SafeAreaProvider>
-                    <StatusBar style="dark" />
+                    <StatusBar style="auto" />
                     <Stack screenOptions={{ headerShown: false }} />
                 </SafeAreaProvider>
             </SessionProvider>

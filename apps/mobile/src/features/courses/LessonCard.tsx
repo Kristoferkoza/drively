@@ -1,22 +1,24 @@
 import { View } from 'react-native';
 
 import { Card, Text } from '@/components/ui';
-import tokens from '@/theme/tokens.json';
+import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { type CourseLesson, type LessonTone } from './api';
 
-// The backend hands us a semantic tone per lesson; map it to the token palette.
-const TONE_COLOR: Record<LessonTone, string> = {
-    primary: tokens.colors.primary,
-    secondary: tokens.colors.secondary,
-    success: tokens.colors.success,
-    warning: tokens.colors.warning,
-    destructive: tokens.colors.destructive,
-    muted: tokens.colors['muted-foreground'],
-    info: tokens.colors.info,
+// The backend hands us a semantic tone per lesson; map it to a token key so the
+// status dot resolves against the active (light/dark) scheme.
+const TONE_KEY: Record<LessonTone, keyof ThemeColors> = {
+    primary: 'primary',
+    secondary: 'secondary',
+    success: 'success',
+    warning: 'warning',
+    destructive: 'destructive',
+    muted: 'muted-foreground',
+    info: 'info',
 };
 
 export function LessonCard({ lesson }: { lesson: CourseLesson }) {
+    const colors = useThemeColors();
     return (
         <Card className="gap-1">
             <View className="flex-row items-center justify-between gap-2">
@@ -28,7 +30,7 @@ export function LessonCard({ lesson }: { lesson: CourseLesson }) {
                         <View
                             className="h-2 w-2 rounded-full"
                             style={{
-                                backgroundColor: TONE_COLOR[lesson.tone],
+                                backgroundColor: colors[TONE_KEY[lesson.tone]],
                             }}
                         />
                         <Text className="text-xs text-muted-foreground">

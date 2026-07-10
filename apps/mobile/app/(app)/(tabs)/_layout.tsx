@@ -9,21 +9,22 @@ import {
     type LucideIcon,
 } from 'lucide-react-native';
 
-import tokens from '@/theme/tokens.json';
+import { useThemeColors } from '@/theme/useThemeColors';
 
 // Bottom tab shell for the authenticated area. Colors/typography come from the
 // design tokens; each screen renders its own header via <Screen>, so the tab
 // header stays hidden.
 export default function TabsLayout() {
+    const colors = useThemeColors();
     return (
         <Tabs
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: tokens.colors.primary,
-                tabBarInactiveTintColor: tokens.colors['muted-foreground'],
+                tabBarActiveTintColor: colors.primary,
+                tabBarInactiveTintColor: colors['muted-foreground'],
                 tabBarStyle: {
-                    backgroundColor: tokens.colors.surface,
-                    borderTopColor: tokens.colors.border,
+                    backgroundColor: colors.surface,
+                    borderTopColor: colors.border,
                 },
                 tabBarLabelStyle: {
                     fontFamily: 'Manrope_400Regular',

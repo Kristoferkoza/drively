@@ -5,7 +5,7 @@ import { CalendarClock } from 'lucide-react-native';
 
 import { Badge, Card, Text } from '@/components/ui';
 import { formatDateTime } from '@/lib/date';
-import tokens from '@/theme/tokens.json';
+import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type CourseStatus, type MyCourse } from './api';
 
@@ -19,6 +19,7 @@ export const COURSE_STATUS: Record<
 };
 
 export function CourseCard({ course }: { course: MyCourse }) {
+    const colors = useThemeColors();
     const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;
     const { done, required } = course.progress.practice;
     const pct =
@@ -59,7 +60,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                     <View className="flex-row items-center gap-2 rounded-md bg-muted px-3 py-2">
                         <CalendarClock
                             size={16}
-                            color={tokens.colors['muted-foreground']}
+                            color={colors['muted-foreground']}
                         />
                         <Text className="text-sm">
                             Najbliższa jazda:{' '}

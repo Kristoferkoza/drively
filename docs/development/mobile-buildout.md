@@ -179,7 +179,8 @@ Tick items **in the PR that ships them**. Split any item that would exceed 500 l
 - [ ] **PR 6 — Teoria**: practice-question entry + progress by category.
 - [ ] **PR 7 — Powiadomienia**: notifications grouped by date, unread count, filter.
 - [ ] **PR 8 — Profil**: account details + security + preferences + logout (tabbed/sectioned).
-- [ ] **PR 9 — Dark mode**: NativeWind `dark:` wiring + toggle, using the dark token set from §2.
+- [x] **PR 9A — Dark mode foundation (follows the OS).** Semantic colors now resolve through CSS variables (`global.css` `:root` / `.dark:root`, channels mirroring `src/theme/tokens.json` `colors` / `colorsDark`); `tailwind.config.js` maps each token to `rgb(var(--color-*) / <alpha-value>)` and sets `darkMode: 'class'`. `className` colors swap automatically; the raw hex the RN primitives pass to non-className props (icons, spinners, placeholder, tab bar, status dots) routes through a new `useThemeColors()` hook (light/dark off `useColorScheme`). Native stack headers + card background themed in `(app)/_layout.tsx`; `StatusBar` → `auto`. `colorScheme` defaults to the OS, so dark mode is live without a toggle yet.
+- [ ] **PR 9B — Dark mode toggle.** A Profil control (Jasny / Ciemny / System) via NativeWind `setColorScheme`, persisted (SecureStore) and applied on launch.
 - **Deferred (only on explicit ask):** `szkoly` staff panel, `platnosci`, full `kalendarz`, native social login (needs a backend token-exchange endpoint), push, offline.
 
 ---

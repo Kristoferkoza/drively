@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 
 import { cn } from '@/lib/cn';
-import tokens from '@/theme/tokens.json';
+import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { Text } from './Text';
 
@@ -29,13 +29,14 @@ const LABEL: Record<ButtonVariant, string> = {
     destructive: 'text-primary-foreground',
 };
 
-// ActivityIndicator takes a raw color, not a class -> read it off the token source.
-const SPINNER: Record<ButtonVariant, string> = {
-    primary: tokens.colors['primary-foreground'],
-    secondary: tokens.colors['primary-foreground'],
-    outline: tokens.colors.foreground,
-    ghost: tokens.colors.foreground,
-    destructive: tokens.colors['primary-foreground'],
+// ActivityIndicator takes a raw color, not a class -> resolve a token key
+// against the active (light/dark) scheme at render time.
+const SPINNER: Record<ButtonVariant, keyof ThemeColors> = {
+    primary: 'primary-foreground',
+    secondary: 'primary-foreground',
+    outline: 'foreground',
+    ghost: 'foreground',
+    destructive: 'primary-foreground',
 };
 
 // min-h keeps every size at/above the 44px touch target.
@@ -59,6 +60,7 @@ export function Button({
     size?: ButtonSize;
     loading?: boolean;
 }) {
+    const colors = useThemeColors();
     const isDisabled = Boolean(disabled) || loading;
     return (
         <Pressable
@@ -75,7 +77,7 @@ export function Button({
             {...rest}
         >
             {loading ? (
-                <ActivityIndicator color={SPINNER[variant]} />
+                <ActivityIndicator color={colors[SPINNER[variant]]} />
             ) : (
                 <Text
                     weight="bold"

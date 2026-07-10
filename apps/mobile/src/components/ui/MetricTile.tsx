@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
-import tokens from '@/theme/tokens.json';
+import { useThemeColors } from '@/theme/useThemeColors';
 
 import { Card } from './Card';
 import { Heading, Text } from './Text';
@@ -25,11 +25,12 @@ export function MetricTile({
     icon?: LucideIcon;
     className?: string;
 }) {
+    const colors = useThemeColors();
     return (
         <Card className={cn('gap-2', className)}>
             {Icon ? (
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
-                    <Icon size={20} color={tokens.colors['muted-foreground']} />
+                    <Icon size={20} color={colors['muted-foreground']} />
                 </View>
             ) : null}
             <View className="gap-1">

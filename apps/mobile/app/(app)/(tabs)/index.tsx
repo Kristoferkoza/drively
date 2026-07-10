@@ -30,7 +30,7 @@ import {
 } from '@/features/theory/api';
 import { AuthError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
-import tokens from '@/theme/tokens.json';
+import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function HomeScreen() {
     const { signOut } = useSession();
@@ -170,6 +170,7 @@ function QuickAction({
     description: string;
     onPress: () => void;
 }) {
+    const colors = useThemeColors();
     return (
         <Pressable
             accessibilityRole="button"
@@ -178,7 +179,7 @@ function QuickAction({
         >
             <Card className="flex-row items-center gap-3">
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
-                    <Icon size={20} color={tokens.colors.primary} />
+                    <Icon size={20} color={colors.primary} />
                 </View>
                 <View className="flex-1 gap-0.5">
                     <Text weight="bold">{label}</Text>
@@ -186,10 +187,7 @@ function QuickAction({
                         {description}
                     </Text>
                 </View>
-                <ChevronRight
-                    size={20}
-                    color={tokens.colors['muted-foreground']}
-                />
+                <ChevronRight size={20} color={colors['muted-foreground']} />
             </Card>
         </Pressable>
     );

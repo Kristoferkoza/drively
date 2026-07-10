@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Check, Clock, Info, X, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
-import tokens from '@/theme/tokens.json';
+import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { Text } from './Text';
 
@@ -11,40 +11,46 @@ type BadgeVariant =
     'success' | 'warning' | 'destructive' | 'pending' | 'default';
 
 // Mirrors the web Badge: each status variant carries its own default icon
-// (success->check, warning->info, destructive->x, pending->clock).
+// (success->check, warning->info, destructive->x, pending->clock). The icon
+// color is a token key so it resolves against the active (light/dark) scheme.
 const VARIANTS: Record<
     BadgeVariant,
-    { container: string; label: string; icon: LucideIcon | null; color: string }
+    {
+        container: string;
+        label: string;
+        icon: LucideIcon | null;
+        colorKey: keyof ThemeColors;
+    }
 > = {
     success: {
         container: 'bg-success/10',
         label: 'text-success',
         icon: Check,
-        color: tokens.colors.success,
+        colorKey: 'success',
     },
     warning: {
         container: 'bg-warning-bg',
         label: 'text-warning',
         icon: Info,
-        color: tokens.colors.warning,
+        colorKey: 'warning',
     },
     destructive: {
         container: 'bg-destructive/10',
         label: 'text-destructive',
         icon: X,
-        color: tokens.colors.destructive,
+        colorKey: 'destructive',
     },
     pending: {
         container: 'bg-muted',
         label: 'text-muted-foreground',
         icon: Clock,
-        color: tokens.colors['muted-foreground'],
+        colorKey: 'muted-foreground',
     },
     default: {
         container: 'bg-muted',
         label: 'text-foreground',
         icon: null,
-        color: tokens.colors.foreground,
+        colorKey: 'foreground',
     },
 };
 
@@ -57,6 +63,7 @@ export function Badge({
     variant?: BadgeVariant;
     className?: string;
 }) {
+    const colors = useThemeColors();
     const v = VARIANTS[variant];
     const Icon = v.icon;
     return (
@@ -67,7 +74,7 @@ export function Badge({
                 className,
             )}
         >
-            {Icon ? <Icon size={14} color={v.color} /> : null}
+            {Icon ? <Icon size={14} color={colors[v.colorKey]} /> : null}
             <Text weight="bold" className={cn('text-xs', v.label)}>
                 {children}
             </Text>

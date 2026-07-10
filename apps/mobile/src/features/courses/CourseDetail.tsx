@@ -12,7 +12,7 @@ import {
 
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { formatDate, formatDateTime } from '@/lib/date';
-import tokens from '@/theme/tokens.json';
+import { useThemeColors } from '@/theme/useThemeColors';
 
 import { COURSE_STATUS } from './CourseCard';
 import { type MyCourseDetail } from './api';
@@ -28,6 +28,7 @@ const PAYMENT: Record<
 };
 
 export function CourseDetail({ course }: { course: MyCourseDetail }) {
+    const colors = useThemeColors();
     const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;
     const status = COURSE_STATUS[course.status];
     const payment = PAYMENT[course.payment?.status ?? 'MISSING'];
@@ -54,13 +55,13 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                 className="active:opacity-80"
             >
                 <Card className="flex-row items-center gap-3">
-                    <GraduationCap size={20} color={tokens.colors.primary} />
+                    <GraduationCap size={20} color={colors.primary} />
                     <Text weight="bold" className="flex-1">
                         Egzaminy
                     </Text>
                     <ChevronRight
                         size={20}
-                        color={tokens.colors['muted-foreground']}
+                        color={colors['muted-foreground']}
                     />
                 </Card>
             </Pressable>
@@ -72,13 +73,13 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                 className="active:opacity-80"
             >
                 <Card className="flex-row items-center gap-3">
-                    <MessageCircle size={20} color={tokens.colors.primary} />
+                    <MessageCircle size={20} color={colors.primary} />
                     <Text weight="bold" className="flex-1">
                         Wiadomości
                     </Text>
                     <ChevronRight
                         size={20}
-                        color={tokens.colors['muted-foreground']}
+                        color={colors['muted-foreground']}
                     />
                 </Card>
             </Pressable>
@@ -90,7 +91,7 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                 className="active:opacity-80"
             >
                 <Card className="flex-row items-center gap-3">
-                    <CalendarClock size={20} color={tokens.colors.primary} />
+                    <CalendarClock size={20} color={colors.primary} />
                     <View className="flex-1">
                         <Text weight="bold" className="text-sm">
                             Najbliższa jazda
@@ -103,7 +104,7 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     </View>
                     <ChevronRight
                         size={20}
-                        color={tokens.colors['muted-foreground']}
+                        color={colors['muted-foreground']}
                     />
                 </Card>
             </Pressable>
@@ -120,7 +121,7 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
 
             <Card className="gap-3">
                 <View className="flex-row items-center gap-2">
-                    <User size={18} color={tokens.colors.primary} />
+                    <User size={18} color={colors.primary} />
                     <Heading className="text-lg">Instruktor</Heading>
                 </View>
                 <View className="flex-row items-center justify-between gap-2">
@@ -146,7 +147,7 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
 
             <Card className="gap-2">
                 <View className="flex-row items-center gap-2">
-                    <CreditCard size={18} color={tokens.colors.primary} />
+                    <CreditCard size={18} color={colors.primary} />
                     <Heading className="text-lg">Płatność</Heading>
                 </View>
                 <View className="flex-row items-center justify-between gap-2">
