@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -7,6 +7,8 @@ import { Badge, Button, Card, Heading, Screen, Text } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import { AuthError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
+import { useThemePreference } from '@/theme/ThemeProvider';
+import { type ThemePreference } from '@/theme/themePreference';
 
 export default function ProfileScreen() {
     const { signOut } = useSession();
@@ -67,6 +69,11 @@ export default function ProfileScreen() {
                 </Card>
             ) : null}
 
+            <Card className="gap-3">
+                <Text weight="bold">Wygląd</Text>
+                <ThemeSegmentedControl />
+            </Card>
+
             <Button
                 variant="outline"
                 className="self-start"
@@ -75,6 +82,46 @@ export default function ProfileScreen() {
                 Wyloguj się
             </Button>
         </Screen>
+    );
+}
+
+const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
+    { value: 'light', label: 'Jasny' },
+    { value: 'dark', label: 'Ciemny' },
+    { value: 'system', label: 'System' },
+];
+
+function ThemeSegmentedControl() {
+    const { preference, setPreference } = useThemePreference();
+    return (
+        <View className="flex-row gap-2">
+            {THEME_OPTIONS.map(({ value, label }) => {
+                const isActive = preference === value;
+                return (
+                    <Pressable
+                        key={value}
+                        onPress={() => setPreference(value)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isActive }}
+                        className={`flex-1 items-center rounded-lg border py-2 ${
+                            isActive
+                                ? 'border-primary bg-primary'
+                                : 'border-border bg-muted'
+                        }`}
+                    >
+                        <Text
+                            className={`text-sm ${
+                                isActive
+                                    ? 'text-primary-foreground'
+                                    : 'text-foreground'
+                            }`}
+                        >
+                            {label}
+                        </Text>
+                    </Pressable>
+                );
+            })}
+        </View>
     );
 }
 
