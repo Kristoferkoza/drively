@@ -26,6 +26,10 @@ appce. `apps/backend/docs/README.md` pozostaje indeksem domenowym backendu,
 - [Plan majorow zaleznosci](major-upgrades.md) - sekwencja osobnych, zweryfikowanych PR-ow: lucide -> eslint -> recharts -> typescript.
 - [Granice modulow Nx](nx-module-boundaries.md) - jak wlaczyc egzekwowanie granic przy pierwszej `libs/shared/*`.
 
+## Decyzje architektoniczne (ADR)
+
+- [ADR 0001: Split school modules by domain](decisions/0001-school-modules.md) - podzial modulow szkoly wg domeny i warstwy (przekrojowy: dotyczy backendu i frontendu).
+
 ## Konwencje
 
 - Bez dlugich myslnikow (em / en dash) - zawsze zwykly `-` (spojnie z reszta dokumentacji produktu).

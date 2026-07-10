@@ -42,7 +42,7 @@ This directory describes the current architecture and business rules of Drively.
 
 ## Architecture decisions
 
-- [ADR 0001: Split school modules by domain](decisions/0001-school-modules.md)
+- [ADR 0001: Split school modules by domain](../../../docs/decisions/0001-school-modules.md) (moved to the shared `docs/decisions/`)
 
 ## Documentation rules
 

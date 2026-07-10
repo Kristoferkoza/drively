@@ -68,7 +68,7 @@ PR.**
 - **RODO / prawne:** nie istnieje dedykowany dokument privacy/regulamin/RODO nigdzie (tylko wzmianki w `auth-flows.md`, `payments.md`). Backlog ma strefe `PRAWO`. Utworzyc `docs/legal/` gdy ruszy temat go-live.
 
 ## Kolejnosc realizacji (przyrostowo)
-1. `docs/decisions/` - przenies ADR (najbezpieczniejsze, aktualizuj link w `apps/backend/docs/README.md` i backend `CLAUDE.md`).
+1. ~~`docs/decisions/` - przenies ADR~~ **[ZROBIONE 2026-07-10]** - `0001-school-modules.md` przeniesiony do `docs/decisions/`, link w `apps/backend/docs/README.md` zaktualizowany i dodany do indeksu `docs/README.md` (backend `CLAUDE.md` nie linkowal ADR bezposrednio).
 2. `driver-zone` - najwieksza i najczystsza duplikacja; dobry wzorzec scalania na reszte.
 3. Backlogi (4 pary) - scalic w `docs/` lub wskazac jedno zrodlo; to najprostsze tresciowo.
 4. Reszta par domenowych - jedna domena = jeden PR, po obejrzeniu obu cial.
