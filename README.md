@@ -9,6 +9,10 @@ Nx + pnpm workspace for the Drively driving-school platform.
 - `apps/mobile` — reserved for the future React Native app
 - `libs/` — reserved for future shared libraries
 
+## Documentation
+
+Cross-cutting project docs (domain, architecture, ADRs, upgrade plans) live in [`docs/`](docs/README.md); app-specific docs stay in each app's `docs/`. Start points: [docs consolidation plan](docs/docs-consolidation.md), [dependency major-upgrade plan](docs/major-upgrades.md), [Nx module boundaries](docs/nx-module-boundaries.md).
+
 ## Requirements
 
 - Node.js >= 20.9 and pnpm 10 (`packageManager` is pinned in `package.json`)
@@ -25,8 +29,8 @@ pnpm nx test web
 pnpm nx build web
 
 pnpm nx serve backend    # podman compose up (API on port 8000)
-pnpm nx check backend    # ruff + black + pytest (in containers)
-pnpm nx test backend
+pnpm nx check backend    # ruff + black + fast tests (SQLite, no db service)
+pnpm nx test backend     # full pytest suite (PostgreSQL) — run before merge
 
 pnpm nx affected -t check   # only projects affected by your changes
 ```
