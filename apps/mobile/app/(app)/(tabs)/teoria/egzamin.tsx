@@ -1,0 +1,133 @@
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
+
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { Button, Card, Heading, Screen, Text } from '@/components/ui';
+import { ExamResultView } from '@/features/theory/ExamResultView';
+import { ExamRunner } from '@/features/theory/ExamRunner';
+import {
+    DEFAULT_LICENSE_CATEGORY,
+    fetchTheoryAccess,
+} from '@/features/theory/api';
+import { useExamSession } from '@/features/theory/useExamSession';
+
+export default function ExamScreen() {
+    const params = useLocalSearchParams<{ licenseCategory?: string }>();
+    const code = params.licenseCategory || DEFAULT_LICENSE_CATEGORY;
+    const queryClient = useQueryClient();
+
+    const accessQuery = useQuery({
+        queryKey: ['theory', 'access'],
+        queryFn: fetchTheoryAccess,
+    });
+    const canStart = accessQuery.data?.canCreateExamSession ?? false;
+    const remainingToday =
+        accessQuery.data?.freeExamAttemptsRemainingToday ?? 0;
+    const hasAccess = accessQuery.data?.hasTheoryAccess ?? false;
+
+    const exam = useExamSession(code);
+
+    // Starting/finishing an exam shifts the free limit, progress, and history —
+    // refresh the hub queries on leave.
+    useEffect(
+        () => () => {
+            queryClient.invalidateQueries({ queryKey: ['theory', 'summary'] });
+            queryClient.invalidateQueries({ queryKey: ['theory', 'attempts'] });
+            queryClient.invalidateQueries({ queryKey: ['theory', 'access'] });
+        },
+        [queryClient],
+    );
+
+    return (
+        <Screen scroll edges={['bottom']} className="gap-4 p-6">
+            <Stack.Screen
+                options={{ headerShown: true, title: 'Egzamin próbny' }}
+            />
+            {renderContent()}
+        </Screen>
+    );
+
+    function renderContent() {
+        if (exam.state === 'loading') {
+            return (
+                <View className="items-center py-10">
+                    <ActivityIndicator />
+                </View>
+            );
+        }
+
+        if (exam.state === 'running' && exam.session) {
+            return (
+                <ExamRunner
+                    session={exam.session}
+                    phase={exam.phase}
+                    questionRemaining={exam.questionRemaining}
+                    globalRemaining={exam.globalRemaining}
+                    submitting={exam.submitting}
+                    onSubmit={exam.submitAnswer}
+                    onFinish={exam.finish}
+                />
+            );
+        }
+
+        if (exam.state === 'done' && exam.session) {
+            return (
+                <>
+                    {exam.error ? (
+                        <Text className="text-sm text-destructive">
+                            {exam.error}
+                        </Text>
+                    ) : null}
+                    <ExamResultView
+                        session={exam.session}
+                        canStart={canStart}
+                        starting={exam.starting}
+                        onRestart={exam.start}
+                    />
+                </>
+            );
+        }
+
+        // idle — the start screen
+        return (
+            <View className="gap-4">
+                <Card className="gap-2">
+                    <Heading className="text-xl">Egzamin próbny</Heading>
+                    <Text className="text-sm text-muted-foreground">
+                        32 pytania · 25 minut · próg zaliczenia 68/74 pkt.
+                        Pytania mają limit czasu; brak odpowiedzi liczy się jako
+                        błędna.
+                    </Text>
+                    {hasAccess ? (
+                        <Text className="text-sm text-muted-foreground">
+                            Masz nielimitowany dostęp do egzaminów.
+                        </Text>
+                    ) : (
+                        <Text className="text-sm text-muted-foreground">
+                            Darmowy limit na dziś: {Math.min(remainingToday, 1)}
+                            /1.
+                        </Text>
+                    )}
+                </Card>
+
+                {exam.error ? (
+                    <Text className="text-sm text-destructive">
+                        {exam.error}
+                    </Text>
+                ) : null}
+
+                <Button
+                    onPress={exam.start}
+                    loading={exam.starting || accessQuery.isLoading}
+                    disabled={!canStart}
+                >
+                    {canStart
+                        ? 'Rozpocznij egzamin'
+                        : 'Limit na dziś wykorzystany'}
+                </Button>
+            </View>
+        );
+    }
+}

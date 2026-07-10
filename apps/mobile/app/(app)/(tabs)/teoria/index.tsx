@@ -3,7 +3,13 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, LayoutGrid, RotateCcw, Zap } from 'lucide-react-native';
+import {
+    ChevronRight,
+    GraduationCap,
+    LayoutGrid,
+    RotateCcw,
+    Zap,
+} from 'lucide-react-native';
 
 import { Heading, Screen, Text } from '@/components/ui';
 import { ExamAttemptCard } from '@/features/theory/ExamAttemptCard';
@@ -82,6 +88,21 @@ export default function TheoryHubScreen() {
                     {accessQuery.data ? (
                         <TheoryAccessCard access={accessQuery.data} />
                     ) : null}
+
+                    <View className="gap-3">
+                        <Text weight="bold">Egzamin</Text>
+                        <TheoryEntryCard
+                            icon={GraduationCap}
+                            title="Egzamin próbny"
+                            subtitle="32 pytania · 25 min"
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/teoria/egzamin',
+                                    params: { licenseCategory: code },
+                                })
+                            }
+                        />
+                    </View>
 
                     <View className="gap-3">
                         <Text weight="bold">Ćwiczenia</Text>
