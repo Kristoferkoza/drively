@@ -11,7 +11,7 @@ Nx + pnpm workspace for the Drively driving-school platform.
 
 ## Documentation
 
-Cross-cutting project docs (domain, architecture, ADRs, upgrade plans) live in [`docs/`](docs/README.md); app-specific docs stay in each app's `docs/`. Start points: [docs consolidation plan](docs/docs-consolidation.md), [dependency major-upgrade plan](docs/major-upgrades.md), [Nx module boundaries](docs/nx-module-boundaries.md).
+All project documentation lives in [`docs/`](docs/README.md); the app directories hold code only. Start points: [frontend docs](docs/web/README.md), [backend docs](docs/backend/README.md), [architecture decisions](docs/decisions/), [dependency major-upgrade plan](docs/major-upgrades.md), [Nx module boundaries](docs/nx-module-boundaries.md).
 
 ## Requirements
 
