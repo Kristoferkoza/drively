@@ -1,11 +1,27 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, ClipboardList, Target } from 'lucide-react-native';
+import {
+    BookOpen,
+    Car,
+    ChevronRight,
+    ClipboardList,
+    Target,
+    type LucideIcon,
+} from 'lucide-react-native';
 
-import { Button, Heading, MetricTile, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    Heading,
+    MetricTile,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { fetchMe, type User } from '@/features/account/api';
+import { fetchMyCourses, type MyCourse } from '@/features/courses/api';
 import {
     fetchLicenseCategories,
     fetchTheorySummary,
@@ -14,11 +30,16 @@ import {
 } from '@/features/theory/api';
 import { AuthError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
+import tokens from '@/theme/tokens.json';
 
 export default function HomeScreen() {
     const { signOut } = useSession();
 
     const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    const coursesQuery = useQuery({
+        queryKey: ['my-courses'],
+        queryFn: fetchMyCourses,
+    });
     const categoriesQuery = useQuery({
         queryKey: ['theory', 'categories'],
         queryFn: fetchLicenseCategories,
@@ -32,7 +53,8 @@ export default function HomeScreen() {
         enabled: Boolean(code),
     });
 
-    const error = categoriesQuery.error ?? summaryQuery.error;
+    const error =
+        categoriesQuery.error ?? summaryQuery.error ?? coursesQuery.error;
 
     // Unrecoverable auth (refresh expired/blacklisted) -> back to the login screen.
     useEffect(() => {
@@ -40,8 +62,12 @@ export default function HomeScreen() {
     }, [error, signOut]);
 
     const summary = summaryQuery.data;
+    const primary = coursesQuery.data ? primaryCourse(coursesQuery.data) : null;
     const isLoading =
-        categoriesQuery.isLoading || (Boolean(code) && summaryQuery.isLoading);
+        categoriesQuery.isLoading ||
+        coursesQuery.isLoading ||
+        (Boolean(code) && summaryQuery.isLoading);
+    const ready = Boolean(summary) && !coursesQuery.isLoading;
 
     return (
         <Screen scroll className="gap-6 p-6">
@@ -67,12 +93,13 @@ export default function HomeScreen() {
                         onPress={() => {
                             void categoriesQuery.refetch();
                             void summaryQuery.refetch();
+                            void coursesQuery.refetch();
                         }}
                     >
                         Sprobuj ponownie
                     </Button>
                 </View>
-            ) : summary ? (
+            ) : ready && summary ? (
                 <View className="flex-row flex-wrap gap-4">
                     <MetricTile
                         className="min-w-[45%] flex-1"
@@ -90,6 +117,17 @@ export default function HomeScreen() {
                     />
                     <MetricTile
                         className="min-w-[45%] flex-1"
+                        icon={Car}
+                        label="Godziny jazd"
+                        value={
+                            primary
+                                ? `${primary.progress.practice.done}/${primary.progress.practice.required}`
+                                : '-'
+                        }
+                        helper={primary ? primary.school.name : 'Brak kursu'}
+                    />
+                    <MetricTile
+                        className="min-w-[45%] flex-1"
                         icon={ClipboardList}
                         label="Egzaminy probne"
                         value={`${summary.examAttemptsCount}`}
@@ -101,8 +139,76 @@ export default function HomeScreen() {
                     />
                 </View>
             ) : null}
+
+            <View className="gap-3">
+                <Heading className="text-lg">Szybkie akcje</Heading>
+                <QuickAction
+                    icon={BookOpen}
+                    label="Ucz sie teorii"
+                    description="Cwicz pytania egzaminacyjne."
+                    onPress={() => router.push('/teoria')}
+                />
+                <QuickAction
+                    icon={ClipboardList}
+                    label="Moje kursy"
+                    description="Sprawdz postepy i jazdy."
+                    onPress={() => router.push('/kursy')}
+                />
+            </View>
         </Screen>
     );
+}
+
+function QuickAction({
+    icon: Icon,
+    label,
+    description,
+    onPress,
+}: {
+    icon: LucideIcon;
+    label: string;
+    description: string;
+    onPress: () => void;
+}) {
+    return (
+        <Pressable
+            accessibilityRole="button"
+            onPress={onPress}
+            className="active:opacity-80"
+        >
+            <Card className="flex-row items-center gap-3">
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
+                    <Icon size={20} color={tokens.colors.primary} />
+                </View>
+                <View className="flex-1 gap-0.5">
+                    <Text weight="bold">{label}</Text>
+                    <Text className="text-sm text-muted-foreground">
+                        {description}
+                    </Text>
+                </View>
+                <ChevronRight
+                    size={20}
+                    color={tokens.colors['muted-foreground']}
+                />
+            </Card>
+        </Pressable>
+    );
+}
+
+// Pick the course to feature: the active course with the nearest upcoming
+// lesson, else the first active course, else the first course (mirrors web
+// findPrimaryCourse for the list-only subset).
+function primaryCourse(courses: MyCourse[]): MyCourse | null {
+    const active = courses.filter((course) => course.status === 'ACTIVE');
+    const soonest = active
+        .filter((course) => course.nextLessonAt)
+        .sort(
+            (a, b) =>
+                new Date(a.nextLessonAt as string).getTime() -
+                new Date(b.nextLessonAt as string).getTime(),
+        );
+
+    return soonest[0] ?? active[0] ?? courses[0] ?? null;
 }
 
 function welcomeName(user: User | undefined): string {
