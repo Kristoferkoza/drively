@@ -1,6 +1,13 @@
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { router } from 'expo-router';
 
-import { CalendarClock, CreditCard, User } from 'lucide-react-native';
+import {
+    CalendarClock,
+    ChevronRight,
+    CreditCard,
+    GraduationCap,
+    User,
+} from 'lucide-react-native';
 
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { formatDate, formatDateTime } from '@/lib/date';
@@ -38,6 +45,24 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     Rozpoczęty: {formatDate(course.startedAt)}
                 </Text>
             </Card>
+
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Egzaminy"
+                onPress={() => router.push(`/kurs/${course.uuid}/egzaminy`)}
+                className="active:opacity-80"
+            >
+                <Card className="flex-row items-center gap-3">
+                    <GraduationCap size={20} color={tokens.colors.primary} />
+                    <Text weight="bold" className="flex-1">
+                        Egzaminy
+                    </Text>
+                    <ChevronRight
+                        size={20}
+                        color={tokens.colors['muted-foreground']}
+                    />
+                </Card>
+            </Pressable>
 
             <Card className="flex-row items-center gap-3">
                 <CalendarClock size={20} color={tokens.colors.primary} />

@@ -88,3 +88,38 @@ export function fetchMyCourse(uuid: string): Promise<MyCourseDetail> {
         myCourseDetailSchema.parse(data),
     );
 }
+
+export const examStatusSchema = z.enum([
+    'SCHEDULED',
+    'PASSED',
+    'FAILED',
+    'CANCELLED',
+]);
+export type CourseExamStatus = z.infer<typeof examStatusSchema>;
+
+// Read-only subset of GET /api/v1/schools/my-courses/{uuid}/exams/. The
+// response wraps items in { items, ...counts }; we keep only the fields the
+// exam list renders. ponytail: read-only now; add the write shape if the app
+// ever lets students log a state-exam result.
+const courseExamSchema = z.object({
+    uuid: z.string(),
+    examKind: z.enum(['INTERNAL', 'STATE']),
+    examType: z.enum(['THEORY', 'PRACTICAL']),
+    label: z.string(),
+    status: examStatusSchema,
+    scheduledAt: z.string().nullable(),
+    theoryPoints: z.number().nullable(),
+    practicePassed: z.boolean().nullable(),
+    resultNote: z.string(),
+});
+const courseExamsResponseSchema = z.object({
+    items: z.array(courseExamSchema),
+});
+
+export type CourseExam = z.infer<typeof courseExamSchema>;
+
+export function fetchCourseExams(uuid: string): Promise<CourseExam[]> {
+    return apiFetch(`/api/v1/schools/my-courses/${uuid}/exams/`).then(
+        (data) => courseExamsResponseSchema.parse(data).items,
+    );
+}
