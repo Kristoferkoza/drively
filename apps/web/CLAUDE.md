@@ -113,3 +113,5 @@ Use `StaticTable` with a colocated `components/columns.tsx` for tables. Use the 
 **Icons**: Wrap icons with `IconText`, `BgIcon`, `Badge`, or `Spinner` to apply `shrink-0` consistently.
 
 **Comments**: Polish comments and UI strings are normal throughout (this is a Polish market product).
+
+**UX & a11y**: Design dense school-panel views mobile-first; complex filter sheets and dialogs must be keyboard- and screen-reader-accessible.

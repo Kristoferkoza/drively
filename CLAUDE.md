@@ -47,8 +47,9 @@ inside each app; the Nx targets wrap them.
 - **Documentation lives in `docs/`**, not in the app directories - `docs/features`
   (user-facing feature docs, one file per feature, Polish), `docs/development`
   (developer guides: architecture, api, testing, patterns), `docs/decisions`
-  (ADRs). Per-app backlogs stay in `docs/web/backlog` and `docs/backend/backlog`.
-  Update docs in the same change as the behavior they describe.
+  (ADRs). The product backlog lives in `docs/backlog` (real-school seed data in
+  `docs/backlog/seed-data`). Update docs in the same change as the behavior they
+  describe.
 - Polish comments and UI strings are normal throughout (Polish-market product).
 - Conventional Commits.
 - App-specific architecture, conventions, and commands live in

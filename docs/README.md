@@ -14,7 +14,7 @@ programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 | Funkcje produktu (co robi aplikacja) | [`docs/features/`](features/) |
 | Dokumentacja dla programistow (architektura, wzorce, testy) | [`docs/development/`](development/) |
 | Decyzje architektoniczne (ADR) | [`docs/decisions/`](decisions/) |
-| Backlogi i dane seed | [`web/backlog/`](web/backlog/README.md), [`backend/backlog/`](backend/backlog/README.md) |
+| Backlogi i dane seed | [`docs/backlog/`](backlog/README.md) |
 | Przekrojowe plany techniczne | ten katalog (`docs/`) |
 
 ## Funkcje
@@ -73,8 +73,8 @@ programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 
 ## Backlogi
 
-- [Backlog frontendu](web/backlog/README.md) i [backlog backendu](backend/backlog/README.md) - planowane funkcje i refaktory.
-- Dane seed i realne szkoly (m.in. `seed-and-demo-data.md`, `real-school-*`) zyja w backlogach - to material do demo i testow, nie opis dzialajacej funkcji.
+- [Backlog produktowy](backlog/README.md) - jeden folder z planami, zweryfikowany wzgledem kodu (2026-07-10): opisuje tylko to, co realnie zostaje do zrobienia.
+- Profile realnych szkol (dane zrodlowe seeda) zyja w [`backlog/seed-data/`](backlog/seed-data/) - material do demo i testow, nie opis dzialajacej funkcji.
 
 ## Konwencje
 
