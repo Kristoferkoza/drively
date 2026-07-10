@@ -1,1 +1,34 @@
-﻿Drively monorepo
+# Drively monorepo
+
+Nx + pnpm workspace for the Drively driving-school platform.
+
+## Layout
+
+- `apps/web` — Next.js 16 / React 19 / TypeScript frontend ([README](apps/web/README.md))
+- `apps/backend` — Django 5.2 + DRF API, run with Podman Compose ([README](apps/backend/README.md))
+- `apps/mobile` — reserved for the future React Native app
+- `libs/` — reserved for future shared libraries
+
+## Requirements
+
+- Node.js >= 20.9 and pnpm 10 (`packageManager` is pinned in `package.json`)
+- Podman with `podman compose` for the backend containers
+
+## Common commands
+
+```powershell
+pnpm install
+
+pnpm nx serve web        # frontend dev server (port 3001)
+pnpm nx check web        # typecheck + lint + prettier
+pnpm nx test web
+pnpm nx build web
+
+pnpm nx serve backend    # podman compose up (API on port 8000)
+pnpm nx check backend    # ruff + black + pytest (in containers)
+pnpm nx test backend
+
+pnpm nx affected -t check   # only projects affected by your changes
+```
+
+Backend containers reuse the pre-monorepo compose project name `drively-backend`, so existing local database volumes keep working.
