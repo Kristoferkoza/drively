@@ -8,6 +8,20 @@ frontendu.
 `eslint-config-next` (16.2.10) jest juz latest i **nie** dostaje majora - ale to
 on wyznacza granice zgodnosci dla bumpow eslinta i typescriptu (patrz nizej).
 
+## Stan (aktualizacja 2026-07-10)
+
+| Major | Stan | Nota |
+|---|---|---|
+| lucide-react 1.24 | ✅ scalone (`main`) | brama zielona, zero zmian w kodzie |
+| recharts 3.9.2 | ✅ scalone (`main`) | retyp `chart.tsx`; **smoke wizualny wykresu finansow do zrobienia recznie** |
+| eslint 10 (+plugin-security 4) | ⏸ zaparkowane | config-next pakuje wtyczki tylko pod eslint 9 (patrz nizej) |
+| typescript 7 | ⏸ zaparkowane | kod czysty pod tsgo; blokuje typescript-eslint spod config-next (patrz nizej) |
+
+Oba parki maja ten sam korzen: `eslint-config-next@16.2.10` ciagnie tooling
+lintowy starej generacji (eslint-plugin-* pod eslint 9, `@typescript-eslint` pod
+TS `<6.1.0`). Odblokuje je dopiero nowszy `eslint-config-next`. Warto odparkowac
+oba naraz, gdy taki sie pojawi.
+
 ## Brama weryfikacji (kazdy PR)
 
 ```bash
@@ -66,13 +80,25 @@ najgrozniejszy z UI.
 
 ### 4. typescript  `5.9.3` -> `7.0.2`  (ryzyko: NAJWYZSZE)
 
+**STATUS: ZAPARKOWANE (proba 2026-07-10).** Blokuje lint (typescript-eslint), nie kod.
+
 TS 7 to natywny kompilator (port do Go, "tsgo") - nie zwykly bump minor, tylko
 reimplementacja toolchainu. Blast-radius obejmuje caly typecheck, build Next,
 parser TS eslinta i wsparcie w edytorze.
 
-- **Glowne ryzyko:** zgodnosc ekosystemu z TS 7 - `eslint-config-next` / parser TS, `next build`, transform testow. Zanim wejdziesz: potwierdz, ze Next 16 i config-next oficjalnie wspieraja TS 7. Jesli nie - **odloz** ten PR (nic go nie blokuje, a przedwczesne wejscie zablokuje caly lint/build).
-- **Co sprawdzic:** `pnpm typecheck` (moze ujawnic nowe bledy typow przy ostrzejszym / innym checkerze), `pnpm build`, `pnpm check` w calosci, `pnpm test`.
-- **Rollback:** trywialny (devDep), ale jesli TS 7 zmieni oczekiwania typow w kodzie, cofniecie moze wymagac cofniecia towarzyszacych poprawek typow - trzymaj je w tym samym PR.
+**Wynik proby:** sam kod jest **czysty pod TS 7** - `next typegen` przechodzi, a
+`tsc --noEmit` (tsgo) kompiluje caly projekt z **zero bledow**. Blokada nie
+siedzi w zrodlach. Blokuje **lint**: `@typescript-eslint@8.63.0` (zaszyty w
+`eslint-config-next@16.2.10`) ma peer `typescript >=4.8.4 <6.1.0`, a pod TS 7
+`@typescript-eslint/typescript-estree` **wywala sie twardo w runtime**:
+`TypeError: Cannot read properties of undefined (reading 'Cjs')`
+(`create-program/shared.js` - czyta enum compiler-API TS, ktory natywny port
+przebudowal). Bez lintu brama `check` (zero-warnings) pada. To ten sam mechanizm
+co park eslinta 10: config-next trzyma tooling starej generacji.
+
+- **Warunek odparkowania:** `typescript-eslint` wydaje wersje wspierajaca natywny TS 7, a `eslint-config-next` ja pakuje. Sprawdz: `pnpm why @typescript-eslint/typescript-estree` - peer musi obejmowac TS 7. Skoro kod juz jest czysty, po odparkowaniu bump powinien byc bezproblemowy.
+- **Co sprawdzic po odparkowaniu:** `pnpm check` w calosci (typecheck juz zielony, chodzi o lint), `pnpm build`, `pnpm test`.
+- **Rollback:** trywialny (devDep); przy tej probie nie trzeba bylo dotykac typow w kodzie.
 
 ## Uwaga wykonawcza
 
