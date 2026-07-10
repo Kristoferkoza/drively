@@ -6,8 +6,8 @@ import { HttpError } from '@/lib/errors';
 
 import type { QueryParamValue, QueryParams } from './api';
 
-// Fetcher publicznych stron ISR: bez cookies, bez tokenow i bez noStore()
-// (getInternalApiUrl() wolalby noStore i wylaczyl cache calej strony).
+// Fetcher publicznych stron ISR: bez cookies i bez tokenow. Wlasny odczyt env,
+// zeby te strony zostaly cacheowalne (ISR) i niezaleznie od getInternalApiUrl.
 const getPublicApiBaseUrl = (): string => process.env.INTERNAL_API_URL || '';
 
 const DEFAULT_REVALIDATE_SECONDS = 3600;
