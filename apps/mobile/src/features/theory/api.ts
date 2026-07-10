@@ -258,3 +258,55 @@ export function submitMistakeAnswer(
         { method: 'POST', body: { selectedAnswer, licenseCategory } },
     ).then(parseAnswerResult);
 }
+
+// --- Categories (topic grid + per-category quiz) ---------------------------
+// Also subscription-gated. The `id` is one of the 9 fixed topic slugs and is
+// used verbatim as the {categoryId} path segment.
+export const theoryCategorySchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string(),
+    // Web maps blue/navy/yellow/red/green/gray -> an accent; unknown -> navy.
+    iconColor: z.string().nullish(),
+    completedQuestions: z.number(),
+    totalQuestions: z.number(),
+    topics: z.array(z.string()).nullish(),
+});
+export type TheoryCategory = z.infer<typeof theoryCategorySchema>;
+
+// GET /api/v1/theory/categories/ (topic grid with per-user progress).
+export function fetchTheoryCategories(
+    licenseCategory: string,
+): Promise<TheoryCategory[]> {
+    return apiFetch(
+        `/api/v1/theory/categories/?license_category=${encodeURIComponent(
+            licenseCategory,
+        )}`,
+    ).then((data) => z.array(theoryCategorySchema).parse(data));
+}
+
+// GET /api/v1/theory/categories/{categoryId}/questions/ (feedback mode).
+export function fetchCategoryQuestions(
+    categoryId: string,
+    licenseCategory: string,
+): Promise<PracticeQuestion[]> {
+    return apiFetch(
+        `/api/v1/theory/categories/${encodeURIComponent(
+            categoryId,
+        )}/questions/?license_category=${encodeURIComponent(licenseCategory)}`,
+    ).then(parseQuestions);
+}
+
+export function submitCategoryAnswer(
+    categoryId: string,
+    sourceQuestionId: string,
+    selectedAnswer: AnswerKey,
+    licenseCategory: string,
+): Promise<PracticeAnswerResult> {
+    return apiFetch(
+        `/api/v1/theory/categories/${encodeURIComponent(
+            categoryId,
+        )}/questions/${encodeURIComponent(sourceQuestionId)}/answer/`,
+        { method: 'POST', body: { selectedAnswer, licenseCategory } },
+    ).then(parseAnswerResult);
+}

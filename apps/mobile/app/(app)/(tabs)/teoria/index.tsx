@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, RotateCcw, Zap } from 'lucide-react-native';
+import { ChevronRight, LayoutGrid, RotateCcw, Zap } from 'lucide-react-native';
 
 import { Heading, Screen, Text } from '@/components/ui';
 import { ExamAttemptCard } from '@/features/theory/ExamAttemptCard';
@@ -111,6 +111,19 @@ export default function TheoryHubScreen() {
                             onPress={() =>
                                 router.push({
                                     pathname: '/teoria/bledy',
+                                    params: { licenseCategory: code },
+                                })
+                            }
+                        />
+                        <TheoryEntryCard
+                            icon={LayoutGrid}
+                            title="Nauka z kategorii"
+                            subtitle="Pytania podzielone na tematy"
+                            disabled={!hasAccess}
+                            disabledHint="Dostępne po aktywacji subskrypcji"
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/teoria/kategorie',
                                     params: { licenseCategory: code },
                                 })
                             }
