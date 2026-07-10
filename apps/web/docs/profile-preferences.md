@@ -1,41 +1,25 @@
-# Profile preferences
+# Profile preferences (frontend)
 
-Profile preferences live in:
+Frontend implementation. Domain rules, the preference field set, and the API contract
+live in the shared [profile preferences domain doc](../../../docs/domain/profile-preferences.md).
+
+Location:
 
 ```text
 src/app/(dashboard)/profil/preferencje/
 ```
 
-The page loads the current preferences on the server and renders `ProfilePreferencesTab` as the interactive client component.
+The page loads the current preferences on the server and renders `ProfilePreferencesTab`
+as the interactive client component. The frontend schema is `notificationPreferencesSchema`.
 
-## Backend contract
+## Learning section: optimistic navigation update
 
-Preferences are read and updated through:
-
-```text
-GET   /api/v1/auth/preferences/
-PATCH /api/v1/auth/preferences/
-```
-
-The frontend schema is `notificationPreferencesSchema` and currently includes notification channels, notification types, marketing, and the learning-section UI preference.
-
-## Learning section preference
-
-The preferences form exposes:
-
-```text
-showLearningSection
-```
-
-Dashboard navigation receives the inverse backend-derived value:
-
-```text
-hideLearningSection = !showLearningSection
-```
-
-When this preference changes, the client updates `DashboardNavStateProvider` optimistically so the sidebar and mobile bottom navigation react immediately. After the API request succeeds, the page calls `router.refresh()` to synchronize the server-rendered layout with persisted backend state.
-
-If the API request fails, the component rolls back both the local form state and the optimistic dashboard navigation update.
+`showLearningSection` drives dashboard navigation (see the shared doc's
+[cross-app invariant](../../../docs/domain/profile-preferences.md#cross-app-invariant-learning-section-visibility)).
+When it changes, the client updates `DashboardNavStateProvider` optimistically so the
+sidebar and mobile bottom navigation react immediately, then calls `router.refresh()` to
+synchronize the server-rendered layout with persisted backend state. On API failure it
+rolls back both the local form state and the optimistic navigation update.
 
 ## Implementation files
 
@@ -47,8 +31,7 @@ lib/schemas.ts                            Zod schema and TypeScript type for pre
 lib/constants.ts                          UI labels and descriptions.
 ```
 
-## Maintenance rules
+## Frontend maintenance rules
 
-- Add new preference fields to the backend serializer and frontend Zod schema in the same change.
-- Document side effects here when a preference changes behavior outside the preferences page.
 - Keep optimistic updates narrow: update only the client state that directly mirrors the changed preference.
+- When adding a preference field, update `lib/schemas.ts` together with the backend (see the shared doc's maintenance rule).

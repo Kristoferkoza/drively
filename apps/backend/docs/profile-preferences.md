@@ -1,6 +1,7 @@
-# Profile preferences
+# Profile preferences (backend)
 
-User notification and UI preferences are stored in `UserNotificationPreferences` and exposed through the authentication API.
+Backend implementation. Domain rules, the preference field set, and the API contract
+live in the shared [profile preferences domain doc](../../../docs/domain/profile-preferences.md).
 
 ## Model
 
@@ -8,65 +9,29 @@ User notification and UI preferences are stored in `UserNotificationPreferences`
 apps/users/models/users.py::UserNotificationPreferences
 ```
 
-The model is also exported from `apps.users.models`, which remains the stable import path for
-application code and migrations.
+Also exported from `apps.users.models`, which remains the stable import path for
+application code and migrations. The preferences row is created lazily with
+`get_or_create` when preferences or dashboard navigation state are requested.
 
-Current fields:
+## API handler
 
-- `email`
-- `push`
-- `sms`
-- `lesson_reminders`
-- `exam_reminders`
-- `progress_updates`
-- `marketing`
-- `show_learning_section`
-
-The preferences row is created lazily with `get_or_create` when preferences or dashboard navigation state are requested.
-
-## API endpoint
-
-```text
-GET   /api/v1/auth/preferences/
-PATCH /api/v1/auth/preferences/
-```
-
-The endpoint requires authentication and is handled by
-`apps/users/api/notifications.py::NotificationPreferencesView` with `NotificationPreferencesSerializer`.
-
-API fields are camelCase where needed:
-
-```json
-{
-  "email": true,
-  "push": true,
-  "sms": false,
-  "lessonReminders": true,
-  "examReminders": true,
-  "progressUpdates": true,
-  "marketing": false,
-  "showLearningSection": true
-}
-```
+The endpoint (`GET`/`PATCH /api/v1/auth/preferences/`) requires authentication and is
+handled by `apps/users/api/notifications.py::NotificationPreferencesView` with
+`NotificationPreferencesSerializer`.
 
 ## Dashboard navigation dependency
 
-The dashboard navigation endpoint returns `hideLearningSection`, which is derived from the inverse of `show_learning_section`:
-
-```text
-hideLearningSection = !show_learning_section
-```
-
-The selector responsible for this mapping is:
+`hideLearningSection` is derived from the inverse of `show_learning_section` by:
 
 ```text
 apps/schools/selectors/common.py::get_user_learning_hidden
 ```
 
-This means a preference change can affect UI outside the profile page. Frontend changes to this preference should update dashboard navigation state immediately and then synchronize with the persisted backend value.
+See the shared doc's
+[cross-app invariant](../../../docs/domain/profile-preferences.md#cross-app-invariant-learning-section-visibility).
+A preference change can therefore affect UI outside the profile page.
 
-## Maintenance rules
+## Backend maintenance rules
 
-- Add every new preference field to the model, serializer, frontend schema and documentation in one change.
 - Keep API fields camelCase even when model fields are snake_case.
-- If a preference changes another backend selector or frontend navigation state, document the dependency in this file.
+- When adding a preference field, update the model and serializer together with the frontend schema (see the shared doc's maintenance rule).

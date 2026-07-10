@@ -33,7 +33,7 @@ PR.**
 | public-school-search | `apps/web/docs/public-school-search.md` | `apps/backend/docs/public-school-search.md` |
 | school-lessons | `apps/web/docs/school-lessons.md` | `apps/backend/docs/school-lessons.md` |
 | school-settings | `apps/web/docs/school-settings.md` | `apps/backend/docs/school-settings.md` |
-| profile-preferences | `apps/web/docs/profile-preferences.md` | `apps/backend/docs/profile-preferences.md` |
+| profile-preferences **[ZROBIONE - pilot 2026-07-10]** | `apps/web/docs/profile-preferences.md` | `apps/backend/docs/profile-preferences.md` |
 | course-documents | `apps/web/docs/course-documents.md` | `apps/backend/docs/documents.md` |
 | reviews (BE ma podwojnie) | `apps/web/docs/school-reviews.md` | `apps/backend/docs/school-reviews.md` + `reviews.md` |
 
@@ -75,3 +75,15 @@ PR.**
 
 Przy kazdym scaleniu: zaktualizuj oba indeksy README (`apps/web/docs`,
 `apps/backend/docs`) i wszystkie linki krzyzowe do przeniesionego pliku.
+
+## Wzorzec (pilot 2026-07-10)
+
+`profile-preferences` zrobione jako pierwsze, na wzor dla reszty:
+`docs/domain/<temat>.md` trzyma narracje przekrojowa (co to jest, zestaw pol,
+kontrakt API, niezmienniki miedzy-aplikacyjne), a `apps/web/docs` i
+`apps/backend/docs` zostaja przyciete do detalu implementacyjnego + link do
+wspolnego dokumentu. Ta para potwierdzila zalozenie: pliki byly **komplementarne,
+nie identyczne** (FE trzymal strone / optimistic nav / schemat Zod, BE model /
+serializer / selektor), wiec slepy `git mv` albo blind-merge zgubilby polowe. Dla
+duzych par (`driver-zone` 38 KB x2, `payments` 27+42 KB, `school-lessons`,
+backlog `school-operations`) trzymamy sie tego samego, ale kazda = osobny PR.

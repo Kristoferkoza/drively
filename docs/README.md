@@ -30,6 +30,12 @@ appce. `apps/backend/docs/README.md` pozostaje indeksem domenowym backendu,
 
 - [ADR 0001: Split school modules by domain](decisions/0001-school-modules.md) - podzial modulow szkoly wg domeny i warstwy (przekrojowy: dotyczy backendu i frontendu).
 
+## Domena (przekrojowo)
+
+Wspolna narracja domenowa; szczegol implementacyjny zostaje przy aplikacjach i linkuje tu.
+
+- [Profile preferences](domain/profile-preferences.md) - preferencje powiadomien i UI uzytkownika: zestaw pol, kontrakt API i regula przekrojowa (widocznosc sekcji nauki).
+
 ## Konwencje
 
 - Bez dlugich myslnikow (em / en dash) - zawsze zwykly `-` (spojnie z reszta dokumentacji produktu).
