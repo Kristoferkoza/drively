@@ -3,12 +3,13 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, RotateCcw, Zap } from 'lucide-react-native';
 
 import { Heading, Screen, Text } from '@/components/ui';
 import { ExamAttemptCard } from '@/features/theory/ExamAttemptCard';
 import { LicenseCategoryPicker } from '@/features/theory/LicenseCategoryPicker';
 import { TheoryAccessCard } from '@/features/theory/TheoryAccessCard';
+import { TheoryEntryCard } from '@/features/theory/TheoryEntryCard';
 import { TheoryProgressCard } from '@/features/theory/TheoryProgressCard';
 import {
     DEFAULT_LICENSE_CATEGORY,
@@ -55,6 +56,8 @@ export default function TheoryHubScreen() {
     });
 
     const attempts = attemptsQuery.data ?? [];
+    const hasAccess = accessQuery.data?.hasTheoryAccess ?? false;
+    const mistakesCount = summaryQuery.data?.mistakesCount ?? 0;
 
     return (
         <Screen scroll className="gap-6 p-6">
@@ -79,6 +82,40 @@ export default function TheoryHubScreen() {
                     {accessQuery.data ? (
                         <TheoryAccessCard access={accessQuery.data} />
                     ) : null}
+
+                    <View className="gap-3">
+                        <Text weight="bold">Ćwiczenia</Text>
+                        <TheoryEntryCard
+                            icon={Zap}
+                            title="Szybka powtórka"
+                            subtitle="5 losowych pytań, ~2 min"
+                            disabled={!hasAccess}
+                            disabledHint="Dostępne po aktywacji subskrypcji"
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/teoria/powtorka',
+                                    params: { licenseCategory: code },
+                                })
+                            }
+                        />
+                        <TheoryEntryCard
+                            icon={RotateCcw}
+                            title="Twoje błędy"
+                            subtitle={`${mistakesCount} pytań do poprawy`}
+                            disabled={!hasAccess || mistakesCount === 0}
+                            disabledHint={
+                                hasAccess
+                                    ? 'Brak błędów do powtórki'
+                                    : 'Dostępne po aktywacji subskrypcji'
+                            }
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/teoria/bledy',
+                                    params: { licenseCategory: code },
+                                })
+                            }
+                        />
+                    </View>
 
                     <View className="gap-3">
                         <View className="flex-row items-center justify-between">

@@ -161,3 +161,100 @@ function isGateStatus(error: unknown): boolean {
         (error.status === 403 || error.status === 404)
     );
 }
+
+// --- Practice questions (Szybka powtórka, Twoje błędy, Kategorie) -----------
+// These endpoints are subscription-gated: the backend answers 403
+// { code: 'theory-subscription-required' } for free users, so the screens check
+// `hasTheoryAccess` before fetching rather than swallowing the error here.
+
+// Answer options are keyed by the WORD answer enum.
+export const answerKeySchema = z.enum(['TAK', 'NIE', 'A', 'B', 'C']);
+export type AnswerKey = z.infer<typeof answerKeySchema>;
+
+// Question media (road-sign image / clip). Backend sends `url`; we render images
+// and note video as web-only for now (see QuestionMedia).
+const practiceMediaSchema = z.object({
+    type: z.enum(['image', 'video']),
+    url: z.string().nullish(),
+    title: z.string().nullish(),
+    alt: z.string().nullish(),
+});
+export type PracticeMedia = z.infer<typeof practiceMediaSchema>;
+
+// Shared question shape across the practice modes. `topic` is absent on the
+// mistakes feed, hence optional.
+export const practiceQuestionSchema = z.object({
+    sourceQuestionId: z.string(),
+    scope: z.enum(['basic', 'specialist']),
+    points: z.number(),
+    text: z.string(),
+    options: z.array(z.object({ key: z.string(), label: z.string() })).min(1),
+    media: practiceMediaSchema.nullish(),
+    topic: z.string().nullish(),
+});
+export type PracticeQuestion = z.infer<typeof practiceQuestionSchema>;
+
+// Result of submitting one practice answer (shared by all practice modes).
+export const practiceAnswerResultSchema = z.object({
+    sourceQuestionId: z.string(),
+    selectedAnswer: z.string(),
+    isCorrect: z.boolean(),
+    correctAnswer: z.string(),
+    explanation: z.string().nullable(),
+    answeredAt: z.string(),
+    resolved: z.boolean(),
+});
+export type PracticeAnswerResult = z.infer<typeof practiceAnswerResultSchema>;
+
+const parseQuestions = (data: unknown) =>
+    z.array(practiceQuestionSchema).parse(data);
+const parseAnswerResult = (data: unknown) =>
+    practiceAnswerResultSchema.parse(data);
+
+// GET/POST /api/v1/theory/quick-review/ (5 mixed questions, summary mode).
+export function fetchQuickReviewQuestions(
+    licenseCategory: string,
+): Promise<PracticeQuestion[]> {
+    return apiFetch(
+        `/api/v1/theory/quick-review/?license_category=${encodeURIComponent(
+            licenseCategory,
+        )}`,
+    ).then(parseQuestions);
+}
+
+export function submitQuickReviewAnswer(
+    sourceQuestionId: string,
+    selectedAnswer: AnswerKey,
+    licenseCategory: string,
+): Promise<PracticeAnswerResult> {
+    return apiFetch(
+        `/api/v1/theory/quick-review/${encodeURIComponent(
+            sourceQuestionId,
+        )}/answer/`,
+        { method: 'POST', body: { selectedAnswer, licenseCategory } },
+    ).then(parseAnswerResult);
+}
+
+// GET/POST /api/v1/theory/mistakes/ (previously-wrong questions, feedback mode).
+export function fetchMistakeQuestions(
+    licenseCategory: string,
+): Promise<PracticeQuestion[]> {
+    return apiFetch(
+        `/api/v1/theory/mistakes/?license_category=${encodeURIComponent(
+            licenseCategory,
+        )}`,
+    ).then(parseQuestions);
+}
+
+export function submitMistakeAnswer(
+    sourceQuestionId: string,
+    selectedAnswer: AnswerKey,
+    licenseCategory: string,
+): Promise<PracticeAnswerResult> {
+    return apiFetch(
+        `/api/v1/theory/mistakes/${encodeURIComponent(
+            sourceQuestionId,
+        )}/answer/`,
+        { method: 'POST', body: { selectedAnswer, licenseCategory } },
+    ).then(parseAnswerResult);
+}
