@@ -64,19 +64,30 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                 </Card>
             </Pressable>
 
-            <Card className="flex-row items-center gap-3">
-                <CalendarClock size={20} color={tokens.colors.primary} />
-                <View className="flex-1">
-                    <Text weight="bold" className="text-sm">
-                        Najbliższa jazda
-                    </Text>
-                    <Text className="text-sm text-muted-foreground">
-                        {course.nextLessonAt
-                            ? formatDateTime(course.nextLessonAt)
-                            : 'Brak zaplanowanej jazdy'}
-                    </Text>
-                </View>
-            </Card>
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Jazdy"
+                onPress={() => router.push(`/kurs/${course.uuid}/jazdy`)}
+                className="active:opacity-80"
+            >
+                <Card className="flex-row items-center gap-3">
+                    <CalendarClock size={20} color={tokens.colors.primary} />
+                    <View className="flex-1">
+                        <Text weight="bold" className="text-sm">
+                            Najbliższa jazda
+                        </Text>
+                        <Text className="text-sm text-muted-foreground">
+                            {course.nextLessonAt
+                                ? formatDateTime(course.nextLessonAt)
+                                : 'Brak zaplanowanej jazdy'}
+                        </Text>
+                    </View>
+                    <ChevronRight
+                        size={20}
+                        color={tokens.colors['muted-foreground']}
+                    />
+                </Card>
+            </Pressable>
 
             <Card className="gap-3">
                 <Heading className="text-lg">Postępy</Heading>

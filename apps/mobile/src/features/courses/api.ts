@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { apiFetch } from '@/lib/api/client';
+import { ApiError, apiFetch } from '@/lib/api/client';
 
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
@@ -122,4 +122,77 @@ export function fetchCourseExams(uuid: string): Promise<CourseExam[]> {
     return apiFetch(`/api/v1/schools/my-courses/${uuid}/exams/`).then(
         (data) => courseExamsResponseSchema.parse(data).items,
     );
+}
+
+// The backend already picks a semantic tone per calendar event, so we validate
+// the allowed set and render it (no re-deriving colors on the client).
+export const lessonToneSchema = z.enum([
+    'primary',
+    'secondary',
+    'success',
+    'warning',
+    'destructive',
+    'muted',
+    'info',
+]);
+export type LessonTone = z.infer<typeof lessonToneSchema>;
+
+// Read-only subset of the calendar/range event feed. Only lesson metadata the
+// agenda renders; the bookable-slot / reservation fields are dropped (booking
+// is a separate, deferred flow). ponytail: read-only agenda now.
+const calendarEventSchema = z.object({
+    type: z.enum(['lesson', 'bookable_slot']),
+    uuid: z.string(),
+    date: z.string(),
+    startTime: z.string(),
+    endTime: z.string(),
+    title: z.string(),
+    subtitle: z.string(),
+    statusLabel: z.string(),
+    tone: lessonToneSchema,
+    note: z.string(),
+    instructorName: z.string(),
+    vehicleName: z.string().optional(),
+});
+const calendarRangeSchema = z.object({
+    events: z.array(calendarEventSchema),
+});
+
+export type CourseLesson = z.infer<typeof calendarEventSchema>;
+
+function isoDate(date: Date): string {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// Upcoming lessons for the next ~month. The range endpoint caps a request at 31
+// days, so today..+30 is a single call. Returns null when the calendar is
+// unavailable (e.g. no assigned instructor -> 400/403/404, like the web
+// fallback) so the screen can distinguish "unavailable" from "no lessons".
+export async function fetchCourseLessons(
+    uuid: string,
+): Promise<CourseLesson[] | null> {
+    const from = new Date();
+    const to = new Date();
+    to.setDate(to.getDate() + 30);
+
+    try {
+        const data = await apiFetch(
+            `/api/v1/schools/my-courses/${uuid}/calendar/range/?dateFrom=${isoDate(
+                from,
+            )}&dateTo=${isoDate(to)}`,
+        );
+        const events = calendarRangeSchema.parse(data).events;
+        return events.filter((event) => event.type === 'lesson');
+    } catch (error) {
+        if (
+            error instanceof ApiError &&
+            (error.status === 400 ||
+                error.status === 403 ||
+                error.status === 404)
+        ) {
+            return null;
+        }
+        throw error;
+    }
 }

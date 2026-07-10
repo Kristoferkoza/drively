@@ -19,3 +19,22 @@ export function formatDate(iso: string): string {
     const [year, month, day] = iso.slice(0, 10).split('-');
     return day && month && year ? `${day}.${month}.${year}` : '';
 }
+
+const WEEKDAYS_PL = [
+    'niedziela',
+    'poniedziałek',
+    'wtorek',
+    'środa',
+    'czwartek',
+    'piątek',
+    'sobota',
+];
+
+// Weekday + date for an agenda section header, e.g. "czwartek, 15.01.2026".
+// Poland is UTC+1/+2, so a "YYYY-MM-DD" parsed at UTC midnight stays on the same
+// local calendar day -> getDay() is correct without an explicit timezone.
+export function formatDayHeader(iso: string): string {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return formatDate(iso);
+    return `${WEEKDAYS_PL[date.getDay()]}, ${formatDate(iso)}`;
+}
