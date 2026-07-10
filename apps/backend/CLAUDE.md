@@ -37,6 +37,8 @@ Config: `pyproject.toml` — 100-char line length, Ruff checks E4/E7/E9/F/I, Bla
 
 Tests run against the compose PostgreSQL service (`config.settings`, set via `pytest.ini`). `config.test_settings` is an optional SQLite override (`pytest --ds=config.test_settings`) for quick runs without the db service; note `tests/payments/test_refund_concurrency.py` requires PostgreSQL and fails on SQLite.
 
+Two Nx test targets split fast/full: `nx run backend:test:fast` runs the SQLite lane (no db service, skips the concurrency test) and is what `nx check backend` depends on, for a fast inner loop; `nx test backend` runs the full PostgreSQL suite and must pass before merge.
+
 API schema: `GET /api/schema/` · Swagger: `GET /api/docs/` · Admin: `http://localhost:8000/admin/`
 
 ## Architecture
