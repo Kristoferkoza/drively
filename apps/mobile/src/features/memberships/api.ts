@@ -1,0 +1,39 @@
+import { z } from 'zod';
+
+import { fetchValidated } from '@/lib/api/client';
+import {
+    workPermissionsSchema,
+    type WorkPermissions,
+} from '@/lib/permissions/workPermissions';
+
+// One school the current user works at, as staff. Mirrors the web
+// schoolMembershipSchema (apps/web .../szkoly/lib/schemas.ts) and the backend
+// SchoolMembershipSerializer. `uuid` is the SCHOOL uuid (source="school.uuid")
+// — it keys every downstream /api/v1/schools/memberships/{uuid}/... call.
+//
+// The backend list endpoint returns ACTIVE memberships only
+// (get_active_staff_memberships), so removed/inactive memberships simply drop
+// out of this array and pending memberships never appear here (they live in the
+// join-requests flow). A06/A08 derive the no-school / pending / stale states
+// from that fact.
+export const schoolMembershipSchema = z.object({
+    uuid: z.string(),
+    schoolName: z.string(),
+    city: z.string(),
+    permissions: workPermissionsSchema,
+});
+
+export const schoolMembershipsSchema = z.array(schoolMembershipSchema);
+
+export type SchoolMembership = z.infer<typeof schoolMembershipSchema>;
+
+// Re-exported so consumers importing the membership feature get the permission
+// shape without reaching into lib/permissions.
+export type { WorkPermissions };
+
+export function fetchMyMemberships(): Promise<SchoolMembership[]> {
+    return fetchValidated(
+        schoolMembershipsSchema,
+        '/api/v1/schools/memberships/',
+    );
+}
