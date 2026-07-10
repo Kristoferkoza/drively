@@ -14,13 +14,14 @@ on wyznacza granice zgodnosci dla bumpow eslinta i typescriptu (patrz nizej).
 |---|---|---|
 | lucide-react 1.24 | ✅ scalone (`main`) | brama zielona, zero zmian w kodzie |
 | recharts 3.9.2 | ✅ scalone (`main`) | retyp `chart.tsx`; **smoke wizualny wykresu finansow do zrobienia recznie** |
-| eslint 10 (+plugin-security 4) | ⏸ zaparkowane | config-next pakuje wtyczki tylko pod eslint 9 (patrz nizej) |
-| typescript 7 | ⏸ zaparkowane | kod czysty pod tsgo; blokuje typescript-eslint spod config-next (patrz nizej) |
+| eslint 10 (+@eslint/js 10, +plugin-security 4) | ✅ scalone (`main`) | usunieto `eslint-config-next`, reguly z bezposrednich pluginow (patrz nizej) |
+| typescript 7 | ⏸ zaparkowane | wyklucza sie z eslint 10 przez `typescript-eslint` (patrz nizej) |
 
-Oba parki maja ten sam korzen: `eslint-config-next@16.2.10` ciagnie tooling
-lintowy starej generacji (eslint-plugin-* pod eslint 9, `@typescript-eslint` pod
-TS `<6.1.0`). Odblokuje je dopiero nowszy `eslint-config-next`. Warto odparkowac
-oba naraz, gdy taki sie pojawi.
+**eslint 10 i TS 7 wykluczaja sie** - oba przechodza przez `typescript-eslint`.
+eslint 10 wymaga `typescript-eslint@8` (dla regul TS-aware), ktory pinuje
+`typescript <6.1` i wymusza TS 5. TS 7 wymaga `typescript-eslint` **usunietego**
+(zadna wersja ani `canary` nie wspiera natywnego tsgo). Wybralismy eslint 10 +
+TS 5.9; TS 7 czeka az `typescript-eslint` doda wsparcie tsgo.
 
 ## Brama weryfikacji (kazdy PR)
 
@@ -48,25 +49,26 @@ brak ikony wyjdzie jako blad TS/budowania, nie cichy regres.
 
 ### 2. eslint `9.39.4` -> `10.6.0`  +  @eslint/js `9.39.4` -> `10.0.1`  +  eslint-plugin-security `3.0.1` -> `4.0.1`  (ryzyko: SREDNIE)
 
-**STATUS: ZAPARKOWANE (proba 2026-07-10).** Blokuje ekosystem `eslint-config-next`, nie sam eslint 10.
+**STATUS: SCALONE (2026-07-10, commit `build(web): upgrade to eslint 10`).**
 
-Bumpujemy **razem** - eslint core, jego reguly bazowe i plugin musza pasowac do
-tej samej generacji. To dev-tooling: breakage = szum w lincie / CI, nie runtime.
+Nie dalo sie zrobic przez zwykly bump, bo `eslint-config-next@16.2.10` ciagnie
+**tranzytywnie** wtyczki spod eslint 10: `eslint-plugin-react@7.37.5`,
+`eslint-plugin-import@2.32.0`, `eslint-plugin-jsx-a11y@6.10.2` - wszystkie z peer
+`... ^9`, bez wersji pod eslint 10 (nawet `eslint-config-next@16.3-canary` dalej
+je pakuje). Pod eslint 10 `eslint-plugin-react` wywala sie w runtime
+(`context.getFilename()` usuniete).
 
-**Dlaczego zaparkowane:** `eslint-config-next@16.2.10` deklaruje wprawdzie peer
-`eslint >=9.0.0`, ale ciagnie **tranzytywnie** wtyczki spod eslint 10:
-`eslint-plugin-react@7.37.5`, `eslint-plugin-import@2.32.0`,
-`eslint-plugin-jsx-a11y@6.10.2` - wszystkie z peer `... ^9` (bez 10). To nie sa
-tylko ostrzezenia peer: pod eslint 10 `pnpm lint` **wywala sie w runtime** -
-`TypeError: ...getFilename is not a function` w regule `react/display-name`
-(eslint 10 usunal `context.getFilename()`, ktore `eslint-plugin-react@7.37.5`
-nadal wola). Nie da sie tego obejsc bez ryzykownej chirurgii `overrides` na
-wersjach wtyczek zaszytych w config-next.
+**Jak zrobione:** usuniety `eslint-config-next`, a `eslint.config.mjs` przepisany
+na bezposrednie pluginy:
+- `@next/eslint-plugin-next` - reguly Next (`recommended` + `core-web-vitals`),
+- `eslint-plugin-react-hooks@7` (`configs.flat.recommended`),
+- `typescript-eslint@8` (`configs.recommended` + parser) - **wszystkie reguly TS-aware zostaja**,
+- `eslint-plugin-security@4` (v3 wolal usuniete `context.getSourceCode()`),
+- `eslint` / `@eslint/js` -> 10.
 
-- **Warunek odparkowania:** nowy `eslint-config-next`, ktorego zaszyte wtyczki wspieraja eslint 10. Sprawdz: `pnpm why eslint-plugin-react` - peer musi obejmowac `^10`. Dopiero wtedy powtorz bump (calej trojki razem).
-- **Flat config:** przy powrocie przejrzyj `eslint.config.mjs` (eslint 10 moze zmienic API flat-config / domyslne reguly) oraz ksztalt `security.configs.recommended` w plugin-security 4.
-- **Co sprawdzic po odparkowaniu:** `pnpm lint` MUSI byc czysty (polityka zero-warnings), potem `pnpm lint:fix` na ewentualne autofixy. Zadnych zmian w kodzie produkcyjnym poza tym, co wymusza nowy zestaw regul.
-- **Rollback:** trywialny (tylko devDeps + config).
+**Utracone reguly:** `eslint-plugin-react` (uzywana byla tylko `react/function-component-definition`) i `eslint-plugin-jsx-a11y` (dostepnosc) - brak wersji pod eslint 10. Do przywrocenia, gdy wtyczki dogonia eslint 10.
+
+- **Rollback:** trywialny (devDeps + `eslint.config.mjs`).
 
 ### 3. recharts  `2.15.4` -> `3.9.2`  (ryzyko: WYSOKIE, runtime UI)
 
@@ -88,15 +90,21 @@ parser TS eslinta i wsparcie w edytorze.
 
 **Wynik proby:** sam kod jest **czysty pod TS 7** - `next typegen` przechodzi, a
 `tsc --noEmit` (tsgo) kompiluje caly projekt z **zero bledow**. Blokada nie
-siedzi w zrodlach. Blokuje **lint**: `@typescript-eslint@8.63.0` (zaszyty w
-`eslint-config-next@16.2.10`) ma peer `typescript >=4.8.4 <6.1.0`, a pod TS 7
-`@typescript-eslint/typescript-estree` **wywala sie twardo w runtime**:
-`TypeError: Cannot read properties of undefined (reading 'Cjs')`
-(`create-program/shared.js` - czyta enum compiler-API TS, ktory natywny port
-przebudowal). Bez lintu brama `check` (zero-warnings) pada. To ten sam mechanizm
-co park eslinta 10: config-next trzyma tooling starej generacji.
+siedzi w zrodlach, tylko w **lincie**: `typescript-eslint` (teraz bezposredni
+dep, po usunieciu config-next) ma peer `typescript >=4.8.4 <6.1.0`, a pod TS 7
+`@typescript-eslint/typescript-estree` **wywala sie twardo w runtime**
+(`TypeError: Cannot read properties of undefined (reading 'Cjs')` w
+`create-program/shared.js` - czyta enum compiler-API TS, ktory natywny port
+przebudowal). Zadna wersja tego nie naprawia - nawet `canary`
+(`8.63.1-alpha.8`) dalej pinuje `typescript <6.1.0`; nie ma jeszcze portu na tsgo.
 
-- **Warunek odparkowania:** `typescript-eslint` wydaje wersje wspierajaca natywny TS 7, a `eslint-config-next` ja pakuje. Sprawdz: `pnpm why @typescript-eslint/typescript-estree` - peer musi obejmowac TS 7. Skoro kod juz jest czysty, po odparkowaniu bump powinien byc bezproblemowy.
+**Wyklucza sie z eslint 10:** eslint 10 (scalone) trzyma `typescript-eslint@8`
+dla regul TS-aware, a on wymusza TS 5. TS 7 wymagalby `typescript-eslint`
+usunietego - czyli utraty wszystkich regul TS-aware (`no-floating-promises`,
+`no-misused-promises`, `consistent-type-imports`, ...). Uznane za zla wymiane:
+TS 7 to glownie szybszy kompilator, a to za duzo lintu.
+
+- **Warunek odparkowania:** `typescript-eslint` wydaje wersje wspierajaca natywny TS 7 (`pnpm why @typescript-eslint/typescript-estree` - peer musi obejmowac TS 7). Kod juz jest czysty, wiec sam bump bedzie bezproblemowy.
 - **Co sprawdzic po odparkowaniu:** `pnpm check` w calosci (typecheck juz zielony, chodzi o lint), `pnpm build`, `pnpm test`.
 - **Rollback:** trywialny (devDep); przy tej probie nie trzeba bylo dotykac typow w kodzie.
 
