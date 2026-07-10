@@ -14,7 +14,7 @@ Nx + pnpm monorepo for Drively, a Polish driving-school management platform.
 | `apps/backend` | Django 5.2 + DRF API, run via Podman Compose (see `apps/backend/CLAUDE.md`) |
 | `apps/mobile` | Reserved for the future React Native app |
 | `libs/` | Reserved for future shared libraries |
-| `docs/` | All project documentation (`docs/web`, `docs/backend`, `docs/decisions`) |
+| `docs/` | All project documentation (`docs/features`, `docs/development`, `docs/decisions`) |
 
 ## Commands (Nx wrappers, from the repo root)
 
@@ -44,9 +44,11 @@ inside each app; the Nx targets wrap them.
 
 ## Conventions
 
-- **Documentation lives in `docs/`**, not in the app directories - `docs/web`
-  (frontend), `docs/backend` (backend), `docs/decisions` (ADRs). Update docs in
-  the same change as the behavior they describe.
+- **Documentation lives in `docs/`**, not in the app directories - `docs/features`
+  (user-facing feature docs, one file per feature, Polish), `docs/development`
+  (developer guides: architecture, api, testing, patterns), `docs/decisions`
+  (ADRs). Per-app backlogs stay in `docs/web/backlog` and `docs/backend/backlog`.
+  Update docs in the same change as the behavior they describe.
 - Polish comments and UI strings are normal throughout (Polish-market product).
 - Conventional Commits.
 - App-specific architecture, conventions, and commands live in

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Django 5.2 + Django REST Framework backend for a driving school SaaS platform. Exposes a REST API under `/api/v1/`. See `docs/backend/` at the repo root for full domain documentation — `docs/backend/README.md` is the index.
+Django 5.2 + Django REST Framework backend for a driving school SaaS platform. Exposes a REST API under `/api/v1/`. Product features are documented in `docs/features/` and developer guides (architecture, api, testing, permissions) in `docs/development/`; `docs/README.md` is the index.
 
 ## Commands
 
@@ -93,7 +93,7 @@ New payment provider integrations and checkout/entitlement logic belong in `apps
 
 ## Migration hygiene
 
-Keep migrations deterministic and schema-focused. Do not add generator or provenance comments to migration files; document context in `docs/backend/` feature documentation instead.
+Keep migrations deterministic and schema-focused. Do not add generator or provenance comments to migration files; document context in the relevant `docs/features/` doc instead.
 
 ## Django admin
 
