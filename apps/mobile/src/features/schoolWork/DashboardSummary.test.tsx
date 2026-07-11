@@ -25,6 +25,8 @@ const DATA = schoolDashboardSchema.parse({
         pendingCount: 2,
         hiddenCount: 3,
     },
+    myTodayLessons: [],
+    myPendingLessons: [],
 });
 
 describe('DashboardSummary', () => {
