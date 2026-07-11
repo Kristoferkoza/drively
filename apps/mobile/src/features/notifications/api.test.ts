@@ -1,7 +1,12 @@
 import { saveTokens } from '@/lib/auth/storage';
 import { mockFetchJson } from '@/test';
 
-import { fetchNotifications, notificationSchema } from './api';
+import {
+    fetchNotifications,
+    markAllNotificationsRead,
+    markNotificationRead,
+    notificationSchema,
+} from './api';
 
 const RAW = {
     uuid: 'n-1',
@@ -37,5 +42,70 @@ describe('fetchNotifications', () => {
         expect(result.unreadCount).toBe(1);
         expect(result.items).toHaveLength(1);
         expect(result.items[0].title).toBe('Przypomnienie o jeździe');
+    });
+
+    it('omits the status query for the default (all) filter', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({
+            items: [],
+            totalCount: 0,
+            unreadCount: 0,
+        });
+
+        await fetchNotifications();
+
+        expect(fetchMock.mock.calls[0][0]).toMatch(
+            /\/api\/v1\/auth\/notifications\/$/,
+        );
+    });
+
+    it('sends status=unread for the unread filter', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({
+            items: [],
+            totalCount: 0,
+            unreadCount: 0,
+        });
+
+        await fetchNotifications('unread');
+
+        expect(fetchMock.mock.calls[0][0]).toContain(
+            '/api/v1/auth/notifications/?status=unread',
+        );
+    });
+});
+
+describe('markNotificationRead', () => {
+    it('POSTs to the read endpoint and returns the unread count', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        // The real endpoint returns `{ notification, unreadCount }`; the schema
+        // keeps only unreadCount. Mock the full shape to prove the strip works.
+        const fetchMock = mockFetchJson({
+            notification: { ...RAW, read: true },
+            unreadCount: 2,
+        });
+
+        const result = await markNotificationRead('n-1');
+
+        expect(fetchMock.mock.calls[0][0]).toContain(
+            '/api/v1/auth/notifications/n-1/read/',
+        );
+        expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+        expect(result.unreadCount).toBe(2);
+    });
+});
+
+describe('markAllNotificationsRead', () => {
+    it('POSTs to the read-all endpoint', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({ updatedCount: 3, unreadCount: 0 });
+
+        const result = await markAllNotificationsRead();
+
+        expect(fetchMock.mock.calls[0][0]).toContain(
+            '/api/v1/auth/notifications/read-all/',
+        );
+        expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+        expect(result.unreadCount).toBe(0);
     });
 });

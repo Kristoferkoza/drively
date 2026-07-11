@@ -1,19 +1,61 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
+import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, ShieldOff } from 'lucide-react-native';
 
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    EmptyState,
+    QueryState,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { fetchSchoolMembershipDetail } from '@/features/memberships/api';
+import {
+    DashboardSummary,
+    canSeeDashboardSummary,
+} from '@/features/schoolWork/DashboardSummary';
+import { InstructorDashboard } from '@/features/schoolWork/InstructorDashboard';
+import { SchoolHomeHeader } from '@/features/schoolWork/SchoolHomeHeader';
 import { SchoolSwitcher } from '@/features/schoolWork/SchoolSwitcher';
+import { fetchSchoolDashboard } from '@/features/schoolWork/dashboardApi';
 import {
     getAccessibleSchoolWorkSections,
     type SchoolWorkSection,
 } from '@/features/schoolWork/sections';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function SchoolWorkHubScreen() {
     const { status, activeSchool, refetch } = useActiveSchool();
+    const schoolUuid = activeSchool?.uuid;
+
+    // Enriches the home with the school profile (identity, registry badge,
+    // rating, categories). Sections below come from permissions and render
+    // immediately, so a detail failure never blocks navigation.
+    const detail = useQuery({
+        queryKey: ['school-membership', schoolUuid],
+        queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
+        enabled: !!schoolUuid,
+    });
+    // Dashboard — heavier; one endpoint carries both the manager KPI summary
+    // (permission-zeroed per section) and the instructor's own lessons. Fetch it
+    // only when the user can see EITHER block, so a member with neither (rare)
+    // pays nothing and gets no spurious spinner/error. Its own query so a failure
+    // never blocks the profile or the nav.
+    const canSeeSummary =
+        !!activeSchool && canSeeDashboardSummary(activeSchool.permissions);
+    const isInstructor = activeSchool?.permissions.canTeachLessons === true;
+    const canSeeDashboard = canSeeSummary || isInstructor;
+    const dashboard = useQuery({
+        queryKey: ['school-dashboard', schoolUuid],
+        queryFn: () => fetchSchoolDashboard(schoolUuid as string),
+        enabled: !!schoolUuid && canSeeDashboard,
+    });
+    useAuthErrorSignOut(detail.error ?? dashboard.error);
 
     const sections = activeSchool
         ? getAccessibleSchoolWorkSections(activeSchool.permissions)
@@ -48,6 +90,44 @@ export default function SchoolWorkHubScreen() {
             ) : (
                 <>
                     <SchoolSwitcher />
+
+                    <QueryState
+                        isLoading={detail.isLoading}
+                        isError={!!detail.error}
+                        onRetry={detail.refetch}
+                        errorText="Nie udało się wczytać profilu szkoły."
+                    >
+                        {detail.data ? (
+                            <SchoolHomeHeader school={detail.data} />
+                        ) : null}
+                    </QueryState>
+
+                    {canSeeDashboard ? (
+                        <QueryState
+                            isLoading={dashboard.isLoading}
+                            isError={!!dashboard.error}
+                            onRetry={dashboard.refetch}
+                            errorText="Nie udało się wczytać panelu."
+                        >
+                            {dashboard.data ? (
+                                <View className="gap-6">
+                                    {canSeeSummary ? (
+                                        <DashboardSummary
+                                            permissions={
+                                                activeSchool.permissions
+                                            }
+                                            data={dashboard.data}
+                                        />
+                                    ) : null}
+                                    {isInstructor ? (
+                                        <InstructorDashboard
+                                            data={dashboard.data}
+                                        />
+                                    ) : null}
+                                </View>
+                            ) : null}
+                        </QueryState>
+                    ) : null}
 
                     {sections.length === 0 ? (
                         <EmptyState
