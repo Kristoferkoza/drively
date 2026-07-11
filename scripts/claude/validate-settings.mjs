@@ -3,10 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const files = [
+const requiredFiles = [
   ".claude/settings.json",
-  ".claude/settings.local.json",
   ".claude/settings.night.json"
+];
+const optionalFiles = [
+  ".claude/settings.local.json"
 ];
 const permissionPattern = /^((Agent|Bash|Cd|Edit|ExitPlanMode|Glob|Grep|KillShell|LSP|Monitor|MultiEdit|NotebookEdit|PowerShell|Read|Skill|TaskCreate|TaskGet|TaskList|TaskOutput|TaskStop|TaskUpdate|TodoWrite|ToolSearch|WebFetch|WebSearch|Write)(\([^)]+\))?|mcp__.*)$/;
 
@@ -16,7 +18,11 @@ function load(rel) {
   catch (error) { fail(`${rel}: ${error.message}`); return {}; }
 }
 
-const loaded = Object.fromEntries(files.map(f => [f, load(f)]));
+const loaded = Object.fromEntries(requiredFiles.map(f => [f, load(f)]));
+for (const f of optionalFiles) {
+  if (fs.existsSync(path.join(root, f))) loaded[f] = load(f);
+  else console.log(`SKIP: ${f} (optional file not present)`);
+}
 for (const [file, data] of Object.entries(loaded)) {
   const permissions = data.permissions || {};
   for (const bucket of ["allow", "ask", "deny"]) {

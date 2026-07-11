@@ -21,6 +21,10 @@
 
 Use `scripts/claude/new-night-worktree.ps1` or `.sh` outside Claude, then run the generated launch command from the new worktree. The launcher layers `.claude/settings.night.json` and selects `drively-night`.
 
+## Local settings portability
+
+`.claude/settings.local.json` is gitignored and optional — it is not created by fresh checkouts or worktrees. The worktree scripts copy it from the source checkout when it exists (they create `.claude/` if needed and never overwrite an existing file in the new worktree). If the source has no local file, the scripts continue and warn that it is optional. `scripts/claude/validate-settings.mjs` treats `settings.local.json` as optional: it runs every syntax/structure check when the file is present and prints a `SKIP` line and passes when it is absent, so validation succeeds in a clean worktree without the file.
+
 ## Stop conditions
 
 Stop with a handoff when:
