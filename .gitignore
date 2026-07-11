@@ -69,3 +69,12 @@ temp/
 
 # TypeScript
 *.tsbuildinfo
+
+# Claude Code local and generated state
+.claude/settings.local.json
+.claude/tmp/
+.claude/handoffs/
+.claude/reports/
+.claude/worktrees/
+motion-audits/
+.impeccable/config.local.json
