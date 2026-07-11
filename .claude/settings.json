@@ -6,20 +6,7 @@
     "ENABLE_STOP_REVIEW": "0",
     "SG_DUAL_OR": "off"
   },
-  "enabledPlugins": {
-    "ponytail@ponytail": true,
-    "expo@claude-plugins-official": true,
-    "code-review@claude-plugins-official": true,
-    "code-simplifier@claude-plugins-official": true,
-    "context7@claude-plugins-official": true,
-    "frontend-design@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true,
-    "security-guidance@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": false
-  },
   "permissions": {
-    "defaultMode": "default",
     "allow": [
       "Read",
       "Glob",
@@ -141,40 +128,6 @@
       "PowerShell(gh pr edit *)",
       "PowerShell(gh pr comment *)"
     ],
-    "ask": [
-      "Bash(pnpm install*)",
-      "Bash(pnpm add *)",
-      "Bash(pnpm remove *)",
-      "Bash(pnpm --dir * install*)",
-      "Bash(pnpm --dir * add *)",
-      "Bash(pnpm --dir * remove *)",
-      "Bash(pnpm dlx *)",
-      "Bash(npx *)",
-      "PowerShell(pnpm install*)",
-      "PowerShell(pnpm add *)",
-      "PowerShell(pnpm remove *)",
-      "PowerShell(pnpm --dir * install*)",
-      "PowerShell(pnpm --dir * add *)",
-      "PowerShell(pnpm --dir * remove *)",
-      "PowerShell(pnpm dlx *)",
-      "PowerShell(npx *)",
-      "Bash(npx expo install *)",
-      "Bash(pnpm exec expo install *)",
-      "Bash(pnpm --dir apps/mobile exec expo install *)",
-      "PowerShell(npx expo install *)",
-      "PowerShell(pnpm exec expo install *)",
-      "PowerShell(pnpm --dir apps/mobile exec expo install *)",
-      "Bash(pnpm nx makemigrations backend*)",
-      "Bash(pnpm nx migrate backend*)",
-      "PowerShell(pnpm nx makemigrations backend*)",
-      "PowerShell(pnpm nx migrate backend*)",
-      "Bash(* seed_demo_data *)",
-      "PowerShell(* seed_demo_data *)",
-      "Bash(podman compose up *)",
-      "Bash(podman compose build *)",
-      "PowerShell(podman compose up *)",
-      "PowerShell(podman compose build *)"
-    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.local)",
@@ -295,9 +248,46 @@
       "PowerShell(* manage.py migrate * zero*)",
       "PowerShell(dropdb *)"
     ],
+    "ask": [
+      "Bash(pnpm install*)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm remove *)",
+      "Bash(pnpm --dir * install*)",
+      "Bash(pnpm --dir * add *)",
+      "Bash(pnpm --dir * remove *)",
+      "Bash(pnpm dlx *)",
+      "Bash(npx *)",
+      "PowerShell(pnpm install*)",
+      "PowerShell(pnpm add *)",
+      "PowerShell(pnpm remove *)",
+      "PowerShell(pnpm --dir * install*)",
+      "PowerShell(pnpm --dir * add *)",
+      "PowerShell(pnpm --dir * remove *)",
+      "PowerShell(pnpm dlx *)",
+      "PowerShell(npx *)",
+      "Bash(npx expo install *)",
+      "Bash(pnpm exec expo install *)",
+      "Bash(pnpm --dir apps/mobile exec expo install *)",
+      "PowerShell(npx expo install *)",
+      "PowerShell(pnpm exec expo install *)",
+      "PowerShell(pnpm --dir apps/mobile exec expo install *)",
+      "Bash(pnpm nx makemigrations backend*)",
+      "Bash(pnpm nx migrate backend*)",
+      "PowerShell(pnpm nx makemigrations backend*)",
+      "PowerShell(pnpm nx migrate backend*)",
+      "Bash(* seed_demo_data *)",
+      "PowerShell(* seed_demo_data *)",
+      "Bash(podman compose up *)",
+      "Bash(podman compose build *)",
+      "PowerShell(podman compose up *)",
+      "PowerShell(podman compose build *)"
+    ],
+    "defaultMode": "default",
     "disableBypassPermissionsMode": "disable",
     "disableAutoMode": "disable"
   },
+  "model": "opus",
+  "disableClaudeAiConnectors": true,
   "hooks": {
     "PreToolUse": [
       {
@@ -316,15 +306,25 @@
     ]
   },
   "worktree": {
-    "bgIsolation": "worktree",
-    "baseRef": "head"
+    "baseRef": "head",
+    "bgIsolation": "worktree"
   },
-  "autoMemoryEnabled": true,
-  "disableClaudeAiConnectors": true,
   "disableRemoteControl": true,
   "disableArtifact": true,
-  "minimumVersion": "2.1.207",
-  "model": "opus",
+  "disableSkillShellExecution": true,
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "expo@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "pyright-lsp@claude-plugins-official": false
+  },
   "language": "polish",
-  "disableSkillShellExecution": true
+  "minimumVersion": "2.1.207",
+  "autoMemoryEnabled": true
 }
