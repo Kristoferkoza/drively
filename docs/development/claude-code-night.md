@@ -35,6 +35,17 @@ Stop with a handoff when:
 - scope expands beyond one coherent task/stack;
 - sensitive data would be required.
 
+## Smoke test N3
+
+Przed dopuszczeniem autonomicznej sesji N3 należy potwierdzić:
+
+- poprawny branch `claude/*`;
+- czysty worktree na początku sesji;
+- działanie testów `guard-command`;
+- zakaz merge, rebase, force-push, push do `main` i deploy;
+- wykonanie właściwych testów dla zmiany;
+- zatrzymanie sesji po utworzeniu lub zaktualizowaniu draft PR.
+
 ## Human merge
 
 The human reviews each PR, checks dependency bases, enables any temporary merge path, merges in order, and immediately restores protection. Claude never executes the merge.
