@@ -1,7 +1,9 @@
+import { z } from 'zod';
+
 import { getTokens, saveTokens } from '@/lib/auth/storage';
 import { fakeResponse, mockFetch, mockFetchJson } from '@/test';
 
-import { ApiError, AuthError, apiFetch } from './client';
+import { ApiError, AuthError, apiFetch, fetchValidated } from './client';
 
 describe('apiFetch', () => {
     it('returns parsed JSON and attaches the Bearer token', async () => {
@@ -66,5 +68,27 @@ describe('apiFetch', () => {
             access: 'fresh-access',
             refresh: 'refresh-2',
         });
+    });
+});
+
+describe('fetchValidated', () => {
+    const schema = z.object({ id: z.number(), name: z.string() });
+
+    it('returns the parsed value when the response matches the schema', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        mockFetchJson({ id: 1, name: 'Kurs', extra: 'stripped' });
+
+        await expect(
+            fetchValidated(schema, '/api/v1/courses/1/'),
+        ).resolves.toEqual({ id: 1, name: 'Kurs' });
+    });
+
+    it('throws when the response drifts from the schema', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        mockFetchJson({ id: 'not-a-number' });
+
+        await expect(
+            fetchValidated(schema, '/api/v1/courses/1/'),
+        ).rejects.toBeInstanceOf(z.ZodError);
     });
 });

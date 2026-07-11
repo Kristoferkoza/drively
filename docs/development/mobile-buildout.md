@@ -297,7 +297,7 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
 - [x] **A01** — Mobile unit-test foundation (`jest-expo` config + `test` script + a pure-util smoke test).
 - [x] **A02** — RN testing helpers (RNTL + react-test-renderer, `renderWithProviders`, in-memory SecureStore mock, `.mjs` transform, `@/test` barrel, representative render + session tests).
 - [x] **A03** — API/test infra (`mockFetch`/`fakeResponse` fetch mocks, `renderHookWithProviders`, `parseFixture` Zod helper, and a representative `apiFetch` suite covering happy/error/401-refresh).
-- [ ] **A04** — Shared mobile data primitives (paginated parsing, query keys, API error mapping, refresh/retry, mutation feedback) where real duplication exists.
+- [x] **A04** — Shared mobile data primitives: `useAuthErrorSignOut(error)` (the sign-out-on-AuthError effect that was copy-pasted in 7 screens) + `fetchValidated(schema, path)` (the `apiFetch().then(parse)` fetcher pattern), both tested and retrofitted. *(Deferred, no real duplication yet: paginated `{count,next,results}` parser — first consumer is C01 notifications; query-key factory — add when invalidation drift actually bites; theory screens still lack auth sign-out — tracked for I05.)*
 - [ ] **A05** — School memberships + permission contract (Zod schemas/API for memberships, school access, permission keys — backend is source of truth).
 - [ ] **A06** — Active-school context (persist/select active school; removed/inactive memberships; multi-school users).
 - [ ] **A07** — Role/permission-aware app shell (school-work entry point + dynamic nav from real permissions; preserve learner nav).

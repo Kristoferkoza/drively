@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { ActivityIndicator, SectionList, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
@@ -8,12 +8,10 @@ import { CalendarOff } from 'lucide-react-native';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { LessonCard } from '@/features/courses/LessonCard';
 import { fetchCourseLessons, type CourseLesson } from '@/features/courses/api';
-import { AuthError } from '@/lib/api/client';
-import { useSession } from '@/lib/auth/session';
 import { formatDayHeader } from '@/lib/date';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function CourseLessonsScreen() {
-    const { signOut } = useSession();
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
     const {
@@ -27,10 +25,7 @@ export default function CourseLessonsScreen() {
         enabled: Boolean(uuid),
     });
 
-    // Unrecoverable auth (refresh expired/blacklisted) -> back to the login screen.
-    useEffect(() => {
-        if (error instanceof AuthError) void signOut();
-    }, [error, signOut]);
+    useAuthErrorSignOut(error);
 
     const sections = useMemo(
         () => (lessons ? groupByDay(lessons) : []),
