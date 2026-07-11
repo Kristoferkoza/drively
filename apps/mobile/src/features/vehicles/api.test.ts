@@ -1,7 +1,7 @@
 import { saveTokens } from '@/lib/auth/storage';
 import { mockFetchJson, parseFixture } from '@/test';
 
-import { fetchSchoolVehicles, vehicleSchema } from './api';
+import { fetchSchoolVehicle, fetchSchoolVehicles, vehicleSchema } from './api';
 
 const RAW_VEHICLE = {
     uuid: 'v-1',
@@ -47,5 +47,19 @@ describe('fetchSchoolVehicles', () => {
         );
         expect(result).toHaveLength(2);
         expect(result[1].status).toBe('SERVICE');
+    });
+});
+
+describe('fetchSchoolVehicle', () => {
+    it('fetches a single vehicle by uuid', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson(RAW_VEHICLE);
+
+        const result = await fetchSchoolVehicle('s-1', 'v-1');
+
+        expect(fetchMock.mock.calls[0][0]).toContain(
+            '/api/v1/schools/memberships/s-1/vehicles/v-1/',
+        );
+        expect(result.brand).toBe('Toyota');
     });
 });

@@ -1,5 +1,5 @@
 import { vehicleSchema } from '@/features/vehicles/api';
-import { renderWithProviders, screen } from '@/test';
+import { fireEvent, renderWithProviders, screen } from '@/test';
 
 import { VehicleCard, isValidityExpired } from './VehicleCard';
 
@@ -65,5 +65,15 @@ describe('VehicleCard', () => {
         );
 
         expect(screen.getByText('W serwisie')).toBeTruthy();
+    });
+
+    it('calls onPress when tapped', () => {
+        const onPress = jest.fn();
+        renderWithProviders(
+            <VehicleCard vehicle={makeVehicle({})} onPress={onPress} />,
+        );
+
+        fireEvent.press(screen.getByLabelText('Toyota Yaris, Aktywny'));
+        expect(onPress).toHaveBeenCalledTimes(1);
     });
 });
