@@ -15,4 +15,16 @@ allowed-tools: Read, Grep, Glob, Agent(drively-scout)
    - mobile as an adapted client, not a desktop copy.
 5. Return a short working set: files to inspect/edit, verification commands, dependencies, risks, and unknowns.
 
-Use `drively-scout` when broad repository search is needed. Do not preload every feature document.
+## Search strategy
+
+- Default to `Read`, `Grep`, and `Glob` directly; they answer most orientation questions.
+- Use `drively-scout` only when direct search does not suffice or the scope is genuinely broad.
+- Launch at most one `drively-scout` per skill invocation, unless the user explicitly asks for a parallel, deep audit.
+- Give the scout one tightly scoped problem, not a separate task per app.
+- If the scout returns an empty or incomplete result, do not resume it or re-run it automatically; fill the gap with your own tools or state the gap explicitly.
+
+Do not preload every feature document.
+
+## Output limit
+
+Keep the orientation concise: at most 15 of the most important paths, and only the information needed to start the task.
