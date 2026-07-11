@@ -36,3 +36,16 @@ export function fetchSchoolVehicles(schoolUuid: string): Promise<Vehicle[]> {
         `/api/v1/schools/memberships/${schoolUuid}/vehicles/`,
     );
 }
+
+// Single vehicle detail — same SchoolVehicleSerializer as the list item, so it
+// reuses vehicleSchema. The detail screen renders the extra fields the list card
+// omits (service notes, lesson counts).
+export function fetchSchoolVehicle(
+    schoolUuid: string,
+    vehicleUuid: string,
+): Promise<Vehicle> {
+    return fetchValidated(
+        vehicleSchema,
+        `/api/v1/schools/memberships/${schoolUuid}/vehicles/${vehicleUuid}/`,
+    );
+}

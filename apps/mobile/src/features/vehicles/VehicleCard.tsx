@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Badge, Card, Text } from '@/components/ui';
 import { formatDate, toISODate } from '@/lib/date';
@@ -26,11 +26,17 @@ export function isValidityExpired(iso: string | null, today: Date): boolean {
     return iso.slice(0, 10) < toISODate(today);
 }
 
-export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+export function VehicleCard({
+    vehicle,
+    onPress,
+}: {
+    vehicle: Vehicle;
+    onPress?: () => void;
+}) {
     const status = STATUS[vehicle.status];
     const today = new Date();
 
-    return (
+    const card = (
         <Card className="gap-2">
             <View className="flex-row items-start gap-2">
                 <View className="flex-1">
@@ -64,6 +70,19 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
                 />
             </View>
         </Card>
+    );
+
+    if (!onPress) return card;
+
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={`${vehicle.brand} ${vehicle.model}, ${status.label}`}
+            className="active:opacity-70"
+        >
+            {card}
+        </Pressable>
     );
 }
 

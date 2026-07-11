@@ -1,5 +1,5 @@
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { Car, ShieldOff } from 'lucide-react-native';
@@ -12,8 +12,8 @@ import { canAccessSchoolSection } from '@/lib/permissions/sections';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School vehicle fleet. Concrete route overriding the [section] placeholder for
-// the 'pojazdy' slug. Deep link guarded on the vehicles section. Filters and
-// add/edit/service are later PRs (G07+).
+// the 'pojazdy' slug. Deep link guarded on the vehicles section. Tapping a
+// vehicle opens its detail (G06). Filters and add/edit/service are later PRs.
 export default function SchoolVehiclesScreen() {
     const { status, activeSchool, refetch } = useActiveSchool();
     const schoolUuid = activeSchool?.uuid;
@@ -69,7 +69,12 @@ export default function SchoolVehiclesScreen() {
                         data={vehicles.data ?? []}
                         keyExtractor={(item) => item.uuid}
                         renderItem={({ item }) => (
-                            <VehicleCard vehicle={item} />
+                            <VehicleCard
+                                vehicle={item}
+                                onPress={() =>
+                                    router.push(`/szkola/pojazdy/${item.uuid}`)
+                                }
+                            />
                         )}
                         ItemSeparatorComponent={() => <View className="h-3" />}
                         showsVerticalScrollIndicator={false}
