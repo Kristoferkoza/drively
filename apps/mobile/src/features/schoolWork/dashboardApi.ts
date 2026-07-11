@@ -42,11 +42,33 @@ const dashboardReviewsSchema = z.object({
     // latestReviews[] omitted here — the reviews screen renders it (G stack).
 });
 
+// Compact projection of the backend DrivingLessonSerializer (40+ fields incl.
+// action flags) — only what an instructor's dashboard row shows. The full lesson
+// contract (status actions, documentation) lands with the lesson-detail screens
+// (D05+). Backend caps myToday/myPending at 6 each, so these are lists to render,
+// NOT totals to count.
+const dashboardLessonSchema = z.object({
+    uuid: z.string(),
+    date: z.string(),
+    startTime: z.string(),
+    endTime: z.string(),
+    studentName: z.string(),
+    category: z.string(),
+    topicLabel: z.string(),
+});
+
+export type DashboardLesson = z.infer<typeof dashboardLessonSchema>;
+
 export const schoolDashboardSchema = z.object({
     students: dashboardStudentsSchema,
     staff: dashboardStaffSchema,
     vehicles: dashboardVehiclesSchema,
     reviews: dashboardReviewsSchema,
+    // Instructor "self" sections — populated only when the membership has
+    // canTeachLessons (else empty). SCHEDULED lessons today, and past SCHEDULED
+    // lessons still awaiting completion.
+    myTodayLessons: z.array(dashboardLessonSchema),
+    myPendingLessons: z.array(dashboardLessonSchema),
 });
 
 export type SchoolDashboard = z.infer<typeof schoolDashboardSchema>;

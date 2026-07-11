@@ -30,6 +30,21 @@ const RAW_SUMMARY = {
         hiddenCount: 3,
         latestReviews: [{ uuid: 'r-1' }],
     },
+    myTodayLessons: [
+        {
+            uuid: 'l-1',
+            date: '2026-07-15',
+            startTime: '09:00:00',
+            endTime: '10:30:00',
+            studentName: 'Jan Kowalski',
+            category: 'B',
+            topicLabel: 'Jazda w ruchu miejskim',
+            // Extra lesson fields the backend sends are stripped.
+            canComplete: true,
+            instructorName: 'Anna Nowak',
+        },
+    ],
+    myPendingLessons: [],
 };
 
 describe('schoolDashboardSchema', () => {
@@ -50,6 +65,10 @@ describe('schoolDashboardSchema', () => {
         expect('latestReviews' in parsed.reviews).toBe(false);
         // Unknown top-level keys are stripped.
         expect('upcomingLessons' in parsed).toBe(false);
+        // Instructor lessons keep only the compact fields; action flags stripped.
+        expect(parsed.myTodayLessons).toHaveLength(1);
+        expect(parsed.myTodayLessons[0].studentName).toBe('Jan Kowalski');
+        expect('canComplete' in parsed.myTodayLessons[0]).toBe(false);
     });
 });
 

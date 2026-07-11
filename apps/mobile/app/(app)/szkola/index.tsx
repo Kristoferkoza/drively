@@ -18,6 +18,7 @@ import {
     DashboardSummary,
     canSeeDashboardSummary,
 } from '@/features/schoolWork/DashboardSummary';
+import { InstructorDashboard } from '@/features/schoolWork/InstructorDashboard';
 import { SchoolHomeHeader } from '@/features/schoolWork/SchoolHomeHeader';
 import { SchoolSwitcher } from '@/features/schoolWork/SchoolSwitcher';
 import { fetchSchoolDashboard } from '@/features/schoolWork/dashboardApi';
@@ -40,17 +41,19 @@ export default function SchoolWorkHubScreen() {
         queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    // Manager KPI summary — heavier, and permission-zeroed per section on the
-    // backend. Skip the fetch entirely when the user can't view any summary
-    // section (e.g. a pure instructor), so they get no spurious spinner/error for
-    // content that would render nothing. Its own query so a failure never blocks
-    // the profile or the nav.
+    // Dashboard — heavier; one endpoint carries both the manager KPI summary
+    // (permission-zeroed per section) and the instructor's own lessons. Fetch it
+    // only when the user can see EITHER block, so a member with neither (rare)
+    // pays nothing and gets no spurious spinner/error. Its own query so a failure
+    // never blocks the profile or the nav.
     const canSeeSummary =
         !!activeSchool && canSeeDashboardSummary(activeSchool.permissions);
+    const isInstructor = activeSchool?.permissions.canTeachLessons === true;
+    const canSeeDashboard = canSeeSummary || isInstructor;
     const dashboard = useQuery({
         queryKey: ['school-dashboard', schoolUuid],
         queryFn: () => fetchSchoolDashboard(schoolUuid as string),
-        enabled: !!schoolUuid && canSeeSummary,
+        enabled: !!schoolUuid && canSeeDashboard,
     });
     useAuthErrorSignOut(detail.error ?? dashboard.error);
 
@@ -99,18 +102,29 @@ export default function SchoolWorkHubScreen() {
                         ) : null}
                     </QueryState>
 
-                    {canSeeSummary ? (
+                    {canSeeDashboard ? (
                         <QueryState
                             isLoading={dashboard.isLoading}
                             isError={!!dashboard.error}
                             onRetry={dashboard.refetch}
-                            errorText="Nie udało się wczytać podsumowania."
+                            errorText="Nie udało się wczytać panelu."
                         >
                             {dashboard.data ? (
-                                <DashboardSummary
-                                    permissions={activeSchool.permissions}
-                                    data={dashboard.data}
-                                />
+                                <View className="gap-6">
+                                    {canSeeSummary ? (
+                                        <DashboardSummary
+                                            permissions={
+                                                activeSchool.permissions
+                                            }
+                                            data={dashboard.data}
+                                        />
+                                    ) : null}
+                                    {isInstructor ? (
+                                        <InstructorDashboard
+                                            data={dashboard.data}
+                                        />
+                                    ) : null}
+                                </View>
                             ) : null}
                         </QueryState>
                     ) : null}
