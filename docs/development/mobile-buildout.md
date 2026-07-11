@@ -290,6 +290,29 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
   claim it. Backend/web changes run their Nx checks (full backend suite for auth,
   permissions, payments, migrations, school ops, shared contracts).
 
+## Demo accounts for mobile multi-role testing
+
+`seed_demo_data` (backend) already provides deterministic, idempotent demo data
+covering every multi-role scenario the mobile stacks need. All accounts use
+password `StrongPass123!` on `@drively.com` (local dev credentials, not secrets).
+Two schools exist: **AUTOWERA** (Warszawa, full data) and **OSK Bulwar**
+(secondary). Use these when exercising a mobile flow:
+
+| Scenario | Account |
+|---|---|
+| Learner only (no school-work entry / no-school state) | `new@drively.com`, `enrolled@drively.com` |
+| Instructor (limited permissions) | `instructor@drively.com` |
+| Multi-school instructor (school switcher shows 2) | `instructor-two-schools@drively.com` |
+| Office worker (mixed view perms + `canManageDocuments`) | `school-office@drively.com` |
+| Manager / owner (all permissions) | `manager@drively.com`, `owner@drively.com` |
+| Learner **and** full-permission staff | `student@drively.com`, `passed@drively.com` |
+| Pending staff join request | `candidate@drively.com`, `passed@drively.com` |
+
+Related demo data (already seeded): vehicles (incl. in-service), enrollments,
+~500 lessons over a rolling window, student documents (PKK/medical/etc. with
+pending/rejected), exams (scheduled/passed/cancelled), payments (checkout,
+refunds, complaints, pending retry), and notifications.
+
 ## Roadmap checklist (tick in the shipping PR)
 
 ### Stack A — roadmap, testing, multi-role foundation (base chain: main → A00 → A01 → …)
@@ -303,7 +326,7 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
 - [x] **A07** — Role/permission-aware app shell: `lib/permissions/sections` (`canAccessSchoolSection`, backend-aligned) + `features/schoolWork/sections` (permission-gated nav areas) + a school-work entry in Profil (staff-only) → `/szkola` hub listing accessible sections, with a permission-guarded `[section]` placeholder for unbuilt areas. Learner tabs untouched. Permission logic tested.
 - [x] **A08** — School switcher + access states: `SchoolSwitcher` (single school → plain header; multiple → tap-to-switch modal picker with active check, persisted). No-school / denied (no accessible sections) / stale-membership recovery were delivered by A06/A07; this completes the switching UX. *(Pending-membership: the backend exposes no current-user "my pending join requests" read endpoint — only a manager-facing list + a create — so a persistent pending indicator is deferred with the join-by-code flow; documented as a decision.)*
 - [x] **A09** — Operational UI primitive: `QueryState` (loading → error+retry → content), extracted from the block copy-pasted across ~8 screens and retrofitted into 5 (kursy, profil, kurs overview, egzaminy, jazdy). *(Ponytail: the rest of A09's list — filter sheet, section header, confirmation flow, date/time adapters — has no consumer yet, so per repo rule 11 each ships with the first screen that needs it, not speculatively.)*
-- [ ] **A10** — Demo data for multi-role work: extend `seed_demo_data` (multiple schools, learner-only, instructor, office worker, manager, mixed permissions, pending membership, vehicles, lessons, documents, exams, payments, notifications, edge states).
+- [x] **A10** — Demo data for multi-role work. Audited `seed_demo_data`: it **already** covers every required scenario deterministically and idempotently (2 schools, learner-only, instructor, office worker with mixed perms, manager/owner, learner+staff combos, pending join requests, plus vehicles/lessons/documents/exams/payments/notifications and edge states). No seed change made — the tested seed is not churned for a non-existent gap (ponytail); instead the mobile playbook gains a "Demo accounts for mobile multi-role testing" reference mapping each scenario to its seed account. See the mapping above.
 
 ### Stack B — learner theory (base: final A-stack branch)
 - [ ] **B01** Practice engine data model + tests · [ ] **B02** Shared practice UI · [ ] **B03** Szybka powtórka · [ ] **B04** Twoje błędy · [ ] **B05** Category list + progress · [ ] **B06** Category quiz · [ ] **B07** Mock-exam session API/state · [ ] **B08** Mock-exam runner · [ ] **B09** Mock-exam result + review.
