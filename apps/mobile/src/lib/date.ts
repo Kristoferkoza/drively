@@ -13,6 +13,15 @@ export function formatDateTime(iso: string): string {
     return `${day}.${month}.${date.getFullYear()}, ${time}`;
 }
 
+// Local "YYYY-MM-DD" for a Date, built from local calendar fields (no
+// toISOString) so it never drifts a day across the timezone boundary.
+export function toISODate(date: Date): string {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+        date.getDate(),
+    )}`;
+}
+
 // Date-only, e.g. "15.01.2026". Reformats the string parts directly (no Date)
 // so a "YYYY-MM-DD" value never drifts a day across the timezone boundary.
 export function formatDate(iso: string): string {
