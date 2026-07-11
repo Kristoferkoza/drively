@@ -1,0 +1,43 @@
+import { View } from 'react-native';
+
+import { Badge, Card, Text } from '@/components/ui';
+import { formatDate } from '@/lib/date';
+
+import { StarRating } from './StarRating';
+import { type Review } from './api';
+
+// Non-public statuses get a badge so staff see moderation state; a public review
+// carries no badge. PENDING -> warning, HIDDEN -> neutral.
+const STATUS_VARIANT: Record<
+    Exclude<Review['status'], 'PUBLIC'>,
+    'warning' | 'default'
+> = {
+    PENDING: 'warning',
+    HIDDEN: 'default',
+};
+
+export function ReviewCard({ review }: { review: Review }) {
+    return (
+        <Card className="gap-2">
+            <View className="flex-row items-start gap-2">
+                <View className="flex-1">
+                    <Text weight="bold">{review.authorName}</Text>
+                    <Text className="text-xs text-muted-foreground">
+                        {`${formatDate(review.date)} · ${review.categoryName}`}
+                    </Text>
+                </View>
+                {review.status !== 'PUBLIC' ? (
+                    <Badge variant={STATUS_VARIANT[review.status]}>
+                        {review.statusLabel}
+                    </Badge>
+                ) : null}
+            </View>
+
+            <StarRating value={review.rating} />
+
+            {review.comment ? (
+                <Text className="text-sm">{review.comment}</Text>
+            ) : null}
+        </Card>
+    );
+}
