@@ -1,0 +1,88 @@
+import { View } from 'react-native';
+
+import { Badge, Card, Text } from '@/components/ui';
+import { formatDate, toISODate } from '@/lib/date';
+
+import { type Vehicle } from './api';
+
+const STATUS: Record<
+    Vehicle['status'],
+    { label: string; variant: 'success' | 'warning' | 'default' }
+> = {
+    ACTIVE: { label: 'Aktywny', variant: 'success' },
+    SERVICE: { label: 'W serwisie', variant: 'warning' },
+    RETIRED: { label: 'Wycofany', variant: 'default' },
+};
+
+const TRANSMISSION: Record<Vehicle['transmission'], string> = {
+    MANUAL: 'Manualna',
+    AUTOMATIC: 'Automatyczna',
+};
+
+// True when a validity date (inspection/insurance) is strictly before today.
+// String compare of 'YYYY-MM-DD' is timezone-safe (no Date parsing drift).
+export function isValidityExpired(iso: string | null, today: Date): boolean {
+    if (!iso) return false;
+    return iso.slice(0, 10) < toISODate(today);
+}
+
+export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+    const status = STATUS[vehicle.status];
+    const today = new Date();
+
+    return (
+        <Card className="gap-2">
+            <View className="flex-row items-start gap-2">
+                <View className="flex-1">
+                    <Text weight="bold">
+                        {`${vehicle.brand} ${vehicle.model}`}
+                        {vehicle.year ? ` · ${vehicle.year}` : ''}
+                    </Text>
+                    {vehicle.registrationNumber ? (
+                        <Text className="text-sm text-muted-foreground">
+                            {vehicle.registrationNumber}
+                        </Text>
+                    ) : null}
+                </View>
+                <Badge variant={status.variant}>{status.label}</Badge>
+            </View>
+
+            <Text className="text-xs text-muted-foreground">
+                {`kat. ${vehicle.licenseCategory} · ${TRANSMISSION[vehicle.transmission]}`}
+            </Text>
+
+            <View className="gap-0.5">
+                <ValidityLine
+                    label="Przegląd"
+                    iso={vehicle.inspectionValidUntil}
+                    today={today}
+                />
+                <ValidityLine
+                    label="OC"
+                    iso={vehicle.insuranceValidUntil}
+                    today={today}
+                />
+            </View>
+        </Card>
+    );
+}
+
+function ValidityLine({
+    label,
+    iso,
+    today,
+}: {
+    label: string;
+    iso: string | null;
+    today: Date;
+}) {
+    const expired = isValidityExpired(iso, today);
+    return (
+        <Text
+            className={`text-xs ${expired ? 'text-destructive' : 'text-muted-foreground'}`}
+        >
+            {`${label}: ${iso ? formatDate(iso) : '—'}`}
+            {expired ? ' (wygasł)' : ''}
+        </Text>
+    );
+}

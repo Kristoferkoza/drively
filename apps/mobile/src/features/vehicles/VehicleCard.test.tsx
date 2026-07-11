@@ -1,0 +1,69 @@
+import { vehicleSchema } from '@/features/vehicles/api';
+import { renderWithProviders, screen } from '@/test';
+
+import { VehicleCard, isValidityExpired } from './VehicleCard';
+
+const makeVehicle = (overrides: Record<string, unknown>) =>
+    vehicleSchema.parse({
+        uuid: 'v-1',
+        brand: 'Toyota',
+        model: 'Yaris',
+        year: 2022,
+        registrationNumber: 'WA 12345',
+        licenseCategory: 'B',
+        licenseCategoryName: 'Prawo jazdy kat. B',
+        transmission: 'MANUAL',
+        status: 'ACTIVE',
+        inspectionValidUntil: '2099-12-31',
+        insuranceValidUntil: '2099-12-31',
+        serviceNotes: '',
+        isActive: true,
+        scheduledLessonsCount: 0,
+        completedLessonsCount: 0,
+        ...overrides,
+    });
+
+describe('isValidityExpired', () => {
+    const today = new Date(2026, 0, 10); // 2026-01-10
+
+    it('is false for a null date', () => {
+        expect(isValidityExpired(null, today)).toBe(false);
+    });
+
+    it('is true strictly before today, false on/after today', () => {
+        expect(isValidityExpired('2026-01-05', today)).toBe(true);
+        expect(isValidityExpired('2026-01-10', today)).toBe(false); // equal
+        expect(isValidityExpired('2026-02-01', today)).toBe(false);
+    });
+});
+
+describe('VehicleCard', () => {
+    it('shows the vehicle, category, transmission and status', () => {
+        renderWithProviders(<VehicleCard vehicle={makeVehicle({})} />);
+
+        expect(screen.getByText('Toyota Yaris · 2022')).toBeTruthy();
+        expect(screen.getByText('kat. B · Manualna')).toBeTruthy();
+        expect(screen.getByText('Aktywny')).toBeTruthy();
+    });
+
+    it('flags an expired inspection date', () => {
+        // 2000-01-01 is always in the past relative to the test run.
+        renderWithProviders(
+            <VehicleCard
+                vehicle={makeVehicle({ inspectionValidUntil: '2000-01-01' })}
+            />,
+        );
+
+        expect(
+            screen.getByText(/Przegląd: 01\.01\.2000 \(wygasł\)/),
+        ).toBeTruthy();
+    });
+
+    it('marks a vehicle in service', () => {
+        renderWithProviders(
+            <VehicleCard vehicle={makeVehicle({ status: 'SERVICE' })} />,
+        );
+
+        expect(screen.getByText('W serwisie')).toBeTruthy();
+    });
+});
