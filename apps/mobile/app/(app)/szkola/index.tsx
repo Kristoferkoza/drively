@@ -14,8 +14,13 @@ import {
 } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { fetchSchoolMembershipDetail } from '@/features/memberships/api';
+import {
+    DashboardSummary,
+    canSeeDashboardSummary,
+} from '@/features/schoolWork/DashboardSummary';
 import { SchoolHomeHeader } from '@/features/schoolWork/SchoolHomeHeader';
 import { SchoolSwitcher } from '@/features/schoolWork/SchoolSwitcher';
+import { fetchSchoolDashboard } from '@/features/schoolWork/dashboardApi';
 import {
     getAccessibleSchoolWorkSections,
     type SchoolWorkSection,
@@ -35,7 +40,19 @@ export default function SchoolWorkHubScreen() {
         queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(detail.error);
+    // Manager KPI summary — heavier, and permission-zeroed per section on the
+    // backend. Skip the fetch entirely when the user can't view any summary
+    // section (e.g. a pure instructor), so they get no spurious spinner/error for
+    // content that would render nothing. Its own query so a failure never blocks
+    // the profile or the nav.
+    const canSeeSummary =
+        !!activeSchool && canSeeDashboardSummary(activeSchool.permissions);
+    const dashboard = useQuery({
+        queryKey: ['school-dashboard', schoolUuid],
+        queryFn: () => fetchSchoolDashboard(schoolUuid as string),
+        enabled: !!schoolUuid && canSeeSummary,
+    });
+    useAuthErrorSignOut(detail.error ?? dashboard.error);
 
     const sections = activeSchool
         ? getAccessibleSchoolWorkSections(activeSchool.permissions)
@@ -81,6 +98,22 @@ export default function SchoolWorkHubScreen() {
                             <SchoolHomeHeader school={detail.data} />
                         ) : null}
                     </QueryState>
+
+                    {canSeeSummary ? (
+                        <QueryState
+                            isLoading={dashboard.isLoading}
+                            isError={!!dashboard.error}
+                            onRetry={dashboard.refetch}
+                            errorText="Nie udało się wczytać podsumowania."
+                        >
+                            {dashboard.data ? (
+                                <DashboardSummary
+                                    permissions={activeSchool.permissions}
+                                    data={dashboard.data}
+                                />
+                            ) : null}
+                        </QueryState>
+                    ) : null}
 
                     {sections.length === 0 ? (
                         <EmptyState
