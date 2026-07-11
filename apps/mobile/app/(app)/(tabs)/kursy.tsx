@@ -1,9 +1,9 @@
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen } from 'lucide-react-native';
 
-import { Button, EmptyState, Heading, Screen, Text } from '@/components/ui';
+import { EmptyState, Heading, QueryState, Screen } from '@/components/ui';
 import { CourseCard } from '@/features/courses/CourseCard';
 import { fetchMyCourses } from '@/features/courses/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -22,24 +22,12 @@ export default function CoursesScreen() {
         <Screen className="gap-4 p-6">
             <Heading>Moje kursy</Heading>
 
-            {isLoading ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : error ? (
-                <View className="gap-3">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać kursów.
-                    </Text>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onPress={() => refetch()}
-                    >
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            ) : (
+            <QueryState
+                isLoading={isLoading}
+                isError={!!error}
+                onRetry={refetch}
+                errorText="Nie udało się wczytać kursów."
+            >
                 <FlatList
                     className="flex-1"
                     data={courses}
@@ -55,7 +43,7 @@ export default function CoursesScreen() {
                         />
                     }
                 />
-            )}
+            </QueryState>
         </Screen>
     );
 }

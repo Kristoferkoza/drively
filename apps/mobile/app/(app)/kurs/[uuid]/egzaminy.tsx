@@ -1,10 +1,10 @@
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { GraduationCap } from 'lucide-react-native';
 
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { EmptyState, QueryState, Screen } from '@/components/ui';
 import { CourseExamCard } from '@/features/courses/CourseExamCard';
 import { fetchCourseExams } from '@/features/courses/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -30,24 +30,12 @@ export default function CourseExamsScreen() {
         <Screen edges={['bottom']} className="p-6">
             <Stack.Screen options={{ headerShown: true, title: 'Egzaminy' }} />
 
-            {isLoading ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : error ? (
-                <View className="gap-3">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać egzaminów.
-                    </Text>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onPress={() => refetch()}
-                    >
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            ) : (
+            <QueryState
+                isLoading={isLoading}
+                isError={!!error}
+                onRetry={refetch}
+                errorText="Nie udało się wczytać egzaminów."
+            >
                 <FlatList
                     className="flex-1"
                     data={exams}
@@ -63,7 +51,7 @@ export default function CourseExamsScreen() {
                         />
                     }
                 />
-            )}
+            </QueryState>
         </Screen>
     );
 }
