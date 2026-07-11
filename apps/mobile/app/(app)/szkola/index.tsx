@@ -1,19 +1,41 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
+import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, ShieldOff } from 'lucide-react-native';
 
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    EmptyState,
+    QueryState,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { fetchSchoolMembershipDetail } from '@/features/memberships/api';
+import { SchoolHomeHeader } from '@/features/schoolWork/SchoolHomeHeader';
 import { SchoolSwitcher } from '@/features/schoolWork/SchoolSwitcher';
 import {
     getAccessibleSchoolWorkSections,
     type SchoolWorkSection,
 } from '@/features/schoolWork/sections';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function SchoolWorkHubScreen() {
     const { status, activeSchool, refetch } = useActiveSchool();
+    const schoolUuid = activeSchool?.uuid;
+
+    // Enriches the home with the school profile (identity, registry badge,
+    // rating, categories). Sections below come from permissions and render
+    // immediately, so a detail failure never blocks navigation.
+    const detail = useQuery({
+        queryKey: ['school-membership', schoolUuid],
+        queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
+        enabled: !!schoolUuid,
+    });
+    useAuthErrorSignOut(detail.error);
 
     const sections = activeSchool
         ? getAccessibleSchoolWorkSections(activeSchool.permissions)
@@ -48,6 +70,17 @@ export default function SchoolWorkHubScreen() {
             ) : (
                 <>
                     <SchoolSwitcher />
+
+                    <QueryState
+                        isLoading={detail.isLoading}
+                        isError={!!detail.error}
+                        onRetry={detail.refetch}
+                        errorText="Nie udało się wczytać profilu szkoły."
+                    >
+                        {detail.data ? (
+                            <SchoolHomeHeader school={detail.data} />
+                        ) : null}
+                    </QueryState>
 
                     {sections.length === 0 ? (
                         <EmptyState
