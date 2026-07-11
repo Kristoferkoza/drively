@@ -3,15 +3,9 @@ import { Stack, router } from 'expo-router';
 
 import { ChevronRight, ShieldOff } from 'lucide-react-native';
 
-import {
-    Button,
-    Card,
-    EmptyState,
-    Heading,
-    Screen,
-    Text,
-} from '@/components/ui';
+import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { SchoolSwitcher } from '@/features/schoolWork/SchoolSwitcher';
 import {
     getAccessibleSchoolWorkSections,
     type SchoolWorkSection,
@@ -53,12 +47,7 @@ export default function SchoolWorkHubScreen() {
                 />
             ) : (
                 <>
-                    <View className="gap-1">
-                        <Heading>{activeSchool.schoolName}</Heading>
-                        <Text className="text-muted-foreground">
-                            {activeSchool.city}
-                        </Text>
-                    </View>
+                    <SchoolSwitcher />
 
                     {sections.length === 0 ? (
                         <EmptyState
