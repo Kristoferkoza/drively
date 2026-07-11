@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
     AlertTriangle,
@@ -34,14 +34,18 @@ const STATUS_COLOR: Record<
 
 export function NotificationCard({
     notification,
+    onPress,
 }: {
     notification: Notification;
+    // Provided only for unread items (tap marks them read); read items render
+    // as a plain, non-interactive card.
+    onPress?: () => void;
 }) {
     const colors = useThemeColors();
     const Icon = STATUS_ICON[notification.status];
     const tint = colors[STATUS_COLOR[notification.status]];
 
-    return (
+    const card = (
         <Card
             className={`flex-row items-start gap-3 ${
                 notification.read ? '' : 'border-l-4 border-l-primary'
@@ -78,5 +82,18 @@ export function NotificationCard({
                 </Text>
             </View>
         </Card>
+    );
+
+    if (!onPress) return card;
+
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityHint="Oznacz jako przeczytane"
+            className="active:opacity-60"
+        >
+            {card}
+        </Pressable>
     );
 }

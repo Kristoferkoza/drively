@@ -68,12 +68,45 @@ const notificationsResponseSchema = z.object({
 
 export type NotificationsResponse = z.infer<typeof notificationsResponseSchema>;
 
+// Backend `status` query param: all | unread | read (see NotificationInboxView).
+export type NotificationStatusFilter = 'all' | 'unread' | 'read';
+
 // The inbox is offset/limit paginated ({ items, totalCount, unreadCount }); the
 // first page (backend default limit 20) is enough for the initial screen.
-// Load-more is a later slice; C01 is the list + unread count.
-export function fetchNotifications(): Promise<NotificationsResponse> {
+// Load-more is a later slice; C02 adds status filter + mark-read.
+export function fetchNotifications(
+    status: NotificationStatusFilter = 'all',
+): Promise<NotificationsResponse> {
+    // `status=all` is the backend default, so omit it (keeps the URL clean).
+    const query = status === 'all' ? '' : `?status=${status}`;
     return fetchValidated(
         notificationsResponseSchema,
-        '/api/v1/auth/notifications/',
+        `/api/v1/auth/notifications/${query}`,
+    );
+}
+
+// Both mark-read endpoints return the recomputed global unread count; that's all
+// the UI needs (the list is refetched via query invalidation on success).
+const readResponseSchema = z.object({
+    unreadCount: z.number().int().min(0),
+});
+
+export function markNotificationRead(
+    uuid: string,
+): Promise<z.infer<typeof readResponseSchema>> {
+    return fetchValidated(
+        readResponseSchema,
+        `/api/v1/auth/notifications/${uuid}/read/`,
+        { method: 'POST' },
+    );
+}
+
+export function markAllNotificationsRead(): Promise<
+    z.infer<typeof readResponseSchema>
+> {
+    return fetchValidated(
+        readResponseSchema,
+        '/api/v1/auth/notifications/read-all/',
+        { method: 'POST' },
     );
 }
