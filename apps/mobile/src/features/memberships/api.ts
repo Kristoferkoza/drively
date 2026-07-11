@@ -37,3 +37,55 @@ export function fetchMyMemberships(): Promise<SchoolMembership[]> {
         '/api/v1/schools/memberships/',
     );
 }
+
+// Full school profile for one membership. Mirrors the backend
+// SchoolMembershipDetailSerializer (GET /schools/memberships/{uuid}/). The
+// school-work home renders a subset (identity + registry badge + rating +
+// categories); the whole contract is validated here so later D/G screens reuse
+// it. Blank-able backend fields come through as '' (not omitted); nullable ones
+// as null.
+const membershipLocationSchema = z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+    googleMapsUrl: z.string().nullable(),
+});
+
+export const schoolMembershipDetailSchema = z.object({
+    uuid: z.string(),
+    schoolName: z.string(),
+    description: z.string(),
+    city: z.string(),
+    street: z.string(),
+    postalCode: z.string(),
+    phone: z.string(),
+    // EmailField allow_blank -> '' is valid, so don't use z.string().email().
+    email: z.string(),
+    website: z.string().nullable(),
+    imageUrl: z.string(),
+    logoUrl: z.string(),
+    openingHours: z.string(),
+    rating: z.number(),
+    reviewCount: z.number().int(),
+    passRate: z.number().int(),
+    categories: z.array(z.string()),
+    location: membershipLocationSchema.nullable(),
+    registryNumber: z.string(),
+    registryAuthority: z.string(),
+    registryVerifiedAt: z.string().nullable(),
+    isRegistryVerified: z.boolean(),
+    joinCode: z.string(),
+    permissions: workPermissionsSchema,
+});
+
+export type SchoolMembershipDetail = z.infer<
+    typeof schoolMembershipDetailSchema
+>;
+
+export function fetchSchoolMembershipDetail(
+    schoolUuid: string,
+): Promise<SchoolMembershipDetail> {
+    return fetchValidated(
+        schoolMembershipDetailSchema,
+        `/api/v1/schools/memberships/${schoolUuid}/`,
+    );
+}
