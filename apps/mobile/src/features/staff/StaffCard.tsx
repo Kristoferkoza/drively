@@ -1,0 +1,40 @@
+import { View } from 'react-native';
+
+import { Badge, Card, Text } from '@/components/ui';
+
+import { type StaffMember } from './api';
+
+// One staff member in the list: name (falls back to email), position, e-mail and
+// an active/inactive status badge. Tapping into a profile is G02.
+export function StaffCard({ member }: { member: StaffMember }) {
+    const fullName = [member.firstName, member.lastName]
+        .filter(Boolean)
+        .join(' ');
+    const displayName = fullName || member.email;
+    const isActive = member.status === 'ACTIVE';
+
+    return (
+        <Card className="gap-2">
+            <View className="flex-row items-start gap-2">
+                <Text weight="bold" className="flex-1">
+                    {displayName}
+                </Text>
+                <Badge variant={isActive ? 'success' : 'pending'}>
+                    {isActive ? 'Aktywny' : 'Nieaktywny'}
+                </Badge>
+            </View>
+
+            {member.position ? (
+                <Text className="text-sm text-muted-foreground">
+                    {member.position}
+                </Text>
+            ) : null}
+
+            {fullName ? (
+                <Text className="text-xs text-muted-foreground">
+                    {member.email}
+                </Text>
+            ) : null}
+        </Card>
+    );
+}

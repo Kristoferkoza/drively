@@ -1,0 +1,102 @@
+import { type ReactNode } from 'react';
+import { View } from 'react-native';
+
+import { Card, Heading, Text } from '@/components/ui';
+import { formatDate } from '@/lib/date';
+
+import { type DashboardLesson, type SchoolDashboard } from './dashboardApi';
+
+// Instructor "your day" block on the school-work home: today's scheduled lessons
+// and past lessons still awaiting completion. Both are backend-capped at 6 and
+// rendered as lists (not totals). The full calendar/completion screens are D04/D09.
+export function InstructorDashboard({ data }: { data: SchoolDashboard }) {
+    return (
+        <View className="gap-4">
+            <Heading className="text-lg">Twój grafik</Heading>
+
+            <LessonGroup
+                title="Dzisiejsze jazdy"
+                lessons={data.myTodayLessons}
+                emptyText="Brak jazd na dziś."
+            />
+
+            {data.myPendingLessons.length > 0 ? (
+                <LessonGroup
+                    title="Do uzupełnienia"
+                    lessons={data.myPendingLessons}
+                    showDate
+                />
+            ) : null}
+        </View>
+    );
+}
+
+function LessonGroup({
+    title,
+    lessons,
+    emptyText,
+    showDate = false,
+}: {
+    title: string;
+    lessons: DashboardLesson[];
+    emptyText?: string;
+    showDate?: boolean;
+}) {
+    let body: ReactNode = null;
+    if (lessons.length > 0) {
+        body = lessons.map((lesson) => (
+            <LessonRow key={lesson.uuid} lesson={lesson} showDate={showDate} />
+        ));
+    } else if (emptyText) {
+        body = (
+            <Text className="text-sm text-muted-foreground">{emptyText}</Text>
+        );
+    }
+
+    return (
+        <View className="gap-2">
+            <Text
+                weight="bold"
+                className="text-sm uppercase text-muted-foreground"
+            >
+                {title}
+            </Text>
+            {body}
+        </View>
+    );
+}
+
+function LessonRow({
+    lesson,
+    showDate,
+}: {
+    lesson: DashboardLesson;
+    showDate: boolean;
+}) {
+    // "HH:MM:SS" -> "HH:MM".
+    const start = lesson.startTime.slice(0, 5);
+    const end = lesson.endTime.slice(0, 5);
+
+    return (
+        <Card className="flex-row items-center gap-3">
+            <View className="items-center">
+                {showDate ? (
+                    <Text className="text-xs text-muted-foreground">
+                        {formatDate(lesson.date)}
+                    </Text>
+                ) : null}
+                <Text weight="bold" className="text-sm">
+                    {start}
+                </Text>
+                <Text className="text-xs text-muted-foreground">{end}</Text>
+            </View>
+
+            <View className="flex-1 gap-0.5">
+                <Text weight="bold">{lesson.studentName}</Text>
+                <Text className="text-sm text-muted-foreground">
+                    {`kat. ${lesson.category} · ${lesson.topicLabel}`}
+                </Text>
+            </View>
+        </Card>
+    );
+}
