@@ -1,0 +1,106 @@
+# Analytics metrics data dictionary
+
+Backlog reference: [AN-018 - Data dictionary metryk](../backlog/school-analytics-and-reporting.md#an-018---data-dictionary-metryk).
+
+This is the developer-facing definition for the four analytics metrics that
+already exist in the school panel today. It exists so the same business
+number is not computed differently on the dashboard, in finances and in a
+CSV export. Every new analytics metric added under AN-001..AN-020 should get
+an entry here in the same PR that implements it.
+
+Global timezone note: the backend has a single fixed timezone,
+`TIME_ZONE = "Europe/Warsaw"` with `USE_TZ = True`
+(`apps/backend/config/settings.py`). There is no per-school timezone yet
+(tracked by AN-002). All "current month" / "current year" grouping below
+uses `django.utils.timezone.localdate()` / `localtime()`, i.e. Warsaw local
+time, not UTC.
+
+## Przychod miesieczny (monthly revenue)
+
+**Question:** How much paid revenue did the school collect in each month of
+the current year?
+
+There are two independent implementations. They use the same underlying
+payment status but different source querysets and different filter
+behavior. Treat them as two distinct metrics with the same business name,
+not as one metric with two call sites.
+
+### Dashboard KPI widget
+
+- **Source:** `apps/schools/selectors/dashboard/finances.py:get_school_dashboard_finances`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/dashboard/` (`finances` field), served by `SchoolDashboardView` (`apps/schools/api/dashboard.py`)
+- **Data source:** `CoursePayment` filtered by `Q(enrollment__school=school) | Q(course_offer__school=school)` (a payment can be linked to the school through either the enrollment or the course offer)
+- **Formula:** `status=SUCCEEDED`, `paid_at__year=<current year>`, grouped by `paid_at__month`, `Sum("amount")` per month
+- **Filters:** none besides current year; not affected by any UI filter
+- **Exclusions:** any payment not in `SUCCEEDED` status; payments from a previous year
+- **School scoping:** the queryset itself is filtered to the school; the view only checks the caller has an active membership in the school (`get_active_staff_memberships`), no specific permission
+- **Zero vs no data:** always returns all 12 months (`Sty`..`Gru`); months without revenue are `0`, not omitted. If the caller's membership lacks any key in `FINANCE_VIEW_PERMISSION_KEYS` (`canViewFinances`, `canManageFinances`), the whole widget returns all-zero months instead of an error or `null` - a `0` here can mean "no revenue" or "no permission to see revenue."
+- **Reference test:** `apps/backend/tests/schools/test_dashboard.py:test_school_dashboard_returns_card_data_for_manager` (asserts `response.data["finances"][<current month index>]["revenue"] == 3200`)
+
+### Finances page chart
+
+- **Source:** `apps/schools/services/payments.py:build_finance_monthly_revenue`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/finances/` (`monthlyRevenue` field), served by `SchoolFinanceOverviewView` (`apps/schools/api/finances.py`)
+- **Data source:** `CourseEnrollment.objects.filter(school=school)` (`apps/schools/selectors/finances.py:get_school_finance_enrollments`), one row per enrollment with its linked payment, if any
+- **Formula:** rows are pre-filtered by `apply_school_finance_filters` (search, `category`, payment `status`, `dateFrom`/`dateTo`) before this function runs; it then keeps rows with `status == SUCCEEDED` and a non-null `paidAt` in the current year, and sums `amount` per `paid_at` month (converted with `timezone.localtime`)
+- **Filters:** whatever the Finanse page filter bar sends (category, payment status, date range, search) - the chart reacts to the same filters as the payments table below it, unlike the dashboard version
+- **Exclusions:** non-`SUCCEEDED` payments, missing payments, payments outside the current year
+- **School scoping:** `get_school_finance_enrollments(school)` filters directly by `enrollment.school`; endpoint requires `FINANCE_VIEW_PERMISSION_KEYS` via `get_school_finance_membership` (403 if the caller lacks it, not a zeroed payload)
+- **Zero vs no data:** always returns all 12 months; months without matching revenue are `0`
+- **Reference test:** `apps/backend/tests/schools/test_finances.py:test_school_finances_overview_lists_payments_and_summaries`
+
+## Podzial przychodu po kategoriach (revenue split by category)
+
+**Question:** How is paid revenue distributed across license categories (A,
+B, C, ...), and what does the school actually receive after platform and
+provider fees?
+
+- **Source:** `apps/schools/services/payments.py:build_finance_category_totals`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/finances/` (`categoryTotals` field), same `SchoolFinanceOverviewView` request as the monthly revenue chart above, computed from the same pre-filtered `rows`
+- **Data source:** same `CourseEnrollment` rows as the finances page monthly chart (`get_school_finance_enrollments` + `apply_school_finance_filters`)
+- **Formula:** grouped by `enrollment.category` (the license category code). `paymentsCount` and `outstandingAmount` accumulate for every row regardless of status; `revenue`, `platformFeeAmount`, `providerFeeAmount` and `sellerAmount` only accumulate when `status == SUCCEEDED`. Result is sorted by category code.
+- **Filters:** same filter bar as the finances page (category, payment status, date range, search) - selecting one category in the filter reduces the breakdown to that one entry
+- **Exclusions:** fee/seller-amount totals exclude non-`SUCCEEDED` payments; `outstandingAmount` and `paymentsCount` do not
+- **Timezone:** not date-grouped, no timezone dependency beyond the `dateFrom`/`dateTo` filter parsing (`apps/schools/selectors/finances.py:parse_finance_date_param`, plain `date`, no time component)
+- **School scoping:** same as the finances page monthly chart above (`FINANCE_VIEW_PERMISSION_KEYS`, 403 if missing)
+- **Zero vs no data:** categories with zero enrollments are absent from the list entirely (unlike the monthly chart, which always emits 12 months). An empty list means no enrollments matched the current filters, which the web `FinanceCategoryTotals` component renders as an explicit "Brak danych finansowych" empty state rather than a `0`
+- **Reference test:** `apps/backend/tests/schools/test_finances.py:test_school_finances_overview_lists_payments_and_summaries`
+
+## Rozklad ocen (rating distribution)
+
+**Question:** How many reviews does the school have at each star rating
+(1-5), across all review statuses?
+
+- **Source:** `apps/schools/api/reviews.py:build_review_summary` (`ratingCounts` key)
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/reviews/` (`summary.ratingCounts` field), served by `SchoolReviewListView`
+- **Data source:** `SchoolReview.objects.filter(school=school)` (`apps/schools/api/reviews.py:get_school_review_queryset`) - the same base queryset used for the paginated review list on this request, i.e. it reflects the `search`/`status`/`rating`/`category` filters already applied to `queryset` before `build_review_summary` groups it
+- **Formula:** `queryset.values("rating").annotate(count=Count("id"))`, then reshaped into one entry per star from 5 down to 1
+- **Filters:** whatever query params the Opinie page sends (`search`/`szukaj`, `status`, `rating`/`ocena`, `category`/`kategoria`) - note this differs from the sibling `averageRating` in the same summary, which is always computed from the *unfiltered* public-only queryset, not the filtered one
+- **Exclusions:** none by status - unlike `averageRating`, `ratingCounts` includes public, pending and hidden reviews together (the UI states this explicitly: "Wykres obejmuje wszystkie opinie szkoly: publiczne, oczekujace i ukryte")
+- **Timezone:** not date-grouped; no timezone dependency
+- **School scoping:** queryset filtered by `school=membership.school`; endpoint requires `REVIEW_VIEW_PERMISSION_KEYS` (`canViewReviews`, `canManageReviews`) via `get_school_review_membership`, 403 if missing
+- **Zero vs no data:** always returns all 5 rating buckets (5..1); a rating with no reviews is `count: 0`, not omitted
+- **Reference test:** `apps/backend/tests/schools/test_reviews.py:test_school_reviews_list_supports_filters_summary_and_pagination` (asserts `rating_counts[5] == 1`)
+
+There is also a simpler average-only summary on the owner dashboard
+(`apps/schools/selectors/dashboard/reviews.py:get_school_dashboard_reviews`),
+exposed as `reviews.averageRating` on `GET .../dashboard/`. It does not
+expose a per-star distribution and is out of scope for this entry; do not
+confuse it with `ratingCounts` above.
+
+## Zdawalnosc (pass rate)
+
+**Question:** What share of practical (WORD) state exam attempts ended in a
+pass?
+
+- **Source:** `apps/schools/selectors/pass_rate.py:calculate_pass_rate`, used by two call sites that share the same formula but different scopes:
+  - `get_school_practical_exam_pass_rate` - single number, used on the owner dashboard reviews card (`reviews.passRate` on `GET .../dashboard/`)
+  - `build_practical_exam_attempt_summary` - full breakdown, used on the Opinie -> Zdawalnosc page (`summary.passRate` on `GET /api/v1/schools/memberships/<school_uuid>/practical-exam-attempts/`, served by `SchoolPracticalExamAttemptListView`)
+- **Data source:** `CourseExam` filtered to `school=school`, `kind=STATE`, `type=PRACTICAL`
+- **Formula:** `calculate_pass_rate(passed, total) = round(passed / total * 100)` where `total` counts exams with `status in (PASSED, FAILED)` (`PRACTICAL_STATE_EXAM_RESULT_STATUSES`) and `passed` counts `status == PASSED`. `SCHEDULED` and `CANCELLED` attempts are counted separately in the list-page summary (`scheduledAttempts`, `cancelledAttempts`) but never enter the pass-rate denominator.
+- **Filters:** the list-page endpoint returns the summary computed over the full school queryset (`get_practical_exam_attempt_queryset`), not over the paginated page or any query-param filter
+- **Exclusions:** `kind=INTERNAL` exams (school-run mock exams) and non-practical (`THEORY`) state exams are excluded entirely - only WORD state practical exams count
+- **Timezone:** not date-grouped; no timezone dependency
+- **School scoping:** queryset filtered by `school=membership.school`; the list endpoint requires `REVIEW_VIEW_PERMISSION_KEYS` via `get_school_quality_membership` (the same permission group as reviews - there is no separate "exams view" permission for this endpoint today), 403 if missing. The dashboard variant follows the review card's own zeroing behavior (see rating distribution section above): if the membership lacks `REVIEW_VIEW_PERMISSION_KEYS`, `get_school_dashboard_reviews` returns `passRate: 0` instead of an error.
+- **Zero vs no data:** `calculate_pass_rate` returns `0` when `total_count <= 0`, so a school with zero completed practical state exams and a school with a genuine 0% pass rate are indistinguishable from this field alone. Per AN-013 (still pending), a confidence indicator for small sample sizes is not implemented yet - check `countedAttempts` on the list-page summary before treating `passRate` as meaningful.
+- **Reference test:** `apps/backend/tests/schools/test_exams.py:test_practical_exam_attempts_summary_uses_state_practical_results_only`

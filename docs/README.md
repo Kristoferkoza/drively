@@ -61,6 +61,7 @@ programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 - [Srodowisko](development/environment.md) - konfiguracja backendu przez zmienne srodowiskowe i Podman Compose.
 - [Uprawnienia](development/permissions.md) - system uprawnien panelu szkoly (grupy uprawnien, helpery na backendzie i froncie).
 - [Import pytan teorii](development/theory-question-import.md) - import oficjalnego katalogu pytan z XLSX przez komende zarzadzajaca.
+- [Data dictionary metryk analityki](development/analytics-metrics-data-dictionary.md) - formula, zrodla danych, filtry i testy referencyjne dla istniejacych metryk: przychod miesieczny, podzial przychodu po kategoriach, rozklad ocen, zdawalnosc.
 - [Rozbudowa aplikacji mobilnej](development/mobile-buildout.md) - playbook PR-po-PR: design system z weba, wspoldzielenie kodu web<->RN, reguly workflow i roadmapa ekranow.
 
 ## Decyzje architektoniczne (ADR)
