@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -17,10 +19,16 @@ from ..models import (
 from ..permissions import STAFF_MANAGE_PERMISSION_KEYS, has_any_work_permission
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.staff import STAFF_ROLE_FILTERS, get_staff_member_status, has_full_staff_access
+from ..selectors.staff_workload import (
+    WEEK_LENGTH_DAYS,
+    build_instructor_workload_rows,
+    resolve_week_start,
+)
 from ..serializers.staff.members import (
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
 )
+from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from .memberships import get_staff_list_membership
 
 
@@ -158,4 +166,28 @@ class SchoolStaffDetailView(APIView):
             user__uuid=staff_uuid,
         )
         serializer = SchoolStaffDetailSerializer(staff_member)
+        return Response(serializer.data)
+
+
+class SchoolStaffWorkloadView(APIView):
+    """Weekly instructor workload: free hours, queue and categories.
+
+    See ``apps.schools.selectors.staff_workload`` for metric definitions.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_staff_list_membership(request.user, school_uuid)
+        week_start = resolve_week_start(
+            request.query_params.get("weekStart") or request.query_params.get("tydzien")
+        )
+        rows = build_instructor_workload_rows(school=membership.school, week_start=week_start)
+        serializer = SchoolStaffWorkloadResponseSerializer(
+            {
+                "weekStart": week_start,
+                "weekEnd": week_start + timedelta(days=WEEK_LENGTH_DAYS - 1),
+                "items": rows,
+            }
+        )
         return Response(serializer.data)

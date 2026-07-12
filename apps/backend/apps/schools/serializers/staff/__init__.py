@@ -8,6 +8,10 @@ from .members import (
     SchoolStaffMemberSerializer,
     StaffStudentSummarySerializer,
 )
+from .workload import (
+    SchoolStaffWorkloadResponseSerializer,
+    SchoolStaffWorkloadRowSerializer,
+)
 
 __all__ = [
     "SchoolStaffDetailSerializer",
@@ -15,5 +19,7 @@ __all__ = [
     "SchoolStaffJoinRequestSerializer",
     "SchoolStaffListResponseSerializer",
     "SchoolStaffMemberSerializer",
+    "SchoolStaffWorkloadResponseSerializer",
+    "SchoolStaffWorkloadRowSerializer",
     "StaffStudentSummarySerializer",
 ]

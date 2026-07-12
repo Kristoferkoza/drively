@@ -44,7 +44,7 @@ from ..api.services import (
     SchoolServiceListCreateView,
 )
 from ..api.settings import SchoolCoverImageView, SchoolLogoView, SchoolSettingsView
-from ..api.staff import SchoolStaffDetailView, SchoolStaffListView
+from ..api.staff import SchoolStaffDetailView, SchoolStaffListView, SchoolStaffWorkloadView
 from ..api.students import (
     SchoolPreferredInstructorQueueView,
     SchoolStudentDetailView,
@@ -206,6 +206,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/staff/",
         SchoolStaffListView.as_view(),
         name="school-staff-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/staff/workload/",
+        SchoolStaffWorkloadView.as_view(),
+        name="school-staff-workload",
     ),
     path(
         "memberships/<uuid:school_uuid>/staff/<uuid:staff_uuid>/",
