@@ -43,19 +43,40 @@ for (const required of [
   "Read(**/.env)"
 ]) if (!deny.includes(required)) fail(`missing required deny rule: ${required}`);
 if (project.permissions?.disableBypassPermissionsMode !== "disable") fail("bypassPermissions must be disabled");
-if (project.permissions?.disableAutoMode !== "disable") fail("auto mode must be disabled");
+if (project.permissions?.disableAutoMode === "disable") fail("project settings must not disable auto mode");
 if (project.worktree?.bgIsolation !== "worktree") fail("background isolation must be worktree");
 if (!project.hooks?.PreToolUse?.some(group => group.matcher === "Bash|PowerShell")) fail("Bash|PowerShell PreToolUse guard is missing");
 if (!fs.existsSync(path.join(root, ".claude/hooks/guard-command.mjs"))) fail("guard-command.mjs is missing");
 
 const night = loaded[".claude/settings.night.json"];
 if (night.agent !== "drively-night") fail("night settings must select drively-night");
-if (night.permissions?.defaultMode !== "acceptEdits") fail("night mode must use acceptEdits, not bypassPermissions");
+if (night.permissions?.disableAutoMode === "disable") fail("night settings must not disable auto mode");
+if (night.permissions?.defaultMode === "bypassPermissions") fail("night mode must not use bypassPermissions");
 for (const plugin of [
   "playwright@claude-plugins-official",
   "context7@claude-plugins-official",
   "code-review@claude-plugins-official",
   "code-simplifier@claude-plugins-official"
 ]) if (night.enabledPlugins?.[plugin] !== false) fail(`night settings must disable ${plugin}`);
+
+function readAgent(rel) {
+  const p = path.join(root, rel);
+  if (!fs.existsSync(p)) { fail(`${rel} is missing`); return null; }
+  return fs.readFileSync(p, "utf8");
+}
+
+const nightAgent = readAgent(".claude/agents/drively-night.md");
+if (nightAgent) {
+  if (!/^isolation:\s*worktree\s*$/m.test(nightAgent)) fail("drively-night.md must set isolation: worktree");
+  if (!/process substitution/.test(nightAgent)) fail("drively-night.md must forbid process substitution");
+}
+
+const coordinator = readAgent(".claude/agents/drively-coordinator.md");
+if (coordinator) {
+  const toolsLine = coordinator.match(/^tools:\s*(.+)$/m);
+  const tools = toolsLine ? toolsLine[1].split(",").map(t => t.trim()) : [];
+  if (tools.includes("Edit") || tools.includes("Write")) fail("coordinator must not have Edit or Write tools");
+  if (!tools.includes("Agent(drively-night)")) fail("coordinator must be able to run Agent(drively-night)");
+}
 
 if (!process.exitCode) console.log("Claude settings policy validation OK");

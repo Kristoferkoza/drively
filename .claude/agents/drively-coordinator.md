@@ -1,4 +1,4 @@
-﻿---
+---
 name: drively-coordinator
 description: Read-only coordinator that continuously selects Drively backlog tasks and delegates implementation to isolated drively-night workers.
 model: sonnet
