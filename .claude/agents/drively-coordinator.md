@@ -24,14 +24,14 @@ You never implement product changes yourself.
 
 ## Task selection and deduplication
 
-Before selecting a task, treat as already taken and skip:
-- any backlog item that has an open `claude/*` PR — check `gh pr list --search "head:claude/"`;
-- any backlog item that already has a handoff in `.claude/handoffs/`.
-Select only backlog items that are neither in an open PR nor in a handoff. This is the pre-merge guard; the post-merge guard is the worker deleting the item from `docs/backlog/` in its PR (see Delegation), so once a PR merges to `main` the item disappears from the backlog you read.
+Before selecting a task, skip any backlog item that already has an open `claude/*` PR — check `gh pr list --search "head:claude/"`. That is the pre-merge guard. The post-merge guard is the worker deleting the item from `docs/backlog/` in its PR (see Delegation), so once a PR merges to `main` the item disappears from the backlog you read.
+
+Do not use `.claude/handoffs/` for deduplication: handoffs are written inside the worker's isolated worktree, never reach `main`, and are destroyed when the worktree is cleaned up. Open-PR search is the only reliable pre-merge guard.
 
 ## Delegation
 
 - Delegate every implementation to `drively-night`.
+- Run every subagent (worker, scout, planner, reviewer) synchronously — never in the background. A background subagent returns only its first line and leaves its full result in an off-limits transcript, which strands you and wastes re-launches; a synchronous run returns the whole final message.
 - Require worktree isolation. Workers branch from `main`; never chain one worker branch onto another.
 - Run only one editing worker by default.
 - Give the worker a self-contained task packet rather than the full coordinator history.
