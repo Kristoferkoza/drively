@@ -3,14 +3,18 @@
 ## Start (jedna komenda, z katalogu głównego repo)
 
 ```powershell
-claude --settings .claude/settings.night.json
+claude --settings .claude/settings.night.json "Rozpocznij pętlę: wybierz jedno bezpieczne zadanie z docs/backlog/, pomijając te z otwartym PR-em claude/*, i deleguj je do drively-night. Potem kolejne."
 ```
 
-To startuje agenta `drively-coordinator` (opus) jako sesję główną. Coordinator w pętli:
+Ustawienie `agent` w `settings.night.json` nadaje sesji tożsamość `drively-coordinator` (opus),
+ale **nie startuje pracy sam z siebie** — bez pierwszego promptu sesja tylko czeka.
+Weryfikacja: `/agents` w sesji pokazuje aktywnego agenta.
+
+Coordinator w pętli:
 1. czyta backlog (`docs/backlog/`) i stan repo (read-only),
-2. pomija zadania, które mają już otwarty `claude/*` PR lub handoff, i wybiera jedno wolne, bezpieczne zadanie,
+2. pomija zadania, które mają już otwarty `claude/*` PR, i wybiera jedno wolne, bezpieczne zadanie,
 3. deleguje je do izolowanego workera `drively-night` (sonnet) w worktree na branchu `claude/*` (branch od `main`),
-4. worker implementuje, **usuwa zadanie z `docs/backlog/`**, testuje, pushuje `claude/*`, tworzy **draft PR**,
+4. worker implementuje, **usuwa zadanie z `docs/backlog/`**, testuje, pushuje `claude/*`, tworzy **PR gotowy do przeglądu** (nie draft),
 5. coordinator bierze kolejne zadanie — i tak bez końca.
 
 Dedup działa dwutorowo: przed mergem — pominięcie zadań z otwartym PR-em; po mergu — skurczony backlog na `main` (bo worker usunął pozycję). PR-y są niezależne, mergowane osobno.
