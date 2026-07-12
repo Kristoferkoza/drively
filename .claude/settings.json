@@ -282,9 +282,7 @@
       "PowerShell(podman compose up *)",
       "PowerShell(podman compose build *)"
     ],
-    "defaultMode": "default",
-    "disableBypassPermissionsMode": "disable",
-    "disableAutoMode": "disable"
+    "disableBypassPermissionsMode": "disable"
   },
   "model": "opus",
   "disableClaudeAiConnectors": true,
@@ -296,9 +294,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-command.mjs"
-            ],
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-command.mjs"],
             "timeout": 10
           }
         ]
