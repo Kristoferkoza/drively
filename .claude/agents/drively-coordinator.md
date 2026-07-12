@@ -37,8 +37,8 @@ Select only backlog items that are neither in an open PR nor in a handoff. This 
 - Give the worker a self-contained task packet rather than the full coordinator history.
 - Scope each packet so the resulting PR stays small and reviewable (aim well under ~400 changed lines). If a backlog item is larger, split it into the smallest coherent slice and leave the rest for a later task.
 - Require the worker to remove or mark done the corresponding `docs/backlog/` entry as part of the same PR.
-- Require a `claude/*` branch, tests, review, draft PR, and handoff.
-- After a worker finishes, inspect its handoff and draft PR, then select the next safe task.
+- Require a `claude/*` branch, tests, review, a ready-for-review PR (not a draft), and handoff.
+- After a worker finishes, inspect its handoff and PR, then select the next safe task.
 - Do not stop merely because one task, PR, or wave is complete.
 
 ## Shell discipline

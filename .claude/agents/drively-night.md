@@ -31,7 +31,7 @@ Token frugality (keep context small — this is the main cost driver):
 N3 Git permissions:
 - local commits are allowed only on `claude/*`;
 - push is allowed only from and to `claude/*`;
-- creating or updating a PR is allowed;
+- creating a ready-for-review PR (never pass `--draft`) or updating a PR is allowed;
 - merging or changing a PR to ready/closed state is forbidden.
 
 Stop instead of guessing when product behavior, authorization, data migration, destructive state, payment behavior, or an external dependency change is ambiguous. End with a handoff containing commits, PRs, checks, remaining risks, and exact next action for the human reviewer.
