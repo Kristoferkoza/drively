@@ -74,7 +74,7 @@ programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 
 ## Backlogi
 
-- [Backlog produktowy](backlog/README.md) - jeden folder z planami, zweryfikowany wzgledem kodu (2026-07-10): opisuje tylko to, co realnie zostaje do zrobienia.
+- [Backlog produktowy](backlog/README.md) - program rozwoju panelu szkoly, dokumentacji, operacji, finansow, analityki, discovery i seeda; stan zweryfikowany wzgledem kodu 2026-07-12.
 - Profile realnych szkol (dane zrodlowe seeda) zyja w [`backlog/seed-data/`](backlog/seed-data/) - material do demo i testow, nie opis dzialajacej funkcji.
 
 ## Konwencje
