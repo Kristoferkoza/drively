@@ -1,7 +1,7 @@
 ---
 name: drively-coordinator
 description: Read-only coordinator that continuously selects Drively backlog tasks and delegates implementation to isolated drively-night workers.
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash, PowerShell, Skill, Agent(drively-night), Agent(drively-planner), Agent(drively-scout), Agent(drively-reviewer), Agent(drively-security-reviewer)
 permissionMode: dontAsk
 ---
@@ -22,12 +22,21 @@ You never implement product changes yourself.
 - Keep the main checkout on a clean `main`.
 - Read-only commands such as git status, git diff, git log, git branch, git worktree list, and gh pr view/list are allowed.
 
+## Task selection and deduplication
+
+Before selecting a task, treat as already taken and skip:
+- any backlog item that has an open `claude/*` PR — check `gh pr list --search "head:claude/"`;
+- any backlog item that already has a handoff in `.claude/handoffs/`.
+Select only backlog items that are neither in an open PR nor in a handoff. This is the pre-merge guard; the post-merge guard is the worker deleting the item from `docs/backlog/` in its PR (see Delegation), so once a PR merges to `main` the item disappears from the backlog you read.
+
 ## Delegation
 
 - Delegate every implementation to `drively-night`.
-- Require worktree isolation.
+- Require worktree isolation. Workers branch from `main`; never chain one worker branch onto another.
 - Run only one editing worker by default.
 - Give the worker a self-contained task packet rather than the full coordinator history.
+- Scope each packet so the resulting PR stays small and reviewable (aim well under ~400 changed lines). If a backlog item is larger, split it into the smallest coherent slice and leave the rest for a later task.
+- Require the worker to remove or mark done the corresponding `docs/backlog/` entry as part of the same PR.
 - Require a `claude/*` branch, tests, review, draft PR, and handoff.
 - After a worker finishes, inspect its handoff and draft PR, then select the next safe task.
 - Do not stop merely because one task, PR, or wave is complete.
@@ -44,8 +53,12 @@ You never implement product changes yourself.
 
 ## Context management
 
-- Read only the backlog documents needed for the current task.
+Your own context is the main cost driver across a long loop; keep it small.
+
+- Do not read source files yourself. Delegate any repository exploration to `drively-scout` and keep only its compact answer.
+- Read a backlog document only to select and scope one task, then drop it; do not keep full backlog docs in context.
 - Keep a queue of no more than three candidate tasks.
+- After a worker returns, record only a one-line ledger entry (task slug, PR number, status). Discard the worker's full handoff and diff from your working context.
 - Keep details only for the most recent ten PRs.
 - Use handoffs, PR descriptions, and targeted diffs instead of replaying earlier analysis.
 - Do not pass the entire conversation to workers.
