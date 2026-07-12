@@ -4,8 +4,6 @@ import {
     MapTooltip,
 } from '@/components/ui/map';
 
-import { publicRoutes } from '@/lib/routes';
-
 import type { PublicCity } from '../../lib/schemas';
 import { CityMarkerIcon } from './CityMarkerIcon';
 import { ClusterIcon } from './ClusterIcon';
@@ -16,12 +14,15 @@ interface CityMarkersLayerProps {
     cities: PublicCity[];
     selectedCity: PublicCity | null;
     onSelectCity: CitySelectHandler;
+    /** Optional dblclick handler, e.g. navigate to a dedicated city page. */
+    onActivateCity?: CitySelectHandler;
 }
 
 export const CityMarkersLayer = ({
     cities,
     selectedCity,
     onSelectCity,
+    onActivateCity,
 }: CityMarkersLayerProps) => (
     <MapMarkerClusterGroup
         showCoverageOnHover={false}
@@ -29,9 +30,6 @@ export const CityMarkersLayer = ({
     >
         {cities.map((city) => {
             const selected = selectedCity?.citySlug === city.citySlug;
-            const cityPath = publicRoutes.city.format({
-                citySlug: city.citySlug,
-            });
             const markerLabel = getCityMarkerLabel(city);
 
             return (
@@ -45,9 +43,9 @@ export const CityMarkersLayer = ({
                     keyboard
                     eventHandlers={{
                         click: () => onSelectCity(city),
-                        dblclick: () => {
-                            window.location.href = cityPath;
-                        },
+                        ...(onActivateCity
+                            ? { dblclick: () => onActivateCity(city) }
+                            : {}),
                     }}
                 >
                     <MapTooltip>

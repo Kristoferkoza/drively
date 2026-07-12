@@ -3,6 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getPublicCities } from '@/app/(public)/szkoly-jazdy/lib/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getLicenseCategories } from '../wybierz-kategorie/lib/api';
@@ -40,7 +41,12 @@ const SchoolsPage = async ({
         offset,
     } = await loadDrivingSchoolsSearchParams(searchParams);
 
-    const categories = await getLicenseCategories();
+    const [categories, cities] = await Promise.all([
+        getLicenseCategories(),
+        // Mapa miast to dodatek do wyszukiwarki - jej niedostepnosc nie moze
+        // wywalic calej strony wyszukiwania szkol.
+        getPublicCities().catch(() => []),
+    ]);
     const schools = kategoria
         ? await getDrivingSchools({
               kategoria,
@@ -76,6 +82,7 @@ const SchoolsPage = async ({
                 schools={schools.items}
                 totalCount={schools.totalCount}
                 categories={categories}
+                cities={cities}
             />
         </div>
     );

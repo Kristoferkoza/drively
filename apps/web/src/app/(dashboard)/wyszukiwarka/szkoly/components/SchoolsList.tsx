@@ -7,6 +7,7 @@ import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 
+import type { PublicCity } from '@/app/(public)/szkoly-jazdy/lib/schemas';
 import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
 import { searchRoutes } from '@/lib/routes';
 
@@ -18,12 +19,14 @@ interface SchoolListProps {
     schools: DrivingSchool[];
     totalCount: number;
     categories: LicenseCategory[];
+    cities: PublicCity[];
 }
 
 export const SchoolsList = ({
     schools,
     totalCount,
     categories,
+    cities,
 }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -47,6 +50,7 @@ export const SchoolsList = ({
         <>
             <SchoolListFilters
                 categories={categories}
+                cities={cities}
                 startTransition={startTransition}
             />
 

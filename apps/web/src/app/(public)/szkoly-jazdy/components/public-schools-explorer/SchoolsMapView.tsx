@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 
 import type { Map as LeafletMap } from 'leaflet';
 
+import { publicRoutes } from '@/lib/routes';
+
 import type { PublicCity } from '../../lib/schemas';
 import { SchoolsMap } from './SchoolsMap';
 import { SelectedCityPanel } from './SelectedCityPanel';
@@ -37,6 +39,12 @@ export const SchoolsMapView = ({
         );
     }, [selectedCity]);
 
+    const handleActivateCity: CitySelectHandler = (city) => {
+        window.location.href = publicRoutes.city.format({
+            citySlug: city.citySlug,
+        });
+    };
+
     return (
         <div className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -45,6 +53,7 @@ export const SchoolsMapView = ({
                     markerCities={markerCities}
                     selectedCity={selectedCity}
                     onSelectCity={onSelectCity}
+                    onActivateCity={handleActivateCity}
                 />
 
                 <SelectedCityPanel

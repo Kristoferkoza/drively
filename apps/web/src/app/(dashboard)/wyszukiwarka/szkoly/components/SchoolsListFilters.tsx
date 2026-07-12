@@ -4,6 +4,7 @@ import { useState, type TransitionStartFunction } from 'react';
 
 import { FiltersSheet } from '@/components/FiltersSheet';
 
+import type { PublicCity } from '@/app/(public)/szkoly-jazdy/lib/schemas';
 import type { LicenseCategory } from '@/lib/category';
 
 import { useSchoolSearchFilters } from '../lib/useSchoolSearchFilters';
@@ -13,11 +14,13 @@ import { SchoolTopFilters } from './SchoolTopFilters';
 
 interface SchoolFiltersProps {
     categories: LicenseCategory[];
+    cities: PublicCity[];
     startTransition: TransitionStartFunction;
 }
 
 export const SchoolListFilters = ({
     categories,
+    cities,
     startTransition,
 }: SchoolFiltersProps) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -44,6 +47,7 @@ export const SchoolListFilters = ({
                     >
                         <SchoolAdvancedFilters
                             actions={actions}
+                            cities={cities}
                             filters={filters}
                             flags={flags}
                         />

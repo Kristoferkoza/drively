@@ -14,10 +14,11 @@ interface SchoolsMapProps {
     markerCities: PublicCity[];
     selectedCity: PublicCity | null;
     onSelectCity: CitySelectHandler;
+    onActivateCity?: CitySelectHandler;
 }
 
 export const SchoolsMap = forwardRef<LeafletMap, SchoolsMapProps>(
-    ({ markerCities, selectedCity, onSelectCity }, ref) => (
+    ({ markerCities, selectedCity, onSelectCity, onActivateCity }, ref) => (
         <div className="relative h-95 overflow-hidden rounded-xl border sm:h-115 lg:h-140">
             <div className="bg-muted/40 absolute inset-0 animate-pulse" />
             <Map
@@ -38,6 +39,7 @@ export const SchoolsMap = forwardRef<LeafletMap, SchoolsMapProps>(
                     cities={markerCities}
                     selectedCity={selectedCity}
                     onSelectCity={onSelectCity}
+                    onActivateCity={onActivateCity}
                 />
             </Map>
 

@@ -2,6 +2,8 @@ import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
+import type { PublicCity } from '@/app/(public)/szkoly-jazdy/lib/schemas';
+
 import {
     MIN_PASS_RATE_OPTIONS,
     MIN_PRACTICE_HOURS_OPTIONS,
@@ -13,17 +15,20 @@ import type {
     SchoolSearchFlags,
 } from '../lib/filterTypes';
 import { BooleanFilters } from './advanced-filters/BooleanFilters';
+import { CityMapPicker } from './advanced-filters/CityMapPicker';
 import { LocationFilterSection } from './advanced-filters/LocationFilterSection';
 import { PriceRangeFilters } from './advanced-filters/PriceRangeFilters';
 
 interface SchoolAdvancedFiltersProps {
     actions: SchoolSearchActions;
+    cities: PublicCity[];
     filters: SchoolSearchFilters;
     flags: SchoolSearchFlags;
 }
 
 export const SchoolAdvancedFilters = ({
     actions,
+    cities,
     filters,
     flags,
 }: SchoolAdvancedFiltersProps) => (
@@ -41,6 +46,13 @@ export const SchoolAdvancedFilters = ({
                 className="w-full"
             />
         </div>
+
+        <CityMapPicker
+            cities={cities}
+            selectedCityName={filters.miasto}
+            onSelectCity={actions.setCity}
+            onClear={() => actions.setCity(null)}
+        />
 
         <PriceRangeFilters
             cenaOd={filters.cenaOd}
