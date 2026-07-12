@@ -509,6 +509,38 @@ class LessonDocumentationExportQuerySerializer(serializers.Serializer):
         return attrs
 
 
+class EnrollmentDocumentationCardCourseSerializer(LessonDocumentationExportCourseSerializer):
+    """Course header for the aggregated card - export header plus the student name."""
+
+    studentName = serializers.CharField(allow_blank=True)
+
+
+class EnrollmentDocumentationCardTotalsSerializer(serializers.Serializer):
+    entryCount = serializers.IntegerField()
+    totalDurationMinutes = serializers.IntegerField()
+    totalPracticeUnits = serializers.DecimalField(max_digits=8, decimal_places=2)
+    totalKilometers = serializers.DecimalField(
+        max_digits=9,
+        decimal_places=1,
+        allow_null=True,
+    )
+
+
+class EnrollmentDocumentationCardResponseSerializer(serializers.Serializer):
+    """SCH-DOC-001 read model: aggregated card for one CourseEnrollment.
+
+    ``isComplete``/``issues`` are a naive, obvious-gaps-only projection, not
+    the authoritative completeness validator (DOC-002).
+    """
+
+    school = LessonDocumentationExportSchoolSerializer()
+    course = EnrollmentDocumentationCardCourseSerializer()
+    items = LessonOfficialEntrySerializer(many=True)
+    totals = EnrollmentDocumentationCardTotalsSerializer()
+    isComplete = serializers.BooleanField()
+    issues = serializers.ListField(child=serializers.CharField())
+
+
 class LessonDocumentationUpdateSerializer(serializers.Serializer):
     officialEntry = LessonOfficialEntryUpdateSerializer(required=False)
     teachingNote = LessonTeachingNoteUpdateSerializer(required=False)

@@ -50,6 +50,7 @@ from ..api.lessons import (
     SchoolDrivingLessonOptionsView,
     SchoolDrivingLessonStudentSignatureView,
     SchoolLessonDocumentationOutstandingListView,
+    SchoolStudentDocumentationCardView,
 )
 from ..api.reviews import SchoolReviewListView
 
@@ -261,5 +262,10 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/chat/read/",
         SchoolCourseChatReadView.as_view(),
         name="school-course-chat-read",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/documentation-card/",
+        SchoolStudentDocumentationCardView.as_view(),
+        name="school-student-documentation-card",
     ),
 ]

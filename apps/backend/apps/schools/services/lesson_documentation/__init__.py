@@ -11,6 +11,7 @@ Warstwy (bez cykli importów):
 - audit       - zapis i odczyt śladu audytowego
 - completion  - utworzenie dokumentacji po zakończeniu lekcji
 - payload     - budowa payloadu widoku i eksportu
+- card        - zbiorcza karta przeprowadzonych zajęć kursanta (SCH-DOC-001)
 - amendments  - sprostowania (zgłoszenie/zatwierdzenie/odrzucenie, hash starej wartości)
 - mutations   - edycja, podpisy instruktora/kursanta, blokada wpisu
 """
@@ -43,6 +44,7 @@ from .audit import (
     get_lesson_documentation_audit_log_queryset,
     record_lesson_documentation_audit_event,
 )
+from .card import build_enrollment_documentation_card_payload
 from .completion import ensure_lesson_completion_documentation
 from .entry_state import (
     _build_signature_readiness_errors,
@@ -99,6 +101,7 @@ __all__ = [
     "_update_official_entry",
     "_update_teaching_note",
     "approve_lesson_entry_amendment",
+    "build_enrollment_documentation_card_payload",
     "build_lesson_documentation_export_payload",
     "build_lesson_documentation_payload",
     "can_correct_lesson_official_entry",

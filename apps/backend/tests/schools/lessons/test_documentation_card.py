@@ -1,0 +1,351 @@
+"""SCH-DOC-001 slice 1/3: aggregated per-enrollment lesson documentation card.
+
+Covers the selector + presenter + serializer + endpoint that back the "zbiorcza
+karta przeprowadzonych zajęć". No domain completeness validator (DOC-002) and
+no print view (DOC-003) are covered here.
+"""
+
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from rest_framework.test import APIClient
+
+from apps.licensing.models import LicenseCategory
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
+from apps.schools.services.lesson_documentation import (
+    approve_lesson_entry_amendment,
+    ensure_lesson_completion_documentation,
+    request_lesson_entry_amendment,
+)
+from tests.helpers.schools import (
+    create_lesson_fixture,
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+    get_next_available_lesson_start,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def _card_url(school, enrollment):
+    return (
+        f"/api/v1/schools/memberships/{school.uuid}/"
+        f"students/{enrollment.uuid}/documentation-card/"
+    )
+
+
+def _complete(lesson, user, *, topic_blank=False, kilometers=None, sign=False):
+    lesson.status = "COMPLETED"
+    lesson.completion_note = "Test."
+    lesson.completed_by = user
+    lesson.completed_at = lesson.ends_at
+    lesson.save(
+        update_fields=["status", "completion_note", "completed_by", "completed_at", "updated_at"]
+    )
+    official_entry, _teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson, created_by=user
+    )
+    update_fields = []
+    if topic_blank:
+        official_entry.official_topic = ""
+        update_fields.append("official_topic")
+    if kilometers is not None:
+        official_entry.kilometers = kilometers
+        update_fields.append("kilometers")
+    if sign:
+        official_entry.instructor_signed_at = lesson.ends_at
+        official_entry.instructor_signature_method = "SESSION_CONFIRMATION"
+        official_entry.student_signed_at = lesson.ends_at
+        official_entry.student_signature_method = "PAPER"
+        update_fields += [
+            "instructor_signed_at",
+            "instructor_signature_method",
+            "student_signed_at",
+            "student_signature_method",
+        ]
+    if update_fields:
+        official_entry.save(update_fields=[*update_fields, "updated_at"])
+    return official_entry
+
+
+def _add_lesson(*, enrollment, school, instructor, vehicle, days_ahead, practice_units="2.00"):
+    starts_at = get_next_available_lesson_start(days_ahead)
+    return DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=LicenseCategory.objects.get(code="B"),
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at.replace(hour=starts_at.hour + 1),
+        practice_units=Decimal(practice_units),
+    )
+
+
+def _authorized_manager_client(school):
+    manager = create_user(f"doc-card-manager-{school.pk}@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    return client, manager
+
+
+def _create_other_school_fixture():
+    """Independent lesson fixture (distinct emails/school) for cross-school tests."""
+    student = create_user(
+        "doc-card-other-school-student@example.com",
+        first_name="Ola",
+        last_name="Kursantka",
+    )
+    instructor_user = create_user(
+        "doc-card-other-school-instructor@example.com",
+        first_name="Bartek",
+        last_name="Instruktor",
+    )
+    school = create_school("OSK Inna Szkoła")
+    create_weekly_availability(school)
+    category = get_category("B")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=0,
+        practice_required=30,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor)
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    starts_at = get_next_available_lesson_start(3)
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at.replace(hour=starts_at.hour + 1),
+        practice_units=Decimal("2.00"),
+    )
+    return student, instructor_user, school, enrollment, instructor, lesson
+
+
+def test_card_for_enrollment_without_completed_lessons_is_empty_and_incomplete():
+    _student, _instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
+    client, _manager = _authorized_manager_client(school)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["items"] == []
+    assert response.data["totals"]["entryCount"] == 0
+    assert response.data["totals"]["totalDurationMinutes"] == 0
+    assert response.data["totals"]["totalKilometers"] is None
+    assert response.data["isComplete"] is False
+    assert response.data["issues"] == []
+    assert response.data["course"]["enrollmentUuid"] == str(enrollment.uuid)
+    assert response.data["course"]["studentName"] == "Lena Kursantka"
+
+
+def test_card_with_single_fully_documented_lesson_is_complete():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    client, manager = _authorized_manager_client(school)
+    entry = _complete(lesson, manager, kilometers=Decimal("12.5"), sign=True)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["totals"]["entryCount"] == 1
+    assert response.data["totals"]["totalDurationMinutes"] == entry.duration_minutes
+    assert response.data["totals"]["totalPracticeUnits"] == "2.00"
+    assert response.data["totals"]["totalKilometers"] == "12.5"
+    assert response.data["issues"] == []
+    assert response.data["isComplete"] is True
+    assert response.data["items"][0]["uuid"] == str(entry.uuid)
+
+
+def test_card_aggregates_multiple_instructors_and_vehicles_without_duplicates():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    client, manager = _authorized_manager_client(school)
+    _complete(lesson, manager, kilometers=Decimal("10.0"), sign=True)
+
+    other_instructor_user = create_user(
+        "doc-card-other-instructor@example.com",
+        first_name="Beata",
+        last_name="Druga",
+    )
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=other_instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other_vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=LicenseCategory.objects.get(code="B"),
+        brand="Skoda",
+        model="Fabia",
+        year=2024,
+    )
+    second_lesson = _add_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=other_instructor,
+        vehicle=other_vehicle,
+        days_ahead=2,
+    )
+    _complete(second_lesson, manager, kilometers=Decimal("8.0"), sign=True)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["totals"]["entryCount"] == 2
+    assert response.data["totals"]["totalKilometers"] == "18.0"
+    instructor_names = {item["instructorNameSnapshot"] for item in response.data["items"]}
+    assert instructor_names == {"Adam Instruktor", "Beata Druga"}
+    lesson_uuids = {item["uuid"] for item in response.data["items"]}
+    assert len(lesson_uuids) == 2
+
+
+def test_card_reflects_approved_amendment_without_double_counting_entry():
+    _student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    client, manager = _authorized_manager_client(school)
+    _complete(lesson, instructor_user, kilometers=Decimal("5.0"), sign=True)
+
+    membership = manager.school_staff_memberships.get(school=school)
+    amendment = request_lesson_entry_amendment(
+        membership=membership,
+        lesson_uuid=lesson.uuid,
+        data={
+            "fieldName": "kilometers",
+            "newValue": "22.0",
+            "reason": "Korekta po weryfikacji licznika.",
+        },
+        requested_by=manager,
+    )
+    approve_lesson_entry_amendment(
+        membership=membership,
+        lesson_uuid=lesson.uuid,
+        amendment_uuid=amendment.uuid,
+        data={},
+        resolved_by=manager,
+    )
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["totals"]["entryCount"] == 1
+    assert len(response.data["items"]) == 1
+    assert response.data["items"][0]["kilometers"] == "22.0"
+    assert response.data["totals"]["totalKilometers"] == "22.0"
+
+
+def test_card_lists_missing_signature_topic_and_kilometers_issues():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    client, manager = _authorized_manager_client(school)
+    _complete(lesson, manager, topic_blank=True)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["issues"] == sorted(
+        [
+            "MISSING_INSTRUCTOR_SIGNATURE",
+            "MISSING_KILOMETERS",
+            "MISSING_STUDENT_SIGNATURE",
+            "MISSING_TOPIC",
+        ]
+    )
+    assert response.data["isComplete"] is False
+
+
+def test_card_denies_user_without_lesson_documentation_permission():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("doc-card-setup-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete(lesson, manager)
+
+    office_user = create_user("doc-card-no-permission@example.com")
+    SchoolStaffMembership.objects.create(
+        user=office_user,
+        school=school,
+        position="Biuro",
+        permissions=EMPTY_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=office_user)
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 403
+
+
+def test_card_returns_404_for_enrollment_from_another_school():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("doc-card-owner-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete(lesson, manager)
+
+    (
+        _other_student,
+        _other_instructor_user,
+        other_school,
+        _other_enrollment,
+        _other_instructor,
+        _other_lesson,
+    ) = _create_other_school_fixture()
+    outsider = create_user("doc-card-outsider-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=outsider,
+        school=other_school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=outsider)
+    response = client.get(_card_url(other_school, enrollment))
+
+    assert response.status_code == 404

@@ -14,6 +14,7 @@ from ..models import LessonDocumentationAuditAction
 from ..selectors.lesson_documentation import outstanding_official_entries
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
 from ..serializers.lesson_documentation import (
+    EnrollmentDocumentationCardResponseSerializer,
     LessonDocumentationAuditLogListSerializer,
     LessonDocumentationExportPayloadSerializer,
     LessonDocumentationExportQuerySerializer,
@@ -44,6 +45,7 @@ from ..serializers.lessons import (
 )
 from ..services.lesson_documentation import (
     approve_lesson_entry_amendment,
+    build_enrollment_documentation_card_payload,
     build_lesson_documentation_export_payload,
     build_lesson_documentation_payload,
     can_view_lesson_documentation,
@@ -127,6 +129,29 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
             many=True,
         )
         return Response({"count": total_count, "results": serializer.data})
+
+
+class SchoolStudentDocumentationCardView(APIView):
+    """Read-only aggregated lesson documentation card for one enrollment.
+
+    SCH-DOC-001 slice 1/3: aggregation, sums and a naive completeness/issue
+    projection only. No domain completeness validator (DOC-002), no print
+    view (DOC-003).
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+        payload = build_enrollment_documentation_card_payload(
+            membership=membership,
+            enrollment_uuid=enrollment_uuid,
+        )
+        serializer = EnrollmentDocumentationCardResponseSerializer(
+            payload,
+            context={"request": request},
+        )
+        return Response(serializer.data)
 
 
 class MyUpcomingDrivingLessonListView(generics.ListAPIView):
