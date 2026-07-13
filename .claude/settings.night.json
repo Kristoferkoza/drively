@@ -13,11 +13,10 @@
     "playwright@claude-plugins-official": false,
     "typescript-lsp@claude-plugins-official": false,
     "pyright-lsp@claude-plugins-official": false,
-    "ponytail@ponytail": true,
-    "security-guidance@claude-plugins-official": true
+    "ponytail@ponytail": false,
+    "security-guidance@claude-plugins-official": false
   },
   "env": {
-    "PONYTAIL_DEFAULT_MODE": "lite",
     "ENABLE_STOP_REVIEW": "0",
     "SG_DUAL_OR": "off"
   },
@@ -25,6 +24,7 @@
   "disableRemoteControl": true,
   "disableArtifact": true,
   "agent": "drively-coordinator",
-  "model": "opus",
-  "disableSkillShellExecution": true
+  "model": "sonnet",
+  "disableSkillShellExecution": true,
+  "autoMemoryEnabled": false
 }

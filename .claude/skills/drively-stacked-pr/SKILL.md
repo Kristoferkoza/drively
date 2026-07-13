@@ -1,29 +1,44 @@
 ---
 name: drively-stacked-pr
-description: Manually use after implementation to split or publish Drively work as small dependent PRs. Enforces claude/* branches, explicit bases, reviewable commits, N3 Git boundaries, and no merge/rebase/force-push/main operations.
+description: Publish one bounded Drively slice as part of a real dependent PR stack without waiting for parent merge.
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Drively stacked PR
 
-Preconditions:
-- working tree and branch are understood;
-- all changes belong to one task;
-- required checks for the current layer passed;
-- branch names are under `claude/*` for autonomous work.
+Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
 
-Procedure:
-1. Propose the stack before mutating Git: PR purpose, files, base, tests, and dependency.
-2. Prefer one independently understandable concern per PR.
-3. Create the first branch from the human-approved base; create each later branch from its parent branch.
-4. Use Conventional Commits without model-version attribution.
-5. Push only the current `claude/*` branch.
-6. Create or update a PR with:
-   - summary and user impact;
-   - exact base/head relationship;
-   - tests run and skipped;
-   - contract, permission, UX and migration notes;
-   - `Depends on #...` when stacked.
-7. Stop after PR creation/update. Never merge, mark ready, rebase, force-push, or push to main.
+## Rules
 
-If an existing stack needs history rewriting, stop and ask the human to choose the repair strategy.
+- First slice branches from `origin/HEAD`.
+- Every child slice branches from `origin/<parent claude/* branch>` and its PR targets that parent branch.
+- Never wait for a parent PR to merge before implementing the child.
+- Branch convention: `claude/<task-id>/<NN>-<slug>`.
+- Hard PR limit: 500 changed non-generated lines; target 250-350.
+- Keep direct tests with the implementation.
+- Only the final slice marks the backlog item complete.
+- Never rebase, force-push, merge, or push to a protected branch.
+
+## Procedure
+
+1. Fetch remote metadata.
+2. Confirm the worktree is clean.
+3. Create the packet branch from the packet base.
+4. Implement and verify one coherent slice.
+5. Commit before optional review/polish once code and direct tests form a coherent checkpoint.
+6. Calculate changed lines against `pr_base`; split again if the hard limit is exceeded.
+7. Push only the current `claude/*` branch.
+8. Create a ready PR when required checks passed; otherwise create a draft PR and state why verification is blocked.
+9. Include summary, exact base/head, tests, risks, and this metadata:
+
+```text
+Stack-ID: <task-id>
+Slice: <n>/<total-or-?>
+Base-branch: <pr_base>
+Depends-on: <PR number or none>
+Backlog-status: in-progress|complete|blocked
+Next-slice: <one concrete sentence or none>
+Verification: passed|blocked|failed
+```
+
+Do not ask the human to approve routine stack continuation. If a product/security/migration decision blocks the slice, return a durable blocked result and let the coordinator select independent work.

@@ -1,36 +1,32 @@
 ---
 name: drively-night-session
-description: Manually start and govern an autonomous Drively N3 session. Defines worktree, scope, Git, plugin, stop, verification, PR and handoff rules for safe overnight work.
+description: Govern one autonomous Drively N3 slice, including stacked branches, bounded PRs, verification, and unattended failure handling.
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-scout), Agent(drively-planner), Agent(drively-reviewer), Agent(drively-security-reviewer)
 ---
 # Drively night session (N3)
 
 ## Entry checklist
-- isolated worktree;
-- current branch matches `claude/*`;
-- one bounded task with acceptance criteria;
-- known source-of-truth docs and affected apps;
-- no required dependency installation, secret, migration, seed, deploy or product decision;
-- verification commands are available locally.
+
+- isolated worktree and clean working tree;
+- packet-defined `claude/*` branch, base, PR base, and slice;
+- one bounded acceptance set;
+- known source-of-truth paths;
+- no dependency installation, secret reading, migration, seed, deploy, or destructive action;
+- a local verification route or an explicit draft-PR fallback for infrastructure failure.
 
 ## Operating rules
-- Plan first for cross-app/risky work; use read-only subagents.
-- Complete one coherent task or reviewable stack, not the entire backlog.
-- Commit and push only `claude/*`; PR create/edit/comment is allowed.
-- No merge, rebase, pull, cherry-pick, force-push, protected-branch push, deployment, publishing, dependency installation, migration or seed.
-- Do not use browser profiles, cookies, production data or remote-control connectors.
-- Heavy plugins and MCPs are disabled by `settings.night.json`; use repository code and local tests.
-- Stop on ambiguous domain behavior, authorization, destructive data effects, payment behavior, external service requirements or failing infrastructure unrelated to the task.
 
-## Handoff
-Write `.claude/handoffs/<branch-slug>.md` with:
-- objective and completed scope;
-- branch, commits and PR URLs/numbers;
-- files and behavior changed;
-- checks with exact results;
-- unresolved findings and risk;
-- manual verification needed;
-- exact next human action.
+- A child slice is created from its parent `claude/*` branch without waiting for merge.
+- Keep the PR at 250-350 changed lines and never above 500 non-generated changed lines.
+- Keep direct tests in the same slice.
+- Use at most one exploratory subagent before the first coherent commit.
+- Commit/push only the packet branch. PR create/edit/comment is allowed.
+- No merge, rebase, pull, cherry-pick, amend, force-push, protected-branch push, deployment, publishing, dependency installation, migration, seed, or secret access.
+- For backend verification in a worktree, use the repository wrapper rather than starting a separate environment manually.
+- Code failures are fixed. Infrastructure-only failures produce a draft PR with explicit blocked verification.
+- Product, authorization, payment, destructive migration, and external-service ambiguity must not be guessed. Return `STATUS: blocked` without asking the absent user, then allow the coordinator to choose independent work.
 
-Do not claim completion without a handoff.
+## Durable handoff
+
+The PR body and final worker result are the source of truth. Include task, slice, branch, commit, PR, changed-line count, checks, remaining risk, backlog status, and exact next slice. A local `.claude/handoffs/` file is optional and may be deleted with the worktree.
