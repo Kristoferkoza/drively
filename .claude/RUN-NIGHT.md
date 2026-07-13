@@ -42,8 +42,14 @@ claude --settings .claude/settings.night.json
 6. Każdy PR i odpowiadający mu code review ma docelowo 250-350, a maksymalnie 400 zmienionych niegenerowanych linii razem z testami i dokumentacją.
 7. Tylko ostatni PR stosu oznacza pozycję backlogu jako zakończoną.
 8. Gdy pojedyncze zadanie wymaga decyzji produktowej, autoryzacyjnej, płatniczej lub migracyjnej, worker nie pyta i nie zgaduje. Zwraca status `blocked`, a coordinator przechodzi do niezależnego zadania.
-9. Maksymalna kolejka to 10 otwartych autonomicznych PR-ów, aby nocna praca nie tworzyła nieograniczonego długu review.
-10. Jedna sesja koordynatora publikuje maksymalnie 10 nowych PR-ów. To sufit, nie cel: sesja kończy się wcześniej przy blokerze, warunku bezpieczeństwa, wyczerpaniu kontekstu lub braku kolejnego bezpiecznego slice'a.
+9. Maksymalna kolejka to 20 otwartych autonomicznych PR-ów, aby nocna praca nie tworzyła nieograniczonego długu review.
+10. Jedna sesja koordynatora planuje około 20 nowych PR-ów. Przed rozpoczęciem
+    zadania coordinator ustala pełną liczbę slice'ów i sprawdza, czy wszystkie
+    zmieszczą się w pozostałym budżecie sesji oraz kolejki. Gdy miejsca brakuje,
+    kończy sesję na poprzednim, ukończonym zadaniu zamiast publikować `1/3`.
+11. Po rozpoczęciu zadania normalny limit sesji nie jest powodem przerwania stosu.
+    Coordinator kończy wszystkie zaplanowane slice'y zadania. Wyjątkiem jest jawne
+    zatrzymanie przez użytkownika, warunek bezpieczeństwa lub rzeczywisty bloker.
 
 ## Weryfikacja backendu w worktree
 
@@ -62,6 +68,10 @@ Skrypt ustawia `BACKEND_HOST_PATH` na bieżący worktree. Nie uruchamia migracji
 - Worker nie merge'uje, nie rebase'uje i nie force-pushuje.
 - Gotowy, zweryfikowany slice tworzy zwykły PR.
 - Slice zablokowany wyłącznie przez infrastrukturę tworzy draft PR.
+- Opis PR-a i jego nagłówki narracyjne są po polsku; techniczne klucze metadanych
+  oraz ich wymagane wartości pozostają bez zmian.
+- Commity i PR-y nie zawierają `Co-Authored-By` ani innego dopisku o
+  współautorstwie AI.
 - Metadane `Stack-ID`, `Slice`, `Depends-on`, `Next-slice`, `Verification`, `Changed-lines`, `Recovery-attempt` i `Subagents-used` w opisie PR są trwałym stanem pętli.
 
 Lista pracy rano:
@@ -72,7 +82,7 @@ gh pr list --search "head:claude/" --json number,title,headRefName,baseRefName,i
 
 ## Zatrzymanie
 
-W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo, osiągnięciu limitu 10 otwartych PR-ów lub opublikowaniu 10 nowych PR-ów w bieżącej sesji.
+W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo lub osiągnięciu limitu 20 otwartych PR-ów. Planowy koniec sesji następuje w pobliżu 20 nowych PR-ów, ale wyłącznie po ukończeniu aktywnego zadania; agent nie rozpoczyna zadania, na którego cały stos nie ma już miejsca.
 
 ## Automatyczne sprzątanie worktree
 
@@ -101,4 +111,4 @@ Tryb nocny używa Sonnet do koordynacji i implementacji, Haiku do krótkiego sco
 
 Jeżeli worker zostanie przerwany po wypchnięciu commita lub utworzeniu PR, coordinator wykonuje najwyżej jedną próbę kontynuacji na tej samej gałęzi. Próba nie powtarza szerokiego scoutingu ani planowania. Brak trwałego commita albo druga porażka kończą tylko ten slice, nie całą pętlę.
 
-Każdy PR zawiera sekcję `Verification evidence` z dokładnymi komendami i zaobserwowanymi wynikami. Po zatrzymaniu coordinator drukuje `RUN_METRICS`; przez pierwsze 2-3 noce porównuj liczbę PR-ów, średni rozmiar, wyniki weryfikacji, recovery, blokady produktowe i przerwane workery.
+Każdy PR zawiera sekcję `Dowody weryfikacji` z dokładnymi komendami i zaobserwowanymi wynikami. Po zatrzymaniu coordinator drukuje `RUN_METRICS`; przez pierwsze 2-3 noce porównuj liczbę PR-ów, średni rozmiar, wyniki weryfikacji, recovery, blokady produktowe i przerwane workery.

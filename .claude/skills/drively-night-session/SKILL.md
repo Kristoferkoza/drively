@@ -21,8 +21,13 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-sc
 - Keep the PR and its code-review scope at 250-350 changed lines and enforce the
   400-line ceiling with `node scripts/claude/check-pr-budget.mjs --base <pr_base>`.
 - Keep direct tests in the same slice.
+- Require an exact task slice total. The worker completes the assigned slice and
+  returns an exact remaining-slice count so the coordinator can finish the task
+  before a normal session stop.
 - Use at most one exploratory subagent before the first coherent commit.
 - Commit/push only the packet branch. PR create/edit/comment is allowed. Never delete the current worktree or branch; the coordinator cleans it after the worker returns.
+- Write PR descriptions and narrative headings in Polish. Never add
+  `Co-Authored-By` or another AI authorship attribution to a commit or PR.
 - No merge, rebase, pull, cherry-pick, amend, force-push, protected-branch push, deployment, publishing, dependency installation, migration, seed, or secret access.
 - For backend verification in a worktree, use the repository wrapper rather than starting a separate environment manually.
 - Code failures are fixed. Infrastructure-only failures produce a draft PR with explicit blocked verification.
@@ -30,4 +35,8 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-sc
 
 ## Durable handoff
 
-The PR body and final worker result are the source of truth. Include task, slice, branch, commit, PR, changed-line count, recovery attempt, subagents used, exact verification commands/results, remaining risk, backlog status, and exact next slice. A local `.claude/handoffs/` file is optional and may be deleted with the worktree.
+The PR body and final worker result are the source of truth. Include task, exact
+slice total, remaining slice count, branch, commit, PR, changed-line count, recovery
+attempt, subagents used, exact verification commands/results, remaining risk,
+backlog status, and exact next slice. A local `.claude/handoffs/` file is optional
+and may be deleted with the worktree.

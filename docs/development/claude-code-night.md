@@ -43,10 +43,17 @@ Manual single-slice worktrees can still be created with `scripts/claude/new-nigh
 - Each PR is one code-review unit targeting 250-350 changed lines;
   `scripts/claude/check-pr-budget.mjs` enforces the hard limit of 400
   non-generated changed lines including tests/docs.
-- One coordinator session publishes at most 10 new PRs. Ten is a ceiling, not a
-  quota, and safety or lack of another actionable slice may end the session sooner.
+- One coordinator session targets about 20 new PRs. Before starting a backlog item,
+  it reserves enough session and queue capacity for every planned slice. A normal
+  stop happens only at a completed backlog-item boundary, never after an
+  intermediate slice such as `1/3`; user stops, safety failures and genuine blockers
+  remain unavoidable exceptions.
 - Only the final slice marks the backlog item complete.
+- PR descriptions and narrative headings are written in Polish. Required
+  machine-readable metadata keys and enum values remain unchanged.
 - The PR body carries `Stack-ID`, `Slice`, `Depends-on`, `Backlog-status`, `Next-slice`, `Verification`, `Changed-lines`, `Recovery-attempt`, and `Subagents-used`, plus exact verification commands and observed results.
+- Commits and PRs never contain a `Co-Authored-By` trailer or another AI authorship
+  attribution.
 
 ## Backend tests in worktrees
 
@@ -76,12 +83,14 @@ Before an overnight run, confirm `/status` shows subscription authentication, th
 - main checkout is clean;
 - `node scripts/claude/validate-settings.mjs` passes;
 - `node .claude/hooks/guard-command.test.mjs` passes, including the `input.cwd` worktree test;
+- `node scripts/claude/check-pr-content.test.mjs` confirms Polish PR headings,
+  exact slice totals, and rejection of `Co-Authored-By`;
 - the backend worktree wrapper can execute a targeted test;
 - merge/rebase/force-push/main push/deploy remain denied.
 
 ## Human merge
 
-Review and merge the linear train from oldest to newest. Claude never merges or rewrites published history. The autonomous queue is capped at 10 open PRs to bound review debt.
+Review and merge the linear train from oldest to newest. Claude never merges or rewrites published history. The autonomous queue is capped at 20 open PRs to bound review debt while allowing a complete session train.
 
 ## Interrupted worker recovery and metrics
 

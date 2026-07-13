@@ -1,6 +1,7 @@
 {
   "limit": 400,
-  "maxPrsPerSession": 10,
-  "maxOpenPrs": 10,
+  "targetPrsPerSession": 20,
+  "maxOpenPrs": 20,
+  "requireTaskBoundaryStop": true,
   "generatedPaths": []
 }

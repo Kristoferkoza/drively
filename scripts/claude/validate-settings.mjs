@@ -74,6 +74,8 @@ for (const required of [
 for (const required of [
   "Bash(node scripts/claude/check-pr-budget.mjs *)",
   "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
+  "Bash(node scripts/claude/check-pr-content.mjs *)",
+  "PowerShell(node scripts/claude/check-pr-content.mjs *)",
   "Bash(node scripts/claude/cleanup-agent-worktrees.mjs *)",
   "PowerShell(node scripts/claude/cleanup-agent-worktrees.mjs *)",
 ]) {
@@ -96,6 +98,8 @@ for (const file of [
   "scripts/claude/backend-worktree-check.sh",
   "scripts/claude/check-pr-budget.mjs",
   "scripts/claude/check-pr-budget.test.mjs",
+  "scripts/claude/check-pr-content.mjs",
+  "scripts/claude/check-pr-content.test.mjs",
   "scripts/claude/night-preflight.ps1",
   "scripts/claude/cleanup-agent-worktrees.mjs",
   "scripts/claude/cleanup-agent-worktrees.test.mjs",
@@ -105,8 +109,9 @@ for (const file of [
 
 const prBudget = load(".claude/pr-budget.json");
 if (prBudget.limit !== 400) fail("PR budget limit must be 400 lines");
-if (prBudget.maxPrsPerSession !== 10) fail("session budget must be 10 PRs");
-if (prBudget.maxOpenPrs !== 10) fail("autonomous review queue limit must be 10 PRs");
+if (prBudget.targetPrsPerSession !== 20) fail("session target must be 20 PRs");
+if (prBudget.maxOpenPrs !== 20) fail("autonomous review queue limit must be 20 PRs");
+if (prBudget.requireTaskBoundaryStop !== true) fail("normal sessions must stop only at a completed-task boundary");
 if (!Array.isArray(prBudget.generatedPaths)) fail("pr-budget generatedPaths must be an explicit array");
 
 const night = loaded[".claude/settings.night.json"];
@@ -129,7 +134,10 @@ if (nightAgent) {
   if (!/do not wait for the parent PR to merge/i.test(nightAgent)) fail("drively-night.md must allow stacked continuation before merge");
   if (!/process substitution/.test(nightAgent)) fail("drively-night.md must forbid process substitution");
   if (!/check-pr-budget\.mjs --base <pr_base>/.test(nightAgent)) fail("drively-night.md must enforce the PR budget mechanically");
-  if (!/Verification evidence/.test(nightAgent)) fail("drively-night.md must require verification evidence");
+  if (!/Dowody weryfikacji/.test(nightAgent)) fail("drively-night.md must require Polish verification evidence");
+  if (!/Write the complete PR description.*in Polish/is.test(nightAgent)) fail("drively-night.md must require Polish PR descriptions");
+  if (!/Never add a `Co-Authored-By` trailer/.test(nightAgent)) fail("drively-night.md must forbid AI co-author trailers");
+  if (!/Slice: <n>\/<exact-total>/.test(nightAgent)) fail("drively-night.md must require an exact task slice total");
   if (!/recovery_attempt/.test(nightAgent)) fail("drively-night.md must support continuation recovery");
   if (!/Never remove the current worktree/.test(nightAgent)) fail("drively-night.md must delegate cleanup to the coordinator");
 }
@@ -144,8 +152,12 @@ if (coordinator) {
   if (!/^initialPrompt:\s*.+$/m.test(coordinator)) fail("coordinator must define initialPrompt for promptless night startup");
   if (!/A parent PR awaiting review or merge is never a stop condition/.test(coordinator)) fail("coordinator must continue stacked work before merge");
   if (!/at most 400 changed non-generated lines/i.test(coordinator)) fail("coordinator must enforce the 400-line PR cap");
-  if (!/Maintain at most 10 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 10 PRs");
-  if (!/Publish at most 10 new PRs in one coordinator session/.test(coordinator)) fail("coordinator must cap each session at 10 new PRs");
+  if (!/Maintain at most 20 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 20 PRs");
+  if (!/Target about 20 new PRs in one coordinator session/.test(coordinator)) fail("coordinator must target about 20 new PRs per session");
+  if (!/never voluntarily end a session after an intermediate slice/i.test(coordinator)) fail("coordinator must finish active tasks before a normal stop");
+  if (!/reserve both session and open-queue capacity for the full stack/.test(coordinator)) fail("coordinator must reserve capacity for the full task stack");
+  if (!/Every PR body must be written in Polish/.test(coordinator)) fail("coordinator must require Polish PR descriptions");
+  if (!/Never request or add `Co-Authored-By`/.test(coordinator)) fail("coordinator must forbid AI co-author trailers");
   if (!/latest train-tip branch.*every next PR/is.test(coordinator)) fail("coordinator must keep every subsequent PR on the linear train tip");
   if (!/Never create sibling autonomous branches/.test(coordinator)) fail("coordinator must forbid sibling autonomous branches");
   if (!/exactly one continuation worker/.test(coordinator)) fail("coordinator must define one interrupted-worker recovery attempt");
@@ -156,7 +168,16 @@ if (coordinator) {
 }
 
 const preflight = readAgent("scripts/claude/night-preflight.ps1");
-if (preflight && !/\[int\]\$MaxOpenPrs = 10,/.test(preflight)) fail("night preflight must default to the 10-PR queue cap");
+if (preflight && !/\[int\]\$MaxOpenPrs = 20,/.test(preflight)) fail("night preflight must default to the 20-PR queue cap");
+if (preflight && !/check-pr-content\.test\.mjs/.test(preflight)) fail("night preflight must run PR content policy tests");
+
+const mobileBuildout = readAgent("docs/development/mobile-buildout.md");
+if (mobileBuildout) {
+  if (/Every commit ends with the trailer/i.test(mobileBuildout) || /\*\*Commit trailer:\*\*/.test(mobileBuildout)) {
+    fail("mobile buildout must not require a Co-Authored-By trailer");
+  }
+  if (!/PR descriptions are in\s+Polish/i.test(mobileBuildout)) fail("mobile buildout must require Polish PR descriptions");
+}
 
 if (process.env.ANTHROPIC_API_KEY) {
   warn("ANTHROPIC_API_KEY is set in this shell. Claude Code may use API billing instead of the subscription.");

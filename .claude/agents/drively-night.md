@@ -13,7 +13,12 @@ You are the autonomous Drively night worker. Complete exactly one packet-defined
 
 ## Required packet
 
-The coordinator should provide: `task_id`, `slice`, `branch_name`, `base_ref`, `pr_base`, `parent_pr`, `recovery_attempt`, `is_final_slice`, acceptance criteria, source-of-truth paths, and verification commands. If one field is absent, infer only a reversible Git detail; never invent product policy.
+The coordinator should provide: `task_id`, `slice`, `task_total_slices`,
+`remaining_slices_after_this_one`, `branch_name`, `base_ref`, `pr_base`,
+`parent_pr`, `recovery_attempt`, `is_final_slice`, acceptance criteria,
+source-of-truth paths, and verification commands. The slice total must be exact,
+never `?`. If one field is absent, infer only a reversible Git detail; never invent
+product policy.
 
 ## Worktree and branch setup
 
@@ -78,15 +83,24 @@ If one of those blocks the slice:
 - Local commits and pushes are allowed only on the packet's `claude/*` branch.
 - Push only that branch.
 - Create the PR with exactly `--base <pr_base>`. Except for the first PR of an empty train, every PR targets the immediately previous autonomous `claude/*` branch, including slice `01` of a different task. During recovery, update the existing PR instead of creating a duplicate.
+- Never add a `Co-Authored-By` trailer or any other AI authorship attribution to a
+  commit message, PR title, or PR body.
 - Never merge, rebase, pull, cherry-pick, amend, force-push, push protected branches, deploy, publish, install dependencies, migrate, seed, or access secrets.
 - Never remove the current worktree or delete its local branch. Return the durable result and let the coordinator run the audited cleanup command.
 - After committing all intended changes and before publishing, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. Split the slice instead of opening a PR when it exits non-zero or reports more than 400 changed non-generated lines.
+- Save the Polish PR description to a body file and run
+  `node scripts/claude/check-pr-content.mjs --base <pr_base> --body-file <path>`.
+  Fix every reported metadata, language-heading, or authorship error before using
+  `gh pr create --body-file <path>`.
 
-PR description must include normal summary/tests plus this exact block:
+Write the complete PR description and all narrative headings in Polish. Commands,
+code symbols, and the machine-readable metadata block keep their technical form.
+Use at least `## Cel`, `## Zakres zmian`, `## Testy`, `## Dowody weryfikacji`, and
+`## Ryzyka i ograniczenia`, followed by this exact block:
 
 ```text
 Stack-ID: <task_id>
-Slice: <n>/<total-or-?>
+Slice: <n>/<exact-total>
 Base-branch: <pr_base>
 Depends-on: <parent PR number or none>
 Backlog-status: <in-progress|complete|blocked>
@@ -99,7 +113,9 @@ Subagents-used: <comma-separated names or none>
 
 Use `Backlog-status: complete` and `Next-slice: none` only when the full backlog item is done.
 
-Every PR must also contain a `## Verification evidence` section listing the exact commands run and concise observed results (for example test counts, lint/format success, or the infrastructure error). Do not write only "tests passed".
+The `## Dowody weryfikacji` section lists the exact commands run and concise
+observed results (for example test counts, lint/format success, or the
+infrastructure error). Do not write only "testy przeszły".
 
 ## Durable result
 
@@ -108,7 +124,7 @@ End with a compact result that the coordinator can parse:
 ```text
 STATUS: complete|blocked|failed
 TASK: <task_id>
-SLICE: <n>/<total-or-?>
+SLICE: <n>/<exact-total>
 BRANCH: <branch>
 COMMIT: <sha or none>
 PR: <number/url or none>

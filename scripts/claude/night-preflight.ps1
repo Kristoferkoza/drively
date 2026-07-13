@@ -1,5 +1,5 @@
 param(
-  [int]$MaxOpenPrs = 10,
+  [int]$MaxOpenPrs = 20,
   [string]$SmokeTest = 'tests/payments/test_money.py',
   [switch]$SkipBackendSmoke
 )
@@ -60,6 +60,7 @@ Write-Host "PASS: autonomous PR queue $($autonomousPrs.Count)/$MaxOpenPrs"
 Invoke-Step 'settings policy' { node scripts/claude/validate-settings.mjs }
 Invoke-Step 'command guard tests' { node .claude/hooks/guard-command.test.mjs }
 Invoke-Step 'PR budget tests' { node scripts/claude/check-pr-budget.test.mjs }
+Invoke-Step 'PR content policy tests' { node scripts/claude/check-pr-content.test.mjs }
 Invoke-Step 'worktree cleanup tests' { node scripts/claude/cleanup-agent-worktrees.test.mjs }
 Invoke-Step 'worktree cleanup dry run' { node scripts/claude/cleanup-agent-worktrees.mjs --all --dry-run }
 Invoke-Step 'Podman availability' { podman info }

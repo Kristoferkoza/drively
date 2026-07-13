@@ -33,11 +33,12 @@ in this section win:
    **public city-first school search** (`docs/features/public-school-search.md`), not
    the current authenticated dashboard search. Never show a flat nationwide list by
    default.
-5. **Stacked PRs, up to 10 per session.** Work proceeds as multiple logical stacks
-   (A–I), each a chain of small stacked PRs. Continue to the next safe canonical
-   slice after publishing a PR, but stop after at most 10 PRs in the current agent
-   session or earlier on a blocker/safety stop. Never merge — the user reviews and
-   merges.
+5. **Stacked PRs, about 20 per session, ending at a task boundary.** Work proceeds
+   as multiple logical stacks (A–I), each a chain of small stacked PRs. Before
+   starting a task, reserve capacity for its exact slice count. Continue until its
+   final slice; never normally end a session after an intermediate PR such as
+   `1/3`. Do not start another task when its full stack would exceed the remaining
+   session or review-queue capacity. Never merge — the user reviews and merges.
 
 The ordered roadmap lives in `docs/backlog/launch-2026.md`. The **"Phase 2 —
 multi-role stacks"** section at the bottom is a capability map and historical
@@ -56,8 +57,9 @@ tiers, design system, engineering rules) still apply unchanged.
    increments.
 3. Create a branch, build the slice, verify (§6), and open a PR of at most 400
    changed non-generated lines (§4). Return a durable result so the coordinator can
-   continue with the next safe stacked PR, up to the 10-PR session ceiling. The user
-   reviews and merges later; do not merge yourself.
+   continue with the next safe stacked PR. Target about 20 PRs per session, but
+   finish at a completed-task boundary and do not start a stack that cannot fit in
+   the remaining capacity. The user reviews and merges later; do not merge yourself.
 4. Update the canonical `L26-*` status and this capability map in the same PR.
 5. `/compact` between PRs to keep token use down.
 
@@ -184,24 +186,24 @@ media query — mirror with NativeWind `dark:` + a manual toggle (default to OS 
   split: PR A = data layer (schema, `api.ts`, query hook), PR B = UI. State the
   split in the PR body.
 - **Merge only after the user approves.** Open the PR with `gh pr create`, then STOP. Never merge, never `--admin`, never push to `main`.
-- **Conventional Commits.** Every commit ends with the trailer:
-  `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`
+- **Conventional Commits without AI attribution.** Never add `Co-Authored-By` or
+  another AI authorship trailer to a commit or PR.
 - **Verify before opening the PR** (§6). Paste the verification results into the PR body.
-- **PR body template**:
+- **PR body in Polish** (keep commands and code symbols unchanged):
   ```
-  ## What
-  <one paragraph: which screen/slice, which web route it mirrors>
-  ## Design-system fidelity
-  <tokens/typography/components reused; any deliberate deviation>
-  ## Shared code
-  <anything extracted to libs/shared, or "none">
-  ## Verification
+  ## Cel
+  <jeden akapit: jaki ekran/slice powstaje i jaki widok webowy odwzorowuje>
+  ## Zgodność z design systemem
+  <użyte tokeny, typografia i komponenty; świadome odstępstwa>
+  ## Kod współdzielony
+  <elementy przeniesione do libs/shared albo "brak">
+  ## Testy
   - tsc --noEmit: ✓
   - prettier --check: ✓
   - expo-doctor: N/N ✓
   - expo export (android): ✓ bundled
-  - /verify or manual device note: <...>
-  ## Lines changed: <n> (excl. lockfile)
+  - /verify lub informacja o teście na urządzeniu: <...>
+  ## Rozmiar diffu: <n> (bez lockfile)
   ```
 - **`/compact` between PRs.** Use cheaper agents for mechanical work.
 
@@ -291,10 +293,13 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
 - **400 changed non-generated lines per PR/code review** is the hard ceiling
   (excl. lockfiles/configured generated paths); target 250–350.
   Split by API layer, shared engine, screen, mutation, tests.
-- **Never merge; publish at most 10 PRs per session.** Continue to the next safe
-  canonical slice after each durable PR, but stop at the 10-PR ceiling or earlier
-  when a blocker/safety condition applies. The user merges later.
-- **Commit trailer:** `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+- **Never merge; target about 20 PRs per session and finish the active task.**
+  Determine the exact slice total and reserve room for the full task before its
+  first PR. Do not start a stack that cannot fit, and never voluntarily stop after
+  an intermediate slice such as `1/3`. A user stop, safety failure, or genuine
+  blocker is an explicit exception. The user merges later.
+- **No AI authorship trailer:** never add `Co-Authored-By` or equivalent attribution
+  to a commit or PR.
 - **PR titles** are concise English Conventional-Commit style; **PR descriptions are in
   Polish** using the template in the overnight prompt (`## Cel`, `## Zakres zmian`,
   `## Odpowiednik w panelu webowym`, `## API i uprawnienia`, `## Adaptacja do mobile`,
