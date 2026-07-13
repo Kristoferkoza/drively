@@ -17,7 +17,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-sc
 
 ## Operating rules
 
-- A child slice is created from its parent `claude/*` branch without waiting for merge.
+- The packet base is authoritative. Only the first PR of an empty train starts from `origin/HEAD`; every later PR starts from the immediately previous autonomous `claude/*` branch without waiting for merge, including slice `01` of a new task.
 - Keep the PR at 250-350 changed lines and enforce the 500-line ceiling with `node scripts/claude/check-pr-budget.mjs --base <pr_base>`.
 - Keep direct tests in the same slice.
 - Use at most one exploratory subagent before the first coherent commit.

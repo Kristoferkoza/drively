@@ -1,5 +1,5 @@
 param(
-  [int]$MaxOpenPrs = 4,
+  [int]$MaxOpenPrs = 8,
   [string]$SmokeTest = 'tests/payments/test_money.py',
   [switch]$SkipBackendSmoke
 )

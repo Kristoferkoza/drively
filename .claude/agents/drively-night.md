@@ -77,7 +77,7 @@ If one of those blocks the slice:
 
 - Local commits and pushes are allowed only on the packet's `claude/*` branch.
 - Push only that branch.
-- Create the PR with `--base <pr_base>`; child PRs target the parent `claude/*` branch. During recovery, update the existing PR instead of creating a duplicate.
+- Create the PR with exactly `--base <pr_base>`. Except for the first PR of an empty train, every PR targets the immediately previous autonomous `claude/*` branch, including slice `01` of a different task. During recovery, update the existing PR instead of creating a duplicate.
 - Never merge, rebase, pull, cherry-pick, amend, force-push, push protected branches, deploy, publish, install dependencies, migrate, seed, or access secrets.
 - Never remove the current worktree or delete its local branch. Return the durable result and let the coordinator run the audited cleanup command.
 - After committing all intended changes and before publishing, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. Split the slice instead of opening a PR when it exits non-zero or reports more than 500 changed non-generated lines.

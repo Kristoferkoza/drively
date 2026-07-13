@@ -142,13 +142,18 @@ if (coordinator) {
   if (!/^initialPrompt:\s*.+$/m.test(coordinator)) fail("coordinator must define initialPrompt for promptless night startup");
   if (!/A parent PR awaiting review or merge is never a stop condition/.test(coordinator)) fail("coordinator must continue stacked work before merge");
   if (!/at most 500 changed non-generated lines/i.test(coordinator)) fail("coordinator must enforce the 500-line PR cap");
-  if (!/Maintain at most 4 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 4 PRs");
+  if (!/Maintain at most 8 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 8 PRs");
+  if (!/latest train-tip branch.*every next PR/is.test(coordinator)) fail("coordinator must keep every subsequent PR on the linear train tip");
+  if (!/Never create sibling autonomous branches/.test(coordinator)) fail("coordinator must forbid sibling autonomous branches");
   if (!/exactly one continuation worker/.test(coordinator)) fail("coordinator must define one interrupted-worker recovery attempt");
   if (!/RUN_METRICS/.test(coordinator)) fail("coordinator must emit night-run metrics");
   if (!/cleanup-agent-worktrees\.mjs --branch <branch>/.test(coordinator)) fail("coordinator must clean each durable worker worktree");
   if ((coordinator.match(/cleanup-agent-worktrees\.mjs --all/g) || []).length < 2) fail("coordinator must clean leftovers at session start and normal stop");
   if (!/Never call `git worktree remove`/.test(coordinator)) fail("coordinator must use only the audited cleanup command");
 }
+
+const preflight = readAgent("scripts/claude/night-preflight.ps1");
+if (preflight && !/\[int\]\$MaxOpenPrs = 8,/.test(preflight)) fail("night preflight must default to the 8-PR queue cap");
 
 if (process.env.ANTHROPIC_API_KEY) {
   warn("ANTHROPIC_API_KEY is set in this shell. Claude Code may use API billing instead of the subscription.");

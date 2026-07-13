@@ -10,9 +10,10 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
 
 ## Rules
 
-- First slice branches from `origin/HEAD`.
-- Every child slice branches from `origin/<parent claude/* branch>` and its PR targets that parent branch.
-- Never wait for a parent PR to merge before implementing the child.
+- Only the first PR of an empty autonomous train branches from `origin/HEAD`.
+- Every later PR branches from `origin/<immediate previous train branch>` and targets that branch, even when it is slice `01` of a different backlog item.
+- Never create sibling autonomous branches from the same parent.
+- Never wait for a parent PR to merge before implementing the next train PR.
 - Branch convention: `claude/<task-id>/<NN>-<slug>`.
 - Hard PR limit: 500 changed non-generated lines; target 250-350.
 - Keep direct tests with the implementation.
