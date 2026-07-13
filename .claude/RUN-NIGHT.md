@@ -10,12 +10,13 @@ Test-Path Env:ANTHROPIC_API_KEY
 
 Wynik powinien być `False`. W Claude Code uruchom `/status`; konto powinno wskazywać subskrypcję Claude. `Usage credits` pozostaw wyłączone, jeżeli nie chcesz płatnego przekroczenia limitu.
 
-2. Sprawdź konfigurację:
+2. W Claude Code sprawdź `/status`, a następnie uruchom pełny preflight (czysty i zsynchronizowany branch główny, logowanie GitHub, brak klucza API, limity PR, polityki, hooki, Podman i mały test backendu):
 
 ```powershell
-node scripts/claude/validate-settings.mjs
-node .claude/hooks/guard-command.test.mjs
+.\scripts\claude\night-preflight.ps1
 ```
+
+Gdy świadomie chcesz pominąć test kontenerowy, użyj `-SkipBackendSmoke`; nie używaj tej opcji jako stałego ustawienia nocnej pracy.
 
 3. Główny checkout musi być czysty. Nowe stosy startują z `origin/HEAD`, nie z lokalnego `HEAD`.
 
@@ -40,7 +41,7 @@ claude --settings .claude/settings.night.json
 5. Każdy PR ma docelowo 250-350, a maksymalnie 500 zmienionych niegenerowanych linii razem z testami i dokumentacją.
 6. Tylko ostatni PR stosu oznacza pozycję backlogu jako zakończoną.
 7. Gdy pojedyncze zadanie wymaga decyzji produktowej, autoryzacyjnej, płatniczej lub migracyjnej, worker nie pyta i nie zgaduje. Zwraca status `blocked`, a coordinator przechodzi do niezależnego zadania.
-8. Maksymalna kolejka to 8 otwartych autonomicznych PR-ów, aby nocna praca nie tworzyła nieograniczonego długu review.
+8. Maksymalna kolejka to 4 otwarte autonomiczne PR-y, aby nocna praca nie tworzyła nieograniczonego długu review.
 
 ## Weryfikacja backendu w worktree
 
@@ -59,7 +60,7 @@ Skrypt ustawia `BACKEND_HOST_PATH` na bieżący worktree. Nie uruchamia migracji
 - Worker nie merge'uje, nie rebase'uje i nie force-pushuje.
 - Gotowy, zweryfikowany slice tworzy zwykły PR.
 - Slice zablokowany wyłącznie przez infrastrukturę tworzy draft PR.
-- Metadane `Stack-ID`, `Slice`, `Depends-on`, `Next-slice` i `Verification` w opisie PR są trwałym stanem pętli.
+- Metadane `Stack-ID`, `Slice`, `Depends-on`, `Next-slice`, `Verification`, `Changed-lines`, `Recovery-attempt` i `Subagents-used` w opisie PR są trwałym stanem pętli.
 
 Lista pracy rano:
 
@@ -69,8 +70,15 @@ gh pr list --search "head:claude/" --json number,title,headRefName,baseRefName,i
 
 ## Zatrzymanie
 
-W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo lub osiągnięciu limitu 8 PR-ów bez możliwego postępu aktywnego stosu.
+W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo lub osiągnięciu limitu 4 PR-ów bez możliwego postępu aktywnego stosu.
 
 ## Koszt
 
 Tryb nocny używa Sonnet do koordynacji i implementacji, Haiku do krótkiego scoutingu, a Opus tylko do ryzykownego planowania/security. Nie uruchamia planera, reviewera i wielu skilli dla każdego małego zadania. Po zmianie zadania coordinator powinien utrzymywać wyłącznie krótki ledger i okresowo używać `/compact`.
+
+
+## Recovery i poranny pomiar
+
+Jeżeli worker zostanie przerwany po wypchnięciu commita lub utworzeniu PR, coordinator wykonuje najwyżej jedną próbę kontynuacji na tej samej gałęzi. Próba nie powtarza szerokiego scoutingu ani planowania. Brak trwałego commita albo druga porażka kończą tylko ten slice, nie całą pętlę.
+
+Każdy PR zawiera sekcję `Verification evidence` z dokładnymi komendami i zaobserwowanymi wynikami. Po zatrzymaniu coordinator drukuje `RUN_METRICS`; przez pierwsze 2-3 noce porównuj liczbę PR-ów, średni rozmiar, wyniki weryfikacji, recovery, blokady produktowe i przerwane workery.

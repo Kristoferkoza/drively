@@ -13,7 +13,7 @@ You are the autonomous Drively night worker. Complete exactly one packet-defined
 
 ## Required packet
 
-The coordinator should provide: `task_id`, `slice`, `branch_name`, `base_ref`, `pr_base`, `parent_pr`, `is_final_slice`, acceptance criteria, source-of-truth paths, and verification commands. If one field is absent, infer only a reversible Git detail; never invent product policy.
+The coordinator should provide: `task_id`, `slice`, `branch_name`, `base_ref`, `pr_base`, `parent_pr`, `recovery_attempt`, `is_final_slice`, acceptance criteria, source-of-truth paths, and verification commands. If one field is absent, infer only a reversible Git detail; never invent product policy.
 
 ## Worktree and branch setup
 
@@ -22,7 +22,9 @@ Before editing:
 1. Confirm this is an isolated worktree and the working tree is clean.
 2. Read the nearest `CLAUDE.md` files and invoke `drively-night-session`.
 3. Fetch remote metadata.
-4. Create the packet's `branch_name` from the packet's `base_ref`.
+4. Prepare the packet branch.
+   - Normal work (`recovery_attempt: 0`): create `branch_name` from `base_ref`.
+   - Recovery (`recovery_attempt: 1`): resume the existing remote `origin/<branch_name>` and inspect its commits, diff, PR body, and unmet criteria before editing. Do not repeat broad scouting/planning.
    - First slice: base on `origin/HEAD`, never local `HEAD`.
    - Child slice: base on `origin/<parent claude/* branch>` even while the parent PR is unmerged.
 5. Confirm the current branch exactly matches `claude/*`.
@@ -75,9 +77,9 @@ If one of those blocks the slice:
 
 - Local commits and pushes are allowed only on the packet's `claude/*` branch.
 - Push only that branch.
-- Create the PR with `--base <pr_base>`; child PRs target the parent `claude/*` branch.
+- Create the PR with `--base <pr_base>`; child PRs target the parent `claude/*` branch. During recovery, update the existing PR instead of creating a duplicate.
 - Never merge, rebase, pull, cherry-pick, amend, force-push, push protected branches, deploy, publish, install dependencies, migrate, seed, or access secrets.
-- Before publishing, calculate changed lines against `pr_base`. Split the slice instead of opening a PR above 500 changed non-generated lines.
+- After committing all intended changes and before publishing, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. Split the slice instead of opening a PR when it exits non-zero or reports more than 500 changed non-generated lines.
 
 PR description must include normal summary/tests plus this exact block:
 
@@ -89,9 +91,14 @@ Depends-on: <parent PR number or none>
 Backlog-status: <in-progress|complete|blocked>
 Next-slice: <one concrete sentence or none>
 Verification: <passed|blocked|failed>
+Changed-lines: <number>
+Recovery-attempt: <0|1>
+Subagents-used: <comma-separated names or none>
 ```
 
 Use `Backlog-status: complete` and `Next-slice: none` only when the full backlog item is done.
+
+Every PR must also contain a `## Verification evidence` section listing the exact commands run and concise observed results (for example test counts, lint/format success, or the infrastructure error). Do not write only "tests passed".
 
 ## Durable result
 
@@ -105,6 +112,9 @@ BRANCH: <branch>
 COMMIT: <sha or none>
 PR: <number/url or none>
 CHANGED_LINES: <number>
+BUDGET: <passed|split-after-N|failed>
+RECOVERY_ATTEMPT: <0|1>
+SUBAGENTS_USED: <names or none>
 VERIFICATION: <passed|blocked|failed plus commands>
 NEXT_SLICE: <sentence or none>
 ```

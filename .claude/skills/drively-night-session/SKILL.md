@@ -18,7 +18,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-sc
 ## Operating rules
 
 - A child slice is created from its parent `claude/*` branch without waiting for merge.
-- Keep the PR at 250-350 changed lines and never above 500 non-generated changed lines.
+- Keep the PR at 250-350 changed lines and enforce the 500-line ceiling with `node scripts/claude/check-pr-budget.mjs --base <pr_base>`.
 - Keep direct tests in the same slice.
 - Use at most one exploratory subagent before the first coherent commit.
 - Commit/push only the packet branch. PR create/edit/comment is allowed.
@@ -29,4 +29,4 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-sc
 
 ## Durable handoff
 
-The PR body and final worker result are the source of truth. Include task, slice, branch, commit, PR, changed-line count, checks, remaining risk, backlog status, and exact next slice. A local `.claude/handoffs/` file is optional and may be deleted with the worktree.
+The PR body and final worker result are the source of truth. Include task, slice, branch, commit, PR, changed-line count, recovery attempt, subagents used, exact verification commands/results, remaining risk, backlog status, and exact next slice. A local `.claude/handoffs/` file is optional and may be deleted with the worktree.

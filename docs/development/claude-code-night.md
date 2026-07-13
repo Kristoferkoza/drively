@@ -40,9 +40,9 @@ Manual single-slice worktrees can still be created with `scripts/claude/new-nigh
 - Slice 1 starts from `origin/HEAD`.
 - Slice N starts from `origin/<slice N-1 branch>`.
 - Child PR base is the parent branch, not main.
-- PR target: 250-350 changed lines; hard limit: 500 non-generated changed lines including tests/docs.
+- PR target: 250-350 changed lines; `scripts/claude/check-pr-budget.mjs` enforces the hard limit of 500 non-generated changed lines including tests/docs.
 - Only the final slice marks the backlog item complete.
-- The PR body carries `Stack-ID`, `Slice`, `Depends-on`, `Backlog-status`, `Next-slice`, and `Verification`.
+- The PR body carries `Stack-ID`, `Slice`, `Depends-on`, `Backlog-status`, `Next-slice`, `Verification`, `Changed-lines`, `Recovery-attempt`, and `Subagents-used`, plus exact verification commands and observed results.
 
 ## Backend tests in worktrees
 
@@ -66,9 +66,9 @@ A failing test is fixed. If only container infrastructure is unavailable, the wo
 
 ## Smoke test N3
 
-Before an overnight run confirm:
+Before an overnight run, confirm `/status` shows subscription authentication, then execute `scripts/claude/night-preflight.ps1`. It confirms:
 
-- `/status` shows subscription authentication and `ANTHROPIC_API_KEY` is absent;
+- `ANTHROPIC_API_KEY` is absent from process, user, and machine scopes;
 - main checkout is clean;
 - `node scripts/claude/validate-settings.mjs` passes;
 - `node .claude/hooks/guard-command.test.mjs` passes, including the `input.cwd` worktree test;
@@ -77,4 +77,10 @@ Before an overnight run confirm:
 
 ## Human merge
 
-Review and merge each stack bottom-up. Claude never merges or rewrites published history. The autonomous queue is capped at eight open PRs to bound review debt.
+Review and merge each stack bottom-up. Claude never merges or rewrites published history. The autonomous queue is capped at four open PRs to bound review debt.
+
+## Interrupted worker recovery and metrics
+
+When a worker stops without a complete durable result, the coordinator checks for a pushed commit or PR and makes at most one continuation attempt on the same branch. The continuation receives only unmet criteria and existing verification state. It does not repeat broad exploration. A second failure blocks only that slice.
+
+At session end the coordinator prints `RUN_METRICS`. For the first 2-3 runs, compare PR count and average size, budget violations, verification outcomes, recovery attempts, product-decision blocks, workers without durable output, and the subagents recorded in PR metadata.

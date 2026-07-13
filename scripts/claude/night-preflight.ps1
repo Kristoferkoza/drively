@@ -1,0 +1,76 @@
+param(
+  [int]$MaxOpenPrs = 4,
+  [string]$SmokeTest = 'tests/payments/test_money.py',
+  [switch]$SkipBackendSmoke
+)
+
+$ErrorActionPreference = 'Stop'
+
+function Invoke-Step([string]$Name, [scriptblock]$Action) {
+  Write-Host "==> $Name"
+  & $Action
+  if ($LASTEXITCODE -ne 0) {
+    throw "$Name failed with exit code $LASTEXITCODE."
+  }
+  Write-Host "PASS: $Name"
+}
+
+$root = (git rev-parse --show-toplevel).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $root) { throw 'Run this script from the repository.' }
+Set-Location $root
+
+$status = git status --porcelain
+if ($LASTEXITCODE -ne 0) { throw 'Could not read Git status.' }
+if ($status) { throw 'Main checkout is dirty. Commit, stash, or discard changes before night mode.' }
+
+Invoke-Step 'fetch origin' { git fetch origin --prune }
+$originHead = (git symbolic-ref --short refs/remotes/origin/HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $originHead) { throw 'origin/HEAD is not configured.' }
+$currentBranch = (git branch --show-current).Trim()
+$defaultBranch = $originHead -replace '^origin/', ''
+if ($currentBranch -ne $defaultBranch) {
+  throw "Run night mode from the default branch '$defaultBranch', not '$currentBranch'."
+}
+$divergence = (git rev-list --left-right --count "HEAD...$originHead").Trim() -split '\s+'
+if ($LASTEXITCODE -ne 0 -or $divergence.Count -ne 2) { throw 'Could not compare local and remote default branches.' }
+if ([int]$divergence[0] -ne 0 -or [int]$divergence[1] -ne 0) {
+  throw "Local '$defaultBranch' differs from '$originHead'. Synchronize it before night mode."
+}
+Write-Host "PASS: $defaultBranch is clean and synchronized with $originHead"
+
+$apiKeyScopes = @(
+  [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'Process'),
+  [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'User'),
+  [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'Machine')
+) | Where-Object { $_ }
+if ($apiKeyScopes.Count -gt 0) {
+  throw 'ANTHROPIC_API_KEY is configured. Remove it before using subscription-backed night mode.'
+}
+Write-Host 'PASS: ANTHROPIC_API_KEY is absent'
+
+Invoke-Step 'GitHub authentication' { gh auth status }
+$openJson = gh pr list --state open --limit 100 --json number,headRefName,baseRefName,isDraft,url
+if ($LASTEXITCODE -ne 0) { throw 'Could not list open pull requests.' }
+$autonomousPrs = @($openJson | ConvertFrom-Json | Where-Object { $_.headRefName -like 'claude/*' })
+if ($autonomousPrs.Count -gt $MaxOpenPrs) {
+  throw "Autonomous review queue has $($autonomousPrs.Count) PRs; limit is $MaxOpenPrs."
+}
+Write-Host "PASS: autonomous PR queue $($autonomousPrs.Count)/$MaxOpenPrs"
+
+Invoke-Step 'settings policy' { node scripts/claude/validate-settings.mjs }
+Invoke-Step 'command guard tests' { node .claude/hooks/guard-command.test.mjs }
+Invoke-Step 'PR budget tests' { node scripts/claude/check-pr-budget.test.mjs }
+Invoke-Step 'Podman availability' { podman info }
+Invoke-Step 'backend Compose configuration' {
+  podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml config --services
+}
+
+if (-not $SkipBackendSmoke) {
+  Invoke-Step "backend smoke test: $SmokeTest" {
+    & scripts/claude/backend-worktree-check.ps1 test-fast $SmokeTest
+  }
+} else {
+  Write-Host 'SKIP: backend smoke test'
+}
+
+Write-Host 'Night preflight completed successfully.'

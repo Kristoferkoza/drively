@@ -26,7 +26,7 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
 3. Create the packet branch from the packet base.
 4. Implement and verify one coherent slice.
 5. Commit before optional review/polish once code and direct tests form a coherent checkpoint.
-6. Calculate changed lines against `pr_base`; split again if the hard limit is exceeded.
+6. After committing all intended changes, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`; split again if it exits non-zero or the hard limit is exceeded.
 7. Push only the current `claude/*` branch.
 8. Create a ready PR when required checks passed; otherwise create a draft PR and state why verification is blocked.
 9. Include summary, exact base/head, tests, risks, and this metadata:
@@ -39,6 +39,9 @@ Depends-on: <PR number or none>
 Backlog-status: in-progress|complete|blocked
 Next-slice: <one concrete sentence or none>
 Verification: passed|blocked|failed
+Changed-lines: <number>
+Recovery-attempt: <0|1>
+Subagents-used: <names or none>
 ```
 
-Do not ask the human to approve routine stack continuation. If a product/security/migration decision blocks the slice, return a durable blocked result and let the coordinator select independent work.
+Add a `## Verification evidence` section with exact commands and concise observed results. Do not ask the human to approve routine stack continuation. If a product/security/migration decision blocks the slice, return a durable blocked result and let the coordinator select independent work.

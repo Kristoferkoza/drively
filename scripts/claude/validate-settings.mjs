@@ -71,6 +71,12 @@ for (const required of [
 ]) {
   if (!allow.includes(required)) fail(`missing worktree verification allow rule: ${required}`);
 }
+for (const required of [
+  "Bash(node scripts/claude/check-pr-budget.mjs *)",
+  "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
+]) {
+  if (!allow.includes(required)) fail(`missing PR budget allow rule: ${required}`);
+}
 
 if (project.permissions?.disableBypassPermissionsMode !== "disable") fail("bypassPermissions must be disabled");
 if (project.permissions?.disableAutoMode === "disable") fail("project settings must not disable auto mode");
@@ -83,11 +89,19 @@ if (!fs.existsSync(hookPath)) fail("guard-command.mjs is missing");
 else if (!/input\?\.cwd/.test(fs.readFileSync(hookPath, "utf8"))) fail("guard-command.mjs must resolve Git state from hook input.cwd");
 
 for (const file of [
+  ".claude/pr-budget.json",
   "scripts/claude/backend-worktree-check.ps1",
   "scripts/claude/backend-worktree-check.sh",
+  "scripts/claude/check-pr-budget.mjs",
+  "scripts/claude/check-pr-budget.test.mjs",
+  "scripts/claude/night-preflight.ps1",
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail(`${file} is missing`);
 }
+
+const prBudget = load(".claude/pr-budget.json");
+if (prBudget.limit !== 500) fail("PR budget limit must be 500 lines");
+if (!Array.isArray(prBudget.generatedPaths)) fail("pr-budget generatedPaths must be an explicit array");
 
 const night = loaded[".claude/settings.night.json"];
 if (night.agent !== "drively-coordinator") fail("night settings must select drively-coordinator");
@@ -108,6 +122,9 @@ if (nightAgent) {
   if (!/Hard limit:\s*500 changed/i.test(nightAgent)) fail("drively-night.md must enforce the 500-line PR cap");
   if (!/do not wait for the parent PR to merge/i.test(nightAgent)) fail("drively-night.md must allow stacked continuation before merge");
   if (!/process substitution/.test(nightAgent)) fail("drively-night.md must forbid process substitution");
+  if (!/check-pr-budget\.mjs --base <pr_base>/.test(nightAgent)) fail("drively-night.md must enforce the PR budget mechanically");
+  if (!/Verification evidence/.test(nightAgent)) fail("drively-night.md must require verification evidence");
+  if (!/recovery_attempt/.test(nightAgent)) fail("drively-night.md must support continuation recovery");
 }
 
 const coordinator = readAgent(".claude/agents/drively-coordinator.md");
@@ -120,6 +137,9 @@ if (coordinator) {
   if (!/^initialPrompt:\s*.+$/m.test(coordinator)) fail("coordinator must define initialPrompt for promptless night startup");
   if (!/A parent PR awaiting review or merge is never a stop condition/.test(coordinator)) fail("coordinator must continue stacked work before merge");
   if (!/at most 500 changed non-generated lines/i.test(coordinator)) fail("coordinator must enforce the 500-line PR cap");
+  if (!/Maintain at most 4 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 4 PRs");
+  if (!/exactly one continuation worker/.test(coordinator)) fail("coordinator must define one interrupted-worker recovery attempt");
+  if (!/RUN_METRICS/.test(coordinator)) fail("coordinator must emit night-run metrics");
 }
 
 if (process.env.ANTHROPIC_API_KEY) {

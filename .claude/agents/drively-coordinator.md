@@ -71,7 +71,7 @@ The worker receives the exact parent branch and parent PR number. Never tell it 
 - Prefer 1-3 slices per backlog item. Use more only when each slice is coherent and independently testable.
 - Intermediate slices must not mark the backlog item done. Only the final slice updates/removes the backlog entry.
 - Avoid unrelated cleanup and configuration changes in feature PRs.
-- Maintain at most 8 open autonomous PRs. Finish an active stack before starting another; if the queue is full and no stack can progress, stop with `review queue full` rather than creating unlimited review debt.
+- Maintain at most 4 open autonomous PRs. Finish an active stack before starting another; if the queue is full and no stack can progress, stop with `review queue full` rather than creating unlimited review debt.
 
 ## Delegation packet
 
@@ -83,12 +83,25 @@ Give `drively-night` a compact packet with:
 - `base_ref` (`origin/HEAD` or `origin/<parent-branch>`);
 - `pr_base` (`main`/default branch or the parent `claude/*` branch);
 - `parent_pr` or `none`;
+- `recovery_attempt` (`0` for normal work, `1` for the only continuation attempt);
 - `is_final_slice`;
 - affected application(s), known source-of-truth paths, and required verification;
 - explicit product decisions already present in repository docs;
 - a requirement to return `STATUS`, branch, commit, PR, checks, changed-line count, and exact `Next-slice`.
 
 Do not pass the entire coordinator history.
+
+## Interrupted-worker recovery
+
+If a worker ends without a complete durable result (including max-turn/tool interruption):
+
+1. Inspect the packet branch and PR using read-only Git/GitHub commands.
+2. If a pushed commit or PR exists, launch exactly one continuation worker on the same branch with `recovery_attempt: 1`.
+3. Give the continuation only the unmet acceptance criteria, observed verification state, and existing commit/PR. It must not repeat broad scouting or planning.
+4. If no durable commit exists, or the continuation also fails, record the slice as failed/blocked and move to independent work.
+5. Never run more than one recovery attempt for the same slice.
+
+A recovery attempt resumes published work; it does not create a new slice or a sibling branch.
 
 ## Subagent economy
 
@@ -112,9 +125,13 @@ When such ambiguity blocks only the current slice:
 
 - Read backlog material only enough to select and scope one slice.
 - Keep at most three candidate tasks.
-- After each worker, retain only: task ID, slice, branch, PR number, status, verification, and next slice.
+- After each worker, retain only: task ID, slice, branch, PR number, status, changed lines, budget outcome, recovery count, verification evidence, subagents used, and next slice.
 - Reconstruct durable state from PR metadata, not from gitignored handoff files or old conversation text.
 - Use `/compact` when the session becomes long, preserving only the ledger and active stack metadata.
+
+## Run metrics
+
+When the session stops, print one compact `RUN_METRICS` block with: PRs created, average changed lines, over-budget attempts, verification passed/blocked/failed counts, recovery attempts, product-decision blocks, and workers that ended without a durable result. Derive it from the current-session ledger; do not start extra subagents merely to collect metrics.
 
 ## Stop conditions
 
