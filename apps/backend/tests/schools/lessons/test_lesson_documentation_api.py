@@ -97,6 +97,7 @@ def test_manager_can_read_lesson_documentation_without_extra_pii():
     assert response.data["lesson"]["uuid"] == str(lesson.uuid)
     assert response.data["officialEntry"]["studentNameSnapshot"] == "Lena Kursantka"
     assert response.data["officialEntry"]["categorySnapshot"] == "B"
+    assert response.data["officialEntry"]["startLocation"] == ""
     assert response.data["teachingNote"]["legacyCompletionNote"] == (
         "Martwe pole i obserwacja lusterek do powtórzenia."
     )
@@ -104,6 +105,26 @@ def test_manager_can_read_lesson_documentation_without_extra_pii():
     assert response.data["permissions"]["canExportOfficialEntry"] is True
     assert "studentEmail" not in response.data["lesson"]
     assert "studentPhone" not in response.data["lesson"]
+
+
+def test_lesson_documentation_reflects_lesson_start_location():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    lesson.start_location = "WORD Warszawa Bemowo"
+    lesson.save(update_fields=["start_location"])
+    manager = create_user("lesson-doc-api-start-location-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    _complete_lesson_with_documentation(lesson, manager)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(_documentation_url(school, lesson))
+
+    assert response.status_code == 200
+    assert response.data["officialEntry"]["startLocation"] == "WORD Warszawa Bemowo"
 
 
 def test_office_staff_can_read_official_entry_without_teaching_note():

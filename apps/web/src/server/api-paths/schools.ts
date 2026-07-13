@@ -6,6 +6,9 @@ export const schoolsApiPaths = {
     membershipDashboard: path(
         '/api/v1/schools/memberships/{schoolUuid}/dashboard/',
     ),
+    membershipOperationsInbox: path(
+        '/api/v1/schools/memberships/{schoolUuid}/operations/inbox/',
+    ),
     membershipCalendarRange: path(
         '/api/v1/schools/memberships/{schoolUuid}/calendar/range/',
     ),

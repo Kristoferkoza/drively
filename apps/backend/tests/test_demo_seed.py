@@ -938,15 +938,49 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
 
-    # Only these five root object types are registered in this slice; lessons,
-    # documents, exams, payments, availability, notifications and the
-    # background-layer volume are created transitively but not yet registered.
-    assert count_scenario(scenario_key) == 19
+    # These root object types are registered so far: enrollments, staff
+    # memberships, an instructor assignment proposal, announcements, join
+    # requests, CoursePayment rows, the UserNotification/
+    # UserNotificationDelivery pairs created during seeding, and the
+    # school-wide (instructor=None) InstructorAvailabilitySlot rows. Curated
+    # per-instructor availability and the background-layer volume are created
+    # transitively but not yet registered.
+    assert count_scenario(scenario_key) == 68
     registered = {(type(obj).__name__, obj.pk) for obj in iter_scenario_objects(scenario_key)}
     for enrollment in curated_enrollments:
         assert ("CourseEnrollment", enrollment.pk) in registered
     for membership in curated_memberships:
         assert ("SchoolStaffMembership", membership.pk) in registered
+
+    curated_payment = CoursePayment.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).first()
+    assert curated_payment is not None
+    assert ("CoursePayment", curated_payment.pk) in registered
+
+    curated_notification = UserNotification.objects.filter(
+        user__email__in=CURATED_STUDENT_EMAILS,
+    ).first()
+    assert curated_notification is not None
+    assert ("UserNotification", curated_notification.pk) in registered
+
+    school_wide_slot = InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__isnull=True,
+    ).first()
+    assert school_wide_slot is not None
+    assert ("InstructorAvailabilitySlot", school_wide_slot.pk) in registered
+
+    instructor_membership = SchoolStaffMembership.objects.get(
+        school=school,
+        user__email=INSTRUCTOR_USER_EMAIL,
+    )
+    curated_instructor_slot = InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=instructor_membership,
+    ).first()
+    assert curated_instructor_slot is not None
+    assert ("InstructorAvailabilitySlot", curated_instructor_slot.pk) not in registered
 
 
 def test_delete_scenario_removes_registered_school_workflow_and_cascades():
@@ -959,13 +993,10 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
     secondary_school = DrivingSchool.objects.get(name=DEMO_SECONDARY_SCHOOL_NAME)
     scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
     offer_ids = set(SchoolCourseOffer.objects.filter(school=school).values_list("id", flat=True))
-    orphaned_payments_before = CoursePayment.objects.filter(
-        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
-    ).count()
 
     deleted_count = delete_scenario(scenario_key)
 
-    assert deleted_count == 19
+    assert deleted_count == 68
     assert count_scenario(scenario_key) == 0
     assert not CourseEnrollment.objects.filter(user__email__in=CURATED_STUDENT_EMAILS).exists()
     assert not SchoolStaffMembership.objects.filter(user__email__in=CURATED_STAFF_EMAILS).exists()
@@ -995,9 +1026,27 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
     assert DrivingSchool.objects.filter(pk=secondary_school.pk).exists()
     assert SchoolCourseOffer.objects.filter(id__in=offer_ids).exists()
 
-    # Known gap (see PR body): CoursePayment.enrollment is SET_NULL, so these
-    # rows survive with an orphaned FK instead of being cascade-deleted.
-    assert CoursePayment.objects.filter(enrollment__isnull=True).count() >= orphaned_payments_before
+    # Registered CoursePayment rows are removed directly, so the SET_NULL
+    # on_delete behavior on CoursePayment.enrollment never leaves an orphan.
+    assert not CoursePayment.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+
+    # Registered UserNotification rows created by seeding are removed too.
+    assert not UserNotification.objects.filter(
+        user__email__in=CURATED_STUDENT_EMAILS,
+        title__in=[
+            "Nadchodząca jazda praktyczna",
+            "Nowa propozycja terminu jazdy",
+            "Nowe ogłoszenie szkoły",
+        ],
+    ).exists()
+
+    # Registered school-wide (instructor=None) availability rows are removed too.
+    assert not InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__isnull=True,
+    ).exists()
 
 
 def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_questions):
@@ -1006,12 +1055,20 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     offer_ids = set(SchoolCourseOffer.objects.filter(school=school).values_list("id", flat=True))
     scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
     assert count_scenario(scenario_key) > 0
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__isnull=True,
+    ).count() > 0
 
     stdout = StringIO()
     call_command("seed_demo_data", "--reset-demo-school-data", stdout=stdout)
 
     assert count_scenario(scenario_key) == 0
     assert list(iter_scenario_objects(scenario_key)) == []
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__isnull=True,
+    ).count() == 0
     assert not SchoolStaffMembership.objects.filter(
         school=school,
         user__email__in=CURATED_STAFF_EMAILS,
@@ -1045,7 +1102,7 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     assert "Removed" in output
     assert "registry-tracked synthetic object" in output
     assert "Known gaps NOT yet covered" in output
-    assert "CoursePayment.enrollment is SET_NULL" in output
+    assert "background-layer fleet" in output
 
 
 def test_seed_demo_data_command_reset_unseeded_scenario_is_safe_noop(seeded_questions):

@@ -1,13 +1,16 @@
+from datetime import time
+
 import pytest
 
 from apps.common.demo_seed.registry import (
+    clear_scenario_model,
     count_scenario,
     delete_scenario,
     iter_scenario_objects,
     register,
 )
 from apps.common.models import DemoSeedRecord
-from apps.schools.models import DrivingSchool
+from apps.schools.models import DrivingSchool, InstructorAvailabilitySlot
 from tests.helpers.schools import create_school
 
 pytestmark = pytest.mark.django_db
@@ -71,3 +74,33 @@ def test_stale_registry_row_is_skipped_gracefully():
     assert list(iter_scenario_objects("demo:school:stale")) == []
     assert delete_scenario("demo:school:stale") == 0
     assert count_scenario("demo:school:stale") == 0
+
+
+def test_clear_scenario_model_removes_only_matching_scenario_and_model():
+    school_a1 = create_school("OSK Model A1")
+    school_a2 = create_school("OSK Model A2")
+    school_a_other = create_school("OSK Model A Inny")
+    slot = InstructorAvailabilitySlot.objects.create(
+        school=school_a_other,
+        instructor=None,
+        weekday=0,
+        starts_at=time(8, 0),
+        ends_at=time(12, 0),
+        is_available=True,
+    )
+    school_b = create_school("OSK Model B")
+
+    register("clear:a", school_a1)
+    register("clear:a", school_a2)
+    register("clear:a", slot)
+    register("clear:b", school_b)
+
+    removed = clear_scenario_model("clear:a", DrivingSchool)
+
+    assert removed == 2
+    assert count_scenario("clear:a") == 1
+    assert list(iter_scenario_objects("clear:a")) == [slot]
+    assert count_scenario("clear:b") == 1
+    # The underlying objects are untouched - only the stale registry rows go.
+    assert DrivingSchool.objects.filter(pk=school_a1.pk).exists()
+    assert DrivingSchool.objects.filter(pk=school_a2.pk).exists()

@@ -116,6 +116,7 @@ export const lessonOfficialEntrySchema = z.object({
     practiceUnits: decimalNumberSchema,
     kilometers: nullableDecimalNumberSchema,
     officialTopic: z.string().default(''),
+    startLocation: z.string().default(''),
     studentNameSnapshot: z.string().default(''),
     categorySnapshot: z.string().default(''),
     vehicleRegistrationSnapshot: z.string().default(''),

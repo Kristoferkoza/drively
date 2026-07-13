@@ -10,6 +10,8 @@ from apps.users.models import (
     UserNotificationType,
 )
 
+from .registry import register
+
 
 def create_demo_notifications(
     *,
@@ -23,6 +25,7 @@ def create_demo_notifications(
     candidate,
     school,
     now,
+    scenario_key="",
 ):
     notifications = [
         {
@@ -238,7 +241,7 @@ def create_demo_notifications(
                 "read_at": item["read_at"],
             },
         )
-        UserNotificationDelivery.objects.update_or_create(
+        delivery, _ = UserNotificationDelivery.objects.update_or_create(
             notification=notification,
             channel=UserNotificationDeliveryChannel.PLATFORM,
             defaults={
@@ -246,3 +249,6 @@ def create_demo_notifications(
                 "delivered_at": item["created_at"],
             },
         )
+        if scenario_key:
+            register(scenario_key, notification)
+            register(scenario_key, delivery)

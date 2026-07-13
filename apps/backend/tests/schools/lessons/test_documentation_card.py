@@ -183,6 +183,8 @@ def test_card_for_enrollment_without_completed_lessons_is_empty_and_incomplete()
 
 def test_card_with_single_fully_documented_lesson_is_complete():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    lesson.start_location = "Plac manewrowy przy szkole"
+    lesson.save(update_fields=["start_location"])
     client, manager = _authorized_manager_client(school)
     entry = _complete(lesson, manager, kilometers=Decimal("12.5"), sign=True)
 
@@ -196,6 +198,18 @@ def test_card_with_single_fully_documented_lesson_is_complete():
     assert response.data["issues"] == []
     assert response.data["isComplete"] is True
     assert response.data["items"][0]["uuid"] == str(entry.uuid)
+    assert response.data["items"][0]["startLocation"] == "Plac manewrowy przy szkole"
+
+
+def test_card_item_start_location_defaults_to_blank_string_when_unset():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    client, manager = _authorized_manager_client(school)
+    _complete(lesson, manager)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["items"][0]["startLocation"] == ""
 
 
 def test_card_aggregates_multiple_instructors_and_vehicles_without_duplicates():

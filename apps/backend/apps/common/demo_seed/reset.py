@@ -15,12 +15,8 @@ from .schools import DEMO_MANAGED_SCHOOL_SLUG
 # here (and echoed in the command summary) so a human running the reset isn't
 # misled into thinking cleanup is exhaustive.
 KNOWN_RESET_GAPS = (
-    "CoursePayment.enrollment is SET_NULL, not CASCADE: rows survive with "
-    "enrollment=None instead of being removed.",
     "The payments-app checkout/order/transaction/refund/complaint/payout chain "
     "is not registered and is not removed.",
-    "School-wide InstructorAvailabilitySlot rows (instructor=None) are not registered.",
-    "UserNotification rows created during seeding are not registered.",
     "The background-layer fleet/instructor/student/lesson volume path is a "
     "separate creation path from create_demo_school_data and is not registered.",
 )

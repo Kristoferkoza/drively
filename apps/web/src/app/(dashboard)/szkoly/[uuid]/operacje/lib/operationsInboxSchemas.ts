@@ -1,0 +1,123 @@
+import { z } from 'zod';
+
+import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+
+const operationsInboxPersonSchema = z.object({
+    uuid: z.string(),
+    name: z.string(),
+});
+
+const operationsInboxOwnerSchema = z.object({
+    membershipUuid: z.string(),
+    name: z.string(),
+});
+
+export const operationsInboxItemSchema = z.object({
+    id: z.string(),
+    eventType: z.string(),
+    bucket: z.string(),
+    pilne: z.boolean(),
+    dueAt: dateTimeSchema.nullable(),
+    stateSince: dateTimeSchema,
+    title: z.string(),
+    subjectType: z.string(),
+    subjectUuid: z.string(),
+    student: operationsInboxPersonSchema.nullable(),
+    instructor: operationsInboxPersonSchema.nullable(),
+    owner: operationsInboxOwnerSchema.nullable(),
+});
+
+export const operationsInboxResponseSchema = z.object({
+    items: z.array(operationsInboxItemSchema),
+    counts: z.object({
+        byBucket: z.record(z.string(), z.number()),
+        byType: z.record(z.string(), z.number()),
+        total: z.number(),
+    }),
+});
+
+export const rawOperationsInboxItemSchema = createRawSchema(
+    operationsInboxItemSchema,
+);
+export const rawOperationsInboxResponseSchema = createRawSchema(
+    operationsInboxResponseSchema,
+);
+
+export type OperationsInboxItem = z.infer<typeof operationsInboxItemSchema>;
+export type OperationsInboxResponse = z.infer<
+    typeof operationsInboxResponseSchema
+>;
+
+export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
+    LESSON_DOCUMENTATION_MISSING: 'Brak dokumentacji jazdy',
+    LESSON_SIGNATURE_MISSING: 'Brak podpisu na wpisie',
+    INSTRUCTOR_PROPOSAL_PENDING: 'Propozycja instruktora do decyzji',
+    LESSON_REQUIRES_SETTLEMENT: 'Jazda do rozliczenia',
+    EXAM_UPCOMING: 'Zbliżający się egzamin',
+    VEHICLE_DOCUMENT_EXPIRING: 'Wygasający dokument pojazdu',
+};
+
+const FALLBACK_EVENT_TYPE_LABEL = 'Sprawa operacyjna';
+
+export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
+    OPERATIONS_INBOX_EVENT_TYPE_LABELS[eventType] ??
+    (eventType || FALLBACK_EVENT_TYPE_LABEL);
+
+export const getOperationsInboxBadgeVariant = (
+    item: Pick<OperationsInboxItem, 'pilne' | 'bucket'>,
+): 'destructive' | 'secondary' =>
+    item.pilne || item.bucket === 'PRZETERMINOWANE'
+        ? 'destructive'
+        : 'secondary';
+
+export const OPERATIONS_INBOX_BUCKET_ORDER: readonly string[] = [
+    'PRZETERMINOWANE',
+    'DZIS',
+    'W_TYM_TYGODNIU',
+    'POZNIEJ',
+];
+
+export const OPERATIONS_INBOX_BUCKET_LABELS: Record<string, string> = {
+    PRZETERMINOWANE: 'Przeterminowane',
+    DZIS: 'Dziś',
+    W_TYM_TYGODNIU: 'W tym tygodniu',
+    POZNIEJ: 'Później',
+};
+
+const FALLBACK_BUCKET_LABEL = 'Inne';
+
+export type OperationsInboxBucketGroup = {
+    bucket: string;
+    label: string;
+    items: OperationsInboxItem[];
+};
+
+export const groupOperationsInboxItemsByBucket = (
+    items: OperationsInboxItem[],
+): OperationsInboxBucketGroup[] => {
+    const groups: OperationsInboxBucketGroup[] = [];
+
+    for (const bucket of OPERATIONS_INBOX_BUCKET_ORDER) {
+        const bucketItems = items.filter((item) => item.bucket === bucket);
+        if (bucketItems.length > 0) {
+            groups.push({
+                bucket,
+                label: OPERATIONS_INBOX_BUCKET_LABELS[bucket] ?? bucket,
+                items: bucketItems,
+            });
+        }
+    }
+
+    const otherItems = items.filter(
+        (item) => !OPERATIONS_INBOX_BUCKET_ORDER.includes(item.bucket),
+    );
+    if (otherItems.length > 0) {
+        groups.push({
+            bucket: otherItems[0].bucket,
+            label: otherItems[0].bucket || FALLBACK_BUCKET_LABEL,
+            items: otherItems,
+        });
+    }
+
+    return groups;
+};

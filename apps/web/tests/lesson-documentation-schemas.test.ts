@@ -39,6 +39,7 @@ describe('rawLessonDocumentationSchema', () => {
                 practiceUnits: '2.00',
                 kilometers: '18.5',
                 officialTopic: '',
+                startLocation: 'Plac manewrowy przy szkole',
                 studentNameSnapshot: 'Anna Kursantka',
                 categorySnapshot: 'B',
                 vehicleRegistrationSnapshot: 'WX 12345',
@@ -67,6 +68,10 @@ describe('rawLessonDocumentationSchema', () => {
         assert.equal(parsed.officialEntry?.practiceUnits, 2);
         assert.equal(parsed.officialEntry?.kilometers, 18.5);
         assert.equal(parsed.officialEntry?.status, 'legacy_unverified');
+        assert.equal(
+            parsed.officialEntry?.startLocation,
+            'Plac manewrowy przy szkole',
+        );
         assert.equal(parsed.permissions.canViewTeachingNote, false);
         assert.equal(parsed.permissions.canLockOfficialEntry, false);
         assert.equal(parsed.permissions.canCorrectOfficialEntry, false);
@@ -206,6 +211,7 @@ describe('rawLessonDocumentationExportPayloadSchema', () => {
         assert.equal(parsed.exportFormat, 'print_payload');
         assert.equal(parsed.course.practiceDone, 12.5);
         assert.equal(parsed.officialEntry.kilometers, 18.5);
+        assert.equal(parsed.officialEntry.startLocation, '');
         assert.equal(parsed.auditMetadata.containsTeachingNotes, false);
         assert.equal(parsed.auditMetadata.containsPrivateNotes, false);
         assert.ok(parsed.generatedAt instanceof Date);

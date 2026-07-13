@@ -44,6 +44,26 @@ def iter_scenario_objects(scenario_key: str):
             yield obj
 
 
+def clear_scenario_model(scenario_key: str, model) -> int:
+    """Delete stale registry rows for `model` under `scenario_key`.
+
+    Used before a delete-then-recreate seed step (rather than
+    update_or_create) so registry rows pointing at already-deleted objects
+    don't accumulate across repeated seed runs. Returns the number of rows
+    removed. Does not touch the underlying domain objects (they are
+    expected to already be gone by the time this runs) or rows registered
+    under any other scenario key.
+    """
+    content_type = ContentType.objects.get_for_model(model)
+    queryset = DemoSeedRecord.objects.filter(
+        scenario_key=scenario_key,
+        content_type=content_type,
+    )
+    count = queryset.count()
+    queryset.delete()
+    return count
+
+
 def delete_scenario(scenario_key: str) -> int:
     """Delete the objects registered under `scenario_key` and their rows.
 

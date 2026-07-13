@@ -44,6 +44,10 @@ import {
     rawSchoolDashboardSchema,
     type SchoolDashboardData,
 } from './dashboard-schemas';
+import {
+    rawOperationsInboxResponseSchema,
+    type OperationsInboxResponse,
+} from '../operacje/lib/operationsInboxSchemas';
 import { schoolDetails, type SchoolDetails } from './schemas';
 
 const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
@@ -67,6 +71,16 @@ export const getSchoolDashboard = async (
     return query(
         schoolsApiPaths.membershipDashboard.format({ schoolUuid: uuid }),
         rawSchoolDashboardSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolOperationsInbox = async (
+    uuid: string,
+): Promise<OperationsInboxResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipOperationsInbox.format({ schoolUuid: uuid }),
+        rawOperationsInboxResponseSchema,
         { nullableStatuses: [401, 403, 404] },
     );
 };

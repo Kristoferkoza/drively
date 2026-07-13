@@ -75,6 +75,7 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
         decimal_places=2,
     )
     officialTopic = serializers.CharField(source="official_topic", allow_blank=True)
+    startLocation = serializers.CharField(source="lesson.start_location", allow_blank=True)
     studentNameSnapshot = serializers.CharField(source="student_name_snapshot", allow_blank=True)
     categorySnapshot = serializers.CharField(source="category_snapshot")
     vehicleRegistrationSnapshot = serializers.CharField(
@@ -117,6 +118,7 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
             "practiceUnits",
             "kilometers",
             "officialTopic",
+            "startLocation",
             "studentNameSnapshot",
             "categorySnapshot",
             "vehicleRegistrationSnapshot",

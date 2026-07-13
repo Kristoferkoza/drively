@@ -1,0 +1,142 @@
+import { Inbox, UserRoundCog, UserRoundCheck } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
+import { IconText } from '@/components/IconText';
+import { DateTime } from '@/components/time/DateTime';
+import { Badge } from '@/components/ui/badge';
+
+import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
+import {
+    getOperationsInboxBadgeVariant,
+    getOperationsInboxEventTypeLabel,
+    groupOperationsInboxItemsByBucket,
+} from '../lib/operationsInboxSchemas';
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
+
+const OPERATIONS_INBOX_LIMIT = 6;
+const EMPTY_DESCRIPTION =
+    'Brak spraw operacyjnych wymagających reakcji.';
+
+const OperationsInboxRow = ({ item }: { item: OperationsInboxItem }) => (
+    <div className="bg-muted/50 rounded-md px-4 py-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 space-y-2">
+                <div className="space-y-1">
+                    <p className="truncate text-sm font-bold">{item.title}</p>
+                    <p className="text-muted-foreground truncate text-xs">
+                        {getOperationsInboxEventTypeLabel(item.eventType)}
+                    </p>
+                </div>
+
+                <div className="text-muted-foreground space-y-1 text-xs">
+                    {item.student && (
+                        <IconText
+                            icon={UserRoundCheck}
+                            iconClassName="size-3"
+                            className="truncate"
+                        >
+                            Kursant: {item.student.name}
+                        </IconText>
+                    )}
+
+                    {item.instructor && (
+                        <IconText
+                            icon={UserRoundCog}
+                            iconClassName="size-3"
+                            className="truncate"
+                        >
+                            Instruktor: {item.instructor.name}
+                        </IconText>
+                    )}
+
+                    {item.owner && (
+                        <IconText
+                            icon={UserRoundCog}
+                            iconClassName="size-3"
+                            className="truncate"
+                        >
+                            Odpowiedzialny: {item.owner.name}
+                        </IconText>
+                    )}
+                </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                <Badge
+                    variant={getOperationsInboxBadgeVariant(item)}
+                    className="w-fit"
+                >
+                    {getOperationsInboxEventTypeLabel(item.eventType)}
+                </Badge>
+                <p className="text-muted-foreground text-xs">
+                    {item.dueAt ? (
+                        <DateTime date={item.dueAt} format="datetime" />
+                    ) : (
+                        'Bez terminu'
+                    )}
+                </p>
+            </div>
+        </div>
+    </div>
+);
+
+export const OperationsInboxCard = ({
+    items,
+}: {
+    items: OperationsInboxItem[];
+}) => {
+    const groups = groupOperationsInboxItemsByBucket(items);
+
+    let remaining = OPERATIONS_INBOX_LIMIT;
+    const visibleGroups = groups
+        .map((group) => {
+            const groupItems = group.items.slice(0, remaining);
+            remaining = Math.max(0, remaining - groupItems.length);
+            return { ...group, items: groupItems };
+        })
+        .filter((group) => group.items.length > 0);
+
+    const visibleCount = visibleGroups.reduce(
+        (sum, group) => sum + group.items.length,
+        0,
+    );
+    const moreCount = Math.max(0, items.length - visibleCount);
+
+    return (
+        <DashboardCardWrapper
+            title="Skrzynka spraw operacyjnych"
+            description="Zbiorczy widok zaległości i spraw do reakcji"
+            icon={Inbox}
+            iconColor="red"
+            contentClassName="px-4 pt-2"
+        >
+            {visibleCount === 0 ? (
+                <EmptyState
+                    icon={Inbox}
+                    title="Brak spraw operacyjnych"
+                    description={EMPTY_DESCRIPTION}
+                    variant="inline"
+                />
+            ) : (
+                <div className="space-y-4">
+                    {visibleGroups.map((group) => (
+                        <div key={group.bucket} className="space-y-3">
+                            <p className="text-muted-foreground text-xs font-bold uppercase">
+                                {group.label} ({group.items.length})
+                            </p>
+                            {group.items.map((item) => (
+                                <OperationsInboxRow key={item.id} item={item} />
+                            ))}
+                        </div>
+                    ))}
+
+                    {moreCount > 0 && (
+                        <p className="text-primary mt-1 text-center text-sm font-bold">
+                            +{moreCount} więcej spraw
+                        </p>
+                    )}
+                </div>
+            )}
+        </DashboardCardWrapper>
+    );
+};

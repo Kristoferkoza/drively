@@ -4,6 +4,8 @@ from django.utils import timezone
 
 from apps.schools.models import InstructorAvailabilitySlot, InstructorBookableLessonSlot
 
+from .registry import clear_scenario_model, register
+
 SCHOOL_WEEKLY_SLOTS = {
     0: [("08:00", "12:00"), ("13:00", "18:00")],
     1: [("08:00", "12:00"), ("13:00", "18:00")],
@@ -84,10 +86,10 @@ def parse_time(value: str) -> time:
     return time.fromisoformat(value)
 
 
-def create_weekly_slots(*, school, instructor, weekly_slots, note: str = ""):
+def create_weekly_slots(*, school, instructor, weekly_slots, note: str = "", scenario_key: str = ""):
     for weekday, ranges in weekly_slots.items():
         for starts_at, ends_at in ranges:
-            InstructorAvailabilitySlot.objects.create(
+            slot = InstructorAvailabilitySlot.objects.create(
                 school=school,
                 instructor=instructor,
                 weekday=weekday,
@@ -96,6 +98,8 @@ def create_weekly_slots(*, school, instructor, weekly_slots, note: str = ""):
                 is_available=True,
                 note=note,
             )
+            if scenario_key:
+                register(scenario_key, slot)
 
 
 def create_date_exception(
@@ -107,8 +111,9 @@ def create_date_exception(
     ends_at: str,
     note: str,
     is_available: bool = False,
+    scenario_key: str = "",
 ):
-    InstructorAvailabilitySlot.objects.create(
+    slot = InstructorAvailabilitySlot.objects.create(
         school=school,
         instructor=instructor,
         date=value,
@@ -117,6 +122,8 @@ def create_date_exception(
         is_available=is_available,
         note=note,
     )
+    if scenario_key:
+        register(scenario_key, slot)
 
 
 def create_bookable_slot(
@@ -209,7 +216,7 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
         )
 
 
-def create_demo_availability(*, school, memberships, now):
+def create_demo_availability(*, school, memberships, now, scenario_key: str = ""):
     InstructorAvailabilitySlot.objects.filter(school=school).delete()
     InstructorBookableLessonSlot.objects.filter(school=school).delete()
     InstructorAvailabilitySlot.objects.filter(
@@ -217,11 +224,19 @@ def create_demo_availability(*, school, memberships, now):
         instructor=memberships["instructor_two_schools_bulwar"],
     ).delete()
 
+    # This function deletes and recreates InstructorAvailabilitySlot rows for
+    # `school` every call, so any registry rows left over from a previous run
+    # would point at already-deleted objects. Purge them before creating the
+    # fresh, registered school-wide rows below.
+    if scenario_key:
+        clear_scenario_model(scenario_key, InstructorAvailabilitySlot)
+
     create_weekly_slots(
         school=school,
         instructor=None,
         weekly_slots=SCHOOL_WEEKLY_SLOTS,
         note="Godziny pracy biura i placu manewrowego.",
+        scenario_key=scenario_key,
     )
 
     create_date_exception(
@@ -231,6 +246,7 @@ def create_demo_availability(*, school, memberships, now):
         starts_at="08:00",
         ends_at="18:00",
         note="Zamknięte biuro - szkolenie zespołu.",
+        scenario_key=scenario_key,
     )
     create_date_exception(
         school=school,
@@ -240,6 +256,7 @@ def create_demo_availability(*, school, memberships, now):
         ends_at="20:00",
         note="Demo: okno na propozycję jazdy do potwierdzenia przez kursanta.",
         is_available=True,
+        scenario_key=scenario_key,
     )
     create_date_exception(
         school=school,
@@ -249,6 +266,7 @@ def create_demo_availability(*, school, memberships, now):
         ends_at="10:00",
         note="Demo: gwarantowany slot do samodzielnej rezerwacji jazdy.",
         is_available=True,
+        scenario_key=scenario_key,
     )
 
     for membership_key, weekly_slots in INSTRUCTOR_WEEKLY_SLOTS.items():

@@ -44,6 +44,7 @@ from .constants import (
     PASSED_USER_EMAIL,
     PAYMENTS_STAFF_USER_EMAIL,
 )
+from .registry import register
 
 
 @dataclass(frozen=True)
@@ -701,7 +702,7 @@ def create_demo_provider_payouts(*, enrollments, now):
         )
 
 
-def create_demo_payments(*, enrollments, now):
+def create_demo_payments(*, enrollments, now, scenario_key=""):
     sessions_by_email = {}
     payments_by_email = {}
     enrollments_by_email = {}
@@ -724,6 +725,8 @@ def create_demo_payments(*, enrollments, now):
                 "paid_at": paid_at,
             },
         )
+        if scenario_key:
+            register(scenario_key, payment)
         payments_by_email[enrollment.user.email] = payment
         enrollments_by_email[enrollment.user.email] = enrollment
         session = create_primary_course_checkout_session(

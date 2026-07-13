@@ -1,28 +1,27 @@
 import {
     canAccessFirstLessonPlanning,
-    canAccessLessonSettlements,
     canAccessOperationTab,
 } from '../../_shared/lib/schoolAreaNavigation';
 import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolDetails } from '../../lib/schemas';
+import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
 import { FirstLessonPlanningCard } from './FirstLessonPlanningCard';
-import { MyPendingLessonsCard } from './MyPendingLessonsCard';
-import { PendingInstructorProposalsCard } from './PendingInstructorProposalsCard';
+import { OperationsInboxCard } from './OperationsInboxCard';
 import { WaitingInstructorDashboardCard } from './WaitingInstructorDashboardCard';
 
 export const OperationsOverview = ({
     schoolDetails,
     dashboard,
+    inboxItems,
 }: {
     schoolDetails: SchoolDetails;
     dashboard: SchoolDashboardData;
+    inboxItems: OperationsInboxItem[];
 }) => {
     const permissions = schoolDetails.permissions;
     const schoolUuid = schoolDetails.uuid;
     const showQueue = canAccessOperationTab(permissions, 'queue');
     const showFirstLesson = canAccessFirstLessonPlanning(permissions);
-    const showProposals = canAccessOperationTab(permissions, 'proposals');
-    const showLessonSettlements = canAccessLessonSettlements(permissions);
 
     return (
         <div className="space-y-5">
@@ -49,19 +48,7 @@ export const OperationsOverview = ({
                     />
                 )}
 
-                {showProposals && (
-                    <PendingInstructorProposalsCard
-                        schoolUuid={schoolUuid}
-                        proposals={dashboard.pendingInstructorProposals}
-                    />
-                )}
-
-                {showLessonSettlements && (
-                    <MyPendingLessonsCard
-                        schoolUuid={schoolUuid}
-                        lessons={dashboard.myPendingLessons}
-                    />
-                )}
+                <OperationsInboxCard items={inboxItems} />
             </div>
         </div>
     );

@@ -178,6 +178,7 @@ def create_demo_school_data(
     create_demo_payments(
         enrollments=list(enrollments.values()),
         now=now,
+        scenario_key=scenario_key,
     )
     create_demo_readiness(
         enrollments=enrollments,
@@ -193,6 +194,7 @@ def create_demo_school_data(
         school=school,
         memberships=memberships,
         now=now,
+        scenario_key=scenario_key,
     )
 
     create_demo_lessons(
@@ -220,6 +222,7 @@ def create_demo_school_data(
         candidate=candidate,
         school=school,
         now=now,
+        scenario_key=scenario_key,
     )
 
 

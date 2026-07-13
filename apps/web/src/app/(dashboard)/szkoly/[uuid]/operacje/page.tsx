@@ -4,7 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { canAccessSchoolOperations } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
-import { getSchoolDashboard } from '../lib/api';
+import { getSchoolDashboard, getSchoolOperationsInbox } from '../lib/api';
 import { OperationsOverview } from './components/OperationsOverview';
 
 export const metadata = privatePageMetadata(
@@ -17,9 +17,10 @@ const SchoolOperationsPage = async ({
     params: Promise<{ uuid: string }>;
 }) => {
     const { uuid } = await params;
-    const [{ schoolDetails }, dashboard] = await Promise.all([
+    const [{ schoolDetails }, dashboard, inbox] = await Promise.all([
         getSchoolAccessOrNotFound(uuid),
         getSchoolDashboard(uuid),
+        getSchoolOperationsInbox(uuid),
     ]);
 
     if (!canAccessSchoolOperations(schoolDetails.permissions)) notFound();
@@ -29,6 +30,7 @@ const SchoolOperationsPage = async ({
         <OperationsOverview
             schoolDetails={schoolDetails}
             dashboard={dashboard}
+            inboxItems={inbox?.items ?? []}
         />
     );
 };
