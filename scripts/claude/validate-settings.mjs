@@ -74,6 +74,8 @@ for (const required of [
 for (const required of [
   "Bash(node scripts/claude/check-pr-budget.mjs *)",
   "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
+  "Bash(node scripts/claude/cleanup-agent-worktrees.mjs *)",
+  "PowerShell(node scripts/claude/cleanup-agent-worktrees.mjs *)",
 ]) {
   if (!allow.includes(required)) fail(`missing PR budget allow rule: ${required}`);
 }
@@ -95,6 +97,8 @@ for (const file of [
   "scripts/claude/check-pr-budget.mjs",
   "scripts/claude/check-pr-budget.test.mjs",
   "scripts/claude/night-preflight.ps1",
+  "scripts/claude/cleanup-agent-worktrees.mjs",
+  "scripts/claude/cleanup-agent-worktrees.test.mjs",
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail(`${file} is missing`);
 }
@@ -125,6 +129,7 @@ if (nightAgent) {
   if (!/check-pr-budget\.mjs --base <pr_base>/.test(nightAgent)) fail("drively-night.md must enforce the PR budget mechanically");
   if (!/Verification evidence/.test(nightAgent)) fail("drively-night.md must require verification evidence");
   if (!/recovery_attempt/.test(nightAgent)) fail("drively-night.md must support continuation recovery");
+  if (!/Never remove the current worktree/.test(nightAgent)) fail("drively-night.md must delegate cleanup to the coordinator");
 }
 
 const coordinator = readAgent(".claude/agents/drively-coordinator.md");
@@ -140,6 +145,9 @@ if (coordinator) {
   if (!/Maintain at most 4 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 4 PRs");
   if (!/exactly one continuation worker/.test(coordinator)) fail("coordinator must define one interrupted-worker recovery attempt");
   if (!/RUN_METRICS/.test(coordinator)) fail("coordinator must emit night-run metrics");
+  if (!/cleanup-agent-worktrees\.mjs --branch <branch>/.test(coordinator)) fail("coordinator must clean each durable worker worktree");
+  if ((coordinator.match(/cleanup-agent-worktrees\.mjs --all/g) || []).length < 2) fail("coordinator must clean leftovers at session start and normal stop");
+  if (!/Never call `git worktree remove`/.test(coordinator)) fail("coordinator must use only the audited cleanup command");
 }
 
 if (process.env.ANTHROPIC_API_KEY) {

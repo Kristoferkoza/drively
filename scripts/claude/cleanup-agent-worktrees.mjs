@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+const args = process.argv.slice(2);
+const has = (name) => args.includes(name);
+const value = (name) => {
+  const index = args.indexOf(name);
+  return index >= 0 ? args[index + 1] : undefined;
+};
+const dryRun = has("--dry-run");
+const jsonOutput = has("--json");
+const targetBranch = value("--branch");
+const cleanAll = has("--all");
+
+function run(command, commandArgs, cwd, required = true) {
+  const result = spawnSync(command, commandArgs, { cwd, encoding: "utf8" });
+  if (required && result.status !== 0) {
+    const detail = (result.stderr || result.stdout || "command failed").trim();
+    throw new Error(`${command} ${commandArgs.join(" ")}: ${detail}`);
+  }
+  return result;
+}
+
+function git(root, commandArgs, required = true) {
+  return run("git", commandArgs, root, required);
+}
+
+function normalize(candidate) {
+  const resolved = path.resolve(candidate);
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
+
+function parseWorktrees(output) {
+  const records = [];
+  let current = null;
+  for (const line of output.split(/\r?\n/)) {
+    if (line.startsWith("worktree ")) {
+      if (current) records.push(current);
+      current = { path: line.slice(9), head: null, branch: null, bare: false, locked: false };
+    } else if (current && line.startsWith("HEAD ")) current.head = line.slice(5);
+    else if (current && line.startsWith("branch refs/heads/")) current.branch = line.slice(18);
+    else if (current && line === "bare") current.bare = true;
+    else if (current && line.startsWith("locked")) current.locked = true;
+  }
+  if (current) records.push(current);
+  return records;
+}
+
+function localBranches(root) {
+  const output = git(root, ["for-each-ref", "--format=%(refname:short)", "refs/heads"]).stdout;
+  return output.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+function refExists(root, ref) {
+  return git(root, ["show-ref", "--verify", "--quiet", ref], false).status === 0;
+}
+
+function isAncestor(root, ancestor, descendant) {
+  return git(root, ["merge-base", "--is-ancestor", ancestor, descendant], false).status === 0;
+}
+
+function prExists(root, branch) {
+  const result = run("gh", ["pr", "list", "--state", "all", "--head", branch, "--limit", "1", "--json", "number"], root, false);
+  if (result.status !== 0) return { ok: false, reason: "GitHub PR lookup failed" };
+  try {
+    const parsed = JSON.parse(result.stdout || "[]");
+    return parsed.length ? { ok: true } : { ok: false, reason: "no PR found for branch" };
+  } catch {
+    return { ok: false, reason: "GitHub PR lookup returned invalid JSON" };
+  }
+}
+
+function claudeBranchSafe(root, branch) {
+  const local = `refs/heads/${branch}`;
+  if (!refExists(root, local)) return { ok: false, reason: "local branch is missing" };
+  const pr = prExists(root, branch);
+  if (!pr.ok) return pr;
+
+  const remote = `refs/remotes/origin/${branch}`;
+  if (refExists(root, remote) && isAncestor(root, local, remote)) return { ok: true, reason: "published to origin" };
+
+  const remoteHead = "refs/remotes/origin/HEAD";
+  if (refExists(root, remoteHead) && isAncestor(root, local, remoteHead)) return { ok: true, reason: "merged into origin/HEAD" };
+
+  return { ok: false, reason: "branch has commits not present on origin or origin/HEAD" };
+}
+
+function temporaryBranchSafe(root, branch) {
+  const local = `refs/heads/${branch}`;
+  if (!refExists(root, local)) return { ok: false, reason: "local branch is missing" };
+  const result = git(root, ["for-each-ref", "--format=%(refname)", "--contains", local, "refs/remotes/origin"], false);
+  if (result.status === 0 && result.stdout.trim()) return { ok: true, reason: "temporary tip is contained by a remote ref" };
+  return { ok: false, reason: "temporary branch contains unpublished commits" };
+}
+
+function branchSafety(root, branch) {
+  if (/^claude\/[a-z0-9][a-z0-9._\/-]*$/i.test(branch)) return claudeBranchSafe(root, branch);
+  if (/^worktree-agent-[a-z0-9]+$/i.test(branch)) return temporaryBranchSafe(root, branch);
+  return { ok: false, reason: "branch is outside managed agent namespaces" };
+}
+
+function selected(branch) {
+  if (targetBranch) return branch === targetBranch;
+  return cleanAll;
+}
+
+function main() {
+  if ((!cleanAll && !targetBranch) || (cleanAll && targetBranch)) {
+    throw new Error("Pass exactly one of --all or --branch <claude/* branch>.");
+  }
+  if (targetBranch && !/^claude\/[a-z0-9][a-z0-9._\/-]*$/i.test(targetBranch)) {
+    throw new Error("--branch must name a claude/* branch.");
+  }
+
+  const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]).stdout.trim();
+  const agentRoot = normalize(path.join(root, ".claude", "worktrees"));
+  const report = { dryRun, cleanedWorktrees: [], deletedBranches: [], preserved: [], errors: [] };
+  const worktrees = parseWorktrees(git(root, ["worktree", "list", "--porcelain"]).stdout);
+
+  for (const worktree of worktrees) {
+    if (!worktree.branch || !selected(worktree.branch)) continue;
+    const worktreePath = normalize(worktree.path);
+    if (worktreePath === normalize(root) || !worktreePath.startsWith(`${agentRoot}${path.sep}`)) continue;
+    if (worktree.bare || worktree.locked) {
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "bare or locked worktree" });
+      continue;
+    }
+    const status = git(worktree.path, ["status", "--porcelain", "--untracked-files=all"], false);
+    if (status.status !== 0 || status.stdout.trim()) {
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable" });
+      continue;
+    }
+    const safety = branchSafety(root, worktree.branch);
+    if (!safety.ok) {
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: safety.reason });
+      continue;
+    }
+    if (!dryRun) {
+      const removed = git(root, ["worktree", "remove", worktree.path], false);
+      if (removed.status !== 0) {
+        report.errors.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: (removed.stderr || removed.stdout).trim() });
+        continue;
+      }
+    }
+    report.cleanedWorktrees.push({ path: worktree.path, branch: worktree.branch, reason: safety.reason });
+  }
+
+  if (!dryRun) git(root, ["worktree", "prune"], false);
+  const checkedOut = new Set(parseWorktrees(git(root, ["worktree", "list", "--porcelain"]).stdout).map((item) => item.branch).filter(Boolean));
+
+  for (const branch of localBranches(root)) {
+    const managed = /^claude\//i.test(branch) || /^worktree-agent-/i.test(branch);
+    if (!managed || checkedOut.has(branch)) continue;
+    if (targetBranch && branch !== targetBranch && !/^worktree-agent-/i.test(branch)) continue;
+    if (!targetBranch && !cleanAll) continue;
+    const safety = branchSafety(root, branch);
+    if (!safety.ok) {
+      report.preserved.push({ kind: "branch", branch, reason: safety.reason });
+      continue;
+    }
+    if (!dryRun) {
+      const deleted = git(root, ["branch", "-D", branch], false);
+      if (deleted.status !== 0) {
+        report.errors.push({ kind: "branch", branch, reason: (deleted.stderr || deleted.stdout).trim() });
+        continue;
+      }
+    }
+    report.deletedBranches.push({ branch, reason: safety.reason });
+  }
+
+  if (jsonOutput) console.log(JSON.stringify(report, null, 2));
+  else {
+    for (const item of report.cleanedWorktrees) console.log(`CLEANED worktree ${item.path} [${item.branch}]`);
+    for (const item of report.deletedBranches) console.log(`DELETED local branch ${item.branch}`);
+    for (const item of report.preserved) console.log(`PRESERVED ${item.kind} ${item.path || item.branch}: ${item.reason}`);
+    for (const item of report.errors) console.error(`ERROR ${item.kind} ${item.path || item.branch}: ${item.reason}`);
+    console.log(`WORKTREE_CLEANUP cleaned=${report.cleanedWorktrees.length} branches_deleted=${report.deletedBranches.length} preserved=${report.preserved.length} errors=${report.errors.length}`);
+  }
+  if (report.errors.length) process.exitCode = 2;
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(`ERROR: ${error.message}`);
+  process.exitCode = 1;
+}

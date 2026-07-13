@@ -72,6 +72,24 @@ gh pr list --search "head:claude/" --json number,title,headRefName,baseRefName,i
 
 W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo lub osiągnięciu limitu 4 PR-ów bez możliwego postępu aktywnego stosu.
 
+## Automatyczne sprzątanie worktree
+
+Coordinator sprząta bezpieczne lokalne pozostałości na starcie sesji, po każdym opublikowanym PR-ze i przed normalnym zatrzymaniem:
+
+```powershell
+node scripts/claude/cleanup-agent-worktrees.mjs --all
+```
+
+Skrypt usuwa wyłącznie czyste worktree z `.claude/worktrees`, lokalne branche `claude/*`, których kod jest opublikowany lub zmergowany i ma PR, oraz bezpieczne tymczasowe branche `worktree-agent-*`. Zdalne branche i PR-y pozostają bez zmian. Brudne, niewypchnięte, zablokowane lub wymagające recovery worktree są zachowywane i raportowane. Skrypt nigdy nie używa wymuszonego usuwania worktree.
+
+Podgląd bez zmian:
+
+```powershell
+node scripts/claude/cleanup-agent-worktrees.mjs --all --dry-run
+```
+
+Po nagłym przerwaniu procesu finalne sprzątanie może się nie wykonać; następny start sesji ponawia bezpieczny cleanup.
+
 ## Koszt
 
 Tryb nocny używa Sonnet do koordynacji i implementacji, Haiku do krótkiego scoutingu, a Opus tylko do ryzykownego planowania/security. Nie uruchamia planera, reviewera i wielu skilli dla każdego małego zadania. Po zmianie zadania coordinator powinien utrzymywać wyłącznie krótki ledger i okresowo używać `/compact`.

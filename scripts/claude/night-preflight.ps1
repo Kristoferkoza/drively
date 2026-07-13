@@ -60,6 +60,8 @@ Write-Host "PASS: autonomous PR queue $($autonomousPrs.Count)/$MaxOpenPrs"
 Invoke-Step 'settings policy' { node scripts/claude/validate-settings.mjs }
 Invoke-Step 'command guard tests' { node .claude/hooks/guard-command.test.mjs }
 Invoke-Step 'PR budget tests' { node scripts/claude/check-pr-budget.test.mjs }
+Invoke-Step 'worktree cleanup tests' { node scripts/claude/cleanup-agent-worktrees.test.mjs }
+Invoke-Step 'worktree cleanup dry run' { node scripts/claude/cleanup-agent-worktrees.mjs --all --dry-run }
 Invoke-Step 'Podman availability' { podman info }
 Invoke-Step 'backend Compose configuration' {
   podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml config --services

@@ -133,7 +133,9 @@
       "PowerShell(scripts/claude/backend-worktree-check.ps1 *)",
       "PowerShell(scripts/claude/backend-worktree-check.ps1)",
       "Bash(node scripts/claude/check-pr-budget.mjs *)",
-      "PowerShell(node scripts/claude/check-pr-budget.mjs *)"
+      "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
+      "Bash(node scripts/claude/cleanup-agent-worktrees.mjs *)",
+      "PowerShell(node scripts/claude/cleanup-agent-worktrees.mjs *)"
     ],
     "deny": [
       "Read(**/.env)",

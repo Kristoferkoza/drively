@@ -21,7 +21,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-sc
 - Keep the PR at 250-350 changed lines and enforce the 500-line ceiling with `node scripts/claude/check-pr-budget.mjs --base <pr_base>`.
 - Keep direct tests in the same slice.
 - Use at most one exploratory subagent before the first coherent commit.
-- Commit/push only the packet branch. PR create/edit/comment is allowed.
+- Commit/push only the packet branch. PR create/edit/comment is allowed. Never delete the current worktree or branch; the coordinator cleans it after the worker returns.
 - No merge, rebase, pull, cherry-pick, amend, force-push, protected-branch push, deployment, publishing, dependency installation, migration, seed, or secret access.
 - For backend verification in a worktree, use the repository wrapper rather than starting a separate environment manually.
 - Code failures are fixed. Infrastructure-only failures produce a draft PR with explicit blocked verification.

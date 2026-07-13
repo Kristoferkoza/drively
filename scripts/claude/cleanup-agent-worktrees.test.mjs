@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "cleanup-agent-worktrees.mjs");
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), "drively-worktree-cleanup-"));
+const remote = path.join(temp, "remote.git");
+const repo = path.join(temp, "repo");
+const bin = path.join(temp, "bin");
+let failed = 0;
+
+function run(command, args, cwd = repo, env = process.env) {
+  return spawnSync(command, args, { cwd, encoding: "utf8", env });
+}
+function git(args, cwd = repo) {
+  const result = run("git", args, cwd);
+  if (result.status !== 0) throw new Error(result.stderr || result.stdout);
+  return result.stdout.trim();
+}
+function check(name, condition, detail = "") {
+  console.log(`${condition ? "PASS" : "FAIL"} ${name}${condition ? "" : `: ${detail}`}`);
+  if (!condition) failed += 1;
+}
+function createBranch(branch, file, content, push = true) {
+  git(["switch", "-qc", branch, "main"]);
+  fs.writeFileSync(path.join(repo, file), content);
+  git(["add", file]);
+  git(["commit", "-qm", branch]);
+  if (push) git(["push", "-u", "origin", branch]);
+  git(["switch", "main"]);
+}
+function addWorktree(name, branch) {
+  const worktree = path.join(repo, ".claude", "worktrees", name);
+  fs.mkdirSync(path.dirname(worktree), { recursive: true });
+  git(["worktree", "add", "-q", worktree, branch]);
+  return worktree;
+}
+function refExists(ref) {
+  return run("git", ["show-ref", "--verify", "--quiet", ref]).status === 0;
+}
+
+try {
+  fs.mkdirSync(bin);
+  const fakeGh = `const args = process.argv.slice(2);\nconst head = args[args.indexOf("--head") + 1] || "";\nconsole.log(head.includes("no-pr") ? "[]" : "[{\\"number\\":1}]");\n`;
+  fs.writeFileSync(path.join(bin, "fake-gh.mjs"), fakeGh);
+  fs.writeFileSync(path.join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${path.join(bin, "fake-gh.mjs")}" "$@"\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, "gh.cmd"), `@"${process.execPath}" "${path.join(bin, "fake-gh.mjs")}" %*\r\n`);
+  const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH || ""}` };
+
+  run("git", ["init", "--bare", "-q", remote], temp);
+  run("git", ["clone", "-q", remote, repo], temp);
+  git(["config", "user.name", "Cleanup Test"]);
+  git(["config", "user.email", "cleanup@example.invalid"]);
+  git(["switch", "-c", "main"]);
+  fs.writeFileSync(path.join(repo, "base.txt"), "base\n");
+  git(["add", "."]);
+  git(["commit", "-qm", "base"]);
+  git(["push", "-u", "origin", "main"]);
+  git(["remote", "set-head", "origin", "main"]);
+
+  createBranch("claude/test/01-clean", "clean.txt", "clean\n");
+  const cleanWorktree = addWorktree("agent-clean", "claude/test/01-clean");
+  git(["branch", "worktree-agent-deadbeef", "main"]);
+
+  const clean = run(process.execPath, [script, "--all", "--json"], repo, env);
+  const cleanReport = JSON.parse(clean.stdout);
+  check("removes clean published worktree", clean.status === 0 && !fs.existsSync(cleanWorktree), clean.stderr || clean.stdout);
+  check("deletes published local claude branch", !refExists("refs/heads/claude/test/01-clean"), clean.stdout);
+  check("deletes safe temporary branch", !refExists("refs/heads/worktree-agent-deadbeef"), clean.stdout);
+  check("reports cleanup counts", cleanReport.cleanedWorktrees.length === 1 && cleanReport.deletedBranches.length === 2, clean.stdout);
+
+  createBranch("claude/test/02-dirty", "dirty.txt", "committed\n");
+  const dirtyWorktree = addWorktree("agent-dirty", "claude/test/02-dirty");
+  fs.appendFileSync(path.join(dirtyWorktree, "dirty.txt"), "uncommitted\n");
+  const dirty = run(process.execPath, [script, "--branch", "claude/test/02-dirty", "--json"], repo, env);
+  const dirtyReport = JSON.parse(dirty.stdout);
+  check("preserves dirty worktree", dirty.status === 0 && fs.existsSync(dirtyWorktree), dirty.stderr || dirty.stdout);
+  check("preserves branch checked out by dirty worktree", refExists("refs/heads/claude/test/02-dirty"), dirty.stdout);
+  check("reports dirty preservation", dirtyReport.preserved.some((item) => item.reason.includes("dirty")), dirty.stdout);
+
+  createBranch("claude/test/03-unpublished", "unpublished.txt", "local only\n", false);
+  const unpublishedWorktree = addWorktree("agent-unpublished", "claude/test/03-unpublished");
+  const unpublished = run(process.execPath, [script, "--branch", "claude/test/03-unpublished", "--json"], repo, env);
+  check("preserves unpublished worktree", unpublished.status === 0 && fs.existsSync(unpublishedWorktree), unpublished.stderr || unpublished.stdout);
+  check("preserves unpublished branch", refExists("refs/heads/claude/test/03-unpublished"), unpublished.stdout);
+
+  createBranch("claude/test/04-no-pr", "no-pr.txt", "published without PR\n");
+  const noPrWorktree = addWorktree("agent-no-pr", "claude/test/04-no-pr");
+  const noPr = run(process.execPath, [script, "--branch", "claude/test/04-no-pr", "--json"], repo, env);
+  const noPrReport = JSON.parse(noPr.stdout);
+  check("preserves branch without PR", noPr.status === 0 && fs.existsSync(noPrWorktree), noPr.stderr || noPr.stdout);
+  check("reports missing PR", noPrReport.preserved.some((item) => item.reason.includes("no PR")), noPr.stdout);
+} finally {
+  fs.rmSync(temp, { recursive: true, force: true });
+}
+
+if (failed) process.exit(1);

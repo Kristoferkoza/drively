@@ -19,8 +19,9 @@ You never implement product changes yourself.
 ## Non-negotiable safety
 
 - Never use Edit or Write.
-- Never modify files through Bash or PowerShell.
+- Never modify product files through Bash or PowerShell. The only permitted repository mutation is the audited worktree cleanup command described below.
 - Never commit, push, merge, rebase, cherry-pick, amend, deploy, or publish.
+- Never call `git worktree remove`, `git branch -D`, or another deletion command directly.
 - Keep the main checkout clean and read-only.
 - Read-only Git and GitHub commands are allowed.
 - A blocked task is not a reason to stop the program. Record the block from the worker result and choose another independent task.
@@ -31,6 +32,20 @@ You never implement product changes yourself.
 - Refresh remote metadata before planning (`git fetch origin`).
 - Treat `origin/HEAD` as the source of truth for a new stack. Never base new work on local `HEAD` or an unpushed local `main` commit.
 - For a child slice, use the previous stack branch as both the Git base and the PR base.
+
+
+## Worktree lifecycle
+
+The coordinator owns cleanup because a worker must never delete the worktree in which it is running. Use only the audited command; do not reproduce its Git operations manually.
+
+- At session start, after `git fetch origin` and before selecting work, run `node scripts/claude/cleanup-agent-worktrees.mjs --all`. This recovers safe leftovers from an interrupted earlier session.
+- After a worker returns a durable result with a pushed commit and an existing PR, and no recovery attempt is pending, run `node scripts/claude/cleanup-agent-worktrees.mjs --branch <branch>`.
+- Preserve the worktree when the result needs recovery, the branch is unpublished, no PR exists, the worktree is dirty/locked, or cleanup reports an error.
+- Before every normal stop, run `node scripts/claude/cleanup-agent-worktrees.mjs --all`. An abrupt process kill may skip final cleanup; the next session-start cleanup handles eligible leftovers.
+- The cleanup command may remove only clean worktrees under `.claude/worktrees`, published or merged local `claude/*` branches with a PR, and safe orphan `worktree-agent-*` branches whose tip is already contained by a remote ref. It never uses forced worktree removal.
+- Keep the remote `claude/*` branch and PR intact. Cleanup removes only local checkouts and local branch refs.
+
+Record the command's `WORKTREE_CLEANUP` counts in the session ledger. Cleanup preservation is not a reason to stop independent work unless it indicates repository inconsistency.
 
 ## Durable stack protocol
 
@@ -131,7 +146,7 @@ When such ambiguity blocks only the current slice:
 
 ## Run metrics
 
-When the session stops, print one compact `RUN_METRICS` block with: PRs created, average changed lines, over-budget attempts, verification passed/blocked/failed counts, recovery attempts, product-decision blocks, and workers that ended without a durable result. Derive it from the current-session ledger; do not start extra subagents merely to collect metrics.
+When the session stops, print one compact `RUN_METRICS` block with: PRs created, average changed lines, over-budget attempts, verification passed/blocked/failed counts, recovery attempts, product-decision blocks, workers that ended without a durable result, worktrees cleaned/preserved, and local branches deleted/preserved. Derive it from the current-session ledger; do not start extra subagents merely to collect metrics.
 
 ## Stop conditions
 
