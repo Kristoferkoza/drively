@@ -1,45 +1,76 @@
-# Uruchamianie nocnej sesji (autonomiczny backlog → PR-y)
+# Nocna sesja: backlog -> małe stosy PR
 
-## Start (jedna komenda, z katalogu głównego repo)
+## Przed pierwszym uruchomieniem
 
-```powershell
-claude --settings .claude/settings.night.json "Rozpocznij pętlę: wybierz jedno bezpieczne zadanie z docs/backlog/, pomijając te z otwartym PR-em claude/*, i deleguj je do drively-night. Potem kolejne."
-```
-
-Ustawienie `agent` w `settings.night.json` nadaje sesji tożsamość `drively-coordinator` (opus),
-ale **nie startuje pracy sam z siebie** — bez pierwszego promptu sesja tylko czeka.
-Weryfikacja: `/agents` w sesji pokazuje aktywnego agenta.
-
-Coordinator w pętli:
-1. czyta backlog (`docs/backlog/`) i stan repo (read-only),
-2. pomija zadania, które mają już otwarty `claude/*` PR, i wybiera jedno wolne, bezpieczne zadanie,
-3. deleguje je do izolowanego workera `drively-night` (sonnet) w worktree na branchu `claude/*` (branch od `main`),
-4. worker implementuje, **usuwa zadanie z `docs/backlog/`**, testuje, pushuje `claude/*`, tworzy **PR gotowy do przeglądu** (nie draft),
-5. coordinator bierze kolejne zadanie — i tak bez końca.
-
-Dedup działa dwutorowo: przed mergem — pominięcie zadań z otwartym PR-em; po mergu — skurczony backlog na `main` (bo worker usunął pozycję). PR-y są niezależne, mergowane osobno.
-
-Zostaw terminal otwarty. **Zatrzymanie:** Ctrl-C (lub Esc) w oknie sesji.
-
-## Co jest bezpieczne (egzekwowane twardo)
-
-- Commit/push tylko na `claude/*`; `gh pr create/edit` dozwolone.
-- **Zablokowane** przez deny-listę + hook `guard-command.mjs`: merge, push na `main`,
-  force-push, rebase/pull/cherry-pick, deploy/publish, kasowanie DB/wolumenów, sekrety.
-- Tryb `dontAsk`: nie pyta o zgodę; cokolwiek spoza allow-listy jest auto-odrzucane
-  (a nie wykonywane). Merge do `main` robisz **tylko Ty**, po przejrzeniu PR.
-
-## Przegląd rano
+1. Upewnij się, że Claude Code korzysta z planu Max, a nie z klucza API:
 
 ```powershell
-gh pr list --search "head:claude/"      # PR-y do wglądu
+Test-Path Env:ANTHROPIC_API_KEY
 ```
-Każdy worker zostawia też handoff w `.claude/handoffs/<branch>.md`.
 
-## Jeśli worker się „zacina" na legalnej komendzie
+Wynik powinien być `False`. W Claude Code uruchom `/status`; konto powinno wskazywać subskrypcję Claude. `Usage credits` pozostaw wyłączone, jeżeli nie chcesz płatnego przekroczenia limitu.
 
-`dontAsk` auto-odrzuca komendy spoza allow-listy. Jak zobaczysz, że worker jest
-blokowany na czymś sensownym — dopisz wzorzec do `permissions.allow` w
-`.claude/settings.json`. Ostrzejsza, ale wygodniejsza alternatywa: zmień
-`defaultMode` na `bypassPermissions` (deny-lista i hook nadal chronią) — wymaga
-też usunięcia `disableBypassPermissionsMode: "disable"` z `settings.night.json`.
+2. Sprawdź konfigurację:
+
+```powershell
+node scripts/claude/validate-settings.mjs
+node .claude/hooks/guard-command.test.mjs
+```
+
+3. Główny checkout musi być czysty. Nowe stosy startują z `origin/HEAD`, nie z lokalnego `HEAD`.
+
+## Start
+
+Z katalogu głównego repo:
+
+```powershell
+claude --settings .claude/settings.night.json
+```
+
+`drively-coordinator` ma `initialPrompt`, więc sesja rozpoczyna pętlę automatycznie. Dodatkowy prompt jest opcjonalny.
+
+## Jak działa pętla
+
+1. Coordinator odświeża stan zdalny i czyta otwarte PR-y `claude/*`.
+2. Najpierw kontynuuje aktywny stos, którego ostatni PR zawiera `Next-slice`.
+3. Pierwsza gałąź zadania startuje z `origin/HEAD`:
+   `claude/DOC-002/01-validator`.
+4. Następna gałąź startuje z poprzedniej gałęzi, nawet gdy rodzic nie został jeszcze zmergowany:
+   `claude/DOC-002/02-wiring` -> baza PR `claude/DOC-002/01-validator`.
+5. Każdy PR ma docelowo 250-350, a maksymalnie 500 zmienionych niegenerowanych linii razem z testami i dokumentacją.
+6. Tylko ostatni PR stosu oznacza pozycję backlogu jako zakończoną.
+7. Gdy pojedyncze zadanie wymaga decyzji produktowej, autoryzacyjnej, płatniczej lub migracyjnej, worker nie pyta i nie zgaduje. Zwraca status `blocked`, a coordinator przechodzi do niezależnego zadania.
+8. Maksymalna kolejka to 8 otwartych autonomicznych PR-ów, aby nocna praca nie tworzyła nieograniczonego długu review.
+
+## Weryfikacja backendu w worktree
+
+Worker może testować kod z własnej gałęzi, korzystając z Compose i `.env` głównego checkoutu bez odczytywania sekretów:
+
+```powershell
+scripts/claude/backend-worktree-check.ps1 test-fast tests/schools/test_example.py
+scripts/claude/backend-worktree-check.ps1 check
+```
+
+Skrypt ustawia `BACKEND_HOST_PATH` na bieżący worktree. Nie uruchamia migracji ani seedów. Jeśli obraz/kontenery nie są dostępne, worker publikuje draft PR z `Verification: blocked`, zamiast udawać, że testy przeszły.
+
+## PR-y i merge
+
+- PR-y stosu merguj od dołu: `01`, potem `02`, potem `03`.
+- Worker nie merge'uje, nie rebase'uje i nie force-pushuje.
+- Gotowy, zweryfikowany slice tworzy zwykły PR.
+- Slice zablokowany wyłącznie przez infrastrukturę tworzy draft PR.
+- Metadane `Stack-ID`, `Slice`, `Depends-on`, `Next-slice` i `Verification` w opisie PR są trwałym stanem pętli.
+
+Lista pracy rano:
+
+```powershell
+gh pr list --search "head:claude/" --json number,title,headRefName,baseRefName,isDraft,url
+```
+
+## Zatrzymanie
+
+W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo lub osiągnięciu limitu 8 PR-ów bez możliwego postępu aktywnego stosu.
+
+## Koszt
+
+Tryb nocny używa Sonnet do koordynacji i implementacji, Haiku do krótkiego scoutingu, a Opus tylko do ryzykownego planowania/security. Nie uruchamia planera, reviewera i wielu skilli dla każdego małego zadania. Po zmianie zadania coordinator powinien utrzymywać wyłącznie krótki ledger i okresowo używać `/compact`.

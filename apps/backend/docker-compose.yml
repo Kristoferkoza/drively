@@ -10,7 +10,7 @@ services:
     env_file:
       - .env
     volumes:
-      - .:/app
+      - ${BACKEND_HOST_PATH:-.}:/app
     ports:
       - "8000:8000"
     depends_on:

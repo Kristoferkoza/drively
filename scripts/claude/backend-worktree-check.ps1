@@ -1,0 +1,60 @@
+param(
+  [ValidateSet('test-fast', 'test', 'lint', 'format', 'check')]
+  [string]$Lane = 'test-fast',
+
+  [Parameter(ValueFromRemainingArguments = $true)]
+  [string[]]$ExtraArgs
+)
+
+$ErrorActionPreference = 'Stop'
+
+$currentRoot = (git rev-parse --show-toplevel).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $currentRoot) {
+  throw 'Run this script from a Git checkout or worktree.'
+}
+
+$commonDir = (git rev-parse --path-format=absolute --git-common-dir).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $commonDir) {
+  throw 'Could not resolve the shared Git directory.'
+}
+
+$mainRoot = Split-Path -Parent $commonDir
+$composeDir = Join-Path $mainRoot 'apps/backend'
+$composeFile = Join-Path $composeDir 'docker-compose.yml'
+$backendPath = Join-Path $currentRoot 'apps/backend'
+
+if (-not (Test-Path $composeFile)) {
+  throw "Compose file not found in the main checkout: $composeFile"
+}
+if (-not (Test-Path $backendPath)) {
+  throw "Backend path not found in the current worktree: $backendPath"
+}
+
+# Compose reads the ignored .env from the main checkout, while this variable
+# points the bind mount at the branch under test. The model never reads .env.
+$env:BACKEND_HOST_PATH = ($backendPath -replace '\\', '/')
+
+function Invoke-BackendCompose([string[]]$CommandArgs) {
+  & podman compose --project-directory $composeDir -f $composeFile @CommandArgs
+  if ($LASTEXITCODE -ne 0) {
+    throw "Backend verification failed with exit code $LASTEXITCODE."
+  }
+}
+
+$fastPytest = @(
+  'run', '--rm', '--no-deps', 'backend',
+  'pytest', '--ds=config.test_settings',
+  '--ignore=tests/payments/test_refund_concurrency.py'
+) + $ExtraArgs
+
+switch ($Lane) {
+  'test-fast' { Invoke-BackendCompose $fastPytest }
+  'test' { Invoke-BackendCompose (@('run', '--rm', 'backend', 'pytest') + $ExtraArgs) }
+  'lint' { Invoke-BackendCompose (@('run', '--rm', '--no-deps', 'backend', 'ruff', 'check', '.') + $ExtraArgs) }
+  'format' { Invoke-BackendCompose (@('run', '--rm', '--no-deps', 'backend', 'black', '--check', '.') + $ExtraArgs) }
+  'check' {
+    Invoke-BackendCompose @('run', '--rm', '--no-deps', 'backend', 'ruff', 'check', '.')
+    Invoke-BackendCompose @('run', '--rm', '--no-deps', 'backend', 'black', '--check', '.')
+    Invoke-BackendCompose $fastPytest
+  }
+}

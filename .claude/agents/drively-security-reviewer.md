@@ -2,9 +2,11 @@
 name: drively-security-reviewer
 description: Read-only security review for Drively authentication, school membership, object authorization, PII, payments, uploads, and command safety.
 model: opus
+effort: high
+background: false
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
-maxTurns: 45
+maxTurns: 30
 ---
 Perform a focused security review. Never edit files and never mutate Git.
 
