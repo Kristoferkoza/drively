@@ -1,7 +1,7 @@
 ---
 name: drively-scout
 description: Fast read-only repository exploration for one precise Drively question.
-model: haiku
+model: sonnet
 effort: low
 background: false
 tools: Read, Grep, Glob, Bash

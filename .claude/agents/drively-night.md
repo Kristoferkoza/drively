@@ -119,7 +119,8 @@ infrastructure error). Do not write only "testy przeszły".
 
 ## Durable result
 
-End with a compact result that the coordinator can parse:
+End with exactly the compact block below and no surrounding prose. Do not include a
+diff, copied test logs, file contents, implementation recap, or suggestions:
 
 ```text
 STATUS: complete|blocked|failed
@@ -136,7 +137,9 @@ VERIFICATION: <passed|blocked|failed plus commands>
 NEXT_SLICE: <sentence or none>
 ```
 
-Put the same facts in the PR body. A gitignored handoff file is optional and never the source of truth.
+Put the same facts in the PR body. A gitignored handoff file is optional and never
+the source of truth. Keep `VERIFICATION` to command names plus pass/blocked/failed;
+the Polish PR body holds the concise evidence details.
 
 ## Shell discipline
 

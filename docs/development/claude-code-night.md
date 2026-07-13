@@ -2,7 +2,11 @@
 
 ## Purpose
 
-N3 is an unattended backlog loop. A read-only `drively-coordinator` selects work and delegates one bounded slice at a time to an isolated `drively-night` worker. The worker may create dependent stacked PRs; it never waits for a parent PR to merge.
+N3 is an unattended outer loop with fresh task-level contexts. The Node runner
+starts one read-only `drively-coordinator` process per complete backlog item. That
+coordinator delegates bounded slices to fresh isolated `drively-night` workers,
+then exits before the next item starts. Workers create dependent stacked PRs
+without waiting for parent merges.
 
 ## Allowed
 
@@ -27,10 +31,13 @@ N3 is an unattended backlog loop. A read-only `drively-coordinator` selects work
 For the continuous loop, run from the clean main checkout:
 
 ```powershell
-claude --settings .claude/settings.night.json
+node scripts/claude/night-loop.mjs
 ```
 
-The coordinator's `initialPrompt` starts the loop. New stacks use `origin/HEAD`; `worktree.baseRef` is `fresh`, so unpushed local main commits are not inherited.
+The runner performs preflight, enforces the run/queue budgets, and invokes
+`claude -p --no-session-persistence` with structured output. Each invocation
+completes at most one backlog item. New stacks use `origin/HEAD` only when the
+autonomous train is empty; `worktree.baseRef` remains `fresh`.
 
 Manual single-slice worktrees can still be created with `scripts/claude/new-night-worktree.ps1` or `.sh`. The scripts accept an optional base ref and do not copy the machine-wide `.claude/settings.local.json` into the worktree.
 
@@ -43,17 +50,19 @@ Manual single-slice worktrees can still be created with `scripts/claude/new-nigh
 - Each PR is one code-review unit targeting 250-350 changed lines;
   `scripts/claude/check-pr-budget.mjs` enforces the hard limit of 400
   non-generated changed lines including tests/docs.
-- One coordinator session targets about 20 new PRs. Before starting a backlog item,
-  it reserves enough session and queue capacity for every planned slice. A normal
-  stop happens only at a completed backlog-item boundary, never after an
-  intermediate slice such as `1/3`; user stops, safety failures and genuine blockers
-  remain unavoidable exceptions.
+- One outer night run targets about 20 new PRs, while each coordinator invocation
+  handles one complete item in a fresh context. Before starting it, the coordinator
+  reserves run and queue capacity for every planned slice. A normal transition to
+  another context happens only after the final slice, never after `1/3`.
 - Only the final slice marks the backlog item complete.
 - PR descriptions and narrative headings are written in Polish. Required
   machine-readable metadata keys and enum values remain unchanged.
 - The PR body carries `Stack-ID`, `Slice`, `Depends-on`, `Backlog-status`, `Next-slice`, `Verification`, `Changed-lines`, `Recovery-attempt`, and `Subagents-used`, plus exact verification commands and observed results.
 - Commits and PRs never contain a `Co-Authored-By` trailer or another AI authorship
   attribution.
+- `get-agent-train-state.mjs` parses all open PR bodies outside model context and
+  returns only compact lineage and train-tip metadata. Broad body reads are
+  forbidden in the coordinator.
 
 ## Backend tests in worktrees
 
@@ -72,7 +81,8 @@ A failing test is fixed. If only container infrastructure is unavailable, the wo
 
 - Reversible engineering choice: follow the nearest established pattern and document it.
 - Product/security/payment/destructive migration ambiguity: do not ask and do not guess; return `STATUS: blocked` with the smallest decision required.
-- A blocked slice is not a global stop. The coordinator moves to independent work.
+- A blocked slice stops the one-task invocation and the outer run. It does not move
+  to independent work while leaving the selected item incomplete.
 - A parent PR awaiting review is not a stop condition.
 
 ## Smoke test N3
@@ -85,6 +95,10 @@ Before an overnight run, confirm `/status` shows subscription authentication, th
 - `node .claude/hooks/guard-command.test.mjs` passes, including the `input.cwd` worktree test;
 - `node scripts/claude/check-pr-content.test.mjs` confirms Polish PR headings,
   exact slice totals, and rejection of `Co-Authored-By`;
+- `node scripts/claude/get-agent-train-state.test.mjs` validates compact linear-tip
+  discovery and rejects sibling trains;
+- `node scripts/claude/night-loop.test.mjs` validates fresh-task prompts, structured
+  output parsing, and PR delta accounting;
 - the backend worktree wrapper can execute a targeted test;
 - merge/rebase/force-push/main push/deploy remain denied.
 
@@ -94,6 +108,11 @@ Review and merge the linear train from oldest to newest. Claude never merges or 
 
 ## Interrupted worker recovery and metrics
 
-When a worker stops without a complete durable result, the coordinator checks for a pushed commit or PR and makes at most one continuation attempt on the same branch. The continuation receives only unmet criteria and existing verification state. It does not repeat broad exploration. A second failure blocks only that slice.
+When a worker stops without a complete durable result, the coordinator checks only
+its branch/PR and makes at most one continuation attempt. A second failure returns
+`blocked` and stops the outer run so no new task is stacked behind partial work.
 
-At session end the coordinator prints `RUN_METRICS`. For the first 2-3 runs, compare PR count and average size, budget violations, verification outcomes, recovery attempts, product-decision blocks, workers without durable output, and the subagents recorded in PR metadata.
+After every fresh task process, the runner compares the structured result with
+GitHub. At run end it prints `NIGHT_LOOP_RESULT`. Claude Code context is not
+persisted between task processes; output truncation and early auto-compaction are
+configured in `.claude/settings.night.json` as secondary safeguards.

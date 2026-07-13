@@ -136,6 +136,8 @@
       "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
       "Bash(node scripts/claude/check-pr-content.mjs *)",
       "PowerShell(node scripts/claude/check-pr-content.mjs *)",
+      "Bash(node scripts/claude/get-agent-train-state.mjs *)",
+      "PowerShell(node scripts/claude/get-agent-train-state.mjs *)",
       "Bash(node scripts/claude/cleanup-agent-worktrees.mjs *)",
       "PowerShell(node scripts/claude/cleanup-agent-worktrees.mjs *)"
     ],

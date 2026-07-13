@@ -108,12 +108,14 @@ Under N3, autonomous sessions may create commits, push only `claude/*`, and crea
 - Subagents are read-only unless an isolated, explicitly approved editing task is defined.
 - Do not let multiple agents edit the same area concurrently.
 - The main agent integrates findings and owns all Git operations.
-- Use Haiku for scouting, Fable/Opus for architecture and difficult decisions, Sonnet for implementation and review.
-- One autonomous coordinator session targets at most 20 sequential stacked PRs.
-  Before starting a backlog item, reserve enough session and review-queue capacity
-  for all of its planned slices. At a normal session boundary, finish the active
-  backlog item; never voluntarily stop after an intermediate slice such as `1/3`.
-  A user stop, safety failure, or genuine blocker may still interrupt it.
+- Use Sonnet for scouting, implementation, and ordinary review; use Fable/Opus for
+  architecture, security, and difficult decisions. Do not reduce model quality to
+  save context.
+- One autonomous night run targets at most 20 sequential stacked PRs. The outer
+  runner starts a fresh coordinator context for each complete backlog item. Before
+  starting an item, reserve enough run and review-queue capacity for every slice;
+  never voluntarily stop after an intermediate slice such as `1/3`. A user stop,
+  safety failure, or genuine blocker may still interrupt it.
 - Every PR and its code-review scope must stay within 400 changed non-generated
   lines, including direct tests and documentation. Split before review when the
   mechanical budget check exceeds the ceiling.

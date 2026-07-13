@@ -21,8 +21,9 @@
 ## Model policy
 
 - Opus/Fable: architecture, difficult tradeoffs, security/product ambiguity, cross-app planning.
-- Sonnet: implementation, tests, ordinary review and night execution.
-- Haiku: repository scouting and simple read-only inventory.
+- Sonnet: repository scouting, implementation, tests, ordinary review and night execution.
+- Do not route night work to a weaker model to save tokens; isolate and discard
+  context instead.
 - The main agent owns integration and Git. Subagents remain read-only and do not edit the same area concurrently.
 
 ## External tooling policy

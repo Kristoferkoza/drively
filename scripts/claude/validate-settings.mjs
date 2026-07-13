@@ -76,6 +76,8 @@ for (const required of [
   "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
   "Bash(node scripts/claude/check-pr-content.mjs *)",
   "PowerShell(node scripts/claude/check-pr-content.mjs *)",
+  "Bash(node scripts/claude/get-agent-train-state.mjs *)",
+  "PowerShell(node scripts/claude/get-agent-train-state.mjs *)",
   "Bash(node scripts/claude/cleanup-agent-worktrees.mjs *)",
   "PowerShell(node scripts/claude/cleanup-agent-worktrees.mjs *)",
 ]) {
@@ -100,6 +102,10 @@ for (const file of [
   "scripts/claude/check-pr-budget.test.mjs",
   "scripts/claude/check-pr-content.mjs",
   "scripts/claude/check-pr-content.test.mjs",
+  "scripts/claude/get-agent-train-state.mjs",
+  "scripts/claude/get-agent-train-state.test.mjs",
+  "scripts/claude/night-loop.mjs",
+  "scripts/claude/night-loop.test.mjs",
   "scripts/claude/night-preflight.ps1",
   "scripts/claude/cleanup-agent-worktrees.mjs",
   "scripts/claude/cleanup-agent-worktrees.test.mjs",
@@ -120,6 +126,10 @@ if (night.model !== "sonnet") fail("night coordinator session should use sonnet"
 if (night.permissions?.disableAutoMode === "disable") fail("night settings must not disable auto mode");
 if (night.permissions?.defaultMode === "bypassPermissions") fail("night mode must not use bypassPermissions");
 if (night.autoMemoryEnabled !== false) warn("night settings should disable auto memory to avoid unrelated context growth");
+if (night.env?.CLAUDE_CODE_AUTO_COMPACT_WINDOW !== "150000") fail("night mode must compact against a 150000-token window");
+if (night.env?.BASH_MAX_OUTPUT_LENGTH !== "12000") fail("night mode must cap inline Bash output at 12000 characters");
+if (night.env?.CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS !== "1") fail("night mode must remove duplicate built-in Git instructions");
+if (night.env?.CLAUDE_CODE_DISABLE_BUNDLED_SKILLS !== "1") fail("night mode must disable unrelated bundled skills");
 for (const [plugin, enabled] of Object.entries(night.enabledPlugins || {})) {
   if (enabled !== false) fail(`night settings must disable plugin ${plugin}`);
 }
@@ -150,26 +160,42 @@ if (coordinator) {
   if (!tools.includes("Agent(drively-night)")) fail("coordinator must be able to run Agent(drively-night)");
   if (!/^model:\s*sonnet\s*$/m.test(coordinator)) fail("coordinator should use sonnet, not opus");
   if (!/^initialPrompt:\s*.+$/m.test(coordinator)) fail("coordinator must define initialPrompt for promptless night startup");
-  if (!/A parent PR awaiting review or merge is never a stop condition/.test(coordinator)) fail("coordinator must continue stacked work before merge");
+  if (!/A parent PR\s+awaiting review or merge is never a stop condition/.test(coordinator)) fail("coordinator must continue stacked work before merge");
   if (!/at most 400 changed non-generated lines/i.test(coordinator)) fail("coordinator must enforce the 400-line PR cap");
+  if (!/Complete exactly one backlog item/.test(coordinator)) fail("coordinator must complete exactly one task per fresh context");
+  if (!/Never\s+select a second task in this conversation/is.test(coordinator)) fail("coordinator must not carry context into another task");
   if (!/Maintain at most 20 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 20 PRs");
-  if (!/Target about 20 new PRs in one coordinator session/.test(coordinator)) fail("coordinator must target about 20 new PRs per session");
-  if (!/never voluntarily end a session after an intermediate slice/i.test(coordinator)) fail("coordinator must finish active tasks before a normal stop");
-  if (!/reserve both session and open-queue capacity for the full stack/.test(coordinator)) fail("coordinator must reserve capacity for the full task stack");
-  if (!/Every PR body must be written in Polish/.test(coordinator)) fail("coordinator must require Polish PR descriptions");
+  if (!/capacity supplied by the outer runner/.test(coordinator)) fail("coordinator must respect the outer-run capacity");
+  if (!/get-agent-train-state\.mjs/.test(coordinator)) fail("coordinator must hydrate compact train state mechanically");
+  if (!/Never run a broad `gh pr list` that returns every PR body/.test(coordinator)) fail("coordinator must not load all PR bodies into context");
+  if (!/Every Polish PR description/.test(coordinator)) fail("coordinator must require Polish PR descriptions");
   if (!/Never request or add `Co-Authored-By`/.test(coordinator)) fail("coordinator must forbid AI co-author trailers");
-  if (!/latest train-tip branch.*every next PR/is.test(coordinator)) fail("coordinator must keep every subsequent PR on the linear train tip");
+  if (!/latest train-tip branch.*every new slice/is.test(coordinator)) fail("coordinator must keep every subsequent PR on the linear train tip");
   if (!/Never create sibling autonomous branches/.test(coordinator)) fail("coordinator must forbid sibling autonomous branches");
   if (!/exactly one continuation worker/.test(coordinator)) fail("coordinator must define one interrupted-worker recovery attempt");
-  if (!/RUN_METRICS/.test(coordinator)) fail("coordinator must emit night-run metrics");
+  if (!/structured\s+output fields accurately/is.test(coordinator)) fail("coordinator must emit a compact structured task result");
   if (!/cleanup-agent-worktrees\.mjs --branch <branch>/.test(coordinator)) fail("coordinator must clean each durable worker worktree");
   if ((coordinator.match(/cleanup-agent-worktrees\.mjs --all/g) || []).length < 2) fail("coordinator must clean leftovers at session start and normal stop");
   if (!/Never call `git worktree remove`/.test(coordinator)) fail("coordinator must use only the audited cleanup command");
 }
 
+const scout = readAgent(".claude/agents/drively-scout.md");
+if (scout && !/^model:\s*sonnet\s*$/m.test(scout)) fail("drively-scout must use Sonnet; context savings must not reduce model quality");
+
 const preflight = readAgent("scripts/claude/night-preflight.ps1");
 if (preflight && !/\[int\]\$MaxOpenPrs = 20,/.test(preflight)) fail("night preflight must default to the 20-PR queue cap");
 if (preflight && !/check-pr-content\.test\.mjs/.test(preflight)) fail("night preflight must run PR content policy tests");
+if (preflight && !/get-agent-train-state\.test\.mjs/.test(preflight)) fail("night preflight must test compact train state");
+if (preflight && !/night-loop\.test\.mjs/.test(preflight)) fail("night preflight must test the fresh-context runner");
+if (preflight && !/get-agent-train-state\.mjs --require-linear/.test(preflight)) fail("night preflight must reject a non-linear autonomous train");
+
+const nightLoop = readAgent("scripts/claude/night-loop.mjs");
+if (nightLoop) {
+  if (!/--no-session-persistence/.test(nightLoop)) fail("night loop must discard each completed task context");
+  if (!/--json-schema/.test(nightLoop) || !/structured_output/.test(nightLoop)) fail("night loop must use structured coordinator output");
+  if (!/newPrNumbers\(beforePrs, afterPrs\)/.test(nightLoop)) fail("night loop must verify created PRs against GitHub");
+  if (!/dokładnie jednego pełnego zadania/.test(nightLoop)) fail("night loop prompt must scope one task per context");
+}
 
 const mobileBuildout = readAgent("docs/development/mobile-buildout.md");
 if (mobileBuildout) {

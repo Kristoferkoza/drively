@@ -10,7 +10,9 @@ Test-Path Env:ANTHROPIC_API_KEY
 
 Wynik powinien być `False`. W Claude Code uruchom `/status`; konto powinno wskazywać subskrypcję Claude. `Usage credits` pozostaw wyłączone, jeżeli nie chcesz płatnego przekroczenia limitu.
 
-2. W Claude Code sprawdź `/status`, a następnie uruchom pełny preflight (czysty i zsynchronizowany branch główny, logowanie GitHub, brak klucza API, limity PR, polityki, hooki, Podman i mały test backendu):
+2. W Claude Code sprawdź `/status`. Normalny runner wykonuje pełny preflight
+   automatycznie. Po zmianach konfiguracji możesz uruchomić go osobno w celach
+   diagnostycznych:
 
 ```powershell
 .\scripts\claude\night-preflight.ps1
@@ -25,31 +27,37 @@ Gdy świadomie chcesz pominąć test kontenerowy, użyj `-SkipBackendSmoke`; nie
 Z katalogu głównego repo:
 
 ```powershell
-claude --settings .claude/settings.night.json
+node scripts/claude/night-loop.mjs
 ```
 
-`drively-coordinator` ma `initialPrompt`, więc sesja rozpoczyna pętlę automatycznie. Dodatkowy prompt jest opcjonalny.
+Runner sam wykonuje preflight, a następnie uruchamia `claude -p` w świeżej sesji
+dla każdego pełnego zadania. Domyślny cel i limit kolejki pobiera z
+`.claude/pr-budget.json`. Kontenerowy smoke test można świadomie pominąć przez:
+
+```powershell
+node scripts/claude/night-loop.mjs --skip-backend-smoke
+```
+
+`--skip-preflight` służy wyłącznie do diagnostyki po osobnym, poprawnym preflightcie.
 
 ## Jak działa pętla
 
-1. Coordinator odświeża stan zdalny i czyta otwarte PR-y `claude/*`.
-2. Najpierw kontynuuje aktywny stos, którego ostatni PR zawiera `Next-slice`.
-3. Gdy kolejka jest pusta, pierwsza gałąź nocnego ciągu startuje z `origin/HEAD`:
+1. Runner odczytuje limit około 20 nowych PR-ów i liczbę wolnych miejsc w kolejce.
+2. Uruchamia świeżego koordynatora dla dokładnie jednego pełnego zadania. Najpierw
+   kontynuowany jest aktywny stos, którego ostatni PR zawiera `Next-slice`.
+3. Stan stosu trafia do modelu jako mały JSON. Pełne opisy wszystkich PR-ów są
+   parsowane poza kontekstem przez `get-agent-train-state.mjs`.
+4. Gdy kolejka jest pusta, pierwsza gałąź nocnego ciągu startuje z `origin/HEAD`:
    `claude/DOC-002/01-validator`.
-4. Każda następna gałąź startuje z bezpośrednio poprzedniej gałęzi ciągu i ma ją jako bazę PR, nawet gdy zaczyna inne zadanie i rodzic nie został jeszcze zmergowany:
+5. Każda następna gałąź startuje z bezpośrednio poprzedniej gałęzi ciągu i ma ją jako bazę PR, nawet gdy zaczyna inne zadanie i rodzic nie został jeszcze zmergowany:
    `claude/DOC-002/02-wiring` -> `claude/DOC-002/01-validator`, a potem np. `claude/AN-005/01-summary` -> `claude/DOC-002/02-wiring`.
-5. Agent nie tworzy równoległych sibling branchy z tej samej bazy; nocne PR-y tworzą jeden liniowy ciąg merge'owany od najstarszego do najnowszego.
-6. Każdy PR i odpowiadający mu code review ma docelowo 250-350, a maksymalnie 400 zmienionych niegenerowanych linii razem z testami i dokumentacją.
-7. Tylko ostatni PR stosu oznacza pozycję backlogu jako zakończoną.
-8. Gdy pojedyncze zadanie wymaga decyzji produktowej, autoryzacyjnej, płatniczej lub migracyjnej, worker nie pyta i nie zgaduje. Zwraca status `blocked`, a coordinator przechodzi do niezależnego zadania.
-9. Maksymalna kolejka to 20 otwartych autonomicznych PR-ów, aby nocna praca nie tworzyła nieograniczonego długu review.
-10. Jedna sesja koordynatora planuje około 20 nowych PR-ów. Przed rozpoczęciem
-    zadania coordinator ustala pełną liczbę slice'ów i sprawdza, czy wszystkie
-    zmieszczą się w pozostałym budżecie sesji oraz kolejki. Gdy miejsca brakuje,
-    kończy sesję na poprzednim, ukończonym zadaniu zamiast publikować `1/3`.
-11. Po rozpoczęciu zadania normalny limit sesji nie jest powodem przerwania stosu.
-    Coordinator kończy wszystkie zaplanowane slice'y zadania. Wyjątkiem jest jawne
-    zatrzymanie przez użytkownika, warunek bezpieczeństwa lub rzeczywisty bloker.
+6. Agent nie tworzy sibling branchy; PR-y tworzą jeden liniowy ciąg merge'owany od najstarszego do najnowszego.
+7. Każdy PR ma docelowo 250-350, a maksymalnie 400 zmienionych niegenerowanych linii razem z testami i dokumentacją.
+8. Koordynator kończy wszystkie slice'y jednego zadania, zwraca ustrukturyzowany
+   wynik i jest zamykany. Następne zadanie dostaje nowy kontekst tego samego modelu.
+9. Gdy zadanie wymaga nierozstrzygniętej decyzji lub trafia na błąd bezpieczeństwa,
+   run zatrzymuje się z `blocked`; nie ukrywa częściowego zadania kolejną pracą.
+10. Maksymalna kolejka to 20 otwartych autonomicznych PR-ów.
 
 ## Weryfikacja backendu w worktree
 
@@ -82,7 +90,11 @@ gh pr list --search "head:claude/" --json number,title,headRefName,baseRefName,i
 
 ## Zatrzymanie
 
-W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo lub osiągnięciu limitu 20 otwartych PR-ów. Planowy koniec sesji następuje w pobliżu 20 nowych PR-ów, ale wyłącznie po ukończeniu aktywnego zadania; agent nie rozpoczyna zadania, na którego cały stos nie ma już miejsca.
+W aktywnym terminalu użyj Ctrl-C. Runner zatrzymuje się także przy brudnym głównym
+checkoutcie, braku dostępu do GitHub, niespójnym stosie, osiągnięciu limitu 20
+otwartych PR-ów albo nieukończonym zadaniu. Planowy koniec następuje w pobliżu 20
+nowych PR-ów, ale na granicy zadania; runner nie uruchamia zadania, którego cały
+stos nie mieści się w pozostałym budżecie.
 
 ## Automatyczne sprzątanie worktree
 
@@ -104,11 +116,21 @@ Po nagłym przerwaniu procesu finalne sprzątanie może się nie wykonać; nast�
 
 ## Koszt
 
-Tryb nocny używa Sonnet do koordynacji i implementacji, Haiku do krótkiego scoutingu, a Opus tylko do ryzykownego planowania/security. Nie uruchamia planera, reviewera i wielu skilli dla każdego małego zadania. Po zmianie zadania coordinator powinien utrzymywać wyłącznie krótki ledger i okresowo używać `/compact`.
+Tryb nocny nadal używa Sonnet do koordynacji i implementacji oraz Opus tylko do
+ryzykownego planowania/security. Jakość modelu nie jest obniżana. Oszczędność
+kontekstu pochodzi ze świeżego procesu koordynatora na każde zadanie, świeżego
+workera na każdy slice, ograniczenia wyniku terminala do 12000 znaków i
+automatycznej kompakcji przy budżecie 150000 tokenów. Pełne logi pozostają w pliku,
+jeśli Claude Code przytnie ich podgląd.
 
 
 ## Recovery i poranny pomiar
 
-Jeżeli worker zostanie przerwany po wypchnięciu commita lub utworzeniu PR, coordinator wykonuje najwyżej jedną próbę kontynuacji na tej samej gałęzi. Próba nie powtarza szerokiego scoutingu ani planowania. Brak trwałego commita albo druga porażka kończą tylko ten slice, nie całą pętlę.
+Jeżeli worker zostanie przerwany po wypchnięciu commita lub utworzeniu PR,
+coordinator wykonuje najwyżej jedną próbę kontynuacji na tej samej gałęzi. Brak
+trwałego commita albo druga porażka zwracają `blocked` i zatrzymują run, aby nie
+pozostawić częściowego zadania za stosem nowych funkcji.
 
-Każdy PR zawiera sekcję `Dowody weryfikacji` z dokładnymi komendami i zaobserwowanymi wynikami. Po zatrzymaniu coordinator drukuje `RUN_METRICS`; przez pierwsze 2-3 noce porównuj liczbę PR-ów, średni rozmiar, wyniki weryfikacji, recovery, blokady produktowe i przerwane workery.
+Każdy PR zawiera sekcję `Dowody weryfikacji`. Po każdej świeżej sesji runner
+porównuje wynik agenta z realnym stanem GitHuba, a na końcu drukuje
+`NIGHT_LOOP_RESULT` z liczbą PR-ów, sesji zadań, celem i kodem zakończenia.
