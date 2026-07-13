@@ -257,3 +257,52 @@ class LessonDocumentationReminderLevel(models.TextChoices):
     INSTRUCTOR_NUDGE = "INSTRUCTOR_NUDGE", "Przypomnienie po lekcji"
     INSTRUCTOR_OVERDUE = "INSTRUCTOR_OVERDUE", "Przypomnienie po terminie"
     MANAGER_ESCALATION = "MANAGER_ESCALATION", "Eskalacja do kierownika"
+
+
+class OperationsInboxEventType(models.TextChoices):
+    """Event types for the school operational inbox read model (OPS-001).
+
+    Only a subset has a provider implemented so far; see
+    ``apps.schools.selectors.operations_inbox`` for the registry of types
+    that are actually wired up. The remaining members exist so later
+    slices can add providers without reshaping this enum.
+    """
+
+    STUDENT_WAITING_FOR_INSTRUCTOR = (
+        "STUDENT_WAITING_FOR_INSTRUCTOR",
+        "Kursant czeka na instruktora",
+    )
+    STUDENT_WITHOUT_FIRST_LESSON = "STUDENT_WITHOUT_FIRST_LESSON", "Brak pierwszej jazdy"
+    INSTRUCTOR_PROPOSAL_PENDING = (
+        "INSTRUCTOR_PROPOSAL_PENDING",
+        "Propozycja instruktora bez odpowiedzi",
+    )
+    LESSON_REQUIRES_SETTLEMENT = "LESSON_REQUIRES_SETTLEMENT", "Jazda do rozliczenia"
+    LESSON_DOCUMENTATION_MISSING = "LESSON_DOCUMENTATION_MISSING", "Brak dokumentacji jazdy"
+    LESSON_SIGNATURE_MISSING = "LESSON_SIGNATURE_MISSING", "Brak podpisu dokumentacji"
+    LESSON_CHANGE_REQUESTED = "LESSON_CHANGE_REQUESTED", "Zgłoszono zmianę jazdy"
+    PAYMENT_OVERDUE = "PAYMENT_OVERDUE", "Zaległa płatność"
+    DOCUMENT_MISSING = "DOCUMENT_MISSING", "Brak dokumentu"
+    DOCUMENT_REVIEW_PENDING = "DOCUMENT_REVIEW_PENDING", "Dokument do weryfikacji"
+    EXAM_UPCOMING = "EXAM_UPCOMING", "Nadchodzący egzamin"
+    VEHICLE_DOCUMENT_EXPIRING = "VEHICLE_DOCUMENT_EXPIRING", "Wygasający dokument pojazdu"
+    INSTRUCTOR_ABSENCE_AFFECTS_LESSONS = (
+        "INSTRUCTOR_ABSENCE_AFFECTS_LESSONS",
+        "Nieobecność instruktora wpływa na jazdy",
+    )
+
+
+class OperationsInboxBucket(models.TextChoices):
+    """Time/priority buckets for the operational inbox (OPS-002).
+
+    A "zakonczone ostatnio" (resolved recently) bucket is intentionally not
+    a member here: there is no resolution-history source yet, and every
+    provider re-queries live state, so a resolved item simply stops
+    appearing instead of moving into a bucket.
+    """
+
+    PRZETERMINOWANE = "PRZETERMINOWANE", "Przeterminowane"
+    PILNE = "PILNE", "Pilne"
+    DZIS = "DZIS", "Dziś"
+    W_TYM_TYGODNIU = "W_TYM_TYGODNIU", "W tym tygodniu"
+    POZNIEJ = "POZNIEJ", "Później"

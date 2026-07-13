@@ -29,6 +29,7 @@ from ..api.join_requests import (
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
 )
+from ..api.operations import SchoolOperationsInboxView
 from ..api.pricing import (
     SchoolCourseOfferDeactivateView,
     SchoolCourseOfferDetailView,
@@ -76,6 +77,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/dashboard/",
         SchoolDashboardView.as_view(),
         name="school-dashboard",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/operations/inbox/",
+        SchoolOperationsInboxView.as_view(),
+        name="school-operations-inbox",
     ),
     path(
         "memberships/<uuid:school_uuid>/calendar/range/",
