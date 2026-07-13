@@ -10,6 +10,7 @@ import {
     CreditCard,
     FileText,
     FileWarning,
+    Gauge,
     History,
     Landmark,
     Megaphone,
@@ -321,6 +322,14 @@ export const schoolStaffTabDefinitions: SchoolStaffTabDefinition[] = [
         icon: UserPlus,
         href: (schoolUuid) => schoolRoutes.staffRequests.format({ schoolUuid }),
         canAccess: canAccessPendingStaffRequests,
+    },
+    {
+        key: 'workload',
+        value: 'obciazenie',
+        label: 'Obciążenie',
+        icon: Gauge,
+        href: (schoolUuid) => schoolRoutes.staffWorkload.format({ schoolUuid }),
+        canAccess: canAccessStaffArea,
     },
 ];
 

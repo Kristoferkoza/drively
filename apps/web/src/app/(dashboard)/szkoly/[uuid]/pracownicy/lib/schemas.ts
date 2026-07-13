@@ -18,13 +18,14 @@ const staffMemberBaseSchema = z.object({
     schoolUuid: z.uuid(),
 });
 
-const appendFullName = <
-    T extends { firstName: string; lastName: string; email: string },
+export const appendFullName = <
+    T extends { firstName: string; lastName: string; email?: string },
 >(
     member: T,
 ) => ({
     ...member,
-    fullName: `${member.firstName} ${member.lastName}`.trim() || member.email,
+    fullName:
+        `${member.firstName} ${member.lastName}`.trim() || member.email || '',
 });
 
 export const staffMemberSchema =
@@ -57,6 +58,28 @@ export const staffSchema = z.object({
     pendingRequestsCount: z.int(),
 });
 
+const staffWorkloadRowSchema = z
+    .object({
+        uuid: z.uuid(),
+        firstName: z.string(),
+        lastName: z.string(),
+        position: z.string(),
+        categories: z.array(z.string()),
+        queueCount: z.int(),
+        availableHours: z.number(),
+        scheduledHours: z.number(),
+        freeHours: z.number(),
+    })
+    .transform(appendFullName);
+
+export const staffWorkloadSchema = z.object({
+    weekStart: z.string(),
+    weekEnd: z.string(),
+    items: z.array(staffWorkloadRowSchema),
+});
+
 export type StaffMember = z.infer<typeof staffMemberSchema>;
 export type StaffMemberDetails = z.infer<typeof staffMemberDetailsSchema>;
 export type Staff = z.infer<typeof staffSchema>;
+export type StaffWorkloadRow = z.infer<typeof staffWorkloadRowSchema>;
+export type StaffWorkload = z.infer<typeof staffWorkloadSchema>;

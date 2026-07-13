@@ -6,8 +6,10 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 import {
     staffMemberDetailsSchema,
     staffSchema,
+    staffWorkloadSchema,
     type Staff,
     type StaffMemberDetails,
+    type StaffWorkload,
 } from './schemas';
 import type { StaffListParams } from './types';
 
@@ -37,6 +39,17 @@ export const getSchoolStaff = async (
         schoolsApiPaths.membershipStaff.format({ schoolUuid }),
         staffSchema,
         { params: buildStaffListParams(params) },
+    );
+};
+
+export const getStaffWorkload = async (
+    schoolUuid: string,
+    params: { weekStart?: string },
+): Promise<StaffWorkload> => {
+    return queryRequired(
+        schoolsApiPaths.membershipStaffWorkload.format({ schoolUuid }),
+        staffWorkloadSchema,
+        { params: { weekStart: params.weekStart } },
     );
 };
 

@@ -54,7 +54,8 @@
         "src/lib/course-exams/scheduledAtParts.ts",
         "src/lib/course-exams/constants.ts",
         "src/lib/category/**/*.ts",
-        "src/lib/school-services/**/*.ts"
+        "src/lib/school-services/**/*.ts",
+        "src/app/(dashboard)/szkoly/[uuid]/pracownicy/obciazenie/lib/week.ts"
     ],
     "exclude": ["node_modules", ".next", ".tmp"]
 }

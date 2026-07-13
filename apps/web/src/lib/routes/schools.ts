@@ -36,6 +36,7 @@ export const schoolRoutes = {
     staff: routePath('/szkoly/{schoolUuid}/pracownicy'),
     staffMember: routePath('/szkoly/{schoolUuid}/pracownicy/{staffUuid}'),
     staffRequests: routePath('/szkoly/{schoolUuid}/pracownicy/oczekujacy'),
+    staffWorkload: routePath('/szkoly/{schoolUuid}/pracownicy/obciazenie'),
     vehicles: routePath('/szkoly/{schoolUuid}/pojazdy'),
     vehiclesTab: routePath('/szkoly/{schoolUuid}/pojazdy/{tab}'),
     documents: routePath('/szkoly/{schoolUuid}/kursanci/dokumenty'),

@@ -36,7 +36,7 @@ export type SchoolLessonTabKey =
 export type SchoolStudentTabKey =
     'active' | 'waitingInstructor' | 'documents' | 'exams';
 
-export type SchoolStaffTabKey = 'team' | 'requests';
+export type SchoolStaffTabKey = 'team' | 'requests' | 'workload';
 export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
 export type SchoolFinanceTabKey =
     'overview' | 'payments' | 'settlements' | 'offer';

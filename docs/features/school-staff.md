@@ -2,8 +2,8 @@
 
 Pozwala szkole zarzadzac swoja kadra - przegladac zespol, sprawdzac szczegoly
 pracownikow, przyjmowac nowe osoby i pilnowac, kto czym moze zarzadzac w panelu.
-Modul jest w panelu szkoly w sekcji **Pracownicy**, w zakladkach **Zespol** i
-**Zgloszenia**.
+Modul jest w panelu szkoly w sekcji **Pracownicy**, w zakladkach **Zespol**,
+**Zgloszenia** i **Obciazenie**.
 
 Dostep jest osobno kontrolowany - czesc czlonkow zespolu moze tylko przegladac
 kadre, a dopiero wyzsze uprawnienia pozwalaja zarzadzac pracownikami i
@@ -52,6 +52,19 @@ zgloszeniu widac imie, nazwisko, e-mail, telefon i date wyslania. Szkola moze
 **zatwierdzic** albo **odrzucic** kazde zgloszenie - po zatwierdzeniu osoba staje
 sie czlonkiem zespolu. Rozpatrywanie zgloszen jest dostepne tylko dla osob z
 prawem do zarzadzania kadra.
+
+## Obciazenie instruktorow
+
+Zakladka **Obciazenie** pokazuje tygodniowe zestawienie aktywnych instruktorow
+szkoly, jeden wiersz na instruktora: kategorie, ktorych uczy, dostepnosc w
+godzinach, juz zaplanowane jazdy, wolne godziny (dostepnosc pomniejszona o
+zaplanowane jazdy) oraz liczbe kursantow w jego kolejce. Celem jest szybka
+decyzja, komu przypisac nowego kursanta w danym tygodniu.
+
+Widok dziala tydzien po tygodniu - nawigacja pozwala przejsc do poprzedniego
+lub nastepnego tygodnia albo wrocic do biezacego; wybrany zakres dat jest
+widoczny w naglowku. Dostep do zakladki maja te same osoby, ktore widza liste
+**Zespol**.
 
 ## Uprawnienia pracownikow
 

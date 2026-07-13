@@ -192,6 +192,9 @@ export const schoolsApiPaths = {
     membershipStaffMember: path(
         '/api/v1/schools/memberships/{schoolUuid}/staff/{staffUuid}/',
     ),
+    membershipStaffWorkload: path(
+        '/api/v1/schools/memberships/{schoolUuid}/staff/workload/',
+    ),
     membershipJoinRequests: path(
         '/api/v1/schools/memberships/{schoolUuid}/join-requests/',
     ),
