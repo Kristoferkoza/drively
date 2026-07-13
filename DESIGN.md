@@ -1,0 +1,239 @@
+# Drively — zasady produktu i interfejsu
+
+**Stan:** obowiązujący kontekst projektowy
+
+**Ostatnia aktualizacja:** 2026-07-13
+
+Ten dokument prowadzi audyty i implementację UI na webie i mobile. Uzupełnia
+`PRODUCT.md`; nie zastępuje tokenów ani reguł technicznych opisanych w
+`apps/web/CLAUDE.md` i `apps/mobile/CLAUDE.md`.
+
+## 1. Cel doświadczenia
+
+Drively ma redukować niepewność i liczbę telefonów pomiędzy kursantem, szkołą i
+instruktorem. Interfejs powinien być:
+
+- zadaniowy — zaczyna od „co użytkownik ma zrobić”, nie od listy modułów;
+- spokojny i czytelny — wysoka gęstość informacji bez wizualnego chaosu;
+- wiarygodny — źródło, data aktualizacji, status i odpowiedzialność są jawne;
+- mobilny w częstych czynnościach — kursant i instruktor nie potrzebują laptopa;
+- bezpieczny — destrukcyjne, finansowe i formalne akcje są jednoznaczne;
+- dostępny — klawiatura, screen reader, powiększenie i reduced motion są częścią
+  definicji gotowości.
+
+## 2. Hierarchia informacji
+
+Na każdym ekranie użytkownik powinien rozpoznać kolejno:
+
+1. gdzie jest i jakiego kursu/szkoły dotyczy ekran;
+2. jaki jest bieżący stan;
+3. co wymaga reakcji teraz;
+4. jaka jest główna bezpieczna akcja;
+5. gdzie znaleźć szczegóły i historię.
+
+Nie pokazujemy dashboardu z wieloma równorzędnymi kartami, jeśli jedna sprawa
+blokuje dalszy proces. Alert operacyjny i następny krok wyprzedzają statystyki.
+
+## 3. Główne doświadczenia
+
+### Osoba kupująca kurs
+
+Kolejność: miasto → wyniki → profil szkoły → konkretna oferta → zakres i cena →
+sprzedawca/warunki → checkout → prawdziwy status płatności → następny krok.
+
+- Cena całkowita i obowiązkowe elementy są widoczne przed CTA.
+- Brak zweryfikowanej ceny lub dostępności nie jest prezentowany jak zero.
+- Opinie wskazują sposób weryfikacji.
+- Powrót z operatora może oznaczać `pending` lub `requires action`, nie tylko
+  sukces.
+
+### Kursant
+
+Home jest feedem „Co teraz?”, łączącym formalności, płatności, dokumenty, jazdy,
+teorię i egzamin. Zakładki pozostają, ale nie zmuszają użytkownika do samodzielnego
+odkrywania zależności.
+
+### Instruktor
+
+Home odpowiada na trzy pytania: co mam dzisiaj, co wymaga domknięcia i co się
+zmieniło. Szczegół lekcji umożliwia wykonanie najczęstszych akcji bez powrotu do
+listy.
+
+### Sekretariat
+
+Pierwszym ekranem pracy jest skrzynka spraw. Tabele i kalendarz służą do pracy
+masowej, a karta kursanta pokazuje pełen kontekst pojedynczej sprawy.
+
+### Właściciel
+
+Dashboard pokazuje tylko metryki prowadzące do działania. Każdy wykres ma
+definicję, zakres dat, porównanie i tabelaryczny odpowiednik lub drill-down.
+
+## 4. Responsywność i parytet platform
+
+- Web optymalizuje pracę biura: tabele, multi-select, bulk actions i szeroki
+  kalendarz.
+- Mobile optymalizuje częste, krótkie akcje: booking, status, dokument, podpis,
+  wiadomość i powiadomienie.
+- Zachowujemy tę samą terminologię, kolejność stanu i rezultat, ale nie kopiujemy
+  desktopowego layoutu do React Native.
+- Rzadkie ustawienia administracyjne mogą otwierać bezpieczny responsywny web,
+  jeśli natywny ekran nie jest częścią aktualnej bramki wydania.
+- Touch target ma minimum 44×44 px. Krytyczna akcja nie może zależeć od hover.
+
+## 5. System wizualny
+
+### Źródła tokenów
+
+- Web: `apps/web/src/app/globals.css` i komponenty `apps/web/src/components/ui`.
+- Mobile: `apps/mobile/src/theme/tokens.json`, `tailwind.config.js` i prymitywy
+  `apps/mobile/src/components/ui`.
+
+Nie wprowadzamy lokalnych kolorów, promieni, fontów i cieni bez potrzeby domenowej.
+Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semantykę.
+
+### Typografia
+
+- Nagłówek opisuje rezultat lub obiekt, nie nazwę techniczną modułu.
+- Tekst pomocniczy nie może zastępować widocznej etykiety pola.
+- Liczby finansowe, godziny i statusy muszą być łatwe do skanowania.
+- Unikamy nadmiaru wielkich nagłówków i wielu wag fontu na jednym ekranie.
+
+### Kolor i status
+
+- Kolor nigdy nie jest jedynym nośnikiem statusu.
+- Ten sam status ma ten sam label, ikonę i ton na webie i mobile.
+- Status domenowy nie może być zgadywany przez frontend na podstawie daty, jeśli
+  backend może dostarczyć prawdziwy stan.
+- Czerwony jest zarezerwowany dla błędu, ryzyka i destrukcji, nie dekoracji.
+
+### Karty i powierzchnie
+
+- Karta grupuje jeden obiekt lub jedną decyzję.
+- Nie zagnieżdżamy kart wyłącznie dla efektu wizualnego.
+- Nie używamy hover lift, blur ani mocnych gradientów jako domyślnego sposobu
+  budowania hierarchii.
+- Tabela jest lepsza od siatki kart dla wielu rekordów porównywanych po tych
+  samych polach.
+
+## 6. Wzorce interakcji
+
+### Formularze
+
+- Etykieta, wartość, błąd i pomoc są powiązane dostępnościowo.
+- Walidacja po stronie klienta poprawia UX, ale backend jest źródłem prawdy.
+- Po błędzie nie czyścimy poprawnie wpisanych danych.
+- Upload pokazuje typ, limit, postęp, błąd, skan/status i możliwość bezpiecznej
+  wymiany.
+- Formularz finansowy lub formalny pokazuje podsumowanie przed zatwierdzeniem.
+
+### Akcje destrukcyjne i finansowe
+
+- CTA nazywa skutek: „Odwołaj jazdę”, „Zwróć 120 zł”, nie „Potwierdź”.
+- Modal potwierdzenia jest wymagany, gdy skutku nie można łatwo odwrócić.
+- Po akcji pokazujemy prawdziwy stan serwera oraz identyfikowalny błąd/retry.
+- Nie stosujemy optimistic update do nieodwracalnego statusu płatności,
+  dokumentu lub lekcji bez jawnej strategii rollback.
+
+### Loading, empty, error, data
+
+Każdy ekran i każda niezależna sekcja obsługuje cztery stany:
+
+- loading bez skakania layoutu;
+- empty z wyjaśnieniem i właściwą akcją;
+- error z bezpiecznym retry i komunikatem bez technicznego żargonu;
+- data z uwzględnieniem długich nazw, dużej liczby rekordów i braków danych.
+
+Brak uprawnienia nie jest empty state. Brak danych nie jest wartością zero.
+
+## 7. Kalendarz
+
+Kalendarz jest narzędziem pracy, nie dekoracyjnym widokiem. Jego audyt i zmiany
+muszą obejmować:
+
+1. jednoznaczne rozróżnienie lekcji, wolnego slotu, propozycji, nieobecności i
+   konfliktu bez polegania tylko na kolorze;
+2. czytelną gęstość przy realnym, wypełnionym dniu;
+3. stabilną skalę czasu i widoczny aktualny czas;
+4. czytelne stany drag, resize, collision, saving, success i rollback;
+5. filtrowanie bez ukrycia aktywnych ograniczeń;
+6. agenda/list fallback na małym ekranie;
+7. klawiaturę, screen reader, powiększenie i reduced motion;
+8. podgląd szczegółów bez zasłaniania kontekstu dnia.
+
+Redesign dzielimy na: event card, nagłówek/nawigację, legendę+filtry, konflikty,
+mobile agenda i dopiero integracyjny polish.
+
+## 8. Dokumenty i raporty
+
+- Dokument regulowany zachowuje układ wymaganego wzoru, wersję, źródło danych i
+  snapshot.
+- Roboczy podgląd jest wyraźnie odróżniony od kompletnego dokumentu.
+- Brak danych jest listą konkretnych błędów przed wygenerowaniem.
+- Eksport tabelaryczny to CSV/XLSX. PDF służy do czytania, archiwizacji lub
+  urzędowego wzoru.
+- Wykres ma tekstowe podsumowanie i dostęp do danych źródłowych.
+
+## 9. Język produktu
+
+- UI jest po polsku; identyfikatory kodu pozostają po angielsku.
+- Używamy języka użytkownika: „jazda”, „kursant”, „szkoła”, „środki szkoły”,
+  „konto rozliczeniowe”, „wymaga uzupełnienia”.
+- Nie używamy nazw implementacyjnych typu provider event, entitlement albo
+  settlement w zwykłym UI.
+- Komunikat błędu mówi: co się stało, co zachowaliśmy i co można zrobić dalej.
+- Tekst nie obiecuje „zgodności”, „aktualności” ani „zweryfikowania” bez dowodu i
+  daty.
+
+## 10. Dostępność
+
+Minimum dla każdej zmiany UI:
+
+- poprawna struktura nagłówków i landmarks na webie;
+- widoczny focus i logiczna kolejność klawiatury;
+- nazwy dostępności dla ikon i kontrolek bez tekstu;
+- kontrast zgodny co najmniej z WCAG AA;
+- status i błąd odczytywany przez technologie asystujące;
+- brak akcji wymagającej precyzyjnego gestu bez alternatywy;
+- wykres dostępny jako tabela lub lista;
+- test przy 200% zoom web i większym systemowym tekście mobile.
+
+## 11. Proces audytu i użycie skilli
+
+1. Przed audytem przeczytaj `PRODUCT.md`, `DESIGN.md`, właściwy punkt
+   `docs/backlog/launch-2026.md` i najbliższy `CLAUDE.md`.
+2. Zbierz screenshoty krytycznych breakpointów oraz loading/empty/error/data.
+3. Najpierw wykonaj audyt bez zmian: problem, użytkownik, dowód, skutek,
+   rekomendacja i kryterium akceptacji.
+4. `impeccable` jest głównym narzędziem audytu/polish po zaakceptowanym pilocie
+   na jednej ścieżce.
+5. `ui-ux-pro-max` służy jako źródło heurystyk i wariantów, nie jako drugi
+   równoległy edytor tych samych ekranów.
+6. Własny skill przeglądu Drively pilnuje zgodności z systemem i domeną.
+7. Nie wykonuj jednego globalnego PR-a „redesign aplikacji”. Jedna ścieżka lub
+   jeden wzorzec na PR, z porównaniem przed/po.
+
+## 12. Priorytet audytów
+
+1. zakup kursu i status płatności;
+2. kursanckie „Co teraz?” i formalności;
+3. booking i zmiana jazdy;
+4. dzień instruktora i dokumentowanie lekcji;
+5. skrzynka operacyjna szkoły;
+6. kalendarz;
+7. karta kursanta i dokument PDF;
+8. dashboard/analityka;
+9. ustawienia i powierzchnie rzadko używane.
+
+## 13. Definition of Done UI
+
+Zmiana UI jest gotowa, gdy:
+
+- realizuje kryterium użytkownika z backlogu;
+- używa istniejących tokenów i prymitywów;
+- ma loading/empty/error/data oraz brak uprawnienia, jeśli dotyczy;
+- działa w wymaganych breakpointach i przy długich danych;
+- przeszła keyboard/a11y checks adekwatne do platformy;
+- ma test zachowania, a dla krytycznej ścieżki także screenshot/manual QA;
+- nie tworzy nowego martwego końca;
+- aktualizuje dokumentację i status jednego kanonicznego ID.

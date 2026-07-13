@@ -1,13 +1,13 @@
 # Mobile buildout — a design-system-aligned, PR-by-PR playbook
 
-This document is **an executable prompt**. Feed it to Claude Code (or point at it:
-"Follow `docs/development/mobile-buildout.md` and ship the next PR"). It drives the
-mobile app (`apps/mobile`) to grow **one small PR at a time**, mirroring the web
-panel's design system, sharing code where it's genuinely shareable, and stopping
-for human approval before every merge.
+This document is a **technical mobile playbook**, not the product queue. Select
+work only from `docs/backlog/launch-2026.md`, then use the matching stack below to
+implement the assigned mobile slice one small PR at a time. The playbook explains
+web/mobile sharing, native adaptation, testing and review boundaries.
 
-Read first, every session: this file, `apps/mobile/CLAUDE.md`, `apps/web/CLAUDE.md`,
-root `CLAUDE.md`. Ponytail mode is always on (lazy = the smallest thing that works).
+Read first, every session: `PRODUCT.md`, `DESIGN.md`, the assigned canonical
+`L26-*` item, this file, `apps/mobile/CLAUDE.md`, `apps/web/CLAUDE.md`, and root
+`CLAUDE.md`. Ponytail mode is always on (lazy = the smallest thing that works).
 
 ---
 
@@ -37,19 +37,22 @@ in this section win:
    (A–I), each a chain of small stacked PRs. Continue to the next safe roadmap item; do
    not stop after the first PR. Never merge — the user reviews and merges.
 
-The full ordered roadmap for this phase lives in the **"Phase 2 — multi-role stacks"**
-section at the bottom of this file. §1–§3 (code-sharing tiers, design system,
-engineering rules) still apply unchanged. §4 workflow is amended by the stacked-PR rules
-in that section.
+The ordered roadmap lives in `docs/backlog/launch-2026.md`. The **"Phase 2 —
+multi-role stacks"** section at the bottom is a capability map and historical
+delivery record. It does not override the canonical order. §1–§3 (code-sharing
+tiers, design system, engineering rules) still apply unchanged.
 
 ---
 
 ## 0. How each session works
 
-1. Look at §5 (Roadmap). The checklist is the source of truth for what's done. Cross-check with `git branch -a` / merged PRs.
-2. Pick the **next unchecked item**. If it's bigger than ~500 changed lines, split it (data-layer PR, then UI PR) and do the first half.
+1. Read the assigned item in `docs/backlog/launch-2026.md`, then cross-check its
+   claimed state with routes, API, tests and merged PRs.
+2. Map the `L26-*` item to the relevant capability below. Do not pick the next
+   unchecked mobile item unless the canonical backlog assigns it. If the slice is
+   bigger than ~500 changed lines, split it into reviewable, working increments.
 3. Create a branch, build the slice, verify (§6), open a PR ≤500 lines (§4), then **stop** — the user reviews and merges. Do not merge yourself.
-4. Tick the roadmap item in this file **in the same PR** (so progress persists across sessions/compaction).
+4. Update the canonical `L26-*` status and this capability map in the same PR.
 5. `/compact` between PRs to keep token use down.
 
 Use agents for grunt work (file inventories, boilerplate, repetitive transcription) — prefer **haiku** for mechanical tasks, **sonnet** for judgement, reserve the top model for tricky integration. Use the skills: `ponytail` always, `/code-review` before opening a PR, `/verify` when the PR has runtime surface, `/simplify` if a diff feels heavy.
@@ -292,8 +295,12 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
 
 ## Demo accounts for mobile multi-role testing
 
-`seed_demo_data` (backend) already provides deterministic, idempotent demo data
-covering every multi-role scenario the mobile stacks need. All accounts use
+`seed_demo_data` provides useful multi-role accounts, but it is **not yet a safe
+real-only/demo boundary**: the current orchestration can attach synthetic workflow
+data to profiles representing real schools. Canonical tasks `L26-DATA-01` through
+`L26-DATA-06` must fix opt-in, provenance and cleanup before the data is treated as
+demo-ready. Until then use it only in local development, never as public/production
+data. All accounts use
 password `StrongPass123!` on `@drively.com` (local dev credentials, not secrets).
 Two schools exist: **AUTOWERA** (Warszawa, full data) and **OSK Bulwar**
 (secondary). Use these when exercising a mobile flow:
@@ -326,11 +333,17 @@ refunds, complaints, pending retry), and notifications.
 - [x] **A07** — Role/permission-aware app shell: `lib/permissions/sections` (`canAccessSchoolSection`, backend-aligned) + `features/schoolWork/sections` (permission-gated nav areas) + a school-work entry in Profil (staff-only) → `/szkola` hub listing accessible sections, with a permission-guarded `[section]` placeholder for unbuilt areas. Learner tabs untouched. Permission logic tested.
 - [x] **A08** — School switcher + access states: `SchoolSwitcher` (single school → plain header; multiple → tap-to-switch modal picker with active check, persisted). No-school / denied (no accessible sections) / stale-membership recovery were delivered by A06/A07; this completes the switching UX. *(Pending-membership: the backend exposes no current-user "my pending join requests" read endpoint — only a manager-facing list + a create — so a persistent pending indicator is deferred with the join-by-code flow; documented as a decision.)*
 - [x] **A09** — Operational UI primitive: `QueryState` (loading → error+retry → content), extracted from the block copy-pasted across ~8 screens and retrofitted into 5 (kursy, profil, kurs overview, egzaminy, jazdy). *(Ponytail: the rest of A09's list — filter sheet, section header, confirmation flow, date/time adapters — has no consumer yet, so per repo rule 11 each ships with the first screen that needs it, not speculatively.)*
-- [x] **A10** — Demo data for multi-role work. Audited `seed_demo_data`: it **already** covers every required scenario deterministically and idempotently (2 schools, learner-only, instructor, office worker with mixed perms, manager/owner, learner+staff combos, pending join requests, plus vehicles/lessons/documents/exams/payments/notifications and edge states). No seed change made — the tested seed is not churned for a non-existent gap (ponytail); instead the mobile playbook gains a "Demo accounts for mobile multi-role testing" reference mapping each scenario to its seed account. See the mapping above.
+- [x] **A10** — Mobile multi-role fixtures/accounts documented. The existing seed
+  covers the personas needed by the current mobile tests, but richer volume and a
+  safe real-only/synthetic boundary are not complete. Those product-level gaps are
+  tracked by canonical `L26-DATA-01` through `L26-DATA-06`; A10 must not be cited as
+  evidence that the overall seed is production-safe.
 
 ### Stack B — learner theory (base: final A-stack branch)
-- [ ] **B01** Practice engine data model + tests · [ ] **B02** Shared practice UI · [ ] **B03** Szybka powtórka · [ ] **B04** Twoje błędy · [ ] **B05** Category list + progress · [ ] **B06** Category quiz · [ ] **B07** Mock-exam session API/state · [ ] **B08** Mock-exam runner · [ ] **B09** Mock-exam result + review.
-  > Note: much of Stack B shipped in Phase 1 (PRs 6A–6D). Before starting each B item, cross-check the existing Teoria module and only fill genuine gaps / refactor toward the shared engine.
+- [x] **B01** Practice engine data model + tests · [x] **B02** Shared practice UI · [x] **B03** Szybka powtórka · [x] **B04** Twoje błędy · [x] **B05** Category list + progress · [x] **B06** Category quiz · [x] **B07** Mock-exam session API/state · [x] **B08** Mock-exam runner · [x] **B09** Mock-exam result + review.
+  > Delivered in Phase 1 PRs 6A–6D. Remaining theory work is catalog
+  > versioning/licensing/offline (`L26-THEORY-L01`–`L26-THEORY-L05`) and optional
+  > post-pilot SRS (`L26-THEORY-01`), not a second implementation of Stack B.
 
 ### Stack C — learner account, notifications, courses, bookings, payments (base: final A-stack branch)
 - [x] **C01** Notifications list + unread — `features/notifications` (Zod schema mirroring the backend inbox, unknown-type→`system` fallback, `fetchNotifications`), date grouping (Dziś/Wczoraj/7/30/starsze, device-local), `NotificationCard` (status icon/color + unread marker), and the Powiadomienia tab as a grouped `SectionList` with unread-count badge, pull-to-refresh, and loading/error/empty states. Read-only (mark-read + filters are C02). Tested (grouping, schema fallback, fetch). · [x] **C02** Notification actions + filters — `fetchNotifications(status)` (`status=unread|read` query, `all` omitted), `markNotificationRead(uuid)` + `markAllNotificationsRead()` over the backend `.../{uuid}/read/` and `.../read-all/` endpoints, wired into the Powiadomienia tab: status filter chips (Wszystkie/Nieprzeczytane/Przeczytane), tap-an-unread-card to mark read, and a "mark all read" button — all via React Query mutations that invalidate the notifications query (unread count stays backend-authoritative). Tested (filter query param, both POST endpoints). *(Deferred: optimistic updates — invalidate-then-refetch is snappy enough; type/priority filters — the 25-type picker is a bigger UI with no clear demand yet.)* · [ ] **C03** Profile info · [ ] **C04** Profile photo · [ ] **C05** Account security · [ ] **C06** Preferences + account actions · [ ] **C07** Course formalities overview · [ ] **C08** Learner documents list · [ ] **C09** Document upload/replace · [ ] **C10** Full learner calendar · [ ] **C11** Available lesson slots · [ ] **C12** Book a lesson · [ ] **C13** Lesson proposals · [ ] **C14** Reschedule/cancel · [ ] **C15** Additional lessons + balances · [ ] **C16** Learner services · [ ] **C17** Payments overview · [ ] **C18** Payment operations + complaints · [ ] **C19** Safe checkout handoff.

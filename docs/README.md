@@ -7,13 +7,20 @@ Dokumentacja funkcji opisuje **co uzytkownik moze zrobic** (jednym, wspolnym
 plikiem na temat - bez rozbicia na frontend i backend). Dokumentacja dla
 programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 
+Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
+[`DESIGN.md`](../DESIGN.md), a jedyna aktywna kolejka znajduje sie w
+[`docs/backlog/launch-2026.md`](backlog/launch-2026.md).
+
 ## Co gdzie trzymamy
 
 | Rodzaj dokumentu | Miejsce |
 |---|---|
+| Kierunek produktu i launch gates | [`PRODUCT.md`](../PRODUCT.md) |
+| Zasady UX/UI i audytu | [`DESIGN.md`](../DESIGN.md) |
+| Kanoniczna kolejka wykonawcza | [`docs/backlog/launch-2026.md`](backlog/launch-2026.md) |
 | Funkcje produktu (co robi aplikacja) | [`docs/features/`](features/) |
 | Dokumentacja dla programistow (architektura, wzorce, testy) | [`docs/development/`](development/) |
-| Decyzje architektoniczne (ADR) | [`docs/decisions/`](decisions/) |
+| Decyzje architektoniczne (ADR) | `docs/decisions/` (katalog tworzony z pierwszym ADR) |
 | Backlogi i dane seed | [`docs/backlog/`](backlog/README.md) |
 | Przekrojowe plany techniczne | ten katalog (`docs/`) |
 
@@ -66,7 +73,9 @@ programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 
 ## Decyzje architektoniczne (ADR)
 
-- [ADR 0001: Split school modules by domain](decisions/0001-school-modules.md) - podzial modulow szkoly wg domeny i warstwy.
+Repozytorium nie zawiera jeszcze zatwierdzonego ADR. Pierwsza decyzja
+marketplace/PSP jest zaplanowana jako `L26-PAY-01`; utworzy katalog
+`docs/decisions/` razem z zatwierdzonym dokumentem.
 
 ## Plany
 
@@ -75,7 +84,10 @@ programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 
 ## Backlogi
 
-- [Backlog produktowy](backlog/README.md) - program rozwoju panelu szkoly, dokumentacji, operacji, finansow, analityki, discovery i seeda; stan zweryfikowany wzgledem kodu 2026-07-12.
+- [Kanoniczny backlog premiery 2026](backlog/launch-2026.md) - jedyna kolejnosc
+  pracy, bramki demo/pilota, kryteria i odroczenia.
+- [Indeks specyfikacji backlogu](backlog/README.md) - dokumenty domenowe i
+  historyczne; nie jest druga kolejka.
 - Profile realnych szkol (dane zrodlowe seeda) zyja w [`backlog/seed-data/`](backlog/seed-data/) - material do demo i testow, nie opis dzialajacej funkcji.
 
 ## Konwencje

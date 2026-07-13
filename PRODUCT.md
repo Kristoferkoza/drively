@@ -1,0 +1,197 @@
+# Drively — kontekst produktu
+
+**Stan:** obowiązujący kierunek produktu
+
+**Ostatnia aktualizacja:** 2026-07-13
+
+**Horyzont:** przygotowanie produktu do premiery do końca 2026 r.
+
+**Rynki startowe:** Warszawa i Toruń
+
+Ten dokument wyjaśnia, dlaczego budujemy Drively i jakie rezultaty mają
+pierwszeństwo. Nie zastępuje specyfikacji funkcji. Kolejność realizacji znajduje
+się wyłącznie w [`docs/backlog/launch-2026.md`](docs/backlog/launch-2026.md).
+
+## 1. Teza produktu
+
+Drively jest marketplace'em kursów prawa jazdy połączonym z bezpłatnym systemem
+operacyjnym dla szkół. System OSK nie jest osobnym produktem abonamentowym — ma
+ułatwiać szkołom wejście na platformę, publikację kupowalnej oferty i obsługę
+kursanta pozyskanego przez Drively.
+
+Główna obietnica dla kursanta:
+
+> Znajdź i kup właściwy kurs, a potem przejdź formalności, teorię, jazdy,
+> płatności, dokumenty i kontakt ze szkołą w jednym koncie i jednej aplikacji.
+
+Główna obietnica dla szkoły:
+
+> Pozyskuj kursantów i obsługuj codzienną pracę bez opłaty abonamentowej, bez
+> przepisywania danych pomiędzy katalogiem, płatnością, kalendarzem i
+> dokumentacją.
+
+## 2. Model biznesowy
+
+1. Główny przychód: prowizja od opłaconego kursu kupionego przez Drively.
+2. Przychód uzupełniający: czasowy dostęp do nauki teorii.
+3. Panel szkoły w pierwszym modelu jest bezpłatny.
+4. Drively nie buduje przed premierą drugiego marketplace'u płatnych materiałów,
+   autorów ani ofert pracy.
+5. Środki należne szkole rozdziela licencjonowany operator płatności. Drively nie
+   powinno przechowywać środków szkoły na własnym rachunku.
+
+## 3. Grupy użytkowników i ich główne zadania
+
+| Użytkownik | Najważniejsze zadanie | Sukces użytkownika |
+|---|---|---|
+| Osoba szukająca kursu | Wybrać wiarygodną ofertę w swojej lokalizacji | Rozumie cenę, zakres, termin, szkołę i może rozpocząć zakup |
+| Kupujący | Bezpiecznie opłacić kurs | Zna sprzedawcę, warunki i prawdziwy status płatności |
+| Kursant | Wiedzieć, co zrobić teraz | Ma jedną kolejkę działań: PKK, dokumenty, płatność, jazda, teoria, egzamin |
+| Instruktor | Obsłużyć dzień pracy na telefonie | Widzi grafik, domyka lekcję, dokumentację i podpis bez użycia komputera |
+| Sekretariat | Reagować na wyjątki | Ma jedną skrzynkę spraw, szybkie akcje i kompletne dane kursanta |
+| Właściciel OSK | Kontrolować kondycję szkoły | Widzi kilka wiarygodnych KPI i może wyeksportować dane |
+| Zespół Drively | Bezpiecznie obsługiwać marketplace | Potrafi rozwiązać błąd płatności, zwrot, problem szkoły i incydent |
+
+## 4. Oficjalny cykl kursanta jako szkielet produktu
+
+Drively prowadzi użytkownika przez następujące etapy:
+
+1. badanie, dokumenty i uzyskanie PKK;
+2. wybór pełnego kursu albo kursu praktycznego po samodzielnej teorii;
+3. porównanie szkoły i oferty;
+4. zakup i potwierdzenie zapisu;
+5. przekazanie formalności do OSK;
+6. teoria, praktyka, płatności i kontakt;
+7. egzaminy wewnętrzne i państwowe;
+8. zakończenie kursu i dokumentacja.
+
+Nie udajemy integracji z rejestrem PKK ani WORD, jeśli jej nie ma. Pokazujemy
+status nadany w Drively, źródło informacji, datę aktualizacji i link urzędowy.
+
+## 5. Zasady priorytetyzacji
+
+Każde zadanie powinno odpowiadać przynajmniej na jedno pytanie:
+
+1. Czy zwiększa liczbę wiarygodnych kursów, które można kupić?
+2. Czy pozwala kursantowi i szkole bezpiecznie zrealizować zakupiony kurs?
+3. Czy zmniejsza ryzyko prawne, płatnicze, bezpieczeństwa lub operacji premiery?
+4. Czy jest konieczne, aby pokazać pierwszym partnerom spójny, pozbawiony
+   martwych końców produkt?
+
+Jeśli odpowiedź na wszystkie pytania brzmi „nie”, zadanie nie jest częścią
+zakresu przedpremierowego.
+
+## 6. Etapy produktu
+
+### Etap A — demo-ready przed rozmowami z pierwszymi partnerami
+
+Najpierw rozwijamy aplikację wewnętrznie na bogatych, jawnie syntetycznych
+danych. Do bramki demo-ready muszą działać:
+
+- bezpieczny seed real-only/demo i duży scenariusz szkoły;
+- spójny panel szkoły: kalendarz, kursant, skrzynka operacyjna, dokumentacja,
+  podstawowe finanse, analityka i eksport;
+- karta przeprowadzonych zajęć zgodna z potwierdzonym wzorem;
+- mobilna ścieżka kursanta: „Co teraz?”, formalności, dokumenty, płatności,
+  jazdy i booking;
+- mobilna ścieżka instruktora: szczegół lekcji, status, dokumentacja i podpis;
+- publiczne discovery, profil oferty i pełny checkout w sandboxie;
+- przejście UI/a11y dla kluczowych ścieżek, w tym poprawiony kalendarz;
+- ukrycie niedokończonych powierzchni Strefy Kierowcy i pozostałych modułów
+  niegotowych do prezentacji.
+
+Spełnienie tej bramki oznacza, że Drively ma co pokazać. Nie oznacza jeszcze
+gotowości do przyjmowania prawdziwych pieniędzy.
+
+### Etap B — zamknięci partnerzy projektowi
+
+Po demo-ready pokazujemy produkt małej grupie szkół i instruktorów, zbieramy ich
+realne dokumenty i weryfikujemy workflow. Partnerzy nie są publicznym startem.
+Zmiany po ich uwagach mają pierwszeństwo przed funkcjami P2.
+
+### Etap C — pilot transakcyjny
+
+Włączamy realnego PSP, onboarding/KYC sprzedawcy, zwroty, reconciliation,
+monitoring i ograniczoną liczbę prawdziwych ofert. Każda szkoła i cena są
+zweryfikowane.
+
+### Etap D — premiera Warszawa i Toruń
+
+Publiczny start następuje dopiero po spełnieniu kryteriów go/no-go zapisanych w
+kanonicznym backlogu. Miasta mogą wystartować osobno.
+
+## 7. Mobile parity
+
+Pełna funkcjonalność mobilna pozostaje celem docelowym, ale nie oznacza kopiowania
+132 tras webowych jeden do jednego.
+
+Przed premierą wymagamy **parytetu rezultatu** dla częstych czynności kursanta i
+instruktora. Rzadkie, złożone operacje właściciela i sekretariatu mogą pozostać w
+dopracowanym responsywnym panelu webowym. Każda decyzja o odroczeniu ma być
+widoczna w backlogu, a nie ukryta w implementacji.
+
+## 8. Teoria
+
+Teoria jest produktem uzupełniającym, nie głównym kierunkiem inwestycji. Przed
+rozbudową SRS ważniejsze są:
+
+- aktualny, wersjonowany katalog pytań;
+- wyjaśnienia i praca nad błędami;
+- bezpieczny tryb offline;
+- szybka dezaktywacja wycofanego pytania;
+- potwierdzone prawo do komercyjnego wykorzystania tekstów i multimediów;
+- połączenie postępu teorii z kursem i feedem „Co teraz?”.
+
+## 9. Zakres celowo odroczony
+
+Do czasu potwierdzenia głównego marketplace'u nie rozwijamy:
+
+- ofert pracy i produktów dla firm transportowych;
+- profili autorów i firm w Strefie Kierowcy;
+- płatnych materiałów, wypłat dla autorów i osobnej biblioteki Premium;
+- crowdsourcingu tras i trudnych miejsc egzaminacyjnych;
+- zaawansowanych predykcji, AI i rekomendacji bez danych z pilota;
+- kosztów TCO floty i zaawansowanego planowania pojemności;
+- rozbudowanych raportów cyklicznych ponad MVP analityki.
+
+Kod może pozostać za flagą. Nie należy wykonywać ryzykownego usuwania modeli i
+migracji tylko po to, aby uprościć nawigację.
+
+## 10. Miary sukcesu
+
+**North Star:** liczba opłaconych kursów miesięcznie.
+
+Wskaźniki prowadzące:
+
+- zweryfikowane, kupowalne oferty na miasto;
+- szkoły z aktywnym kontem sprzedawcy;
+- wynik wyszukiwania → profil → oferta → checkout → opłacenie;
+- refund i chargeback rate;
+- czas od zakupu do pierwszej jazdy;
+- kursanci z wykonanym następnym krokiem;
+- aktywacja i retencja szkoły po 7 i 30 dniach;
+- kompletność dokumentacji oraz liczba spraw wymagających reakcji.
+
+## 11. Nienegocjowalne ograniczenia
+
+- Backend egzekwuje uprawnienia; ukrycie przycisku nie jest zabezpieczeniem.
+- Dane jednej szkoły nie mogą przeciekać do innej szkoły.
+- Redirect z PSP nie potwierdza sukcesu bez zweryfikowanego webhooka/statusu.
+- Dane syntetyczne nie mogą wyglądać jak prawdziwe dane realnej firmy.
+- Pytanie offline musi mieć wersję, źródło i możliwość dezaktywacji.
+- Dokument oznaczony jako kompletny musi przejść walidację wymaganych pól.
+- Każda funkcja obsługuje loading, empty, error i data oraz dostępność.
+- Krytyczny przepływ ma monitoring i sposób ręcznego odzyskania po błędzie.
+
+## 12. Źródła prawdy
+
+1. `PRODUCT.md` — kierunek i decyzje produktowe.
+2. `DESIGN.md` — zasady doświadczenia i interfejsu.
+3. `docs/backlog/launch-2026.md` — jedyna kolejka wykonawcza.
+4. `docs/features/*` — wdrożone zachowanie użytkowe.
+5. Backend, uprawnienia i kontrakty API — reguły domenowe i transport.
+6. Szczegółowe pliki `docs/backlog/*` — specyfikacje pomocnicze, nie osobne
+   źródła kolejności.
+
+Gdy dokumenty są sprzeczne, agent zatrzymuje implementację, wskazuje konflikt i
+aktualizuje źródło prawdy w tym samym PR-ze co zatwierdzona decyzja.

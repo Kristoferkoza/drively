@@ -9,19 +9,35 @@ Drively is an Nx 23 + pnpm 10 monorepo for a Polish driving-school platform.
 | `apps/web` | Next.js 16 / React 19 web product and school panel |
 | `apps/mobile` | Expo SDK 54 / React Native mobile client |
 | `apps/backend` | Django 5.2 / DRF REST API through Podman Compose |
+| `PRODUCT.md` | product direction, users, scope and launch gates |
+| `DESIGN.md` | cross-platform UX/UI principles and audit process |
 | `docs/features` | user-visible feature behavior |
 | `docs/development` | architecture, API, permissions, testing and workflows |
-| `docs/backlog` | unimplemented or planned product work |
+| `docs/backlog/launch-2026.md` | the only active implementation queue |
+| `docs/backlog` | detailed supporting specifications and historical research |
 
-Read the nearest nested `CLAUDE.md` before changing an app. Do not load all documentation; use `docs/README.md` and open only relevant files.
+Before selecting or planning product work, read `PRODUCT.md`, `DESIGN.md`, and
+the target item in `docs/backlog/launch-2026.md`. Then read the nearest nested
+`CLAUDE.md` before changing an app. Do not load all documentation; use
+`docs/README.md` and open only the detailed specification relevant to the
+selected launch item.
 
 ## Sources of truth
 
-1. Backend domain rules, permission enforcement and feature documentation define business behavior.
-2. The existing web panel is the established product behavior and primary reference for mobile parity.
-3. The REST API and validated schemas define the transport contract.
-4. Mobile adapts the capability to native navigation and interaction; it does not copy desktop UI one-to-one.
-5. Tests confirm behavior but do not override documented product intent when a regression has been encoded.
+1. `PRODUCT.md` defines product outcomes, scope and explicit non-goals.
+2. `DESIGN.md` defines the intended experience and cross-platform UI quality.
+3. `docs/backlog/launch-2026.md` is the only source for implementation order.
+4. Backend domain rules, permission enforcement and feature documentation define business behavior.
+5. The existing web panel is a reference for established behavior, not a
+   requirement to copy every route to mobile.
+6. The REST API and validated schemas define the transport contract.
+7. Mobile adapts the capability to native navigation and interaction; launch
+   parity means the same user outcome for high-frequency work, not identical UI.
+8. Tests confirm behavior but do not override documented product intent when a regression has been encoded.
+
+Detailed files in `docs/backlog` may expand acceptance criteria. They never
+override the priority or sequence in `launch-2026.md`. If sources conflict, stop,
+surface the conflict, and update the approved source of truth before coding.
 
 ## Commands from repository root
 
@@ -48,6 +64,8 @@ Use Nx wrappers from the root unless a documented app-local command is required.
 ## Working method
 
 - Start with `drively-repo-orientation` for unfamiliar or cross-app work.
+- Work only on the first unblocked canonical backlog ID assigned for the session;
+  do not pick the next task from a detailed or historical roadmap.
 - Use a planner for cross-app, permission-sensitive, migration, payment, or multi-PR tasks.
 - Keep changes coherent and reviewable; do not mix opportunistic refactors into a feature PR.
 - Update relevant feature/development docs in the same change as behavior.
