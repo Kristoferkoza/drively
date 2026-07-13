@@ -1,12 +1,20 @@
 """Read model for the school operational inbox (OPS-001, OPS-002).
 
-This slice implements the reusable framework -- one item shape, a
+This module implements the reusable framework -- one item shape, a
 permission-gated provider registry and a date-bucket engine -- plus
-providers for two event types: ``LESSON_DOCUMENTATION_MISSING`` and
-``LESSON_SIGNATURE_MISSING``. ``INSTRUCTOR_PROPOSAL_PENDING`` and the
-remaining backlog event types are deliberately left for a later slice to
-keep this one within budget; see ``PROVIDERS`` below for the registry
-later slices extend without changing this shape.
+providers for six event types: ``LESSON_DOCUMENTATION_MISSING``,
+``LESSON_SIGNATURE_MISSING``, ``INSTRUCTOR_PROPOSAL_PENDING``,
+``LESSON_REQUIRES_SETTLEMENT``, ``EXAM_UPCOMING`` and
+``VEHICLE_DOCUMENT_EXPIRING``. The remaining backlog event types are
+deliberately left for later slices to keep each one within budget; see
+``PROVIDERS`` below for the registry later slices extend without
+changing this shape.
+
+All ``dueAt``-based providers reuse ``bucket_for_due_at`` unmodified and
+show every qualifying item regardless of how far in the future ``dueAt``
+falls -- the bucket engine already sorts near-term items into
+``dzis``/``w_tym_tygodniu``/``pilne`` and lets far-future items fall
+into ``pozniej``. No provider invents a per-type "actionability window".
 
 Bucket engine (OPS-002): for any ``dueAt``-based item, ``przeterminowane``
 if overdue, ``dzis`` if due today (local date), ``w_tym_tygodniu`` if due
@@ -16,9 +24,9 @@ or due within the next 24h. This is a mechanical, reversible engineering
 default for date-based prioritization -- it is reused by every future
 dated event type, not invented per type. It intentionally does not cover
 undated-priority logic (the backlog's "przyczyny bez terminu" case), which
-is out of scope for this slice. ``bucket_for_due_at`` is exposed generically
-here for the next dated event type a future slice adds (e.g. instructor
-proposals), even though no current provider calls it yet.
+is out of scope for this slice. ``bucket_for_due_at`` is reused as-is by
+``INSTRUCTOR_PROPOSAL_PENDING`` below and is exposed generically for the
+next dated event type a future slice adds.
 
 Every provider re-queries live source state (``outstanding_official_entries``)
 on every call, so a resolved cause -- documentation signed -- vanishes
@@ -28,17 +36,34 @@ automatically with no separate "resolved" flag to maintain.
 from __future__ import annotations
 
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
+from ..models import (
+    CourseExam,
+    CourseExamStatus,
+    DrivingLesson,
+    DrivingLessonStatus,
+    InstructorAssignmentProposal,
+    InstructorAssignmentProposalStatus,
+    SchoolVehicle,
+)
 from ..models.choices import (
     LessonDocumentationReminderLevel,
     LessonOfficialEntryStatus,
     OperationsInboxBucket,
     OperationsInboxEventType,
 )
-from ..permissions import LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS, has_any_work_permission
+from ..permissions import (
+    EXAM_VIEW_PERMISSION_KEYS,
+    LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+    LESSON_VIEW_PERMISSION_KEYS,
+    STUDENT_VIEW_PERMISSION_KEYS,
+    VEHICLE_VIEW_PERMISSION_KEYS,
+    has_any_work_permission,
+    has_work_permission,
+)
 from .lesson_documentation import entry_due_level, outstanding_official_entries
 
 
@@ -179,6 +204,173 @@ def _lesson_signature_missing_items(membership, *, now):
     ]
 
 
+def _has_instructor_proposal_permission(membership):
+    permissions = membership.permissions or {}
+    return has_any_work_permission(
+        permissions, STUDENT_VIEW_PERMISSION_KEYS
+    ) and has_work_permission(permissions, "canManageStudents")
+
+
+def _instructor_proposal_item(proposal, *, now):
+    bucket, pilne = bucket_for_due_at(proposal.expires_at, now=now)
+    return _build_item(
+        event_type=OperationsInboxEventType.INSTRUCTOR_PROPOSAL_PENDING,
+        bucket=bucket,
+        pilne=pilne,
+        due_at=proposal.expires_at,
+        state_since=proposal.created_at,
+        title="Propozycja instruktora bez odpowiedzi",
+        subject_type="instructor_assignment_proposal",
+        subject_uuid=proposal.uuid,
+        student=_person(proposal.enrollment.user),
+        instructor=_person(proposal.proposed_instructor.user),
+        owner=_owner(proposal.proposed_instructor),
+    )
+
+
+def _instructor_proposal_pending_items(membership, *, now):
+    proposals = (
+        InstructorAssignmentProposal.objects.filter(
+            school=membership.school,
+            status=InstructorAssignmentProposalStatus.PENDING,
+            expires_at__gt=now,
+        )
+        .select_related("enrollment__user", "proposed_instructor__user")
+        .order_by("expires_at", "created_at", "id")
+    )
+    return [_instructor_proposal_item(proposal, now=now) for proposal in proposals]
+
+
+def _has_school_lesson_permission(membership):
+    return has_any_work_permission(membership.permissions or {}, LESSON_VIEW_PERMISSION_KEYS)
+
+
+def _lesson_requires_settlement_item(lesson, *, now):
+    bucket, pilne = bucket_for_due_at(lesson.ends_at, now=now)
+    student_user = lesson.enrollment.user if lesson.enrollment_id else None
+    instructor_membership = lesson.instructor
+    return _build_item(
+        event_type=OperationsInboxEventType.LESSON_REQUIRES_SETTLEMENT,
+        bucket=bucket,
+        pilne=pilne,
+        due_at=lesson.ends_at,
+        state_since=lesson.ends_at,
+        title="Jazda do rozliczenia",
+        subject_type="driving_lesson",
+        subject_uuid=lesson.uuid,
+        student=_person(student_user),
+        instructor=_person(instructor_membership.user) if instructor_membership else None,
+        owner=_owner(instructor_membership),
+    )
+
+
+def _lesson_requires_settlement_items(membership, *, now):
+    lessons = (
+        DrivingLesson.objects.filter(
+            school=membership.school,
+            status=DrivingLessonStatus.SCHEDULED,
+            ends_at__lt=now,
+        )
+        .select_related("enrollment__user", "instructor__user")
+        .order_by("ends_at", "id")
+    )
+    return [_lesson_requires_settlement_item(lesson, now=now) for lesson in lessons]
+
+
+def _has_exam_permission(membership):
+    return has_any_work_permission(membership.permissions or {}, EXAM_VIEW_PERMISSION_KEYS)
+
+
+def _exam_upcoming_item(exam, *, now):
+    bucket, pilne = bucket_for_due_at(exam.scheduled_at, now=now)
+    owner_membership = exam.enrollment.assigned_instructor if exam.enrollment_id else None
+    return _build_item(
+        event_type=OperationsInboxEventType.EXAM_UPCOMING,
+        bucket=bucket,
+        pilne=pilne,
+        due_at=exam.scheduled_at,
+        state_since=exam.created_at,
+        title="Zbliżający się egzamin",
+        subject_type="course_exam",
+        subject_uuid=exam.uuid,
+        student=_person(exam.enrollment.user) if exam.enrollment_id else None,
+        instructor=_person(owner_membership.user) if owner_membership else None,
+        owner=_owner(owner_membership),
+    )
+
+
+def _exam_upcoming_items(membership, *, now):
+    exams = (
+        CourseExam.objects.filter(
+            school=membership.school,
+            status=CourseExamStatus.SCHEDULED,
+            scheduled_at__isnull=False,
+            scheduled_at__gte=now,
+        )
+        .select_related("enrollment__user", "enrollment__assigned_instructor__user")
+        .order_by("scheduled_at", "id")
+    )
+    return [_exam_upcoming_item(exam, now=now) for exam in exams]
+
+
+def _has_vehicle_permission(membership):
+    return has_any_work_permission(membership.permissions or {}, VEHICLE_VIEW_PERMISSION_KEYS)
+
+
+def _date_to_due_at(value):
+    return timezone.make_aware(datetime.combine(value, time.min))
+
+
+def _vehicle_document_item(vehicle, *, qualifier, valid_until, title, now):
+    due_at = _date_to_due_at(valid_until)
+    bucket, pilne = bucket_for_due_at(due_at, now=now)
+    return {
+        **_build_item(
+            event_type=OperationsInboxEventType.VEHICLE_DOCUMENT_EXPIRING,
+            bucket=bucket,
+            pilne=pilne,
+            due_at=due_at,
+            state_since=None,
+            title=title,
+            subject_type="school_vehicle",
+            subject_uuid=vehicle.uuid,
+            student=None,
+            instructor=None,
+            # A vehicle document has no single responsible staff member by
+            # default -- an explicit engineering default, not a product rule.
+            owner=None,
+        ),
+        "id": f"{OperationsInboxEventType.VEHICLE_DOCUMENT_EXPIRING}:{vehicle.uuid}:{qualifier}",
+    }
+
+
+def _vehicle_document_expiring_items(membership, *, now):
+    vehicles = SchoolVehicle.objects.filter(school=membership.school, is_active=True)
+    items = []
+    for vehicle in vehicles:
+        if vehicle.inspection_valid_until is not None:
+            items.append(
+                _vehicle_document_item(
+                    vehicle,
+                    qualifier="inspection",
+                    valid_until=vehicle.inspection_valid_until,
+                    title="Kończy się ważność przeglądu",
+                    now=now,
+                )
+            )
+        if vehicle.insurance_valid_until is not None:
+            items.append(
+                _vehicle_document_item(
+                    vehicle,
+                    qualifier="insurance",
+                    valid_until=vehicle.insurance_valid_until,
+                    title="Kończy się ważność ubezpieczenia",
+                    now=now,
+                )
+            )
+    return items
+
+
 PROVIDERS = {
     OperationsInboxEventType.LESSON_DOCUMENTATION_MISSING: (
         _has_documentation_permission,
@@ -187,6 +379,22 @@ PROVIDERS = {
     OperationsInboxEventType.LESSON_SIGNATURE_MISSING: (
         _has_documentation_permission,
         _lesson_signature_missing_items,
+    ),
+    OperationsInboxEventType.INSTRUCTOR_PROPOSAL_PENDING: (
+        _has_instructor_proposal_permission,
+        _instructor_proposal_pending_items,
+    ),
+    OperationsInboxEventType.LESSON_REQUIRES_SETTLEMENT: (
+        _has_school_lesson_permission,
+        _lesson_requires_settlement_items,
+    ),
+    OperationsInboxEventType.EXAM_UPCOMING: (
+        _has_exam_permission,
+        _exam_upcoming_items,
+    ),
+    OperationsInboxEventType.VEHICLE_DOCUMENT_EXPIRING: (
+        _has_vehicle_permission,
+        _vehicle_document_expiring_items,
     ),
 }
 
