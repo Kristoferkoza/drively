@@ -3,80 +3,127 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const requiredFiles = [
-  ".claude/settings.json",
-  ".claude/settings.night.json"
-];
-const optionalFiles = [
-  ".claude/settings.local.json"
-];
+const requiredFiles = [".claude/settings.json", ".claude/settings.night.json"];
+const optionalFiles = [".claude/settings.local.json"];
 const permissionPattern = /^((Agent|Bash|Cd|Edit|ExitPlanMode|Glob|Grep|KillShell|LSP|Monitor|MultiEdit|NotebookEdit|PowerShell|Read|Skill|TaskCreate|TaskGet|TaskList|TaskOutput|TaskStop|TaskUpdate|TodoWrite|ToolSearch|WebFetch|WebSearch|Write)(\([^)]+\))?|mcp__.*)$/;
 
-function fail(message) { console.error(`ERROR: ${message}`); process.exitCode = 1; }
+function fail(message) {
+  console.error(`ERROR: ${message}`);
+  process.exitCode = 1;
+}
+function warn(message) {
+  console.warn(`WARN: ${message}`);
+}
 function load(rel) {
-  try { return JSON.parse(fs.readFileSync(path.join(root, rel), "utf8")); }
-  catch (error) { fail(`${rel}: ${error.message}`); return {}; }
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
+  } catch (error) {
+    fail(`${rel}: ${error.message}`);
+    return {};
+  }
+}
+function readAgent(rel) {
+  const p = path.join(root, rel);
+  if (!fs.existsSync(p)) {
+    fail(`${rel} is missing`);
+    return null;
+  }
+  return fs.readFileSync(p, "utf8");
 }
 
-const loaded = Object.fromEntries(requiredFiles.map(f => [f, load(f)]));
+const loaded = Object.fromEntries(requiredFiles.map((f) => [f, load(f)]));
 for (const f of optionalFiles) {
   if (fs.existsSync(path.join(root, f))) loaded[f] = load(f);
   else console.log(`SKIP: ${f} (optional file not present)`);
 }
+
 for (const [file, data] of Object.entries(loaded)) {
   const permissions = data.permissions || {};
   for (const bucket of ["allow", "ask", "deny"]) {
     const rules = permissions[bucket] || [];
     if (new Set(rules).size !== rules.length) fail(`${file}: duplicate ${bucket} rule`);
-    for (const rule of rules) if (!permissionPattern.test(rule)) fail(`${file}: invalid permission rule ${rule}`);
+    for (const rule of rules) {
+      if (!permissionPattern.test(rule)) fail(`${file}: invalid permission rule ${rule}`);
+    }
   }
 }
 
 const project = loaded[".claude/settings.json"];
 const allow = project.permissions?.allow || [];
 const deny = project.permissions?.deny || [];
-if (allow.some(x => /^Bash\(gh api|^PowerShell\(gh api/.test(x))) fail("raw gh api must not be allowed");
+
+if (allow.some((x) => /^Bash\(gh api|^PowerShell\(gh api/.test(x))) fail("raw gh api must not be allowed");
 for (const required of [
-  "Bash(gh pr merge *)", "PowerShell(gh pr merge *)",
-  "Bash(git rebase *)", "PowerShell(git rebase *)",
-  "Bash(git push --force*)", "PowerShell(git push --force*)",
-  "Read(**/.env)"
-]) if (!deny.includes(required)) fail(`missing required deny rule: ${required}`);
+  "Bash(gh pr merge *)",
+  "PowerShell(gh pr merge *)",
+  "Bash(git rebase *)",
+  "PowerShell(git rebase *)",
+  "Bash(git push --force*)",
+  "PowerShell(git push --force*)",
+  "Read(**/.env)",
+]) {
+  if (!deny.includes(required)) fail(`missing required deny rule: ${required}`);
+}
+
+for (const required of [
+  "Bash(scripts/claude/backend-worktree-check.sh *)",
+  "PowerShell(scripts/claude/backend-worktree-check.ps1 *)",
+]) {
+  if (!allow.includes(required)) fail(`missing worktree verification allow rule: ${required}`);
+}
+
 if (project.permissions?.disableBypassPermissionsMode !== "disable") fail("bypassPermissions must be disabled");
 if (project.permissions?.disableAutoMode === "disable") fail("project settings must not disable auto mode");
+if (project.worktree?.baseRef !== "fresh") fail("worktree.baseRef must be fresh so new stacks start from origin/HEAD");
 if (project.worktree?.bgIsolation !== "worktree") fail("background isolation must be worktree");
-if (!project.hooks?.PreToolUse?.some(group => group.matcher === "Bash|PowerShell")) fail("Bash|PowerShell PreToolUse guard is missing");
-if (!fs.existsSync(path.join(root, ".claude/hooks/guard-command.mjs"))) fail("guard-command.mjs is missing");
+if (!project.hooks?.PreToolUse?.some((group) => group.matcher === "Bash|PowerShell")) fail("Bash|PowerShell PreToolUse guard is missing");
+
+const hookPath = path.join(root, ".claude/hooks/guard-command.mjs");
+if (!fs.existsSync(hookPath)) fail("guard-command.mjs is missing");
+else if (!/input\?\.cwd/.test(fs.readFileSync(hookPath, "utf8"))) fail("guard-command.mjs must resolve Git state from hook input.cwd");
+
+for (const file of [
+  "scripts/claude/backend-worktree-check.ps1",
+  "scripts/claude/backend-worktree-check.sh",
+]) {
+  if (!fs.existsSync(path.join(root, file))) fail(`${file} is missing`);
+}
 
 const night = loaded[".claude/settings.night.json"];
-if (night.agent !== "drively-night") fail("night settings must select drively-night");
+if (night.agent !== "drively-coordinator") fail("night settings must select drively-coordinator");
+if (night.model !== "sonnet") fail("night coordinator session should use sonnet");
 if (night.permissions?.disableAutoMode === "disable") fail("night settings must not disable auto mode");
 if (night.permissions?.defaultMode === "bypassPermissions") fail("night mode must not use bypassPermissions");
-for (const plugin of [
-  "playwright@claude-plugins-official",
-  "context7@claude-plugins-official",
-  "code-review@claude-plugins-official",
-  "code-simplifier@claude-plugins-official"
-]) if (night.enabledPlugins?.[plugin] !== false) fail(`night settings must disable ${plugin}`);
-
-function readAgent(rel) {
-  const p = path.join(root, rel);
-  if (!fs.existsSync(p)) { fail(`${rel} is missing`); return null; }
-  return fs.readFileSync(p, "utf8");
+if (night.autoMemoryEnabled !== false) warn("night settings should disable auto memory to avoid unrelated context growth");
+for (const [plugin, enabled] of Object.entries(night.enabledPlugins || {})) {
+  if (enabled !== false) fail(`night settings must disable plugin ${plugin}`);
 }
 
 const nightAgent = readAgent(".claude/agents/drively-night.md");
 if (nightAgent) {
   if (!/^isolation:\s*worktree\s*$/m.test(nightAgent)) fail("drively-night.md must set isolation: worktree");
+  if (!/^model:\s*sonnet\s*$/m.test(nightAgent)) fail("drively-night.md should use sonnet");
+  const turns = Number(nightAgent.match(/^maxTurns:\s*(\d+)\s*$/m)?.[1] || 0);
+  if (turns < 120) fail("drively-night.md maxTurns should be at least 120");
+  if (!/Hard limit:\s*500 changed/i.test(nightAgent)) fail("drively-night.md must enforce the 500-line PR cap");
+  if (!/do not wait for the parent PR to merge/i.test(nightAgent)) fail("drively-night.md must allow stacked continuation before merge");
   if (!/process substitution/.test(nightAgent)) fail("drively-night.md must forbid process substitution");
 }
 
 const coordinator = readAgent(".claude/agents/drively-coordinator.md");
 if (coordinator) {
   const toolsLine = coordinator.match(/^tools:\s*(.+)$/m);
-  const tools = toolsLine ? toolsLine[1].split(",").map(t => t.trim()) : [];
+  const tools = toolsLine ? toolsLine[1].split(",").map((t) => t.trim()) : [];
   if (tools.includes("Edit") || tools.includes("Write")) fail("coordinator must not have Edit or Write tools");
   if (!tools.includes("Agent(drively-night)")) fail("coordinator must be able to run Agent(drively-night)");
+  if (!/^model:\s*sonnet\s*$/m.test(coordinator)) fail("coordinator should use sonnet, not opus");
+  if (!/^initialPrompt:\s*.+$/m.test(coordinator)) fail("coordinator must define initialPrompt for promptless night startup");
+  if (!/A parent PR awaiting review or merge is never a stop condition/.test(coordinator)) fail("coordinator must continue stacked work before merge");
+  if (!/at most 500 changed non-generated lines/i.test(coordinator)) fail("coordinator must enforce the 500-line PR cap");
 }
 
-if (!process.exitCode) console.log("Claude settings policy validation OK");
+if (process.env.ANTHROPIC_API_KEY) {
+  warn("ANTHROPIC_API_KEY is set in this shell. Claude Code may use API billing instead of the subscription.");
+}
+
+if (!process.exitCode) console.log("Claude night settings policy validation OK");

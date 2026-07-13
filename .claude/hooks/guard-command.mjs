@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 const input = await readStdin();
 const toolName = String(input?.tool_name ?? "");
 const command = String(input?.tool_input?.command ?? "").trim();
+const hookCwd = typeof input?.cwd === "string" && input.cwd.trim() ? input.cwd : process.cwd();
 
 if (!command || !["Bash", "PowerShell"].includes(toolName)) process.exit(0);
 
@@ -27,7 +28,7 @@ function currentBranch() {
   if (process.env.DRIVELY_GUARD_CURRENT_BRANCH) return process.env.DRIVELY_GUARD_CURRENT_BRANCH;
   try {
     return execFileSync("git", ["branch", "--show-current"], {
-      cwd: process.env.CLAUDE_PROJECT_DIR || process.cwd(),
+      cwd: hookCwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -44,7 +45,7 @@ function isSensitivePath(value) {
 function gitLines(args) {
   try {
     return execFileSync("git", args, {
-      cwd: process.env.CLAUDE_PROJECT_DIR || process.cwd(),
+      cwd: hookCwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
@@ -131,6 +132,13 @@ if (single && /^git\s+(?:add|commit)\b/i.test(compact)) {
 if (single && /^gh\s+pr\s+(?:create|edit|comment)\b/i.test(compact)) {
   const branch = currentBranch();
   if (!isClaudeBranch(branch)) deny(`PR mutation is allowed only from claude/*; current branch is '${branch || "unknown"}'.`);
+  const baseMatch = command.match(/(?:^|\s)--base(?:=|\s+)([^\s"']+)/i);
+  if (baseMatch) {
+    const base = baseMatch[1].replace(/^refs\/heads\//i, "");
+    if (!/^(?:main|master|claude\/[a-z0-9][a-z0-9._\/-]*)$/i.test(base)) {
+      deny(`PR base '${base}' is not an approved protected or claude/* branch.`);
+    }
+  }
   allow(`N3 policy: PR creation or metadata update from ${branch} is allowed.`);
 }
 

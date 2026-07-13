@@ -13,6 +13,7 @@
       "Grep",
       "Edit",
       "Write",
+      "Agent(drively-night)",
       "Agent(drively-scout)",
       "Agent(drively-planner)",
       "Agent(drively-reviewer)",
@@ -126,7 +127,11 @@
       "Bash(gh pr comment *)",
       "PowerShell(gh pr create *)",
       "PowerShell(gh pr edit *)",
-      "PowerShell(gh pr comment *)"
+      "PowerShell(gh pr comment *)",
+      "Bash(scripts/claude/backend-worktree-check.sh *)",
+      "Bash(scripts/claude/backend-worktree-check.sh)",
+      "PowerShell(scripts/claude/backend-worktree-check.ps1 *)",
+      "PowerShell(scripts/claude/backend-worktree-check.ps1)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -294,7 +299,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-command.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-command.mjs"
+            ],
             "timeout": 10
           }
         ]
@@ -302,7 +309,7 @@
     ]
   },
   "worktree": {
-    "baseRef": "head",
+    "baseRef": "fresh",
     "bgIsolation": "worktree"
   },
   "disableRemoteControl": true,
