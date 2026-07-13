@@ -27,6 +27,27 @@ function git(root, commandArgs, required = true) {
   return run("git", commandArgs, root, required);
 }
 
+function github(root, commandArgs, required = true) {
+  const command = process.env.DRIVELY_GH_EXECUTABLE || "gh";
+  let prefixArgs = [];
+  const encodedPrefixArgs = process.env.DRIVELY_GH_PREFIX_ARGS_JSON;
+
+  if (encodedPrefixArgs) {
+    let parsed;
+    try {
+      parsed = JSON.parse(encodedPrefixArgs);
+    } catch {
+      throw new Error("DRIVELY_GH_PREFIX_ARGS_JSON must be valid JSON.");
+    }
+    if (!Array.isArray(parsed) || parsed.some((item) => typeof item !== "string")) {
+      throw new Error("DRIVELY_GH_PREFIX_ARGS_JSON must be a JSON array of strings.");
+    }
+    prefixArgs = parsed;
+  }
+
+  return run(command, [...prefixArgs, ...commandArgs], root, required);
+}
+
 function normalize(candidate) {
   const resolved = path.resolve(candidate);
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
@@ -62,8 +83,11 @@ function isAncestor(root, ancestor, descendant) {
 }
 
 function prExists(root, branch) {
-  const result = run("gh", ["pr", "list", "--state", "all", "--head", branch, "--limit", "1", "--json", "number"], root, false);
-  if (result.status !== 0) return { ok: false, reason: "GitHub PR lookup failed" };
+  const result = github(root, ["pr", "list", "--state", "all", "--head", branch, "--limit", "1", "--json", "number"], false);
+  if (result.status !== 0) {
+    const detail = (result.stderr || result.stdout || result.error?.message || "unknown error").trim();
+    return { ok: false, reason: `GitHub PR lookup failed: ${detail}` };
+  }
   try {
     const parsed = JSON.parse(result.stdout || "[]");
     return parsed.length ? { ok: true } : { ok: false, reason: "no PR found for branch" };

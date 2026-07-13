@@ -9,7 +9,6 @@ const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "cleanup-
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "drively-worktree-cleanup-"));
 const remote = path.join(temp, "remote.git");
 const repo = path.join(temp, "repo");
-const bin = path.join(temp, "bin");
 let failed = 0;
 
 function run(command, args, cwd = repo, env = process.env) {
@@ -43,12 +42,14 @@ function refExists(ref) {
 }
 
 try {
-  fs.mkdirSync(bin);
+  const fakeGhPath = path.join(temp, "fake-gh.mjs");
   const fakeGh = `const args = process.argv.slice(2);\nconst head = args[args.indexOf("--head") + 1] || "";\nconsole.log(head.includes("no-pr") ? "[]" : "[{\\"number\\":1}]");\n`;
-  fs.writeFileSync(path.join(bin, "fake-gh.mjs"), fakeGh);
-  fs.writeFileSync(path.join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${path.join(bin, "fake-gh.mjs")}" "$@"\n`, { mode: 0o755 });
-  fs.writeFileSync(path.join(bin, "gh.cmd"), `@"${process.execPath}" "${path.join(bin, "fake-gh.mjs")}" %*\r\n`);
-  const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH || ""}` };
+  fs.writeFileSync(fakeGhPath, fakeGh);
+  const env = {
+    ...process.env,
+    DRIVELY_GH_EXECUTABLE: process.execPath,
+    DRIVELY_GH_PREFIX_ARGS_JSON: JSON.stringify([fakeGhPath]),
+  };
 
   run("git", ["init", "--bare", "-q", remote], temp);
   run("git", ["clone", "-q", remote, repo], temp);
