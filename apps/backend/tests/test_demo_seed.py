@@ -1,8 +1,10 @@
 from datetime import date, time, timedelta
+from io import StringIO
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -32,10 +34,15 @@ from apps.common.demo_seed.constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
+from apps.common.demo_seed.registry import count_scenario, delete_scenario, iter_scenario_objects
 from apps.common.demo_seed.school_service_showcase import (
     create_demo_standalone_school_service_purchase,
 )
-from apps.common.demo_seed.schools import create_demo_school_data
+from apps.common.demo_seed.schools import (
+    DEMO_MANAGED_SCHOOL_SLUG,
+    DEMO_SECONDARY_SCHOOL_NAME,
+    create_demo_school_data,
+)
 from apps.common.demo_seed.theory import (
     THEORY_HEAVY_CORRECT_ANSWERS,
     THEORY_HEAVY_WRONG_ANSWERS,
@@ -87,6 +94,7 @@ from apps.schools.models import (
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
     SchoolAnnouncement,
+    SchoolCourseOffer,
     SchoolServiceOrder,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
@@ -908,6 +916,161 @@ def test_demo_school_data_seeds_document_and_exam_readiness_states():
     ).exists()
 
 
+def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
+
+    curated_enrollments = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__in=CURATED_STUDENT_EMAILS,
+    )
+    curated_memberships = SchoolStaffMembership.objects.filter(
+        user__email__in=CURATED_STAFF_EMAILS,
+    )
+    assert curated_enrollments.count() == 7
+    assert curated_memberships.count() == 7
+    assert InstructorAssignmentProposal.objects.filter(school=school).count() == 1
+    assert SchoolAnnouncement.objects.filter(school=school).count() == 2
+    assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
+
+    # Only these five root object types are registered in this slice; lessons,
+    # documents, exams, payments, availability, notifications and the
+    # background-layer volume are created transitively but not yet registered.
+    assert count_scenario(scenario_key) == 19
+    registered = {(type(obj).__name__, obj.pk) for obj in iter_scenario_objects(scenario_key)}
+    for enrollment in curated_enrollments:
+        assert ("CourseEnrollment", enrollment.pk) in registered
+    for membership in curated_memberships:
+        assert ("SchoolStaffMembership", membership.pk) in registered
+
+
+def test_delete_scenario_removes_registered_school_workflow_and_cascades():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    secondary_school = DrivingSchool.objects.get(name=DEMO_SECONDARY_SCHOOL_NAME)
+    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
+    offer_ids = set(SchoolCourseOffer.objects.filter(school=school).values_list("id", flat=True))
+    orphaned_payments_before = CoursePayment.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).count()
+
+    deleted_count = delete_scenario(scenario_key)
+
+    assert deleted_count == 19
+    assert count_scenario(scenario_key) == 0
+    assert not CourseEnrollment.objects.filter(user__email__in=CURATED_STUDENT_EMAILS).exists()
+    assert not SchoolStaffMembership.objects.filter(user__email__in=CURATED_STAFF_EMAILS).exists()
+    assert not InstructorAssignmentProposal.objects.filter(school=school).exists()
+    assert not SchoolAnnouncement.objects.filter(school=school).exists()
+    assert not SchoolStaffJoinRequest.objects.filter(school=school).exists()
+
+    # Dependents whose FK to CourseEnrollment cascades transitively.
+    assert not CourseDocument.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not CourseExam.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not DrivingLesson.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not CourseRequirementStatus.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not CourseInstructorAssignmentHistory.objects.filter(
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+
+    # Real school and offer provenance is untouched.
+    assert DrivingSchool.objects.filter(pk=school.pk).exists()
+    assert DrivingSchool.objects.filter(pk=secondary_school.pk).exists()
+    assert SchoolCourseOffer.objects.filter(id__in=offer_ids).exists()
+
+    # Known gap (see PR body): CoursePayment.enrollment is SET_NULL, so these
+    # rows survive with an orphaned FK instead of being cascade-deleted.
+    assert CoursePayment.objects.filter(enrollment__isnull=True).count() >= orphaned_payments_before
+
+
+def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_questions):
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    offer_ids = set(SchoolCourseOffer.objects.filter(school=school).values_list("id", flat=True))
+    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
+    assert count_scenario(scenario_key) > 0
+
+    stdout = StringIO()
+    call_command("seed_demo_data", "--reset-demo-school-data", stdout=stdout)
+
+    assert count_scenario(scenario_key) == 0
+    assert list(iter_scenario_objects(scenario_key)) == []
+    assert not SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__in=CURATED_STAFF_EMAILS,
+    ).exists()
+    assert not CourseEnrollment.objects.filter(
+        school=school,
+        user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not InstructorAssignmentProposal.objects.filter(school=school).exists()
+    assert not SchoolAnnouncement.objects.filter(school=school).exists()
+    assert not SchoolStaffJoinRequest.objects.filter(school=school).exists()
+
+    # Cascade-dependent rows, e.g. a lesson and a document, are removed
+    # transitively through the deleted CourseEnrollment roots. The background-
+    # layer volume (bg-student-*/bg-instr-*) is a documented, not-yet-tracked
+    # gap and is intentionally excluded here.
+    assert not DrivingLesson.objects.filter(
+        school=school,
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not CourseDocument.objects.filter(
+        enrollment__school=school,
+        enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+
+    # Real, non-synthetic rows for this school are untouched.
+    assert DrivingSchool.objects.filter(pk=school.pk).exists()
+    assert SchoolCourseOffer.objects.filter(id__in=offer_ids).exists()
+
+    output = stdout.getvalue()
+    assert "Removed" in output
+    assert "registry-tracked synthetic object" in output
+    assert "Known gaps NOT yet covered" in output
+    assert "CoursePayment.enrollment is SET_NULL" in output
+
+
+def test_seed_demo_data_command_reset_unseeded_scenario_is_safe_noop(seeded_questions):
+    call_command("seed_school_course_offers", reset=True)
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+
+    stdout = StringIO()
+    call_command("seed_demo_data", "--reset-demo-school-data", stdout=stdout)
+
+    assert "Removed 0 registry-tracked synthetic object" in stdout.getvalue()
+    assert DrivingSchool.objects.filter(pk=school.pk).exists()
+
+
+def test_seed_demo_data_command_reset_twice_in_a_row_is_safe(seeded_questions):
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+
+    first_stdout = StringIO()
+    call_command("seed_demo_data", "--reset-demo-school-data", stdout=first_stdout)
+    assert "Removed 0 registry-tracked synthetic object" not in first_stdout.getvalue()
+
+    second_stdout = StringIO()
+    call_command("seed_demo_data", "--reset-demo-school-data", stdout=second_stdout)
+    assert "Removed 0 registry-tracked synthetic object" in second_stdout.getvalue()
+
+
 def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     users = create_users()
     now = timezone.now()
@@ -1156,6 +1319,125 @@ def test_full_seed_preserves_showcases_with_background_volume():
     assert response.status_code == 200
     [day] = response.data["days"]
     assert any(slot["bookableSlotUuid"] == str(bookable_slot.uuid) for slot in day["slots"])
+
+
+def test_seed_demo_data_command_without_flag_skips_synthetic_school_workflow(seeded_questions):
+    call_command("seed_demo_data")
+
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    assert not SchoolStaffMembership.objects.filter(school=school).exists()
+    assert not CourseEnrollment.objects.filter(school=school).exists()
+    assert not CourseInstructorAssignmentHistory.objects.filter(school=school).exists()
+    assert not InstructorAssignmentProposal.objects.filter(school=school).exists()
+    assert not SchoolAnnouncement.objects.filter(school=school).exists()
+    assert not SchoolStaffJoinRequest.objects.filter(school=school).exists()
+    assert not DrivingLesson.objects.filter(school=school).exists()
+    assert not SchoolServiceOrder.objects.exists()
+
+    demo_user_emails = set(DEMO_EMAILS) - {ADMIN_USER_EMAIL}
+    assert get_user_model().objects.filter(email__in=demo_user_emails).count() == len(
+        demo_user_emails
+    )
+
+
+def test_seed_demo_data_command_with_flag_creates_synthetic_school_workflow(seeded_questions):
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    assert SchoolStaffMembership.objects.filter(school=school).exists()
+    assert CourseEnrollment.objects.filter(school=school).exists()
+    assert CourseInstructorAssignmentHistory.objects.filter(school=school).exists()
+    assert SchoolAnnouncement.objects.filter(school=school).exists()
+    assert DrivingLesson.objects.filter(school=school).exists()
+    assert SchoolServiceOrder.objects.filter(
+        service__school=school,
+        user__email=NEW_USER_EMAIL,
+    ).exists()
+
+
+def test_seed_demo_data_command_honors_explicit_demo_school_slug(seeded_questions):
+    call_command(
+        "seed_demo_data",
+        "--with-synthetic-school-data",
+        "--demo-school",
+        "warszawa-auto-kurs",
+    )
+
+    chosen_school = DrivingSchool.objects.get(slug="warszawa-auto-kurs")
+    default_school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+
+    assert SchoolStaffMembership.objects.filter(school=chosen_school).exists()
+    assert CourseEnrollment.objects.filter(school=chosen_school).exists()
+    assert DrivingLesson.objects.filter(school=chosen_school).exists()
+
+    assert not SchoolStaffMembership.objects.filter(school=default_school).exists()
+    assert not CourseEnrollment.objects.filter(school=default_school).exists()
+
+
+def test_seed_demo_data_command_rejects_unknown_demo_school_slug(seeded_questions):
+    with pytest.raises(CommandError, match="unknown-school-slug"):
+        call_command(
+            "seed_demo_data",
+            "--with-synthetic-school-data",
+            "--demo-school",
+            "unknown-school-slug",
+        )
+
+
+def test_seed_demo_data_command_rejects_demo_school_missing_required_offer(seeded_questions):
+    with pytest.raises(CommandError, match="active A offer"):
+        call_command(
+            "seed_demo_data",
+            "--with-synthetic-school-data",
+            "--demo-school",
+            "warszawa-dobra-auto-szkola",
+        )
+
+
+def test_seed_demo_data_command_with_flag_is_idempotent_across_repeated_runs(seeded_questions):
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    first_counts = {
+        "memberships": SchoolStaffMembership.objects.filter(school=school).count(),
+        "enrollments": CourseEnrollment.objects.filter(school=school).count(),
+        "lessons": DrivingLesson.objects.filter(school=school).count(),
+        "service_orders": SchoolServiceOrder.objects.filter(
+            service__school=school,
+            user__email=NEW_USER_EMAIL,
+        ).count(),
+    }
+
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+
+    # seed_school_course_offers resets and recreates real schools with a new
+    # primary key on every run, so re-resolve the managed school by its stable
+    # name rather than reusing the earlier (now stale) instance.
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    assert (
+        SchoolStaffMembership.objects.filter(school=school).count() == first_counts["memberships"]
+    )
+    assert CourseEnrollment.objects.filter(school=school).count() == first_counts["enrollments"]
+    assert DrivingLesson.objects.filter(school=school).count() == first_counts["lessons"]
+    assert (
+        SchoolServiceOrder.objects.filter(
+            service__school=school,
+            user__email=NEW_USER_EMAIL,
+        ).count()
+        == first_counts["service_orders"]
+    )
+
+
+def test_seed_demo_data_command_skip_offers_without_flag_is_safe(seeded_questions):
+    call_command("seed_school_course_offers", reset=True)
+    school_count_before = DrivingSchool.objects.count()
+
+    call_command("seed_demo_data", "--skip-offers")
+
+    assert DrivingSchool.objects.count() == school_count_before
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    assert not SchoolStaffMembership.objects.filter(school=school).exists()
+    assert not CourseEnrollment.objects.filter(school=school).exists()
+    assert not SchoolServiceOrder.objects.exists()
 
 
 def test_full_seed_background_layer_is_deterministic():

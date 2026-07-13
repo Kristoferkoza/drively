@@ -51,10 +51,59 @@ Import the official theory question catalog before creating demo progress:
 podman compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx
 ```
 
-Seed demo data when needed:
+Seed demo data when needed. By default this is real-only: it creates demo user
+personas, theory progress, promotions and driver-zone content, but does not
+attach any synthetic enrollments, staff, lessons, documents, payments or exams
+to the real AUTOWERA/OSK Bulwar schools:
 
 ```bash
 podman compose exec backend python manage.py seed_demo_data
+```
+
+Pass `--with-synthetic-school-data` to additionally enrich AUTOWERA and OSK
+Bulwar with a full synthetic operational workflow (enrollments, staff
+memberships, instructor assignments, lessons, documents, exams, announcements,
+join requests, vehicle operations and a standalone service purchase):
+
+```bash
+podman compose exec backend python manage.py seed_demo_data --with-synthetic-school-data
+```
+
+Pass `--demo-school <slug>` to enrich a different real school instead of
+AUTOWERA. The slug must belong to a school already created by
+`seed_school_course_offers` and must have active A and B course offers. The
+secondary multi-school instructor scenario always uses OSK Bulwar:
+
+```bash
+podman compose exec backend python manage.py seed_demo_data \
+  --with-synthetic-school-data --demo-school warszawa-auto-kurs
+```
+
+Pass `--reset-demo-school-data` (optionally with `--demo-school <slug>`) to
+remove the synthetic school workflow created above without touching the real
+school, its offers or provenance. It only deletes rows explicitly registered
+by the seeder under the scenario key for that slug, is a safe no-op if the
+scenario was never seeded, and is safe to run more than once in a row. This
+does not seed anything by itself:
+
+```bash
+podman compose exec backend python manage.py seed_demo_data \
+  --reset-demo-school-data --demo-school warszawa-auto-kurs
+```
+
+The command prints a summary distinguishing the registry-tracked rows it
+removed from object types not yet covered by the registry (see
+`docs/backlog/seed-and-demo-data.md`, SEED-002, for the current known gaps).
+
+Pass `--with-synthetic-reviews` to generate 40 clearly synthetic `SchoolReview`
+rows (public and pending, spread across many months) for `--demo-school`. This
+is independent of `--with-synthetic-school-data`: either flag can be passed
+alone, or both together. It reuses the same rating-pattern and comment banks
+as the real-only reviews service, is idempotent, and is registered under the
+same scenario key, so `--reset-demo-school-data` removes it too:
+
+```bash
+podman compose exec backend python manage.py seed_demo_data --with-synthetic-reviews
 ```
 
 Create an administrator account:

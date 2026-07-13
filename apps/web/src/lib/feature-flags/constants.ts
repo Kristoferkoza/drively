@@ -1,0 +1,17 @@
+export type ModuleId = 'driverZone';
+
+interface ModuleFlagDefinition {
+    /** Env var read to resolve the module's enabled/disabled state. */
+    envVar: string;
+}
+
+// Registry of module IDs that can be gated behind a feature flag. Add a new
+// module here only once a demo/pilot hiding decision has actually been made
+// for it; do not pre-register modules speculatively.
+const MODULE_FLAGS: Record<ModuleId, ModuleFlagDefinition> = {
+    driverZone: { envVar: 'NEXT_PUBLIC_FEATURE_DRIVER_ZONE' },
+};
+
+export const getModuleFlagDefinition = (
+    moduleId: ModuleId,
+): ModuleFlagDefinition => MODULE_FLAGS[moduleId];

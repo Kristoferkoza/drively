@@ -27,10 +27,12 @@ from .exams import create_demo_course_exams
 from .lessons import create_demo_lessons
 from .notifications import create_demo_notifications
 from .payments import create_demo_payments
+from .registry import register
 from .time_helpers import demo_datetime_at
 from .vehicles import create_demo_vehicle_operations
 
 DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
+DEMO_MANAGED_SCHOOL_SLUG = "warszawa-autowera"
 DEMO_SECONDARY_SCHOOL_NAME = "OSK Bulwar"
 DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
     {"name": "OSK AutoStart", "city": "Kraków"},
@@ -58,14 +60,14 @@ def get_demo_secondary_school() -> DrivingSchool:
         ) from exc
 
 
-def get_demo_managed_school() -> DrivingSchool:
+def get_demo_managed_school(*, slug: str = DEMO_MANAGED_SCHOOL_SLUG) -> DrivingSchool:
     try:
-        return DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME, city="Warszawa")
+        return DrivingSchool.objects.get(slug=slug)
     except DrivingSchool.DoesNotExist as exc:
         raise CommandError(
-            f"Demo school workflow requires {DEMO_MANAGED_SCHOOL_NAME} from the real "
-            "Warsaw seed. Run seed_school_course_offers before seed_demo_data or omit "
-            "--skip-offers."
+            f"Demo school workflow requires a real school with slug '{slug}'. Run "
+            "seed_school_course_offers before seed_demo_data or omit --skip-offers, "
+            "or pass --demo-school with a slug from a seeded real school."
         ) from exc
 
 
@@ -82,7 +84,8 @@ def get_demo_course_offer(*, school: DrivingSchool, category: str) -> SchoolCour
     )
     if offer is None:
         raise CommandError(
-            f"Demo school workflow requires an active {category} offer for {school.name}."
+            f"Demo school workflow requires an active {category} offer for "
+            f"{school.name} (slug '{school.slug}')."
         )
     return offer
 
@@ -109,12 +112,14 @@ def create_demo_school_data(
     support,
     candidate,
     now,
+    demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
 ):
     delete_deprecated_demo_schools()
 
-    school = get_demo_managed_school()
+    school = get_demo_managed_school(slug=demo_school_slug)
     secondary_school = get_demo_secondary_school()
     offers = get_demo_course_offers(school=school)
+    scenario_key = f"demo:school:{demo_school_slug}"
     create_demo_vehicle_operations(school=school, now=now)
 
     enrollments = create_demo_enrollments(
@@ -128,6 +133,8 @@ def create_demo_school_data(
         offers=offers,
         now=now,
     )
+    for enrollment in enrollments.values():
+        register(scenario_key, enrollment)
 
     memberships = create_demo_staff_memberships(
         student=student,
@@ -140,6 +147,9 @@ def create_demo_school_data(
         secondary_school=secondary_school,
         now=now,
     )
+    for membership in memberships.values():
+        register(scenario_key, membership)
+
     create_demo_instructor_assignments(
         enrollments=enrollments,
         memberships=memberships,
@@ -150,17 +160,20 @@ def create_demo_school_data(
         memberships=memberships,
         changed_by=manager,
         now=now,
+        scenario_key=scenario_key,
     )
 
     create_demo_announcements(
         school=school,
         author=manager,
         now=now,
+        scenario_key=scenario_key,
     )
     create_demo_join_requests(
         candidate=candidate,
         passed=passed,
         school=school,
+        scenario_key=scenario_key,
     )
     create_demo_payments(
         enrollments=list(enrollments.values()),
@@ -254,7 +267,14 @@ def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
         )
 
 
-def create_demo_instructor_assignment_proposals(*, enrollments, memberships, changed_by, now):
+def create_demo_instructor_assignment_proposals(
+    *,
+    enrollments,
+    memberships,
+    changed_by,
+    now,
+    scenario_key,
+):
     enrollment = enrollments["paperwork_b"]
     proposed_instructor = memberships["instructor_two_schools"]
     message = (
@@ -263,7 +283,7 @@ def create_demo_instructor_assignment_proposals(*, enrollments, memberships, cha
     )
     proposal = InstructorAssignmentProposal.objects.filter(enrollment=enrollment).first()
     if proposal is None:
-        create_instructor_assignment_proposal(
+        proposal = create_instructor_assignment_proposal(
             enrollment,
             proposed_instructor=proposed_instructor,
             reason="NO_AVAILABILITY",
@@ -271,6 +291,7 @@ def create_demo_instructor_assignment_proposals(*, enrollments, memberships, cha
             expires_at=now + timedelta(days=5),
             created_by=changed_by,
         )
+        register(scenario_key, proposal)
         return
 
     proposal.school = enrollment.school
@@ -300,6 +321,7 @@ def create_demo_instructor_assignment_proposals(*, enrollments, memberships, cha
             "updated_at",
         ]
     )
+    register(scenario_key, proposal)
 
 
 def create_demo_staff_memberships(
@@ -432,9 +454,9 @@ def create_demo_staff_memberships(
     return memberships
 
 
-def create_demo_join_requests(*, candidate, passed, school):
+def create_demo_join_requests(*, candidate, passed, school, scenario_key):
     for user in (candidate, passed):
-        SchoolStaffJoinRequest.objects.update_or_create(
+        join_request, _ = SchoolStaffJoinRequest.objects.update_or_create(
             user=user,
             school=school,
             status=SchoolStaffJoinRequestStatus.PENDING,
@@ -443,3 +465,4 @@ def create_demo_join_requests(*, candidate, passed, school):
                 "responded_at": None,
             },
         )
+        register(scenario_key, join_request)

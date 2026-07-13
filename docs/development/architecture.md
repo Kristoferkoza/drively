@@ -174,3 +174,18 @@ The reusable schedule calendar lives in `src/components/schedule-calendar`,
 a generic day/week renderer with timeline math, event styling and typed
 extension points. School and lesson pages pass normalized events into it
 instead of keeping timeline rendering in the feature folder.
+
+### Module feature flags
+
+`src/lib/feature-flags` is a generic module-visibility mechanism (env-var
+backed, default-on) so a whole module can be hidden in demo/pilot without
+new infrastructure. `driverZone` is currently the only registered module ID,
+and it defaults to enabled (visible) - no module is hidden in demo/pilot
+today. The nav entry's `show` predicate in
+`src/app/(dashboard)/lib/constants.ts` calls `isModuleEnabled('driverZone')`.
+Actually hiding Driver Zone in demo/pilot (`L26-DZ-01`) is a separate,
+currently-blocked follow-up: it needs a product decision on which Driver
+Zone routes stay visible beyond "Droga do prawa jazdy" and approved
+contextual materials, and whether hiding means nav-only or also blocks
+direct URL access. Do not flip the flag or add route guards until that
+decision is made.

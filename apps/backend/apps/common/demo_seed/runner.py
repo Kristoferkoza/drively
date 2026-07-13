@@ -14,13 +14,26 @@ from .output import write_demo_seed_summary
 from .payment_promotions import create_demo_promotion_codes
 from .payment_showcase import create_demo_payment_showcase
 from .school_service_showcase import create_demo_standalone_school_service_purchase
-from .schools import create_demo_school_data
+from .schools import (
+    DEMO_MANAGED_SCHOOL_SLUG,
+    create_demo_school_data,
+    get_demo_course_offers,
+    get_demo_managed_school,
+)
+from .synthetic_reviews import create_demo_synthetic_reviews
 from .theory import create_demo_theory_progress, pick_demo_questions
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
 
 @transaction.atomic
-def seed_demo_data(*, skip_offers: bool, with_admin: bool):
+def seed_demo_data(
+    *,
+    skip_offers: bool,
+    with_admin: bool,
+    with_synthetic_school_data: bool,
+    with_synthetic_reviews: bool = False,
+    demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
+):
     if not skip_offers:
         call_command("seed_school_course_offers", reset=True)
 
@@ -38,21 +51,35 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
     create_demo_promotion_codes(now=now)
     users = create_demo_users()
 
-    create_demo_school_data(
-        student=users["student"],
-        enrolled=users["enrolled"],
-        paperwork=users["paperwork"],
-        exam_ready=users["exam_ready"],
-        failed_exam=users["failed_exam"],
-        passed=users["passed"],
-        owner=users["owner"],
-        manager=users["manager"],
-        instructor=users["instructor"],
-        instructor_two_schools=users["instructor_two_schools"],
-        support=users["support"],
-        candidate=users["candidate"],
-        now=now,
-    )
+    if with_synthetic_school_data:
+        create_demo_school_data(
+            student=users["student"],
+            enrolled=users["enrolled"],
+            paperwork=users["paperwork"],
+            exam_ready=users["exam_ready"],
+            failed_exam=users["failed_exam"],
+            passed=users["passed"],
+            owner=users["owner"],
+            manager=users["manager"],
+            instructor=users["instructor"],
+            instructor_two_schools=users["instructor_two_schools"],
+            support=users["support"],
+            candidate=users["candidate"],
+            now=now,
+            demo_school_slug=demo_school_slug,
+        )
+        create_demo_standalone_school_service_purchase(user=users["new"], now=now)
+
+    if with_synthetic_reviews:
+        demo_school = get_demo_managed_school(slug=demo_school_slug)
+        offers = get_demo_course_offers(school=demo_school)
+        create_demo_synthetic_reviews(
+            school=demo_school,
+            categories=[offers["a"].category, offers["b"].category],
+            scenario_key=f"demo:school:{demo_school_slug}",
+            now=now,
+        )
+
     create_demo_driver_zone_glossary_terms()
     create_demo_driver_zone_exam_mistakes()
     create_demo_driver_zone_career_goals()
@@ -69,7 +96,6 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         ),
         now=now,
     )
-    create_demo_standalone_school_service_purchase(user=users["new"], now=now)
     create_demo_payment_showcase(users=users, now=now)
     create_demo_theory_progress(users=users, questions=questions, now=now)
 
@@ -77,9 +103,17 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         create_demo_admin_user(now=now)
 
 
-def print_demo_seed_summary(command, *, with_admin: bool):
+def print_demo_seed_summary(
+    command,
+    *,
+    with_admin: bool,
+    with_synthetic_school_data: bool,
+    with_synthetic_reviews: bool = False,
+):
     write_demo_seed_summary(
         command.stdout,
         command.style,
         with_admin=with_admin,
+        with_synthetic_school_data=with_synthetic_school_data,
+        with_synthetic_reviews=with_synthetic_reviews,
     )

@@ -19,7 +19,14 @@ from .constants import (
 )
 
 
-def write_demo_seed_summary(stdout, style, *, with_admin: bool):
+def write_demo_seed_summary(
+    stdout,
+    style,
+    *,
+    with_admin: bool,
+    with_synthetic_school_data: bool,
+    with_synthetic_reviews: bool = False,
+):
     stdout.write(style.SUCCESS("Seeded local demo data."))
     stdout.write("\nDemo users:")
     stdout.write(
@@ -84,13 +91,30 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
     stdout.write(
         "\nStrefa kierowcy receives demo legal updates, educational materials and job offers."
     )
-    stdout.write(
-        "\nAUTOWERA receives central course payment scenarios: successful "
-        "payments, failed payment, pending retry, 3-D Secure action, refunds, "
-        "complaints and provider-managed payouts."
-    )
-    stdout.write(
-        "\nAUTOWERA also includes a pending lesson proposal for student@drively.com "
-        "and a guaranteed self-service booking slot for the assigned instructor."
-    )
+    if with_synthetic_school_data:
+        stdout.write(
+            "\nAUTOWERA and OSK Bulwar were enriched with synthetic school workflow: "
+            "enrollments, staff, instructor assignments, lessons, documents, exams, "
+            "announcements, join requests and vehicle operations."
+        )
+        stdout.write(
+            "\nAUTOWERA receives central course payment scenarios: successful "
+            "payments, failed payment, pending retry, 3-D Secure action, refunds, "
+            "complaints and provider-managed payouts."
+        )
+        stdout.write(
+            "\nAUTOWERA also includes a pending lesson proposal for student@drively.com "
+            "and a guaranteed self-service booking slot for the assigned instructor."
+        )
+    else:
+        stdout.write(
+            "\nReal-only run: no synthetic school workflow was added to AUTOWERA or "
+            "OSK Bulwar. Pass --with-synthetic-school-data to enrich them for demo."
+        )
+    if with_synthetic_reviews:
+        stdout.write(
+            "\nThe demo school also received synthetic, clearly fictional reviews "
+            "(public and pending) spread across many months. Pass "
+            "--reset-demo-school-data to remove them again."
+        )
     stdout.write("\nRun again any time to reset demo users and their progress.")

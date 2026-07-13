@@ -130,6 +130,17 @@ AWS_S3_CUSTOM_DOMAIN=cdn.example.com
 AWS_QUERYSTRING_AUTH=False
 ```
 
+## Frontend feature flags
+
+`apps/web` reads module-visibility feature flags from `NEXT_PUBLIC_*`
+variables so the browser bundle can resolve them; see
+`src/lib/feature-flags` and `docs/development/architecture.md` for the
+mechanism. Every flag defaults to enabled when unset.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | enabled (unset) | Gates the Strefa kierowcy nav entry and module. Set to `false`, `0` or `off` to hide it. |
+
 ## Environment file rules
 
 - Commit `.env.example` only.

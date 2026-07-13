@@ -2,8 +2,10 @@ from datetime import timedelta
 
 from apps.schools.models import SchoolAnnouncement
 
+from .registry import register
 
-def create_demo_announcements(*, school, author, now):
+
+def create_demo_announcements(*, school, author, now, scenario_key):
     demo_announcements = [
         {
             "school": school,
@@ -28,7 +30,7 @@ def create_demo_announcements(*, school, author, now):
     ]
 
     for item in demo_announcements:
-        SchoolAnnouncement.objects.update_or_create(
+        announcement, _ = SchoolAnnouncement.objects.update_or_create(
             school=item["school"],
             title=item["title"],
             defaults={
@@ -38,3 +40,4 @@ def create_demo_announcements(*, school, author, now):
                 "published_at": item["published_at"],
             },
         )
+        register(scenario_key, announcement)

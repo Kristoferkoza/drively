@@ -10,6 +10,7 @@ import {
     User,
 } from 'lucide-react';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import {
     calendarRoutes,
     driverZoneRoutes,
@@ -108,7 +109,7 @@ const navItems: NavItem[] = [
         label: 'Strefa kierowcy',
         shortLabel: 'Strefa',
         href: driverZoneRoutes.hub.format(),
-        show: () => true,
+        show: () => isModuleEnabled('driverZone'),
         mobile: 'tab',
         tabPriority: 30,
     },
