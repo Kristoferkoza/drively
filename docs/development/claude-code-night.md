@@ -40,7 +40,11 @@ Manual single-slice worktrees can still be created with `scripts/claude/new-nigh
 - The first PR starts from `origin/HEAD` only when the autonomous train is empty.
 - Every later PR starts from `origin/<immediate previous train branch>`, even when it is slice 1 of a different backlog item.
 - Every later PR targets the immediately previous train branch; the agent never creates sibling autonomous branches from the same parent.
-- PR target: 250-350 changed lines; `scripts/claude/check-pr-budget.mjs` enforces the hard limit of 500 non-generated changed lines including tests/docs.
+- Each PR is one code-review unit targeting 250-350 changed lines;
+  `scripts/claude/check-pr-budget.mjs` enforces the hard limit of 400
+  non-generated changed lines including tests/docs.
+- One coordinator session publishes at most 10 new PRs. Ten is a ceiling, not a
+  quota, and safety or lack of another actionable slice may end the session sooner.
 - Only the final slice marks the backlog item complete.
 - The PR body carries `Stack-ID`, `Slice`, `Depends-on`, `Backlog-status`, `Next-slice`, `Verification`, `Changed-lines`, `Recovery-attempt`, and `Subagents-used`, plus exact verification commands and observed results.
 
@@ -77,7 +81,7 @@ Before an overnight run, confirm `/status` shows subscription authentication, th
 
 ## Human merge
 
-Review and merge the linear train from oldest to newest. Claude never merges or rewrites published history. The autonomous queue is capped at eight open PRs to bound review debt.
+Review and merge the linear train from oldest to newest. Claude never merges or rewrites published history. The autonomous queue is capped at 10 open PRs to bound review debt.
 
 ## Interrupted worker recovery and metrics
 

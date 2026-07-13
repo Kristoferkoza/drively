@@ -15,7 +15,9 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
 - Never create sibling autonomous branches from the same parent.
 - Never wait for a parent PR to merge before implementing the next train PR.
 - Branch convention: `claude/<task-id>/<NN>-<slug>`.
-- Hard PR limit: 500 changed non-generated lines; target 250-350.
+- Every PR is one code-review unit. Hard limit: 400 changed non-generated lines;
+  target 250-350. Split before publishing or review when the mechanical check
+  exceeds the ceiling.
 - Keep direct tests with the implementation.
 - Only the final slice marks the backlog item complete.
 - Never rebase, force-push, merge, or push to a protected branch.

@@ -36,7 +36,7 @@ function globRegex(glob) {
 
 function loadConfig() {
   const configPath = path.join(root, ".claude/pr-budget.json");
-  if (!fs.existsSync(configPath)) return { limit: 500, generatedPaths: [] };
+  if (!fs.existsSync(configPath)) return { limit: 400, generatedPaths: [] };
   return JSON.parse(fs.readFileSync(configPath, "utf8"));
 }
 
@@ -59,7 +59,7 @@ function resolveRef(base) {
 
 try {
   const config = loadConfig();
-  const limit = Number(value("--limit") || config.limit || 500);
+  const limit = Number(value("--limit") || config.limit || 400);
   if (!Number.isFinite(limit) || limit < 1) throw new Error("PR budget limit must be a positive number.");
   const status = run("git", ["status", "--porcelain"]).stdout.trim();
   if (status) throw new Error("Working tree is dirty. Commit all intended changes before measuring the PR budget.");

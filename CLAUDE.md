@@ -109,3 +109,9 @@ Under N3, autonomous sessions may create commits, push only `claude/*`, and crea
 - Do not let multiple agents edit the same area concurrently.
 - The main agent integrates findings and owns all Git operations.
 - Use Haiku for scouting, Fable/Opus for architecture and difficult decisions, Sonnet for implementation and review.
+- One autonomous coordinator session may publish at most 10 sequential stacked
+  PRs. It may stop earlier on a blocker, safety condition, exhausted context, or
+  lack of another safe slice; 10 is a ceiling, not a quota.
+- Every PR and its code-review scope must stay within 400 changed non-generated
+  lines, including direct tests and documentation. Split before review when the
+  mechanical budget check exceeds the ceiling.

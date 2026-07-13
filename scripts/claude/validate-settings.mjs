@@ -104,7 +104,9 @@ for (const file of [
 }
 
 const prBudget = load(".claude/pr-budget.json");
-if (prBudget.limit !== 500) fail("PR budget limit must be 500 lines");
+if (prBudget.limit !== 400) fail("PR budget limit must be 400 lines");
+if (prBudget.maxPrsPerSession !== 10) fail("session budget must be 10 PRs");
+if (prBudget.maxOpenPrs !== 10) fail("autonomous review queue limit must be 10 PRs");
 if (!Array.isArray(prBudget.generatedPaths)) fail("pr-budget generatedPaths must be an explicit array");
 
 const night = loaded[".claude/settings.night.json"];
@@ -123,7 +125,7 @@ if (nightAgent) {
   if (!/^model:\s*sonnet\s*$/m.test(nightAgent)) fail("drively-night.md should use sonnet");
   const turns = Number(nightAgent.match(/^maxTurns:\s*(\d+)\s*$/m)?.[1] || 0);
   if (turns < 120) fail("drively-night.md maxTurns should be at least 120");
-  if (!/Hard limit:\s*500 changed/i.test(nightAgent)) fail("drively-night.md must enforce the 500-line PR cap");
+  if (!/Hard limit:\s*400 changed/i.test(nightAgent)) fail("drively-night.md must enforce the 400-line PR cap");
   if (!/do not wait for the parent PR to merge/i.test(nightAgent)) fail("drively-night.md must allow stacked continuation before merge");
   if (!/process substitution/.test(nightAgent)) fail("drively-night.md must forbid process substitution");
   if (!/check-pr-budget\.mjs --base <pr_base>/.test(nightAgent)) fail("drively-night.md must enforce the PR budget mechanically");
@@ -141,8 +143,9 @@ if (coordinator) {
   if (!/^model:\s*sonnet\s*$/m.test(coordinator)) fail("coordinator should use sonnet, not opus");
   if (!/^initialPrompt:\s*.+$/m.test(coordinator)) fail("coordinator must define initialPrompt for promptless night startup");
   if (!/A parent PR awaiting review or merge is never a stop condition/.test(coordinator)) fail("coordinator must continue stacked work before merge");
-  if (!/at most 500 changed non-generated lines/i.test(coordinator)) fail("coordinator must enforce the 500-line PR cap");
-  if (!/Maintain at most 8 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 8 PRs");
+  if (!/at most 400 changed non-generated lines/i.test(coordinator)) fail("coordinator must enforce the 400-line PR cap");
+  if (!/Maintain at most 10 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 10 PRs");
+  if (!/Publish at most 10 new PRs in one coordinator session/.test(coordinator)) fail("coordinator must cap each session at 10 new PRs");
   if (!/latest train-tip branch.*every next PR/is.test(coordinator)) fail("coordinator must keep every subsequent PR on the linear train tip");
   if (!/Never create sibling autonomous branches/.test(coordinator)) fail("coordinator must forbid sibling autonomous branches");
   if (!/exactly one continuation worker/.test(coordinator)) fail("coordinator must define one interrupted-worker recovery attempt");
@@ -153,7 +156,7 @@ if (coordinator) {
 }
 
 const preflight = readAgent("scripts/claude/night-preflight.ps1");
-if (preflight && !/\[int\]\$MaxOpenPrs = 8,/.test(preflight)) fail("night preflight must default to the 8-PR queue cap");
+if (preflight && !/\[int\]\$MaxOpenPrs = 10,/.test(preflight)) fail("night preflight must default to the 10-PR queue cap");
 
 if (process.env.ANTHROPIC_API_KEY) {
   warn("ANTHROPIC_API_KEY is set in this shell. Claude Code may use API billing instead of the subscription.");

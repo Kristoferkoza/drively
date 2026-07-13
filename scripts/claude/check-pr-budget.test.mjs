@@ -21,7 +21,7 @@ try {
   run("git", ["config", "user.email", "budget@example.invalid"]);
   fs.mkdirSync(path.join(repo, ".claude"));
   fs.mkdirSync(path.join(repo, "generated"));
-  fs.writeFileSync(path.join(repo, ".claude/pr-budget.json"), JSON.stringify({ limit: 500, generatedPaths: ["generated/**"] }));
+  fs.writeFileSync(path.join(repo, ".claude/pr-budget.json"), JSON.stringify({ limit: 400, generatedPaths: ["generated/**"] }));
   fs.writeFileSync(path.join(repo, "source.txt"), "one\n");
   run("git", ["add", "."]);
   run("git", ["commit", "-qm", "base"]);
@@ -33,6 +33,7 @@ try {
 
   const pass = run(process.execPath, [script, "--base", "main", "--json"]);
   const report = JSON.parse(pass.stdout);
+  check("uses configured 400-line limit", pass.status === 0 && report.limit === 400, pass.stderr || pass.stdout);
   check("counts source changes", pass.status === 0 && report.changedLines === 2, pass.stderr || pass.stdout);
   check("ignores configured generated path", report.ignoredGeneratedLines === 4, pass.stdout);
 

@@ -39,10 +39,11 @@ claude --settings .claude/settings.night.json
 4. Każda następna gałąź startuje z bezpośrednio poprzedniej gałęzi ciągu i ma ją jako bazę PR, nawet gdy zaczyna inne zadanie i rodzic nie został jeszcze zmergowany:
    `claude/DOC-002/02-wiring` -> `claude/DOC-002/01-validator`, a potem np. `claude/AN-005/01-summary` -> `claude/DOC-002/02-wiring`.
 5. Agent nie tworzy równoległych sibling branchy z tej samej bazy; nocne PR-y tworzą jeden liniowy ciąg merge'owany od najstarszego do najnowszego.
-6. Każdy PR ma docelowo 250-350, a maksymalnie 500 zmienionych niegenerowanych linii razem z testami i dokumentacją.
+6. Każdy PR i odpowiadający mu code review ma docelowo 250-350, a maksymalnie 400 zmienionych niegenerowanych linii razem z testami i dokumentacją.
 7. Tylko ostatni PR stosu oznacza pozycję backlogu jako zakończoną.
 8. Gdy pojedyncze zadanie wymaga decyzji produktowej, autoryzacyjnej, płatniczej lub migracyjnej, worker nie pyta i nie zgaduje. Zwraca status `blocked`, a coordinator przechodzi do niezależnego zadania.
-9. Maksymalna kolejka to 8 otwartych autonomicznych PR-ów, aby nocna praca nie tworzyła nieograniczonego długu review.
+9. Maksymalna kolejka to 10 otwartych autonomicznych PR-ów, aby nocna praca nie tworzyła nieograniczonego długu review.
+10. Jedna sesja koordynatora publikuje maksymalnie 10 nowych PR-ów. To sufit, nie cel: sesja kończy się wcześniej przy blokerze, warunku bezpieczeństwa, wyczerpaniu kontekstu lub braku kolejnego bezpiecznego slice'a.
 
 ## Weryfikacja backendu w worktree
 
@@ -71,7 +72,7 @@ gh pr list --search "head:claude/" --json number,title,headRefName,baseRefName,i
 
 ## Zatrzymanie
 
-W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo lub osiągnięciu limitu 8 PR-ów bez możliwego postępu aktywnego stosu.
+W aktywnym terminalu użyj Ctrl-C lub Esc. Pętla zatrzymuje się także przy brudnym głównym checkoutcie, braku dostępu do GitHub, niespójnym repo, osiągnięciu limitu 10 otwartych PR-ów lub opublikowaniu 10 nowych PR-ów w bieżącej sesji.
 
 ## Automatyczne sprzątanie worktree
 

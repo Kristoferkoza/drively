@@ -35,7 +35,7 @@ Do not wait for the parent PR to merge and do not branch a child slice from `mai
 ## Implementation discipline
 
 - Complete one coherent slice, not an open-ended roadmap.
-- Hard limit: 500 changed non-generated lines including tests and docs. Target 250-350.
+- Hard limit: 400 changed non-generated lines including tests and docs. Target 250-350.
 - Direct tests ship with the behavior they verify.
 - Do not mix unrelated cleanup, agent configuration, or documentation into a product slice.
 - Intermediate slices leave the backlog entry open. Only `is_final_slice: true` may mark it complete.
@@ -80,7 +80,7 @@ If one of those blocks the slice:
 - Create the PR with exactly `--base <pr_base>`. Except for the first PR of an empty train, every PR targets the immediately previous autonomous `claude/*` branch, including slice `01` of a different task. During recovery, update the existing PR instead of creating a duplicate.
 - Never merge, rebase, pull, cherry-pick, amend, force-push, push protected branches, deploy, publish, install dependencies, migrate, seed, or access secrets.
 - Never remove the current worktree or delete its local branch. Return the durable result and let the coordinator run the audited cleanup command.
-- After committing all intended changes and before publishing, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. Split the slice instead of opening a PR when it exits non-zero or reports more than 500 changed non-generated lines.
+- After committing all intended changes and before publishing, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. Split the slice instead of opening a PR when it exits non-zero or reports more than 400 changed non-generated lines.
 
 PR description must include normal summary/tests plus this exact block:
 

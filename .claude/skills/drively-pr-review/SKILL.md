@@ -6,20 +6,24 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-reviewer), Agen
 ---
 # Drively PR review
 
-1. Read the PR diff, base, dependency chain and checks.
-2. Run `drively-test-and-verify` for affected projects.
-3. Run `drively-reviewer` for correctness and architecture.
-4. Add conditional review lanes:
+1. Read the PR diff, base, dependency chain and checks. Treat one PR as one review
+   unit; do not review a whole multi-PR stack as one combined diff.
+2. Run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. If the PR
+   exceeds 400 changed non-generated lines, stop and request a split before the
+   substantive review.
+3. Run `drively-test-and-verify` for affected projects.
+4. Run `drively-reviewer` for correctness and architecture.
+5. Add conditional review lanes:
    - security reviewer for auth, permissions, payments, PII, uploads, commands or dependencies;
    - Playwright and design review for user-facing web changes;
    - web motion audit for substantial web animation;
    - `drively-mobile-animation` review for mobile motion/gestures;
    - API contract review for endpoint/schema changes.
-5. Use one cleanup lane by default:
+6. Use one cleanup lane by default:
    - Ponytail review for scope/YAGNI and unnecessary architecture; or
    - `code-simplifier` for localized readability after tests pass.
    Do not run both mechanically unless the diff genuinely needs both.
-6. Optionally invoke the official `code-review` plugin for high-risk or broad PRs; it is expensive and should not run after every tiny change.
-7. Resolve blocking findings, rerun affected checks, and publish a concise review report.
+7. Optionally invoke the official `code-review` plugin for high-risk PRs; it is expensive and should not run after every tiny change.
+8. Resolve blocking findings, rerun affected checks, and publish a concise review report.
 
 The review never merges or changes branch protection.

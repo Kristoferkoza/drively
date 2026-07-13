@@ -1,4 +1,6 @@
 {
-  "limit": 500,
+  "limit": 400,
+  "maxPrsPerSession": 10,
+  "maxOpenPrs": 10,
   "generatedPaths": []
 }

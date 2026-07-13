@@ -33,9 +33,11 @@ in this section win:
    **public city-first school search** (`docs/features/public-school-search.md`), not
    the current authenticated dashboard search. Never show a flat nationwide list by
    default.
-5. **Stacked PRs, never stop after one.** Work proceeds as multiple logical stacks
-   (A–I), each a chain of small stacked PRs. Continue to the next safe roadmap item; do
-   not stop after the first PR. Never merge — the user reviews and merges.
+5. **Stacked PRs, up to 10 per session.** Work proceeds as multiple logical stacks
+   (A–I), each a chain of small stacked PRs. Continue to the next safe canonical
+   slice after publishing a PR, but stop after at most 10 PRs in the current agent
+   session or earlier on a blocker/safety stop. Never merge — the user reviews and
+   merges.
 
 The ordered roadmap lives in `docs/backlog/launch-2026.md`. The **"Phase 2 —
 multi-role stacks"** section at the bottom is a capability map and historical
@@ -50,8 +52,12 @@ tiers, design system, engineering rules) still apply unchanged.
    claimed state with routes, API, tests and merged PRs.
 2. Map the `L26-*` item to the relevant capability below. Do not pick the next
    unchecked mobile item unless the canonical backlog assigns it. If the slice is
-   bigger than ~500 changed lines, split it into reviewable, working increments.
-3. Create a branch, build the slice, verify (§6), open a PR ≤500 lines (§4), then **stop** — the user reviews and merges. Do not merge yourself.
+   bigger than 400 changed non-generated lines, split it into reviewable, working
+   increments.
+3. Create a branch, build the slice, verify (§6), and open a PR of at most 400
+   changed non-generated lines (§4). Return a durable result so the coordinator can
+   continue with the next safe stacked PR, up to the 10-PR session ceiling. The user
+   reviews and merges later; do not merge yourself.
 4. Update the canonical `L26-*` status and this capability map in the same PR.
 5. `/compact` between PRs to keep token use down.
 
@@ -173,7 +179,10 @@ media query — mirror with NativeWind `dark:` + a manual toggle (default to OS 
 
 - **Ponytail full** on all code. Climb the ladder before writing: does it need to exist? is it already in the repo? stdlib/native/existing-dep before new code? Mark deliberate corners with `ponytail:` comments.
 - **One slice per branch.** Branch name: `feat/mobile-<slug>` (or `fix/`, `chore/`, `refactor/`). Branch off `main`.
-- **PR ≤ 500 changed lines** (additions + deletions, excluding lockfile/generated). If a screen is bigger, split: PR A = data layer (schema, `api.ts`, query hook), PR B = UI. State the split in the PR body.
+- **PR/code-review scope ≤ 400 changed non-generated lines** (additions +
+  deletions, excluding lockfile/configured generated paths). If a screen is bigger,
+  split: PR A = data layer (schema, `api.ts`, query hook), PR B = UI. State the
+  split in the PR body.
 - **Merge only after the user approves.** Open the PR with `gh pr create`, then STOP. Never merge, never `--admin`, never push to `main`.
 - **Conventional Commits.** Every commit ends with the trailer:
   `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`
@@ -203,9 +212,10 @@ media query — mirror with NativeWind `dark:` + a manual toggle (default to OS 
 Phase 1 is finished (all items below shipped). The go-forward work is the Phase 2
 multi-role roadmap at the bottom of this file. Kept here as history.
 
-Tick items **in the PR that ships them**. Split any item that would exceed 500 lines.
+Tick items **in the PR that ships them**. Split any item that would exceed 400
+changed non-generated lines.
 
-- [x] **PR 1A — Design-token foundation.** Transcribe §2 colors/radius/type into `tailwind.config.js` `theme.extend` (single-sourced in `src/theme/tokens.json`); load Manrope + Archivo (`@expo-google-fonts`); build base primitives in `src/components/ui/`: `Screen` (SafeArea + bg), `Text`/`Heading` (font + weight-locked), `Button` (primary/secondary/outline/ghost/destructive × sizes), `Card`, `Badge` (status-icon defaults). Retrofit the account screen onto them. *(Split from PR 1 to stay ≤500 lines; `Field` + `login.tsx` retrofit are PR 1B — shipped where their consumer lands.)*
+- [x] **PR 1A — Design-token foundation.** Transcribe §2 colors/radius/type into `tailwind.config.js` `theme.extend` (single-sourced in `src/theme/tokens.json`); load Manrope + Archivo (`@expo-google-fonts`); build base primitives in `src/components/ui/`: `Screen` (SafeArea + bg), `Text`/`Heading` (font + weight-locked), `Button` (primary/secondary/outline/ghost/destructive × sizes), `Card`, `Badge` (status-icon defaults). Retrofit the account screen onto them. *(Historically split from PR 1 for reviewability; `Field` + `login.tsx` retrofit are PR 1B — shipped where their consumer lands.)*
 - [x] **PR 1B — `Field` primitive + retrofit `login.tsx`.** Build `Field` (label + error, wraps inputs) + a token-styled `Input` (focus-ring border) and retrofit `login.tsx` onto the primitives (`Screen`/`Field`/`Input`/`Button`/`Heading`/`Text`, token colors).
 - [x] **PR 2 — App shell.** Bottom Tab navigator (`app/(app)/(tabs)/`) with the primary sections (Home, Kursy, Teoria, Powiadomienia, Profil) as tabs; placeholder screens using `EmptyState`. Move the current account screen under Profil. *(Also added the `EmptyState` primitive.)*
 - [x] **PR 3A — Home dashboard: welcome header + theory progress.** `MetricTile` primitive + `src/features/theory/api.ts` (license-categories + summary, Zod-validated) wired into the Home tab: welcome header + theory `MetricTile`s (solved questions, accuracy, mock exams), with loading/error/data states.
@@ -215,7 +225,7 @@ Tick items **in the PR that ships them**. Split any item that would exceed 500 l
 - [x] **PR 5C — Course detail: Egzaminy (exams).** Overview → `app/(app)/kurs/[uuid]/egzaminy.tsx` (the overview moved to `[uuid]/index.tsx`; sub-areas are pushed screens off the `(app)` stack, not a top-tab bar — lazy, avoids a `@react-navigation/material-top-tabs` dependency). Read-only exam list (`FlatList`, four states) mirroring the web exams data: kind/type, status badge, scheduled date, theory-points / practical pass-fail result, result note. `features/courses/api.ts` gains a read-only `courseExamSchema` subset + `fetchCourseExams` (the `{ items, ...counts }` response is unwrapped to `items`).
 - [x] **PR 5B — Course detail: Jazdy (read-only agenda).** The "Najbliższa jazda" card on the overview opens `app/(app)/kurs/[uuid]/jazdy.tsx`: an upcoming-lessons agenda (`SectionList` grouped by day, four states) from the existing `calendar/range/` feed. The backend pre-computes each event's `tone`/`statusLabel`/times, so the client just renders (tone → token-color status dot). Single request (`today..+30`, within the endpoint's 31-day cap); lessons only (bookable slots filtered out). `features/courses/api.ts` gains `fetchCourseLessons` — returns `null` when the calendar is unavailable (no assigned instructor → 400/403/404, mirroring the web fallback) so the screen shows a distinct "niedostępny" state. *(Booking mutations — reserve/reschedule/cancel — deferred to a later PR; this is read-only.)*
 - [x] **PR 5D — Course detail: Wiadomości (chat).** Overview → `app/(app)/kurs/[uuid]/wiadomosci.tsx`: message thread (inverted `FlatList`, own/staff bubbles) + a composer gated by the payload's `canSend`, wrapped in `KeyboardAvoidingView`. Opening the thread marks it read (best-effort). `features/courses/api.ts` gains `fetchCourseChat` / `sendCourseChatMessage` / `markCourseChatRead` over `my-courses/{uuid}/chat/`; send invalidates the chat query to refetch. Course detail (overview + Egzaminy + Jazdy + Wiadomości) is now complete.
-- **PR 6 — Teoria** (the full web module, ported; split to stay ≤500 lines each). The license category scopes every screen (`license_category` query param, carried between mobile screens as a route param). The paywall reads `GET /api/v1/payments/access/` → `theory` (`hasTheoryAccess` gates unlimited practice; `canCreateExamSession` / `freeExamAttemptsRemainingToday` gate the daily mock exam). The Teoria tab owns a nested stack (`(app)/(tabs)/teoria/`) so sub-screens push with a native header and clean `/teoria/...` paths.
+- **PR 6 — Teoria** (the full web module, ported in reviewable slices). The license category scopes every screen (`license_category` query param, carried between mobile screens as a route param). The paywall reads `GET /api/v1/payments/access/` → `theory` (`hasTheoryAccess` gates unlimited practice; `canCreateExamSession` / `freeExamAttemptsRemainingToday` gate the daily mock exam). The Teoria tab owns a nested stack (`(app)/(tabs)/teoria/`) so sub-screens push with a native header and clean `/teoria/...` paths.
   - [x] **PR 6A — Theory foundation + hub + history.** `features/theory/api.ts` gains `fetchTheoryAccess` (payments-access gate, locked fallback), `fetchExamAttempts`, and the access/attempt schemas (alongside the existing license-categories + summary from PR 3A). Tab → nested stack: hub (`index.tsx`) with license-category picker, progress card, paywall/free-limit card, and an exam-history preview → full history screen (`historia.tsx`). `formatDuration` added to `lib/date`. *(Upsell is informational — no mobile checkout/web-origin yet; wire when payments land.)*
   - [x] **PR 6B — Practice engine + Szybka powtórka + Twoje błędy.** Shared `PracticeQuiz` (question card + media, answer select, submit → `PracticeAnswerResult`) with two behaviours — summary (answer all → final review) and feedback (per-answer explanation, `shouldDrop` removes the question). `PracticeScreen` wraps it with the paywall gate (checks `hasTheoryAccess` before fetching, since the endpoints 403 for free users), states, and hub-refresh-on-leave. Routes `teoria/powtorka` (`quick-review/`, summary) + `teoria/bledy` (`mistakes/`, feedback, drop on `resolved`); hub gains disabled-aware entry cards. *(Images render; video noted web-only — no expo-video yet.)*
   - [x] **PR 6C — Kategorie.** Category grid (`teoria/kategorie`, `categories/` with per-user progress + iconColor accent) + per-category quiz (`teoria/kategorie/[categoryId]`, `categories/{id}/questions/`, reuses the 6B `PracticeScreen` in feedback mode, drop on `isCorrect`). Hub gains a "Nauka z kategorii" entry card. Gated by `hasTheoryAccess`.
@@ -256,7 +266,7 @@ see the build-gotchas in `apps/mobile/CLAUDE.md`.
 > Read `docs/development/mobile-buildout.md`, `apps/mobile/CLAUDE.md`, and
 > `apps/web/CLAUDE.md`. Ponytail full. Pick the next unchecked roadmap item (§5),
 > branch `feat/mobile-<slug>` off `main`, build it following §2–§3, keep the diff
-> ≤500 lines, run the §6 verification, `/code-review`, tick the roadmap item in the
+> ≤400 changed non-generated lines, run the §6 verification, `/code-review`, tick the roadmap item in the
 > same commit, then `gh pr create` and STOP for my review. Don't merge.
 
 ---
@@ -278,10 +288,12 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
   specific parent is named.
 - **Never rebase or force-push a stack.** If an earlier PR needs a fix after children
   exist, add a forward fix PR — do not rewrite history.
-- **~500 changed lines per PR** (excl. lockfiles/generated) as a reviewability target.
+- **400 changed non-generated lines per PR/code review** is the hard ceiling
+  (excl. lockfiles/configured generated paths); target 250–350.
   Split by API layer, shared engine, screen, mutation, tests.
-- **Never merge, never stop after one PR.** Continue to the next safe item; the user
-  merges later.
+- **Never merge; publish at most 10 PRs per session.** Continue to the next safe
+  canonical slice after each durable PR, but stop at the 10-PR ceiling or earlier
+  when a blocker/safety condition applies. The user merges later.
 - **Commit trailer:** `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
 - **PR titles** are concise English Conventional-Commit style; **PR descriptions are in
   Polish** using the template in the overnight prompt (`## Cel`, `## Zakres zmian`,
