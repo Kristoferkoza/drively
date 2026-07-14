@@ -39,7 +39,11 @@ The runner performs preflight, enforces the run/queue budgets, and invokes
 completes at most one backlog item. New stacks use `origin/HEAD` only when the
 autonomous train is empty; `worktree.baseRef` remains `fresh`.
 
-Manual single-slice worktrees can still be created with `scripts/claude/new-night-worktree.ps1` or `.sh`. The scripts accept an optional base ref and do not copy the machine-wide `.claude/settings.local.json` into the worktree.
+Manual single-slice worktrees can still be created with `scripts/claude/new-night-worktree.ps1` or `.sh`. The scripts accept an optional base ref and do not copy the machine-wide `.claude/settings.local.json` into the worktree. They always use a `claude/*` branch and place the worktree beside the repository, never inside `.claude/worktrees`.
+
+`.claude/worktrees` belongs to automation. Worktree ownership follows the branch namespace, not the directory: only `claude/*` and `worktree-agent-*` worktrees are cleanup candidates. A worktree on any other branch is foreign — the cleanup script reports it, never deletes it or its branch, and it does not fail `--strict`. Park manual work outside `.claude/worktrees`.
+
+`night-loop.mjs` runs `node scripts/claude/cleanup-agent-worktrees.mjs --all` before starting work, after every fresh task session, and before exiting. An abrupt Ctrl-C or SIGTERM skips the final cleanup on purpose (the child Claude Code process may still hold the worktree); the next run cleans it up safely.
 
 ## Stack contract
 

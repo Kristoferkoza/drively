@@ -202,6 +202,143 @@ function runPreflight(skipBackendSmoke) {
   const result = run(executable, args, { stdio: "inherit", encoding: undefined });
   if (result.status !== 0) throw new Error(`Night preflight failed with exit code ${result.status}`);
 }
+// The only deletion path is the audited cleanup script; the runner never removes
+// worktrees or branches itself.
+export function runManagedCleanup(stage, runner = run) {
+  const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "cleanup-agent-worktrees.mjs");
+  const result = runner(process.execPath, [script, "--all"], { stdio: "inherit", encoding: undefined });
+  return result.status === 0;
+}
+
+function runClaudeSession({ capacity, trainState }) {
+  return run("claude", [
+    "-p", buildTaskPrompt({ capacity, trainState }),
+    "--settings", ".claude/settings.night.json",
+    "--agent", "drively-coordinator",
+    "--permission-mode", "dontAsk",
+    "--output-format", "json",
+    "--json-schema", JSON.stringify(taskResultSchema),
+    "--no-session-persistence",
+    "--exclude-dynamic-system-prompt-sections",
+  ]);
+}
+
+export function runNightLoop({
+  target,
+  maxOpen,
+  listPrs = listAllAutonomousPrNumbers,
+  loadPrs = loadOpenPrs,
+  runSession = runClaudeSession,
+  cleanup = runManagedCleanup,
+  log = console.log,
+  warn = console.warn,
+  error = console.error,
+}) {
+  let exitCode = 0;
+  let cleanupFailed = false;
+  const cleanupStage = (stage) => {
+    if (cleanup(stage)) return;
+    cleanupFailed = true;
+    error(`ERROR: sprzątanie zarządzanych worktree (${stage}) nie powiodło się; sprawdź raport cleanupu.`);
+  };
+
+  let createdTotal = 0;
+  let taskRuns = 0;
+  let primaryError = null;
+  const maxTaskRuns = target + 5;
+
+  cleanupStage("start");
+  try {
+    const initialPrs = listPrs();
+
+    while (createdTotal < target && taskRuns < maxTaskRuns) {
+      const beforePrs = listPrs();
+      const beforeState = buildTrainState(loadPrs());
+      if (!beforeState.linear) throw new Error(`Autonomous PR train is inconsistent: ${beforeState.errors.join("; ")}`);
+      const capacity = Math.min(target - createdTotal, maxOpen - beforeState.openCount);
+      if (capacity < 1) {
+        log(`STOP: brak miejsca w kolejce (${beforeState.openCount}/${maxOpen}) lub osiągnięto cel runu.`);
+        break;
+      }
+
+      taskRuns += 1;
+      log(`\n==> Świeża sesja zadania ${taskRuns}; budżet ${capacity} PR; utworzono dotąd ${createdTotal}/${target}`);
+      try {
+        const invocation = runSession({ capacity, trainState: beforeState });
+        const afterPrs = listPrs();
+        const created = newPrNumbers(beforePrs, afterPrs);
+        createdTotal = newPrNumbers(initialPrs, afterPrs).length;
+        const afterOpenPrs = loadPrs();
+        const afterState = buildTrainState(afterOpenPrs);
+        if (!afterState.linear) throw new Error(`Agent left an inconsistent PR train: ${afterState.errors.join("; ")}`);
+
+        let outcome = null;
+        let fallbackReason = "Claude Code response has no structured_output";
+        if (invocation.status === 0) {
+          try {
+            outcome = parseStructuredOutput(invocation.stdout);
+          } catch (parseError) {
+            fallbackReason = parseError.message;
+          }
+        } else {
+          fallbackReason = `Claude Code exited with code ${invocation.status}`;
+        }
+
+        let outcomeError = validateOutcome(outcome, created, capacity);
+        if (outcomeError) {
+          const rejectedReason = outcome ? `structured output rejected: ${outcomeError}` : fallbackReason;
+          const inferred = inferCompletedOutcome({ beforeState, afterState, afterOpenPrs, created, capacity });
+          if (inferred) {
+            warn(`WARN: ${rejectedReason}; ukończenie zadania potwierdzono niezależnie w GitHubie.`);
+            outcome = inferred;
+            outcomeError = null;
+          } else {
+            fallbackReason = rejectedReason;
+            outcomeError = explainGithubFallbackRejection({ afterState, created });
+          }
+        }
+        if (outcomeError) {
+          if (invocation.status !== 0) error(invocation.stderr?.trim() || invocation.stdout?.trim() || "");
+          error(`STOP: ${fallbackReason}; ${outcomeError}. Nowe PR-y: ${created.join(", ") || "brak"}.`);
+          exitCode = 1;
+          break;
+        }
+
+        log(`${outcome.status.toUpperCase()} ${outcome.task_id || "bez zadania"}: ${outcome.summary_pl}`);
+        log(`PR-y tej sesji: ${created.join(", ") || "brak"}; łącznie w runie: ${createdTotal}/${target}`);
+        if (outcome.status === "no_work") break;
+        if (outcome.status !== "complete" || !outcome.task_complete) {
+          error(`STOP: zadanie nie jest ukończone. ${outcome.incomplete_reason || "Brak podanej przyczyny."}`);
+          exitCode = outcome.status === "fatal" ? 1 : 2;
+          break;
+        }
+        if (afterState.tip?.backlogStatus !== "complete" || afterState.tip?.stackId !== outcome.task_id) {
+          error("STOP: końcowy PR nie potwierdza kompletnego zadania zgodnego z wynikiem koordynatora.");
+          exitCode = 1;
+          break;
+        }
+      } finally {
+        cleanupStage("session");
+      }
+    }
+
+    if (taskRuns >= maxTaskRuns && createdTotal < target && exitCode === 0) {
+      error("STOP: osiągnięto bezpiecznik liczby świeżych sesji bez realizacji celu runu.");
+      exitCode = 1;
+    }
+  } catch (loopError) {
+    primaryError = loopError;
+  } finally {
+    cleanupStage("stop");
+  }
+
+  // A failed cleanup is reported, never allowed to hide the original failure.
+  if (primaryError) throw primaryError;
+  if (cleanupFailed && exitCode === 0) exitCode = 1;
+  log(`\nNIGHT_LOOP_RESULT prs_created=${createdTotal} task_runs=${taskRuns} target=${target} exit=${exitCode}`);
+  return exitCode;
+}
+
 function printHelp() {
   console.log(`Usage: node scripts/claude/night-loop.mjs [options]
 
@@ -228,97 +365,7 @@ function main() {
   }
   if (!has(args, "--skip-preflight")) runPreflight(has(args, "--skip-backend-smoke"));
 
-  const initialPrs = listAllAutonomousPrNumbers();
-  let createdTotal = 0;
-  let taskRuns = 0;
-  let exitCode = 0;
-  const maxTaskRuns = target + 5;
-
-  while (createdTotal < target && taskRuns < maxTaskRuns) {
-    const beforePrs = listAllAutonomousPrNumbers();
-    const beforeState = buildTrainState(loadOpenPrs());
-    if (!beforeState.linear) throw new Error(`Autonomous PR train is inconsistent: ${beforeState.errors.join("; ")}`);
-    const capacity = Math.min(target - createdTotal, maxOpen - beforeState.openCount);
-    if (capacity < 1) {
-      console.log(`STOP: brak miejsca w kolejce (${beforeState.openCount}/${maxOpen}) lub osiągnięto cel runu.`);
-      break;
-    }
-
-    taskRuns += 1;
-    console.log(`\n==> Świeża sesja zadania ${taskRuns}; budżet ${capacity} PR; utworzono dotąd ${createdTotal}/${target}`);
-    const prompt = buildTaskPrompt({ capacity, trainState: beforeState });
-    const claudeArgs = [
-      "-p", prompt,
-      "--settings", ".claude/settings.night.json",
-      "--agent", "drively-coordinator",
-      "--permission-mode", "dontAsk",
-      "--output-format", "json",
-      "--json-schema", JSON.stringify(taskResultSchema),
-      "--no-session-persistence",
-      "--exclude-dynamic-system-prompt-sections",
-    ];
-    const invocation = run("claude", claudeArgs);
-    const afterPrs = listAllAutonomousPrNumbers();
-    const created = newPrNumbers(beforePrs, afterPrs);
-    createdTotal = newPrNumbers(initialPrs, afterPrs).length;
-    const afterOpenPrs = loadOpenPrs();
-    const afterState = buildTrainState(afterOpenPrs);
-    if (!afterState.linear) throw new Error(`Agent left an inconsistent PR train: ${afterState.errors.join("; ")}`);
-
-    let outcome = null;
-    let fallbackReason = "Claude Code response has no structured_output";
-    if (invocation.status === 0) {
-      try {
-        outcome = parseStructuredOutput(invocation.stdout);
-      } catch (error) {
-        fallbackReason = error.message;
-      }
-    } else {
-      fallbackReason = `Claude Code exited with code ${invocation.status}`;
-    }
-
-    let outcomeError = validateOutcome(outcome, created, capacity);
-    if (outcomeError) {
-      const rejectedReason = outcome ? `structured output rejected: ${outcomeError}` : fallbackReason;
-      const inferred = inferCompletedOutcome({ beforeState, afterState, afterOpenPrs, created, capacity });
-      if (inferred) {
-        console.warn(`WARN: ${rejectedReason}; ukończenie zadania potwierdzono niezależnie w GitHubie.`);
-        outcome = inferred;
-        outcomeError = null;
-      } else {
-        fallbackReason = rejectedReason;
-        outcomeError = explainGithubFallbackRejection({ afterState, created });
-      }
-    }
-    if (outcomeError) {
-      if (invocation.status !== 0) console.error(invocation.stderr.trim() || invocation.stdout.trim());
-      console.error(`STOP: ${fallbackReason}; ${outcomeError}. Nowe PR-y: ${created.join(", ") || "brak"}.`);
-      exitCode = 1;
-      break;
-    }
-
-    console.log(`${outcome.status.toUpperCase()} ${outcome.task_id || "bez zadania"}: ${outcome.summary_pl}`);
-    console.log(`PR-y tej sesji: ${created.join(", ") || "brak"}; łącznie w runie: ${createdTotal}/${target}`);
-    if (outcome.status === "no_work") break;
-    if (outcome.status !== "complete" || !outcome.task_complete) {
-      console.error(`STOP: zadanie nie jest ukończone. ${outcome.incomplete_reason || "Brak podanej przyczyny."}`);
-      exitCode = outcome.status === "fatal" ? 1 : 2;
-      break;
-    }
-    if (afterState.tip?.backlogStatus !== "complete" || afterState.tip?.stackId !== outcome.task_id) {
-      console.error("STOP: końcowy PR nie potwierdza kompletnego zadania zgodnego z wynikiem koordynatora.");
-      exitCode = 1;
-      break;
-    }
-  }
-
-  if (taskRuns >= maxTaskRuns && createdTotal < target && exitCode === 0) {
-    console.error("STOP: osiągnięto bezpiecznik liczby świeżych sesji bez realizacji celu runu.");
-    exitCode = 1;
-  }
-
-  console.log(`\nNIGHT_LOOP_RESULT prs_created=${createdTotal} task_runs=${taskRuns} target=${target} exit=${exitCode}`);
-  process.exitCode = exitCode;
+  process.exitCode = runNightLoop({ target, maxOpen });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

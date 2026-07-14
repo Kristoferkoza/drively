@@ -6,6 +6,8 @@ import {
   inferCompletedOutcome,
   newPrNumbers,
   parseStructuredOutput,
+  runManagedCleanup,
+  runNightLoop,
   taskResultSchema,
   validateOutcome,
 } from "./night-loop.mjs";
@@ -178,5 +180,106 @@ assert.match(explainGithubFallbackRejection({
   },
   created: [58],
 }), /PR #58 ma Verification: blocked/);
+
+// Lifecycle cleanup: the runner delegates every deletion to the audited script and
+// runs it at start, after each fresh task session and before returning.
+const cleanupCall = [];
+runManagedCleanup("start", (command, args) => {
+  cleanupCall.push({ command, args });
+  return { status: 0 };
+});
+assert.equal(cleanupCall[0].command, process.execPath);
+assert.match(cleanupCall[0].args[0], /cleanup-agent-worktrees\.mjs$/);
+assert.deepEqual(cleanupCall[0].args.slice(1), ["--all"]);
+
+const completePr = [{
+  number: 9,
+  headRefName: "claude/l26-x/01",
+  baseRefName: "main",
+  body: prBody({ slice: 1, total: 1, status: "complete", next: "none" }),
+}];
+const sessionResult = (outcome) => ({
+  status: 0,
+  stdout: JSON.stringify({ is_error: false, structured_output: outcome }),
+  stderr: "",
+});
+const silent = () => {};
+function loopHarness({ outcome, sessionThrows = false, cleanup, createdPrs = [9] }) {
+  const stages = [];
+  let sessions = 0;
+  const exit = runNightLoop({
+    target: 1,
+    maxOpen: 20,
+    listPrs: () => (sessions ? createdPrs : []),
+    loadPrs: () => (sessions && createdPrs.length ? completePr : []),
+    runSession: () => {
+      sessions += 1;
+      if (sessionThrows) throw new Error("sesja padła");
+      return sessionResult(outcome);
+    },
+    cleanup: (stage) => {
+      stages.push(stage);
+      return cleanup ? cleanup(stage) : true;
+    },
+    log: silent,
+    warn: silent,
+    error: silent,
+  });
+  return { exit, stages };
+}
+
+const completed = loopHarness({
+  outcome: {
+    status: "complete",
+    task_id: "L26-X",
+    task_complete: true,
+    prs_created: 1,
+    pr_numbers: [9],
+    incomplete_reason: "",
+    summary_pl: "Zadanie ukończone.",
+  },
+});
+assert.equal(completed.exit, 0);
+assert.deepEqual(completed.stages, ["start", "session", "stop"]);
+
+const blocked = loopHarness({
+  outcome: {
+    status: "blocked",
+    task_id: "L26-X",
+    task_complete: false,
+    prs_created: 1,
+    pr_numbers: [9],
+    incomplete_reason: "Bloker produktowy.",
+    summary_pl: "Zablokowane.",
+  },
+});
+assert.equal(blocked.exit, 2);
+assert.deepEqual(blocked.stages, ["start", "session", "stop"]);
+
+const crashed = (() => {
+  try {
+    loopHarness({ sessionThrows: true, cleanup: () => false });
+    return null;
+  } catch (error) {
+    return error;
+  }
+})();
+// A failing cleanup reports itself but never masks the original runner failure.
+assert.equal(crashed.message, "sesja padła");
+
+const cleanupOnlyFailure = loopHarness({
+  outcome: {
+    status: "no_work",
+    task_id: "",
+    task_complete: false,
+    prs_created: 0,
+    pr_numbers: [],
+    incomplete_reason: "Brak zadań.",
+    summary_pl: "Brak pracy.",
+  },
+  createdPrs: [],
+  cleanup: (stage) => stage !== "stop",
+});
+assert.equal(cleanupOnlyFailure.exit, 1);
 
 console.log("Night loop tests OK");

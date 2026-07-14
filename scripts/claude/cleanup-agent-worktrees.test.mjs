@@ -82,6 +82,32 @@ try {
   check("deletes safe temporary branch", !refExists("refs/heads/worktree-agent-deadbeef"), clean.stdout);
   check("reports cleanup counts", cleanReport.cleanedWorktrees.length === 1 && cleanReport.deletedBranches.length === 2, clean.stdout);
 
+  // Foreign worktrees parked inside .claude/worktrees are reported, never touched,
+  // and never block strict mode. Regression: manual-pr-63 blocked night preflight.
+  createBranch("repair/pr-63-verification", "manual.txt", "manual work\n", false);
+  const manualWorktree = addWorktree("manual-pr-63", "repair/pr-63-verification");
+  createBranch("feature/manual-dirty", "feature.txt", "feature work\n", false);
+  const foreignDirtyWorktree = addWorktree("manual-feature", "feature/manual-dirty");
+  fs.appendFileSync(path.join(foreignDirtyWorktree, "feature.txt"), "uncommitted\n");
+
+  const foreign = run(process.execPath, [script, "--all", "--json"], repo, env);
+  const foreignReport = JSON.parse(foreign.stdout);
+  check("keeps foreign worktree inside the agent directory", foreign.status === 0 && fs.existsSync(manualWorktree), foreign.stderr || foreign.stdout);
+  check("keeps dirty foreign worktree", fs.existsSync(foreignDirtyWorktree), foreign.stdout);
+  check("keeps foreign branches", refExists("refs/heads/repair/pr-63-verification") && refExists("refs/heads/feature/manual-dirty"), foreign.stdout);
+  check(
+    "reports foreign worktrees as skipped, not preserved agent resources",
+    foreignReport.foreign.length === 2
+      && foreignReport.foreign.every((item) => item.reason.includes("outside managed agent namespaces"))
+      && foreignReport.preserved.length === 0
+      && foreignReport.cleanedWorktrees.length === 0
+      && foreignReport.errors.length === 0,
+    foreign.stdout,
+  );
+
+  const foreignStrict = run(process.execPath, [script, "--all", "--dry-run", "--strict", "--json"], repo, env);
+  check("foreign worktrees do not block strict dry run", foreignStrict.status === 0, foreignStrict.stderr || foreignStrict.stdout);
+
   createBranch("claude/test/02-dirty", "dirty.txt", "committed\n");
   const dirtyWorktree = addWorktree("agent-dirty", "claude/test/02-dirty");
   fs.appendFileSync(path.join(dirtyWorktree, "dirty.txt"), "uncommitted\n");
@@ -135,7 +161,18 @@ try {
   check("removes older local tip recorded among merged PR commits", mergedEarlier.status === 0 && !fs.existsSync(mergedEarlierWorktree), mergedEarlier.stderr || mergedEarlier.stdout);
 
   const strict = run(process.execPath, [script, "--all", "--dry-run", "--strict", "--json"], repo, env);
+  const strictReport = JSON.parse(strict.stdout);
   check("strict dry run rejects preserved work", strict.status === 2, strict.stderr || strict.stdout);
+  check(
+    "strict blocker is a managed resource with a recommendation",
+    strictReport.preserved.length > 0
+      && strictReport.preserved.every((item) => /^claude\/|^worktree-agent-/.test(item.branch) && item.recommendation),
+    strict.stdout,
+  );
+  check("foreign worktrees stay reported next to the strict blockers", strictReport.foreign.length === 2, strict.stdout);
+
+  const broken = run(process.execPath, [script, "--all", "--json"], temp, env);
+  check("real operational failure exits non-zero", broken.status !== 0, broken.stdout);
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

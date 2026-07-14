@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { withGithubRetry } from "./github-retry.mjs";
 
 const args = process.argv.slice(2);
@@ -171,10 +172,25 @@ function temporaryBranchSafe(root, branch) {
   return { ok: false, reason: "temporary branch contains unpublished commits" };
 }
 
+const CLAUDE_BRANCH = /^claude\/[a-z0-9][a-z0-9._\/-]*$/i;
+const TEMPORARY_BRANCH = /^worktree-agent-[a-z0-9]+$/i;
+
+// Ownership follows the branch namespace, never the directory. A worktree that a
+// human parked under .claude/worktrees on a foreign branch stays untouched.
+export function managedBranch(branch) {
+  return Boolean(branch) && (CLAUDE_BRANCH.test(branch) || TEMPORARY_BRANCH.test(branch));
+}
+
 function branchSafety(root, branch) {
-  if (/^claude\/[a-z0-9][a-z0-9._\/-]*$/i.test(branch)) return claudeBranchSafe(root, branch);
-  if (/^worktree-agent-[a-z0-9]+$/i.test(branch)) return temporaryBranchSafe(root, branch);
+  if (CLAUDE_BRANCH.test(branch)) return claudeBranchSafe(root, branch);
+  if (TEMPORARY_BRANCH.test(branch)) return temporaryBranchSafe(root, branch);
   return { ok: false, reason: "branch is outside managed agent namespaces" };
+}
+
+function recommendation(reason) {
+  if (/dirty/.test(reason)) return "Sprawdź worktree ręcznie: zacommituj lub odrzuć zmiany, potem uruchom cleanup ponownie.";
+  if (/bare or locked/.test(reason)) return "Odblokuj worktree ręcznie (git worktree unlock) po potwierdzeniu, że nie jest używany.";
+  return "Wypchnij branch lub potwierdź jego PR; cleanup nigdy nie usuwa nieopublikowanej pracy.";
 }
 
 function selected(branch) {
@@ -192,30 +208,42 @@ function main() {
 
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]).stdout.trim();
   const agentRoot = normalize(path.join(root, ".claude", "worktrees"));
-  const report = { dryRun, cleanedWorktrees: [], deletedBranches: [], preserved: [], errors: [] };
+  const report = { dryRun, cleanedWorktrees: [], deletedBranches: [], preserved: [], foreign: [], errors: [] };
   const worktrees = parseWorktrees(git(root, ["worktree", "list", "--porcelain"]).stdout);
 
   for (const worktree of worktrees) {
-    if (!worktree.branch || !selected(worktree.branch)) continue;
     const worktreePath = normalize(worktree.path);
     if (worktreePath === normalize(root) || !worktreePath.startsWith(`${agentRoot}${path.sep}`)) continue;
+    if (!managedBranch(worktree.branch)) {
+      report.foreign.push({
+        kind: "worktree",
+        path: worktree.path,
+        branch: worktree.branch,
+        reason: worktree.branch
+          ? "branch is outside managed agent namespaces (claude/*, worktree-agent-*)"
+          : "worktree has a detached HEAD",
+        recommendation: "Cleanup nigdy nie dotyka obcych worktree. Przenieś go poza .claude/worktrees, jeśli ma być trwały.",
+      });
+      continue;
+    }
+    if (!selected(worktree.branch)) continue;
     if (worktree.bare || worktree.locked) {
-      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "bare or locked worktree" });
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "bare or locked worktree", recommendation: recommendation("bare or locked") });
       continue;
     }
     const status = git(worktree.path, ["status", "--porcelain", "--untracked-files=all"], false);
     if (status.status !== 0) {
-      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable" });
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable", recommendation: recommendation("dirty") });
       continue;
     }
     const generatedFiles = generatedAgentFiles(status.stdout);
     if (status.stdout.trim() && (!generatedFiles || !/^claude\//i.test(worktree.branch))) {
-      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable" });
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable", recommendation: recommendation("dirty") });
       continue;
     }
     const safety = branchSafety(root, worktree.branch);
     if (!safety.ok) {
-      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: safety.reason });
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: safety.reason, recommendation: recommendation(safety.reason) });
       continue;
     }
     if (!dryRun) {
@@ -250,13 +278,12 @@ function main() {
   const checkedOut = new Set(parseWorktrees(git(root, ["worktree", "list", "--porcelain"]).stdout).map((item) => item.branch).filter(Boolean));
 
   for (const branch of localBranches(root)) {
-    const managed = /^claude\//i.test(branch) || /^worktree-agent-/i.test(branch);
-    if (!managed || checkedOut.has(branch)) continue;
+    if (!managedBranch(branch) || checkedOut.has(branch)) continue;
     if (targetBranch && branch !== targetBranch && !/^worktree-agent-/i.test(branch)) continue;
     if (!targetBranch && !cleanAll) continue;
     const safety = branchSafety(root, branch);
     if (!safety.ok) {
-      report.preserved.push({ kind: "branch", branch, reason: safety.reason });
+      report.preserved.push({ kind: "branch", branch, reason: safety.reason, recommendation: recommendation(safety.reason) });
       continue;
     }
     if (!dryRun) {
@@ -273,16 +300,21 @@ function main() {
   else {
     for (const item of report.cleanedWorktrees) console.log(`CLEANED worktree ${item.path} [${item.branch}]`);
     for (const item of report.deletedBranches) console.log(`DELETED local branch ${item.branch}`);
-    for (const item of report.preserved) console.log(`PRESERVED ${item.kind} ${item.path || item.branch}: ${item.reason}`);
+    for (const item of report.foreign) console.log(`SKIPPED foreign worktree ${item.path} [${item.branch || "detached"}]: ${item.reason}`);
+    for (const item of report.preserved) console.log(`PRESERVED ${item.kind} ${item.path || item.branch}: ${item.reason} -> ${item.recommendation}`);
     for (const item of report.errors) console.error(`ERROR ${item.kind} ${item.path || item.branch}: ${item.reason}`);
-    console.log(`WORKTREE_CLEANUP cleaned=${report.cleanedWorktrees.length} branches_deleted=${report.deletedBranches.length} preserved=${report.preserved.length} errors=${report.errors.length}`);
+    console.log(`WORKTREE_CLEANUP cleaned=${report.cleanedWorktrees.length} branches_deleted=${report.deletedBranches.length} preserved=${report.preserved.length} foreign=${report.foreign.length} errors=${report.errors.length}`);
   }
+  // Foreign worktrees are reported, never a blocker. Only real errors and managed
+  // resources that could not be cleaned safely block strict mode.
   if (report.errors.length || (strict && report.preserved.length)) process.exitCode = 2;
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(`ERROR: ${error.message}`);
-  process.exitCode = 1;
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    main();
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exitCode = 1;
+  }
 }

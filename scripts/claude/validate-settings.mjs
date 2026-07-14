@@ -205,6 +205,25 @@ if (nightLoop) {
   if (!/newPrNumbers\(beforePrs, afterPrs\)/.test(nightLoop)) fail("night loop must verify created PRs against GitHub");
   if (!/inferCompletedOutcome/.test(nightLoop)) fail("night loop must recover a completed task when structured output is absent");
   if (!/dokładnie jednego pełnego zadania/.test(nightLoop)) fail("night loop prompt must scope one task per context");
+  if (!/cleanup-agent-worktrees\.mjs/.test(nightLoop) || !/"--all"/.test(nightLoop)) {
+    fail("night loop must delegate cleanup to cleanup-agent-worktrees.mjs --all");
+  }
+  if (!/cleanupStage\("start"\)/.test(nightLoop) || !/cleanupStage\("session"\)/.test(nightLoop) || !/cleanupStage\("stop"\)/.test(nightLoop)) {
+    fail("night loop must clean managed leftovers at start, after each session and before returning");
+  }
+  if (!/if \(primaryError\) throw primaryError;/.test(nightLoop)) fail("a failed cleanup must not mask the original runner error");
+}
+
+const cleanup = readAgent("scripts/claude/cleanup-agent-worktrees.mjs");
+if (cleanup) {
+  if (!/export function managedBranch/.test(cleanup)) fail("cleanup must derive worktree ownership from the branch namespace");
+  if (!/report\.foreign\.push/.test(cleanup)) fail("cleanup must report foreign worktrees as skipped instead of failed");
+}
+
+const runNight = readAgent(".claude/RUN-NIGHT.md");
+if (runNight) {
+  if (!/obce/i.test(runNight)) fail("RUN-NIGHT.md must document foreign worktree handling");
+  if (!/cleanup-agent-worktrees\.mjs --all/.test(runNight)) fail("RUN-NIGHT.md must document the audited cleanup command");
 }
 
 const mobileBuildout = readAgent("docs/development/mobile-buildout.md");

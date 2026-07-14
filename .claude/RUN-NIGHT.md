@@ -102,13 +102,20 @@ stos nie mieści się w pozostałym budżecie.
 
 ## Automatyczne sprzątanie worktree
 
-Coordinator sprząta bezpieczne lokalne pozostałości na starcie sesji, po każdym opublikowanym PR-ze i przed normalnym zatrzymaniem:
+`scripts/claude/night-loop.mjs` uruchamia audytowany cleanup przed rozpoczęciem pracy, po każdej świeżej sesji zadania (niezależnie od wyniku `complete`, `blocked`, `no_work` lub błędu) i przed zakończeniem procesu. Coordinator dodatkowo sprząta na starcie sesji, po każdym workerze i przed normalnym zatrzymaniem. Jedyną dozwoloną komendą kasującą jest:
 
 ```powershell
 node scripts/claude/cleanup-agent-worktrees.mjs --all
 ```
 
-Skrypt usuwa wyłącznie czyste worktree z `.claude/worktrees`, lokalne branche `claude/*`, których kod jest opublikowany lub zmergowany i ma PR, oraz bezpieczne tymczasowe branche `worktree-agent-*`. Zdalne branche i PR-y pozostają bez zmian. Brudne, niewypchnięte, zablokowane lub wymagające recovery worktree są zachowywane i raportowane. Skrypt nigdy nie używa wymuszonego usuwania worktree.
+O własności worktree decyduje **branch, nie katalog**:
+
+- **zarządzane** (kandydaci do usunięcia): branche `claude/*` i `worktree-agent-*`;
+- **obce** (np. `manual-pr-63`, `feature/*`, `fix/*`, detached HEAD): nigdy nie są usuwane, ich branche nie są kasowane, są jedynie raportowane jako `SKIPPED foreign` i nie blokują `--strict`.
+
+Skrypt usuwa wyłącznie czyste, zarządzane worktree, których kod jest opublikowany lub zmergowany, oraz bezpieczne tymczasowe branche `worktree-agent-*`. Zdalne branche i PR-y pozostają bez zmian. Brudny, niewypchnięty lub zablokowany worktree **zarządzany** jest zachowywany, raportowany z zaleceniem naprawy i blokuje `--strict` (kod wyjścia `2`). Skrypt nigdy nie używa wymuszonego usuwania worktree.
+
+`.claude/worktrees` jest katalogiem automatyzacji. Ręczne worktree twórz poza nim (`scripts/claude/new-night-worktree.ps1` zakłada je obok repozytorium na branchu `claude/*`).
 
 Podgląd bez zmian:
 
@@ -116,7 +123,7 @@ Podgląd bez zmian:
 node scripts/claude/cleanup-agent-worktrees.mjs --all --dry-run
 ```
 
-Po nagłym przerwaniu procesu finalne sprzątanie może się nie wykonać; następny start sesji ponawia bezpieczny cleanup.
+Po nagłym przerwaniu procesu (Ctrl-C, SIGTERM) finalne sprzątanie nie wykonuje się — aktywny worktree może wciąż być używany przez proces potomny Claude Code i nie jest usuwany siłą. Cleanup wykonuje się przy następnym starcie runnera.
 
 ## Koszt
 
