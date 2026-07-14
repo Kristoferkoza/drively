@@ -1,8 +1,8 @@
+from ..registry import register
 from .availability import create_background_availability
 from .fleet import create_background_fleet
 from .lessons import create_background_lessons
 from .people import create_background_people
-from ..registry import register
 
 __all__ = ["create_demo_background_operations"]
 

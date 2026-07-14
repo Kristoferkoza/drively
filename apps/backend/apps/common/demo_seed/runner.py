@@ -109,6 +109,7 @@ def print_demo_seed_summary(
     with_admin: bool,
     with_synthetic_school_data: bool,
     with_synthetic_reviews: bool = False,
+    demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
 ):
     write_demo_seed_summary(
         command.stdout,
@@ -116,4 +117,5 @@ def print_demo_seed_summary(
         with_admin=with_admin,
         with_synthetic_school_data=with_synthetic_school_data,
         with_synthetic_reviews=with_synthetic_reviews,
+        demo_school_slug=demo_school_slug,
     )

@@ -1,3 +1,13 @@
+from apps.schools.models import (
+    CourseDocument,
+    CourseEnrollment,
+    CourseExam,
+    CoursePayment,
+    DrivingLesson,
+    SchoolReview,
+    SchoolStaffMembership,
+)
+
 from .constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
@@ -17,6 +27,21 @@ from .constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
+from .registry import count_scenario_by_model
+from .reset import scenario_key_for_demo_school
+from .schools import DEMO_MANAGED_SCHOOL_SLUG
+
+# Registry-tracked models counted per category in the synthetic school
+# workflow summary. Order matches how an operator scans the workflow: who
+# is enrolled, who staffs the school, then what happens to them.
+_SYNTHETIC_SCHOOL_MODELS: tuple[tuple[str, type], ...] = (
+    ("kursanci (CourseEnrollment)", CourseEnrollment),
+    ("kadra (SchoolStaffMembership)", SchoolStaffMembership),
+    ("lekcje (DrivingLesson)", DrivingLesson),
+    ("dokumenty (CourseDocument)", CourseDocument),
+    ("płatności (CoursePayment)", CoursePayment),
+    ("egzaminy (CourseExam)", CourseExam),
+)
 
 
 def write_demo_seed_summary(
@@ -26,8 +51,23 @@ def write_demo_seed_summary(
     with_admin: bool,
     with_synthetic_school_data: bool,
     with_synthetic_reviews: bool = False,
+    demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
 ):
     stdout.write(style.SUCCESS("Seeded local demo data."))
+    if with_synthetic_school_data or with_synthetic_reviews:
+        stdout.write(
+            style.WARNING(
+                "Tryb: REAL + SYNTHETIC - aktywny opt-in synthetic school workflow "
+                "dla prawdziwej szkoły demo."
+            )
+        )
+    else:
+        stdout.write(
+            style.SUCCESS(
+                "Tryb: REAL-only - żadne dane syntetyczne nie zostały dodane do "
+                "prawdziwych szkół."
+            )
+        )
     stdout.write("\nDemo users:")
     stdout.write(
         f"- {NEW_USER_EMAIL} / {DEMO_PASSWORD} - nowe konto bez kursu, postępu teorii i płatności"
@@ -114,26 +154,30 @@ def write_demo_seed_summary(
             "- kursant bez przypisanego instruktora - oczekuje na przydział "
             "instruktora i nie ma jeszcze zaplanowanych jazd"
         )
-        stdout.write(
-            "- kurs zawieszony - status SUSPENDED niezależny od aktywności czasowej"
-        )
+        stdout.write("- kurs zawieszony - status SUSPENDED niezależny od aktywności czasowej")
         stdout.write(
             "- pięć etapów postępu kursanta - nowy zapis bez jazd, teoria w "
             "trakcie, teoria zaliczona z pierwszymi jazdami, regularne jazdy "
             "w trakcie, praktyka zaliczona i gotowość do egzaminu"
         )
-        stdout.write(
-            "- instruktor z małą dostępnością - pojedynczy, krótki termin w tygodniu"
-        )
-        stdout.write(
-            "- instruktor mocno obłożony - niewiele terminów, niemal zawsze zajęte"
-        )
-        stdout.write(
-            "- instruktor na urlopie - tygodniowy wyjątek niedostępności w grafiku"
-        )
+        stdout.write("- instruktor z małą dostępnością - pojedynczy, krótki termin w tygodniu")
+        stdout.write("- instruktor mocno obłożony - niewiele terminów, niemal zawsze zajęte")
+        stdout.write("- instruktor na urlopie - tygodniowy wyjątek niedostępności w grafiku")
         stdout.write(
             "- zróżnicowane kategorie uprawnień instruktorów tła (m.in. A, A1, "
             "A2, B, B+E, C, C+E, D) zamiast jednej wspólnej kategorii B"
+        )
+        scenario_key = scenario_key_for_demo_school(demo_school_slug)
+        stdout.write(
+            f"\nZarejestrowane syntetyczne rekordy szkoły demo (scenario_key '{scenario_key}'):"
+        )
+        for label, model in _SYNTHETIC_SCHOOL_MODELS:
+            stdout.write(f"- {label}: {count_scenario_by_model(scenario_key, model)}")
+        stdout.write(
+            "\nUWAGA: powyższe dane syntetyczne są w całości fikcyjne. Cały "
+            "syntetyczny workflow szkoły (kursanci, kadra, lekcje, dokumenty, "
+            "płatności, egzaminy i pozostałe zarejestrowane rekordy) jest w "
+            "całości usuwalny przez --reset-demo-school-data."
         )
     else:
         stdout.write(
@@ -141,9 +185,18 @@ def write_demo_seed_summary(
             "OSK Bulwar. Pass --with-synthetic-school-data to enrich them for demo."
         )
     if with_synthetic_reviews:
+        review_count = count_scenario_by_model(
+            scenario_key_for_demo_school(demo_school_slug), SchoolReview
+        )
+        stdout.write(f"\nZarejestrowane syntetyczne opinie (SchoolReview): {review_count}.")
         stdout.write(
             "\nThe demo school also received synthetic, clearly fictional reviews "
             "(public and pending) spread across many months. Pass "
             "--reset-demo-school-data to remove them again."
+        )
+    if not with_synthetic_school_data and not with_synthetic_reviews:
+        stdout.write(
+            "\n0 syntetycznych rekordów zostało dodanych. Realne szkoły (AUTOWERA, "
+            "OSK Bulwar) pozostają całkowicie nietknięte."
         )
     stdout.write("\nRun again any time to reset demo users and their progress.")

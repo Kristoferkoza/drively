@@ -97,4 +97,5 @@ class Command(BaseCommand):
             with_admin=options["with_admin"],
             with_synthetic_school_data=options["with_synthetic_school_data"],
             with_synthetic_reviews=options["with_synthetic_reviews"],
+            demo_school_slug=options["demo_school"],
         )
