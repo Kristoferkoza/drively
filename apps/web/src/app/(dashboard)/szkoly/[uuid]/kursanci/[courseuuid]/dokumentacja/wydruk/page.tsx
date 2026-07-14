@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolEnrollmentDocumentationCard } from '../../../lib/api';
+import { getSchoolEnrollmentDocumentationCard } from '../../../../lib/api';
 import { EnrollmentDocumentationCardDocument } from './EnrollmentDocumentationCardDocument';
 
 export const metadata = privatePageMetadata(
@@ -38,8 +38,8 @@ const EnrollmentDocumentationCardPrintPage = async ({
                             aria-hidden="true"
                         />
                         <p>
-                            Nie udało się przygotować podglądu dokumentacji.
-                            Nie masz dostępu do dokumentacji tego kursanta albo
+                            Nie udało się przygotować podglądu dokumentacji. Nie
+                            masz dostępu do dokumentacji tego kursanta albo
                             zapis nie istnieje.
                         </p>
                     </div>

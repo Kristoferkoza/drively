@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
 
@@ -14,7 +13,13 @@ import {
 
 type Row = { label: string; value: string | number };
 
-const PrintSection = ({ title, children }: { title: string; children: ReactNode }) => (
+const PrintSection = ({
+    title,
+    children,
+}: {
+    title: string;
+    children: ReactNode;
+}) => (
     <section className="print-section">
         <h2>{title}</h2>
         {children}
@@ -50,38 +55,61 @@ export const EnrollmentDocumentationCardDocument = ({
     card: EnrollmentDocumentationCardResponse;
     className?: string;
 }) => {
-    const isDraft = isEnrollmentDocumentationCardDraft(card.completeness.status);
+    const isDraft = isEnrollmentDocumentationCardDraft(
+        card.completeness.status,
+    );
 
     const schoolRows: Row[] = [
         { label: 'Nazwa', value: formatOptionalText(card.school.name) },
         { label: 'Miasto', value: formatOptionalText(card.school.city) },
-        { label: 'Numer rejestru', value: formatOptionalText(card.school.registryNumber) },
+        {
+            label: 'Numer rejestru',
+            value: formatOptionalText(card.school.registryNumber),
+        },
     ];
 
     const courseRows: Row[] = [
-        { label: 'Kursant', value: formatOptionalText(card.course.studentName) },
+        {
+            label: 'Kursant',
+            value: formatOptionalText(card.course.studentName),
+        },
         { label: 'Kurs', value: formatOptionalText(card.course.courseLabel) },
         { label: 'Kategoria', value: formatOptionalText(card.course.category) },
         {
             label: 'Rozpoczęcie kursu',
-            value: card.course.startedAt ? formatDate(card.course.startedAt) : formatOptionalText(null),
+            value: card.course.startedAt
+                ? formatDate(card.course.startedAt)
+                : formatOptionalText(null),
         },
     ];
 
     const totalsRows: Row[] = [
         { label: 'Liczba lekcji', value: card.totals.entryCount },
-        { label: 'Suma czasu', value: formatTotalDuration(card.totals.totalDurationMinutes) },
-        { label: 'Suma jednostek praktycznych', value: formatTotalPracticeUnits(card.totals.totalPracticeUnits) },
-        { label: 'Suma kilometrów', value: formatTotalKilometers(card.totals.totalKilometers) },
+        {
+            label: 'Suma czasu',
+            value: formatTotalDuration(card.totals.totalDurationMinutes),
+        },
+        {
+            label: 'Suma jednostek praktycznych',
+            value: formatTotalPracticeUnits(card.totals.totalPracticeUnits),
+        },
+        {
+            label: 'Suma kilometrów',
+            value: formatTotalKilometers(card.totals.totalKilometers),
+        },
     ];
 
     return (
-        <article className={cn('enrollment-documentation-card-root', className)}>
+        <article data-enrollment-documentation-card-root className={className}>
             <header className="print-header">
                 <h1>Zbiorcza dokumentacja jazd kursanta</h1>
                 <p>Wygenerowano: {formatDateTime(new Date())}</p>
                 {isDraft ? (
-                    <p role="status" className="enrollment-documentation-card-draft-badge font-bold">
+                    <p
+                        role="status"
+                        data-enrollment-documentation-card-draft-badge
+                        className="font-bold"
+                    >
                         Wersja robocza
                     </p>
                 ) : null}
@@ -110,15 +138,33 @@ export const EnrollmentDocumentationCardDocument = ({
                                 <tr key={item.uuid}>
                                     <td>{formatDate(item.lessonDate)}</td>
                                     <td>
-                                        {formatDateTime(item.startedAt)} – {formatDateTime(item.endedAt)}
+                                        {formatDateTime(item.startedAt)} –{' '}
+                                        {formatDateTime(item.endedAt)}
                                     </td>
-                                    <td>{formatOptionalText(item.officialTopic)}</td>
-                                    <td>{formatOptionalText(item.vehicleRegistrationSnapshot)}</td>
-                                    <td>{formatOptionalText(item.instructorNameSnapshot)}</td>
-                                    <td>{formatTotalPracticeUnits(item.practiceUnits)}</td>
-                                    <td>{formatTotalKilometers(item.kilometers)}</td>
                                     <td>
-                                        {item.instructorSignedAt && item.studentSignedAt
+                                        {formatOptionalText(item.officialTopic)}
+                                    </td>
+                                    <td>
+                                        {formatOptionalText(
+                                            item.vehicleRegistrationSnapshot,
+                                        )}
+                                    </td>
+                                    <td>
+                                        {formatOptionalText(
+                                            item.instructorNameSnapshot,
+                                        )}
+                                    </td>
+                                    <td>
+                                        {formatTotalPracticeUnits(
+                                            item.practiceUnits,
+                                        )}
+                                    </td>
+                                    <td>
+                                        {formatTotalKilometers(item.kilometers)}
+                                    </td>
+                                    <td>
+                                        {item.instructorSignedAt &&
+                                        item.studentSignedAt
                                             ? 'Podpisano'
                                             : 'Oczekuje'}
                                     </td>

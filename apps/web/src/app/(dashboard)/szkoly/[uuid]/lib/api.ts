@@ -37,6 +37,10 @@ import { api, query, type QueryParamValue } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    rawOperationsInboxResponseSchema,
+    type OperationsInboxResponse,
+} from '../operacje/lib/operationsInboxSchemas';
+import {
     rawSchoolCalendarInstructorPreferencesSchema,
     rawSchoolCalendarRangeSchema,
     type SchoolCalendarInstructorPreferences,
@@ -46,10 +50,6 @@ import {
     rawSchoolDashboardSchema,
     type SchoolDashboardData,
 } from './dashboard-schemas';
-import {
-    rawOperationsInboxResponseSchema,
-    type OperationsInboxResponse,
-} from '../operacje/lib/operationsInboxSchemas';
 import { schoolDetails, type SchoolDetails } from './schemas';
 
 const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {

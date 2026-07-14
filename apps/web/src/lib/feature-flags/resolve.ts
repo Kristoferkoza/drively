@@ -7,6 +7,7 @@ const DISABLED_VALUES = new Set(['0', 'false', 'off']);
 // behavior until someone explicitly sets its env var to a disabled value.
 export const isModuleEnabled = (moduleId: ModuleId): boolean => {
     const { envVar } = getModuleFlagDefinition(moduleId);
+    // eslint-disable-next-line security/detect-object-injection -- envVar comes from the closed module flag registry, not from user input.
     const rawValue = process.env[envVar];
 
     if (rawValue === undefined) {

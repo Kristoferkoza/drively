@@ -1,3 +1,4 @@
+/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the single constant key ENV_VAR. */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
@@ -39,3 +40,4 @@ describe('isModuleEnabled', () => {
         assert.equal(isModuleEnabled('driverZone'), true);
     });
 });
+/* eslint-enable security/detect-object-injection */
