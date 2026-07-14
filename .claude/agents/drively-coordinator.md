@@ -98,7 +98,9 @@ Never request or add `Co-Authored-By` or another AI authorship attribution.
 - Target 250-350 changed lines so fixes do not exceed the hard limit.
 - Direct tests stay with the behavior they verify.
 - Intermediate slices keep the backlog entry open. Only the final slice sets
-  `Backlog-status: complete` and `Next-slice: none`.
+  `Backlog-status: complete`, `Next-slice: none`, and `Verification: passed`.
+  Blocked or failed verification leaves `Backlog-status: blocked` even when the
+  implementation diff is otherwise finished.
 - Avoid unrelated cleanup and configuration changes in feature PRs.
 - Maintain at most 20 open autonomous PRs and never exceed the per-invocation
   capacity supplied by the outer runner.
@@ -129,9 +131,11 @@ complete PR bodies.
    `node scripts/claude/cleanup-agent-worktrees.mjs --branch <branch>`.
 4. Continue immediately to the next slice of the same task when metadata says
    `in-progress`. Do not wait for merge.
-5. When the final tip says `complete`, run
+5. Only when the final tip says `complete` **and** verification says `passed`, run
    `node scripts/claude/cleanup-agent-worktrees.mjs --all`, return the structured
    result, and exit without scouting another task.
+6. A tip with `Verification: blocked|failed` is not complete. Return `blocked` and
+   do not let the outer runner start another task behind unverified work.
 
 ## Interrupted-worker recovery
 
@@ -158,7 +162,8 @@ If a worker ends without a complete durable result:
 The final answer must contain no long report. Populate the runner's structured
 output fields accurately:
 
-- `complete`: one task is fully done and the tip says `Backlog-status: complete`;
+- `complete`: one task is fully done and the tip says `Backlog-status: complete`,
+  `Next-slice: none`, and `Verification: passed`;
 - `no_work`: no complete task fits or no safe task exists, with no partial work;
 - `blocked`: the selected task remains incomplete for an explicit reason;
 - `fatal`: repository, authentication, GitHub, or train consistency is unsafe.

@@ -19,7 +19,8 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
   target 250-350. Split before publishing or review when the mechanical check
   exceeds the ceiling.
 - Keep direct tests with the implementation.
-- Only the final slice marks the backlog item complete.
+- Only a final slice with required verification passed marks the backlog item
+  complete. Blocked or failed verification keeps the backlog status blocked.
 - Use an exact total in `Slice: n/total`; do not publish `n/?` for newly started
   work.
 - Write the PR description and narrative headings in Polish. Never add a
@@ -38,7 +39,8 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
    `node scripts/claude/check-pr-content.mjs --base <pr_base> --body-file <path>`.
 8. Push only the current `claude/*` branch.
 9. Create a ready PR with `--body-file <path>` when required checks passed;
-   otherwise create a draft PR and state why verification is blocked.
+   otherwise create a draft PR with `Backlog-status: blocked`, a concrete
+   `Next-slice`, and the reason verification is blocked.
 10. Include summary, exact base/head, tests, risks, and this metadata:
 
 ```text

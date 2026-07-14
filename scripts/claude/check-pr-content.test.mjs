@@ -59,6 +59,22 @@ try {
   const valid = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
   check("accepts Polish PR body without attribution", valid.status === 0, valid.stderr || valid.stdout);
 
+  fs.writeFileSync(bodyPath, validBody.replace("Verification: passed", "Verification: blocked"));
+  const inconsistentComplete = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
+  check(
+    "rejects complete backlog with blocked verification",
+    inconsistentComplete.status === 2 && inconsistentComplete.stderr.includes("complete backlog requires Verification: passed"),
+    inconsistentComplete.stderr || inconsistentComplete.stdout,
+  );
+
+  const blockedBody = validBody
+    .replace("Backlog-status: complete", "Backlog-status: blocked")
+    .replace("Next-slice: none", "Next-slice: Uruchomić testy backendu po przywróceniu infrastruktury.")
+    .replace("Verification: passed", "Verification: blocked");
+  fs.writeFileSync(bodyPath, blockedBody);
+  const validBlocked = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
+  check("accepts coherent blocked draft metadata", validBlocked.status === 0, validBlocked.stderr || validBlocked.stdout);
+
   fs.writeFileSync(bodyPath, validBody.replace("## Cel", "## What") + "\nCo-Authored-By: Bot <bot@example.invalid>\n");
   const invalidBody = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
   check("rejects English heading and attribution", invalidBody.status === 2 && invalidBody.stderr.includes("missing Polish heading") && invalidBody.stderr.includes("PR body contains Co-Authored-By"), invalidBody.stderr || invalidBody.stdout);

@@ -69,6 +69,10 @@ scripts/claude/backend-worktree-check.ps1 check
 ```
 
 Skrypt ustawia `BACKEND_HOST_PATH` na bieżący worktree. Nie uruchamia migracji ani seedów. Jeśli obraz/kontenery nie są dostępne, worker publikuje draft PR z `Verification: blocked`, zamiast udawać, że testy przeszły.
+Test pytest może wewnętrznie wywołać `seed_demo_data` na izolowanej bazie testowej;
+jest to dozwolona weryfikacja i nie jest równoznaczne z bezpośrednim seedowaniem
+bazy aplikacji. Agent używa wyłącznie wrappera. PR z `Verification: blocked` musi
+mieć także `Backlog-status: blocked` i nie pozwala pętli przejść dalej.
 
 ## PR-y i merge
 

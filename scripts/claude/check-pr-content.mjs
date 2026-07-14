@@ -47,6 +47,28 @@ for (const heading of ["Cel", "Zakres zmian", "Testy", "Dowody weryfikacji", "Ry
 for (const key of ["Stack-ID", "Base-branch", "Depends-on", "Backlog-status", "Next-slice", "Verification", "Changed-lines", "Recovery-attempt", "Subagents-used"]) {
   if (!new RegExp(`^${key}:\\s*\\S`, "m").test(body)) errors.push(`missing metadata: ${key}`);
 }
+const metadataValue = (key) => body.match(new RegExp(`^${key}:\\s*(.+?)\\s*$`, "m"))?.[1];
+const backlogStatus = metadataValue("Backlog-status");
+const nextSlice = metadataValue("Next-slice");
+const verification = metadataValue("Verification");
+if (!["in-progress", "complete", "blocked"].includes(backlogStatus)) {
+  errors.push("Backlog-status must be in-progress, complete, or blocked");
+}
+if (!["passed", "blocked", "failed"].includes(verification)) {
+  errors.push("Verification must be passed, blocked, or failed");
+}
+if (backlogStatus === "complete"
+    && (verification !== "passed" || String(nextSlice).toLowerCase() !== "none")) {
+  errors.push("complete backlog requires Verification: passed and Next-slice: none");
+}
+if (backlogStatus === "in-progress"
+    && (verification !== "passed" || String(nextSlice).toLowerCase() === "none")) {
+  errors.push("in-progress backlog requires passed verification and a concrete next slice");
+}
+if (backlogStatus === "blocked"
+    && (verification === "passed" || String(nextSlice).toLowerCase() === "none")) {
+  errors.push("blocked backlog requires blocked/failed verification and a concrete next slice");
+}
 const slice = body.match(/^Slice:\s*(\d+)\/(\d+)\s*$/m);
 if (!slice) errors.push("Slice must use an exact numeric n/total value");
 else if (Number(slice[1]) < 1 || Number(slice[1]) > Number(slice[2])) {

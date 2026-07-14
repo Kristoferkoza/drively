@@ -28,15 +28,22 @@ Backend in the main checkout:
 - `pnpm nx test backend` when the PostgreSQL lane is required
 
 Backend in an isolated worktree:
-- Windows fast lane: `scripts/claude/backend-worktree-check.ps1 test-fast [pytest paths/args]`
-- Unix fast lane: `scripts/claude/backend-worktree-check.sh test-fast [pytest paths/args]`
+- Windows fast lane: `& scripts/claude/backend-worktree-check.ps1 test-fast [pytest paths/args]`
+- Unix fast lane: `bash scripts/claude/backend-worktree-check.sh test-fast [pytest paths/args]`
 - final fast check: use lane `check`
 - use lane `test` only when PostgreSQL behavior is relevant
 
 The wrapper reads Compose configuration and the ignored `.env` from the main checkout but bind-mounts backend code from the current worktree. The agent must never read the `.env` file itself.
+Tests may invoke `seed_demo_data` internally against pytest's isolated test
+database. That remains a test and is permitted through the wrapper; never invoke
+the management command itself during a night session.
 
 Cross-app:
 - run every affected app lane;
 - API changes require contract and permission tests plus consumer validation.
 
-If verification is blocked only by unavailable container infrastructure, preserve the work in a commit and open a draft PR with `Verification: blocked`. A failing assertion, lint error, or type error is not infrastructure failure and must be fixed.
+If verification is blocked only by unavailable container infrastructure, preserve
+the work in a commit and open a draft PR with `Backlog-status: blocked` and
+`Verification: blocked`. Never combine `Backlog-status: complete` with blocked or
+failed verification. A failing assertion, lint error, or type error is not
+infrastructure failure and must be fixed.

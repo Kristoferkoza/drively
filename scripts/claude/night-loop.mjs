@@ -149,6 +149,22 @@ export function inferCompletedOutcome({ beforeState, afterState, afterOpenPrs, c
   };
 }
 
+export function explainGithubFallbackRejection({ afterState, created }) {
+  if (created.length < 1) return "GitHub nie zawiera nowego PR-a potwierdzającego wynik";
+  const tip = afterState.tip;
+  if (!tip) return "stos PR-ów nie ma jednoznacznego końcowego PR-a";
+  if (tip.verification !== "passed") {
+    return `końcowy PR #${tip.number} ma Verification: ${tip.verification || "missing"}; wymagane jest passed`;
+  }
+  if (tip.backlogStatus !== "complete") {
+    return `końcowy PR #${tip.number} ma Backlog-status: ${tip.backlogStatus || "missing"}; wymagane jest complete`;
+  }
+  if (tip.slice !== tip.totalSlices || String(tip.nextSlice || "").toLowerCase() !== "none") {
+    return `końcowy PR #${tip.number} nie potwierdza finalnego slice'a z Next-slice: none`;
+  }
+  return "metadane nowych PR-ów nie tworzą jednej kompletnej sekwencji slice'ów";
+}
+
 function value(args, name, fallback) {
   const index = args.indexOf(name);
   return index >= 0 ? args[index + 1] : fallback;
@@ -262,6 +278,7 @@ function main() {
         outcomeError = null;
       } else {
         fallbackReason = rejectedReason;
+        outcomeError = explainGithubFallbackRejection({ afterState, created });
       }
     }
     if (outcomeError) {

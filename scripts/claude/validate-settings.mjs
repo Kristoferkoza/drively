@@ -67,7 +67,10 @@ for (const required of [
 
 for (const required of [
   "Bash(scripts/claude/backend-worktree-check.sh *)",
+  "Bash(bash scripts/claude/backend-worktree-check.sh *)",
   "PowerShell(scripts/claude/backend-worktree-check.ps1 *)",
+  "PowerShell(& scripts/claude/backend-worktree-check.ps1 *)",
+  "PowerShell(& .\\scripts\\claude\\backend-worktree-check.ps1 *)",
 ]) {
   if (!allow.includes(required)) fail(`missing worktree verification allow rule: ${required}`);
 }
@@ -150,6 +153,8 @@ if (nightAgent) {
   if (!/Slice: <n>\/<exact-total>/.test(nightAgent)) fail("drively-night.md must require an exact task slice total");
   if (!/recovery_attempt/.test(nightAgent)) fail("drively-night.md must support continuation recovery");
   if (!/Never remove the current worktree/.test(nightAgent)) fail("drively-night.md must delegate cleanup to the coordinator");
+  if (!/pytest test that calls `seed_demo_data` internally uses an isolated test\s+database/is.test(nightAgent)) fail("drively-night.md must allow seed tests without allowing direct seed execution");
+  if (!/Backlog-status: complete`, `Next-slice: none`, and `Verification: passed`/.test(nightAgent)) fail("drively-night.md must forbid unverified completion");
 }
 
 const coordinator = readAgent(".claude/agents/drively-coordinator.md");
@@ -177,6 +182,7 @@ if (coordinator) {
   if (!/cleanup-agent-worktrees\.mjs --branch <branch>/.test(coordinator)) fail("coordinator must clean each durable worker worktree");
   if ((coordinator.match(/cleanup-agent-worktrees\.mjs --all/g) || []).length < 2) fail("coordinator must clean leftovers at session start and normal stop");
   if (!/Never call `git worktree remove`/.test(coordinator)) fail("coordinator must use only the audited cleanup command");
+  if (!/final tip says `complete` \*\*and\*\* verification says `passed`/.test(coordinator)) fail("coordinator must require passed verification before completion");
 }
 
 const scout = readAgent(".claude/agents/drively-scout.md");

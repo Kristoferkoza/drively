@@ -30,8 +30,12 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-sc
   `Co-Authored-By` or another AI authorship attribution to a commit or PR.
 - No merge, rebase, pull, cherry-pick, amend, force-push, protected-branch push, deployment, publishing, dependency installation, migration, seed, or secret access.
 - For backend verification in a worktree, use the repository wrapper rather than starting a separate environment manually.
-- Code failures are fixed. Infrastructure-only failures produce a draft PR with explicit blocked verification.
-- Product, authorization, payment, destructive migration, and external-service ambiguity must not be guessed. Return `STATUS: blocked` without asking the absent user, then allow the coordinator to choose independent work.
+- Tests that call `seed_demo_data` internally against pytest's isolated database are
+  permitted through the backend worktree wrapper; direct seed execution remains
+  forbidden.
+- Code failures are fixed. Infrastructure-only failures produce a draft PR with
+  `Backlog-status: blocked`; they are never marked complete.
+- Product, authorization, payment, destructive migration, and external-service ambiguity must not be guessed. Return `STATUS: blocked` without asking the absent user, then stop the current one-task run.
 
 ## Durable handoff
 

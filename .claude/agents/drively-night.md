@@ -60,10 +60,23 @@ Do not wait for the parent PR to merge and do not branch a child slice from `mai
 ## Verification
 
 - Run the smallest targeted test first, then the required app lane.
-- For backend code in a worktree, use `scripts/claude/backend-worktree-check.ps1` on Windows or `scripts/claude/backend-worktree-check.sh` elsewhere. These wrappers use the main checkout's Compose environment while mounting this worktree's backend code.
+- For backend code in a worktree, use the pre-authorized canonical command:
+  `& scripts/claude/backend-worktree-check.ps1 test-fast <pytest-path>` in the
+  PowerShell tool on Windows, or
+  `bash scripts/claude/backend-worktree-check.sh test-fast <pytest-path>` in the
+  Bash tool elsewhere. Use the same wrapper with lane `check` for the final fast
+  lane. Do not prefix these commands with another launcher or combine them with
+  other shell commands.
+- A pytest test that calls `seed_demo_data` internally uses an isolated test
+  database and is allowed through this wrapper. The ban applies to invoking the
+  management command directly against an application database, not to its tests.
 - Never claim a check passed unless its output was observed in this worktree.
 - A code/test failure is work to fix, not a reason to stop.
-- If infrastructure alone prevents verification, preserve the code in a commit, push it, and open a **draft** PR with `Verification: blocked`. Continue no further on that slice.
+- If a canonical wrapper command is denied, retry once using the exact form above.
+  Do not reinterpret a repository rule about direct seeding as a ban on pytest.
+- If infrastructure alone still prevents verification, preserve the code in a
+  commit, push it, and open a **draft** PR with `Backlog-status: blocked`,
+  `Verification: blocked`, and a concrete `Next-slice`. Continue no further.
 - If required verification passes, open a ready-for-review PR (omit `--draft`).
 
 ## Product ambiguity
@@ -76,7 +89,7 @@ If one of those blocks the slice:
 - do not invent a default and call it complete;
 - return `STATUS: blocked` with the exact decision and evidence;
 - if coherent neutral work already exists, commit/push it and use a draft PR; otherwise leave no PR;
-- let the coordinator choose independent work.
+- let the coordinator stop the current one-task run without claiming completion.
 
 ## Git and stacked PR protocol
 
@@ -111,7 +124,10 @@ Recovery-attempt: <0|1>
 Subagents-used: <comma-separated names or none>
 ```
 
-Use `Backlog-status: complete` and `Next-slice: none` only when the full backlog item is done.
+Use `Backlog-status: complete`, `Next-slice: none`, and `Verification: passed`
+together only when the full backlog item is done and its required checks passed.
+If verification is blocked or failed, use `Backlog-status: blocked` and name the
+verification work still required in `Next-slice`.
 
 The `## Dowody weryfikacji` section lists the exact commands run and concise
 observed results (for example test counts, lint/format success, or the

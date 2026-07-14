@@ -16,3 +16,8 @@ Default behavior is analysis only.
 6. Run `seed_demo_data` only after explicit human approval in an interactive session.
 7. Never run it in night mode, CI, production, or against an unidentified database.
 8. After an approved local run, verify representative accounts and relationships and report the result.
+
+This restriction covers direct management-command execution against application
+data. It does not prohibit pytest tests that invoke the command internally against
+an isolated test database. Night workers run those tests through the repository's
+backend worktree wrapper and never call `seed_demo_data` themselves.

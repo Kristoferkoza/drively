@@ -17,7 +17,17 @@ pnpm nx format:check backend
 
 `check` uses the fast SQLite lane and skips the PostgreSQL concurrency test. The full PostgreSQL suite must pass before merging backend changes where database behavior matters.
 
-Migrations, data imports, `seed_demo_data`, container builds and service startup require explicit interactive approval. Never run them in a night session. Never read backend `.env` files.
+Migrations, data imports, a **direct** `seed_demo_data` invocation against an
+application database, container builds, and persistent service startup require
+explicit interactive approval. Never run them in a night session. Never read
+backend `.env` files.
+
+Pytest is different: a test may call `seed_demo_data` internally against the
+isolated test database. Night workers may and should run such tests only through
+`scripts/claude/backend-worktree-check.ps1 test-fast ...` on Windows or
+`bash scripts/claude/backend-worktree-check.sh test-fast ...` on Unix. This does
+not authorize calling the management command directly, importing data, or seeding
+the configured development database.
 
 ## Layering
 

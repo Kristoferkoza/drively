@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {
   buildTaskPrompt,
+  explainGithubFallbackRejection,
   inferCompletedOutcome,
   newPrNumbers,
   parseStructuredOutput,
@@ -163,5 +164,19 @@ assert.equal(inferCompletedOutcome({
   created: [4, 5],
   capacity: 20,
 }).status, "complete");
+
+assert.match(explainGithubFallbackRejection({
+  afterState: {
+    tip: {
+      number: 58,
+      backlogStatus: "complete",
+      verification: "blocked",
+      slice: 1,
+      totalSlices: 1,
+      nextSlice: "none",
+    },
+  },
+  created: [58],
+}), /PR #58 ma Verification: blocked/);
 
 console.log("Night loop tests OK");
