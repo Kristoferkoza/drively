@@ -333,6 +333,45 @@ def test_card_denies_user_without_lesson_documentation_permission():
     assert response.status_code == 403
 
 
+@pytest.mark.parametrize(
+    "non_completed_status",
+    [
+        DrivingLessonStatus.CANCELLED,
+        DrivingLessonStatus.EXPIRED,
+        DrivingLessonStatus.NO_SHOW,
+    ],
+)
+def test_card_excludes_cancelled_expired_and_no_show_lessons_even_with_stray_entry(
+    non_completed_status,
+):
+    """A lesson that never actually happened must never look "odbyta" on the card.
+
+    ``ensure_lesson_completion_documentation`` is only invoked by the completion
+    flow, but this proves the read model itself defends against a stray
+    ``LessonOfficialEntry`` linked to a non-completed lesson (e.g. legacy or
+    inconsistent data), not merely against the normal call path never producing
+    one.
+    """
+
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    client, manager = _authorized_manager_client(school)
+
+    lesson.status = non_completed_status
+    lesson.save(update_fields=["status", "updated_at"])
+    ensure_lesson_completion_documentation(lesson=lesson, created_by=manager)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["items"] == []
+    assert response.data["totals"]["entryCount"] == 0
+    assert response.data["totals"]["totalDurationMinutes"] == 0
+    assert response.data["totals"]["totalPracticeUnits"] == "0.00"
+    assert response.data["totals"]["totalKilometers"] is None
+    assert response.data["isComplete"] is False
+    assert response.data["issues"] == []
+
+
 def test_card_returns_404_for_enrollment_from_another_school():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("doc-card-owner-manager@example.com")
