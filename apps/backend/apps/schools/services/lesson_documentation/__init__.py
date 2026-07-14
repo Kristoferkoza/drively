@@ -12,7 +12,7 @@ Warstwy (bez cykli importów):
 - completion  - utworzenie dokumentacji po zakończeniu lekcji
 - payload     - budowa payloadu widoku i eksportu
 - card        - zbiorcza karta przeprowadzonych zajęć kursanta (SCH-DOC-001)
-- completeness - walidator gotowości eksportu dokumentacji kursu (DOC-002, jeszcze niepodłączony do karty)
+- completeness - walidator gotowości eksportu dokumentacji kursu (DOC-002, podłączony do card.py)
 - amendments  - sprostowania (zgłoszenie/zatwierdzenie/odrzucenie, hash starej wartości)
 - mutations   - edycja, podpisy instruktora/kursanta, blokada wpisu
 """

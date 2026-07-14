@@ -1,8 +1,8 @@
-"""SCH-DOC-001 slice 1/3: aggregated per-enrollment lesson documentation card.
+"""Aggregated per-enrollment lesson documentation card (SCH-DOC-001/DOC-002).
 
 Covers the selector + presenter + serializer + endpoint that back the "zbiorcza
-karta przeprowadzonych zajęć". No domain completeness validator (DOC-002) and
-no print view (DOC-003) are covered here.
+karta przeprowadzonych zajęć", including the authoritative completeness
+validator wired in DOC-002 slice 2/2. No print view (DOC-003) is covered here.
 """
 
 from datetime import date
@@ -80,6 +80,18 @@ def _complete(lesson, user, *, topic_blank=False, kilometers=None, sign=False):
     if update_fields:
         official_entry.save(update_fields=[*update_fields, "updated_at"])
     return official_entry
+
+
+def _make_ready(school, instructor, vehicle):
+    """Fill in the header/vehicle/instructor data the validator requires."""
+
+    school.registry_number = "OSK/123/2026"
+    school.registry_authority = "Starosta Krakowski"
+    school.save(update_fields=["registry_number", "registry_authority"])
+    instructor.instructor_record_number = "INS-0099"
+    instructor.save(update_fields=["instructor_record_number"])
+    vehicle.registration_number = "KR12345"
+    vehicle.save(update_fields=["registration_number"])
 
 
 def _add_lesson(*, enrollment, school, instructor, vehicle, days_ahead, practice_units="2.00"):
@@ -175,14 +187,16 @@ def test_card_for_enrollment_without_completed_lessons_is_empty_and_incomplete()
     assert response.data["totals"]["entryCount"] == 0
     assert response.data["totals"]["totalDurationMinutes"] == 0
     assert response.data["totals"]["totalKilometers"] is None
-    assert response.data["isComplete"] is False
-    assert response.data["issues"] == []
+    assert response.data["completeness"]["status"] == "blocked"
+    issue_codes = {issue["code"] for issue in response.data["completeness"]["issues"]}
+    assert "NO_OFFICIAL_ENTRIES" in issue_codes
     assert response.data["course"]["enrollmentUuid"] == str(enrollment.uuid)
     assert response.data["course"]["studentName"] == "Lena Kursantka"
 
 
-def test_card_with_single_fully_documented_lesson_is_complete():
-    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+def test_card_with_single_fully_documented_lesson_is_ready():
+    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _make_ready(school, instructor, lesson.vehicle)
     lesson.start_location = "Plac manewrowy przy szkole"
     lesson.save(update_fields=["start_location"])
     client, manager = _authorized_manager_client(school)
@@ -195,8 +209,8 @@ def test_card_with_single_fully_documented_lesson_is_complete():
     assert response.data["totals"]["totalDurationMinutes"] == entry.duration_minutes
     assert response.data["totals"]["totalPracticeUnits"] == "2.00"
     assert response.data["totals"]["totalKilometers"] == "12.5"
-    assert response.data["issues"] == []
-    assert response.data["isComplete"] is True
+    assert response.data["completeness"]["status"] == "ready"
+    assert response.data["completeness"]["issues"] == []
     assert response.data["items"][0]["uuid"] == str(entry.uuid)
     assert response.data["items"][0]["startLocation"] == "Plac manewrowy przy szkole"
 
@@ -289,23 +303,61 @@ def test_card_reflects_approved_amendment_without_double_counting_entry():
     assert response.data["totals"]["totalKilometers"] == "22.0"
 
 
-def test_card_lists_missing_signature_topic_and_kilometers_issues():
-    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+def test_card_completeness_is_blocked_when_signatures_and_kilometers_are_missing():
+    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _make_ready(school, instructor, lesson.vehicle)
     client, manager = _authorized_manager_client(school)
-    _complete(lesson, manager, topic_blank=True)
+    entry = _complete(lesson, manager, topic_blank=True)
 
     response = client.get(_card_url(school, enrollment))
 
     assert response.status_code == 200
-    assert response.data["issues"] == sorted(
-        [
-            "MISSING_INSTRUCTOR_SIGNATURE",
-            "MISSING_KILOMETERS",
-            "MISSING_STUDENT_SIGNATURE",
-            "MISSING_TOPIC",
-        ]
+    assert response.data["completeness"]["status"] == "blocked"
+    issues_by_code = {issue["code"]: issue for issue in response.data["completeness"]["issues"]}
+    assert issues_by_code.keys() == {
+        "MISSING_INSTRUCTOR_SIGNATURE",
+        "MISSING_STUDENT_SIGNATURE",
+        "MISSING_KILOMETERS",
+    }
+    assert issues_by_code["MISSING_INSTRUCTOR_SIGNATURE"]["severity"] == "blocked"
+    assert issues_by_code["MISSING_KILOMETERS"]["severity"] == "warning"
+    assert issues_by_code["MISSING_KILOMETERS"]["recordType"] == "official_entry"
+    assert issues_by_code["MISSING_KILOMETERS"]["recordId"] == str(entry.uuid)
+    assert issues_by_code["MISSING_KILOMETERS"]["message"]
+
+
+def test_card_completeness_is_warning_when_only_kilometers_are_missing():
+    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _make_ready(school, instructor, lesson.vehicle)
+    client, manager = _authorized_manager_client(school)
+    _complete(lesson, manager, sign=True)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["completeness"]["status"] == "warning"
+    codes = [issue["code"] for issue in response.data["completeness"]["issues"]]
+    assert codes == ["MISSING_KILOMETERS"]
+
+
+def test_card_completeness_is_blocked_when_completed_lesson_has_no_official_entry():
+    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _make_ready(school, instructor, lesson.vehicle)
+    client, manager = _authorized_manager_client(school)
+    lesson.status = "COMPLETED"
+    lesson.completion_note = "Test."
+    lesson.completed_by = manager
+    lesson.completed_at = lesson.ends_at
+    lesson.save(
+        update_fields=["status", "completion_note", "completed_by", "completed_at", "updated_at"]
     )
-    assert response.data["isComplete"] is False
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["completeness"]["status"] == "blocked"
+    codes = {issue["code"] for issue in response.data["completeness"]["issues"]}
+    assert "LESSON_WITHOUT_OFFICIAL_ENTRY" in codes
 
 
 def test_card_denies_user_without_lesson_documentation_permission():
@@ -368,8 +420,9 @@ def test_card_excludes_cancelled_expired_and_no_show_lessons_even_with_stray_ent
     assert response.data["totals"]["totalDurationMinutes"] == 0
     assert response.data["totals"]["totalPracticeUnits"] == "0.00"
     assert response.data["totals"]["totalKilometers"] is None
-    assert response.data["isComplete"] is False
-    assert response.data["issues"] == []
+    assert response.data["completeness"]["status"] == "blocked"
+    issue_codes = {issue["code"] for issue in response.data["completeness"]["issues"]}
+    assert "NO_OFFICIAL_ENTRIES" in issue_codes
 
 
 def test_card_returns_404_for_enrollment_from_another_school():

@@ -528,19 +528,32 @@ class EnrollmentDocumentationCardTotalsSerializer(serializers.Serializer):
     )
 
 
+class EnrollmentDocumentationCompletenessIssueSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    severity = serializers.CharField()
+    recordType = serializers.CharField(source="record_type")
+    recordId = serializers.CharField(source="record_id")
+    message = serializers.CharField()
+
+
+class EnrollmentDocumentationCompletenessSerializer(serializers.Serializer):
+    status = serializers.CharField()
+    issues = EnrollmentDocumentationCompletenessIssueSerializer(many=True)
+
+
 class EnrollmentDocumentationCardResponseSerializer(serializers.Serializer):
     """SCH-DOC-001 read model: aggregated card for one CourseEnrollment.
 
-    ``isComplete``/``issues`` are a naive, obvious-gaps-only projection, not
-    the authoritative completeness validator (DOC-002).
+    DOC-002 slice 2/2: ``completeness`` is the authoritative export-readiness
+    result from ``evaluate_enrollment_documentation_completeness``, replacing
+    the earlier naive ``isComplete``/``issues`` projection.
     """
 
     school = LessonDocumentationExportSchoolSerializer()
     course = EnrollmentDocumentationCardCourseSerializer()
     items = LessonOfficialEntrySerializer(many=True)
     totals = EnrollmentDocumentationCardTotalsSerializer()
-    isComplete = serializers.BooleanField()
-    issues = serializers.ListField(child=serializers.CharField())
+    completeness = EnrollmentDocumentationCompletenessSerializer()
 
 
 class LessonDocumentationUpdateSerializer(serializers.Serializer):

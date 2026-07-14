@@ -134,9 +134,9 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
 class SchoolStudentDocumentationCardView(APIView):
     """Read-only aggregated lesson documentation card for one enrollment.
 
-    SCH-DOC-001 slice 1/3: aggregation, sums and a naive completeness/issue
-    projection only. No domain completeness validator (DOC-002), no print
-    view (DOC-003).
+    SCH-DOC-001 built aggregation and sums. DOC-002 slice 2/2 wires in the
+    authoritative export-readiness validator as ``completeness``. No print
+    view yet (DOC-003).
     """
 
     permission_classes = (IsAuthenticated,)
