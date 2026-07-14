@@ -43,7 +43,7 @@ function refExists(ref) {
 
 try {
   const fakeGhPath = path.join(temp, "fake-gh.mjs");
-  const fakeGh = `import { spawnSync } from "node:child_process";\nconst args = process.argv.slice(2);\nconst head = args[args.indexOf("--head") + 1] || "";\nconst oidRef = "refs/heads/" + head + (head.includes("merged-ahead") ? "^" : "");\nconst headRefOid = spawnSync("git", ["rev-parse", oidRef], { encoding: "utf8" }).stdout.trim();\nconst merged = head.includes("merged");\nconsole.log(head.includes("no-pr") ? "[]" : JSON.stringify([{ number: merged ? 55 : 1, state: merged ? "MERGED" : "OPEN", mergedAt: merged ? "2026-07-14T08:31:31Z" : null, headRefOid }]));\n`;
+  const fakeGh = `import { spawnSync } from "node:child_process";\nconst args = process.argv.slice(2);\nconst head = args[args.indexOf("--head") + 1] || "";\nconst localOid = spawnSync("git", ["rev-parse", "refs/heads/" + head], { encoding: "utf8" }).stdout.trim();\nconst earlier = head.includes("merged-earlier");\nconst ahead = head.includes("merged-ahead");\nconst headRefOid = earlier ? "f".repeat(40) : ahead ? spawnSync("git", ["rev-parse", "refs/heads/" + head + "^"], { encoding: "utf8" }).stdout.trim() : localOid;\nconst merged = head.includes("merged");\nconst commits = [{ oid: earlier ? localOid : headRefOid }];\nconsole.log(head.includes("no-pr") ? "[]" : JSON.stringify([{ number: merged ? 55 : 1, state: merged ? "MERGED" : "OPEN", mergedAt: merged ? "2026-07-14T08:31:31Z" : null, headRefOid, commits }]));\n`;
   fs.writeFileSync(fakeGhPath, fakeGh);
   const env = {
     ...process.env,
@@ -128,6 +128,11 @@ try {
   const mergedAheadWorktree = addWorktree("agent-merged-ahead", "claude/test/07-merged-ahead");
   const mergedAhead = run(process.execPath, [script, "--branch", "claude/test/07-merged-ahead", "--json"], repo, env);
   check("preserves commits added after merged PR head", mergedAhead.status === 0 && fs.existsSync(mergedAheadWorktree), mergedAhead.stderr || mergedAhead.stdout);
+
+  createBranch("claude/test/08-merged-earlier", "merged-earlier.txt", "earlier commit from merged PR\n");
+  const mergedEarlierWorktree = addWorktree("agent-merged-earlier", "claude/test/08-merged-earlier");
+  const mergedEarlier = run(process.execPath, [script, "--branch", "claude/test/08-merged-earlier", "--json"], repo, env);
+  check("removes older local tip recorded among merged PR commits", mergedEarlier.status === 0 && !fs.existsSync(mergedEarlierWorktree), mergedEarlier.stderr || mergedEarlier.stdout);
 
   const strict = run(process.execPath, [script, "--all", "--dry-run", "--strict", "--json"], repo, env);
   check("strict dry run rejects preserved work", strict.status === 2, strict.stderr || strict.stdout);

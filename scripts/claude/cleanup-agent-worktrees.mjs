@@ -96,8 +96,13 @@ function isAncestor(root, ancestor, descendant) {
   return git(root, ["merge-base", "--is-ancestor", ancestor, descendant], false).status === 0;
 }
 
+function commitExists(root, commit) {
+  return /^[0-9a-f]{40}$/i.test(commit || "")
+    && git(root, ["cat-file", "-e", `${commit}^{commit}`], false).status === 0;
+}
+
 function pullRequests(root, branch) {
-  const result = github(root, ["pr", "list", "--state", "all", "--head", branch, "--limit", "20", "--json", "number,state,mergedAt,headRefOid"], false);
+  const result = github(root, ["pr", "list", "--state", "all", "--head", branch, "--limit", "20", "--json", "number,state,mergedAt,headRefOid,commits"], false);
   if (result.status !== 0) {
     const detail = (result.stderr || result.stdout || result.error?.message || "unknown error").trim();
     return { ok: false, reason: `GitHub PR lookup failed: ${detail}` };
@@ -127,7 +132,11 @@ function claudeBranchSafe(root, branch) {
   const merged = pr.prs.find((item) =>
     String(item.state || "").toUpperCase() === "MERGED"
     && item.mergedAt
-    && item.headRefOid === localOid
+    && (
+      item.headRefOid === localOid
+      || (Array.isArray(item.commits) && item.commits.some((commit) => commit?.oid === localOid))
+      || (commitExists(root, item.headRefOid) && isAncestor(root, local, item.headRefOid))
+    )
   );
   if (merged) return { ok: true, reason: `matches merged PR #${merged.number} head` };
 
