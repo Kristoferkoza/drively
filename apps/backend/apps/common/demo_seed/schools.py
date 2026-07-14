@@ -210,6 +210,7 @@ def create_demo_school_data(
         school=school,
         offer=offers["b"],
         now=now,
+        scenario_key=scenario_key,
     )
     create_demo_notifications(
         student=student,

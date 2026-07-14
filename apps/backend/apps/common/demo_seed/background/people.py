@@ -8,6 +8,7 @@ from django.utils import timezone
 from apps.schools.models import CourseEnrollment, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 
+from ..registry import register
 from .constants import (
     BACKGROUND_INSTRUCTOR_COUNT,
     BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS,
@@ -119,7 +120,9 @@ def _create_student_enrollment(*, school, offer, user, instructor, week_plan, no
     return enrollment
 
 
-def create_background_people(*, school, offer, now) -> list[BackgroundInstructor]:
+def create_background_people(
+    *, school, offer, now, scenario_key: str = ""
+) -> list[BackgroundInstructor]:
     rng = random.Random(DEMO_BACKGROUND_RNG_SEED)
     week_plans = build_student_week_plans(rng, BACKGROUND_STUDENT_COUNT, BACKGROUND_TOTAL_WEEKS)
 
@@ -134,6 +137,9 @@ def create_background_people(*, school, offer, now) -> list[BackgroundInstructor
             user=user,
             index=instr_index,
         )
+        if scenario_key:
+            register(scenario_key, user)
+            register(scenario_key, membership)
         instructors.append(
             BackgroundInstructor(
                 membership=membership,
@@ -161,6 +167,9 @@ def create_background_people(*, school, offer, now) -> list[BackgroundInstructor
             week_plan=week_plan,
             now=now,
         )
+        if scenario_key:
+            register(scenario_key, user)
+            register(scenario_key, enrollment)
         instructor.roster.append(BackgroundStudent(enrollment=enrollment, week_plan=week_plan))
 
     return instructors

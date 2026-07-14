@@ -11,6 +11,7 @@ from apps.schools.models import (
 )
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 
+from ..registry import register
 from ..time_helpers import demo_datetime_on_date
 from .constants import (
     BACKGROUND_TOTAL_WEEKS,
@@ -38,7 +39,7 @@ _LOCKED_FRACTION = 0.2
 
 
 def create_background_lessons(
-    *, school, background_instructors, vehicles, now
+    *, school, background_instructors, vehicles, now, scenario_key: str = ""
 ) -> list[DrivingLesson]:
     category_b = LicenseCategory.objects.get(code="B")
     rng = random.Random(DEMO_BACKGROUND_LESSON_SEED)
@@ -77,6 +78,7 @@ def create_background_lessons(
                     vehicles_by_id=vehicles_by_id,
                     rng=rng,
                     now=now,
+                    scenario_key=scenario_key,
                 )
                 if lesson is None:
                     continue
@@ -102,6 +104,7 @@ def _place_lesson(
     vehicles_by_id,
     rng,
     now,
+    scenario_key: str = "",
 ):
     for slot_index in range(slot_index_start, len(day_slots)):
         start_time, end_time = day_slots[slot_index]
@@ -124,6 +127,7 @@ def _place_lesson(
             status=status,
             topic=topic,
             rng=rng,
+            scenario_key=scenario_key,
         )
         return lesson, slot_index
     return None
@@ -141,6 +145,7 @@ def _persist_lesson(
     status,
     topic,
     rng,
+    scenario_key: str = "",
 ):
     completed = status == DrivingLessonStatus.COMPLETED
     cancelled = status == DrivingLessonStatus.CANCELLED
@@ -167,6 +172,8 @@ def _persist_lesson(
             "no_show_marked_at": starts_at + timedelta(minutes=15) if no_show else None,
         },
     )
+    if scenario_key:
+        register(scenario_key, lesson)
     if completed:
         _apply_completion_documentation(lesson=lesson, rng=rng)
     return lesson

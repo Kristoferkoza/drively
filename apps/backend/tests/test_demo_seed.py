@@ -12,7 +12,7 @@ from apps.common.demo_seed.availability import (
     get_demo_slot_generator_showcase_start_date,
     get_demo_student_booking_slot_date,
 )
-from apps.common.demo_seed.background.constants import BACKGROUND_LESSON_MINIMUM
+from apps.common.demo_seed.background.constants import BACKGROUND_FLEET, BACKGROUND_LESSON_MINIMUM
 from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
@@ -938,15 +938,59 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
 
-    # These root object types are registered so far: enrollments, staff
-    # memberships, an instructor assignment proposal, announcements, join
-    # requests, CoursePayment rows, the UserNotification/
-    # UserNotificationDelivery pairs created during seeding, and the
-    # school-wide (instructor=None) InstructorAvailabilitySlot rows. Curated
-    # per-instructor availability and the background-layer volume are created
-    # transitively but not yet registered.
-    assert count_scenario(scenario_key) == 68
+    # These root object types are registered: enrollments, staff memberships,
+    # an instructor assignment proposal, announcements, join requests,
+    # CoursePayment rows, the payments-chain checkout sessions (7 primary + 2
+    # operational) and provider payouts (1 paid + 1 pending) created for the
+    # curated enrollments, the UserNotification/UserNotificationDelivery
+    # pairs created during seeding, the school-wide (instructor=None)
+    # InstructorAvailabilitySlot rows, and the whole background layer
+    # (instructors, students, their availability, driving lessons and
+    # fleet vehicles). Curated per-instructor availability remains a
+    # deliberately unregistered exception (see slice 5). The background
+    # lesson volume is scheduler-dependent, so the expected count is derived
+    # from the actual persisted rows rather than a literal constant.
+    background_instructor_memberships = SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__startswith="bg-instr-",
+    )
+    background_student_enrollments = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith="bg-student-",
+    )
+    background_lessons = DrivingLesson.objects.filter(
+        school=school,
+        enrollment__user__email__startswith="bg-student-",
+    )
+    background_slots = InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__in=background_instructor_memberships,
+    )
+    background_vehicles = SchoolVehicle.objects.filter(
+        school=school,
+        registration_number__in=[v["registration_number"] for v in BACKGROUND_FLEET],
+    )
+    expected_background_roots = (
+        2 * background_instructor_memberships.count()
+        + 2 * background_student_enrollments.count()
+        + background_lessons.count()
+        + background_slots.count()
+        + background_vehicles.count()
+    )
+    assert count_scenario(scenario_key) == 79 + expected_background_roots
     registered = {(type(obj).__name__, obj.pk) for obj in iter_scenario_objects(scenario_key)}
+    for membership in background_instructor_memberships:
+        assert ("SchoolStaffMembership", membership.pk) in registered
+        assert ("User", membership.user_id) in registered
+    for enrollment in background_student_enrollments:
+        assert ("CourseEnrollment", enrollment.pk) in registered
+        assert ("User", enrollment.user_id) in registered
+    for lesson in background_lessons:
+        assert ("DrivingLesson", lesson.pk) in registered
+    for slot in background_slots:
+        assert ("InstructorAvailabilitySlot", slot.pk) in registered
+    for vehicle in background_vehicles:
+        assert ("SchoolVehicle", vehicle.pk) in registered
     for enrollment in curated_enrollments:
         assert ("CourseEnrollment", enrollment.pk) in registered
     for membership in curated_memberships:
@@ -957,6 +1001,18 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     ).first()
     assert curated_payment is not None
     assert ("CoursePayment", curated_payment.pk) in registered
+
+    curated_checkout_sessions = PaymentCheckoutSession.objects.filter(
+        user__email__in=CURATED_STUDENT_EMAILS,
+    )
+    assert curated_checkout_sessions.count() == 9
+    for session in curated_checkout_sessions:
+        assert ("PaymentCheckoutSession", session.pk) in registered
+
+    payouts = PaymentPayout.objects.all()
+    assert payouts.count() == 2
+    for payout in payouts:
+        assert ("PaymentPayout", payout.pk) in registered
 
     curated_notification = UserNotification.objects.filter(
         user__email__in=CURATED_STUDENT_EMAILS,
@@ -994,10 +1050,64 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
     scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
     offer_ids = set(SchoolCourseOffer.objects.filter(school=school).values_list("id", flat=True))
 
+    background_instructor_memberships = SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__startswith="bg-instr-",
+    )
+    background_student_enrollments = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith="bg-student-",
+    )
+    background_lessons = DrivingLesson.objects.filter(
+        school=school,
+        enrollment__user__email__startswith="bg-student-",
+    )
+    background_slots = InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__in=background_instructor_memberships,
+    )
+    background_vehicles = SchoolVehicle.objects.filter(
+        school=school,
+        registration_number__in=[v["registration_number"] for v in BACKGROUND_FLEET],
+    )
+    expected_background_roots = (
+        2 * background_instructor_memberships.count()
+        + 2 * background_student_enrollments.count()
+        + background_lessons.count()
+        + background_slots.count()
+        + background_vehicles.count()
+    )
+    assert background_lessons.exists()
+    assert background_vehicles.exists()
+
     deleted_count = delete_scenario(scenario_key)
 
-    assert deleted_count == 68
+    # A vehicle's on_delete for DrivingLesson.vehicle is SET_NULL, not
+    # PROTECT, so deleting registered background lessons and vehicles in the
+    # same call - regardless of their relative registration order - never
+    # raises IntegrityError/ProtectedError.
+    assert deleted_count == 79 + expected_background_roots
     assert count_scenario(scenario_key) == 0
+    assert not SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__startswith="bg-instr-",
+    ).exists()
+    assert not CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith="bg-student-",
+    ).exists()
+    assert not DrivingLesson.objects.filter(
+        school=school,
+        enrollment__user__email__startswith="bg-student-",
+    ).exists()
+    assert not InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__in=background_instructor_memberships,
+    ).exists()
+    assert not SchoolVehicle.objects.filter(
+        school=school,
+        registration_number__in=[v["registration_number"] for v in BACKGROUND_FLEET],
+    ).exists()
     assert not CourseEnrollment.objects.filter(user__email__in=CURATED_STUDENT_EMAILS).exists()
     assert not SchoolStaffMembership.objects.filter(user__email__in=CURATED_STAFF_EMAILS).exists()
     assert not InstructorAssignmentProposal.objects.filter(school=school).exists()
@@ -1048,6 +1158,26 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
         instructor__isnull=True,
     ).exists()
 
+    # Registered payments-chain checkout sessions and provider payouts are
+    # removed directly, and their CASCADE dependents (orders, transactions,
+    # refunds, complaints, billing documents) go with them.
+    assert not PaymentCheckoutSession.objects.filter(
+        user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not PaymentPayout.objects.exists()
+    assert not PaymentOrder.objects.filter(
+        checkout_session__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not PaymentTransaction.objects.filter(
+        checkout_session__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not PaymentRefund.objects.filter(
+        checkout_session__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not PaymentComplaint.objects.filter(
+        checkout_session__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+
 
 def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_questions):
     call_command("seed_demo_data", "--with-synthetic-school-data")
@@ -1082,9 +1212,9 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     assert not SchoolStaffJoinRequest.objects.filter(school=school).exists()
 
     # Cascade-dependent rows, e.g. a lesson and a document, are removed
-    # transitively through the deleted CourseEnrollment roots. The background-
-    # layer volume (bg-student-*/bg-instr-*) is a documented, not-yet-tracked
-    # gap and is intentionally excluded here.
+    # transitively through the deleted CourseEnrollment roots. The
+    # background-layer volume (bg-student-*/bg-instr-*) is now registered
+    # too, so it is removed by the reset, not excluded.
     assert not DrivingLesson.objects.filter(
         school=school,
         enrollment__user__email__in=CURATED_STUDENT_EMAILS,
@@ -1092,6 +1222,22 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     assert not CourseDocument.objects.filter(
         enrollment__school=school,
         enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+    ).exists()
+    assert not SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__startswith="bg-instr-",
+    ).exists()
+    assert not CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith="bg-student-",
+    ).exists()
+    assert not DrivingLesson.objects.filter(
+        school=school,
+        enrollment__user__email__startswith="bg-student-",
+    ).exists()
+    assert not SchoolVehicle.objects.filter(
+        school=school,
+        registration_number__in=[v["registration_number"] for v in BACKGROUND_FLEET],
     ).exists()
 
     # Real, non-synthetic rows for this school are untouched.
@@ -1101,8 +1247,10 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     output = stdout.getvalue()
     assert "Removed" in output
     assert "registry-tracked synthetic object" in output
+    # KNOWN_RESET_GAPS is now empty: the "Known gaps" header still prints
+    # (see write_demo_school_reset_summary), but no gap lines follow it.
     assert "Known gaps NOT yet covered" in output
-    assert "background-layer fleet" in output
+    assert "background-layer fleet" not in output
 
 
 def test_seed_demo_data_command_reset_unseeded_scenario_is_safe_noop(seeded_questions):

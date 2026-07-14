@@ -13,13 +13,9 @@ from .schools import DEMO_MANAGED_SCHOOL_SLUG
 # Object types created transitively by the synthetic school workflow that are
 # NOT yet covered by the registry, and therefore survive a reset. Recorded
 # here (and echoed in the command summary) so a human running the reset isn't
-# misled into thinking cleanup is exhaustive.
-KNOWN_RESET_GAPS = (
-    "The payments-app checkout/order/transaction/refund/complaint/payout chain "
-    "is not registered and is not removed.",
-    "The background-layer fleet/instructor/student/lesson volume path is a "
-    "separate creation path from create_demo_school_data and is not registered.",
-)
+# misled into thinking cleanup is exhaustive. Empty now that every known
+# creation path (curated workflow and background volume) is registered.
+KNOWN_RESET_GAPS: tuple[str, ...] = ()
 
 
 def scenario_key_for_demo_school(demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG) -> str:
