@@ -188,12 +188,14 @@ if (preflight && !/check-pr-content\.test\.mjs/.test(preflight)) fail("night pre
 if (preflight && !/get-agent-train-state\.test\.mjs/.test(preflight)) fail("night preflight must test compact train state");
 if (preflight && !/night-loop\.test\.mjs/.test(preflight)) fail("night preflight must test the fresh-context runner");
 if (preflight && !/get-agent-train-state\.mjs --require-linear/.test(preflight)) fail("night preflight must reject a non-linear autonomous train");
+if (preflight && !/minimumClaudeVersion = \[version\]'2\.1\.207'/.test(preflight)) fail("night preflight must enforce structured-output-capable Claude Code");
 
 const nightLoop = readAgent("scripts/claude/night-loop.mjs");
 if (nightLoop) {
   if (!/--no-session-persistence/.test(nightLoop)) fail("night loop must discard each completed task context");
   if (!/--json-schema/.test(nightLoop) || !/structured_output/.test(nightLoop)) fail("night loop must use structured coordinator output");
   if (!/newPrNumbers\(beforePrs, afterPrs\)/.test(nightLoop)) fail("night loop must verify created PRs against GitHub");
+  if (!/inferCompletedOutcome/.test(nightLoop)) fail("night loop must recover a completed task when structured output is absent");
   if (!/dokładnie jednego pełnego zadania/.test(nightLoop)) fail("night loop prompt must scope one task per context");
 }
 

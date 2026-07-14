@@ -116,3 +116,9 @@ After every fresh task process, the runner compares the structured result with
 GitHub. At run end it prints `NIGHT_LOOP_RESULT`. Claude Code context is not
 persisted between task processes; output truncation and early auto-compaction are
 configured in `.claude/settings.night.json` as secondary safeguards.
+
+`structured_output` is preferred but not the sole completion signal. If Claude
+Code omits it, the runner may recover only when every newly created PR belongs to
+one exact slice sequence, the train remains linear, verification is `passed`, and
+the new tip is the final slice with `Backlog-status: complete` and
+`Next-slice: none`. Prose from the model is never sufficient on its own.

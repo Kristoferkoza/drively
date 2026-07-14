@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { buildTrainState, loadOpenPrs } from "./get-agent-train-state.mjs";
+import { buildTrainState, loadOpenPrs, parseStackMetadata } from "./get-agent-train-state.mjs";
 
 export const taskResultSchema = {
   type: "object",
@@ -45,8 +45,18 @@ Zasady:
 export function parseStructuredOutput(stdout) {
   const payload = JSON.parse(stdout);
   if (payload.is_error) throw new Error(payload.result || "Claude Code returned an error result");
-  if (!payload.structured_output) throw new Error("Claude Code response has no structured_output");
-  return payload.structured_output;
+  for (const candidate of [payload.structured_output, payload.result]) {
+    if (candidate && typeof candidate === "object") return candidate;
+    if (typeof candidate !== "string") continue;
+    const text = candidate.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === "object") return parsed;
+    } catch {
+      // A normal prose result is handled by the GitHub-state fallback below.
+    }
+  }
+  return null;
 }
 
 export function newPrNumbers(before, after) {
@@ -55,6 +65,16 @@ export function newPrNumbers(before, after) {
 }
 
 export function validateOutcome(outcome, created, capacity) {
+  if (!outcome || typeof outcome !== "object" || !Array.isArray(outcome.pr_numbers)) {
+    return "wynik agenta nie ma wymaganego formatu";
+  }
+  if (!["complete", "blocked", "no_work", "fatal"].includes(outcome.status)
+      || typeof outcome.task_id !== "string"
+      || typeof outcome.task_complete !== "boolean"
+      || !Number.isInteger(outcome.prs_created)
+      || !outcome.pr_numbers.every(Number.isInteger)) {
+    return "wynik agenta nie ma wymaganych pól lub typów";
+  }
   const reported = [...outcome.pr_numbers].sort((a, b) => a - b);
   if (outcome.prs_created !== created.length || JSON.stringify(reported) !== JSON.stringify(created)) {
     return "wynik agenta nie zgadza się ze stanem PR-ów odczytanym z GitHuba";
@@ -69,6 +89,64 @@ export function validateOutcome(outcome, created, capacity) {
     return "wynik complete musi oznaczać całe zadanie jako ukończone";
   }
   return null;
+}
+
+export function inferCompletedOutcome({ beforeState, afterState, afterOpenPrs, created, capacity }) {
+  if (!afterState.linear || created.length < 1 || created.length > capacity) return null;
+  const tip = afterState.tip;
+  if (!tip
+      || tip.backlogStatus !== "complete"
+      || tip.slice !== tip.totalSlices
+      || String(tip.nextSlice || "").toLowerCase() !== "none"
+      || tip.verification !== "passed"
+      || !created.includes(tip.number)) {
+    return null;
+  }
+
+  const createdSet = new Set(created);
+  const taskPrs = afterOpenPrs.filter((pr) => createdSet.has(pr.number));
+  if (taskPrs.length !== created.length) return null;
+  const slices = taskPrs.map((pr) => ({ pr, metadata: parseStackMetadata(pr.body) }));
+  if (slices.some(({ metadata }) => metadata.stackId !== tip.stackId
+      || metadata.totalSlices !== tip.totalSlices
+      || !metadata.slice
+      || metadata.verification !== "passed")) {
+    return null;
+  }
+
+  const continuing = beforeState.tip?.stackId === tip.stackId
+    && beforeState.tip?.backlogStatus === "in-progress";
+  const firstSlice = continuing ? beforeState.tip.slice + 1 : 1;
+  if (continuing && beforeState.tip.totalSlices !== tip.totalSlices) return null;
+  const expectedSlices = Array.from(
+    { length: tip.totalSlices - firstSlice + 1 },
+    (_, index) => firstSlice + index,
+  );
+  const actualSlices = slices.map(({ metadata }) => metadata.slice).sort((a, b) => a - b);
+  if (JSON.stringify(actualSlices) !== JSON.stringify(expectedSlices)) return null;
+
+  for (const { pr, metadata } of slices) {
+    const isFinal = metadata.slice === tip.totalSlices;
+    if (isFinal) {
+      if (pr.number !== tip.number
+          || metadata.backlogStatus !== "complete"
+          || String(metadata.nextSlice || "").toLowerCase() !== "none") return null;
+    } else if (metadata.backlogStatus !== "in-progress"
+        || !metadata.nextSlice
+        || String(metadata.nextSlice).toLowerCase() === "none") {
+      return null;
+    }
+  }
+
+  return {
+    status: "complete",
+    task_id: tip.stackId,
+    task_complete: true,
+    prs_created: created.length,
+    pr_numbers: [...created],
+    incomplete_reason: "",
+    summary_pl: "Zadanie ukończone i potwierdzone na podstawie metadanych stosu PR-ów.",
+  };
 }
 
 function value(args, name, fallback) {
@@ -158,26 +236,43 @@ function main() {
     const afterPrs = listAllAutonomousPrNumbers();
     const created = newPrNumbers(beforePrs, afterPrs);
     createdTotal = newPrNumbers(initialPrs, afterPrs).length;
+    const afterOpenPrs = loadOpenPrs();
+    const afterState = buildTrainState(afterOpenPrs);
+    if (!afterState.linear) throw new Error(`Agent left an inconsistent PR train: ${afterState.errors.join("; ")}`);
 
-    if (invocation.status !== 0) {
-      console.error(invocation.stderr.trim() || invocation.stdout.trim());
-      console.error(`STOP: świeża sesja Claude zakończyła się kodem ${invocation.status}; nowe PR-y: ${created.join(", ") || "brak"}.`);
+    let outcome = null;
+    let fallbackReason = "Claude Code response has no structured_output";
+    if (invocation.status === 0) {
+      try {
+        outcome = parseStructuredOutput(invocation.stdout);
+      } catch (error) {
+        fallbackReason = error.message;
+      }
+    } else {
+      fallbackReason = `Claude Code exited with code ${invocation.status}`;
+    }
+
+    let outcomeError = validateOutcome(outcome, created, capacity);
+    if (outcomeError) {
+      const rejectedReason = outcome ? `structured output rejected: ${outcomeError}` : fallbackReason;
+      const inferred = inferCompletedOutcome({ beforeState, afterState, afterOpenPrs, created, capacity });
+      if (inferred) {
+        console.warn(`WARN: ${rejectedReason}; ukończenie zadania potwierdzono niezależnie w GitHubie.`);
+        outcome = inferred;
+        outcomeError = null;
+      } else {
+        fallbackReason = rejectedReason;
+      }
+    }
+    if (outcomeError) {
+      if (invocation.status !== 0) console.error(invocation.stderr.trim() || invocation.stdout.trim());
+      console.error(`STOP: ${fallbackReason}; ${outcomeError}. Nowe PR-y: ${created.join(", ") || "brak"}.`);
       exitCode = 1;
       break;
     }
 
-    const outcome = parseStructuredOutput(invocation.stdout);
     console.log(`${outcome.status.toUpperCase()} ${outcome.task_id || "bez zadania"}: ${outcome.summary_pl}`);
     console.log(`PR-y tej sesji: ${created.join(", ") || "brak"}; łącznie w runie: ${createdTotal}/${target}`);
-    const outcomeError = validateOutcome(outcome, created, capacity);
-    if (outcomeError) {
-      console.error(`STOP: ${outcomeError}.`);
-      exitCode = 1;
-      break;
-    }
-
-    const afterState = buildTrainState(loadOpenPrs());
-    if (!afterState.linear) throw new Error(`Agent left an inconsistent PR train: ${afterState.errors.join("; ")}`);
     if (outcome.status === "no_work") break;
     if (outcome.status !== "complete" || !outcome.task_complete) {
       console.error(`STOP: zadanie nie jest ukończone. ${outcome.incomplete_reason || "Brak podanej przyczyny."}`);

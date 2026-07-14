@@ -134,3 +134,7 @@ pozostawić częściowego zadania za stosem nowych funkcji.
 Każdy PR zawiera sekcję `Dowody weryfikacji`. Po każdej świeżej sesji runner
 porównuje wynik agenta z realnym stanem GitHuba, a na końcu drukuje
 `NIGHT_LOOP_RESULT` z liczbą PR-ów, sesji zadań, celem i kodem zakończenia.
+Jeśli Claude Code nie zwróci `structured_output`, ale nowo utworzone PR-y tworzą
+kompletną, liniową sekwencję slice'ów zakończoną `Backlog-status: complete`, runner
+potwierdza wynik z metadanych GitHuba i przechodzi do następnego zadania. Nie uznaje
+samej deklaracji tekstowej modelu za dowód ukończenia.

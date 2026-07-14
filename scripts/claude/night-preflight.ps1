@@ -48,6 +48,19 @@ if ($apiKeyScopes.Count -gt 0) {
 }
 Write-Host 'PASS: ANTHROPIC_API_KEY is absent'
 
+$minimumClaudeVersion = [version]'2.1.207'
+$claudeVersionLines = & claude --version
+if ($LASTEXITCODE -ne 0) { throw 'Could not read Claude Code version.' }
+$claudeVersionOutput = ($claudeVersionLines | Out-String).Trim()
+if ($claudeVersionOutput -notmatch '(\d+\.\d+\.\d+)') {
+  throw "Could not parse Claude Code version from: $claudeVersionOutput"
+}
+$currentClaudeVersion = [version]$Matches[1]
+if ($currentClaudeVersion -lt $minimumClaudeVersion) {
+  throw "Claude Code $currentClaudeVersion is too old. Run 'claude update'; minimum is $minimumClaudeVersion."
+}
+Write-Host "PASS: Claude Code $currentClaudeVersion (minimum $minimumClaudeVersion)"
+
 Invoke-Step 'GitHub authentication' { gh auth status }
 $openJson = gh pr list --state open --limit 100 --json number,headRefName,baseRefName,isDraft,url
 if ($LASTEXITCODE -ne 0) { throw 'Could not list open pull requests.' }
