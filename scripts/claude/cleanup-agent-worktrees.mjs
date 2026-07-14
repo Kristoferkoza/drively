@@ -298,12 +298,18 @@ function main() {
 
   if (jsonOutput) console.log(JSON.stringify(report, null, 2));
   else {
-    for (const item of report.cleanedWorktrees) console.log(`CLEANED worktree ${item.path} [${item.branch}]`);
-    for (const item of report.deletedBranches) console.log(`DELETED local branch ${item.branch}`);
+    // A dry run performs no deletion, so its output must never read like one:
+    // an unqualified "DELETED local branch X" is indistinguishable from the
+    // real thing and invites a panic hunt for work that was never removed.
+    const cleaned = dryRun ? "WOULD CLEAN" : "CLEANED";
+    const deleted = dryRun ? "WOULD DELETE" : "DELETED";
+    for (const item of report.cleanedWorktrees) console.log(`${cleaned} worktree ${item.path} [${item.branch}]`);
+    for (const item of report.deletedBranches) console.log(`${deleted} local branch ${item.branch}`);
     for (const item of report.foreign) console.log(`SKIPPED foreign worktree ${item.path} [${item.branch || "detached"}]: ${item.reason}`);
     for (const item of report.preserved) console.log(`PRESERVED ${item.kind} ${item.path || item.branch}: ${item.reason} -> ${item.recommendation}`);
     for (const item of report.errors) console.error(`ERROR ${item.kind} ${item.path || item.branch}: ${item.reason}`);
-    console.log(`WORKTREE_CLEANUP cleaned=${report.cleanedWorktrees.length} branches_deleted=${report.deletedBranches.length} preserved=${report.preserved.length} foreign=${report.foreign.length} errors=${report.errors.length}`);
+    const mode = dryRun ? "WORKTREE_CLEANUP_DRY_RUN" : "WORKTREE_CLEANUP";
+    console.log(`${mode} cleaned=${report.cleanedWorktrees.length} branches_deleted=${report.deletedBranches.length} preserved=${report.preserved.length} foreign=${report.foreign.length} errors=${report.errors.length}`);
   }
   // Foreign worktrees are reported, never a blocker. Only real errors and managed
   // resources that could not be cleaned safely block strict mode.
