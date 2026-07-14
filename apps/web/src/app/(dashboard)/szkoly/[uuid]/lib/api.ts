@@ -8,11 +8,13 @@ import {
     type SchoolAvailability,
 } from '@/lib/availability';
 import {
+    rawEnrollmentDocumentationCardResponseSchema,
     rawLessonDocumentationAuditLogResponseSchema,
     rawLessonDocumentationExportPayloadSchema,
     rawLessonDocumentationSchema,
     rawLessonEntryAmendmentListResponseSchema,
     rawLessonEntryAmendmentSchema,
+    type EnrollmentDocumentationCardResponse,
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
     type LessonDocumentationExportPayload,
@@ -274,6 +276,20 @@ export const getSchoolLessonDocumentationExportPayload = async (
             lessonUuid,
         }),
         rawLessonDocumentationExportPayloadSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolEnrollmentDocumentationCard = async (
+    uuid: string,
+    enrollmentUuid: string,
+): Promise<EnrollmentDocumentationCardResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentDocumentationCard.format({
+            schoolUuid: uuid,
+            enrollmentUuid,
+        }),
+        rawEnrollmentDocumentationCardResponseSchema,
         { nullableStatuses: [401, 403, 404] },
     );
 };

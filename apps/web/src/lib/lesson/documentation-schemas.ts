@@ -311,6 +311,49 @@ export const rawLessonDocumentationExportPayloadSchema = createRawSchema(
     lessonDocumentationExportPayloadSchema,
 );
 
+export const enrollmentDocumentationCardCourseSchema =
+    lessonDocumentationExportCourseSchema.extend({
+        studentName: z.string().default(''),
+    });
+
+export const enrollmentDocumentationCardTotalsSchema = z.object({
+    entryCount: z.number().int().min(0),
+    totalDurationMinutes: z.number().int().min(0),
+    totalPracticeUnits: decimalNumberSchema,
+    totalKilometers: nullableDecimalNumberSchema,
+});
+
+export const enrollmentDocumentationCompletenessStatusSchema = z.preprocess(
+    (value: unknown) =>
+        typeof value === 'string' ? value.toLowerCase() : value,
+    z.enum(['ready', 'warning', 'blocked']),
+);
+
+export const enrollmentDocumentationCompletenessIssueSchema = z.object({
+    code: z.string().min(1),
+    severity: z.string().min(1),
+    recordType: z.string().default(''),
+    recordId: z.string().default(''),
+    message: z.string().min(1),
+});
+
+export const enrollmentDocumentationCompletenessSchema = z.object({
+    status: enrollmentDocumentationCompletenessStatusSchema,
+    issues: z.array(enrollmentDocumentationCompletenessIssueSchema),
+});
+
+export const enrollmentDocumentationCardResponseSchema = z.object({
+    school: lessonDocumentationExportSchoolSchema,
+    course: enrollmentDocumentationCardCourseSchema,
+    items: z.array(lessonOfficialEntrySchema),
+    totals: enrollmentDocumentationCardTotalsSchema,
+    completeness: enrollmentDocumentationCompletenessSchema,
+});
+
+export const rawEnrollmentDocumentationCardResponseSchema = createRawSchema(
+    enrollmentDocumentationCardResponseSchema,
+);
+
 export const lessonEntryAmendmentResolutionPayloadSchema = z.object({
     resolutionNote: z
         .string()
@@ -444,6 +487,15 @@ export type LessonDocumentationAuditLogResponse = z.infer<
 >;
 export type LessonDocumentationExportPayload = z.infer<
     typeof lessonDocumentationExportPayloadSchema
+>;
+export type EnrollmentDocumentationCompletenessStatus = z.infer<
+    typeof enrollmentDocumentationCompletenessStatusSchema
+>;
+export type EnrollmentDocumentationCompletenessIssue = z.infer<
+    typeof enrollmentDocumentationCompletenessIssueSchema
+>;
+export type EnrollmentDocumentationCardResponse = z.infer<
+    typeof enrollmentDocumentationCardResponseSchema
 >;
 export type LessonEntryAmendmentStatus = z.infer<
     typeof lessonEntryAmendmentStatusSchema
