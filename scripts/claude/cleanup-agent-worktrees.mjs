@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { withGithubRetry } from "./github-retry.mjs";
 
 const args = process.argv.slice(2);
 const has = (name) => args.includes(name);
@@ -46,7 +47,19 @@ function github(root, commandArgs, required = true) {
     prefixArgs = parsed;
   }
 
-  return run(command, [...prefixArgs, ...commandArgs], root, required);
+  const result = withGithubRetry(
+    () => run(command, [...prefixArgs, ...commandArgs], root, false),
+    {
+      onRetry: ({ attempt, attempts, delay }) => {
+        console.error(`WARN: GitHub niedostępny; ponawiam cleanup (${attempt + 1}/${attempts}) za ${delay} ms.`);
+      },
+    },
+  );
+  if (required && result.status !== 0) {
+    const detail = (result.stderr || result.stdout || "command failed").trim();
+    throw new Error(`${command} ${[...prefixArgs, ...commandArgs].join(" ")}: ${detail}`);
+  }
+  return result;
 }
 
 function normalize(candidate) {
@@ -83,15 +96,16 @@ function isAncestor(root, ancestor, descendant) {
   return git(root, ["merge-base", "--is-ancestor", ancestor, descendant], false).status === 0;
 }
 
-function prExists(root, branch) {
-  const result = github(root, ["pr", "list", "--state", "all", "--head", branch, "--limit", "1", "--json", "number"], false);
+function pullRequests(root, branch) {
+  const result = github(root, ["pr", "list", "--state", "all", "--head", branch, "--limit", "20", "--json", "number,state,mergedAt,headRefOid"], false);
   if (result.status !== 0) {
     const detail = (result.stderr || result.stdout || result.error?.message || "unknown error").trim();
     return { ok: false, reason: `GitHub PR lookup failed: ${detail}` };
   }
   try {
     const parsed = JSON.parse(result.stdout || "[]");
-    return parsed.length ? { ok: true } : { ok: false, reason: "no PR found for branch" };
+    if (!Array.isArray(parsed)) return { ok: false, reason: "GitHub PR lookup returned invalid JSON" };
+    return parsed.length ? { ok: true, prs: parsed } : { ok: false, reason: "no PR found for branch" };
   } catch {
     return { ok: false, reason: "GitHub PR lookup returned invalid JSON" };
   }
@@ -106,21 +120,35 @@ function claudeBranchSafe(root, branch) {
     return { ok: true, reason: "contained in origin/HEAD" };
   }
 
-  const pr = prExists(root, branch);
+  const pr = pullRequests(root, branch);
   if (!pr.ok) return pr;
+
+  const localOid = git(root, ["rev-parse", local]).stdout.trim();
+  const merged = pr.prs.find((item) =>
+    String(item.state || "").toUpperCase() === "MERGED"
+    && item.mergedAt
+    && item.headRefOid === localOid
+  );
+  if (merged) return { ok: true, reason: `matches merged PR #${merged.number} head` };
+
   const remote = `refs/remotes/origin/${branch}`;
   if (refExists(root, remote) && isAncestor(root, local, remote)) return { ok: true, reason: "published to origin" };
 
   return { ok: false, reason: "branch has commits not present on origin or origin/HEAD" };
 }
 
-function generatedPrBodyFiles(statusOutput) {
+function generatedAgentFile(file) {
+  return file === ".git-commit-msg.txt"
+    || /^(?:\.claude-pr-body-|\.night-pr-body-|\.pr-body-|pr-body-)[a-z0-9._-]+\.md$/i.test(file);
+}
+
+function generatedAgentFiles(statusOutput) {
   const lines = statusOutput.split(/\r?\n/).filter(Boolean);
   if (!lines.length) return [];
   const files = [];
   for (const line of lines) {
-    const match = line.match(/^\?\? (\.claude-pr-body-[a-z0-9._-]+\.md)$/i);
-    if (!match) return null;
+    const match = line.match(/^\?\? ([^/\\]+)$/);
+    if (!match || !generatedAgentFile(match[1])) return null;
     files.push(match[1]);
   }
   return files;
@@ -171,8 +199,8 @@ function main() {
       report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable" });
       continue;
     }
-    const generatedBodies = generatedPrBodyFiles(status.stdout);
-    if (status.stdout.trim() && (!generatedBodies || !/^claude\//i.test(worktree.branch))) {
+    const generatedFiles = generatedAgentFiles(status.stdout);
+    if (status.stdout.trim() && (!generatedFiles || !/^claude\//i.test(worktree.branch))) {
       report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable" });
       continue;
     }
@@ -183,13 +211,13 @@ function main() {
     }
     if (!dryRun) {
       let generatedCleanupFailed = false;
-      for (const file of generatedBodies || []) {
+      for (const file of generatedFiles || []) {
         const generatedPath = path.join(worktree.path, file);
         try {
           if (!fs.lstatSync(generatedPath).isFile()) throw new Error("not a regular file");
           fs.rmSync(generatedPath);
         } catch (error) {
-          report.errors.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: `could not remove generated PR body ${file}: ${error.message}` });
+          report.errors.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: `could not remove generated agent file ${file}: ${error.message}` });
           generatedCleanupFailed = true;
           break;
         }

@@ -43,7 +43,7 @@ function refExists(ref) {
 
 try {
   const fakeGhPath = path.join(temp, "fake-gh.mjs");
-  const fakeGh = `const args = process.argv.slice(2);\nconst head = args[args.indexOf("--head") + 1] || "";\nconsole.log(head.includes("no-pr") ? "[]" : "[{\\"number\\":1}]");\n`;
+  const fakeGh = `import { spawnSync } from "node:child_process";\nconst args = process.argv.slice(2);\nconst head = args[args.indexOf("--head") + 1] || "";\nconst oidRef = "refs/heads/" + head + (head.includes("merged-ahead") ? "^" : "");\nconst headRefOid = spawnSync("git", ["rev-parse", oidRef], { encoding: "utf8" }).stdout.trim();\nconst merged = head.includes("merged");\nconsole.log(head.includes("no-pr") ? "[]" : JSON.stringify([{ number: merged ? 55 : 1, state: merged ? "MERGED" : "OPEN", mergedAt: merged ? "2026-07-14T08:31:31Z" : null, headRefOid }]));\n`;
   fs.writeFileSync(fakeGhPath, fakeGh);
   const env = {
     ...process.env,
@@ -64,7 +64,15 @@ try {
 
   createBranch("claude/test/01-clean", "clean.txt", "clean\n");
   const cleanWorktree = addWorktree("agent-clean", "claude/test/01-clean");
-  fs.writeFileSync(path.join(cleanWorktree, ".claude-pr-body-test.md"), "published PR body\n");
+  for (const file of [
+    ".claude-pr-body-test.md",
+    ".night-pr-body-test.md",
+    ".pr-body-test.md",
+    "pr-body-test.md",
+    ".git-commit-msg.txt",
+  ]) {
+    fs.writeFileSync(path.join(cleanWorktree, file), "generated agent file\n");
+  }
   git(["branch", "worktree-agent-deadbeef", "main"]);
 
   const clean = run(process.execPath, [script, "--all", "--json"], repo, env);
@@ -101,6 +109,25 @@ try {
   const contained = run(process.execPath, [script, "--all", "--json"], repo, env);
   check("removes no-PR branch already contained in origin/HEAD", contained.status === 0 && !fs.existsSync(containedWorktree), contained.stderr || contained.stdout);
   check("deletes contained local branch", !refExists("refs/heads/claude/test/05-contained-no-pr"), contained.stdout);
+
+  createBranch("claude/test/06-merged", "merged.txt", "squash-merged PR tip\n");
+  const mergedWorktree = addWorktree("agent-merged", "claude/test/06-merged");
+  fs.writeFileSync(path.join(mergedWorktree, ".claude-pr-body-merged.md"), "generated agent file\n");
+  git(["push", "origin", "--delete", "claude/test/06-merged"]);
+  const merged = run(process.execPath, [script, "--branch", "claude/test/06-merged", "--json"], repo, env);
+  const mergedReport = JSON.parse(merged.stdout);
+  check("removes squash-merged branch when local tip matches PR head", merged.status === 0 && !fs.existsSync(mergedWorktree), merged.stderr || merged.stdout);
+  check("reports merged PR proof", mergedReport.cleanedWorktrees.some((item) => item.reason.includes("merged PR #55")), merged.stdout);
+
+  createBranch("claude/test/07-merged-ahead", "merged-ahead.txt", "merged PR tip\n");
+  git(["switch", "claude/test/07-merged-ahead"]);
+  fs.writeFileSync(path.join(repo, "after-merge.txt"), "unpublished follow-up\n");
+  git(["add", "after-merge.txt"]);
+  git(["commit", "-qm", "unpublished follow-up"]);
+  git(["switch", "main"]);
+  const mergedAheadWorktree = addWorktree("agent-merged-ahead", "claude/test/07-merged-ahead");
+  const mergedAhead = run(process.execPath, [script, "--branch", "claude/test/07-merged-ahead", "--json"], repo, env);
+  check("preserves commits added after merged PR head", mergedAhead.status === 0 && fs.existsSync(mergedAheadWorktree), mergedAhead.stderr || mergedAhead.stdout);
 
   const strict = run(process.execPath, [script, "--all", "--dry-run", "--strict", "--json"], repo, env);
   check("strict dry run rejects preserved work", strict.status === 2, strict.stderr || strict.stdout);
