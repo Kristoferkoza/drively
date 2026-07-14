@@ -297,10 +297,18 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
         ends_at="13:00",
         note="Urlop instruktora - termin niedostępny do zapisów.",
     )
+    # These two "extra availability" exceptions exist to guarantee the
+    # self-service bookable slot below stays reservable. They must land on the
+    # exact same local date as that slot: get_demo_student_booking_slot_date
+    # converts to local time first, so anchoring these to the raw UTC
+    # `(now + 8 days).date()` drifts them one day earlier whenever the test
+    # runs between UTC midnight and local midnight, dropping the slot outside
+    # the instructor's recurring availability for the (different) weekday.
+    booking_slot_date = get_demo_student_booking_slot_date(now)
     create_date_exception(
         school=school,
         instructor=memberships["instructor"],
-        value=(now + timedelta(days=8)).date(),
+        value=booking_slot_date,
         starts_at="08:00",
         ends_at="10:00",
         note="Dodatkowy termin po odjęciu standardowego grafiku.",
@@ -309,7 +317,7 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
     create_date_exception(
         school=school,
         instructor=memberships["instructor"],
-        value=(now + timedelta(days=8)).date(),
+        value=booking_slot_date,
         starts_at="13:00",
         ends_at="15:00",
         note="Dodatkowy termin po odjęciu standardowego grafiku.",
@@ -319,7 +327,7 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
     create_bookable_slot(
         school=school,
         instructor=memberships["instructor"],
-        value=get_demo_student_booking_slot_date(now),
+        value=booking_slot_date,
         starts_at="08:00",
         ends_at="09:30",
         note="Demo: przygotowany slot do samodzielnej rezerwacji jazdy.",

@@ -589,6 +589,55 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
     )
 
 
+def test_guaranteed_booking_slot_survives_utc_evening_seed():
+    # Regression: the self-service bookable slot is anchored to a local date
+    # (get_demo_student_booking_slot_date converts to Europe/Warsaw first),
+    # while the instructor availability exceptions that keep it reservable were
+    # anchored to the raw UTC `(now + 8 days).date()`. Between UTC midnight and
+    # local midnight the two dates differ by a day, so the slot landed on a
+    # weekday the instructor's recurring schedule does not cover and dropped
+    # out of the available-slots API. Seeding at 22:30 UTC (00:30 local, next
+    # day) forces that divergent window on every run regardless of wall-clock.
+    users = create_users()
+    now = timezone.now().replace(hour=22, minute=30, second=0, microsecond=0)
+    assert timezone.localdate(now) != now.date(), "fixture must straddle UTC/local midnight"
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    enrollment = CourseEnrollment.objects.get(
+        school=school,
+        user=users["student"],
+        category="B",
+    )
+    booking_date = get_demo_student_booking_slot_date(now)
+    bookable_slot = InstructorBookableLessonSlot.objects.get(
+        school=school,
+        instructor=enrollment.assigned_instructor,
+        date=booking_date,
+        starts_at=time(8, 0),
+        ends_at=time(9, 30),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=users["student"])
+    response = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {
+            "dateFrom": booking_date.isoformat(),
+            "dateTo": booking_date.isoformat(),
+            "durationMinutes": 90,
+            "stepMinutes": 30,
+        },
+    )
+
+    assert response.status_code == 200
+    [day] = response.data["days"]
+    assert any(
+        slot["bookableSlotUuid"] == str(bookable_slot.uuid) for slot in day["slots"]
+    ), "booking slot must stay reservable even when seeded during the UTC evening window"
+
+
 def test_demo_school_data_seeds_slot_generator_showcase():
     users = create_users()
     now = timezone.now()
