@@ -1,8 +1,15 @@
-from datetime import time
+from datetime import time, timedelta
 
 from apps.schools.models import InstructorAvailabilitySlot
 
+from ..availability import create_date_exception
 from ..registry import register
+from .constants import (
+    BACKGROUND_LEAVE_DAYS,
+    BACKGROUND_LEAVE_INSTRUCTOR_INDEX,
+    BACKGROUND_LEAVE_WEEK_OFFSET,
+)
+from .people import background_window_start_date
 
 
 def _parse_time(value: str) -> time:
@@ -10,7 +17,7 @@ def _parse_time(value: str) -> time:
 
 
 def create_background_availability(
-    *, school, background_instructors, scenario_key: str = ""
+    *, school, background_instructors, now, scenario_key: str = ""
 ) -> None:
     memberships = [instr.membership for instr in background_instructors]
     # Delete-then-create scoped strictly to background instructors keeps the layer
@@ -41,3 +48,27 @@ def create_background_availability(
                 )
                 if scenario_key:
                     register(scenario_key, slot)
+
+    _create_leave_absence(
+        school=school,
+        instructor=background_instructors[BACKGROUND_LEAVE_INSTRUCTOR_INDEX],
+        now=now,
+        scenario_key=scenario_key,
+    )
+
+
+def _create_leave_absence(*, school, instructor, now, scenario_key: str) -> None:
+    # Mirrors the curated per-instructor date-exception pattern in
+    # ..availability.create_demo_availability ("Urlop instruktora..."): a
+    # multi-day unavailable exception instead of a recurring weekly slot.
+    leave_start = background_window_start_date(now) + timedelta(weeks=BACKGROUND_LEAVE_WEEK_OFFSET)
+    for day_offset in range(BACKGROUND_LEAVE_DAYS):
+        create_date_exception(
+            school=school,
+            instructor=instructor.membership,
+            value=leave_start + timedelta(days=day_offset),
+            starts_at="08:00",
+            ends_at="18:00",
+            note="Urlop instruktora tła w seedzie demo - termin niedostępny do zapisów.",
+            scenario_key=scenario_key,
+        )

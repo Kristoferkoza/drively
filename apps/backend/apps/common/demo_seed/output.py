@@ -106,6 +106,35 @@ def write_demo_seed_summary(
             "\nAUTOWERA also includes a pending lesson proposal for student@drively.com "
             "and a guaranteed self-service booking slot for the assigned instructor."
         )
+        stdout.write(
+            "\nBackground layer (bg-student-*/bg-instr-* w AUTOWERA) - stabilne "
+            "persony i stany dla list, filtrów i dashboardu (SEED-004/SEED-005):"
+        )
+        stdout.write(
+            "- kursant bez przypisanego instruktora - oczekuje na przydział "
+            "instruktora i nie ma jeszcze zaplanowanych jazd"
+        )
+        stdout.write(
+            "- kurs zawieszony - status SUSPENDED niezależny od aktywności czasowej"
+        )
+        stdout.write(
+            "- pięć etapów postępu kursanta - nowy zapis bez jazd, teoria w "
+            "trakcie, teoria zaliczona z pierwszymi jazdami, regularne jazdy "
+            "w trakcie, praktyka zaliczona i gotowość do egzaminu"
+        )
+        stdout.write(
+            "- instruktor z małą dostępnością - pojedynczy, krótki termin w tygodniu"
+        )
+        stdout.write(
+            "- instruktor mocno obłożony - niewiele terminów, niemal zawsze zajęte"
+        )
+        stdout.write(
+            "- instruktor na urlopie - tygodniowy wyjątek niedostępności w grafiku"
+        )
+        stdout.write(
+            "- zróżnicowane kategorie uprawnień instruktorów tła (m.in. A, A1, "
+            "A2, B, B+E, C, C+E, D) zamiast jednej wspólnej kategorii B"
+        )
     else:
         stdout.write(
             "\nReal-only run: no synthetic school workflow was added to AUTOWERA or "

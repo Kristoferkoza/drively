@@ -5,6 +5,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db.models import F
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -12,7 +13,12 @@ from apps.common.demo_seed.availability import (
     get_demo_slot_generator_showcase_start_date,
     get_demo_student_booking_slot_date,
 )
-from apps.common.demo_seed.background.constants import BACKGROUND_FLEET, BACKGROUND_LESSON_MINIMUM
+from apps.common.demo_seed.background.constants import (
+    BACKGROUND_FLEET,
+    BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX,
+    BACKGROUND_LESSON_MINIMUM,
+    BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX,
+)
 from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
@@ -72,6 +78,7 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseEnrollment,
+    CourseEnrollmentStatus,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -1485,6 +1492,82 @@ def test_full_seed_adds_background_layer():
     )
 
 
+def test_full_seed_background_layer_has_representative_variety():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    background_enrollments = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith="bg-student-",
+    )
+    assert background_enrollments.count() == 40
+
+    assert background_enrollments.filter(
+        assigned_instructor__isnull=True,
+        instructor_name="",
+    ).exists()
+    assert background_enrollments.filter(status=CourseEnrollmentStatus.SUSPENDED).exists()
+    assert background_enrollments.filter(practice_done__gte=F("practice_required")).exists()
+    assert background_enrollments.filter(practice_done__lt=F("practice_required")).exists()
+
+    progress_pairs = set(background_enrollments.values_list("theory_done", "practice_done"))
+    assert len(progress_pairs) >= 5
+
+
+def test_full_seed_background_layer_has_representative_instructor_variety():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    memberships = list(
+        SchoolStaffMembership.objects.filter(
+            school=school,
+            user__email__startswith="bg-instr-",
+            is_active=True,
+        ).order_by("user__email")
+    )
+    assert len(memberships) == 8
+
+    category_sets = {tuple(membership.categories) for membership in memberships}
+    assert len(category_sets) >= 4
+
+    weekly_slot_counts = [
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=membership,
+            date__isnull=True,
+            is_available=True,
+        ).count()
+        for membership in memberships
+    ]
+    persona_indices = (
+        BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX,
+        BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX,
+    )
+    typical_counts = [
+        count for index, count in enumerate(weekly_slot_counts) if index not in persona_indices
+    ]
+    low_count = weekly_slot_counts[BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX]
+    heavy_count = weekly_slot_counts[BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX]
+    assert low_count <= 1
+    assert low_count < min(typical_counts)
+    assert low_count < heavy_count < max(typical_counts)
+
+    leave_exceptions = InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor__in=memberships,
+        date__isnull=False,
+        is_available=False,
+    )
+    assert leave_exceptions.count() >= 5
+    assert leave_exceptions.values("instructor").distinct().count() == 1
+
+
 def test_full_seed_preserves_showcases_with_background_volume():
     users = create_users()
     now = timezone.now()
@@ -1558,6 +1641,33 @@ def test_seed_demo_data_command_with_flag_creates_synthetic_school_workflow(seed
         service__school=school,
         user__email=NEW_USER_EMAIL,
     ).exists()
+
+
+def test_seed_demo_data_command_with_flag_summarizes_background_personas_and_states(
+    seeded_questions,
+):
+    stdout = StringIO()
+    call_command("seed_demo_data", "--with-synthetic-school-data", stdout=stdout)
+
+    output = stdout.getvalue()
+    assert "kursant bez przypisanego instruktora" in output
+    assert "kurs zawieszony" in output
+    assert "pięć etapów postępu kursanta" in output
+    assert "instruktor z małą dostępnością" in output
+    assert "instruktor mocno obłożony" in output
+    assert "instruktor na urlopie" in output
+    assert "zróżnicowane kategorie uprawnień instruktorów tła" in output
+
+
+def test_seed_demo_data_command_without_flag_omits_background_persona_summary(
+    seeded_questions,
+):
+    stdout = StringIO()
+    call_command("seed_demo_data", stdout=stdout)
+
+    output = stdout.getvalue()
+    assert "kursant bez przypisanego instruktora" not in output
+    assert "instruktor na urlopie" not in output
 
 
 def test_seed_demo_data_command_honors_explicit_demo_school_slug(seeded_questions):

@@ -14,8 +14,17 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
+from django.db.models import Q
+
 from apps.licensing.models import LicenseCategory
-from apps.schools.models import DrivingSchool, SchoolReview, SchoolReviewStatus
+from apps.schools.models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    DrivingLessonStatus,
+    DrivingSchool,
+    SchoolReview,
+    SchoolReviewStatus,
+)
 from apps.schools.services.seed_school_reviews import (
     get_generated_review_comment,
     get_generated_review_rating,
@@ -34,6 +43,35 @@ SYNTHETIC_REVIEW_TARGET_RATING = "4.60"
 SYNTHETIC_PENDING_EVERY = 15
 
 
+def _qualifying_enrollments_by_category(
+    school: DrivingSchool,
+) -> dict[str, list[CourseEnrollment]]:
+    """Group the school's review-eligible enrollments by license category code.
+
+    Mirrors the qualification rule enforced by
+    `CourseReviewCreateSerializer.validate`
+    (apps/backend/apps/schools/serializers/reviews.py): an enrollment
+    qualifies for a review once it has a completed driving lesson, recorded
+    practice progress, or is fully finished (`INACTIVE`). Ordered by primary
+    key so repeated seed runs see the same enrollments in the same order,
+    which keeps the review<->enrollment pairing below deterministic.
+    """
+    qualifying = (
+        CourseEnrollment.objects.filter(school=school)
+        .filter(
+            Q(driving_lessons__status=DrivingLessonStatus.COMPLETED)
+            | Q(practice_done__gt=0)
+            | Q(status=CourseEnrollmentStatus.INACTIVE)
+        )
+        .distinct()
+        .order_by("id")
+    )
+    by_category: dict[str, list[CourseEnrollment]] = {}
+    for enrollment in qualifying:
+        by_category.setdefault(enrollment.category, []).append(enrollment)
+    return by_category
+
+
 def create_demo_synthetic_reviews(
     *,
     school: DrivingSchool,
@@ -50,11 +88,35 @@ def create_demo_synthetic_reviews(
     running twice updates the same rows instead of duplicating them. Dates
     are spread roughly nine days apart so the batch spans well over a year of
     distinct months.
+
+    Best-effort links each review to a real, review-eligible `CourseEnrollment`
+    of the demo school when one is available (see
+    `_qualifying_enrollments_by_category`), matching the review's `category`
+    to the linked enrollment's category so the two never disagree. When no
+    school-data workflow ran (`--with-synthetic-school-data` was omitted),
+    there are no qualifying enrollments, so every review keeps
+    `enrollment=None` exactly as before. Author fields stay synthetic
+    (`Kursant Demo NNN`, `author=None`) even when a review is linked to a
+    real enrollment's user, by design: synthetic review authors must never
+    resemble real people from source data.
     """
     anchor = now.date() if hasattr(now, "date") else now
+    category_by_code = {category.code: category for category in categories}
+    qualifying_by_code = _qualifying_enrollments_by_category(school)
+    # Deterministic queue: enrollments grouped in the caller's category order,
+    # each group already ordered by primary key.
+    enrollment_queue: list[CourseEnrollment] = []
+    for category in categories:
+        enrollment_queue.extend(qualifying_by_code.get(category.code, []))
+
     reviews = []
     for index in range(SYNTHETIC_REVIEW_COUNT):
-        category = categories[index % len(categories)]
+        enrollment = enrollment_queue[index] if index < len(enrollment_queue) else None
+        category = (
+            category_by_code[enrollment.category]
+            if enrollment is not None and enrollment.category in category_by_code
+            else categories[index % len(categories)]
+        )
         rating = get_generated_review_rating(index, SYNTHETIC_REVIEW_TARGET_RATING)
         status = (
             SchoolReviewStatus.PENDING
@@ -70,6 +132,7 @@ def create_demo_synthetic_reviews(
                 "rating": rating,
                 "comment": get_generated_review_comment(index, rating),
                 "status": status,
+                "enrollment": enrollment,
             },
         )
         register(scenario_key, review)

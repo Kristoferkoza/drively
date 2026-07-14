@@ -60,10 +60,60 @@ def test_with_synthetic_reviews_is_independent_of_synthetic_school_data(seeded_q
     call_command("seed_demo_data", "--with-synthetic-reviews")
 
     school = _autowera()
-    assert SchoolReview.objects.filter(school=school).count() == SYNTHETIC_REVIEW_COUNT
+    reviews = SchoolReview.objects.filter(school=school)
+    assert reviews.count() == SYNTHETIC_REVIEW_COUNT
     # The workflow opt-in was never passed, so no synthetic enrollments exist,
     # confirming the two flags are independently gated.
     assert school.reviews.count() == SYNTHETIC_REVIEW_COUNT
+    assert not reviews.filter(enrollment__isnull=False).exists()
+
+
+def test_with_both_flags_links_reviews_to_qualifying_enrollments_with_matching_category(
+    seeded_questions,
+):
+    call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
+
+    school = _autowera()
+    reviews = SchoolReview.objects.filter(school=school)
+    assert reviews.count() == SYNTHETIC_REVIEW_COUNT
+
+    linked = list(reviews.filter(enrollment__isnull=False).select_related("enrollment"))
+    assert linked, "expected at least one review linked to a qualifying enrollment"
+
+    for review in linked:
+        enrollment = review.enrollment
+        assert enrollment.school_id == school.id
+        assert enrollment.category == review.category.code
+        has_completed_lesson = enrollment.driving_lessons.filter(status="COMPLETED").exists()
+        assert has_completed_lesson or enrollment.practice_done > 0 or enrollment.status == "INACTIVE"
+
+
+def test_with_both_flags_never_links_the_same_enrollment_to_two_reviews(seeded_questions):
+    call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
+
+    school = _autowera()
+    enrollment_ids = list(
+        SchoolReview.objects.filter(school=school, enrollment__isnull=False).values_list(
+            "enrollment_id", flat=True
+        )
+    )
+    assert len(enrollment_ids) == len(set(enrollment_ids))
+
+
+def test_with_both_flags_twice_keeps_the_same_enrollment_review_pairing(seeded_questions):
+    call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
+    school = _autowera()
+    first_pairs = dict(
+        SchoolReview.objects.filter(school=school).values_list("id", "enrollment_id")
+    )
+
+    call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
+    second_pairs = dict(
+        SchoolReview.objects.filter(school=school).values_list("id", "enrollment_id")
+    )
+
+    assert first_pairs == second_pairs
+    assert any(enrollment_id is not None for enrollment_id in first_pairs.values())
 
 
 def test_reset_demo_school_data_removes_synthetic_reviews_and_keeps_real_reviews_empty(

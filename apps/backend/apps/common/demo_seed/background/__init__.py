@@ -22,6 +22,7 @@ def create_demo_background_operations(*, school, offer, now, scenario_key: str =
     create_background_availability(
         school=school,
         background_instructors=instructors,
+        now=now,
         scenario_key=scenario_key,
     )
     create_background_lessons(

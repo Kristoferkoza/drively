@@ -23,6 +23,65 @@ BACKGROUND_LESSON_MINIMUM = 400
 STUDENT_ACTIVE_LEN_RANGE = (10, 20)  # weeks the student is enrolled/active
 STUDENT_WEEKLY_PROB_RANGE = (0.80, 1.00)  # chance of a lesson in an active week
 
+# Student indices (0-based, out of BACKGROUND_STUDENT_COUNT) forced into a
+# "waiting for an instructor" persona: no assigned instructor and no lessons
+# yet. Keeps the school-panel `instructor=unassigned` filter non-empty.
+BACKGROUND_UNASSIGNED_INSTRUCTOR_STUDENT_INDICES = frozenset({3, 19, 31})
+
+# Student indices forced into a suspended-course persona regardless of the
+# time-based ACTIVE/INACTIVE computation. Keeps `status=SUSPENDED` non-empty.
+BACKGROUND_SUSPENDED_STUDENT_INDICES = frozenset({7, 23})
+
+# Deterministic theory/practice progress stages cycled across the background
+# roster by student index, so the panel's progress filter buckets
+# (practice_completed / practice_pending) each return a representative result
+# instead of every enrollment sharing one fixed pair.
+BACKGROUND_PROGRESS_STAGES = (
+    (0, 0),  # nowy zapis, brak jazd teoretycznych
+    (12, 0),  # teoria w trakcie
+    (30, 4),  # teoria zaliczona, pierwsze jazdy praktyczne
+    (30, 16),  # regularne jazdy w trakcie
+    (30, 30),  # praktyka zaliczona, gotowy do egzaminu
+)
+
+# Background instructor persona indices (0-based, out of BACKGROUND_INSTRUCTOR_COUNT).
+# Keeps the school-panel "mala dostepnosc" / "pelne obloznie" / "urlop" filters
+# non-empty without touching the round-robin student roster assignment.
+BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX = 5
+BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX = 0
+BACKGROUND_LEAVE_INSTRUCTOR_INDEX = 3
+
+# Weekly pattern overrides for the two persona indices above, replacing their
+# entry in BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS. The low-availability pattern
+# leaves a single short weekly slot; the heavily-loaded pattern is sized so its
+# few slots are almost always fully booked (near-full schedule) instead of the
+# generous multi-block patterns the other six instructors keep.
+BACKGROUND_LOW_AVAILABILITY_WEEKLY_PATTERN = {2: [("08:00", "10:00")]}
+BACKGROUND_HEAVY_LOAD_WEEKLY_PATTERN = {
+    0: [("08:00", "09:30")],
+    2: [("08:00", "09:30")],
+    4: [("08:00", "09:30")],
+}
+
+# License category variety across the 8 background instructors, reusing the
+# category codes already seeded for curated staff/services (A, A1, A2, AM, B,
+# B+E, C, C+E, D) instead of every instructor sharing a single ["B"] value.
+BACKGROUND_INSTRUCTOR_CATEGORIES = [
+    ["B", "B+E"],
+    ["B"],
+    ["A", "B"],
+    ["B"],
+    ["C", "C+E"],
+    ["B"],
+    ["A1", "A2"],
+    ["B", "D"],
+]
+
+# Leave/absence: a full working week marked unavailable for the "on leave"
+# instructor persona, anchored to the start of the rolling background window.
+BACKGROUND_LEAVE_WEEK_OFFSET = 4
+BACKGROUND_LEAVE_DAYS = 5
+
 BACKGROUND_DOMAIN = "drively.com"
 
 # Weekly availability per background instructor (index -> weekday -> ranges).
@@ -133,3 +192,7 @@ def background_birth_date(index: int) -> date:
 
 def background_phone(index: int) -> str:
     return f"+48 700 {index + 1:03d} {index + 1:03d}"
+
+
+def background_progress(index: int) -> tuple[int, int]:
+    return BACKGROUND_PROGRESS_STAGES[index % len(BACKGROUND_PROGRESS_STAGES)]
