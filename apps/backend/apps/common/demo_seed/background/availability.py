@@ -1,4 +1,4 @@
-from datetime import time, timedelta
+from datetime import date, time, timedelta
 
 from apps.schools.models import InstructorAvailabilitySlot
 
@@ -14,6 +14,17 @@ from .people import background_window_start_date
 
 def _parse_time(value: str) -> time:
     return time.fromisoformat(value)
+
+
+def background_leave_dates(now) -> set[date]:
+    """Days the "on leave" background instructor is unavailable.
+
+    Single source of truth for the leave window: the availability layer turns
+    these into unavailable date exceptions and the lesson scheduler skips them,
+    so background lessons never land inside the absence.
+    """
+    leave_start = background_window_start_date(now) + timedelta(weeks=BACKGROUND_LEAVE_WEEK_OFFSET)
+    return {leave_start + timedelta(days=offset) for offset in range(BACKGROUND_LEAVE_DAYS)}
 
 
 def create_background_availability(
@@ -61,12 +72,11 @@ def _create_leave_absence(*, school, instructor, now, scenario_key: str) -> None
     # Mirrors the curated per-instructor date-exception pattern in
     # ..availability.create_demo_availability ("Urlop instruktora..."): a
     # multi-day unavailable exception instead of a recurring weekly slot.
-    leave_start = background_window_start_date(now) + timedelta(weeks=BACKGROUND_LEAVE_WEEK_OFFSET)
-    for day_offset in range(BACKGROUND_LEAVE_DAYS):
+    for value in sorted(background_leave_dates(now)):
         create_date_exception(
             school=school,
             instructor=instructor.membership,
-            value=leave_start + timedelta(days=day_offset),
+            value=value,
             starts_at="08:00",
             ends_at="18:00",
             note="Urlop instruktora tła w seedzie demo - termin niedostępny do zapisów.",

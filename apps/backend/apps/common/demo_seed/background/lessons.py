@@ -13,7 +13,9 @@ from apps.schools.services.lesson_documentation import ensure_lesson_completion_
 
 from ..registry import register
 from ..time_helpers import demo_datetime_on_date
+from .availability import background_leave_dates
 from .constants import (
+    BACKGROUND_LEAVE_INSTRUCTOR_INDEX,
     BACKGROUND_TOTAL_WEEKS,
     DEMO_BACKGROUND_LESSON_SEED,
     LESSON_DURATION_MINUTES,
@@ -49,10 +51,21 @@ def create_background_lessons(
 
     created: list[DrivingLesson] = []
 
-    for instructor in background_instructors:
+    leave_dates = background_leave_dates(now)
+
+    for instr_index, instructor in enumerate(background_instructors):
+        # The "on leave" persona's absence is a full-day unavailable date
+        # exception, so their weekly pattern alone does not describe when they
+        # can teach. Skipping those days keeps every lesson inside the
+        # availability the same layer published.
+        unavailable_dates = (
+            leave_dates if instr_index == BACKGROUND_LEAVE_INSTRUCTOR_INDEX else frozenset()
+        )
         placed_week: set[tuple[int, int]] = set()  # (enrollment_id, week_index)
         for day_offset in range(BACKGROUND_TOTAL_WEEKS * 7):
             day = window_start + timedelta(days=day_offset)
+            if day in unavailable_dates:
+                continue
             week = background_week_index(now, day)
             blocks = daily_blocks(instructor.weekly_pattern, day.weekday())
             if not blocks:

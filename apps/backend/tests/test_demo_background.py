@@ -7,9 +7,11 @@ from django.utils import timezone
 from apps.common.demo_seed.background.availability import create_background_availability
 from apps.common.demo_seed.background.constants import (
     BACKGROUND_FLEET,
+    BACKGROUND_INSTRUCTOR_CATEGORIES,
     BACKGROUND_INSTRUCTOR_COUNT,
     BACKGROUND_LESSON_MINIMUM,
     BACKGROUND_STUDENT_COUNT,
+    BACKGROUND_UNASSIGNED_INSTRUCTOR_STUDENT_INDICES,
 )
 from apps.common.demo_seed.background.fleet import create_background_fleet
 from apps.common.demo_seed.background.lessons import create_background_lessons
@@ -91,13 +93,23 @@ def test_create_background_people_builds_instructors_and_students():
     instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
 
     assert len(instructors) == BACKGROUND_INSTRUCTOR_COUNT
-    total_students = sum(len(instr.roster) for instr in instructors)
-    assert total_students == BACKGROUND_STUDENT_COUNT
 
-    for instr in instructors:
+    enrollments = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith="bg-student-",
+    )
+    unassigned_count = len(BACKGROUND_UNASSIGNED_INSTRUCTOR_STUDENT_INDICES)
+    # Every background student is created; the "waiting for an instructor"
+    # personas stay off the rosters (and therefore get no lessons) by design.
+    assert enrollments.count() == BACKGROUND_STUDENT_COUNT
+    assert enrollments.filter(assigned_instructor__isnull=True).count() == unassigned_count
+    rostered_students = sum(len(instr.roster) for instr in instructors)
+    assert rostered_students == BACKGROUND_STUDENT_COUNT - unassigned_count
+
+    for index, instr in enumerate(instructors):
         assert instr.membership.school == school
         assert instr.membership.is_active is True
-        assert instr.membership.categories == ["B"]
+        assert instr.membership.categories == BACKGROUND_INSTRUCTOR_CATEGORIES[index]
         assert not instr.membership.user.has_usable_password()
         for student in instr.roster:
             assert student.enrollment.assigned_instructor == instr.membership
@@ -125,7 +137,7 @@ def test_create_background_availability_creates_weekly_slots():
     now = timezone.now()
     instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
 
-    create_background_availability(school=school, background_instructors=instructors)
+    create_background_availability(school=school, background_instructors=instructors, now=now)
 
     for instr in instructors:
         weekday_count = len(instr.weekly_pattern)
@@ -145,10 +157,10 @@ def test_create_background_availability_is_idempotent():
     now = timezone.now()
     instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
 
-    create_background_availability(school=school, background_instructors=instructors)
+    create_background_availability(school=school, background_instructors=instructors, now=now)
     memberships = [instr.membership for instr in instructors]
     first = InstructorAvailabilitySlot.objects.filter(instructor__in=memberships).count()
-    create_background_availability(school=school, background_instructors=instructors)
+    create_background_availability(school=school, background_instructors=instructors, now=now)
     second = InstructorAvailabilitySlot.objects.filter(instructor__in=memberships).count()
 
     assert first == second
@@ -160,7 +172,7 @@ def _seed_background_layer():
     now = timezone.now()
     vehicles = create_background_fleet(school=school, now=now)
     instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
-    create_background_availability(school=school, background_instructors=instructors)
+    create_background_availability(school=school, background_instructors=instructors, now=now)
     lessons = create_background_lessons(
         school=school,
         background_instructors=instructors,

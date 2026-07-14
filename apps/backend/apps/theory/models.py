@@ -236,7 +236,10 @@ class ExamSession(models.Model):
         ordering = ("-created_at",)
         indexes = [
             models.Index(fields=("user", "status")),
-            models.Index(fields=("access_mode", "guest_key_hash", "started_local_date")),
+            models.Index(
+                fields=("access_mode", "guest_key_hash", "started_local_date"),
+                name="theory_exam_access__d4e3a2_idx",
+            ),
             models.Index(fields=("license_category", "status")),
             models.Index(fields=("started_at",)),
         ]

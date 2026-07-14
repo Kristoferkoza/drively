@@ -117,7 +117,11 @@ from apps.schools.models import (
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.theory.services import get_theory_summary
-from apps.users.models import UserNotification, UserNotificationType
+from apps.users.models import (
+    UserNotification,
+    UserNotificationDelivery,
+    UserNotificationType,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -143,6 +147,11 @@ CURATED_STAFF_EMAILS = [
     INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     SUPPORT_USER_EMAIL,
 ]
+# Registered curated roots that are neither notifications nor part of the
+# background layer: 7 enrollments, 7 staff memberships, 1 instructor assignment
+# proposal, 2 announcements, 2 join requests, 7 CoursePayment rows, 9 checkout
+# sessions, 2 payouts and the school-wide availability slots.
+CURATED_SCENARIO_ROOTS = 51
 
 
 def create_user(email: str, first_name: str, last_name: str):
@@ -955,14 +964,15 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     # an instructor assignment proposal, announcements, join requests,
     # CoursePayment rows, the payments-chain checkout sessions (7 primary + 2
     # operational) and provider payouts (1 paid + 1 pending) created for the
-    # curated enrollments, the UserNotification/UserNotificationDelivery
-    # pairs created during seeding, the school-wide (instructor=None)
+    # curated enrollments, every UserNotification/UserNotificationDelivery
+    # pair created during seeding, the school-wide (instructor=None)
     # InstructorAvailabilitySlot rows, and the whole background layer
     # (instructors, students, their availability, driving lessons and
     # fleet vehicles). Curated per-instructor availability remains a
-    # deliberately unregistered exception (see slice 5). The background
-    # lesson volume is scheduler-dependent, so the expected count is derived
-    # from the actual persisted rows rather than a literal constant.
+    # deliberately unregistered exception (see slice 5). The background lesson
+    # volume is scheduler-dependent and the notification count depends on how
+    # many domain services fire while seeding, so both are derived from the
+    # actual persisted rows rather than folded into a literal constant.
     background_instructor_memberships = SchoolStaffMembership.objects.filter(
         school=school,
         user__email__startswith="bg-instr-",
@@ -990,7 +1000,12 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
         + background_slots.count()
         + background_vehicles.count()
     )
-    assert count_scenario(scenario_key) == 79 + expected_background_roots
+    expected_notification_roots = (
+        UserNotification.objects.count() + UserNotificationDelivery.objects.count()
+    )
+    assert count_scenario(scenario_key) == (
+        CURATED_SCENARIO_ROOTS + expected_notification_roots + expected_background_roots
+    )
     registered = {(type(obj).__name__, obj.pk) for obj in iter_scenario_objects(scenario_key)}
     for membership in background_instructor_memberships:
         assert ("SchoolStaffMembership", membership.pk) in registered
@@ -1027,11 +1042,19 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     for payout in payouts:
         assert ("PaymentPayout", payout.pk) in registered
 
-    curated_notification = UserNotification.objects.filter(
+    # Notifications a domain service emits as a side effect of seeding (here:
+    # "Przypisano instruktora" from assign_course_instructor) must be
+    # registered too - the demo user accounts survive scenario cleanup, so an
+    # unregistered notification would stay in their inbox after a reset.
+    assert UserNotification.objects.filter(
         user__email__in=CURATED_STUDENT_EMAILS,
-    ).first()
-    assert curated_notification is not None
-    assert ("UserNotification", curated_notification.pk) in registered
+        type=UserNotificationType.INSTRUCTOR_ASSIGNED,
+    ).exists()
+    assert UserNotification.objects.filter(user__email__in=CURATED_STUDENT_EMAILS).exists()
+    for notification in UserNotification.objects.all():
+        assert ("UserNotification", notification.pk) in registered
+    for delivery in UserNotificationDelivery.objects.all():
+        assert ("UserNotificationDelivery", delivery.pk) in registered
 
     school_wide_slot = InstructorAvailabilitySlot.objects.filter(
         school=school,
@@ -1090,6 +1113,9 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
         + background_slots.count()
         + background_vehicles.count()
     )
+    expected_notification_roots = (
+        UserNotification.objects.count() + UserNotificationDelivery.objects.count()
+    )
     assert background_lessons.exists()
     assert background_vehicles.exists()
 
@@ -1099,7 +1125,9 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
     # PROTECT, so deleting registered background lessons and vehicles in the
     # same call - regardless of their relative registration order - never
     # raises IntegrityError/ProtectedError.
-    assert deleted_count == 79 + expected_background_roots
+    assert deleted_count == (
+        CURATED_SCENARIO_ROOTS + expected_notification_roots + expected_background_roots
+    )
     assert count_scenario(scenario_key) == 0
     assert not SchoolStaffMembership.objects.filter(
         school=school,
@@ -1198,20 +1226,26 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     offer_ids = set(SchoolCourseOffer.objects.filter(school=school).values_list("id", flat=True))
     scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
     assert count_scenario(scenario_key) > 0
-    assert InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor__isnull=True,
-    ).count() > 0
+    assert (
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor__isnull=True,
+        ).count()
+        > 0
+    )
 
     stdout = StringIO()
     call_command("seed_demo_data", "--reset-demo-school-data", stdout=stdout)
 
     assert count_scenario(scenario_key) == 0
     assert list(iter_scenario_objects(scenario_key)) == []
-    assert InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor__isnull=True,
-    ).count() == 0
+    assert (
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor__isnull=True,
+        ).count()
+        == 0
+    )
     assert not SchoolStaffMembership.objects.filter(
         school=school,
         user__email__in=CURATED_STAFF_EMAILS,

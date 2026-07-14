@@ -86,7 +86,9 @@ def parse_time(value: str) -> time:
     return time.fromisoformat(value)
 
 
-def create_weekly_slots(*, school, instructor, weekly_slots, note: str = "", scenario_key: str = ""):
+def create_weekly_slots(
+    *, school, instructor, weekly_slots, note: str = "", scenario_key: str = ""
+):
     for weekday, ranges in weekly_slots.items():
         for starts_at, ends_at in ranges:
             slot = InstructorAvailabilitySlot.objects.create(

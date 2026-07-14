@@ -25,7 +25,11 @@ from .documents import create_demo_readiness
 from .enrollments import create_demo_enrollments
 from .exams import create_demo_course_exams
 from .lessons import create_demo_lessons
-from .notifications import create_demo_notifications
+from .notifications import (
+    create_demo_notifications,
+    latest_notification_id,
+    register_notifications_created_since,
+)
 from .payments import create_demo_payments
 from .registry import register
 from .time_helpers import demo_datetime_at
@@ -120,6 +124,7 @@ def create_demo_school_data(
     secondary_school = get_demo_secondary_school()
     offers = get_demo_course_offers(school=school)
     scenario_key = f"demo:school:{demo_school_slug}"
+    notification_watermark = latest_notification_id()
     create_demo_vehicle_operations(school=school, now=now)
 
     enrollments = create_demo_enrollments(
@@ -224,6 +229,10 @@ def create_demo_school_data(
         school=school,
         now=now,
         scenario_key=scenario_key,
+    )
+    register_notifications_created_since(
+        scenario_key=scenario_key,
+        since_id=notification_watermark,
     )
 
 

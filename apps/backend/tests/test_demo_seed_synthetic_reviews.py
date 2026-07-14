@@ -15,6 +15,28 @@ def _autowera():
     return DrivingSchool.objects.get(slug=DEMO_MANAGED_SCHOOL_SLUG)
 
 
+# `seed_demo_data` runs `seed_school_course_offers --reset`, which deletes and
+# recreates the demo school. Every row hanging off it - reviews included - is
+# therefore recreated with a fresh primary key on each run, so idempotency has
+# to be compared on stable business signatures, never on database ids.
+def _review_signatures(school):
+    return {
+        (review.author_name, review.category.code, review.date, review.rating, review.status)
+        for review in SchoolReview.objects.filter(school=school).select_related("category")
+    }
+
+
+def _review_enrollment_pairing(school):
+    return {
+        (review.author_name, review.category.code, review.date): (
+            review.enrollment.user.email if review.enrollment_id else None
+        )
+        for review in SchoolReview.objects.filter(school=school).select_related(
+            "category", "enrollment__user"
+        )
+    }
+
+
 def test_seed_demo_data_without_flag_creates_no_synthetic_reviews(seeded_questions):
     call_command("seed_demo_data")
 
@@ -46,14 +68,23 @@ def test_seed_demo_data_with_flag_creates_reviews_spanning_multiple_months(seede
 
 def test_seed_demo_data_with_flag_twice_is_idempotent(seeded_questions):
     call_command("seed_demo_data", "--with-synthetic-reviews")
-    school = _autowera()
-    first_ids = set(SchoolReview.objects.filter(school=school).values_list("id", flat=True))
+    first_signatures = _review_signatures(_autowera())
+    assert len(first_signatures) == SYNTHETIC_REVIEW_COUNT
 
     call_command("seed_demo_data", "--with-synthetic-reviews")
-    second_ids = set(SchoolReview.objects.filter(school=school).values_list("id", flat=True))
+    school = _autowera()
+    second_signatures = _review_signatures(school)
 
+    assert second_signatures == first_signatures
+    # No logically equivalent duplicates piled up: the school still holds
+    # exactly one review batch, and the rows dropped with the previous school
+    # left no orphans behind under the demo slug.
     assert SchoolReview.objects.filter(school=school).count() == SYNTHETIC_REVIEW_COUNT
-    assert first_ids == second_ids
+    assert (
+        SchoolReview.objects.filter(school__slug=DEMO_MANAGED_SCHOOL_SLUG).count()
+        == SYNTHETIC_REVIEW_COUNT
+    )
+    assert count_scenario(SCENARIO_KEY) >= SYNTHETIC_REVIEW_COUNT
 
 
 def test_with_synthetic_reviews_is_independent_of_synthetic_school_data(seeded_questions):
@@ -85,7 +116,9 @@ def test_with_both_flags_links_reviews_to_qualifying_enrollments_with_matching_c
         assert enrollment.school_id == school.id
         assert enrollment.category == review.category.code
         has_completed_lesson = enrollment.driving_lessons.filter(status="COMPLETED").exists()
-        assert has_completed_lesson or enrollment.practice_done > 0 or enrollment.status == "INACTIVE"
+        assert (
+            has_completed_lesson or enrollment.practice_done > 0 or enrollment.status == "INACTIVE"
+        )
 
 
 def test_with_both_flags_never_links_the_same_enrollment_to_two_reviews(seeded_questions):
@@ -102,18 +135,17 @@ def test_with_both_flags_never_links_the_same_enrollment_to_two_reviews(seeded_q
 
 def test_with_both_flags_twice_keeps_the_same_enrollment_review_pairing(seeded_questions):
     call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
-    school = _autowera()
-    first_pairs = dict(
-        SchoolReview.objects.filter(school=school).values_list("id", "enrollment_id")
-    )
+    first_pairing = _review_enrollment_pairing(_autowera())
 
     call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
-    second_pairs = dict(
-        SchoolReview.objects.filter(school=school).values_list("id", "enrollment_id")
-    )
+    school = _autowera()
+    second_pairing = _review_enrollment_pairing(school)
 
-    assert first_pairs == second_pairs
-    assert any(enrollment_id is not None for enrollment_id in first_pairs.values())
+    # Each review keeps its link to the same student's enrollment, identified by
+    # the enrolled user's e-mail rather than by the recreated enrollment id.
+    assert second_pairing == first_pairing
+    assert any(email is not None for email in first_pairing.values())
+    assert SchoolReview.objects.filter(school=school).count() == SYNTHETIC_REVIEW_COUNT
 
 
 def test_reset_demo_school_data_removes_synthetic_reviews_and_keeps_real_reviews_empty(
