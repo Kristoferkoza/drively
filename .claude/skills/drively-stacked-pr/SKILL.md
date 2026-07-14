@@ -35,7 +35,8 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
 4. Implement and verify one coherent slice.
 5. Commit before optional review/polish once code and direct tests form a coherent checkpoint.
 6. After committing all intended changes, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`; split again if it exits non-zero or the hard limit is exceeded.
-7. Save the Polish PR description to a body file and run
+7. Save the Polish PR description under the ignored `.claude/handoffs/`
+   directory, never as an untracked file in the worktree root, and run
    `node scripts/claude/check-pr-content.mjs --base <pr_base> --body-file <path>`.
 8. Push only the current `claude/*` branch.
 9. Create a ready PR with `--body-file <path>` when required checks passed;

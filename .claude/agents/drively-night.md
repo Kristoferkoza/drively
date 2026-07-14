@@ -101,7 +101,8 @@ If one of those blocks the slice:
 - Never merge, rebase, pull, cherry-pick, amend, force-push, push protected branches, deploy, publish, install dependencies, migrate, seed, or access secrets.
 - Never remove the current worktree or delete its local branch. Return the durable result and let the coordinator run the audited cleanup command.
 - After committing all intended changes and before publishing, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. Split the slice instead of opening a PR when it exits non-zero or reports more than 400 changed non-generated lines.
-- Save the Polish PR description to a body file and run
+- Save the Polish PR description under the ignored `.claude/handoffs/` directory,
+  never as an untracked file in the repository root, and run
   `node scripts/claude/check-pr-content.mjs --base <pr_base> --body-file <path>`.
   Fix every reported metadata, language-heading, or authorship error before using
   `gh pr create --body-file <path>`.

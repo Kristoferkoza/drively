@@ -11,6 +11,7 @@ const value = (name) => {
 };
 const dryRun = has("--dry-run");
 const jsonOutput = has("--json");
+const strict = has("--strict");
 const targetBranch = value("--branch");
 const cleanAll = has("--all");
 
@@ -99,16 +100,30 @@ function prExists(root, branch) {
 function claudeBranchSafe(root, branch) {
   const local = `refs/heads/${branch}`;
   if (!refExists(root, local)) return { ok: false, reason: "local branch is missing" };
+
+  const remoteHead = "refs/remotes/origin/HEAD";
+  if (refExists(root, remoteHead) && isAncestor(root, local, remoteHead)) {
+    return { ok: true, reason: "contained in origin/HEAD" };
+  }
+
   const pr = prExists(root, branch);
   if (!pr.ok) return pr;
-
   const remote = `refs/remotes/origin/${branch}`;
   if (refExists(root, remote) && isAncestor(root, local, remote)) return { ok: true, reason: "published to origin" };
 
-  const remoteHead = "refs/remotes/origin/HEAD";
-  if (refExists(root, remoteHead) && isAncestor(root, local, remoteHead)) return { ok: true, reason: "merged into origin/HEAD" };
-
   return { ok: false, reason: "branch has commits not present on origin or origin/HEAD" };
+}
+
+function generatedPrBodyFiles(statusOutput) {
+  const lines = statusOutput.split(/\r?\n/).filter(Boolean);
+  if (!lines.length) return [];
+  const files = [];
+  for (const line of lines) {
+    const match = line.match(/^\?\? (\.claude-pr-body-[a-z0-9._-]+\.md)$/i);
+    if (!match) return null;
+    files.push(match[1]);
+  }
+  return files;
 }
 
 function temporaryBranchSafe(root, branch) {
@@ -152,7 +167,12 @@ function main() {
       continue;
     }
     const status = git(worktree.path, ["status", "--porcelain", "--untracked-files=all"], false);
-    if (status.status !== 0 || status.stdout.trim()) {
+    if (status.status !== 0) {
+      report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable" });
+      continue;
+    }
+    const generatedBodies = generatedPrBodyFiles(status.stdout);
+    if (status.stdout.trim() && (!generatedBodies || !/^claude\//i.test(worktree.branch))) {
       report.preserved.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree is dirty or unreadable" });
       continue;
     }
@@ -162,6 +182,24 @@ function main() {
       continue;
     }
     if (!dryRun) {
+      let generatedCleanupFailed = false;
+      for (const file of generatedBodies || []) {
+        const generatedPath = path.join(worktree.path, file);
+        try {
+          if (!fs.lstatSync(generatedPath).isFile()) throw new Error("not a regular file");
+          fs.rmSync(generatedPath);
+        } catch (error) {
+          report.errors.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: `could not remove generated PR body ${file}: ${error.message}` });
+          generatedCleanupFailed = true;
+          break;
+        }
+      }
+      if (generatedCleanupFailed) continue;
+      const cleanedStatus = git(worktree.path, ["status", "--porcelain", "--untracked-files=all"], false);
+      if (cleanedStatus.status !== 0 || cleanedStatus.stdout.trim()) {
+        report.errors.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: "worktree remained dirty after generated-file cleanup" });
+        continue;
+      }
       const removed = git(root, ["worktree", "remove", worktree.path], false);
       if (removed.status !== 0) {
         report.errors.push({ kind: "worktree", path: worktree.path, branch: worktree.branch, reason: (removed.stderr || removed.stdout).trim() });
@@ -202,7 +240,7 @@ function main() {
     for (const item of report.errors) console.error(`ERROR ${item.kind} ${item.path || item.branch}: ${item.reason}`);
     console.log(`WORKTREE_CLEANUP cleaned=${report.cleanedWorktrees.length} branches_deleted=${report.deletedBranches.length} preserved=${report.preserved.length} errors=${report.errors.length}`);
   }
-  if (report.errors.length) process.exitCode = 2;
+  if (report.errors.length || (strict && report.preserved.length)) process.exitCode = 2;
 }
 
 try {

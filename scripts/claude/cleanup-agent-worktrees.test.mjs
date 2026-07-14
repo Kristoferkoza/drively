@@ -64,6 +64,7 @@ try {
 
   createBranch("claude/test/01-clean", "clean.txt", "clean\n");
   const cleanWorktree = addWorktree("agent-clean", "claude/test/01-clean");
+  fs.writeFileSync(path.join(cleanWorktree, ".claude-pr-body-test.md"), "published PR body\n");
   git(["branch", "worktree-agent-deadbeef", "main"]);
 
   const clean = run(process.execPath, [script, "--all", "--json"], repo, env);
@@ -94,6 +95,15 @@ try {
   const noPrReport = JSON.parse(noPr.stdout);
   check("preserves branch without PR", noPr.status === 0 && fs.existsSync(noPrWorktree), noPr.stderr || noPr.stdout);
   check("reports missing PR", noPrReport.preserved.some((item) => item.reason.includes("no PR")), noPr.stdout);
+
+  git(["branch", "claude/test/05-contained-no-pr", "main"]);
+  const containedWorktree = addWorktree("agent-contained-no-pr", "claude/test/05-contained-no-pr");
+  const contained = run(process.execPath, [script, "--all", "--json"], repo, env);
+  check("removes no-PR branch already contained in origin/HEAD", contained.status === 0 && !fs.existsSync(containedWorktree), contained.stderr || contained.stdout);
+  check("deletes contained local branch", !refExists("refs/heads/claude/test/05-contained-no-pr"), contained.stdout);
+
+  const strict = run(process.execPath, [script, "--all", "--dry-run", "--strict", "--json"], repo, env);
+  check("strict dry run rejects preserved work", strict.status === 2, strict.stderr || strict.stdout);
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

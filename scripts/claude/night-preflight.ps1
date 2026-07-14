@@ -76,9 +76,10 @@ Invoke-Step 'PR budget tests' { node scripts/claude/check-pr-budget.test.mjs }
 Invoke-Step 'PR content policy tests' { node scripts/claude/check-pr-content.test.mjs }
 Invoke-Step 'agent train state tests' { node scripts/claude/get-agent-train-state.test.mjs }
 Invoke-Step 'night loop tests' { node scripts/claude/night-loop.test.mjs }
+Invoke-Step 'GitHub retry tests' { node scripts/claude/github-retry.test.mjs }
 Invoke-Step 'autonomous train is linear' { node scripts/claude/get-agent-train-state.mjs --require-linear }
 Invoke-Step 'worktree cleanup tests' { node scripts/claude/cleanup-agent-worktrees.test.mjs }
-Invoke-Step 'worktree cleanup dry run' { node scripts/claude/cleanup-agent-worktrees.mjs --all --dry-run }
+Invoke-Step 'worktree cleanup dry run' { node scripts/claude/cleanup-agent-worktrees.mjs --all --dry-run --strict }
 Invoke-Step 'Podman availability' { podman info }
 Invoke-Step 'backend Compose configuration' {
   podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml config --services

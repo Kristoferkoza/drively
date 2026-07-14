@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import { withGithubRetry } from "./github-retry.mjs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -62,10 +63,14 @@ export function buildTrainState(input) {
 }
 
 export function loadOpenPrs() {
-  const result = spawnSync("gh", [
+  const result = withGithubRetry(() => spawnSync("gh", [
     "pr", "list", "--state", "open", "--limit", "100", "--json",
     "number,title,headRefName,baseRefName,body,isDraft,url",
-  ], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
+  ], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 }), {
+    onRetry: ({ attempt, attempts, delay }) => {
+      console.warn(`WARN: chwilowy błąd GitHuba; ponowienie ${attempt + 1}/${attempts} za ${delay} ms.`);
+    },
+  });
   if (result.status !== 0) throw new Error(result.stderr.trim() || "Could not list open PRs");
   return JSON.parse(result.stdout);
 }

@@ -107,6 +107,8 @@ for (const file of [
   "scripts/claude/check-pr-content.test.mjs",
   "scripts/claude/get-agent-train-state.mjs",
   "scripts/claude/get-agent-train-state.test.mjs",
+  "scripts/claude/github-retry.mjs",
+  "scripts/claude/github-retry.test.mjs",
   "scripts/claude/night-loop.mjs",
   "scripts/claude/night-loop.test.mjs",
   "scripts/claude/night-preflight.ps1",

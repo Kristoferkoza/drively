@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import { withGithubRetry } from "./github-retry.mjs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -171,13 +172,21 @@ function value(args, name, fallback) {
 }
 function has(args, name) { return args.includes(name); }
 function run(command, args, options = {}) {
-  const result = spawnSync(command, args, {
-    encoding: "utf8",
-    maxBuffer: 50 * 1024 * 1024,
-    ...options,
+  const invoke = () => {
+    const result = spawnSync(command, args, {
+      encoding: "utf8",
+      maxBuffer: 50 * 1024 * 1024,
+      ...options,
+    });
+    if (result.error) throw result.error;
+    return result;
+  };
+  if (command !== "gh") return invoke();
+  return withGithubRetry(invoke, {
+    onRetry: ({ attempt, attempts, delay }) => {
+      console.warn(`WARN: chwilowy błąd GitHuba; ponowienie ${attempt + 1}/${attempts} za ${delay} ms.`);
+    },
   });
-  if (result.error) throw result.error;
-  return result;
 }
 function listAllAutonomousPrNumbers() {
   const result = run("gh", ["pr", "list", "--state", "all", "--limit", "500", "--json", "number,headRefName"]);
