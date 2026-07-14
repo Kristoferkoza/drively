@@ -40,7 +40,12 @@ from apps.common.demo_seed.constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
-from apps.common.demo_seed.registry import count_scenario, delete_scenario, iter_scenario_objects
+from apps.common.demo_seed.registry import (
+    count_scenario,
+    count_scenario_by_model,
+    delete_scenario,
+    iter_scenario_objects,
+)
 from apps.common.demo_seed.school_service_showcase import (
     create_demo_standalone_school_service_purchase,
 )
@@ -102,6 +107,7 @@ from apps.schools.models import (
     LessonTeachingNoteVisibility,
     SchoolAnnouncement,
     SchoolCourseOffer,
+    SchoolReview,
     SchoolServiceOrder,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
@@ -1668,6 +1674,55 @@ def test_seed_demo_data_command_without_flag_omits_background_persona_summary(
     output = stdout.getvalue()
     assert "kursant bez przypisanego instruktora" not in output
     assert "instruktor na urlopie" not in output
+
+
+def test_seed_demo_data_command_real_only_summary_states_zero_synthetic_records(
+    seeded_questions,
+):
+    stdout = StringIO()
+    call_command("seed_demo_data", stdout=stdout)
+
+    output = stdout.getvalue()
+    assert "REAL-only" in output
+    assert "REAL + SYNTHETIC" not in output
+    assert "0 syntetycznych rekordów zostało dodanych" in output
+    assert "AUTOWERA" in output
+    assert "OSK Bulwar" in output
+
+
+def test_seed_demo_data_command_synthetic_school_summary_shows_mode_and_counts(
+    seeded_questions,
+):
+    stdout = StringIO()
+    call_command("seed_demo_data", "--with-synthetic-school-data", stdout=stdout)
+
+    output = stdout.getvalue()
+    assert "REAL + SYNTHETIC" in output
+    assert "kursanci (CourseEnrollment)" in output
+    assert "kadra (SchoolStaffMembership)" in output
+    assert "lekcje (DrivingLesson)" in output
+    assert "dokumenty (CourseDocument)" in output
+    assert "--reset-demo-school-data" in output
+
+    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
+    enrollment_count = count_scenario_by_model(scenario_key, CourseEnrollment)
+    staff_count = count_scenario_by_model(scenario_key, SchoolStaffMembership)
+    assert enrollment_count > 0
+    assert staff_count > 0
+    assert f"kursanci (CourseEnrollment): {enrollment_count}" in output
+    assert f"kadra (SchoolStaffMembership): {staff_count}" in output
+
+
+def test_seed_demo_data_command_synthetic_reviews_summary_shows_count(seeded_questions):
+    stdout = StringIO()
+    call_command("seed_demo_data", "--with-synthetic-reviews", stdout=stdout)
+
+    output = stdout.getvalue()
+    assert "REAL + SYNTHETIC" in output
+    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
+    review_count = count_scenario_by_model(scenario_key, SchoolReview)
+    assert review_count > 0
+    assert f"Zarejestrowane syntetyczne opinie (SchoolReview): {review_count}" in output
 
 
 def test_seed_demo_data_command_honors_explicit_demo_school_slug(seeded_questions):

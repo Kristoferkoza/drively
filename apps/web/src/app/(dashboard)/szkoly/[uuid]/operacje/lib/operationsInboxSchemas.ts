@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import { safeGet } from '@/utils/safeGet';
 
 const operationsInboxPersonSchema = z.object({
     uuid: z.string(),
@@ -60,7 +61,7 @@ export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
 const FALLBACK_EVENT_TYPE_LABEL = 'Sprawa operacyjna';
 
 export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
-    OPERATIONS_INBOX_EVENT_TYPE_LABELS[eventType] ??
+    safeGet(OPERATIONS_INBOX_EVENT_TYPE_LABELS, eventType) ??
     (eventType || FALLBACK_EVENT_TYPE_LABEL);
 
 export const getOperationsInboxBadgeVariant = (
@@ -102,7 +103,8 @@ export const groupOperationsInboxItemsByBucket = (
         if (bucketItems.length > 0) {
             groups.push({
                 bucket,
-                label: OPERATIONS_INBOX_BUCKET_LABELS[bucket] ?? bucket,
+                label:
+                    safeGet(OPERATIONS_INBOX_BUCKET_LABELS, bucket) ?? bucket,
                 items: bucketItems,
             });
         }

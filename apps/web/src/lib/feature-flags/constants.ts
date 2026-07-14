@@ -14,4 +14,6 @@ const MODULE_FLAGS: Record<ModuleId, ModuleFlagDefinition> = {
 
 export const getModuleFlagDefinition = (
     moduleId: ModuleId,
-): ModuleFlagDefinition => MODULE_FLAGS[moduleId];
+): ModuleFlagDefinition =>
+    // eslint-disable-next-line security/detect-object-injection -- moduleId is the closed ModuleId union, so the key always exists in MODULE_FLAGS.
+    MODULE_FLAGS[moduleId];

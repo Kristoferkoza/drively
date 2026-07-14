@@ -1,21 +1,20 @@
-import { Inbox, UserRoundCog, UserRoundCheck } from 'lucide-react';
+import { Inbox, UserRoundCheck, UserRoundCog } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
 import {
     getOperationsInboxBadgeVariant,
     getOperationsInboxEventTypeLabel,
     groupOperationsInboxItemsByBucket,
 } from '../lib/operationsInboxSchemas';
-import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
 const OPERATIONS_INBOX_LIMIT = 6;
-const EMPTY_DESCRIPTION =
-    'Brak spraw operacyjnych wymagających reakcji.';
+const EMPTY_DESCRIPTION = 'Brak spraw operacyjnych wymagających reakcji.';
 
 const OperationsInboxRow = ({ item }: { item: OperationsInboxItem }) => (
     <div className="bg-muted/50 rounded-md px-4 py-3">
@@ -85,22 +84,12 @@ export const OperationsInboxCard = ({
 }: {
     items: OperationsInboxItem[];
 }) => {
-    const groups = groupOperationsInboxItemsByBucket(items);
+    const visibleItems = groupOperationsInboxItemsByBucket(items)
+        .flatMap((group) => group.items)
+        .slice(0, OPERATIONS_INBOX_LIMIT);
 
-    let remaining = OPERATIONS_INBOX_LIMIT;
-    const visibleGroups = groups
-        .map((group) => {
-            const groupItems = group.items.slice(0, remaining);
-            remaining = Math.max(0, remaining - groupItems.length);
-            return { ...group, items: groupItems };
-        })
-        .filter((group) => group.items.length > 0);
-
-    const visibleCount = visibleGroups.reduce(
-        (sum, group) => sum + group.items.length,
-        0,
-    );
-    const moreCount = Math.max(0, items.length - visibleCount);
+    const visibleGroups = groupOperationsInboxItemsByBucket(visibleItems);
+    const moreCount = Math.max(0, items.length - visibleItems.length);
 
     return (
         <DashboardCardWrapper
@@ -110,7 +99,7 @@ export const OperationsInboxCard = ({
             iconColor="red"
             contentClassName="px-4 pt-2"
         >
-            {visibleCount === 0 ? (
+            {visibleItems.length === 0 ? (
                 <EmptyState
                     icon={Inbox}
                     title="Brak spraw operacyjnych"

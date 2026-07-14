@@ -12,6 +12,7 @@ Warstwy (bez cykli importów):
 - completion  - utworzenie dokumentacji po zakończeniu lekcji
 - payload     - budowa payloadu widoku i eksportu
 - card        - zbiorcza karta przeprowadzonych zajęć kursanta (SCH-DOC-001)
+- completeness - walidator gotowości eksportu dokumentacji kursu (DOC-002, podłączony do card.py)
 - amendments  - sprostowania (zgłoszenie/zatwierdzenie/odrzucenie, hash starej wartości)
 - mutations   - edycja, podpisy instruktora/kursanta, blokada wpisu
 """
@@ -45,6 +46,13 @@ from .audit import (
     record_lesson_documentation_audit_event,
 )
 from .card import build_enrollment_documentation_card_payload
+from .completeness import (
+    CompletenessIssue,
+    CompletenessResult,
+    CompletenessStatus,
+    IssueSeverity,
+    evaluate_enrollment_documentation_completeness,
+)
 from .completion import ensure_lesson_completion_documentation
 from .entry_state import (
     _build_signature_readiness_errors,
@@ -78,6 +86,10 @@ from .payload import (
 )
 
 __all__ = [
+    "CompletenessIssue",
+    "CompletenessResult",
+    "CompletenessStatus",
+    "IssueSeverity",
     "LESSON_ENTRY_AMENDMENT_FIELDS",
     "_build_signature_readiness_errors",
     "_get_duration_minutes",
@@ -115,6 +127,7 @@ __all__ = [
     "can_view_lesson_teaching_note",
     "confirm_lesson_official_entry_student_signature",
     "ensure_lesson_completion_documentation",
+    "evaluate_enrollment_documentation_completeness",
     "get_lesson_documentation_audit_log_queryset",
     "get_lesson_entry_amendment_fields",
     "get_lesson_entry_amendments_queryset",

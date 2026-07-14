@@ -4,10 +4,11 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from apps.schools.models import LessonOfficialEntry
+from apps.schools.models import DrivingLesson, LessonEntryAmendment, LessonOfficialEntry
 from apps.schools.models.choices import (
     DrivingLessonStatus,
     LessonDocumentationReminderLevel,
+    LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
 )
 
@@ -47,6 +48,36 @@ def enrollment_official_entries(*, enrollment):
         .select_related("lesson", "locked_by")
         .order_by("lesson_date", "started_at", "id")
     )
+
+
+def enrollment_lessons_missing_official_entry(*, enrollment):
+    """Completed lessons of one enrollment that have no ``LessonOfficialEntry`` yet.
+
+    DOC-002: the completeness validator treats these as a blocking gap.
+    """
+
+    return (
+        DrivingLesson.objects.filter(
+            enrollment=enrollment,
+            status=DrivingLessonStatus.COMPLETED,
+            official_entry__isnull=True,
+        )
+        .select_related("school")
+        .order_by("starts_at")
+    )
+
+
+def entry_uuids_with_pending_amendment(*, entries):
+    """UUIDs of official entries (from ``entries``) with an unresolved amendment."""
+
+    entry_ids = [entry.id for entry in entries]
+    if not entry_ids:
+        return frozenset()
+    pending_uuids = LessonEntryAmendment.objects.filter(
+        official_entry_id__in=entry_ids,
+        status=LessonEntryAmendmentStatus.PENDING,
+    ).values_list("official_entry__uuid", flat=True)
+    return frozenset(pending_uuids)
 
 
 def entry_due_level(entry, *, now=None):

@@ -8,11 +8,13 @@ import {
     type SchoolAvailability,
 } from '@/lib/availability';
 import {
+    rawEnrollmentDocumentationCardResponseSchema,
     rawLessonDocumentationAuditLogResponseSchema,
     rawLessonDocumentationExportPayloadSchema,
     rawLessonDocumentationSchema,
     rawLessonEntryAmendmentListResponseSchema,
     rawLessonEntryAmendmentSchema,
+    type EnrollmentDocumentationCardResponse,
     type LessonDocumentation,
     type LessonDocumentationAuditLogResponse,
     type LessonDocumentationExportPayload,
@@ -35,6 +37,10 @@ import { api, query, type QueryParamValue } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    rawOperationsInboxResponseSchema,
+    type OperationsInboxResponse,
+} from '../operacje/lib/operationsInboxSchemas';
+import {
     rawSchoolCalendarInstructorPreferencesSchema,
     rawSchoolCalendarRangeSchema,
     type SchoolCalendarInstructorPreferences,
@@ -44,10 +50,6 @@ import {
     rawSchoolDashboardSchema,
     type SchoolDashboardData,
 } from './dashboard-schemas';
-import {
-    rawOperationsInboxResponseSchema,
-    type OperationsInboxResponse,
-} from '../operacje/lib/operationsInboxSchemas';
 import { schoolDetails, type SchoolDetails } from './schemas';
 
 const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
@@ -274,6 +276,20 @@ export const getSchoolLessonDocumentationExportPayload = async (
             lessonUuid,
         }),
         rawLessonDocumentationExportPayloadSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolEnrollmentDocumentationCard = async (
+    uuid: string,
+    enrollmentUuid: string,
+): Promise<EnrollmentDocumentationCardResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentDocumentationCard.format({
+            schoolUuid: uuid,
+            enrollmentUuid,
+        }),
+        rawEnrollmentDocumentationCardResponseSchema,
         { nullableStatuses: [401, 403, 404] },
     );
 };

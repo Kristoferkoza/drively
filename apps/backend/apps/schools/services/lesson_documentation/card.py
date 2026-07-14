@@ -1,8 +1,10 @@
 """Read model for the aggregated per-enrollment lesson documentation card.
 
-SCH-DOC-001 slice 1/3: aggregation only. ``isComplete``/``issues`` here are a
-naive, obvious-gaps-only projection (missing signature/topic/kilometers) and
-are NOT the authoritative completeness validator - that is DOC-002.
+SCH-DOC-001 slice 1/3 built the aggregation. DOC-002 slice 2/2 replaces the
+former naive, obvious-gaps-only ``isComplete``/``issues`` projection with the
+authoritative ``evaluate_enrollment_documentation_completeness`` validator, so
+``completeness`` below is the same domain rule enforced elsewhere for export
+readiness.
 """
 
 from decimal import Decimal
@@ -11,20 +13,12 @@ from django.shortcuts import get_object_or_404
 
 from ...models import CourseEnrollment
 from ...presenters.users import get_user_display_name
-from ...selectors.lesson_documentation import enrollment_official_entries
-
-
-def _entry_issue_codes(entry):
-    codes = []
-    if not entry.instructor_signed_at:
-        codes.append("MISSING_INSTRUCTOR_SIGNATURE")
-    if not entry.student_signed_at:
-        codes.append("MISSING_STUDENT_SIGNATURE")
-    if not entry.official_topic:
-        codes.append("MISSING_TOPIC")
-    if entry.kilometers is None:
-        codes.append("MISSING_KILOMETERS")
-    return codes
+from ...selectors.lesson_documentation import (
+    enrollment_lessons_missing_official_entry,
+    enrollment_official_entries,
+    entry_uuids_with_pending_amendment,
+)
+from .completeness import evaluate_enrollment_documentation_completeness
 
 
 def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
@@ -35,13 +29,22 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
     entries = list(enrollment_official_entries(enrollment=enrollment))
 
     total_duration_minutes = sum(entry.duration_minutes for entry in entries)
-    total_practice_units = sum(
-        (entry.practice_units for entry in entries), Decimal("0")
-    )
+    total_practice_units = sum((entry.practice_units for entry in entries), Decimal("0"))
     kilometers_present = [entry.kilometers for entry in entries if entry.kilometers is not None]
     total_kilometers = sum(kilometers_present, Decimal("0")) if kilometers_present else None
 
-    issues = sorted({code for entry in entries for code in _entry_issue_codes(entry)})
+    lessons_missing_official_entry = list(
+        enrollment_lessons_missing_official_entry(enrollment=enrollment)
+    )
+    # Amendment pending-state is unambiguous (LessonEntryAmendmentStatus.PENDING),
+    # so it is queried directly here rather than left as a documented gap.
+    pending_amendment_uuids = entry_uuids_with_pending_amendment(entries=entries)
+    completeness = evaluate_enrollment_documentation_completeness(
+        enrollment=enrollment,
+        entries=entries,
+        lessons_missing_official_entry=lessons_missing_official_entry,
+        entries_with_pending_amendment=pending_amendment_uuids,
+    )
 
     school = membership.school
     return {
@@ -70,6 +73,8 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
             "totalPracticeUnits": total_practice_units,
             "totalKilometers": total_kilometers,
         },
-        "isComplete": bool(entries) and not issues,
-        "issues": issues,
+        "completeness": {
+            "status": completeness.status,
+            "issues": completeness.issues,
+        },
     }

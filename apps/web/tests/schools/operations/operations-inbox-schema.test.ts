@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    OPERATIONS_INBOX_EVENT_TYPE_LABELS,
     getOperationsInboxBadgeVariant,
     getOperationsInboxEventTypeLabel,
     groupOperationsInboxItemsByBucket,
-    OPERATIONS_INBOX_EVENT_TYPE_LABELS,
     rawOperationsInboxResponseSchema,
 } from '@/app/(dashboard)/szkoly/[uuid]/operacje/lib/operationsInboxSchemas';
 import type { OperationsInboxItem } from '@/app/(dashboard)/szkoly/[uuid]/operacje/lib/operationsInboxSchemas';
@@ -20,7 +20,10 @@ const buildRawItem = (overrides: Record<string, unknown> = {}) => ({
     title: 'Brak dokumentacji jazdy',
     subject_type: 'lesson_official_entry',
     subject_uuid: '11111111-1111-1111-1111-111111111111',
-    student: { uuid: '22222222-2222-2222-2222-222222222222', name: 'Jan Kowalski' },
+    student: {
+        uuid: '22222222-2222-2222-2222-222222222222',
+        name: 'Jan Kowalski',
+    },
     instructor: null,
     owner: null,
     ...overrides,
@@ -92,16 +95,13 @@ describe('operations inbox schema', () => {
 });
 
 describe('groupOperationsInboxItemsByBucket', () => {
-    const buildItem = (
-        id: string,
-        bucket: string,
-    ): OperationsInboxItem => ({
+    const buildItem = (id: string, bucket: string): OperationsInboxItem => ({
         id,
         eventType: 'LESSON_DOCUMENTATION_MISSING',
         bucket,
         pilne: false,
         dueAt: null,
-        stateSince: '2026-07-10T08:00:00+02:00',
+        stateSince: new Date('2026-07-10T08:00:00+02:00'),
         title: `Sprawa ${id}`,
         subjectType: 'lesson_official_entry',
         subjectUuid: id,

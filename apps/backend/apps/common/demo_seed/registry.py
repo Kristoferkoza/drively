@@ -31,6 +31,20 @@ def count_scenario(scenario_key: str) -> int:
     return DemoSeedRecord.objects.filter(scenario_key=scenario_key).count()
 
 
+def count_scenario_by_model(scenario_key: str, model) -> int:
+    """Return the number of registered rows for `scenario_key` and `model`.
+
+    Used to break a scenario's total registry count down per model (e.g. for
+    an operator-facing summary), without touching or iterating the underlying
+    domain objects.
+    """
+    content_type = ContentType.objects.get_for_model(model)
+    return DemoSeedRecord.objects.filter(
+        scenario_key=scenario_key,
+        content_type=content_type,
+    ).count()
+
+
 def iter_scenario_objects(scenario_key: str):
     """Yield the model instances registered under `scenario_key`.
 
