@@ -27,14 +27,12 @@ test("wyszukiwarka szkół jazdy odpowiada i ma treść", async ({ page }) => {
 for (const viewport of [
   { name: "mobile-390", width: 390, height: 844 },
   { name: "tablet-768", width: 768, height: 1024 },
+  // 1024 to próg, przy którym nawigacja landingu wraca do nagłówka (lg) —
+  // najciaśniejszy punkt po naprawie overflow, więc pilnujemy go osobno.
+  { name: "laptop-1024", width: 1024, height: 768 },
   { name: "desktop-1440", width: 1440, height: 900 },
 ]) {
   test(`strona główna bez poziomego overflow @ ${viewport.name}`, async ({ page }) => {
-    // Znany baseline (2026-07-15): przy 768 px grupa akcji nagłówka landingu
-    // wystaje do ~847 px (element `div.flex.shrink-0` z linkiem CTA). Gdy błąd
-    // zostanie naprawiony, test zacznie "unexpectedly passing" — usuń wtedy to
-    // oznaczenie.
-    test.fail(viewport.name === "tablet-768", "baseline: overflow nagłówka landingu przy 768 px");
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
     await page.waitForLoadState("networkidle");

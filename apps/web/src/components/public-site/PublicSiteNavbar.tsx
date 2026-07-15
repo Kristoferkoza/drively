@@ -64,12 +64,20 @@ const AuthActions = ({
 
             <Button asChild size={buttonSize} className="whitespace-nowrap">
                 <Link href="/rejestracja">
-                    <span className="sm:hidden">Załóż konto</span>
-                    <span className="hidden sm:inline">
-                        {variant === 'landing'
-                            ? 'Załóż darmowe konto'
-                            : 'Załóż konto'}
-                    </span>
+                    {variant === 'landing' ? (
+                        <>
+                            {/* Pełny CTA dopiero od xl. W zakresie md/lg landing
+                                pokazuje 4 linki nawigacji i dłuższa etykieta
+                                wypychała grupę akcji poza viewport (overflow
+                                nagłówka przy ~768 px). */}
+                            <span className="xl:hidden">Załóż konto</span>
+                            <span className="hidden xl:inline">
+                                Załóż darmowe konto
+                            </span>
+                        </>
+                    ) : (
+                        'Załóż konto'
+                    )}
                 </Link>
             </Button>
         </>
@@ -107,7 +115,16 @@ export const PublicSiteNavbar = ({
             <LogoLink />
 
             {items.length > 0 ? (
-                <nav className="hidden md:block" aria-label={navLabel}>
+                <nav
+                    className={cn(
+                        'hidden',
+                        // Landing ma 4 linki + CTA; pokazujemy nawigację dopiero
+                        // od lg, inaczej grupa akcji wystaje poza viewport przy
+                        // ~768 px. Warianty public/legal (mniej linków) - od md.
+                        variant === 'landing' ? 'lg:block' : 'md:block',
+                    )}
+                    aria-label={navLabel}
+                >
                     <ul className="flex items-center gap-7 lg:gap-9">
                         {items.map((item) => (
                             <NavItem key={item.href} {...item} />
