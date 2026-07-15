@@ -130,6 +130,42 @@ AWS_S3_CUSTOM_DOMAIN=cdn.example.com
 AWS_QUERYSTRING_AUTH=False
 ```
 
+## Web application (Next.js)
+
+`apps/web` reads its backend endpoints from environment variables
+(`apps/web/.env.local` locally; process env overrides both). None of them is
+read from the backend `.env`.
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `INTERNAL_API_URL` | server code (`src/server/env.ts`, `src/server/api.ts`, `src/proxy.ts`) | Base URL the Next.js server uses for backend calls (SSR, server actions, token refresh). |
+| `PUBLIC_API_URL` | server code (social login URLs, proxy fallback) | Public backend base URL embedded into browser-facing redirects (OAuth). Social login buttons are disabled when unset. |
+| `NEXT_PUBLIC_API_URL` | client bundle (`src/lib/media-url.ts`, `next.config.ts` image `remotePatterns`) | Public backend base URL used to resolve `/media/...` upload URLs (avatars, school covers) and to allow-list the host for `next/image`. |
+| `NEXT_PUBLIC_PUBLIC_API_URL` | client bundle | Fallback for `NEXT_PUBLIC_API_URL`. |
+
+Consequences of a missing `NEXT_PUBLIC_API_URL` in development: media URLs
+stay relative (`/media/...`), the Next dev server has no route for them, and
+every school cover / avatar 404s. On Windows the failed `next/image`
+optimization of those 404 responses has crashed the dev server with
+`STATUS_HEAP_CORRUPTION` (observed 2026-07-15 on Next 16.2.10) — set the
+variable before browser QA.
+
+Note for local QA: Next 16 blocks image optimization from private IPs
+(SSRF protection), so covers served from `127.0.0.1` return 400 from
+`/_next/image` even with the variable set. Enabling
+`images.dangerouslyAllowLocalIP` weakens a security control and is a human
+decision — do not enable it in an autonomous session.
+
+### Production build requirements
+
+`pnpm nx build web` does **not** require a running backend: verified
+2026-07-15 (Next 16.2.10) with the backend stopped — the build compiles and
+prerenders all static pages successfully, because almost every route is
+dynamic (`ƒ`) and the few static ones do not fetch from the API at build
+time. CI/deployment therefore does not need to start the backend before the
+web build. An earlier build failure with a stopped backend did not reproduce
+and was classified as environmental.
+
 ## Frontend feature flags
 
 `apps/web` reads module-visibility feature flags from `NEXT_PUBLIC_*`

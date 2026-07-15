@@ -39,14 +39,47 @@ stale podman-machine port forward on 8000 (TCP connects, HTTP hangs).
 `dev-env start` reclaims it via `compose up`; a port held by anything outside
 this repo's compose project is reported as a conflict and never touched.
 
+### Windows: dead netsh portproxy on 8000
+
+On at least one dev machine a leftover `netsh interface portproxy` rule
+(`0.0.0.0:8000 -> 127.0.0.1:8000`, held by `svchost`/iphlpsvc) intercepts the
+backend port: TCP connects but HTTP never answers, so `dev-env start` times
+out waiting for backend readiness even though the container is healthy.
+Removing the rule needs admin rights (`netsh interface portproxy delete
+v4tov4 listenport=8000 listenaddress=0.0.0.0`, then `wsl --shutdown`), which
+autonomous sessions must not do.
+
+Session workaround (verified 2026-07-15):
+
+1. publish the backend on an extra host port via the runtime-only override
+   `.claude/runtime/dev-env/compose.override.yml` (`8010:8000`):
+   `podman compose --project-directory apps/backend -f
+   apps/backend/docker-compose.yml -f
+   .claude/runtime/dev-env/compose.override.yml up -d`;
+2. start web manually with `INTERNAL_API_URL=http://127.0.0.1:8010
+   NEXT_PUBLIC_API_URL=http://127.0.0.1:8010 pnpm nx serve web`
+   (see `docs/development/environment.md` for what each variable does and why
+   a missing `NEXT_PUBLIC_API_URL` can crash the Windows dev server).
+
+`dev-env.mjs` itself only knows port 8000, so `start`/`stop` do not manage
+this manual setup — stop the compose project and the web process yourself at
+the end of the session.
+
 ## Smoke suites
 
 - `pnpm exec playwright test e2e/public-smoke.spec.ts` — landing and school
-  search: console errors, failed requests, horizontal overflow at 390/768/1440,
-  critical axe violations.
+  search: console errors, failed requests, horizontal overflow at
+  390/768/1024/1440, critical axe violations.
 - `pnpm exec playwright test e2e/logged-in-smoke.spec.ts` — demo student login
   (`student@drively.com`, committed seed credentials) through `/logowanie` to
   `/strona-glowna`. Requires a seeded backend.
+- `pnpm exec playwright test e2e/a11y-keyboard-semantics.spec.ts` — a11y
+  regressions from the 2026-07-15 audit wave: skip link, calendar timeline
+  semantics, `aria-invalid` on switches, scrollable-table focusability.
+  Requires a seeded backend (student, instructor and owner demo accounts).
+- `pnpm exec playwright test e2e/theme-contrast.spec.ts` — axe
+  `color-contrast` regressions on `/logowanie` (light + dark) and the school
+  owner dashboard (dark). Requires a seeded backend.
 
 Artifacts (traces, screenshots, HTML report) land in the gitignored
 `.claude/runtime/playwright/`.
