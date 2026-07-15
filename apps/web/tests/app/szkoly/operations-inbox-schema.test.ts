@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+    operationsInboxItemSchema,
+    rawOperationsInboxResponseSchema,
+} from '@/app/(dashboard)/szkoly/[uuid]/operacje/lib/operationsInboxSchemas';
+
+const lessonItem = {
+    id: 'LESSON_SIGNATURE_MISSING:446fdefe-aaa8-4c95-9787-e79892babaa3',
+    eventType: 'LESSON_SIGNATURE_MISSING',
+    bucket: 'PRZETERMINOWANE',
+    pilne: true,
+    dueAt: '2026-04-23T09:30:00+02:00',
+    stateSince: '2026-04-20T09:30:00+02:00',
+    title: 'Brak podpisu dokumentacji',
+    subjectType: 'lesson_official_entry',
+    subjectUuid: '446fdefe-aaa8-4c95-9787-e79892babaa3',
+    student: {
+        uuid: 'a10cdd29-b391-4ed2-9c4d-08ee7f659606',
+        name: 'Piotr Mazur',
+    },
+    instructor: null,
+    owner: null,
+};
+
+// Backend celowo zwraca state_since=None dla dokumentów pojazdu
+// (selectors/operations_inbox.py) - schemat musi to akceptować, inaczej cała
+// skrzynka operacyjna pada na walidacji (regresja z audytu 2026-07-15).
+const vehicleDocumentItem = {
+    ...lessonItem,
+    id: 'VEHICLE_DOCUMENT_EXPIRING:a930a748-3e7b-476e-bae5-eed5b9621010:inspection',
+    eventType: 'VEHICLE_DOCUMENT_EXPIRING',
+    bucket: 'POZNIEJ',
+    pilne: false,
+    dueAt: '2027-05-03T00:00:00+02:00',
+    stateSince: null,
+    title: 'Kończy się ważność przeglądu',
+    subjectType: 'school_vehicle',
+    subjectUuid: 'a930a748-3e7b-476e-bae5-eed5b9621010',
+    student: null,
+};
+
+describe('operationsInboxItemSchema', () => {
+    it('parses a lesson item with a stateSince timestamp into a Date', () => {
+        const parsed = operationsInboxItemSchema.parse(lessonItem);
+        assert.ok(parsed.stateSince instanceof Date);
+        assert.ok(parsed.dueAt instanceof Date);
+    });
+
+    it('accepts stateSince=null for vehicle document items', () => {
+        const parsed = operationsInboxItemSchema.parse(vehicleDocumentItem);
+        assert.equal(parsed.stateSince, null);
+        assert.equal(parsed.eventType, 'VEHICLE_DOCUMENT_EXPIRING');
+    });
+});
+
+describe('rawOperationsInboxResponseSchema', () => {
+    it('parses a full response mixing lesson and vehicle document items', () => {
+        const parsed = rawOperationsInboxResponseSchema.parse({
+            items: [lessonItem, vehicleDocumentItem],
+            counts: {
+                by_bucket: { PRZETERMINOWANE: 1, POZNIEJ: 1 },
+                by_type: {
+                    LESSON_SIGNATURE_MISSING: 1,
+                    VEHICLE_DOCUMENT_EXPIRING: 1,
+                },
+                total: 2,
+            },
+        });
+        assert.equal(parsed.items.length, 2);
+        assert.equal(parsed.counts.total, 2);
+    });
+});
