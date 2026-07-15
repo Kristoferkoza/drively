@@ -25,7 +25,7 @@
     "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1"
   },
   "disableClaudeAiConnectors": true,
-  "disableRemoteControl": true,
+  "disableRemoteControl": false,
   "disableArtifact": true,
   "agent": "drively-coordinator",
   "model": "sonnet",

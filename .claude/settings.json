@@ -326,7 +326,7 @@
     "baseRef": "fresh",
     "bgIsolation": "worktree"
   },
-  "disableRemoteControl": true,
+  "disableRemoteControl": false,
   "disableArtifact": true,
   "disableSkillShellExecution": true,
   "enabledPlugins": {
