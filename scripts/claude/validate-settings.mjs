@@ -218,6 +218,7 @@ const cleanup = readAgent("scripts/claude/cleanup-agent-worktrees.mjs");
 if (cleanup) {
   if (!/export function managedBranch/.test(cleanup)) fail("cleanup must derive worktree ownership from the branch namespace");
   if (!/report\.foreign\.push/.test(cleanup)) fail("cleanup must report foreign worktrees as skipped instead of failed");
+  if (/worktree", "remove".*--force|--force.*worktree", "remove/.test(cleanup)) fail("cleanup must never force-remove a worktree");
 }
 
 const runNight = readAgent(".claude/RUN-NIGHT.md");
