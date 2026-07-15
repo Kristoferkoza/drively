@@ -8,6 +8,8 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolEnrollmentDocumentationCard } from '../../../../lib/api';
 import { EnrollmentDocumentationCardDocument } from './EnrollmentDocumentationCardDocument';
+import { EnrollmentDocumentationCardPrintPageActions } from './EnrollmentDocumentationCardPrintPageActions';
+import { ENROLLMENT_DOCUMENTATION_CARD_PRINT_ROUTE_STYLES } from './enrollment-documentation-card-print-route-styles';
 
 export const metadata = privatePageMetadata(
     'Podgląd dokumentacji jazd kursanta',
@@ -53,6 +55,8 @@ const EnrollmentDocumentationCardPrintPage = async ({
 
     return (
         <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+            <style>{ENROLLMENT_DOCUMENTATION_CARD_PRINT_ROUTE_STYLES}</style>
+            <EnrollmentDocumentationCardPrintPageActions backHref={backHref} />
             <EnrollmentDocumentationCardDocument
                 card={card}
                 className="rounded-md border bg-white p-6 shadow-sm"

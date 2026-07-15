@@ -2,14 +2,20 @@
 import assert from "node:assert/strict";
 import {
   buildTaskPrompt,
+  classifyLeftoverWorktree,
+  collectLeftoverWorktrees,
+  diagnoseFailedSession,
   explainGithubFallbackRejection,
+  formatDiagnosticReport,
   inferCompletedOutcome,
   newPrNumbers,
   parseStructuredOutput,
+  parseWorktreePorcelain,
   runManagedCleanup,
   runNightLoop,
   taskResultSchema,
   validateOutcome,
+  writeDiagnosticLog,
 } from "./night-loop.mjs";
 
 const prompt = buildTaskPrompt({
@@ -281,5 +287,172 @@ const cleanupOnlyFailure = loopHarness({
   cleanup: (stage) => stage !== "stop",
 });
 assert.equal(cleanupOnlyFailure.exit, 1);
+
+// --- Diagnostyka braku structured_output ---------------------------------
+
+// Pusty stdout nie jest prawidłowym JSON-em i musi trafić na ścieżkę fallbacku,
+// nie udawać poprawnego wyniku.
+assert.throws(() => parseStructuredOutput(""));
+
+// Fałszywy git odpowiadający po wzorcu argumentów, żeby klasyfikacja worktree
+// była testowalna bez prawdziwego repozytorium.
+const fakeGit = ({ statusOut = "", statusStatus = 0, count = "0", countStatus = 0, list } = {}) => (args) => {
+  if (args[0] === "worktree") return { status: 0, stdout: list ?? "", stderr: "" };
+  if (args.includes("status")) return { status: statusStatus, stdout: statusOut, stderr: "" };
+  if (args.includes("rev-list")) return { status: countStatus, stdout: count, stderr: "" };
+  return { status: 0, stdout: "", stderr: "" };
+};
+const wt = { path: "/repo/.claude/worktrees/agent-x", branch: "claude/l26-x/01" };
+
+// Pusty, czysty branch bez PR-a jest bezpieczny do sprzątnięcia.
+const emptyEntry = classifyLeftoverWorktree({ git: fakeGit({}), prLookup: () => null, worktree: wt });
+assert.equal(emptyEntry.empty, true);
+assert.equal(emptyEntry.preserve, false);
+assert.match(emptyEntry.recovery, /cleanup-agent-worktrees\.mjs --branch claude\/l26-x\/01/);
+
+// Brudny worktree jest zachowywany.
+const dirtyEntry = classifyLeftoverWorktree({ git: fakeGit({ statusOut: " M plik.ts" }), prLookup: () => null, worktree: wt });
+assert.equal(dirtyEntry.dirty, true);
+assert.equal(dirtyEntry.preserve, true);
+assert.match(dirtyEntry.recovery, /niezacommitowane/);
+
+// Lokalny commit bez PR-a jest zachowywany, a procedura odzyskania podaje komendę PR.
+const commitEntry = classifyLeftoverWorktree({ git: fakeGit({ count: "2" }), prLookup: () => null, worktree: wt });
+assert.equal(commitEntry.hasCommits, true);
+assert.equal(commitEntry.localCommits, 2);
+assert.equal(commitEntry.preserve, true);
+assert.match(commitEntry.recovery, /gh pr create --base main --head claude\/l26-x\/01/);
+
+// Istniejący PR jest wykrywany i wskazywany w procedurze odzyskania.
+const prEntry = classifyLeftoverWorktree({ git: fakeGit({}), prLookup: () => 70, worktree: wt });
+assert.equal(prEntry.hasPr, true);
+assert.equal(prEntry.prNumber, 70);
+assert.equal(prEntry.preserve, true);
+assert.match(prEntry.recovery, /PR #70 istnieje/);
+
+// Nieczytelny status (np. uszkodzony worktree) jest traktowany jako brudny.
+const unreadable = classifyLeftoverWorktree({ git: fakeGit({ statusStatus: 128 }), prLookup: () => null, worktree: wt });
+assert.equal(unreadable.dirty, true);
+assert.equal(unreadable.preserve, true);
+
+// Porcelain parsuje ścieżkę i branch; collectLeftoverWorktrees odsiewa główny worktree.
+const list = "worktree C:/repo\nHEAD abc\nbranch refs/heads/main\n\nworktree C:/repo/.claude/worktrees/agent-x\nHEAD def\nbranch refs/heads/claude/l26-x/01\n";
+assert.equal(parseWorktreePorcelain(list).length, 2);
+const collected = collectLeftoverWorktrees({ git: fakeGit({ list, count: "1" }), prLookup: () => null });
+assert.equal(collected.length, 1);
+assert.equal(collected[0].branch, "claude/l26-x/01");
+
+// Raport zawiera branch, ścieżkę worktree, kod wyjścia i instrukcję odzyskania.
+const report = formatDiagnosticReport({
+  fallbackReason: "Claude Code response has no structured_output",
+  claudeExitCode: 0,
+  created: [],
+  worktrees: [commitEntry],
+  logPath: "/repo/.claude/reports/night-loop/log.json",
+});
+assert.match(report, /branch: claude\/l26-x\/01/);
+assert.match(report, /worktree: \/repo\/\.claude\/worktrees\/agent-x/);
+assert.match(report, /Kod wyjścia Claude Code: 0/);
+assert.match(report, /log\.json/);
+assert.match(report, /odzyskanie: .*gh pr create/);
+// Przerwany proces (status null) jest opisany czytelnie.
+assert.match(
+  formatDiagnosticReport({ fallbackReason: "x", claudeExitCode: null, created: [], worktrees: [], logPath: "l" }),
+  /nieznany \(proces przerwany\)/,
+);
+
+// Surowy stdout/stderr i kod wyjścia są zapisywane w logu diagnostycznym.
+let written = null;
+const logPath = writeDiagnosticLog({
+  dir: "/repo/.claude/reports/night-loop",
+  clock: () => "2026-07-15T00:00:00.000Z",
+  invocation: { status: 0, stdout: "SUROWY-STDOUT", stderr: "SUROWY-STDERR" },
+  created: [],
+  fallbackReason: "brak structured_output",
+  worktrees: [emptyEntry],
+  fsImpl: { mkdirSync: () => {}, writeFileSync: (p, c) => { written = { p, c }; } },
+});
+assert.match(logPath, /night-loop-2026-07-15T00-00-00-000Z\.json$/);
+const persisted = JSON.parse(written.c);
+assert.equal(persisted.stdout, "SUROWY-STDOUT");
+assert.equal(persisted.stderr, "SUROWY-STDERR");
+assert.equal(persisted.claudeExitCode, 0);
+assert.equal(persisted.fallbackReason, "brak structured_output");
+
+// diagnoseFailedSession spina zbieranie worktree, zapis logu i raport.
+let diagWritten = null;
+const diag = diagnoseFailedSession({
+  invocation: { status: 0, stdout: "{}", stderr: "" },
+  created: [],
+  fallbackReason: "brak structured_output",
+  git: fakeGit({ list, count: "3" }),
+  prLookup: () => null,
+  dir: "/repo/.claude/reports/night-loop",
+  clock: () => "2026-07-15T01:02:03.000Z",
+  fsImpl: { mkdirSync: () => {}, writeFileSync: (p, c) => { diagWritten = c; } },
+});
+assert.equal(diag.worktrees.length, 1);
+assert.match(diag.report, /ZACHOWANY/);
+assert.ok(diagWritten && JSON.parse(diagWritten).worktrees.length === 1);
+
+// --- Integracja pętli na ścieżce fallbacku -------------------------------
+
+function failureHarness({ sessionResult, createdPrs = [], loadPrsResult = [], cleanup } = {}) {
+  const errors = [];
+  const stages = [];
+  const diagCalls = [];
+  let sessions = 0;
+  const exit = runNightLoop({
+    target: 1,
+    maxOpen: 20,
+    listPrs: () => (sessions ? createdPrs : []),
+    loadPrs: () => (sessions ? loadPrsResult : []),
+    runSession: () => { sessions += 1; return sessionResult; },
+    cleanup: (stage) => { stages.push(stage); return cleanup ? cleanup(stage) : true; },
+    diagnose: (arg) => { diagCalls.push(arg); return { report: "RAPORT-DIAG", logPath: "log.json", worktrees: [] }; },
+    log: () => {},
+    warn: () => {},
+    error: (m) => errors.push(String(m)),
+  });
+  return { exit, stages, errors, diagCalls };
+}
+
+// Brak structured_output (poprawny exit, prozaiczny wynik): diagnostyka biegnie,
+// pętla zatrzymuje się bez ponawiania, cleanup nadal się wykonuje.
+const noStructured = failureHarness({
+  sessionResult: { status: 0, stdout: JSON.stringify({ is_error: false, result: "Zrobione." }), stderr: "" },
+});
+assert.equal(noStructured.exit, 1);
+assert.equal(noStructured.diagCalls.length, 1);
+assert.deepEqual(noStructured.diagCalls[0].created, []);
+assert.equal(noStructured.diagCalls[0].fallbackReason, "Claude Code response has no structured_output");
+assert.ok(noStructured.errors.some((line) => line.includes("RAPORT-DIAG")));
+assert.deepEqual(noStructured.stages, ["start", "session", "stop"]);
+
+// Niezerowy kod wyjścia Claude Code trafia do fallbackReason.
+const nonZero = failureHarness({ sessionResult: { status: 3, stdout: "", stderr: "boom" } });
+assert.equal(nonZero.exit, 1);
+assert.equal(nonZero.diagCalls[0].fallbackReason, "Claude Code exited with code 3");
+
+// Pusty stdout przy exit 0: parsowanie rzuca, fallback nadal diagnozuje.
+const emptyStdout = failureHarness({ sessionResult: { status: 0, stdout: "", stderr: "" } });
+assert.equal(emptyStdout.exit, 1);
+assert.equal(emptyStdout.diagCalls.length, 1);
+
+// PR faktycznie powstał, ale brak structured_output: created trafia do diagnostyki.
+const prButNoOutput = failureHarness({
+  sessionResult: { status: 0, stdout: JSON.stringify({ is_error: false, result: "Zrobione." }), stderr: "" },
+  createdPrs: [42],
+});
+assert.deepEqual(prButNoOutput.diagCalls[0].created, [42]);
+assert.equal(prButNoOutput.exit, 1);
+
+// Błąd cleanupu nie maskuje diagnostyki pierwotnej sesji.
+const cleanupMasks = failureHarness({
+  sessionResult: { status: 0, stdout: JSON.stringify({ is_error: false, result: "Zrobione." }), stderr: "" },
+  cleanup: (stage) => stage !== "stop",
+});
+assert.equal(cleanupMasks.exit, 1);
+assert.ok(cleanupMasks.errors.some((line) => line.includes("RAPORT-DIAG")));
 
 console.log("Night loop tests OK");

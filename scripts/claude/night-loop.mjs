@@ -210,6 +210,141 @@ export function runManagedCleanup(stage, runner = run) {
   return result.status === 0;
 }
 
+// Never throws: diagnostics run on an already-failing path and must not hide the
+// original session failure behind a spawn error.
+function safeSpawn(command, commandArgs) {
+  try {
+    const result = spawnSync(command, commandArgs, { encoding: "utf8", maxBuffer: 50 * 1024 * 1024 });
+    return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
+  } catch (spawnError) {
+    return { status: null, stdout: "", stderr: String(spawnError?.message ?? spawnError) };
+  }
+}
+
+export function parseWorktreePorcelain(output) {
+  const records = [];
+  let current = null;
+  for (const line of String(output ?? "").split(/\r?\n/)) {
+    if (line.startsWith("worktree ")) {
+      if (current) records.push(current);
+      current = { path: line.slice(9), branch: null };
+    } else if (current && line.startsWith("branch refs/heads/")) {
+      current.branch = line.slice(18);
+    }
+  }
+  if (current) records.push(current);
+  return records;
+}
+
+function defaultPrLookup(branch) {
+  const result = safeSpawn("gh", ["pr", "list", "--head", branch, "--state", "all", "--limit", "1", "--json", "number"]);
+  if (result.status !== 0) return null;
+  try {
+    const parsed = JSON.parse(result.stdout || "[]");
+    return Array.isArray(parsed) && parsed.length ? parsed[0].number : null;
+  } catch {
+    return null;
+  }
+}
+
+// A leftover worktree is preserved unless it is provably disposable: readable,
+// clean, zero local commits over origin/main and no PR. Anything ambiguous errs
+// toward preservation so recoverable work is never silently dropped.
+export function classifyLeftoverWorktree({ git, prLookup, worktree }) {
+  const status = git(["-C", worktree.path, "status", "--porcelain", "--untracked-files=all"]);
+  const readable = status.status === 0;
+  const dirty = readable ? Boolean(String(status.stdout).trim()) : true;
+  const count = git(["-C", worktree.path, "rev-list", "--count", "origin/main..HEAD"]);
+  const localCommits = count.status === 0 ? Number(String(count.stdout).trim()) : null;
+  const hasCommits = localCommits === null ? null : localCommits > 0;
+  const prNumber = prLookup(worktree.branch);
+  const hasPr = prNumber !== null && prNumber !== undefined;
+  const empty = readable && !dirty && localCommits === 0 && !hasPr;
+  const entry = {
+    path: worktree.path, branch: worktree.branch,
+    dirty, hasCommits, localCommits, hasPr, prNumber: hasPr ? prNumber : null,
+    empty, preserve: !empty,
+  };
+  entry.recovery = buildRecoveryProcedure(entry);
+  return entry;
+}
+
+export function buildRecoveryProcedure(entry) {
+  const { path: wt, branch, dirty, hasCommits, hasPr, prNumber, empty } = entry;
+  if (hasPr) return `PR #${prNumber} istnieje dla ${branch}; przejrzyj i scal go ręcznie. Worktree zachowany: ${wt}.`;
+  if (dirty) return `Worktree ma niezacommitowane zmiany. Sprawdź: git -C "${wt}" status; zacommituj lub odrzuć ręcznie, potem utwórz PR.`;
+  if (hasCommits) return `Branch ${branch} ma lokalne commity bez PR-a. Sprawdź: git -C "${wt}" log origin/main..HEAD; jeśli wartościowe, utwórz PR: gh pr create --base main --head ${branch}. Worktree zachowany.`;
+  if (!empty) return `Nie udało się jednoznacznie ocenić ${branch}; zachowaj worktree ${wt} i sprawdź go ręcznie przed usunięciem.`;
+  return `Branch ${branch} jest pusty i czysty, bez PR-a; bezpieczny do sprzątnięcia: node scripts/claude/cleanup-agent-worktrees.mjs --branch ${branch}.`;
+}
+
+export function collectLeftoverWorktrees({ git, prLookup }) {
+  const list = git(["worktree", "list", "--porcelain"]);
+  if (list.status !== 0) return [];
+  const marker = path.join(".claude", "worktrees").replace(/\\/g, "/").toLowerCase();
+  return parseWorktreePorcelain(list.stdout)
+    .filter((w) => w.branch && w.path.replace(/\\/g, "/").toLowerCase().includes(marker))
+    .map((worktree) => classifyLeftoverWorktree({ git, prLookup, worktree }));
+}
+
+export function formatDiagnosticReport({ fallbackReason, claudeExitCode, created, worktrees, logPath }) {
+  const lines = [
+    "STOP: nocna sesja zakończyła się bez prawidłowego structured_output.",
+    `Powód: ${fallbackReason}`,
+    `Kod wyjścia Claude Code: ${claudeExitCode === null ? "nieznany (proces przerwany)" : claudeExitCode}`,
+    `Nowe PR-y wykryte w GitHubie: ${created.length ? created.join(", ") : "brak"}`,
+    `Diagnostyczny log surowej odpowiedzi: ${logPath}`,
+  ];
+  if (!worktrees.length) {
+    lines.push("Pozostawione worktree agenta: brak.");
+  } else {
+    lines.push("Pozostawione worktree agenta:");
+    for (const w of worktrees) {
+      lines.push(`  - branch: ${w.branch}`);
+      lines.push(`    worktree: ${w.path}`);
+      lines.push(`    lokalne commity: ${w.hasCommits === null ? "nieznane" : w.hasCommits ? `tak (${w.localCommits})` : "nie"}`);
+      lines.push(`    brudny: ${w.dirty ? "tak" : "nie"}`);
+      lines.push(`    PR: ${w.hasPr ? `#${w.prNumber}` : "brak"}`);
+      lines.push(`    stan: ${w.preserve ? "ZACHOWANY (możliwa praca do odzyskania)" : "pusty i bezpieczny do sprzątnięcia"}`);
+      lines.push(`    odzyskanie: ${w.recovery}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+export function writeDiagnosticLog({ dir, clock, invocation, created, fallbackReason, worktrees, fsImpl = fs }) {
+  const timestamp = clock();
+  fsImpl.mkdirSync(dir, { recursive: true });
+  const logPath = path.join(dir, `night-loop-${timestamp.replace(/[:.]/g, "-")}.json`);
+  fsImpl.writeFileSync(logPath, JSON.stringify({
+    timestamp,
+    fallbackReason,
+    claudeExitCode: invocation.status,
+    createdPrs: created,
+    stdout: invocation.stdout ?? "",
+    stderr: invocation.stderr ?? "",
+    worktrees,
+  }, null, 2));
+  return logPath;
+}
+
+export function diagnoseFailedSession({
+  invocation, created, fallbackReason,
+  git = (args) => safeSpawn("git", args),
+  prLookup = defaultPrLookup,
+  dir = path.join(process.cwd(), ".claude", "reports", "night-loop"),
+  clock = () => new Date().toISOString(),
+  fsImpl = fs,
+}) {
+  const worktrees = collectLeftoverWorktrees({ git, prLookup });
+  const logPath = writeDiagnosticLog({ dir, clock, invocation, created, fallbackReason, worktrees, fsImpl });
+  return {
+    worktrees,
+    logPath,
+    report: formatDiagnosticReport({ fallbackReason, claudeExitCode: invocation.status, created, worktrees, logPath }),
+  };
+}
+
 function runClaudeSession({ capacity, trainState }) {
   return run("claude", [
     "-p", buildTaskPrompt({ capacity, trainState }),
@@ -230,6 +365,7 @@ export function runNightLoop({
   loadPrs = loadOpenPrs,
   runSession = runClaudeSession,
   cleanup = runManagedCleanup,
+  diagnose = diagnoseFailedSession,
   log = console.log,
   warn = console.warn,
   error = console.error,
@@ -298,8 +434,17 @@ export function runNightLoop({
           }
         }
         if (outcomeError) {
-          if (invocation.status !== 0) error(invocation.stderr?.trim() || invocation.stdout?.trim() || "");
-          error(`STOP: ${fallbackReason}; ${outcomeError}. Nowe PR-y: ${created.join(", ") || "brak"}.`);
+          // Persist the raw session output and classify any leftover worktree so
+          // the operator can recover work; never auto-retry a session that may
+          // have already produced commits, branches or PRs.
+          let diagnostic = null;
+          try {
+            diagnostic = diagnose({ invocation, created, fallbackReason });
+          } catch (diagnoseError) {
+            error(`WARN: diagnostyka nieudanej sesji nie powiodła się: ${diagnoseError.message}`);
+          }
+          if (diagnostic) error(diagnostic.report);
+          error(`STOP: ${fallbackReason}; ${outcomeError}.`);
           exitCode = 1;
           break;
         }

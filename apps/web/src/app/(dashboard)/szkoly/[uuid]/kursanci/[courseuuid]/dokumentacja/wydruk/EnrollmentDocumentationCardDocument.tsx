@@ -4,11 +4,13 @@ import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
 
 import {
+    formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
     formatOptionalText,
     formatTotalDuration,
     formatTotalKilometers,
     formatTotalPracticeUnits,
     isEnrollmentDocumentationCardDraft,
+    sortEnrollmentDocumentationCompletenessIssues,
 } from './enrollment-documentation-card-helpers';
 
 type Row = { label: string; value: string | number };
@@ -57,6 +59,9 @@ export const EnrollmentDocumentationCardDocument = ({
 }) => {
     const isDraft = isEnrollmentDocumentationCardDraft(
         card.completeness.status,
+    );
+    const sortedIssues = sortEnrollmentDocumentationCompletenessIssues(
+        card.completeness.issues,
     );
 
     const schoolRows: Row[] = [
@@ -114,6 +119,36 @@ export const EnrollmentDocumentationCardDocument = ({
                     </p>
                 ) : null}
             </header>
+
+            {isDraft && sortedIssues.length > 0 ? (
+                <section
+                    role="alert"
+                    data-enrollment-documentation-card-warnings
+                    className="print-section"
+                >
+                    <h2>Strona kontrolna: dokument jest niekompletny</h2>
+                    <p>
+                        Ten dokument nie jest jeszcze gotowy do finalnego
+                        eksportu. Przed wydrukiem lub przekazaniem dalej
+                        uzupełnij poniższe braki:
+                    </p>
+                    <ul>
+                        {sortedIssues.map((issue, index) => (
+                            <li
+                                key={`${issue.recordType}-${issue.recordId}-${index}`}
+                            >
+                                <span className="font-bold">
+                                    {formatEnrollmentDocumentationCompletenessIssueSeverityLabel(
+                                        issue.severity,
+                                    )}
+                                    :
+                                </span>{' '}
+                                {issue.message}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
 
             <PrintSection title="Szkoła jazdy">
                 <PrintRows rows={schoolRows} />
