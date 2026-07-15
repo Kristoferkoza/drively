@@ -22,11 +22,14 @@ const WEB_READY_TIMEOUT_MS = 180000;
 const BACKEND_READY_TIMEOUT_MS = 120000;
 const LOG_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function checkPort(port, host = "127.0.0.1", timeoutMs = 1500) {
+export function checkPort(port, host = "127.0.0.1", timeoutMs = 1500, connectOptions = {}) {
   return new Promise((resolve) => {
-    const socket = net.connect({ port, host });
+    const socket = net.connect({ port, host, ...connectOptions });
     const done = (open) => { socket.destroy(); resolve(open); };
-    socket.on("connect", () => done(true));
+    // TCP simultaneous open: przy sekwencyjnym przydziale portów efemerycznych
+    // Windows connect może nawiązać połączenie sam ze sobą na porcie bez
+    // listenera (local == remote). Taki port jest zamknięty, nie otwarty.
+    socket.on("connect", () => done(!(socket.localPort === socket.remotePort && socket.localAddress === socket.remoteAddress)));
     socket.on("error", () => done(false));
     socket.setTimeout(timeoutMs, () => done(false));
   });

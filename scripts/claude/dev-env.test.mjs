@@ -68,6 +68,9 @@ const openPort = server.address().port;
 check("checkPort detects open port", await checkPort(openPort));
 await new Promise((resolve) => server.close(resolve));
 check("checkPort detects closed port", !(await checkPort(openPort)));
+// Wymuszony TCP self-connect (localPort == port docelowy, brak listenera)
+// nawiązuje połączenie na Windows; checkPort ma go raportować jako zamknięty.
+check("checkPort rejects self-connect as closed", !(await checkPort(openPort, "127.0.0.1", 1500, { localPort: openPort, localAddress: "127.0.0.1" })));
 
 if (failed) {
   console.error(`${failed} dev-env test(s) failed`);
