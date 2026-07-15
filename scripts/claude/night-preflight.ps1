@@ -71,6 +71,19 @@ if ($autonomousPrs.Count -gt $MaxOpenPrs) {
 Write-Host "PASS: autonomous PR queue $($autonomousPrs.Count)/$MaxOpenPrs"
 
 Invoke-Step 'settings policy' { node scripts/claude/validate-settings.mjs }
+Invoke-Step 'preflight tests' { node scripts/claude/preflight.test.mjs }
+Invoke-Step 'environment and capability preflight' { node scripts/claude/preflight.mjs }
+Invoke-Step 'skill validation tests' { node scripts/claude/validate-skills.test.mjs }
+Invoke-Step 'skill validation' { node scripts/claude/validate-skills.mjs }
+Invoke-Step 'subagent validation tests' { node scripts/claude/validate-subagents.test.mjs }
+Invoke-Step 'subagent validation' { node scripts/claude/validate-subagents.mjs }
+Invoke-Step 'dev-env tests' { node scripts/claude/dev-env.test.mjs }
+Invoke-Step 'required-checks tests' { node scripts/claude/required-checks.test.mjs }
+Invoke-Step 'run-lock tests' { node scripts/claude/run-lock.test.mjs }
+Invoke-Step 'night-runs tests' { node scripts/claude/night-runs.test.mjs }
+Invoke-Step 'secret sanitization tests' { node scripts/claude/sanitize-secrets.test.mjs }
+Invoke-Step 'playwright MCP diagnostics tests' { node scripts/claude/diagnose-playwright-mcp.test.mjs }
+Invoke-Step 'playwright MCP diagnostics' { node scripts/claude/diagnose-playwright-mcp.mjs }
 Invoke-Step 'command guard tests' { node .claude/hooks/guard-command.test.mjs }
 Invoke-Step 'PR budget tests' { node scripts/claude/check-pr-budget.test.mjs }
 Invoke-Step 'PR content policy tests' { node scripts/claude/check-pr-content.test.mjs }

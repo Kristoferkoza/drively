@@ -76,5 +76,11 @@ temp/
 .claude/handoffs/
 .claude/reports/
 .claude/worktrees/
+.claude/runtime/
+
+# Playwright artifacts (canonical location is .claude/runtime/playwright)
+test-results/
+playwright-report/
+.playwright-mcp/
 motion-audits/
 .impeccable/config.local.json

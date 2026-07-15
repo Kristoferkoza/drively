@@ -114,6 +114,27 @@ for (const file of [
   "scripts/claude/night-preflight.ps1",
   "scripts/claude/cleanup-agent-worktrees.mjs",
   "scripts/claude/cleanup-agent-worktrees.test.mjs",
+  "scripts/claude/md-frontmatter.mjs",
+  "scripts/claude/validate-skills.mjs",
+  "scripts/claude/validate-skills.test.mjs",
+  "scripts/claude/validate-subagents.mjs",
+  "scripts/claude/validate-subagents.test.mjs",
+  "scripts/claude/diagnose-playwright-mcp.mjs",
+  "scripts/claude/diagnose-playwright-mcp.test.mjs",
+  "scripts/claude/dev-env.mjs",
+  "scripts/claude/dev-env.test.mjs",
+  "scripts/claude/required-checks.mjs",
+  "scripts/claude/required-checks.test.mjs",
+  "scripts/claude/run-lock.mjs",
+  "scripts/claude/run-lock.test.mjs",
+  "scripts/claude/night-runs.mjs",
+  "scripts/claude/night-runs.test.mjs",
+  "scripts/claude/sanitize-secrets.mjs",
+  "scripts/claude/sanitize-secrets.test.mjs",
+  "scripts/claude/preflight.mjs",
+  "scripts/claude/preflight.test.mjs",
+  "docs/development/agent-threat-model.md",
+  "docs/development/browser-qa.md",
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail(`${file} is missing`);
 }
@@ -149,6 +170,7 @@ if (nightAgent) {
   if (!/do not wait for the parent PR to merge/i.test(nightAgent)) fail("drively-night.md must allow stacked continuation before merge");
   if (!/process substitution/.test(nightAgent)) fail("drively-night.md must forbid process substitution");
   if (!/check-pr-budget\.mjs --base <pr_base>/.test(nightAgent)) fail("drively-night.md must enforce the PR budget mechanically");
+  if (!/required-checks\.mjs --base <pr_base>/.test(nightAgent)) fail("drively-night.md must treat required-checks gates as the mandatory minimum");
   if (!/Dowody weryfikacji/.test(nightAgent)) fail("drively-night.md must require Polish verification evidence");
   if (!/Write the complete PR description.*in Polish/is.test(nightAgent)) fail("drively-night.md must require Polish PR descriptions");
   if (!/Never add a `Co-Authored-By` trailer/.test(nightAgent)) fail("drively-night.md must forbid AI co-author trailers");
@@ -174,6 +196,7 @@ if (coordinator) {
   if (!/Maintain at most 20 open autonomous PRs/.test(coordinator)) fail("coordinator must cap the review queue at 20 PRs");
   if (!/capacity supplied by the outer runner/.test(coordinator)) fail("coordinator must respect the outer-run capacity");
   if (!/get-agent-train-state\.mjs/.test(coordinator)) fail("coordinator must hydrate compact train state mechanically");
+  if (!/required-checks\.mjs --task <ID>/.test(coordinator)) fail("coordinator must check task capabilities before selection");
   if (!/Never run a broad `gh pr list` that returns every PR body/.test(coordinator)) fail("coordinator must not load all PR bodies into context");
   if (!/Every Polish PR description/.test(coordinator)) fail("coordinator must require Polish PR descriptions");
   if (!/Never request or add `Co-Authored-By`/.test(coordinator)) fail("coordinator must forbid AI co-author trailers");
@@ -196,6 +219,7 @@ if (preflight && !/check-pr-content\.test\.mjs/.test(preflight)) fail("night pre
 if (preflight && !/get-agent-train-state\.test\.mjs/.test(preflight)) fail("night preflight must test compact train state");
 if (preflight && !/night-loop\.test\.mjs/.test(preflight)) fail("night preflight must test the fresh-context runner");
 if (preflight && !/get-agent-train-state\.mjs --require-linear/.test(preflight)) fail("night preflight must reject a non-linear autonomous train");
+if (preflight && !/scripts\/claude\/preflight\.mjs/.test(preflight)) fail("night preflight must run the capability-aware environment preflight");
 if (preflight && !/minimumClaudeVersion = \[version\]'2\.1\.207'/.test(preflight)) fail("night preflight must enforce structured-output-capable Claude Code");
 
 const nightLoop = readAgent("scripts/claude/night-loop.mjs");
@@ -212,6 +236,8 @@ if (nightLoop) {
     fail("night loop must clean managed leftovers at start, after each session and before returning");
   }
   if (!/if \(primaryError\) throw primaryError;/.test(nightLoop)) fail("a failed cleanup must not mask the original runner error");
+  if (!/acquireLock\(/.test(nightLoop) || !/releaseLock\(/.test(nightLoop)) fail("night loop must hold the single-instance run lock");
+  if (!/sanitizeText\(invocation\.stdout/.test(nightLoop)) fail("night loop diagnostics must sanitize raw session output");
 }
 
 const cleanup = readAgent("scripts/claude/cleanup-agent-worktrees.mjs");
@@ -234,6 +260,47 @@ if (mobileBuildout) {
   }
   if (!/PR descriptions are in\s+Polish/i.test(mobileBuildout)) fail("mobile buildout must require Polish PR descriptions");
 }
+
+// Playwright toolchain: pinned project dependency, project-scoped MCP server,
+// gitignored artifacts. No @latest, no npx-resolved floating versions.
+const rootPackage = load("package.json");
+for (const dependency of ["@playwright/test", "@playwright/mcp", "@axe-core/playwright"]) {
+  const version = rootPackage.devDependencies?.[dependency];
+  if (!version) fail(`package.json must pin ${dependency} in devDependencies`);
+  else if (!/^\d+\.\d+\.\d+$/.test(version)) fail(`${dependency} must use an exact pinned version, found '${version}'`);
+}
+
+const mcp = load(".mcp.json");
+const playwrightServer = mcp.mcpServers?.playwright;
+if (!playwrightServer) fail(".mcp.json must define the playwright MCP server");
+else {
+  const mcpArgs = playwrightServer.args || [];
+  if (playwrightServer.command !== "node" || mcpArgs[0] !== "node_modules/@playwright/mcp/cli.js") {
+    fail("playwright MCP must run the lockfile-pinned node_modules/@playwright/mcp/cli.js via node");
+  }
+  if (JSON.stringify(playwrightServer).includes("@latest")) fail("playwright MCP must not reference @latest");
+  for (const flag of ["--isolated", "--headless"]) {
+    if (!mcpArgs.includes(flag)) fail(`playwright MCP must run with ${flag}`);
+  }
+  const originsIndex = mcpArgs.indexOf("--allowed-origins");
+  const origins = originsIndex >= 0 ? String(mcpArgs[originsIndex + 1] || "").split(";").filter(Boolean) : [];
+  if (!origins.length) fail("playwright MCP must restrict --allowed-origins");
+  for (const origin of origins) {
+    if (!/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin)) {
+      fail(`playwright MCP allowed origin '${origin}' is not a local host`);
+    }
+  }
+  const outputIndex = mcpArgs.indexOf("--output-dir");
+  if (outputIndex < 0 || !String(mcpArgs[outputIndex + 1] || "").replace(/\\/g, "/").startsWith(".claude/runtime/")) {
+    fail("playwright MCP --output-dir must live under gitignored .claude/runtime/");
+  }
+}
+
+const gitignore = readAgent(".gitignore");
+if (gitignore && !gitignore.split(/\r?\n/).includes(".claude/runtime/")) {
+  fail(".gitignore must ignore .claude/runtime/ so browser artifacts are never committed");
+}
+if (!fs.existsSync(path.join(root, "playwright.config.ts"))) fail("playwright.config.ts is missing");
 
 if (process.env.ANTHROPIC_API_KEY) {
   warn("ANTHROPIC_API_KEY is set in this shell. Claude Code may use API billing instead of the subscription.");

@@ -21,3 +21,13 @@ This restriction covers direct management-command execution against application
 data. It does not prohibit pytest tests that invoke the command internally against
 an isolated test database. Night workers run those tests through the repository's
 backend worktree wrapper and never call `seed_demo_data` themselves.
+
+## Regression knowledge
+
+Apply the seed-data regression rules from `.claude/rules/demo-data.md` when
+designing or reviewing seed changes: local-date (Europe/Warsaw) anchoring instead
+of UTC, instructor vacations respected by generated lessons, students without an
+assigned instructor as a supported case, stable business signatures instead of
+primary keys, registered side effects, and idempotent re-runs that never accrete
+duplicates. A seed change without a deterministic pytest covering these cases is
+incomplete.

@@ -72,13 +72,22 @@ Use Nx wrappers from the root unless a documented app-local command is required.
 - Use Polish UI strings and product terminology; code identifiers remain conventional English.
 - Never assume an external library API is current: use pinned project versions and official documentation.
 
+Path-scoped constraints live in `.claude/rules/*.md` and load automatically when
+matching files are touched; do not restate them here or in skills.
+
 ## Mandatory routing
 
 - API/serializer/schema/status/permission change: `drively-api-contract`.
+- Backend implementation change in `apps/backend`: `drively-backend`.
+- Django model or migration change: `drively-migrations`.
+- User-facing web change in `apps/web`: `drively-web`.
+- Failing or flaky test batch during verification: `drively-test-triage`.
 - School-scoped data or role behavior: `drively-school-permissions`.
 - Web-to-mobile feature work: `drively-mobile-parity`.
 - Mobile animation or gesture: `drively-mobile-animation`.
 - Bug/regression/flaky behavior: `drively-debug-investigate` before editing.
+- Selecting or starting a backlog task: `drively-task-intake`.
+- User-visible web change before completion: `drively-browser-qa`.
 - Before completion: `drively-test-and-verify`.
 - Before publishing a stack: `drively-stacked-pr`.
 - High-risk or broad PR: `drively-pr-review`.

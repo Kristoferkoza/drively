@@ -61,3 +61,19 @@ Add a Polish `## Dowody weryfikacji` section with exact commands and concise
 observed results. Do not ask the human to approve routine stack continuation. If a
 product/security/migration decision blocks the slice, return a durable blocked
 result and let the coordinator select independent work.
+
+## Final delivery checklist
+
+Immediately before `gh pr create`, confirm:
+
+1. `git status --short` shows no accidental or generated files staged; the diff
+   contains only this slice's scope.
+2. `git diff <pr_base>...HEAD --stat` matches the declared scope; no opportunistic
+   refactors or unrelated config edits.
+3. A model change ships with its migration; a behavior change ships with its
+   direct tests; a user-facing web change ships with browser verification
+   evidence.
+4. The PR base is exactly the packet `pr_base`; the branch tracks `origin`.
+5. `## Ryzyka i ograniczenia` names the rollback path (usually: revert the PR;
+   for migrations name the reverse migration).
+6. Documentation affected by the behavior is updated in the same slice.

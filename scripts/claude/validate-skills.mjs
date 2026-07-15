@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+// Deterministic validator for repository-owned (drively-*) Claude Code skills.
+// Third-party skills that live in the same directories are reported as skipped;
+// their layout is not ours to police.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseFrontmatter, splitCommaList } from "./md-frontmatter.mjs";
+
+const SKILL_ROOTS = [".claude/skills", "apps/web/.claude/skills", "apps/mobile/.claude/skills"];
+const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const TOOL_PATTERN = /^(?:(?:Agent|Bash|Edit|Glob|Grep|PowerShell|Read|Skill|WebFetch|WebSearch|Write)(?:\([^)]+\))?|mcp__[A-Za-z0-9_*-]+)$/;
+const MAX_SKILL_LINES = 200;
+const MAX_REFERENCE_LINES = 300;
+const MAX_DESCRIPTION_LENGTH = 1024;
+const MIN_DESCRIPTION_LENGTH = 40;
+const ALLOWED_SUBDIRECTORIES = new Set(["references", "scripts", "assets"]);
+const OVERLAP_LIMIT = 0.7;
+
+export function descriptionTokens(description) {
+  return new Set(
+    String(description)
+      .toLowerCase()
+      .split(/[^a-z0-9ąćęłńóśźż]+/)
+      .filter((token) => token.length >= 4),
+  );
+}
+
+export function descriptionOverlap(a, b) {
+  const tokensA = descriptionTokens(a);
+  const tokensB = descriptionTokens(b);
+  if (!tokensA.size || !tokensB.size) return 0;
+  let shared = 0;
+  for (const token of tokensA) if (tokensB.has(token)) shared += 1;
+  return shared / (tokensA.size + tokensB.size - shared);
+}
+
+export function loadNxTargets(root) {
+  const targets = new Map();
+  for (const app of ["web", "backend", "mobile"]) {
+    const projectPath = path.join(root, "apps", app, "project.json");
+    if (!fs.existsSync(projectPath)) continue;
+    try {
+      const project = JSON.parse(fs.readFileSync(projectPath, "utf8"));
+      targets.set(app, new Set(Object.keys(project.targets || {})));
+    } catch {
+      targets.set(app, new Set());
+    }
+  }
+  return targets;
+}
+
+function listMarkdownLinks(markdown) {
+  return [...String(markdown).matchAll(/\[[^\]]*\]\(([^)#\s]+)[^)]*\)/g)]
+    .map((match) => match[1])
+    .filter((target) => !/^[a-z]+:\/\//i.test(target) && !target.startsWith("mailto:"));
+}
+
+function listScriptReferences(markdown) {
+  return [...String(markdown).matchAll(/(?:^|[\s"'`(&\\])((?:\.\\|\.\/)?scripts[\\/]claude[\\/][A-Za-z0-9._-]+\.(?:mjs|ps1|sh))/g)]
+    .map((match) => match[1].replace(/^\.[\\/]/, "").replace(/\\/g, "/"));
+}
+
+function listNxCommands(markdown) {
+  return [...String(markdown).matchAll(/pnpm nx ([a-z][a-z0-9:_-]*) (web|backend|mobile)\b/g)]
+    .map((match) => ({ target: match[1], project: match[2] }));
+}
+
+export function validateSkill({ root, skillDir, nxTargets }) {
+  const errors = [];
+  const skillName = path.basename(skillDir);
+  const skillPath = path.join(root, skillDir);
+  const report = (message) => errors.push(`${skillDir}: ${message}`);
+
+  const skillFile = path.join(skillPath, "SKILL.md");
+  if (!fs.existsSync(skillFile)) {
+    report("SKILL.md is missing");
+    return { errors, frontmatter: null };
+  }
+  const raw = fs.readFileSync(skillFile, "utf8");
+  const { ok, error, data, body } = parseFrontmatter(raw);
+  if (!ok) {
+    report(`SKILL.md frontmatter: ${error}`);
+    return { errors, frontmatter: null };
+  }
+
+  if (!data.name) report("frontmatter is missing name");
+  else {
+    if (!NAME_PATTERN.test(data.name)) report(`name '${data.name}' is not kebab-case`);
+    if (data.name !== skillName) report(`name '${data.name}' does not match directory '${skillName}'`);
+  }
+  const description = String(data.description ?? "");
+  if (!description) report("frontmatter is missing description");
+  else if (description.length < MIN_DESCRIPTION_LENGTH) {
+    report(`description is too short to be a precise trigger (${description.length} < ${MIN_DESCRIPTION_LENGTH} chars)`);
+  } else if (description.length > MAX_DESCRIPTION_LENGTH) {
+    report(`description exceeds ${MAX_DESCRIPTION_LENGTH} chars`);
+  }
+  if (data["disable-model-invocation"] !== undefined
+      && !["true", "false"].includes(String(data["disable-model-invocation"]))) {
+    report("disable-model-invocation must be true or false");
+  }
+  for (const tool of splitCommaList(data["allowed-tools"] ?? [])) {
+    if (!TOOL_PATTERN.test(tool)) report(`allowed-tools entry '${tool}' is not a known tool form`);
+  }
+
+  const lineCount = raw.split(/\r?\n/).length;
+  if (lineCount > MAX_SKILL_LINES) report(`SKILL.md has ${lineCount} lines; keep it under ${MAX_SKILL_LINES} and move detail to references/`);
+
+  const referenceBodies = [];
+  for (const entry of fs.readdirSync(skillPath, { withFileTypes: true })) {
+    if (entry.isFile()) {
+      if (entry.name !== "SKILL.md") report(`unexpected root file '${entry.name}'; only SKILL.md plus references/, scripts/, assets/ subdirectories are allowed`);
+      continue;
+    }
+    if (!ALLOWED_SUBDIRECTORIES.has(entry.name)) {
+      report(`unexpected subdirectory '${entry.name}'`);
+      continue;
+    }
+    for (const child of fs.readdirSync(path.join(skillPath, entry.name), { withFileTypes: true })) {
+      if (child.isDirectory()) {
+        report(`'${entry.name}/${child.name}' nests deeper than one reference level`);
+        continue;
+      }
+      if (entry.name === "references") {
+        const referenceRaw = fs.readFileSync(path.join(skillPath, entry.name, child.name), "utf8");
+        const referenceLines = referenceRaw.split(/\r?\n/).length;
+        if (referenceLines > MAX_REFERENCE_LINES) {
+          report(`references/${child.name} has ${referenceLines} lines; keep references under ${MAX_REFERENCE_LINES}`);
+        }
+        if (listMarkdownLinks(referenceRaw).some((target) => /references[\\/]/.test(target))) {
+          report(`references/${child.name} links to another reference; keep at most one reference level`);
+        }
+        referenceBodies.push(referenceRaw);
+      }
+    }
+  }
+
+  const allContent = [body, ...referenceBodies].join("\n");
+  for (const link of listMarkdownLinks(body)) {
+    const resolved = path.resolve(skillPath, link);
+    const fromRepo = path.resolve(root, link);
+    if (!fs.existsSync(resolved) && !fs.existsSync(fromRepo)) report(`broken link target '${link}'`);
+  }
+  for (const script of new Set(listScriptReferences(allContent))) {
+    if (!fs.existsSync(path.join(root, script))) report(`references missing script '${script}'`);
+  }
+  for (const { target, project } of listNxCommands(allContent)) {
+    const known = nxTargets.get(project);
+    if (known && !known.has(target)) report(`command 'pnpm nx ${target} ${project}' names an unknown Nx target`);
+  }
+
+  return { errors, frontmatter: data };
+}
+
+export function validateSkills({ root }) {
+  const errors = [];
+  const skipped = [];
+  const owned = [];
+
+  for (const skillRoot of SKILL_ROOTS) {
+    const absolute = path.join(root, skillRoot);
+    if (!fs.existsSync(absolute)) continue;
+    for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const skillDir = `${skillRoot}/${entry.name}`;
+      if (!entry.name.startsWith("drively-")) {
+        skipped.push(skillDir);
+        continue;
+      }
+      owned.push({ skillDir, ...validateSkill({ root, skillDir, nxTargets: loadNxTargets(root) }) });
+    }
+  }
+
+  for (const { errors: skillErrors } of owned) errors.push(...skillErrors);
+
+  const seen = new Map();
+  for (const { skillDir, frontmatter } of owned) {
+    const name = frontmatter?.name;
+    if (!name) continue;
+    if (seen.has(name)) errors.push(`duplicate skill name '${name}' in ${seen.get(name)} and ${skillDir}`);
+    else seen.set(name, skillDir);
+  }
+
+  const invocable = owned.filter(({ frontmatter }) =>
+    frontmatter?.description && String(frontmatter["disable-model-invocation"]) !== "true");
+  for (let a = 0; a < invocable.length; a += 1) {
+    for (let b = a + 1; b < invocable.length; b += 1) {
+      const overlap = descriptionOverlap(invocable[a].frontmatter.description, invocable[b].frontmatter.description);
+      if (overlap >= OVERLAP_LIMIT) {
+        errors.push(`trigger overlap ${overlap.toFixed(2)} between ${invocable[a].skillDir} and ${invocable[b].skillDir}; sharpen the descriptions`);
+      }
+    }
+  }
+
+  return { errors, skipped, checked: owned.length };
+}
+
+function main() {
+  const root = process.cwd();
+  const { errors, skipped, checked } = validateSkills({ root });
+  for (const skillDir of skipped) console.log(`SKIP third-party skill ${skillDir}`);
+  for (const error of errors) console.error(`ERROR: ${error}`);
+  console.log(`SKILL_VALIDATION checked=${checked} skipped=${skipped.length} errors=${errors.length}`);
+  if (errors.length) process.exitCode = 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

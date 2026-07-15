@@ -4,7 +4,7 @@ description: Autonomous N3 implementation worker for one bounded slice in an iso
 model: sonnet
 effort: medium
 background: false
-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Skill, Agent(drively-scout), Agent(drively-planner), Agent(drively-reviewer), Agent(drively-security-reviewer)
+tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Skill, Agent(drively-scout), Agent(drively-planner), Agent(drively-reviewer), Agent(drively-security-reviewer), Agent(drively-browser-reviewer)
 maxTurns: 140
 isolation: worktree
 ---
@@ -59,6 +59,10 @@ Do not wait for the parent PR to merge and do not branch a child slice from `mai
 
 ## Verification
 
+- After committing, run `node scripts/claude/required-checks.mjs --base <pr_base>`
+  and treat its gates as the mandatory minimum; you may add checks, never skip a
+  reported gate. A user-visible web change additionally follows the
+  `drively-browser-qa` skill.
 - Run the smallest targeted test first, then the required app lane.
 - For backend code in a worktree, use the pre-authorized canonical command:
   `& scripts/claude/backend-worktree-check.ps1 test-fast <pytest-path>` in the

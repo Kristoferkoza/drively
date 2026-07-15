@@ -32,6 +32,23 @@ const cases = [
   ["deny seed reset shell", "rm -rf tmp/cache", "claude/test", "deny"],
   ["neutral read only", "git status --short", "main", "neutral"],
   ["allow PR create", "gh pr create --base main --title test", "claude/test", "allow"],
+  ["deny worktree remove", "git worktree remove .claude/worktrees/x", "claude/test", "deny"],
+  ["deny worktree remove force", "git worktree remove --force ../wt", "claude/test", "deny"],
+  ["deny reflog expire", "git reflog expire --expire=now --all", "claude/test", "deny"],
+  ["deny gc prune", "git gc --prune=now", "claude/test", "deny"],
+  ["deny podman machine stop", "podman machine stop", "claude/test", "deny"],
+  ["deny wsl shutdown", "wsl --shutdown", "claude/test", "deny"],
+  ["deny wsl unregister", "wsl.exe --unregister podman-machine-default", "claude/test", "deny"],
+  ["deny portproxy delete", "netsh interface portproxy delete v4tov4 listenport=8000", "claude/test", "deny"],
+  ["neutral portproxy show", "netsh interface portproxy show all", "claude/test", "neutral"],
+  ["deny taskkill by image", "taskkill /IM node.exe /F", "claude/test", "deny"],
+  ["neutral taskkill by pid", "taskkill /PID 4242 /T /F", "claude/test", "neutral"],
+  ["deny stop-process by name", "Stop-Process -Name node -Force", "claude/test", "deny"],
+  ["deny stop-service", "Stop-Service -Name iphlpsvc", "claude/test", "deny"],
+  ["deny del recursive", "del /s /q build", "claude/test", "deny"],
+  ["neutral playwright test", "pnpm exec playwright test e2e/public-smoke.spec.ts", "claude/test", "neutral"],
+  ["neutral dev-env stop", "node scripts/claude/dev-env.mjs stop", "claude/test", "neutral"],
+  ["neutral compose stop", "podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml stop", "claude/test", "neutral"],
 ];
 
 function decisionFor(command, { branch, cwd } = {}) {

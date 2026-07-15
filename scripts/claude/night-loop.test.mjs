@@ -455,4 +455,62 @@ const cleanupMasks = failureHarness({
 assert.equal(cleanupMasks.exit, 1);
 assert.ok(cleanupMasks.errors.some((line) => line.includes("RAPORT-DIAG")));
 
+// --- Journal runu ----------------------------------------------------------
+
+// Udana sesja emituje zdarzenia start/result/summary; awaria journalu nigdy nie
+// przerywa runu.
+{
+  const events = [];
+  let journalSessions = 0;
+  const exit = runNightLoop({
+    target: 1,
+    maxOpen: 20,
+    listPrs: () => (journalSessions ? [9] : []),
+    loadPrs: () => (journalSessions ? completePr : []),
+    runSession: () => sessionResult((journalSessions += 1, {
+      status: "complete",
+      task_id: "L26-X",
+      task_complete: true,
+      prs_created: 1,
+      pr_numbers: [9],
+      incomplete_reason: "",
+      summary_pl: "Zadanie ukończone.",
+    })),
+    cleanup: () => true,
+    log: silent,
+    warn: silent,
+    error: silent,
+    journal: (type, payload) => events.push({ type, payload }),
+  });
+  assert.equal(exit, 0);
+  const types = events.map((event) => event.type);
+  assert.deepEqual(types, ["session-start", "session-result", "run-summary"]);
+  assert.equal(events[1].payload.taskId, "L26-X");
+  assert.equal(events[2].payload.prsCreated, 1);
+}
+
+{
+  const exit = runNightLoop({
+    target: 1,
+    maxOpen: 20,
+    listPrs: () => [],
+    loadPrs: () => [],
+    runSession: () => sessionResult({
+      status: "no_work",
+      task_id: "",
+      task_complete: false,
+      prs_created: 0,
+      pr_numbers: [],
+      incomplete_reason: "Brak zadań.",
+      summary_pl: "Brak pracy.",
+    }),
+    cleanup: () => true,
+    log: silent,
+    warn: silent,
+    error: silent,
+    journal: () => { throw new Error("dysk pełny"); },
+  });
+  assert.equal(exit, 0, "awaria journalu nie może zepsuć runu");
+}
+
 console.log("Night loop tests OK");

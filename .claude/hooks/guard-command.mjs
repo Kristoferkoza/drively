@@ -90,6 +90,12 @@ const hardDeny = [
   [/\b(?:podman|docker)\s+compose\s+down\b[^\r\n]*(?:-v|--volumes)\b/i, "Removing Compose volumes is forbidden."],
   [/\bmanage\.py\s+flush\b|\bmanage\.py\s+migrate\b[^\r\n]*\bzero\b|\bdropdb\b|\b(?:drop\s+(?:database|schema|table)|truncate\s+table)\b/i, "Destructive database operations are forbidden."],
   [/\brm\b[^\r\n]*(?:-rf|-fr)\b|\bremove-item\b[^\r\n]*(?:-recurse[^\r\n]*-force|-force[^\r\n]*-recurse)|\brmdir\b[^\r\n]*\/s[^\r\n]*\/q/i, "Recursive forced deletion is forbidden."],
+  [/\bdel\b[^\r\n]*\/s\b/i, "Recursive cmd deletion is forbidden."],
+  [/\bgit\s+worktree\s+remove\b/i, "Direct worktree removal is forbidden; use node scripts/claude/cleanup-agent-worktrees.mjs."],
+  [/\bgit\s+update-ref\b[^\r\n]*\s-d\b|\bgit\s+reflog\s+expire\b|\bgit\s+gc\b[^\r\n]*--prune/i, "History-destroying Git maintenance is forbidden."],
+  [/\bpodman\s+machine\s+(?:rm|remove|reset|stop)\b|\bwsl(?:\.exe)?\s+--(?:shutdown|unregister|terminate)\b/i, "Stopping or resetting the container VM/WSL kills foreign workloads; leave it to the human."],
+  [/\bnetsh\s+interface\s+portproxy\s+(?:add|delete|set|reset)\b/i, "Machine-wide portproxy configuration is a human decision."],
+  [/\btaskkill\b[^\r\n]*\/im\b|\bstop-process\b[^\r\n]*-name\b|\bsc(?:\.exe)?\s+stop\b|\bstop-service\b/i, "Killing processes by name or stopping services can hit foreign workloads; target only PIDs you own."],
 ];
 for (const [pattern, reason] of hardDeny) if (pattern.test(command)) deny(reason);
 

@@ -2,7 +2,7 @@
 name: drively-night-session
 description: Govern one autonomous Drively N3 slice, including stacked branches, bounded PRs, verification, and unattended failure handling.
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-scout), Agent(drively-planner), Agent(drively-reviewer), Agent(drively-security-reviewer)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, Agent(drively-scout), Agent(drively-planner), Agent(drively-reviewer), Agent(drively-security-reviewer), Agent(drively-browser-reviewer)
 ---
 # Drively night session (N3)
 

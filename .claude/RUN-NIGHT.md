@@ -20,6 +20,17 @@ Wynik powinien być `False`. W Claude Code uruchom `/status`; konto powinno wska
 
 Gdy świadomie chcesz pominąć test kontenerowy, użyj `-SkipBackendSmoke`; nie używaj tej opcji jako stałego ustawienia nocnej pracy.
 
+Sam raport środowiska i capability (bez pełnych testów) uzyskasz przez:
+
+```powershell
+node scripts/claude/preflight.mjs
+node scripts/claude/preflight.mjs --json
+```
+
+Globalny bloker (np. brak autoryzacji GitHub) zatrzymuje cały tryb nocny;
+bloker capability (np. brak przeglądarki Playwright) jedynie wyłącza zadania,
+które go wymagają — raport wypisuje to jawnie.
+
 3. Główny checkout musi być czysty. Nowe stosy startują z `origin/HEAD`, nie z lokalnego `HEAD`.
 
 ## Start
@@ -134,6 +145,24 @@ workera na każdy slice, ograniczenia wyniku terminala do 12000 znaków i
 automatycznej kompakcji przy budżecie 150000 tokenów. Pełne logi pozostają w pliku,
 jeśli Claude Code przytnie ich podgląd.
 
+
+## Lock i journal runu
+
+Runner trzyma pojedynczy lease w `.claude/runtime/night-loop.lock.json` (PID,
+run ID, heartbeat co minutę). Drugi start jest odmawiany, dopóki pierwszy żyje.
+Lock z martwym PID-em i starym heartbeatem jest przejmowany automatycznie, a
+jego kopia `*.stale-*.json` zostaje do diagnozy; locka z żywym PID-em nigdy nie
+usuwaj ręcznie. Każdy run zapisuje `NIGHT_RUN_ID` oraz katalog
+`.claude/runtime/runs/<run-id>/` z manifestem i zdarzeniami sesji
+(sanityzowanymi z sekretów). Przegląd:
+
+```powershell
+node scripts/claude/night-runs.mjs list
+node scripts/claude/night-runs.mjs show <run-id>
+node scripts/claude/night-runs.mjs prune
+```
+
+Po niejednoznacznym zakończeniu sesji użyj skilla `drively-recovery`.
 
 ## Recovery i poranny pomiar
 

@@ -83,6 +83,11 @@ Never request or add `Co-Authored-By` or another AI authorship attribution.
    Its next slice has priority over selecting new work.
 2. Otherwise read only enough of `docs/backlog/launch-2026.md` to identify the first
    safe, unblocked canonical item. Keep no more than three candidate IDs.
+   For each candidate run `node scripts/claude/required-checks.mjs --task <ID>`.
+   Skip a task whose dependencies are not ✅ or whose required capability is
+   unavailable (for `playwright`: `node scripts/claude/diagnose-playwright-mcp.mjs`
+   must report `status: ok`); record the skip reason in the session ledger and in
+   `summary_pl` when returning `no_work`.
 3. Establish an exact slice count before publishing slice `1`. Unknown totals such
    as `1/?` are forbidden. Prefer 1-3 coherent slices.
 4. Compare all remaining slices with the capacity supplied by the outer runner and

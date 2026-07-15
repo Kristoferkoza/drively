@@ -5,6 +5,9 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildTrainState, loadOpenPrs, parseStackMetadata } from "./get-agent-train-state.mjs";
+import { acquireLock, heartbeat, releaseLock, HEARTBEAT_INTERVAL_MS } from "./run-lock.mjs";
+import { appendEvent, createRun, finishRun, newRunId } from "./night-runs.mjs";
+import { sanitizeText } from "./sanitize-secrets.mjs";
 
 export const taskResultSchema = {
   type: "object",
@@ -321,8 +324,8 @@ export function writeDiagnosticLog({ dir, clock, invocation, created, fallbackRe
     fallbackReason,
     claudeExitCode: invocation.status,
     createdPrs: created,
-    stdout: invocation.stdout ?? "",
-    stderr: invocation.stderr ?? "",
+    stdout: sanitizeText(invocation.stdout ?? ""),
+    stderr: sanitizeText(invocation.stderr ?? ""),
     worktrees,
   }, null, 2));
   return logPath;
@@ -369,7 +372,13 @@ export function runNightLoop({
   log = console.log,
   warn = console.warn,
   error = console.error,
+  journal = null,
 }) {
+  const event = (type, payload) => {
+    try {
+      journal?.(type, payload);
+    } catch { /* journal I/O must never break the run */ }
+  };
   let exitCode = 0;
   let cleanupFailed = false;
   const cleanupStage = (stage) => {
@@ -399,6 +408,7 @@ export function runNightLoop({
 
       taskRuns += 1;
       log(`\n==> Świeża sesja zadania ${taskRuns}; budżet ${capacity} PR; utworzono dotąd ${createdTotal}/${target}`);
+      event("session-start", { taskRun: taskRuns, capacity, createdTotal });
       try {
         const invocation = runSession({ capacity, trainState: beforeState });
         const afterPrs = listPrs();
@@ -445,12 +455,28 @@ export function runNightLoop({
           }
           if (diagnostic) error(diagnostic.report);
           error(`STOP: ${fallbackReason}; ${outcomeError}.`);
+          event("session-failed", {
+            taskRun: taskRuns,
+            fallbackReason,
+            outcomeError,
+            created,
+            diagnosticLog: diagnostic?.logPath ?? null,
+            preservedWorktrees: diagnostic?.worktrees?.filter((w) => w.preserve).length ?? null,
+          });
           exitCode = 1;
           break;
         }
 
         log(`${outcome.status.toUpperCase()} ${outcome.task_id || "bez zadania"}: ${outcome.summary_pl}`);
         log(`PR-y tej sesji: ${created.join(", ") || "brak"}; łącznie w runie: ${createdTotal}/${target}`);
+        event("session-result", {
+          taskRun: taskRuns,
+          status: outcome.status,
+          taskId: outcome.task_id,
+          taskComplete: outcome.task_complete,
+          created,
+          createdTotal,
+        });
         if (outcome.status === "no_work") break;
         if (outcome.status !== "complete" || !outcome.task_complete) {
           error(`STOP: zadanie nie jest ukończone. ${outcome.incomplete_reason || "Brak podanej przyczyny."}`);
@@ -481,6 +507,7 @@ export function runNightLoop({
   if (primaryError) throw primaryError;
   if (cleanupFailed && exitCode === 0) exitCode = 1;
   log(`\nNIGHT_LOOP_RESULT prs_created=${createdTotal} task_runs=${taskRuns} target=${target} exit=${exitCode}`);
+  event("run-summary", { prsCreated: createdTotal, taskRuns, target, exitCode });
   return exitCode;
 }
 
@@ -508,9 +535,46 @@ function main() {
   if (!Number.isInteger(target) || target < 1 || !Number.isInteger(maxOpen) || maxOpen < 1) {
     throw new Error("--target and --max-open must be positive integers");
   }
-  if (!has(args, "--skip-preflight")) runPreflight(has(args, "--skip-backend-smoke"));
 
-  process.exitCode = runNightLoop({ target, maxOpen });
+  const repoRoot = process.cwd();
+  const runId = newRunId();
+  // Exactly one night loop per repository: refuse a second live runner, take
+  // over only a provably stale lock (dead PID + old heartbeat).
+  const lock = acquireLock({ root: repoRoot, runId });
+  if (!lock.ok) {
+    throw new Error(`LOCK: ${lock.message}`);
+  }
+  if (lock.tookOver) {
+    console.warn(`WARN: przejęto nieaktywny lock (${lock.tookOver}); poprzedni zachowano: ${lock.preserved}`);
+  }
+  const pulse = setInterval(() => heartbeat({ root: repoRoot, runId }), HEARTBEAT_INTERVAL_MS);
+  pulse.unref();
+
+  createRun({ root: repoRoot, runId, meta: { target, maxOpen, argv: process.argv.slice(2) } });
+  console.log(`NIGHT_RUN_ID ${runId}`);
+  const journal = (type, payload) => appendEvent({ root: repoRoot, runId, type, payload });
+
+  let exitCode = 1;
+  let failure = null;
+  try {
+    if (!has(args, "--skip-preflight")) runPreflight(has(args, "--skip-backend-smoke"));
+    exitCode = runNightLoop({ target, maxOpen, journal });
+  } catch (error) {
+    failure = error;
+    throw error;
+  } finally {
+    clearInterval(pulse);
+    try {
+      finishRun({
+        root: repoRoot,
+        runId,
+        status: failure ? "failed" : exitCode === 0 ? "completed" : "stopped",
+        summary: { exitCode: failure ? 1 : exitCode, error: failure ? String(failure.message) : null },
+      });
+    } catch { /* journal must not mask the run outcome */ }
+    releaseLock({ root: repoRoot, runId });
+  }
+  process.exitCode = exitCode;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

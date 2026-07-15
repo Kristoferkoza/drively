@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "node_modules/@playwright/mcp/cli.js",
+        "--isolated",
+        "--headless",
+        "--allowed-origins",
+        "http://localhost:3001;http://127.0.0.1:3001;http://localhost:8000;http://127.0.0.1:8000",
+        "--output-dir",
+        ".claude/runtime/playwright/mcp-output",
+        "--timeout-navigation",
+        "30000"
+      ]
+    }
+  }
+}

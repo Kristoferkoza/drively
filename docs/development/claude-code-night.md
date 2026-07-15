@@ -104,7 +104,38 @@ Before an overnight run, confirm `/status` shows subscription authentication, th
 - `node scripts/claude/night-loop.test.mjs` validates fresh-task prompts, structured
   output parsing, and PR delta accounting;
 - the backend worktree wrapper can execute a targeted test;
+- skill and subagent definitions pass `validate-skills.mjs` / `validate-subagents.mjs`;
+- lock, run-journal, secret-sanitization, dev-env, required-checks and
+  Playwright-MCP diagnostics test suites pass;
+- `node scripts/claude/preflight.mjs` reports no **global blocker**
+  (Node/pnpm/Claude versions, GitHub auth, settings policy, writable runtime)
+  and classifies **capability blockers** (`playwright`, `podman`) that only
+  exclude tasks requiring them — a missing browser never silently passes and
+  never blocks a backend-only night;
 - merge/rebase/force-push/main push/deploy remain denied.
+
+## Single-instance lock and run journal
+
+`night-loop.mjs` acquires `.claude/runtime/night-loop.lock.json` (atomic `wx`
+create; PID, run ID, heartbeat every minute) before preflight and releases it in
+`finally`. A second live runner is refused; a lock with a dead PID and an old
+heartbeat is taken over with the stale file preserved; a lock with a live PID is
+never stolen. Every run writes `.claude/runtime/runs/<run-id>/` with
+`manifest.json` and `events.jsonl` (session start/result/failure, run summary) —
+all content passes `sanitize-secrets.mjs` before hitting disk. Inspect with
+`node scripts/claude/night-runs.mjs list|show|prune`. Raw failed-session output
+still lands in `.claude/reports/night-loop/` (also sanitized).
+
+## Capability-aware task selection and verification gates
+
+The coordinator runs `node scripts/claude/required-checks.mjs --task <ID>` for
+every candidate and skips tasks whose capability is unavailable (web tasks
+require a working Playwright MCP). Workers run
+`node scripts/claude/required-checks.mjs --base <pr_base>` after committing and
+treat the reported gates as the mandatory minimum. User-visible web changes are
+verified in a real browser per `docs/development/browser-qa.md`; Playwright never
+verifies the native Expo UI. The full threat analysis lives in
+`docs/development/agent-threat-model.md`.
 
 ## Human merge
 
