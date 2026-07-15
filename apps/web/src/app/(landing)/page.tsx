@@ -39,7 +39,11 @@ const LandingPage = async () => {
                 navLabel="Nawigacja landing page"
                 showThemeToggle
             />
-            <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+            <main
+                id="main-content"
+                tabIndex={-1}
+                className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
+            >
                 <HeroSection />
                 <JourneyStrip />
                 <HowItWorksSection />

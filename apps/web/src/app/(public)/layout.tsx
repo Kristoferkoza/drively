@@ -18,7 +18,11 @@ const PublicLayout = ({
                     variant="public"
                     navLabel="Nawigacja publiczna"
                 />
-                <main className="mx-auto w-full max-w-7xl grow px-4 py-8 sm:px-10 lg:px-16">
+                <main
+                    id="main-content"
+                    tabIndex={-1}
+                    className="mx-auto w-full max-w-7xl grow px-4 py-8 sm:px-10 lg:px-16"
+                >
                     {children}
                 </main>
                 <PublicSiteFooter />

@@ -99,7 +99,10 @@ export const ScheduleCalendarTimeline = ({
             </div>
             <div
                 ref={scrollContainerRef}
-                role="grid"
+                // Oś czasu nie jest tabelaryczną siatką ARIA (grid wymaga
+                // struktury row/gridcell - axe: aria-required-children,
+                // critical). Region zachowuje nazwę, skróty i fokus.
+                role="region"
                 aria-label={ariaLabel}
                 aria-describedby={describedBy}
                 aria-keyshortcuts={scheduleCalendarCreateShortcutAriaKey}

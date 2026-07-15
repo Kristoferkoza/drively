@@ -25,7 +25,13 @@ const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
 
             <div className="grid min-h-0 w-full flex-1 grid-cols-1 lg:grid-cols-2">
                 {/* Only the form column scrolls; the brand panel stays pinned */}
-                <main className="min-w-0 overflow-y-auto">{children}</main>
+                <main
+                    id="main-content"
+                    tabIndex={-1}
+                    className="min-w-0 overflow-y-auto"
+                >
+                    {children}
+                </main>
                 <AuthVisualGradient />
             </div>
 

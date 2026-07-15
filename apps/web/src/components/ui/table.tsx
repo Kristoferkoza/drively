@@ -5,10 +5,40 @@ import * as React from 'react';
 import { cn } from '@/lib/cn';
 
 const Table = ({ className, ...props }: React.ComponentProps<'table'>) => {
+    const containerRef = React.useRef<HTMLDivElement>(null);
+    const [scrollable, setScrollable] = React.useState(false);
+
+    // Poziomo przewijalny kontener musi dać się osiągnąć klawiaturą
+    // (axe: scrollable-region-focusable). Tabstop dodajemy tylko przy
+    // realnym przepełnieniu, żeby nie fundować fokusa każdej tabeli.
+    React.useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const update = () =>
+            setScrollable(container.scrollWidth > container.clientWidth);
+        update();
+
+        const observer = new ResizeObserver(update);
+        observer.observe(container);
+        if (container.firstElementChild) {
+            observer.observe(container.firstElementChild);
+        }
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <div
+            ref={containerRef}
             data-slot="table-container"
-            className="bg-card border-border relative w-full overflow-x-auto rounded-md border shadow-sm"
+            {...(scrollable
+                ? {
+                      tabIndex: 0,
+                      role: 'region',
+                      'aria-label': 'Tabela przewijana w poziomie',
+                  }
+                : {})}
+            className="bg-card border-border focus-ring relative w-full overflow-x-auto rounded-md border shadow-sm"
         >
             <table
                 data-slot="table"

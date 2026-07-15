@@ -46,7 +46,11 @@ export const LegalDocument = ({
                 showThemeToggle
             />
 
-            <main className="min-w-0 flex-1 overflow-auto scroll-smooth motion-reduce:scroll-auto">
+            <main
+                id="main-content"
+                tabIndex={-1}
+                className="min-w-0 flex-1 overflow-auto scroll-smooth motion-reduce:scroll-auto"
+            >
                 <div className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8 lg:px-10">
                     {/* Hero */}
                     <div className="pt-12 pb-8 sm:pt-16">

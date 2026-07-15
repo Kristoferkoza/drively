@@ -3,6 +3,7 @@ import { Archivo, Manrope, Roboto } from 'next/font/google';
 
 import './globals.css';
 
+import { SkipLink } from '@/components/SkipLink';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
 
@@ -71,6 +72,7 @@ const RootLayout = ({
                 className={`${manrope.variable} ${archivo.variable} ${roboto.variable} antialiased`}
             >
                 <ThemeProvider>
+                    <SkipLink />
                     {children}
                     <Toaster />
                 </ThemeProvider>

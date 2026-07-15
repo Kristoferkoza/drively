@@ -6,6 +6,8 @@ import { Footer } from '@/components/Footer';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
+import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+
 const ErrorPage = ({
     error,
     reset,
@@ -15,11 +17,11 @@ const ErrorPage = ({
 }) => {
     const digest = error?.digest;
 
-    const supportEmail = 'support@drivingo.pl';
+    const supportEmail = BRAND_EMAIL;
 
-    const subject = encodeURIComponent('Drivingo - nieoczekiwany błąd');
+    const subject = encodeURIComponent(`${BRAND_NAME} - nieoczekiwany błąd`);
     const body = encodeURIComponent(
-        `Cześć,\n\nw aplikacji Drivingo wystąpił nieoczekiwany błąd.${
+        `Cześć,\n\nw aplikacji ${BRAND_NAME} wystąpił nieoczekiwany błąd.${
             digest ? `\n\nDigest błędu: ${digest}` : ''
         }\n\nLink/strona, na której wystąpił błąd:\n- ...\n\nKroki, które do niego doprowadziły:\n1) ...\n2) ...\n3) ...\n\nUrządzenie/przeglądarka (opcjonalnie):\n- ...\n\nDzięki!`,
     );
@@ -31,6 +33,8 @@ const ErrorPage = ({
             </header>
 
             <main
+                id="main-content"
+                tabIndex={-1}
                 className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center"
                 role="alert"
             >
