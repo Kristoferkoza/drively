@@ -37,7 +37,7 @@ export const SchoolLogo = ({
             ) : null}
             <AvatarFallback
                 className={cn(
-                    'bg-primary/10 text-primary rounded-xl text-sm font-bold',
+                    'bg-primary/10 text-primary-text rounded-xl text-sm font-bold',
                     fallbackClassName,
                 )}
             >

@@ -54,7 +54,7 @@ export const PublicSchoolContactCard = ({
                             href={websiteUrl}
                             target="_blank"
                             rel="noopener noreferrer nofollow"
-                            className="text-primary hover:underline"
+                            className="text-primary-text hover:underline"
                         >
                             Strona internetowa
                         </a>

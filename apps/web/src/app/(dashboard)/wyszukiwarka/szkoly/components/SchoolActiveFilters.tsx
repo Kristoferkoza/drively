@@ -25,7 +25,7 @@ export const SchoolActiveFilters = ({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="text-primary hover:bg-primary/10 hover:text-primary"
+                    className="text-primary-text hover:bg-primary/10 hover:text-primary-text"
                     onClick={onClearAll}
                 >
                     Wyczyść wszystkie filtry

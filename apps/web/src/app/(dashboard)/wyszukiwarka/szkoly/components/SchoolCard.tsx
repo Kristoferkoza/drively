@@ -114,7 +114,7 @@ export const SchoolCard = ({
                                 href={school.location.googleMapsUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-primary relative z-10 inline-flex items-center gap-1 text-sm font-bold"
+                                className="text-primary-text relative z-10 inline-flex items-center gap-1 text-sm font-bold"
                             >
                                 Google Maps
                                 <ExternalLink
@@ -183,7 +183,7 @@ export const SchoolCard = ({
                             <span className="text-muted-foreground text-xs">
                                 od{' '}
                             </span>
-                            <span className="text-primary font-bold">
+                            <span className="text-primary-text font-bold">
                                 {formatMoney(getCourseLowestPrice(course))}
                             </span>
                         </div>

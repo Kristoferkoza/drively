@@ -43,7 +43,7 @@ const FormalityGlossaryCard = ({ item }: FormalityGlossaryCardProps) => (
                         href={item.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-primary inline-flex items-center gap-1 text-sm font-bold"
+                        className="text-primary-text inline-flex items-center gap-1 text-sm font-bold"
                     >
                         {item.sourceLabel || 'Źródło'}
                         <ExternalLink className="size-3.5" aria-hidden="true" />

@@ -101,7 +101,7 @@ export const SocialOnboardingForm = ({
                         </p>
                     </div>
                     <ShieldCheckIcon
-                        className="text-primary ml-auto hidden size-5 shrink-0 sm:block"
+                        className="text-primary-text ml-auto hidden size-5 shrink-0 sm:block"
                         aria-hidden="true"
                     />
                 </div>
@@ -181,7 +181,7 @@ export const SocialOnboardingForm = ({
                                 Akceptuję{' '}
                                 <Link
                                     href="/regulamin"
-                                    className="text-primary hover:underline"
+                                    className="text-primary-text hover:underline"
                                 >
                                     regulamin
                                 </Link>
@@ -200,7 +200,7 @@ export const SocialOnboardingForm = ({
                                 Akceptuję{' '}
                                 <Link
                                     href="/polityka-prywatnosci"
-                                    className="text-primary hover:underline"
+                                    className="text-primary-text hover:underline"
                                 >
                                     politykę prywatności
                                 </Link>

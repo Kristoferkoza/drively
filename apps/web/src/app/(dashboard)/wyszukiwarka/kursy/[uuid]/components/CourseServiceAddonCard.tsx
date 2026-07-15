@@ -131,7 +131,7 @@ export const CourseServiceAddonCard = ({
                             className={
                                 isFree
                                     ? 'text-success-text font-bold whitespace-nowrap'
-                                    : 'text-primary font-bold whitespace-nowrap'
+                                    : 'text-primary-text font-bold whitespace-nowrap'
                             }
                         >
                             {isFree

@@ -112,7 +112,7 @@ export const PublicSchoolCard = ({ school }: PublicSchoolCardProps) => {
                             <span className="text-muted-foreground text-xs">
                                 od{' '}
                             </span>
-                            <span className="text-primary font-bold">
+                            <span className="text-primary-text font-bold">
                                 {formatMoney(lowestPrice)}
                             </span>
                         </div>

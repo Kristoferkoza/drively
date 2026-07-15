@@ -34,7 +34,7 @@ export const DriverZoneHubCard = ({ section }: DriverZoneHubCardProps) => (
                     iconTone="primary"
                     size="sm"
                     iconClassName="transition-transform group-hover:translate-x-1"
-                    className="text-primary inline-flex font-bold"
+                    className="text-primary-text inline-flex font-bold"
                 >
                     {section.actionLabel}
                 </IconText>

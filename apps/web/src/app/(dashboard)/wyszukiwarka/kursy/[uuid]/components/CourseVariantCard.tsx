@@ -37,12 +37,12 @@ export const CourseVariantCard = ({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-                <span className="text-primary font-bold whitespace-nowrap">
+                <span className="text-primary-text font-bold whitespace-nowrap">
                     {formatMoney(variant.price)}
                 </span>
                 {isSelected && (
                     <CheckCircle2
-                        className="text-primary size-5 shrink-0"
+                        className="text-primary-text size-5 shrink-0"
                         aria-hidden="true"
                     />
                 )}

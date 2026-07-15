@@ -76,7 +76,7 @@ export const PendingInstructorProposalsCard = ({
                                                 schoolUuid,
                                                 proposal.enrollmentUuid,
                                             )}
-                                            className="hover:text-primary block truncate text-sm font-bold transition-colors"
+                                            className="hover:text-primary-text block truncate text-sm font-bold transition-colors"
                                         >
                                             {proposal.studentName}
                                         </Link>
@@ -117,7 +117,7 @@ export const PendingInstructorProposalsCard = ({
                                             >
                                                 <a
                                                     href={`tel:${proposal.studentPhone.replace(/\s/g, '')}`}
-                                                    className="hover:text-primary transition-colors"
+                                                    className="hover:text-primary-text transition-colors"
                                                 >
                                                     {proposal.studentPhone}
                                                 </a>
@@ -160,7 +160,7 @@ export const PendingInstructorProposalsCard = ({
                     ))}
 
                     {moreCount > 0 && (
-                        <p className="text-primary mt-1 text-center text-sm font-bold">
+                        <p className="text-primary-text mt-1 text-center text-sm font-bold">
                             +{moreCount} więcej propozycji
                         </p>
                     )}

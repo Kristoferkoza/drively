@@ -52,7 +52,7 @@ export const PublicSchoolOffersSection = ({
                             <span className="text-muted-foreground text-xs">
                                 od{' '}
                             </span>
-                            <span className="text-primary text-lg font-bold">
+                            <span className="text-primary-text text-lg font-bold">
                                 {formatMoney(course.basePrice)}
                             </span>
                         </div>

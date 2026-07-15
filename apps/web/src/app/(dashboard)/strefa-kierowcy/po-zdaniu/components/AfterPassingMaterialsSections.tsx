@@ -56,7 +56,7 @@ export const AfterPassingMaterialsSections = () => (
                         iconTone="primary"
                         size="sm"
                         iconClassName="transition-transform group-hover:translate-x-1"
-                        className="text-primary pointer-events-none inline-flex font-bold"
+                        className="text-primary-text pointer-events-none inline-flex font-bold"
                     >
                         Otwórz materiały
                     </IconText>

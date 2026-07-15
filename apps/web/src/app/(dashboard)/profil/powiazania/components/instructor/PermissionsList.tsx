@@ -47,7 +47,7 @@ export const PermissionsList = ({ permissions }: PermissionsListProps) => {
                         type="button"
                         onClick={() => setExpanded(true)}
                         className={cn(
-                            'text-primary hover:text-primary-hover',
+                            'text-primary-text hover:text-primary-hover',
                             'inline-flex items-center gap-0.5 text-xs font-bold transition-colors',
                         )}
                     >

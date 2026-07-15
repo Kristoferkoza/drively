@@ -1279,14 +1279,14 @@ const FileUploadItemProgress = (props: FileUploadItemProgressProps) => {
                         stroke="currentColor"
                     >
                         <circle
-                            className="text-primary/20"
+                            className="text-primary-text/20"
                             strokeWidth="2"
                             cx={size / 2}
                             cy={size / 2}
                             r={(size - 4) / 2}
                         />
                         <circle
-                            className="text-primary transition-[stroke-dashoffset] duration-300 ease-linear"
+                            className="text-primary-text transition-[stroke-dashoffset] duration-300 ease-linear"
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeDasharray={circumference}

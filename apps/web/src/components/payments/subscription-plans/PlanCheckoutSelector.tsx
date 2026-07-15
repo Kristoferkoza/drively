@@ -311,7 +311,7 @@ export const PlanCheckoutSelector = ({
                                                 className="flex items-start gap-2"
                                             >
                                                 <CheckCircle2
-                                                    className="text-primary mt-0.5 size-3.5 shrink-0"
+                                                    className="text-primary-text mt-0.5 size-3.5 shrink-0"
                                                     aria-hidden="true"
                                                 />
                                                 <span>{highlight}</span>

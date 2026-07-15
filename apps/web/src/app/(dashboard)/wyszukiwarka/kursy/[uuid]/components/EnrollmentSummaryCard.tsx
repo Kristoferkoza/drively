@@ -98,7 +98,7 @@ export const EnrollmentSummaryCard = ({
 
             <div className="flex items-end justify-between gap-4">
                 <p className="text-muted-foreground text-sm">Do zapłaty</p>
-                <p className="text-primary text-2xl font-bold">
+                <p className="text-primary-text text-2xl font-bold">
                     {formatMoney(totalPrice)}
                 </p>
             </div>

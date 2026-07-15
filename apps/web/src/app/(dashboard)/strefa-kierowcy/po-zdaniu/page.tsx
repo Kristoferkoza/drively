@@ -63,7 +63,7 @@ const DriverZoneAfterPassingPage = async () => {
 
             <Card variant="summary">
                 <CardHeader className="space-y-2">
-                    <p className="text-primary text-sm font-bold">
+                    <p className="text-primary-text text-sm font-bold">
                         Nowe przepisy od 3 września 2026
                     </p>
                     <h2 className="text-xl font-bold">

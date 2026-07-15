@@ -37,7 +37,7 @@ export const PublicOfferDetails = ({ offer }: PublicOfferDetailsProps) => (
                                 {variant.practiceHours} h praktyki
                             </p>
                         </div>
-                        <span className="text-primary font-bold whitespace-nowrap">
+                        <span className="text-primary-text font-bold whitespace-nowrap">
                             {formatMoney(variant.price)}
                         </span>
                     </div>

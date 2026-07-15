@@ -75,14 +75,14 @@ export const CourseTheoryOptionsSection = ({
                                                 ? 'text-destructive'
                                                 : option.priceDelta === 0
                                                   ? 'text-success-text'
-                                                  : 'text-primary',
+                                                  : 'text-primary-text',
                                         )}
                                     >
                                         {getTheoryOptionStatus(option)}
                                     </span>
                                     {isSelected && (
                                         <CheckCircle2
-                                            className="text-primary size-5 shrink-0"
+                                            className="text-primary-text size-5 shrink-0"
                                             aria-hidden="true"
                                         />
                                     )}

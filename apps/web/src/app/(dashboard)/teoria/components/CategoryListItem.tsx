@@ -71,7 +71,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
                 </div>
             </div>
 
-            <ChevronRight className="text-muted-foreground group-hover:text-primary size-5 shrink-0 transition-all group-hover:translate-x-0.5" />
+            <ChevronRight className="text-muted-foreground group-hover:text-primary-text size-5 shrink-0 transition-all group-hover:translate-x-0.5" />
         </Link>
     );
 };

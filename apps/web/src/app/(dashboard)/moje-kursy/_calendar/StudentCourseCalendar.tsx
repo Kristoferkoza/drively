@@ -204,7 +204,7 @@ export const StudentCourseCalendar = ({
                 {!hasPracticeCapacity ? (
                     <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-md p-4 text-sm">
                         <Info
-                            className="text-primary mt-0.5 size-4 shrink-0"
+                            className="text-primary-text mt-0.5 size-4 shrink-0"
                             aria-hidden="true"
                         />
                         <p>

@@ -12,7 +12,7 @@ export const getAccentClasses = (
             return {
                 hoverBorderClassName: 'hover:border-primary',
                 iconWrapperClassName: 'bg-primary/10 group-hover:bg-primary/15',
-                iconClassName: 'text-primary',
+                iconClassName: 'text-primary-text',
             };
         case 'secondary':
             return {

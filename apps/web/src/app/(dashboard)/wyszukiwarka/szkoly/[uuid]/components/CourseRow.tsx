@@ -113,7 +113,7 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                 </div>
 
                 <div className="shrink-0 text-right">
-                    <p className="text-primary text-lg font-bold">
+                    <p className="text-primary-text text-lg font-bold">
                         {priceLabel}
                     </p>
 
@@ -123,7 +123,7 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                         size="sm"
                         iconTone="primary"
                         className={cn(
-                            'text-primary mt-1 justify-end',
+                            'text-primary-text mt-1 justify-end',
                             !isSelected && 'sr-only',
                         )}
                         textClassName="text-xs font-bold"

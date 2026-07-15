@@ -25,7 +25,7 @@ export const SchoolContactCard = ({
                 <IconText icon={Phone} iconClassName="size-4">
                     <a
                         href={`tel:${school.phone.replace(/\s/g, '')}`}
-                        className="text-primary text-sm"
+                        className="text-primary-text text-sm"
                     >
                         {school.phone}
                     </a>
@@ -34,7 +34,7 @@ export const SchoolContactCard = ({
                 <IconText icon={Mail} iconClassName="size-4">
                     <a
                         href={`mailto:${school.email}`}
-                        className="text-primary text-sm"
+                        className="text-primary-text text-sm"
                     >
                         {school.email}
                     </a>
@@ -46,7 +46,7 @@ export const SchoolContactCard = ({
                             href={websiteHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-primary text-sm"
+                            className="text-primary-text text-sm"
                         >
                             {school.website}
                         </a>
@@ -59,7 +59,7 @@ export const SchoolContactCard = ({
                             href={school.location.googleMapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-primary text-sm"
+                            className="text-primary-text text-sm"
                         >
                             Pokaż dokładną lokalizację w Google Maps
                         </a>

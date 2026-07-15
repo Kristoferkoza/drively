@@ -136,7 +136,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                     {hasPendingInstructorProposal && (
                         <IconText
                             icon={MessageSquare}
-                            className="text-primary gap-1 font-bold"
+                            className="text-primary-text gap-1 font-bold"
                             iconClassName="size-3"
                         >
                             Propozycja instruktora

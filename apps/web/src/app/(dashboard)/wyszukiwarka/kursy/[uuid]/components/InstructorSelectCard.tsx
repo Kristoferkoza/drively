@@ -50,7 +50,7 @@ export const InstructorSelectCard = ({
                         fallbackClassName={cn(
                             'text-sm font-bold',
                             isSelected
-                                ? 'bg-primary/10 text-primary'
+                                ? 'bg-primary/10 text-primary-text'
                                 : 'bg-muted text-muted-foreground',
                         )}
                     />

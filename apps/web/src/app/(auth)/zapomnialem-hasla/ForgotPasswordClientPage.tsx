@@ -126,7 +126,7 @@ export const ForgotPasswordClientPage = () => {
                             Pamiętasz hasło?{' '}
                             <Link
                                 href="/logowanie"
-                                className="text-primary hover:text-primary/80 font-bold transition-colors"
+                                className="text-primary-text hover:text-primary-text/80 font-bold transition-colors"
                             >
                                 Zaloguj się
                             </Link>
@@ -136,7 +136,7 @@ export const ForgotPasswordClientPage = () => {
                     <div className="text-center">
                         <div className="bg-primary/10 mx-auto mb-6 flex size-16 items-center justify-center rounded-full">
                             <CheckCircle2
-                                className="text-primary size-8 shrink-0"
+                                className="text-primary-text size-8 shrink-0"
                                 aria-hidden="true"
                             />
                         </div>

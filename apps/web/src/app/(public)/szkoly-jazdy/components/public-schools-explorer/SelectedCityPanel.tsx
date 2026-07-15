@@ -42,7 +42,7 @@ const EmptyCityPanel = ({
     <Card className="bg-muted/30 h-full overflow-hidden border-dashed">
         <CardContent className="flex h-full min-h-72 flex-col justify-between gap-6 p-6">
             <div className="space-y-4">
-                <div className="bg-primary/10 text-primary flex size-12 items-center justify-center rounded-full">
+                <div className="bg-primary/10 text-primary-text flex size-12 items-center justify-center rounded-full">
                     <MapPin className="size-6" aria-hidden="true" />
                 </div>
                 <div className="space-y-2">

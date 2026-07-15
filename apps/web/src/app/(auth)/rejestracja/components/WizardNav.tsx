@@ -64,7 +64,7 @@ export const WizardNav = ({
                 Masz już konto?{' '}
                 <Link
                     href="/logowanie"
-                    className="text-primary font-bold hover:underline"
+                    className="text-primary-text font-bold hover:underline"
                 >
                     Zaloguj się
                 </Link>

@@ -74,7 +74,7 @@ export const FirstLessonPlanningCard = ({
                                                 schoolUuid,
                                                 student.uuid,
                                             )}
-                                            className="hover:text-primary block truncate text-sm font-bold transition-colors"
+                                            className="hover:text-primary-text block truncate text-sm font-bold transition-colors"
                                         >
                                             {student.fullName}
                                         </Link>
@@ -102,7 +102,7 @@ export const FirstLessonPlanningCard = ({
                                             >
                                                 <a
                                                     href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
-                                                    className="hover:text-primary transition-colors"
+                                                    className="hover:text-primary-text transition-colors"
                                                 >
                                                     {student.phoneNumber}
                                                 </a>
@@ -128,7 +128,7 @@ export const FirstLessonPlanningCard = ({
                     ))}
 
                     {moreCount > 0 && (
-                        <p className="text-primary mt-1 text-center text-sm font-bold">
+                        <p className="text-primary-text mt-1 text-center text-sm font-bold">
                             +{moreCount} więcej do zaplanowania
                         </p>
                     )}

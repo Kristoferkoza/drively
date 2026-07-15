@@ -75,7 +75,7 @@ const getIconToneClassName = (tone: IconTextIconTone) => {
         case 'muted':
             return 'text-muted-foreground';
         case 'primary':
-            return 'text-primary';
+            return 'text-primary-text';
         case 'success':
             return 'text-success-text';
         case 'warning':

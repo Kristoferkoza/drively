@@ -28,7 +28,7 @@ export const LetSchoolChooseInstructorCard = ({
                     className={cn(
                         'flex size-14 items-center justify-center rounded-full border',
                         isSelected
-                            ? 'border-primary bg-primary/10 text-primary'
+                            ? 'border-primary bg-primary/10 text-primary-text'
                             : 'border-border bg-muted text-muted-foreground',
                     )}
                     aria-hidden="true"

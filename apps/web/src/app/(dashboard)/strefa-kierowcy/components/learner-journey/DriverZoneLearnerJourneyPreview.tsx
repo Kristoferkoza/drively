@@ -39,7 +39,7 @@ export const DriverZoneLearnerJourneyPreview = ({
                         <BgIcon icon={SummaryIcon} color="green" size="lg" />
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-2">
-                                <p className="text-primary text-sm font-bold">
+                                <p className="text-primary-text text-sm font-bold">
                                     Główny punkt startowy
                                 </p>
                                 <Badge variant="primary">

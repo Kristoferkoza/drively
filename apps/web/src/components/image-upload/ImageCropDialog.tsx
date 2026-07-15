@@ -149,7 +149,7 @@ const ImageCropDialogContent = ({
                                 className="flex items-start gap-3 rounded-2xl border p-4 text-sm"
                             >
                                 <Move
-                                    className="text-primary mt-0.5 size-5 shrink-0"
+                                    className="text-primary-text mt-0.5 size-5 shrink-0"
                                     aria-hidden="true"
                                 />
                                 <p className="text-muted-foreground">

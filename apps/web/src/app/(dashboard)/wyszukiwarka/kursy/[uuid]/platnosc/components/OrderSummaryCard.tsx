@@ -150,7 +150,7 @@ export const OrderSummaryCard = ({
 
                 <div className="flex items-end justify-between gap-4">
                     <strong>Wartość zapisu</strong>
-                    <p className="text-primary text-2xl font-bold">
+                    <p className="text-primary-text text-2xl font-bold">
                         {formatMoney(totalPrice)}
                     </p>
                 </div>

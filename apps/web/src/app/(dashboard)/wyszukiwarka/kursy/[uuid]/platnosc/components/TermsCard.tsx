@@ -35,14 +35,14 @@ export const TermsCard = ({ control }: TermsCardProps) => (
                         Akceptuję{' '}
                         <Link
                             href="/regulamin"
-                            className="focus-ring text-primary rounded-md underline underline-offset-4"
+                            className="focus-ring text-primary-text rounded-md underline underline-offset-4"
                         >
                             regulamin serwisu
                         </Link>{' '}
                         oraz{' '}
                         <Link
                             href="/warunki-kursu"
-                            className="focus-ring text-primary rounded-md underline underline-offset-4"
+                            className="focus-ring text-primary-text rounded-md underline underline-offset-4"
                         >
                             warunki uczestnictwa w kursie
                         </Link>

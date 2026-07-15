@@ -72,7 +72,10 @@ export const CheckEmailCard = ({
     return (
         <div className="text-center">
             <div className="bg-primary/10 mx-auto mb-6 flex size-16 items-center justify-center rounded-full">
-                <MailCheck className="text-primary size-8" aria-hidden="true" />
+                <MailCheck
+                    className="text-primary-text size-8"
+                    aria-hidden="true"
+                />
             </div>
 
             <h1 className="text-foreground mb-3 text-3xl font-bold">

@@ -79,7 +79,9 @@ export const ScheduleCalendarDayColumn = <
             <div
                 className={cn(
                     'bg-card border-border sticky top-0 z-30 h-16 border-b px-3 py-2',
-                    isSelected && 'border-blue-600/20 bg-blue-600/15',
+                    // /10 zamiast /15: na ciemniejszym washu text-info-text
+                    // spadał poniżej 4.5:1 (WCAG AA) w jasnym motywie.
+                    isSelected && 'border-blue-600/20 bg-blue-600/10',
                 )}
             >
                 <div className="flex items-start justify-between gap-2">
@@ -105,7 +107,7 @@ export const ScheduleCalendarDayColumn = <
                         <span
                             className={cn(
                                 'text-xxs text-muted-foreground bg-muted rounded-full px-2 py-0.5 font-bold',
-                                isSelected && 'text-info-text bg-blue-600/15',
+                                isSelected && 'text-info-text bg-blue-600/10',
                             )}
                         >
                             <span aria-hidden="true">{events.length}</span>

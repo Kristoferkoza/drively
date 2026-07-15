@@ -60,7 +60,7 @@ export const RouteLoading = ({
                 <div className="bg-primary/10 absolute top-12 right-7 h-2.5 w-16 rounded-full blur-sm sm:w-20 lg:top-16 lg:right-10 lg:h-3 lg:w-24" />
 
                 <div
-                    className={`${styles.car} text-primary absolute bottom-12 z-10 sm:bottom-14 lg:bottom-16`}
+                    className={`${styles.car} text-primary-text absolute bottom-12 z-10 sm:bottom-14 lg:bottom-16`}
                 >
                     <LoadingCar />
                 </div>

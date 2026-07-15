@@ -120,7 +120,7 @@ export const OperationsInboxCard = ({
                     ))}
 
                     {moreCount > 0 && (
-                        <p className="text-primary mt-1 text-center text-sm font-bold">
+                        <p className="text-primary-text mt-1 text-center text-sm font-bold">
                             +{moreCount} więcej spraw
                         </p>
                     )}

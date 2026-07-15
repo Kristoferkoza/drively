@@ -56,7 +56,7 @@ export const StepConfirmation = () => {
                             Akceptuję{' '}
                             <Link
                                 href="/regulamin"
-                                className="text-primary hover:underline"
+                                className="text-primary-text hover:underline"
                             >
                                 regulamin
                             </Link>
@@ -75,7 +75,7 @@ export const StepConfirmation = () => {
                             Akceptuję{' '}
                             <Link
                                 href="/polityka-prywatnosci"
-                                className="text-primary hover:underline"
+                                className="text-primary-text hover:underline"
                             >
                                 politykę prywatności
                             </Link>

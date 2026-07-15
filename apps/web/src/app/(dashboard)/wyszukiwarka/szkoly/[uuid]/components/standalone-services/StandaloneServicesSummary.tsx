@@ -33,7 +33,7 @@ export const StandaloneServicesSummary = ({
                             : 'Zaznacz usługi, które chcesz kupić.'}
                     </p>
                 </div>
-                <p className="text-primary text-2xl font-bold">
+                <p className="text-primary-text text-2xl font-bold">
                     {formatMoney(selectedTotalPrice)}
                 </p>
             </div>

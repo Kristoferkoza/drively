@@ -150,8 +150,8 @@ const CardInner = ({
                                   icon={ChevronRightIcon}
                                   iconPosition="end"
                                   size="sm"
-                                  iconClassName="group-hover:text-primary"
-                                  className="text-muted-foreground group-hover:text-primary inline-flex transition-all duration-200 group-hover:translate-x-1"
+                                  iconClassName="group-hover:text-primary-text"
+                                  className="text-muted-foreground group-hover:text-primary-text inline-flex transition-all duration-200 group-hover:translate-x-1"
                               >
                                   <span className="hidden md:flex">
                                       {actionLabel ?? 'Szczegóły'}

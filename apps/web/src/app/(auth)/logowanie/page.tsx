@@ -93,7 +93,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
                     Nie masz jeszcze konta?{' '}
                     <Link
                         href={registerHref}
-                        className="text-primary font-bold hover:underline"
+                        className="text-primary-text font-bold hover:underline"
                     >
                         Zarejestruj się
                     </Link>

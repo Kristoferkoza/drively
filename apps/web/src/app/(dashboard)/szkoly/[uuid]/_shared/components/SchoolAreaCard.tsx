@@ -59,7 +59,7 @@ export const SchoolAreaCard = ({
                     </div>
 
                     <ArrowRight
-                        className="text-muted-foreground group-hover:text-primary mt-1 size-4 shrink-0 transition-all group-hover:translate-x-1"
+                        className="text-muted-foreground group-hover:text-primary-text mt-1 size-4 shrink-0 transition-all group-hover:translate-x-1"
                         aria-hidden="true"
                     />
                 </div>
@@ -85,7 +85,7 @@ export const SchoolAreaCard = ({
                     icon={ArrowRight}
                     iconPosition="end"
                     size="sm"
-                    className="text-primary font-bold"
+                    className="text-primary-text font-bold"
                 >
                     Przejdź
                 </IconText>

@@ -102,7 +102,7 @@ export const LearnerJourneyStepCard = ({
                     {step.checklist.map((item) => (
                         <li key={item} className="flex gap-2">
                             <CheckCircle2
-                                className="text-primary mt-0.5 size-4 shrink-0"
+                                className="text-primary-text mt-0.5 size-4 shrink-0"
                                 aria-hidden="true"
                             />
                             <span>{item}</span>

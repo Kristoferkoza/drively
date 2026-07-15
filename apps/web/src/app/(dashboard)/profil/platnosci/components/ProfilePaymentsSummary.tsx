@@ -22,7 +22,7 @@ const SummaryTile = ({
 }) => (
     <Card>
         <CardContent className="flex items-center gap-4 p-4">
-            <span className="bg-primary/10 text-primary rounded-lg p-3">
+            <span className="bg-primary/10 text-primary-text rounded-lg p-3">
                 <Icon className="size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">

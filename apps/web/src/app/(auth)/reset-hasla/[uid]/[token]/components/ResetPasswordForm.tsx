@@ -66,7 +66,7 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
             <div className="text-center">
                 <div className="bg-primary/10 mx-auto mb-6 flex size-16 items-center justify-center rounded-full">
                     <CheckCircle2
-                        className="text-primary size-8"
+                        className="text-primary-text size-8"
                         aria-hidden="true"
                     />
                 </div>

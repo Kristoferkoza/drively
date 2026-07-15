@@ -104,7 +104,7 @@ export const ProfileAvatarTab = ({
                             avatarUrl={profile.avatarUrl}
                             fullName={profile.fullName}
                             className="border-border size-32 border-2 sm:size-36"
-                            fallbackClassName="bg-primary/10 text-primary text-3xl font-bold"
+                            fallbackClassName="bg-primary/10 text-primary-text text-3xl font-bold"
                         />
 
                         <div className="mt-4 min-w-0 space-y-1">
@@ -119,7 +119,7 @@ export const ProfileAvatarTab = ({
 
                     <div className="space-y-4">
                         <div className="flex items-start gap-3 rounded-2xl border p-4">
-                            <div className="bg-primary/10 text-primary rounded-full p-2">
+                            <div className="bg-primary/10 text-primary-text rounded-full p-2">
                                 {uploadLocked ? (
                                     <Clock
                                         className="size-5"

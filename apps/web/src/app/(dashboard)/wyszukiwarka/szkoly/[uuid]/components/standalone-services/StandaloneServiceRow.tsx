@@ -132,13 +132,13 @@ export const StandaloneServiceRow = ({
                                 {service.unitLabel}.
                             </p>
                         )}
-                        <p className="text-primary text-lg font-bold">
+                        <p className="text-primary-text text-lg font-bold">
                             Razem {formatMoney(summary.totalPrice)}
                         </p>
                     </div>
                 </div>
             ) : (
-                <p className="text-primary pl-7 text-sm font-bold">
+                <p className="text-primary-text pl-7 text-sm font-bold">
                     Zaznacz, aby dodać do koszyka
                 </p>
             )}

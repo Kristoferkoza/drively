@@ -43,7 +43,7 @@ const ProbationPeriodPage = () => {
 
             <Card variant="summary">
                 <CardHeader className="space-y-2">
-                    <p className="text-primary text-sm font-bold">
+                    <p className="text-primary-text text-sm font-bold">
                         Kogo dotyczy
                     </p>
                     <h2 className="text-xl font-bold">
@@ -55,7 +55,7 @@ const ProbationPeriodPage = () => {
                         {probationCoverageFacts.map((fact) => (
                             <li key={fact} className="flex gap-2">
                                 <CheckCircle2
-                                    className="text-primary mt-0.5 size-4 shrink-0"
+                                    className="text-primary-text mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"
                                 />
                                 <span>{fact}</span>

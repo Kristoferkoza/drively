@@ -12,10 +12,12 @@ const getFacebookLoginUrl = () =>
 const baseStyles = `
     relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5
     font-roboto text-sm font-medium leading-5 tracking-[0.25px]
-    bg-[#1877F2] text-white
-    border border-[#1877F2]
+    bg-[#166FE0] text-white
+    border border-[#166FE0]
     outline-none
 `;
+// #166FE0 (ciemniejszy odcień z palety Facebooka) zamiast #1877F2 - biały
+// tekst na #1877F2 ma 4.23:1 i nie spełnia WCAG AA (4.5:1); na #166FE0 ma 4.79:1.
 
 const afterStyles = `
     after:absolute after:size-full

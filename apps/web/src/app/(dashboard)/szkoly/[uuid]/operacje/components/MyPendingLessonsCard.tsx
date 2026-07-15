@@ -85,7 +85,7 @@ export const MyPendingLessonsCard = ({
                                                 {studentHref ? (
                                                     <Link
                                                         href={studentHref}
-                                                        className="hover:text-primary block truncate text-sm font-bold transition-colors"
+                                                        className="hover:text-primary-text block truncate text-sm font-bold transition-colors"
                                                     >
                                                         {lesson.studentName}
                                                     </Link>
@@ -125,7 +125,7 @@ export const MyPendingLessonsCard = ({
                                                 >
                                                     <a
                                                         href={`tel:${lesson.studentPhone.replace(/\s/g, '')}`}
-                                                        className="hover:text-primary transition-colors"
+                                                        className="hover:text-primary-text transition-colors"
                                                     >
                                                         {lesson.studentPhone}
                                                     </a>
@@ -149,7 +149,7 @@ export const MyPendingLessonsCard = ({
                     })}
 
                     {moreCount > 0 && (
-                        <p className="text-primary mt-1 text-center text-sm font-bold">
+                        <p className="text-primary-text mt-1 text-center text-sm font-bold">
                             +{moreCount} więcej do rozliczenia
                         </p>
                     )}

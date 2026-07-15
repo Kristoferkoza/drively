@@ -82,7 +82,7 @@ export const WaitingInstructorDashboardCard = ({
                                                 schoolUuid,
                                                 student.uuid,
                                             )}
-                                            className="hover:text-primary block truncate text-sm font-bold transition-colors"
+                                            className="hover:text-primary-text block truncate text-sm font-bold transition-colors"
                                         >
                                             {student.fullName}
                                         </Link>
@@ -114,7 +114,7 @@ export const WaitingInstructorDashboardCard = ({
                                             >
                                                 <a
                                                     href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
-                                                    className="hover:text-primary truncate transition-colors"
+                                                    className="hover:text-primary-text truncate transition-colors"
                                                 >
                                                     {student.phoneNumber}
                                                 </a>
@@ -146,7 +146,7 @@ export const WaitingInstructorDashboardCard = ({
                     ))}
 
                     {moreCount > 0 && (
-                        <p className="text-primary mt-1 text-center text-sm font-bold">
+                        <p className="text-primary-text mt-1 text-center text-sm font-bold">
                             +{moreCount} więcej w kolejce
                         </p>
                     )}

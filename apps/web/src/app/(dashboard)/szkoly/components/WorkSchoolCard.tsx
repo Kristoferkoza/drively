@@ -33,7 +33,7 @@ export const WorkSchoolCard = ({
                 <div className="w-full space-y-2">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <h3 className="group-hover:text-primary text-lg font-bold">
+                            <h3 className="group-hover:text-primary-text text-lg font-bold">
                                 {membership.schoolName}
                             </h3>
                             <p className="text-muted-foreground text-sm">
@@ -42,7 +42,7 @@ export const WorkSchoolCard = ({
                         </div>
 
                         <ChevronRight
-                            className="text-muted-foreground group-hover:text-primary size-5 shrink-0 transition-all group-hover:translate-x-1"
+                            className="text-muted-foreground group-hover:text-primary-text size-5 shrink-0 transition-all group-hover:translate-x-1"
                             aria-hidden="true"
                         />
                     </div>
