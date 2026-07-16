@@ -24,18 +24,21 @@ export const taskResultSchema = {
   required: ["status", "task_id", "task_complete", "prs_created", "pr_numbers", "incomplete_reason", "summary_pl"],
 };
 
-export function buildTaskPrompt({ capacity, trainState }) {
+export function buildTaskPrompt({ capacity, trainState, skipped = [] }) {
   const compactState = {
     openCount: trainState.openCount,
     linear: trainState.linear,
     errors: trainState.errors,
     tip: trainState.tip,
   };
+  const skipNote = skipped.length
+    ? `\nZadania zablokowane wcześniej w tym runie — NIE wybieraj ich ponownie: ${skipped.join(", ")}.\n`
+    : "";
   return `To jest świeża, jednorazowa sesja koordynatora dla dokładnie jednego pełnego zadania backlogu.
 
 Dostępny budżet tej iteracji: maksymalnie ${capacity} nowych PR-ów.
 Minimalny stan autonomicznego stosu: ${JSON.stringify(compactState)}
-
+${skipNote}
 Zasady:
 1. Najpierw ukończ aktywne zadanie z Backlog-status: in-progress. Jeśli go nie ma, wybierz pierwsze bezpieczne niezablokowane zadanie z kanonicznego backlogu.
 2. Przed pierwszym PR-em nowego zadania ustal dokładną liczbę slice'ów. Nie zaczynaj, jeśli cały stos nie mieści się w budżecie ${capacity}; zwróć wtedy status no_work.
@@ -205,6 +208,63 @@ function runPreflight(skipBackendSmoke) {
   const result = run(executable, args, { stdio: "inherit", encoding: undefined });
   if (result.status !== 0) throw new Error(`Night preflight failed with exit code ${result.status}`);
 }
+// Praca workera jest utrwalana zanim cokolwiek ją dotknie. Awaria L26-LIFE-01
+// (slice 2/3) pokazała, dlaczego to musi być kod, a nie prośba w prompcie:
+// worker zaimplementował slice, uruchomił weryfikację i został przerwany przed
+// pierwszym commitem, więc gałąź stała na SHA main, `git ls-remote` nie znał jej
+// wcale, a `recovery_attempt: 1` — który wznawia z origin/<branch> — był
+// strukturalnie niemożliwy. Instrukcja "commit and push a first checkpoint"
+// istniała wtedy w pięciu miejscach czterech plików promptów.
+//
+// Zwraca listę uratowanych gałęzi. Nigdy nie rzuca: to siatka bezpieczeństwa na
+// ścieżce, która i tak już przewraca się na czymś innym.
+export function rescueWorktreeWork({
+  git = (args) => safeSpawn("git", args),
+  prLookup = defaultPrLookup,
+  log = console.log,
+} = {}) {
+  const rescued = [];
+  let worktrees = [];
+  try {
+    worktrees = collectLeftoverWorktrees({ git, prLookup });
+  } catch {
+    return rescued;
+  }
+
+  for (const worktree of worktrees) {
+    if (!/^claude\//i.test(String(worktree.branch ?? ""))) continue;
+    const actions = [];
+
+    if (worktree.dirty) {
+      const add = git(["-C", worktree.path, "add", "-A"]);
+      const commit = add.status === 0
+        ? git(["-C", worktree.path, "commit", "-q", "-m", "wip: uratowane przez night-loop przed sprzątaniem"])
+        : add;
+      if (commit.status === 0) actions.push("commit");
+    }
+
+    // Dopiero push czyni pracę odzyskiwalną: coordinator wznawia slice wyłącznie
+    // z origin/<branch>, więc lokalny commit sam w sobie nie wystarcza.
+    const work = git(["-C", worktree.path, "rev-list", "--count", "origin/main..HEAD"]);
+    const hasWork = work.status === 0 && Number(String(work.stdout).trim()) > 0;
+    // Gałąź nieznana zdalnie: rev-list kończy się błędem i to właśnie jest sygnał,
+    // że trzeba pushnąć. Gałąź już wypchnięta nie generuje pustego pusha ani
+    // mylącego wpisu RESCUED w porannym logu.
+    const unpushed = git(["-C", worktree.path, "rev-list", "--count", `origin/${worktree.branch}..HEAD`]);
+    const needsPush = unpushed.status !== 0 || Number(String(unpushed.stdout).trim()) > 0;
+    if (hasWork && needsPush) {
+      const push = git(["-C", worktree.path, "push", "-u", "origin", worktree.branch]);
+      if (push.status === 0) actions.push("push");
+    }
+
+    if (actions.length) {
+      rescued.push({ branch: worktree.branch, actions });
+      log(`RESCUED ${worktree.branch}: ${actions.join(" + ")}`);
+    }
+  }
+  return rescued;
+}
+
 // The only deletion path is the audited cleanup script; the runner never removes
 // worktrees or branches itself.
 export function runManagedCleanup(stage, runner = run) {
@@ -348,9 +408,9 @@ export function diagnoseFailedSession({
   };
 }
 
-function runClaudeSession({ capacity, trainState }) {
+function runClaudeSession({ capacity, trainState, skipped }) {
   return run("claude", [
-    "-p", buildTaskPrompt({ capacity, trainState }),
+    "-p", buildTaskPrompt({ capacity, trainState, skipped }),
     "--settings", ".claude/settings.night.json",
     "--agent", "drively-coordinator",
     "--permission-mode", "dontAsk",
@@ -369,6 +429,7 @@ export function runNightLoop({
   runSession = runClaudeSession,
   cleanup = runManagedCleanup,
   diagnose = diagnoseFailedSession,
+  rescue = rescueWorktreeWork,
   log = console.log,
   warn = console.warn,
   error = console.error,
@@ -382,6 +443,9 @@ export function runNightLoop({
   let exitCode = 0;
   let cleanupFailed = false;
   const cleanupStage = (stage) => {
+    // Utrwal, potem sprzątaj — nigdy odwrotnie.
+    const rescued = rescue({ log });
+    if (rescued.length) event("work-rescued", { stage, rescued });
     if (cleanup(stage)) return;
     cleanupFailed = true;
     error(`ERROR: sprzątanie zarządzanych worktree (${stage}) nie powiodło się; sprawdź raport cleanupu.`);
@@ -391,6 +455,7 @@ export function runNightLoop({
   let taskRuns = 0;
   let primaryError = null;
   const maxTaskRuns = target + 5;
+  const skipped = [];
 
   cleanupStage("start");
   try {
@@ -410,7 +475,7 @@ export function runNightLoop({
       log(`\n==> Świeża sesja zadania ${taskRuns}; budżet ${capacity} PR; utworzono dotąd ${createdTotal}/${target}`);
       event("session-start", { taskRun: taskRuns, capacity, createdTotal });
       try {
-        const invocation = runSession({ capacity, trainState: beforeState });
+        const invocation = runSession({ capacity, trainState: beforeState, skipped: [...skipped] });
         const afterPrs = listPrs();
         const created = newPrNumbers(beforePrs, afterPrs);
         createdTotal = newPrNumbers(initialPrs, afterPrs).length;
@@ -478,9 +543,31 @@ export function runNightLoop({
           createdTotal,
         });
         if (outcome.status === "no_work") break;
+        if (outcome.status === "fatal") {
+          error(`STOP: ${outcome.incomplete_reason || "Stan repozytorium, GitHuba lub pociągu PR-ów jest niebezpieczny."}`);
+          exitCode = 1;
+          break;
+        }
         if (outcome.status !== "complete" || !outcome.task_complete) {
-          error(`STOP: zadanie nie jest ukończone. ${outcome.incomplete_reason || "Brak podanej przyczyny."}`);
-          exitCode = outcome.status === "fatal" ? 1 : 2;
+          // Zablokowane zadanie zatrzymuje run tylko wtedy, gdy zdążyło dołożyć
+          // PR do pociągu: każdy następny slice stackowałby się na niezweryfikowanej
+          // pracy, więc człowiek nie zmerguje niczego bez odblokowania tego wagonu.
+          // Blokada bez PR-a nie zostawia śladu — jedno takie zadanie kasowało
+          // dotąd cały budżet 20 PR-ów (L26-LIFE-01: prs_created=0, task_runs=1),
+          // mimo 154 pozycji w kolejce.
+          if (created.length === 0) {
+            const skippedId = outcome.task_id || `sesja-${taskRuns}`;
+            skipped.push(skippedId);
+            warn(`SKIP ${skippedId}: ${outcome.incomplete_reason || "zadanie zablokowane"}; run kontynuuje kolejnym zadaniem.`);
+            event("task-skipped", {
+              taskRun: taskRuns,
+              taskId: skippedId,
+              reason: outcome.incomplete_reason || "",
+            });
+            continue;
+          }
+          error(`STOP: zadanie nie jest ukończone i zostawiło w pociągu PR-y ${created.join(", ")}. ${outcome.incomplete_reason || "Brak podanej przyczyny."}`);
+          exitCode = 2;
           break;
         }
         if (afterState.tip?.backlogStatus !== "complete" || afterState.tip?.stackId !== outcome.task_id) {
@@ -506,8 +593,9 @@ export function runNightLoop({
   // A failed cleanup is reported, never allowed to hide the original failure.
   if (primaryError) throw primaryError;
   if (cleanupFailed && exitCode === 0) exitCode = 1;
-  log(`\nNIGHT_LOOP_RESULT prs_created=${createdTotal} task_runs=${taskRuns} target=${target} exit=${exitCode}`);
-  event("run-summary", { prsCreated: createdTotal, taskRuns, target, exitCode });
+  if (skipped.length) log(`Zadania pominięte jako zablokowane: ${skipped.join(", ")}.`);
+  log(`\nNIGHT_LOOP_RESULT prs_created=${createdTotal} task_runs=${taskRuns} skipped=${skipped.length} target=${target} exit=${exitCode}`);
+  event("run-summary", { prsCreated: createdTotal, taskRuns, target, exitCode, skipped });
   return exitCode;
 }
 

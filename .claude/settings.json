@@ -314,6 +314,21 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/checkpoint-work.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
     ]
   },
   "worktree": {

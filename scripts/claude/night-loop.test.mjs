@@ -13,6 +13,7 @@ import {
   parseWorktreePorcelain,
   runManagedCleanup,
   runNightLoop,
+  rescueWorktreeWork,
   taskResultSchema,
   validateOutcome,
   writeDiagnosticLog,
@@ -227,6 +228,9 @@ function loopHarness({ outcome, sessionThrows = false, cleanup, createdPrs = [9]
       stages.push(stage);
       return cleanup ? cleanup(stage) : true;
     },
+    // Bez tego mocka ratunek uruchomiłby prawdziwego gita na repozytorium,
+    // w którym akurat biegną testy.
+    rescue: () => [],
     log: silent,
     warn: silent,
     error: silent,
@@ -410,6 +414,7 @@ function failureHarness({ sessionResult, createdPrs = [], loadPrsResult = [], cl
     runSession: () => { sessions += 1; return sessionResult; },
     cleanup: (stage) => { stages.push(stage); return cleanup ? cleanup(stage) : true; },
     diagnose: (arg) => { diagCalls.push(arg); return { report: "RAPORT-DIAG", logPath: "log.json", worktrees: [] }; },
+    rescue: () => [],
     log: () => {},
     warn: () => {},
     error: (m) => errors.push(String(m)),
@@ -477,6 +482,7 @@ assert.ok(cleanupMasks.errors.some((line) => line.includes("RAPORT-DIAG")));
       summary_pl: "Zadanie ukończone.",
     })),
     cleanup: () => true,
+    rescue: () => [],
     log: silent,
     warn: silent,
     error: silent,
@@ -505,12 +511,236 @@ assert.ok(cleanupMasks.errors.some((line) => line.includes("RAPORT-DIAG")));
       summary_pl: "Brak pracy.",
     }),
     cleanup: () => true,
+    rescue: () => [],
     log: silent,
     warn: silent,
     error: silent,
     journal: () => { throw new Error("dysk pełny"); },
   });
   assert.equal(exit, 0, "awaria journalu nie może zepsuć runu");
+}
+
+// --- Zablokowane zadanie nie kasuje całego runu -----------------------------
+
+// Regresja awarii L26-LIFE-01: jedna blokada bez PR-a dawała prs_created=0
+// task_runs=1 przy target=20 i 154 pozycjach w kolejce.
+function blockedHarness({ blockedPrs = [], secondOutcome } = {}) {
+  const events = [];
+  const prompts = [];
+  let sessions = 0;
+  const exit = runNightLoop({
+    target: 1,
+    maxOpen: 20,
+    listPrs: () => (sessions >= 2 ? [...blockedPrs, 9] : sessions === 1 ? blockedPrs : []),
+    loadPrs: () => (sessions >= 2 ? completePr : []),
+    runSession: ({ skipped }) => {
+      prompts.push(skipped);
+      sessions += 1;
+      if (sessions === 1) {
+        return sessionResult({
+          status: "blocked",
+          task_id: "L26-LIFE-01",
+          task_complete: false,
+          prs_created: blockedPrs.length,
+          pr_numbers: blockedPrs,
+          incomplete_reason: "Worker przerwany w trakcie weryfikacji.",
+          summary_pl: "Zablokowane.",
+        });
+      }
+      // Zgodne ze Stack-ID fixture'u completePr: runner porównuje wynik
+      // koordynatora z metadanymi tipa.
+      return sessionResult(secondOutcome ?? {
+        status: "complete",
+        task_id: "L26-X",
+        task_complete: true,
+        prs_created: 1,
+        pr_numbers: [9],
+        incomplete_reason: "",
+        summary_pl: "Zadanie ukończone.",
+      });
+    },
+    cleanup: () => true,
+    rescue: () => [],
+    log: silent,
+    warn: silent,
+    error: silent,
+    journal: (type, payload) => events.push({ type, payload }),
+  });
+  return { exit, events, prompts, sessions };
+}
+
+{
+  const { exit, events, prompts, sessions } = blockedHarness();
+  assert.equal(sessions, 2, "blokada bez PR-a musi pozwolić ruszyć kolejnemu zadaniu");
+  assert.equal(exit, 0, "run zakończony pracą po pominięciu blokady jest udany");
+  assert.ok(events.some((event) => event.type === "task-skipped" && event.payload.taskId === "L26-LIFE-01"));
+  assert.deepEqual(prompts[0], [], "pierwsza sesja nie zna jeszcze pominięć");
+  assert.deepEqual(prompts[1], ["L26-LIFE-01"], "kolejny koordynator musi dostać skip-listę");
+  assert.deepEqual(events.at(-1).payload.skipped, ["L26-LIFE-01"]);
+}
+
+// Blokada, która zdążyła dołożyć PR, zatruwa pociąg: każdy następny slice
+// stackowałby się na niezweryfikowanej pracy, więc run musi stanąć.
+{
+  const { exit, sessions } = blockedHarness({ blockedPrs: [8] });
+  assert.equal(sessions, 1, "blokada z PR-em w pociągu zatrzymuje run");
+  assert.equal(exit, 2);
+}
+
+// Fatal zatrzymuje run niezależnie od tego, czy zostawił PR-y.
+{
+  const errors = [];
+  let sessions = 0;
+  const exit = runNightLoop({
+    target: 2,
+    maxOpen: 20,
+    listPrs: () => [],
+    loadPrs: () => [],
+    runSession: () => {
+      sessions += 1;
+      return sessionResult({
+        status: "fatal",
+        task_id: "L26-X",
+        task_complete: false,
+        prs_created: 0,
+        pr_numbers: [],
+        incomplete_reason: "Pociąg PR-ów jest niespójny.",
+        summary_pl: "Fatal.",
+      });
+    },
+    cleanup: () => true,
+    rescue: () => [],
+    log: silent,
+    warn: silent,
+    error: (message) => errors.push(String(message)),
+  });
+  assert.equal(sessions, 1, "fatal nigdy nie jest pomijany");
+  assert.equal(exit, 1);
+  assert.ok(errors.some((message) => message.includes("niespójny")));
+}
+
+// --- Ratunek pracy przed sprzątaniem ---------------------------------------
+
+// Brudny worktree na gałęzi pakietu: commit, potem push. Sam commit nie
+// wystarcza — coordinator wznawia slice wyłącznie z origin/<branch>.
+{
+  const calls = [];
+  const git = (args) => {
+    calls.push(args.join(" "));
+    if (args[0] === "worktree") {
+      return { status: 0, stdout: "worktree /repo/.claude/worktrees/agent-a\nbranch refs/heads/claude/l26-life-01/02-transitions\n", stderr: "" };
+    }
+    if (args.includes("status")) return { status: 0, stdout: " M apps/backend/models.py\n?? migrations/0056.py\n", stderr: "" };
+    if (args.includes("rev-list")) return { status: 0, stdout: "1\n", stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  const rescued = rescueWorktreeWork({ git, prLookup: () => null, log: silent });
+  assert.deepEqual(rescued, [{ branch: "claude/l26-life-01/02-transitions", actions: ["commit", "push"] }]);
+  assert.ok(calls.some((call) => call.includes("add -A")));
+  assert.ok(calls.some((call) => call.includes("commit -q -m")));
+  assert.ok(calls.some((call) => call.includes("push -u origin claude/l26-life-01/02-transitions")));
+}
+
+// Gałąź już wypchnięta: żadnego pustego pusha ani mylącego RESCUED w logu.
+{
+  const calls = [];
+  const git = (args) => {
+    calls.push(args.join(" "));
+    if (args[0] === "worktree") {
+      return { status: 0, stdout: "worktree /repo/.claude/worktrees/agent-c\nbranch refs/heads/claude/x/01-y\n", stderr: "" };
+    }
+    if (args.includes("status")) return { status: 0, stdout: "", stderr: "" };
+    if (args.some((arg) => String(arg).startsWith("origin/claude/"))) return { status: 0, stdout: "0\n", stderr: "" };
+    if (args.includes("rev-list")) return { status: 0, stdout: "2\n", stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  assert.deepEqual(rescueWorktreeWork({ git, prLookup: () => null, log: silent }), []);
+  assert.ok(!calls.some((call) => call.includes("push")), "nie pushuj gałęzi, którą origin już zna");
+}
+
+// Gałąź nieznana zdalnie: rev-list origin/<branch> kończy się błędem i to jest
+// właśnie sygnał do pusha. Dokładnie stan awarii L26-LIFE-01.
+{
+  const calls = [];
+  const git = (args) => {
+    calls.push(args.join(" "));
+    if (args[0] === "worktree") {
+      return { status: 0, stdout: "worktree /repo/.claude/worktrees/agent-d\nbranch refs/heads/claude/l26-life-01/02-transitions\n", stderr: "" };
+    }
+    if (args.includes("status")) return { status: 0, stdout: "", stderr: "" };
+    if (args.some((arg) => String(arg).startsWith("origin/claude/"))) {
+      return { status: 128, stdout: "", stderr: "unknown revision" };
+    }
+    if (args.includes("rev-list")) return { status: 0, stdout: "1\n", stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  assert.deepEqual(rescueWorktreeWork({ git, prLookup: () => null, log: silent }), [
+    { branch: "claude/l26-life-01/02-transitions", actions: ["push"] },
+  ]);
+  assert.ok(calls.some((call) => call.includes("push -u origin claude/l26-life-01/02-transitions")));
+}
+
+// Obce gałęzie zostają nietknięte: o własności decyduje branch, nie katalog.
+{
+  const git = (args) => {
+    if (args[0] === "worktree") {
+      return { status: 0, stdout: "worktree /repo/.claude/worktrees/bridge-x\nbranch refs/heads/worktree-bridge-x\n", stderr: "" };
+    }
+    if (args.includes("status")) return { status: 0, stdout: " M cokolwiek.py\n", stderr: "" };
+    if (args.includes("rev-list")) return { status: 0, stdout: "3\n", stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  assert.deepEqual(rescueWorktreeWork({ git, prLookup: () => null, log: silent }), []);
+}
+
+// Czysty worktree bez lokalnych commitów nie generuje pustego commita ani pusha.
+{
+  const git = (args) => {
+    if (args[0] === "worktree") {
+      return { status: 0, stdout: "worktree /repo/.claude/worktrees/agent-b\nbranch refs/heads/claude/x/01-y\n", stderr: "" };
+    }
+    if (args.includes("status")) return { status: 0, stdout: "", stderr: "" };
+    if (args.includes("rev-list")) return { status: 0, stdout: "0\n", stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  assert.deepEqual(rescueWorktreeWork({ git, prLookup: () => null, log: silent }), []);
+}
+
+// Ratunek biegnie na ścieżce, która i tak się przewraca: awaria gita nie może
+// zabrać ze sobą runu.
+{
+  const git = () => { throw new Error("git zniknął"); };
+  assert.deepEqual(rescueWorktreeWork({ git, prLookup: () => null, log: silent }), []);
+}
+
+// Ratunek wykonuje się przed każdym sprzątaniem, nigdy po nim.
+{
+  const order = [];
+  runNightLoop({
+    target: 1,
+    maxOpen: 20,
+    listPrs: () => [],
+    loadPrs: () => [],
+    runSession: () => sessionResult({
+      status: "no_work",
+      task_id: "",
+      task_complete: false,
+      prs_created: 0,
+      pr_numbers: [],
+      incomplete_reason: "Brak zadań.",
+      summary_pl: "Brak pracy.",
+    }),
+    cleanup: (stage) => { order.push(`cleanup:${stage}`); return true; },
+    rescue: () => { order.push("rescue"); return []; },
+    log: silent,
+    warn: silent,
+    error: silent,
+  });
+  assert.ok(order.length >= 2);
+  for (let index = 0; index < order.length; index += 2) {
+    assert.equal(order[index], "rescue", "utrwal, potem sprzątaj — nigdy odwrotnie");
+    assert.ok(order[index + 1].startsWith("cleanup:"));
+  }
 }
 
 console.log("Night loop tests OK");

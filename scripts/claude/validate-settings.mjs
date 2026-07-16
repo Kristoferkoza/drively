@@ -97,6 +97,20 @@ const hookPath = path.join(root, ".claude/hooks/guard-command.mjs");
 if (!fs.existsSync(hookPath)) fail("guard-command.mjs is missing");
 else if (!/input\?\.cwd/.test(fs.readFileSync(hookPath, "utf8"))) fail("guard-command.mjs must resolve Git state from hook input.cwd");
 
+// Trwałość pracy workera musi być mechanizmem, nie prośbą w prompcie: "commit a
+// checkpoint before verifying" żyło w pięciu miejscach czterech plików i nie
+// zostało wykonane ani razu (L26-LIFE-01, gałąź na SHA main po całym slice).
+if (!project.hooks?.PostToolUse?.some((group) => /Edit/.test(group.matcher || ""))) {
+  fail("Edit PostToolUse checkpoint hook is missing; work persistence must not depend on the model obeying a prompt");
+}
+const checkpointPath = path.join(root, ".claude/hooks/checkpoint-work.mjs");
+if (!fs.existsSync(checkpointPath)) fail("checkpoint-work.mjs is missing");
+else {
+  const checkpoint = fs.readFileSync(checkpointPath, "utf8");
+  if (!/claude\\\//.test(checkpoint)) fail("checkpoint-work.mjs must commit only on claude/* branches");
+  if (!/process\.exit\(0\)/.test(checkpoint)) fail("checkpoint-work.mjs must never block the worker on failure");
+}
+
 for (const file of [
   ".claude/pr-budget.json",
   "scripts/claude/backend-worktree-check.ps1",

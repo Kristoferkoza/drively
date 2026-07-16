@@ -70,8 +70,15 @@ node scripts/claude/night-loop.mjs --skip-backend-smoke
 7. Każdy PR ma docelowo 250-350, a maksymalnie 400 zmienionych niegenerowanych linii razem z testami i dokumentacją.
 8. Koordynator kończy wszystkie slice'y jednego zadania, zwraca ustrukturyzowany
    wynik i jest zamykany. Następne zadanie dostaje nowy kontekst tego samego modelu.
-9. Gdy zadanie wymaga nierozstrzygniętej decyzji lub trafia na błąd bezpieczeństwa,
-   run zatrzymuje się z `blocked`; nie ukrywa częściowego zadania kolejną pracą.
+9. Zadanie zablokowane decyzją produktową lub błędem bezpieczeństwa **nie kasuje
+   całego runu**. Rozstrzyga to, czy zdążyło dołożyć PR do pociągu:
+   - **bez PR-a** — nic nie zostało w pociągu, więc run pomija zadanie i bierze
+     następne. Pominięte ID trafia do skip-listy kolejnych koordynatorów (nie
+     wybiorą go ponownie) i do `NIGHT_LOOP_RESULT skipped=<n>`;
+   - **z PR-em** — każdy następny slice stackowałby się na niezweryfikowanej
+     pracy i człowiek nie zmergowałby niczego bez odblokowania tego wagonu, więc
+     run zatrzymuje się z kodem `2`.
+   `fatal` (niespójny pociąg, GitHub, repozytorium) zatrzymuje run zawsze.
 10. Maksymalna kolejka to 20 otwartych autonomicznych PR-ów.
 
 ## Weryfikacja backendu w worktree
@@ -111,13 +118,37 @@ gh pr list --search "head:claude/" --json number,title,headRefName,baseRefName,i
 
 W aktywnym terminalu użyj Ctrl-C. Runner zatrzymuje się także przy brudnym głównym
 checkoutcie, braku dostępu do GitHub, niespójnym stosie, osiągnięciu limitu 20
-otwartych PR-ów albo nieukończonym zadaniu. Planowy koniec następuje w pobliżu 20
+otwartych PR-ów albo zadaniu zablokowanym po dołożeniu PR-a do pociągu. Blokada,
+która nie zostawiła PR-a, jedynie pomija zadanie. Planowy koniec następuje w pobliżu 20
 nowych PR-ów, ale na granicy zadania; runner nie uruchamia zadania, którego cały
 stos nie mieści się w pozostałym budżecie.
 
+## Trwałość pracy
+
+Praca workera nie zależy od tego, czy model posłucha instrukcji — to mechanizm:
+
+1. **Hook `checkpoint-work.mjs`** (`PostToolUse` na `Edit|Write|NotebookEdit`)
+   commituje `wip: auto-checkpoint` po każdej edycji na gałęzi `claude/*`. Poza
+   `claude/*` nie robi nic, więc ręczna praca w głównym checkoutcie jest nietknięta.
+   Awaria hooka nigdy nie blokuje workera.
+2. **`rescueWorktreeWork()` w night-loopie** biegnie **przed każdym** sprzątaniem:
+   commituje brudne worktree `claude/*` i pushuje gałęzie mające lokalne commity.
+   Dopiero push czyni pracę odzyskiwalną — coordinator wznawia slice wyłącznie
+   z `origin/<branch>`, więc lokalny commit sam w sobie nie wystarcza.
+
+Commity `wip:` są zjadane przez squash merge, więc nie zaśmiecają `main`; worker
+nie commituje ręcznie i nie traktuje `nothing to commit` jako błędu.
+
+Powód, dla którego to jest kod, a nie zdanie w prompcie: w awarii L26-LIFE-01
+(slice 2/3) worker zaimplementował cały slice — 102 linie, migrację, serwis
+i testy — uruchomił weryfikację i został przerwany przed pierwszym commitem.
+Gałąź stała na SHA `main`, `git ls-remote` nie znał jej wcale, a
+`recovery_attempt: 1` był strukturalnie niemożliwy. Instrukcja „commit and push
+a first checkpoint" istniała wtedy w pięciu miejscach czterech plików promptów.
+
 ## Automatyczne sprzątanie worktree
 
-`scripts/claude/night-loop.mjs` uruchamia audytowany cleanup przed rozpoczęciem pracy, po każdej świeżej sesji zadania (niezależnie od wyniku `complete`, `blocked`, `no_work` lub błędu) i przed zakończeniem procesu. Coordinator dodatkowo sprząta na starcie sesji, po każdym workerze i przed normalnym zatrzymaniem. Jedyną dozwoloną komendą kasującą jest:
+`scripts/claude/night-loop.mjs` uruchamia audytowany cleanup przed rozpoczęciem pracy, po każdej świeżej sesji zadania (niezależnie od wyniku `complete`, `blocked`, `no_work` lub błędu) i przed zakończeniem procesu. Każde sprzątanie jest poprzedzone ratunkiem pracy opisanym wyżej. Coordinator dodatkowo sprząta na starcie sesji, po każdym workerze i przed normalnym zatrzymaniem. Jedyną dozwoloną komendą kasującą jest:
 
 ```powershell
 node scripts/claude/cleanup-agent-worktrees.mjs --all
