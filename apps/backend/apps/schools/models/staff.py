@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from .choices import SchoolStaffJoinRequestStatus
+from .choices import SchoolStaffJoinRequestStatus, SchoolStaffMembershipStatus
 
 
 class SchoolInstructor(models.Model):
@@ -54,7 +54,21 @@ class SchoolStaffMembership(models.Model):
         default=PreferredLessonDuration.NINETY,
     )
     next_lesson_at = models.DateTimeField(null=True, blank=True)
-    is_active = models.BooleanField(default=True)
+    status = models.CharField(
+        max_length=20,
+        choices=SchoolStaffMembershipStatus.choices,
+        default=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="sent_school_staff_invitations",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    invited_at = models.DateTimeField(null=True, blank=True)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -68,7 +82,10 @@ class SchoolStaffMembership(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=("user", "is_active")),
+            models.Index(
+                fields=("user", "status"),
+                name="schools_sch_user_id_e5a716_idx",
+            ),
         ]
 
     def __str__(self) -> str:

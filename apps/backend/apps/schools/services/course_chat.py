@@ -14,6 +14,7 @@ from ..models import (
     CourseChatReadState,
     CourseEnrollment,
     CourseEnrollmentStatus,
+    SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
@@ -66,7 +67,7 @@ def send_course_chat_message(*, enrollment, sender, body):
     sender_is_student = sender is not None and sender.pk == enrollment.user_id
     if sender_is_student:
         instructor = enrollment.assigned_instructor
-        if instructor is not None and instructor.is_active:
+        if instructor is not None and instructor.status == SchoolStaffMembershipStatus.ACTIVE:
             _notify_chat_recipient(
                 user=instructor.user,
                 enrollment=enrollment,

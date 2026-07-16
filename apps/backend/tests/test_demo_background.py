@@ -25,6 +25,7 @@ from apps.schools.models import (
     LessonOfficialEntry,
     SchoolCourseOffer,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -108,7 +109,7 @@ def test_create_background_people_builds_instructors_and_students():
 
     for index, instr in enumerate(instructors):
         assert instr.membership.school == school
-        assert instr.membership.is_active is True
+        assert instr.membership.status == SchoolStaffMembershipStatus.ACTIVE
         assert instr.membership.categories == BACKGROUND_INSTRUCTOR_CATEGORIES[index]
         assert not instr.membership.user.has_usable_password()
         for student in instr.roster:

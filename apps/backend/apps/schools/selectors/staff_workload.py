@@ -34,6 +34,7 @@ from ..models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from ..services.time_ranges import merge_ranges, subtract_ranges, time_to_minutes
 from .staff import STAFF_ROLE_FILTERS
@@ -138,7 +139,10 @@ def build_instructor_workload_rows(*, school, week_start: date) -> list[dict]:
     week_starts_at, week_ends_at = _week_datetime_bounds(week_start)
 
     memberships = list(
-        SchoolStaffMembership.objects.filter(school=school, is_active=True)
+        SchoolStaffMembership.objects.filter(
+            school=school,
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        )
         .filter(STAFF_ROLE_FILTERS["instructor"])
         .select_related("user")
         .prefetch_related(

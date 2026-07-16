@@ -9,6 +9,7 @@ from ..models import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
 from ..serializers.staff.join_requests import (
@@ -83,13 +84,13 @@ class SchoolStaffJoinRequestApproveView(APIView):
             school=join_request.school,
             defaults={
                 "permissions": INSTRUCTOR_WORK_PERMISSIONS,
-                "is_active": True,
+                "status": SchoolStaffMembershipStatus.ACTIVE,
             },
         )
         fields_to_update = []
-        if not staff_membership.is_active:
-            staff_membership.is_active = True
-            fields_to_update.append("is_active")
+        if staff_membership.status != SchoolStaffMembershipStatus.ACTIVE:
+            staff_membership.status = SchoolStaffMembershipStatus.ACTIVE
+            fields_to_update.append("status")
         if not staff_membership.permissions:
             staff_membership.permissions = INSTRUCTOR_WORK_PERMISSIONS
             fields_to_update.append("permissions")

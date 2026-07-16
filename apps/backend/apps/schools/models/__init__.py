@@ -39,6 +39,7 @@ from .choices import (
     SchoolServicePurchaseContext,
     SchoolServiceType,
     SchoolStaffJoinRequestStatus,
+    SchoolStaffMembershipStatus,
     SchoolVehicleStatus,
     VehicleTransmission,
 )
@@ -140,6 +141,7 @@ __all__ = [
     "SchoolStaffJoinRequest",
     "SchoolStaffJoinRequestStatus",
     "SchoolStaffMembership",
+    "SchoolStaffMembershipStatus",
     "SchoolVehicle",
     "SchoolVehicleStatus",
     "VehicleTransmission",

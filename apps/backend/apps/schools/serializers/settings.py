@@ -1,6 +1,6 @@
 from apps.common.throttling import get_throttle_status
 
-from .common import DrivingSchool, serializers
+from .common import DrivingSchool, SchoolStaffMembershipStatus, serializers
 
 
 class SchoolSettingsDataSerializer(serializers.ModelSerializer):
@@ -81,7 +81,9 @@ class SchoolSettingsOrganizationSerializer(serializers.ModelSerializer):
         )
 
     def get_activeStaffCount(self, school):
-        return school.staff_memberships.filter(is_active=True).count()
+        return school.staff_memberships.filter(
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        ).count()
 
     def get_activeVehiclesCount(self, school):
         return school.vehicles.filter(status="ACTIVE").count()

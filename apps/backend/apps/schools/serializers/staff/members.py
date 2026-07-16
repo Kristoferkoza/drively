@@ -5,6 +5,7 @@ from ..common import (
     CourseEnrollmentStatus,
     DrivingLessonStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     WorkPermissionsSerializerMixin,
     serializers,
 )
@@ -42,7 +43,7 @@ class SchoolStaffMemberSerializer(
         )
 
     def get_status(self, membership):
-        return "ACTIVE" if membership.is_active else "INACTIVE"
+        return "ACTIVE" if membership.status == SchoolStaffMembershipStatus.ACTIVE else "INACTIVE"
 
     def get_joinDate(self, membership):
         return membership.created_at.date().isoformat()

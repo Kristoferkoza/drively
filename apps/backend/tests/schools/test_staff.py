@@ -5,6 +5,7 @@ from apps.schools.models import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.schools import create_school, create_user
@@ -86,7 +87,7 @@ def test_school_staff_list_supports_search_filters_and_pagination():
         school=school,
         position="Biuro",
         permissions={"canViewStaff": True},
-        is_active=False,
+        status=SchoolStaffMembershipStatus.SUSPENDED,
     )
 
     client = APIClient()
@@ -190,7 +191,7 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
     assert join_request.reviewed_by == manager
 
     staff_membership = SchoolStaffMembership.objects.get(user=candidate, school=school)
-    assert staff_membership.is_active is True
+    assert staff_membership.status == SchoolStaffMembershipStatus.ACTIVE
     assert staff_membership.permissions == INSTRUCTOR_WORK_PERMISSIONS
 
     empty_list_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/join-requests/")

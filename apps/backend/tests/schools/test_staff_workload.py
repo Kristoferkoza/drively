@@ -10,6 +10,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.staff_workload import week_start_for
@@ -172,8 +173,8 @@ def test_workload_excludes_inactive_staff():
     school = create_school()
     manager = _make_manager(school)
     inactive_instructor = _make_instructor(school)
-    inactive_instructor.is_active = False
-    inactive_instructor.save(update_fields=["is_active"])
+    inactive_instructor.status = SchoolStaffMembershipStatus.SUSPENDED
+    inactive_instructor.save(update_fields=["status"])
 
     client = APIClient()
     client.force_authenticate(user=manager)

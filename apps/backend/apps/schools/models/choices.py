@@ -52,6 +52,14 @@ class SchoolStaffJoinRequestStatus(models.TextChoices):
     REJECTED = "REJECTED", "Odrzucone"
 
 
+class SchoolStaffMembershipStatus(models.TextChoices):
+    INVITED = "invited", "Zaproszony"
+    PENDING = "pending", "Oczekujący"
+    ACTIVE = "active", "Aktywny"
+    SUSPENDED = "suspended", "Zawieszony"
+    REVOKED = "revoked", "Odwołany"
+
+
 class DrivingLessonStatus(models.TextChoices):
     PROPOSED = "PROPOSED", "Oczekuje na potwierdzenie"
     SCHEDULED = "SCHEDULED", "Zaplanowana"

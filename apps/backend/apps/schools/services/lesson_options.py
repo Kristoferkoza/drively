@@ -6,6 +6,7 @@ from ..models import (
     DrivingHourBalance,
     DrivingHourBalanceStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -29,7 +30,7 @@ def build_school_driving_lesson_options(school, category=None):
     instructors = (
         SchoolStaffMembership.objects.filter(
             school=school,
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")

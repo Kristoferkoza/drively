@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import SchoolStaffMembership
+from ..models import SchoolStaffMembership, SchoolStaffMembershipStatus
 from ..permissions import has_any_school_permission
 from ..serializers.calendar import (
     SchoolCalendarBookableSlotCreateResponseSerializer,
@@ -65,7 +65,7 @@ def resolve_calendar_teaching_instructor(
             SchoolStaffMembership.objects.select_related("user"),
             school=membership.school,
             user__uuid=instructor_uuid,
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         )
         if not instructor.permissions.get("canTeachLessons"):
             raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
@@ -97,7 +97,7 @@ def resolve_calendar_instructor_preferences_target(
             SchoolStaffMembership.objects.select_related("user"),
             school=membership.school,
             user__uuid=instructor_uuid,
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         )
         if not instructor.permissions.get("canTeachLessons"):
             raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")

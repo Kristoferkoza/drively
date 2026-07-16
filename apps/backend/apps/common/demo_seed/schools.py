@@ -9,6 +9,7 @@ from apps.schools.models import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -375,7 +376,7 @@ def create_demo_staff_memberships(
             "active_students_count": 37,
             "preferred_lesson_duration_minutes": 90,
             "next_lesson_at": demo_datetime_at(now, days_offset=0, hour=17),
-            "is_active": True,
+            "status": SchoolStaffMembershipStatus.ACTIVE,
         },
     )
     memberships["owner"], _ = SchoolStaffMembership.objects.update_or_create(
@@ -389,7 +390,7 @@ def create_demo_staff_memberships(
             "active_students_count": 54,
             "preferred_lesson_duration_minutes": 120,
             "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=10),
-            "is_active": True,
+            "status": SchoolStaffMembershipStatus.ACTIVE,
         },
     )
     memberships["manager"], _ = SchoolStaffMembership.objects.update_or_create(
@@ -403,7 +404,7 @@ def create_demo_staff_memberships(
             "active_students_count": 42,
             "preferred_lesson_duration_minutes": 60,
             "next_lesson_at": demo_datetime_at(now, days_offset=2, hour=13, minute=30),
-            "is_active": True,
+            "status": SchoolStaffMembershipStatus.ACTIVE,
         },
     )
     memberships["instructor"], _ = SchoolStaffMembership.objects.update_or_create(
@@ -417,7 +418,7 @@ def create_demo_staff_memberships(
             "active_students_count": 18,
             "preferred_lesson_duration_minutes": 90,
             "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=15),
-            "is_active": True,
+            "status": SchoolStaffMembershipStatus.ACTIVE,
         },
     )
     memberships["instructor_two_schools"], _ = SchoolStaffMembership.objects.update_or_create(
@@ -431,7 +432,7 @@ def create_demo_staff_memberships(
             "active_students_count": 21,
             "preferred_lesson_duration_minutes": 120,
             "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=16, minute=30),
-            "is_active": True,
+            "status": SchoolStaffMembershipStatus.ACTIVE,
         },
     )
     memberships["instructor_two_schools_bulwar"], _ = (
@@ -446,7 +447,7 @@ def create_demo_staff_memberships(
                 "active_students_count": 7,
                 "preferred_lesson_duration_minutes": 60,
                 "next_lesson_at": demo_datetime_at(now, days_offset=3, hour=17),
-                "is_active": True,
+                "status": SchoolStaffMembershipStatus.ACTIVE,
             },
         )
     )
@@ -461,7 +462,7 @@ def create_demo_staff_memberships(
             "active_students_count": 0,
             "preferred_lesson_duration_minutes": 90,
             "next_lesson_at": None,
-            "is_active": True,
+            "status": SchoolStaffMembershipStatus.ACTIVE,
         },
     )
     return memberships

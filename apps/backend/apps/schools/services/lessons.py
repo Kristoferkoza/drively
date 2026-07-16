@@ -24,6 +24,7 @@ from ..models import (
     DrivingLessonStatus,
     DrivingLessonTopic,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -531,7 +532,7 @@ def resolve_scheduled_lesson_payload(
         SchoolStaffMembership.objects.select_related("user"),
         school=school,
         user__uuid=instructor_uuid,
-        is_active=True,
+        status=SchoolStaffMembershipStatus.ACTIVE,
     )
     if not has_school_permission(instructor, "canTeachLessons"):
         raise ValidationError("Wybrany pracownik nie ma uprawnień instruktora.")

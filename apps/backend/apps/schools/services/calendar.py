@@ -7,6 +7,7 @@ from ..models import (
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from ..presenters.users import get_user_display_name
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
@@ -258,7 +259,7 @@ def get_calendar_teaching_instructors(school, instructor_uuid=None):
     queryset = (
         SchoolStaffMembership.objects.filter(
             school=school,
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")

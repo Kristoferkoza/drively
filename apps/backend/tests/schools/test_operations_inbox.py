@@ -17,6 +17,7 @@ from apps.schools.models import (
     InstructorAssignmentProposalStatus,
     LessonOfficialEntryStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
@@ -532,7 +533,7 @@ def test_operations_inbox_excludes_inactive_membership():
         user=user,
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
-        is_active=False,
+        status=SchoolStaffMembershipStatus.SUSPENDED,
     )
     client = APIClient()
     client.force_authenticate(user=user)
@@ -540,4 +541,4 @@ def test_operations_inbox_excludes_inactive_membership():
     response = _inbox(client, school)
 
     assert response.status_code == 404
-    assert membership.is_active is False
+    assert membership.status == SchoolStaffMembershipStatus.SUSPENDED

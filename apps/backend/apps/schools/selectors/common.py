@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from apps.users.models import UserNotificationPreferences
 
-from ..models import SchoolStaffMembership
+from ..models import SchoolStaffMembership, SchoolStaffMembershipStatus
 
 
 def get_user_learning_hidden(user) -> bool:
@@ -18,7 +18,7 @@ def get_active_staff_memberships(user):
     return (
         SchoolStaffMembership.objects.filter(
             user=user,
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
             school__is_active=True,
         )
         .select_related("school")

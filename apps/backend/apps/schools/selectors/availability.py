@@ -1,6 +1,10 @@
 from django.shortcuts import get_object_or_404
 
-from ..models import InstructorAvailabilitySlot, SchoolStaffMembership
+from ..models import (
+    InstructorAvailabilitySlot,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
 from ..permissions import has_school_permission
 from ..presenters.availability import build_date_exceptions, build_weekly_availability
 from ..presenters.users import get_user_display_name
@@ -28,7 +32,10 @@ def build_instructor_availability_profile(instructor):
 def build_school_availability_payload(school):
     school_slots = list(get_availability_slots(school, None))
     instructors = (
-        SchoolStaffMembership.objects.filter(school=school, is_active=True)
+        SchoolStaffMembership.objects.filter(
+            school=school,
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")
     )
@@ -48,5 +55,5 @@ def get_instructor_availability_profile(school, instructor_uuid):
         SchoolStaffMembership.objects.select_related("user"),
         school=school,
         user__uuid=instructor_uuid,
-        is_active=True,
+        status=SchoolStaffMembershipStatus.ACTIVE,
     )

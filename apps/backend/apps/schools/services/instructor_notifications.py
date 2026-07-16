@@ -7,7 +7,7 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
-from ..models import SchoolStaffMembership
+from ..models import SchoolStaffMembership, SchoolStaffMembershipStatus
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 
@@ -35,7 +35,7 @@ def get_school_student_manager_users(school, *, extra_user=None):
     seen_user_ids = set()
     for membership in SchoolStaffMembership.objects.filter(
         school=school,
-        is_active=True,
+        status=SchoolStaffMembershipStatus.ACTIVE,
     ).select_related("user"):
         if not has_school_permission(membership, "canManageStudents"):
             continue

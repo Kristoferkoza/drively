@@ -3,6 +3,7 @@ from ..common import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     serializers,
 )
 
@@ -56,7 +57,7 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
         if SchoolStaffMembership.objects.filter(
             user=request.user,
             school=school,
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         ).exists():
             raise serializers.ValidationError(self.error_messages["already_member"])
 

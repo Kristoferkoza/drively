@@ -111,6 +111,7 @@ from apps.schools.models import (
     SchoolServiceOrder,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -348,7 +349,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
 
     student_memberships = SchoolStaffMembership.objects.filter(
         user=users["student"],
-        is_active=True,
+        status=SchoolStaffMembershipStatus.ACTIVE,
     )
     assert student_memberships.count() == 1
     student_membership = student_memberships.get()
@@ -360,7 +361,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert (
         SchoolStaffMembership.objects.filter(
             school=school,
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
             user__email__in=CURATED_STAFF_EMAILS,
         ).count()
         == 6
@@ -432,7 +433,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
 
     two_school_memberships = SchoolStaffMembership.objects.filter(
         user=users["instructor_two_schools"],
-        is_active=True,
+        status=SchoolStaffMembershipStatus.ACTIVE,
     )
     assert two_school_memberships.count() == 2
     assert set(two_school_memberships.values_list("school__name", flat=True)) == {
@@ -1568,7 +1569,7 @@ def test_full_seed_adds_background_layer():
         SchoolStaffMembership.objects.filter(
             school=school,
             user__email__startswith="bg-instr-",
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         ).count()
         == 8
     )
@@ -1617,7 +1618,7 @@ def test_full_seed_background_layer_has_representative_instructor_variety():
         SchoolStaffMembership.objects.filter(
             school=school,
             user__email__startswith="bg-instr-",
-            is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         ).order_by("user__email")
     )
     assert len(memberships) == 8

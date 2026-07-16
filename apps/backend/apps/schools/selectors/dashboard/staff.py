@@ -4,6 +4,7 @@ from ...models import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from ...permissions import (
     STAFF_MANAGE_PERMISSION_KEYS,
@@ -28,8 +29,12 @@ def get_school_dashboard_staff(school, permissions):
     )
     return {
         "totalCount": memberships.count(),
-        "presentCount": memberships.filter(is_active=True).count(),
-        "absentCount": memberships.filter(is_active=False).count(),
+        "presentCount": memberships.filter(
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        ).count(),
+        "absentCount": memberships.exclude(
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        ).count(),
         "pendingCount": (
             SchoolStaffJoinRequest.objects.filter(
                 school=school,

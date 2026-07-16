@@ -2,6 +2,7 @@
 
 from django.db.models import Q
 
+from ..models import SchoolStaffMembershipStatus
 from ..permissions import normalize_work_permissions
 
 STAFF_ROLE_FILTERS = {
@@ -15,9 +16,9 @@ STAFF_ROLE_FILTERS = {
 
 def get_staff_member_status(value):
     if value in {"active", "ACTIVE"}:
-        return True
+        return SchoolStaffMembershipStatus.ACTIVE
     if value in {"inactive", "blocked", "INACTIVE", "BLOCKED"}:
-        return False
+        return SchoolStaffMembershipStatus.SUSPENDED
     return None
 
 

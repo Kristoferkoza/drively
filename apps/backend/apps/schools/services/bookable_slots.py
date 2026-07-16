@@ -10,6 +10,7 @@ from ..models import (
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
 from .lesson_slots import _availability_ranges_for_date, _lesson_ranges_for_date
@@ -28,7 +29,11 @@ def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):
     if instructor_uuid:
         instructor = (
             SchoolStaffMembership.objects.select_related("user")
-            .filter(school=school, user__uuid=instructor_uuid, is_active=True)
+            .filter(
+                school=school,
+                user__uuid=instructor_uuid,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            )
             .first()
         )
         if instructor is None:

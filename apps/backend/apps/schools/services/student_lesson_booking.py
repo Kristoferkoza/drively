@@ -15,6 +15,7 @@ from ..models import (
     DrivingLesson,
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -46,7 +47,10 @@ def get_user_active_course_or_404(user, course_uuid, *, for_update=False):
 
 
 def get_course_assigned_instructor(enrollment):
-    if enrollment.assigned_instructor_id and enrollment.assigned_instructor.is_active:
+    if (
+        enrollment.assigned_instructor_id
+        and enrollment.assigned_instructor.status == SchoolStaffMembershipStatus.ACTIVE
+    ):
         return enrollment.assigned_instructor
     raise ValidationError("Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę.")
 

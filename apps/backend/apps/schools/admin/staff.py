@@ -19,11 +19,11 @@ class SchoolStaffMembershipAdmin(admin.ModelAdmin):
         "school",
         "position",
         "preferred_lesson_duration_minutes",
-        "is_active",
+        "status",
         "active_students_count",
     )
     search_fields = ("user__email", "school__name", "position")
-    list_filter = ("is_active", "school__city")
+    list_filter = ("status", "school__city")
     readonly_fields = ("created_at", "updated_at")
     autocomplete_fields = ("user", "school")
 

@@ -5,7 +5,12 @@ from datetime import date, timedelta
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment, CourseEnrollmentStatus, SchoolStaffMembership
+from apps.schools.models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 
 from ..registry import register
@@ -88,7 +93,7 @@ def _create_instructor_membership(*, school, user, index):
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "active_students_count": 5,
             "preferred_lesson_duration_minutes": 90,
-            "is_active": True,
+            "status": SchoolStaffMembershipStatus.ACTIVE,
         },
     )
     return membership

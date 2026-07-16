@@ -2,7 +2,12 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
-from ..models import CourseEnrollment, CourseEnrollmentStatus, SchoolStaffMembership
+from ..models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
 from .calendar import _local_datetime, build_school_calendar_range
 from .lessons import get_bookable_course_practice_units
 from .student_calendar import (
@@ -67,7 +72,10 @@ def _build_student_source_events(enrollment, date_from, date_to):
     events = _build_student_lesson_events(enrollment, start_bound, end_bound)
     # Bookable slots need an assigned, active instructor; skip when missing so a
     # learner's own lessons still show even before the school assigns one.
-    if enrollment.assigned_instructor_id and enrollment.assigned_instructor.is_active:
+    if (
+        enrollment.assigned_instructor_id
+        and enrollment.assigned_instructor.status == SchoolStaffMembershipStatus.ACTIVE
+    ):
         events.extend(
             _build_student_bookable_slot_events(
                 school=enrollment.school,
@@ -150,7 +158,10 @@ def build_user_calendar_range(*, user, date_from, date_to):
         events.extend(_build_student_source_events(enrollment, date_from, date_to))
 
     memberships = (
-        SchoolStaffMembership.objects.filter(user=user, is_active=True)
+        SchoolStaffMembership.objects.filter(
+            user=user,
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        )
         .select_related("school")
         .order_by("id")
     )

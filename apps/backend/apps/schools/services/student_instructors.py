@@ -8,6 +8,7 @@ from ..models import (
     CourseInstructorAssignmentHistory,
     CourseInstructorAssignmentHistoryAction,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
@@ -18,7 +19,10 @@ def get_assignable_instructors(school, category: str | None = None):
     """Return active staff members who can teach lessons for the category."""
 
     instructors = (
-        SchoolStaffMembership.objects.filter(school=school, is_active=True)
+        SchoolStaffMembership.objects.filter(
+            school=school,
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")
     )
@@ -36,7 +40,11 @@ def get_assignable_instructor_or_error(school, instructor_uuid, category: str):
 
     instructor = (
         SchoolStaffMembership.objects.select_related("user")
-        .filter(school=school, user__uuid=instructor_uuid, is_active=True)
+        .filter(
+            school=school,
+            user__uuid=instructor_uuid,
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        )
         .first()
     )
     if instructor is None:
