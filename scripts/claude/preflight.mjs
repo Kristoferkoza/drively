@@ -43,6 +43,27 @@ function versionCheck({ id, level, capability, command, args, minimum, pattern =
   return { id, level, capability, ok, detail: ok ? `${found} (minimum ${minimum})` : `${found} < wymagane ${minimum}` };
 }
 
+// Sprawdzaj zdolność, nie deklarację. `gh auth status` potrafi zwrócić błąd
+// ("The token in keyring is invalid") przy w pełni działającym API — i blokował
+// globalnie całą noc bez żadnego powodu, mimo że `gh pr list` i `gh pr view`
+// zwracały realne dane. Nocny agent potrzebuje odczytu i tworzenia PR-ów, więc
+// testem jest realne zapytanie o PR-y, a nie opinia gh o swoim keyringu.
+// Rozbieżność nadal raportujemy — token bywa naprawdę bliski wygaśnięcia.
+export function classifyGithubAuth({ probe, status }) {
+  if (probe.status !== 0) {
+    const reason = (probe.stderr || "gh pr list != 0").slice(0, 200);
+    return { id: "github-auth", level: "global", ok: false, detail: `${reason} — napraw: gh auth refresh -h github.com` };
+  }
+  return {
+    id: "github-auth",
+    level: "global",
+    ok: true,
+    detail: status.status === 0
+      ? "zalogowany"
+      : "API działa, ale gh auth status zgłasza nieważny wpis w keyringu; rozważ: gh auth refresh -h github.com",
+  };
+}
+
 export const checks = {
   node: () => versionCheck({ id: "node", level: "global", command: "node", args: ["--version"], minimum: "20.9.0" }),
   pnpm: () => versionCheck({ id: "pnpm", level: "global", command: "pnpm", args: ["--version"], minimum: "10.0.0" }),
@@ -54,8 +75,9 @@ export const checks = {
     detail: process.env.ANTHROPIC_API_KEY ? "ANTHROPIC_API_KEY jest ustawiony — tryb nocny ma używać subskrypcji" : "brak (subskrypcja)",
   }),
   githubAuth: () => {
-    const result = runCmd("gh", ["auth", "status"]);
-    return { id: "github-auth", level: "global", ok: result.status === 0, detail: result.status === 0 ? "zalogowany" : (result.stderr || "gh auth status != 0").slice(0, 200) };
+    const probe = runCmd("gh", ["pr", "list", "--limit", "1", "--json", "number"]);
+    const status = probe.status === 0 ? runCmd("gh", ["auth", "status"]) : { status: 1 };
+    return classifyGithubAuth({ probe, status });
   },
   settingsPolicy: () => {
     const result = runCmd("node", ["scripts/claude/validate-settings.mjs"]);
