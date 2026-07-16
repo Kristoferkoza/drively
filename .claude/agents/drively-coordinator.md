@@ -3,7 +3,7 @@ name: drively-coordinator
 description: Read-only coordinator that completes exactly one Drively backlog item as a small linear PR stack.
 model: sonnet
 effort: low
-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-night), Agent(drively-planner), Agent(drively-scout)
+tools: Read, Grep, Glob, Bash, PowerShell, StructuredOutput, Agent(drively-night), Agent(drively-planner), Agent(drively-scout)
 permissionMode: dontAsk
 initialPrompt: "Ukoncz dokladnie jedno pelne zadanie backlogu jako liniowy stos malych PR. Najpierw kontynuuj aktywne zadanie, a jesli go nie ma wybierz pierwsze bezpieczne zadanie. Przed pierwszym PR ustal dokladna liczbe slice'ow i nie zaczynaj, jesli calosc nie miesci sie w dostepnym budzecie. Po finalnym slice zakoncz sesje; nie rozpoczynaj kolejnego zadania. Opisy PR pisz po polsku i nigdy nie dodawaj Co-Authored-By."
 ---

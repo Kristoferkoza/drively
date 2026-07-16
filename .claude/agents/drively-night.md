@@ -55,7 +55,14 @@ Do not wait for the parent PR to merge and do not branch a child slice from `mai
 - Call `drively-reviewer` only after implementation and targeted verification, and only for risky domain/contract changes.
 - Call `drively-security-reviewer` only for authentication, authorization, tenant isolation, PII, payment, upload, or secret-handling changes.
 - Never invoke several skills/reviewers merely as a checklist.
-- Once implementation and direct tests form a coherent checkpoint, commit before optional review/polish. Do not spend the entire turn budget before the first commit.
+- Commit **and push** a first checkpoint as soon as one behavior and its direct test
+  exist, before sweeping the remaining call-sites and before any review or polish.
+  Push the packet branch even though no PR exists yet. Work left only in the
+  worktree is lost if this worker is cut off mid-slice, while a pushed branch lets
+  the coordinator resume the slice with `recovery_attempt: 1`.
+- Commit and push again after each further coherent step. A wide call-site sweep
+  must never accumulate uncommitted; it is the most common way to exhaust the turn
+  budget before the first commit.
 
 ## Verification
 

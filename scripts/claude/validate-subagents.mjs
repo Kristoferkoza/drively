@@ -9,12 +9,16 @@ import { parseFrontmatter, splitCommaList } from "./md-frontmatter.mjs";
 
 const AGENTS_DIR = ".claude/agents";
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const BASE_TOOLS = new Set(["Read", "Grep", "Glob", "Edit", "Write", "Bash", "PowerShell", "Skill"]);
+const BASE_TOOLS = new Set(["Read", "Grep", "Glob", "Edit", "Write", "Bash", "PowerShell", "Skill", "StructuredOutput"]);
 const MODELS = new Set(["sonnet", "opus", "haiku", "inherit"]);
 const EFFORTS = new Set(["low", "medium", "high"]);
 const PERMISSION_MODES = new Set(["plan", "default", "acceptEdits", "dontAsk"]);
 // The only role allowed to edit files; every other subagent is read-only by policy.
 const EDITING_AGENTS = new Set(["drively-night"]);
+// An explicit tools list is an allowlist, so it also hides the internal
+// StructuredOutput tool. Agents the night runner drives with --json-schema must
+// list it, or the CLI silently returns prose instead of structured_output.
+const STRUCTURED_OUTPUT_AGENTS = new Set(["drively-coordinator"]);
 const MAX_DESCRIPTION_LENGTH = 1024;
 
 function toolKind(tool) {
@@ -86,6 +90,9 @@ export function validateSubagents({ root }) {
     const editable = tools.some((tool) => ["Edit", "Write"].includes(tool));
     if (editable && !EDITING_AGENTS.has(name)) {
       report("has Edit/Write tools but is not an approved editing role");
+    }
+    if (STRUCTURED_OUTPUT_AGENTS.has(name) && !tools.includes("StructuredOutput")) {
+      report("must list StructuredOutput; the night runner drives it with --json-schema and cannot read a prose result");
     }
     for (const tool of tools) {
       const parsed = toolKind(tool);
