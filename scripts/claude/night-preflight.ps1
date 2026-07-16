@@ -33,8 +33,17 @@ if ($currentBranch -ne $defaultBranch) {
 }
 $divergence = (git rev-list --left-right --count "HEAD...$originHead").Trim() -split '\s+'
 if ($LASTEXITCODE -ne 0 -or $divergence.Count -ne 2) { throw 'Could not compare local and remote default branches.' }
-if ([int]$divergence[0] -ne 0 -or [int]$divergence[1] -ne 0) {
-  throw "Local '$defaultBranch' differs from '$originHead'. Synchronize it before night mode."
+$ahead = [int]$divergence[0]
+$behind = [int]$divergence[1]
+# The runner (not the agent) may fast-forward the default branch. A behind-only main is
+# a clean fast-forward that needs no forbidden pull, and every agent stack bases on
+# origin/HEAD regardless. Local commits ahead of origin are an ambiguous state a human
+# must resolve, so they still block the run.
+if ($ahead -ne 0) {
+  throw "Local '$defaultBranch' has $ahead commit(s) not on '$originHead'. Resolve them before night mode."
+}
+if ($behind -ne 0) {
+  Invoke-Step "fast-forward $defaultBranch to $originHead" { git merge --ff-only $originHead }
 }
 Write-Host "PASS: $defaultBranch is clean and synchronized with $originHead"
 

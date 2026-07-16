@@ -31,7 +31,11 @@ Globalny bloker (np. brak autoryzacji GitHub) zatrzymuje cały tryb nocny;
 bloker capability (np. brak przeglądarki Playwright) jedynie wyłącza zadania,
 które go wymagają — raport wypisuje to jawnie.
 
-3. Główny checkout musi być czysty. Nowe stosy startują z `origin/HEAD`, nie z lokalnego `HEAD`.
+3. Główny checkout musi być czysty. Preflight po `git fetch` sam wykonuje
+   fast-forward domyślnej gałęzi do `origin/HEAD`, więc lokalny `main` „behind"
+   nie blokuje startu i nie wymaga ręcznego `git pull`. Niewypchnięte lokalne
+   commity (`main` „ahead") lub brudny checkout wciąż zatrzymują run. Nowe stosy
+   startują z `origin/HEAD`, nie z lokalnego `HEAD`.
 
 ## Start
 

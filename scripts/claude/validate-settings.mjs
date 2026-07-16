@@ -159,6 +159,7 @@ if (night.env?.CLAUDE_CODE_DISABLE_BUNDLED_SKILLS !== "1") fail("night mode must
 for (const [plugin, enabled] of Object.entries(night.enabledPlugins || {})) {
   if (enabled !== false) fail(`night settings must disable plugin ${plugin}`);
 }
+if (night.disableRemoteControl !== true) fail("night mode must disable remote control; an unattended N3 agent must not expose a remote-execution channel");
 
 const nightAgent = readAgent(".claude/agents/drively-night.md");
 if (nightAgent) {
