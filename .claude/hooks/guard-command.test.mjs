@@ -49,6 +49,23 @@ const cases = [
   ["neutral playwright test", "pnpm exec playwright test e2e/public-smoke.spec.ts", "claude/test", "neutral"],
   ["neutral dev-env stop", "node scripts/claude/dev-env.mjs stop", "claude/test", "neutral"],
   ["neutral compose stop", "podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml stop", "claude/test", "neutral"],
+
+  // Regresja: bramka gałęzi stała pod `single`, więc forma złożona omijała ją
+  // i lądowała w zwykłej ścieżce uprawnień. Prosty `git add` na main był
+  // blokowany, a `git add ... && ...` przechodził — odwrotnie niż intencja.
+  ["deny add on main", "git add scripts/claude/preflight.mjs", "main", "deny"],
+  ["deny compound add on main", "git add -A && git status --short", "main", "deny"],
+  ["deny compound commit on main", "git add -A && git commit -m wip", "main", "deny"],
+  ["deny piped commit on main", "git status | head; git commit -m wip", "main", "deny"],
+  ["deny heredoc commit on main", "git commit -q -F - <<'EOF'\nwiadomosc\nEOF", "main", "deny"],
+  ["deny compound commit off claude", "git add -A && git commit -m wip", "feat/x", "deny"],
+  ["deny compound PR create off claude", "gh pr create --title test && echo ok", "main", "deny"],
+  // Forma złożona na claude/* nie dostaje skrótu allow, ale nie jest blokowana:
+  // decyduje o niej zwykły system uprawnień.
+  ["neutral compound add on claude", "git add -A && git status --short", "claude/test", "neutral"],
+  ["neutral compound commit on claude", "git add -A && git commit -m wip", "claude/test", "neutral"],
+  // Prosta forma na claude/* nadal dostaje szybkie allow.
+  ["allow simple add on claude", "git add -A", "claude/test", "allow"],
 ];
 
 function decisionFor(command, { branch, cwd } = {}) {

@@ -70,9 +70,14 @@ if ($currentClaudeVersion -lt $minimumClaudeVersion) {
 }
 Write-Host "PASS: Claude Code $currentClaudeVersion (minimum $minimumClaudeVersion)"
 
-Invoke-Step 'GitHub authentication' { gh auth status }
+# Zdolność, nie deklaracja. `gh auth status` potrafi zgłosić "The token in keyring
+# is invalid" przy w pełni działającym API i blokował wtedy całą noc bez powodu.
+# Zapytanie o PR-y poniżej i tak testuje dokładnie tę zdolność, której nocny agent
+# potrzebuje, więc osobny krok autoryzacji był zbędny.
+Write-Host "==> GitHub capability"
 $openJson = gh pr list --state open --limit 100 --json number,headRefName,baseRefName,isDraft,url
-if ($LASTEXITCODE -ne 0) { throw 'Could not list open pull requests.' }
+if ($LASTEXITCODE -ne 0) { throw 'Could not list open pull requests. Fix authentication: gh auth refresh -h github.com' }
+Write-Host 'PASS: GitHub capability'
 $autonomousPrs = @($openJson | ConvertFrom-Json | Where-Object { $_.headRefName -like 'claude/*' })
 if ($autonomousPrs.Count -gt $MaxOpenPrs) {
   throw "Autonomous review queue has $($autonomousPrs.Count) PRs; limit is $MaxOpenPrs."

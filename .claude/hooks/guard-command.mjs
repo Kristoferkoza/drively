@@ -126,16 +126,23 @@ if (single && /^git\s+(?:switch\s+-c|checkout\s+-b|branch)\s+claude\/[a-z0-9._\/
 if (single && /^git\s+(?:switch|checkout)\s+claude\/[a-z0-9._\/-]+(?:\s|$)/i.test(compact)) {
   allow("Switching to a claude/* branch is allowed by the N3 policy.");
 }
-if (single && /^git\s+(?:add|commit)\b/i.test(compact)) {
+// Bramki bezpieczeństwa biegną niezależnie od kształtu komendy; `single`
+// warunkuje wyłącznie skrót `allow`. Wcześniej cały blok stał pod `single`, więc
+// `git add x` na main było blokowane, a `git add x && git status` omijało
+// sprawdzenie gałęzi i lądowało w zwykłej ścieżce uprawnień — forma
+// bezpieczniejsza blokowana, ryzykowniejsza przepuszczana. Komenda złożona nadal
+// nie dostaje skrótu i musi przejść normalny system uprawnień, ale nigdy już nie
+// pomija bramki `claude/*`. Wzorzec `\bgit` jest spójny z listą hardDeny powyżej.
+if (/\bgit\s+(?:add|commit)\b/i.test(command)) {
   const branch = currentBranch();
   if (!isClaudeBranch(branch)) deny(`Git mutations are allowed only on claude/*; current branch is '${branch || "unknown"}'.`);
-  if (/^git\s+commit\b/i.test(compact)) {
+  if (/\bgit\s+commit\b/i.test(command)) {
     const stagedSecrets = sensitiveStagedFiles();
     if (stagedSecrets.length) deny(`Commit blocked because sensitive files are staged: ${stagedSecrets.join(", ")}`);
   }
-  allow(`N3 policy: local Git mutation on ${branch} is allowed.`);
+  if (single) allow(`N3 policy: local Git mutation on ${branch} is allowed.`);
 }
-if (single && /^gh\s+pr\s+(?:create|edit|comment)\b/i.test(compact)) {
+if (/\bgh\s+pr\s+(?:create|edit|comment)\b/i.test(command)) {
   const branch = currentBranch();
   if (!isClaudeBranch(branch)) deny(`PR mutation is allowed only from claude/*; current branch is '${branch || "unknown"}'.`);
   const baseMatch = command.match(/(?:^|\s)--base(?:=|\s+)([^\s"']+)/i);
@@ -145,7 +152,7 @@ if (single && /^gh\s+pr\s+(?:create|edit|comment)\b/i.test(compact)) {
       deny(`PR base '${base}' is not an approved protected or claude/* branch.`);
     }
   }
-  allow(`N3 policy: PR creation or metadata update from ${branch} is allowed.`);
+  if (single) allow(`N3 policy: PR creation or metadata update from ${branch} is allowed.`);
 }
 
 process.exit(0);
