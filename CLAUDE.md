@@ -70,6 +70,7 @@ Use Nx wrappers from the root unless a documented app-local command is required.
 - Keep changes coherent and reviewable; do not mix opportunistic refactors into a feature PR.
 - Update relevant feature/development docs in the same change as behavior.
 - Use Polish UI strings and product terminology; code identifiers remain conventional English.
+  See `docs/development/language-convention.md` for the full PL/EN rule set.
 - Never assume an external library API is current: use pinned project versions and official documentation.
 
 Path-scoped constraints live in `.claude/rules/*.md` and load automatically when

@@ -70,6 +70,7 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Import pytan teorii](development/theory-question-import.md) - import oficjalnego katalogu pytan z XLSX przez komende zarzadzajaca.
 - [Data dictionary metryk analityki](development/analytics-metrics-data-dictionary.md) - formula, zrodla danych, filtry i testy referencyjne dla istniejacych metryk: przychod miesieczny, podzial przychodu po kategoriach, rozklad ocen, zdawalnosc.
 - [Rozbudowa aplikacji mobilnej](development/mobile-buildout.md) - playbook PR-po-PR: design system z weba, wspoldzielenie kodu web<->RN, reguly workflow i roadmapa ekranow.
+- [Konwencja jezyka PL/EN](development/language-convention.md) - co jest zawsze po angielsku (identyfikatory, komentarze, testy, bledy API), co po polsku (UI, dane uzytkownika) i wyjatek dla segmentow tras.
 
 ## Decyzje architektoniczne (ADR)
 
