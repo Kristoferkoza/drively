@@ -16,6 +16,7 @@ from ..serializers.staff.join_requests import (
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
 )
+from ..services.membership import transition_membership_status
 from .memberships import get_staff_join_request_management_membership
 
 
@@ -84,18 +85,21 @@ class SchoolStaffJoinRequestApproveView(APIView):
             school=join_request.school,
             defaults={
                 "permissions": INSTRUCTOR_WORK_PERMISSIONS,
-                "status": SchoolStaffMembershipStatus.ACTIVE,
+                "status": SchoolStaffMembershipStatus.PENDING,
             },
         )
-        fields_to_update = []
-        if staff_membership.status != SchoolStaffMembershipStatus.ACTIVE:
-            staff_membership.status = SchoolStaffMembershipStatus.ACTIVE
-            fields_to_update.append("status")
-        if not staff_membership.permissions:
+        if not created and not staff_membership.permissions:
             staff_membership.permissions = INSTRUCTOR_WORK_PERMISSIONS
-            fields_to_update.append("permissions")
-        if not created and fields_to_update:
-            staff_membership.save(update_fields=fields_to_update)
+            staff_membership.save(update_fields=["permissions"])
+
+        # Raises ValidationError (400) instead of silently reactivating a
+        # revoked membership; a same-state active membership is a no-op.
+        transition_membership_status(
+            staff_membership,
+            SchoolStaffMembershipStatus.ACTIVE,
+            actor=request.user,
+            reason="Zaakceptowano prośbę o dołączenie do szkoły.",
+        )
 
         join_request.approve(request.user)
         serializer = SchoolStaffJoinRequestSerializer(join_request)

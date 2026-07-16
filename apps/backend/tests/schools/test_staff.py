@@ -198,6 +198,39 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
     assert empty_list_response.data == []
 
 
+def test_approving_join_request_does_not_reactivate_revoked_membership():
+    manager = create_user("revoked-manager@example.com")
+    candidate = create_user("revoked-candidate@example.com")
+    school = create_school()
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    revoked_membership = SchoolStaffMembership.objects.create(
+        user=candidate,
+        school=school,
+        status=SchoolStaffMembershipStatus.REVOKED,
+    )
+    join_request = SchoolStaffJoinRequest.objects.create(
+        user=candidate,
+        school=school,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/join-requests/{join_request.uuid}/approve/",
+    )
+
+    assert response.status_code == 400
+    revoked_membership.refresh_from_db()
+    assert revoked_membership.status == SchoolStaffMembershipStatus.REVOKED
+    join_request.refresh_from_db()
+    assert join_request.status == SchoolStaffJoinRequestStatus.PENDING
+
+
 def test_pending_staff_requests_require_staff_management_permission():
     user = create_user("viewer@example.com")
     school = create_school()

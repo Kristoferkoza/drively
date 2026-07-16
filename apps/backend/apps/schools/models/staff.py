@@ -4,7 +4,11 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from .choices import SchoolStaffJoinRequestStatus, SchoolStaffMembershipStatus
+from .choices import (
+    SchoolStaffJoinRequestStatus,
+    SchoolStaffMembershipAuditAction,
+    SchoolStaffMembershipStatus,
+)
 
 
 class SchoolInstructor(models.Model):
@@ -90,6 +94,48 @@ class SchoolStaffMembership(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} @ {self.school}"
+
+
+class SchoolStaffMembershipAudit(models.Model):
+    """Immutable log of every SchoolStaffMembership.status transition.
+
+    Written exclusively by ``apps.schools.services.membership``, which is the
+    only place allowed to mutate ``SchoolStaffMembership.status``.
+    """
+
+    membership = models.ForeignKey(
+        SchoolStaffMembership,
+        related_name="audit_log",
+        on_delete=models.CASCADE,
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="school_staff_membership_audit_entries",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    action = models.CharField(
+        max_length=20,
+        choices=SchoolStaffMembershipAuditAction.choices,
+        default=SchoolStaffMembershipAuditAction.STATE_CHANGED,
+    )
+    from_status = models.CharField(max_length=20, choices=SchoolStaffMembershipStatus.choices)
+    to_status = models.CharField(max_length=20, choices=SchoolStaffMembershipStatus.choices)
+    reason = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(
+                fields=("membership", "-created_at"),
+                name="staff_membership_audit_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.membership} {self.from_status} -> {self.to_status}"
 
 
 class SchoolStaffJoinRequest(models.Model):

@@ -60,6 +60,10 @@ class SchoolStaffMembershipStatus(models.TextChoices):
     REVOKED = "revoked", "Odwołany"
 
 
+class SchoolStaffMembershipAuditAction(models.TextChoices):
+    STATE_CHANGED = "STATE_CHANGED", "Zmiana stanu członkostwa"
+
+
 class DrivingLessonStatus(models.TextChoices):
     PROPOSED = "PROPOSED", "Oczekuje na potwierdzenie"
     SCHEDULED = "SCHEDULED", "Zaplanowana"

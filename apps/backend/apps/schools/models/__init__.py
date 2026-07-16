@@ -39,6 +39,7 @@ from .choices import (
     SchoolServicePurchaseContext,
     SchoolServiceType,
     SchoolStaffJoinRequestStatus,
+    SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
     SchoolVehicleStatus,
     VehicleTransmission,
@@ -68,6 +69,7 @@ from .staff import (
     SchoolInstructor,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
+    SchoolStaffMembershipAudit,
 )
 from .utils import (
     SCHOOL_JOIN_CODE_LENGTH,
@@ -141,6 +143,8 @@ __all__ = [
     "SchoolStaffJoinRequest",
     "SchoolStaffJoinRequestStatus",
     "SchoolStaffMembership",
+    "SchoolStaffMembershipAudit",
+    "SchoolStaffMembershipAuditAction",
     "SchoolStaffMembershipStatus",
     "SchoolVehicle",
     "SchoolVehicleStatus",
