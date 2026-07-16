@@ -93,7 +93,7 @@ podman compose exec backend python manage.py seed_demo_data \
 
 The command prints a summary distinguishing the registry-tracked rows it
 removed from object types not yet covered by the registry (see
-`docs/backlog/seed-and-demo-data.md`, SEED-002, for the current known gaps).
+`docs/backlog/seed/00-spec-seed-i-dane-demo.md`, SEED-002, for the current known gaps).
 
 Pass `--with-synthetic-reviews` to generate 40 clearly synthetic `SchoolReview`
 rows (public and pending, spread across many months) for `--demo-school`. This

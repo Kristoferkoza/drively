@@ -69,6 +69,10 @@ export const checks = {
     const result = runCmd("node", ["scripts/claude/validate-subagents.mjs"]);
     return { id: "subagents", level: "global", ok: result.status === 0, detail: result.stdout.split(/\r?\n/).at(-1) ?? "" };
   },
+  backlog: () => {
+    const result = runCmd("node", ["scripts/claude/validate-backlog.mjs"]);
+    return { id: "backlog", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
+  },
   runLock: (root = process.cwd()) => {
     const lock = readLock(lockPath(root));
     if (!lock) return { id: "run-lock", level: "info", ok: true, detail: "brak locka (żaden run nie trwa)" };

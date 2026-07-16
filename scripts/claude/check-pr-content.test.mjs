@@ -43,14 +43,18 @@ ${metadata}
 `;
 
 try {
+  const queue = path.join(repo, "docs/backlog/launch-2026.md");
   run("git", ["init", "-q", "-b", "main"]);
   run("git", ["config", "user.name", "Content Test"]);
   run("git", ["config", "user.email", "content@example.invalid"]);
+  fs.mkdirSync(path.dirname(queue), { recursive: true });
   fs.writeFileSync(path.join(repo, "source.txt"), "one\n");
+  fs.writeFileSync(queue, "| L26-TEST-01 | P0 | ⬜ |\n");
   run("git", ["add", "."]);
   run("git", ["commit", "-qm", "base"]);
   run("git", ["switch", "-qc", "claude/test"]);
   fs.appendFileSync(path.join(repo, "source.txt"), "two\n");
+  fs.writeFileSync(queue, "| L26-TEST-01 | P0 | 🟡 (1/2) |\n");
   run("git", ["add", "."]);
   run("git", ["commit", "-qm", "test: zmiana"]);
 
@@ -83,6 +87,21 @@ try {
   run("git", ["commit", "--allow-empty", "-m", "test: autor", "-m", "Co-Authored-By: Bot <bot@example.invalid>"]);
   const invalidCommit = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
   check("rejects commit co-author trailer", invalidCommit.status === 2 && invalidCommit.stderr.includes("commit contains Co-Authored-By"), invalidCommit.stderr || invalidCommit.stdout);
+
+  // A slice whose status never reaches the queue is invisible after the merge:
+  // the next run reads `⬜` and starts it again from scratch.
+  run("git", ["switch", "-q", "main"]);
+  run("git", ["switch", "-qc", "claude/test-no-queue"]);
+  fs.appendFileSync(path.join(repo, "source.txt"), "three\n");
+  run("git", ["add", "."]);
+  run("git", ["commit", "-qm", "test: zmiana bez kolejki"]);
+  fs.writeFileSync(bodyPath, validBody);
+  const missingQueue = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
+  check(
+    "rejects slice that does not update the canonical queue",
+    missingQueue.status === 2 && missingQueue.stderr.includes("docs/backlog/launch-2026.md"),
+    missingQueue.stderr || missingQueue.stdout,
+  );
 } finally {
   fs.rmSync(repo, { recursive: true, force: true });
 }

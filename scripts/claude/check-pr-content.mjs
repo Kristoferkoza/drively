@@ -34,6 +34,10 @@ if (!resolvedBase) fail(`Cannot resolve PR base: ${base}`);
 
 const body = fs.readFileSync(bodyFile, "utf8");
 const commits = git(["log", `${resolvedBase}..HEAD`, "--format=%B%x00"]);
+const changed = git(["diff", "--name-only", `${resolvedBase}...HEAD`])
+  .split(/\r?\n/)
+  .map((line) => line.trim().replace(/\\/g, "/"))
+  .filter(Boolean);
 const errors = [];
 
 if (/co-authored-by\s*:/i.test(commits)) errors.push("commit contains Co-Authored-By");
@@ -73,6 +77,15 @@ const slice = body.match(/^Slice:\s*(\d+)\/(\d+)\s*$/m);
 if (!slice) errors.push("Slice must use an exact numeric n/total value");
 else if (Number(slice[1]) < 1 || Number(slice[1]) > Number(slice[2])) {
   errors.push("Slice number must be between 1 and the exact total");
+}
+
+// The queue is the only carrier of progress that survives a merge: once a human
+// merges the stack, its PRs leave `gh pr list --state open` and the train state
+// goes empty. A slice that does not write its own status back to the queue is
+// invisible to the next run, which then restarts it from slice 1.
+const QUEUE = "docs/backlog/launch-2026.md";
+if (!changed.includes(QUEUE)) {
+  errors.push(`slice must record its status in ${QUEUE} (progress must survive the merge)`);
 }
 
 if (errors.length) fail(errors.join("; "), 2);

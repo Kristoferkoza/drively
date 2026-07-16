@@ -24,11 +24,14 @@ const GATES = {
     "node scripts/claude/cleanup-agent-worktrees.test.mjs",
     "node scripts/claude/validate-skills.test.mjs",
     "node scripts/claude/validate-subagents.test.mjs",
+    "node scripts/claude/validate-backlog.test.mjs",
+    "node scripts/claude/required-checks.test.mjs",
     "node scripts/claude/diagnose-playwright-mcp.test.mjs",
     "node scripts/claude/dev-env.test.mjs",
     "node scripts/claude/validate-settings.mjs",
     "node scripts/claude/validate-skills.mjs",
     "node scripts/claude/validate-subagents.mjs",
+    "node scripts/claude/validate-backlog.mjs",
     "node scripts/claude/cleanup-agent-worktrees.mjs --all --dry-run --strict",
     "node scripts/claude/get-agent-train-state.mjs --require-linear",
   ],
@@ -107,15 +110,35 @@ export function requiredChecksForFiles(files) {
 }
 
 // Capability derivation for a backlog task. An explicit `cap:a,b` tag in the
-// task row overrides the ID-prefix heuristic.
+// task row overrides the ID-prefix heuristic. A task whose prefix is missing
+// here silently falls back to `podman`, so a web task would skip browser QA:
+// every prefix used by the queue must be listed. `validate-backlog.mjs`
+// enforces that.
+export const KNOWN_CAPABILITIES = ["git", "github", "mobile-toolchain", "playwright", "podman"];
+
 const PREFIX_CAPABILITIES = [
-  [/^L26-MOB-/i, ["mobile-toolchain"]],
-  [/^L26-(UX|DOC|DISC|AN|OPS|FUNNEL)-/i, ["playwright", "podman"]],
-  [/^L26-(DATA|PAY|SEC|THEORY|FND|DZ|PREM)-/i, ["podman"]],
+  // Mobile-only. `MOBP` (policy/parity refactor) must be matched before the
+  // broader `MOB` family, and neither may swallow the other: `/^L26-MOB-/`
+  // does not match `L26-MOBP-01`, which is why MOBP is spelled out.
+  [/^L26-(MOB|MOBP)-/i, ["mobile-toolchain"]],
+  // Web-facing: a change here reaches a route, so browser QA is mandatory.
+  [/^L26-(UX|DS|DOC|FRM|DISC|AN|OPS|FIN|FUNNEL|MKT|KUR|KAD|EGZ|HAR|FLO|UST|SHELL|TEO|KOM|SUPPLY|LEX|SUPPORT)-/i, ["playwright", "podman"]],
+  // Backend, infrastructure and decision-only work.
+  [/^L26-(DATA|SEED|PAY|SEC|THEORY|FND|DZ|PREM|STD|LIFE|IDENT|ABAC|ONB|RT|OBS|REL|UAT)-/i, ["podman"]],
 ];
 
+// `capabilitiesForTaskRow` cannot express "I did not recognise this prefix":
+// its fallback and a genuine backend task both return ["podman"]. The queue
+// validator needs the difference, so the check is exposed separately.
+export function hasKnownPrefix(taskId) {
+  return PREFIX_CAPABILITIES.some(([pattern]) => pattern.test(taskId));
+}
+
 export function capabilitiesForTaskRow(taskId, rowText) {
-  const explicit = String(rowText ?? "").match(/cap:([a-z0-9,-]+)/i);
+  // Anchored so that `recap:`/`handicap:` in prose cannot be read as a cap tag.
+  // A space after a comma would silently truncate the list, so it is allowed
+  // here and rejected by validate-backlog.mjs rather than parsed as an end.
+  const explicit = String(rowText ?? "").match(/(?:^|[\s|])cap:([a-z0-9,\s-]*[a-z0-9])/i);
   if (explicit) return explicit[1].split(",").map((item) => item.trim()).filter(Boolean).sort();
   for (const [pattern, caps] of PREFIX_CAPABILITIES) {
     if (pattern.test(taskId)) return [...caps].sort();
@@ -124,7 +147,10 @@ export function capabilitiesForTaskRow(taskId, rowText) {
 }
 
 export function findTaskRow(backlogText, taskId) {
-  const line = String(backlogText).split(/\r?\n/).find((row) => row.includes(`| ${taskId} `) || row.includes(`|${taskId}|`) || row.match(new RegExp(`^\\|\\s*${taskId}\\s*\\|`)));
+  // `taskId` reaches a RegExp, so an unescaped `.` or `*` from `--task` would
+  // match a foreign row and report the wrong capabilities.
+  const escaped = String(taskId).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const line = String(backlogText).split(/\r?\n/).find((row) => row.includes(`| ${taskId} `) || row.includes(`|${taskId}|`) || row.match(new RegExp(`^\\|\\s*${escaped}\\s*\\|`)));
   return line ?? null;
 }
 
@@ -148,8 +174,19 @@ function main() {
     const backlog = fs.existsSync(backlogPath) ? fs.readFileSync(backlogPath, "utf8") : "";
     const row = findTaskRow(backlog, taskId);
     const capabilities = capabilitiesForTaskRow(taskId, row ?? "");
-    const output = { taskId, foundInBacklog: row !== null, capabilities };
+    const unknown = capabilities.filter((item) => !KNOWN_CAPABILITIES.includes(item));
+    const output = { taskId, foundInBacklog: row !== null, capabilities, unknown };
     console.log(json ? JSON.stringify(output, null, 2) : `TASK ${taskId} capabilities: ${capabilities.join(", ")}${row === null ? " (UWAGA: nie znaleziono wiersza w backlogu)" : ""}`);
+    // A typo in the ID used to resolve to `podman` and a green light, which is
+    // the one answer that lets a run start on a task that does not exist.
+    // A typo in a cap tag (`cap:pdoman`) used to pass just as quietly.
+    if (row === null) {
+      console.error(`ERROR: nie znaleziono ${taskId} w docs/backlog/launch-2026.md`);
+      process.exitCode = 1;
+    } else if (unknown.length) {
+      console.error(`ERROR: nieznane capability: ${unknown.join(", ")} (znane: ${KNOWN_CAPABILITIES.join(", ")})`);
+      process.exitCode = 1;
+    }
     return;
   }
 

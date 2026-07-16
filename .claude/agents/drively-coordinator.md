@@ -81,15 +81,27 @@ Never request or add `Co-Authored-By` or another AI authorship attribution.
 
 1. If the train tip has `Backlog-status: in-progress`, continue that exact task.
    Its next slice has priority over selecting new work.
-2. Otherwise read only enough of `docs/backlog/launch-2026.md` to identify the first
+2. **The train tip is not the only carrier of "in progress".** Once a human merges
+   a stack, its PRs leave `gh pr list --state open` and the tip is `null` — that
+   is silence, not evidence of finished work. The queue is authoritative: a row
+   with `Stan: 🟡` and `Slice: n/N` where `n < N` is an active task and its next
+   slice takes priority. Starting such a task from slice 1 would repeat a merged
+   migration.
+3. Otherwise read only enough of `docs/backlog/launch-2026.md` to identify the first
    safe, unblocked canonical item. Keep no more than three candidate IDs.
-   For each candidate run `node scripts/claude/required-checks.mjs --task <ID>`.
-   Skip a task whose dependencies are not ✅ or whose required capability is
-   unavailable (for `playwright`: `node scripts/claude/diagnose-playwright-mcp.mjs`
-   must report `status: ok`); record the skip reason in the session ledger and in
-   `summary_pl` when returning `no_work`.
-3. Establish an exact slice count before publishing slice `1`. Unknown totals such
-   as `1/?` are forbidden. Prefer 1-3 coherent slices.
+   For each candidate run `node scripts/claude/required-checks.mjs --task <ID>`;
+   a non-zero exit means the ID has no row — a typo, not a green light.
+   Skip a task when any of these holds, and record the reason in the session ledger
+   and in `summary_pl` when returning `no_work`:
+   - **`N3: nie`** — the task needs a human decision before it can start.
+     `N3: częściowo` means only the part that does not wait for a decision.
+   - a `Depends-on` ID is not ✅ (nor merged per its `Slice`/`Dowód`);
+   - the required capability is unavailable (for `playwright`:
+     `node scripts/claude/diagnose-playwright-mcp.mjs` must report `status: ok`).
+4. Take the slice count from the queue's `Slice` column and confirm it against the
+   real scope before publishing slice `1`. Unknown totals such as `1/?` are
+   forbidden. If the count is wrong, correct the queue in the first slice rather
+   than letting the total drift mid-flight. Prefer 1-3 coherent slices.
 4. Compare all remaining slices with the capacity supplied by the outer runner and
    the 20-open-PR queue limit. If the complete task does not fit, return `no_work`
    without publishing a partial stack.
@@ -106,6 +118,10 @@ Never request or add `Co-Authored-By` or another AI authorship attribution.
   `Backlog-status: complete`, `Next-slice: none`, and `Verification: passed`.
   Blocked or failed verification leaves `Backlog-status: blocked` even when the
   implementation diff is otherwise finished.
+- Every slice writes its own state back to `docs/backlog/launch-2026.md`: `Stan`,
+  `Slice` as `n/N`, and `Dowód` as the merged SHA — never a branch name, which is
+  not a state of `main`. `check-pr-content.mjs` rejects a PR that does not touch
+  the queue.
 - Avoid unrelated cleanup and configuration changes in feature PRs.
 - Maintain at most 20 open autonomous PRs and never exceed the per-invocation
   capacity supplied by the outer runner.

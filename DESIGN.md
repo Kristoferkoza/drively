@@ -83,6 +83,23 @@ definicję, zakres dat, porównanie i tabelaryczny odpowiednik lub drill-down.
 
 ## 5. System wizualny
 
+### Tożsamość — luka świadoma i zaplanowana
+
+Reguły w tym rozdziale są niemal wyłącznie **zakazami**. Chronią przed slopem i
+mają zostać, ale nie mówią, **jak Drively wygląda**. Ten dokument definiuje dziś
+jakość, nie tożsamość — a wynikiem takiego zestawu reguł jest interfejs
+poprawny, spójny, dostępny i anonimowy.
+
+Zdanie pozytywne („Drively wygląda tak: …") powstaje w `L26-DS-01` jako ADR i
+wraca **tutaj**. Do tego czasu nie improwizuj własnego kierunku w pojedynczym
+PR-ze: brak reguły nie jest zaproszeniem do jej wymyślenia przy okazji innej
+zmiany.
+
+Twarde ograniczenia (decyzja właściciela 2026-07-16): niebieski zostaje kolorem
+głównym, oba motywy zostają, to **nie jest** redesign. Szczegóły i stan
+faktyczny systemu tokenów:
+[`docs/backlog/design/00-spec-tozsamosc-wizualna.md`](docs/backlog/design/00-spec-tozsamosc-wizualna.md).
+
 ### Źródła tokenów
 
 - Web: `apps/web/src/app/globals.css` i komponenty `apps/web/src/components/ui`.

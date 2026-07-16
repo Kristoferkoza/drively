@@ -20,7 +20,7 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 | Kanoniczna kolejka wykonawcza | [`docs/backlog/launch-2026.md`](backlog/launch-2026.md) |
 | Funkcje produktu (co robi aplikacja) | [`docs/features/`](features/) |
 | Dokumentacja dla programistow (architektura, wzorce, testy) | [`docs/development/`](development/) |
-| Decyzje architektoniczne (ADR) | `docs/decisions/` (katalog tworzony z pierwszym ADR) |
+| Decyzje architektoniczne (ADR) | [`docs/decisions/`](decisions/) |
 | Backlogi i dane seed | [`docs/backlog/`](backlog/README.md) |
 | Przekrojowe plany techniczne | ten katalog (`docs/`) |
 
@@ -74,9 +74,11 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 
 ## Decyzje architektoniczne (ADR)
 
-Repozytorium nie zawiera jeszcze zatwierdzonego ADR. Pierwsza decyzja
-marketplace/PSP jest zaplanowana jako `L26-PAY-01`; utworzy katalog
-`docs/decisions/` razem z zatwierdzonym dokumentem.
+- [Toolchain Playwright](decisions/2026-07-15-playwright-toolchain.md) - wybor
+  narzedzia i granice uzycia MCP vs Playwright Test.
+
+Kolejne zaplanowane ADR-y: `L26-PAY-01` (baza prowizji, sprzedawca, PSP) i
+`L26-DS-01` (kierunek wizualny). Oba maja `N3: nie` - decyduje czlowiek.
 
 ## Plany
 
@@ -86,10 +88,19 @@ marketplace/PSP jest zaplanowana jako `L26-PAY-01`; utworzy katalog
 ## Backlogi
 
 - [Kanoniczny backlog premiery 2026](backlog/launch-2026.md) - jedyna kolejnosc
-  pracy, bramki demo/pilota, kryteria i odroczenia.
-- [Indeks specyfikacji backlogu](backlog/README.md) - dokumenty domenowe i
-  historyczne; nie jest druga kolejka.
+  pracy, bramki demo/pilota, kryteria i odroczenia. Zawiera **jedyna legende**
+  statusow i priorytetow w repozytorium.
+- [Indeks specyfikacji backlogu](backlog/README.md) - mapa modulow i refactorow;
+  nie jest druga kolejka.
+- Struktura: **modul** to podfolder z jednym plikiem na kanoniczne ID nazwanym
+  tym ID (`backlog/operacje/ops-01-*.md`); **refactor** to plik plasko z sekcja
+  `## [ID]` na zadanie (`backlog/refactor-abac.md`). Kolumna `Spec` w kolejce
+  podaje dokladna sciezke.
+- Spojnosc kolejki pilnuje `node scripts/claude/validate-backlog.mjs`, wpiety w
+  preflight jako bramka globalna.
 - Profile realnych szkol (dane zrodlowe seeda) zyja w [`backlog/seed-data/`](backlog/seed-data/) - material do demo i testow, nie opis dzialajacej funkcji.
+- Archiwum backlogu **nie istnieje jako katalog**; sladem po usunietym pliku jest
+  historia gita (`git show <sha>:<sciezka>`, SHA podane w `backlog/README.md`).
 
 ## Konwencje
 

@@ -1,6 +1,6 @@
 # Language convention (PL vs EN)
 
-Source of truth for the decision: `docs/backlog/school-system/standardy/01-konwencja-jezyka-kod.md`,
+Source of truth for the decision: `docs/backlog/refactor-jezyk-i-url.md` (sekcja `,
 section "Decyzje (2026-07-16)". This document turns that decision into
 executable rules for new code across `apps/backend`, `apps/web` and
 `apps/mobile`. It does not retroactively change existing code - the sweep of

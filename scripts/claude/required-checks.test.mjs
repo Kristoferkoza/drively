@@ -57,13 +57,46 @@ check("PAY task maps to podman", JSON.stringify(capabilitiesForTaskRow("L26-PAY-
 check("unknown prefix defaults to podman", JSON.stringify(capabilitiesForTaskRow("L26-XYZ-01", "")) === JSON.stringify(["podman"]));
 check("explicit cap tag overrides prefix", JSON.stringify(capabilitiesForTaskRow("L26-PAY-02", "| L26-PAY-02 | ... cap:playwright,podman ... |")) === JSON.stringify(["playwright", "podman"]));
 
-const backlog = [
+// `/^L26-MOB-/` does not match `L26-MOBP-01`: the character after MOB is `P`,
+// not `-`, so the policy-parity tasks used to fall through to `podman`.
+check("MOBP task maps to mobile toolchain, not podman", JSON.stringify(capabilitiesForTaskRow("L26-MOBP-01", "")) === JSON.stringify(["mobile-toolchain"]));
+
+// Every Phase 1.5 prefix used to be unknown, so nine web tasks asked for podman
+// and would have skipped browser QA entirely.
+for (const id of ["L26-STD-02", "L26-LIFE-01", "L26-IDENT-01", "L26-ABAC-01", "L26-ONB-01"]) {
+  check(`${id} resolves to podman by prefix, not fallback`, JSON.stringify(capabilitiesForTaskRow(id, "")) === JSON.stringify(["podman"]));
+}
+for (const id of ["L26-UST-01", "L26-SHELL-01", "L26-DS-01", "L26-FRM-01", "L26-KOM-01", "L26-LEX-04"]) {
+  check(`${id} requires browser QA`, capabilitiesForTaskRow(id, "").includes("playwright"), JSON.stringify(capabilitiesForTaskRow(id, "")));
+}
+
+// The cap regex was unanchored, so any prose word ending in `cap:` won the row.
+check(
+  "recap: in prose is not a cap tag",
+  JSON.stringify(capabilitiesForTaskRow("L26-PAY-02", "| L26-PAY-02 | recap:wszystko dziala |")) === JSON.stringify(["podman"]),
+  JSON.stringify(capabilitiesForTaskRow("L26-PAY-02", "| L26-PAY-02 | recap:wszystko dziala |")),
+);
+check(
+  "handicap: in prose is not a cap tag",
+  JSON.stringify(capabilitiesForTaskRow("L26-DOC-01", "| L26-DOC-01 | handicap:brak |")) === JSON.stringify(["playwright", "podman"]),
+);
+// `[a-z0-9,-]+` stopped at the space and silently dropped `podman`.
+check(
+  "cap tag tolerates a space after the comma",
+  JSON.stringify(capabilitiesForTaskRow("L26-MOB-L02", "| x | cap:playwright, podman |")) === JSON.stringify(["playwright", "podman"]),
+  JSON.stringify(capabilitiesForTaskRow("L26-MOB-L02", "| x | cap:playwright, podman |")),
+);
+
+const rows = [
   "| ID | P | Stan | Wynik | Zależność | Sesja |",
   "|---|---:|---:|---|---|---:|",
+  "| L26-FND-01 | P0 | ✅ | Pierwszy wiersz | Ten dokument | S00 |",
   "| L26-DOC-03 | P0 | X | Wydruk karty | Slice 1/3 | S09 |",
 ].join("\n");
-check("findTaskRow locates the row", findTaskRow(backlog, "L26-DOC-03")?.includes("Wydruk karty") === true);
-check("findTaskRow returns null for missing task", findTaskRow(backlog, "L26-NOPE-01") === null);
+check("findTaskRow locates the row", findTaskRow(rows, "L26-DOC-03")?.includes("Wydruk karty") === true);
+check("findTaskRow returns null for missing task", findTaskRow(rows, "L26-NOPE-01") === null);
+// `--task "L26-.*"` used to reach RegExp unescaped and match the first row.
+check("findTaskRow does not treat the task id as a pattern", findTaskRow(rows, "L26-.*") === null, String(findTaskRow(rows, "L26-.*")));
 
 if (failed) {
   console.error(`${failed} required-checks test(s) failed`);

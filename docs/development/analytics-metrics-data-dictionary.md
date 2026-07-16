@@ -1,6 +1,6 @@
 # Analytics metrics data dictionary
 
-Backlog reference: [AN-018 - Data dictionary metryk](../backlog/school-analytics-and-reporting.md#an-018---data-dictionary-metryk).
+Backlog reference: [AN-018 - Data dictionary metryk](../backlog/analityka/00-spec-analityka-i-raporty.md#an-018---data-dictionary-metryk).
 
 This is the developer-facing definition for the four analytics metrics that
 already exist in the school panel today. It exists so the same business

@@ -13,14 +13,18 @@ Drively is an Nx 23 + pnpm 10 monorepo for a Polish driving-school platform.
 | `DESIGN.md` | cross-platform UX/UI principles and audit process |
 | `docs/features` | user-visible feature behavior |
 | `docs/development` | architecture, API, permissions, testing and workflows |
-| `docs/backlog/launch-2026.md` | the only active implementation queue |
-| `docs/backlog` | detailed supporting specifications and historical research |
+| `docs/backlog/launch-2026.md` | the only active implementation queue, and the only status legend |
+| `docs/backlog` | supporting specifications: one folder per module, one flat file per refactor |
 
 Before selecting or planning product work, read `PRODUCT.md`, `DESIGN.md`, and
 the target item in `docs/backlog/launch-2026.md`. Then read the nearest nested
-`CLAUDE.md` before changing an app. Do not load all documentation; use
-`docs/README.md` and open only the detailed specification relevant to the
-selected launch item.
+`CLAUDE.md` before changing an app. Do not load all documentation; open only the
+file named in the item's `Spec` column.
+
+A queue row carries its own gates: `N3` says whether an agent may start without a
+human, `Depends-on` lists full IDs, `Slice` gives the exact slice count, and
+`Dowód` holds merged SHAs — never a branch name. `Dowód` never carries a
+dependency: a cell naming a precondition is not evidence of progress.
 
 ## Sources of truth
 
