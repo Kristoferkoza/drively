@@ -16,9 +16,12 @@ the sweep of existing code against this convention is tracked separately as
   data, human-readable labels for enum values, and user-facing error text are
   Polish - including when that text originates in the backend. Drively ships one
   language and has no i18n layer; this convention does not ask for one.
-- **User-facing route segments stay Polish** (SEO/UX, consistent with public
-  routes). This is a deliberate presentation-layer exception; shortening or
-  reworking routes is a separate task (`L26-STD-03`), not covered here.
+- **The whole user-visible URL stays Polish** - route segments and query
+  parameters alike (SEO/UX, consistent with public routes). This is a deliberate
+  presentation-layer exception; shortening or reworking routes is a separate task
+  (`L26-STD-03`), not covered here.
+- **The API contract is English.** The address bar speaks Polish, the code speaks
+  English, and the mapping between them sits at the `server-only` boundary.
 
 ## Rules by area
 
@@ -28,6 +31,11 @@ Models, fields, functions, methods, classes, types, interfaces, constants,
 dictionary/object keys, and enum member names are always English, following
 each language's conventional casing (e.g. `snake_case` for Python, `camelCase`
 for TypeScript variables/functions, `PascalCase` for types/classes).
+
+The one exception is an object key that **is** a user-visible URL query-param
+name - a `nuqs` parser key, a `createLoader`/`createPaginationLoader` key, a
+`searchParams` key. There the key is not a name the code chose; it is the URL,
+so it follows the URL rule below and stays Polish.
 
 Do not name identifiers after Polish domain words even when the concept is
 Polish-specific (e.g. use `pkk_number`, not `numer_pkk`). Polish terminology
@@ -56,14 +64,62 @@ convention does not ask for one - do not go looking for the framework. UI
 string files or literals are not subject to the ASCII/English rule; they are
 Polish product content.
 
-### Route segments
+### URLs: route segments and query parameters
 
-User-facing route segments (e.g. `/szkoly`, `/kursanci`, `/lekcje`) remain
-Polish. This is a presentation-layer exception for SEO and UX consistency with
-public marketing routes, not a contradiction of the "code is English" rule.
+The user-visible URL is Polish end to end - both the path and the query string:
+
+```text
+/szkoly-jazdy?kategoria=B&miasto=Warszawa&cenaOd=3500
+```
+
+This is a presentation-layer exception for SEO and UX consistency with public
+marketing routes, not a contradiction of the "code is English" rule. A query
+param is the same artefact as a route segment: something the user reads in the
+address bar, copies into a message and shares. Splitting the two would produce a
+half-Polish URL, which is worse than either language on its own.
+
 Route file/folder structure otherwise follows each framework's conventions.
 Shortening these routes (e.g. slug instead of uuid) is scoped to `L26-STD-03`
 and is out of scope here.
+
+One Polish param name collides with the language: `do` (the `od`/`do` date pair)
+is a JavaScript reserved word, so it survives as a property key but never as a
+variable. Destructure it under an English name -
+`const { do: dateTo } = params` - rather than dropping the param.
+
+### The API contract
+
+**The API contract is English, and it is not the URL the user sees.** Every
+backend call in `apps/web` is issued from a server component (`import
+'server-only'` in `src/server/api.ts` and each feature's `lib/api.ts`), so
+`/api/v1/schools/search/?category=B` is a server-to-server request: it never
+reaches the address bar and never appears in the browser's network tab. It is a
+code artefact and follows the code rule.
+
+So a Polish query param is translated to its English API name at the
+`server-only` boundary, in the page that issues the call:
+
+```ts
+// apps/web/src/app/(dashboard)/szkoly/[uuid]/kursanci/page.tsx
+const { szukaj, kategoria, instruktor } = await loadSearchParams(searchParams);
+const students = await getSchoolStudents(uuid, {
+  search: szukaj, // URL is Polish, API is English
+  category: kategoria,
+  instructor: instruktor,
+});
+```
+
+This is already how the app works - `strefa-kierowcy` maps 24 params in
+`components/list-page/driverZoneKindPageParams.ts`, and every panel list maps in
+its `page.tsx`. Do not send a Polish key to the backend, and do not teach the
+backend a Polish alias to accept one: `query_params.get("search") or
+query_params.get("szukaj")` is one name too many, and the dead half is not a
+compatibility layer - the app is not released.
+
+The failure mode is silent, which is why this is a rule and not a preference: a
+query param that no one reads returns `None`, the filter is skipped, and the
+list quietly stops filtering instead of raising. Renaming a param on one side
+only produces wrong results, not a red test.
 
 ### Error messages
 
