@@ -1,5 +1,6 @@
 {
   "limit": 400,
+  "renameOnlyLimit": 800,
   "targetPrsPerSession": 20,
   "maxOpenPrs": 20,
   "requireTaskBoundaryStop": true,

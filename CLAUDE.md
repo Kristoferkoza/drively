@@ -132,7 +132,11 @@ Under N3, autonomous sessions may create commits, push only `claude/*`, and crea
   safety failure, or genuine blocker may still interrupt it.
 - Every PR and its code-review scope must stay within 400 changed non-generated
   lines, including direct tests and documentation. Split before review when the
-  mechanical budget check exceeds the ceiling.
+  mechanical budget check exceeds the ceiling. A pure rename gets 800 via
+  `node scripts/claude/check-pr-budget.mjs --rename-only`, because the gate
+  counts added + deleted and a substitution pays twice for every line it touches.
+  The flag is not a label: it is refused unless the diff is net-zero, so it
+  cannot cover a PR that adds or removes code.
 - Do not add a `Co-Authored-By` trailer or other AI authorship attribution to
   commits or PRs. Write commit messages in English and PR descriptions with
   their narrative headings in Polish — `git log` is English, GitHub is Polish

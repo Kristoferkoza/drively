@@ -21,7 +21,7 @@ try {
   run("git", ["config", "user.email", "budget@example.invalid"]);
   fs.mkdirSync(path.join(repo, ".claude"));
   fs.mkdirSync(path.join(repo, "generated"));
-  fs.writeFileSync(path.join(repo, ".claude/pr-budget.json"), JSON.stringify({ limit: 400, generatedPaths: ["generated/**"] }));
+  fs.writeFileSync(path.join(repo, ".claude/pr-budget.json"), JSON.stringify({ limit: 400, renameOnlyLimit: 800, generatedPaths: ["generated/**"] }));
   fs.writeFileSync(path.join(repo, "source.txt"), "one\n");
   run("git", ["add", "."]);
   run("git", ["commit", "-qm", "base"]);
@@ -39,6 +39,30 @@ try {
 
   const over = run(process.execPath, [script, "--base", "main", "--limit", "1"]);
   check("fails above limit", over.status === 2, over.stderr || over.stdout);
+
+  // --rename-only buys a higher ceiling only for a net-zero diff. This branch grows
+  // source.txt by two lines, so the flag must be refused rather than silently applied.
+  const growing = run(process.execPath, [script, "--base", "main", "--rename-only"]);
+  check(
+    "refuses --rename-only for a diff that adds lines",
+    growing.status === 2 && growing.stderr.includes("net-zero"),
+    growing.stderr || growing.stdout,
+  );
+
+  run("git", ["switch", "-q", "main"]);
+  run("git", ["switch", "-qc", "claude/rename"]);
+  fs.writeFileSync(path.join(repo, "source.txt"), "uno\n");
+  run("git", ["add", "."]);
+  run("git", ["commit", "-qm", "rename"]);
+
+  const renamed = run(process.execPath, [script, "--base", "main", "--rename-only", "--json"]);
+  const renameReport = JSON.parse(renamed.stdout);
+  check("raises the limit for a net-zero rename", renamed.status === 0 && renameReport.limit === 800, renamed.stderr || renamed.stdout);
+  check("reports a net-zero diff as net 0", renameReport.netLines === 0, renamed.stdout);
+  check("keeps the standard limit without the flag", JSON.parse(run(process.execPath, [script, "--base", "main", "--json"]).stdout).limit === 400, "flagless run must stay at 400");
+
+  const renameOverCeiling = run(process.execPath, [script, "--base", "main", "--rename-only", "--limit", "1"]);
+  check("still fails a net-zero rename above its ceiling", renameOverCeiling.status === 2, renameOverCeiling.stderr || renameOverCeiling.stdout);
 
   fs.appendFileSync(path.join(repo, "source.txt"), "dirty\n");
   const dirty = run(process.execPath, [script, "--base", "main"]);

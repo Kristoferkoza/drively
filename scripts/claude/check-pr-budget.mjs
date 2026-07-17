@@ -59,7 +59,9 @@ function resolveRef(base) {
 
 try {
   const config = loadConfig();
-  const limit = Number(value("--limit") || config.limit || 400);
+  const renameOnly = has("--rename-only");
+  const defaultLimit = renameOnly ? config.renameOnlyLimit || config.limit : config.limit;
+  const limit = Number(value("--limit") || defaultLimit || 400);
   if (!Number.isFinite(limit) || limit < 1) throw new Error("PR budget limit must be a positive number.");
   const status = run("git", ["status", "--porcelain"]).stdout.trim();
   if (status) throw new Error("Working tree is dirty. Commit all intended changes before measuring the PR budget.");
@@ -71,23 +73,47 @@ try {
     const [addedRaw, deletedRaw, ...pathParts] = line.split("\t");
     const filePath = pathParts.join("\t").replaceAll("\\", "/");
     const binary = addedRaw === "-" || deletedRaw === "-";
-    const changed = binary ? 1 : Number(addedRaw) + Number(deletedRaw);
+    const added = binary ? 0 : Number(addedRaw);
+    const deleted = binary ? 0 : Number(deletedRaw);
+    const changed = binary ? 1 : added + deleted;
     const generated = generatedMatchers.some((matcher) => matcher.test(filePath));
-    return { path: filePath, changed, generated, binary };
+    return { path: filePath, added, deleted, changed, generated, binary };
   }) : [];
-  const changedLines = files.filter((file) => !file.generated).reduce((sum, file) => sum + file.changed, 0);
+  const counted = files.filter((file) => !file.generated);
+  const changedLines = counted.reduce((sum, file) => sum + file.changed, 0);
   const ignoredLines = files.filter((file) => file.generated).reduce((sum, file) => sum + file.changed, 0);
-  const result = { base, baseRef, limit, changedLines, ignoredGeneratedLines: ignoredLines, files };
+  const addedLines = counted.reduce((sum, file) => sum + file.added, 0);
+  const deletedLines = counted.reduce((sum, file) => sum + file.deleted, 0);
+  const netLines = addedLines - deletedLines;
+  const result = {
+    base, baseRef, limit, renameOnly, changedLines,
+    ignoredGeneratedLines: ignoredLines, addedLines, deletedLines, netLines, files,
+  };
 
   if (has("--json")) console.log(JSON.stringify(result, null, 2));
   else {
-    console.log(`PR budget: ${changedLines}/${limit} changed non-generated lines against ${baseRef}`);
+    const label = renameOnly ? " (rename-only)" : "";
+    console.log(`PR budget: ${changedLines}/${limit}${label} changed non-generated lines against ${baseRef}`);
     if (ignoredLines) console.log(`Ignored generated lines: ${ignoredLines}`);
     for (const file of files) {
       console.log(`${file.generated ? "generated" : "counted"}\t${file.changed}\t${file.path}`);
     }
   }
-  if (changedLines > limit) {
+
+  // The raised rename-only ceiling is not a claim the author gets to make in prose.
+  // A mechanical substitution swaps lines; it never grows or shrinks the tree. Net-zero
+  // is the one property of "this is only a rename" that a script can check, so the
+  // higher limit is spent only where it holds. It does not prove the substitution is
+  // correct - that is what the tests and the reviewer are for.
+  if (renameOnly && netLines !== 0) {
+    const direction = netLines > 0 ? `adds ${netLines}` : `removes ${-netLines}`;
+    console.error(
+      `ERROR: --rename-only requires a net-zero diff, but this PR ${direction} non-generated lines `
+      + `(+${addedLines}/-${deletedLines}). A rename substitutes lines, it does not add or remove them. `
+      + `Drop --rename-only and split the slice under the ${config.limit || 400}-line budget.`,
+    );
+    process.exitCode = 2;
+  } else if (changedLines > limit) {
     console.error(`ERROR: PR exceeds the ${limit}-line budget by ${changedLines - limit} lines. Split the slice.`);
     process.exitCode = 2;
   }
