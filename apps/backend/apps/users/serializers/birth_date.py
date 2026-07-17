@@ -12,8 +12,8 @@ def _subtract_years(value: date, years: int) -> date:
     try:
         return value.replace(year=value.year - years)
     except ValueError:
-        # 29 lutego nie istnieje w latach nieprzestepnych. Wtedy przyjmujemy
-        # 28 lutego jako granice, tak jak typowo liczy sie rocznice wieku.
+        # February 29 does not exist in non-leap years. In that case we treat
+        # February 28 as the boundary, the way age anniversaries are normally counted.
         return value.replace(year=value.year - years, day=28)
 
 

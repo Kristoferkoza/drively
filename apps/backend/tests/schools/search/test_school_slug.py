@@ -11,7 +11,7 @@ def create_school(name, **kwargs):
 
 
 def test_polish_slugify_handles_polish_characters():
-    # django.utils.text.slugify gubi "L z kreska" (brak dekompozycji NFKD)
+    # django.utils.text.slugify drops "L with stroke" (no NFKD decomposition)
     assert polish_slugify("Łódź") == "lodz"
     assert polish_slugify("Świętochłowice") == "swietochlowice"
     assert polish_slugify("Zielona Góra") == "zielona-gora"

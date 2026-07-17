@@ -95,7 +95,7 @@ def test_student_late_cancel_succeeds_with_hours_forfeited():
     client = APIClient()
     client.force_authenticate(user=student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
-    # Slot jest ~2 dni w przod; polityka 96 h wpycha go w okno przepadku.
+    # The slot is ~2 days ahead; a 96 h policy pushes it into the forfeiture window.
     school.cancellation_policy_hours = 96
     school.save(update_fields=["cancellation_policy_hours"])
 
@@ -109,11 +109,11 @@ def test_student_late_cancel_succeeds_with_hours_forfeited():
     lesson.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.CANCELLED
     assert lesson.hours_forfeited is True
-    # Slot wraca do puli: instruktor moze go jeszcze obsadzic.
+    # The slot returns to the pool: the instructor can still fill it.
     bookable_slot.refresh_from_db()
     assert bookable_slot.is_active is True
-    # Stracone godziny licza sie rozliczeniowo jak no-show, ale nie zmniejszaja
-    # puli bookable (kursant musi moc dojezdzic wymagane godziny kursu).
+    # Forfeited hours count for billing like a no-show, but they do not reduce the
+    # bookable pool (the student must still be able to drive the required course hours).
     assert get_used_course_practice_units(enrollment) == enrollment.practice_done + Decimal(
         str(lesson.practice_units)
     )
@@ -355,8 +355,8 @@ def test_student_reschedule_rolls_back_cancel_when_no_vehicle_available():
 
 
 def test_student_reschedule_works_at_full_practice_capacity():
-    # Kursant bez zapasu godzin: cancel-first musi zwolnic jednostki starej
-    # lekcji, inaczej rezerwacja nowego slotu odbije sie o limit praktyki.
+    # Student with no spare hours: cancel-first must release the old lesson's units,
+    # otherwise booking the new slot would bounce off the practice limit.
     student, school, enrollment, instructor, _vehicle, _category, _slot = (
         _create_student_booking_fixture(practice_done=29, practice_required=30)
     )

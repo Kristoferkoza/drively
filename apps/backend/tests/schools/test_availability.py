@@ -748,19 +748,20 @@ def test_weekly_availability_change_ignores_lesson_already_outside_grafik():
     from tests.helpers.schools import create_lesson_fixture
 
     _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
-    # Lekcja poza grafikiem: sobota, gdy instruktor pracuje tylko pn-pt (fixture).
+    # Lesson outside the schedule: Saturday, while the instructor works only
+    # Mon-Fri (fixture).
     saturday = _next_local_date_for_weekday(5)
     _move_lesson_to_date(lesson, saturday, start=time(16, 30))
 
     weekly = _empty_weekly_availability()
-    # Zmiana tygodniowa dotyczy poniedziałku - sobotnia lekcja jest bez związku.
+    # The weekly change concerns Monday - the Saturday lesson is unrelated.
     weekly["MONDAY"] = {
         "enabled": True,
         "ranges": [{"from": time(8, 0), "to": time(12, 0)}],
     }
 
-    # Nie powinno rzucić konfliktem dla lekcji, która i tak była poza grafikiem
-    # (zmiana innego dnia jej nie psuje).
+    # It must not raise a conflict for a lesson that was outside the schedule
+    # anyway (changing a different day does not break it).
     replace_availability_slots(school, instructor, {"weeklyAvailability": weekly})
 
     assert InstructorAvailabilitySlot.objects.filter(
@@ -775,8 +776,8 @@ def test_weekly_availability_change_still_flags_lesson_it_breaks():
     from tests.helpers.schools import create_lesson_fixture
 
     _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
-    # Lekcja z fixture jest w ramach grafiku (pn-pt 08-18, najbliższy dzień 10:00).
-    # Wyłączenie całego grafiku sprawia, że wypada poza dostępność -> konflikt.
+    # The fixture lesson falls within the schedule (Mon-Fri 08-18, next day 10:00).
+    # Disabling the whole schedule pushes it outside availability -> conflict.
     weekly = _empty_weekly_availability()
 
     with pytest.raises(ValidationError):

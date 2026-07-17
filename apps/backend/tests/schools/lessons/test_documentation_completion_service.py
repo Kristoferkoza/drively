@@ -11,11 +11,11 @@ from tests.helpers.schools import create_lesson_fixture
 
 pytestmark = pytest.mark.django_db
 
-# Testy DB dla fundamentu dokumentacji lekcji. ensure_lesson_completion_documentation
-# jest wolane przez KAZDA mutacje (edycja, podpisy, blokada, sprostowanie), a jego
-# wlasne zachowanie (idempotencja, backfill starej notatki, domyslna widocznosc
-# STAFF_ONLY) nie mialo dedykowanego testu poza sciezka API. Uzupelnienie do
-# istniejacego zestawu test_lesson_documentation_api.
+# DB tests for the lesson documentation foundation.
+# ensure_lesson_completion_documentation is called by EVERY mutation (edit,
+# signatures, lock, correction), yet its own behavior (idempotency, backfill of the
+# legacy note, default STAFF_ONLY visibility) had no dedicated test outside the API
+# path. Complements the existing test_lesson_documentation_api suite.
 
 
 def test_ensure_creates_official_entry_and_staff_only_teaching_note():
@@ -36,7 +36,7 @@ def test_ensure_creates_official_entry_and_staff_only_teaching_note():
     assert "Lena" in official_entry.student_name_snapshot
     assert "Adam" in official_entry.instructor_name_snapshot
 
-    # Notatka instruktorska nie moze byc domyslnie widoczna dla kursanta.
+    # The teaching note must not be visible to the student by default.
     assert teaching_note.visibility == LessonTeachingNoteVisibility.STAFF_ONLY
 
 
@@ -59,12 +59,12 @@ def test_ensure_is_idempotent_and_does_not_duplicate_records():
 def test_ensure_backfills_legacy_completion_note_on_existing_note():
     _student, instructor_user, _school, _enrollment, _instructor, lesson = create_lesson_fixture()
 
-    # Pierwsze wywolanie: lekcja nie ma jeszcze notatki zakonczenia.
+    # First call: the lesson does not have a completion note yet.
     _entry, note = ensure_lesson_completion_documentation(lesson=lesson, created_by=instructor_user)
     assert not note.legacy_completion_note
 
-    # Notatka zakonczenia dopisana po utworzeniu dokumentacji powinna zostac
-    # przeniesiona do istniejacej notatki instruktorskiej.
+    # A completion note added after the documentation was created should be
+    # carried over into the existing teaching note.
     lesson.completion_note = "Parkowanie równoległe do powtórzenia."
     lesson.save(update_fields=["completion_note", "updated_at"])
 

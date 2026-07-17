@@ -13,13 +13,13 @@ class ExistingLicenseInfo:
     issued_at: date | None = None
 
 
-# Kategorie "zespolu pojazdow" (z przyczepa/naczepa: B+E, C1+E, C+E, D1+E, D+E).
-# W praktyce prowadzone sa kursy zintegrowane/laczone (np. kat. C i C+E razem,
-# por. seedowany "Kurs zintegrowany C+E do C"), a posiadanie kategorii bazowej
-# (B/C1/C/D1/D) jest warunkiem UZYSKANIA uprawnien / przystapienia do egzaminu
-# panstwowego - nie rozpoczecia szkolenia. Dlatego brak kategorii bazowej
-# blokuje tylko canObtainLicense, nie canStartCourse (i tym samym nie blokuje
-# zapisu na kurs w apps/schools/serializers/enrollments/create.py).
+# "Vehicle combination" categories (with a trailer/semi-trailer: B+E, C1+E, C+E,
+# D1+E, D+E). In practice schools run integrated/combined courses (e.g. cat. C and
+# C+E together, cf. the seeded "Kurs zintegrowany C+E do C"), and holding the base
+# category (B/C1/C/D1/D) is a condition for OBTAINING the license / sitting the
+# state exam - not for starting the training. That is why a missing base category
+# blocks only canObtainLicense, not canStartCourse (and therefore does not block
+# course enrollment in apps/schools/serializers/enrollments/create.py).
 COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE = {"B+E", "C1+E", "C+E", "D1+E", "D+E"}
 
 

@@ -20,8 +20,8 @@ def course_document_attachment_upload_path(instance, filename):
 generate_school_join_code.__module__ = "apps.schools.models"
 course_document_attachment_upload_path.__module__ = "apps.schools.models"
 
-# django.utils.text.slugify gubi "L z kreska" (litera nie ma dekompozycji
-# NFKD i znika przy konwersji do ASCII), wiec mapujemy ja recznie.
+# django.utils.text.slugify drops "L with stroke" (the letter has no NFKD
+# decomposition and disappears during the ASCII conversion), so we map it manually.
 POLISH_SLUG_TRANSLATION = str.maketrans({"Ł": "L", "ł": "l"})
 
 DEFAULT_SCHOOL_SLUG = "szkola-jazdy"

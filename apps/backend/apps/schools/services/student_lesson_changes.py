@@ -73,8 +73,8 @@ def ensure_student_lesson_change_allowed(lesson):
 
 
 def ensure_student_lesson_cancel_allowed(lesson):
-    # Pozne odwolanie jest dozwolone (instruktor nie czeka na darmo), ale
-    # tylko do startu jazdy; po starcie decyzje podejmuje szkola.
+    # Late cancellation is allowed (so the instructor is not left waiting for
+    # nothing), but only up to the lesson start; after the start the school decides.
     _ensure_lesson_is_scheduled(lesson)
     if timezone.now() >= lesson.starts_at:
         raise ValidationError(
@@ -173,8 +173,8 @@ def reschedule_student_course_lesson(*, student_user, course_uuid, lesson_uuid, 
     instructor = get_course_assigned_instructor(enrollment)
     category = get_course_category(enrollment)
 
-    # Ten sam porzadek lockow co przy rezerwacji, zeby dwie operacje na tym
-    # samym instruktorze/slocie rozstrzygaly sie deterministycznie.
+    # The same lock order as in booking, so that two operations on the same
+    # instructor/slot are resolved deterministically.
     SchoolStaffMembership.objects.select_for_update(of=("self",)).get(pk=instructor.pk)
 
     lesson = _get_student_lesson_for_update(enrollment, lesson_uuid)
@@ -188,8 +188,8 @@ def reschedule_student_course_lesson(*, student_user, course_uuid, lesson_uuid, 
 
     old_time_label = build_lesson_time_label(lesson)
 
-    # Najpierw anuluj stara lekcje: zwolnione godziny praktyki i pojazd musza
-    # liczyc sie na korzysc nowej rezerwacji w tej samej transakcji.
+    # Cancel the old lesson first: the released practice hours and the vehicle
+    # must count in favour of the new booking within the same transaction.
     _cancel_lesson_as_student(
         lesson,
         student_user=student_user,

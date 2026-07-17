@@ -252,9 +252,9 @@ def get_availability_conflicting_lessons(
     if instructor is not None:
         lessons = lessons.filter(instructor=instructor)
 
-    # Zgłaszamy tylko lekcje, które ta zmiana faktycznie psuje: były w ramach
-    # dotychczasowej dostępności, a wypadają poza nową. Lekcje już wcześniej poza
-    # grafikiem (model miękki) nie są ponownie zgłaszane przy edycji innego dnia.
+    # Report only lessons this change actually breaks: they were within the
+    # previous availability but fall outside the new one. Lessons already outside
+    # the schedule (soft model) are not reported again when editing another day.
     return [
         lesson
         for lesson in lessons.order_by("starts_at", "id")

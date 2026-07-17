@@ -37,15 +37,15 @@ BACKGROUND_SUSPENDED_STUDENT_INDICES = frozenset({7, 23})
 # (practice_completed / practice_pending) each return a representative result
 # instead of every enrollment sharing one fixed pair.
 BACKGROUND_PROGRESS_STAGES = (
-    (0, 0),  # nowy zapis, brak jazd teoretycznych
-    (12, 0),  # teoria w trakcie
-    (30, 4),  # teoria zaliczona, pierwsze jazdy praktyczne
-    (30, 16),  # regularne jazdy w trakcie
-    (30, 30),  # praktyka zaliczona, gotowy do egzaminu
+    (0, 0),  # new enrollment, no theory lessons
+    (12, 0),  # theory in progress
+    (30, 4),  # theory completed, first practical lessons
+    (30, 16),  # regular lessons in progress
+    (30, 30),  # practice completed, ready for the exam
 )
 
 # Background instructor persona indices (0-based, out of BACKGROUND_INSTRUCTOR_COUNT).
-# Keeps the school-panel "mala dostepnosc" / "pelne obloznie" / "urlop" filters
+# Keeps the school-panel "low availability" / "fully booked" / "on leave" filters
 # non-empty without touching the round-robin student roster assignment.
 BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX = 5
 BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX = 0

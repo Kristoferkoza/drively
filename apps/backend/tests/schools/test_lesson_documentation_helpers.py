@@ -18,17 +18,18 @@ from apps.schools.services.lesson_documentation import (
     get_lesson_entry_amendment_fields,
 )
 
-# Testy jednostkowe czystej logiki dokumentacji lekcji (bez bazy). Modul jest
-# krytyczny prawnie (podpisy, audyt, sprostowania, blokada wpisu), a nie mial
-# zadnego pokrycia - te testy zabezpieczaja obecne zachowanie helperow przed
-# regresja (m.in. przed planowanym podzialem pliku na pakiet).
+# Unit tests for the pure lesson documentation logic (no database). The module
+# is legally critical (signatures, audit trail, amendments, entry lock) yet had
+# no coverage at all - these tests protect the current behavior of the helpers
+# against regression (among others, before the planned split of the file into a
+# package).
 
 
 def _aware(year, month, day, hour, minute=0):
     return datetime(year, month, day, hour, minute, tzinfo=timezone.get_current_timezone())
 
 
-# --- czas trwania -------------------------------------------------------
+# --- duration -----------------------------------------------------------
 
 
 def test_duration_minutes_from_times_counts_full_minutes():
@@ -44,7 +45,7 @@ def test_duration_minutes_from_times_is_at_least_one():
     assert _get_duration_minutes_from_times(moment, moment) == 1
 
 
-# --- hash starej wartosci (integralnosc sladu audytowego) ---------------
+# --- old value hash (audit trail integrity) -----------------------------
 
 
 def test_normalize_value_for_hash_handles_none_dates_and_numbers():
@@ -58,11 +59,11 @@ def test_hash_old_value_is_deterministic_sha256():
     expected = hashlib.sha256(b"Temat").hexdigest()
 
     assert _hash_old_value("Temat") == expected
-    # None normalizuje sie do pustego stringa.
+    # None normalizes to an empty string.
     assert _hash_old_value(None) == hashlib.sha256(b"").hexdigest()
 
 
-# --- zamrozenie wpisu oficjalnego ---------------------------------------
+# --- official entry freeze ----------------------------------------------
 
 
 def _entry(**overrides):
@@ -99,7 +100,7 @@ def test_entry_is_frozen_once_any_signature_recorded():
     assert _is_official_entry_frozen(_entry(student_signed_at=signed_at)) is True
 
 
-# --- gotowosc do podpisu ------------------------------------------------
+# --- signature readiness ------------------------------------------------
 
 
 def _complete_signable_entry(**overrides):
@@ -142,7 +143,7 @@ def test_end_before_start_is_reported():
     assert "endedAt" in errors
 
 
-# --- parsowanie wartosci sprostowania -----------------------------------
+# --- amendment value parsing --------------------------------------------
 
 
 def test_parse_amendment_lesson_date():
@@ -189,7 +190,7 @@ def test_parse_amendment_text_field_is_trimmed():
     assert _parse_amendment_value("officialTopic", "  Zawracanie  ") == "Zawracanie"
 
 
-# --- mapa pol sprostowania ----------------------------------------------
+# --- amendment field map ------------------------------------------------
 
 
 def test_amendment_fields_expose_model_and_label_mapping():

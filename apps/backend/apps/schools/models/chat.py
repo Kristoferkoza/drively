@@ -5,10 +5,10 @@ from django.db import models
 
 
 class CourseChatMessage(models.Model):
-    """Wiadomosc w watku czatu kursu (kursant <-> szkola).
+    """Message in a course chat thread (student <-> school).
 
-    Bez edycji i usuwania w v1 - watek jest prostym sladem komunikacji
-    szkola-kursant (przydatnym przy sporach).
+    No editing or deletion in v1 - the thread is a plain record of
+    school-student communication (useful in disputes).
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -33,7 +33,7 @@ class CourseChatMessage(models.Model):
 
 
 class CourseChatReadState(models.Model):
-    """Znacznik "przeczytane do" per uczestnik watku."""
+    """Per-participant "read up to" marker for a thread."""
 
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",

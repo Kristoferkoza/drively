@@ -427,9 +427,9 @@ def test_parse_question_reads_translations_for_abc_question():
         "C": "No less than 200 metres.",
     }
     assert question.translations["uk"].text == "Яку відстань потрібно зберігати?"
-    # brak kolumn [D] -> brak jezyka de
+    # no [D] columns -> no de language
     assert "de" not in question.translations
-    # kategoria z PL, nie z tlumaczen
+    # category comes from PL, not from the translations
     assert question.category in QuestionCategory.values
 
 

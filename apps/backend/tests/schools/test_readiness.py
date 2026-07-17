@@ -19,10 +19,10 @@ pytestmark = pytest.mark.django_db
 
 
 def test_my_course_readiness_marks_missing_documents_and_lessons():
-    # Wiek liczony jest wzgledem realnego dnia (readiness -> build_eligibility
-    # uzywa timezone.localdate()), wiec data urodzenia musi byc wzgledna, aby
-    # kandydat zawsze byl <18 i guardianConsentRequired stabilnie True. Zaszyta
-    # wczesniej data 2008-07-01 przestala byc <18 z uplywem czasu (time-bomb).
+    # Age is computed against the real current day (readiness -> build_eligibility
+    # uses timezone.localdate()), so the birth date must be relative to keep the
+    # candidate always <18 and guardianConsentRequired stably True. The previously
+    # hardcoded date 2008-07-01 stopped being <18 as time passed (time-bomb).
     today = timezone.localdate()
     minor_birth_date = date(today.year - 17, 1, 15)
     user = create_user("readiness-student@example.com", birth_date=minor_birth_date)

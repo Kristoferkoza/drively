@@ -68,10 +68,10 @@ def test_license_categories_endpoint_uses_authenticated_user_birth_date():
 
 
 def test_category_ce_can_start_course_without_holding_category_c():
-    # Kursy zintegrowane/laczone (np. seedowany "Kurs zintegrowany C+E do C")
-    # pozwalaja rozpoczac szkolenie na kat. C+E przed uzyskaniem kat. C.
-    # Posiadanie kat. C jest warunkiem UZYSKANIA uprawnien / przystapienia do
-    # egzaminu panstwowego, a nie rozpoczecia kursu.
+    # Integrated/combined courses (e.g. the seeded "Kurs zintegrowany C+E do C")
+    # allow training for category C+E to start before category C is obtained.
+    # Holding category C is a condition for OBTAINING the license / sitting the
+    # state exam, not for starting the course.
     category = LicenseCategory.objects.get(code="C+E")
 
     eligibility = build_eligibility(
@@ -88,8 +88,8 @@ def test_category_ce_can_start_course_without_holding_category_c():
 
 
 def test_category_de_can_start_course_without_holding_category_d():
-    # Ta sama regula dotyczy wszystkich kategorii "zespolu pojazdow" (+E), nie
-    # tylko C+E - stad rozszerzenie zbioru na D+E/D1+E/C1+E.
+    # The same rule applies to every "vehicle combination" (+E) category, not
+    # only C+E - hence the set is extended to D+E/D1+E/C1+E.
     category = LicenseCategory.objects.get(code="D+E")
 
     eligibility = build_eligibility(
@@ -105,7 +105,7 @@ def test_category_de_can_start_course_without_holding_category_d():
 
 
 def test_category_ce_can_obtain_license_when_category_c_is_held():
-    # Posiadanie wymaganej kategorii bazowej odblokowuje uzyskanie uprawnien.
+    # Holding the required base category unlocks obtaining the license.
     category = LicenseCategory.objects.get(code="C+E")
 
     eligibility = build_eligibility(

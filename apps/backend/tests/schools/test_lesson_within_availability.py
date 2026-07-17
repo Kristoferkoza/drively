@@ -4,13 +4,13 @@ from django.utils import timezone
 
 from apps.schools.services.availability import is_lesson_within_availability_slots
 
-# Testy jednostkowe czystej logiki dopasowania lekcji do okien dostepnosci
-# (rdzen grafiku). Sloty przekazywane jako dicty (helpery obsluguja dict i
-# obiekt), bez dostepu do bazy - liczy sie tylko logika zakresow.
+# Unit tests for the pure logic that matches lessons against availability windows
+# (the core of the schedule). Slots are passed as dicts (the helpers accept both a
+# dict and an object), with no database access - only range logic matters here.
 
 
 def _dt(hour, minute=0, day=29):
-    # 2026-06-29 to poniedzialek; strefa projektu = Europe/Warsaw.
+    # 2026-06-29 is a Monday; the project timezone is Europe/Warsaw.
     return datetime(2026, 6, day, hour, minute, tzinfo=timezone.get_current_timezone())
 
 

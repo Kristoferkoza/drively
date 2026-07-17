@@ -1,8 +1,8 @@
 """Aggregated per-enrollment lesson documentation card (SCH-DOC-001/DOC-002).
 
-Covers the selector + presenter + serializer + endpoint that back the "zbiorcza
-karta przeprowadzonych zajęć", including the authoritative completeness
-validator wired in DOC-002 slice 2/2. No print view (DOC-003) is covered here.
+Covers the selector + presenter + serializer + endpoint that back the aggregated
+"card of conducted lessons", including the authoritative completeness validator
+wired in DOC-002 slice 2/2. No print view (DOC-003) is covered here.
 """
 
 from datetime import date
@@ -396,7 +396,7 @@ def test_card_denies_user_without_lesson_documentation_permission():
 def test_card_excludes_cancelled_expired_and_no_show_lessons_even_with_stray_entry(
     non_completed_status,
 ):
-    """A lesson that never actually happened must never look "odbyta" on the card.
+    """A lesson that never actually happened must never look "conducted" on the card.
 
     ``ensure_lesson_completion_documentation`` is only invoked by the completion
     flow, but this proves the read model itself defends against a stray

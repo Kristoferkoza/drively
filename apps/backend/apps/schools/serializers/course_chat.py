@@ -1,4 +1,4 @@
-"""Serializery API czatu kursu (kursant <-> szkola)."""
+"""Course chat API serializers (student <-> school)."""
 
 from ..services.course_chat import COURSE_CHAT_MESSAGE_MAX_LENGTH
 from .common import serializers

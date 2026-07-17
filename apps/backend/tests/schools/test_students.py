@@ -462,7 +462,7 @@ def test_school_student_detail_returns_practice_balance():
         ends_at=starts_at + timedelta(days=1, minutes=90),
         practice_units=1,
     )
-    # Pozne odwolanie przez kursanta: godziny przepadaja rozliczeniowo.
+    # Late cancellation by the student: the hours are forfeited for billing.
     DrivingLesson.objects.create(
         enrollment=enrollment,
         school=school,

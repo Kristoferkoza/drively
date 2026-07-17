@@ -23,7 +23,7 @@ Additionally, an orthogonal ``pilne`` flag is set when the item is overdue
 or due within the next 24h. This is a mechanical, reversible engineering
 default for date-based prioritization -- it is reused by every future
 dated event type, not invented per type. It intentionally does not cover
-undated-priority logic (the backlog's "przyczyny bez terminu" case), which
+undated-priority logic (the backlog's "causes without a due date" case), which
 is out of scope for this slice. ``bucket_for_due_at`` is reused as-is by
 ``INSTRUCTOR_PROPOSAL_PENDING`` below and is exposed generically for the
 next dated event type a future slice adds.

@@ -115,9 +115,9 @@ class DrivingLesson(models.Model):
         null=True,
         blank=True,
     )
-    # Odwolanie przez kursanta po oknie polityki szkoly: godziny licza sie
-    # rozliczeniowo jako stracone (jak no-show), ale nie zmniejszaja puli
-    # bookable - kursant musi moc dojezdzic wymagane godziny kursu.
+    # Cancellation by a student after the school's policy window: the hours count
+    # as forfeited for billing (like a no-show), but do not reduce the bookable
+    # pool - the student must still be able to drive the course's required hours.
     hours_forfeited = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)

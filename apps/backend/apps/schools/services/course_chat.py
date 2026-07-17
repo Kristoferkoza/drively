@@ -1,4 +1,4 @@
-"""Czat kursu: kursant <-> biuro/przypisany instruktor, jeden watek per kurs."""
+"""Course chat: student <-> office/assigned instructor, one thread per course."""
 
 from datetime import UTC, datetime
 
@@ -93,8 +93,8 @@ def _get_last_read_at(enrollment, user):
 
 
 def _unread_filter(enrollment, user, last_read_at):
-    # Strona kursanta liczy wiadomosci staffu (sender != kursant, w tym NULL);
-    # strona staffu liczy wiadomosci kursanta.
+    # The student side counts staff messages (sender != student, NULL included);
+    # the staff side counts student messages.
     base = Q(created_at__gt=last_read_at)
     if user.pk == enrollment.user_id:
         return base & ~Q(sender_id=enrollment.user_id)
@@ -118,7 +118,7 @@ def _message_payload(message, enrollment, user):
 
 
 def build_course_chat_message_payload(message, enrollment, user):
-    """Publiczny wrapper na payload pojedynczej wiadomosci (np. odpowiedz POST-a)."""
+    """Public wrapper for a single message payload (e.g. the POST response)."""
     return _message_payload(message, enrollment, user)
 
 

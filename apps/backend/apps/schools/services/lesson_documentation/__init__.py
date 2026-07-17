@@ -1,20 +1,20 @@
-"""Dokumentacja lekcji (krytyczna prawnie: podpisy, audyt, sprostowania, blokada).
+"""Lesson documentation (legally critical: signatures, audit, amendments, locking).
 
-Moduł został podzielony z jednego pliku na pakiet dla czytelności. To jest fasada
-zachowująca dotychczasowe API - importy `from apps.schools.services.lesson_documentation
-import X` działają bez zmian (łącznie z prywatnymi helperami używanymi w testach).
+The module was split from a single file into a package for readability. This is a facade
+preserving the existing API - imports `from apps.schools.services.lesson_documentation
+import X` keep working unchanged (including the private helpers used in tests).
 
-Warstwy (bez cykli importów):
-- extractors  - odczyt pól z lekcji (liść)
-- access      - sprawdzenia uprawnień can_* (liść)
-- entry_state - stan/aktualizacja wpisu oficjalnego i notatki
-- audit       - zapis i odczyt śladu audytowego
-- completion  - utworzenie dokumentacji po zakończeniu lekcji
-- payload     - budowa payloadu widoku i eksportu
-- card        - zbiorcza karta przeprowadzonych zajęć kursanta (SCH-DOC-001)
-- completeness - walidator gotowości eksportu dokumentacji kursu (DOC-002, podłączony do card.py)
-- amendments  - sprostowania (zgłoszenie/zatwierdzenie/odrzucenie, hash starej wartości)
-- mutations   - edycja, podpisy instruktora/kursanta, blokada wpisu
+Layers (no import cycles):
+- extractors  - reading fields off a lesson (leaf)
+- access      - can_* permission checks (leaf)
+- entry_state - state/update of the official entry and of the teaching note
+- audit       - writing and reading the audit trail
+- completion  - creating the documentation once a lesson is completed
+- payload     - building the view and export payload
+- card        - aggregate card of the lessons conducted for a student (SCH-DOC-001)
+- completeness - course documentation export readiness validator (DOC-002, wired into card.py)
+- amendments  - amendments (request/approval/rejection, hash of the old value)
+- mutations   - editing, instructor/student signatures, entry locking
 """
 
 from .access import (

@@ -1,25 +1,24 @@
 """Read model for weekly instructor workload (SCH-SCHED-002).
 
-Definicje metryk:
+Metric definitions:
 
-- ``availableHours`` - suma godzin dostepnosci instruktora w danym tygodniu.
-  Liczona z cotygodniowego grafiku (``InstructorAvailabilitySlot`` bez daty)
-  dla kazdego dnia tygodnia, pomniejszona o cotygodniowe zakresy
-  niedostepnosci tego samego dnia tygodnia, a nastepnie skorygowana
-  jednorazowymi wyjatkami danego dnia (``date`` ustawione): wyjatki
-  dostepne (``is_available=True``) dodaja czas, wyjatki niedostepne
-  (``is_available=False``, np. urlop) odejmuja czas niezaleznie od grafiku.
-- ``scheduledHours`` - suma czasu trwania zaplanowanych jazd
-  (``DrivingLessonStatus.SCHEDULED``) instruktora w tygodniu.
+- ``availableHours`` - the total availability hours of an instructor in a given
+  week. Computed from the weekly schedule (``InstructorAvailabilitySlot``
+  without a date) for each weekday, reduced by the weekly unavailability ranges
+  on the same weekday, and then adjusted by the one-off exceptions for that day
+  (``date`` set): available exceptions (``is_available=True``) add time,
+  unavailable exceptions (``is_available=False``, e.g. leave) subtract time
+  regardless of the weekly schedule.
+- ``scheduledHours`` - the total duration of the instructor's scheduled driving
+  lessons (``DrivingLessonStatus.SCHEDULED``) in the week.
 - ``freeHours`` - ``max(availableHours - scheduledHours, 0)``.
 - ``queueCount`` - ``SchoolStaffMembership.active_students_count``
-  (istniejace, denormalizowane pole - kolejka przypisanych kursantow).
+  (an existing, denormalized field - the queue of assigned students).
 
-Tydzien liczony jest od poniedzialku (ISO) do niedzieli wlacznie. Wiersze
-obejmuja aktywnych czlonkow kadry, ktorych stanowisko odpowiada filtrowi
-``STAFF_ROLE_FILTERS["instructor"]`` (ten sam filtr co lista pracownikow) -
-biuro i zarzad nie maja dostepnosci ani jazd, wiec nie sa uzyteczni w tym
-widoku.
+The week runs from Monday (ISO) through Sunday inclusive. Rows cover active
+staff members whose position matches the ``STAFF_ROLE_FILTERS["instructor"]``
+filter (the same filter as the staff list) - office and management staff have
+no availability and no driving lessons, so they are not useful in this view.
 """
 
 from __future__ import annotations

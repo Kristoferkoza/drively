@@ -37,7 +37,7 @@ YES_NO_OPTIONS = (
     {"key": AnswerKey.NO, "label": "Nie", "order": 1},
 )
 
-# Suffix w naglowku XLSX -> kod jezyka (wartosc TranslationLanguage).
+# Suffix in the XLSX header -> language code (a TranslationLanguage value).
 TRANSLATION_HEADER_SUFFIXES = (
     ("EN", "en"),
     ("D", "de"),

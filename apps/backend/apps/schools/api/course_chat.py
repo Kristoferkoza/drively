@@ -23,8 +23,8 @@ from .memberships import get_school_chat_membership
 
 
 def _get_student_course_enrollment(request, course_uuid):
-    # Ten sam selektor co MyCourseEnrollmentDetailView - odczyt watku ma dzialac
-    # tez dla kursu nieaktywnego (get_user_active_course_or_404 by go odrzucil).
+    # Same selector as MyCourseEnrollmentDetailView - reading the thread must also
+    # work for an inactive course (get_user_active_course_or_404 would reject it).
     return get_object_or_404(get_user_course_enrollments(request.user), uuid=course_uuid)
 
 
@@ -67,8 +67,8 @@ class MyCourseChatReadView(APIView):
 
 
 def _get_staff_course_enrollment(request, school_uuid, enrollment_uuid):
-    # Watek zawsze przez get_staff_chat_enrollments - nieprzypisany instruktor bez
-    # canManageStudents dostaje 404 automatycznie (queryset go po prostu pomija).
+    # Thread always through get_staff_chat_enrollments - an unassigned instructor
+    # without canManageStudents automatically gets a 404 (the queryset just skips it).
     membership = get_school_chat_membership(request.user, school_uuid)
     enrollment = get_object_or_404(get_staff_chat_enrollments(membership), uuid=enrollment_uuid)
     return membership, enrollment

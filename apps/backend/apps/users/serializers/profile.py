@@ -118,11 +118,12 @@ class AccountDeactivationSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
-        # Dezaktywacja konta jest nieodwracalna z poziomu API, wiec konta z
-        # ustawionym haslem musza je potwierdzic ponownie - nie wystarczy sama
-        # sesja (skradziony/pozostawiony token nie powinien wystarczyc do
-        # trwalej dezaktywacji). Konta zalozone przez logowanie spoleczne (bez
-        # uzywalnego hasla) sa zwolnione - nie maja hasla do weryfikacji.
+        # Account deactivation cannot be reversed through the API, so accounts
+        # that have a password set must confirm it again - the session alone is
+        # not enough (a stolen or abandoned token should not be sufficient to
+        # deactivate an account permanently). Accounts created through social
+        # login (without a usable password) are exempt - they have no password
+        # to verify against.
         user = self.context["request"].user
         if user.has_usable_password():
             password = attrs.get("currentPassword") or ""

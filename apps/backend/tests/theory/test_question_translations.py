@@ -78,7 +78,7 @@ def test_serialize_localizes_text_and_options_with_pl_fallback():
     assert data["text"] == "What distance?"
     labels = {option["key"]: option["label"] for option in data["options"]}
     assert labels["B"] == "500 metres."
-    # A i C bez tlumaczenia -> fallback PL
+    # A and C have no translation -> fall back to PL
     assert labels["A"] == "800 m."
     assert labels["C"] == "200 m."
 

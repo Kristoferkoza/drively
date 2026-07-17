@@ -28,7 +28,7 @@ def test_student_message_notifies_assigned_instructor_with_dedup():
     notifications = UserNotification.objects.filter(
         user=instructor.user, type=UserNotificationType.CHAT_MESSAGE
     )
-    assert notifications.count() == 1  # dedup przy nieprzeczytanej
+    assert notifications.count() == 1  # dedup while one stays unread
     assert f"/szkoly/{school.uuid}/wiadomosci/{enrollment.uuid}" in notifications[0].action_url
 
 
@@ -65,7 +65,7 @@ def test_send_validates_body_and_course_activity():
 def test_school_chat_threads_scope_sort_and_unread():
     student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
     send_course_chat_message(enrollment=enrollment, sender=student, body="Pytanie")
-    threads = get_school_chat_threads(instructor)  # przypisany instruktor
+    threads = get_school_chat_threads(instructor)  # assigned instructor
     assert len(threads) == 1
     assert threads[0]["enrollmentUuid"] == enrollment.uuid
     assert threads[0]["unreadCount"] == 1
@@ -73,8 +73,8 @@ def test_school_chat_threads_scope_sort_and_unread():
 
 
 def test_null_sender_message_counts_as_staff_side_for_student():
-    # Konto nadawcy moze zniknac (SET_NULL) - wiadomosc ma byc widoczna jako
-    # wiadomosc szkoly i liczyc sie do nieprzeczytanych kursanta.
+    # The sender account may disappear (SET_NULL) - the message must stay visible
+    # as a school message and count toward the student's unread messages.
     student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
     CourseChatMessage.objects.create(enrollment=enrollment, sender=None, body="Archiwalna")
 
@@ -86,7 +86,7 @@ def test_null_sender_message_counts_as_staff_side_for_student():
 
     threads = get_school_chat_threads(instructor)
     assert threads[0]["lastMessageIsOwn"] is False
-    # Wiadomosc bez nadawcy nie jest wiadomoscia kursanta - staff nie ma unread.
+    # A message without a sender is not a student message - staff has no unread.
     assert threads[0]["unreadCount"] == 0
 
 
@@ -96,7 +96,7 @@ def test_staff_payload_counts_only_student_messages_and_can_send_flag():
     send_course_chat_message(enrollment=enrollment, sender=student, body="Od kursanta")
 
     payload = get_course_chat_payload(enrollment=enrollment, user=instructor.user)
-    assert payload["unreadCount"] == 1  # tylko wiadomosc kursanta
+    assert payload["unreadCount"] == 1  # only the student message
     assert payload["messages"][0]["isOwn"] is True
     assert payload["canSend"] is True
 
