@@ -46,14 +46,14 @@ export const MaterialCheckoutDialog = ({
                     <DialogDescription>
                         {priceSummary
                             ? `Cena: ${priceSummary}`
-                            : 'Dokończ zakup materiału przez Drivingo.'}
+                            : 'Dokończ zakup materiału przez Drively.'}
                     </DialogDescription>
                 </DialogHeader>
                 <PaymentCheckoutButton
                     sourceType="driver_zone_material"
                     sourceUuid={postUuid}
                 >
-                    Kup przez Drivingo
+                    Kup przez Drively
                 </PaymentCheckoutButton>
             </DialogContent>
         </Dialog>

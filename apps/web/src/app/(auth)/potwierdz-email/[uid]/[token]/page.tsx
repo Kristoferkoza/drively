@@ -20,7 +20,7 @@ interface ConfirmEmailPageProps {
 
 export const metadata = authPageMetadata(
     'Potwierdzenie e-maila',
-    'Kończymy potwierdzanie adresu e-mail i przygotowujemy Twoje konto Drivingo.',
+    'Kończymy potwierdzanie adresu e-mail i przygotowujemy Twoje konto Drively.',
 );
 const ConfirmEmailPage = async ({ params }: ConfirmEmailPageProps) => {
     const { uid, token } = await params;

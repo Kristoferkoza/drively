@@ -13,7 +13,7 @@ export function QuestionMedia({ media }: { media: PracticeMedia }) {
         return (
             <View className="rounded-md bg-muted p-3">
                 <Text className="text-xs text-muted-foreground">
-                    Materiał wideo — obejrzyj w panelu webowym Drivingo.
+                    Materiał wideo — obejrzyj w panelu webowym Drively.
                 </Text>
             </View>
         );

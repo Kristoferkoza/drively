@@ -40,14 +40,14 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     description:
         'Redakcyjne komunikaty o zmianach w przepisach, egzaminach i formalnościach dla kandydatów na kierowców.',
     detailsDescription:
-        'Komunikaty administracji Drivingo o zmianach w przepisach, egzaminach, formalnościach i wymaganiach dla kierowców.',
+        'Komunikaty administracji Drively o zmianach w przepisach, egzaminach, formalnościach i wymaganiach dla kierowców.',
     icon: FileText,
     color: 'blue',
     href: driverZoneRoutes.legalUpdates.format(),
     actionLabel: 'Przejdź do aktualności',
     emptyTitle: 'Brak aktualności prawnych',
     emptyDescription:
-        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drivingo.',
+        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
 };
 
 const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {

@@ -44,7 +44,7 @@ class DriverZoneJobExperienceLevel(models.TextChoices):
 class DriverZoneEmployerVerificationStatus(models.TextChoices):
     UNVERIFIED = "UNVERIFIED", "Niezweryfikowana"
     VERIFIED_COMPANY = "VERIFIED_COMPANY", "Zweryfikowana firma"
-    DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drivingo"
+    DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drively"
 
 
 class DriverZoneJobContractType(models.TextChoices):
@@ -138,7 +138,7 @@ class DriverZoneCommercialLabel(models.TextChoices):
 class DriverZoneAuthorVerificationStatus(models.TextChoices):
     VERIFIED_INSTRUCTOR = "VERIFIED_INSTRUCTOR", "Zweryfikowany instruktor"
     VERIFIED_SCHOOL = "VERIFIED_SCHOOL", "Zweryfikowana szkoła"
-    DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drivingo"
+    DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drively"
 
 
 class DriverZoneLegalUpdateScope(models.TextChoices):

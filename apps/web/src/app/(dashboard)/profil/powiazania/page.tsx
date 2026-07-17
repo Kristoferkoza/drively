@@ -5,7 +5,7 @@ import { getUserConnections } from './lib/api';
 
 export const metadata = privatePageMetadata(
     'Powiązania profilu',
-    'Sprawdzaj powiązane kursy, szkoły i role, które masz w Drivingo.',
+    'Sprawdzaj powiązane kursy, szkoły i role, które masz w Drively.',
 );
 const ProfileConnectionsPage = async () => {
     const connections = await getUserConnections();

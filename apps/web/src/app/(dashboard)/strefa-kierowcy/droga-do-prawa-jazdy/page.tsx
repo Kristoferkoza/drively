@@ -86,7 +86,7 @@ const LearnerJourneyPage = async () => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <p className="text-muted-foreground max-w-4xl text-sm">
-                        Ta strona nie zastępuje szczegółowych modułów Drivingo.
+                        Ta strona nie zastępuje szczegółowych modułów Drively.
                         Łączy je w jedną ścieżkę, żeby kandydat nie musiał
                         zgadywać, od którego widoku zacząć i co powinno być
                         następnym krokiem.

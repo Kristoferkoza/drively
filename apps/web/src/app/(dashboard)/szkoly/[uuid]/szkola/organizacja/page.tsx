@@ -33,7 +33,7 @@ const SchoolOrganizationPage = async ({
                     <h2 className="text-lg font-bold">Organizacja</h2>
                     <p className="text-muted-foreground text-sm">
                         Uzupełnij dane rejestrowe i organizacyjne potrzebne do
-                        prowadzenia szkoły w Drivingo.
+                        prowadzenia szkoły w Drively.
                     </p>
                 </div>
 

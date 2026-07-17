@@ -18,7 +18,7 @@ interface ResetPasswordPageProps {
 
 export const metadata = authPageMetadata(
     'Ustaw nowe hasło',
-    'Ustaw nowe hasło i odzyskaj dostęp do swojego konta Drivingo.',
+    'Ustaw nowe hasło i odzyskaj dostęp do swojego konta Drively.',
 );
 const ResetPasswordPage = async ({ params }: ResetPasswordPageProps) => {
     const { uid, token } = await params;

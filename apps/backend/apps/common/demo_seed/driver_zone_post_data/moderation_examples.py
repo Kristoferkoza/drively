@@ -125,8 +125,8 @@ def build_demo_moderation_example_posts(
                 "powinien pojawiać się w publicznym API opublikowanych postów."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drivingo",
-            "organization_name": "Drivingo",
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
             "source_label": "Archiwum redakcji",
             "tags": ["word", "formalnosci"],
             "published_at": now - timedelta(days=30),

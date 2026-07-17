@@ -9,7 +9,7 @@ import {
 } from '@/app/(public)/szkoly-jazdy/lib/seo';
 
 beforeEach(() => {
-    process.env.NEXT_PUBLIC_APP_ORIGIN = 'https://drivingo.pl';
+    process.env.NEXT_PUBLIC_APP_ORIGIN = 'https://drively.pl';
 });
 
 const schoolFixture = {
@@ -38,7 +38,7 @@ describe('buildBreadcrumbJsonLd', () => {
         assert.equal(jsonLd.itemListElement[0].position, 1);
         assert.equal(
             jsonLd.itemListElement[1].item,
-            'https://drivingo.pl/szkoly-jazdy/lodz',
+            'https://drively.pl/szkoly-jazdy/lodz',
         );
     });
 });
@@ -53,7 +53,7 @@ describe('buildCityItemListJsonLd', () => {
         assert.equal(jsonLd.name, 'Szkoły jazdy Łódź');
         assert.equal(
             jsonLd.itemListElement[0].url,
-            'https://drivingo.pl/szkoly-jazdy/lodz/osk-1',
+            'https://drively.pl/szkoly-jazdy/lodz/osk-1',
         );
     });
 });
@@ -65,7 +65,7 @@ describe('buildSchoolLocalBusinessJsonLd', () => {
         assert.equal(jsonLd['@type'], 'LocalBusiness');
         assert.equal(
             jsonLd.url,
-            'https://drivingo.pl/szkoly-jazdy/lodz/auto-szkola-lodzka',
+            'https://drively.pl/szkoly-jazdy/lodz/auto-szkola-lodzka',
         );
         assert.deepEqual(jsonLd.aggregateRating, {
             '@type': 'AggregateRating',
@@ -100,7 +100,7 @@ describe('buildCourseJsonLd', () => {
         assert.equal(jsonLd.offers.priceCurrency, 'PLN');
         assert.equal(
             jsonLd.offers.url,
-            'https://drivingo.pl/szkoly-jazdy/lodz/auto-szkola-lodzka/kursy/abc',
+            'https://drively.pl/szkoly-jazdy/lodz/auto-szkola-lodzka/kursy/abc',
         );
     });
 });

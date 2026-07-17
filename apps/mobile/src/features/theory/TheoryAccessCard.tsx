@@ -40,7 +40,7 @@ export function TheoryAccessCard({ access }: { access: TheoryAccess }) {
                 wymaga aktywnej subskrypcji.
             </Text>
             <Text className="text-xs text-muted-foreground">
-                Subskrypcję aktywujesz w panelu webowym Drivingo.
+                Subskrypcję aktywujesz w panelu webowym Drively.
             </Text>
         </Card>
     );

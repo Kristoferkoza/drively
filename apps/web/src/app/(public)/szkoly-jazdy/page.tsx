@@ -25,7 +25,7 @@ const PublicCitiesPage = async () => {
                 </h1>
                 <p className="text-muted-foreground">
                     Wybierz miasto na mapie lub przejdź do listy, aby zobaczyć
-                    szkoły jazdy dostępne w Drivingo.
+                    szkoły jazdy dostępne w Drively.
                 </p>
             </div>
 

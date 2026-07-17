@@ -59,7 +59,7 @@ class DriverZonePostAuthorMixinBase:
             full_name = post.author.get_full_name().strip()
             return full_name or post.author.email
 
-        return "Zespół Drivingo"
+        return "Zespół Drively"
 
     def get_authorEmail(self, post):
         if post.author_id:

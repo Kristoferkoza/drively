@@ -12,7 +12,7 @@ CHECKOUT_CONSENT_VERSION = "2026-06"
 CHECKOUT_CONSENT_DEFINITIONS = {
     PaymentCheckoutConsentType.TERMS_AND_CONDITIONS: {
         "label": "Regulamin i polityka prywatności",
-        "statement": "Akceptuję regulamin Drivingo oraz politykę prywatności.",
+        "statement": "Akceptuję regulamin Drively oraz politykę prywatności.",
     },
     PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS: {
         "label": "Rozpoczęcie dostępu cyfrowego",

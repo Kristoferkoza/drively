@@ -1,4 +1,4 @@
-import { DrivingoLogo } from '@/components/LogoLink';
+import { DrivelyLogo } from '@/components/LogoLink';
 
 import { BRAND_NAME } from '@/lib/brand';
 
@@ -13,7 +13,7 @@ export const PublicSiteFooter = () => (
         <div className="mx-auto max-w-7xl">
             <div className="flex flex-col gap-8 border-b border-white/10 pb-8 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-3">
-                    <DrivingoLogo size={36} />
+                    <DrivelyLogo size={36} />
 
                     <div>
                         <span className="font-archivo block text-lg font-bold text-white">

@@ -38,7 +38,7 @@ class PaymentProviderRequest:
 
 @dataclass(frozen=True)
 class PaymentProviderResult:
-    """Normalized payment result stored by Drivingo after provider processing."""
+    """Normalized payment result stored by Drively after provider processing."""
 
     provider: str
     provider_reference: str

@@ -67,7 +67,7 @@ def upsert_practical_exam_attempts(
                     if status in {CourseExamStatus.PASSED, CourseExamStatus.FAILED}
                     else CourseEnrollmentStatus.ACTIVE
                 ),
-                "instructor_name": "Instruktor Drivingo",
+                "instructor_name": "Instruktor Drively",
                 "instructor_phone": school.phone,
                 "selected_service_addons": [],
                 "total_price": offer.base_price,

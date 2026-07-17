@@ -6,7 +6,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
-BRAND_NAME = "Drivingo"
+BRAND_NAME = "Drively"
 SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
 
 
@@ -25,11 +25,11 @@ def build_password_reset_url(user):
 def send_email_verification_message(user):
     verification_url = build_email_verification_url(user)
     send_transactional_email(
-        subject="Potwierdź adres e-mail w Drivingo",
+        subject="Potwierdź adres e-mail w Drively",
         recipient_email=user.email,
         title="Potwierdź adres e-mail",
         intro=(
-            "Dziękujemy za rejestrację w Drivingo. Kliknij przycisk poniżej, "
+            "Dziękujemy za rejestrację w Drively. Kliknij przycisk poniżej, "
             "aby potwierdzić adres e-mail i odblokować logowanie do aplikacji."
         ),
         button_label="Potwierdź e-mail",
@@ -44,11 +44,11 @@ def send_email_verification_message(user):
 def send_password_reset_message(user):
     reset_url = build_password_reset_url(user)
     send_transactional_email(
-        subject="Reset hasła w Drivingo",
+        subject="Reset hasła w Drively",
         recipient_email=user.email,
         title="Reset hasła",
         intro=(
-            "Otrzymaliśmy prośbę o reset hasła w Drivingo. Kliknij przycisk "
+            "Otrzymaliśmy prośbę o reset hasła w Drively. Kliknij przycisk "
             "poniżej, aby ustawić nowe hasło."
         ),
         button_label="Ustaw nowe hasło",

@@ -20,7 +20,7 @@ interface CheckEmailPageProps {
 
 export const metadata = authPageMetadata(
     'Sprawdź e-mail',
-    'Potwierdź adres e-mail, aby bezpiecznie korzystać ze swojego konta Drivingo.',
+    'Potwierdź adres e-mail, aby bezpiecznie korzystać ze swojego konta Drively.',
 );
 const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
     const { email, next } = await searchParams;

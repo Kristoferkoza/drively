@@ -52,7 +52,7 @@ export default function CategoriesScreen() {
                 <EmptyState
                     icon={Lock}
                     title="Funkcja subskrypcyjna"
-                    description="Nauka z kategorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drivingo."
+                    description="Nauka z kategorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drively."
                     className="flex-1"
                 />
             );

@@ -27,7 +27,7 @@ const schoolScheduleCalendarKindLabels: Record<
  * Maps school-domain calendar event types to generic schedule-calendar layers.
  *
  * Keeping this decision in the school feature folder prevents the shared
- * calendar package from importing or branching on Drivingo-specific API event
+ * calendar package from importing or branching on Drively-specific API event
  * names such as instructor availability or school unavailability.
  */
 export const getSchoolScheduleCalendarVisualRole = (

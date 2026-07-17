@@ -54,7 +54,7 @@ def test_premium_checkout_grants_premium_and_theory_access(user):
 
 def test_premium_checkout_unlocks_only_included_driver_zone_materials(user):
     included_post = create_paid_driver_zone_material(
-        title="Materiał objęty Drivingo Premium",
+        title="Materiał objęty Drively Premium",
         is_premium_included=True,
     )
     standalone_post = create_paid_driver_zone_material(

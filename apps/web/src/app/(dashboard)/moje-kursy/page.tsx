@@ -16,7 +16,7 @@ import { findNearestLessonCourse, toLessonDateTime } from './lib/utils';
 
 export const metadata: Metadata = {
     title: 'Moje kursy',
-    description: 'Zobacz listę swoich kursów w aplikacji Drivingo.',
+    description: 'Zobacz listę swoich kursów w aplikacji Drively.',
 };
 
 const MyCoursesPage = async () => {

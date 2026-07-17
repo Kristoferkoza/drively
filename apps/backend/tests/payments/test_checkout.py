@@ -381,7 +381,7 @@ def test_checkout_session_creates_order_with_primary_line(user):
             "uuid": response.data["orderLines"][0]["uuid"],
             "lineKey": "primary",
             "productCode": "drively-premium",
-            "productName": "Drivingo Premium",
+            "productName": "Drively Premium",
             "priceCode": "premium-monthly",
             "label": "Premium miesięcznie",
             "quantity": 1,

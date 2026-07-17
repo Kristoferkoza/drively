@@ -166,7 +166,7 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
             provider_user_id=token.provider_user_id,
         ).exists():
             raise serializers.ValidationError(
-                {"token": "To konto społecznościowe jest już połączone z Drivingo."}
+                {"token": "To konto społecznościowe jest już połączone z Drively."}
             )
 
         attrs["social_auth_token"] = token

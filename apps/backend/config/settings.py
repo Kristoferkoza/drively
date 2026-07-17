@@ -35,7 +35,7 @@ env = environ.Env(
     THEORY_MEDIA_BASE_URL=(str, ""),
     THEORY_MEDIA_STORAGE_BACKEND=(str, "local"),
     THEORY_MEDIA_STORAGE_PREFIX=(str, "theory/questions"),
-    THEORY_GUEST_EXAM_COOKIE_NAME=(str, "drivingo_guest_exam"),
+    THEORY_GUEST_EXAM_COOKIE_NAME=(str, "drively_guest_exam"),
     AWS_ACCESS_KEY_ID=(str, ""),
     AWS_SECRET_ACCESS_KEY=(str, ""),
     AWS_STORAGE_BUCKET_NAME=(str, ""),
@@ -305,7 +305,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Drivingo API",
-    "DESCRIPTION": "Backend API for Drivingo.",
+    "TITLE": "Drively API",
+    "DESCRIPTION": "Backend API for Drively.",
     "VERSION": "0.1.0",
 }

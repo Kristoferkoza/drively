@@ -9,7 +9,7 @@ import { RegisterWizard } from './components/RegisterWizard';
 
 export const metadata = authPageMetadata(
     'Rejestracja',
-    'Załóż konto w Drivingo i rozpocznij naukę teorii oraz wygodne prowadzenie kursu prawa jazdy.',
+    'Załóż konto w Drively i rozpocznij naukę teorii oraz wygodne prowadzenie kursu prawa jazdy.',
 );
 interface RegistrationPageProps {
     searchParams: Promise<{ next?: string }>;

@@ -140,7 +140,7 @@ const DriverZoneLegalUpdateSubscriptionsPage = async () => {
                 icon={Scale}
                 title="Powiadomienia o zmianach prawnych"
                 description={
-                    'Zapisz kryteria, a Drivingo przypomni Ci o nowych aktualnościach ' +
+                    'Zapisz kryteria, a Drively przypomni Ci o nowych aktualnościach ' +
                     'prawnych dotyczących wybranej kategorii, miasta albo grupy kierowców.'
                 }
                 iconColor="blue"

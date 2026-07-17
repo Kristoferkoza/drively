@@ -58,7 +58,7 @@ export const BottomNavOverflowDrawer = ({
                     <DrawerHeader className="px-0 text-left">
                         <DrawerTitle>Więcej</DrawerTitle>
                         <DrawerDescription>
-                            Pozostałe widoki dostępne w panelu Drivingo.
+                            Pozostałe widoki dostępne w panelu Drively.
                         </DrawerDescription>
                     </DrawerHeader>
 

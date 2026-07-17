@@ -10,7 +10,7 @@ import { regulaminMeta, regulaminSections } from './lib/content';
 export const metadata = publicPageMetadata({
     title: 'Regulamin',
     description:
-        'Poznaj zasady korzystania z Drivingo dla kursantów, instruktorów i szkół jazdy.',
+        'Poznaj zasady korzystania z Drively dla kursantów, instruktorów i szkół jazdy.',
     canonical: '/regulamin',
 });
 const RegulaminPage = () => {

@@ -81,7 +81,7 @@ def create_driver_zone_material_checkout(
     require_consents: bool = False,
 ) -> CheckoutResult:
     if not post.price_amount:
-        raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drivingo.")
+        raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drively.")
 
     return create_dynamic_checkout_session(
         user=user,

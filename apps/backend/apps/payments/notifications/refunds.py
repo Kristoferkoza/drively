@@ -23,7 +23,7 @@ def notify_payment_refund_succeeded(refund: PaymentRefund) -> None:
         notification_type=UserNotificationType.PAYMENT_REFUND,
         title="Zwrot płatności został zapisany",
         message=(
-            "Support Drivingo utworzył zwrot powiązany z Twoją płatnością. "
+            "Support Drively utworzył zwrot powiązany z Twoją płatnością. "
             "Szczegóły znajdziesz przy płatności."
         ),
         status=UserNotificationStatus.SUCCESS,

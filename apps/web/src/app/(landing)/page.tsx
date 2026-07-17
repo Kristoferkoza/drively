@@ -20,7 +20,7 @@ import { SchoolSection } from './components/SchoolSection';
 export const metadata = publicPageMetadata({
     title: 'Prawo jazdy online - teoria, kursy i szkoły jazdy',
     description:
-        'Ucz się teorii na prawo jazdy, porównuj szkoły jazdy i prowadź cały kurs w jednym miejscu. Drivingo pomaga przygotować się do egzaminu krok po kroku.',
+        'Ucz się teorii na prawo jazdy, porównuj szkoły jazdy i prowadź cały kurs w jednym miejscu. Drively pomaga przygotować się do egzaminu krok po kroku.',
     canonical: '/',
 });
 

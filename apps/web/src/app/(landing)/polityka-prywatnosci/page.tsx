@@ -10,7 +10,7 @@ import { politykaMeta, politykaSections } from './lib/content';
 export const metadata = publicPageMetadata({
     title: 'Polityka prywatności',
     description:
-        'Sprawdź, jak Drivingo przetwarza i chroni dane osobowe użytkowników platformy.',
+        'Sprawdź, jak Drively przetwarza i chroni dane osobowe użytkowników platformy.',
     canonical: '/polityka-prywatnosci',
 });
 const PolitykaPrywatnosciPage = () => {

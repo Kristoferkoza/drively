@@ -8,7 +8,7 @@ import { deleteUserAvatarAction, uploadUserAvatarAction } from './lib/actions';
 
 export const metadata = privatePageMetadata(
     'Zdjęcie profilowe',
-    'Zaktualizuj zdjęcie profilowe widoczne w Twoim koncie Drivingo.',
+    'Zaktualizuj zdjęcie profilowe widoczne w Twoim koncie Drively.',
 );
 const ProfileAvatarPage = async () => {
     const profile = await getUserProfileAction();

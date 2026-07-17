@@ -21,7 +21,7 @@ def hash_social_auth_token(token: str) -> str:
 
 
 class SocialAccount(models.Model):
-    """External identity linked to a fully onboarded Drivingo user."""
+    """External identity linked to a fully onboarded Drively user."""
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(

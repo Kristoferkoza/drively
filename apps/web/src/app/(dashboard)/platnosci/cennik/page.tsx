@@ -16,7 +16,7 @@ import { PricingSection } from './components/PricingSection';
 
 export const metadata: Metadata = {
     title: 'Cennik',
-    description: 'Wybierz wygodny dostęp do nauki w Drivingo',
+    description: 'Wybierz wygodny dostęp do nauki w Drively',
 };
 
 const PaymentPricingPage = async () => {
@@ -31,8 +31,8 @@ const PaymentPricingPage = async () => {
         <div className="space-y-6">
             <DashboardHeader
                 icon={CreditCard}
-                title="Cennik Drivingo"
-                description="Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami Drivingo."
+                title="Cennik Drively"
+                description="Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami Drively."
             />
 
             <PricingSection
@@ -51,14 +51,14 @@ const PaymentPricingPage = async () => {
 
             <PricingSection
                 id={paymentPricingSectionIds.premium}
-                title="Drivingo Premium"
-                description="Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne Drivingo w jednym pakiecie."
+                title="Drively Premium"
+                description="Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne Drively w jednym pakiecie."
                 icon={Sparkles}
                 isActive={access.theory.hasPremiumAccess}
             >
                 <PlanCheckoutSelector
                     prices={premiumPrices}
-                    buttonLabel="Kup Drivingo Premium"
+                    buttonLabel="Kup Drively Premium"
                     emptyMessage="Nie udało się teraz wyświetlić planów Premium. Spróbuj odświeżyć stronę za chwilę."
                 />
             </PricingSection>

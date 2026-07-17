@@ -20,7 +20,7 @@ import {
 
 export const metadata: Metadata = {
     title: 'Reklamacje płatności',
-    description: 'Kolejka obsługi reklamacji i zgłoszeń płatniczych w Drivingo',
+    description: 'Kolejka obsługi reklamacji i zgłoszeń płatniczych w Drively',
 };
 
 interface PaymentComplaintAdminPageProps {

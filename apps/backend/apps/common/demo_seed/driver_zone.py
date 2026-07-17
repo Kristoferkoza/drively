@@ -85,7 +85,7 @@ def get_demo_legal_update_metadata(item, now):
             "Jeśli zmiana dotyczy pracy zawodowej, sprawdź dodatkowe wymagania dokumentowe i terminy w źródle pierwotnym.",
         ),
         "last_verified_at": item.get("last_verified_at", now),
-        "checked_by_name": item.get("checked_by_name", "Redakcja Drivingo"),
+        "checked_by_name": item.get("checked_by_name", "Redakcja Drively"),
         "checked_by_role": item.get("checked_by_role", "Zespół redakcyjny"),
         "is_legal_alert": item.get("is_legal_alert", False),
         "legal_alert_title": item.get("legal_alert_title", ""),
@@ -156,7 +156,7 @@ def get_demo_job_offer_metadata(item, now):
         ),
         "employer_description": item.get(
             "employer_description",
-            "Pracodawca demonstracyjny używany w seedzie Drivingo do testowania ofert pracy i prezentacji filtrów w Strefie kierowcy.",
+            "Pracodawca demonstracyjny używany w seedzie Drively do testowania ofert pracy i prezentacji filtrów w Strefie kierowcy.",
         ),
         "employer_website_url": item.get("employer_website_url", ""),
         "job_contract_type": item.get(

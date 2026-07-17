@@ -173,7 +173,7 @@ const DriverZoneRemindersPage = async () => {
                     <h2 className="text-xl font-bold">Moje przypomnienia</h2>
                     <p className="text-muted-foreground text-sm">
                         Aktywne przypomnienia są sprawdzane cyklicznie. Gdy
-                        termin zbliży się do wybranego progu, Drivingo doda wpis
+                        termin zbliży się do wybranego progu, Drively doda wpis
                         w skrzynce powiadomień.
                     </p>
                 </div>
@@ -190,7 +190,7 @@ const DriverZoneRemindersPage = async () => {
                 ) : (
                     <EmptyState
                         title="Nie masz jeszcze przypomnień"
-                        description="Dodaj pierwszy termin, żeby Drivingo przypominało Ci o ważnych sprawach po zdanym egzaminie."
+                        description="Dodaj pierwszy termin, żeby Drively przypominało Ci o ważnych sprawach po zdanym egzaminie."
                         icon={AlarmClock}
                         variant="compact"
                     />

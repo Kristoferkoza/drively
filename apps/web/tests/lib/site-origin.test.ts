@@ -21,7 +21,7 @@ describe('getSiteOrigin', () => {
 
     it('falls back to the production domain when the env var is missing', () => {
         delete process.env.NEXT_PUBLIC_APP_ORIGIN;
-        assert.equal(getSiteOrigin(), 'https://drivingo.pl');
+        assert.equal(getSiteOrigin(), 'https://drively.pl');
     });
 });
 

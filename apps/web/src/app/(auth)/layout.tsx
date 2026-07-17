@@ -8,7 +8,7 @@ import { AuthVisualGradient } from './components/AuthVisualGradient';
 export const metadata: Metadata = {
     title: 'Konto użytkownika',
     description:
-        'Zaloguj się lub załóż konto, aby kontynuować naukę i korzystać z platformy Drivingo.',
+        'Zaloguj się lub załóż konto, aby kontynuować naukę i korzystać z platformy Drively.',
     robots: {
         index: false,
         follow: false,

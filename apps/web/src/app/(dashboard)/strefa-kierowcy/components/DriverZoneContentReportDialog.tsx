@@ -95,7 +95,7 @@ export const DriverZoneContentReportDialog = ({
                 <DialogHeader>
                     <DialogTitle>Zgłoś problem z treścią</DialogTitle>
                     <DialogDescription>
-                        Wybierz powód zgłoszenia. Moderatorzy Drivingo sprawdzą
+                        Wybierz powód zgłoszenia. Moderatorzy Drively sprawdzą
                         wpis i w razie potrzeby ukryją go albo poprawią.
                     </DialogDescription>
                 </DialogHeader>

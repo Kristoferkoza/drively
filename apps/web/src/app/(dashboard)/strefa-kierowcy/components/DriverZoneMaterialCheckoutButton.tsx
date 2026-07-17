@@ -25,7 +25,7 @@ export const DriverZoneMaterialCheckoutButton = ({
             variant={variant}
             className={className}
         >
-            Kup przez Drivingo
+            Kup przez Drively
         </PaymentCheckoutButton>
     );
 };

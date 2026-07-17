@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
     title: 'Nie znaleziono strony',
     description:
-        'Nie znaleźliśmy tej strony. Wróć na stronę główną Drivingo i spróbuj ponownie.',
+        'Nie znaleźliśmy tej strony. Wróć na stronę główną Drively i spróbuj ponownie.',
     robots: {
         index: false,
         follow: false,

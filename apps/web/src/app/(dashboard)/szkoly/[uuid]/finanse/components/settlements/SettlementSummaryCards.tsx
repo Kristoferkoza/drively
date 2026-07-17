@@ -68,11 +68,11 @@ export const SettlementSummaryCards = ({
             value={formatMoney(settlement.providerFeeAmount, {
                 currency: settlement.currency,
             })}
-            helper="Koszt obsługi płatności oddzielony od prowizji Drivingo."
+            helper="Koszt obsługi płatności oddzielony od prowizji Drively."
             icon={ReceiptText}
         />
         <SummaryCard
-            label="Prowizja Drivingo"
+            label="Prowizja Drively"
             value={formatMoney(settlement.platformFeeAmount, {
                 currency: settlement.currency,
             })}

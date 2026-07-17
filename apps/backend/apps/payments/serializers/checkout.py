@@ -255,7 +255,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
     default_error_messages = {
         "missing_product": "Wybierz plan, płatny materiał albo usługę szkoły.",
         "missing_source": "Wybierz źródło zakupu.",
-        "invalid_material": "Materiał nie jest dostępny do zakupu przez Drivingo.",
+        "invalid_material": "Materiał nie jest dostępny do zakupu przez Drively.",
     }
 
     def get_client_ip_address(self) -> str:

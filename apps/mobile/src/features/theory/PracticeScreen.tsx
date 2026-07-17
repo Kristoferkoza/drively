@@ -95,7 +95,7 @@ export function PracticeScreen({
                 <EmptyState
                     icon={Lock}
                     title="Funkcja subskrypcyjna"
-                    description="Nielimitowana nauka teorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drivingo."
+                    description="Nielimitowana nauka teorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drively."
                 />
             );
         }

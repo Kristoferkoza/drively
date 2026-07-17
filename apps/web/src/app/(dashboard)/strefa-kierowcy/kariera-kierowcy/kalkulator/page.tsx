@@ -270,7 +270,7 @@ const DriverZoneCareerRequirementCalculatorPage = async ({
             <DashboardHeader
                 icon={Calculator}
                 title="Kalkulator celu zawodowego"
-                description="Wybierz, co chcesz robić za kierownicą, a Drivingo pokaże wymagane kategorie, kwalifikacje, dokumenty, badania i kolejne kroki."
+                description="Wybierz, co chcesz robić za kierownicą, a Drively pokaże wymagane kategorie, kwalifikacje, dokumenty, badania i kolejne kroki."
                 iconColor="green"
                 backLinkHref={driverZoneRoutes.careerGuide.format()}
                 backLinkText="Wróć do kariery kierowcy"

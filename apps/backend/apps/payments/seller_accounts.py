@@ -16,7 +16,7 @@ def ensure_platform_seller_account() -> PaymentSellerAccount:
         source_id="drively",
         defaults={
             "account_type": PaymentSellerAccountType.PLATFORM,
-            "display_name": "Drivingo",
+            "display_name": "Drively",
             "status": PaymentSellerAccountStatus.ACTIVE,
             "provider": PaymentProvider.DEMO,
             "provider_account_id": "demo_platform_drively",

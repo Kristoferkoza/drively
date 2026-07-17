@@ -64,7 +64,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
             create_entitlement(
                 session=session,
                 code=PREMIUM_ACCESS_ENTITLEMENT,
-                label="Drivingo Premium",
+                label="Drively Premium",
                 expires_at=expires_at,
             )
         )

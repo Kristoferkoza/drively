@@ -4,7 +4,7 @@ import { ForgotPasswordClientPage } from './ForgotPasswordClientPage';
 
 export const metadata = authPageMetadata(
     'Reset hasła',
-    'Poproś o link do resetowania hasła i odzyskaj dostęp do swojego konta Drivingo.',
+    'Poproś o link do resetowania hasła i odzyskaj dostęp do swojego konta Drively.',
 );
 
 const ForgotPasswordPage = () => {

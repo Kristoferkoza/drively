@@ -13,7 +13,7 @@ import { DrivingHourBalanceList } from './components/DrivingHourBalanceList';
 
 export const metadata: Metadata = {
     title: 'Jazdy doszkalające',
-    description: 'Zobacz swoje salda godzin jazd doszkalających w Drivingo.',
+    description: 'Zobacz swoje salda godzin jazd doszkalających w Drively.',
 };
 
 const MyDrivingHourBalancesPage = async () => {

@@ -14,7 +14,7 @@ import { LoginForm } from './components/LoginForm';
 
 export const metadata = authPageMetadata(
     'Logowanie',
-    'Zaloguj się do Drivingo, aby wrócić do nauki teorii, kursów i komunikacji ze szkołą jazdy.',
+    'Zaloguj się do Drively, aby wrócić do nauki teorii, kursów i komunikacji ze szkołą jazdy.',
 );
 const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
     [

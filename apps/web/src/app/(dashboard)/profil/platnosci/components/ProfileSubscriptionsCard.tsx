@@ -26,7 +26,7 @@ export const ProfileSubscriptionsCard = ({
         <CardHeader>
             <CardTitle>Subskrypcje</CardTitle>
             <CardDescription>
-                Subskrypcje teorii i Drivingo Premium z możliwością anulowania
+                Subskrypcje teorii i Drively Premium z możliwością anulowania
                 odnowienia.
             </CardDescription>
         </CardHeader>

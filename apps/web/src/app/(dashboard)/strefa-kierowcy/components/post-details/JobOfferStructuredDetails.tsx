@@ -178,7 +178,7 @@ export const JobOfferStructuredDetails = ({
             <div className="bg-muted/40 rounded-lg border p-4 text-sm leading-6 md:col-span-2">
                 <p className="font-bold">Informacja o rekrutacji</p>
                 <p className="text-muted-foreground mt-2">
-                    Drivingo prezentuje ogłoszenie informacyjnie i nie jest
+                    Drively prezentuje ogłoszenie informacyjnie i nie jest
                     stroną umowy ani procesu rekrutacyjnego. Przed aplikowaniem
                     sprawdź dane pracodawcy, warunki współpracy i sposób
                     kontaktu.

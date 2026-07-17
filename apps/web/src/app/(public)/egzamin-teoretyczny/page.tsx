@@ -15,7 +15,7 @@ import { breadcrumbJsonLd, faqJsonLd } from './lib/content';
 export const metadata = publicPageMetadata({
     title: 'Egzamin teoretyczny na prawo jazdy - test próbny online',
     description:
-        'Sprawdź, jak wygląda egzamin teoretyczny na prawo jazdy. Poznaj zasady testu, typy pytań i przygotuj się do nauki teorii w Drivingo.',
+        'Sprawdź, jak wygląda egzamin teoretyczny na prawo jazdy. Poznaj zasady testu, typy pytań i przygotuj się do nauki teorii w Drively.',
     canonical: publicRoutes.theoryExam.format(),
 });
 

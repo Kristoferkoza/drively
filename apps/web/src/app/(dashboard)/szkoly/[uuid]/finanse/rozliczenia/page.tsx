@@ -53,12 +53,12 @@ const FinanceSettlementsPage = async ({
                         <CardTitle>Model rozliczeń</CardTitle>
                         <CardDescription>
                             Płatności są rozdzielane między szkołę jazdy i
-                            Drivingo zgodnie z modelem marketplace.
+                            Drively zgodnie z modelem marketplace.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="text-muted-foreground space-y-3 text-sm">
                         <p>
-                            Drivingo nie przyjmuje pieniędzy szkoły na własny
+                            Drively nie przyjmuje pieniędzy szkoły na własny
                             rachunek i nie udostępnia wniosków o wypłatę. Panel
                             pokazuje statusy, kwoty i wypłaty przypisane do
                             konta rozliczeniowego szkoły.
