@@ -1,18 +1,21 @@
 # Language convention (PL vs EN)
 
-Source of truth for the decision: `docs/backlog/refactor-jezyk-i-url.md` (sekcja `,
-section "Decyzje (2026-07-16)". This document turns that decision into
-executable rules for new code across `apps/backend`, `apps/web` and
-`apps/mobile`. It does not retroactively change existing code - the sweep of
-existing code against this convention is tracked separately as `L26-STD-02`.
+Source of truth for the decision: `docs/backlog/refactor-jezyk-i-url.md`,
+sections "Decyzje (2026-07-16)" and "Decyzje (2026-07-17)". This document turns
+those decisions into executable rules for new code across `apps/backend`,
+`apps/web` and `apps/mobile`. It does not retroactively change existing code -
+the sweep of existing code against this convention is tracked separately as
+`L26-STD-02`.
 
 ## Summary
 
-- **Code is fully English.** Identifiers, comments, test names and
-  code/API-level error messages are EN, with no exceptions.
-- **Polish lives only in the presentation layer** (UI strings via i18n) and in
-  user-entered data. Error messages are translated on the client, not in the
-  backend/API layer.
+- **Code is fully English.** Identifiers, comments and test names are EN, with
+  no exceptions. This includes enum member names and the values they serialize
+  or store.
+- **Polish is the product's presentation language.** UI strings, user-entered
+  data, human-readable labels for enum values, and user-facing error text are
+  Polish - including when that text originates in the backend. Drively ships one
+  language and has no i18n layer; this convention does not ask for one.
 - **User-facing route segments stay Polish** (SEO/UX, consistent with public
   routes). This is a deliberate presentation-layer exception; shortening or
   reworking routes is a separate task (`L26-STD-03`), not covered here.
@@ -34,16 +37,24 @@ not in the identifier itself.
 ### Enum and domain values
 
 Enum member names and their stored/serialized values are English (e.g.
-`CourseStatus.ACTIVE`, not `"aktywny"`). The human-readable Polish label for a
-domain value is a presentation concern - a UI string keyed off the English
-enum value.
+`CourseStatus.ACTIVE`, not `"aktywny"`). The serialized value is part of the
+data contract, so it follows the code rule even when the concept is
+Polish-specific.
+
+The human-readable Polish label is presentation, and **the backend may serve
+it**: a `TextChoices` label, or a `{value, label}` pair in an API payload, is
+an accepted way to deliver it (decision 2026-07-17). Making the client own a
+value-to-label dictionary would duplicate the same mapping in web and mobile
+for a single-language product, so this convention does not require it. The
+value is what code branches on; the label is copy.
 
 ### UI strings
 
-All user-visible text in `apps/web` and `apps/mobile` is Polish, delivered
-through the existing i18n/label patterns already used in each app. UI string
-files or literals are not subject to the ASCII/English rule; they are Polish
-product content.
+All user-visible text in `apps/web` and `apps/mobile` is Polish, delivered as
+Polish literals or label maps in each app. There is no i18n layer and this
+convention does not ask for one - do not go looking for the framework. UI
+string files or literals are not subject to the ASCII/English rule; they are
+Polish product content.
 
 ### Route segments
 
@@ -56,12 +67,23 @@ and is out of scope here.
 
 ### Error messages
 
-- **Backend/API error messages** (exception text, DRF validation error
-  strings, error codes) are English. They are a developer/API contract, not
-  end-user copy.
-- **Client-facing error messages** are Polish and are produced by translating
-  the API error code/shape on the client, not by localizing strings on the
-  backend.
+Split by audience, not by layer:
+
+- **Error text that can reach a user is Polish**, including when the backend
+  produces it (DRF validation messages, `ValidationError` text, any `detail`
+  rendered by a client). Decision 2026-07-17, superseding the "EN on the
+  backend, translated on the client" rule of 2026-07-16: neither client has a
+  translation layer - `apps/web/src/lib/api-errors.ts` and
+  `apps/mobile/src/lib/api/client.ts` both render the API `detail` as-is - and
+  building two dictionaries for a single-language product buys nothing.
+- **Developer-facing error text is English**: log messages, assertions, and
+  internal exceptions that never surface to a user.
+- **Machine-readable error keys and codes are English** even when the message
+  they carry is Polish - `default_error_messages` keys, `self.fail("key")`
+  arguments, error codes in a response body. The key is a contract; the
+  message is copy.
+
+This is the section to revisit first if Drively ever ships a second language.
 
 ### Comments
 
@@ -72,19 +94,26 @@ Code comments are English, regardless of the app.
 Test names (function/method names, `describe`/`it` blocks, test IDs) are
 English, matching the code they verify.
 
-### File names
+### File names and document language
 
-File names follow the existing per-directory convention already documented in
-`docs/README.md`:
+File and directory names are ASCII everywhere - no Polish diacritics in any
+path, in any app or docs directory.
 
 - Files under `apps/*` (code) use conventional English/technical naming.
-- Files under `docs/features/` are Polish, ASCII-only, describing product
-  behavior.
-- Files under `docs/development/` (including this one) are English,
-  ASCII-only, describing implementation.
+  Next.js route segment directories are the exception covered above: they are
+  part of the URL, so they stay Polish (`szkoly/`, `kursanci/`).
+- Under `docs/`, the per-directory rule from `docs/README.md` is about the
+  **content** language, not the file name: `docs/features/` is written in
+  Polish (product behavior), `docs/development/` in English (implementation).
+  Both use ASCII kebab-case file names, so an English file name over a Polish
+  document is correct, not a violation.
 
 ## Enforcement
 
 This document defines the standard; it is not yet enforced by lint/CI. Linting
 or CI enforcement, where practical, and the sweep of existing non-conforming
 code are tracked in `L26-STD-02`.
+
+A detector has to tokenize and skip string literals; a regex over diacritics or
+Polish stems does not work here. `L26-STD-02` in
+`docs/backlog/refactor-jezyk-i-url.md` records why, with numbers.
