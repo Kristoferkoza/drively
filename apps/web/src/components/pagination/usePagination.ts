@@ -21,12 +21,12 @@ export const usePagination = (
     startTransition: TransitionStartFunction,
 ) => {
     const [currentPage, setCurrentPage] = useQueryState(
-        'page',
+        'strona',
         parseAsIndex.withDefault(0).withOptions({ shallow: false }),
     );
 
     const [pageSize, setPageSize] = useQueryState(
-        'pageSize',
+        'rozmiarStrony',
         parseAsInteger
             .withDefault(DEFAULT_PAGE_SIZE)
             .withOptions({ shallow: false }),

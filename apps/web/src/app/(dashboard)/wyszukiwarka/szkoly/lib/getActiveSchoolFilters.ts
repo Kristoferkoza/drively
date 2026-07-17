@@ -123,7 +123,7 @@ export const getActiveSchoolFilters = ({
     if (flags.hasLocationFilter) {
         activeFilters.push({
             key: 'location',
-            label: `Do ${filters.radiusKm || '10'} km od Ciebie`,
+            label: `Do ${filters.promienKm || '10'} km od Ciebie`,
             onRemove: actions.clearLocationFilter,
         });
     }

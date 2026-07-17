@@ -50,7 +50,7 @@ export const ExamFilters = ({
             od: parseAsString.withDefault(''),
             do: parseAsString.withDefault(''),
             sortowanie: parseAsString.withDefault('date-asc'),
-            page: parseAsIndex.withDefault(0),
+            strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, startTransition },
     );

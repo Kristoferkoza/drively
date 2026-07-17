@@ -27,20 +27,20 @@ const makeMockSetFilters = () => {
 };
 
 describe('setFiltersWithPageReset', () => {
-    it('adds page: 0 to the provided patch', () => {
+    it('adds strona: 0 to the provided patch', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setFiltersWithPageReset(setFilters, { szukaj: 'Jan' });
 
-        assert.deepEqual(calls[0], { szukaj: 'Jan', page: 0 });
+        assert.deepEqual(calls[0], { szukaj: 'Jan', strona: 0 });
     });
 
-    it('overwrites page with 0 even when the patch contains a different page', () => {
+    it('overwrites strona with 0 even when the patch contains a different one', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
-        setFiltersWithPageReset(setFilters, { page: 5 });
+        setFiltersWithPageReset(setFilters, { strona: 5 });
 
-        assert.equal(calls[0]['page'], 0);
+        assert.equal(calls[0]['strona'], 0);
     });
 });
 
@@ -50,7 +50,7 @@ describe('setFilterValue', () => {
 
         setFilterValue(setFilters, 'status', 'aktywny');
 
-        assert.deepEqual(calls[0], { status: 'aktywny', page: 0 });
+        assert.deepEqual(calls[0], { status: 'aktywny', strona: 0 });
     });
 
     it('turns null into an empty string when emptyValue is not given', () => {
@@ -58,7 +58,7 @@ describe('setFilterValue', () => {
 
         setFilterValue(setFilters, 'status', null);
 
-        assert.deepEqual(calls[0], { status: '', page: 0 });
+        assert.deepEqual(calls[0], { status: '', strona: 0 });
     });
 
     it('uses a custom emptyValue when given', () => {
@@ -66,12 +66,12 @@ describe('setFilterValue', () => {
 
         setFilterValue(setFilters, 'status', null, { emptyValue: null });
 
-        assert.deepEqual(calls[0], { status: null, page: 0 });
+        assert.deepEqual(calls[0], { status: null, strona: 0 });
     });
 });
 
 describe('createClearFiltersHandler', () => {
-    it('returns a function that resets the filters with page: 0', () => {
+    it('returns a function that resets the filters with strona: 0', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         const clearFilters = createClearFiltersHandler(setFilters, {
@@ -81,7 +81,7 @@ describe('createClearFiltersHandler', () => {
 
         clearFilters();
 
-        assert.deepEqual(calls[0], { szukaj: '', status: '', page: 0 });
+        assert.deepEqual(calls[0], { szukaj: '', status: '', strona: 0 });
     });
 });
 
@@ -92,7 +92,7 @@ describe('createFilterValueSetter', () => {
         const setStatus = createFilterValueSetter(setFilters, 'status');
         setStatus('aktywny');
 
-        assert.deepEqual(calls[0], { status: 'aktywny', page: 0 });
+        assert.deepEqual(calls[0], { status: 'aktywny', strona: 0 });
     });
 });
 
@@ -103,7 +103,7 @@ describe('createNullableFilterSetter', () => {
         const setStatus = createNullableFilterSetter(setFilters, 'status');
         setStatus(null);
 
-        assert.deepEqual(calls[0], { status: null, page: 0 });
+        assert.deepEqual(calls[0], { status: null, strona: 0 });
     });
 });
 
@@ -119,7 +119,7 @@ describe('setDateRangeFilter', () => {
         assert.deepEqual(calls[0], {
             dataOd: '2026-01-01',
             dataDo: '2026-01-31',
-            page: 0,
+            strona: 0,
         });
     });
 
@@ -128,6 +128,6 @@ describe('setDateRangeFilter', () => {
 
         setDateRangeFilter(setFilters, 'dataOd', 'dataDo', {});
 
-        assert.deepEqual(calls[0], { dataOd: '', dataDo: '', page: 0 });
+        assert.deepEqual(calls[0], { dataOd: '', dataDo: '', strona: 0 });
     });
 });

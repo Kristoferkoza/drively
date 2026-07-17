@@ -24,9 +24,7 @@ def get_school_vehicle_queryset(school):
 
 
 def apply_school_vehicle_filters(queryset, request):
-    search = (
-        request.query_params.get("search") or request.query_params.get("szukaj") or ""
-    ).strip()
+    search = (request.query_params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(
             Q(brand__icontains=search)
@@ -34,7 +32,7 @@ def apply_school_vehicle_filters(queryset, request):
             | Q(registration_number__icontains=search)
         )
 
-    category = request.query_params.get("category") or request.query_params.get("kategoria")
+    category = request.query_params.get("category")
     if category:
         queryset = queryset.filter(license_category__code=category.strip().upper())
 

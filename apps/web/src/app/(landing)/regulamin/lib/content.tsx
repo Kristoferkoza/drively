@@ -7,7 +7,7 @@ import type {
     LegalSectionData,
 } from '../../components/legal/legal-types';
 
-export const regulaminMeta: LegalDocumentMeta = {
+export const termsMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Regulamin',
     lede: `Zasady korzystania z platformy ${BRAND_NAME} - dla kursantów, instruktorów i szkół jazdy.`,
@@ -15,7 +15,7 @@ export const regulaminMeta: LegalDocumentMeta = {
     updatedAt: '2026-06-25',
 };
 
-export const regulaminSections: LegalSectionData[] = [
+export const termsSections: LegalSectionData[] = [
     {
         id: 'postanowienia-ogolne',
         no: 1,

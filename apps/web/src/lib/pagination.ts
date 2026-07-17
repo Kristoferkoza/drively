@@ -15,8 +15,8 @@ export const resolvePageSize = (size: number): PageSize =>
     isValidPageSize(size) ? size : DEFAULT_PAGE_SIZE;
 
 interface PaginationFields {
-    page: number;
-    pageSize: number;
+    strona: number;
+    rozmiarStrony: number;
     limit: number;
     offset: number;
 }
@@ -32,8 +32,8 @@ export const createPaginationLoader = <Parsers extends ParserMap>(
     parsers?: Parsers,
 ) => {
     const loader = createLoader({
-        page: parseAsIndex.withDefault(0),
-        pageSize: parseAsInteger.withDefault(DEFAULT_PAGE_SIZE),
+        strona: parseAsIndex.withDefault(0),
+        rozmiarStrony: parseAsInteger.withDefault(DEFAULT_PAGE_SIZE),
         ...parsers,
     });
 
@@ -41,14 +41,14 @@ export const createPaginationLoader = <Parsers extends ParserMap>(
         searchParams: Promise<SearchParams>,
     ): Promise<PaginationFields & inferParserType<Parsers>> => {
         const parsed = await loader(searchParams);
-        const { page, pageSize } = parsed as PaginationFields;
-        const resolvedPage = Math.max(page, 0);
-        const resolvedPageSize = resolvePageSize(pageSize);
+        const { strona, rozmiarStrony } = parsed as PaginationFields;
+        const resolvedPage = Math.max(strona, 0);
+        const resolvedPageSize = resolvePageSize(rozmiarStrony);
 
         return {
             ...parsed,
-            page: resolvedPage,
-            pageSize: resolvedPageSize,
+            strona: resolvedPage,
+            rozmiarStrony: resolvedPageSize,
             limit: resolvedPageSize,
             offset: resolvedPageSize * resolvedPage,
         } as PaginationFields & inferParserType<Parsers>;

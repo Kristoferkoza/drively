@@ -9,8 +9,8 @@ import {
 const lessonItem = {
     id: 'LESSON_SIGNATURE_MISSING:446fdefe-aaa8-4c95-9787-e79892babaa3',
     eventType: 'LESSON_SIGNATURE_MISSING',
-    bucket: 'PRZETERMINOWANE',
-    pilne: true,
+    bucket: 'OVERDUE',
+    urgent: true,
     dueAt: '2026-04-23T09:30:00+02:00',
     stateSince: '2026-04-20T09:30:00+02:00',
     title: 'Brak podpisu dokumentacji',
@@ -31,8 +31,8 @@ const vehicleDocumentItem = {
     ...lessonItem,
     id: 'VEHICLE_DOCUMENT_EXPIRING:a930a748-3e7b-476e-bae5-eed5b9621010:inspection',
     eventType: 'VEHICLE_DOCUMENT_EXPIRING',
-    bucket: 'POZNIEJ',
-    pilne: false,
+    bucket: 'LATER',
+    urgent: false,
     dueAt: '2027-05-03T00:00:00+02:00',
     stateSince: null,
     title: 'Kończy się ważność przeglądu',
@@ -60,7 +60,7 @@ describe('rawOperationsInboxResponseSchema', () => {
         const parsed = rawOperationsInboxResponseSchema.parse({
             items: [lessonItem, vehicleDocumentItem],
             counts: {
-                by_bucket: { PRZETERMINOWANE: 1, POZNIEJ: 1 },
+                by_bucket: { OVERDUE: 1, LATER: 1 },
                 by_type: {
                     LESSON_SIGNATURE_MISSING: 1,
                     VEHICLE_DOCUMENT_EXPIRING: 1,

@@ -10,9 +10,9 @@ import type { SubmitPracticeAnswerState } from './practice-answer-types';
 
 const practiceAnswerResultSchema = z.object({
     sourceQuestionId: z.string().min(1),
-    selectedAnswer: z.enum(['TAK', 'NIE', 'A', 'B', 'C']),
+    selectedAnswer: z.enum(['YES', 'NO', 'A', 'B', 'C']),
     isCorrect: z.boolean(),
-    correctAnswer: z.enum(['TAK', 'NIE', 'A', 'B', 'C']),
+    correctAnswer: z.enum(['YES', 'NO', 'A', 'B', 'C']),
     explanation: z.string().nullable(),
     answeredAt: z.string().min(1),
     resolved: z.boolean(),

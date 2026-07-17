@@ -43,9 +43,7 @@ class SchoolStaffListView(APIView):
             .order_by("user__last_name", "user__first_name", "user__email")
         )
 
-        search = (
-            request.query_params.get("search") or request.query_params.get("szukaj") or ""
-        ).strip()
+        search = (request.query_params.get("search") or "").strip()
         if search:
             staff_memberships = staff_memberships.filter(
                 Q(user__first_name__icontains=search)
@@ -53,7 +51,7 @@ class SchoolStaffListView(APIView):
                 | Q(user__email__icontains=search)
             )
 
-        role = request.query_params.get("role") or request.query_params.get("rola")
+        role = request.query_params.get("role")
         role_filter = STAFF_ROLE_FILTERS.get(role or "")
         if role_filter is not None:
             staff_memberships = staff_memberships.filter(role_filter)
@@ -62,7 +60,7 @@ class SchoolStaffListView(APIView):
         if staff_status is not None:
             staff_memberships = staff_memberships.filter(status=staff_status)
 
-        access = request.query_params.get("access") or request.query_params.get("dostep")
+        access = request.query_params.get("access")
         if access in {"full", "limited"}:
             memberships = list(staff_memberships)
             memberships = [
@@ -71,7 +69,7 @@ class SchoolStaffListView(APIView):
                 if has_full_staff_access(item.permissions or {}) == (access == "full")
             ]
             total_count = len(memberships)
-            sort_by = request.query_params.get("sortBy") or request.query_params.get("sortowanie")
+            sort_by = request.query_params.get("sortBy")
             if sort_by == "name-desc":
                 memberships.reverse()
             elif sort_by == "newest":
@@ -83,7 +81,7 @@ class SchoolStaffListView(APIView):
             limit = get_limit_query_param(request)
             items = memberships[offset : offset + limit]
         else:
-            sort_by = request.query_params.get("sortBy") or request.query_params.get("sortowanie")
+            sort_by = request.query_params.get("sortBy")
             if sort_by == "name-desc":
                 staff_memberships = staff_memberships.order_by(
                     "-user__last_name",

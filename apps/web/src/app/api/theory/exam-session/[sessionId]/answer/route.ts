@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 const answerRequestSchema = z.object({
     questionId: z.string().min(1),
-    selectedAnswer: z.enum(['TAK', 'NIE', 'A', 'B', 'C']).nullable().optional(),
+    selectedAnswer: z.enum(['YES', 'NO', 'A', 'B', 'C']).nullable().optional(),
 });
 
 export async function POST(

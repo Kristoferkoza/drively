@@ -32,7 +32,7 @@ const OutstandingDocsPage = async ({
 
     const [response, schedulingOptions] = await Promise.all([
         fetchOutstandingDocumentation(uuid, {
-            instructor: pagination.instructor,
+            instructor: pagination.instruktor,
             limit: pagination.limit,
             offset: pagination.offset,
         }),

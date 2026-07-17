@@ -61,9 +61,7 @@ class SchoolStudentListView(APIView):
         queryset = apply_school_student_filters(queryset, request)
         queryset = order_school_student_enrollments(
             queryset,
-            request.query_params.get("sortBy")
-            or request.query_params.get("sortowanie")
-            or "name-asc",
+            request.query_params.get("sortBy") or "name-asc",
         )
 
         total_count = queryset.count()

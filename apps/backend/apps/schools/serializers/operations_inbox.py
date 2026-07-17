@@ -15,7 +15,7 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     id = serializers.CharField()
     eventType = serializers.CharField()
     bucket = serializers.CharField()
-    pilne = serializers.BooleanField()
+    urgent = serializers.BooleanField()
     dueAt = serializers.DateTimeField(allow_null=True)
     stateSince = serializers.DateTimeField()
     title = serializers.CharField()

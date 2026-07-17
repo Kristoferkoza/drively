@@ -5,7 +5,7 @@ import { SignTile } from '@/components/brand/SignTile';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { LegalDocument } from '../components/legal/LegalDocument';
-import { politykaMeta, politykaSections } from './lib/content';
+import { privacyPolicyMeta, privacyPolicySections } from './lib/content';
 
 export const metadata = publicPageMetadata({
     title: 'Polityka prywatności',
@@ -13,14 +13,14 @@ export const metadata = publicPageMetadata({
         'Sprawdź, jak Drively przetwarza i chroni dane osobowe użytkowników platformy.',
     canonical: '/polityka-prywatnosci',
 });
-const PolitykaPrywatnosciPage = () => {
+const PrivacyPolicyPage = () => {
     return (
         <LegalDocument
-            meta={politykaMeta}
+            meta={privacyPolicyMeta}
             iconSlot={<SignTile icon={ShieldCheck} size="lg" />}
-            sections={politykaSections}
+            sections={privacyPolicySections}
         />
     );
 };
 
-export default PolitykaPrywatnosciPage;
+export default PrivacyPolicyPage;

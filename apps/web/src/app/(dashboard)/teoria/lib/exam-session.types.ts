@@ -3,7 +3,7 @@ import type { TheoryQuestionMedia, TheoryQuestionMediaType } from './media';
 export type ExamScope = 'basic' | 'specialist';
 export type ExamSessionStatus = 'in-progress' | 'finished' | 'expired';
 export type ExamQuestionPhase = 'read' | 'answer' | 'expired';
-export type ExamAnswerKey = 'TAK' | 'NIE' | 'A' | 'B' | 'C';
+export type ExamAnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
 export type ExamMediaType = TheoryQuestionMediaType;
 
 export interface ExamQuestionOption {

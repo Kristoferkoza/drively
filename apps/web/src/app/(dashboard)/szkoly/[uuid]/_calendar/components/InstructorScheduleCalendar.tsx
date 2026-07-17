@@ -22,13 +22,13 @@ import type {
 import { isBookableSlotEditable } from '../lib/bookable-slot-drag';
 import {
     isOwnDateExceptionEditable,
-    isOwnWeeklyGrafikEditable,
-} from '../lib/grafik-drag';
+    isOwnWeeklyScheduleEditable,
+} from '../lib/schedule-drag';
 import { createBookableSlotCalendarRenderers } from './BookableSlotCalendarActions';
 import { BookableSlotDragConfirmDialog } from './BookableSlotDragConfirmDialog';
 import { DateExceptionDragConfirmDialog } from './DateExceptionDragConfirmDialog';
-import { GrafikDragConfirmDialog } from './GrafikDragConfirmDialog';
 import { LessonDragConfirmDialog } from './LessonDragConfirmDialog';
+import { ScheduleDragConfirmDialog } from './ScheduleDragConfirmDialog';
 
 interface InstructorScheduleCalendarProps {
     schoolUuid: string;
@@ -78,7 +78,7 @@ export const InstructorScheduleCalendar = ({
     const isEventEditable = useCallback(
         (event: ScheduleCalendarEvent) =>
             isScheduleCalendarEventEditable(event) ||
-            isOwnWeeklyGrafikEditable(event, {
+            isOwnWeeklyScheduleEditable(event, {
                 selfScoped,
                 weeklyAvailability,
             }) ||
@@ -99,7 +99,7 @@ export const InstructorScheduleCalendar = ({
     const mappedEvents = useMemo(
         () =>
             events.map((event) =>
-                isOwnWeeklyGrafikEditable(event, {
+                isOwnWeeklyScheduleEditable(event, {
                     selfScoped,
                     weeklyAvailability,
                 }) ||
@@ -126,7 +126,7 @@ export const InstructorScheduleCalendar = ({
     // Split the draft by event family and source:
     // - bookable slot -> BookableSlotDragConfirmDialog
     // - lesson -> LessonDragConfirmDialog
-    // - availability from the weekly schedule (source != availability_exception) -> GrafikDragConfirmDialog (every week / this week)
+    // - availability from the weekly schedule (source != availability_exception) -> ScheduleDragConfirmDialog (every week / this week)
     // - availability/unavailability from a day exception (source == availability_exception) -> DateExceptionDragConfirmDialog
     const draftEventSource = (draft?.event as { source?: string } | undefined)
         ?.source;
@@ -139,7 +139,7 @@ export const InstructorScheduleCalendar = ({
         isAvailabilityDraft && draftEventSource === 'availability_exception'
             ? draft
             : null;
-    const grafikDraft =
+    const scheduleDraft =
         isAvailabilityDraft && draftEventSource !== 'availability_exception'
             ? draft
             : null;
@@ -171,9 +171,9 @@ export const InstructorScheduleCalendar = ({
                 draft={lessonDraft}
                 onClose={() => setDraft(null)}
             />
-            <GrafikDragConfirmDialog
+            <ScheduleDragConfirmDialog
                 schoolUuid={schoolUuid}
-                draft={grafikDraft}
+                draft={scheduleDraft}
                 weeklyAvailability={weeklyAvailability}
                 dateExceptions={dateExceptions}
                 onClose={() => setDraft(null)}

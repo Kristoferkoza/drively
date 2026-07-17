@@ -30,7 +30,7 @@ describe('miasto filter setter (map city picker)', () => {
 
         setCity('Warszawa');
 
-        assert.deepEqual(calls[0], { miasto: 'Warszawa', page: 0 });
+        assert.deepEqual(calls[0], { miasto: 'Warszawa', strona: 0 });
     });
 
     it('clearing the map selection only touches miasto, not other filters', () => {
@@ -39,7 +39,7 @@ describe('miasto filter setter (map city picker)', () => {
 
         setCity(null);
 
-        assert.deepEqual(Object.keys(calls[0]), ['miasto', 'page']);
+        assert.deepEqual(Object.keys(calls[0]), ['miasto', 'strona']);
         assert.equal(calls[0]['miasto'], null);
     });
 
@@ -50,7 +50,7 @@ describe('miasto filter setter (map city picker)', () => {
         setCity('Warszawa');
         setCity('Toruń');
 
-        assert.deepEqual(calls[0], { miasto: 'Warszawa', page: 0 });
-        assert.deepEqual(calls[1], { miasto: 'Toruń', page: 0 });
+        assert.deepEqual(calls[0], { miasto: 'Warszawa', strona: 0 });
+        assert.deepEqual(calls[1], { miasto: 'Toruń', strona: 0 });
     });
 });

@@ -57,17 +57,15 @@ def get_public_review_queryset(school):
 
 
 def apply_public_review_filters(queryset, query_params):
-    search = (query_params.get("search") or query_params.get("szukaj") or "").strip()
+    search = (query_params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(Q(author_name__icontains=search) | Q(comment__icontains=search))
 
-    rating_filter = parse_public_review_rating_filter(
-        query_params.get("rating") or query_params.get("ocena")
-    )
+    rating_filter = parse_public_review_rating_filter(query_params.get("rating"))
     if rating_filter is not None:
         queryset = queryset.filter(rating=rating_filter)
 
-    category = (query_params.get("category") or query_params.get("kategoria") or "").strip()
+    category = (query_params.get("category") or "").strip()
     if category:
         queryset = queryset.filter(category__code__iexact=category)
 
@@ -75,7 +73,7 @@ def apply_public_review_filters(queryset, query_params):
 
 
 def apply_public_review_sorting(queryset, query_params):
-    sort_by = query_params.get("sortBy") or query_params.get("sortowanie")
+    sort_by = query_params.get("sortBy")
     if sort_by == "date-asc":
         return queryset.order_by("date", "id")
     if sort_by == "rating-desc":

@@ -9,6 +9,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getLicenseCategories } from '../wybierz-kategorie/lib/api';
 import { SchoolsList } from './components/SchoolsList';
 import { getDrivingSchools } from './lib/api';
+import { toSchoolSearchApiParams } from './lib/school-search-api-params';
 import { loadDrivingSchoolsSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
@@ -20,26 +21,8 @@ const SchoolsPage = async ({
 }: {
     searchParams: Promise<SearchParams>;
 }) => {
-    const {
-        kategoria,
-        trybKursu,
-        nazwa,
-        miasto,
-        latitude,
-        longitude,
-        radiusKm,
-        cenaOd,
-        cenaDo,
-        raty,
-        minOcena,
-        minZdawalnosc,
-        minGodzinPraktyki,
-        tylkoZweryfikowane,
-        dostepneTeraz,
-        sortowanie,
-        limit,
-        offset,
-    } = await loadDrivingSchoolsSearchParams(searchParams);
+    const { limit, offset, ...filters } =
+        await loadDrivingSchoolsSearchParams(searchParams);
 
     const [categories, cities] = await Promise.all([
         getLicenseCategories(),
@@ -47,24 +30,9 @@ const SchoolsPage = async ({
         // not bring down the whole school search page.
         getPublicCities().catch(() => []),
     ]);
-    const schools = kategoria
+    const schools = filters.kategoria
         ? await getDrivingSchools({
-              kategoria,
-              trybKursu,
-              nazwa,
-              miasto,
-              latitude,
-              longitude,
-              radiusKm,
-              cenaOd,
-              cenaDo,
-              raty,
-              minOcena,
-              minZdawalnosc,
-              minGodzinPraktyki,
-              tylkoZweryfikowane,
-              dostepneTeraz,
-              sortowanie,
+              ...toSchoolSearchApiParams(filters),
               limit,
               offset,
           })

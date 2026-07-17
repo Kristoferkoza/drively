@@ -7,7 +7,7 @@ import type {
     LegalSectionData,
 } from '../../components/legal/legal-types';
 
-export const politykaMeta: LegalDocumentMeta = {
+export const privacyPolicyMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Polityka prywatności',
     lede: `Jak ${BRAND_NAME} przetwarza i chroni dane osobowe Użytkowników.`,
@@ -15,7 +15,7 @@ export const politykaMeta: LegalDocumentMeta = {
     updatedAt: '2026-06-25',
 };
 
-export const politykaSections: LegalSectionData[] = [
+export const privacyPolicySections: LegalSectionData[] = [
     {
         id: 'administrator',
         no: 1,

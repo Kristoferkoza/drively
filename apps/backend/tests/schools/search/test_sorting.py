@@ -56,11 +56,11 @@ def test_public_school_search_filters_and_sorts_by_distance():
     response = APIClient().get(
         "/api/v1/schools/search/",
         {
-            "kategoria": "B",
+            "category": "B",
             "latitude": "52.229700",
             "longitude": "21.013200",
             "radiusKm": "10",
-            "sortowanie": "distance",
+            "sort": "distance",
         },
     )
 
@@ -97,7 +97,7 @@ def test_public_school_search_paginates_results_without_losing_total_count():
 
     response = APIClient().get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "limit": "1", "offset": "1"},
+        {"category": "B", "limit": "1", "offset": "1"},
     )
 
     assert response.status_code == 200

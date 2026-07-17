@@ -65,10 +65,10 @@ def test_public_school_reviews_support_filters_summary_and_pagination():
     response = APIClient().get(
         f"/api/v1/schools/public/{school.uuid}/reviews/",
         {
-            "szukaj": "dobra",
-            "ocena": "5",
-            "kategoria": "B",
-            "sortowanie": "date-asc",
+            "search": "dobra",
+            "rating": "5",
+            "category": "B",
+            "sortBy": "date-asc",
             "limit": 1,
             "offset": 0,
         },

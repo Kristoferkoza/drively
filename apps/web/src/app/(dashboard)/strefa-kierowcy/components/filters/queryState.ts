@@ -26,5 +26,5 @@ export const driverZoneFilterParsers = {
     doswiadczenie: parseAsString.withDefault(''),
     wynagrodzenie: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault('NEWEST'),
-    page: parseAsIndex.withDefault(0),
+    strona: parseAsIndex.withDefault(0),
 };

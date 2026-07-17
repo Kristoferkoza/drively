@@ -168,7 +168,7 @@ function isGateStatus(error: unknown): boolean {
 // `hasTheoryAccess` before fetching rather than swallowing the error here.
 
 // Answer options are keyed by the WORD answer enum.
-export const answerKeySchema = z.enum(['TAK', 'NIE', 'A', 'B', 'C']);
+export const answerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
 export type AnswerKey = z.infer<typeof answerKeySchema>;
 
 // Question media (road-sign image / clip). Backend sends `url`; we render images

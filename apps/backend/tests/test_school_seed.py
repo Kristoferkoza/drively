@@ -377,41 +377,41 @@ def test_seed_school_course_offers_supports_public_search_variants():
     client = APIClient()
     warsaw_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "miasto": "Warszawa", "sortowanie": "price"},
+        {"category": "B", "city": "Warszawa", "sort": "price"},
     )
     torun_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "miasto": "Toruń", "sortowanie": "price"},
+        {"category": "B", "city": "Toruń", "sort": "price"},
     )
     auto_top_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "nazwa": "Auto-Top"},
+        {"category": "B", "query": "Auto-Top"},
     )
     professional_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "D", "sortowanie": "pass_rate"},
+        {"category": "D", "sort": "pass_rate"},
     )
     distance_response = client.get(
         "/api/v1/schools/search/",
         {
-            "kategoria": "B",
+            "category": "B",
             "latitude": "52.228482",
             "longitude": "20.970629",
             "radiusKm": "2",
-            "sortowanie": "distance",
+            "sort": "distance",
         },
     )
     express_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "trybKursu": "EXPRESS"},
+        {"category": "B", "courseMode": "EXPRESS"},
     )
     profile_only_response = client.get(
         "/api/v1/schools/search/",
-        {"nazwa": "SKILL"},
+        {"query": "SKILL"},
     )
     inactive_response = client.get(
         "/api/v1/schools/search/",
-        {"nazwa": "Archiwalny"},
+        {"query": "Archiwalny"},
     )
 
     assert warsaw_response.status_code == 200

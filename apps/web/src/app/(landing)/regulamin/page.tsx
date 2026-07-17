@@ -5,7 +5,7 @@ import { SignTile } from '@/components/brand/SignTile';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { LegalDocument } from '../components/legal/LegalDocument';
-import { regulaminMeta, regulaminSections } from './lib/content';
+import { termsMeta, termsSections } from './lib/content';
 
 export const metadata = publicPageMetadata({
     title: 'Regulamin',
@@ -13,14 +13,14 @@ export const metadata = publicPageMetadata({
         'Poznaj zasady korzystania z Drively dla kursantów, instruktorów i szkół jazdy.',
     canonical: '/regulamin',
 });
-const RegulaminPage = () => {
+const TermsPage = () => {
     return (
         <LegalDocument
-            meta={regulaminMeta}
+            meta={termsMeta}
             iconSlot={<SignTile icon={ScrollText} size="lg" />}
-            sections={regulaminSections}
+            sections={termsSections}
         />
     );
 };
 
-export default RegulaminPage;
+export default TermsPage;

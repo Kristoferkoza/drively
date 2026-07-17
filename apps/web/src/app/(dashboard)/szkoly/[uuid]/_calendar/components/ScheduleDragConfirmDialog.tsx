@@ -32,11 +32,11 @@ import {
     normalizeEditableDateExceptions,
 } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
 import {
-    buildGrafikDragSubmission,
+    buildScheduleDragSubmission,
     buildWeeklyAvailabilityFormData,
-} from '../lib/grafik-drag';
+} from '../lib/schedule-drag';
 
-interface GrafikDragConfirmDialogProps {
+interface ScheduleDragConfirmDialogProps {
     schoolUuid: string;
     draft: ScheduleCalendarEventDraft | null;
     weeklyAvailability: WeeklyAvailability | null;
@@ -44,13 +44,13 @@ interface GrafikDragConfirmDialogProps {
     onClose: () => void;
 }
 
-export const GrafikDragConfirmDialog = ({
+export const ScheduleDragConfirmDialog = ({
     schoolUuid,
     draft,
     weeklyAvailability,
     dateExceptions,
     onClose,
-}: GrafikDragConfirmDialogProps) => {
+}: ScheduleDragConfirmDialogProps) => {
     const router = useRouter();
     const [pending, setPending] = useState(false);
     const [activeAction, setActiveAction] = useState<
@@ -63,7 +63,7 @@ export const GrafikDragConfirmDialog = ({
         setPending(true);
         setActiveAction('weekly');
 
-        const submission = buildGrafikDragSubmission({
+        const submission = buildScheduleDragSubmission({
             draft,
             choice: 'weekly',
             weeklyAvailability,
@@ -100,7 +100,7 @@ export const GrafikDragConfirmDialog = ({
         setPending(true);
         setActiveAction('oneTime');
 
-        const submission = buildGrafikDragSubmission({
+        const submission = buildScheduleDragSubmission({
             draft,
             choice: 'oneTime',
             weeklyAvailability,
@@ -112,7 +112,7 @@ export const GrafikDragConfirmDialog = ({
             return;
         }
 
-        // Convert GrafikDateExceptionPayload[] to EditableAvailabilityDateException[]
+        // Convert ScheduleDateExceptionPayload[] to EditableAvailabilityDateException[]
         const newExceptions: EditableAvailabilityDateException[] =
             submission.exceptions.map((payload) => ({
                 date: payload.date,

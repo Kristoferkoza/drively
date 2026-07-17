@@ -13,8 +13,8 @@ class QuestionScope(models.TextChoices):
 
 
 class AnswerKey(models.TextChoices):
-    YES = "TAK", "Tak"
-    NO = "NIE", "Nie"
+    YES = "YES", "Tak"
+    NO = "NO", "Nie"
     A = "A", "A"
     B = "B", "B"
     C = "C", "C"

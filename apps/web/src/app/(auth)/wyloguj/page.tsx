@@ -7,8 +7,8 @@ export const metadata = authPageMetadata(
     'Bezpiecznie kończymy Twoją sesję i przekierowujemy Cię do logowania.',
 );
 
-const WylogujPage = () => {
+const LogoutPage = () => {
     return <LogoutClientPage />;
 };
 
-export default WylogujPage;
+export default LogoutPage;

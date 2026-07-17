@@ -6,12 +6,12 @@ import { DISTANCE_SCHOOL_SEARCH_SORTING } from './school-search-query-state';
 const DEFAULT_LOCATION_RADIUS_KM = '10';
 
 interface UseSchoolSearchLocationParams {
-    radiusKm: string;
+    promienKm: string;
     setFilters: SetSchoolSearchQueryState;
 }
 
 export const useSchoolSearchLocation = ({
-    radiusKm,
+    promienKm,
     setFilters,
 }: UseSchoolSearchLocationParams) => {
     const [isLocating, setIsLocating] = useState(false);
@@ -33,11 +33,11 @@ export const useSchoolSearchLocation = ({
         navigator.geolocation.getCurrentPosition(
             (position) => {
                 void setFilters({
-                    latitude: position.coords.latitude.toFixed(6),
-                    longitude: position.coords.longitude.toFixed(6),
-                    radiusKm: radiusKm || DEFAULT_LOCATION_RADIUS_KM,
+                    szerokosc: position.coords.latitude.toFixed(6),
+                    dlugosc: position.coords.longitude.toFixed(6),
+                    promienKm: promienKm || DEFAULT_LOCATION_RADIUS_KM,
                     sortowanie: DISTANCE_SCHOOL_SEARCH_SORTING,
-                    page: 0,
+                    strona: 0,
                 });
                 setIsLocating(false);
             },

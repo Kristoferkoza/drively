@@ -59,7 +59,7 @@ def test_school_lessons_can_be_listed_by_instructor():
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
-        {"status": "SCHEDULED", "kategoria": "B"},
+        {"status": "SCHEDULED", "category": "B"},
     )
 
     assert response.status_code == 200

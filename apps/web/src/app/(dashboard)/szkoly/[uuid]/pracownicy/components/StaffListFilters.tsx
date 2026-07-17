@@ -33,7 +33,7 @@ export const StaffListFilters = ({
                 sortowanie: parseAsString.withDefault('name-asc'),
                 status: parseAsString.withDefault(''),
                 dostep: parseAsString.withDefault(''),
-                page: parseAsIndex.withDefault(0),
+                strona: parseAsIndex.withDefault(0),
             },
             { shallow: false, startTransition, limitUrlUpdates: debounce(200) },
         );

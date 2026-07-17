@@ -13,20 +13,20 @@ const getSortAfterLocationReset = (sortowanie: string) => {
 export const getLocationFilterResetPatch = (
     sortowanie: string,
 ): SchoolSearchQueryPatch => ({
-    latitude: null,
-    longitude: null,
-    radiusKm: null,
+    szerokosc: null,
+    dlugosc: null,
+    promienKm: null,
     sortowanie: getSortAfterLocationReset(sortowanie),
-    page: 0,
+    strona: 0,
 });
 
 export const getSheetFiltersResetPatch = (
     sortowanie: string,
 ): SchoolSearchQueryPatch => ({
     miasto: null,
-    latitude: null,
-    longitude: null,
-    radiusKm: null,
+    szerokosc: null,
+    dlugosc: null,
+    promienKm: null,
     cenaOd: null,
     cenaDo: null,
     raty: null,
@@ -36,7 +36,7 @@ export const getSheetFiltersResetPatch = (
     tylkoZweryfikowane: null,
     dostepneTeraz: null,
     sortowanie: getSortAfterLocationReset(sortowanie),
-    page: 0,
+    strona: 0,
 });
 
 export const getAllSchoolFiltersResetPatch = (): SchoolSearchQueryPatch => ({
@@ -45,9 +45,9 @@ export const getAllSchoolFiltersResetPatch = (): SchoolSearchQueryPatch => ({
     trybKursu: null,
     sortowanie: DEFAULT_SCHOOL_SEARCH_SORTING,
     miasto: null,
-    latitude: null,
-    longitude: null,
-    radiusKm: null,
+    szerokosc: null,
+    dlugosc: null,
+    promienKm: null,
     cenaOd: null,
     cenaDo: null,
     raty: null,
@@ -56,5 +56,5 @@ export const getAllSchoolFiltersResetPatch = (): SchoolSearchQueryPatch => ({
     minGodzinPraktyki: null,
     tylkoZweryfikowane: null,
     dostepneTeraz: null,
-    page: 0,
+    strona: 0,
 });

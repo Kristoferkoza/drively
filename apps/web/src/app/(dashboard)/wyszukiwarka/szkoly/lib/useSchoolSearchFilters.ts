@@ -47,25 +47,25 @@ export const useSchoolSearchFilters = ({
         cenaOd,
         dostepneTeraz,
         kategoria,
-        latitude,
-        longitude,
+        szerokosc,
+        dlugosc,
         miasto,
         minGodzinPraktyki,
         minOcena,
         minZdawalnosc,
-        radiusKm,
+        promienKm,
         raty,
         sortowanie,
         tylkoZweryfikowane,
     } = filters;
 
     const { clearLocationError, isLocating, locationError, requestLocation } =
-        useSchoolSearchLocation({ radiusKm, setFilters });
+        useSchoolSearchLocation({ promienKm, setFilters });
 
     const flags: SchoolSearchFlags = {
         hasAvailableNowFilter: dostepneTeraz === 'true',
         hasInstallmentsFilter: raty === 'true',
-        hasLocationFilter: Boolean(latitude && longitude),
+        hasLocationFilter: Boolean(szerokosc && dlugosc),
         hasVerifiedFilter: tylkoZweryfikowane === 'true',
         isLocating,
         locationError,
@@ -110,7 +110,7 @@ export const useSchoolSearchFilters = ({
         setNameQuery: createStringFilterSetter(setFilters, 'nazwa'),
         setPriceFrom: createStringFilterSetter(setFilters, 'cenaOd'),
         setPriceTo: createStringFilterSetter(setFilters, 'cenaDo'),
-        setRadius: createStringFilterSetter(setFilters, 'radiusKm'),
+        setRadius: createStringFilterSetter(setFilters, 'promienKm'),
         setSortBy: createStringFilterSetter(
             setFilters,
             'sortowanie',

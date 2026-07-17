@@ -21,9 +21,9 @@ export const AnswerOptionKey = ({
         )}
         aria-hidden="true"
     >
-        {answerKey === 'TAK' ? (
+        {answerKey === 'YES' ? (
             <Check className="size-5 shrink-0" />
-        ) : answerKey === 'NIE' ? (
+        ) : answerKey === 'NO' ? (
             <X className="size-5 shrink-0" />
         ) : (
             answerKey

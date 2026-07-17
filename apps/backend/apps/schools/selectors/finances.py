@@ -33,9 +33,7 @@ def parse_finance_date_param(request, key):
 
 
 def apply_school_finance_filters(queryset, request):
-    search = (
-        request.query_params.get("search") or request.query_params.get("szukaj") or ""
-    ).strip()
+    search = (request.query_params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(
             Q(user__first_name__icontains=search)
@@ -44,15 +42,11 @@ def apply_school_finance_filters(queryset, request):
             | Q(course_label__icontains=search)
         )
 
-    category = (
-        request.query_params.get("category") or request.query_params.get("kategoria") or ""
-    ).strip()
+    category = (request.query_params.get("category") or "").strip()
     if category:
         queryset = queryset.filter(category=category)
 
-    payment_status = (
-        request.query_params.get("status") or request.query_params.get("platnosc") or ""
-    ).strip()
+    payment_status = (request.query_params.get("status") or "").strip()
     if payment_status:
         if payment_status not in FINANCE_PAYMENT_STATUSES:
             raise ValidationError({"status": "Nieprawidłowy status płatności."})
@@ -62,8 +56,6 @@ def apply_school_finance_filters(queryset, request):
             queryset = queryset.filter(payment__status=payment_status)
 
     date_from = parse_finance_date_param(request, "dateFrom")
-    if date_from is None:
-        date_from = parse_finance_date_param(request, "od")
     if date_from is not None:
         queryset = queryset.filter(
             Q(payment__paid_at__date__gte=date_from)
@@ -71,8 +63,6 @@ def apply_school_finance_filters(queryset, request):
         )
 
     date_to = parse_finance_date_param(request, "dateTo")
-    if date_to is None:
-        date_to = parse_finance_date_param(request, "do")
     if date_to is not None:
         queryset = queryset.filter(
             Q(payment__paid_at__date__lte=date_to)

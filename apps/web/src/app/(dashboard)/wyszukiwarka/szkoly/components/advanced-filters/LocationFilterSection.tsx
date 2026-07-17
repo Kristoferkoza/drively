@@ -51,7 +51,7 @@ export const LocationFilterSection = ({
                 <SingleSelect
                     label="Promień wyszukiwania"
                     options={LOCATION_RADIUS_OPTIONS}
-                    value={filters.radiusKm || '10'}
+                    value={filters.promienKm || '10'}
                     onValueChange={actions.setRadius}
                     showClearOption={false}
                 />

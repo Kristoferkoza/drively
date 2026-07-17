@@ -38,7 +38,7 @@ export const FinanceFilters = ({
             status: parseAsString.withDefault(''),
             od: parseAsString.withDefault(''),
             do: parseAsString.withDefault(''),
-            page: parseAsIndex.withDefault(0),
+            strona: parseAsIndex.withDefault(0),
         },
         {
             shallow: false,

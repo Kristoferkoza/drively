@@ -5,11 +5,11 @@ import type { ScheduleCalendarEvent } from '@/components/schedule-calendar';
 
 import {
     buildDateExceptionEditSubmission,
-    buildGrafikDragSubmission,
+    buildScheduleDragSubmission,
     buildWeeklyAvailabilityFormData,
     isOwnDateExceptionEditable,
-    isOwnWeeklyGrafikEditable,
-} from '@/app/(dashboard)/szkoly/[uuid]/_calendar/lib/grafik-drag';
+    isOwnWeeklyScheduleEditable,
+} from '@/app/(dashboard)/szkoly/[uuid]/_calendar/lib/schedule-drag';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 
@@ -27,7 +27,7 @@ const weekly = (): WeeklyAvailability => ({
     SUNDAY: { ...CLOSED },
 });
 
-const grafikEvent = (
+const scheduleEvent = (
     overrides: Partial<ScheduleCalendarEvent> = {},
 ): ScheduleCalendarEvent => ({
     uuid: 'slot-1',
@@ -42,10 +42,10 @@ const grafikEvent = (
     ...overrides,
 });
 
-describe('isOwnWeeklyGrafikEditable', () => {
+describe('isOwnWeeklyScheduleEditable', () => {
     it('is true for an own weekly-derived availability block when self-scoped', () => {
         assert.equal(
-            isOwnWeeklyGrafikEditable(grafikEvent(), {
+            isOwnWeeklyScheduleEditable(scheduleEvent(), {
                 selfScoped: true,
                 weeklyAvailability: weekly(),
             }),
@@ -55,7 +55,7 @@ describe('isOwnWeeklyGrafikEditable', () => {
 
     it('is false when not self-scoped', () => {
         assert.equal(
-            isOwnWeeklyGrafikEditable(grafikEvent(), {
+            isOwnWeeklyScheduleEditable(scheduleEvent(), {
                 selfScoped: false,
                 weeklyAvailability: weekly(),
             }),
@@ -65,7 +65,7 @@ describe('isOwnWeeklyGrafikEditable', () => {
 
     it('is false for a non-availability event', () => {
         assert.equal(
-            isOwnWeeklyGrafikEditable(grafikEvent({ type: 'lesson' }), {
+            isOwnWeeklyScheduleEditable(scheduleEvent({ type: 'lesson' }), {
                 selfScoped: true,
                 weeklyAvailability: weekly(),
             }),
@@ -75,8 +75,8 @@ describe('isOwnWeeklyGrafikEditable', () => {
 
     it('is false when the range does not match a weekly slot (e.g. a date-exception)', () => {
         assert.equal(
-            isOwnWeeklyGrafikEditable(
-                grafikEvent({ startTime: '20:00', endTime: '21:00' }),
+            isOwnWeeklyScheduleEditable(
+                scheduleEvent({ startTime: '20:00', endTime: '21:00' }),
                 { selfScoped: true, weeklyAvailability: weekly() },
             ),
             false,
@@ -85,7 +85,7 @@ describe('isOwnWeeklyGrafikEditable', () => {
 
     it('is false when weeklyAvailability is null', () => {
         assert.equal(
-            isOwnWeeklyGrafikEditable(grafikEvent(), {
+            isOwnWeeklyScheduleEditable(scheduleEvent(), {
                 selfScoped: true,
                 weeklyAvailability: null,
             }),
@@ -94,11 +94,11 @@ describe('isOwnWeeklyGrafikEditable', () => {
     });
 });
 
-describe('buildGrafikDragSubmission', () => {
+describe('buildScheduleDragSubmission', () => {
     it('weekly choice replaces the matching weekday range (resize)', () => {
-        const result = buildGrafikDragSubmission({
+        const result = buildScheduleDragSubmission({
             draft: {
-                event: grafikEvent(),
+                event: scheduleEvent(),
                 mode: 'resize',
                 newStartTime: '13:00',
                 newEndTime: '20:00',
@@ -118,9 +118,9 @@ describe('buildGrafikDragSubmission', () => {
     });
 
     it('weekly choice replaces the matching weekday range (move)', () => {
-        const result = buildGrafikDragSubmission({
+        const result = buildScheduleDragSubmission({
             draft: {
-                event: grafikEvent(),
+                event: scheduleEvent(),
                 mode: 'move',
                 newStartTime: '14:00',
                 newEndTime: '20:00',
@@ -142,9 +142,9 @@ describe('buildGrafikDragSubmission', () => {
     // ranges overlap (the normal move/resize case).
 
     it('oneTime move closes the vacated part and opens the gained part (both disjoint)', () => {
-        const result = buildGrafikDragSubmission({
+        const result = buildScheduleDragSubmission({
             draft: {
-                event: grafikEvent(),
+                event: scheduleEvent(),
                 mode: 'move',
                 newStartTime: '14:00',
                 newEndTime: '20:00',
@@ -173,9 +173,9 @@ describe('buildGrafikDragSubmission', () => {
     });
 
     it('oneTime extend (13-19 → 13-20) only opens the gained tail', () => {
-        const result = buildGrafikDragSubmission({
+        const result = buildScheduleDragSubmission({
             draft: {
-                event: grafikEvent(),
+                event: scheduleEvent(),
                 mode: 'resize',
                 newStartTime: '13:00',
                 newEndTime: '20:00',
@@ -197,9 +197,9 @@ describe('buildGrafikDragSubmission', () => {
     });
 
     it('oneTime shrink (13-19 → 13-17) only closes the vacated tail', () => {
-        const result = buildGrafikDragSubmission({
+        const result = buildScheduleDragSubmission({
             draft: {
-                event: grafikEvent(),
+                event: scheduleEvent(),
                 mode: 'resize',
                 newStartTime: '13:00',
                 newEndTime: '17:00',
@@ -221,9 +221,9 @@ describe('buildGrafikDragSubmission', () => {
     });
 
     it('oneTime disjoint move closes the whole original and opens the whole new range', () => {
-        const result = buildGrafikDragSubmission({
+        const result = buildScheduleDragSubmission({
             draft: {
-                event: grafikEvent(),
+                event: scheduleEvent(),
                 mode: 'move',
                 newStartTime: '20:00',
                 newEndTime: '23:00',
@@ -256,7 +256,7 @@ const exceptionEvent = (
     overrides: Partial<ScheduleCalendarEvent> = {},
 ): ScheduleCalendarEvent =>
     ({
-        ...grafikEvent({
+        ...scheduleEvent({
             uuid: 'exc-1',
             type: 'instructor_unavailable',
             startTime: '10:00',
@@ -314,7 +314,7 @@ describe('isOwnDateExceptionEditable', () => {
 
     it('is false for a weekly-derived block (no exception source)', () => {
         assert.equal(
-            isOwnDateExceptionEditable(grafikEvent(), {
+            isOwnDateExceptionEditable(scheduleEvent(), {
                 selfScoped: true,
                 dateExceptions: loadedExceptions(['slot-1']),
             }),

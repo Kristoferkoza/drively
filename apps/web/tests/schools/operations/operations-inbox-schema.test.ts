@@ -14,7 +14,7 @@ const buildRawItem = (overrides: Record<string, unknown> = {}) => ({
     id: 'LESSON_DOCUMENTATION_MISSING:11111111-1111-1111-1111-111111111111',
     event_type: 'LESSON_DOCUMENTATION_MISSING',
     bucket: 'urgent',
-    pilne: true,
+    urgent: true,
     due_at: null,
     state_since: '2026-07-10T08:00:00+02:00',
     title: 'Brak dokumentacji jazdy',
@@ -75,20 +75,20 @@ describe('operations inbox schema', () => {
         );
     });
 
-    it('returns destructive for pilne items and PRZETERMINOWANE bucket, secondary otherwise', () => {
+    it('returns destructive for urgent items and the OVERDUE bucket, secondary otherwise', () => {
         assert.equal(
-            getOperationsInboxBadgeVariant({ pilne: true, bucket: 'DZIS' }),
+            getOperationsInboxBadgeVariant({ urgent: true, bucket: 'TODAY' }),
             'destructive',
         );
         assert.equal(
             getOperationsInboxBadgeVariant({
-                pilne: false,
-                bucket: 'PRZETERMINOWANE',
+                urgent: false,
+                bucket: 'OVERDUE',
             }),
             'destructive',
         );
         assert.equal(
-            getOperationsInboxBadgeVariant({ pilne: false, bucket: 'POZNIEJ' }),
+            getOperationsInboxBadgeVariant({ urgent: false, bucket: 'LATER' }),
             'secondary',
         );
     });
@@ -99,7 +99,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
         id,
         eventType: 'LESSON_DOCUMENTATION_MISSING',
         bucket,
-        pilne: false,
+        urgent: false,
         dueAt: null,
         stateSince: new Date('2026-07-10T08:00:00+02:00'),
         title: `Sprawa ${id}`,
@@ -112,23 +112,23 @@ describe('groupOperationsInboxItemsByBucket', () => {
 
     it('orders known buckets by fixed urgency regardless of input order', () => {
         const items = [
-            buildItem('a', 'POZNIEJ'),
-            buildItem('b', 'PRZETERMINOWANE'),
-            buildItem('c', 'W_TYM_TYGODNIU'),
-            buildItem('d', 'DZIS'),
+            buildItem('a', 'LATER'),
+            buildItem('b', 'OVERDUE'),
+            buildItem('c', 'THIS_WEEK'),
+            buildItem('d', 'TODAY'),
         ];
 
         const groups = groupOperationsInboxItemsByBucket(items);
 
         assert.deepEqual(
             groups.map((group) => group.bucket),
-            ['PRZETERMINOWANE', 'DZIS', 'W_TYM_TYGODNIU', 'POZNIEJ'],
+            ['OVERDUE', 'TODAY', 'THIS_WEEK', 'LATER'],
         );
     });
 
     it('includes an unrecognized bucket in a trailing fallback group', () => {
         const items = [
-            buildItem('a', 'DZIS'),
+            buildItem('a', 'TODAY'),
             buildItem('b', 'SOME_FUTURE_BUCKET'),
         ];
 
@@ -141,11 +141,11 @@ describe('groupOperationsInboxItemsByBucket', () => {
     });
 
     it('omits groups for buckets with no matching items', () => {
-        const items = [buildItem('a', 'DZIS')];
+        const items = [buildItem('a', 'TODAY')];
 
         const groups = groupOperationsInboxItemsByBucket(items);
 
         assert.equal(groups.length, 1);
-        assert.equal(groups[0].bucket, 'DZIS');
+        assert.equal(groups[0].bucket, 'TODAY');
     });
 });

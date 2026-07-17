@@ -96,10 +96,10 @@ def test_school_staff_list_supports_search_filters_and_pagination():
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/",
         {
-            "szukaj": "anna",
-            "rola": "instructor",
+            "search": "anna",
+            "role": "instructor",
             "status": "active",
-            "dostep": "limited",
+            "access": "limited",
             "limit": 1,
             "offset": 0,
         },

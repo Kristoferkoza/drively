@@ -103,9 +103,9 @@ So a Polish query param is translated to its English API name at the
 // apps/web/src/app/(dashboard)/szkoly/[uuid]/kursanci/page.tsx
 const { szukaj, kategoria, instruktor } = await loadSearchParams(searchParams);
 const students = await getSchoolStudents(uuid, {
-  search: szukaj, // URL is Polish, API is English
-  category: kategoria,
-  instructor: instruktor,
+    search: szukaj,          // URL is Polish, API is English
+    category: kategoria,
+    instructor: instruktor,
 });
 ```
 

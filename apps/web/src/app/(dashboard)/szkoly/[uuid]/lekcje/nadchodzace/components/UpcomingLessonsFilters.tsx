@@ -36,7 +36,7 @@ export const UpcomingLessonsFilters = ({
             szukaj: parseAsString.withDefault(''),
             termin: parseAsString.withDefault(''),
             kategoria: parseAsString.withDefault(''),
-            page: parseAsIndex.withDefault(0),
+            strona: parseAsIndex.withDefault(0),
         },
         {
             shallow: false,

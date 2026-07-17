@@ -11,9 +11,9 @@ import {
     type WeeklyAvailability,
 } from '@/lib/time';
 
-export type GrafikDragChoice = 'weekly' | 'oneTime';
+export type ScheduleDragChoice = 'weekly' | 'oneTime';
 
-export interface GrafikDateExceptionPayload {
+export interface ScheduleDateExceptionPayload {
     date: string;
     from: string;
     to: string;
@@ -21,9 +21,9 @@ export interface GrafikDateExceptionPayload {
     note: string;
 }
 
-export type GrafikDragSubmission =
+export type ScheduleDragSubmission =
     | { kind: 'weekly'; weeklyAvailability: WeeklyAvailability }
-    | { kind: 'exceptions'; exceptions: GrafikDateExceptionPayload[] };
+    | { kind: 'exceptions'; exceptions: ScheduleDateExceptionPayload[] };
 
 // new Date(`${date}T00:00:00`).getDay() => 0=Sunday..6=Saturday
 const JS_DAY_TO_WEEKDAY: readonly DayOfWeek[] = [
@@ -68,7 +68,7 @@ const subtractSpan = (a: TimeSpan, b: TimeSpan): TimeSpan[] => {
 };
 
 /** True when this is the instructor's own weekly-derived availability block. */
-export const isOwnWeeklyGrafikEditable = (
+export const isOwnWeeklyScheduleEditable = (
     event: ScheduleCalendarEvent,
     ctx: { selfScoped: boolean; weeklyAvailability: WeeklyAvailability | null },
 ): boolean => {
@@ -90,15 +90,15 @@ export const isOwnWeeklyGrafikEditable = (
 };
 
 /** Maps a confirmed drag into the payload for the chosen persistence path. */
-export const buildGrafikDragSubmission = ({
+export const buildScheduleDragSubmission = ({
     draft,
     choice,
     weeklyAvailability,
 }: {
     draft: ScheduleCalendarEventDraft;
-    choice: GrafikDragChoice;
+    choice: ScheduleDragChoice;
     weeklyAvailability: WeeklyAvailability;
-}): GrafikDragSubmission => {
+}): ScheduleDragSubmission => {
     const { event, newStartTime, newEndTime } = draft;
 
     if (choice === 'weekly') {
@@ -126,7 +126,7 @@ export const buildGrafikDragSubmission = ({
     // Both are subsets of disjoint sets, so the whole batch is pairwise disjoint.
     const original: TimeSpan = { from: event.startTime, to: event.endTime };
     const next: TimeSpan = { from: newStartTime, to: newEndTime };
-    const exceptions: GrafikDateExceptionPayload[] = [
+    const exceptions: ScheduleDateExceptionPayload[] = [
         ...subtractSpan(original, next).map((span) => ({
             date: event.date,
             from: span.from,
@@ -149,7 +149,7 @@ export const buildGrafikDragSubmission = ({
  * True when this is one of the instructor's own date-exception blocks (leave /
  * unavailability or a one-off extra availability) editable directly on the
  * self-scoped calendar. Weekly-derived blocks are handled by
- * isOwnWeeklyGrafikEditable instead; lessons and other viewers are excluded.
+ * isOwnWeeklyScheduleEditable instead; lessons and other viewers are excluded.
  */
 export const isOwnDateExceptionEditable = (
     event: ScheduleCalendarEvent,
@@ -164,9 +164,9 @@ export const isOwnDateExceptionEditable = (
         event.type === 'instructor_availability') &&
     ctx.dateExceptions.some((exception) => exception.uuid === event.uuid);
 
-export interface GrafikDateExceptionEditSubmission {
+export interface ScheduleDateExceptionEditSubmission {
     removeUuid: string;
-    create: GrafikDateExceptionPayload;
+    create: ScheduleDateExceptionPayload;
 }
 
 /**
@@ -178,7 +178,7 @@ export const buildDateExceptionEditSubmission = ({
     draft,
 }: {
     draft: ScheduleCalendarEventDraft;
-}): GrafikDateExceptionEditSubmission => {
+}): ScheduleDateExceptionEditSubmission => {
     const { event, newStartTime, newEndTime } = draft;
     return {
         removeUuid: event.uuid,

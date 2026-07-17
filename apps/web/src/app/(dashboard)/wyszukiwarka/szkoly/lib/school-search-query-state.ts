@@ -11,9 +11,9 @@ export const schoolSearchQueryParsers = {
     trybKursu: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault(DEFAULT_SCHOOL_SEARCH_SORTING),
     miasto: parseAsString.withDefault(''),
-    latitude: parseAsString.withDefault(''),
-    longitude: parseAsString.withDefault(''),
-    radiusKm: parseAsString.withDefault(''),
+    szerokosc: parseAsString.withDefault(''),
+    dlugosc: parseAsString.withDefault(''),
+    promienKm: parseAsString.withDefault(''),
     cenaOd: parseAsString.withDefault(''),
     cenaDo: parseAsString.withDefault(''),
     raty: parseAsString.withDefault(''),
@@ -22,8 +22,8 @@ export const schoolSearchQueryParsers = {
     minGodzinPraktyki: parseAsString.withDefault(''),
     tylkoZweryfikowane: parseAsString.withDefault(''),
     dostepneTeraz: parseAsString.withDefault(''),
-    page: parseAsIndex.withDefault(0),
-} satisfies Record<keyof SchoolSearchFilters | 'page', unknown>;
+    strona: parseAsIndex.withDefault(0),
+} satisfies Record<keyof SchoolSearchFilters | 'strona', unknown>;
 
 export type SchoolSearchQueryState = Values<typeof schoolSearchQueryParsers>;
 export type SetSchoolSearchQueryState = SetValues<
@@ -45,9 +45,9 @@ export const getSchoolSearchFilters = (
     trybKursu: queryState.trybKursu,
     sortowanie: queryState.sortowanie,
     miasto: queryState.miasto,
-    latitude: queryState.latitude,
-    longitude: queryState.longitude,
-    radiusKm: queryState.radiusKm,
+    szerokosc: queryState.szerokosc,
+    dlugosc: queryState.dlugosc,
+    promienKm: queryState.promienKm,
     cenaOd: queryState.cenaOd,
     cenaDo: queryState.cenaDo,
     raty: queryState.raty,
@@ -62,7 +62,7 @@ export const updateSchoolSearchFilters = (
     setFilters: SetSchoolSearchQueryState,
     patch: SchoolSearchQueryPatch,
 ) => {
-    void setFilters({ ...patch, page: 0 });
+    void setFilters({ ...patch, strona: 0 });
 };
 
 export const setFilterValue = (

@@ -1,11 +1,11 @@
-export type TheoryAnswerKey = 'TAK' | 'NIE' | 'A' | 'B' | 'C';
+export type TheoryAnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
 
 /**
  * Returns true for binary theory answers that should be displayed as icons
  * instead of plain text letters.
  */
 export const isBinaryAnswer = (answerKey: string): boolean =>
-    answerKey === 'TAK' || answerKey === 'NIE';
+    answerKey === 'YES' || answerKey === 'NO';
 
 /**
  * Converts answer keys to labels that are readable in summaries and feedback.
@@ -13,9 +13,9 @@ export const isBinaryAnswer = (answerKey: string): boolean =>
 export const getReadableAnswer = (answer: string | null): string => {
     if (!answer) return 'Brak odpowiedzi';
 
-    if (answer === 'TAK') return 'Tak';
+    if (answer === 'YES') return 'Tak';
 
-    if (answer === 'NIE') return 'Nie';
+    if (answer === 'NO') return 'Nie';
 
     return answer;
 };

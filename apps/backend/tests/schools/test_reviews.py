@@ -58,10 +58,10 @@ def test_school_reviews_list_supports_filters_summary_and_pagination():
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/reviews/",
         {
-            "szukaj": "kursant",
+            "search": "kursant",
             "status": "public",
-            "ocena": "5",
-            "kategoria": "B",
+            "rating": "5",
+            "category": "B",
             "limit": 1,
             "offset": 0,
         },

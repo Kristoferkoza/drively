@@ -8,7 +8,7 @@ import { theoryApiPaths } from '@/server/api-paths/theory';
 import { theoryModuleIdSchema } from './categories';
 import { theoryQuestionMediaSchema } from './media';
 
-const answerKeySchema = z.enum(['TAK', 'NIE', 'A', 'B', 'C']);
+const answerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
 
 const quickReviewQuestionSchema = z.object({
     id: z.number(),

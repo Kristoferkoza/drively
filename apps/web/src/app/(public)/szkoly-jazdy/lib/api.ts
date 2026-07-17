@@ -39,7 +39,7 @@ export const getCitySchools = async (
     const page = await publicQuery(
         schoolsApiPaths.search.format(),
         rawPublicSchoolsSchema,
-        { params: { miasto: city.city, limit: CITY_SCHOOLS_LIMIT, offset: 0 } },
+        { params: { city: city.city, limit: CITY_SCHOOLS_LIMIT, offset: 0 } },
     );
     // Public search filters city by `icontains`, so it would return schools
     // from other cities for names that are a substring of others (e.g. "Ruda"

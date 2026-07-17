@@ -50,6 +50,10 @@ import {
     rawSchoolDashboardSchema,
     type SchoolDashboardData,
 } from './dashboard-schemas';
+import {
+    buildLessonParams,
+    type SchoolLessonsParams,
+} from './lesson-api-params';
 import { schoolDetails, type SchoolDetails } from './schemas';
 
 const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
@@ -97,18 +101,6 @@ interface InstructorPreferencesParams {
     instructorUuid?: string;
 }
 
-interface SchoolLessonsParams {
-    status?: string | string[];
-    scope?: 'upcoming' | 'past';
-    search?: string;
-    term?: string;
-    category?: string;
-    enrollmentUuid?: string;
-    drivingHourBalanceUuid?: string;
-    limit?: number;
-    offset?: number;
-}
-
 interface SchoolLessonAvailableSlotsParams {
     instructorUuid: string;
     dateFrom: string;
@@ -132,19 +124,6 @@ const buildInstructorPreferencesParams = (
 ) =>
     ({
         instructorUuid: params.instructorUuid,
-    }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
-
-const buildLessonParams = (params: SchoolLessonsParams) =>
-    ({
-        status: params.status,
-        scope: params.scope,
-        szukaj: params.search,
-        termin: params.term,
-        kategoria: params.category,
-        enrollmentUuid: params.enrollmentUuid,
-        drivingHourBalanceUuid: params.drivingHourBalanceUuid,
-        limit: params.limit,
-        offset: params.offset,
     }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
 
 const buildLessonAvailableSlotsParams = (

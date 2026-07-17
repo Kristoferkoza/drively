@@ -13,13 +13,13 @@ changing this shape.
 All ``dueAt``-based providers reuse ``bucket_for_due_at`` unmodified and
 show every qualifying item regardless of how far in the future ``dueAt``
 falls -- the bucket engine already sorts near-term items into
-``dzis``/``w_tym_tygodniu``/``pilne`` and lets far-future items fall
-into ``pozniej``. No provider invents a per-type "actionability window".
+``today``/``this_week``/``urgent`` and lets far-future items fall
+into ``later``. No provider invents a per-type "actionability window".
 
-Bucket engine (OPS-002): for any ``dueAt``-based item, ``przeterminowane``
-if overdue, ``dzis`` if due today (local date), ``w_tym_tygodniu`` if due
-by the end of the current ISO week (Monday-Sunday), otherwise ``pozniej``.
-Additionally, an orthogonal ``pilne`` flag is set when the item is overdue
+Bucket engine (OPS-002): for any ``dueAt``-based item, ``overdue``
+if overdue, ``today`` if due today (local date), ``this_week`` if due
+by the end of the current ISO week (Monday-Sunday), otherwise ``later``.
+Additionally, an orthogonal ``urgent`` flag is set when the item is overdue
 or due within the next 24h. This is a mechanical, reversible engineering
 default for date-based prioritization -- it is reused by every future
 dated event type, not invented per type. It intentionally does not cover
@@ -73,20 +73,20 @@ def _current_week_end(now):
 
 
 def bucket_for_due_at(due_at, *, now):
-    """Return ``(bucket, pilne)`` for a dated item, per the OPS-002 rule."""
+    """Return ``(bucket, urgent)`` for a dated item, per the OPS-002 rule."""
 
     if due_at < now:
-        return OperationsInboxBucket.PRZETERMINOWANE, True
+        return OperationsInboxBucket.OVERDUE, True
     today = timezone.localdate(now)
     due_date = timezone.localdate(due_at)
     if due_date == today:
-        bucket = OperationsInboxBucket.DZIS
+        bucket = OperationsInboxBucket.TODAY
     elif due_date <= _current_week_end(now):
-        bucket = OperationsInboxBucket.W_TYM_TYGODNIU
+        bucket = OperationsInboxBucket.THIS_WEEK
     else:
-        bucket = OperationsInboxBucket.POZNIEJ
-    pilne = due_at - now <= timedelta(hours=24)
-    return bucket, pilne
+        bucket = OperationsInboxBucket.LATER
+    urgent = due_at - now <= timedelta(hours=24)
+    return bucket, urgent
 
 
 def _person(user):
@@ -107,7 +107,7 @@ def _build_item(
     *,
     event_type,
     bucket,
-    pilne,
+    urgent,
     due_at,
     state_since,
     title,
@@ -121,7 +121,7 @@ def _build_item(
         "id": f"{event_type}:{subject_uuid}",
         "eventType": event_type,
         "bucket": bucket,
-        "pilne": pilne,
+        "urgent": urgent,
         "dueAt": due_at,
         "stateSince": state_since,
         "title": title,
@@ -137,20 +137,20 @@ def _documentation_entry_item(entry, *, event_type, title, now):
     due_at = entry.ended_at + timedelta(hours=entry.school.documentation_reminder_hours)
     level = entry_due_level(entry, now=now)
     if level == LessonDocumentationReminderLevel.MANAGER_ESCALATION:
-        bucket, pilne = OperationsInboxBucket.PRZETERMINOWANE, True
+        bucket, urgent = OperationsInboxBucket.OVERDUE, True
     elif level == LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE:
-        bucket, pilne = OperationsInboxBucket.DZIS, True
+        bucket, urgent = OperationsInboxBucket.TODAY, True
     else:
         in_week = timezone.localdate(due_at) <= _current_week_end(now)
-        bucket = OperationsInboxBucket.W_TYM_TYGODNIU if in_week else OperationsInboxBucket.POZNIEJ
-        pilne = False
+        bucket = OperationsInboxBucket.THIS_WEEK if in_week else OperationsInboxBucket.LATER
+        urgent = False
 
     instructor_membership = entry.lesson.instructor if entry.lesson_id else None
     student_user = entry.enrollment.user if entry.enrollment_id else None
     return _build_item(
         event_type=event_type,
         bucket=bucket,
-        pilne=pilne,
+        urgent=urgent,
         due_at=due_at,
         state_since=entry.ended_at,
         title=title,
@@ -212,11 +212,11 @@ def _has_instructor_proposal_permission(membership):
 
 
 def _instructor_proposal_item(proposal, *, now):
-    bucket, pilne = bucket_for_due_at(proposal.expires_at, now=now)
+    bucket, urgent = bucket_for_due_at(proposal.expires_at, now=now)
     return _build_item(
         event_type=OperationsInboxEventType.INSTRUCTOR_PROPOSAL_PENDING,
         bucket=bucket,
-        pilne=pilne,
+        urgent=urgent,
         due_at=proposal.expires_at,
         state_since=proposal.created_at,
         title="Propozycja instruktora bez odpowiedzi",
@@ -246,13 +246,13 @@ def _has_school_lesson_permission(membership):
 
 
 def _lesson_requires_settlement_item(lesson, *, now):
-    bucket, pilne = bucket_for_due_at(lesson.ends_at, now=now)
+    bucket, urgent = bucket_for_due_at(lesson.ends_at, now=now)
     student_user = lesson.enrollment.user if lesson.enrollment_id else None
     instructor_membership = lesson.instructor
     return _build_item(
         event_type=OperationsInboxEventType.LESSON_REQUIRES_SETTLEMENT,
         bucket=bucket,
-        pilne=pilne,
+        urgent=urgent,
         due_at=lesson.ends_at,
         state_since=lesson.ends_at,
         title="Jazda do rozliczenia",
@@ -282,12 +282,12 @@ def _has_exam_permission(membership):
 
 
 def _exam_upcoming_item(exam, *, now):
-    bucket, pilne = bucket_for_due_at(exam.scheduled_at, now=now)
+    bucket, urgent = bucket_for_due_at(exam.scheduled_at, now=now)
     owner_membership = exam.enrollment.assigned_instructor if exam.enrollment_id else None
     return _build_item(
         event_type=OperationsInboxEventType.EXAM_UPCOMING,
         bucket=bucket,
-        pilne=pilne,
+        urgent=urgent,
         due_at=exam.scheduled_at,
         state_since=exam.created_at,
         title="Zbliżający się egzamin",
@@ -323,12 +323,12 @@ def _date_to_due_at(value):
 
 def _vehicle_document_item(vehicle, *, qualifier, valid_until, title, now):
     due_at = _date_to_due_at(valid_until)
-    bucket, pilne = bucket_for_due_at(due_at, now=now)
+    bucket, urgent = bucket_for_due_at(due_at, now=now)
     return {
         **_build_item(
             event_type=OperationsInboxEventType.VEHICLE_DOCUMENT_EXPIRING,
             bucket=bucket,
-            pilne=pilne,
+            urgent=urgent,
             due_at=due_at,
             state_since=None,
             title=title,

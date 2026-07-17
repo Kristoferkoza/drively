@@ -19,7 +19,7 @@ interface UseUrlStringFilterOptions {
 }
 
 type PaginatedQueryStates = UseQueryStatesKeysMap & {
-    page: UseQueryStatesKeysMap['page'];
+    strona: UseQueryStatesKeysMap['strona'];
 };
 type FilterPatch<KeyMap extends UseQueryStatesKeysMap> = Partial<{
     [Key in keyof Values<KeyMap>]: Values<KeyMap>[Key] | null;
@@ -61,7 +61,7 @@ export const setFiltersWithPageReset = <KeyMap extends PaginatedQueryStates>(
     setFilters: SetValues<KeyMap>,
     patch: FilterPatch<KeyMap>,
 ) => {
-    void setFilters({ ...patch, page: 0 });
+    void setFilters({ ...patch, strona: 0 });
 };
 
 export const createClearFiltersHandler = <KeyMap extends PaginatedQueryStates>(

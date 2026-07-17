@@ -154,11 +154,11 @@ def test_school_students_list_supports_filters_and_pagination():
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/students/",
         {
-            "szukaj": "anna",
+            "search": "anna",
             "status": "ACTIVE",
-            "kategoria": "B",
-            "instruktor": "unassigned",
-            "platnosc": "MISSING",
+            "category": "B",
+            "instructor": "unassigned",
+            "paymentStatus": "MISSING",
             "limit": 1,
             "offset": 0,
         },

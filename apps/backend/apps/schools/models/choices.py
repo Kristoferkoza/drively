@@ -313,8 +313,8 @@ class OperationsInboxBucket(models.TextChoices):
     appearing instead of moving into a bucket.
     """
 
-    PRZETERMINOWANE = "PRZETERMINOWANE", "Przeterminowane"
-    PILNE = "PILNE", "Pilne"
-    DZIS = "DZIS", "Dziś"
-    W_TYM_TYGODNIU = "W_TYM_TYGODNIU", "W tym tygodniu"
-    POZNIEJ = "POZNIEJ", "Później"
+    OVERDUE = "OVERDUE", "Przeterminowane"
+    URGENT = "URGENT", "Pilne"
+    TODAY = "TODAY", "Dziś"
+    THIS_WEEK = "THIS_WEEK", "W tym tygodniu"
+    LATER = "LATER", "Później"

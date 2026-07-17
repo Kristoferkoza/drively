@@ -32,15 +32,15 @@ export const OutstandingDocsTable = ({
 }: OutstandingDocsTableProps) => {
     const [pending, startTransition] = useTransition();
 
-    const [{ instructor }, setFilters] = useQueryStates(
+    const [{ instruktor }, setFilters] = useQueryStates(
         {
-            instructor: parseAsString,
-            page: parseAsIndex.withDefault(0),
+            instruktor: parseAsString,
+            strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, limitUrlUpdates: debounce(200), startTransition },
     );
 
-    const setInstructor = createNullableFilterSetter(setFilters, 'instructor');
+    const setInstructor = createNullableFilterSetter(setFilters, 'instruktor');
 
     const instructorOptions = instructors.map((i) => ({
         value: i.uuid,
@@ -54,7 +54,7 @@ export const OutstandingDocsTable = ({
                 showLabel={false}
                 placeholder="Wszyscy instruktorzy"
                 options={instructorOptions}
-                value={instructor ?? ''}
+                value={instruktor ?? ''}
                 onValueChange={setInstructor}
                 containerClassName="w-full sm:w-64"
             />

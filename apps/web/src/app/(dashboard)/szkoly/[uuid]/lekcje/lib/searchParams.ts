@@ -9,5 +9,5 @@ export const loadSchoolLessonsSearchParams = createPaginationLoader({
 });
 
 export const loadOutstandingDocsSearchParams = createPaginationLoader({
-    instructor: parseAsString,
+    instruktor: parseAsString,
 });

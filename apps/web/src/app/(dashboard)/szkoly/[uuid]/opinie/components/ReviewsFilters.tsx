@@ -33,7 +33,7 @@ export const ReviewsFilters = ({
                 ocena: parseAsString.withDefault(''),
                 kategoria: parseAsString.withDefault(''),
                 sortowanie: parseAsString.withDefault('date-desc'),
-                page: parseAsIndex.withDefault(0),
+                strona: parseAsIndex.withDefault(0),
             },
             {
                 shallow: false,

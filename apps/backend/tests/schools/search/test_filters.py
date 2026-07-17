@@ -40,7 +40,7 @@ def test_public_school_search_returns_only_active_offers_for_requested_category(
         is_active=False,
     )
 
-    response = APIClient().get("/api/v1/schools/search/", {"kategoria": "B"})
+    response = APIClient().get("/api/v1/schools/search/", {"category": "B"})
 
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
@@ -108,15 +108,15 @@ def test_public_school_search_supports_advanced_course_filters():
     response = APIClient().get(
         "/api/v1/schools/search/",
         {
-            "kategoria": "B",
-            "cenaOd": "3500",
-            "cenaDo": "4500",
-            "raty": "true",
-            "minOcena": "4.5",
-            "minZdawalnosc": "70",
-            "minGodzinPraktyki": "35",
-            "tylkoZweryfikowane": "true",
-            "sortowanie": "price",
+            "category": "B",
+            "minPrice": "3500",
+            "maxPrice": "4500",
+            "installmentsAvailable": "true",
+            "minRating": "4.5",
+            "minPassRate": "70",
+            "minPracticeHours": "35",
+            "verifiedOnly": "true",
+            "sort": "price",
         },
     )
 
@@ -158,13 +158,13 @@ def test_public_school_search_filters_courses_available_for_current_user(
     client.force_authenticate(user=adult_user)
     adult_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "dostepneTeraz": "true"},
+        {"category": "B", "availableNow": "true"},
     )
 
     client.force_authenticate(user=too_young_user)
     young_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "dostepneTeraz": "true"},
+        {"category": "B", "availableNow": "true"},
     )
 
     assert adult_response.status_code == 200

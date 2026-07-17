@@ -133,31 +133,29 @@ def get_location_filter(query_params):
 
 def get_course_filters(query_params):
     return CourseOfferFilters(
-        min_price=parse_positive_int(query_params.get("cenaOd")),
-        max_price=parse_positive_int(query_params.get("cenaDo")),
-        installments_available=parse_boolean(query_params.get("raty")),
-        min_practice_hours=parse_positive_int(query_params.get("minGodzinPraktyki")),
-        available_now=parse_boolean(query_params.get("dostepneTeraz")),
-        variant_type=parse_course_variant_type(
-            query_params.get("trybKursu") or query_params.get("courseMode")
-        ),
+        min_price=parse_positive_int(query_params.get("minPrice")),
+        max_price=parse_positive_int(query_params.get("maxPrice")),
+        installments_available=parse_boolean(query_params.get("installmentsAvailable")),
+        min_practice_hours=parse_positive_int(query_params.get("minPracticeHours")),
+        available_now=parse_boolean(query_params.get("availableNow")),
+        variant_type=parse_course_variant_type(query_params.get("courseMode")),
     )
 
 
 def get_school_filters(query_params):
     return SchoolFilters(
-        min_rating=parse_rating(query_params.get("minOcena")),
-        min_pass_rate=parse_percentage(query_params.get("minZdawalnosc")),
-        verified_only=parse_boolean(query_params.get("tylkoZweryfikowane")),
+        min_rating=parse_rating(query_params.get("minRating")),
+        min_pass_rate=parse_percentage(query_params.get("minPassRate")),
+        verified_only=parse_boolean(query_params.get("verifiedOnly")),
     )
 
 
 def get_public_school_search_filters(query_params):
     return PublicSchoolSearchFilters(
-        category=query_params.get("category") or query_params.get("kategoria"),
-        query=(query_params.get("query") or query_params.get("q") or query_params.get("nazwa")),
-        city=query_params.get("city") or query_params.get("miasto"),
-        sort=(query_params.get("sort") or query_params.get("sortowanie") or "rating"),
+        category=query_params.get("category"),
+        query=(query_params.get("query") or query_params.get("q")),
+        city=query_params.get("city"),
+        sort=(query_params.get("sort") or "rating"),
         location=get_location_filter(query_params),
         course=get_course_filters(query_params),
         school=get_school_filters(query_params),

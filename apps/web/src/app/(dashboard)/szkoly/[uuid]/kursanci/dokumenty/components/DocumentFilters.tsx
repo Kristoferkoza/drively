@@ -34,7 +34,7 @@ export const DocumentFilters = ({
             kategoria: parseAsString.withDefault(''),
             typ: parseAsString.withDefault(''),
             status: parseAsString.withDefault(''),
-            page: parseAsIndex.withDefault(0),
+            strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, startTransition },
     );

@@ -17,7 +17,7 @@ export const operationsInboxItemSchema = z.object({
     id: z.string(),
     eventType: z.string(),
     bucket: z.string(),
-    pilne: z.boolean(),
+    urgent: z.boolean(),
     dueAt: dateTimeSchema.nullable(),
     // The backend intentionally returns state_since=None for
     // VEHICLE_DOCUMENT_EXPIRING (a vehicle document has no "state exists
@@ -68,24 +68,22 @@ export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
     (eventType || FALLBACK_EVENT_TYPE_LABEL);
 
 export const getOperationsInboxBadgeVariant = (
-    item: Pick<OperationsInboxItem, 'pilne' | 'bucket'>,
+    item: Pick<OperationsInboxItem, 'urgent' | 'bucket'>,
 ): 'destructive' | 'secondary' =>
-    item.pilne || item.bucket === 'PRZETERMINOWANE'
-        ? 'destructive'
-        : 'secondary';
+    item.urgent || item.bucket === 'OVERDUE' ? 'destructive' : 'secondary';
 
 export const OPERATIONS_INBOX_BUCKET_ORDER: readonly string[] = [
-    'PRZETERMINOWANE',
-    'DZIS',
-    'W_TYM_TYGODNIU',
-    'POZNIEJ',
+    'OVERDUE',
+    'TODAY',
+    'THIS_WEEK',
+    'LATER',
 ];
 
 export const OPERATIONS_INBOX_BUCKET_LABELS: Record<string, string> = {
-    PRZETERMINOWANE: 'Przeterminowane',
-    DZIS: 'Dziś',
-    W_TYM_TYGODNIU: 'W tym tygodniu',
-    POZNIEJ: 'Później',
+    OVERDUE: 'Przeterminowane',
+    TODAY: 'Dziś',
+    THIS_WEEK: 'W tym tygodniu',
+    LATER: 'Później',
 };
 
 const FALLBACK_BUCKET_LABEL = 'Inne';

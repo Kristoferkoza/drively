@@ -282,7 +282,7 @@ class SchoolDrivingLessonOptionsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
-        category = request.query_params.get("category") or request.query_params.get("kategoria")
+        category = request.query_params.get("category")
         return Response(
             build_school_driving_lesson_options(
                 membership.school,

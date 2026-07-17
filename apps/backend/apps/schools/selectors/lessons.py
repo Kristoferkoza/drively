@@ -53,9 +53,7 @@ def apply_school_lesson_filters(queryset, request):
     if statuses:
         queryset = queryset.filter(status__in=statuses)
 
-    search = (
-        request.query_params.get("search") or request.query_params.get("szukaj") or ""
-    ).strip()
+    search = (request.query_params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(
             Q(enrollment__user__first_name__icontains=search)
@@ -66,7 +64,7 @@ def apply_school_lesson_filters(queryset, request):
             | Q(driving_hour_balance__user__email__icontains=search)
         )
 
-    category = request.query_params.get("category") or request.query_params.get("kategoria")
+    category = request.query_params.get("category")
     if category:
         queryset = queryset.filter(category__code=category)
 
@@ -86,7 +84,7 @@ def apply_school_lesson_filters(queryset, request):
     if driving_hour_balance_uuid:
         queryset = queryset.filter(driving_hour_balance__uuid=driving_hour_balance_uuid)
 
-    term = request.query_params.get("term") or request.query_params.get("termin")
+    term = request.query_params.get("term")
     today = timezone.localdate()
     if term == "today":
         start, end = get_local_day_bounds(today)

@@ -60,8 +60,8 @@ def test_lesson_documentation_missing_appears_and_vanishes_when_resolved():
 
     assert response.status_code == 200
     item = _item(response, "LESSON_DOCUMENTATION_MISSING")
-    assert item["bucket"] == "PRZETERMINOWANE"
-    assert item["pilne"] is True
+    assert item["bucket"] == "OVERDUE"
+    assert item["urgent"] is True
     assert item["subjectType"] == "lesson_official_entry"
     assert item["subjectUuid"] == str(entry.uuid)
     assert item["student"]["uuid"] == str(entry.enrollment.user.uuid)
@@ -88,8 +88,8 @@ def test_lesson_signature_missing_uses_instructor_overdue_bucket():
     response = _inbox(client, entry.school)
 
     item = _item(response, "LESSON_SIGNATURE_MISSING")
-    assert item["bucket"] == "DZIS"
-    assert item["pilne"] is True
+    assert item["bucket"] == "TODAY"
+    assert item["urgent"] is True
 
 
 def test_documentation_items_hidden_without_permission():
@@ -189,8 +189,8 @@ def test_instructor_proposal_pending_appears_with_soon_bucket():
     expected_bucket, expected_pilne = bucket_for_due_at(expires_at, now=timezone.now())
     item = _item(response, "INSTRUCTOR_PROPOSAL_PENDING")
     assert item["bucket"] == expected_bucket
-    assert item["pilne"] == expected_pilne
-    assert item["pilne"] is True
+    assert item["urgent"] == expected_pilne
+    assert item["urgent"] is True
     assert item["subjectType"] == "instructor_assignment_proposal"
     assert item["subjectUuid"] == str(proposal.uuid)
     assert item["student"]["uuid"] == str(proposal.enrollment.user.uuid)
@@ -296,8 +296,8 @@ def test_lesson_requires_settlement_appears_and_vanishes_when_completed():
     response = _inbox(client, school)
 
     item = _item(response, "LESSON_REQUIRES_SETTLEMENT")
-    assert item["bucket"] == "PRZETERMINOWANE"
-    assert item["pilne"] is True
+    assert item["bucket"] == "OVERDUE"
+    assert item["urgent"] is True
     assert item["subjectType"] == "driving_lesson"
     assert item["subjectUuid"] == str(lesson.uuid)
     assert item["student"]["uuid"] == str(lesson.enrollment.user.uuid)
@@ -460,7 +460,7 @@ def test_vehicle_document_expiring_emits_two_items_for_both_dates():
         f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:insurance",
     }
     inspection_item = next(row for row in vehicle_items if row["id"].endswith("inspection"))
-    assert inspection_item["bucket"] == "PRZETERMINOWANE"
+    assert inspection_item["bucket"] == "OVERDUE"
     assert inspection_item["owner"] is None
     assert inspection_item["stateSince"] is None
 
@@ -486,7 +486,7 @@ def test_vehicle_document_expiring_emits_one_item_for_single_date():
 
 
 def test_vehicle_document_expiring_disappears_once_date_cleared():
-    # A far-future renewal date still qualifies (shown in the "pozniej" bucket
+    # A far-future renewal date still qualifies (shown in the "later" bucket
     # per the bucket engine's no-actionability-window rule); only clearing the
     # date entirely removes the item.
     school = create_school("OSK Pojazdy Odnowione")

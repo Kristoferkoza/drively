@@ -24,7 +24,7 @@ export const PublicReviewsRatingChart = ({
     const [{ ocena }, setFilters] = useQueryStates(
         {
             ocena: parseAsString.withDefault(''),
-            page: parseAsIndex.withDefault(0),
+            strona: parseAsIndex.withDefault(0),
         },
         {
             shallow: false,

@@ -33,10 +33,10 @@ const basicQuestion: ExamQuestion = {
     points: 2,
     text: 'Czy wolno przekroczyc linie ciagla?',
     options: [
-        { key: 'TAK', label: 'Tak' },
-        { key: 'NIE', label: 'Nie' },
+        { key: 'YES', label: 'Tak' },
+        { key: 'NO', label: 'Nie' },
     ],
-    correctAnswer: 'NIE',
+    correctAnswer: 'NO',
 };
 
 const specialistQuestion: ExamQuestion = {

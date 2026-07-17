@@ -12,9 +12,9 @@ export interface SchoolSearchFilters {
     trybKursu: string;
     sortowanie: string;
     miasto: string;
-    latitude: string;
-    longitude: string;
-    radiusKm: string;
+    szerokosc: string;
+    dlugosc: string;
+    promienKm: string;
     cenaOd: string;
     cenaDo: string;
     raty: string;

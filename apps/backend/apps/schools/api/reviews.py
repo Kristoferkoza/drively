@@ -87,9 +87,7 @@ def build_review_summary(queryset):
 
 
 def apply_review_filters(queryset, request):
-    search = (
-        request.query_params.get("search") or request.query_params.get("szukaj") or ""
-    ).strip()
+    search = (request.query_params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(Q(author_name__icontains=search) | Q(comment__icontains=search))
 
@@ -97,15 +95,11 @@ def apply_review_filters(queryset, request):
     if status_filter is not None:
         queryset = queryset.filter(status=status_filter)
 
-    rating_filter = parse_rating_filter(
-        request.query_params.get("rating") or request.query_params.get("ocena")
-    )
+    rating_filter = parse_rating_filter(request.query_params.get("rating"))
     if rating_filter is not None:
         queryset = queryset.filter(rating=rating_filter)
 
-    category = (
-        request.query_params.get("category") or request.query_params.get("kategoria") or ""
-    ).strip()
+    category = (request.query_params.get("category") or "").strip()
     if category:
         queryset = queryset.filter(category__code__iexact=category)
 
@@ -113,7 +107,7 @@ def apply_review_filters(queryset, request):
 
 
 def apply_review_sorting(queryset, request):
-    sort_by = request.query_params.get("sortBy") or request.query_params.get("sortowanie")
+    sort_by = request.query_params.get("sortBy")
     if sort_by == "date-asc":
         return queryset.order_by("date", "id")
     if sort_by == "rating-desc":

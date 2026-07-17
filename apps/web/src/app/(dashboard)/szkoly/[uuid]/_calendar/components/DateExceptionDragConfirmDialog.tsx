@@ -30,7 +30,7 @@ import {
     mergeDateExceptions,
     normalizeEditableDateExceptions,
 } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
-import { buildDateExceptionEditSubmission } from '../lib/grafik-drag';
+import { buildDateExceptionEditSubmission } from '../lib/schedule-drag';
 
 interface DateExceptionDragConfirmDialogProps {
     schoolUuid: string;

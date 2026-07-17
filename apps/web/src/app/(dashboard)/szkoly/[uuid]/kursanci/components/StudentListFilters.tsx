@@ -47,7 +47,7 @@ export const StudentListFilters = ({
             instruktor: parseAsString.withDefault(''),
             platnosc: parseAsString.withDefault(''),
             postep: parseAsString.withDefault(''),
-            page: parseAsIndex.withDefault(0),
+            strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, startTransition, limitUrlUpdates: debounce(200) },
     );
