@@ -85,7 +85,7 @@ const buildDocumentation = (): LessonDocumentation =>
     });
 
 describe('createDraft', () => {
-    it('mapuje wpis oficjalny i notatke na edytowalne stringi', () => {
+    it('maps the official entry and the teaching note to editable strings', () => {
         const draft = createDraft(buildDocumentation());
 
         assert.equal(draft.officialEntry.durationMinutes, '90');
@@ -105,7 +105,7 @@ describe('createDraft', () => {
         assert.equal(draft.teachingNote.programTopic, 'Ronda');
     });
 
-    it('zwraca puste pola, gdy brak wpisu i notatki', () => {
+    it('returns empty fields when the entry and the note are missing', () => {
         const documentation: LessonDocumentation = {
             ...buildDocumentation(),
             officialEntry: null,
@@ -140,7 +140,7 @@ describe('buildUpdatePayload', () => {
         };
     };
 
-    it('dolacza tylko wpis oficjalny, gdy tylko on jest edytowalny', () => {
+    it('includes only the official entry when only it is editable', () => {
         const documentation = withPermissions(true, false);
         const payload = buildUpdatePayload(
             documentation,
@@ -152,7 +152,7 @@ describe('buildUpdatePayload', () => {
         assert.equal(payload.officialEntry?.durationMinutes, '90');
     });
 
-    it('dolacza tylko notatke, gdy tylko ona jest edytowalna', () => {
+    it('includes only the teaching note when only it is editable', () => {
         const documentation = withPermissions(false, true);
         const payload = buildUpdatePayload(
             documentation,
@@ -164,7 +164,7 @@ describe('buildUpdatePayload', () => {
         assert.equal(payload.teachingNote?.programTopic, 'Ronda');
     });
 
-    it('dolacza obie sekcje, gdy obie sa edytowalne', () => {
+    it('includes both sections when both are editable', () => {
         const documentation = withPermissions(true, true);
         const payload = buildUpdatePayload(
             documentation,
@@ -175,7 +175,7 @@ describe('buildUpdatePayload', () => {
         assert.ok(payload.teachingNote);
     });
 
-    it('zwraca pusty payload, gdy nic nie jest edytowalne', () => {
+    it('returns an empty payload when nothing is editable', () => {
         const documentation = withPermissions(false, false);
         const payload = buildUpdatePayload(
             documentation,
@@ -187,7 +187,7 @@ describe('buildUpdatePayload', () => {
 });
 
 describe('getZodFieldErrors', () => {
-    it('zwraca pusta mape dla poprawnego payloadu', () => {
+    it('returns an empty map for a valid payload', () => {
         const result = lessonDocumentationUpdatePayloadSchema.safeParse({
             officialEntry: {
                 durationMinutes: '90',
@@ -203,7 +203,7 @@ describe('getZodFieldErrors', () => {
         assert.equal(getZodFieldErrors(result).size, 0);
     });
 
-    it('mapuje bledy Zod na sciezki pol (pierwszy blad na pole)', () => {
+    it('maps Zod errors to field paths (first error per field)', () => {
         const result = lessonDocumentationUpdatePayloadSchema.safeParse({
             officialEntry: {
                 durationMinutes: '0',

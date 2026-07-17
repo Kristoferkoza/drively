@@ -16,12 +16,12 @@ afterEach(() => {
 });
 
 describe('isModuleEnabled', () => {
-    it('domyslnie wlacza modul gdy zmienna srodowiskowa nie jest ustawiona', () => {
+    it('enables the module by default when the environment variable is not set', () => {
         delete process.env[ENV_VAR];
         assert.equal(isModuleEnabled('driverZone'), true);
     });
 
-    it('wylacza modul gdy zmienna jest jawnie wylaczona', () => {
+    it('disables the module when the variable is explicitly turned off', () => {
         process.env[ENV_VAR] = 'false';
         assert.equal(isModuleEnabled('driverZone'), false);
 
@@ -32,7 +32,7 @@ describe('isModuleEnabled', () => {
         assert.equal(isModuleEnabled('driverZone'), false);
     });
 
-    it('wlacza modul gdy zmienna jest jawnie ustawiona na wartosc wlaczajaca', () => {
+    it('enables the module when the variable is explicitly set to an enabling value', () => {
         process.env[ENV_VAR] = 'true';
         assert.equal(isModuleEnabled('driverZone'), true);
 

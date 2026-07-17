@@ -16,7 +16,7 @@ const getFieldMessage = (
     result.error?.issues.find((issue) => issue.path[0] === field)?.message;
 
 describe('submissionModerationFormSchema', () => {
-    it('przepuszcza publikacje bez powodu i notatki', () => {
+    it('accepts a PUBLISH action without a reason and a note', () => {
         const result = submissionModerationFormSchema.safeParse({
             action: 'PUBLISH',
             rejectionReason: '',
@@ -26,7 +26,7 @@ describe('submissionModerationFormSchema', () => {
         assert.equal(result.success, true);
     });
 
-    it('wymaga powodu odrzucenia dla akcji REJECT', () => {
+    it('requires a rejection reason for the REJECT action', () => {
         const result = submissionModerationFormSchema.safeParse({
             action: 'REJECT',
             rejectionReason: '',
@@ -40,7 +40,7 @@ describe('submissionModerationFormSchema', () => {
         );
     });
 
-    it('wymaga notatki dla akcji REQUEST_CHANGES (takze samych spacji)', () => {
+    it('requires a note for the REQUEST_CHANGES action (also when it is only spaces)', () => {
         const result = submissionModerationFormSchema.safeParse({
             action: 'REQUEST_CHANGES',
             rejectionReason: '',
@@ -54,7 +54,7 @@ describe('submissionModerationFormSchema', () => {
         );
     });
 
-    it('odrzuca notatke dluzsza niz 500 znakow', () => {
+    it('rejects a note longer than 500 characters', () => {
         const result = submissionModerationFormSchema.safeParse({
             action: 'PUBLISH',
             rejectionReason: '',
@@ -68,7 +68,7 @@ describe('submissionModerationFormSchema', () => {
         );
     });
 
-    it('akceptuje komplet danych dla REJECT', () => {
+    it('accepts a complete data set for REJECT', () => {
         const result = submissionModerationFormSchema.safeParse({
             action: 'REJECT',
             rejectionReason: 'SPAM',
@@ -81,7 +81,7 @@ describe('submissionModerationFormSchema', () => {
 });
 
 describe('reportModerationFormSchema', () => {
-    it('akceptuje decyzje bez notatki i przycina biale znaki', () => {
+    it('accepts a decision without a note and trims whitespace', () => {
         const result = reportModerationFormSchema.safeParse({
             action: 'RESTORE',
             note: '  ok  ',
@@ -91,7 +91,7 @@ describe('reportModerationFormSchema', () => {
         assert.equal(result.data?.note, 'ok');
     });
 
-    it('odrzuca nieznana akcje i notatke dluzsza niz 500 znakow', () => {
+    it('rejects an unknown action and a note longer than 500 characters', () => {
         assert.equal(
             reportModerationFormSchema.safeParse({
                 action: 'DELETE',

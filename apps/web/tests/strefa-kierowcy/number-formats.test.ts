@@ -8,7 +8,7 @@ import { getDriverZoneMaterialPriceSummary } from '@/app/(dashboard)/strefa-kier
 const normalize = (value: string) => value.replace(/ /g, ' ');
 
 describe('getDriverZoneMaterialPriceSummary', () => {
-    it('formatuje pelne kwoty bez groszy w formacie polskim', () => {
+    it('formats whole amounts without grosze in Polish format', () => {
         const summary = getDriverZoneMaterialPriceSummary({
             priceType: 'PAID',
             priceTypeLabel: 'Płatny',
@@ -19,7 +19,7 @@ describe('getDriverZoneMaterialPriceSummary', () => {
         assert.equal(normalize(summary), 'Płatny · 79 zł');
     });
 
-    it('pokazuje grosze tylko dla kwot niecalkowitych', () => {
+    it('shows grosze only for non-integer amounts', () => {
         const summary = getDriverZoneMaterialPriceSummary({
             priceType: 'FREEMIUM',
             priceTypeLabel: 'Freemium',
@@ -30,7 +30,7 @@ describe('getDriverZoneMaterialPriceSummary', () => {
         assert.equal(normalize(summary), 'Freemium · 19,50 zł');
     });
 
-    it('zachowuje dotychczasowe sciezki: darmowy i brak kwoty', () => {
+    it('keeps the existing paths: free and missing amount', () => {
         assert.equal(
             getDriverZoneMaterialPriceSummary({
                 priceType: 'FREE',
@@ -53,13 +53,13 @@ describe('getDriverZoneMaterialPriceSummary', () => {
 });
 
 describe('formatModerationReviewTime', () => {
-    it('zachowuje dotychczasowe progi godzinowe', () => {
+    it('keeps the existing hour thresholds', () => {
         assert.equal(formatModerationReviewTime(null), 'Brak danych');
         assert.equal(formatModerationReviewTime(0.5), 'poniżej 1 h');
         assert.equal(formatModerationReviewTime(36), '36 h');
     });
 
-    it('powyzej 48 h pokazuje dni z poprawna odmiana', () => {
+    it('shows days with correct plural inflection above 48 h', () => {
         assert.equal(formatModerationReviewTime(586.1), '24 dni');
         assert.equal(formatModerationReviewTime(48), '2 dni');
         assert.equal(formatModerationReviewTime(26 * 24), '26 dni');

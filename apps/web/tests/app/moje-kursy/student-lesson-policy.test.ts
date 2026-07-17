@@ -10,7 +10,7 @@ import {
 describe('canStudentModifyLesson', () => {
     const now = new Date('2026-07-03T12:00:00+02:00');
 
-    it('pozwala na zmiane, gdy start jest poza oknem polityki', () => {
+    it('allows a change when the start is outside the policy window', () => {
         assert.equal(
             canStudentModifyLesson(
                 new Date('2026-07-05T12:00:00+02:00'),
@@ -21,7 +21,7 @@ describe('canStudentModifyLesson', () => {
         );
     });
 
-    it('blokuje zmiane wewnatrz okna polityki', () => {
+    it('blocks a change inside the policy window', () => {
         assert.equal(
             canStudentModifyLesson(
                 new Date('2026-07-04T11:59:00+02:00'),
@@ -32,7 +32,7 @@ describe('canStudentModifyLesson', () => {
         );
     });
 
-    it('pozwala dokladnie na granicy okna', () => {
+    it('allows a change exactly at the window boundary', () => {
         assert.equal(
             canStudentModifyLesson(
                 new Date('2026-07-04T12:00:00+02:00'),
@@ -43,7 +43,7 @@ describe('canStudentModifyLesson', () => {
         );
     });
 
-    it('przy polityce 0 h pozwala az do startu jazdy', () => {
+    it('allows changes right up to the lesson start when the policy is 0 h', () => {
         assert.equal(
             canStudentModifyLesson(
                 new Date('2026-07-03T12:00:01+02:00'),
@@ -66,14 +66,14 @@ describe('canStudentModifyLesson', () => {
 describe('canStudentCancelLesson', () => {
     const now = new Date('2026-07-03T12:00:00+02:00');
 
-    it('pozwala odwolac az do startu jazdy (takze wewnatrz okna polityki)', () => {
+    it('allows cancelling right up to the lesson start (also inside the policy window)', () => {
         assert.equal(
             canStudentCancelLesson(new Date('2026-07-03T12:00:01+02:00'), now),
             true,
         );
     });
 
-    it('blokuje odwolanie od momentu startu jazdy', () => {
+    it('blocks cancelling from the lesson start onwards', () => {
         assert.equal(
             canStudentCancelLesson(new Date('2026-07-03T12:00:00+02:00'), now),
             false,
@@ -86,14 +86,14 @@ describe('canStudentCancelLesson', () => {
 });
 
 describe('formatStudentLessonPolicyLine', () => {
-    it('opisuje okno w godzinach', () => {
+    it('describes the window in hours', () => {
         assert.equal(
             formatStudentLessonPolicyLine(24),
             'Możesz odwołać lub przełożyć jazdę najpóźniej 24 h przed startem.',
         );
     });
 
-    it('przy 0 h mowi o mozliwosci zmian do startu', () => {
+    it('states that changes are possible up to the start when the policy is 0 h', () => {
         assert.equal(
             formatStudentLessonPolicyLine(0),
             'Możesz odwołać lub przełożyć jazdę do jej startu.',

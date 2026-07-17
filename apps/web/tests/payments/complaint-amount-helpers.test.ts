@@ -15,22 +15,22 @@ import {
 // (regresja bledu wykrytego w code review 2026-07-01).
 
 describe('parseRefundAmount (admin)', () => {
-    it('parsuje cale PLN bez skalowania x100', () => {
+    it('parses whole PLN without x100 scaling', () => {
         assert.equal(parseRefundAmount('50'), 50);
         assert.equal(parseRefundAmount('500.00'), 500);
     });
 
-    it('akceptuje przecinek jako separator dziesietny i zaokragla', () => {
+    it('accepts a comma as the decimal separator and rounds', () => {
         assert.equal(parseRefundAmount('49,50'), 50);
         assert.equal(parseRefundAmount('49,49'), 49);
     });
 
-    it('zwraca null dla pustej wartosci', () => {
+    it('returns null for an empty value', () => {
         assert.equal(parseRefundAmount(''), null);
         assert.equal(parseRefundAmount('   '), null);
     });
 
-    it('round-trip domyslnej kwoty (regresja bledu x100)', () => {
+    it('round-trips the default amount (x100 bug regression)', () => {
         const requestedAmount = 500;
         assert.equal(
             parseRefundAmount(String(requestedAmount)),
@@ -40,43 +40,43 @@ describe('parseRefundAmount (admin)', () => {
 });
 
 describe('isInvalidRefundAmount', () => {
-    it('odrzuca null, wartosci niedodatnie i powyzej limitu', () => {
+    it('rejects null, non-positive values and values above the limit', () => {
         assert.equal(isInvalidRefundAmount(null, 500), true);
         assert.equal(isInvalidRefundAmount(0, 500), true);
         assert.equal(isInvalidRefundAmount(501, 500), true);
     });
 
-    it('akceptuje kwote w dostepnym limicie', () => {
+    it('accepts an amount within the available limit', () => {
         assert.equal(isInvalidRefundAmount(500, 500), false);
         assert.equal(isInvalidRefundAmount(1, 500), false);
     });
 });
 
-describe('parseRequestedAmount (uzytkownik)', () => {
-    it('parsuje cale PLN bez skalowania x100', () => {
+describe('parseRequestedAmount (user)', () => {
+    it('parses whole PLN without x100 scaling', () => {
         assert.equal(parseRequestedAmount('300'), 300);
         assert.equal(parseRequestedAmount('300.00'), 300);
     });
 
-    it('nigdy nie zwraca wartosci ujemnej', () => {
+    it('never returns a negative value', () => {
         assert.equal(parseRequestedAmount('-10'), 0);
     });
 
-    it('zwraca null dla pustej wartosci', () => {
+    it('returns null for an empty value', () => {
         assert.equal(parseRequestedAmount(''), null);
     });
 });
 
 describe('isInvalidRequestedAmount', () => {
-    it('traktuje null (kwota opcjonalna) jako poprawne', () => {
+    it('treats null (optional amount) as valid', () => {
         assert.equal(isInvalidRequestedAmount(null, 300), false);
     });
 
-    it('odrzuca kwote powyzej wartosci platnosci', () => {
+    it('rejects an amount above the payment value', () => {
         assert.equal(isInvalidRequestedAmount(301, 300), true);
     });
 
-    it('akceptuje kwote rowna wartosci platnosci (regresja bledu x100)', () => {
+    it('accepts an amount equal to the payment value (x100 bug regression)', () => {
         assert.equal(
             isInvalidRequestedAmount(parseRequestedAmount('300'), 300),
             false,

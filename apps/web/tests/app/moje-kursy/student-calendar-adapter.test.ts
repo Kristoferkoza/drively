@@ -90,7 +90,7 @@ describe('toStudentScheduleCalendarEvents', () => {
         assert.equal(event.note, 'Plac manewrowy');
     });
 
-    it('wylicza durationMinutes dla lekcji z czasu trwania', () => {
+    it('computes durationMinutes for a lesson from its duration', () => {
         const [event] = toStudentScheduleCalendarEvents([makeLessonEvent()]);
 
         assert.equal(event.durationMinutes, 60);

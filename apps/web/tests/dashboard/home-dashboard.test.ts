@@ -103,7 +103,7 @@ const makeTheorySummary = (
 });
 
 describe('findPrimaryCourse (via buildHomeDashboardData)', () => {
-    it('wybiera aktywny kurs z najblizsza nadchodzaca jazda sposrod kilku', () => {
+    it('picks the active course with the nearest upcoming lesson out of several', () => {
         const far = makeCourse({
             uuid: 'course-far',
             category: 'A',
@@ -130,7 +130,7 @@ describe('findPrimaryCourse (via buildHomeDashboardData)', () => {
         );
     });
 
-    it('pomija nieaktywne kursy przy wyborze najblizszej jazdy', () => {
+    it('skips inactive courses when picking the nearest lesson', () => {
         const suspendedNear = makeCourse({
             uuid: 'course-suspended',
             status: 'SUSPENDED',
@@ -155,7 +155,7 @@ describe('findPrimaryCourse (via buildHomeDashboardData)', () => {
         );
     });
 
-    it('wraca do pierwszego aktywnego kursu gdy zaden nie ma najblizszej jazdy', () => {
+    it('falls back to the first active course when none has an upcoming lesson', () => {
         const activeOne = makeCourse({
             uuid: 'course-active-one',
             status: 'ACTIVE',
@@ -176,7 +176,7 @@ describe('findPrimaryCourse (via buildHomeDashboardData)', () => {
         );
     });
 
-    it('wraca do pierwszego kursu gdy zaden nie jest aktywny', () => {
+    it('falls back to the first course when none is active', () => {
         const inactiveOne = makeCourse({
             uuid: 'course-inactive-one',
             status: 'INACTIVE',
@@ -199,7 +199,7 @@ describe('findPrimaryCourse (via buildHomeDashboardData)', () => {
         );
     });
 
-    it('pusta lista kursow daje sekcje jazd bez kursu', () => {
+    it('returns a driving section without a course for an empty course list', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary(),
@@ -218,7 +218,7 @@ describe('findPrimaryCourse (via buildHomeDashboardData)', () => {
 });
 
 describe('progressSummary (via buildHomeDashboardData)', () => {
-    it('kurs glowny z najblizsza jazda zaczyna sie od "Najbliższa jazda: "', () => {
+    it('starts with "Najbliższa jazda: " when the primary course has an upcoming lesson', () => {
         const course = makeCourse({
             nextLesson: makeNextLesson({ date: new Date('2026-07-10') }),
         });
@@ -231,7 +231,7 @@ describe('progressSummary (via buildHomeDashboardData)', () => {
         assert.ok(data.progressSummary.startsWith('Najbliższa jazda: '));
     });
 
-    it('kurs glowny bez jazdy, z wymaganymi godzinami - dokladny format', () => {
+    it('primary course without a lesson and with required hours - exact format', () => {
         const course = makeCourse({
             category: 'B',
             courseLabel: undefined,
@@ -254,7 +254,7 @@ describe('progressSummary (via buildHomeDashboardData)', () => {
         );
     });
 
-    it('aktywny kurs bez wymaganych godzin praktyki (required=0)', () => {
+    it('active course without required practice hours (required=0)', () => {
         const course = makeCourse({
             category: 'AM',
             courseLabel: undefined,
@@ -274,7 +274,7 @@ describe('progressSummary (via buildHomeDashboardData)', () => {
         assert.equal(data.progressSummary, 'Masz aktywny kurs Kat. AM.');
     });
 
-    it('brak kursu, ale sa odpowiedziane pytania teorii', () => {
+    it('no course but answered theory questions', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary({ answeredQuestions: 42 }),
@@ -286,7 +286,7 @@ describe('progressSummary (via buildHomeDashboardData)', () => {
         );
     });
 
-    it('brak kursu i brak teorii - komunikat startowy', () => {
+    it('no course and no theory - getting-started message', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary(),
@@ -302,7 +302,7 @@ describe('progressSummary (via buildHomeDashboardData)', () => {
 // Uwaga: przypadek "pusta lista -> sekcja jazd bez kursu" jest juz pokryty w
 // bloku findPrimaryCourse (ten sam deepEqual), wiec tu tylko wariant z kursem.
 describe('driving (HomeDrivingProgress) (via buildHomeDashboardData)', () => {
-    it('z kursem glownym wypelnia godziny, szkole i akcje "Zobacz kurs"', () => {
+    it('fills in hours, school and the "Zobacz kurs" action when there is a primary course', () => {
         const course = makeCourse({
             uuid: 'course-driving',
             category: 'B',
@@ -340,7 +340,7 @@ describe('getTheoryDescription (via buildHomeDashboardData quickActions)', () =>
     const getTheoryAction = (data: ReturnType<typeof buildHomeDashboardData>) =>
         data.quickActions.find((action) => action.label === 'Ucz się teorii');
 
-    it('brak pytan (totalQuestions<=0) - "Dashboard teorii"', () => {
+    it('no questions (totalQuestions<=0) - "Dashboard teorii"', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary({ totalQuestions: 0 }),
@@ -349,7 +349,7 @@ describe('getTheoryDescription (via buildHomeDashboardData quickActions)', () =>
         assert.equal(getTheoryAction(data)?.description, 'Dashboard teorii');
     });
 
-    it('procent rozwiazanych pytan liczony przez calculatePercent', () => {
+    it('percentage of answered questions computed by calculatePercent', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary({
@@ -366,7 +366,7 @@ describe('getTheoryDescription (via buildHomeDashboardData quickActions)', () =>
 });
 
 describe('quickActions (via buildHomeDashboardData)', () => {
-    it('bez kursu: akcja kursu to "Znajdź kurs" z opisem wyboru kategorii', () => {
+    it('without a course: the course action is "Znajdź kurs" with the category-picking description', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary(),
@@ -378,7 +378,7 @@ describe('quickActions (via buildHomeDashboardData)', () => {
         assert.equal(courseAction.href, searchRoutes.categoryPicker.format());
     });
 
-    it('z kursem i najblizsza jazda: "Moje kursy" / "Sprawdź najbliższą jazdę"', () => {
+    it('with a course and an upcoming lesson: "Moje kursy" / "Sprawdź najbliższą jazdę"', () => {
         const course = makeCourse({
             uuid: 'course-quick',
             nextLesson: makeNextLesson({ date: new Date('2026-07-15') }),
@@ -398,7 +398,7 @@ describe('quickActions (via buildHomeDashboardData)', () => {
         );
     });
 
-    it('historia egzaminow: liczba prob z poprawna polska odmiana (few)', () => {
+    it('exam history: attempt count with the correct Polish plural form (few)', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary({ examAttemptsCount: 3 }),
@@ -410,7 +410,7 @@ describe('quickActions (via buildHomeDashboardData)', () => {
         assert.equal(examAction.href, theoryRoutes.examHistory.format());
     });
 
-    it('historia egzaminow: odmiana "many" dla 0 prob i tekst zachety', () => {
+    it('exam history: "many" plural form for 0 attempts and the encouragement text', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary({ examAttemptsCount: 0 }),
@@ -420,7 +420,7 @@ describe('quickActions (via buildHomeDashboardData)', () => {
         assert.equal(examAction.description, 'Rozwiąż pierwszy egzamin');
     });
 
-    it('historia egzaminow: odmiana "one" dla 1 proby', () => {
+    it('exam history: "one" plural form for 1 attempt', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary({ examAttemptsCount: 1 }),
@@ -430,7 +430,7 @@ describe('quickActions (via buildHomeDashboardData)', () => {
         assert.equal(examAction.description, '1 próba w historii');
     });
 
-    it('zwraca dokladnie 3 akcje we wlasciwej kolejnosci', () => {
+    it('returns exactly 3 actions in the right order', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary(),
@@ -445,7 +445,7 @@ describe('quickActions (via buildHomeDashboardData)', () => {
 });
 
 describe('theory (via buildHomeDashboardData)', () => {
-    it('przenosi pola z theorySummary bez zmian', () => {
+    it('carries theorySummary fields over unchanged', () => {
         const data = buildHomeDashboardData({
             courses: [],
             theorySummary: makeTheorySummary({

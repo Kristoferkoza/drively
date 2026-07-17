@@ -144,7 +144,7 @@ describe('api error helpers', () => {
         assert.equal(failure.error?.message, 'Brak uprawnień.');
     });
 
-    it('zwraca pusty obiekt dla niespodziewanej struktury odpowiedzi', () => {
+    it('returns an empty object for an unexpected response shape', () => {
         assert.deepEqual(parseApiFieldErrors(null), {});
         assert.deepEqual(parseApiFieldErrors('string'), {});
         assert.deepEqual(parseApiFieldErrors(42), {});
@@ -152,7 +152,7 @@ describe('api error helpers', () => {
         assert.deepEqual(parseApiFieldErrors({}), {});
     });
 
-    it('przekazuje klucze backendu bezpośrednio gdy brak mappingu', () => {
+    it('passes backend keys through directly when no mapping is provided', () => {
         const fieldErrors = parseApiFieldErrors({
             fields: { name: 'Wymagane.', category: 'Wybierz kategorię.' },
         });

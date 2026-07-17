@@ -27,7 +27,7 @@ const makeMockSetFilters = () => {
 };
 
 describe('setFiltersWithPageReset', () => {
-    it('dodaje page: 0 do przekazanego patcha', () => {
+    it('adds page: 0 to the provided patch', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setFiltersWithPageReset(setFilters, { szukaj: 'Jan' });
@@ -35,7 +35,7 @@ describe('setFiltersWithPageReset', () => {
         assert.deepEqual(calls[0], { szukaj: 'Jan', page: 0 });
     });
 
-    it('nadpisuje page: 0 nawet gdy patch zawiera inną stronę', () => {
+    it('overwrites page with 0 even when the patch contains a different page', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setFiltersWithPageReset(setFilters, { page: 5 });
@@ -45,7 +45,7 @@ describe('setFiltersWithPageReset', () => {
 });
 
 describe('setFilterValue', () => {
-    it('ustawia wartość filtra i resetuje paginację', () => {
+    it('sets the filter value and resets pagination', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setFilterValue(setFilters, 'status', 'aktywny');
@@ -53,7 +53,7 @@ describe('setFilterValue', () => {
         assert.deepEqual(calls[0], { status: 'aktywny', page: 0 });
     });
 
-    it('zamienia null na pusty string gdy brak emptyValue', () => {
+    it('turns null into an empty string when emptyValue is not given', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setFilterValue(setFilters, 'status', null);
@@ -61,7 +61,7 @@ describe('setFilterValue', () => {
         assert.deepEqual(calls[0], { status: '', page: 0 });
     });
 
-    it('używa niestandardowej emptyValue gdy podana', () => {
+    it('uses a custom emptyValue when given', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setFilterValue(setFilters, 'status', null, { emptyValue: null });
@@ -71,7 +71,7 @@ describe('setFilterValue', () => {
 });
 
 describe('createClearFiltersHandler', () => {
-    it('zwraca funkcję która resetuje filtry z page: 0', () => {
+    it('returns a function that resets the filters with page: 0', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         const clearFilters = createClearFiltersHandler(setFilters, {
@@ -86,7 +86,7 @@ describe('createClearFiltersHandler', () => {
 });
 
 describe('createFilterValueSetter', () => {
-    it('zwraca setter dla konkretnego klucza', () => {
+    it('returns a setter for a specific key', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         const setStatus = createFilterValueSetter(setFilters, 'status');
@@ -97,7 +97,7 @@ describe('createFilterValueSetter', () => {
 });
 
 describe('createNullableFilterSetter', () => {
-    it('ustawia null jako wartość filtra', () => {
+    it('sets null as the filter value', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         const setStatus = createNullableFilterSetter(setFilters, 'status');
@@ -108,7 +108,7 @@ describe('createNullableFilterSetter', () => {
 });
 
 describe('setDateRangeFilter', () => {
-    it('ustawia zakres dat i resetuje paginację', () => {
+    it('sets the date range and resets pagination', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setDateRangeFilter(setFilters, 'dataOd', 'dataDo', {
@@ -123,7 +123,7 @@ describe('setDateRangeFilter', () => {
         });
     });
 
-    it('zamienia brakujące daty na pusty string', () => {
+    it('turns missing dates into an empty string', () => {
         const { setFilters, calls } = makeMockSetFilters();
 
         setDateRangeFilter(setFilters, 'dataOd', 'dataDo', {});

@@ -8,7 +8,7 @@ import {
 } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas/submissionValidation';
 
 describe('getDriverZoneInlineUrlCount', () => {
-    it('zlicza adresy http i https we wszystkich polach', () => {
+    it('counts http and https addresses across all fields', () => {
         const count = getDriverZoneInlineUrlCount([
             'Sprawdź https://example.com i http://testy.pl/artykul',
             'Bez żadnego linku',
@@ -18,7 +18,7 @@ describe('getDriverZoneInlineUrlCount', () => {
         assert.equal(count, 3);
     });
 
-    it('zwraca zero dla tekstu bez linków', () => {
+    it('returns zero for text without links', () => {
         const count = getDriverZoneInlineUrlCount([
             'Opis materiału o PKK',
             'example.com bez protokołu to nie link',
@@ -27,7 +27,7 @@ describe('getDriverZoneInlineUrlCount', () => {
         assert.equal(count, 0);
     });
 
-    it('zlicza kilka linków w jednym polu', () => {
+    it('counts several links in a single field', () => {
         const count = getDriverZoneInlineUrlCount([
             'https://a.pl https://b.pl https://c.pl https://d.pl',
         ]);
@@ -35,7 +35,7 @@ describe('getDriverZoneInlineUrlCount', () => {
         assert.equal(count, 4);
     });
 
-    it('nie łączy linku z nawiasem domykającym', () => {
+    it('does not glue a closing parenthesis onto the link', () => {
         const count = getDriverZoneInlineUrlCount([
             'Zobacz stronę (https://example.com/cennik) po szczegóły',
         ]);
@@ -45,49 +45,49 @@ describe('getDriverZoneInlineUrlCount', () => {
 });
 
 describe('usesBlockedDriverZoneDomain', () => {
-    it('blokuje skracacz linków', () => {
+    it('blocks a link shortener', () => {
         assert.equal(
             usesBlockedDriverZoneDomain('https://bit.ly/3xYzAbC'),
             true,
         );
     });
 
-    it('blokuje domenę z prefiksem www', () => {
+    it('blocks a domain with a www prefix', () => {
         assert.equal(
             usesBlockedDriverZoneDomain('https://www.tinyurl.com/kurs'),
             true,
         );
     });
 
-    it('blokuje subdomenę zablokowanej domeny', () => {
+    it('blocks a subdomain of a blocked domain', () => {
         assert.equal(
             usesBlockedDriverZoneDomain('https://promo.t.co/oferta'),
             true,
         );
     });
 
-    it('przepuszcza zwykłą domenę', () => {
+    it('allows an ordinary domain', () => {
         assert.equal(
             usesBlockedDriverZoneDomain('https://example.com/materialy'),
             false,
         );
     });
 
-    it('nie blokuje domeny, która tylko zawiera zablokowaną nazwę w ścieżce', () => {
+    it('does not block a domain that only contains a blocked name in its path', () => {
         assert.equal(
             usesBlockedDriverZoneDomain('https://example.com/bit.ly'),
             false,
         );
     });
 
-    it('zwraca false dla tekstu niebędącego adresem URL', () => {
+    it('returns false for text that is not a URL', () => {
         assert.equal(usesBlockedDriverZoneDomain('to nie jest link'), false);
         assert.equal(usesBlockedDriverZoneDomain(''), false);
     });
 });
 
 describe('hasBlockedDriverZonePhrase', () => {
-    it('wykrywa zablokowaną frazę', () => {
+    it('detects a blocked phrase', () => {
         assert.equal(
             hasBlockedDriverZonePhrase(
                 'Oferuję prawo jazdy bez egzaminu w tydzień',
@@ -96,14 +96,14 @@ describe('hasBlockedDriverZonePhrase', () => {
         );
     });
 
-    it('wykrywa frazę niezależnie od wielkości liter (w tym polskich znaków)', () => {
+    it('detects a phrase regardless of letter case, including Polish characters', () => {
         assert.equal(
             hasBlockedDriverZonePhrase('ZAŁATWIĘ PRAWO JAZDY od ręki'),
             true,
         );
     });
 
-    it('wykrywa frazę rozbitą wielokrotnymi spacjami i nową linią', () => {
+    it('detects a phrase split by repeated spaces and a newline', () => {
         assert.equal(
             hasBlockedDriverZonePhrase(
                 'Pełna gwarancja   zdania\nza pierwszym razem',
@@ -112,7 +112,7 @@ describe('hasBlockedDriverZonePhrase', () => {
         );
     });
 
-    it('przepuszcza zwykły opis materiału', () => {
+    it('allows an ordinary material description', () => {
         assert.equal(
             hasBlockedDriverZonePhrase(
                 'Kompletny przewodnik po egzaminie praktycznym kat. B',

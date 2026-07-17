@@ -11,7 +11,7 @@ const base = {
 };
 
 describe('getDriverZonePostCardStatusBadge', () => {
-    it('alert prawny ma najwyższy priorytet', () => {
+    it('gives the legal alert the highest priority', () => {
         assert.deepEqual(
             getDriverZonePostCardStatusBadge({
                 ...base,
@@ -24,7 +24,7 @@ describe('getDriverZonePostCardStatusBadge', () => {
         );
     });
 
-    it('nieaktualność treści ma priorytet nad Polecane', () => {
+    it('gives outdated content priority over Polecane', () => {
         assert.deepEqual(
             getDriverZonePostCardStatusBadge({
                 ...base,
@@ -36,18 +36,18 @@ describe('getDriverZonePostCardStatusBadge', () => {
         );
     });
 
-    it('Polecane gdy brak alertu i treść aktualna', () => {
+    it('returns Polecane when there is no alert and the content is current', () => {
         assert.deepEqual(
             getDriverZonePostCardStatusBadge({ ...base, isFeatured: true }),
             { label: 'Polecane', variant: 'default' },
         );
     });
 
-    it('brak badge gdy nic nie pasuje', () => {
+    it('returns no badge when nothing matches', () => {
         assert.equal(getDriverZonePostCardStatusBadge(base), null);
     });
 
-    it('nieaktualność bez etykiety nie tworzy badge', () => {
+    it('does not create a badge for outdated content without a label', () => {
         assert.equal(
             getDriverZonePostCardStatusBadge({
                 ...base,

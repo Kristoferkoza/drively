@@ -25,35 +25,35 @@ const issue = (
 // walidator kompletnosci (DOC-002) nie zwrocil statusu "ready" - to ten sam
 // warunek, ktory steruje renderowaniem odznaki w komponencie podgladu.
 describe('isEnrollmentDocumentationCardDraft', () => {
-    it('nie oznacza karty jako roboczej, gdy dokumentacja jest kompletna', () => {
+    it('does not mark the card as a draft when the documentation is complete', () => {
         assert.equal(isEnrollmentDocumentationCardDraft('ready'), false);
     });
 
-    it('oznacza karte jako robocza przy statusie ostrzegawczym', () => {
+    it('marks the card as a draft for the warning status', () => {
         assert.equal(isEnrollmentDocumentationCardDraft('warning'), true);
     });
 
-    it('oznacza karte jako robocza przy statusie zablokowanym', () => {
+    it('marks the card as a draft for the blocked status', () => {
         assert.equal(isEnrollmentDocumentationCardDraft('blocked'), true);
     });
 });
 
 describe('formatTotalDuration', () => {
-    it('formatuje pelne godziny i minuty', () => {
+    it('formats full hours and minutes', () => {
         assert.equal(formatTotalDuration(125), '2 godz. 5 min');
     });
 
-    it('formatuje zero minut jako brak czasu', () => {
+    it('formats zero minutes as no time', () => {
         assert.equal(formatTotalDuration(0), '0 godz. 0 min');
     });
 });
 
 describe('formatTotalKilometers', () => {
-    it('zwraca pusta wartosc, gdy brak kilometrow', () => {
+    it('returns an empty value when there are no kilometers', () => {
         assert.equal(formatTotalKilometers(null), '-');
     });
 
-    it('formatuje kilometry z jednostka', () => {
+    it('formats kilometers with the unit', () => {
         assert.equal(formatTotalKilometers(42), '42 km');
     });
 });
@@ -62,7 +62,7 @@ describe('formatTotalKilometers', () => {
 // tymi, ktore sa jedynie ostrzezeniem, zeby osoba drukujaca od razu widziala
 // powod, dla ktorego dokument nie moze zostac oznaczony jako "gotowy".
 describe('sortEnrollmentDocumentationCompletenessIssues', () => {
-    it('umieszcza problemy blokujace przed ostrzezeniami', () => {
+    it('puts blocking issues before warnings', () => {
         const warning = issue({ severity: 'warning', message: 'Ostrzezenie' });
         const blocked = issue({ severity: 'blocked', message: 'Blokada' });
 
@@ -77,7 +77,7 @@ describe('sortEnrollmentDocumentationCompletenessIssues', () => {
         );
     });
 
-    it('zachowuje kolejnosc problemow o tej samej dotkliwosci', () => {
+    it('keeps the order of issues with the same severity', () => {
         const first = issue({ severity: 'blocked', message: 'Pierwszy' });
         const second = issue({ severity: 'blocked', message: 'Drugi' });
 
@@ -92,7 +92,7 @@ describe('sortEnrollmentDocumentationCompletenessIssues', () => {
         );
     });
 
-    it('nie mutuje wejsciowej tablicy', () => {
+    it('does not mutate the input array', () => {
         const original = [
             issue({ severity: 'warning', message: 'Ostrzezenie' }),
             issue({ severity: 'blocked', message: 'Blokada' }),
@@ -105,7 +105,7 @@ describe('sortEnrollmentDocumentationCompletenessIssues', () => {
 });
 
 describe('formatEnrollmentDocumentationCompletenessIssueSeverityLabel', () => {
-    it('tlumaczy dotkliwosc blokujaca na etykiete po polsku', () => {
+    it('translates the blocked severity into a Polish label', () => {
         assert.equal(
             formatEnrollmentDocumentationCompletenessIssueSeverityLabel(
                 'blocked',
@@ -114,7 +114,7 @@ describe('formatEnrollmentDocumentationCompletenessIssueSeverityLabel', () => {
         );
     });
 
-    it('tlumaczy dotkliwosc ostrzegawcza na etykiete po polsku', () => {
+    it('translates the warning severity into a Polish label', () => {
         assert.equal(
             formatEnrollmentDocumentationCompletenessIssueSeverityLabel(
                 'warning',
@@ -123,7 +123,7 @@ describe('formatEnrollmentDocumentationCompletenessIssueSeverityLabel', () => {
         );
     });
 
-    it('zwraca oryginalna wartosc dla nieznanej dotkliwosci', () => {
+    it('returns the original value for an unknown severity', () => {
         assert.equal(
             formatEnrollmentDocumentationCompletenessIssueSeverityLabel(
                 'unknown',

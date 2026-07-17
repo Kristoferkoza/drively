@@ -27,7 +27,7 @@ const schoolFixture = {
 };
 
 describe('buildBreadcrumbJsonLd', () => {
-    it('numeruje pozycje od 1 i buduje absolutne URL-e', () => {
+    it('numbers positions from 1 and builds absolute URLs', () => {
         const jsonLd = buildBreadcrumbJsonLd([
             { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
             { name: 'Łódź', path: '/szkoly-jazdy/lodz' },
@@ -44,7 +44,7 @@ describe('buildBreadcrumbJsonLd', () => {
 });
 
 describe('buildCityItemListJsonLd', () => {
-    it('buduje ItemList z linkami do profili szkol', () => {
+    it('builds an ItemList with links to school profiles', () => {
         const jsonLd = buildCityItemListJsonLd('Łódź', [
             { name: 'OSK 1', path: '/szkoly-jazdy/lodz/osk-1' },
         ]);
@@ -59,7 +59,7 @@ describe('buildCityItemListJsonLd', () => {
 });
 
 describe('buildSchoolLocalBusinessJsonLd', () => {
-    it('zawiera AggregateRating gdy sa recenzje', () => {
+    it('includes AggregateRating when there are reviews', () => {
         const jsonLd = buildSchoolLocalBusinessJsonLd(schoolFixture);
 
         assert.equal(jsonLd['@type'], 'LocalBusiness');
@@ -74,7 +74,7 @@ describe('buildSchoolLocalBusinessJsonLd', () => {
         });
     });
 
-    it('pomija AggregateRating bez recenzji', () => {
+    it('omits AggregateRating when there are no reviews', () => {
         const jsonLd = buildSchoolLocalBusinessJsonLd({
             ...schoolFixture,
             reviewCount: 0,
@@ -85,7 +85,7 @@ describe('buildSchoolLocalBusinessJsonLd', () => {
 });
 
 describe('buildCourseJsonLd', () => {
-    it('buduje Course z Offer w PLN', () => {
+    it('builds a Course with an Offer in PLN', () => {
         const jsonLd = buildCourseJsonLd({
             offerName: 'Kurs kategorii B',
             category: 'B',

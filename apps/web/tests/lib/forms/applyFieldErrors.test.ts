@@ -21,7 +21,7 @@ const makeMockForm = () => {
 };
 
 describe('applyFieldErrors', () => {
-    it('mapuje klucze backendu na pola formularza przez mapping', () => {
+    it('maps backend keys to form fields through mapping', () => {
         const { form, errors } = makeMockForm();
 
         applyFieldErrors(
@@ -41,7 +41,7 @@ describe('applyFieldErrors', () => {
         assert.equal(errors.get('schoolUuid')?.type, 'server');
     });
 
-    it('nie wywołuje setError gdy fieldErrors jest undefined', () => {
+    it('does not call setError when fieldErrors is undefined', () => {
         const { form, errors } = makeMockForm();
 
         applyFieldErrors(form, undefined, { name: 'name' });
@@ -49,7 +49,7 @@ describe('applyFieldErrors', () => {
         assert.equal(errors.size, 0);
     });
 
-    it('pomija klucze backendu które nie mają odpowiednika w mapping', () => {
+    it('skips backend keys that have no counterpart in mapping', () => {
         const { form, errors } = makeMockForm();
 
         applyFieldErrors(
@@ -62,7 +62,7 @@ describe('applyFieldErrors', () => {
         assert.equal(errors.get('name')?.message, 'Wymagane.');
     });
 
-    it('pomija pola z pustym komunikatem', () => {
+    it('skips fields with an empty message', () => {
         const { form, errors } = makeMockForm();
 
         applyFieldErrors(form, { name: '' }, { name: 'name' });
@@ -70,7 +70,7 @@ describe('applyFieldErrors', () => {
         assert.equal(errors.size, 0);
     });
 
-    it('pomija pola z wartością nie-stringową', () => {
+    it('skips fields with a non-string value', () => {
         const { form, errors } = makeMockForm();
 
         applyFieldErrors(

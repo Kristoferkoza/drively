@@ -6,7 +6,7 @@ import { dedupeDriverZonePostsAcrossSections } from '@/app/(dashboard)/strefa-ki
 const post = (uuid: string) => ({ uuid });
 
 describe('dedupeDriverZonePostsAcrossSections', () => {
-    it('usuwa z pozniejszych sekcji posty widziane we wczesniejszych', () => {
+    it('removes posts from later sections when they were seen in earlier ones', () => {
         const result = dedupeDriverZonePostsAcrossSections(
             [
                 [post('a'), post('b')],
@@ -18,7 +18,7 @@ describe('dedupeDriverZonePostsAcrossSections', () => {
         assert.deepEqual(result, [[post('a'), post('b')], [post('c')]]);
     });
 
-    it('usuwa duplikaty wewnatrz jednej sekcji', () => {
+    it('removes duplicates within a single section', () => {
         const result = dedupeDriverZonePostsAcrossSections(
             [[post('a'), post('a'), post('b')]],
             10,
@@ -27,7 +27,7 @@ describe('dedupeDriverZonePostsAcrossSections', () => {
         assert.deepEqual(result, [[post('a'), post('b')]]);
     });
 
-    it('przycina kazda sekcje do limitu po deduplikacji', () => {
+    it('trims every section to the limit after deduplication', () => {
         const result = dedupeDriverZonePostsAcrossSections(
             [[post('a'), post('b'), post('c'), post('d')]],
             2,
@@ -36,7 +36,7 @@ describe('dedupeDriverZonePostsAcrossSections', () => {
         assert.deepEqual(result, [[post('a'), post('b')]]);
     });
 
-    it('limit obowiazuje dopiero po odfiltrowaniu widzianych', () => {
+    it('applies the limit only after the seen posts are filtered out', () => {
         const result = dedupeDriverZonePostsAcrossSections(
             [[post('a')], [post('a'), post('b'), post('c')]],
             2,
@@ -45,7 +45,7 @@ describe('dedupeDriverZonePostsAcrossSections', () => {
         assert.deepEqual(result, [[post('a')], [post('b'), post('c')]]);
     });
 
-    it('zachowuje kolejnosc i obsluguje puste sekcje', () => {
+    it('keeps the order and handles empty sections', () => {
         const result = dedupeDriverZonePostsAcrossSections(
             [[], [post('a')], []],
             3,

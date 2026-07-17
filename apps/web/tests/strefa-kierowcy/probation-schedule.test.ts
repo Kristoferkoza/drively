@@ -9,32 +9,32 @@ import {
 const base = { issueDate: '', isB17: false, birthDate: '' };
 
 describe('getProbationSchedule', () => {
-    it('zwraca EMPTY przy braku daty wydania', () => {
+    it('returns EMPTY when the issue date is missing', () => {
         assert.deepEqual(getProbationSchedule(base), { status: 'EMPTY' });
     });
 
-    it('zwraca EMPTY przy niepoprawnym stringu daty', () => {
+    it('returns EMPTY for a malformed date string', () => {
         assert.deepEqual(
             getProbationSchedule({ ...base, issueDate: '03.09.2026' }),
             { status: 'EMPTY' },
         );
     });
 
-    it('zwraca EMPTY przy dacie niepoprawnej kalendarzowo', () => {
+    it('returns EMPTY for a calendar-invalid date', () => {
         assert.deepEqual(
             getProbationSchedule({ ...base, issueDate: '2026-13-45' }),
             { status: 'EMPTY' },
         );
     });
 
-    it('nie obejmuje prawa jazdy wydanego przed startem przepisów', () => {
+    it('does not cover a licence issued before the law start', () => {
         assert.deepEqual(
             getProbationSchedule({ ...base, issueDate: '2026-09-02' }),
             { status: 'NOT_COVERED' },
         );
     });
 
-    it('obejmuje prawo jazdy wydane dokladnie w dniu startu przepisów', () => {
+    it('covers a licence issued exactly on the law start day', () => {
         const result = getProbationSchedule({
             ...base,
             issueDate: PROBATION_LAW_START,
@@ -42,7 +42,7 @@ describe('getProbationSchedule', () => {
         assert.equal(result.status, 'COVERED');
     });
 
-    it('standardowo liczy roczne okno punktowe i 2 lata okresu', () => {
+    it('counts a one-year points window and a 2-year period in the standard case', () => {
         const result = getProbationSchedule({
             ...base,
             issueDate: '2026-10-15',
@@ -58,7 +58,7 @@ describe('getProbationSchedule', () => {
         });
     });
 
-    it('obsluguje rok przestepny (wydanie 29.02)', () => {
+    it('handles a leap year (issued on 29 Feb)', () => {
         const result = getProbationSchedule({
             ...base,
             issueDate: '2028-02-29',
@@ -70,7 +70,7 @@ describe('getProbationSchedule', () => {
         }
     });
 
-    it('B17: koniec ograniczen w 18. urodziny i cap konca okresu w 20. urodziny', () => {
+    it('B17: restrictions end on the 18th birthday and the period end is capped at the 20th birthday', () => {
         // Przy B17 cap 20. urodzin zawsze wypada przed uplywem 3 lat od
         // wydania, wiec 3 pelne lata zdarzaja sie tylko bez daty urodzenia.
         const result = getProbationSchedule({
@@ -87,7 +87,7 @@ describe('getProbationSchedule', () => {
         }
     });
 
-    it('B17 bez daty urodzenia: 3 lata i flaga b17WithoutBirthDate', () => {
+    it('B17 without a birth date: 3 years and the b17WithoutBirthDate flag', () => {
         const result = getProbationSchedule({
             issueDate: '2027-07-01',
             isB17: true,
@@ -102,7 +102,7 @@ describe('getProbationSchedule', () => {
         }
     });
 
-    it('B17 z data urodzenia po dacie wydania traktuje ja jak brak', () => {
+    it('B17 treats a birth date later than the issue date as missing', () => {
         const result = getProbationSchedule({
             issueDate: '2027-07-01',
             isB17: true,
@@ -116,7 +116,7 @@ describe('getProbationSchedule', () => {
         }
     });
 
-    it('B17 ze smieciowa data urodzenia (18. urodziny przed wydaniem) traktuje ja jak brak', () => {
+    it('B17 treats a junk birth date (18th birthday before the issue date) as missing', () => {
         // Osoba 27-letnia nie moze miec prawa jazdy w trybie B17, wiec taka
         // data urodzenia jest niespojna z isB17 i jest ignorowana.
         const result = getProbationSchedule({
@@ -133,7 +133,7 @@ describe('getProbationSchedule', () => {
         }
     });
 
-    it('B17 z data urodzenia niepoprawna kalendarzowo traktuje ja jak brak', () => {
+    it('B17 treats a calendar-invalid birth date as missing', () => {
         const result = getProbationSchedule({
             issueDate: '2027-07-01',
             isB17: true,
@@ -147,7 +147,7 @@ describe('getProbationSchedule', () => {
         }
     });
 
-    it('przyszla data wydania jest obslugiwana normalnie', () => {
+    it('handles a future issue date normally', () => {
         const result = getProbationSchedule({
             ...base,
             issueDate: '2030-01-10',

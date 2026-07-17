@@ -14,19 +14,19 @@ afterEach(() => {
 });
 
 describe('getSiteOrigin', () => {
-    it('zwraca NEXT_PUBLIC_APP_ORIGIN gdy ustawione', () => {
+    it('returns NEXT_PUBLIC_APP_ORIGIN when it is set', () => {
         process.env.NEXT_PUBLIC_APP_ORIGIN = 'http://localhost:3001';
         assert.equal(getSiteOrigin(), 'http://localhost:3001');
     });
 
-    it('fallback na domene produkcyjna gdy brak env', () => {
+    it('falls back to the production domain when the env var is missing', () => {
         delete process.env.NEXT_PUBLIC_APP_ORIGIN;
         assert.equal(getSiteOrigin(), 'https://drivingo.pl');
     });
 });
 
 describe('absoluteUrl', () => {
-    it('sklada sciezke wzgledna z originem', () => {
+    it('joins a relative path with the origin', () => {
         process.env.NEXT_PUBLIC_APP_ORIGIN = 'http://localhost:3001';
         assert.equal(
             absoluteUrl('/szkoly-jazdy/lodz'),

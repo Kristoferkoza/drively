@@ -20,7 +20,7 @@ describe('reminderFormSchema', () => {
         note: '  Sprawdzić ofertę  ',
     };
 
-    it('parsuje poprawne dane z formularza (koercja liczb, trim notatki)', () => {
+    it('parses valid form data (number coercion, note trimming)', () => {
         const result = reminderFormSchema.safeParse(validInput);
 
         assert.equal(result.success, true);
@@ -34,7 +34,7 @@ describe('reminderFormSchema', () => {
         });
     });
 
-    it('mapuje puste powtarzanie na null, a wybrane na liczbę', () => {
+    it('maps an empty repeat interval to null and a selected one to a number', () => {
         const result = reminderFormSchema.safeParse({
             ...validInput,
             repeatIntervalMonths: '12',
@@ -44,7 +44,7 @@ describe('reminderFormSchema', () => {
         assert.equal(result.data?.repeatIntervalMonths, 12);
     });
 
-    it('wymaga tytułu', () => {
+    it('requires a title', () => {
         const result = reminderFormSchema.safeParse({
             ...validInput,
             title: '   ',
@@ -54,7 +54,7 @@ describe('reminderFormSchema', () => {
         assert.ok(getIssuePaths(result.error).includes('title'));
     });
 
-    it('wymaga terminu i odrzuca niepoprawną datę', () => {
+    it('requires a due date and rejects an invalid date', () => {
         const missing = reminderFormSchema.safeParse({
             ...validInput,
             dueDate: '',
@@ -70,7 +70,7 @@ describe('reminderFormSchema', () => {
         assert.ok(getIssuePaths(invalid.error).includes('dueDate'));
     });
 
-    it('pilnuje zakresu dni wyprzedzenia (0-60)', () => {
+    it('enforces the notify-days-before range (0-60)', () => {
         const tooMany = reminderFormSchema.safeParse({
             ...validInput,
             notifyDaysBefore: '61',
@@ -96,14 +96,14 @@ describe('jobAlertFormSchema', () => {
         jobExperienceLevel: '',
     };
 
-    it('parsuje alert z nazwą i co najmniej jednym warunkiem', () => {
+    it('parses an alert with a name and at least one condition', () => {
         const result = jobAlertFormSchema.safeParse(validInput);
 
         assert.equal(result.success, true);
         assert.equal(result.data?.city, 'Warszawa');
     });
 
-    it('odrzuca alert bez żadnego warunku (jak backend)', () => {
+    it('rejects an alert without any condition (like the backend)', () => {
         const result = jobAlertFormSchema.safeParse({
             ...validInput,
             city: '',
@@ -113,7 +113,7 @@ describe('jobAlertFormSchema', () => {
         assert.ok(getIssuePaths(result.error).includes('city'));
     });
 
-    it('wymaga nazwy i odrzuca nieznany typ pracy', () => {
+    it('requires a name and rejects an unknown job type', () => {
         const noName = jobAlertFormSchema.safeParse({
             ...validInput,
             name: '',
@@ -138,13 +138,13 @@ describe('legalUpdateSubscriptionFormSchema', () => {
         importantOnly: false,
     };
 
-    it('parsuje powiadomienie z co najmniej jednym warunkiem', () => {
+    it('parses a notification with at least one condition', () => {
         const result = legalUpdateSubscriptionFormSchema.safeParse(validInput);
 
         assert.equal(result.success, true);
     });
 
-    it('traktuje importantOnly jako wystarczający warunek', () => {
+    it('treats importantOnly as a sufficient condition', () => {
         const result = legalUpdateSubscriptionFormSchema.safeParse({
             ...validInput,
             licenseCategory: '',
@@ -154,7 +154,7 @@ describe('legalUpdateSubscriptionFormSchema', () => {
         assert.equal(result.success, true);
     });
 
-    it('odrzuca powiadomienie bez żadnego warunku', () => {
+    it('rejects a notification without any condition', () => {
         const result = legalUpdateSubscriptionFormSchema.safeParse({
             ...validInput,
             licenseCategory: '',

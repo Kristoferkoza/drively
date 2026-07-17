@@ -14,7 +14,7 @@ import {
 } from '@/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
 
 describe('sortDateExceptions', () => {
-    it('sortuje po dacie rosnąco, a w obrębie dnia po godzinie "from"', () => {
+    it('sorts by date ascending, and within a day by the "from" hour', () => {
         const rows: EditableAvailabilityDateException[] = [
             {
                 uuid: 'b',
@@ -50,11 +50,11 @@ describe('sortDateExceptions', () => {
         );
     });
 
-    it('zwraca pustą tablicę dla pustej listy', () => {
+    it('returns an empty array for an empty list', () => {
         assert.deepEqual(sortDateExceptions([]), []);
     });
 
-    it('nie mutuje oryginalnej tablicy', () => {
+    it('does not mutate the original array', () => {
         const rows: EditableAvailabilityDateException[] = [
             {
                 date: '2026-06-25',
@@ -83,7 +83,7 @@ describe('sortDateExceptions', () => {
 });
 
 describe('normalizeDateException', () => {
-    it('formatuje datę do postaci ISO w strefie Europe/Warsaw i zachowuje pozostałe pola', () => {
+    it('formats the date to ISO form in the Europe/Warsaw time zone and keeps the remaining fields', () => {
         const normalized = normalizeDateException({
             uuid: 'exc-1',
             date: new Date('2026-07-15T00:00:00.000Z'),
@@ -103,7 +103,7 @@ describe('normalizeDateException', () => {
         });
     });
 
-    it('nie przesuwa daty na poprzedni/następny dzień w zimowej strefie czasowej', () => {
+    it('does not shift the date to the previous/next day in the winter time zone', () => {
         const normalized = normalizeDateException({
             date: new Date('2026-01-05T00:00:00.000Z'),
             from: '00:00',
@@ -116,8 +116,8 @@ describe('normalizeDateException', () => {
     });
 });
 
-describe('fabryki wyjątków wg presetu', () => {
-    it('createEmptyException zwraca pusty wpis niedostępności', () => {
+describe('exception factories by preset', () => {
+    it('createEmptyException returns an empty unavailability entry', () => {
         assert.deepEqual(createEmptyException(), {
             date: '',
             from: '08:00',
@@ -127,7 +127,7 @@ describe('fabryki wyjątków wg presetu', () => {
         });
     });
 
-    it('createFullDayLeaveException zwraca całodniowy urlop', () => {
+    it('createFullDayLeaveException returns a full-day leave', () => {
         assert.deepEqual(createFullDayLeaveException(), {
             date: '',
             from: '00:00',
@@ -137,7 +137,7 @@ describe('fabryki wyjątków wg presetu', () => {
         });
     });
 
-    it('createHourlyLeaveException zwraca godzinowy urlop bez notatki', () => {
+    it('createHourlyLeaveException returns an hourly leave without a note', () => {
         assert.deepEqual(createHourlyLeaveException(), {
             date: '',
             from: '08:00',
@@ -147,7 +147,7 @@ describe('fabryki wyjątków wg presetu', () => {
         });
     });
 
-    it('createExtraAvailabilityException zwraca dodatkową dostępność', () => {
+    it('createExtraAvailabilityException returns extra availability', () => {
         assert.deepEqual(createExtraAvailabilityException(), {
             date: '',
             from: '08:00',
@@ -159,7 +159,7 @@ describe('fabryki wyjątków wg presetu', () => {
 });
 
 describe('createDateExceptionByPreset', () => {
-    it('mapuje każdy znany preset na odpowiadającą fabrykę', () => {
+    it('maps every known preset to the matching factory', () => {
         assert.deepEqual(
             createDateExceptionByPreset('empty'),
             createEmptyException(),
@@ -178,7 +178,7 @@ describe('createDateExceptionByPreset', () => {
         );
     });
 
-    it('domyślnie (nierozpoznany preset) zwraca pusty wpis', () => {
+    it('defaults to an empty entry for an unrecognized preset', () => {
         const unknownPreset =
             'unknown' as unknown as AvailabilityDateExceptionPresetKind;
 

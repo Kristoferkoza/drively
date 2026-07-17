@@ -30,23 +30,23 @@ const makeFormData = (fields: Record<string, string>): FormData => {
 };
 
 describe('toPublishedAt', () => {
-    it('zwraca undefined gdy brak wartości', () => {
+    it('returns undefined when the value is missing', () => {
         assert.equal(toPublishedAt(undefined), undefined);
     });
 
-    it('zwraca undefined dla pustego ciągu znaków', () => {
+    it('returns undefined for an empty string', () => {
         assert.equal(toPublishedAt(''), undefined);
     });
 
-    it('zwraca undefined dla samych białych znaków', () => {
+    it('returns undefined for whitespace only', () => {
         assert.equal(toPublishedAt('   '), undefined);
     });
 
-    it('konwertuje datę lokalną na północ UTC w formacie ISO', () => {
+    it('converts a local date to UTC midnight in ISO format', () => {
         assert.equal(toPublishedAt('2026-07-15'), '2026-07-15T00:00:00.000Z');
     });
 
-    it('przycina białe znaki przed konwersją', () => {
+    it('trims whitespace before converting', () => {
         assert.equal(
             toPublishedAt('  2026-07-15  '),
             '2026-07-15T00:00:00.000Z',
@@ -55,7 +55,7 @@ describe('toPublishedAt', () => {
 });
 
 describe('parseCreateAnnouncementInput', () => {
-    it('zwraca zwalidowane dane dla poprawnego formularza', () => {
+    it('returns validated data for a valid form', () => {
         const formData = makeFormData({
             schoolUuid: '11111111-1111-4111-8111-111111111111',
             title: 'Tytuł ogłoszenia',
@@ -76,7 +76,7 @@ describe('parseCreateAnnouncementInput', () => {
         });
     });
 
-    it('interpretuje brak checkboxa jako pinned=false (deadline puste jak w formularzu RHF)', () => {
+    it('interprets a missing checkbox as pinned=false (deadline empty as in the RHF form)', () => {
         const formData = makeFormData({
             schoolUuid: '11111111-1111-4111-8111-111111111111',
             title: 'Tytuł ogłoszenia',
@@ -90,7 +90,7 @@ describe('parseCreateAnnouncementInput', () => {
         assert.equal(result.success && result.data.pinned, false);
     });
 
-    it('zwraca success:false gdy tytuł jest za krótki', () => {
+    it('returns success:false when the title is too short', () => {
         const formData = makeFormData({
             schoolUuid: '11111111-1111-4111-8111-111111111111',
             title: 'Krótki',
@@ -104,7 +104,7 @@ describe('parseCreateAnnouncementInput', () => {
 });
 
 describe('getAnnouncementUpdateInput', () => {
-    it('opakowuje zwalidowane dane wraz z identyfikatorami', () => {
+    it('wraps validated data together with the identifiers', () => {
         const result = getAnnouncementUpdateInput(
             'school-uuid',
             'announcement-uuid',
@@ -129,7 +129,7 @@ describe('getAnnouncementUpdateInput', () => {
         });
     });
 
-    it('zwraca success:false gdy treść jest za krótka', () => {
+    it('returns success:false when the content is too short', () => {
         const result = getAnnouncementUpdateInput(
             'school-uuid',
             'announcement-uuid',
@@ -141,11 +141,11 @@ describe('getAnnouncementUpdateInput', () => {
 });
 
 describe('sortAnnouncements', () => {
-    it('zwraca pustą tablicę dla pustej listy wejściowej', () => {
+    it('returns an empty array for an empty input list', () => {
         assert.deepEqual(sortAnnouncements([]), []);
     });
 
-    it('umieszcza przypięte ogłoszenia przed nieprzypiętymi', () => {
+    it('places pinned announcements before unpinned ones', () => {
         const pinned = makeAnnouncement({
             uuid: 'pinned',
             pinned: true,
@@ -165,7 +165,7 @@ describe('sortAnnouncements', () => {
         );
     });
 
-    it('sortuje w obrębie tej samej grupy od najnowszej do najstarszej daty', () => {
+    it('sorts within the same group from the newest to the oldest date', () => {
         const older = makeAnnouncement({
             uuid: 'older',
             date: new Date('2026-01-01T00:00:00.000Z'),
@@ -183,7 +183,7 @@ describe('sortAnnouncements', () => {
         );
     });
 
-    it('nie mutuje oryginalnej tablicy', () => {
+    it('does not mutate the original array', () => {
         const first = makeAnnouncement({
             uuid: 'first',
             date: new Date('2026-01-01T00:00:00.000Z'),

@@ -53,7 +53,7 @@ const jobOfferVisibility: DriverZoneFilterVisibility = {
 };
 
 describe('getActiveSheetFiltersCount', () => {
-    it('zwraca 0 gdy wszystkie filtry są puste', () => {
+    it('returns 0 when all filters are empty', () => {
         assert.equal(
             getActiveSheetFiltersCount(emptyValues, materialVisibility),
             0,
@@ -68,7 +68,7 @@ describe('getActiveSheetFiltersCount', () => {
         );
     });
 
-    it('liczy aktywne filtry materiałów edukacyjnych', () => {
+    it('counts active educational material filters', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
             aktualnoscTresci: 'fresh',
@@ -80,7 +80,7 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, materialVisibility), 4);
     });
 
-    it('liczy aktywne filtry aktualności prawnych', () => {
+    it('counts active legal update filters', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
             tag: 'ustawa',
@@ -91,7 +91,7 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, legalVisibility), 3);
     });
 
-    it('liczy aktywne filtry ofert pracy', () => {
+    it('counts active job offer filters', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
             kategoria: 'B',
@@ -102,7 +102,7 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, jobOfferVisibility), 3);
     });
 
-    it('filtry wspólne (tag, aktualność) są liczone we wszystkich wariantach', () => {
+    it('counts shared filters (tag, content freshness) in every variant', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
             aktualnoscTresci: 'fresh',
@@ -114,7 +114,7 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, jobOfferVisibility), 2);
     });
 
-    it('liczy selecty kind-specific materiałów (kategoria, typ materiału)', () => {
+    it('counts kind-specific material selects (category, material type)', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
             kategoria: 'B',
@@ -124,7 +124,7 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, materialVisibility), 2);
     });
 
-    it('liczy selecty kind-specific aktualności prawnych (kategoria, zakres)', () => {
+    it('counts kind-specific legal update selects (category, scope)', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
             kategoria: 'B',
@@ -134,7 +134,7 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, legalVisibility), 2);
     });
 
-    it('liczy selecty kind-specific ofert pracy (miasto, typ pracy)', () => {
+    it('counts kind-specific job offer selects (city, job type)', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
             miasto: 'Warszawa',

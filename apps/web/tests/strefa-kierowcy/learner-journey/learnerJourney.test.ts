@@ -38,7 +38,7 @@ const fullPreferences: DriverZoneUserPreferences = {
 };
 
 describe('getLearnerJourneyStepStatus', () => {
-    it('zwraca completed dla kroku przed aktywnym', () => {
+    it('returns completed for a step before the active one', () => {
         assert.equal(
             getLearnerJourneyStepStatus('goal', 'theory'),
             'completed',
@@ -49,12 +49,12 @@ describe('getLearnerJourneyStepStatus', () => {
         );
     });
 
-    it('zwraca active dla aktywnego kroku', () => {
+    it('returns active for the active step', () => {
         assert.equal(getLearnerJourneyStepStatus('theory', 'theory'), 'active');
         assert.equal(getLearnerJourneyStepStatus('goal', 'goal'), 'active');
     });
 
-    it('zwraca upcoming dla kroku po aktywnym', () => {
+    it('returns upcoming for a step after the active one', () => {
         assert.equal(getLearnerJourneyStepStatus('exam', 'theory'), 'upcoming');
         assert.equal(
             getLearnerJourneyStepStatus('after-passing', 'goal'),
@@ -62,7 +62,7 @@ describe('getLearnerJourneyStepStatus', () => {
         );
     });
 
-    it('zwraca upcoming dla nieznanych stepId', () => {
+    it('returns upcoming for unknown stepId values', () => {
         assert.equal(
             getLearnerJourneyStepStatus('unknown', 'theory'),
             'upcoming',
@@ -75,7 +75,7 @@ describe('getLearnerJourneyStepStatus', () => {
 });
 
 describe('getLearnerJourneyChecklistSummary', () => {
-    it('liczy ukończone elementy', () => {
+    it('counts completed items', () => {
         const checklist = getLearnerJourneyChecklist(fullPreferences, 'theory');
         const summary = getLearnerJourneyChecklistSummary(checklist);
 
@@ -86,7 +86,7 @@ describe('getLearnerJourneyChecklistSummary', () => {
         assert.equal(summary.totalCount, checklist.length);
     });
 
-    it('zwraca tytuł pierwszego aktywnego elementu', () => {
+    it('returns the title of the first active item', () => {
         const checklist = getLearnerJourneyChecklist(emptyPreferences, 'goal');
         const summary = getLearnerJourneyChecklistSummary(checklist);
         const firstActive = checklist.find((i) => i.status === 'active');
@@ -97,7 +97,7 @@ describe('getLearnerJourneyChecklistSummary', () => {
         );
     });
 
-    it('zwraca fallback gdy brak aktywnych elementów', () => {
+    it('falls back when there are no active items', () => {
         const summary = getLearnerJourneyChecklistSummary([]);
 
         assert.equal(
@@ -121,19 +121,19 @@ describe('getRecommendedActions', () => {
     ];
 
     for (const stepId of stepIds) {
-        it(`zwraca 3 rekomendowane akcje dla kroku: ${stepId}`, () => {
+        it(`returns 3 recommended actions for step: ${stepId}`, () => {
             const actions = getRecommendedActions(stepId);
 
             assert.equal(actions.length, 3);
             for (const action of actions) {
-                assert.ok(action.label, 'każda akcja ma label');
-                assert.ok(action.href, 'każda akcja ma href');
-                assert.ok(action.tag, 'każda akcja ma tag');
+                assert.ok(action.label, 'every action has a label');
+                assert.ok(action.href, 'every action has an href');
+                assert.ok(action.tag, 'every action has a tag');
             }
         });
     }
 
-    it('zwraca domyślne akcje dla nieznanego stepId', () => {
+    it('returns default actions for an unknown stepId', () => {
         const defaultActions = getRecommendedActions('goal');
         const unknownActions = getRecommendedActions('nieznany-krok');
 
