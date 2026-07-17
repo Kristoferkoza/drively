@@ -10,7 +10,7 @@ from .constants import (
 DEFAULT_COMMISSION_POLICIES = [
     {
         "code": "course-enrollment-default",
-        "name": "Domyślna prowizja Drivingo od kursu",
+        "name": "Domyślna prowizja Drively od kursu",
         "product_type": PaymentProductType.COURSE_ENROLLMENT,
         "rate": COURSE_ENROLLMENT_COMMISSION_RATE,
         "priority": 100,
@@ -20,7 +20,7 @@ DEFAULT_COMMISSION_POLICIES = [
     },
     {
         "code": "school-service-default",
-        "name": "Domyślna prowizja Drivingo od usługi szkoły",
+        "name": "Domyślna prowizja Drively od usługi szkoły",
         "product_type": PaymentProductType.SCHOOL_SERVICE,
         "rate": SCHOOL_SERVICE_COMMISSION_RATE,
         "priority": 100,
@@ -30,7 +30,7 @@ DEFAULT_COMMISSION_POLICIES = [
     },
     {
         "code": "driver-zone-material-default",
-        "name": "Domyślna prowizja Drivingo od materiału autora",
+        "name": "Domyślna prowizja Drively od materiału autora",
         "product_type": PaymentProductType.DRIVER_ZONE_MATERIAL,
         "rate": DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
         "priority": 100,
@@ -40,22 +40,22 @@ DEFAULT_COMMISSION_POLICIES = [
     },
     {
         "code": "theory-access-platform",
-        "name": "Sprzedaż własna Drivingo - teoria",
+        "name": "Sprzedaż własna Drively - teoria",
         "product_type": PaymentProductType.THEORY_ACCESS,
         "rate": PLATFORM_COMMISSION_RATE,
         "priority": 100,
         "metadata": {
-            "description": "Plan teorii jest sprzedażą własną Drivingo, bez zewnętrznego sprzedającego.",
+            "description": "Plan teorii jest sprzedażą własną Drively, bez zewnętrznego sprzedającego.",
         },
     },
     {
         "code": "premium-access-platform",
-        "name": "Sprzedaż własna Drivingo - premium",
+        "name": "Sprzedaż własna Drively - premium",
         "product_type": PaymentProductType.PREMIUM_ACCESS,
         "rate": PLATFORM_COMMISSION_RATE,
         "priority": 100,
         "metadata": {
-            "description": "Premium jest sprzedażą własną Drivingo, bez zewnętrznego sprzedającego.",
+            "description": "Premium jest sprzedażą własną Drively, bez zewnętrznego sprzedającego.",
         },
     },
 ]
@@ -69,7 +69,7 @@ DEFAULT_PROVIDER_FEE_POLICIES = [
         "priority": 100,
         "metadata": {
             "description": (
-                "Techniczny snapshot opłaty operatora. Nie jest prowizją Drivingo "
+                "Techniczny snapshot opłaty operatora. Nie jest prowizją Drively "
                 "i nie zmienia kwoty brutto płaconej przez użytkownika."
             ),
         },
@@ -125,8 +125,8 @@ DEFAULT_PAYMENT_CATALOG = [
     },
     {
         "code": "drively-premium",
-        "name": "Drivingo Premium",
-        "description": "Pełny dostęp do teorii oraz materiałów premium dostępnych przez Drivingo.",
+        "name": "Drively Premium",
+        "description": "Pełny dostęp do teorii oraz materiałów premium dostępnych przez Drively.",
         "product_type": PaymentProductType.PREMIUM_ACCESS,
         "access_mode": PaymentAccessMode.SUBSCRIPTION,
         "prices": [
