@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
                 '/moje-kursy',
                 '/teoria',
                 '/wyszukiwarka',
-                // "/szkoly" bez ukosnika objeloby tez publiczne "/szkoly-jazdy"
+                // "/szkoly" without a trailing slash would also cover the public "/szkoly-jazdy"
                 '/szkoly/',
                 '/profil',
                 '/powiadomienia',

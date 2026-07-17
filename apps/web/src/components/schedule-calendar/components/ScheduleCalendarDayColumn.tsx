@@ -79,8 +79,8 @@ export const ScheduleCalendarDayColumn = <
             <div
                 className={cn(
                     'bg-card border-border sticky top-0 z-30 h-16 border-b px-3 py-2',
-                    // /10 zamiast /15: na ciemniejszym washu text-info-text
-                    // spadał poniżej 4.5:1 (WCAG AA) w jasnym motywie.
+                    // /10 instead of /15: on the darker wash text-info-text
+                    // dropped below 4.5:1 (WCAG AA) in the light theme.
                     isSelected && 'border-blue-600/20 bg-blue-600/10',
                 )}
             >

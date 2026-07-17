@@ -19,15 +19,15 @@ interface ChatComposerProps {
 }
 
 /**
- * Formularz wysylki wiadomosci czatu, wspolny dla kursanta i szkoly.
- * Wolajacy dostarcza akcje serwerowa (`useActionState`) oraz hidden inputy
- * identyfikujace watek (np. `courseUuid` albo `schoolUuid`+`enrollmentUuid`)
- * przez `children`.
+ * Chat message composer form, shared by the student and the school.
+ * The caller supplies the server action (`useActionState`) and the hidden
+ * inputs identifying the thread (e.g. `courseUuid` or
+ * `schoolUuid`+`enrollmentUuid`) through `children`.
  *
- * Textarea jest KONTROLOWANA: React 19 resetuje niekontrolowane pola po
- * kazdym zakonczeniu form action (takze przy bledzie), a tresc ma przezyc
- * nieudana wysylke. Czyszczenie po sukcesie robi wolajacy, remountujac
- * komponent przez `key`.
+ * The textarea is CONTROLLED: React 19 resets uncontrolled fields after
+ * every form action completes (including on error), and the content must
+ * survive a failed send. Clearing on success is up to the caller, which
+ * remounts the component via `key`.
  */
 export const ChatComposer = ({
     formAction,

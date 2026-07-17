@@ -23,8 +23,8 @@ interface ChatMessageListProps {
 }
 
 /**
- * Lista wiadomosci watku czatu, pogrupowana wg dnia z auto-scrollem na dol
- * przy pojawieniu sie nowych wiadomosci (polling lub wlasna wysylka).
+ * Chat thread message list, grouped by day, with auto-scroll to the bottom
+ * when new messages arrive (via polling or the user's own send).
  */
 export const ChatMessageList = ({
     messages,

@@ -6,8 +6,8 @@ import { HttpError } from '@/lib/errors';
 
 import type { QueryParamValue, QueryParams } from './api';
 
-// Fetcher publicznych stron ISR: bez cookies i bez tokenow. Wlasny odczyt env,
-// zeby te strony zostaly cacheowalne (ISR) i niezaleznie od getInternalApiUrl.
+// Fetcher for public ISR pages: no cookies and no tokens. Reads env on its own
+// so these pages stay cacheable (ISR) and independent of getInternalApiUrl.
 const getPublicApiBaseUrl = (): string => process.env.INTERNAL_API_URL || '';
 
 const DEFAULT_REVALIDATE_SECONDS = 3600;
@@ -58,8 +58,8 @@ export const publicQuery = async <S extends z.ZodTypeAny>(
 
     if (!response.ok) {
         const text = await response.text().catch(() => '');
-        // Log dla obserwowalnosci - inaczej blad BE przy rewalidacji ISR
-        // bublby cicho do error boundary bez sladu w logach serwera.
+        // Log for observability - otherwise a BE error during ISR revalidation
+        // would silently bubble to the error boundary with no server-log trace.
         console.error(
             `[publicQuery] API request failed for ${path}:`,
             response.status,

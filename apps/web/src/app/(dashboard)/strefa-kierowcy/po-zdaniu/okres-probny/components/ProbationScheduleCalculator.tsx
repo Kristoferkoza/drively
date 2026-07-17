@@ -71,8 +71,8 @@ export const ProbationScheduleCalculator = () => {
     const isB17 = values.isB17 ?? false;
     const birthDate = values.birthDate ?? '';
 
-    // Lustrzany zapis stanu do URL - nuqs pomija wartosci domyslne, wiec
-    // pusty kalkulator nie smieci parametrami.
+    // Mirror state into the URL - nuqs omits default values, so an empty
+    // calculator does not clutter the query string.
     useEffect(() => {
         void setParams({
             wydane: issueDate || null,
@@ -129,10 +129,10 @@ export const ProbationScheduleCalculator = () => {
               ]
             : [];
 
-    // Sortowanie rosnaco po dacie: walidacja celowo nie narzuca progu wieku,
-    // wiec 18. urodziny moga wypasc po koncu okna punktowego - kolejnosc
-    // budowania tablicy nie gwarantuje chronologii. Daty ISO porownuja sie
-    // leksykograficznie zgodnie z chronologia; sort jest stabilny.
+    // Sort ascending by date: validation deliberately sets no age threshold,
+    // so the 18th birthday can fall after the end of the points window - the
+    // array build order does not guarantee chronology. ISO dates compare
+    // lexicographically in chronological order; the sort is stable.
     rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
     return (

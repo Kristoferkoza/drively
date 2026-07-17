@@ -9,8 +9,8 @@ interface PublicSchoolContactCardProps {
     school: PublicSchoolDetails;
 }
 
-// Strona jest publiczna, a website pochodzi od szkoly - linkujemy tylko
-// http/https, zeby wykluczyc np. "javascript:" (XSS przez href).
+// The page is public and the website value comes from the school - we only
+// link http/https to exclude e.g. "javascript:" (XSS through href).
 const toSafeWebsiteUrl = (value: string | null): string | null => {
     if (!value) return null;
     try {

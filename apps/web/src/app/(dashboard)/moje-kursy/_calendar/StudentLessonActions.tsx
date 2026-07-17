@@ -35,16 +35,16 @@ interface StudentLessonActionsProps {
 }
 
 /**
- * Akcje kursanta dla wlasnej zaplanowanej jazdy w drawerze kalendarza.
+ * Student actions for their own scheduled lesson in the calendar drawer.
  *
- * Trzy stany: w oknie polityki (odwolanie + przelozenie), po oknie a przed
- * startem (tylko odwolanie, z ostrzezeniem o przepadku godzin), po starcie
- * (bez akcji). Backend waliduje autorytatywnie te same reguly, wiec helpery
- * i serwis musza byc zgodne.
+ * Three states: inside the policy window (cancel + reschedule), past it but
+ * before the start (cancel only, with a warning about forfeited hours), after
+ * the start (no actions). The backend authoritatively validates the same rules,
+ * so the helpers and the service must stay in sync with it.
  *
- * Stan akcji odwolania (useActionState + toast) zyje w StudentCourseCalendar:
- * po udanym odwolaniu rewalidacja usuwa jazde z kalendarza i drawer sie
- * odmontowuje, wiec wynik akcji trzymany tutaj przepadlby bez toastu.
+ * Cancel action state (useActionState + toast) lives in StudentCourseCalendar:
+ * a successful cancel revalidates the lesson out of the calendar and unmounts
+ * the drawer, so an action result kept here would be lost before it toasts.
  */
 export const StudentLessonActions = ({
     courseUuid,

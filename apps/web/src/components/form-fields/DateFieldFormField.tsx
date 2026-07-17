@@ -24,9 +24,9 @@ import type { SharedFormFieldProps } from './types';
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-// String ISO (YYYY-MM-DD) z formularza -> DateValue react-aria. Wartosci
-// niepelne/niepoprawne traktujemy jak brak (walidacje robi Zod na warstwie
-// schematu).
+// ISO string (YYYY-MM-DD) from the form -> react-aria DateValue. Incomplete
+// or invalid values are treated as absent (validation is handled by Zod at
+// the schema layer).
 const parseIsoDate = (value: unknown): DateValue | null => {
     if (typeof value !== 'string' || !ISO_DATE_PATTERN.test(value)) {
         return null;
@@ -45,12 +45,12 @@ type DateFieldFormFieldProps<
 > = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> & {
     disabled?: boolean;
     inputClassName?: string;
-    // Locale steruje kolejnoscia segmentow (domyslnie pl-PL: DD.MM.RRRR).
+    // Locale controls segment order (defaults to pl-PL: DD.MM.RRRR).
     locale?: string;
 };
 
-// Pole daty oparte na react-aria (segmenty dzien/miesiac/rok). Do formularza
-// oddaje date w ISO (YYYY-MM-DD) - taki sam kontrakt jak DatePickerFormField.
+// Date field based on react-aria (day/month/year segments). Returns the date
+// to the form in ISO (YYYY-MM-DD) - the same contract as DatePickerFormField.
 export const DateFieldFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,

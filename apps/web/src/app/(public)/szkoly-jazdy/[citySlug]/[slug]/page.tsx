@@ -44,7 +44,7 @@ const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
     const school = await getSchoolBySlug(slug);
     if (!school) notFound();
 
-    // Zly citySlug w URL -> 308 na sciezke kanoniczna (jedna wersja dla Google)
+    // Wrong citySlug in URL -> 308 to the canonical path (one version for Google)
     if (school.citySlug !== citySlug) {
         permanentRedirect(
             publicRoutes.school.format({

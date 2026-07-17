@@ -16,8 +16,8 @@ const baseStyles = `
     border border-[#166FE0]
     outline-none
 `;
-// #166FE0 (ciemniejszy odcień z palety Facebooka) zamiast #1877F2 - biały
-// tekst na #1877F2 ma 4.23:1 i nie spełnia WCAG AA (4.5:1); na #166FE0 ma 4.79:1.
+// #166FE0 (darker shade from the Facebook palette) instead of #1877F2 - white
+// text on #1877F2 has 4.23:1 and fails WCAG AA (4.5:1); on #166FE0 it has 4.79:1.
 
 const afterStyles = `
     after:absolute after:size-full

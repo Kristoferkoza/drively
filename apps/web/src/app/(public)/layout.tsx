@@ -8,9 +8,9 @@ const PublicLayout = ({
     children,
 }: Readonly<{ children: React.ReactNode }>) => {
     return (
-        // body ma overflow-hidden (globals.css) - tak jak dashboard/landing
-        // strona musi miec wlasny wewnetrzny scroller, inaczej tresc powyzej
-        // viewportu jest ucinana bez mozliwosci przewiniecia.
+        // body has overflow-hidden (globals.css) - just like dashboard/landing,
+        // this page must have its own inner scroller, otherwise content above
+        // the viewport is clipped with no way to scroll to it.
         <div className="bg-background flex h-screen flex-col">
             <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
                 <PublicSiteNavbar

@@ -1,7 +1,7 @@
-// Ten plik jest teraz cienkim barrelem. Logika mieszka w trzech modulach:
-// - bookable-slot-generation-schemas: schematy Zod + typy kontraktu API
-// - bookable-slot-generation-preview: odznaki / filtry / podsumowanie podgladu
-// - bookable-slot-generation-drafts: budowanie i walidacja edytowalnych slotow
+// This file is now a thin barrel. The logic lives in three modules:
+// - bookable-slot-generation-schemas: Zod schemas + API contract types
+// - bookable-slot-generation-preview: preview badges / filters / summary
+// - bookable-slot-generation-drafts: building and validating editable slots
 
 export {
     BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,

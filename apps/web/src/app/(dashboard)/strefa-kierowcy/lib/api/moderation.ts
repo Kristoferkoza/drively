@@ -35,9 +35,9 @@ export const getDriverZoneModerationStats =
         );
     };
 
-// Bramka uprawnien (defense-in-depth): backend zwraca 401/403 dla uzytkownikow
-// bez uprawnien moderacji. Zamiast brzydkiego bledu (queryRequired rzuca) strony
-// moderacji pokazuja czyste notFound(), spojnie z getSchoolAccessOrNotFound.
+// Permission gate (defense-in-depth): the backend returns 401/403 for users
+// without moderation permissions. Instead of an ugly error (queryRequired throws),
+// moderation pages show a clean notFound(), mirroring getSchoolAccessOrNotFound.
 export const getDriverZoneModerationStatsOrNotFound =
     async (): Promise<DriverZoneModerationStats> => {
         const stats = await query(

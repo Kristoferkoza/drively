@@ -34,9 +34,9 @@ interface LessonDragConfirmDialogProps {
     onClose: () => void;
 }
 
-// Lekcje serializowane są w czasie lokalnym (Europe/Warsaw); wysyłamy naiwny
-// znacznik czasu bez offsetu, tak jak buildLessonDateTimeRange w schemas.ts.
-// Konwersja przez Date/.toISOString() przeliczyłaby czas wg strefy przeglądarki.
+// Lessons are serialized in local time (Europe/Warsaw); we send a naive
+// timestamp without an offset, just like buildLessonDateTimeRange in schemas.ts.
+// Conversion via Date/.toISOString() would recompute it in the browser's zone.
 const toLocalDateTime = (date: string, time: string): string =>
     `${date}T${time.length === 5 ? `${time}:00` : time}`;
 
@@ -75,8 +75,8 @@ export const LessonDragConfirmDialog = ({
         };
     }, [schoolUuid]);
 
-    // Miekkie ostrzezenie o godzinach szkoly - takie samo jak w formularzu
-    // planowania. Nie blokuje przeniesienia, tylko sygnalizuje.
+    // Soft warning about school hours - the same one as in the scheduling
+    // form. It does not block the reschedule, it only flags it.
     const schoolHoursWarning = useMemo(() => {
         if (!schoolHours || !draft) return null;
         const startTime = draft.newStartTime.slice(0, 5);

@@ -5,8 +5,8 @@ export const parseRequestedAmount = (value: string) => {
         return null;
     }
 
-    // Kwoty sa w calych PLN (nie w groszach), spojnie z maxRequestedAmount
-    // i backendem - zadnego skalowania x100.
+    // Amounts are in whole PLN (not grosz), consistent with maxRequestedAmount
+    // and the backend - no x100 scaling.
     return Math.max(0, Math.round(Number(normalizedAmount)));
 };
 

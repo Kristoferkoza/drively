@@ -22,8 +22,8 @@ export interface DriverZoneHeaderPrimaryAction {
 }
 
 /**
- * Akcje drugorzędne headera listy (na mobile chowane do menu "Więcej",
- * na desktopie widoczne jako przyciski). Kolejność = kolejność renderu.
+ * Secondary actions in the list header (collapsed into the "Więcej" menu on
+ * mobile, visible as buttons on desktop). Order = render order.
  */
 export const getDriverZoneHeaderSecondaryActions = (
     kind: DriverZonePostKind,
@@ -75,8 +75,8 @@ export const getDriverZoneHeaderSecondaryActions = (
 };
 
 /**
- * Akcja główna headera listy (submission), na mobile zawsze widoczna obok menu.
- * LEGAL_UPDATE nie ma submission.
+ * Primary action in the list header (submission), always visible next to the
+ * menu on mobile. LEGAL_UPDATE has no submission.
  */
 export const getDriverZoneHeaderPrimaryAction = (
     kind: DriverZonePostKind,

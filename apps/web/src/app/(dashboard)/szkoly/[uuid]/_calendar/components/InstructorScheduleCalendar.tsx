@@ -92,10 +92,10 @@ export const InstructorScheduleCalendar = ({
         ],
     );
 
-    // Promocja własnego grafiku i edytowalnych wyjątków do foreground gdy
-    // self-scoped, żeby instruktor widział blok jako interaktywny (nie ciche
-    // tło). isBlocking pozostaje bez zmian - puste sloty wewnątrz dostępności
-    // nadal można rezerwować. (Bloki niedostępności już są foreground.)
+    // Promote own schedule and editable exceptions to the foreground when
+    // self-scoped, so the instructor sees the block as interactive (not silent
+    // background). isBlocking stays unchanged - empty slots inside availability
+    // can still be booked. (Unavailability blocks are already foreground.)
     const mappedEvents = useMemo(
         () =>
             events.map((event) =>
@@ -123,11 +123,11 @@ export const InstructorScheduleCalendar = ({
             lessonSchedulingOptions,
         });
 
-    // Rozdzielenie draftu wg rodziny zdarzenia i źródła:
-    // - slot rezerwacyjny -> BookableSlotDragConfirmDialog
-    // - lekcja -> LessonDragConfirmDialog
-    // - dostępność z grafiku tygodniowego (source != availability_exception) -> GrafikDragConfirmDialog (co tydzień / ten tydzień)
-    // - dostępność/niedostępność z wyjątku dnia (source == availability_exception) -> DateExceptionDragConfirmDialog
+    // Split the draft by event family and source:
+    // - bookable slot -> BookableSlotDragConfirmDialog
+    // - lesson -> LessonDragConfirmDialog
+    // - availability from the weekly schedule (source != availability_exception) -> GrafikDragConfirmDialog (every week / this week)
+    // - availability/unavailability from a day exception (source == availability_exception) -> DateExceptionDragConfirmDialog
     const draftEventSource = (draft?.event as { source?: string } | undefined)
         ?.source;
     const isAvailabilityDraft =

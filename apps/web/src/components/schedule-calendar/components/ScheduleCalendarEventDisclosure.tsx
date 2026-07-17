@@ -161,7 +161,7 @@ export const ScheduleCalendarEventDisclosure = ({
     };
 
     const handleOpenChange = (nextOpen: boolean) => {
-        // Blokuj otwieranie szuflady bezpośrednio po przeciągnięciu.
+        // Block opening the drawer immediately after a drag.
         if (nextOpen && suppressOpen?.()) return;
         setOpen(nextOpen);
     };

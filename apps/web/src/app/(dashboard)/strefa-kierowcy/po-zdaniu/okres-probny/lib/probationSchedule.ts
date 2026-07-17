@@ -1,18 +1,18 @@
 import { addYears, formatISO, isBefore, isValid, parseISO } from 'date-fns';
 
-// Data, od ktorej wydane po raz pierwszy prawo jazdy kat. B podlega
-// okresowi probnemu (rozdzial 14 ustawy o kierujacych pojazdami w brzmieniu
-// nadanym ustawa z 17.10.2025, Dz.U. 2025 poz. 1676).
+// Date from which a category B driving licence issued for the first time is
+// subject to the probationary period (chapter 14 of the Act on Vehicle Drivers
+// as amended by the Act of 17.10.2025, Dz.U. 2025 item 1676).
 export const PROBATION_LAW_START = '2026-09-03';
 
-// Okno "przekroczenie 20 punktow w ciagu roku od pierwszego wydania prawa
-// jazdy = cofniecie uprawnien" (art. 103 ust. 1 pkt 3 ustawy o kierujacych).
+// Window for "exceeding 20 points within a year of the first licence issue =
+// revocation of driving privileges" (art. 103(1)(3) of the Act on Drivers).
 const POINTS_WINDOW_YEARS = 1;
 const STANDARD_YEARS = 2;
 const B17_YEARS = 3;
-// Ograniczenia B17 (art. 91 ust. 5) obowiazuja do 18. urodzin.
+// B17 restrictions (art. 91(5)) apply until the 18th birthday.
 const B17_RESTRICTIONS_AGE_YEARS = 18;
-// Okres probny B17 trwa maksymalnie do 20. urodzin (art. 91 ust. 1 pkt 2).
+// A B17 probation period runs at most until the 20th birthday (art. 91(1)(2)).
 const B17_AGE_CAP_YEARS = 20;
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -39,7 +39,7 @@ export type ProbationSchedule =
 const toIsoDate = (date: Date): string =>
     formatISO(date, { representation: 'date' });
 
-// Format ISO + poprawnosc kalendarzowa (regex przepuszcza np. '2026-13-45').
+// ISO format + calendar validity (the regex lets through e.g. '2026-13-45').
 const isValidIsoDate = (value: string): boolean =>
     ISO_DATE_PATTERN.test(value) && isValid(parseISO(value));
 
@@ -49,16 +49,16 @@ export const getProbationSchedule = (
     if (!isValidIsoDate(input.issueDate)) {
         return { status: 'EMPTY' };
     }
-    // Stringi ISO porownuja sie leksykograficznie zgodnie z chronologia.
+    // ISO strings compare lexicographically in chronological order.
     if (input.issueDate < PROBATION_LAW_START) {
         return { status: 'NOT_COVERED' };
     }
 
     const issue = parseISO(input.issueDate);
-    // Data urodzenia jest sensowna dla B17 tylko, gdy wydanie nastapilo
-    // miedzy 17. a 18. urodzinami: musi byc przed data wydania, a 18.
-    // urodziny musza wypadac po dacie wydania. Inny input traktujemy jak
-    // brak daty urodzenia.
+    // The birth date only makes sense for B17 when the licence was issued
+    // between the 17th and 18th birthday: it must precede the issue date, and
+    // the 18th birthday must fall after the issue date. Any other input is
+    // treated as a missing birth date.
     const adultBirthday = isValidIsoDate(input.birthDate)
         ? addYears(parseISO(input.birthDate), B17_RESTRICTIONS_AGE_YEARS)
         : null;

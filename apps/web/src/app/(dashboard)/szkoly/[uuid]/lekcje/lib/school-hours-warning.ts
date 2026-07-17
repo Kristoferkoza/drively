@@ -9,8 +9,8 @@ export interface SchoolHoursWarning {
     note?: string;
 }
 
-// Wspoldzielone tresci ostrzezenia - uzywane w formularzu planowania oraz w
-// dialogu przeciagania jazdy, zeby komunikat byl spojny w obu miejscach.
+// Shared warning copy - used both by the scheduling form and by the lesson
+// drag-and-drop dialog, so the message stays consistent in both places.
 export const SCHOOL_HOURS_WARNING_COPY: Record<SchoolHoursWarningKind, string> =
     {
         outside_hours: 'Termin poza godzinami pracy szkoły.',

@@ -19,17 +19,17 @@ const warsawPartsFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 /**
- * Przesuniecie strefy Europe/Warsaw (w minutach) dla danego momentu, z
- * uwzglednieniem czasu letniego/zimowego (DST): zima +60, lato +120. Dzieki
- * temu grupowanie "dzis/wczoraj" jest poprawne przez caly rok, a nie tylko
- * zima (wczesniej offset byl zakodowany na 60).
+ * Europe/Warsaw time zone offset (in minutes) for a given instant, taking
+ * daylight saving time (DST) into account: +60 in winter, +120 in summer. This
+ * keeps the "today/yesterday" grouping correct all year round, not only in
+ * winter (the offset used to be hard-coded to 60).
  */
 export const getWarsawOffsetMinutes = (date: Date): number => {
     const parts = warsawPartsFormatter.formatToParts(date);
     const value = (type: Intl.DateTimeFormatPartTypes) =>
         Number(parts.find((part) => part.type === type)?.value);
 
-    // 'hour' bywa raportowane jako 24 o polnocy w niektorych srodowiskach.
+    // 'hour' is sometimes reported as 24 at midnight in some environments.
     const hour = value('hour') % 24;
     const wallClockAsUtc = Date.UTC(
         value('year'),
@@ -44,8 +44,8 @@ export const getWarsawOffsetMinutes = (date: Date): number => {
 };
 
 /**
- * Poczatek dnia (polnoc) w strefie Warsaw dla danego momentu, wyrazony jako
- * instant UTC. Niezalezny od strefy czasowej runtime.
+ * Start of day (midnight) in the Warsaw time zone for a given instant,
+ * expressed as a UTC instant. Independent of the runtime time zone.
  */
 const startOfDayWithOffset = (date: Date, offsetMinutes: number) => {
     const offsetMs = offsetMinutes * 60_000;

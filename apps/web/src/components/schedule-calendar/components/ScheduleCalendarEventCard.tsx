@@ -42,10 +42,10 @@ const getScheduleCalendarEventCardTitle = (
 type DragReturn = ReturnType<typeof useScheduleCalendarEventDrag>;
 
 /**
- * Ośmiopikselowy pasek do zmiany rozmiaru karty zdarzenia.
+ * Eight-pixel bar for resizing the event card.
  *
- * Zatrzymuje propagację, aby kliknięcie uchwytu nie uruchamiało
- * jednocześnie handlera przesunięcia (move) na elemencie nadrzędnym.
+ * Stops propagation so that pressing the handle does not simultaneously
+ * trigger the move handler on the parent element.
  */
 const ResizeHandle = ({
     edge,
@@ -81,8 +81,8 @@ const ResizeHandle = ({
                 handlers.onPointerCancel(e);
             }}
         >
-            {/* Widoczny uchwyt: pojawia się po najechaniu, żeby zmiana rozmiaru
-                była odkrywalna. */}
+            {/* Visible handle: appears on hover so that resizing is
+                discoverable. */}
             <span className="h-1 w-8 rounded-full bg-current opacity-0 shadow-sm transition-opacity group-hover:opacity-70" />
         </span>
     );
@@ -126,8 +126,8 @@ export const ScheduleCalendarEventCard = <
     isEditable,
     onDraftChange,
 }: ScheduleCalendarEventCardProps<TEvent>) => {
-    // Wywołanie hooka jest bezwarunkowe zgodnie z zasadami hooków React.
-    // Handlery są podpinane do DOM tylko gdy dragEnabled === true.
+    // The hook is called unconditionally, per the React rules of hooks.
+    // Handlers are attached to the DOM only when dragEnabled === true.
     const drag = useScheduleCalendarEventDrag({
         event,
         onDraftChange: onDraftChange ?? (() => {}),
@@ -138,8 +138,8 @@ export const ScheduleCalendarEventCard = <
         isEditable === true &&
         onDraftChange !== undefined;
 
-    // Podczas gestu karta odzwierciedla docelowe (przyciągnięte do siatki)
-    // godziny na żywo, więc użytkownik widzi, gdzie wyląduje, zanim puści.
+    // During the gesture the card reflects the target (grid-snapped) times
+    // live, so the user sees where it will land before releasing.
     const previewDraft = dragEnabled ? drag.previewDraft : null;
     const isDragging = dragEnabled && drag.isDragging;
     const positionEvent = previewDraft
@@ -210,9 +210,9 @@ export const ScheduleCalendarEventCard = <
             overlay={
                 dragEnabled ? (
                     <>
-                        {/* Uchwyt zmiany rozmiaru - góra */}
+                        {/* Resize handle - top */}
                         <ResizeHandle edge="start" drag={drag} />
-                        {/* Uchwyt zmiany rozmiaru - dół */}
+                        {/* Resize handle - bottom */}
                         <ResizeHandle edge="end" drag={drag} />
                         {previewDraft ? (
                             <span

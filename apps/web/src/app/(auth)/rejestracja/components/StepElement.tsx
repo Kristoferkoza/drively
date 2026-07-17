@@ -43,7 +43,7 @@ export const StepElement = ({
                 )}
             </div>
 
-            {/* label widoczny od md */}
+            {/* label visible from md up */}
             <span
                 className={cn(
                     'mt-2 hidden max-w-30 truncate text-center text-xs font-bold md:block',
@@ -56,7 +56,7 @@ export const StepElement = ({
                 {label}
             </span>
 
-            {/* a11y: label dostępny na mobile (gdzie text jest ukryty) */}
+            {/* a11y: label available on mobile (where the text is hidden) */}
             <span className="sr-only md:hidden">{label}</span>
         </div>
     );

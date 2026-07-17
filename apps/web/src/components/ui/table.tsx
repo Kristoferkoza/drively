@@ -8,9 +8,9 @@ const Table = ({ className, ...props }: React.ComponentProps<'table'>) => {
     const containerRef = React.useRef<HTMLDivElement>(null);
     const [scrollable, setScrollable] = React.useState(false);
 
-    // Poziomo przewijalny kontener musi dać się osiągnąć klawiaturą
-    // (axe: scrollable-region-focusable). Tabstop dodajemy tylko przy
-    // realnym przepełnieniu, żeby nie fundować fokusa każdej tabeli.
+    // A horizontally scrollable container must be reachable by keyboard
+    // (axe: scrollable-region-focusable). We add the tabstop only on real
+    // overflow, so we don't saddle every table with a focus stop.
     React.useEffect(() => {
         const container = containerRef.current;
         if (!container) return;

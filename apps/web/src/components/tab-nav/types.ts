@@ -6,6 +6,6 @@ export interface TabOption {
     icon: LucideIcon;
     href?: string;
     exact?: boolean;
-    /** Liczba nieprzeczytanych/oczekujacych elementow pokazywana przy tabie. */
+    /** Number of unread/pending items displayed next to the tab. */
     badge?: number;
 }

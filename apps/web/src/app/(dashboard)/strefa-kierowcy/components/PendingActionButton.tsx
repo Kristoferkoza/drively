@@ -11,8 +11,8 @@ type PendingActionButtonProps = Omit<
     'disabled' | 'type'
 >;
 
-// Przycisk submit dla prostych formularzy akcji wierszowych (wstrzymaj/usun):
-// blokuje podwojne klikniecie, dopoki server action trwa.
+// Submit button for simple row action forms (suspend/delete): prevents a
+// double click for as long as the server action is still running.
 export const PendingActionButton = ({
     children,
     ...props

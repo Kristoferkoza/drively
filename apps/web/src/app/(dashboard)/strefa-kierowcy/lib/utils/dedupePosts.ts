@@ -1,8 +1,8 @@
 /**
- * Deduplikuje posty pomiedzy sekcjami po uuid. Sekcje sa przetwarzane w podanej
- * kolejnosci: post trafia do pierwszej sekcji, w ktorej wystapi, a w kolejnych
- * sekcjach (oraz jako duplikat w tej samej sekcji) jest pomijany. Kazda sekcja
- * jest przycinana do `limit` pozycji po deduplikacji.
+ * Deduplicates posts across sections by uuid. Sections are processed in the
+ * given order: a post lands in the first section where it appears, and is
+ * skipped in later sections (and as a duplicate within the same section). Each
+ * section is trimmed to `limit` items after deduplication.
  */
 export const dedupeDriverZonePostsAcrossSections = <T extends { uuid: string }>(
     sections: T[][],

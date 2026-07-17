@@ -15,16 +15,16 @@ interface StudentSlotRescheduleActionProps {
 }
 
 /**
- * Akcja "Przełóż na ten termin" w drawerze slotu bookable.
+ * The "Przełóż na ten termin" action in the bookable slot drawer.
  *
- * Kursant przekazuje tylko uuid starej jazdy i nowego slotu; backend
- * atomowo anuluje stara lekcje i rezerwuje nowy slot (walidujac okno
- * polityki, pojazd i limit godzin), wiec UI nie sklada zmiany z dwoch kroków.
+ * The student sends only the old lesson and new slot uuids; the backend
+ * atomically cancels the old lesson and books the new slot (validating the
+ * policy window, vehicle and hour limit), so the UI never chains two steps.
  *
- * Stan akcji (useActionState + toast + czyszczenie parametru przelozenia)
- * zyje w StudentCourseCalendar: po udanym przelozeniu rewalidacja usuwa
- * slot z kalendarza i drawer sie odmontowuje, wiec update stanu trzymanego
- * tutaj przepadlby razem z komponentem.
+ * The action state (useActionState + toast + clearing the reschedule param)
+ * lives in StudentCourseCalendar: after a successful reschedule, revalidation
+ * removes the slot from the calendar and the drawer unmounts, so a state
+ * update held here would be lost along with the component.
  */
 export const StudentSlotRescheduleAction = ({
     courseUuid,

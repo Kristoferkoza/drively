@@ -67,22 +67,22 @@ export const StudentCourseCalendar = ({
 }: StudentCourseCalendarProps) => {
     const router = useRouter();
     const events = toStudentScheduleCalendarEvents(calendar.events);
-    // Tryb przelozenia to przejsciowy stan interakcji, wiec zyje w stanie
-    // komponentu, nie w URL: rewalidacja po akcji serwerowej przywraca
-    // wewnetrzny URL Nexta z chwili submitu i nadpisywala parametr z nuqs.
-    // Snapshot przekladanej jazdy (nie sam uuid): kalendarz ma zaladowany
-    // tylko biezacy tydzien, a kursant zwykle przeklada jazde NA INNY
-    // tydzien - kredyt godzin i data w banerze musza przezyc nawigacje.
+    // Reschedule mode is a transient interaction state, so it lives in
+    // component state, not the URL: revalidation after a server action restored
+    // Next's internal URL from submit time and overwrote the nuqs param.
+    // Snapshot of the rescheduled lesson (not just the uuid): the calendar
+    // only loads the current week, and a learner usually moves a lesson TO
+    // ANOTHER week - the hour credit and banner date must survive navigation.
     const [rescheduleTarget, setRescheduleTarget] = useState<{
         lessonUuid: string;
         durationMinutes: number;
         startsAt: Date;
         startTime: string;
     } | null>(null);
-    // Stany akcji odwolania i przelozenia zyja tutaj, nie w komponentach
-    // drawera: po sukcesie rewalidacja usuwa event z kalendarza i drawer
-    // (wraz z formularzem) sie odmontowuje, wiec toast i wyjscie z trybu
-    // przelozenia musza przezyc w rodzicu.
+    // The cancel and reschedule action states live here, not in the drawer
+    // components: on success revalidation removes the event from the calendar
+    // and the drawer (with its form) unmounts, so the toast and exiting
+    // reschedule mode must survive in the parent.
     const [rescheduleState, rescheduleFormAction, reschedulePending] =
         useActionState(
             rescheduleMyCourseLessonAction,
@@ -101,15 +101,15 @@ export const StudentCourseCalendar = ({
     });
     useFormStateToast(cancelState, {
         onSuccess: () => {
-            // Odwolana jazda mogla byc celem przelozenia - tryb bez celu
-            // pokazywalby pusty baner i konczyl sie bledem 400 z backendu.
+            // A cancelled lesson could be the reschedule target - a mode
+            // without a target would show an empty banner and a backend 400.
             setRescheduleTarget(null);
             router.refresh();
         },
     });
-    // Godziny zwalniane przez przekladana jazde licza sie na korzysc nowego
-    // slotu - bez tego kursant przy pelnym wykorzystaniu limitu nie moglby
-    // przelozyc jazdy 1:1 (backend robi to samo po stronie transakcji).
+    // The hours freed by the rescheduled lesson count toward the new slot -
+    // without it a learner who has used the full limit could not reschedule
+    // a lesson 1:1 (the backend does the same inside its transaction).
     const rescheduledUnits =
         (rescheduleTarget?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
     const legend = getStudentScheduleCalendarLegend(calendar.legend);

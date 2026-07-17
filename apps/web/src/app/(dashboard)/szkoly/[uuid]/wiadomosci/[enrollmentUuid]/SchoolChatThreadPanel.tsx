@@ -35,10 +35,10 @@ interface SchoolChatThreadPanelProps {
 }
 
 /**
- * Watek czatu szkoly z kursantem (widok staffu), analogiczny do
- * `CourseChatPanel` po stronie kursanta. Odswieza sie pollingiem i oznacza
- * wiadomosci jako przeczytane przy wejsciu oraz gdy polling przyniesie nowe
- * nieprzeczytane wiadomosci kursanta.
+ * School chat thread with a student (staff view), the counterpart of
+ * `CourseChatPanel` on the student side. Refreshes via polling and marks
+ * messages as read on entry and whenever polling brings in new unread
+ * messages from the student.
  */
 export const SchoolChatThreadPanel = ({
     schoolUuid,
@@ -51,12 +51,12 @@ export const SchoolChatThreadPanel = ({
         sendSchoolChatMessageAction,
         initialSendState,
     );
-    // Po udanej wysylce zmieniamy klucz composera, zeby zamontowac go na nowo
-    // i wyczyscic kontrolowane pole tresci (blad zostawia tresc nietknieta).
+    // After a successful send we change the composer key to remount it and
+    // clear the controlled body field (an error leaves the body untouched).
     const [composerKey, setComposerKey] = useState(0);
 
-    // Bez toastow: wyslana wiadomosc od razu widac na liscie, a blad
-    // pokazuje inline ErrorBox w composerze.
+    // No toasts: a sent message shows up in the list right away, and an
+    // error is surfaced by the inline ErrorBox in the composer.
     useFormStateToast(sendState, {
         onSuccess: () => setComposerKey((key) => key + 1),
         showSuccessToast: false,

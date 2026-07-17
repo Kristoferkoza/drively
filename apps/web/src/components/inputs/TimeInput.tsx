@@ -105,8 +105,8 @@ export const TimeInput = ({
                         disabled={disabled}
                         readOnly={readOnly}
                         aria-invalid={ariaInvalid}
-                        // Wzorzec ARIA 1.2 "combobox z popupem dialog":
-                        // aria-expanded nie jest dozwolone na czystym
+                        // ARIA 1.2 "combobox with dialog popup" pattern:
+                        // aria-expanded is not allowed on a plain
                         // input[type=text] (axe: aria-allowed-attr, critical).
                         role="combobox"
                         aria-haspopup="dialog"

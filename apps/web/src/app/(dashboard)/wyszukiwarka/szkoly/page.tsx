@@ -43,8 +43,8 @@ const SchoolsPage = async ({
 
     const [categories, cities] = await Promise.all([
         getLicenseCategories(),
-        // Mapa miast to dodatek do wyszukiwarki - jej niedostepnosc nie moze
-        // wywalic calej strony wyszukiwania szkol.
+        // The city map is an extra for the search - its unavailability must
+        // not bring down the whole school search page.
         getPublicCities().catch(() => []),
     ]);
     const schools = kategoria

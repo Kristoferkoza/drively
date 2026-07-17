@@ -1,7 +1,7 @@
 /**
- * WCAG 2.4.1 (Bypass Blocks): pierwszy fokusowalny element każdej strony.
- * Widoczny wyłącznie po otrzymaniu fokusu z klawiatury; prowadzi do kotwicy
- * `#main-content` ustawianej na głównym `<main>` layoutów.
+ * WCAG 2.4.1 (Bypass Blocks): the first focusable element on every page.
+ * Visible only after it receives keyboard focus; it leads to the
+ * `#main-content` anchor set on the main `<main>` element of the layouts.
  */
 export const SkipLink = () => (
     <a

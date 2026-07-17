@@ -13,8 +13,8 @@ export const materialRatingFormSchema = z.object({
     value: z.coerce.number().int().min(1).max(5),
 });
 
-// Lustrzane reguly walidacji backendu (submission_moderation.py), zeby blad
-// pojawial sie przy polu jeszcze przed wyslaniem zapytania.
+// Mirrors the backend validation rules (submission_moderation.py) so the error
+// surfaces on the field before the request is even sent.
 export const submissionModerationFormSchema = z
     .object({
         action: driverZoneSubmissionModerationActionSchema,

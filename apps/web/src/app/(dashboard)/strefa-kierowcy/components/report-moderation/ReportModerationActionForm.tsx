@@ -67,9 +67,9 @@ export const ReportModerationActionForm = ({
                     formData,
                 );
 
-                // Po udanej decyzji karta znika z kolejki (revalidate) i ten
-                // komponent odmontowuje sie zanim efekt useFormStateToast
-                // zdazy wystartowac - toast sukcesu pokazujemy od razu.
+                // After a successful decision the card leaves the queue
+                // (revalidate) and this component unmounts before the
+                // useFormStateToast effect can start - we toast success now.
                 if (result.success && result.message) {
                     toast.success(result.message);
                 }

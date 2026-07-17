@@ -19,7 +19,7 @@ export const CareerComparisonTable = () => (
                 przed aplikowaniem.
             </p>
         </div>
-        {/* Tabela na duzych ekranach */}
+        {/* Table on large screens */}
         <div className="hidden overflow-x-auto rounded-xl border lg:block">
             <Table className="min-w-230">
                 <TableHeader>
@@ -49,7 +49,7 @@ export const CareerComparisonTable = () => (
             </Table>
         </div>
 
-        {/* Karty na mniejszych ekranach - tabela 920px nie miesci sie na mobile */}
+        {/* Cards on smaller screens - the 920px table does not fit on mobile */}
         <ul className="space-y-3 lg:hidden">
             {careerComparisonRows.map((row) => (
                 <li key={row.path} className="rounded-xl border p-4">

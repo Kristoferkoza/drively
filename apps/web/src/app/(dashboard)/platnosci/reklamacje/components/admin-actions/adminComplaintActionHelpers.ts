@@ -12,8 +12,8 @@ export const parseRefundAmount = (value: string) => {
         return null;
     }
 
-    // Kwoty w tym obszarze sa w calych PLN (nie w groszach) - zgodnie z
-    // backendem, gdzie requested_amount/checkout_session.amount to cale zlote.
+    // Amounts in this area are in whole PLN (not grosze) - consistent with the
+    // backend, where requested_amount/checkout_session.amount are whole zloty.
     return Math.round(Number(normalizedAmount));
 };
 

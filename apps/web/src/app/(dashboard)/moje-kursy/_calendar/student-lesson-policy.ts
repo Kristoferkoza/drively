@@ -1,11 +1,11 @@
 const MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
 
 /**
- * Polityka zmian rezerwacji przez kursanta.
+ * Policy for booking changes made by a student.
  *
- * Backend waliduje autorytatywnie; ten helper steruje tylko widocznością akcji
- * w kalendarzu, więc musi używać dokładnie tej samej reguły:
- * teraz + okno <= start jazdy.
+ * The backend validates authoritatively; this helper only drives the visibility
+ * of calendar actions, so it must use exactly the same rule:
+ * now + window <= lesson start.
  */
 export const canStudentModifyLesson = (
     startsAt: Date,
@@ -15,8 +15,8 @@ export const canStudentModifyLesson = (
     now.getTime() + policyHours * MILLISECONDS_PER_HOUR <= startsAt.getTime();
 
 /**
- * Odwołanie (w przeciwieństwie do przełożenia) jest możliwe aż do startu
- * jazdy - po oknie polityki godziny przepadają (BE: hours_forfeited).
+ * Cancelling (unlike rescheduling) is possible right up to the lesson start -
+ * past the policy window the hours are forfeited (BE: hours_forfeited).
  */
 export const canStudentCancelLesson = (
     startsAt: Date,

@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
     ];
 
-    // Awaria BE nie moze wywracac sitemapy - degradacja do wpisow statycznych.
+    // A BE outage must not break the sitemap - degrade to static entries.
     const data = await getPublicSitemapData().catch(() => null);
     if (!data) return staticEntries;
 

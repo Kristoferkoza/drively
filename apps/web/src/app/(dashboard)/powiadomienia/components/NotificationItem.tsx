@@ -80,10 +80,10 @@ export const NotificationItem = ({
                       ),
             )}
         >
-            {/* Klikniecie kafelka oznacza powiadomienie jako przeczytane.
-                Rozciagniety, pozycjonowany przycisk lezy nad niepozycjonowana
-                trescia, wiec lapie klikniecia calego kafelka bez zagniezdzania
-                interaktywnych elementow (akcja ponizej ma z-10). */}
+            {/* Clicking the tile marks the notification as read. The stretched,
+                positioned button sits above the non-positioned content, so it
+                catches clicks on the whole tile without nesting interactive
+                elements (the action below has z-10). */}
             {!notification.read && (
                 <button
                     type="button"

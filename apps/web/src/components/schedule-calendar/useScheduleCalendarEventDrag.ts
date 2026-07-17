@@ -46,7 +46,7 @@ export const useScheduleCalendarEventDrag = ({
 
     const start = useCallback(
         (kind: DragKind) => (pointerEvent: React.PointerEvent<HTMLElement>) => {
-            // Klawisz lewy myszy tylko; dotyk obsługiwany przez long-press poniżej.
+            // Left mouse button only; touch is handled by long-press below.
             if (
                 pointerEvent.pointerType === 'mouse' &&
                 pointerEvent.button !== 0
@@ -106,8 +106,8 @@ export const useScheduleCalendarEventDrag = ({
             setPreview(null);
             if (!snapshot || !movedRef.current) return;
             const draft = buildDraft(snapshot.deltaPx, snapshot.kind);
-            // Brak faktycznej zmiany (upuszczono w tym samym miejscu po
-            // przyciągnięciu do siatki) - nie otwieraj dialogu potwierdzenia.
+            // No actual change (dropped in the same place after snapping to
+            // the grid) - do not open the confirmation dialog.
             if (
                 draft.newStartTime === event.startTime &&
                 draft.newEndTime === event.endTime
@@ -123,11 +123,11 @@ export const useScheduleCalendarEventDrag = ({
 
     return {
         isDragging: preview !== null,
-        // Podgląd na żywo: docelowe (przyciągnięte do siatki) godziny w trakcie
-        // gestu, zanim użytkownik puści. Pozwala karcie pokazać, gdzie wyląduje.
+        // Live preview: the target (grid-snapped) times during the gesture,
+        // before the user releases. Lets the card show where it will land.
         previewDraft:
             preview !== null ? buildDraft(preview.deltaPx, preview.kind) : null,
-        // Blokada kliknięcia: po przeciągnięciu karta nie powinna otwierać szuflady.
+        // Click guard: after a drag the card should not open the drawer.
         draggedRecently: () => movedRef.current,
         moveHandlers: {
             onPointerDown: start({ mode: 'move' }),

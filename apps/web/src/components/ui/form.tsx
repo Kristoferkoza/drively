@@ -120,9 +120,9 @@ const FormControl = ({ ...props }: React.ComponentProps<typeof Slot>) => {
                     ? `${formDescriptionId}`
                     : `${formDescriptionId} ${formMessageId}`
             }
-            // aria-invalid tylko przy realnym błędzie: atrybut (nawet "false")
-            // nie jest dozwolony na rolach checkbox/switch/radio i axe zgłasza
-            // critical aria-allowed-attr dla każdego takiego pola.
+            // aria-invalid only on a real error: the attribute (even "false")
+            // is not allowed on checkbox/switch/radio roles and axe reports a
+            // critical aria-allowed-attr violation for every such field.
             aria-invalid={error ? true : undefined}
             {...props}
         />

@@ -19,9 +19,9 @@ export const operationsInboxItemSchema = z.object({
     bucket: z.string(),
     pilne: z.boolean(),
     dueAt: dateTimeSchema.nullable(),
-    // Backend celowo zwraca state_since=None dla VEHICLE_DOCUMENT_EXPIRING
-    // (dokument pojazdu nie ma daty "od kiedy stan istnieje") -
-    // apps/backend/apps/schools/selectors/operations_inbox.py.
+    // The backend intentionally returns state_since=None for
+    // VEHICLE_DOCUMENT_EXPIRING (a vehicle document has no "state exists
+    // since" date) - apps/backend/apps/schools/selectors/operations_inbox.py.
     stateSince: dateTimeSchema.nullable(),
     title: z.string(),
     subjectType: z.string(),

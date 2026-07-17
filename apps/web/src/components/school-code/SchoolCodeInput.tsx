@@ -23,7 +23,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { requestJoinSchoolAction, schoolCodeSchema } from '@/lib/school-code';
 
-// Kod szkoly to 10 znakow alfanumerycznych - dzielimy na 5 par dla czytelnosci.
+// School code is 10 alphanumeric characters - split into 5 readable pairs.
 const SCHOOL_CODE_GROUPS = [
     [0, 1],
     [2, 3],

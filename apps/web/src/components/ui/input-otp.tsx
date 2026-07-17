@@ -49,7 +49,7 @@ const InputOTPSlot = ({
 }) => {
     const inputOTPContext = React.useContext(OTPInputContext);
     const { char, hasFakeCaret, isActive } =
-        // index to zaufany, liczbowy prop komponentu (nie dane od uzytkownika).
+        // index is a trusted, numeric component prop (not user-supplied data).
         // eslint-disable-next-line security/detect-object-injection
         inputOTPContext?.slots[index] ?? {};
 

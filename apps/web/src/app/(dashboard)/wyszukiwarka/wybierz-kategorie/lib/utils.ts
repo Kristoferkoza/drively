@@ -30,10 +30,10 @@ export const isEligibleForCategory = (
 
     const today = startOfDay(now);
 
-    // Dzień, w którym użytkownik kończy minAge
+    // The day on which the user turns minAge
     const requiredBirthday = startOfDay(addYears(dateOfBirth, minAge));
 
-    // Można wybrać maks. 3 miesiące wcześniej
+    // Can be selected at most 3 months earlier
     const windowStart = startOfDay(subMonthsClamped(requiredBirthday, 3));
 
     return today >= windowStart;

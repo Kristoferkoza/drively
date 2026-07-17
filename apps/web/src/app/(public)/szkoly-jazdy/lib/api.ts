@@ -41,10 +41,10 @@ export const getCitySchools = async (
         rawPublicSchoolsSchema,
         { params: { miasto: city.city, limit: CITY_SCHOOLS_LIMIT, offset: 0 } },
     );
-    // Publiczny search filtruje miasto po `icontains`, wiec dla nazw bedacych
-    // podciagiem innych (np. "Ruda" w "Ruda Slaska") zwrocilby szkoly z obcych
-    // miast. Landing i JSON-LD ItemList musza dotyczyc dokladnie tego miasta -
-    // filtrujemy po citySlug (liczonym po stronie BE, jedno zrodlo prawdy).
+    // Public search filters city by `icontains`, so it would return schools
+    // from other cities for names that are a substring of others (e.g. "Ruda"
+    // in "Ruda Slaska"). Landing and JSON-LD ItemList must cover exactly
+    // this city - we filter by citySlug (BE-computed, single source of truth).
     return (page?.items ?? []).filter(
         (school) => school.citySlug === city.citySlug,
     );

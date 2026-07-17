@@ -13,7 +13,7 @@ interface ThreadListItemProps {
 }
 
 /**
- * Pojedynczy wiersz skrzynki czatu szkoly - caly wiersz to link do watku.
+ * A single row of the school chat inbox - the whole row links to the thread.
  */
 export const ThreadListItem = ({ schoolUuid, thread }: ThreadListItemProps) => (
     <Link

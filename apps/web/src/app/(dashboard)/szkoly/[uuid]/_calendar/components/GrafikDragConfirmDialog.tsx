@@ -112,7 +112,7 @@ export const GrafikDragConfirmDialog = ({
             return;
         }
 
-        // Konwertuj GrafikDateExceptionPayload[] na EditableAvailabilityDateException[]
+        // Convert GrafikDateExceptionPayload[] to EditableAvailabilityDateException[]
         const newExceptions: EditableAvailabilityDateException[] =
             submission.exceptions.map((payload) => ({
                 date: payload.date,
@@ -122,7 +122,7 @@ export const GrafikDragConfirmDialog = ({
                 note: payload.note,
             }));
 
-        // Podgląd: scal istniejące wyjątki z nowymi, aby wykryć konflikty lekcji
+        // Preview: merge existing exceptions with new ones to detect lesson conflicts
         const merged = mergeDateExceptions(
             normalizeEditableDateExceptions(dateExceptions),
             newExceptions,
@@ -147,7 +147,7 @@ export const GrafikDragConfirmDialog = ({
             return;
         }
 
-        // Utwórz: wyślij tylko nowe wyjątki
+        // Create: send only the new exceptions
         const state = await createMyAvailabilityDateExceptionsAction(
             { success: false },
             buildDateExceptionsFormData(schoolUuid, newExceptions),

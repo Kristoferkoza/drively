@@ -1,8 +1,8 @@
 import { parseAsBoolean, parseAsString } from 'nuqs';
 
-// Stan kalkulatora okresu probnego trzymany w URL (link do udostepnienia,
-// przezywa odswiezenie). Strona nie potrzebuje loadera - wynik liczy sie
-// wylacznie po stronie klienta.
+// Probation-period calculator state kept in the URL (shareable link, survives
+// a refresh). The page needs no loader - the result is computed exclusively
+// on the client side.
 export const probationCalculatorParams = {
     wydane: parseAsString.withDefault(''),
     b17: parseAsBoolean.withDefault(false),

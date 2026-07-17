@@ -41,7 +41,7 @@ interface DateExceptionDragConfirmDialogProps {
 
 /**
  * Confirms a drag/resize of the instructor's own date-exception block
- * (urlop/niedostepnosc lub jednorazowa dodatkowa dostepnosc). The backend has no
+ * (time off/unavailability or a one-off extra availability). The backend has no
  * single-exception PATCH, so the edit deletes the old exception and re-creates it
  * at the new range, preserving its kind, note and date.
  */
@@ -71,8 +71,8 @@ export const DateExceptionDragConfirmDialog = ({
             note: create.note,
         };
 
-        // Podglad: scal istniejace wyjatki (bez edytowanego) z nowym, aby wykryc
-        // konflikty z zaplanowanymi jazdami przed zapisem.
+        // Preview: merge existing exceptions (without the edited one) with the
+        // new one to detect conflicts with scheduled lessons before saving.
         const remaining = normalizeEditableDateExceptions(
             dateExceptions,
         ).filter((exception) => exception.uuid !== removeUuid);
@@ -95,8 +95,8 @@ export const DateExceptionDragConfirmDialog = ({
             return;
         }
 
-        // Usun stary wyjatek zanim utworzysz nowy - backend odrzuca nachodzace
-        // na siebie zakresy, wiec nowy zakres nie moze wspolistniec ze starym.
+        // Delete the old exception before creating the new one - the backend
+        // rejects overlapping ranges, so new and old cannot coexist.
         const deleteFormData = new FormData();
         deleteFormData.set('schoolUuid', schoolUuid);
         deleteFormData.append('exceptionUuids', removeUuid);
@@ -128,7 +128,7 @@ export const DateExceptionDragConfirmDialog = ({
             toast.error(
                 createState.message ?? 'Nie udało się zapisać zmiany wpisu.',
             );
-            // Stary wpis zostal juz usuniety - odswiez, aby pokazac realny stan.
+            // The old entry is already deleted - refresh to show the real state.
             router.refresh();
         }
     };

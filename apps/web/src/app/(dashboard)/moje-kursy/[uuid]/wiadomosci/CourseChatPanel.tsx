@@ -39,10 +39,10 @@ interface CourseChatPanelProps {
 }
 
 /**
- * Watek czatu kursanta ze szkola/instruktorem, jeden na caly kurs.
- * Odswieza sie pollingiem (`useChatPolling`) i oznacza wiadomosci jako
- * przeczytane przy wejsciu na zakladke oraz kazdorazowo, gdy polling
- * przyniesie nowe nieprzeczytane wiadomosci.
+ * Student's chat thread with the school/instructor, a single one for the
+ * whole course. It refreshes through polling (`useChatPolling`) and marks
+ * messages as read when the tab is opened, and every time polling brings
+ * in new unread messages.
  */
 export const CourseChatPanel = ({ courseUuid, chat }: CourseChatPanelProps) => {
     useChatPolling();
@@ -51,12 +51,12 @@ export const CourseChatPanel = ({ courseUuid, chat }: CourseChatPanelProps) => {
         sendMyCourseChatMessageAction,
         initialSendState,
     );
-    // Po udanej wysylce zmieniamy klucz composera, zeby zamontowac go na nowo
-    // i wyczyscic kontrolowane pole tresci (blad zostawia tresc nietknieta).
+    // After a successful send we change the composer key to remount it and
+    // clear the controlled body field (an error leaves the body untouched).
     const [composerKey, setComposerKey] = useState(0);
 
-    // Bez toastow: wyslana wiadomosc od razu widac na liscie, a blad
-    // pokazuje inline ErrorBox w composerze.
+    // No toasts: a sent message shows up in the list right away, and an
+    // error is rendered by the inline ErrorBox inside the composer.
     useFormStateToast(sendState, {
         onSuccess: () => setComposerKey((key) => key + 1),
         showSuccessToast: false,

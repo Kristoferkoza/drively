@@ -27,9 +27,9 @@ const BookingHint = ({ children }: { children: ReactNode }) => (
     </div>
 );
 
-// Fallback wyswietlany, gdy kurs nie ma jeszcze kalendarza terminow (brak
-// przypisanego instruktora albo przejsciowy blad pobierania). Wlasciwa
-// rezerwacja odbywa sie w kalendarzu kursu (StudentCourseCalendar).
+// Fallback shown when the course has no schedule calendar yet (no instructor
+// assigned, or a transient fetch error). The actual booking happens in the
+// course calendar (StudentCourseCalendar).
 export const CourseLessonBookingCard = ({
     course,
 }: CourseLessonBookingCardProps) => {

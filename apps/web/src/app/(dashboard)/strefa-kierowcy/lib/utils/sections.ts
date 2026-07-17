@@ -132,8 +132,8 @@ const DRIVER_ZONE_TOOLS_TOPIC: DriverZoneTopicDefinition = {
     actionLabel: 'Otwórz narzędzia',
 };
 
-// Kafel "Droga do prawa jazdy" celowo nie ma odpowiednika w tym gridzie -
-// na hubie reprezentuje go hero DriverZoneLearnerJourneyPreview.
+// The "Droga do prawa jazdy" tile intentionally has no counterpart in this grid
+// - on the hub it is represented by the DriverZoneLearnerJourneyPreview hero.
 export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
     DRIVER_ZONE_FOR_ME_TOPIC,
     DRIVER_ZONE_EXAM_TOPIC,
