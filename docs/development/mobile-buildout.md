@@ -218,8 +218,11 @@ media query — mirror with NativeWind `dark:` + a manual toggle (default to OS 
 
 ## 5. Roadmap — Phase 1, learner MVP (COMPLETE)
 
-Phase 1 is finished (all items below shipped). The go-forward work is the Phase 2
-multi-role roadmap at the bottom of this file. Kept here as history.
+Phase 1's learner MVP is finished. Its two trailing items were carried into the
+active Phase 2 roadmap, where their real status lives — PR 7 (Powiadomienia)
+shipped as Stack C C01–C02, and PR 8 (Profil) is still open as Stack C C03–C06.
+The go-forward work is the Phase 2 multi-role roadmap at the bottom of this file.
+Kept here as history.
 
 Tick items **in the PR that ships them**. Split any item that would exceed 400
 changed non-generated lines.
@@ -239,8 +242,8 @@ changed non-generated lines.
   - [x] **PR 6B — Practice engine + Szybka powtórka + Twoje błędy.** Shared `PracticeQuiz` (question card + media, answer select, submit → `PracticeAnswerResult`) with two behaviours — summary (answer all → final review) and feedback (per-answer explanation, `shouldDrop` removes the question). `PracticeScreen` wraps it with the paywall gate (checks `hasTheoryAccess` before fetching, since the endpoints 403 for free users), states, and hub-refresh-on-leave. Routes `teoria/powtorka` (`quick-review/`, summary) + `teoria/bledy` (`mistakes/`, feedback, drop on `resolved`); hub gains disabled-aware entry cards. *(Images render; video noted web-only — no expo-video yet.)*
   - [x] **PR 6C — Kategorie.** Category grid (`teoria/kategorie`, `categories/` with per-user progress + iconColor accent) + per-category quiz (`teoria/kategorie/[categoryId]`, `categories/{id}/questions/`, reuses the 6B `PracticeScreen` in feedback mode, drop on `isCorrect`). Hub gains a "Nauka z kategorii" entry card. Gated by `hasTheoryAccess`.
   - [x] **PR 6D — Egzamin próbny.** Server-authoritative exam session (`exam-sessions/`): `useExamSession` hook tracks the payload, ticks a countdown off the server deadlines (clock-skew corrected via `serverNow`), and force-submits an empty answer when a question/global deadline passes; resyncs on 409 stale-question. Active sessionId persisted in SecureStore (per license category) so an interrupted exam resumes rather than burning another free attempt. Start screen (explicit start — no auto-create), `ExamRunner` (read/answer phases), `ExamResultView` (result + per-question review). Gated by `canCreateExamSession`. Teoria module (hub + history + powtórka + błędy + kategorie + egzamin) now complete.
-- [ ] **PR 7 — Powiadomienia**: notifications grouped by date, unread count, filter.
-- [ ] **PR 8 — Profil**: account details + security + preferences + logout (tabbed/sectioned).
+- [x] **PR 7 — Powiadomienia**: notifications grouped by date, unread count, filter. Shipped as Stack C **C01–C02** (`powiadomienia.tsx` + `features/notifications`), not as a standalone PR 7; this line was left stale in the Phase 2 rewrite.
+- [ ] **PR 8 — Profil**: account details + security + preferences + logout (tabbed/sectioned). Not shipped in Phase 1; carried into the active roadmap as Stack C **C03–C06** (still open). Today `profil.tsx` is only the read-only account screen (PR 1A/PR 2) + theme toggle (PR 9B) + staff entry (A07).
 - [x] **PR 9A — Dark mode foundation (follows the OS).** Semantic colors now resolve through CSS variables (`global.css` `:root` / `.dark:root`, channels mirroring `src/theme/tokens.json` `colors` / `colorsDark`); `tailwind.config.js` maps each token to `rgb(var(--color-*) / <alpha-value>)` and sets `darkMode: 'class'`. `className` colors swap automatically; the raw hex the RN primitives pass to non-className props (icons, spinners, placeholder, tab bar, status dots) routes through a new `useThemeColors()` hook (light/dark off `useColorScheme`). Native stack headers + card background themed in `(app)/_layout.tsx`; `StatusBar` → `auto`. `colorScheme` defaults to the OS, so dark mode is live without a toggle yet.
 - [x] **PR 9B — Dark mode toggle.** A Profil control (Jasny / Ciemny / System) via NativeWind `setColorScheme`, persisted (SecureStore) and applied on launch.
 - **Deferred (only on explicit ask):** `szkoly` staff panel, `platnosci`, full `kalendarz`, native social login (needs a backend token-exchange endpoint), push, offline.

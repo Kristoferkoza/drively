@@ -65,6 +65,24 @@ Session workaround (verified 2026-07-15):
 this manual setup — stop the compose project and the web process yourself at
 the end of the session.
 
+## Clean-setup startup (baseline times)
+
+Real, machine-specific cold-start numbers measured 2026-07-17 on the reference
+Windows dev machine (Windows 11, podman machine, warm images) from a
+`pnpm install`ed tree — order-of-magnitude, not a guarantee (`L26-FND-03`).
+
+| App | Command | Cold time to ready | Notes |
+|---|---|---|---|
+| Backend | `podman compose … up -d` + `GET /api/schema/` | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on the **8010 workaround port** (see the netsh section above); on `:8000` HTTP stays unresponsive well past `dev-env.mjs`'s 120 s readiness wait (observed 218 s and still hanging) — the documented dead-netsh-portproxy defect still reproduces (container healthy, request hangs). |
+| Web | `pnpm nx serve web` + `GET :3001/` | ~24 s | Next.js dev "Ready" in <1 s; the number is Nx spin-up + first-request compile (first `GET /` ~5 s, then ~0.4 s). |
+| Mobile | `pnpm --dir apps/mobile exec expo export --platform android` | ~61 s | Headless Metro bundle (the §6 done-gate in `mobile-buildout.md`), exit 0, 7.24 MB Hermes bundle. Native device/emulator UI is **not** available in-session and was not run; interactive `expo start` not timed. |
+
+Backend + web are the `dev-env.mjs start` path; mobile is a separate Expo/Metro
+toolchain that `dev-env.mjs` does not manage. The backend `:8000` failure is the
+pre-existing baseline error above, reproduced here to confirm it — the
+admin-level `netsh` fix is still a human step, and the 8010 override is the
+sanctioned session workaround used for the measurement.
+
 ## Smoke suites
 
 - `pnpm exec playwright test e2e/public-smoke.spec.ts` — landing and school
