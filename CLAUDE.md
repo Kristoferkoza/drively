@@ -134,5 +134,7 @@ Under N3, autonomous sessions may create commits, push only `claude/*`, and crea
   lines, including direct tests and documentation. Split before review when the
   mechanical budget check exceeds the ceiling.
 - Do not add a `Co-Authored-By` trailer or other AI authorship attribution to
-  commits or PRs. Write PR descriptions and their narrative headings in Polish;
-  keep only required machine-readable metadata keys and values unchanged.
+  commits or PRs. Write commit messages in English and PR descriptions with
+  their narrative headings in Polish — `git log` is English, GitHub is Polish
+  (`docs/development/language-convention.md`). Keep only required
+  machine-readable metadata keys and values unchanged.

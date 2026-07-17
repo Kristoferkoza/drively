@@ -9,9 +9,9 @@ the sweep of existing code against this convention is tracked separately as
 
 ## Summary
 
-- **Code is fully English.** Identifiers, comments and test names are EN, with
-  no exceptions. This includes enum member names and the values they serialize
-  or store.
+- **Code is fully English.** Identifiers, comments, test names and commit
+  messages are EN, with no exceptions. This includes enum member names and the
+  values they serialize or store.
 - **Polish is the product's presentation language.** UI strings, user-entered
   data, human-readable labels for enum values, and user-facing error text are
   Polish - including when that text originates in the backend. Drively ships one
@@ -93,6 +93,18 @@ Code comments are English, regardless of the app.
 
 Test names (function/method names, `describe`/`it` blocks, test IDs) are
 English, matching the code they verify.
+
+### Commit messages
+
+Commit messages are English - subject and body. They share an audience with
+code comments (whoever reads the history to work out why a change happened),
+so they follow the same rule.
+
+PR descriptions stay Polish, as `CLAUDE.md` requires: they are a report for the
+product owner, not a code artifact. The boundary is `git log` in English,
+GitHub in Polish.
+
+This rule is forward-only. Git history is immutable and is not swept.
 
 ### File names and document language
 
