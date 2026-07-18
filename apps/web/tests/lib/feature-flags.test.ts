@@ -1,4 +1,4 @@
-/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the single constant key ENV_VAR. */
+/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the local constant keys ENV_VAR / PREMIUM_ENV_VAR. */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
@@ -38,6 +38,27 @@ describe('isModuleEnabled', () => {
 
         process.env[ENV_VAR] = '1';
         assert.equal(isModuleEnabled('driverZone'), true);
+    });
+});
+
+describe('isModuleEnabled (premium module)', () => {
+    const PREMIUM_ENV_VAR = 'NEXT_PUBLIC_FEATURE_PREMIUM';
+    const PREMIUM_ORIGINAL = process.env[PREMIUM_ENV_VAR];
+
+    afterEach(() => {
+        if (PREMIUM_ORIGINAL === undefined) {
+            delete process.env[PREMIUM_ENV_VAR];
+        } else {
+            process.env[PREMIUM_ENV_VAR] = PREMIUM_ORIGINAL;
+        }
+    });
+
+    it('defaults to enabled and disables on a falsey value', () => {
+        delete process.env[PREMIUM_ENV_VAR];
+        assert.equal(isModuleEnabled('premium'), true);
+
+        process.env[PREMIUM_ENV_VAR] = 'off';
+        assert.equal(isModuleEnabled('premium'), false);
     });
 });
 /* eslint-enable security/detect-object-injection */

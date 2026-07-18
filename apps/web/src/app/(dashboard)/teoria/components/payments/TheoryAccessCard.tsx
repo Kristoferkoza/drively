@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { getPaymentPricingPath } from '@/lib/routes';
 
@@ -18,6 +19,7 @@ interface TheoryAccessCardProps {
 
 export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
     const isUnlocked = access.hasTheoryAccess;
+    const premiumEnabled = isModuleEnabled('premium');
 
     if (isUnlocked) {
         return (
@@ -74,15 +76,19 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                                     />
                                 </Link>
                             </Button>
-                            <Button
-                                asChild
-                                variant="outline"
-                                className="w-full sm:w-auto"
-                            >
-                                <Link href={getPaymentPricingPath('premium')}>
-                                    Zobacz Drively Premium
-                                </Link>
-                            </Button>
+                            {premiumEnabled && (
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    className="w-full sm:w-auto"
+                                >
+                                    <Link
+                                        href={getPaymentPricingPath('premium')}
+                                    >
+                                        Zobacz Drively Premium
+                                    </Link>
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>

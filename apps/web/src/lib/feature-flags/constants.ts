@@ -1,4 +1,4 @@
-export type ModuleId = 'driverZone';
+export type ModuleId = 'driverZone' | 'premium';
 
 interface ModuleFlagDefinition {
     /** Env var read to resolve the module's enabled/disabled state. */
@@ -10,6 +10,7 @@ interface ModuleFlagDefinition {
 // for it; do not pre-register modules speculatively.
 const MODULE_FLAGS: Record<ModuleId, ModuleFlagDefinition> = {
     driverZone: { envVar: 'NEXT_PUBLIC_FEATURE_DRIVER_ZONE' },
+    premium: { envVar: 'NEXT_PUBLIC_FEATURE_PREMIUM' },
 };
 
 export const getModuleFlagDefinition = (

@@ -9,6 +9,7 @@ import {
     getTheoryPrices,
 } from '@/components/payments/subscription-plans/planHelpers';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { getPaymentAccessSummary, getPaymentProducts } from '@/lib/payments';
 import { paymentPricingSectionIds } from '@/lib/routes';
 
@@ -26,13 +27,18 @@ const PaymentPricingPage = async () => {
     ]);
     const theoryPrices = getTheoryPrices(products);
     const premiumPrices = getPremiumPrices(products);
+    const premiumEnabled = isModuleEnabled('premium');
 
     return (
         <div className="space-y-6">
             <DashboardHeader
                 icon={CreditCard}
                 title="Cennik Drively"
-                description="Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami Drively."
+                description={
+                    premiumEnabled
+                        ? 'Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami Drively.'
+                        : 'Wybierz plan pełnego dostępu do teorii, który najlepiej pasuje do Twojej nauki.'
+                }
             />
 
             <PricingSection
@@ -49,19 +55,21 @@ const PaymentPricingPage = async () => {
                 />
             </PricingSection>
 
-            <PricingSection
-                id={paymentPricingSectionIds.premium}
-                title="Drively Premium"
-                description="Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne Drively w jednym pakiecie."
-                icon={Sparkles}
-                isActive={access.theory.hasPremiumAccess}
-            >
-                <PlanCheckoutSelector
-                    prices={premiumPrices}
-                    buttonLabel="Kup Drively Premium"
-                    emptyMessage="Nie udało się teraz wyświetlić planów Premium. Spróbuj odświeżyć stronę za chwilę."
-                />
-            </PricingSection>
+            {premiumEnabled && (
+                <PricingSection
+                    id={paymentPricingSectionIds.premium}
+                    title="Drively Premium"
+                    description="Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne Drively w jednym pakiecie."
+                    icon={Sparkles}
+                    isActive={access.theory.hasPremiumAccess}
+                >
+                    <PlanCheckoutSelector
+                        prices={premiumPrices}
+                        buttonLabel="Kup Drively Premium"
+                        emptyMessage="Nie udało się teraz wyświetlić planów Premium. Spróbuj odświeżyć stronę za chwilę."
+                    />
+                </PricingSection>
+            )}
         </div>
     );
 };
