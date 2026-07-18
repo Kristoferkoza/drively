@@ -97,10 +97,14 @@ class SchoolStaffMembership(models.Model):
 
 
 class SchoolStaffMembershipAudit(models.Model):
-    """Immutable log of every SchoolStaffMembership.status transition.
+    """Immutable log of every SchoolStaffMembership status transition and
+    permissions change.
 
     Written exclusively by ``apps.schools.services.membership``, which is the
-    only place allowed to mutate ``SchoolStaffMembership.status``.
+    only place allowed to mutate ``SchoolStaffMembership.status`` or
+    ``SchoolStaffMembership.permissions``. Status transitions fill
+    ``from_status``/``to_status``; permissions changes fill
+    ``from_permissions``/``to_permissions``.
     """
 
     membership = models.ForeignKey(
@@ -120,8 +124,18 @@ class SchoolStaffMembershipAudit(models.Model):
         choices=SchoolStaffMembershipAuditAction.choices,
         default=SchoolStaffMembershipAuditAction.STATE_CHANGED,
     )
-    from_status = models.CharField(max_length=20, choices=SchoolStaffMembershipStatus.choices)
-    to_status = models.CharField(max_length=20, choices=SchoolStaffMembershipStatus.choices)
+    from_status = models.CharField(
+        max_length=20,
+        choices=SchoolStaffMembershipStatus.choices,
+        blank=True,
+    )
+    to_status = models.CharField(
+        max_length=20,
+        choices=SchoolStaffMembershipStatus.choices,
+        blank=True,
+    )
+    from_permissions = models.JSONField(null=True, blank=True)
+    to_permissions = models.JSONField(null=True, blank=True)
     reason = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -135,6 +149,8 @@ class SchoolStaffMembershipAudit(models.Model):
         ]
 
     def __str__(self) -> str:
+        if self.action == SchoolStaffMembershipAuditAction.PERMISSIONS_CHANGED:
+            return f"{self.membership} permissions changed"
         return f"{self.membership} {self.from_status} -> {self.to_status}"
 
 

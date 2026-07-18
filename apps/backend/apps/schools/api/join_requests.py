@@ -16,7 +16,10 @@ from ..serializers.staff.join_requests import (
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
 )
-from ..services.membership import transition_membership_status
+from ..services.membership import (
+    set_membership_permissions,
+    transition_membership_status,
+)
 from .memberships import get_staff_join_request_management_membership
 
 
@@ -89,8 +92,12 @@ class SchoolStaffJoinRequestApproveView(APIView):
             },
         )
         if not created and not staff_membership.permissions:
-            staff_membership.permissions = INSTRUCTOR_WORK_PERMISSIONS
-            staff_membership.save(update_fields=["permissions"])
+            set_membership_permissions(
+                staff_membership,
+                INSTRUCTOR_WORK_PERMISSIONS,
+                actor=request.user,
+                reason="Nadano domyślne uprawnienia instruktora przy akceptacji prośby.",
+            )
 
         # Raises ValidationError (400) instead of silently reactivating a
         # revoked membership; a same-state active membership is a no-op.

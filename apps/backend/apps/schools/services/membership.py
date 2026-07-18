@@ -1,13 +1,16 @@
-"""Transition service for ``SchoolStaffMembership.status``.
+"""Transition service for ``SchoolStaffMembership``.
 
 This module is the only place in the codebase allowed to write to
-``SchoolStaffMembership.status``. Every transition is validated against an
-explicit matrix and, when it actually changes the status, recorded in
-``SchoolStaffMembershipAudit``. Call sites that used to assign ``status``
-directly (for example the join-request approval flow) must call
-``transition_membership_status`` instead so an invalid or unsafe transition -
-most importantly reactivating a revoked membership - is rejected rather than
-silently applied.
+``SchoolStaffMembership.status`` or ``SchoolStaffMembership.permissions``.
+Every status transition is validated against an explicit matrix and, when it
+actually changes the status, recorded in ``SchoolStaffMembershipAudit``.
+Permissions changes go through ``set_membership_permissions``, which records a
+``PERMISSIONS_CHANGED`` audit entry with the before/after attributes. Call
+sites that used to assign ``status`` or ``permissions`` directly (for example
+the join-request approval flow) must call these services instead, so that an
+invalid or unsafe status transition - most importantly reactivating a revoked
+membership - is rejected rather than silently applied, and every permissions
+change leaves an accountability trail.
 """
 
 from django.utils import timezone
@@ -80,6 +83,41 @@ def transition_membership_status(
         action=SchoolStaffMembershipAuditAction.STATE_CHANGED,
         from_status=from_status,
         to_status=to_status,
+        reason=reason,
+    )
+    return membership
+
+
+def set_membership_permissions(
+    membership: SchoolStaffMembership,
+    permissions: dict,
+    *,
+    actor=None,
+    reason: str = "",
+) -> SchoolStaffMembership:
+    """Replace ``membership.permissions`` and record the change.
+
+    This is the only place allowed to mutate a membership's permission
+    attributes. When the new permissions are equal to the current ones it is an
+    idempotent no-op (no save, no audit entry), so re-applying the same preset -
+    for example when re-approving a join request - does not create noise. Any
+    real change writes a ``PERMISSIONS_CHANGED`` audit entry capturing the
+    before and after attributes.
+    """
+    old_permissions = membership.permissions or {}
+    new_permissions = permissions or {}
+    if old_permissions == new_permissions:
+        return membership
+
+    membership.permissions = new_permissions
+    membership.save(update_fields=["permissions", "updated_at"])
+
+    SchoolStaffMembershipAudit.objects.create(
+        membership=membership,
+        actor=actor,
+        action=SchoolStaffMembershipAuditAction.PERMISSIONS_CHANGED,
+        from_permissions=old_permissions,
+        to_permissions=new_permissions,
         reason=reason,
     )
     return membership

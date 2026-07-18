@@ -62,6 +62,7 @@ class SchoolStaffMembershipStatus(models.TextChoices):
 
 class SchoolStaffMembershipAuditAction(models.TextChoices):
     STATE_CHANGED = "STATE_CHANGED", "Zmiana stanu członkostwa"
+    PERMISSIONS_CHANGED = "PERMISSIONS_CHANGED", "Zmiana uprawnień członkostwa"
 
 
 class DrivingLessonStatus(models.TextChoices):
