@@ -1,0 +1,140 @@
+"""Concurrency regression for staff lesson creation (L26-SEC-05).
+
+Two staff requests book the same instructor for the same time slot at the same
+moment. Without a row lock held across the conflict check and the insert, both
+requests read the same "slot is free" snapshot and both succeed, double-booking
+the instructor. With ``select_for_update`` on the instructor membership the two
+requests serialize: one wins, the other observes the freshly created lesson and
+is rejected with a readable conflict.
+
+Requires PostgreSQL: SQLite (the fast test lane) has no row locking, so
+``select_for_update`` is a silent no-op there and the race cannot be reproduced.
+"""
+
+import threading
+from datetime import date, timedelta
+
+import pytest
+from django.db import connection, connections
+from rest_framework.exceptions import ValidationError
+
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.services.lesson_mutations import create_school_driving_lesson
+from tests.helpers.schools import (
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+    get_next_available_lesson_start,
+)
+
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.skipif(
+        connection.vendor != "postgresql",
+        reason="row-lock serialization requires PostgreSQL; select_for_update is a no-op on SQLite",
+    ),
+]
+
+
+def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict():
+    school = create_school("OSK Wyścig")
+    create_weekly_availability(school)
+    category = get_category("B")
+    manager = SchoolStaffMembership.objects.create(
+        user=create_user("race-manager@example.com"),
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=create_user("race-instructor@example.com"),
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor)
+    enrollment_1 = CourseEnrollment.objects.create(
+        user=create_user("race-student-1@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    enrollment_2 = CourseEnrollment.objects.create(
+        user=create_user("race-student-2@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    # Distinct vehicles so the only contended resource is the instructor slot.
+    vehicle_1 = SchoolVehicle.objects.create(
+        school=school, license_category=category, brand="Toyota", model="Yaris", year=2025
+    )
+    vehicle_2 = SchoolVehicle.objects.create(
+        school=school, license_category=category, brand="Hyundai", model="i20", year=2024
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+    ends_at = starts_at + timedelta(minutes=90)
+
+    def _payload(enrollment, vehicle):
+        return {
+            "enrollmentUuid": str(enrollment.uuid),
+            "instructorUuid": str(instructor.user.uuid),
+            "vehicleUuid": str(vehicle.uuid),
+            "category": "B",
+            "startsAt": starts_at,
+            "endsAt": ends_at,
+        }
+
+    barrier = threading.Barrier(2)
+    results: list[tuple[bool, str]] = []
+    results_lock = threading.Lock()
+
+    def _attempt(enrollment, vehicle):
+        try:
+            barrier.wait(timeout=5)
+            create_school_driving_lesson(membership=manager, data=_payload(enrollment, vehicle))
+            with results_lock:
+                results.append((True, ""))
+        except ValidationError as exc:
+            with results_lock:
+                results.append((False, str(exc.detail)))
+        finally:
+            connections.close_all()
+
+    threads = [
+        threading.Thread(target=_attempt, args=(enrollment_1, vehicle_1)),
+        threading.Thread(target=_attempt, args=(enrollment_2, vehicle_2)),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+
+    assert len(results) == 2
+    succeeded = [ok for ok, _ in results if ok]
+    failed = [msg for ok, msg in results if not ok]
+
+    # The invariant: an instructor is never double-booked for a slot, no matter
+    # how the two concurrent requests interleave.
+    booked = DrivingLesson.objects.filter(
+        instructor=instructor,
+        starts_at=starts_at,
+        status__in=[DrivingLessonStatus.SCHEDULED, DrivingLessonStatus.PROPOSED],
+    ).count()
+    assert booked == 1
+
+    # Exactly one request wins; the other gets a readable instructor conflict.
+    assert len(succeeded) == 1
+    assert len(failed) == 1
+    assert "Instruktor" in failed[0]

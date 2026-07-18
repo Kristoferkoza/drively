@@ -528,8 +528,13 @@ def resolve_scheduled_lesson_payload(
         driving_hour_balance=driving_hour_balance,
     )
 
+    # Lock the instructor (and the vehicle below) for the rest of this
+    # transaction so the conflict check and the lesson insert are serialized
+    # against a concurrent booking for the same slot: two parallel writes then
+    # produce one success and one readable conflict instead of a double-booking.
+    # No-op on SQLite (the fast test lane); real row lock on PostgreSQL.
     instructor = get_object_or_404(
-        SchoolStaffMembership.objects.select_related("user"),
+        SchoolStaffMembership.objects.select_for_update(of=("self",)).select_related("user"),
         school=school,
         user__uuid=instructor_uuid,
         status=SchoolStaffMembershipStatus.ACTIVE,
@@ -549,7 +554,7 @@ def resolve_scheduled_lesson_payload(
         )
 
     vehicle = get_object_or_404(
-        SchoolVehicle.objects.select_related("license_category"),
+        SchoolVehicle.objects.select_for_update(of=("self",)).select_related("license_category"),
         school=school,
         uuid=vehicle_uuid,
         is_active=True,
