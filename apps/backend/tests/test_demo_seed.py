@@ -1894,6 +1894,23 @@ def test_seed_demo_data_command_skip_offers_without_flag_is_safe(seeded_question
     assert not SchoolServiceOrder.objects.exists()
 
 
+def test_reset_demo_users_removes_protected_staff_membership():
+    """A staff membership is PROTECT-guarded and no longer follows its account.
+
+    `reset_demo_users` therefore has to destroy it explicitly. It runs on every
+    seed, including `--skip-offers`, which never reaches the school-scoped
+    teardown in `seed_school_course_offers --reset`.
+    """
+    school = DrivingSchool.objects.create(name="OSK Reset", city="Toruń")
+    user = create_user(INSTRUCTOR_USER_EMAIL, "Adam", "Instruktor")
+    SchoolStaffMembership.objects.create(user=user, school=school, position="Instruktor")
+
+    reset_demo_users()
+
+    assert not get_user_model().objects.filter(email=INSTRUCTOR_USER_EMAIL).exists()
+    assert not SchoolStaffMembership.objects.filter(school=school).exists()
+
+
 def test_full_seed_background_layer_is_deterministic():
     users = create_users()
     now = timezone.now()

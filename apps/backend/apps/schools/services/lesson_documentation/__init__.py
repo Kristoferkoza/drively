@@ -15,6 +15,7 @@ Layers (no import cycles):
 - completeness - course documentation export readiness validator (DOC-002, wired into card.py)
 - amendments  - amendments (request/approval/rejection, hash of the old value)
 - mutations   - editing, instructor/student signatures, entry locking
+- purge       - deliberate destruction of documentation (PROTECT-guarded)
 """
 
 from .access import (
@@ -84,6 +85,7 @@ from .payload import (
     build_lesson_documentation_export_payload,
     build_lesson_documentation_payload,
 )
+from .purge import purge_lesson_documentation
 
 __all__ = [
     "CompletenessIssue",
@@ -132,6 +134,7 @@ __all__ = [
     "get_lesson_entry_amendment_fields",
     "get_lesson_entry_amendments_queryset",
     "lock_lesson_official_entry",
+    "purge_lesson_documentation",
     "record_lesson_documentation_audit_event",
     "reject_lesson_entry_amendment",
     "request_lesson_entry_amendment",

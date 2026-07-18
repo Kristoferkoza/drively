@@ -7,6 +7,7 @@ functions never touch unregistered (real) data.
 """
 
 from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
 
 from apps.common.models import DemoSeedRecord
 
@@ -89,9 +90,38 @@ def delete_scenario(scenario_key: str) -> int:
     both were live and both end up deleted, whether directly or transitively.
     Registry rows whose target object is already gone are cleared without
     error. Rows registered under any other scenario key are never touched.
+
+    Objects are deleted in reverse registration order. Registration follows
+    creation, so parents are registered before the children that reference them
+    and the reverse walk removes children first — which is what `PROTECT` on a
+    staff membership requires before its user can go.
     """
     live_objects = list(iter_scenario_objects(scenario_key))
-    for obj in live_objects:
+    _purge_protected_lesson_documentation(live_objects)
+    for obj in reversed(live_objects):
         obj.delete()
     DemoSeedRecord.objects.filter(scenario_key=scenario_key).delete()
     return len(live_objects)
+
+
+def _purge_protected_lesson_documentation(live_objects) -> None:
+    """Destroy the training documentation the scenario's lessons carry.
+
+    The seed fabricates official entries and audit logs without registering
+    them, so reverse order alone cannot reach them. They are `PROTECT`-guarded
+    against exactly the cascade this teardown relies on, so the scenario has to
+    say explicitly that its synthetic journal goes too.
+    """
+    from apps.schools.models import CourseEnrollment, DrivingLesson
+    from apps.schools.services.lesson_documentation import purge_lesson_documentation
+
+    lesson_ids = [obj.pk for obj in live_objects if isinstance(obj, DrivingLesson)]
+    enrollment_ids = [obj.pk for obj in live_objects if isinstance(obj, CourseEnrollment)]
+    if not lesson_ids and not enrollment_ids:
+        return
+
+    purge_lesson_documentation(
+        lessons=DrivingLesson.objects.filter(
+            Q(pk__in=lesson_ids) | Q(enrollment_id__in=enrollment_ids)
+        )
+    )

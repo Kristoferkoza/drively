@@ -17,9 +17,11 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolInstructor,
     SchoolServiceOrder,
+    SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from apps.schools.services.lesson_documentation import purge_lesson_documentation
 from apps.schools.services.seed_school_catalog import (
     upsert_course_theory_options,
     upsert_course_variants,
@@ -61,9 +63,22 @@ def deprecated_seed_schools_queryset():
 
 
 def delete_seed_school_operational_data(seed_schools) -> int:
+    """Remove the operational rows of seeded schools, journal first.
+
+    Training documentation and staff memberships are ``PROTECT``-guarded, so a
+    seed reset has to destroy them explicitly and in order: documentation, then
+    lessons, then memberships. Anything left behind would block the school
+    delete that follows.
+    """
     deleted_count = 0
 
-    deleted, _ = DrivingLesson.objects.filter(school__in=seed_schools).delete()
+    seed_lessons = DrivingLesson.objects.filter(school__in=seed_schools)
+    deleted_count += purge_lesson_documentation(lessons=seed_lessons)
+
+    deleted, _ = seed_lessons.delete()
+    deleted_count += deleted
+
+    deleted, _ = SchoolStaffMembership.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
     deleted, _ = DrivingHourBalance.objects.filter(school__in=seed_schools).delete()

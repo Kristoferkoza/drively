@@ -33,6 +33,15 @@ class SchoolInstructor(models.Model):
 
 
 class SchoolStaffMembership(models.Model):
+    """Staff member of a driving school.
+
+    A membership is never hard-deleted: the instructor hours it links to are
+    legally bound training records. Deactivation goes through ``status``
+    (``apps.schools.services.membership``), and both foreign keys are
+    ``PROTECT`` so deleting a user or a school cannot remove the membership as
+    a cascade side effect.
+    """
+
     class PreferredLessonDuration(models.IntegerChoices):
         SIXTY = 60, "60 minut"
         NINETY = 90, "90 minut"
@@ -41,12 +50,12 @@ class SchoolStaffMembership(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="school_staff_memberships",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
     )
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="staff_memberships",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
     )
     position = models.CharField(max_length=120, blank=True)
     instructor_record_number = models.CharField(max_length=64, blank=True)

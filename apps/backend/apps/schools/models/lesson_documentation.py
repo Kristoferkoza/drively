@@ -23,18 +23,24 @@ class LessonOfficialEntry(models.Model):
     This model intentionally duplicates selected lesson, student, instructor and
     vehicle values. Official training records must describe what was true at the
     time of the lesson, even if linked objects are changed later.
+
+    ``lesson`` and ``school`` are ``PROTECT`` so that no cascade can destroy the
+    training record as a side effect. Deleting the student user, the school or
+    the lesson raises ``ProtectedError`` instead. Destroying an entry is a
+    deliberate, separately authorized act governed by the retention rules of
+    § 18 of Dz.U. 2018 poz. 1885, never a consequence of removing something else.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     lesson = models.OneToOneField(
         "schools.DrivingLesson",
         related_name="official_entry",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
     )
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="lesson_official_entries",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
     )
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",
@@ -254,18 +260,23 @@ class LessonDocumentationAuditLog(models.Model):
     The metadata field stores structural information only, such as changed field
     names or signature method. It must not store full note contents, PESEL/PKK,
     phone numbers, emails or other sensitive document values.
+
+    Append-only means the log also survives the objects it describes.
+    ``school`` and ``lesson`` are ``PROTECT``: an access log exists for lessons
+    that never produced an official entry, so protecting the entry alone would
+    still leave those records reachable by cascade.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="lesson_documentation_audit_logs",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
     )
     lesson = models.ForeignKey(
         "schools.DrivingLesson",
         related_name="documentation_audit_logs",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
     )
     official_entry = models.ForeignKey(
         "schools.LessonOfficialEntry",

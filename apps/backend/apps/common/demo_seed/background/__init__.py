@@ -8,10 +8,9 @@ __all__ = ["create_demo_background_operations"]
 
 
 def create_demo_background_operations(*, school, offer, now, scenario_key: str = "") -> None:
-    # Vehicles are registered last (after instructors, students, availability
-    # and lessons) so that scenario deletion - which processes registry rows
-    # in ascending registration order - removes any lesson referencing a
-    # background vehicle before the vehicle itself.
+    # Registration order is creation order: parents first, then the children
+    # that reference them. Scenario deletion walks it in reverse, so children
+    # are removed before their parents - register accordingly.
     vehicles = create_background_fleet(school=school, now=now)
     instructors = create_background_people(
         school=school,
