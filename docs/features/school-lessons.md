@@ -76,6 +76,38 @@ Po lekcji szkola dokumentuje jej przebieg:
 Kazda lekcja ma czytelny status: do potwierdzenia (propozycja), zaplanowana,
 zakonczona, odwolana, nieobecnosc albo wygasla.
 
+## Retencja dokumentacji szkoleniowej
+
+Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos
+wyrazil zgode - dlatego kursant nie moze zazadac jej usuniecia, a system nie
+kasuje jej przy okazji usuwania konta, szkoly czy lekcji. Obowiazuja dwa rozne
+okresy (par. 18 rozporzadzenia, Dz.U. 2018 poz. 1885):
+
+- **Karta przeprowadzonych zajec** - wpisy z jazd zyja **24 miesiace od
+  ostatniego wpisu** i sa wtedy niszczone. Jedna nowa jazda przedluza cala
+  karte, bo zegar liczy sie od najnowszego wpisu, nie od kazdego z osobna.
+- **Ksiazka ewidencji osob szkolonych** - wiersz kursanta zyje **10 lat** i
+  przezywa zniszczenie karty.
+
+Zanim karta zostanie zniszczona, **suma godzin przepisuje sie do ksiazki
+ewidencji** (par. 18 ust. 3) - w jednej transakcji, wiec karta nie moze zniknac
+bez pozostawienia po sobie godzin. Wpis, ktory nie jest powiazany z kursem, nie
+jest niszczony nigdy: nie ma dokad przepisac jego godzin.
+
+Niszczona jest **karta, nie dziennik dostepow**: log audytu dokumentacji
+przezywa zniszczenie i dostaje wpis „zniszczono karte zajec po okresie
+retencji", wiec pozostaje datowany dowod, ze zniszczenie nastapilo i bylo
+terminowe.
+
+Sama lekcja zostaje w systemie - jest rekordem operacyjnym i finansowym. Zeby
+zniszczenie nie dalo sie cofnac, proba odtworzenia wpisu z ocalalej lekcji
+(edycja, podpis, korekta, eksport) jest **odrzucana**, a panel nie zglasza
+zniszczonej karty jako brakujacego wpisu do uzupelnienia.
+
+Zniszczenie uruchamia komenda `destroy_expired_lesson_cards` (z `--dry-run` do
+podgladu, ile kart jest wymagalnych). Komenda jest idempotentna, ale nie ma
+jeszcze harmonogramu - dzis uruchamia sie ja recznie.
+
 ## Saldo godzin praktyki
 
 - **Godziny w ramach kursu** - lekcje kursowe rezerwuja pozostale godziny praktyki juz w chwili umawiania, wiec ani szkola, ani kursant nie zaplanuja wiecej jazd, niz przewiduje kurs. Godziny wliczaja sie ostatecznie dopiero po zakonczeniu lekcji.

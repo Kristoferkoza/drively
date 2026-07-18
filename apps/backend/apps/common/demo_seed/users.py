@@ -170,18 +170,20 @@ DEMO_USER_SPECS = (
 def reset_demo_users():
     """Remove the demo accounts, and everything PROTECT keeps attached to them.
 
-    Staff memberships and training documentation are `PROTECT`-guarded, so they
-    no longer disappear with the account and have to be destroyed explicitly
-    here. This runs on every seed, including `--skip-offers`, which never
-    reaches the school-scoped teardown in `seed_school_course_offers --reset`.
+    Staff memberships, enrollments and training documentation are
+    `PROTECT`-guarded, so they no longer disappear with the account and have to
+    be destroyed explicitly here. This runs on every seed, including
+    `--skip-offers`, which never reaches the school-scoped teardown in
+    `seed_school_course_offers --reset`.
     """
-    from apps.schools.models import DrivingLesson, SchoolStaffMembership
+    from apps.schools.models import CourseEnrollment, DrivingLesson, SchoolStaffMembership
     from apps.schools.services.lesson_documentation import purge_lesson_documentation
 
     users = get_user_model().objects.filter(
         email__in=(*DEMO_EMAILS, *DEPRECATED_DEMO_EMAILS),
     )
     purge_lesson_documentation(lessons=DrivingLesson.objects.filter(enrollment__user__in=users))
+    CourseEnrollment.objects.filter(user__in=users).delete()
     SchoolStaffMembership.objects.filter(user__in=users).delete()
     users.delete()
 

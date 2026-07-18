@@ -44,6 +44,7 @@ from .amendments import (
 )
 from .audit import (
     get_lesson_documentation_audit_log_queryset,
+    is_lesson_documentation_destroyed,
     record_lesson_documentation_audit_event,
 )
 from .card import build_enrollment_documentation_card_payload
@@ -133,6 +134,7 @@ __all__ = [
     "get_lesson_documentation_audit_log_queryset",
     "get_lesson_entry_amendment_fields",
     "get_lesson_entry_amendments_queryset",
+    "is_lesson_documentation_destroyed",
     "lock_lesson_official_entry",
     "purge_lesson_documentation",
     "record_lesson_documentation_audit_event",

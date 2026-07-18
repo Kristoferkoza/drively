@@ -121,6 +121,10 @@ class LessonDocumentationAuditAction(models.TextChoices):
         "Potwierdzono podpis kursanta",
     )
     LOCKED = "LOCKED", "Zablokowano wpis oficjalny"
+    OFFICIAL_ENTRY_DESTROYED = (
+        "OFFICIAL_ENTRY_DESTROYED",
+        "Zniszczono kartę zajęć po okresie retencji",
+    )
 
 
 class LessonEntryAmendmentStatus(models.TextChoices):

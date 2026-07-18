@@ -15,6 +15,14 @@ from .choices import (
 
 
 class CourseEnrollment(models.Model):
+    """One trained person in one school - also their row in the record book.
+
+    § 18 of Dz.U. 2018 poz. 1885 keeps the register of trained people for ten
+    years, far longer than the lesson card it summarizes, so this row outlives
+    the official entries and `user` is ``PROTECT``: once a card is destroyed
+    there are no entries left to guard the account.
+    """
+
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     course_offer = models.ForeignKey(
         "schools.SchoolCourseOffer",
@@ -33,7 +41,7 @@ class CourseEnrollment(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="course_enrollments",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
     )
     school = models.ForeignKey(
         "schools.DrivingSchool",
@@ -97,6 +105,12 @@ class CourseEnrollment(models.Model):
             MaxValueValidator(Decimal("100.00")),
         ],
     )
+
+    # Record book, not progress. `practice_done` tracks how far the student is;
+    # these carry the hours rewritten from a destroyed lesson card under
+    # § 18 ust. 3, which is why they only ever grow.
+    record_book_practice_minutes = models.PositiveIntegerField(default=0)
+    hours_carried_over_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.schools.models import DrivingLesson, LessonEntryAmendment, LessonOfficialEntry
 from apps.schools.models.choices import (
     DrivingLessonStatus,
+    LessonDocumentationAuditAction,
     LessonDocumentationReminderLevel,
     LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
@@ -54,6 +55,11 @@ def enrollment_lessons_missing_official_entry(*, enrollment):
     """Completed lessons of one enrollment that have no ``LessonOfficialEntry`` yet.
 
     DOC-002: the completeness validator treats these as a blocking gap.
+
+    A lesson whose card was destroyed under the retention rules is not such a
+    gap. Its entry is missing lawfully and cannot be recreated, so counting it
+    here would report the whole course as blocked and ask the office to rebuild
+    exactly what was just destroyed.
     """
 
     return (
@@ -61,6 +67,11 @@ def enrollment_lessons_missing_official_entry(*, enrollment):
             enrollment=enrollment,
             status=DrivingLessonStatus.COMPLETED,
             official_entry__isnull=True,
+        )
+        .exclude(
+            documentation_audit_logs__action=(
+                LessonDocumentationAuditAction.OFFICIAL_ENTRY_DESTROYED
+            )
         )
         .select_related("school")
         .order_by("starts_at")

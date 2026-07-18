@@ -2,7 +2,23 @@ from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied
 
 from ...models import DrivingLesson, LessonDocumentationAuditLog
+from ...models.choices import LessonDocumentationAuditAction
 from .access import can_view_lesson_documentation_audit_log
+
+
+def is_lesson_documentation_destroyed(lesson) -> bool:
+    """True once the lesson's card was destroyed under the retention rules.
+
+    The lesson row itself survives destruction - it is an operational record -
+    so the audit log is the only thing left saying the card once existed and
+    was lawfully destroyed. That makes it the guard against rebuilding the
+    entry from the surviving lesson.
+    """
+
+    return LessonDocumentationAuditLog.objects.filter(
+        lesson=lesson,
+        action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_DESTROYED,
+    ).exists()
 
 
 def record_lesson_documentation_audit_event(

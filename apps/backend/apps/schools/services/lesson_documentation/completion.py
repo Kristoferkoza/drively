@@ -1,4 +1,5 @@
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from ...models import (
     LessonOfficialEntry,
@@ -6,6 +7,7 @@ from ...models import (
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
 )
+from .audit import is_lesson_documentation_destroyed
 from .extractors import (
     _get_duration_minutes,
     _get_instructor_name,
@@ -22,7 +24,19 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
     Until the dedicated documentation UI lands, the note is copied into an
     internal teaching note with STAFF_ONLY visibility so it is not accidentally
     exposed as an official student-facing record.
+
+    Refuses once the card has been destroyed under the retention rules. The
+    lesson survives destruction, so this ``get_or_create`` would otherwise
+    rebuild the entry from it - any read of the export payload would silently
+    undo a legally mandated destruction, and the rebuilt entry would carry a
+    fresh timestamp that makes the retention job count its hours a second time.
     """
+
+    if is_lesson_documentation_destroyed(lesson):
+        raise ValidationError(
+            "Karta zajęć tej lekcji została zniszczona po okresie retencji "
+            "i nie może zostać odtworzona."
+        )
 
     student_name = _get_student_snapshot(lesson)
     local_start = timezone.localtime(lesson.starts_at)
