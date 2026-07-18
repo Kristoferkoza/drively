@@ -179,13 +179,23 @@ instead of keeping timeline rendering in the feature folder.
 
 `src/lib/feature-flags` is a generic module-visibility mechanism (env-var
 backed, default-on) so a whole module can be hidden in demo/pilot without
-new infrastructure. `driverZone` is currently the only registered module ID,
-and it defaults to enabled (visible) - no module is hidden in demo/pilot
-today. The nav entry's `show` predicate in
-`src/app/(dashboard)/lib/constants.ts` calls `isModuleEnabled('driverZone')`.
-Actually hiding Driver Zone in demo/pilot (`L26-DZ-01`) is a separate,
-currently-blocked follow-up: it needs a product decision on which Driver
-Zone routes stay visible beyond "Droga do prawa jazdy" and approved
-contextual materials, and whether hiding means nav-only or also blocks
-direct URL access. Do not flip the flag or add route guards until that
-decision is made.
+new infrastructure. `driverZone` is the first registered module ID and
+defaults to enabled (visible).
+
+Per the owner decision (2026-07-17, `L26-DZ-01`), turning the `driverZone`
+flag off scopes the module down to the learner journey ("Droga do prawa
+jazdy") and approved contextual materials; the rest of `/strefa-kierowcy`
+(hub, aktualności, kariera kierowcy, oferty pracy, moderation, crowdsourcing)
+is hidden. Both enforcement points read `isModuleEnabled('driverZone')`:
+
+- navigation — the `driverZone` entry in
+  `src/app/(dashboard)/lib/constants.ts` stays visible but points at the
+  learner journey while the flag is off;
+- direct URL — the `proxy` in `src/proxy.ts` (Next.js middleware) redirects
+  hidden Driver Zone routes to the learner journey, so a typed or shared link
+  cannot reach a hidden route. The
+  visible/hidden split is the pure `isDriverZoneRouteHidden` allowlist in
+  `src/lib/feature-flags/driver-zone.ts`.
+
+This is demo/pilot visibility, not tenant isolation; models and migrations are
+untouched (`PRODUCT.md:157-158`).

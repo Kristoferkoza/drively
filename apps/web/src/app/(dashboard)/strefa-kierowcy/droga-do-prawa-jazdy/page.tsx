@@ -7,6 +7,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 
 import { LearnerJourneyChecklistPanel } from '../components/learner-journey/LearnerJourneyChecklistPanel';
@@ -40,6 +41,7 @@ const LearnerJourneyPage = async () => {
     const learnerJourneyChecklistSummary = getLearnerJourneyChecklistSummary(
         learnerJourneyChecklist,
     );
+    const driverZoneEnabled = isModuleEnabled('driverZone');
 
     return (
         <div className="space-y-6">
@@ -48,8 +50,16 @@ const LearnerJourneyPage = async () => {
                 title="Droga do prawa jazdy"
                 description="Plan dla osoby, która chce przejść cały proces od decyzji o kursie do pierwszych samodzielnych jazd po egzaminie."
                 iconColor="green"
-                backLinkHref={driverZoneRoutes.hub.format()}
-                backLinkText="Wróć do Strefy kierowcy"
+                backLinkHref={
+                    driverZoneEnabled
+                        ? driverZoneRoutes.hub.format()
+                        : '/strona-glowna'
+                }
+                backLinkText={
+                    driverZoneEnabled
+                        ? 'Wróć do Strefy kierowcy'
+                        : 'Wróć do panelu'
+                }
             >
                 <div className="flex flex-wrap gap-2">
                     <Button asChild size="sm" variant="outline">

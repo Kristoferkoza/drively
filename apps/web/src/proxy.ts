@@ -9,6 +9,11 @@ import {
     authCookieOptions,
     type AuthTokens,
 } from '@/lib/auth/cookies';
+import {
+    DRIVER_ZONE_VISIBLE_ENTRY,
+    isDriverZoneRouteHidden,
+    isModuleEnabled,
+} from '@/lib/feature-flags';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 const getAuthUrl = (): string | null => {
@@ -97,6 +102,19 @@ const setResponseAuthCookies = (
 };
 
 export async function proxy(request: NextRequest) {
+    // Driver Zone demo/pilot hiding (L26-DZ-01): redirect the routes the flag
+    // hides so a typed or shared link cannot reach them, matching the nav gate.
+    if (
+        !isModuleEnabled('driverZone') &&
+        isDriverZoneRouteHidden(request.nextUrl.pathname)
+    ) {
+        const target = request.nextUrl.clone();
+        target.pathname = DRIVER_ZONE_VISIBLE_ENTRY;
+        target.search = '';
+
+        return NextResponse.redirect(target);
+    }
+
     if (request.cookies.has(ACCESS_TOKEN_COOKIE)) {
         return NextResponse.next();
     }
@@ -147,6 +165,7 @@ export const config = {
         '/moje-kursy/:path*',
         '/powiadomienia/:path*',
         '/profil/:path*',
+        '/strefa-kierowcy',
         '/strefa-kierowcy/:path*',
         '/strona-glowna/:path*',
         '/szkoly/:path*',

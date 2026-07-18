@@ -108,8 +108,13 @@ const navItems: NavItem[] = [
         icon: Compass,
         label: 'Strefa kierowcy',
         shortLabel: 'Strefa',
-        href: driverZoneRoutes.hub.format(),
-        show: () => isModuleEnabled('driverZone'),
+        // Off (demo/pilot): the module is scoped to the learner journey, so the
+        // entry stays visible but points there instead of the hidden hub.
+        href: () =>
+            isModuleEnabled('driverZone')
+                ? driverZoneRoutes.hub.format()
+                : driverZoneRoutes.learnerJourney.format(),
+        show: () => true,
         mobile: 'tab',
         tabPriority: 30,
     },
