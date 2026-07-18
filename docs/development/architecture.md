@@ -199,3 +199,14 @@ is hidden. Both enforcement points read `isModuleEnabled('driverZone')`:
 
 This is demo/pilot visibility, not tenant isolation; models and migrations are
 untouched (`PRODUCT.md:157-158`).
+
+`premium` is the second registered module: setting `NEXT_PUBLIC_FEATURE_PREMIUM`
+off hides the Drively Premium purchase surfaces (the cennik section and the
+theory-access CTA), web-only — the backend catalog and checkout stay unchanged.
+
+The registry in `src/lib/feature-flags/constants.ts` (`MODULE_FLAGS`), together
+with the env-var table in `docs/development/environment.md`, is the source of
+truth for which unfinished modules are hidden in demo/pilot (`L26-FND-05`): the
+demo/pilot environment disables a module by setting its `NEXT_PUBLIC_*` var to a
+falsey value. Register a module here only once an explicit hiding decision has
+been made for it.
