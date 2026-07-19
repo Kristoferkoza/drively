@@ -77,3 +77,39 @@ test("nie wywraca się poza repozytorium gita", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nogit-"));
   assert.equal(runHook(dir).status, 0);
 });
+
+test("kolejne edycje składają się w jeden checkpoint", () => {
+  const dir = repo("claude/x/01-y");
+  fs.writeFileSync(path.join(dir, "a.py"), "a = 1\n");
+  runHook(dir);
+  assert.equal(commitCount(dir), 2);
+
+  fs.writeFileSync(path.join(dir, "b.py"), "b = 2\n");
+  runHook(dir);
+  fs.writeFileSync(path.join(dir, "c.py"), "c = 3\n");
+  runHook(dir);
+
+  assert.equal(commitCount(dir), 2, "trzy edycje to nadal jeden commit checkpointu");
+  const tracked = execFileSync("git", ["ls-files"], { cwd: dir, encoding: "utf8" });
+  for (const file of ["a.py", "b.py", "c.py"]) assert.ok(tracked.includes(file), `${file} musi być w checkpoincie`);
+});
+
+test("nie przepisuje checkpointu, który jest już na zdalnym", () => {
+  const origin = fs.mkdtempSync(path.join(os.tmpdir(), "origin-"));
+  execFileSync("git", ["init", "-q", "--bare", origin], { stdio: "ignore" });
+  const dir = repo("claude/x/01-y");
+  const git = (...args) => execFileSync("git", args, { cwd: dir, stdio: "ignore" });
+
+  fs.writeFileSync(path.join(dir, "a.py"), "a = 1\n");
+  runHook(dir);
+  git("remote", "add", "origin", origin);
+  git("push", "-q", "-u", "origin", "claude/x/01-y");
+  const pushed = execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim();
+
+  fs.writeFileSync(path.join(dir, "b.py"), "b = 2\n");
+  runHook(dir);
+
+  assert.equal(commitCount(dir), 3, "wypchnięty checkpoint dostaje następny commit, nie amend");
+  assert.notEqual(execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim(), pushed);
+  assert.equal(execFileSync("git", ["rev-parse", "HEAD~1"], { cwd: dir, encoding: "utf8" }).trim(), pushed);
+});

@@ -8,7 +8,8 @@ allowed-tools: Read, Grep, Glob
 Choose lanes by task:
 - New visual direction or substantial screen: `frontend-design` for authoring; pilot Impeccable when explicitly selected.
 - Existing UI audit/polish/hardening: Impeccable is preferred after its controlled installation.
-- Substantial animation or transition: use the pinned `design-motion-principles` web skill in create or audit mode.
+- Substantial animation or transition: use the pinned `design-motion-principles` web skill in create or audit mode. It is the only motion authority; `ui-ux-pro-max` no longer carries an animation section precisely because it prescribed fixed durations that contradict it.
+- Concrete palette, font pairing or chart-type lookup: `ui-ux-pro-max`, as a reference only. It never leads a design or an audit.
 - Scope/YAGNI review: Ponytail.
 - Local readability cleanup after tests: `code-simplifier`.
 

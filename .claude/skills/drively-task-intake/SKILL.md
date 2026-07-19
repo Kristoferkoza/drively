@@ -45,7 +45,7 @@ Wykonaj przed pierwszym commitem nowego zadania:
 11. Zapisz w ledgerze sesji: wybrane ID, powód wyboru, powody pominięcia
     kandydatów (max 3), plan slice'ów i bramki.
 12. Unikaj konfliktu plików z otwartymi PR-ami stosu:
-    `node scripts/claude/get-agent-train-state.mjs` + `gh pr view <tip> --json files`.
+    `gh pr list --state open --json number,headRefName` + `gh pr view <nr> --json files`.
 
 Rezultat: jedno zadanie z domkniętym zakresem, dokładnym planem slice'ów,
 bramkami weryfikacji i udokumentowanym powodem wyboru.

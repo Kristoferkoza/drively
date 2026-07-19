@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same PR makes the previous run obsolete.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Matches the local development toolchain; package.json requires >=20.9.0.
+  NODE_VERSION: "24"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  web:
+    name: web (typecheck, lint, test)
+    runs-on: ubuntu-latest
+    # Unit tests assert Polish local time (formatChatTime); the runner is UTC.
+    # This is a Poland-only product, so pin the zone rather than weaken the test.
+    env:
+      TZ: Europe/Warsaw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm nx check web
+      - run: pnpm nx test web
+      # `build` is intentionally absent, for the same reason as Playwright e2e:
+      # public pages are ISR (revalidate) and fetch the API at prerender time,
+      # so the build needs a reachable backend. publicQuery does not catch a
+      # failed fetch, so a dummy URL only moves the error. Standing up the
+      # backend at build is the same wiring e2e needs — a deliberate follow-up.
+
+  mobile:
+    name: mobile (typecheck, format, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm nx check mobile
+      - run: pnpm nx test mobile
+      # nx lint mobile is intentionally absent: it reports four real React
+      # findings that need device verification. See apps/mobile/eslint.config.js.
+
+  backend:
+    name: backend (ruff, black, pytest on PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: drively
+          POSTGRES_USER: drively
+          POSTGRES_PASSWORD: drively
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U drively -d drively"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # config/settings.py defaults POSTGRES_HOST to the compose service name.
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret
+      # The base settings reject console email when DEBUG is off; the local full
+      # lane runs with DJANGO_DEBUG=True from .env, so mirror that here.
+      DJANGO_DEBUG: "true"
+    defaults:
+      run:
+        working-directory: apps/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: apps/backend/requirements.txt
+      # libpq and ffmpeg mirror the runtime image; psycopg and media handling need them.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpq-dev ffmpeg
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: black --check .
+      # The full PostgreSQL lane, including the two transaction=True concurrency
+      # tests that the local test:fast lane skips.
+      - run: pytest
+
+  automation:
+    name: automation (agent scripts and validators)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: script tests
+        run: |
+          for test in scripts/claude/*.test.mjs .claude/hooks/*.test.mjs; do
+            echo "--- $test"
+            node "$test"
+          done
+      - run: node scripts/claude/validate-skills.mjs
+      - run: node scripts/claude/validate-subagents.mjs
+      - run: node scripts/claude/validate-backlog.mjs

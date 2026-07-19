@@ -36,7 +36,7 @@ Backend in an isolated worktree:
 The wrapper reads Compose configuration and the ignored `.env` from the main checkout but bind-mounts backend code from the current worktree. The agent must never read the `.env` file itself.
 Tests may invoke `seed_demo_data` internally against pytest's isolated test
 database. That remains a test and is permitted through the wrapper; never invoke
-the management command itself during a night session.
+the management command itself outside an approved interactive session.
 
 Cross-app:
 - run every affected app lane;

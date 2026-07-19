@@ -61,7 +61,9 @@ export default function TabsLayout() {
 
 // Tab icons take a raw color/size from the navigator, not classNames.
 function icon(Icon: LucideIcon) {
-    return ({ color, size }: { color: string; size: number }) => (
+    const TabBarIcon = ({ color, size }: { color: string; size: number }) => (
         <Icon color={color} size={size} />
     );
+    TabBarIcon.displayName = `TabBarIcon(${Icon.displayName ?? Icon.name})`;
+    return TabBarIcon;
 }

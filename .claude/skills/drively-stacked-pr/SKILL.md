@@ -15,9 +15,10 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
 - Never create sibling autonomous branches from the same parent.
 - Never wait for a parent PR to merge before implementing the next train PR.
 - Branch convention: `claude/<task-id>/<NN>-<slug>`.
-- Every PR is one code-review unit. Hard limit: 400 changed non-generated lines;
-  target 250-350. Split before publishing or review when the mechanical check
-  exceeds the ceiling.
+- Every PR is one code-review unit delivering real working behavior: the change,
+  its tests and its documentation, complete enough that merging it leaves the
+  product working. Size is not a gate — split on separate concerns, never to hit
+  a line count.
 - Keep direct tests with the implementation.
 - Only a final slice with required verification passed marks the backlog item
   complete. Blocked or failed verification keeps the backlog status blocked.
@@ -34,7 +35,7 @@ Use the packet's explicit `branch_name`, `base_ref`, `pr_base`, and `parent_pr`.
 3. Create the packet branch from the packet base.
 4. Implement and verify one coherent slice.
 5. Commit before optional review/polish once code and direct tests form a coherent checkpoint.
-6. After committing all intended changes, run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`; split again if it exits non-zero or the hard limit is exceeded.
+6. After committing all intended changes, confirm the slice is self-contained: it works, its tests pass, and nothing in it waits on a follow-up PR to make sense.
 7. Save the Polish PR description under the ignored `.claude/handoffs/`
    directory, never as an untracked file in the worktree root, and run
    `node scripts/claude/check-pr-content.mjs --base <pr_base> --body-file <path>`.
@@ -52,15 +53,13 @@ Depends-on: <PR number or none>
 Backlog-status: in-progress|complete|blocked
 Next-slice: <one concrete sentence or none>
 Verification: passed|blocked|failed
-Changed-lines: <number>
-Recovery-attempt: <0|1>
 Subagents-used: <names or none>
 ```
 
 Add a Polish `## Dowody weryfikacji` section with exact commands and concise
 observed results. Do not ask the human to approve routine stack continuation. If a
 product/security/migration decision blocks the slice, return a durable blocked
-result and let the coordinator select independent work.
+result and surface it so the next session can pick independent work.
 
 ## Final delivery checklist
 

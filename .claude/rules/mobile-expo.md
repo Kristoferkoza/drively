@@ -6,9 +6,12 @@ paths:
 
 - Nawigacja przez Expo Router (file-based); style przez NativeWind. Auth
   używa nagłówka Bearer i SecureStore — bez zmian kontraktu backendu.
-- Start: `pnpm nx serve mobile` (`expo start`). Testy: Jest przez
-  `pnpm --dir apps/mobile test` (project.json nie ma targetu `test`).
-  Szybka bramka: `pnpm nx check mobile`.
+- Start: `pnpm nx serve mobile` (`expo start`). Testy: `pnpm nx test mobile`
+  (Jest). Szybka bramka: `pnpm nx check mobile` (typecheck + prettier).
+- `pnpm nx lint mobile` (ESLint + `eslint-config-expo`) istnieje, ale nie wchodzi
+  jeszcze do `check` ani do CI: zgłasza cztery realne błędy Reacta w logice
+  egzaminu i przełączania szkół. Napraw je, zanim wepniesz lint do bramki —
+  powód i lista są w `apps/mobile/eslint.config.js`.
 - Playwright nie testuje natywnego interfejsu aplikacji mobilnej. Weryfikacja
   UI mobile odbywa się przez Jest + testing-library oraz ręczne uruchomienie
   w Expo; nie raportuj browser QA jako dowodu dla ekranów natywnych.

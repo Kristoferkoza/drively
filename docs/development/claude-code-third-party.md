@@ -9,7 +9,7 @@ Do not use moving `@latest` references in the final configuration. Before instal
 | code-review | Anthropic official | official repo license | official plugin | manual | expensive parallel review |
 | code-simplifier | Anthropic official | official repo license | official plugin | manual | after tests; do not pair mechanically with Ponytail |
 | security-guidance | Anthropic official | official repo license | official plugin | patterns + commit review | Stop review disabled for context/cost |
-| Context7 | `upstash/context7` | MIT | plugin/MCP | on demand | pin package/server version; disable at night |
+| Context7 | `upstash/context7` | MIT | plugin/MCP | on demand | pin package/server version; disable when not in use |
 | Playwright MCP | `microsoft/playwright-mcp` | Apache-2.0 | plugin/MCP | on demand | pin version; avoid persistent personal profiles |
 | design-motion-principles | `kylezantos/design-motion-principles` | MIT | pinned simple skill | web only | latest GitHub release observed `v2.1.0`; upstream changelog also documents unreleased/untagged `2.1.1`; audit install files; no direct RN implementation |
 | Impeccable | `pbakaus/impeccable` | Apache-2.0 | plugin/CLI | pilot only | audited release `3.9.1`; install with no hooks/live browser initially |

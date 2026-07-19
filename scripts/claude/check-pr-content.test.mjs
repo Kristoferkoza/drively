@@ -21,8 +21,6 @@ Depends-on: none
 Backlog-status: complete
 Next-slice: none
 Verification: passed
-Changed-lines: 2
-Recovery-attempt: 0
 Subagents-used: none`;
 const validBody = `## Cel
 Sprawdzenie polityki opisu PR-a.

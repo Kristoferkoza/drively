@@ -3,7 +3,7 @@
 // returning { id, level, capability?, ok, detail }.
 //
 // Levels:
-//   global     - failure blocks every night run (exit 1)
+//   global     - failure blocks the whole run (exit 1)
 //   capability - failure blocks only tasks requiring that capability (exit 0;
 //                exit 2 with --require <capability>)
 //   warning    - reported, never blocking
@@ -15,7 +15,6 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { classifyLock, lockPath, readLock } from "./run-lock.mjs";
 import { diagnose as diagnoseMcp } from "./diagnose-playwright-mcp.mjs";
 import { checkPort } from "./dev-env.mjs";
 
@@ -45,9 +44,9 @@ function versionCheck({ id, level, capability, command, args, minimum, pattern =
 
 // Sprawdzaj zdolność, nie deklarację. `gh auth status` potrafi zwrócić błąd
 // ("The token in keyring is invalid") przy w pełni działającym API — i blokował
-// globalnie całą noc bez żadnego powodu, mimo że `gh pr list` i `gh pr view`
-// zwracały realne dane. Nocny agent potrzebuje odczytu i tworzenia PR-ów, więc
-// testem jest realne zapytanie o PR-y, a nie opinia gh o swoim keyringu.
+// globalnie całą sesję bez żadnego powodu, mimo że `gh pr list` i `gh pr view`
+// zwracały realne dane. Agent potrzebuje odczytu i tworzenia PR-ów, więc testem
+// jest realne zapytanie o PR-y, a nie opinia gh o swoim keyringu.
 // Rozbieżność nadal raportujemy — token bywa naprawdę bliski wygaśnięcia.
 export function classifyGithubAuth({ probe, status }) {
   if (probe.status !== 0) {
@@ -72,16 +71,12 @@ export const checks = {
     id: "anthropic-api-key",
     level: "global",
     ok: !process.env.ANTHROPIC_API_KEY,
-    detail: process.env.ANTHROPIC_API_KEY ? "ANTHROPIC_API_KEY jest ustawiony — tryb nocny ma używać subskrypcji" : "brak (subskrypcja)",
+    detail: process.env.ANTHROPIC_API_KEY ? "ANTHROPIC_API_KEY jest ustawiony — sesje mają używać subskrypcji" : "brak (subskrypcja)",
   }),
   githubAuth: () => {
     const probe = runCmd("gh", ["pr", "list", "--limit", "1", "--json", "number"]);
     const status = probe.status === 0 ? runCmd("gh", ["auth", "status"]) : { status: 1 };
     return classifyGithubAuth({ probe, status });
-  },
-  settingsPolicy: () => {
-    const result = runCmd("node", ["scripts/claude/validate-settings.mjs"]);
-    return { id: "settings-policy", level: "global", ok: result.status === 0, detail: result.status === 0 ? "OK" : result.stderr.slice(0, 400) || result.stdout.slice(0, 400) };
   },
   skills: () => {
     const result = runCmd("node", ["scripts/claude/validate-skills.mjs"]);
@@ -94,17 +89,6 @@ export const checks = {
   backlog: () => {
     const result = runCmd("node", ["scripts/claude/validate-backlog.mjs"]);
     return { id: "backlog", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
-  },
-  runLock: (root = process.cwd()) => {
-    const lock = readLock(lockPath(root));
-    if (!lock) return { id: "run-lock", level: "info", ok: true, detail: "brak locka (żaden run nie trwa)" };
-    const verdict = classifyLock(lock);
-    return {
-      id: "run-lock",
-      level: verdict === "active" ? "warning" : "info",
-      ok: verdict !== "active",
-      detail: `lock ${verdict}: PID ${lock.pid}, run ${lock.runId}, heartbeat ${lock.heartbeatAt}`,
-    };
   },
   runtimeWritable: (root = process.cwd()) => {
     try {

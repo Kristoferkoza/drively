@@ -9,6 +9,7 @@ import net from "node:net";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { sanitizeText } from "./sanitize-secrets.mjs";
 
 const WEB_PORT = 3001;
 const BACKEND_PORT = 8000;
@@ -124,7 +125,8 @@ async function startBackend(root, log) {
   const backendLog = logPath("backend-compose", root);
   log(`Startuję backend przez podman compose (log: ${backendLog})`);
   const result = spawnSync("podman", [...COMPOSE_ARGS, "up", "-d"], { cwd: root, encoding: "utf8" });
-  fs.writeFileSync(backendLog, `${result.stdout ?? ""}\n${result.stderr ?? ""}`);
+  // Compose echoes the env it resolved; redact before anything lands on disk.
+  fs.writeFileSync(backendLog, sanitizeText(`${result.stdout ?? ""}\n${result.stderr ?? ""}`));
   if (result.status !== 0) {
     log(`BLOCKER: podman compose up zakończył się kodem ${result.status}; szczegóły w ${backendLog}`);
     return false;
@@ -135,6 +137,9 @@ async function startBackend(root, log) {
 async function startWeb(root, log) {
   const webLog = logPath("web-dev", root);
   log(`Startuję web dev server (log: ${webLog})`);
+  // ponytail: dev server pisze wprost do deskryptora, więc jego log nie
+  // przechodzi przez sanitizeText jak log backendu. Next dev nie wypisuje
+  // sekretów, ale gdyby zaczął, trzeba tu wpiąć pipe + transform.
   const out = fs.openSync(webLog, "a");
   const child = spawn("pnpm", ["nx", "serve", "web"], {
     cwd: root,

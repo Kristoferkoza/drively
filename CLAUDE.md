@@ -57,7 +57,7 @@ pnpm nx test backend
 
 pnpm nx serve mobile
 pnpm nx check mobile
-pnpm --dir apps/mobile test
+pnpm nx test mobile
 
 pnpm nx affected -t check
 pnpm nx affected -t test
@@ -96,47 +96,58 @@ matching files are touched; do not restate them here or in skills.
 - Before completion: `drively-test-and-verify`.
 - Before publishing a stack: `drively-stacked-pr`.
 - High-risk or broad PR: `drively-pr-review`.
-- Autonomous work: launch the `drively-night` agent and invoke `drively-night-session`.
 
 ## Git and release safety
 
 Claude may never:
-- merge or land a PR;
+- merge a PR on its own initiative;
 - push to `main` or `master`;
-- force-push, rebase, pull, cherry-pick, amend, or rewrite history;
+- force-push, rebase, cherry-pick, amend, or rewrite history;
 - bypass branch protection;
 - deploy, submit/update Expo/EAS, publish packages/images, or create releases;
 - destroy databases, volumes, seed data, or uncommitted work.
 
-Under N3, autonomous sessions may create commits, push only `claude/*`, and create/update PR metadata. A human performs every merge.
+Claude may create commits, push only `claude/*`, and create/update PR metadata.
+
+`git pull` is allowed for keeping a branch current. Prefer `--ff-only`: a pull
+that cannot fast-forward means the history diverged, and resolving that is a
+decision to surface, not to merge away silently. Never pull straight into `main`
+to publish someone else's work — updating a local `main` is fine, landing
+changes is not.
+
+Merging is allowed only on an explicit human instruction in the current
+conversation, and only through `gh pr merge` — never a local merge into `main`
+followed by a push. Approval covers the PR it was given for and does not carry
+over to the next one. Before merging, report the PR's checks and review state;
+if a check is failing or missing, say so and let the human decide rather than
+merging quietly. `main` has no branch protection on this repository, so this
+instruction is the only gate that exists.
 
 ## Secrets and data
 
 - Never read or write real `.env*`, private keys, credential files, cookies, browser profiles or production data.
 - Read `.env.example`/`.env.template` and documentation instead.
 - Do not place secrets in prompts, logs, PRs, tests, fixtures or generated reports.
-- Dependency installation, migrations and seed execution require explicit interactive approval and are unavailable in night mode.
+- Dependency installation requires explicit interactive approval; installing a package runs third-party code on the machine.
+- Migrations and `seed_demo_data` may run against the local development database — seeding before a Playwright session is the expected use. Confirm the target first: both reset state, neither has a dry run, and neither may ever touch production or an unidentified database.
 
 ## Agent discipline
 
-- Subagents are read-only unless an isolated, explicitly approved editing task is defined.
+- Subagents are read-only; the main agent owns every edit and all Git operations.
 - Do not let multiple agents edit the same area concurrently.
-- The main agent integrates findings and owns all Git operations.
 - Use Sonnet for scouting, implementation, and ordinary review; use Fable/Opus for
   architecture, security, and difficult decisions. Do not reduce model quality to
   save context.
-- One autonomous night run targets at most 20 sequential stacked PRs. The outer
-  runner starts a fresh coordinator context for each complete backlog item. Before
-  starting an item, reserve enough run and review-queue capacity for every slice;
-  never voluntarily stop after an intermediate slice such as `1/3`. A user stop,
-  safety failure, or genuine blocker may still interrupt it.
-- Every PR and its code-review scope must stay within 400 changed non-generated
-  lines, including direct tests and documentation. Split before review when the
-  mechanical budget check exceeds the ceiling. A pure rename gets 800 via
-  `node scripts/claude/check-pr-budget.mjs --rename-only`, because the gate
-  counts added + deleted and a substitution pays twice for every line it touches.
-  The flag is not a label: it is refused unless the diff is net-zero, so it
-  cannot cover a PR that adds or removes code.
+- A PR is one coherent, reviewable change that delivers real working behavior:
+  the feature plus its tests and documentation, complete enough that merging it
+  leaves the product in a working state. Size is not a gate. Never split a change
+  into a PR that does not stand on its own — a slice that only compiles, or that
+  needs its successor to be useful, costs more review than the large PR it was
+  meant to avoid.
+- Split when the change genuinely contains separate concerns (a schema migration
+  before the feature that uses it, a shared refactor before its consumers), not
+  when a counter says so. When a PR grows large, say so and explain what it
+  contains; let the human decide whether to split it.
 - Do not add a `Co-Authored-By` trailer or other AI authorship attribution to
   commits or PRs. Write commit messages in English and PR descriptions with
   their narrative headings in Polish — `git log` is English, GitHub is Polish

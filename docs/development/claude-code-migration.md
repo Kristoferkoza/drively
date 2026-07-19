@@ -19,7 +19,7 @@
 2. Restore the previous `.claude/settings.json`, CLAUDE files and `.gitignore` from Git.
 3. Remove or disable the new project plugins through `/plugin` if they were installed.
 4. Restore the prior local settings backup.
-5. Remove disposable night worktrees with normal Git commands after confirming they contain no uncommitted work.
+5. Remove any disposable Claude worktrees with normal Git commands after confirming they contain no uncommitted work.
 6. Run `claude doctor`, `/plugin list`, `/skills`, `/hooks` and `/permissions`.
 7. Do not delete branches or worktrees automatically from Claude.
 

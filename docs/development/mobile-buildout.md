@@ -33,12 +33,12 @@ in this section win:
    **public city-first school search** (`docs/features/public-school-search.md`), not
    the current authenticated dashboard search. Never show a flat nationwide list by
    default.
-5. **Stacked PRs, about 20 per night run, with a fresh coordinator per task.** Work
-   proceeds as multiple logical stacks (A–I), each a chain of small stacked PRs.
-   Before starting a task, reserve capacity for its exact slice count. Continue
-   until its final slice; never normally stop after an intermediate PR such as
-   `1/3`. The outer runner discards that coordinator context before starting the
-   next task. Never merge — the user reviews and merges.
+5. **Stacked PRs, one fresh session per task.** Work proceeds as multiple logical
+   stacks (A–I), each a chain of small stacked PRs. Before starting a task, reserve
+   capacity for its exact slice count. Continue until its final slice; never
+   normally stop after an intermediate PR such as `1/3`. Start each task in a fresh
+   session so context from the previous task is discarded. Never merge — the user
+   reviews and merges.
 
 The ordered roadmap lives in `docs/backlog/launch-2026.md`. The **"Phase 2 —
 multi-role stacks"** section at the bottom is a capability map and historical
@@ -52,15 +52,13 @@ tiers, design system, engineering rules) still apply unchanged.
 1. Read the assigned item in `docs/backlog/launch-2026.md`, then cross-check its
    claimed state with routes, API, tests and merged PRs.
 2. Map the `L26-*` item to the relevant capability below. Do not pick the next
-   unchecked mobile item unless the canonical backlog assigns it. If the slice is
-   bigger than 400 changed non-generated lines, split it into reviewable, working
-   increments.
-3. Create a branch, build the slice, verify (§6), and open a PR of at most 400
-   changed non-generated lines (§4). Return a durable result so the coordinator can
-   continue with the next safe stacked PR of the same task. The outer night runner
-   targets about 20 PRs across fresh task-level coordinator sessions and does not
-   start a stack that cannot fit in the remaining capacity. The user reviews and
-   merges later; do not merge yourself.
+   unchecked mobile item unless the canonical backlog assigns it. Split it only
+   where it genuinely contains separate concerns, and only into increments that
+   each work on their own.
+3. Create a branch, build the slice, verify (§6), and open a PR covering one
+   coherent capability (§4). Return a durable result so the next session can
+   continue with the next stacked PR of the same task. The user reviews and merges
+   later; do not merge unless explicitly instructed.
 4. Update the canonical `L26-*` status and this capability map in the same PR.
 5. Return only the compact durable result. Each slice already runs in a fresh
    worker context; do not copy diffs, full logs or earlier task history forward.
@@ -187,11 +185,11 @@ media query — mirror with NativeWind `dark:` + a manual toggle (default to OS 
 
 - **Ponytail full** on all code. Climb the ladder before writing: does it need to exist? is it already in the repo? stdlib/native/existing-dep before new code? Mark deliberate corners with `ponytail:` comments.
 - **One slice per branch.** Branch name: `feat/mobile-<slug>` (or `fix/`, `chore/`, `refactor/`). Branch off `main`.
-- **PR/code-review scope ≤ 400 changed non-generated lines** (additions +
-  deletions, excluding lockfile/configured generated paths). If a screen is bigger,
-  split: PR A = data layer (schema, `api.ts`, query hook), PR B = UI. State the
-  split in the PR body.
-- **Merge only after the user approves.** Open the PR with `gh pr create`, then STOP. Never merge, never `--admin`, never push to `main`.
+- **PR/code-review scope is one coherent capability** that works on its own,
+  tests and docs included. Size is not a gate. Split only on real seams — data
+  layer (schema, `api.ts`, query hook) before UI, when the data layer stands on
+  its own. State any split in the PR body.
+- **Merge only on an explicit instruction.** Open the PR with `gh pr create`, then STOP. Never merge on your own initiative, never `--admin`, never push to `main`.
 - **Conventional Commits without AI attribution.** Never add `Co-Authored-By` or
   another AI authorship trailer to a commit or PR.
 - **Verify before opening the PR** (§6). Paste the verification results into the PR body.
@@ -212,7 +210,7 @@ media query — mirror with NativeWind `dark:` + a manual toggle (default to OS 
   ## Rozmiar diffu: <n> (bez lockfile)
   ```
 - **Keep handoffs compact.** Do not copy diffs, full logs, or unrelated history
-  into the next worker. Task-level coordinators are fresh processes.
+  into the next session. Each task starts from a fresh, isolated context.
 
 ---
 
@@ -224,8 +222,8 @@ shipped as Stack C C01–C02, and PR 8 (Profil) is still open as Stack C C03–C
 The go-forward work is the Phase 2 multi-role roadmap at the bottom of this file.
 Kept here as history.
 
-Tick items **in the PR that ships them**. Split any item that would exceed 400
-changed non-generated lines.
+Tick items **in the PR that ships them**. Split an item only where it contains
+separate concerns that each work on their own.
 
 - [x] **PR 1A — Design-token foundation.** Transcribe §2 colors/radius/type into `tailwind.config.js` `theme.extend` (single-sourced in `src/theme/tokens.json`); load Manrope + Archivo (`@expo-google-fonts`); build base primitives in `src/components/ui/`: `Screen` (SafeArea + bg), `Text`/`Heading` (font + weight-locked), `Button` (primary/secondary/outline/ghost/destructive × sizes), `Card`, `Badge` (status-icon defaults). Retrofit the account screen onto them. *(Historically split from PR 1 for reviewability; `Field` + `login.tsx` retrofit are PR 1B — shipped where their consumer lands.)*
 - [x] **PR 1B — `Field` primitive + retrofit `login.tsx`.** Build `Field` (label + error, wraps inputs) + a token-styled `Input` (focus-ring border) and retrofit `login.tsx` onto the primitives (`Screen`/`Field`/`Input`/`Button`/`Heading`/`Text`, token colors).
@@ -277,8 +275,8 @@ see the build-gotchas in `apps/mobile/CLAUDE.md`.
 
 > Read `docs/development/mobile-buildout.md`, `apps/mobile/CLAUDE.md`, and
 > `apps/web/CLAUDE.md`. Ponytail full. Pick the next unchecked roadmap item (§5),
-> branch `feat/mobile-<slug>` off `main`, build it following §2–§3, keep the diff
-> ≤400 changed non-generated lines, run the §6 verification, `/code-review`, tick the roadmap item in the
+> branch `feat/mobile-<slug>` off `main`, build it following §2–§3, keep the PR to
+> one coherent working capability, run the §6 verification, `/code-review`, tick the roadmap item in the
 > same commit, then `gh pr create` and STOP for my review. Don't merge.
 
 ---
@@ -300,19 +298,19 @@ staff nav, multi-school, Driver Zone excluded, city-first discovery).
   specific parent is named.
 - **Never rebase or force-push a stack.** If an earlier PR needs a fix after children
   exist, add a forward fix PR — do not rewrite history.
-- **400 changed non-generated lines per PR/code review** is the hard ceiling
-  (excl. lockfiles/configured generated paths); target 250–350.
-  Split by API layer, shared engine, screen, mutation, tests.
-- **Never merge; target about 20 PRs per night run and finish the active task.**
-  Every complete task gets a fresh coordinator process. Determine the exact slice
-  total and reserve room for the full task before its first PR. Do not start a stack
-  that cannot fit, and never voluntarily stop after an intermediate slice such as
-  `1/3`. A user stop, safety failure, or genuine blocker is an explicit exception.
-  The user merges later.
+- **One coherent working capability per PR/code review.** Size is not a ceiling.
+  Split by real seams — API layer, shared engine, screen, mutation — only when
+  each part stands on its own.
+- **Never merge on your own initiative; finish the active task before starting another.** Every complete
+  task starts from a fresh, isolated session. Determine the exact slice total and
+  reserve room for the full task before its first PR. Do not start a stack that
+  cannot fit, and never voluntarily stop after an intermediate slice such as `1/3`.
+  A user stop, safety failure, or genuine blocker is an explicit exception. The user
+  merges later.
 - **No AI authorship trailer:** never add `Co-Authored-By` or equivalent attribution
   to a commit or PR.
 - **PR titles** are concise English Conventional-Commit style; **PR descriptions are in
-  Polish** using the template in the overnight prompt (`## Cel`, `## Zakres zmian`,
+  Polish** using the template below (`## Cel`, `## Zakres zmian`,
   `## Odpowiednik w panelu webowym`, `## API i uprawnienia`, `## Adaptacja do mobile`,
   `## Zależności w stosie`, `## Testy` table, `## Ryzyka i ograniczenia`,
   `## Decyzje do przeglądu`, `## Rozmiar diffu`). Never hide failed/skipped checks.
@@ -351,7 +349,7 @@ refunds, complaints, pending retry), and notifications.
 ## Roadmap checklist (tick in the shipping PR)
 
 ### Stack A — roadmap, testing, multi-role foundation (base chain: main → A00 → A01 → …)
-- [x] **A00** — Expand this roadmap for the approved multi-role scope, stacked-PR process, Driver Zone exclusion, city-first discovery, testing policy, overnight continuation.
+- [x] **A00** — Expand this roadmap for the approved multi-role scope, stacked-PR process, Driver Zone exclusion, city-first discovery, testing policy, task-continuation policy.
 - [x] **A01** — Mobile unit-test foundation (`jest-expo` config + `test` script + a pure-util smoke test).
 - [x] **A02** — RN testing helpers (RNTL + react-test-renderer, `renderWithProviders`, in-memory SecureStore mock, `.mjs` transform, `@/test` barrel, representative render + session tests).
 - [x] **A03** — API/test infra (`mockFetch`/`fakeResponse` fetch mocks, `renderHookWithProviders`, `parseFixture` Zod helper, and a representative `apiFetch` suite covering happy/error/401-refresh).

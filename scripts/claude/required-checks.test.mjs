@@ -7,10 +7,10 @@ function check(name, ok, detail = "") {
   if (!ok) failed += 1;
 }
 
-let result = requiredChecksForFiles(["scripts/claude/night-loop.mjs"]);
+let result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
 check("automation change requires full automation gate", "automation" in result.gates && result.areas.includes("automation"));
-check("automation gate includes cleanup dry-run strict", result.gates.automation.some((c) => c.includes("--dry-run --strict")));
-check("automation gate includes train state", result.gates.automation.some((c) => c.includes("--require-linear")));
+check("automation gate validates skills", result.gates.automation.some((c) => c.includes("validate-skills.mjs")));
+check("automation gate validates subagents", result.gates.automation.some((c) => c.includes("validate-subagents.mjs")));
 
 result = requiredChecksForFiles([".claude/skills/drively-web/SKILL.md", ".mcp.json"]);
 check("skill and mcp config are automation", "automation" in result.gates);

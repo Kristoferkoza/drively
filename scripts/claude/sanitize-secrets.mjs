@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Redacts secrets from diagnostic text before it is persisted to runtime logs.
-// Applied to every stdout/stderr/event payload the night runner writes.
+// Applied to every stdout/stderr/event payload written to a report or log.
 const REDACTED = "[REDACTED]";
 
 const PATTERNS = [

@@ -73,13 +73,6 @@
 3. `drively-stacked-pr` for branch/commit/push/PR metadata.
 4. Human reviews and merges in dependency order.
 
-## Night session
-1. Human runs `node scripts/claude/night-loop.mjs` from a clean synchronized main.
-2. The runner performs preflight and launches one fresh coordinator per full task.
-3. Each coordinator delegates fresh isolated workers for all slices of that task,
-   then exits; the runner verifies GitHub state before starting another task.
-4. Human reviews the linear PR train the next day.
-
 ## Safe merge of an approved stack
 Claude provides a checklist only. The human:
 1. confirms all checks and approvals;

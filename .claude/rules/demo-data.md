@@ -20,9 +20,12 @@ Wiedza z realnych regresji tego repozytorium:
   ponowne uruchomienie ich nie dublowało.
 - Seed musi być deterministyczny i idempotentny: ponowne uruchomienie nie
   narasta duplikatami ani nie zmienia istniejących danych bez flagi resetu.
-- `seed_demo_data` przeciwko bazie aplikacji uruchamia wyłącznie człowiek po
-  jawnej zgodzie; testy pytest wywołujące komendę na izolowanej bazie testowej
-  są dozwolone i preferowane jako weryfikacja.
+- `seed_demo_data` wolno uruchomić przeciwko lokalnej bazie deweloperskiej —
+  typowo po to, by przygotować dane przed sesją Playwright. Nigdy przeciwko
+  bazie produkcyjnej ani nieznanej; komenda resetuje rekordy demo i nie ma
+  trybu próbnego, więc najpierw potwierdź, do której bazy celujesz. Testy
+  pytest wywołujące komendę na izolowanej bazie testowej są dozwolone
+  i preferowane jako weryfikacja.
 - Konta demo: domena `drively.com`, wspólne hasło zdefiniowane w
   `apps/backend/apps/common/demo_seed/constants.py`; nie hardkoduj tych wartości
   w innych miejscach — importuj stałe.

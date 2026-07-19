@@ -1,6 +1,6 @@
 ---
 name: drively-test-triage
-description: Use when a Drively test run fails or is flaky and the failures need triage - grouping common root causes, distinguishing implementation bugs from stale tests, and re-running the full gate after a fix.
+description: Use when a Drively test run is already red or flaky and the failures need triage - grouping common root causes, distinguishing implementation bugs from stale tests, and re-running the full gate after a fix. For product misbehavior with green tests, use drively-debug-investigate instead.
 allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Drively test triage

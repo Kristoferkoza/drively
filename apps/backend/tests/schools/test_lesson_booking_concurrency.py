@@ -18,6 +18,7 @@ import pytest
 from django.db import connection, connections
 from rest_framework.exceptions import ValidationError
 
+from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
@@ -45,6 +46,20 @@ pytestmark = [
 
 
 def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict():
+    # transaction=True flushes the DB between tests, so when the payments refund
+    # concurrency test (also transaction=True) runs first, the licensing category
+    # that migration licensing/0001 seeds is gone by the time this test reads it
+    # through get_category. Reseed the one category this test needs. (Note this is
+    # licensing.LicenseCategory, distinct from the unrelated theory.LicenseCategory
+    # that ensure_license_categories() populates.)
+    LicenseCategory.objects.get_or_create(
+        code="B",
+        defaults={
+            "name": "Kategoria B",
+            "description": "Prawo jazdy kategorii B",
+            "min_age_years": 18,
+        },
+    )
     school = create_school("OSK Wyścig")
     create_weekly_availability(school)
     category = get_category("B")

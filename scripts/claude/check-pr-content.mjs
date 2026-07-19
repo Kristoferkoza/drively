@@ -48,7 +48,7 @@ for (const heading of ["Cel", "Zakres zmian", "Testy", "Dowody weryfikacji", "Ry
     errors.push(`missing Polish heading: ## ${heading}`);
   }
 }
-for (const key of ["Stack-ID", "Base-branch", "Depends-on", "Backlog-status", "Next-slice", "Verification", "Changed-lines", "Recovery-attempt", "Subagents-used"]) {
+for (const key of ["Stack-ID", "Base-branch", "Depends-on", "Backlog-status", "Next-slice", "Verification", "Subagents-used"]) {
   if (!new RegExp(`^${key}:\\s*\\S`, "m").test(body)) errors.push(`missing metadata: ${key}`);
 }
 const metadataValue = (key) => body.match(new RegExp(`^${key}:\\s*(.+?)\\s*$`, "m"))?.[1];

@@ -8,9 +8,9 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-reviewer), Agen
 
 1. Read the PR diff, base, dependency chain and checks. Treat one PR as one review
    unit; do not review a whole multi-PR stack as one combined diff.
-2. Run `node scripts/claude/check-pr-budget.mjs --base <pr_base>`. If the PR
-   exceeds 400 changed non-generated lines, stop and request a split before the
-   substantive review.
+2. Judge scope by coherence, not size: a PR mixing unrelated concerns should be
+   split before the substantive review, while a large but single-purpose change
+   is reviewed as it stands.
 3. Run `drively-test-and-verify` for affected projects.
 4. Run `drively-reviewer` for correctness and architecture.
 5. Add conditional review lanes:

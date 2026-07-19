@@ -23,13 +23,34 @@ function git(args) {
   return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 }
 
+const CHECKPOINT_MESSAGE = "wip: auto-checkpoint";
+
+// Amendable only when HEAD is our own checkpoint and no remote already has it.
+function isAmendableCheckpoint() {
+  try {
+    if (git(["log", "-1", "--format=%s"]) !== CHECKPOINT_MESSAGE) return false;
+  } catch {
+    return false; // no commits yet
+  }
+  try {
+    return git(["rev-parse", "HEAD"]) !== git(["rev-parse", "@{u}"]);
+  } catch {
+    return true; // no upstream: nothing published to rewrite
+  }
+}
+
 try {
   const branch = git(["branch", "--show-current"]);
   if (!/^claude\/[a-z0-9][a-z0-9._/-]*$/i.test(branch)) process.exit(0);
   if (!git(["status", "--porcelain", "--untracked-files=all"])) process.exit(0);
 
   git(["add", "-A"]);
-  git(["commit", "-q", "-m", "wip: auto-checkpoint"]);
+  // Jeden checkpoint na serię edycji, nie jeden na edycję. Bez tego godzina
+  // pracy zostawia kilkadziesiąt commitów "wip", które i tak trzeba złożyć
+  // przed PR-em. Amend tylko własnego checkpointu i tylko dopóki nie został
+  // wypchnięty — inaczej przepisalibyśmy historię, którą ktoś już widzi.
+  if (isAmendableCheckpoint()) git(["commit", "--amend", "--no-edit", "-q"]);
+  else git(["commit", "-q", "-m", CHECKPOINT_MESSAGE]);
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: "PostToolUse",

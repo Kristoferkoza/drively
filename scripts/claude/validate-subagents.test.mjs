@@ -25,11 +25,6 @@ const cases = [
     expect: (result) => result.errors.length === 0 && result.checked === 1,
   },
   {
-    name: "approved editing agent passes",
-    files: { ".claude/agents/drively-night.md": agentMd("drively-night", { tools: "Read, Edit, Write, Bash", extra: "isolation: worktree\n" }) },
-    expect: (result) => result.errors.length === 0,
-  },
-  {
     name: "unapproved editing agent fails",
     files: { ".claude/agents/drively-scout.md": agentMd("drively-scout", { tools: "Read, Edit" }) },
     expect: (result) => result.errors.some((error) => error.includes("not an approved editing role")),
@@ -61,11 +56,6 @@ const cases = [
       ".claude/agents/drively-scout.md": agentMd("drively-scout"),
     },
     expect: (result) => result.errors.length === 0,
-  },
-  {
-    name: "coordinator without StructuredOutput fails",
-    files: { ".claude/agents/drively-coordinator.md": agentMd("drively-coordinator", { tools: "Read, Grep, Bash" }) },
-    expect: (result) => result.errors.some((error) => error.includes("must list StructuredOutput")),
   },
   {
     name: "StructuredOutput is a known tool",

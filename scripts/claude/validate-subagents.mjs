@@ -13,12 +13,12 @@ const BASE_TOOLS = new Set(["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Po
 const MODELS = new Set(["sonnet", "opus", "haiku", "inherit"]);
 const EFFORTS = new Set(["low", "medium", "high"]);
 const PERMISSION_MODES = new Set(["plan", "default", "acceptEdits", "dontAsk"]);
-// The only role allowed to edit files; every other subagent is read-only by policy.
-const EDITING_AGENTS = new Set(["drively-night"]);
+// Every subagent is read-only by policy; the main agent owns all edits and Git.
+const EDITING_AGENTS = new Set();
 // An explicit tools list is an allowlist, so it also hides the internal
-// StructuredOutput tool. Agents the night runner drives with --json-schema must
-// list it, or the CLI silently returns prose instead of structured_output.
-const STRUCTURED_OUTPUT_AGENTS = new Set(["drively-coordinator"]);
+// StructuredOutput tool. Any agent driven with --json-schema must list it, or
+// the CLI silently returns prose instead of structured_output.
+const STRUCTURED_OUTPUT_AGENTS = new Set();
 const MAX_DESCRIPTION_LENGTH = 1024;
 
 function toolKind(tool) {

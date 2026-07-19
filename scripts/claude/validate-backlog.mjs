@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Structural validation of the canonical queue (docs/backlog/launch-2026.md).
 //
-// The queue is the only thing standing between a night run and doing the wrong
+// The queue is the only thing standing between an agent session and doing the wrong
 // work: it decides what is next, whether it is blocked, and whether it is
 // already on main. Nothing else in the repository checks it — a docs-only diff
 // clears `required-checks.mjs --files` with no gate at all — so a broken Spec

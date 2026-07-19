@@ -5,9 +5,11 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Migracje Drively
 
-1. Po zmianie modelu wygeneruj migrację w kontenerze (wymaga interaktywnej
-   zgody): `pnpm nx makemigrations backend`. W sesji nocnej zmiana modelu bez
-   możliwości wygenerowania migracji = `Verification: blocked`, draft PR.
+1. Po zmianie modelu wygeneruj migrację w kontenerze:
+   `pnpm nx makemigrations backend`. Jeśli migracji nie da się wygenerować
+   (brak kontenera, brak zgody na operację), zatrzymaj slice na
+   `Verification: blocked` i otwórz PR jako draft — zmiana modelu bez migracji
+   nie jest kompletna.
 2. Zawsze sprawdź spójność stanu przez szybką linię wrappera — pytest wykonuje
    migracje na izolowanej bazie i wykryje rozjazd:
    `scripts/claude/backend-worktree-check.ps1 test-fast <test dotkniętego obszaru>`.

@@ -1,6 +1,6 @@
 ---
 name: drively-debug-investigate
-description: Use for bugs, regressions, flaky tests, unexpected API behavior, mobile crashes, or performance issues. Requires evidence and reproduction before code changes, adapting the useful investigate workflow without gstack runtime or Git automation.
+description: Use for product misbehavior reported outside the test suite - bugs, regressions, unexpected API responses, mobile crashes, or performance issues - where the tests are green or were never written. Requires evidence and reproduction before code changes. For a test run that is already red or flaky, use drively-test-triage instead.
 allowed-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-scout)
 ---
 # Drively debug and investigate

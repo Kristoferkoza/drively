@@ -1,26 +1,29 @@
 ---
 name: drively-seed-demo-data
-description: Manually use to inspect or plan Drively demo/seed data changes. The existing seed_demo_data command resets demo records and has no dry-run, so execution always requires explicit human approval and is forbidden in night sessions.
+description: Use to inspect, plan or run Drively demo/seed data changes. Running seed_demo_data against the local development database is allowed - typically to prepare data before a Playwright session. It resets demo records and has no dry-run, so confirm the database target first and never point it at production or an unidentified database.
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Drively seed and demo data
 
-Default behavior is analysis only.
+Running the seed locally is allowed; changing what it generates is the part that
+needs care.
 
 1. Inspect the management command and relevant builders before proposing changes.
 2. Describe exactly which users, schools, courses, offers and related records are created, updated or reset.
-3. Verify environment and database target without reading secret files.
+3. Verify the database target before running — without reading secret files. The
+   local compose database is fair game; anything else is not.
 4. Prefer adding deterministic tests around builders before changing data generation.
-5. Present an execution plan and expected destructive effects.
-6. Run `seed_demo_data` only after explicit human approval in an interactive session.
-7. Never run it in night mode, CI, production, or against an unidentified database.
-8. After an approved local run, verify representative accounts and relationships and report the result.
+5. When preparing data for a Playwright session, run the seed and then verify
+   representative accounts and relationships before driving the browser.
+6. Never run it in CI, against production, or against a database you have not identified.
+7. Changing the generated data is a code change: describe the destructive effects
+   and cover the new shape with a deterministic test.
 
-This restriction covers direct management-command execution against application
-data. It does not prohibit pytest tests that invoke the command internally against
-an isolated test database. Night workers run those tests through the repository's
-backend worktree wrapper and never call `seed_demo_data` themselves.
+Direct execution against application data is separate from pytest tests that
+invoke the command internally against an isolated test database. Automated test
+runs go through the repository's backend worktree wrapper and never call
+`seed_demo_data` themselves.
 
 ## Regression knowledge
 

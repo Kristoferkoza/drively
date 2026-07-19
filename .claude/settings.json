@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "env": {
     "PONYTAIL_DEFAULT_MODE": "lite",
-    "PONYTAIL_SUBAGENT_MATCHER": "^(drively-planner|drively-reviewer|drively-security-reviewer|drively-night)$",
+    "PONYTAIL_SUBAGENT_MATCHER": "^(drively-planner|drively-reviewer|drively-security-reviewer)$",
     "ENABLE_STOP_REVIEW": "0",
     "SG_DUAL_OR": "off"
   },
@@ -13,7 +13,6 @@
       "Grep",
       "Edit",
       "Write",
-      "Agent(drively-night)",
       "Agent(drively-scout)",
       "Agent(drively-planner)",
       "Agent(drively-reviewer)",
@@ -142,10 +141,35 @@
       "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
       "Bash(node scripts/claude/check-pr-content.mjs *)",
       "PowerShell(node scripts/claude/check-pr-content.mjs *)",
-      "Bash(node scripts/claude/get-agent-train-state.mjs *)",
-      "PowerShell(node scripts/claude/get-agent-train-state.mjs *)",
-      "Bash(node scripts/claude/cleanup-agent-worktrees.mjs *)",
-      "PowerShell(node scripts/claude/cleanup-agent-worktrees.mjs *)"
+      "Bash(pnpm nx makemigrations backend*)",
+      "Bash(pnpm nx migrate backend*)",
+      "PowerShell(pnpm nx makemigrations backend*)",
+      "PowerShell(pnpm nx migrate backend*)",
+      "Bash(podman compose * seed_demo_data*)",
+      "PowerShell(podman compose * seed_demo_data*)",
+      "Bash(podman compose up *)",
+      "Bash(podman compose build *)",
+      "PowerShell(podman compose up *)",
+      "PowerShell(podman compose build *)",
+      "Bash(pnpm nx serve web*)",
+      "PowerShell(pnpm nx serve web*)",
+      "Bash(pnpm nx serve backend*)",
+      "PowerShell(pnpm nx serve backend*)",
+      "Bash(pnpm exec playwright *)",
+      "PowerShell(pnpm exec playwright *)",
+      "Bash(pnpm nx e2e web*)",
+      "PowerShell(pnpm nx e2e web*)",
+      "Bash(git worktree *)",
+      "PowerShell(git worktree *)",
+      "Bash(git stash *)",
+      "PowerShell(git stash *)",
+      "Bash(git branch -d claude/*)",
+      "PowerShell(git branch -d claude/*)",
+      "Bash(git pull *)",
+      "PowerShell(git pull *)",
+      "Agent(drively-browser-reviewer)",
+      "mcp__playwright",
+      "mcp__plugin_context7_context7"
     ],
     "deny": [
       "Read(**/.env)",
@@ -174,9 +198,7 @@
       "Edit(**/id_ed25519)",
       "Edit(**/credentials.json)",
       "Edit(**/service-account*.json)",
-      "Bash(git merge *)",
       "Bash(git rebase *)",
-      "Bash(git pull *)",
       "Bash(git cherry-pick *)",
       "Bash(git push --force*)",
       "Bash(git push -f *)",
@@ -185,9 +207,7 @@
       "Bash(git commit --amend*)",
       "Bash(git restore *)",
       "Bash(git checkout -- *)",
-      "PowerShell(git merge *)",
       "PowerShell(git rebase *)",
-      "PowerShell(git pull *)",
       "PowerShell(git cherry-pick *)",
       "PowerShell(git push --force*)",
       "PowerShell(git push -f *)",
@@ -196,15 +216,7 @@
       "PowerShell(git commit --amend*)",
       "PowerShell(git restore *)",
       "PowerShell(git checkout -- *)",
-      "Bash(gh pr merge *)",
-      "Bash(gh pr close *)",
-      "Bash(gh pr reopen *)",
-      "Bash(gh pr ready *)",
       "Bash(gh api *)",
-      "PowerShell(gh pr merge *)",
-      "PowerShell(gh pr close *)",
-      "PowerShell(gh pr reopen *)",
-      "PowerShell(gh pr ready *)",
       "PowerShell(gh api *)",
       "Bash(eas build *)",
       "Bash(eas submit *)",
@@ -283,38 +295,13 @@
       "Bash(pnpm --dir apps/mobile exec expo install *)",
       "PowerShell(npx expo install *)",
       "PowerShell(pnpm exec expo install *)",
-      "PowerShell(pnpm --dir apps/mobile exec expo install *)",
-      "Bash(pnpm nx makemigrations backend*)",
-      "Bash(pnpm nx migrate backend*)",
-      "PowerShell(pnpm nx makemigrations backend*)",
-      "PowerShell(pnpm nx migrate backend*)",
-      "Bash(* seed_demo_data *)",
-      "PowerShell(* seed_demo_data *)",
-      "Bash(podman compose up *)",
-      "Bash(podman compose build *)",
-      "PowerShell(podman compose up *)",
-      "PowerShell(podman compose build *)"
+      "PowerShell(pnpm --dir apps/mobile exec expo install *)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
   "model": "opus",
   "disableClaudeAiConnectors": true,
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-command.mjs"
-            ],
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|NotebookEdit",
@@ -322,9 +309,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/.claude/hooks/checkpoint-work.mjs"
-            ],
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/checkpoint-work.mjs"],
             "timeout": 15
           }
         ]

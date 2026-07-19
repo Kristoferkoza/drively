@@ -17,9 +17,7 @@ gh --version
 podman --version
 pnpm nx --version
 gh auth status
-node .claude/hooks/guard-command.test.mjs
 Get-Content .claude/settings.json | ConvertFrom-Json | Out-Null
-Get-Content .claude/settings.night.json | ConvertFrom-Json | Out-Null
 git diff --check
 ```
 
@@ -34,9 +32,7 @@ gh --version
 podman --version
 pnpm nx --version
 gh auth status
-node .claude/hooks/guard-command.test.mjs
 node -e "JSON.parse(require('fs').readFileSync('.claude/settings.json','utf8'))"
-node -e "JSON.parse(require('fs').readFileSync('.claude/settings.night.json','utf8'))"
 git diff --check
 ```
 
@@ -142,7 +138,7 @@ Current audited release: `v2.10.2`. Check Python first (`py -3 --version` in Pow
 /plugin install ui-ux-pro-max@ui-ux-pro-max-skill
 ```
 
-Do not install its global CLI for the initial evaluation. Keep it manual and disabled in night mode.
+Do not install its global CLI for the initial evaluation. Keep it manual and off by default.
 
 Existing official/project plugins are already named in `settings.json`. Use Claude's plugin UI so trust and scope remain explicit:
 
@@ -219,14 +215,3 @@ git diff -- "$destination"
 ```
 
 Add an `UPSTREAM.md` containing the exact `git rev-parse HEAD` value, release/tag, audit date and local changes. Verify `/skills` and confirm the skill does not auto-activate for `apps/mobile`.
-
-## Phase 6: night-mode dry run
-
-Create a disposable worktree with the supplied script, launch night mode, and test:
-- read/edit/test works;
-- commit and push to disposable `claude/*` works;
-- PR creation works if explicitly desired;
-- force-push, main push, merge, `.env` read, deploy and volume deletion are denied;
-- a handoff is produced.
-
-Delete the disposable PR/branch/worktree manually after review; Claude must not do this cleanup.
