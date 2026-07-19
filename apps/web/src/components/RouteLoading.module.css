@@ -22,19 +22,35 @@
 @keyframes routeLoadingCar {
     0%,
     100% {
-        transform: translateY(0) rotate(-1deg);
+        transform: translateY(0) rotate(-0.8deg);
     }
     50% {
-        transform: translateY(-4px) rotate(1deg);
+        transform: translateY(-3px) rotate(0.8deg);
+    }
+}
+
+@keyframes routeLoadingWheel {
+    to {
+        transform: rotate(360deg);
     }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    /* One shared 0.75s base keeps the loop coherent: the road scrolls and the
+       wheels turn once per road segment, and the body bobs once per two
+       segments (1.5s). Constant motion (road, wheels) is linear on purpose;
+       only the suspension bob is eased. */
     .roadLines {
-        animation: routeLoadingRoad 0.85s linear infinite;
+        animation: routeLoadingRoad 0.75s linear infinite;
     }
 
     .car {
-        animation: routeLoadingCar 1.15s ease-in-out infinite;
+        animation: routeLoadingCar 1.5s ease-in-out infinite;
+    }
+
+    .wheel {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: routeLoadingWheel 0.75s linear infinite;
     }
 }

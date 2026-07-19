@@ -4,6 +4,25 @@ interface RouteLoadingProps {
     label?: string;
 }
 
+// Positioned by an outer <g translate> so the inner group is free to animate
+// `transform: rotate`. The tire stays inside the rotating group so its centered
+// bounding box (not the off-center spokes) anchors `transform-box: fill-box`.
+const Wheel = ({ cx, cy }: { cx: number; cy: number }) => (
+    <g transform={`translate(${cx} ${cy})`}>
+        <g className={styles.wheel}>
+            <circle r="8" fill="var(--foreground)" />
+            <circle r="3.2" fill="var(--background)" />
+            <path
+                d="M0 -3.2L0 -6.8M-2.8 1.6L-5.9 3.4M2.8 1.6L5.9 3.4"
+                stroke="var(--background)"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                opacity="0.85"
+            />
+        </g>
+    </g>
+);
+
 const LoadingCar = () => (
     <svg
         viewBox="0 0 96 52"
@@ -26,10 +45,8 @@ const LoadingCar = () => (
             fill="white"
             opacity="0.92"
         />
-        <circle cx="28" cy="42" r="8" fill="var(--foreground)" />
-        <circle cx="68" cy="42" r="8" fill="var(--foreground)" />
-        <circle cx="28" cy="42" r="3.2" fill="var(--background)" />
-        <circle cx="68" cy="42" r="3.2" fill="var(--background)" />
+        <Wheel cx={28} cy={42} />
+        <Wheel cx={68} cy={42} />
         <path
             d="M17 31.5H21.5"
             stroke="white"
