@@ -385,6 +385,108 @@ def test_card_denies_user_without_lesson_documentation_permission():
     assert response.status_code == 403
 
 
+def _membership_client(school, *, permissions, email):
+    user = create_user(email)
+    membership = SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        position="Instruktor",
+        permissions=permissions,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client, membership
+
+
+def test_card_allows_instructor_who_teaches_the_enrollment():
+    # SEC-04: a teach-only instructor may open the aggregate card for a student
+    # whose lesson they teach — the enrollment lift of the own-lessons scope.
+    _student, instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["course"]["enrollmentUuid"] == str(enrollment.uuid)
+
+
+def test_card_denies_instructor_who_does_not_teach_the_enrollment():
+    # SEC-04: a teach-only instructor with no lesson in this enrollment is denied
+    # (403) — not handed another student's whole documentation, matching the
+    # per-lesson own-lessons scope of can_view_lesson_documentation.
+    _student, _instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
+    client, _membership = _membership_client(
+        school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        email="doc-card-foreign-instructor@example.com",
+    )
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 403
+
+
+def test_card_allows_office_documentation_viewer_for_any_enrollment():
+    # SEC-04 parity: an office role (canViewLessonDocumentation, no teaching) reads
+    # every enrollment's card, exactly as it reads any single lesson's docs.
+    _student, _instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
+    client, _membership = _membership_client(
+        school,
+        permissions={**EMPTY_WORK_PERMISSIONS, "canViewLessonDocumentation": True},
+        email="doc-card-office-viewer@example.com",
+    )
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+
+
+def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
+    # SEC-04 owner decision (2026-07-20): teaching >=1 lesson of a multi-instructor
+    # enrollment grants the FULL aggregate card, INCLUDING co-instructors' entries.
+    # The card is a whole-course export-readiness view, deliberately not scoped to
+    # the requesting instructor's own lessons. Locks that decision against drift.
+    _student, teaching_user, school, enrollment, _teacher, lesson = create_lesson_fixture()
+    manager = create_user("doc-card-whole-course-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager, school=school, permissions=MANAGER_WORK_PERMISSIONS
+    )
+    _complete(lesson, manager, sign=True)  # lesson taught by the fixture instructor
+
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=create_user("doc-card-whole-course-other@example.com"),
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other_vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=LicenseCategory.objects.get(code="B"),
+        brand="Skoda",
+        model="Fabia",
+        year=2024,
+    )
+    second_lesson = _add_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=other_instructor,
+        vehicle=other_vehicle,
+        days_ahead=2,
+    )
+    _complete(second_lesson, manager, sign=True)  # taught by the OTHER instructor
+
+    client = APIClient()
+    client.force_authenticate(user=teaching_user)  # teaches only the first lesson
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    # Sees BOTH entries, including the co-instructor's — the whole-course aggregate.
+    assert response.data["totals"]["entryCount"] == 2
+
+
 @pytest.mark.parametrize(
     "non_completed_status",
     [

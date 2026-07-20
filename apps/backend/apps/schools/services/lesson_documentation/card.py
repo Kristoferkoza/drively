@@ -10,6 +10,7 @@ readiness.
 from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import PermissionDenied
 
 from ...models import CourseEnrollment
 from ...presenters.users import get_user_display_name
@@ -18,6 +19,7 @@ from ...selectors.lesson_documentation import (
     enrollment_official_entries,
     entry_uuids_with_pending_amendment,
 )
+from .access import can_view_enrollment_documentation
 from .completeness import evaluate_enrollment_documentation_completeness
 
 
@@ -26,6 +28,8 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
         CourseEnrollment.objects.select_related("user").filter(school=membership.school),
         uuid=enrollment_uuid,
     )
+    if not can_view_enrollment_documentation(membership, enrollment):
+        raise PermissionDenied("Nie masz dostępu do dokumentacji tego kursanta.")
     entries = list(enrollment_official_entries(enrollment=enrollment))
 
     total_duration_minutes = sum(entry.duration_minutes for entry in entries)

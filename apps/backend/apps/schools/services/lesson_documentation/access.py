@@ -34,6 +34,28 @@ def apply_outstanding_documentation_scope(queryset, membership):
     return queryset
 
 
+def can_view_enrollment_documentation(membership, enrollment) -> bool:
+    """Whether a staff member may open a student's aggregate documentation card.
+
+    Access mirrors ``can_view_lesson_documentation`` at the enrollment level:
+    ``canManageLessons`` and office ``canViewLessonDocumentation`` roles read every
+    card; a teaching member (``canTeachLessons`` without ``canManageLessons``)
+    reaches it only for an enrollment they actually teach, else 403 (SEC-04).
+
+    This is deliberately a whole-card access gate, not per-lesson content scoping
+    (owner decision 2026-07-20): teaching at least one of the enrollment's lessons
+    grants the FULL aggregate — including co-instructors' entries — because the
+    card is a whole-course export-readiness view whose totals and completeness are
+    meaningless if narrowed to one instructor's subset of lessons.
+    """
+
+    if has_school_permission(membership, "canManageLessons"):
+        return True
+    if has_school_permission(membership, "canTeachLessons"):
+        return enrollment.driving_lessons.filter(instructor=membership).exists()
+    return bool(has_school_permission(membership, "canViewLessonDocumentation"))
+
+
 def can_view_lesson_teaching_note(membership, lesson) -> bool:
     """Return whether a staff member may see internal teaching notes."""
 
