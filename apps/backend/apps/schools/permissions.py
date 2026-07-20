@@ -177,6 +177,41 @@ def normalize_work_permissions(
     return {key: bool(source.get(key)) for key in WORK_PERMISSION_KEYS}
 
 
+# ABAC-01 layer 2: role attributes (is_*) derived from the permission map.
+# The tiers mirror the web role heuristic
+# (`apps/web/src/lib/work-permissions/utils.ts` — getMembershipAccessLabel), so
+# the backfill reproduces today's role labels and never grants new access.
+ROLE_ATTRIBUTE_KEYS = ("is_owner", "is_manager", "is_office", "is_instructor")
+
+_OWNER_PERMISSION_KEYS = (
+    "canManageStaff",
+    "canManageStaffPermissions",
+    "canManageFinances",
+    "canEditSchoolSettings",
+    "canManageLessons",
+)
+_MANAGER_PERMISSION_KEYS = ("canManageStaff", "canManageFinances", "canEditSchoolSettings")
+_OFFICE_PERMISSION_KEYS = ("canManageStudents", "canManageDocuments", "canManageLessons")
+
+
+def resolve_role_attributes(permissions: Mapping[str, Any] | None) -> dict[str, bool]:
+    """Derive ABAC role attributes (``is_*``) from a work-permission map.
+
+    Deterministic and parity-preserving: it reproduces exactly the role tiers the
+    web heuristic already computes from the same keys, so migrating existing
+    memberships changes no role label and grants no new permission. Attributes are
+    independent booleans (a full-access membership is owner *and* manager *and*
+    ...); single-label precedence stays in the UI.
+    """
+    resolved = normalize_work_permissions(permissions)
+    return {
+        "is_owner": all(resolved[key] for key in _OWNER_PERMISSION_KEYS),
+        "is_manager": any(resolved[key] for key in _MANAGER_PERMISSION_KEYS),
+        "is_office": any(resolved[key] for key in _OFFICE_PERMISSION_KEYS),
+        "is_instructor": resolved["canTeachLessons"],
+    }
+
+
 def has_work_permission(
     permissions: Mapping[str, Any] | None,
     permission_key: str,
