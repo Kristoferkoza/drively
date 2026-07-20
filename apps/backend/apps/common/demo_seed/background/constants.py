@@ -173,8 +173,14 @@ def background_instructor_email(index: int) -> str:
     return f"bg-instr-{index + 1:02d}@{BACKGROUND_DOMAIN}"
 
 
+# Stable business signature for the volume "background" student layer. Nothing
+# a demo presenter logs in as to demonstrate a flow uses this prefix, so code
+# that must avoid the loginable curated personas can filter on it.
+BACKGROUND_STUDENT_EMAIL_PREFIX = "bg-student-"
+
+
 def background_student_email(index: int) -> str:
-    return f"bg-student-{index + 1:02d}@{BACKGROUND_DOMAIN}"
+    return f"{BACKGROUND_STUDENT_EMAIL_PREFIX}{index + 1:02d}@{BACKGROUND_DOMAIN}"
 
 
 def background_person_name(index: int) -> tuple[str, str]:

@@ -1,10 +1,19 @@
 import pytest
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from rest_framework.test import APIClient
 
+from apps.common.demo_seed.background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
+from apps.common.demo_seed.constants import DEMO_EMAILS, PASSED_USER_EMAIL
 from apps.common.demo_seed.registry import count_scenario, iter_scenario_objects
 from apps.common.demo_seed.schools import DEMO_MANAGED_SCHOOL_SLUG
 from apps.common.demo_seed.synthetic_reviews import SYNTHETIC_REVIEW_COUNT
-from apps.schools.models import DrivingSchool, SchoolReview, SchoolReviewStatus
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingSchool,
+    SchoolReview,
+    SchoolReviewStatus,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -56,8 +65,11 @@ def test_seed_demo_data_with_flag_creates_reviews_spanning_multiple_months(seede
     distinct_months = {(review.date.year, review.date.month) for review in reviews}
     assert len(distinct_months) > 1
 
+    # SEED-006 requires all three statuses so the panel's status filter and the
+    # summary's public/pending/hidden counts each have data.
     assert reviews.filter(status=SchoolReviewStatus.PUBLIC).exists()
     assert reviews.filter(status=SchoolReviewStatus.PENDING).exists()
+    assert reviews.filter(status=SchoolReviewStatus.HIDDEN).exists()
 
     assert count_scenario(SCENARIO_KEY) >= SYNTHETIC_REVIEW_COUNT
     registered_review_ids = {
@@ -119,6 +131,50 @@ def test_with_both_flags_links_reviews_to_qualifying_enrollments_with_matching_c
         assert (
             has_completed_lesson or enrollment.practice_done > 0 or enrollment.status == "INACTIVE"
         )
+
+
+def test_with_both_flags_link_only_background_students_never_curated_personas(seeded_questions):
+    call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
+
+    school = _autowera()
+    linked = list(
+        SchoolReview.objects.filter(school=school, enrollment__isnull=False).select_related(
+            "enrollment__user"
+        )
+    )
+    assert linked, "expected at least one review linked to a qualifying enrollment"
+    for review in linked:
+        email = review.enrollment.user.email
+        # Curated, loginable personas keep their one review slot free so they can
+        # still leave their own review; only volume `bg-student-*` enrollments
+        # are occupied.
+        assert email.startswith(BACKGROUND_STUDENT_EMAIL_PREFIX)
+        assert email not in DEMO_EMAILS
+
+
+def test_curated_persona_can_still_leave_own_review_after_synthetic_reviews(seeded_questions):
+    """Regression: linking synthetic reviews to enrollments must not steal a
+    curated persona's one-and-only review slot and trigger the serializer's
+    `duplicate` error when they leave their own review."""
+    call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
+
+    school = _autowera()
+    user = get_user_model().objects.get(email=PASSED_USER_EMAIL)
+    enrollment = CourseEnrollment.objects.get(school=school, user=user)
+    # The persona's review slot is free (no synthetic review occupies it).
+    assert not SchoolReview.objects.filter(enrollment=enrollment).exists()
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
+        {"rating": 5, "comment": "Świetny kurs, zdałem za pierwszym razem."},
+        format="json",
+    )
+
+    assert response.status_code == 201, getattr(response, "data", response.content)
+    review = SchoolReview.objects.get(enrollment=enrollment)
+    assert review.author == user
 
 
 def test_with_both_flags_never_links_the_same_enrollment_to_two_reviews(seeded_questions):

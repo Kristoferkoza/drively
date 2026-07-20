@@ -30,6 +30,7 @@ from apps.schools.services.seed_school_reviews import (
     get_generated_review_rating,
 )
 
+from .background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
 from .registry import register
 
 # Within the 30-50 range required by SEED-006, comfortably inside it so future
@@ -38,15 +39,27 @@ SYNTHETIC_REVIEW_COUNT = 40
 # Skews generation toward a realistic, not-perfect high rating; independent of
 # any real school's stored `rating` field.
 SYNTHETIC_REVIEW_TARGET_RATING = "4.60"
-# Every 15th review (after the first) sits in the moderation queue instead of
-# being public, so status filters have more than one non-hidden bucket to show.
+# SEED-006 requires all three review statuses. Two coprime cadences (never both
+# hitting the same index within SYNTHETIC_REVIEW_COUNT) carve a moderation-queue
+# bucket and a hidden bucket out of the otherwise-public batch, so the status
+# filter and the summary's public/pending/hidden counts are all demonstrable.
+# 15 -> PENDING at 15, 30; 11 -> HIDDEN at 11, 22, 33; everything else PUBLIC.
 SYNTHETIC_PENDING_EVERY = 15
+SYNTHETIC_HIDDEN_EVERY = 11
+
+
+def _synthetic_review_status(index: int) -> str:
+    if index and index % SYNTHETIC_PENDING_EVERY == 0:
+        return SchoolReviewStatus.PENDING
+    if index and index % SYNTHETIC_HIDDEN_EVERY == 0:
+        return SchoolReviewStatus.HIDDEN
+    return SchoolReviewStatus.PUBLIC
 
 
 def _qualifying_enrollments_by_category(
     school: DrivingSchool,
 ) -> dict[str, list[CourseEnrollment]]:
-    """Group the school's review-eligible enrollments by license category code.
+    """Group the school's review-eligible background enrollments by category.
 
     Mirrors the qualification rule enforced by
     `CourseReviewCreateSerializer.validate`
@@ -55,9 +68,18 @@ def _qualifying_enrollments_by_category(
     practice progress, or is fully finished (`INACTIVE`). Ordered by primary
     key so repeated seed runs see the same enrollments in the same order,
     which keeps the review<->enrollment pairing below deterministic.
+
+    Restricted to the volume `bg-student-*` background layer on purpose: a
+    synthetic review takes an enrollment's one-and-only `review` slot
+    (`SchoolReview.enrollment` is a `OneToOneField`), so linking one to a
+    loginable curated persona would make that persona hit the serializer's
+    `duplicate` error when demonstrating "leave your own review". Background
+    students are never logged in as for that flow, so occupying their
+    enrollment is safe.
     """
     qualifying = (
         CourseEnrollment.objects.filter(school=school)
+        .filter(user__email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX)
         .filter(
             Q(driving_lessons__status=DrivingLessonStatus.COMPLETED)
             | Q(practice_done__gt=0)
@@ -89,13 +111,16 @@ def create_demo_synthetic_reviews(
     are spread roughly nine days apart so the batch spans well over a year of
     distinct months.
 
-    Best-effort links each review to a real, review-eligible `CourseEnrollment`
-    of the demo school when one is available (see
-    `_qualifying_enrollments_by_category`), matching the review's `category`
-    to the linked enrollment's category so the two never disagree. When no
-    school-data workflow ran (`--with-synthetic-school-data` was omitted),
-    there are no qualifying enrollments, so every review keeps
-    `enrollment=None` exactly as before. Author fields stay synthetic
+    Best-effort links each review to a review-eligible background-layer
+    (`bg-student-*`) `CourseEnrollment` of the demo school when one is
+    available (see `_qualifying_enrollments_by_category`), matching the
+    review's `category` to the linked enrollment's category so the two never
+    disagree. Curated, loginable personas are deliberately excluded so a
+    synthetic review never occupies the enrollment they would review
+    themselves. When no school-data workflow ran
+    (`--with-synthetic-school-data` was omitted), there are no qualifying
+    enrollments, so every review keeps `enrollment=None` exactly as before.
+    Author fields stay synthetic
     (`Kursant Demo NNN`, `author=None`) even when a review is linked to a
     real enrollment's user, by design: synthetic review authors must never
     resemble real people from source data.
@@ -118,11 +143,7 @@ def create_demo_synthetic_reviews(
             else categories[index % len(categories)]
         )
         rating = get_generated_review_rating(index, SYNTHETIC_REVIEW_TARGET_RATING)
-        status = (
-            SchoolReviewStatus.PENDING
-            if index and index % SYNTHETIC_PENDING_EVERY == 0
-            else SchoolReviewStatus.PUBLIC
-        )
+        status = _synthetic_review_status(index)
         review, _ = SchoolReview.objects.update_or_create(
             school=school,
             author_name=f"Kursant Demo {index + 1:03d}",
