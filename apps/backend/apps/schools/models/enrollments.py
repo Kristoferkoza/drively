@@ -48,6 +48,16 @@ class CourseEnrollment(models.Model):
         related_name="course_enrollments",
         on_delete=models.CASCADE,
     )
+    # Denormalized "home branch" (oddział macierzysty, IDENT-02): a student
+    # belongs to exactly one branch. Nullable during rollout; PROTECT keeps a
+    # referenced branch alive.
+    branch = models.ForeignKey(
+        "schools.Branch",
+        related_name="course_enrollments",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
     category = models.CharField(max_length=16)
     course_label = models.CharField(max_length=120, blank=True)
     status = models.CharField(

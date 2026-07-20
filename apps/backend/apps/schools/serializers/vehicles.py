@@ -138,7 +138,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
 
         return attrs
 
-    def save(self, *, school, instance=None):
+    def save(self, *, school, branch=None, instance=None):
         data = dict(self.validated_data)
         license_category = data.pop("license_category")
         data.pop("licenseCategory", None)
@@ -160,7 +160,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         }
 
         if instance is None:
-            return SchoolVehicle.objects.create(**payload)
+            return SchoolVehicle.objects.create(**payload, branch=branch)
 
         for field, value in payload.items():
             if field == "school":

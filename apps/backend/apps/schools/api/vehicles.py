@@ -6,8 +6,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import SchoolVehicle
+from ..selectors.branch_scope import apply_branch_scope
 from ..selectors.vehicles import apply_school_vehicle_filters, get_school_vehicle_queryset
 from ..serializers.vehicles import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
+from ..services.branches import resolve_membership_home_branch
 from ..services.vehicles import deactivate_school_vehicle
 from .memberships import get_school_vehicle_management_membership, get_school_vehicle_membership
 
@@ -18,7 +20,10 @@ class SchoolVehicleListCreateView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_vehicle_membership(request.user, school_uuid)
         queryset = apply_school_vehicle_filters(
-            get_school_vehicle_queryset(membership.school),
+            apply_branch_scope(
+                get_school_vehicle_queryset(membership.school),
+                membership,
+            ),
             request,
         )
         serializer = SchoolVehicleSerializer(queryset, many=True)
@@ -35,7 +40,10 @@ class SchoolVehicleListCreateView(APIView):
             context={"school": membership.school},
         )
         serializer.is_valid(raise_exception=True)
-        vehicle = serializer.save(school=membership.school)
+        vehicle = serializer.save(
+            school=membership.school,
+            branch=resolve_membership_home_branch(membership),
+        )
         response_serializer = SchoolVehicleSerializer(
             get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
         )
@@ -48,7 +56,10 @@ class SchoolVehicleDetailView(APIView):
     def get(self, request, school_uuid, vehicle_uuid):
         membership = get_school_vehicle_membership(request.user, school_uuid)
         vehicle = get_object_or_404(
-            get_school_vehicle_queryset(membership.school),
+            apply_branch_scope(
+                get_school_vehicle_queryset(membership.school),
+                membership,
+            ),
             uuid=vehicle_uuid,
         )
         return Response(SchoolVehicleSerializer(vehicle).data)
@@ -60,8 +71,12 @@ class SchoolVehicleDetailView(APIView):
             school_uuid,
         )
         vehicle = get_object_or_404(
-            SchoolVehicle.objects.select_for_update().select_related("license_category"),
-            school=membership.school,
+            apply_branch_scope(
+                SchoolVehicle.objects.select_for_update()
+                .select_related("license_category")
+                .filter(school=membership.school),
+                membership,
+            ),
             uuid=vehicle_uuid,
         )
         serializer = SchoolVehicleWriteSerializer(
@@ -86,8 +101,10 @@ class SchoolVehicleDeactivateView(APIView):
             school_uuid,
         )
         vehicle = get_object_or_404(
-            SchoolVehicle.objects.select_for_update(),
-            school=membership.school,
+            apply_branch_scope(
+                SchoolVehicle.objects.select_for_update().filter(school=membership.school),
+                membership,
+            ),
             uuid=vehicle_uuid,
         )
         deactivate_school_vehicle(vehicle)

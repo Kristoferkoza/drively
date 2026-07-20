@@ -32,3 +32,18 @@ def ensure_default_branch(school) -> Branch:
         },
     )
     return branch
+
+
+def resolve_membership_home_branch(membership) -> Branch:
+    """The branch a resource created by ``membership`` belongs to.
+
+    A membership scoped to exactly one branch creates in that branch (so the
+    creator can see their own record); anyone school-wide or scoped to several
+    branches creates in the school's default branch. Explicit per-resource
+    branch selection at creation time is a UST-02 concern.
+    """
+    if not membership.all_branches:
+        assigned = list(membership.branches.all())
+        if len(assigned) == 1:
+            return assigned[0]
+    return ensure_default_branch(membership.school)

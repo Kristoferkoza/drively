@@ -12,6 +12,16 @@ class SchoolVehicle(models.Model):
         related_name="vehicles",
         on_delete=models.CASCADE,
     )
+    # Denormalized branch scope (IDENT-02): a vehicle belongs to exactly one
+    # branch. Nullable during rollout; PROTECT so a branch cannot be deleted
+    # while resources still point at it (branches are deactivated, not deleted).
+    branch = models.ForeignKey(
+        "schools.Branch",
+        related_name="vehicles",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
     brand = models.CharField(max_length=120)
     model = models.CharField(max_length=120)
     year = models.PositiveSmallIntegerField()

@@ -31,6 +31,15 @@ class DrivingLesson(models.Model):
         related_name="driving_lessons",
         on_delete=models.CASCADE,
     )
+    # Denormalized branch scope (IDENT-02): a lesson belongs to exactly one
+    # branch. Nullable during rollout; PROTECT keeps a referenced branch alive.
+    branch = models.ForeignKey(
+        "schools.Branch",
+        related_name="driving_lessons",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
     instructor = models.ForeignKey(
         "schools.SchoolStaffMembership",
         related_name="driving_lessons",
