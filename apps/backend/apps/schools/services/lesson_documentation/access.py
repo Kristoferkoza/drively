@@ -18,6 +18,22 @@ def can_view_lesson_documentation(membership, lesson) -> bool:
     return bool(has_school_permission(membership, "canViewLessonDocumentation"))
 
 
+def apply_outstanding_documentation_scope(queryset, membership):
+    """Scope an outstanding-documentation queryset the same way
+    ``can_view_lesson_documentation`` scopes a single lesson (SEC-08).
+
+    A teaching member (``canTeachLessons`` without ``canManageLessons``) sees
+    only entries of their own lessons — not the whole school's students' PII;
+    ``canManageLessons`` and office documentation-view roles see everything. The
+    queryset must expose a ``lesson`` relation to a ``DrivingLesson``.
+    """
+    if has_school_permission(membership, "canManageLessons"):
+        return queryset
+    if has_school_permission(membership, "canTeachLessons"):
+        return queryset.filter(lesson__instructor=membership)
+    return queryset
+
+
 def can_view_lesson_teaching_note(membership, lesson) -> bool:
     """Return whether a staff member may see internal teaching notes."""
 

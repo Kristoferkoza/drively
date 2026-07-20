@@ -217,3 +217,44 @@ def test_outstanding_endpoint_denies_staff_without_documentation_permission():
     resp = client.get(_outstanding_url(school))
 
     assert resp.status_code == 403
+
+
+def test_outstanding_list_scoped_to_instructors_own_lessons():
+    """SEC-08: a teach-only member sees only their own lessons' outstanding
+    entries — not the whole school's student PII."""
+    school = create_school("OSK Outstanding Scope")
+    create_weekly_availability(school)
+
+    entry_a = _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
+    _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
+    instructor_a = entry_a.lesson.instructor  # INSTRUCTOR_WORK_PERMISSIONS membership
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_a.user)
+    resp = client.get(_outstanding_url(school))
+
+    assert resp.status_code == 200
+    assert resp.data["count"] == 1
+    assert str(resp.data["results"][0]["lesson_uuid"]) == str(entry_a.lesson.uuid)
+
+
+def test_outstanding_list_manager_sees_every_instructor():
+    """Regression: a manager (team oversight) still sees every instructor's entries."""
+    school = create_school("OSK Outstanding Manager Scope")
+    create_weekly_availability(school)
+
+    _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
+    _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
+    manager = create_user("outstanding-scope-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    resp = client.get(_outstanding_url(school))
+
+    assert resp.status_code == 200
+    assert resp.data["count"] == 2

@@ -19,6 +19,7 @@ Layers (no import cycles):
 """
 
 from .access import (
+    apply_outstanding_documentation_scope,
     can_correct_lesson_official_entry,
     can_edit_lesson_official_entry,
     can_edit_lesson_teaching_note,
@@ -115,6 +116,7 @@ __all__ = [
     "_update_entry_status_after_signature",
     "_update_official_entry",
     "_update_teaching_note",
+    "apply_outstanding_documentation_scope",
     "approve_lesson_entry_amendment",
     "build_enrollment_documentation_card_payload",
     "build_lesson_documentation_export_payload",

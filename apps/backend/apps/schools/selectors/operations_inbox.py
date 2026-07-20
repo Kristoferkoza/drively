@@ -64,6 +64,7 @@ from ..permissions import (
     has_any_work_permission,
     has_work_permission,
 )
+from ..services.lesson_documentation.access import apply_outstanding_documentation_scope
 from .lesson_documentation import entry_due_level, outstanding_official_entries
 
 
@@ -169,11 +170,14 @@ def _has_documentation_permission(membership):
 
 
 def _outstanding_entries_for(membership, *, status, now):
-    return (
+    queryset = (
         outstanding_official_entries(now=now)
         .filter(school=membership.school, status=status)
         .select_related("lesson__instructor__user", "enrollment__user")
     )
+    # Same instructor scope as the outstanding list (SEC-08): a teach-only member
+    # sees only their own lessons' documentation items, not the whole school's PII.
+    return apply_outstanding_documentation_scope(queryset, membership)
 
 
 def _lesson_documentation_missing_items(membership, *, now):

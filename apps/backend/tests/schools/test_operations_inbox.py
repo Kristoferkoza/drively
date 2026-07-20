@@ -1,4 +1,5 @@
-from datetime import timedelta
+import itertools
+from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
@@ -22,7 +23,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.operations_inbox import bucket_for_due_at
-from tests.helpers.schools import create_school, create_user
+from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
+from tests.helpers.schools import create_school, create_user, create_weekly_availability
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 pytestmark = pytest.mark.django_db
@@ -73,6 +75,88 @@ def test_lesson_documentation_missing_appears_and_vanishes_when_resolved():
 
     response = _inbox(client, entry.school)
     assert all(row["eventType"] != "LESSON_DOCUMENTATION_MISSING" for row in response.data["items"])
+
+
+_scope_entry_counter = itertools.count(1)
+
+
+def _draft_entry_in_school(school):
+    """A DRAFT LessonOfficialEntry in *school* with its own instructor, so two
+    entries can share one school for scoped inbox tests."""
+    n = next(_scope_entry_counter)
+    student = create_user(
+        f"inbox-scope-student-{n}@example.com", first_name="Lena", last_name=f"K{n}"
+    )
+    instructor_user = create_user(
+        f"inbox-scope-instr-{n}@example.com", first_name="Adam", last_name=f"I{n}"
+    )
+    category = LicenseCategory.objects.get(code="B")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=5,
+        practice_required=30,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor)
+    vehicle = SchoolVehicle.objects.create(
+        school=school, license_category=category, brand="Toyota", model="Yaris", year=2025
+    )
+    now = timezone.now()
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=now - timedelta(hours=200),
+        ends_at=now - timedelta(hours=199),
+        practice_units=2,
+    )
+    lesson.status = "COMPLETED"
+    lesson.completed_by = instructor_user
+    lesson.completed_at = lesson.ends_at
+    lesson.save(update_fields=["status", "completed_by", "completed_at", "updated_at"])
+    entry, _ = ensure_lesson_completion_documentation(lesson=lesson, created_by=instructor_user)
+    if entry.status != LessonOfficialEntryStatus.DRAFT:
+        entry.status = LessonOfficialEntryStatus.DRAFT
+        entry.save(update_fields=["status", "updated_at"])
+    return entry, instructor
+
+
+def test_operations_inbox_documentation_scoped_to_own_lessons_for_instructor():
+    """SEC-08 twin: a teach-only member (even granted canViewStaff to open the
+    inbox) sees only their own lessons' documentation items, not the school's PII."""
+    school = create_school("OSK Inbox Scope")
+    entry_a, instructor_a = _draft_entry_in_school(school)
+    _draft_entry_in_school(school)  # another instructor's outstanding entry
+
+    instructor_a.permissions = {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True}
+    instructor_a.save(update_fields=["permissions", "updated_at"])
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_a.user)
+    response = _inbox(client, school)
+
+    assert response.status_code == 200
+    doc_items = [
+        item
+        for item in response.data["items"]
+        if item["eventType"] == "LESSON_DOCUMENTATION_MISSING"
+    ]
+    assert len(doc_items) == 1
+    assert doc_items[0]["subjectUuid"] == str(entry_a.uuid)
 
 
 def test_lesson_signature_missing_uses_instructor_overdue_bucket():

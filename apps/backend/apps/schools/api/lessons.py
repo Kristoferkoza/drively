@@ -48,6 +48,7 @@ from ..serializers.lessons import (
     SchoolDrivingLessonListResponseSerializer,
 )
 from ..services.lesson_documentation import (
+    apply_outstanding_documentation_scope,
     approve_lesson_entry_amendment,
     build_enrollment_documentation_card_payload,
     build_lesson_documentation_export_payload,
@@ -113,6 +114,9 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
         qs = outstanding_official_entries().filter(school=membership.school)
+        # A teach-only member sees only their own lessons' entries — not the
+        # whole school's student PII (SEC-08), mirroring can_view_lesson_documentation.
+        qs = apply_outstanding_documentation_scope(qs, membership)
         instructor = request.query_params.get("instructor")
         if instructor:
             try:
