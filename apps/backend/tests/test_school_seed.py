@@ -1,11 +1,16 @@
+from datetime import date
+
 import pytest
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
+from apps.licensing.models import LicenseCategory
 from apps.schools.management.commands.seed_school_course_offers import (
     SEED_REGISTRY_PREFIX,
 )
 from apps.schools.models import (
+    Branch,
+    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamType,
@@ -22,9 +27,54 @@ from apps.schools.models import (
     SchoolServiceType,
     SchoolVehicle,
 )
-from apps.schools.services.seed_course_offers import SCHOOLS as SEEDED_SCHOOLS
+from apps.schools.services.seed_course_offers import (
+    SCHOOLS as SEEDED_SCHOOLS,
+    delete_seed_schools,
+)
+from tests.helpers.schools import create_user
 
 pytestmark = pytest.mark.django_db
+
+
+def test_delete_seed_schools_tears_down_branch_scoped_resources():
+    # Regression (IDENT-02): a seed reset must delete branch-scoped resources
+    # (vehicles, enrollments, lessons) and the branches themselves before the
+    # school delete, or the PROTECT ``branch`` FKs block the cascading delete
+    # with ProtectedError. Reproduces the seed_demo_data
+    # --with-synthetic-school-data failure with the smallest branch + referrers.
+    school = DrivingSchool.objects.create(
+        name="Seed z oddziałem",
+        city="Warszawa",
+        registry_number=f"{SEED_REGISTRY_PREFIX}-BRANCH-TEARDOWN",
+        registry_authority="Starosta",
+    )
+    branch = Branch.objects.create(school=school, name="Oddział główny")
+    SchoolVehicle.objects.create(
+        school=school,
+        branch=branch,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+        license_category=LicenseCategory.objects.get(code="B"),
+    )
+    CourseEnrollment.objects.create(
+        user=create_user("seed-branch-teardown-student@example.com"),
+        school=school,
+        branch=branch,
+        category="B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=0,
+        practice_required=30,
+    )
+
+    deleted = delete_seed_schools()
+
+    assert deleted >= 1
+    assert not DrivingSchool.objects.filter(pk=school.pk).exists()
+    assert not Branch.objects.filter(pk=branch.pk).exists()
+    assert not SchoolVehicle.objects.filter(school=school).exists()
+    assert not CourseEnrollment.objects.filter(school=school).exists()
 
 
 def expected_seed_schools():

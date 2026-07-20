@@ -11,6 +11,8 @@ from apps.common.demo_seed.media import save_demo_school_cover, save_demo_school
 from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
+    Branch,
+    CourseEnrollment,
     DrivingHourBalance,
     DrivingLesson,
     DrivingSchool,
@@ -65,10 +67,13 @@ def deprecated_seed_schools_queryset():
 def delete_seed_school_operational_data(seed_schools) -> int:
     """Remove the operational rows of seeded schools, journal first.
 
-    Training documentation and staff memberships are ``PROTECT``-guarded, so a
-    seed reset has to destroy them explicitly and in order: documentation, then
-    lessons, then memberships. Anything left behind would block the school
-    delete that follows.
+    Training documentation, staff memberships and branch resources are
+    ``PROTECT``-guarded, so a seed reset has to destroy them explicitly and in
+    dependency order: documentation, then lessons, then memberships, then the
+    branch-referencing resources (vehicles, enrollments) and finally the
+    branches themselves. Anything left behind would block the school delete that
+    follows — a school delete cascades to ``Branch``, which ``vehicles``,
+    ``course_enrollments`` and ``driving_lessons`` protect (IDENT-02).
     """
     deleted_count = 0
 
@@ -85,6 +90,15 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     deleted_count += deleted
 
     deleted, _ = SchoolServiceOrder.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    deleted, _ = SchoolVehicle.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    deleted, _ = CourseEnrollment.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    deleted, _ = Branch.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
     return deleted_count
