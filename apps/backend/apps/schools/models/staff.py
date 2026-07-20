@@ -61,6 +61,16 @@ class SchoolStaffMembership(models.Model):
     instructor_record_number = models.CharField(max_length=64, blank=True)
     categories = models.JSONField(default=list, blank=True)
     permissions = models.JSONField(default=dict, blank=True)
+    # Branch scope (IDENT-02). ``all_branches`` is the explicit, fail-closed
+    # marker for school-wide access: an empty ``branches`` set never means
+    # "all". When ``all_branches`` is False the membership only reaches
+    # resources of the branches listed in ``branches``.
+    all_branches = models.BooleanField(default=True)
+    branches = models.ManyToManyField(
+        "schools.Branch",
+        related_name="staff_memberships",
+        blank=True,
+    )
     active_students_count = models.PositiveIntegerField(default=0)
     preferred_lesson_duration_minutes = models.PositiveSmallIntegerField(
         choices=PreferredLessonDuration.choices,
