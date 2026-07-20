@@ -58,3 +58,24 @@ export const workPermissionsSchema = z.object({
 });
 
 export type WorkPermissions = z.infer<typeof workPermissionsSchema>;
+
+// ABAC-01 slice 6 (expand): authorization the backend now resolves server-side.
+// Emitted alongside the raw `permissions` dict on the session membership
+// endpoints; consumers keep deriving locally until the contract slice.
+export const roleAttributesSchema = z.object({
+    isOwner: z.boolean(),
+    isManager: z.boolean(),
+    isOffice: z.boolean(),
+    isInstructor: z.boolean(),
+});
+
+export const capabilitiesSchema = z.object({
+    modules: z.record(
+        z.string(),
+        z.object({ view: z.boolean(), manage: z.boolean() }),
+    ),
+    actions: z.record(z.string(), z.boolean()),
+});
+
+export type RoleAttributes = z.infer<typeof roleAttributesSchema>;
+export type Capabilities = z.infer<typeof capabilitiesSchema>;

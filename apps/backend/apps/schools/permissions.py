@@ -222,6 +222,25 @@ def resolve_role_attributes(permissions: Mapping[str, Any] | None) -> dict[str, 
     }
 
 
+def resolve_role_label(permissions: Mapping[str, Any] | None) -> str:
+    """Resolve the single Polish role label for a work-permission map.
+
+    Single-label precedence (owner > manager > office > instructor > custom),
+    computed from the same role attributes as ``resolve_role_attributes``. Exact
+    parity with the web heuristic ``getMembershipAccessLabel``
+    (``work-permissions/utils.ts``); the two are pinned by test."""
+    attributes = resolve_role_attributes(permissions)
+    if attributes["is_owner"]:
+        return "Pełny dostęp"
+    if attributes["is_manager"]:
+        return "Manager"
+    if attributes["is_office"]:
+        return "Biuro"
+    if attributes["is_instructor"]:
+        return "Instruktor"
+    return "Dostęp niestandardowy"
+
+
 def has_work_permission(
     permissions: Mapping[str, Any] | None,
     permission_key: str,

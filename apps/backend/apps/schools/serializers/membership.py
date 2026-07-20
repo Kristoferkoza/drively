@@ -1,9 +1,41 @@
+from ..capabilities import resolve_capabilities
+from ..permissions import resolve_role_attributes, resolve_role_label
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
 from .common import (
     SchoolStaffMembership,
     WorkPermissionsSerializerMixin,
     serializers,
 )
+
+
+class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
+    """Server-resolved session authorization (ABAC-01 slice 6, expand phase).
+
+    Emits the derived authorization the clients currently recompute from the raw
+    ``permissions`` dict: the role attributes (``is_*``), the single role label
+    (parity with web ``getMembershipAccessLabel``), and the resolved capability
+    set (``resolve_capabilities``). Additive and non-enforcing — clients keep
+    their local derivation until the contract slice switches them over. Applied
+    only to the member's OWN session serializers, not the staff roster.
+
+    The three ``SerializerMethodField`` declarations live on each concrete
+    serializer (DRF only collects declared fields from the serializer's own
+    namespace, not a plain mixin's); this mixin carries the shared getters."""
+
+    def get_roleAttributes(self, membership):
+        attributes = resolve_role_attributes(membership.permissions)
+        return {
+            "isOwner": attributes["is_owner"],
+            "isManager": attributes["is_manager"],
+            "isOffice": attributes["is_office"],
+            "isInstructor": attributes["is_instructor"],
+        }
+
+    def get_roleLabel(self, membership):
+        return resolve_role_label(membership.permissions)
+
+    def get_capabilities(self, membership):
+        return resolve_capabilities(membership.permissions)
 
 
 def build_membership_school_location(school):
@@ -34,20 +66,31 @@ class DashboardNavStateSerializer(serializers.Serializer):
 
 
 class SchoolMembershipSerializer(
-    WorkPermissionsSerializerMixin,
+    ResolvedAuthorizationSerializerMixin,
     serializers.ModelSerializer,
 ):
     uuid = serializers.UUIDField(source="school.uuid")
     schoolName = serializers.CharField(source="school.name")
     city = serializers.CharField(source="school.city")
+    roleAttributes = serializers.SerializerMethodField()
+    roleLabel = serializers.SerializerMethodField()
+    capabilities = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolStaffMembership
-        fields = ("uuid", "schoolName", "city", "permissions")
+        fields = (
+            "uuid",
+            "schoolName",
+            "city",
+            "permissions",
+            "roleAttributes",
+            "roleLabel",
+            "capabilities",
+        )
 
 
 class SchoolMembershipDetailSerializer(
-    WorkPermissionsSerializerMixin,
+    ResolvedAuthorizationSerializerMixin,
     serializers.ModelSerializer,
 ):
     joinCode = serializers.CharField(source="school.join_code")
@@ -84,6 +127,9 @@ class SchoolMembershipDetailSerializer(
         allow_null=True,
     )
     isRegistryVerified = serializers.BooleanField(source="school.is_registry_verified")
+    roleAttributes = serializers.SerializerMethodField()
+    roleLabel = serializers.SerializerMethodField()
+    capabilities = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolStaffMembership
@@ -111,6 +157,9 @@ class SchoolMembershipDetailSerializer(
             "isRegistryVerified",
             "joinCode",
             "permissions",
+            "roleAttributes",
+            "roleLabel",
+            "capabilities",
         )
 
     def get_passRate(self, membership):

@@ -1,0 +1,88 @@
+"""ABAC-01 slice 6 (expand) — session serializer emits resolved authorization.
+
+``SchoolMembershipSerializer`` / ``SchoolMembershipDetailSerializer`` now emit
+``roleAttributes``, ``roleLabel`` and ``capabilities`` alongside the raw
+``permissions`` dict. The values are derived server-side from the same
+permissions; clients keep their local derivation until the contract slice. This
+pins the role label to the web heuristic and the emitted shape to the resolvers.
+"""
+
+import pytest
+
+from apps.schools.capabilities import resolve_capabilities
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+    resolve_role_label,
+)
+from apps.schools.serializers.membership import SchoolMembershipSerializer
+from tests.helpers.schools import create_school, create_user
+
+# permission map -> expected Polish role label. Mirrors the web heuristic
+# getMembershipAccessLabel (work-permissions/utils.ts); the web test pins the
+# same table on the client side.
+_MANAGER_ONLY = {**EMPTY_WORK_PERMISSIONS, "canManageStaff": True}
+_OFFICE_ONLY = {**EMPTY_WORK_PERMISSIONS, "canManageStudents": True}
+_LABEL_CASES = [
+    (MANAGER_WORK_PERMISSIONS, "Pełny dostęp"),  # all keys -> full access (owner)
+    (_MANAGER_ONLY, "Manager"),
+    (_OFFICE_ONLY, "Biuro"),
+    (INSTRUCTOR_WORK_PERMISSIONS, "Instruktor"),
+    (EMPTY_WORK_PERMISSIONS, "Dostęp niestandardowy"),
+    (None, "Dostęp niestandardowy"),
+]
+
+
+@pytest.mark.parametrize("permissions,expected", _LABEL_CASES)
+def test_resolve_role_label_matches_web_heuristic(permissions, expected):
+    assert resolve_role_label(permissions) == expected
+
+
+def test_office_label_precedence_below_manager():
+    """A membership that is both manager and office resolves to Manager (the web
+    precedence owner > manager > office > instructor)."""
+    both = {**EMPTY_WORK_PERMISSIONS, "canManageStaff": True, "canManageStudents": True}
+    assert resolve_role_label(both) == "Manager"
+
+
+@pytest.mark.django_db
+def test_membership_serializer_emits_resolved_authorization():
+    membership = _membership(MANAGER_WORK_PERMISSIONS)
+    data = SchoolMembershipSerializer(membership).data
+
+    # Additive: the raw permissions dict is still emitted unchanged.
+    assert data["permissions"]["canManageLessons"] is True
+    assert data["roleLabel"] == "Pełny dostęp"
+    assert data["roleAttributes"] == {
+        "isOwner": True,
+        "isManager": True,
+        "isOffice": True,
+        "isInstructor": True,
+    }
+    # capabilities is exactly the resolver output — parity with the schema.
+    assert data["capabilities"] == resolve_capabilities(MANAGER_WORK_PERMISSIONS)
+    assert data["capabilities"]["modules"]["lessons"]["view"] is True
+
+
+@pytest.mark.django_db
+def test_membership_serializer_instructor_scoped_capabilities():
+    membership = _membership(INSTRUCTOR_WORK_PERMISSIONS)
+    data = SchoolMembershipSerializer(membership).data
+
+    assert data["roleLabel"] == "Instruktor"
+    assert data["roleAttributes"]["isInstructor"] is True
+    assert data["roleAttributes"]["isManager"] is False
+    # An instructor can view lessons but not manage staff — resolved server-side.
+    assert data["capabilities"]["modules"]["lessons"]["view"] is True
+    assert data["capabilities"]["modules"]["staff"]["manage"] is False
+
+
+def _membership(permissions):
+    from apps.schools.models import SchoolStaffMembership
+
+    return SchoolStaffMembership.objects.create(
+        user=create_user("session-authz@example.com"),
+        school=create_school("OSK Authz"),
+        permissions=permissions,
+    )

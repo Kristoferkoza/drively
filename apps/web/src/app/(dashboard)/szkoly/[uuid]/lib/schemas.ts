@@ -2,7 +2,11 @@ import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { dateTimeSchema } from '@/lib/schemas/transforms';
-import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
+import {
+    capabilitiesSchema,
+    roleAttributesSchema,
+    workPermissionsSchema,
+} from '@/lib/work-permissions/schemas';
 
 export const schoolLocationSchema = z.object({
     latitude: z.number(),
@@ -35,6 +39,9 @@ export const schoolDetails = z.object({
     joinCode: z.string(),
 
     permissions: workPermissionsSchema,
+    roleAttributes: roleAttributesSchema,
+    roleLabel: z.string(),
+    capabilities: capabilitiesSchema,
 });
 
 export type SchoolDetails = z.infer<typeof schoolDetails>;

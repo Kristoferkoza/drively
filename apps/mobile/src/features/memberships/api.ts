@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 import {
+    capabilitiesSchema,
+    roleAttributesSchema,
     workPermissionsSchema,
     type WorkPermissions,
 } from '@/lib/permissions/workPermissions';
@@ -21,6 +23,9 @@ export const schoolMembershipSchema = z.object({
     schoolName: z.string(),
     city: z.string(),
     permissions: workPermissionsSchema,
+    roleAttributes: roleAttributesSchema,
+    roleLabel: z.string(),
+    capabilities: capabilitiesSchema,
 });
 
 export const schoolMembershipsSchema = z.array(schoolMembershipSchema);
@@ -75,6 +80,9 @@ export const schoolMembershipDetailSchema = z.object({
     isRegistryVerified: z.boolean(),
     joinCode: z.string(),
     permissions: workPermissionsSchema,
+    roleAttributes: roleAttributesSchema,
+    roleLabel: z.string(),
+    capabilities: capabilitiesSchema,
 });
 
 export type SchoolMembershipDetail = z.infer<

@@ -16,6 +16,14 @@ const RAW_MEMBERSHIP = {
     schoolName: 'OSK Przykład',
     city: 'Warszawa',
     permissions: { canViewStudents: true, canTeachLessons: true },
+    roleAttributes: {
+        isOwner: false,
+        isManager: false,
+        isOffice: false,
+        isInstructor: true,
+    },
+    roleLabel: 'Instruktor',
+    capabilities: { modules: {}, actions: {} },
 };
 
 describe('schoolMembershipSchema', () => {
@@ -26,6 +34,10 @@ describe('schoolMembershipSchema', () => {
         expect(membership.permissions.canViewStudents).toBe(true);
         // A key the backend omitted defaults to false, not undefined.
         expect(membership.permissions.canManageStudents).toBe(false);
+        // ABAC-01 slice 6: server-resolved authorization comes down too.
+        expect(membership.roleLabel).toBe('Instruktor');
+        expect(membership.roleAttributes.isInstructor).toBe(true);
+        expect(membership.capabilities.modules).toBeDefined();
     });
 });
 
@@ -39,6 +51,14 @@ describe('fetchMyMemberships', () => {
                 schoolName: 'Auto-Szkoła Kraków',
                 city: 'Kraków',
                 permissions: {},
+                roleAttributes: {
+                    isOwner: false,
+                    isManager: false,
+                    isOffice: false,
+                    isInstructor: false,
+                },
+                roleLabel: 'Dostęp niestandardowy',
+                capabilities: { modules: {}, actions: {} },
             },
         ]);
 
@@ -77,6 +97,14 @@ const RAW_DETAIL = {
     isRegistryVerified: true,
     joinCode: 'ABC123',
     permissions: { canViewStudents: true },
+    roleAttributes: {
+        isOwner: false,
+        isManager: false,
+        isOffice: false,
+        isInstructor: false,
+    },
+    roleLabel: 'Dostęp niestandardowy',
+    capabilities: { modules: {}, actions: {} },
 };
 
 describe('schoolMembershipDetailSchema', () => {

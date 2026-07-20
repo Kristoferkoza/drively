@@ -5,17 +5,31 @@ import { fireEvent, mockFetchJson, renderWithProviders, screen } from '@/test';
 
 import { SchoolSwitcher } from './SchoolSwitcher';
 
+// ABAC-01 slice 6: the session serializer also emits server-resolved
+// authorization; empty permissions resolve to no attributes and a custom label.
+const EMPTY_AUTHORIZATION = {
+    roleAttributes: {
+        isOwner: false,
+        isManager: false,
+        isOffice: false,
+        isInstructor: false,
+    },
+    roleLabel: 'Dostęp niestandardowy',
+    capabilities: { modules: {}, actions: {} },
+};
 const SCHOOL_1 = {
     uuid: 'school-1',
     schoolName: 'OSK Alfa',
     city: 'Warszawa',
     permissions: {},
+    ...EMPTY_AUTHORIZATION,
 };
 const SCHOOL_2 = {
     uuid: 'school-2',
     schoolName: 'OSK Beta',
     city: 'Kraków',
     permissions: {},
+    ...EMPTY_AUTHORIZATION,
 };
 
 function renderSwitcher() {

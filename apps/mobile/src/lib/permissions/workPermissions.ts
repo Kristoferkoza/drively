@@ -68,6 +68,29 @@ export const workPermissionsSchema = z
         }, {} as WorkPermissions);
     });
 
+// ABAC-01 slice 6 (expand): authorization the backend now resolves server-side,
+// emitted alongside the raw `permissions` map on the session membership
+// endpoints. Mobile only validates the shape for now — it keeps reading
+// `permissions` until the contract slice switches consumers over. Mirrors the
+// web schemas in apps/web/src/lib/work-permissions/schemas.ts.
+export const roleAttributesSchema = z.object({
+    isOwner: z.boolean(),
+    isManager: z.boolean(),
+    isOffice: z.boolean(),
+    isInstructor: z.boolean(),
+});
+
+export const capabilitiesSchema = z.object({
+    modules: z.record(
+        z.string(),
+        z.object({ view: z.boolean(), manage: z.boolean() }),
+    ),
+    actions: z.record(z.string(), z.boolean()),
+});
+
+export type RoleAttributes = z.infer<typeof roleAttributesSchema>;
+export type Capabilities = z.infer<typeof capabilitiesSchema>;
+
 export function hasPermission(
     permissions: WorkPermissions,
     key: WorkPermissionKey,
