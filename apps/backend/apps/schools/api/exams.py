@@ -9,7 +9,6 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import CourseEnrollment, CourseEnrollmentStatus, CourseExamKind
-from ..permissions import REVIEW_VIEW_PERMISSION_KEYS
 from ..selectors.exams import (
     apply_school_exam_filters,
     get_course_exam_counts,
@@ -33,15 +32,15 @@ from ..services.exams import create_exam_notification
 from .memberships import (
     get_school_exam_management_membership,
     get_school_exam_membership,
-    get_staff_membership_with_permissions,
+    get_staff_membership_with_capabilities,
 )
 
 
 def get_school_quality_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        REVIEW_VIEW_PERMISSION_KEYS,
+        ("reviews:view",),
         "Nie masz uprawnień do przeglądania opinii i zdawalności tej szkoły.",
     )
 

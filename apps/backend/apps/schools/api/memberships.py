@@ -1,65 +1,45 @@
-"""Membership lookup helpers used by school panel API views."""
+"""Membership lookup helpers used by school panel API views.
+
+Panel gates enforce capabilities (ABAC-01) rather than raw permission-key
+groups. Each capability resolves to the same ``*_PERMISSION_KEYS`` group the
+panel used before, so this is exact parity — no gate widens or narrows.
+"""
 
 from django.shortcuts import get_object_or_404
 
-from ..permissions import (
-    AVAILABILITY_VIEW_PERMISSION_KEYS,
-    CHAT_PERMISSION_KEYS,
-    DOCUMENT_MANAGE_PERMISSION_KEYS,
-    DOCUMENT_VIEW_PERMISSION_KEYS,
-    EXAM_MANAGE_PERMISSION_KEYS,
-    EXAM_VIEW_PERMISSION_KEYS,
-    FINANCE_VIEW_PERMISSION_KEYS,
-    INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
-    LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
-    LESSON_MANAGE_PERMISSION_KEYS,
-    LESSON_VIEW_PERMISSION_KEYS,
-    PRICING_MANAGE_PERMISSION_KEYS,
-    PRICING_VIEW_PERMISSION_KEYS,
-    SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
-    STAFF_MANAGE_PERMISSION_KEYS,
-    STAFF_VIEW_PERMISSION_KEYS,
-    STUDENT_MANAGE_PERMISSION_KEYS,
-    STUDENT_VIEW_PERMISSION_KEYS,
-    VEHICLE_MANAGE_PERMISSION_KEYS,
-    VEHICLE_VIEW_PERMISSION_KEYS,
-    require_any_school_permission,
-)
+from ..capabilities import require_any_capability
 from ..selectors.common import get_active_staff_memberships
 
 
-def get_staff_membership_with_permissions(
-    user,
-    school_uuid,
-    permission_keys,
-    error_message,
-):
-    """Return an active school membership after checking work permissions."""
+def get_staff_membership_with_capabilities(user, school_uuid, capabilities, error_message):
+    """Return an active school membership after checking it holds one of the
+    named capabilities (``"<module>:view"``/``"<module>:manage"`` or
+    ``"action:<name>"``)."""
 
     membership = get_object_or_404(
         get_active_staff_memberships(user),
         school__uuid=school_uuid,
     )
 
-    require_any_school_permission(membership, permission_keys, error_message)
+    require_any_capability(membership, capabilities, error_message)
 
     return membership
 
 
 def get_staff_list_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        STAFF_VIEW_PERMISSION_KEYS,
+        ("staff:view",),
         "Nie masz uprawnień do przeglądania listy pracowników.",
     )
 
 
 def get_staff_join_request_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        STAFF_MANAGE_PERMISSION_KEYS,
+        ("staff:manage",),
         "Nie masz uprawnień do zarządzania zgłoszeniami pracowników.",
     )
 
@@ -72,189 +52,189 @@ def get_school_announcement_membership(user, school_uuid):
 
 
 def get_school_announcement_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        ("canManageAnnouncements",),
+        ("announcements:manage",),
         "Nie masz uprawnień do zarządzania ogłoszeniami tej szkoły.",
     )
 
 
 def get_school_vehicle_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        VEHICLE_VIEW_PERMISSION_KEYS,
+        ("vehicles:view",),
         "Nie masz uprawnień do przeglądania pojazdów tej szkoły.",
     )
 
 
 def get_school_vehicle_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        VEHICLE_MANAGE_PERMISSION_KEYS,
+        ("vehicles:manage",),
         "Nie masz uprawnień do zarządzania pojazdami tej szkoły.",
     )
 
 
 def get_school_pricing_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        PRICING_VIEW_PERMISSION_KEYS,
+        ("pricing:view",),
         "Nie masz uprawnień do przeglądania cennika tej szkoły.",
     )
 
 
 def get_school_pricing_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        PRICING_MANAGE_PERMISSION_KEYS,
+        ("pricing:manage",),
         "Nie masz uprawnień do zarządzania cennikiem tej szkoły.",
     )
 
 
 def get_school_finance_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        FINANCE_VIEW_PERMISSION_KEYS,
+        ("finances:view",),
         "Nie masz uprawnień do przeglądania finansów tej szkoły.",
     )
 
 
 def get_school_finance_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        ("canManageFinances",),
+        ("finances:manage",),
         "Nie masz uprawnień do zarządzania finansami tej szkoły.",
     )
 
 
 def get_school_student_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        STUDENT_VIEW_PERMISSION_KEYS,
+        ("students:view",),
         "Nie masz uprawnień do przeglądania kursantów tej szkoły.",
     )
 
 
 def get_school_student_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        STUDENT_MANAGE_PERMISSION_KEYS,
+        ("students:manage",),
         "Nie masz uprawnień do zarządzania kursantami tej szkoły.",
     )
 
 
 def get_school_document_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        DOCUMENT_VIEW_PERMISSION_KEYS,
+        ("documents:view",),
         "Nie masz uprawnień do przeglądania dokumentów kursantów tej szkoły.",
     )
 
 
 def get_school_document_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        DOCUMENT_MANAGE_PERMISSION_KEYS,
+        ("documents:manage",),
         "Nie masz uprawnień do zarządzania dokumentami kursantów tej szkoły.",
     )
 
 
 def get_school_exam_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        EXAM_VIEW_PERMISSION_KEYS,
+        ("exams:view",),
         "Nie masz uprawnień do przeglądania egzaminów kursantów tej szkoły.",
     )
 
 
 def get_school_exam_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        EXAM_MANAGE_PERMISSION_KEYS,
+        ("exams:manage",),
         "Nie masz uprawnień do zarządzania egzaminami kursantów tej szkoły.",
     )
 
 
 def get_school_lesson_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        LESSON_VIEW_PERMISSION_KEYS,
+        ("lessons:view",),
         "Nie masz uprawnień do przeglądania lekcji tej szkoły.",
     )
 
 
 def get_school_lesson_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        LESSON_MANAGE_PERMISSION_KEYS,
+        ("lessons:manage",),
         "Nie masz uprawnień do zarządzania lekcjami tej szkoły.",
     )
 
 
 def get_school_lesson_documentation_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+        ("action:view_lesson_documentation",),
         "Nie masz uprawnień do przeglądania dokumentacji lekcji tej szkoły.",
     )
 
 
 def get_school_availability_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        AVAILABILITY_VIEW_PERMISSION_KEYS,
+        ("availability:view",),
         "Nie masz uprawnień do przeglądania dostępności tej szkoły.",
     )
 
 
 def get_school_chat_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        CHAT_PERMISSION_KEYS,
+        ("chat:view",),
         "Nie masz uprawnień do wiadomości tej szkoły.",
     )
 
 
 def get_school_calendar_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        (*AVAILABILITY_VIEW_PERMISSION_KEYS, *LESSON_VIEW_PERMISSION_KEYS),
+        ("availability:view", "lessons:view"),
         "Nie masz uprawnień do przeglądania kalendarza tej szkoły.",
     )
 
 
 def get_instructor_availability_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+        ("action:manage_own_availability",),
         "Nie masz uprawnień do edycji dostępności instruktora.",
     )
 
 
 def get_school_availability_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+        ("action:manage_school_availability",),
         "Nie masz uprawnień do edycji dostępności szkoły.",
     )

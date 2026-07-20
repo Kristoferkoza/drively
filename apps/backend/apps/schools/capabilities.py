@@ -22,6 +22,8 @@ dict). Consumers switch over in later slices.
 from collections.abc import Mapping
 from typing import Any
 
+from rest_framework.exceptions import PermissionDenied
+
 from . import permissions as perms
 
 # module -> (view key group, manage key group). Empty manage group = the module
@@ -92,3 +94,34 @@ def resolve_capabilities(permissions: Mapping[str, Any] | None) -> dict:
         name: perms.has_any_work_permission(source, keys) for name, keys in _ACTION_KEYS.items()
     }
     return {"modules": modules, "actions": actions}
+
+
+def _capability_keys(capability: str) -> tuple[str, ...]:
+    """Key group backing one named capability.
+
+    ``"<module>:view"`` / ``"<module>:manage"`` for module capabilities, or
+    ``"action:<name>"`` for irreducible actions. Returns the same
+    ``*_PERMISSION_KEYS`` group the panel already gates on, so capability checks
+    are exact parity with the raw group checks they replace.
+    """
+    module, _, rest = capability.partition(":")
+    if module == "action":
+        return _ACTION_KEYS[rest]
+    view_keys, manage_keys = _MODULE_KEYS[module]
+    return manage_keys if rest == "manage" else view_keys
+
+
+def has_capability(membership, capability: str) -> bool:
+    """Whether ``membership`` holds a named capability (subject-level)."""
+    return perms.has_any_school_permission(membership, _capability_keys(capability))
+
+
+def has_any_capability(membership, capabilities) -> bool:
+    return any(has_capability(membership, capability) for capability in capabilities)
+
+
+def require_any_capability(membership, capabilities, error_message) -> None:
+    """Raise ``PermissionDenied`` unless ``membership`` holds one of the
+    capabilities. Enforcement layer for the panel gates (ABAC-01 migrate)."""
+    if not has_any_capability(membership, capabilities):
+        raise PermissionDenied(error_message)

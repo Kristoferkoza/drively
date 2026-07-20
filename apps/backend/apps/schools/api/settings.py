@@ -15,28 +15,25 @@ from apps.common.image_uploads import (
 from apps.common.throttling import MediaUploadThrottled
 
 from ..models import DrivingSchool
-from ..permissions import SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS
 from ..serializers.settings import SchoolSettingsSerializer, SchoolSettingsUpdateSerializer
 from ..throttling import SchoolUserScopedRateThrottle
-from .memberships import get_staff_membership_with_permissions
-
-SCHOOL_SETTINGS_MANAGE_PERMISSION_KEYS = ("canEditSchoolSettings",)
+from .memberships import get_staff_membership_with_capabilities
 
 
 def get_school_settings_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS,
+        ("settings:view",),
         "Nie masz uprawnień do przeglądania ustawień tej szkoły.",
     )
 
 
 def get_school_settings_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        SCHOOL_SETTINGS_MANAGE_PERMISSION_KEYS,
+        ("settings:manage",),
         "Nie masz uprawnień do edycji ustawień tej szkoły.",
     )
 

@@ -9,20 +9,19 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import CourseEnrollment, SchoolReview, SchoolReviewStatus
-from ..permissions import REVIEW_VIEW_PERMISSION_KEYS
 from ..serializers.reviews import (
     CourseReviewCreateSerializer,
     SchoolReviewListResponseSerializer,
     SchoolReviewSerializer,
 )
-from .memberships import get_staff_membership_with_permissions
+from .memberships import get_staff_membership_with_capabilities
 
 
 def get_school_review_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
+    return get_staff_membership_with_capabilities(
         user,
         school_uuid,
-        REVIEW_VIEW_PERMISSION_KEYS,
+        ("reviews:view",),
         "Nie masz uprawnień do przeglądania opinii tej szkoły.",
     )
 
