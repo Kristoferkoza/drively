@@ -4,17 +4,14 @@ from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
+from ...capabilities import permissions_have_capability
 from ...models import DrivingLesson, DrivingLessonStatus
-from ...permissions import (
-    LESSON_VIEW_PERMISSION_KEYS,
-    has_any_work_permission,
-    has_work_permission,
-)
+from ...permissions import has_any_work_permission, has_work_permission
 from ..lessons import get_driving_lesson_queryset
 
 
 def can_view_dashboard_lessons(permissions):
-    return has_any_work_permission(permissions, LESSON_VIEW_PERMISSION_KEYS)
+    return permissions_have_capability(permissions, "lessons:view")
 
 
 def get_local_day_bounds(day):
@@ -89,6 +86,8 @@ def get_school_dashboard_lessons(membership):
         status=DrivingLessonStatus.SCHEDULED,
         ends_at__gte=timezone.now(),
     )
+    # Object-scope narrowing (teach-only sees own lessons): stays on raw keys —
+    # this is own/assigned scope, migrated with the object-scope engine in ABAC-02.
     if has_work_permission(permissions, "canTeachLessons") and not has_any_work_permission(
         permissions,
         ("canViewLessons", "canManageLessons"),

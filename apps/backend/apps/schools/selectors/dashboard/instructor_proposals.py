@@ -2,19 +2,14 @@
 
 from django.utils import timezone
 
+from ...capabilities import has_capability
 from ...models import InstructorAssignmentProposal, InstructorAssignmentProposalStatus
-from ...permissions import (
-    STUDENT_VIEW_PERMISSION_KEYS,
-    has_any_work_permission,
-    has_work_permission,
-)
 
 
 def get_pending_instructor_assignment_proposals(membership):
-    permissions = membership.permissions or {}
     if not (
-        has_any_work_permission(permissions, STUDENT_VIEW_PERMISSION_KEYS)
-        and has_work_permission(permissions, "canManageStudents")
+        has_capability(membership, "students:view")
+        and has_capability(membership, "students:manage")
     ):
         return InstructorAssignmentProposal.objects.none()
 

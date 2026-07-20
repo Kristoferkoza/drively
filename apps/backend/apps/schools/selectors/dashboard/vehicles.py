@@ -1,11 +1,11 @@
 """Vehicle-related dashboard selectors."""
 
+from ...capabilities import permissions_have_capability
 from ...models import SchoolVehicle, SchoolVehicleStatus
-from ...permissions import VEHICLE_VIEW_PERMISSION_KEYS, has_any_work_permission
 
 
 def get_school_dashboard_vehicles(school, permissions):
-    if not has_any_work_permission(permissions, VEHICLE_VIEW_PERMISSION_KEYS):
+    if not permissions_have_capability(permissions, "vehicles:view"):
         return {
             "allCount": 0,
             "availableCount": 0,

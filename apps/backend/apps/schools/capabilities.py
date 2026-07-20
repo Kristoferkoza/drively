@@ -120,6 +120,15 @@ def has_any_capability(membership, capabilities) -> bool:
     return any(has_capability(membership, capability) for capability in capabilities)
 
 
+def permissions_have_capability(permissions: Mapping[str, Any] | None, capability: str) -> bool:
+    """Whether a raw work-permission map grants a named capability.
+
+    Dict-level counterpart of :func:`has_capability`, for selectors that receive
+    a ``permissions`` mapping rather than a membership. Exact parity: resolves to
+    the same ``*_PERMISSION_KEYS`` group the capability backs onto."""
+    return perms.has_any_work_permission(permissions, _capability_keys(capability))
+
+
 def require_any_capability(membership, capabilities, error_message) -> None:
     """Raise ``PermissionDenied`` unless ``membership`` holds one of the
     capabilities. Enforcement layer for the panel gates (ABAC-01 migrate)."""

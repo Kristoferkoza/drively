@@ -2,8 +2,8 @@
 
 from django.db.models import Avg, Count, Q
 
+from ...capabilities import permissions_have_capability
 from ...models import SchoolReview, SchoolReviewStatus
-from ...permissions import REVIEW_VIEW_PERMISSION_KEYS, has_any_work_permission
 from ...presenters.reviews import build_school_review_items
 from ..pass_rate import get_school_practical_exam_pass_rate
 
@@ -21,7 +21,7 @@ def empty_school_dashboard_reviews():
 
 
 def get_school_dashboard_reviews(school, permissions):
-    if not has_any_work_permission(permissions, REVIEW_VIEW_PERMISSION_KEYS):
+    if not permissions_have_capability(permissions, "reviews:view"):
         return empty_school_dashboard_reviews()
 
     reviews = (

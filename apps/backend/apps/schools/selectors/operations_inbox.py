@@ -40,6 +40,7 @@ from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
+from ..capabilities import has_capability
 from ..models import (
     CourseExam,
     CourseExamStatus,
@@ -54,15 +55,6 @@ from ..models.choices import (
     LessonOfficialEntryStatus,
     OperationsInboxBucket,
     OperationsInboxEventType,
-)
-from ..permissions import (
-    EXAM_VIEW_PERMISSION_KEYS,
-    LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
-    LESSON_VIEW_PERMISSION_KEYS,
-    STUDENT_VIEW_PERMISSION_KEYS,
-    VEHICLE_VIEW_PERMISSION_KEYS,
-    has_any_work_permission,
-    has_work_permission,
 )
 from ..services.lesson_documentation.access import apply_outstanding_documentation_scope
 from .lesson_documentation import entry_due_level, outstanding_official_entries
@@ -164,9 +156,7 @@ def _documentation_entry_item(entry, *, event_type, title, now):
 
 
 def _has_documentation_permission(membership):
-    return has_any_work_permission(
-        membership.permissions or {}, LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS
-    )
+    return has_capability(membership, "action:view_lesson_documentation")
 
 
 def _outstanding_entries_for(membership, *, status, now):
@@ -209,10 +199,9 @@ def _lesson_signature_missing_items(membership, *, now):
 
 
 def _has_instructor_proposal_permission(membership):
-    permissions = membership.permissions or {}
-    return has_any_work_permission(
-        permissions, STUDENT_VIEW_PERMISSION_KEYS
-    ) and has_work_permission(permissions, "canManageStudents")
+    return has_capability(membership, "students:view") and has_capability(
+        membership, "students:manage"
+    )
 
 
 def _instructor_proposal_item(proposal, *, now):
@@ -246,7 +235,7 @@ def _instructor_proposal_pending_items(membership, *, now):
 
 
 def _has_school_lesson_permission(membership):
-    return has_any_work_permission(membership.permissions or {}, LESSON_VIEW_PERMISSION_KEYS)
+    return has_capability(membership, "lessons:view")
 
 
 def _lesson_requires_settlement_item(lesson, *, now):
@@ -282,7 +271,7 @@ def _lesson_requires_settlement_items(membership, *, now):
 
 
 def _has_exam_permission(membership):
-    return has_any_work_permission(membership.permissions or {}, EXAM_VIEW_PERMISSION_KEYS)
+    return has_capability(membership, "exams:view")
 
 
 def _exam_upcoming_item(exam, *, now):
@@ -318,7 +307,7 @@ def _exam_upcoming_items(membership, *, now):
 
 
 def _has_vehicle_permission(membership):
-    return has_any_work_permission(membership.permissions or {}, VEHICLE_VIEW_PERMISSION_KEYS)
+    return has_capability(membership, "vehicles:view")
 
 
 def _date_to_due_at(value):

@@ -2,12 +2,12 @@
 
 from django.db.models import Min
 
+from ...capabilities import permissions_have_capability
 from ...models import SchoolCourseOffer
-from ...permissions import PRICING_VIEW_PERMISSION_KEYS, has_any_work_permission
 
 
 def get_school_dashboard_pricing(school, permissions):
-    if not has_any_work_permission(permissions, PRICING_VIEW_PERMISSION_KEYS):
+    if not permissions_have_capability(permissions, "pricing:view"):
         return {
             "totalOffersCount": 0,
             "activeOffersCount": 0,

@@ -3,13 +3,13 @@
 from django.db.models import Q, Sum
 from django.utils import timezone
 
+from ...capabilities import permissions_have_capability
 from ...models import CoursePayment, CoursePaymentStatus
-from ...permissions import FINANCE_VIEW_PERMISSION_KEYS, has_any_work_permission
 from ...presenters.dates import MONTH_LABELS
 
 
 def get_school_dashboard_finances(school, permissions):
-    if not has_any_work_permission(permissions, FINANCE_VIEW_PERMISSION_KEYS):
+    if not permissions_have_capability(permissions, "finances:view"):
         return [
             {"month": month, "fullMonth": full_month, "revenue": 0}
             for month, full_month in MONTH_LABELS

@@ -3,18 +3,14 @@
 from django.db.models import F
 from django.utils import timezone
 
+from ...capabilities import has_any_capability, has_capability, permissions_have_capability
 from ...models import CourseEnrollment, CourseEnrollmentStatus
-from ...permissions import (
-    LESSON_VIEW_PERMISSION_KEYS,
-    STUDENT_VIEW_PERMISSION_KEYS,
-    has_any_work_permission,
-    has_work_permission,
-)
+from ...permissions import has_work_permission
 from ..students import get_school_waiting_instructor_enrollments
 
 
 def get_school_dashboard_students(school, permissions):
-    if not has_any_work_permission(permissions, STUDENT_VIEW_PERMISSION_KEYS):
+    if not permissions_have_capability(permissions, "students:view"):
         return {
             "activeStudents": 0,
             "newStudentsThisMonth": 0,
@@ -39,10 +35,9 @@ def get_school_dashboard_students(school, permissions):
 
 
 def get_students_waiting_for_instructor(membership):
-    permissions = membership.permissions or {}
     if not (
-        has_any_work_permission(permissions, STUDENT_VIEW_PERMISSION_KEYS)
-        and has_work_permission(permissions, "canManageStudents")
+        has_capability(membership, "students:view")
+        and has_capability(membership, "students:manage")
     ):
         return CourseEnrollment.objects.none()
 
@@ -50,14 +45,10 @@ def get_students_waiting_for_instructor(membership):
 
 
 def get_students_without_first_lesson(membership):
-    permissions = membership.permissions or {}
     if not (
-        has_any_work_permission(permissions, STUDENT_VIEW_PERMISSION_KEYS)
-        and has_any_work_permission(permissions, LESSON_VIEW_PERMISSION_KEYS)
-        and has_any_work_permission(
-            permissions,
-            ("canManageLessons", "canManageStudents"),
-        )
+        has_capability(membership, "students:view")
+        and has_capability(membership, "lessons:view")
+        and has_any_capability(membership, ("lessons:manage", "students:manage"))
     ):
         return CourseEnrollment.objects.none()
 
