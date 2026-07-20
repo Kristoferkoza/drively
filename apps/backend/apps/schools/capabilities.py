@@ -1,0 +1,94 @@
+"""ABAC-01 layer 1: capabilities resolved from the work-permission map.
+
+A structured, per-module view of the *same* gating the panel already enforces:
+each module's ``view``/``manage`` and each irreducible action wraps the existing
+``*_PERMISSION_KEYS`` group from ``permissions.py``. Reusing those groups keeps
+the resolved set in parity with today's permission gating for the permission-
+gated modules, and ``manage`` implies ``view`` because the view groups already
+contain the manage keys. Export of lesson documentation and export of reports
+stay two separate actions (never one flag), per the ABAC-01 acceptance criteria.
+
+Two live gates don't fit a single module boolean and are called out in-line:
+availability has two distinct management gates (instructor-own vs school-wide),
+modeled as two actions; and announcement *view* is membership-only (broader than
+any permission), modeled here as manage-gated (stricter) pending reconciliation
+at enforcement. ``reviews.manage`` and ``reports`` have no live permission gate
+today, so they are structural, not parity-verified.
+
+Expand phase: nothing enforces on this yet (authz still reads the ``permissions``
+dict). Consumers switch over in later slices.
+"""
+
+from collections.abc import Mapping
+from typing import Any
+
+from . import permissions as perms
+
+# module -> (view key group, manage key group). Empty manage group = the module
+# has no manage capability (e.g. reports, chat); its export/use lives in actions.
+_MODULE_KEYS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "lessons": (perms.LESSON_VIEW_PERMISSION_KEYS, perms.LESSON_MANAGE_PERMISSION_KEYS),
+    "students": (perms.STUDENT_VIEW_PERMISSION_KEYS, perms.STUDENT_MANAGE_PERMISSION_KEYS),
+    "documents": (perms.DOCUMENT_VIEW_PERMISSION_KEYS, perms.DOCUMENT_MANAGE_PERMISSION_KEYS),
+    "exams": (perms.EXAM_VIEW_PERMISSION_KEYS, perms.EXAM_MANAGE_PERMISSION_KEYS),
+    "staff": (perms.STAFF_VIEW_PERMISSION_KEYS, perms.STAFF_MANAGE_PERMISSION_KEYS),
+    "vehicles": (perms.VEHICLE_VIEW_PERMISSION_KEYS, perms.VEHICLE_MANAGE_PERMISSION_KEYS),
+    "pricing": (perms.PRICING_VIEW_PERMISSION_KEYS, perms.PRICING_MANAGE_PERMISSION_KEYS),
+    "reviews": (perms.REVIEW_VIEW_PERMISSION_KEYS, ("canManageReviews",)),
+    "finances": (perms.FINANCE_VIEW_PERMISSION_KEYS, ("canManageFinances",)),
+    "settings": (perms.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS, ("canEditSchoolSettings",)),
+    "reports": (perms.REPORT_VIEW_PERMISSION_KEYS, ()),
+    # NOTE (parity): the live announcement *view* gate is membership-only (every
+    # active member — get_school_announcement_membership), not permission-gated.
+    # Modeled here as manage-gated, so this capability's view is STRICTER than the
+    # live system. Reconcile at enforcement (later slice): broaden to all members
+    # or keep the membership-level view outside the capability model.
+    "announcements": (("canManageAnnouncements",), ("canManageAnnouncements",)),
+    # availability has TWO distinct live management gates (instructor-own vs
+    # school-wide), so it has no single module-level manage — the two contexts
+    # are actions below, each matching its live gate group exactly.
+    "availability": (perms.AVAILABILITY_VIEW_PERMISSION_KEYS, ()),
+    "chat": (perms.CHAT_PERMISSION_KEYS, ()),
+}
+
+# Irreducible actions (object x verb) — the places silent over-grants hide.
+# Documentation export and report export are deliberately distinct.
+_ACTION_KEYS: dict[str, tuple[str, ...]] = {
+    "view_lesson_documentation": perms.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+    "edit_lesson_documentation": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
+    "sign_lesson_documentation": perms.LESSON_DOCUMENTATION_SIGN_PERMISSION_KEYS,
+    "correct_lesson_documentation": perms.LESSON_DOCUMENTATION_CORRECTION_PERMISSION_KEYS,
+    "view_lesson_documentation_audit": perms.LESSON_DOCUMENTATION_AUDIT_PERMISSION_KEYS,
+    "export_lesson_documentation": perms.LESSON_DOCUMENTATION_EXPORT_PERMISSION_KEYS,
+    "view_teaching_notes": perms.LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS,
+    "edit_teaching_notes": perms.LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS,
+    "export_reports": ("canExportReports",),
+    "manage_staff_permissions": ("canManageStaffPermissions",),
+    # Two distinct availability management gates, each = its live gate group.
+    "manage_own_availability": perms.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    "manage_school_availability": perms.SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+}
+
+CAPABILITY_MODULES = tuple(_MODULE_KEYS.keys())
+CAPABILITY_ACTIONS = tuple(_ACTION_KEYS.keys())
+
+
+def resolve_capabilities(permissions: Mapping[str, Any] | None) -> dict:
+    """Return the resolved capability set for a work-permission map.
+
+    ``{"modules": {name: {"view": bool, "manage": bool}}, "actions": {name: bool}}``.
+    Parity with current gating: every value is ``has_any_work_permission`` over
+    the same key group the panel checks today.
+    """
+    source = permissions or {}
+    modules = {
+        name: {
+            "view": perms.has_any_work_permission(source, view_keys),
+            "manage": perms.has_any_work_permission(source, manage_keys),
+        }
+        for name, (view_keys, manage_keys) in _MODULE_KEYS.items()
+    }
+    actions = {
+        name: perms.has_any_work_permission(source, keys) for name, keys in _ACTION_KEYS.items()
+    }
+    return {"modules": modules, "actions": actions}
