@@ -1,4 +1,22 @@
+"""Lesson-documentation access helpers (ABAC-01 layer 1 x object-scope).
+
+Each helper decomposes into: the ``lessons:manage`` capability (full, unscoped
+access), then object-scope — a teaching member reaches only their own lessons
+(``_is_own_lesson``) — then a named documentation *action* capability or the raw
+office key for the remaining office path. The manage/teach branches are peeled
+first, so a trailing action capability (a group that folds in ``canManageLessons``
+/ ``canTeachLessons``) reduces to exactly the office key it replaces — the
+migration widens or narrows no gate. ``_is_own_lesson`` is the reference
+object-scope primitive that ABAC-02 generalizes across modules.
+"""
+
+from ...capabilities import has_capability
 from ...permissions import has_school_permission
+
+
+def _is_own_lesson(membership, lesson) -> bool:
+    """Object-scope: the lesson is taught by this membership."""
+    return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
 
 
 def can_view_lesson_documentation(membership, lesson) -> bool:
@@ -9,13 +27,13 @@ def can_view_lesson_documentation(membership, lesson) -> bool:
     roles that can read official entries across the school.
     """
 
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
 
     if has_school_permission(membership, "canTeachLessons"):
-        return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
+        return _is_own_lesson(membership, lesson)
 
-    return bool(has_school_permission(membership, "canViewLessonDocumentation"))
+    return has_capability(membership, "action:view_lesson_documentation")
 
 
 def apply_outstanding_documentation_scope(queryset, membership):
@@ -27,7 +45,7 @@ def apply_outstanding_documentation_scope(queryset, membership):
     ``canManageLessons`` and office documentation-view roles see everything. The
     queryset must expose a ``lesson`` relation to a ``DrivingLesson``.
     """
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return queryset
     if has_school_permission(membership, "canTeachLessons"):
         return queryset.filter(lesson__instructor=membership)
@@ -49,30 +67,25 @@ def can_view_enrollment_documentation(membership, enrollment) -> bool:
     meaningless if narrowed to one instructor's subset of lessons.
     """
 
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
     if has_school_permission(membership, "canTeachLessons"):
         return enrollment.driving_lessons.filter(instructor=membership).exists()
-    return bool(has_school_permission(membership, "canViewLessonDocumentation"))
+    return has_capability(membership, "action:view_lesson_documentation")
 
 
 def can_view_lesson_teaching_note(membership, lesson) -> bool:
     """Return whether a staff member may see internal teaching notes."""
 
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
     if has_school_permission(membership, "canViewTeachingNotes") and not has_school_permission(
         membership,
         "canTeachLessons",
     ):
         return True
-    return bool(
-        lesson.instructor_id
-        and lesson.instructor_id == membership.id
-        and (
-            has_school_permission(membership, "canTeachLessons")
-            or has_school_permission(membership, "canViewTeachingNotes")
-        )
+    return _is_own_lesson(membership, lesson) and has_capability(
+        membership, "action:view_teaching_notes"
     )
 
 
@@ -84,88 +97,72 @@ def can_edit_lesson_official_entry(membership, lesson) -> bool:
     permission is enabled.
     """
 
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
 
     if has_school_permission(membership, "canTeachLessons"):
-        return bool(
-            lesson.instructor_id
-            and lesson.instructor_id == membership.id
-            and (
-                has_school_permission(membership, "canEditLessonDocumentation")
-                or has_school_permission(membership, "canSignLessonDocumentation")
-            )
+        return _is_own_lesson(membership, lesson) and (
+            has_school_permission(membership, "canEditLessonDocumentation")
+            or has_school_permission(membership, "canSignLessonDocumentation")
         )
 
-    return bool(has_school_permission(membership, "canEditLessonDocumentation"))
+    return has_capability(membership, "action:edit_lesson_documentation")
 
 
 def can_edit_lesson_teaching_note(membership, lesson) -> bool:
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
     if has_school_permission(membership, "canEditTeachingNotes") and not has_school_permission(
         membership,
         "canTeachLessons",
     ):
         return True
-    return bool(
-        lesson.instructor_id
-        and lesson.instructor_id == membership.id
-        and (
-            has_school_permission(membership, "canTeachLessons")
-            or has_school_permission(membership, "canEditTeachingNotes")
-        )
+    return _is_own_lesson(membership, lesson) and has_capability(
+        membership, "action:edit_teaching_notes"
     )
 
 
 def can_sign_lesson_official_entry(membership, lesson) -> bool:
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
-    return bool(
-        lesson.instructor_id
-        and lesson.instructor_id == membership.id
-        and (
-            has_school_permission(membership, "canTeachLessons")
-            or has_school_permission(membership, "canSignLessonDocumentation")
-        )
+    return _is_own_lesson(membership, lesson) and has_capability(
+        membership, "action:sign_lesson_documentation"
     )
 
 
 def can_correct_lesson_official_entry(membership, lesson) -> bool:
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
-    if not has_school_permission(membership, "canCorrectLessonDocumentation"):
+    if not has_capability(membership, "action:correct_lesson_documentation"):
         return False
     if has_school_permission(membership, "canTeachLessons"):
-        return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
+        return _is_own_lesson(membership, lesson)
     return True
 
 
 def can_export_lesson_official_entry(membership, lesson=None) -> bool:
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
-    if not has_school_permission(membership, "canExportLessonDocumentation"):
+    if not has_capability(membership, "action:export_lesson_documentation"):
         return False
     if lesson is not None and has_school_permission(membership, "canTeachLessons"):
-        return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
+        return _is_own_lesson(membership, lesson)
     return True
 
 
 def can_view_lesson_documentation_audit_log(membership, lesson) -> bool:
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
-    if not has_school_permission(membership, "canViewLessonDocumentationAuditLog"):
+    if not has_capability(membership, "action:view_lesson_documentation_audit"):
         return False
     if has_school_permission(membership, "canTeachLessons"):
-        return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
+        return _is_own_lesson(membership, lesson)
     return True
 
 
 def can_lock_lesson_official_entry(membership, lesson) -> bool:
-    if has_school_permission(membership, "canManageLessons"):
+    if has_capability(membership, "lessons:manage"):
         return True
-    return bool(
-        lesson.instructor_id
-        and lesson.instructor_id == membership.id
-        and has_school_permission(membership, "canSignLessonDocumentation")
+    return _is_own_lesson(membership, lesson) and has_school_permission(
+        membership, "canSignLessonDocumentation"
     )
