@@ -12,7 +12,11 @@ from apps.users.serializers.common import get_client_ip
 
 from ..models import LessonDocumentationAuditAction
 from ..selectors.lesson_documentation import outstanding_official_entries
-from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
+from ..selectors.lessons import (
+    apply_instructor_lesson_scope,
+    apply_school_lesson_filters,
+    get_driving_lesson_queryset,
+)
 from ..serializers.lesson_documentation import (
     EnrollmentDocumentationCardResponseSerializer,
     LessonDocumentationAuditLogListSerializer,
@@ -302,6 +306,9 @@ class SchoolDrivingLessonListView(APIView):
             .filter(school=membership.school)
             .order_by("starts_at", "id")
         )
+        # Scope to own lessons before search, so a teach-only member never
+        # PII-searches students of lessons they do not teach (SEC-03).
+        queryset = apply_instructor_lesson_scope(queryset, membership)
         queryset = apply_school_lesson_filters(queryset, request)
 
         total_count = queryset.count()

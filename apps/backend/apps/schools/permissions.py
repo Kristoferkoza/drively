@@ -79,6 +79,16 @@ LESSON_VIEW_PERMISSION_KEYS = (
     "canManageLessons",
 )
 LESSON_MANAGE_PERMISSION_KEYS = ("canManageLessons",)
+# Who may see the WHOLE team's lessons (and PII-search across them). A member
+# who only teaches (canTeachLessons, and the instructor preset's canViewLessons)
+# is deliberately excluded: they are scoped to their own lessons. Mirrors the
+# calendar's own-instructor scoping but drops canManageAvailability — the lesson
+# list carries student PII, so it is gated tighter than the calendar.
+LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS = (
+    "canManageLessons",
+    "canViewStaff",
+    "canManageStaff",
+)
 LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS = (
     "canViewLessonDocumentation",
     "canManageLessons",

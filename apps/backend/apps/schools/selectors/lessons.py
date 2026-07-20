@@ -4,7 +4,25 @@ from django.db.models import Q
 from django.utils import timezone
 
 from ..models import DrivingLesson, DrivingLessonStatus
+from ..permissions import (
+    LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS,
+    has_any_school_permission,
+)
 from .common import get_local_day_bounds
+
+
+def apply_instructor_lesson_scope(queryset, membership):
+    """Narrow a school-scoped lesson queryset to the membership's own lessons
+    unless it may see the whole team.
+
+    A member who only teaches (canTeachLessons) never sees — nor PII-searches —
+    lessons of students they do not teach; a member with team-wide lesson/staff
+    oversight sees everything. Apply this *before* the search filter so search
+    stays inside scope.
+    """
+    if has_any_school_permission(membership, LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS):
+        return queryset
+    return queryset.filter(instructor=membership)
 
 
 def get_driving_lesson_queryset():
