@@ -111,8 +111,6 @@ export const buildSchoolAccess = (
         ),
         canViewReviews: hasPermissionGroup(permissions, 'reviewView'),
         canManageReviews: hasPermission(permissions, 'canManageReviews'),
-        canViewReports: hasPermissionGroup(permissions, 'reportView'),
-        canExportReports: hasPermission(permissions, 'canExportReports'),
         canViewFinances: hasPermissionGroup(permissions, 'financeView'),
         canManageFinances: hasPermission(permissions, 'canManageFinances'),
         canViewSchoolSettings: hasPermissionGroup(

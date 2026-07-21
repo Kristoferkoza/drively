@@ -2,8 +2,8 @@
 
 The resolver wraps the existing ``*_PERMISSION_KEYS`` groups, so it is exact
 parity with today's gating. These tests pin the acceptance criteria: every one
-of the 35 canX keys maps to a capability (no orphan), manage implies view, and
-documentation export stays a separate action from report export.
+of the 33 canX keys maps to a capability (no orphan), manage implies view, and
+documentation export stays its own irreducible action.
 """
 
 import pytest
@@ -59,21 +59,18 @@ def test_instructor_preset_grants_lesson_view_not_management():
     assert caps["modules"]["lessons"]["manage"] is False
     assert caps["modules"]["students"]["view"] is True
     assert caps["modules"]["students"]["manage"] is False
-    # Instructor signs documentation but cannot correct it or export reports.
+    # Instructor signs documentation but cannot correct it.
     assert caps["actions"]["sign_lesson_documentation"] is True
     assert caps["actions"]["correct_lesson_documentation"] is False
-    assert caps["actions"]["export_reports"] is False
 
 
-def test_document_and_report_exports_are_separate_actions():
-    """Breaks if the two exports are ever collapsed into one boolean."""
+def test_documentation_export_is_a_standalone_action():
+    """Documentation export is gated by its own key, not folded into a broader
+    module boolean — breaks if it is ever collapsed into e.g. lessons:manage."""
     doc_only = resolve_capabilities({"canExportLessonDocumentation": True})
-    report_only = resolve_capabilities({"canExportReports": True})
 
     assert doc_only["actions"]["export_lesson_documentation"] is True
-    assert doc_only["actions"]["export_reports"] is False
-    assert report_only["actions"]["export_reports"] is True
-    assert report_only["actions"]["export_lesson_documentation"] is False
+    assert doc_only["modules"]["lessons"]["manage"] is False
 
 
 def test_availability_has_two_distinct_management_actions():

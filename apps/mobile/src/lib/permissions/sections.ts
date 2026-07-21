@@ -21,7 +21,6 @@ export type SchoolSectionKey =
     | 'vehicles'
     | 'pricing'
     | 'reviews'
-    | 'reports'
     | 'finances'
     | 'settings'
     | 'availability';
@@ -48,7 +47,6 @@ const SECTION_VIEW_KEYS: Record<
     vehicles: ['canViewVehicles', 'canManageVehicles'],
     pricing: ['canViewPricing', 'canManagePricing', 'canManageCourseCatalog'],
     reviews: ['canViewReviews', 'canManageReviews'],
-    reports: ['canViewReports', 'canExportReports'],
     finances: ['canViewFinances', 'canManageFinances'],
     settings: ['canViewSchoolSettings', 'canEditSchoolSettings'],
     availability: [

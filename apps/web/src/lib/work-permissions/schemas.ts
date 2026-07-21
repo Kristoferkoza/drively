@@ -44,10 +44,6 @@ export const workPermissionsSchema = z.object({
     canViewReviews: z.boolean(), // Allows viewing opinions, ratings, and quality feedback.
     canManageReviews: z.boolean(), // Allows moderating reviews or publishing official responses.
 
-    // Reports & analytics
-    canViewReports: z.boolean(), // Allows access to operational and performance reports.
-    canExportReports: z.boolean(), // Allows exporting reports and analytics data outside the system.
-
     // Finances
     canViewFinances: z.boolean(), // Allows access to revenue, payment, and finance-related data.
     canManageFinances: z.boolean(), // Allows recording payments, issuing corrections, and managing financial operations.

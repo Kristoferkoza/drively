@@ -35,8 +35,6 @@ export const WORK_PERMISSION_KEYS = [
     'canManageCourseCatalog',
     'canViewReviews',
     'canManageReviews',
-    'canViewReports',
-    'canExportReports',
     'canViewFinances',
     'canManageFinances',
     'canViewSchoolSettings',

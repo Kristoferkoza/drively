@@ -4,7 +4,6 @@ import {
     CalendarCheck,
     CalendarClock,
     Car,
-    FileBarChart2,
     FileText,
     GraduationCap,
     HandCoins,
@@ -158,16 +157,6 @@ export const PERMISSION_META = {
     canManageReviews: {
         label: 'Zarządzanie opiniami',
         icon: MessageSquareText,
-    },
-
-    // Reports & analytics
-    canViewReports: {
-        label: 'Raporty',
-        icon: FileBarChart2,
-    },
-    canExportReports: {
-        label: 'Eksport raportów',
-        icon: FileBarChart2,
     },
 
     // Finances

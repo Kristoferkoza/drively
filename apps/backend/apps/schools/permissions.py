@@ -39,8 +39,6 @@ WORK_PERMISSION_LABELS = {
     "canManageCourseCatalog": "Katalog kursów",
     "canViewReviews": "Opinie i zdawalność",
     "canManageReviews": "Zarządzanie opiniami",
-    "canViewReports": "Raporty",
-    "canExportReports": "Eksport raportów",
     "canViewFinances": "Finanse",
     "canManageFinances": "Zarządzanie finansami",
     "canViewSchoolSettings": "Podgląd ustawień szkoły",
@@ -157,7 +155,6 @@ PRICING_VIEW_PERMISSION_KEYS = (
 )
 PRICING_MANAGE_PERMISSION_KEYS = ("canManagePricing", "canManageCourseCatalog")
 REVIEW_VIEW_PERMISSION_KEYS = ("canViewReviews", "canManageReviews")
-REPORT_VIEW_PERMISSION_KEYS = ("canViewReports", "canExportReports")
 FINANCE_VIEW_PERMISSION_KEYS = ("canViewFinances", "canManageFinances")
 SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS = (
     "canViewSchoolSettings",

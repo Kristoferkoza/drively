@@ -5,15 +5,15 @@ each module's ``view``/``manage`` and each irreducible action wraps the existing
 ``*_PERMISSION_KEYS`` group from ``permissions.py``. Reusing those groups keeps
 the resolved set in parity with today's permission gating for the permission-
 gated modules, and ``manage`` implies ``view`` because the view groups already
-contain the manage keys. Export of lesson documentation and export of reports
-stay two separate actions (never one flag), per the ABAC-01 acceptance criteria.
+contain the manage keys. Export of lesson documentation is its own irreducible
+action (never folded into a broader module boolean), per the ABAC-01 criteria.
 
 Two live gates don't fit a single module boolean and are called out in-line:
 availability has two distinct management gates (instructor-own vs school-wide),
 modeled as two actions; and announcement *view* is membership-only (broader than
 any permission), modeled here as manage-gated (stricter) pending reconciliation
-at enforcement. ``reviews.manage`` and ``reports`` have no live permission gate
-today, so they are structural, not parity-verified.
+at enforcement. ``reviews.manage`` has no live permission gate today, so it is
+structural, not parity-verified.
 
 Expand phase: nothing enforces on this yet (authz still reads the ``permissions``
 dict). Consumers switch over in later slices.
@@ -27,7 +27,7 @@ from rest_framework.exceptions import PermissionDenied
 from . import permissions as perms
 
 # module -> (view key group, manage key group). Empty manage group = the module
-# has no manage capability (e.g. reports, chat); its export/use lives in actions.
+# has no manage capability (e.g. availability, chat); its export/use lives in actions.
 _MODULE_KEYS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "lessons": (perms.LESSON_VIEW_PERMISSION_KEYS, perms.LESSON_MANAGE_PERMISSION_KEYS),
     "students": (perms.STUDENT_VIEW_PERMISSION_KEYS, perms.STUDENT_MANAGE_PERMISSION_KEYS),
@@ -39,7 +39,6 @@ _MODULE_KEYS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "reviews": (perms.REVIEW_VIEW_PERMISSION_KEYS, ("canManageReviews",)),
     "finances": (perms.FINANCE_VIEW_PERMISSION_KEYS, ("canManageFinances",)),
     "settings": (perms.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS, ("canEditSchoolSettings",)),
-    "reports": (perms.REPORT_VIEW_PERMISSION_KEYS, ()),
     # NOTE (parity): the live announcement *view* gate is membership-only (every
     # active member — get_school_announcement_membership), not permission-gated.
     # Modeled here as manage-gated, so this capability's view is STRICTER than the
@@ -64,7 +63,6 @@ _ACTION_KEYS: dict[str, tuple[str, ...]] = {
     "export_lesson_documentation": perms.LESSON_DOCUMENTATION_EXPORT_PERMISSION_KEYS,
     "view_teaching_notes": perms.LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS,
     "edit_teaching_notes": perms.LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS,
-    "export_reports": ("canExportReports",),
     "manage_staff_permissions": ("canManageStaffPermissions",),
     # Two distinct availability management gates, each = its live gate group.
     "manage_own_availability": perms.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,

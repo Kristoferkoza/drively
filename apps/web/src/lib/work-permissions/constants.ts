@@ -13,7 +13,6 @@ type PermissionAreaKey =
     | 'announcements'
     | 'pricing'
     | 'reviews'
-    | 'reports'
     | 'finances'
     | 'settings';
 
@@ -82,11 +81,6 @@ export const PERMISSION_AREAS: PermissionArea[] = [
         key: 'reviews',
         label: 'Opinie i zdawalność',
         enabled: (p) => p.canViewReviews || p.canManageReviews,
-    },
-    {
-        key: 'reports',
-        label: 'Raporty',
-        enabled: (p) => p.canViewReports || p.canExportReports,
     },
     {
         key: 'finances',

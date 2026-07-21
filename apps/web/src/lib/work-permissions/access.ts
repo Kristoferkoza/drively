@@ -24,7 +24,6 @@ export type PermissionGroupKey =
     | 'pricingView'
     | 'pricingManage'
     | 'reviewView'
-    | 'reportView'
     | 'financeView'
     | 'schoolSettingsView'
     | 'availabilityView'
@@ -40,7 +39,6 @@ export type SchoolSectionKey =
     | 'vehicles'
     | 'pricing'
     | 'reviews'
-    | 'reports'
     | 'finances'
     | 'settings'
     | 'availability';
@@ -123,8 +121,6 @@ const getPermissionGroupKeys = (
             return ['canManagePricing', 'canManageCourseCatalog'];
         case 'reviewView':
             return ['canViewReviews', 'canManageReviews'];
-        case 'reportView':
-            return ['canViewReports', 'canExportReports'];
         case 'financeView':
             return ['canViewFinances', 'canManageFinances'];
         case 'schoolSettingsView':
@@ -185,8 +181,6 @@ export const canAccessSchoolSection = (
             return hasPermissionGroup(permissions, 'pricingView');
         case 'reviews':
             return hasPermissionGroup(permissions, 'reviewView');
-        case 'reports':
-            return hasPermissionGroup(permissions, 'reportView');
         case 'finances':
             return hasPermissionGroup(permissions, 'financeView');
         case 'settings':
