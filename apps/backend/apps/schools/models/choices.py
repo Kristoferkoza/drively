@@ -309,6 +309,73 @@ class OperationsInboxEventType(models.TextChoices):
     )
 
 
+class SchoolLeadCity(models.TextChoices):
+    """Launch cities, plus the expansion signal.
+
+    ``OTHER`` is deliberately a first-class answer rather than a rejection: a
+    school outside the launch cities is a data point about where to go next
+    (SUPPLY-01 §3), so it is stored with the typed-in city instead of dropped.
+    """
+
+    WARSAW = "WARSAW", "Warszawa"
+    TORUN = "TORUN", "Toruń"
+    OTHER = "OTHER", "Inne miasto"
+
+
+class SchoolLeadInstructorCount(models.TextChoices):
+    """Size brackets, not a headcount — brackets segment, a number would not."""
+
+    SOLO = "SOLO", "1 instruktor"
+    SMALL = "SMALL", "2–5 instruktorów"
+    MEDIUM = "MEDIUM", "6–10 instruktorów"
+    LARGE = "LARGE", "11 i więcej instruktorów"
+
+
+class SchoolLeadInterest(models.TextChoices):
+    """What the school came for. Multiple answers, none required."""
+
+    MORE_STUDENTS = "MORE_STUDENTS", "Więcej kursantów"
+    SCHOOL_SYSTEM = "SCHOOL_SYSTEM", "System do prowadzenia szkoły"
+    ONLINE_PAYMENTS = "ONLINE_PAYMENTS", "Płatności online"
+    OTHER = "OTHER", "Coś innego"
+
+
+class SchoolLeadSource(models.TextChoices):
+    """Where the lead came in from — set server-side, never trusted from input."""
+
+    ORGANIC = "ORGANIC", "Wejście organiczne"
+    OUTBOUND = "OUTBOUND", "Kontakt zespołu"
+    REFERRAL = "REFERRAL", "Polecenie szkoły"
+    PRINT = "PRINT", "Materiały drukowane"
+
+
+class SchoolLeadStatus(models.TextChoices):
+    """Funnel stages: forward-only, with two exits (SUPPLY-01 §4)."""
+
+    NEW = "NEW", "Nowe zgłoszenie"
+    CONTACTED = "CONTACTED", "Podjęto kontakt"
+    QUALIFIED = "QUALIFIED", "Zakwalifikowana"
+    COMMITTED = "COMMITTED", "Zadeklarowała wejście"
+    ONBOARDED = "ONBOARDED", "Konto utworzone"
+    DECLINED = "DECLINED", "Odmowa"
+    UNRESPONSIVE = "UNRESPONSIVE", "Brak odpowiedzi"
+
+
+class SchoolLeadDeclineReason(models.TextChoices):
+    """Why a school said no.
+
+    ``COMMISSION`` is the whole reason this list exists: the share of refusals
+    blaming the commission is the live-market test of the PAY-01 decision
+    (SUPPLY-01 §1), and it cannot be read off free text.
+    """
+
+    COMMISSION = "COMMISSION", "Prowizja"
+    HAS_SYSTEM = "HAS_SYSTEM", "Ma już system"
+    NO_TIME = "NO_TIME", "Brak czasu"
+    NO_TRUST = "NO_TRUST", "Brak zaufania"
+    OTHER = "OTHER", "Inny powód"
+
+
 class OperationsInboxBucket(models.TextChoices):
     """Time/priority buckets for the operational inbox (OPS-002).
 

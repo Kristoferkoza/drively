@@ -16,11 +16,13 @@ export const landingNavItems: PublicSiteNavItem[] = [
 export const publicNavItems: PublicSiteNavItem[] = [
     { href: publicRoutes.theoryExam.format(), label: 'Egzamin teoretyczny' },
     { href: publicRoutes.schoolsIndex.format(), label: 'Znajdź szkołę' },
+    { href: publicRoutes.forSchools.format(), label: 'Dla szkół jazdy' },
 ];
 
 export const footerMainLinks: PublicSiteNavItem[] = [
     { href: publicRoutes.theoryExam.format(), label: 'Egzamin teoretyczny' },
     { href: publicRoutes.schoolsIndex.format(), label: 'Szkoły jazdy' },
+    { href: publicRoutes.forSchools.format(), label: 'Dla szkół jazdy' },
 ];
 
 export const footerLegalLinks: PublicSiteNavItem[] = [

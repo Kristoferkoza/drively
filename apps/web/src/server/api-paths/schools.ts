@@ -226,6 +226,7 @@ export const schoolsApiPaths = {
     publicSchoolReviews: path('/api/v1/schools/public/{schoolUuid}/reviews/'),
     publicSchoolBySlug: path('/api/v1/schools/public/by-slug/{schoolSlug}/'),
     publicCities: path('/api/v1/schools/public/cities/'),
+    publicSchoolLeads: path('/api/v1/schools/public/school-leads/'),
     publicSitemap: path('/api/v1/schools/public/sitemap/'),
     courseOffer: path('/api/v1/schools/course-offers/{courseUuid}/'),
     courseOfferEnrollment: path(

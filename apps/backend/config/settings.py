@@ -291,6 +291,10 @@ REST_FRAMEWORK = {
         "school_cover_delete": "3/12h",
         "school_logo_upload": "1/12h",
         "school_logo_delete": "3/12h",
+        # SUPPLY-01: anonymous B2B interest form. Generous enough that a school
+        # retrying after a typo never hits it, tight enough that the funnel
+        # cannot be flooded from one address.
+        "school_lead_create": "10/hour",
         "guest_exam_create": "5/day",
         "guest_exam_answer": "160/hour",
         "guest_exam_read": "240/hour",

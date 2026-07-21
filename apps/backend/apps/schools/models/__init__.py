@@ -33,6 +33,12 @@ from .choices import (
     LessonSignatureMethod,
     LessonTeachingNoteVisibility,
     SchoolAnnouncementVisibility,
+    SchoolLeadCity,
+    SchoolLeadDeclineReason,
+    SchoolLeadInstructorCount,
+    SchoolLeadInterest,
+    SchoolLeadSource,
+    SchoolLeadStatus,
     SchoolReviewStatus,
     SchoolServiceFulfillmentType,
     SchoolServiceOrderFulfillmentStatus,
@@ -53,6 +59,7 @@ from .enrollments import (
     InstructorAssignmentProposal,
 )
 from .exams import CourseExam
+from .leads import SchoolLead
 from .lesson_documentation import (
     LessonDocumentationAuditLog,
     LessonDocumentationReminder,
@@ -131,6 +138,13 @@ __all__ = [
     "SchoolCourseOffer",
     "SchoolCourseTheoryOption",
     "SchoolCourseVariant",
+    "SchoolLead",
+    "SchoolLeadCity",
+    "SchoolLeadDeclineReason",
+    "SchoolLeadInstructorCount",
+    "SchoolLeadInterest",
+    "SchoolLeadSource",
+    "SchoolLeadStatus",
     "SchoolReview",
     "SchoolReviewStatus",
     "SchoolService",

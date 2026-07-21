@@ -1,0 +1,100 @@
+"""Public intake for a school's interest form (L26-SUPPLY-01).
+
+Write-only by design: the response carries no lead data back, so the endpoint
+cannot be turned into a read oracle for who else applied (§ 7). Validation is
+server-side for every field the funnel later counts on, because the form is
+anonymous — there is no account behind it to trust.
+"""
+
+import re
+
+from rest_framework import serializers
+
+from ..models import (
+    SchoolLead,
+    SchoolLeadCity,
+    SchoolLeadInstructorCount,
+    SchoolLeadInterest,
+    SchoolLeadSource,
+)
+
+_DIGITS = re.compile(r"\d")
+
+# Nine digits is the Polish national number; the pattern stays this loose on
+# purpose. A school reachable only on a foreign or non-standard number is a
+# lead worth having, and a form that rejects it fails at its one job.
+_MINIMUM_PHONE_DIGITS = 9
+
+
+class SchoolLeadCreateSerializer(serializers.ModelSerializer):
+    schoolName = serializers.CharField(source="school_name", max_length=200, trim_whitespace=True)
+    city = serializers.ChoiceField(choices=SchoolLeadCity.choices)
+    cityOther = serializers.CharField(
+        source="city_other",
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+    contactName = serializers.CharField(source="contact_name", max_length=150, trim_whitespace=True)
+    phone = serializers.CharField(max_length=32, trim_whitespace=True)
+    email = serializers.EmailField()
+    instructorCount = serializers.ChoiceField(
+        source="instructor_count", choices=SchoolLeadInstructorCount.choices
+    )
+    interests = serializers.ListField(
+        child=serializers.ChoiceField(choices=SchoolLeadInterest.choices),
+        required=False,
+        default=list,
+        allow_empty=True,
+    )
+    contactConsent = serializers.BooleanField(source="contact_consent")
+    marketingConsent = serializers.BooleanField(
+        source="marketing_consent", required=False, default=False
+    )
+    source = serializers.CharField(required=False, allow_blank=True)
+
+    class Meta:
+        model = SchoolLead
+        fields = (
+            "schoolName",
+            "city",
+            "cityOther",
+            "contactName",
+            "phone",
+            "email",
+            "instructorCount",
+            "interests",
+            "contactConsent",
+            "marketingConsent",
+            "source",
+        )
+
+    def validate_phone(self, value):
+        if len(_DIGITS.findall(value)) < _MINIMUM_PHONE_DIGITS:
+            raise serializers.ValidationError("Podaj numer telefonu, na który możemy zadzwonić.")
+        return value
+
+    def validate_contactConsent(self, value):
+        # The lawful basis for calling this person. Without it there is no lead,
+        # so this is a hard stop rather than a stored `False`.
+        if not value:
+            raise serializers.ValidationError("Bez zgody na kontakt nie możemy oddzwonić.")
+        return value
+
+    def validate_source(self, value):
+        """Unknown attribution degrades to organic instead of being stored."""
+        return value if value in SchoolLeadSource.values else SchoolLeadSource.ORGANIC
+
+    def validate(self, attrs):
+        if attrs.get("city") == SchoolLeadCity.OTHER and not attrs.get("city_other"):
+            raise serializers.ValidationError({"cityOther": "Napisz, w jakim mieście działacie."})
+
+        if attrs.get("city") != SchoolLeadCity.OTHER:
+            # A city typed in before switching the select back would otherwise
+            # survive as a contradiction of the chosen one.
+            attrs["city_other"] = ""
+
+        # Duplicate answers would inflate the "what are they after" counts.
+        attrs["interests"] = list(dict.fromkeys(attrs.get("interests") or []))
+        return attrs
