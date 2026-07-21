@@ -1,0 +1,83 @@
+"""The object-scope engine (L26-ABAC-02).
+
+One idiom, not a rule per module. Adding a module means calling this, not
+writing another "own vs whole school" branch that drifts from the others — the
+pattern already existed twice (lesson documentation, course chat) and diverging
+copies of an authorization rule is how a school stops being isolated from
+itself.
+
+It sits **inside** tenant scope. Callers must have filtered by the membership's
+school first: this narrows *within* a school, it never establishes which school
+a row belongs to (IDENT-01 owns that, and nothing here may weaken it).
+
+**Effective access is the maximum, never a subtraction.** A member who both
+teaches and works the office desk of one branch sees their own lessons *and*
+that branch's — the scopes add up. The sketch in the spec chains ``if/elif``,
+which would silently take an instructor's own resources away the moment they
+were also assigned to a branch; the normative rule next to it says
+"addytywnie/most-permissive, nigdy odejmowanie", and that is what this
+implements.
+
+Three levels, from the widest:
+
+* **owner / manager** — the whole school. Running the business is not a
+  branch-local job.
+* **office** — the whole school when ``all_branches``, otherwise the branches
+  they are assigned to.
+* **instructor** — their own resources, whatever branch those sit in.
+
+Anything else reaches nothing. That is stricter than some call sites are today
+(several return the full queryset when no branch matches), and deliberately so:
+a scope helper that answers "everything" for a subject it cannot classify is
+worse than no helper.
+"""
+
+from django.db.models import Q
+
+from ..permissions import get_role_attributes
+
+
+def has_school_wide_scope(membership) -> bool:
+    """Whether the membership's role reaches the whole school, branches aside."""
+    if membership is None:
+        return False
+    attributes = get_role_attributes(membership)
+    return attributes["is_owner"] or attributes["is_manager"] or attributes["is_office"]
+
+
+def visible_to(queryset, membership, *, owner_field, branch_field="branch"):
+    """Narrow an already school-scoped `queryset` to what `membership` may see.
+
+    ``owner_field`` names the relation making a row "theirs" — ``instructor`` on
+    a lesson, ``assigned_instructor`` on an enrollment, ``lesson__instructor``
+    across a join. It is required rather than guessed: a wrong default here
+    silently widens access, and there is no name that is right for every model.
+    """
+    if membership is None:
+        return queryset.none()
+
+    attributes = get_role_attributes(membership)
+    scope = Q()
+    matched = False
+
+    if attributes["is_owner"] or attributes["is_manager"]:
+        return queryset
+
+    if attributes["is_office"]:
+        if getattr(membership, "all_branches", False):
+            return queryset
+        branch_ids = list(membership.branches.values_list("id", flat=True))
+        if branch_ids:
+            scope |= Q(**{f"{branch_field}__in": branch_ids})
+            matched = True
+
+    if attributes["is_instructor"]:
+        scope |= Q(**{owner_field: membership})
+        matched = True
+
+    if not matched:
+        # Fail closed. An office member scoped to zero branches means "none",
+        # never "all" — the explicit ``all_branches`` marker is what says all.
+        return queryset.none()
+
+    return queryset.filter(scope)

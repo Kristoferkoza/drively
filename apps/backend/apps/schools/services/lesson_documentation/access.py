@@ -44,6 +44,15 @@ def apply_outstanding_documentation_scope(queryset, membership):
     only entries of their own lessons — not the whole school's students' PII;
     ``canManageLessons`` and office documentation-view roles see everything. The
     queryset must expose a ``lesson`` relation to a ``DrivingLesson``.
+
+    Deliberately still keyed on permission keys rather than the ABAC-02 role
+    engine. Swapping in ``visible_to`` was tried and the golden parity test
+    caught it moving the gate both ways: office standing is a *group* of keys
+    (``canManageStudents``/``canManageDocuments``/``canManageLessons``), so a
+    member holding only ``canViewLessonDocumentation`` would have lost access
+    while one holding ``canTeachLessons`` plus ``canManageStudents`` would have
+    gained it. That is a policy change, not a refactor, and it needs deciding
+    per module rather than smuggling in behind an engine swap.
     """
     if has_capability(membership, "lessons:manage"):
         return queryset

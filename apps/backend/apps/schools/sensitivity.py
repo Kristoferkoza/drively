@@ -26,6 +26,7 @@ The rules come from the ABAC-03 decision of 2026-07-16:
 
 from .capabilities import has_capability
 from .models.choices import DataSensitivity
+from .permissions import get_role_attributes
 
 FINANCE_CAPABILITY = "finances:view"
 
@@ -59,7 +60,12 @@ def can_read_sensitivity(membership, sensitivity, *, module: str | None = None) 
         return has_capability(membership, FINANCE_CAPABILITY)
 
     if sensitivity == DataSensitivity.PERSONAL:
-        if getattr(membership, "is_owner", False) or getattr(membership, "is_office", False):
+        # Derived from permissions, not read off the ``is_*`` columns: nothing
+        # keeps those in step with the permissions they describe, so every
+        # membership created since the introducing migration carries False in
+        # all four and this rule would never have fired (ABAC-02).
+        attributes = get_role_attributes(membership)
+        if attributes["is_owner"] or attributes["is_office"]:
             return True
         return bool(module) and has_capability(membership, f"{module}:view")
 

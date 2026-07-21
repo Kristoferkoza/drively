@@ -17,6 +17,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
@@ -61,10 +62,18 @@ def test_financial_needs_the_finance_capability():
 
 
 def test_personal_is_open_to_office_and_owner():
-    for attribute in ("is_office", "is_owner"):
-        member = _membership({}, **{attribute: True})
+    """Standing is derived from permissions, not from the ``is_*`` columns.
 
-        assert can_read_sensitivity(member, DataSensitivity.PERSONAL), attribute
+    Those columns are filled once by a migration and never maintained, so a
+    membership created today carries ``False`` in all four — a policy reading
+    them would never fire (ABAC-02).
+    """
+    office = _membership({**EMPTY_WORK_PERMISSIONS, "canManageStudents": True})
+    owner = _membership(MANAGER_WORK_PERMISSIONS)
+
+    assert office.is_office is False, "kolumna jest martwa — o to właśnie chodzi"
+    assert can_read_sensitivity(office, DataSensitivity.PERSONAL)
+    assert can_read_sensitivity(owner, DataSensitivity.PERSONAL)
 
 
 def test_personal_is_open_through_the_owning_modules_view_capability():

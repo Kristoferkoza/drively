@@ -256,6 +256,23 @@ def has_any_work_permission(
     )
 
 
+def get_role_attributes(membership: Any) -> dict[str, bool]:
+    """Role attributes of a membership, derived from its permissions.
+
+    Deliberately **not** the ``is_*`` columns on the model. Those were filled
+    once by the introducing migration and nothing has updated them since — no
+    write path recomputes them and the editor that was meant to own them
+    (``UST-01``) does not exist yet, so every membership created after that
+    migration carries ``False`` in all four. Authorization that trusted them
+    would fail closed today and, once an editor exists and permissions change
+    underneath, fail open tomorrow.
+
+    ``permissions`` is the map every gate already enforces, so deriving from it
+    keeps role attributes in step with the access they describe by construction.
+    """
+    return resolve_role_attributes(getattr(membership, "permissions", None))
+
+
 def has_school_permission(membership: Any, permission_key: str) -> bool:
     """Check whether a school staff membership has a single permission."""
     return has_work_permission(getattr(membership, "permissions", None), permission_key)
