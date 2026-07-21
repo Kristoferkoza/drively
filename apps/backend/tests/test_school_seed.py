@@ -19,7 +19,6 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolCourseTheoryOption,
     SchoolCourseVariant,
-    SchoolInstructor,
     SchoolReview,
     SchoolService,
     SchoolServiceFulfillmentType,
@@ -193,12 +192,6 @@ def test_seed_school_course_offers_creates_seed_dataset():
     )
     assert (
         SchoolReview.objects.filter(
-            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-        ).count()
-        == 0
-    )
-    assert (
-        SchoolInstructor.objects.filter(
             school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         ).count()
         == 0
@@ -532,7 +525,6 @@ def test_seed_school_course_offers_adds_real_skill_profile_only():
     assert school.course_offers.count() == 0
     assert SchoolVehicle.objects.filter(school=school).count() == 0
     assert SchoolReview.objects.filter(school=school).count() == 0
-    assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0
 
 
@@ -556,7 +548,6 @@ def test_seed_school_course_offers_adds_real_mdk_profile_only():
     assert school.course_offers.count() == 0
     assert SchoolVehicle.objects.filter(school=school).count() == 0
     assert SchoolReview.objects.filter(school=school).count() == 0
-    assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0
 
 
@@ -580,5 +571,4 @@ def test_seed_school_course_offers_adds_real_bosk_profile_only():
     assert school.course_offers.count() == 0
     assert SchoolVehicle.objects.filter(school=school).count() == 0
     assert SchoolReview.objects.filter(school=school).count() == 0
-    assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0

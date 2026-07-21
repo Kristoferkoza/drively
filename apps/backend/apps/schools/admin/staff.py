@@ -1,15 +1,6 @@
 from django.contrib import admin
 
-from ..models import SchoolInstructor, SchoolStaffJoinRequest, SchoolStaffMembership
-
-
-@admin.register(SchoolInstructor)
-class SchoolInstructorAdmin(admin.ModelAdmin):
-    list_display = ("name", "school", "rating", "experience_years", "is_active")
-    search_fields = ("name", "school__name")
-    list_filter = ("is_active", "school__city")
-    readonly_fields = ("uuid",)
-    autocomplete_fields = ("school",)
+from ..models import SchoolStaffJoinRequest, SchoolStaffMembership
 
 
 @admin.register(SchoolStaffMembership)

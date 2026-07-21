@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from apps.licensing.models import LicenseCategory
-from apps.schools.models import DrivingSchool, SchoolCourseOffer, SchoolInstructor
+from apps.schools.models import DrivingSchool, SchoolCourseOffer
 
 
 def upsert_inactive_school_variants(
@@ -9,7 +9,6 @@ def upsert_inactive_school_variants(
     categories: dict[str, LicenseCategory],
 ) -> None:
     create_inactive_offer_variant(school, categories)
-    create_inactive_instructor_variant(school)
 
 
 def create_inactive_offer_variant(
@@ -53,18 +52,5 @@ def create_inactive_offer_variant(
             "installments_available": False,
             "is_active": False,
             "accepts_enrollments": False,
-        },
-    )
-
-
-def create_inactive_instructor_variant(school: DrivingSchool) -> None:
-    SchoolInstructor.objects.update_or_create(
-        school=school,
-        name="Archiwalny Instruktor Testowy",
-        defaults={
-            "rating": "1.00",
-            "experience_years": 1,
-            "categories": ["B"],
-            "is_active": False,
         },
     )

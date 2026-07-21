@@ -1,6 +1,5 @@
 from ..common import (
     SchoolCourseOffer,
-    SchoolInstructor,
     SchoolServicePurchaseContext,
     serializers,
 )
@@ -10,20 +9,6 @@ from .list import (
     PublicCourseVariantPreviewSerializer,
 )
 from .services import PublicSchoolServiceSerializer, public_service_matches_category
-
-
-class PublicCourseInstructorSerializer(serializers.ModelSerializer):
-    avatarUrl = serializers.URLField(source="avatar_url", allow_blank=True, allow_null=True)
-    rating = serializers.FloatField()
-
-    class Meta:
-        model = SchoolInstructor
-        fields = ("uuid", "name", "avatarUrl", "rating", "categories")
-
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data["avatarUrl"] = data["avatarUrl"] or None
-        return data
 
 
 class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
@@ -95,19 +80,15 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
         return PublicCourseTheoryOptionSerializer(options, many=True).data
 
     def get_instructors(self, offer):
-        instructors = [
-            instructor
-            for instructor in offer.school.instructors.filter(is_active=True)
-            if offer.category.code in (instructor.categories or [])
-        ]
-        return PublicCourseInstructorSerializer(instructors, many=True).data
+        # SchoolInstructor was retired (IDENT-04); the field stays for contract
+        # stability and is always empty, as it was in practice before.
+        return []
 
     def get_requirements(self, offer):
         return build_public_offer_requirements(self, offer)
 
 
 __all__ = [
-    "PublicCourseInstructorSerializer",
     "PublicCourseTheoryOptionSerializer",
     "PublicSchoolServiceSerializer",
     "PublicCourseOfferDetailSerializer",

@@ -11,27 +11,6 @@ from .choices import (
 )
 
 
-class SchoolInstructor(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    school = models.ForeignKey(
-        "schools.DrivingSchool",
-        related_name="instructors",
-        on_delete=models.CASCADE,
-    )
-    name = models.CharField(max_length=255)
-    avatar_url = models.URLField(blank=True)
-    rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
-    experience_years = models.PositiveSmallIntegerField(default=0)
-    categories = models.JSONField(default=list, blank=True)
-    is_active = models.BooleanField(default=True)
-
-    class Meta:
-        ordering = ("name",)
-
-    def __str__(self) -> str:
-        return f"{self.name} @ {self.school.name}"
-
-
 class SchoolStaffMembership(models.Model):
     """Staff member of a driving school.
 

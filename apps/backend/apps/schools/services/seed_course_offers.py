@@ -17,7 +17,6 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingSchool,
     SchoolCourseOffer,
-    SchoolInstructor,
     SchoolServiceOrder,
     SchoolStaffMembership,
     SchoolVehicle,
@@ -259,7 +258,6 @@ def upsert_school_assets(
             normalized_variants,
         )
     upsert_school_services(school, school_data.get("services", []), categories)
-    upsert_instructors(school, school_data["instructors"])
     upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
     if school_data.get("seed_reviews", True):
         upsert_reviews(school, school_data, categories)
@@ -274,20 +272,6 @@ def upsert_school_assets(
     if school_data.get("seed_inactive_variants", True):
         upsert_inactive_school_variants(school, categories)
     return offers_count
-
-
-def upsert_instructors(school: DrivingSchool, instructors: list[dict[str, Any]]) -> None:
-    for instructor_data in instructors:
-        SchoolInstructor.objects.update_or_create(
-            school=school,
-            name=instructor_data["name"],
-            defaults={
-                "rating": instructor_data["rating"],
-                "experience_years": instructor_data["experience_years"],
-                "categories": instructor_data["categories"],
-                "is_active": True,
-            },
-        )
 
 
 def upsert_vehicles(

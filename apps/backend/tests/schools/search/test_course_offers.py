@@ -7,7 +7,6 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseOffer,
     SchoolCourseTheoryOption,
-    SchoolInstructor,
     SchoolService,
     SchoolServiceFulfillmentType,
     SchoolServiceType,
@@ -32,12 +31,6 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
         base_price=3900,
         theory_hours=30,
         practice_hours=30,
-    )
-    SchoolInstructor.objects.create(
-        school=school,
-        name="Anna Instruktor",
-        categories=["B"],
-        rating=4.9,
     )
     SchoolCourseTheoryOption.objects.create(
         course_offer=offer,
@@ -96,7 +89,9 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     assert response.data["category"] == "B"
     assert response.data["requirements"]["minAgeYears"] == 17
     assert response.data["requirements"]["requiresMedicalCertificate"] is True
-    assert response.data["instructors"][0]["name"] == "Anna Instruktor"
+    # SchoolInstructor retired (IDENT-04): the public instructors list stays in
+    # the contract but is always empty.
+    assert response.data["instructors"] == []
     assert response.data["theoryOptions"] == [
         {
             "uuid": str(offer.theory_options.get(mode=CourseTheoryMode.ONLINE).uuid),

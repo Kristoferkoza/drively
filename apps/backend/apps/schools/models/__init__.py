@@ -67,7 +67,6 @@ from .reviews import SchoolReview
 from .schools import DrivingSchool
 from .services import DrivingHourBalance, SchoolService, SchoolServiceOrder
 from .staff import (
-    SchoolInstructor,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
     SchoolStaffMembershipAudit,
@@ -132,7 +131,6 @@ __all__ = [
     "SchoolCourseOffer",
     "SchoolCourseTheoryOption",
     "SchoolCourseVariant",
-    "SchoolInstructor",
     "SchoolReview",
     "SchoolReviewStatus",
     "SchoolService",

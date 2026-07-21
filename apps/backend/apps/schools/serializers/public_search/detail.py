@@ -3,7 +3,6 @@ from ...selectors.pass_rate import get_school_practical_exam_pass_rate
 from ...selectors.services import user_has_school_course
 from ..common import (
     DrivingSchool,
-    SchoolInstructor,
     SchoolReviewStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
@@ -13,21 +12,6 @@ from .common import build_public_school_location
 from .list import PublicCourseOfferPreviewSerializer
 from .reviews import PublicReviewSerializer
 from .services import PublicSchoolServiceSerializer
-
-
-class PublicInstructorSerializer(serializers.ModelSerializer):
-    avatarUrl = serializers.URLField(source="avatar_url", allow_blank=True, allow_null=True)
-    rating = serializers.FloatField()
-    experience = serializers.IntegerField(source="experience_years")
-
-    class Meta:
-        model = SchoolInstructor
-        fields = ("uuid", "name", "avatarUrl", "rating", "experience", "categories")
-
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data["avatarUrl"] = data["avatarUrl"] or None
-        return data
 
 
 class PublicVehicleSerializer(serializers.ModelSerializer):
@@ -118,8 +102,10 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         return polish_slugify(school.city)
 
     def get_instructors(self, school):
-        instructors = school.instructors.filter(is_active=True)
-        return PublicInstructorSerializer(instructors, many=True).data
+        # SchoolInstructor was retired (IDENT-04); public instructor profiles are
+        # not sourced from staff memberships yet. The field stays for contract
+        # stability and is always empty, as it was in practice before.
+        return []
 
     def get_vehicles(self, school):
         vehicles = school.vehicles.filter(
@@ -171,7 +157,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
 
 __all__ = [
     "PublicDrivingSchoolDetailSerializer",
-    "PublicInstructorSerializer",
     "PublicSchoolServiceSerializer",
     "PublicVehicleSerializer",
 ]
