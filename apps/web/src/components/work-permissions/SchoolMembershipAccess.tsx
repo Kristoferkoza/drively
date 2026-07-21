@@ -8,20 +8,20 @@ import {
 import { cn } from '@/lib/cn';
 import {
     getEnabledPermissionAreas,
-    getMembershipAccessLabel,
     type WorkPermissions,
 } from '@/lib/work-permissions';
 
 export const SchoolMembershipAccess = ({
+    roleLabel,
     permissions,
     className,
     maxVisibleAreas = 3,
 }: {
+    roleLabel: string;
     permissions: WorkPermissions;
     className?: string;
     maxVisibleAreas?: number;
 }) => {
-    const accessLabel = getMembershipAccessLabel(permissions);
     const areas = getEnabledPermissionAreas(permissions);
 
     const visibleAreas = areas.slice(0, maxVisibleAreas);
@@ -29,7 +29,7 @@ export const SchoolMembershipAccess = ({
 
     return (
         <div className={cn('flex flex-wrap items-center gap-2', className)}>
-            <Badge>{accessLabel}</Badge>
+            <Badge>{roleLabel}</Badge>
 
             {visibleAreas.map((area) => (
                 <Badge key={area.key} variant="secondary">

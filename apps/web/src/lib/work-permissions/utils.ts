@@ -203,36 +203,3 @@ export const hasPermission = (
 
     return permissionValue;
 };
-
-export const getMembershipAccessLabel = (
-    permissions: WorkPermissions,
-): string => {
-    const isFullAccess =
-        permissions.canManageStaff &&
-        permissions.canManageStaffPermissions &&
-        permissions.canManageFinances &&
-        permissions.canEditSchoolSettings &&
-        permissions.canManageLessons;
-
-    if (isFullAccess) return 'Pełny dostęp';
-
-    const isManager =
-        permissions.canManageStaff ||
-        permissions.canManageFinances ||
-        permissions.canEditSchoolSettings;
-
-    if (isManager) return 'Manager';
-
-    const isOffice =
-        permissions.canManageStudents ||
-        permissions.canManageDocuments ||
-        permissions.canManageLessons;
-
-    if (isOffice) return 'Biuro';
-
-    const isInstructor = permissions.canTeachLessons;
-
-    if (isInstructor) return 'Instruktor';
-
-    return 'Dostęp niestandardowy';
-};

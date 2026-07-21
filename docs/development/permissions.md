@@ -45,6 +45,27 @@ Important concepts:
 - `hasPermissionGroup()` - domain checks.
 - `canAccessSchoolSection()` - section-level access.
 
+## Resolved authorization (ABAC-01)
+
+The session membership endpoints (`/api/v1/schools/memberships/` and
+`/{uuid}/`) additionally emit the backend-resolved authorization for the current
+user's own memberships:
+
+- `roleLabel` - the Polish role label (`Pełny dostęp` / `Manager` / `Biuro` /
+  `Instruktor` / `Dostęp niestandardowy`), resolved by
+  `permissions.py::resolve_role_label`.
+- `roleAttributes` - `{ isOwner, isManager, isOffice, isInstructor }`.
+- `capabilities` - `{ modules: { name: { view, manage } }, actions: { name } }`.
+
+The UI renders `roleLabel` verbatim; it is **not** re-derived on the client (the
+`getMembershipAccessLabel` heuristic was removed in the ABAC-01 contract slice).
+The backend stays authoritative for the label, so the parity guarantee lives in
+`tests/schools/test_membership_authorization_serializer.py`.
+
+These fields are emitted only on the **session** endpoints, not on the staff
+roster (`.../staff/`). Roster and the permission editor still read the raw
+`permissions` dict; migrating that gating onto `capabilities` is `ABAC-02`.
+
 ## Access helper pattern
 
 School panel pages should use:

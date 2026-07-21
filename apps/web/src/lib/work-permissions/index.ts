@@ -22,5 +22,4 @@ export {
     getPermissionIcon,
     getPermissionLabel,
     hasPermission,
-    getMembershipAccessLabel,
 } from './utils';

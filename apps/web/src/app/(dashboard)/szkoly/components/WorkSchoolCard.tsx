@@ -48,6 +48,7 @@ export const WorkSchoolCard = ({
                     </div>
 
                     <SchoolMembershipAccess
+                        roleLabel={membership.roleLabel}
                         permissions={membership.permissions}
                     />
                 </div>
