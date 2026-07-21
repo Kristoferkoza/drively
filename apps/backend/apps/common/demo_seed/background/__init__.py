@@ -2,6 +2,7 @@ from ..registry import register
 from .availability import create_background_availability
 from .fleet import create_background_fleet
 from .lessons import create_background_lessons
+from .payments import create_background_payments
 from .people import create_background_people
 
 __all__ = ["create_demo_background_operations"]
@@ -18,6 +19,7 @@ def create_demo_background_operations(*, school, offer, now, scenario_key: str =
         now=now,
         scenario_key=scenario_key,
     )
+    create_background_payments(school=school, now=now, scenario_key=scenario_key)
     create_background_availability(
         school=school,
         background_instructors=instructors,

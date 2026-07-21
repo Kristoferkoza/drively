@@ -90,6 +90,7 @@ from apps.schools.models import (
     CourseExamType,
     CourseInstructorAssignmentHistory,
     CoursePayment,
+    CoursePaymentStatus,
     CourseRequirementStatus,
     DrivingHourBalance,
     DrivingLesson,
@@ -115,6 +116,7 @@ from apps.schools.models import (
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.theory.services import get_theory_summary
@@ -384,7 +386,13 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         ],
     }
 
-    assert CoursePayment.objects.filter(enrollment__school=school).count() == 7
+    assert (
+        CoursePayment.objects.filter(
+            enrollment__school=school,
+            enrollment__user__email__in=CURATED_STUDENT_EMAILS,
+        ).count()
+        == 7
+    )
     assert CourseInstructorAssignmentHistory.objects.filter(school=school).count() == 8
     assert CourseEnrollment.objects.filter(
         user=users["paperwork"],
@@ -1043,12 +1051,16 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
         school=school,
         registration_number__in=[v["registration_number"] for v in BACKGROUND_FLEET],
     )
+    background_payments = CoursePayment.objects.filter(
+        enrollment__in=background_student_enrollments,
+    )
     expected_background_roots = (
         2 * background_instructor_memberships.count()
         + 2 * background_student_enrollments.count()
         + background_lessons.count()
         + background_slots.count()
         + background_vehicles.count()
+        + background_payments.count()
     )
     expected_notification_roots = (
         UserNotification.objects.count() + UserNotificationDelivery.objects.count()
@@ -1069,6 +1081,8 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
         assert ("InstructorAvailabilitySlot", slot.pk) in registered
     for vehicle in background_vehicles:
         assert ("SchoolVehicle", vehicle.pk) in registered
+    for payment in background_payments:
+        assert ("CoursePayment", payment.pk) in registered
     for enrollment in curated_enrollments:
         assert ("CourseEnrollment", enrollment.pk) in registered
     for membership in curated_memberships:
@@ -1156,12 +1170,16 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
         school=school,
         registration_number__in=[v["registration_number"] for v in BACKGROUND_FLEET],
     )
+    background_payments = CoursePayment.objects.filter(
+        enrollment__in=background_student_enrollments,
+    )
     expected_background_roots = (
         2 * background_instructor_memberships.count()
         + 2 * background_student_enrollments.count()
         + background_lessons.count()
         + background_slots.count()
         + background_vehicles.count()
+        + background_payments.count()
     )
     expected_notification_roots = (
         UserNotification.objects.count() + UserNotificationDelivery.objects.count()
@@ -1879,6 +1897,46 @@ def test_seed_demo_data_command_with_flag_is_idempotent_across_repeated_runs(see
         ).count()
         == first_counts["service_orders"]
     )
+
+
+def test_background_payments_produce_a_multi_month_revenue_trend(seeded_questions):
+    """Background-layer payments spread across the elapsed months of the current
+    year, so the finance dashboard's month-over-month revenue chart is a real
+    trend instead of the single bar the ~7 curated payments produce alone
+    (L26-DATA-05, SEED-009)."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    now = timezone.now()
+
+    paid_months = {
+        (payment.paid_at.year, payment.paid_at.month)
+        for payment in CoursePayment.objects.filter(
+            enrollment__school=school,
+            enrollment__user__email__startswith="bg-student-",
+            status=CoursePaymentStatus.SUCCEEDED,
+            paid_at__isnull=False,
+        )
+    }
+    assert paid_months, "expected background payments with a paid_at date"
+    # Every SUCCEEDED background payment lands in the current calendar year (the
+    # finance chart filters paid_at__year) and they span several months.
+    assert all(year == now.year for year, _ in paid_months)
+    assert len(paid_months) >= min(3, now.month)
+
+    # A failed-payment state is represented too (the model has no pending state).
+    assert CoursePayment.objects.filter(
+        enrollment__user__email__startswith="bg-student-",
+        status=CoursePaymentStatus.FAILED,
+    ).exists()
+
+    # The finance dashboard selector now returns a non-flat month series.
+    owner_membership = SchoolStaffMembership.objects.get(
+        school=school,
+        user__email=OWNER_USER_EMAIL,
+    )
+    finances = get_school_dashboard_finances(school, owner_membership.permissions)
+    nonzero_months = [row for row in finances if row["revenue"] > 0]
+    assert len(nonzero_months) >= min(3, now.month)
 
 
 def test_seed_demo_data_command_skip_offers_without_flag_is_safe(seeded_questions):
