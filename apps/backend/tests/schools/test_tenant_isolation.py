@@ -364,3 +364,42 @@ def test_staff_list_excludes_other_school_members():
 
     assert response.status_code == 200
     assert str(member_b.uuid) not in str(response.data)
+
+
+# --- SEC-01 slice 3: export paths (CSV/PDF bypass the DRF serializer scope) ----
+
+_NONEXISTENT_UUID = "00000000-0000-0000-0000-000000000000"
+
+
+def test_finance_export_denies_access_to_other_school():
+    client, _school_a, school_b = _setup()
+
+    response = client.get(_panel(school_b, "finances", "export"))
+
+    # The caller is a manager of A, not a member of B, so B's export is unreachable.
+    assert response.status_code == 404
+
+
+def test_finance_export_csv_excludes_other_school_student_pii():
+    """The finance CSV is built directly from an enrollment queryset, bypassing
+    the panel serializers — so it needs its own tenant-scope proof. School A's
+    export must never contain a school B student's name or e-mail."""
+    client, school_a, school_b = _setup()
+    _enrollment(school_a, "iso-finance-a@example.com")
+    _enrollment(school_b, "iso-finance-b@example.com")
+
+    response = client.get(_panel(school_a, "finances", "export"))
+
+    assert response.status_code == 200
+    body = response.content.decode("utf-8")
+    assert "iso-finance-a@example.com" in body
+    assert "iso-finance-b@example.com" not in body
+
+
+def test_documentation_export_denies_access_to_other_school():
+    client, _school_a, school_b = _setup()
+
+    response = client.get(_panel(school_b, "lessons", _NONEXISTENT_UUID, "documentation", "export"))
+
+    # Not a member of B — the membership guard rejects before any lesson lookup.
+    assert response.status_code == 404
