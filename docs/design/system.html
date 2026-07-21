@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drively — system wizualny (mockup, iteracja 1)</title>
+<style>
+/* Fonty lokalne (variable, wagi 400-700) — plik działa w pełni offline */
+@font-face {
+    font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/archivo-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/archivo-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/manrope-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/manrope-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* =========================================================
+   Tokeny — wartości 1:1 z apps/web/src/app/globals.css.
+   Nowości (oznaczone NOWE na stronie): role typograficzne,
+   utility .tabular, token --accent-glow / --ring-shadow.
+   ========================================================= */
+:root, .light {
+    /* Prymitywy */
+    --white: oklch(1 0 89.88);
+    --gray-950: oklch(0.2827 0.0168 275.41);
+    --gray-900: oklch(0.2808 0.0286 252.97);
+    --gray-800: oklch(0.3729 0.0306 259.73);
+    --gray-600: oklch(0.4461 0.0263 256.8);
+    --gray-500: oklch(0.551 0.0234 264.36);
+    --gray-200: oklch(0.771 0.00746 248.183);
+    --gray-100: oklch(0.9401 0.0067 233.64);
+
+    --blue-600: oklch(0.5351 0.1661 254.4); /* #0E6CCA — tablica L */
+    --blue-100: oklch(0.9175 0.02837 256.548);
+    --navy-700: oklch(0.4 0.11 256);
+    --ink: oklch(0.29 0.09 256);
+    --sky: oklch(0.957 0.016 247);
+
+    --green-600: oklch(0.5273 0.1371 150.07);
+    --yellow-700: oklch(0.7106 0.13991 68.202);
+    --yellow-100: oklch(0.9619 0.058 95.62);
+    --red-600: oklch(0.5771 0.2152 27.33);
+    --red-100: oklch(0.9383 0.0551 20.63);
+
+    /* Semantyka */
+    --background: oklch(0.972 0.005 242);
+    --surface: var(--white);
+    --foreground: var(--gray-900);
+    --muted: var(--gray-100);
+    --muted-foreground: var(--gray-600);
+    --border: var(--gray-200);
+
+    --primary: var(--blue-600);
+    --primary-hover: oklch(0.5034 0.156 254.47);
+    --primary-active: oklch(0.4884 0.1504 254.27);
+    --secondary: var(--navy-700);
+    --secondary-hover: oklch(0.36 0.105 256);
+
+    --info-text: oklch(0.505 0.1661 254.4);
+    --success-text: var(--green-600);
+    --warning-text: oklch(0.51 0.105 72);
+    --danger-text: oklch(0.53 0.205 27.33);
+    --primary-text: var(--blue-600);
+
+    --warning-bg: var(--yellow-100);
+    --warning-fg: var(--gray-900);
+
+    --table-header: var(--gray-100);
+    --table-row-alt: oklch(0.9725 0.0038 233.64);
+    --table-row-hover: oklch(0.955 0.015 245);
+    --table-row-selected: oklch(0.93 0.022 245);
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+
+    --shadow-sm: 0px 2px 4px 0px rgba(0,0,0,0.08), 0px 4px 10px 0px rgba(0,0,0,0.06);
+    --shadow-card: 0px 1px 2px 0px rgba(0,0,0,0.05), 0px 2px 8px 0px rgba(0,0,0,0.04);
+    --shadow-lg: 0px 8px 24px 0px oklch(0.2827 0.0168 275.41 / 0.18);
+
+    /* NOWE: ring + „podświetlenie tablicy” (jasny motyw = zwykły ring) */
+    --ring-shadow: 0 0 0 2px var(--background), 0 0 0 4px oklch(0.5351 0.1661 254.4 / 0.45);
+    --accent-glow: 0 0 0 0 transparent;
+
+    --font-display: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+}
+
+.dark {
+    --background: oklch(0.116 0.018 258);
+    --surface: oklch(0.188 0.022 257);
+    --foreground: oklch(0.918 0.008 240);
+    --muted: oklch(0.21 0.022 257);
+    --muted-foreground: oklch(0.62 0.018 248);
+    --border: oklch(0.32 0.028 255);
+
+    --ink: oklch(0.108 0.02 259);
+    --sky: oklch(0.138 0.02 257);
+
+    --info-text: oklch(0.68 0.145 254.4);
+    --success-text: oklch(0.74 0.155 150.07);
+    --warning-text: oklch(0.8369 0.1644 84.43);
+    --danger-text: oklch(0.68 0.185 27.33);
+    --primary-text: oklch(0.68 0.145 254.4);
+
+    --warning-bg: oklch(0.26 0.055 88);
+    --warning-fg: oklch(0.85 0.12 78);
+
+    --table-header: oklch(0.21 0.022 257);
+    --table-row-alt: oklch(0.175 0.02 257);
+    --table-row-hover: oklch(0.235 0.025 255);
+    --table-row-selected: oklch(0.265 0.03 253);
+
+    /* NOWE: w ciemności akcent świeci, nie przygasa */
+    --ring-shadow: 0 0 0 2px var(--background), 0 0 0 4px oklch(0.68 0.145 254.4 / 0.6), 0 0 16px 2px oklch(0.68 0.145 254.4 / 0.35);
+    --accent-glow: 0 0 12px 1px oklch(0.68 0.145 254.4 / 0.4);
+}
+
+/* ========= Baza ========= */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    transition: background-color .2s ease, color .2s ease;
+}
+:focus-visible { outline: none; box-shadow: var(--ring-shadow); border-radius: var(--radius-sm); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+}
+
+/* ========= Role typograficzne (NOWE) ========= */
+.type-screen  { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; }
+.type-object  { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.2; }
+.type-section { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.3; }
+.type-metric  { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.type-body    { font-family: var(--font-body); font-weight: 400; font-size: 16px; }
+.type-support { font-family: var(--font-body); font-weight: 400; font-size: 14px; color: var(--muted-foreground); }
+.type-label   { font-family: var(--font-body); font-weight: 700; font-size: 12px; }
+.tabular      { font-variant-numeric: tabular-nums; }
+
+/* ========= Layout strony ========= */
+.topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 12px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+    width: 32px; height: 32px; border-radius: var(--radius-sm);
+    background: var(--blue-600); color: #fff;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 18px;
+    box-shadow: var(--accent-glow);
+}
+.brand-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.topbar-note { color: var(--muted-foreground); font-size: 13px; }
+.topbar-spacer { flex: 1; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+.page-head { margin: 16px 0 40px; }
+.page-head p { max-width: 68ch; color: var(--muted-foreground); }
+
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding: 0; list-style: none; }
+.toc a {
+    display: inline-block; padding: 4px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface); color: var(--foreground);
+    font-size: 13px; text-decoration: none;
+}
+.toc a:hover { border-color: var(--primary-text); color: var(--primary-text); }
+
+section { margin-bottom: 64px; }
+.eyebrow {
+    color: var(--primary-text); font-weight: 700; font-size: 12px;
+    letter-spacing: .08em; text-transform: uppercase; margin: 0 0 4px;
+}
+section > h2 { margin: 0 0 8px; }
+.section-desc { margin: 0 0 20px; max-width: 68ch; color: var(--muted-foreground); font-size: 14px; }
+
+.demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+}
+.demo + .demo { margin-top: 16px; }
+.demo-label { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.stack { display: grid; gap: 16px; }
+.grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.grid-4 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+.tag-new {
+    display: inline-block; vertical-align: middle; margin-left: 8px;
+    padding: 1px 8px; border: 1px solid var(--primary-text);
+    border-radius: var(--radius-sm);
+    color: var(--primary-text); font-size: 11px; font-weight: 700;
+    letter-spacing: .05em;
+}
+
+/* ========= Swatche ========= */
+.swatches { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.swatch-chip { height: 52px; border-radius: var(--radius-md); border: 1px solid var(--border); }
+.swatch-name { font-size: 13px; font-weight: 700; margin-top: 6px; }
+.swatch-note { font-size: 12px; color: var(--muted-foreground); }
+
+/* ========= Motyw L ========= */
+.marker {
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 2px; flex: none;
+}
+.marker--outline { background: transparent; border: 2px solid var(--muted-foreground); }
+.marker-item { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+
+.avatar {
+    width: 40px; height: 40px; border-radius: var(--radius-md); flex: none;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 16px;
+}
+.avatar--brand { background: var(--blue-600); color: #fff; }
+.avatar--person { background: transparent; border: 2px solid var(--primary-text); color: var(--primary-text); }
+.avatar--sm { width: 28px; height: 28px; font-size: 12px; border-radius: 6px; }
+
+.seg-progress { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.seg--done { background: var(--primary); }
+.seg--current { background: var(--surface); border: 2px solid var(--primary-text); box-shadow: var(--accent-glow); }
+.seg--todo { border: 1.5px solid var(--border); }
+.seg-caption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground); }
+
+.theme-compare { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.panel-demo {
+    background: var(--background); color: var(--foreground);
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 20px; display: grid; gap: 16px;
+    font-family: var(--font-body);
+}
+.panel-demo-title { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+
+/* ========= Przyciski ========= */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: none; cursor: pointer;
+    border-radius: var(--radius-md);
+    font-family: var(--font-body); font-weight: 700; font-size: 16px;
+    padding: 12px 32px; text-align: center;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    text-decoration: none;
+}
+.btn:active { transform: translateY(0); }
+.btn--sm { padding: 8px 24px; font-size: 14px; }
+.btn--primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+.btn--primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+.btn--primary:active { background: var(--primary-active); }
+.btn--secondary { background: var(--secondary); color: #fff; box-shadow: var(--shadow-sm); }
+.btn--secondary:hover { background: var(--secondary-hover); transform: translateY(-1px); }
+.btn--success { background: var(--green-600); color: #fff; box-shadow: var(--shadow-sm); }
+.btn--success:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.btn--destructive { background: var(--red-600); color: #fff; box-shadow: var(--shadow-sm); }
+.btn--destructive:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.btn--outline { background: var(--surface); color: var(--foreground); border: 1px solid var(--border); font-weight: 400; }
+.btn--outline:hover { background: var(--muted); }
+.btn--destructive-outline { background: var(--surface); color: var(--danger-text); border: 1px solid var(--red-600); font-weight: 400; }
+.btn--destructive-outline:hover { background: oklch(0.5771 0.2152 27.33 / 0.1); }
+.btn--ghost { background: transparent; color: var(--foreground); font-weight: 400; }
+.btn--ghost:hover { background: var(--muted); }
+.btn--link { background: transparent; color: var(--info-text); font-weight: 400; padding: 4px 8px; }
+.btn--link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.btn[disabled] { pointer-events: none; background: var(--muted); color: var(--muted-foreground); box-shadow: none; }
+
+/* ========= Formularze ========= */
+.field { display: grid; gap: 6px; max-width: 360px; }
+.field label { font-size: 12px; font-weight: 700; }
+.field input, .field .select {
+    font: inherit; color: var(--foreground);
+    background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 10px 14px; width: 100%;
+}
+.field input::placeholder { color: var(--muted-foreground); }
+.field input:focus-visible { box-shadow: var(--ring-shadow); }
+.field .hint { font-size: 12px; color: var(--muted-foreground); }
+.field--error input { border-color: var(--red-600); }
+.field--error .error-msg { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--danger-text); font-weight: 700; }
+.field--disabled input { background: var(--muted); color: var(--muted-foreground); }
+.is-focused { box-shadow: var(--ring-shadow); }
+.select { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.select svg { color: var(--muted-foreground); }
+
+/* ========= Badge ========= */
+.badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: var(--radius-md);
+    font-size: 12px; white-space: nowrap; width: fit-content;
+}
+.badge svg { width: 14px; height: 14px; flex: none; }
+.badge--default { background: var(--muted); color: var(--foreground); }
+.badge--success { background: oklch(0.5273 0.1371 150.07 / 0.12); color: var(--success-text); }
+.badge--success-solid { background: var(--green-600); color: #fff; }
+.badge--warning { background: var(--warning-bg); color: var(--warning-text); }
+.badge--destructive { background: oklch(0.5771 0.2152 27.33 / 0.1); color: var(--danger-text); }
+.badge--pending { background: oklch(0.5351 0.1661 254.4 / 0.1); color: var(--info-text); }
+.badge--primary { background: var(--primary); color: #fff; font-weight: 700; }
+
+/* ========= Karty i metryki ========= */
+.card {
+    background: var(--surface); color: var(--foreground);
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column;
+}
+.card-header { padding: 24px 24px 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.card-content { padding: 12px 24px 24px; }
+.card-desc { color: var(--muted-foreground); font-size: 14px; margin: 4px 0 0; }
+.card--summary { background: oklch(0.5351 0.1661 254.4 / 0.05); border-color: oklch(0.5351 0.1661 254.4 / 0.2); }
+
+.metric-label { font-size: 14px; color: var(--muted-foreground); margin: 0; }
+.metric-value { margin: 4px 0 0; }
+.metric-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+.metric-delta--up { color: var(--success-text); }
+.metric-delta--down { color: var(--danger-text); }
+.metric-link { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--info-text); text-decoration: none; }
+.metric-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ========= Tabela ========= */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+table.data { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+table.data th {
+    text-align: left; font-size: 12px; font-weight: 700;
+    background: var(--table-header); padding: 10px 16px;
+    white-space: nowrap;
+}
+table.data td { padding: 10px 16px; border-top: 1px solid var(--border); vertical-align: middle; }
+table.data tr:nth-child(even) td { background: var(--table-row-alt); }
+table.data tbody tr:hover td { background: var(--table-row-hover); }
+table.data tr.is-selected td { background: var(--table-row-selected); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cell-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cell-person span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.neg { color: var(--danger-text); font-weight: 700; }
+
+/* ========= Stany ========= */
+.state { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 32px 20px; }
+.state-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-md);
+    display: grid; place-items: center;
+    background: var(--muted); color: var(--muted-foreground);
+}
+.state-icon--error { background: oklch(0.5771 0.2152 27.33 / 0.1); color: var(--danger-text); }
+.state h4 { margin: 4px 0 0; font-family: var(--font-display); font-size: 16px; }
+.state p { margin: 0; font-size: 13px; color: var(--muted-foreground); max-width: 30ch; }
+.skeleton { display: grid; gap: 10px; padding: 8px 0; width: 100%; }
+.skeleton span {
+    display: block; height: 12px; border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--muted) 25%, var(--table-row-hover) 50%, var(--muted) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ========= Nawigacja ========= */
+.sidebar-demo { max-width: 260px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: 16px 12px; }
+.nav-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 2px; }
+.nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-md);
+    color: var(--foreground); text-decoration: none; font-size: 14px;
+}
+.nav-item:hover { background: var(--muted); }
+.nav-item .marker { visibility: hidden; }
+.nav-item.is-active {
+    background: oklch(0.5351 0.1661 254.4 / 0.08);
+    color: var(--primary-text); font-weight: 700;
+}
+.nav-item.is-active .marker { visibility: visible; background: var(--primary-text); box-shadow: var(--accent-glow); }
+.nav-badge { margin-left: auto; }
+.nav-sub { list-style: none; margin: 2px 0 0; padding: 0 0 0 22px; display: grid; gap: 2px; }
+.nav-sub .nav-item { font-size: 13px; padding: 7px 12px; }
+.nav-group-label { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 14px; font-weight: 700; color: var(--muted-foreground); }
+.topbar-demo {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    background: var(--surface); padding: 12px 16px;
+}
+.branch-chip {
+    font-size: 12px; padding: 2px 10px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    color: var(--muted-foreground);
+}
+
+footer { border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <span class="brand-name">Drively</span>
+        <span class="topbar-note">system wizualny — mockup, iteracja 1</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <button type="button" class="btn btn--outline btn--sm" id="theme-toggle" aria-pressed="false">Motyw: jasny → przełącz</button>
+</header>
+
+<main>
+    <div class="page-head">
+        <p class="eyebrow">Fundament redesignu</p>
+        <h1 class="type-screen">Ewolucja, nie rebrand</h1>
+        <p>Ten plik jest referencją wizualną dla wszystkich dalszych mockupów. Wartości tokenów są
+        identyczne z produkcyjnym <code>globals.css</code> — niebieski <strong>#0E6CCA</strong> zostaje,
+        oba motywy zostają, promienie i kroje bez zmian. Nowe elementy (role typografii, motyw „L",
+        świecenie w ciemnym motywie) są oznaczone znaczkiem <span class="tag-new" style="margin-left:0">NOWE</span>.
+        Przełącz motyw przyciskiem w prawym górnym rogu.</p>
+        <ul class="toc">
+            <li><a href="#typografia">Typografia</a></li>
+            <li><a href="#kolory">Kolor</a></li>
+            <li><a href="#motyw">Motyw „L"</a></li>
+            <li><a href="#przyciski">Przyciski</a></li>
+            <li><a href="#formularze">Formularze</a></li>
+            <li><a href="#statusy">Statusy</a></li>
+            <li><a href="#karty">Karty i metryki</a></li>
+            <li><a href="#tabela">Tabela</a></li>
+            <li><a href="#stany">Stany widoku</a></li>
+            <li><a href="#nawigacja">Nawigacja</a></li>
+        </ul>
+    </div>
+
+    <!-- ============ TYPOGRAFIA ============ -->
+    <section id="typografia">
+        <p class="eyebrow">01</p>
+        <h2 class="type-section">Typografia — Archivo zaczyna pracować<span class="tag-new">NOWE ROLE</span></h2>
+        <p class="section-desc">Te same trzy kroje co dziś, ale z jawnymi rolami. Archivo (display) przestaje
+        być krojem „tylko od tytułu karty" — prowadzi nagłówki ekranów, tytuły obiektów i liczby hero,
+        również w panelu szkoły i na stronie publicznej. Manrope niesie całą treść roboczą.
+        Tylko wagi 400 i 700. Maksymalnie dwie role display na ekranie.</p>
+        <div class="demo">
+            <div class="stack">
+                <div>
+                    <p class="demo-label">type-screen · Archivo bold 32/1.15 — tytuł ekranu</p>
+                    <p class="type-screen" style="margin:0">Pulpit szkoły</p>
+                </div>
+                <div>
+                    <p class="demo-label">type-object · Archivo bold 24/1.2 — tytuł obiektu</p>
+                    <p class="type-object" style="margin:0">Anna Kowalska</p>
+                </div>
+                <div>
+                    <p class="demo-label">type-section · Archivo bold 20/1.3 — tytuł sekcji lub karty</p>
+                    <p class="type-section" style="margin:0">Płatności</p>
+                </div>
+                <div>
+                    <p class="demo-label">type-body · Manrope 400 16 — treść robocza</p>
+                    <p class="type-body" style="margin:0">Kursantka ukończyła 17 z 30 godzin części praktycznej. Najbliższa jazda w czwartek o 15:30 z Markiem Zającem.</p>
+                </div>
+                <div>
+                    <p class="demo-label">type-support · Manrope 400 14 — tekst pomocniczy</p>
+                    <p class="type-support" style="margin:0">Ostatnia aktualizacja: dziś, 09:12 · źródło: harmonogram szkoły</p>
+                </div>
+                <div>
+                    <p class="demo-label">type-label · Manrope bold 12 — etykiety pól i nagłówki tabel</p>
+                    <p class="type-label" style="margin:0">Numer PKK</p>
+                </div>
+            </div>
+        </div>
+        <div class="demo">
+            <p class="demo-label">Liczby: tabular-nums obowiązkowe dla kwot, godzin i osi czasu <span class="tag-new">NOWE UTILITY</span></p>
+            <div class="grid-2">
+                <div>
+                    <p class="type-support" style="margin:0 0 8px">Kolumna kwot — cyfry tabelaryczne, wyrównanie do prawej:</p>
+                    <div class="tabular" style="max-width:220px; display:grid; gap:4px; text-align:right;">
+                        <span>1 240,00 zł</span>
+                        <span>318,50 zł</span>
+                        <span>12 900,00 zł</span>
+                        <span style="border-top:1px solid var(--border); padding-top:4px; font-weight:700;">14 458,50 zł</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="type-support" style="margin:0 0 8px">Liczba hero w kafelku metryki:</p>
+                    <p class="type-metric" style="margin:0">46 250 zł</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ KOLORY ============ -->
+    <section id="kolory">
+        <p class="eyebrow">02</p>
+        <h2 class="type-section">Kolor — bez zmian, z jednym wyjątkiem</h2>
+        <p class="section-desc">Paleta i semantyka są dokładnie te same co w produkcie. Niebieski to nie
+        „wybór palety", tylko oznakowanie branży — kolor tablicy „L". Czerwień wyłącznie dla błędu,
+        ryzyka i destrukcji. Jedyny nowy token to podświetlenie akcentu w ciemnym motywie (sekcja 03).
+        Przełącz motyw, żeby zobaczyć wartości ciemne.</p>
+        <div class="demo">
+            <p class="demo-label">Marka</p>
+            <div class="swatches">
+                <div><div class="swatch-chip" style="background:var(--blue-600)"></div><div class="swatch-name">blue-600</div><div class="swatch-note">#0E6CCA · primary</div></div>
+                <div><div class="swatch-chip" style="background:var(--navy-700)"></div><div class="swatch-name">navy-700</div><div class="swatch-note">secondary</div></div>
+                <div><div class="swatch-chip" style="background:var(--blue-100)"></div><div class="swatch-name">blue-100</div><div class="swatch-note">wash</div></div>
+                <div><div class="swatch-chip" style="background:var(--ink)"></div><div class="swatch-name">ink</div><div class="swatch-note">sekcje marketingowe</div></div>
+                <div><div class="swatch-chip" style="background:var(--sky)"></div><div class="swatch-name">sky</div><div class="swatch-note">jasny wash</div></div>
+            </div>
+        </div>
+        <div class="demo">
+            <p class="demo-label">Semantyka powierzchni i tekstu</p>
+            <div class="swatches">
+                <div><div class="swatch-chip" style="background:var(--background)"></div><div class="swatch-name">background</div><div class="swatch-note">tło aplikacji</div></div>
+                <div><div class="swatch-chip" style="background:var(--surface)"></div><div class="swatch-name">surface / card</div><div class="swatch-note">karty, panele</div></div>
+                <div><div class="swatch-chip" style="background:var(--muted)"></div><div class="swatch-name">muted</div><div class="swatch-note">chipy, hover</div></div>
+                <div><div class="swatch-chip" style="background:var(--border)"></div><div class="swatch-name">border</div><div class="swatch-note">krawędzie</div></div>
+                <div><div class="swatch-chip" style="background:var(--foreground)"></div><div class="swatch-name">foreground</div><div class="swatch-note">tekst główny</div></div>
+            </div>
+        </div>
+        <div class="demo">
+            <p class="demo-label">Statusy (tekstowe warianty spełniają WCAG AA w obu motywach)</p>
+            <div class="swatches">
+                <div><div class="swatch-chip" style="background:var(--success-text)"></div><div class="swatch-name">success</div><div class="swatch-note">opłacone, odbyte</div></div>
+                <div><div class="swatch-chip" style="background:var(--warning-text)"></div><div class="swatch-name">warning</div><div class="swatch-note">wymaga uwagi</div></div>
+                <div><div class="swatch-chip" style="background:var(--danger-text)"></div><div class="swatch-name">danger</div><div class="swatch-note">błąd, zaległość</div></div>
+                <div><div class="swatch-chip" style="background:var(--info-text)"></div><div class="swatch-name">info</div><div class="swatch-note">w toku, link</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MOTYW L ============ -->
+    <section id="motyw">
+        <p class="eyebrow">03</p>
+        <h2 class="type-section">Motyw sygnaturowy: tablica „L"<span class="tag-new">NOWE</span></h2>
+        <p class="section-desc">Tablica „L" to niebieski kwadrat z białą literą, montowany na dachu i
+        podświetlany nocą — najmocniejsza przesłanka projektowa, jaką ten produkt ma. Przekładamy ją
+        nie-dosłownie, w trzech ruchach: <strong>kwadrat zamiast kropki</strong>,
+        <strong>świecenie w ciemności</strong> i <strong>postęp jako segmenty godzin</strong>.
+        Motyw nigdy nie niesie znaczenia sam — zawsze towarzyszy mu etykieta.</p>
+        <div class="demo">
+            <p class="demo-label">Kwadratowe markery statusów — tam, gdzie dziś okrągłe kropki (zawsze z etykietą)</p>
+            <div class="row" style="gap:20px">
+                <span class="marker-item"><span class="marker" style="background:var(--primary)"></span> Zaplanowana</span>
+                <span class="marker-item"><span class="marker" style="background:var(--success-text)"></span> Odbyta</span>
+                <span class="marker-item"><span class="marker" style="background:var(--warning-text)"></span> Do udokumentowania</span>
+                <span class="marker-item"><span class="marker" style="background:var(--danger-text)"></span> Odwołana</span>
+                <span class="marker-item"><span class="marker marker--outline"></span> Wolny slot</span>
+            </div>
+        </div>
+        <div class="demo">
+            <p class="demo-label">Kwadratowe awatary — szkoła wypełniona, osoba obrysowana</p>
+            <div class="row" style="gap:20px">
+                <span class="marker-item"><span class="avatar avatar--brand" aria-hidden="true">S</span> Szkoła Jazdy Start</span>
+                <span class="marker-item"><span class="avatar avatar--person" aria-hidden="true">AK</span> Anna Kowalska</span>
+                <span class="marker-item"><span class="avatar avatar--person avatar--sm" aria-hidden="true">MZ</span> Marek Zając (wariant mały)</span>
+            </div>
+        </div>
+        <div class="demo">
+            <p class="demo-label">Postęp kursu jako segmenty godzin — wypełnione / bieżąca / pozostałe</p>
+            <div class="seg-progress" data-done="17" data-total="30" role="img" aria-label="Postęp: 17 z 30 godzin"></div>
+            <p class="seg-caption tabular">17 z 30 godzin części praktycznej</p>
+        </div>
+        <div class="demo">
+            <p class="demo-label">„Tablica w nocy jest podświetlana" — ten sam akcent w obu motywach</p>
+            <div class="theme-compare">
+                <div class="light panel-demo">
+                    <span class="panel-demo-title">Motyw jasny — akcent bez poświaty</span>
+                    <a class="nav-item is-active" href="#" onclick="return false"><span class="marker"></span> Pulpit</a>
+                    <div class="field"><label for="demo-input-l">Wyszukaj kursanta</label><input id="demo-input-l" class="is-focused" type="text" value="Kow" readonly></div>
+                    <div class="seg-progress" data-done="5" data-total="10" role="img" aria-label="Postęp: 5 z 10"></div>
+                </div>
+                <div class="dark panel-demo">
+                    <span class="panel-demo-title">Motyw ciemny — focus i aktywne elementy świecą</span>
+                    <a class="nav-item is-active" href="#" onclick="return false"><span class="marker"></span> Pulpit</a>
+                    <div class="field"><label for="demo-input-d">Wyszukaj kursanta</label><input id="demo-input-d" class="is-focused" type="text" value="Kow" readonly></div>
+                    <div class="seg-progress" data-done="5" data-total="10" role="img" aria-label="Postęp: 5 z 10"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ PRZYCISKI ============ -->
+    <section id="przyciski">
+        <p class="eyebrow">04</p>
+        <h2 class="type-section">Przyciski — jak w produkcie</h2>
+        <p class="section-desc">Warianty i zachowanie zgodne z obecnym systemem (8 wariantów, promień 8 px,
+        delikatne uniesienie przy hover na wariantach wypełnionych). CTA nazywa skutek: „Odwołaj jazdę",
+        nie „Potwierdź". Sprawdź focus klawiaturą (Tab) — w ciemnym motywie ring świeci.</p>
+        <div class="demo">
+            <p class="demo-label">Warianty</p>
+            <div class="row">
+                <button class="btn btn--primary" type="button">Zapisz zmiany</button>
+                <button class="btn btn--secondary" type="button">Dodaj kursanta</button>
+                <button class="btn btn--success" type="button">Potwierdź jazdę</button>
+                <button class="btn btn--destructive" type="button">Odwołaj jazdę</button>
+            </div>
+            <div class="row" style="margin-top:12px">
+                <button class="btn btn--outline" type="button">Eksportuj CSV</button>
+                <button class="btn btn--destructive-outline" type="button">Usuń szkic</button>
+                <button class="btn btn--ghost" type="button">Filtry</button>
+                <button class="btn btn--link" type="button">Zobacz historię</button>
+                <button class="btn btn--primary" type="button" disabled>Zapisz zmiany</button>
+            </div>
+            <div class="row" style="margin-top:12px">
+                <button class="btn btn--primary btn--sm" type="button">Mały przycisk</button>
+                <button class="btn btn--outline btn--sm" type="button">Mały outline</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FORMULARZE ============ -->
+    <section id="formularze">
+        <p class="eyebrow">05</p>
+        <h2 class="type-section">Formularze</h2>
+        <p class="section-desc">Etykieta, wartość, pomoc i błąd są zawsze widoczne i powiązane. Po błędzie
+        nie czyścimy poprawnie wpisanych danych. Komunikat błędu mówi, co się stało i co zrobić dalej.</p>
+        <div class="demo">
+            <div class="grid-2">
+                <div class="field">
+                    <label for="f1">Imię i nazwisko kursanta</label>
+                    <input id="f1" type="text" placeholder="np. Anna Kowalska">
+                    <span class="hint">Tak jak w profilu kandydata (PKK).</span>
+                </div>
+                <div class="field field--error">
+                    <label for="f2">Numer PKK</label>
+                    <input id="f2" type="text" value="1234">
+                    <span class="error-msg" role="alert">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+                        Numer PKK ma 20 cyfr — wpisano 4. Dane pozostały w polu.
+                    </span>
+                </div>
+                <div class="field">
+                    <label for="f3">Kategoria kursu</label>
+                    <div class="select" id="f3" role="button" tabindex="0" aria-haspopup="listbox">
+                        <span>B — samochód osobowy</span>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                </div>
+                <div class="field field--disabled">
+                    <label for="f4">Oddział</label>
+                    <input id="f4" type="text" value="Mokotów" disabled>
+                    <span class="hint">Oddział przypisuje właściciel szkoły.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ STATUSY ============ -->
+    <section id="statusy">
+        <p class="eyebrow">06</p>
+        <h2 class="type-section">Statusy — badge z ikoną</h2>
+        <p class="section-desc">Ten sam status ma zawsze ten sam label, ikonę i ton — na webie i mobile.
+        Kolor nigdy nie jest jedynym nośnikiem: ikona + tekst zawsze obecne.</p>
+        <div class="demo">
+            <div class="row">
+                <span class="badge badge--success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Opłacone</span>
+                <span class="badge badge--pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oczekuje na płatność</span>
+                <span class="badge badge--warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>Wymaga uzupełnienia</span>
+                <span class="badge badge--destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Zaległość</span>
+                <span class="badge badge--default">Szkic</span>
+                <span class="badge badge--primary">Kategoria B</span>
+            </div>
+        </div>
+        <div class="demo">
+            <p class="demo-label">Rozstrzygnięte (sesja 2026-07-21): statusy = wash (B); solidne wypełnienie zarezerwowane dla badge'y tożsamości (kategoria, rola)</p>
+            <div class="row" style="gap:24px">
+                <span class="marker-item">
+                    <span class="badge badge--success-solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Opłacone</span>
+                    <span class="type-support">A — solidna zieleń (odrzucona: jedyny solidny status psuł spójność zestawu)</span>
+                </span>
+                <span class="marker-item">
+                    <span class="badge badge--success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Opłacone</span>
+                    <span class="type-support">B — wash (przyjęty): ikona + tekst niosą status, kolor tła nie krzyczy</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ KARTY I METRYKI ============ -->
+    <section id="karty">
+        <p class="eyebrow">07</p>
+        <h2 class="type-section">Karty i metryki</h2>
+        <p class="section-desc">Karta grupuje jeden obiekt lub jedną decyzję; jeden system karty na ekran.
+        Metryka prowadzi do działania: ma definicję, liczbę hero w Archivo z cyframi tabelarycznymi
+        i drill-down. Alert operacyjny zawsze wyprzedza statystyki.</p>
+        <div class="grid-3">
+            <div class="card">
+                <div class="card-content" style="padding-top:24px">
+                    <p class="metric-label">Aktywni kursanci</p>
+                    <p class="type-metric metric-value">128</p>
+                    <span class="metric-delta metric-delta--up">▲ +6 w tym miesiącu</span><br>
+                    <a class="metric-link" href="#" onclick="return false">Zobacz listę</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-content" style="padding-top:24px">
+                    <p class="metric-label">Przychód (30 dni)</p>
+                    <p class="type-metric metric-value">46 250 zł</p>
+                    <span class="metric-delta metric-delta--up">▲ +8% vs poprzednie 30 dni</span><br>
+                    <a class="metric-link" href="#" onclick="return false">Zobacz rozliczenia</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-content" style="padding-top:24px">
+                    <p class="metric-label">Zaległości kursantów</p>
+                    <p class="type-metric metric-value" style="color:var(--danger-text)">3 120 zł</p>
+                    <span class="metric-delta metric-delta--down">▼ 4 kursantów z zaległością</span><br>
+                    <a class="metric-link" href="#" onclick="return false">Przejdź do windykacji</a>
+                </div>
+            </div>
+        </div>
+        <div class="demo" style="margin-top:16px; padding:0; overflow:hidden;">
+            <div class="card" style="border:none; box-shadow:none;">
+                <div class="card-header">
+                    <div style="display:flex; gap:12px; align-items:center; min-width:0;">
+                        <span class="avatar avatar--person" aria-hidden="true">AK</span>
+                        <div style="min-width:0">
+                            <h3 class="type-object" style="margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Anna Kowalska</h3>
+                            <p class="card-desc">Kurs kategorii B · rozpoczęty 12 maja 2026</p>
+                        </div>
+                    </div>
+                    <button class="btn btn--outline btn--sm" type="button">Edytuj</button>
+                </div>
+                <div class="card-content">
+                    <div class="seg-progress" data-done="17" data-total="30" role="img" aria-label="Postęp: 17 z 30 godzin"></div>
+                    <p class="seg-caption tabular" style="margin-bottom:0">17 z 30 godzin · najbliższa jazda: czw 15:30, Marek Zając</p>
+                </div>
+            </div>
+        </div>
+        <div class="card card--summary" style="margin-top:16px">
+            <div class="card-content" style="padding-top:20px; display:flex; gap:12px; align-items:flex-start;">
+                <span class="marker" style="background:var(--primary); margin-top:6px"></span>
+                <div>
+                    <p style="margin:0; font-weight:700;">Do zrobienia teraz: 2 jazdy z wczoraj czekają na udokumentowanie</p>
+                    <p class="type-support" style="margin:4px 0 0">Alert operacyjny wyprzedza statystyki — karta podsumowania (wariant „summary") stoi nad kafelkami metryk.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ TABELA ============ -->
+    <section id="tabela">
+        <p class="eyebrow">08</p>
+        <h2 class="type-section">Tabela — narzędzie pracy biura</h2>
+        <p class="section-desc">Tabela jest lepsza od siatki kart dla rekordów porównywanych po tych samych
+        polach. Kwoty do prawej z cyframi tabelarycznymi, zaległość czerwienią (czerwień = ryzyko, nie
+        dekoracja), długie nazwiska przycinane. Trzeci wiersz pokazuje stan zaznaczenia.</p>
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th scope="col">Kursant</th>
+                        <th scope="col">Kategoria</th>
+                        <th scope="col" class="num">Postęp</th>
+                        <th scope="col" class="num">Saldo</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="cell-person"><span class="avatar avatar--person avatar--sm" aria-hidden="true">AK</span><span>Anna Kowalska</span></span></td>
+                        <td><span class="badge badge--default">B</span></td>
+                        <td class="num">17 / 30 h</td>
+                        <td class="num">0,00 zł</td>
+                        <td><span class="badge badge--success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Opłacone</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cell-person"><span class="avatar avatar--person avatar--sm" aria-hidden="true">KP</span><span>Konstancja Przybysławska-Wojciechowska</span></span></td>
+                        <td><span class="badge badge--default">B1</span></td>
+                        <td class="num">4 / 30 h</td>
+                        <td class="num neg">-620,00 zł</td>
+                        <td><span class="badge badge--destructive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Zaległość</span></td>
+                    </tr>
+                    <tr class="is-selected">
+                        <td><span class="cell-person"><span class="avatar avatar--person avatar--sm" aria-hidden="true">MZ</span><span>Michał Zieliński</span></span></td>
+                        <td><span class="badge badge--default">B</span></td>
+                        <td class="num">28 / 30 h</td>
+                        <td class="num">150,00 zł</td>
+                        <td><span class="badge badge--pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oczekuje</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="cell-person"><span class="avatar avatar--person avatar--sm" aria-hidden="true">JW</span><span>Jan Wiśniewski</span></span></td>
+                        <td><span class="badge badge--default">A2</span></td>
+                        <td class="num">30 / 30 h</td>
+                        <td class="num">0,00 zł</td>
+                        <td><span class="badge badge--warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>Wymaga uzupełnienia</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ============ STANY ============ -->
+    <section id="stany">
+        <p class="eyebrow">09</p>
+        <h2 class="type-section">Stany widoku — pięć, nie cztery</h2>
+        <p class="section-desc">Każda niezależna sekcja obsługuje loading / empty / error / data.
+        Piąty wzorzec: <strong>brak uprawnienia nie jest empty state</strong> — mówi, czego dotyczy,
+        kto ma dostęp i dokąd wrócić. Błąd nie udaje pustki i zawsze ma bezpieczne ponowienie.</p>
+        <div class="grid-4">
+            <div class="card">
+                <div class="card-content" style="padding-top:24px">
+                    <p class="demo-label">Loading — szkielet bez skakania layoutu</p>
+                    <div class="skeleton" aria-hidden="true">
+                        <span style="width:60%"></span>
+                        <span style="width:90%"></span>
+                        <span style="width:75%"></span>
+                        <span style="width:40%"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="state">
+                    <span class="state-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h4l2 3h6l2-3h4"/><path d="M5 7h14l2 6v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg>
+                    </span>
+                    <h4>Brak spraw na dziś</h4>
+                    <p>Wszystko domknięte. Nowe sprawy pojawią się tutaj automatycznie.</p>
+                    <button class="btn btn--outline btn--sm" type="button">Przejdź do kalendarza</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="state">
+                    <span class="state-icon state-icon--error" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                    </span>
+                    <h4>Nie udało się pobrać danych</h4>
+                    <p>Twoje dane są bezpieczne. Sprawdź połączenie i spróbuj ponownie.</p>
+                    <button class="btn btn--primary btn--sm" type="button">Spróbuj ponownie</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="state">
+                    <span class="state-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    </span>
+                    <h4>Brak dostępu do finansów</h4>
+                    <p>Ten widok wymaga uprawnienia właściciela lub księgowości. Twoja rola: instruktor.</p>
+                    <button class="btn btn--outline btn--sm" type="button">Wróć do pulpitu</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ NAWIGACJA ============ -->
+    <section id="nawigacja">
+        <p class="eyebrow">10</p>
+        <h2 class="type-section">Nawigacja panelu</h2>
+        <p class="section-desc">Struktura 1:1 z produkcyjnego globalnego sidebaru (<code>Sidebar.tsx</code>):
+        nawigacja osobista + sekcja „Praca" z listą szkół. Ewolucja dotyczy wnętrza: aktywna pozycja
+        (tu: wybrana szkoła) dostaje kwadratowy marker (motyw „L") zamiast kropki — w ciemnym motywie
+        marker świeci. Licznik powiadomień jest liczbą, nie dekoracją.</p>
+        <div class="row" style="align-items:flex-start; gap:24px;">
+            <div class="sidebar-demo">
+                <div class="brand" style="padding:0 12px 12px">
+                    <div class="brand-mark" aria-hidden="true">D</div>
+                    <span class="brand-name" style="font-size:16px">Drively</span>
+                </div>
+                <nav aria-label="Nawigacja główna (demo)">
+                    <ul class="nav-list">
+                        <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Strona główna</a></li>
+                        <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Nauka teorii</a></li>
+                        <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Moje kursy</a></li>
+                        <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Mój kalendarz</a></li>
+                        <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Strefa kierowcy</a></li>
+                        <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Wyszukiwarka</a></li>
+                        <li>
+                            <span class="nav-group-label">Praca ▾</span>
+                            <ul class="nav-sub">
+                                <li><a class="nav-item is-active" href="#" onclick="return false"><span class="marker"></span> Szkoła Jazdy Start</a></li>
+                                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Auto-Szkoła Omega</a></li>
+                                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Wszystkie szkoły</a></li>
+                            </ul>
+                        </li>
+                        <li style="border-top:1px solid var(--border); margin-top:8px; padding-top:8px;"><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Powiadomienia <span class="badge badge--primary nav-badge">2</span></a></li>
+                        <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Profil</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div style="flex:1; min-width:280px;" class="stack">
+                <div class="topbar-demo">
+                    <span style="font-weight:700">Centrum szkoły</span>
+                    <span class="branch-chip">Oddział Mokotów</span>
+                    <div class="topbar-spacer"></div>
+                    <span class="avatar avatar--person avatar--sm" aria-hidden="true">KK</span>
+                    <span class="type-support">Krzysztof (właściciel)</span>
+                </div>
+                <p class="type-support" style="margin:0">Ekrany szkoły renderują się wewnątrz globalnego layoutu —
+                kontekst „która szkoła, który oddział" niesie górna belka ekranu, a wybraną szkołę wskazuje
+                marker w sekcji „Praca" (hierarchia informacji: „gdzie jestem" przed wszystkim innym).</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Drively — mockup systemu wizualnego, iteracja 1 · wartości tokenów 1:1 z <code>globals.css</code> ·
+    plik w pełni samodzielny (fonty lokalne w <code>fonts/</code>)
+</footer>
+
+<script>
+// Segmenty postępu: data-done / data-total → kwadraty (bieżący = done+1, świeci w dark)
+document.querySelectorAll('.seg-progress').forEach(function (el) {
+    var done = parseInt(el.dataset.done, 10) || 0;
+    var total = parseInt(el.dataset.total, 10) || 0;
+    for (var i = 0; i < total; i++) {
+        var s = document.createElement('span');
+        s.className = 'seg ' + (i < done ? 'seg--done' : i === done ? 'seg--current' : 'seg--todo');
+        el.appendChild(s);
+    }
+});
+
+// Przełącznik motywu (zapamiętywany między mockupami)
+var toggle = document.getElementById('theme-toggle');
+function applyTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.textContent = dark ? 'Motyw: ciemny → przełącz' : 'Motyw: jasny → przełącz';
+    try { localStorage.setItem('drively-mockup-theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+var saved = null;
+try { saved = localStorage.getItem('drively-mockup-theme'); } catch (e) {}
+applyTheme(saved === 'dark');
+toggle.addEventListener('click', function () {
+    applyTheme(!document.documentElement.classList.contains('dark'));
+});
+</script>
+</body>
+</html>

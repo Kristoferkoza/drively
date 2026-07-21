@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drively — mockup: kalendarz szkoły (partia 1)</title>
+<style>
+@font-face {
+    font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/archivo-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/archivo-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/manrope-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/manrope-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root, .light {
+    --white: oklch(1 0 89.88);
+    --gray-900: oklch(0.2808 0.0286 252.97);
+    --gray-600: oklch(0.4461 0.0263 256.8);
+    --gray-200: oklch(0.771 0.00746 248.183);
+    --gray-100: oklch(0.9401 0.0067 233.64);
+    --blue-600: oklch(0.5351 0.1661 254.4);
+    --navy-700: oklch(0.4 0.11 256);
+    --ink: oklch(0.29 0.09 256);
+    --ink-foreground: oklch(0.95 0.01 240);
+    --green-600: oklch(0.5273 0.1371 150.07);
+    --yellow-100: oklch(0.9619 0.058 95.62);
+    --red-600: oklch(0.5771 0.2152 27.33);
+
+    --background: oklch(0.972 0.005 242);
+    --surface: var(--white);
+    --foreground: var(--gray-900);
+    --muted: var(--gray-100);
+    --muted-foreground: var(--gray-600);
+    --border: var(--gray-200);
+    --primary: var(--blue-600);
+    --primary-hover: oklch(0.5034 0.156 254.47);
+    --info-text: oklch(0.505 0.1661 254.4);
+    --success-text: var(--green-600);
+    --warning-text: oklch(0.51 0.105 72);
+    --danger-text: oklch(0.53 0.205 27.33);
+    --primary-text: var(--blue-600);
+    --warning-bg: var(--yellow-100);
+
+    --event-lesson-bg: oklch(0.5351 0.1661 254.4 / 0.06);
+    --event-done-bg: oklch(0.5273 0.1371 150.07 / 0.07);
+    --event-absence-bg: var(--gray-100);
+    --event-conflict-bg: oklch(0.5771 0.2152 27.33 / 0.07);
+
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px;
+    --shadow-sm: 0px 2px 4px 0px rgba(0,0,0,0.08), 0px 4px 10px 0px rgba(0,0,0,0.06);
+    --shadow-card: 0px 1px 2px 0px rgba(0,0,0,0.05), 0px 2px 8px 0px rgba(0,0,0,0.04);
+    --shadow-lg: 0px 8px 24px 0px oklch(0.2827 0.0168 275.41 / 0.18);
+    --ring-shadow: 0 0 0 2px var(--background), 0 0 0 4px oklch(0.5351 0.1661 254.4 / 0.45);
+    --accent-glow: 0 0 0 0 transparent;
+    --font-display: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+}
+.dark {
+    --background: oklch(0.116 0.018 258);
+    --surface: oklch(0.188 0.022 257);
+    --foreground: oklch(0.918 0.008 240);
+    --muted: oklch(0.21 0.022 257);
+    --muted-foreground: oklch(0.62 0.018 248);
+    --border: oklch(0.32 0.028 255);
+    --ink: oklch(0.108 0.02 259);
+    --info-text: oklch(0.68 0.145 254.4);
+    --success-text: oklch(0.74 0.155 150.07);
+    --warning-text: oklch(0.8369 0.1644 84.43);
+    --danger-text: oklch(0.68 0.185 27.33);
+    --primary-text: oklch(0.68 0.145 254.4);
+    --warning-bg: oklch(0.26 0.055 88);
+
+    --event-lesson-bg: oklch(0.68 0.145 254.4 / 0.1);
+    --event-done-bg: oklch(0.74 0.155 150.07 / 0.1);
+    --event-absence-bg: oklch(0.21 0.022 257);
+    --event-conflict-bg: oklch(0.68 0.185 27.33 / 0.12);
+
+    --ring-shadow: 0 0 0 2px var(--background), 0 0 0 4px oklch(0.68 0.145 254.4 / 0.6), 0 0 16px 2px oklch(0.68 0.145 254.4 / 0.35);
+    --accent-glow: 0 0 12px 1px oklch(0.68 0.145 254.4 / 0.4);
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: var(--background); color: var(--foreground);
+    font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+    transition: background-color .2s ease, color .2s ease;
+}
+:focus-visible { outline: none; box-shadow: var(--ring-shadow); border-radius: var(--radius-sm); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.type-screen  { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; }
+.type-section { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.3; }
+.type-support { font-family: var(--font-body); font-weight: 400; font-size: 14px; color: var(--muted-foreground); }
+.tabular { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { margin: 0; }
+
+.mockup-bar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--ink); color: var(--ink-foreground);
+    padding: 8px 16px; font-size: 12px;
+}
+.mockup-bar strong { letter-spacing: .06em; }
+.mockup-bar a { color: inherit; }
+.mockup-bar .spacer { flex: 1; }
+.mockup-bar button {
+    font: inherit; cursor: pointer; color: inherit;
+    background: transparent; border: 1px solid oklch(0.95 0.01 240 / 0.4);
+    border-radius: var(--radius-sm); padding: 3px 10px;
+}
+.mockup-bar button:hover { background: oklch(0.95 0.01 240 / 0.12); }
+
+.page { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+.page > * { min-width: 0; }
+
+/* Nagłówek kalendarza */
+.cal-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cal-header .spacer { flex: 1; }
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; cursor: pointer; border-radius: var(--radius-md);
+    font-family: var(--font-body); font-size: 14px; font-weight: 400;
+    padding: 8px 16px; text-decoration: none;
+    background: var(--surface); color: var(--foreground); border: 1px solid var(--border);
+    transition: background-color .15s ease, box-shadow .15s ease;
+}
+.btn:hover { background: var(--muted); }
+.btn--primary { background: var(--primary); color: #fff; border-color: transparent; font-weight: 700; box-shadow: var(--shadow-sm); }
+.btn--primary:hover { background: var(--primary-hover); }
+.view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.view-switch button {
+    font: inherit; font-size: 14px; cursor: pointer; border: none;
+    background: var(--surface); color: var(--foreground); padding: 8px 16px;
+}
+.view-switch button + button { border-left: 1px solid var(--border); }
+.view-switch button.is-active { background: oklch(0.5351 0.1661 254.4 / 0.08); color: var(--primary-text); font-weight: 700; }
+.view-switch button:hover:not(.is-active) { background: var(--muted); }
+
+/* Legenda + filtry */
+.cal-tools { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.legend { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-item svg { width: 14px; height: 14px; }
+.marker { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.marker--outline { background: transparent; border: 2px solid var(--muted-foreground); }
+.filter-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; padding: 4px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface); cursor: pointer; color: var(--foreground);
+}
+.filter-chip:hover { background: var(--muted); }
+.filter-chip--active { border-color: var(--primary-text); color: var(--primary-text); font-weight: 700; }
+.filter-chip--active .x { font-weight: 400; opacity: .7; }
+
+/* Siatka tygodnia */
+.cal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+.cal-scroll { overflow-x: auto; }
+.cal-grid { display: grid; grid-template-columns: 64px repeat(5, minmax(150px, 1fr)); min-width: 880px; }
+.cal-grid .head {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 12px; font-size: 13px;
+}
+.cal-grid .head .dayname { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.cal-grid .head .date { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.cal-grid .head--today .dayname { color: var(--primary-text); }
+.cal-grid .head--today .today-sq { width: 8px; height: 8px; border-radius: 2px; background: var(--primary-text); box-shadow: var(--accent-glow); }
+
+.axis { position: relative; border-right: 1px solid var(--border); }
+.axis .hour {
+    height: 56px; font-size: 12px; color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums; text-align: right;
+    padding: 2px 8px 0 0; border-top: 1px solid var(--border);
+}
+.axis .hour:first-child { border-top: none; }
+
+.day-col { position: relative; border-right: 1px solid var(--border); }
+.day-col:last-child { border-right: none; }
+.day-col .hour-line { height: 56px; border-top: 1px solid var(--border); }
+.day-col .hour-line:first-child { border-top: none; }
+.day-col--today { background: oklch(0.5351 0.1661 254.4 / 0.03); }
+
+/* Linia „teraz” — motyw L: kwadrat na osi, w dark świeci */
+.now-line {
+    position: absolute; left: 0; right: 0; z-index: 4;
+    height: 0; border-top: 2px solid var(--primary-text);
+    box-shadow: var(--accent-glow);
+}
+.now-line::before {
+    content: ''; position: absolute; left: -5px; top: -5px;
+    width: 8px; height: 8px; border-radius: 2px;
+    background: var(--primary-text); box-shadow: var(--accent-glow);
+}
+.now-label {
+    position: absolute; right: 4px; top: -18px;
+    font-size: 11px; font-weight: 700; color: var(--primary-text);
+    font-variant-numeric: tabular-nums;
+    background: var(--surface); padding: 0 4px; border-radius: var(--radius-sm);
+}
+
+/* Karta zdarzenia — bez hover-lift i blur; ikona + etykieta typu zawsze widoczne */
+.event {
+    position: absolute; left: 4px; right: 4px; z-index: 3;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    background: var(--event-lesson-bg);
+    padding: 6px 8px; font-size: 12px; line-height: 1.35;
+    overflow: hidden;
+}
+.event:hover { border-color: var(--primary-text); }
+.event .etime { font-weight: 700; font-variant-numeric: tabular-nums; }
+.event .ekind { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); }
+.event .ekind svg { width: 12px; height: 12px; flex: none; }
+.event .ewho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event--done { border-left-color: var(--success-text); background: var(--event-done-bg); }
+.event--proposal { border-style: dashed; border-left-style: dashed; border-left-color: var(--info-text); background: transparent; }
+.event--absence {
+    border-left-color: var(--muted-foreground); background: var(--event-absence-bg);
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 6px, var(--border) 6px, var(--border) 7px);
+}
+.event--conflict { border-color: var(--red-600); border-left-color: var(--red-600); background: var(--event-conflict-bg); }
+.event--conflict .ekind { color: var(--danger-text); font-weight: 700; }
+.event--slot {
+    border: 1.5px dashed var(--border); border-left: 1.5px dashed var(--border);
+    background: transparent; display: grid; place-items: center;
+}
+.event--slot a { color: var(--info-text); font-weight: 700; font-size: 12px; text-decoration: none; }
+.event--slot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.event--saving { opacity: .75; }
+.event--saving .saving-note { display: inline-flex; align-items: center; gap: 4px; color: var(--info-text); font-weight: 700; }
+.spinner {
+    width: 10px; height: 10px; border-radius: 2px; flex: none;
+    border: 2px solid var(--info-text); border-top-color: transparent;
+    animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toast rollbacku */
+.toast {
+    position: fixed; right: 16px; bottom: 16px; z-index: 60;
+    max-width: 360px; padding: 14px 16px;
+    background: var(--surface); color: var(--foreground);
+    border: 1px solid var(--border); border-left: 4px solid var(--red-600);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+    font-size: 13px;
+}
+.toast strong { display: block; margin-bottom: 2px; }
+.toast .actions { margin-top: 8px; display: flex; gap: 8px; }
+.toast button {
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    border: none; background: transparent; color: var(--info-text); padding: 0;
+}
+.toast button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.toast .close { color: var(--muted-foreground); font-weight: 400; }
+
+/* Agenda mobile */
+.agenda { display: none; }
+.agenda-day { padding: 12px 16px; border-top: 1px solid var(--border); }
+.agenda-day:first-child { border-top: none; }
+.agenda-day h3 { font-family: var(--font-display); font-size: 15px; margin-bottom: 8px; }
+.agenda-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13px; }
+.agenda-row .etime { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; width: 96px; }
+.agenda-row .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-row .kind { color: var(--muted-foreground); display: inline-flex; align-items: center; gap: 4px; }
+
+@media (max-width: 767px) {
+    .cal-scroll { display: none; }
+    .agenda { display: block; }
+    .cal-header .type-screen { font-size: 24px; }
+}
+
+.hint { font-size: 12px; color: var(--muted-foreground); }
+
+/* ===== Szkielet aplikacji — globalny sidebar produktu (Sidebar.tsx) ===== */
+.app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: calc(100vh - 37px); }
+.main-col { display: flex; flex-direction: column; min-width: 0; }
+.app-topbar {
+    position: sticky; top: 37px; z-index: 20;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+}
+.crumb { color: var(--muted-foreground); font-size: 14px; }
+.branch-chip { font-size: 12px; padding: 2px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--muted-foreground); }
+.user-avatar {
+    width: 28px; height: 28px; border-radius: 6px; flex: none;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 12px;
+    border: 2px solid var(--primary-text); color: var(--primary-text);
+}
+.topbar-spacer { flex: 1; }
+.sidebar {
+    position: sticky; top: 37px; height: calc(100vh - 37px);
+    display: flex; flex-direction: column;
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 20px 12px 16px; overflow-y: auto;
+}
+.logo-row { display: flex; align-items: center; gap: 10px; padding: 0 12px 16px; }
+.logo-mark {
+    width: 32px; height: 32px; border-radius: var(--radius-sm); flex: none;
+    background: var(--blue-600); color: #fff; display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 17px;
+    box-shadow: var(--accent-glow);
+}
+.logo-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.sidebar nav { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-md);
+    color: var(--foreground); text-decoration: none; font-size: 14px;
+}
+.nav-item svg { width: 18px; height: 18px; flex: none; color: var(--muted-foreground); }
+.nav-item:hover { background: var(--muted); }
+.nav-item .marker { visibility: hidden; }
+.nav-item.is-active { background: oklch(0.5351 0.1661 254.4 / 0.08); color: var(--primary-text); font-weight: 700; }
+.nav-item.is-active svg { color: var(--primary-text); }
+.nav-item.is-active .marker { visibility: visible; background: var(--primary-text); box-shadow: var(--accent-glow); }
+.nav-section summary { list-style: none; cursor: pointer; }
+.nav-section summary::-webkit-details-marker { display: none; }
+.nav-section .chev { margin-left: auto; transition: transform .2s ease; }
+.nav-section[open] .chev { transform: rotate(180deg); }
+.nav-sub { list-style: none; margin: 2px 0 0; padding: 0 0 0 26px; display: grid; gap: 2px; }
+.nav-sub .nav-item { font-size: 13px; padding: 7px 12px; }
+.nav-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; }
+.nav-badge {
+    margin-left: auto; background: var(--primary); color: #fff;
+    font-weight: 700; font-size: 11px; padding: 1px 7px;
+    border-radius: var(--radius-md); font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1023px) { .app { grid-template-columns: 1fr; } .sidebar { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="mockup-bar">
+    <strong>MOCKUP · PARTIA 1</strong>
+    <span>Kalendarz panelu szkoły — widok tygodnia</span>
+    <span class="spacer"></span>
+    <a href="01-dashboard-szkoly.html">← dashboard</a>
+    <a href="system.html">system wizualny</a>
+    <button type="button" id="theme-toggle" aria-pressed="false">Motyw: jasny</button>
+</div>
+
+<div class="app">
+    <aside class="sidebar">
+        <div class="logo-row">
+            <div class="logo-mark" aria-hidden="true">D</div>
+            <span class="logo-name">Drively</span>
+        </div>
+        <nav aria-label="Nawigacja główna">
+            <ul class="nav-list">
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/></svg> Strona główna</a></li>
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg> Nauka teorii</a></li>
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6v3H9z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12h6m-6 4h4"/></svg> Moje kursy</a></li>
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 11h18"/></svg> Mój kalendarz</a></li>
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5z"/></svg> Strefa kierowcy</a></li>
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg> Wyszukiwarka</a></li>
+                <li>
+                    <details class="nav-section" open>
+                        <summary class="nav-item"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> Praca <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <ul class="nav-sub">
+                            <li><a class="nav-item is-active" href="#" onclick="return false"><span class="marker"></span> Szkoła Jazdy Start</a></li>
+                            <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Auto-Szkoła Omega</a></li>
+                            <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span> Wszystkie szkoły</a></li>
+                        </ul>
+                    </details>
+                </li>
+            </ul>
+            <ul class="nav-list nav-bottom">
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg> Powiadomienia <span class="nav-badge">2</span></a></li>
+                <li><a class="nav-item" href="#" onclick="return false"><span class="marker"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg> Profil</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="main-col">
+        <header class="app-topbar">
+            <span style="font-weight:700">Kalendarz</span>
+            <span class="crumb">Szkoła Jazdy Start</span>
+            <span class="branch-chip">Oddział Mokotów</span>
+            <span class="topbar-spacer"></span>
+            <span class="user-avatar" aria-hidden="true">KK</span>
+            <span class="type-support">Krzysztof (właściciel)</span>
+        </header>
+
+<main class="page">
+    <div class="cal-header">
+        <h1 class="type-screen">Kalendarz</h1>
+        <span class="type-support tabular">21–25 lipca 2026</span>
+        <span class="spacer"></span>
+        <button class="btn" type="button" aria-label="Poprzedni tydzień">‹</button>
+        <button class="btn" type="button">Dziś</button>
+        <button class="btn" type="button" aria-label="Następny tydzień">›</button>
+        <div class="view-switch" role="group" aria-label="Widok kalendarza">
+            <button type="button">Dzień</button>
+            <button type="button" class="is-active">Tydzień</button>
+            <button type="button">Miesiąc</button>
+        </div>
+        <a class="btn btn--primary" href="#" onclick="return false">Zaplanuj jazdę</a>
+    </div>
+
+    <div class="cal-tools">
+        <div class="legend" aria-label="Legenda typów zdarzeń">
+            <span class="legend-item"><span class="marker" style="background:var(--primary)"></span> Jazda</span>
+            <span class="legend-item"><span class="marker" style="background:var(--success-text)"></span> Odbyta</span>
+            <span class="legend-item"><span class="marker marker--outline" style="border-color:var(--info-text)"></span> Propozycja</span>
+            <span class="legend-item"><span class="marker" style="background:var(--muted-foreground)"></span> Nieobecność</span>
+            <span class="legend-item"><span class="marker" style="background:var(--danger-text)"></span> Konflikt</span>
+            <span class="legend-item"><span class="marker marker--outline"></span> Wolny slot</span>
+        </div>
+        <span class="spacer" style="flex:1"></span>
+        <button class="filter-chip" type="button">Instruktor: wszyscy ▾</button>
+        <button class="filter-chip filter-chip--active" type="button">Kategoria: B <span class="x">✕</span></button>
+    </div>
+    <p class="hint">Filtr „Kategoria: B" jest aktywny — ukryto 3 zdarzenia kat. A2. Typ zdarzenia zawsze niesie ikona + etykieta, nie sam kolor. Klawiatura: strzałki poruszają się po zdarzeniach, Enter otwiera szczegóły.</p>
+
+    <div class="cal-card">
+        <div class="cal-scroll">
+            <div class="cal-grid" role="grid" aria-label="Kalendarz tygodnia 21–25 lipca 2026">
+                <div class="head" aria-hidden="true"></div>
+                <div class="head head--today"><span class="dayname"><span class="today-sq"></span>pon</span> <span class="date">21.07</span></div>
+                <div class="head"><span class="dayname">wt</span> <span class="date">22.07</span></div>
+                <div class="head"><span class="dayname">śr</span> <span class="date">23.07</span></div>
+                <div class="head"><span class="dayname">czw</span> <span class="date">24.07</span></div>
+                <div class="head"><span class="dayname">pt</span> <span class="date">25.07</span></div>
+
+                <div class="axis" aria-hidden="true">
+                    <div class="hour">07:00</div><div class="hour">08:00</div><div class="hour">09:00</div>
+                    <div class="hour">10:00</div><div class="hour">11:00</div><div class="hour">12:00</div>
+                    <div class="hour">13:00</div><div class="hour">14:00</div><div class="hour">15:00</div>
+                    <div class="hour">16:00</div><div class="hour">17:00</div><div class="hour">18:00</div>
+                </div>
+
+                <!-- PONIEDZIAŁEK (dziś) -->
+                <div class="day-col day-col--today">
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="event event--done" style="top:60px; height:80px" tabindex="0" aria-label="Odbyta jazda 08:00 do 09:30, Anna Kowalska, instruktor Marek Zając">
+                        <span class="etime">08:00–09:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Odbyta</span>
+                        <div class="ewho">Anna Kowalska · MZ</div>
+                    </div>
+                    <div class="event" style="top:172px; height:80px" tabindex="0" aria-label="Jazda 10:00 do 11:30, Michał Zieliński, instruktor Marek Zając">
+                        <span class="etime">10:00–11:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Michał Zieliński · MZ</div>
+                    </div>
+                    <div class="now-line" style="top:196px" aria-label="Aktualny czas 10:30">
+                        <span class="now-label">10:30</span>
+                    </div>
+                    <div class="event event--proposal" style="top:284px; height:80px" tabindex="0" aria-label="Propozycja terminu 12:00 do 13:30, Jan Nowak, oczekuje potwierdzenia">
+                        <span class="etime">12:00–13:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Propozycja</span>
+                        <div class="ewho">Jan Nowak · PK</div>
+                    </div>
+                    <div class="event event--slot" style="top:396px; height:80px">
+                        <a href="#" onclick="return false" aria-label="Wolny slot 14:00 do 15:30, dodaj jazdę">+ Dodaj jazdę</a>
+                    </div>
+                    <div class="event" style="top:508px; height:80px" tabindex="0" aria-label="Jazda 16:00 do 17:30, Anna Kowalska, instruktor Marek Zając">
+                        <span class="etime">16:00–17:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Anna Kowalska · MZ</div>
+                    </div>
+                </div>
+
+                <!-- WTOREK — realna gęstość -->
+                <div class="day-col">
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="event" style="top:32px; height:80px" tabindex="0">
+                        <span class="etime">07:30–09:00</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Katarzyna Dąbrowska · PK</div>
+                    </div>
+                    <div class="event" style="top:116px; height:80px" tabindex="0">
+                        <span class="etime">09:00–10:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Jan Wiśniewski · PK</div>
+                    </div>
+                    <div class="event" style="top:200px; height:80px" tabindex="0">
+                        <span class="etime">10:30–12:00</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Michał Zieliński · MZ</div>
+                    </div>
+                    <div class="event event--conflict" style="top:340px; height:80px; right:52%" tabindex="0" aria-label="Konflikt: jazda 13:00 do 14:30 Anna Kowalska nakłada się z egzaminem wewnętrznym">
+                        <span class="etime">13:00–14:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Konflikt</span>
+                        <div class="ewho">Anna Kowalska</div>
+                    </div>
+                    <div class="event event--conflict" style="top:340px; height:80px; left:50%" tabindex="0" aria-label="Konflikt: egzamin wewnętrzny 13:00 do 14:30 Jan Wiśniewski nakłada się z jazdą">
+                        <span class="etime">13:00–14:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Konflikt</span>
+                        <div class="ewho">Jan Wiśniewski</div>
+                    </div>
+                    <div class="event" style="top:452px; height:80px" tabindex="0">
+                        <span class="etime">15:00–16:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Katarzyna Dąbrowska · PK</div>
+                    </div>
+                    <div class="event event--absence" style="top:564px; height:52px" tabindex="0" aria-label="Nieobecność instruktora 17:00 do 18:00, Marek Zając">
+                        <span class="etime">17:00–18:00</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Nieobecność · MZ</span>
+                    </div>
+                </div>
+
+                <!-- ŚRODA — urlop -->
+                <div class="day-col">
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="event event--absence" style="top:4px; height:272px" tabindex="0" aria-label="Nieobecność instruktora 07:00 do 12:00, Marek Zając, urlop">
+                        <span class="etime">07:00–12:00</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Nieobecność · MZ (urlop)</span>
+                    </div>
+                    <div class="event" style="top:340px; height:80px" tabindex="0">
+                        <span class="etime">13:00–14:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Jan Nowak · PK</div>
+                    </div>
+                    <div class="event event--slot" style="top:452px; height:80px">
+                        <a href="#" onclick="return false" aria-label="Wolny slot 15:00 do 16:30, dodaj jazdę">+ Dodaj jazdę</a>
+                    </div>
+                </div>
+
+                <!-- CZWARTEK — stan zapisywania -->
+                <div class="day-col">
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="event event--saving" style="top:116px; height:80px" tabindex="0" aria-label="Jazda 09:00 do 10:30, Anna Kowalska, trwa zapisywanie zmiany terminu">
+                        <span class="etime">09:00–10:30</span>
+                        <span class="saving-note"><span class="spinner" aria-hidden="true"></span>Zapisywanie…</span>
+                        <div class="ewho">Anna Kowalska · MZ</div>
+                    </div>
+                    <div class="event" style="top:284px; height:80px" tabindex="0">
+                        <span class="etime">12:00–13:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Michał Zieliński · MZ</div>
+                    </div>
+                    <div class="event" style="top:480px; height:80px" tabindex="0">
+                        <span class="etime">15:30–17:00</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Katarzyna Dąbrowska · PK</div>
+                    </div>
+                </div>
+
+                <!-- PIĄTEK -->
+                <div class="day-col">
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
+                    <div class="event" style="top:60px; height:80px" tabindex="0">
+                        <span class="etime">08:00–09:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Jan Wiśniewski · PK</div>
+                    </div>
+                    <div class="event event--slot" style="top:172px; height:80px">
+                        <a href="#" onclick="return false" aria-label="Wolny slot 10:00 do 11:30, dodaj jazdę">+ Dodaj jazdę</a>
+                    </div>
+                    <div class="event event--slot" style="top:340px; height:80px">
+                        <a href="#" onclick="return false" aria-label="Wolny slot 13:00 do 14:30, dodaj jazdę">+ Dodaj jazdę</a>
+                    </div>
+                    <div class="event" style="top:452px; height:80px" tabindex="0">
+                        <span class="etime">15:00–16:30</span>
+                        <span class="ekind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2.5"/><path d="M12 9.5v5m0 0-3 5m3-5 3 5M5 12h14"/></svg>Jazda</span>
+                        <div class="ewho">Anna Kowalska · MZ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agenda mobile (fallback < 768 px) -->
+        <div class="agenda" aria-label="Agenda tygodnia">
+            <div class="agenda-day">
+                <h3>Dziś · poniedziałek 21.07</h3>
+                <div class="agenda-row"><span class="etime">08:00–09:30</span><span class="who">Anna Kowalska · MZ</span><span class="kind"><span class="marker" style="background:var(--success-text)"></span>Odbyta</span></div>
+                <div class="agenda-row"><span class="etime">10:00–11:30</span><span class="who">Michał Zieliński · MZ</span><span class="kind"><span class="marker" style="background:var(--primary)"></span>Jazda</span></div>
+                <div class="agenda-row"><span class="etime">12:00–13:30</span><span class="who">Jan Nowak · PK</span><span class="kind"><span class="marker marker--outline" style="border-color:var(--info-text)"></span>Propozycja</span></div>
+                <div class="agenda-row"><span class="etime">14:00–15:30</span><span class="who" style="color:var(--info-text); font-weight:700">+ Dodaj jazdę</span><span class="kind"><span class="marker marker--outline"></span>Wolny</span></div>
+                <div class="agenda-row"><span class="etime">16:00–17:30</span><span class="who">Anna Kowalska · MZ</span><span class="kind"><span class="marker" style="background:var(--primary)"></span>Jazda</span></div>
+            </div>
+            <div class="agenda-day">
+                <h3>wtorek 22.07</h3>
+                <div class="agenda-row"><span class="etime">07:30–09:00</span><span class="who">Katarzyna Dąbrowska · PK</span><span class="kind"><span class="marker" style="background:var(--primary)"></span>Jazda</span></div>
+                <div class="agenda-row"><span class="etime">13:00–14:30</span><span class="who" style="color:var(--danger-text); font-weight:700">2 zdarzenia — konflikt</span><span class="kind"><span class="marker" style="background:var(--danger-text)"></span>Konflikt</span></div>
+                <div class="agenda-row"><span class="etime">17:00–18:00</span><span class="who">Marek Zając</span><span class="kind"><span class="marker" style="background:var(--muted-foreground)"></span>Nieobecność</span></div>
+            </div>
+        </div>
+    </div>
+
+    <p class="hint">Oś czasu: cyfry tabelaryczne, stała skala. Linia „teraz" (10:30) tylko w kolumnie dzisiejszej —
+    kwadratowy punkt na krawędzi to motyw „L"; w ciemnym motywie świeci. Karty zdarzeń: bez hover-lift i blur,
+    typ niesie ikona + etykieta widoczna w każdej gęstości. Konflikt: dwie karty obok siebie, czerwona ramka + ikona.
+    Przeciągnięcie zdarzenia pokazuje stan „Zapisywanie…" (czwartek), a błąd zapisu — toast z przywróceniem (prawy dolny róg).</p>
+</main>
+    </div>
+</div>
+
+<!-- Toast rollbacku po nieudanym przeniesieniu -->
+<div class="toast" role="alert">
+    <strong>Nie udało się przenieść jazdy na 14:00</strong>
+    Przywrócono poprzedni termin: czwartek 15:30. Nikt nie został powiadomiony.
+    <div class="actions">
+        <button type="button">Spróbuj ponownie</button>
+        <button type="button" class="close">Zamknij</button>
+    </div>
+</div>
+
+<script>
+var toggle = document.getElementById('theme-toggle');
+function applyTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.textContent = dark ? 'Motyw: ciemny' : 'Motyw: jasny';
+    try { localStorage.setItem('drively-mockup-theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+var saved = null;
+try { saved = localStorage.getItem('drively-mockup-theme'); } catch (e) {}
+applyTheme(saved === 'dark');
+toggle.addEventListener('click', function () {
+    applyTheme(!document.documentElement.classList.contains('dark'));
+});
+</script>
+</body>
+</html>

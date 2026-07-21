@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drively — mockup: publiczna strona szkoły (partia 2)</title>
+<style>
+@font-face {
+    font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/archivo-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/archivo-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/manrope-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Manrope'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/manrope-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root, .light {
+    --white: oklch(1 0 89.88);
+    --gray-900: oklch(0.2808 0.0286 252.97);
+    --gray-600: oklch(0.4461 0.0263 256.8);
+    --gray-200: oklch(0.771 0.00746 248.183);
+    --gray-100: oklch(0.9401 0.0067 233.64);
+    --blue-600: oklch(0.5351 0.1661 254.4);
+    --ink: oklch(0.29 0.09 256);
+    --ink-foreground: oklch(0.95 0.01 240);
+    --sky: oklch(0.957 0.016 247);
+    --green-600: oklch(0.5273 0.1371 150.07);
+    --yellow-100: oklch(0.9619 0.058 95.62);
+    --red-600: oklch(0.5771 0.2152 27.33);
+
+    --background: oklch(0.972 0.005 242);
+    --surface: var(--white);
+    --foreground: var(--gray-900);
+    --muted: var(--gray-100);
+    --muted-foreground: var(--gray-600);
+    --border: var(--gray-200);
+    --primary: var(--blue-600);
+    --primary-hover: oklch(0.5034 0.156 254.47);
+    --info-text: oklch(0.505 0.1661 254.4);
+    --success-text: var(--green-600);
+    --warning-text: oklch(0.51 0.105 72);
+    --danger-text: oklch(0.53 0.205 27.33);
+    --primary-text: var(--blue-600);
+    --warning-bg: var(--yellow-100);
+
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px;
+    --shadow-sm: 0px 2px 4px 0px rgba(0,0,0,0.08), 0px 4px 10px 0px rgba(0,0,0,0.06);
+    --shadow-card: 0px 1px 2px 0px rgba(0,0,0,0.05), 0px 2px 8px 0px rgba(0,0,0,0.04);
+    --ring-shadow: 0 0 0 2px var(--background), 0 0 0 4px oklch(0.5351 0.1661 254.4 / 0.45);
+    --accent-glow: 0 0 0 0 transparent;
+    --font-display: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+}
+.dark {
+    --background: oklch(0.116 0.018 258);
+    --surface: oklch(0.188 0.022 257);
+    --foreground: oklch(0.918 0.008 240);
+    --muted: oklch(0.21 0.022 257);
+    --muted-foreground: oklch(0.62 0.018 248);
+    --border: oklch(0.32 0.028 255);
+    --ink: oklch(0.108 0.02 259);
+    --sky: oklch(0.138 0.02 257);
+    --info-text: oklch(0.68 0.145 254.4);
+    --success-text: oklch(0.74 0.155 150.07);
+    --warning-text: oklch(0.8369 0.1644 84.43);
+    --danger-text: oklch(0.68 0.185 27.33);
+    --primary-text: oklch(0.68 0.145 254.4);
+    --warning-bg: oklch(0.26 0.055 88);
+    --ring-shadow: 0 0 0 2px var(--background), 0 0 0 4px oklch(0.68 0.145 254.4 / 0.6), 0 0 16px 2px oklch(0.68 0.145 254.4 / 0.35);
+    --accent-glow: 0 0 12px 1px oklch(0.68 0.145 254.4 / 0.4);
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: var(--background); color: var(--foreground);
+    font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+    transition: background-color .2s ease, color .2s ease;
+}
+:focus-visible { outline: none; box-shadow: var(--ring-shadow); border-radius: var(--radius-sm); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.type-support { font-family: var(--font-body); font-weight: 400; font-size: 14px; color: var(--muted-foreground); }
+.tabular { font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4 { margin: 0; }
+
+.mockup-bar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--ink); color: var(--ink-foreground);
+    padding: 8px 16px; font-size: 12px;
+}
+.mockup-bar strong { letter-spacing: .06em; }
+.mockup-bar a { color: inherit; }
+.mockup-bar .spacer { flex: 1; }
+.mockup-bar button {
+    font: inherit; cursor: pointer; color: inherit;
+    background: transparent; border: 1px solid oklch(0.95 0.01 240 / 0.4);
+    border-radius: var(--radius-sm); padding: 3px 10px;
+}
+.mockup-bar button:hover { background: oklch(0.95 0.01 240 / 0.12); }
+
+/* ===== Publiczny navbar ===== */
+.pub-nav {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.logo-row { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+    width: 32px; height: 32px; border-radius: var(--radius-sm); flex: none;
+    background: var(--blue-600); color: #fff; display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 17px;
+    box-shadow: var(--accent-glow);
+}
+.logo-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.pub-nav .spacer { flex: 1; }
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; border-radius: var(--radius-md);
+    font-family: var(--font-body); font-size: 14px;
+    padding: 9px 24px; text-decoration: none; text-align: center; border: none;
+    transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.btn--primary { background: var(--primary); color: #fff; font-weight: 700; box-shadow: var(--shadow-sm); }
+.btn--primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+.btn--outline { background: var(--surface); color: var(--foreground); border: 1px solid var(--border); font-weight: 400; }
+.btn--outline:hover { background: var(--muted); }
+.btn--lg { padding: 13px 36px; font-size: 16px; }
+
+/* ===== Strona — powierzchnia publiczna oddycha ===== */
+.page { max-width: 960px; margin: 0 auto; padding: 40px 24px 96px; }
+.breadcrumbs { font-size: 13px; color: var(--muted-foreground); display: flex; gap: 8px; flex-wrap: wrap; }
+.breadcrumbs a { color: var(--muted-foreground); text-decoration: none; }
+.breadcrumbs a:hover { color: var(--primary-text); text-decoration: underline; text-underline-offset: 4px; }
+
+.hero { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-top: 24px; }
+.school-mark {
+    width: 72px; height: 72px; border-radius: var(--radius-md); flex: none;
+    background: var(--blue-600); color: #fff; display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 30px;
+    box-shadow: var(--accent-glow);
+}
+.hero-main { flex: 1; min-width: 280px; }
+.school-name {
+    font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1.08;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hero-badges { display: flex; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: var(--radius-md);
+    font-size: 12px; white-space: nowrap; width: fit-content;
+}
+.badge svg { width: 14px; height: 14px; flex: none; }
+.badge--success { background: var(--green-600); color: #fff; }
+.badge--default { background: var(--muted); color: var(--foreground); }
+.hero-meta { margin-top: 16px; display: grid; gap: 6px; font-size: 14px; color: var(--muted-foreground); }
+.hero-meta strong { color: var(--foreground); }
+.source-note { font-size: 12px; color: var(--muted-foreground); }
+
+section.block { margin-top: 64px; }
+.block > h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin-bottom: 8px; }
+.block-desc { margin: 0 0 24px; color: var(--muted-foreground); font-size: 14px; max-width: 64ch; }
+
+.card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+}
+
+/* Oferty */
+.offers { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.offer { padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 10px; }
+.offer h3 { font-family: var(--font-display); font-size: 20px; }
+.offer ul { margin: 0; padding: 0 0 0 18px; font-size: 14px; color: var(--muted-foreground); display: grid; gap: 4px; }
+.offer .price { margin-top: 12px; font-family: var(--font-display); font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; }
+.offer .price-note { font-size: 12px; color: var(--muted-foreground); }
+.offer .btn { margin-top: 16px; align-self: flex-start; }
+.offer--featured { border-color: oklch(0.5351 0.1661 254.4 / 0.45); }
+
+/* Szczegół oferty: suma przed CTA */
+.pricing-detail { padding: 28px; }
+.pricing-detail h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 16px; }
+.price-line { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.price-line:first-of-type { border-top: none; }
+.price-line .lbl { color: var(--muted-foreground); }
+.price-line .val { font-variant-numeric: tabular-nums; }
+.price-total {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    border-top: 2px solid var(--foreground); margin-top: 4px; padding-top: 14px;
+}
+.price-total .lbl { font-weight: 700; }
+.price-total .val { font-family: var(--font-display); font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; }
+.cta-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 24px; }
+.cta-note { font-size: 13px; color: var(--muted-foreground); }
+
+/* Opinie */
+.reviews { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.review { padding: 24px; display: grid; gap: 10px; }
+.review-head { display: flex; align-items: center; gap: 10px; }
+.avatar-sq {
+    width: 36px; height: 36px; border-radius: var(--radius-md); flex: none;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 14px;
+    border: 2px solid var(--primary-text); color: var(--primary-text);
+}
+.review-name { font-weight: 700; font-size: 14px; }
+.review-stars { color: var(--warning-text); font-size: 13px; letter-spacing: 2px; }
+.review p { margin: 0; font-size: 14px; }
+.verify-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--success-text); font-weight: 700; }
+.verify-tag svg { width: 14px; height: 14px; }
+
+/* Stany */
+.states-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.state { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 28px 20px; }
+.state-icon {
+    width: 40px; height: 40px; border-radius: var(--radius-md);
+    display: grid; place-items: center;
+    background: var(--muted); color: var(--muted-foreground);
+}
+.state-icon--error { background: oklch(0.5771 0.2152 27.33 / 0.1); color: var(--danger-text); }
+.state h4 { font-family: var(--font-display); font-size: 15px; }
+.state p { margin: 0; font-size: 12px; color: var(--muted-foreground); max-width: 28ch; }
+.skeleton { display: grid; gap: 10px; width: 100%; padding: 8px 0; }
+.skeleton span {
+    display: block; height: 12px; border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--muted) 25%, var(--border) 50%, var(--muted) 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.hint { font-size: 12px; color: var(--muted-foreground); }
+
+footer.pub-footer {
+    border-top: 1px solid var(--border); margin-top: 32px;
+    padding: 32px 24px; text-align: center;
+    color: var(--muted-foreground); font-size: 13px;
+}
+
+@media (max-width: 640px) {
+    .school-name { font-size: 28px; }
+    .page { padding-top: 24px; }
+    section.block { margin-top: 48px; }
+}
+</style>
+</head>
+<body>
+
+<div class="mockup-bar">
+    <strong>MOCKUP · PARTIA 2</strong>
+    <span>Publiczna strona szkoły — powierzchnia zaufania dla niezalogowanych</span>
+    <span class="spacer"></span>
+    <a href="04-karta-kursanta.html">← karta kursanta</a>
+    <a href="system.html">system wizualny</a>
+    <button type="button" id="theme-toggle" aria-pressed="false">Motyw: jasny</button>
+</div>
+
+<nav class="pub-nav" aria-label="Nawigacja publiczna">
+    <div class="logo-row">
+        <div class="logo-mark" aria-hidden="true">D</div>
+        <span class="logo-name">Drively</span>
+    </div>
+    <span class="spacer"></span>
+    <a class="btn btn--outline" href="#" onclick="return false">Zaloguj się</a>
+    <a class="btn btn--primary" href="#" onclick="return false">Załóż konto</a>
+</nav>
+
+<main class="page">
+    <nav class="breadcrumbs" aria-label="Okruszki">
+        <a href="#" onclick="return false">Szkoły jazdy</a> <span aria-hidden="true">›</span>
+        <a href="#" onclick="return false">Warszawa</a> <span aria-hidden="true">›</span>
+        <span>Szkoła Jazdy Start</span>
+    </nav>
+
+    <!-- HERO: identyfikacja + wiarygodność ze źródłem i datą -->
+    <header class="hero">
+        <div class="school-mark" aria-hidden="true">S</div>
+        <div class="hero-main">
+            <h1 class="school-name">Szkoła Jazdy Start</h1>
+            <div class="hero-badges">
+                <span class="badge badge--success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Zweryfikowany OSK</span>
+                <span class="source-note">rejestr OSK m.st. Warszawy · sprawdzono <span class="tabular">12.07.2026</span></span>
+                <span class="badge badge--default">Kategorie: B · B1 · A2</span>
+            </div>
+            <div class="hero-meta">
+                <span><strong class="tabular">4,8 / 5</strong> · <span class="tabular">127</span> opinii — wyłącznie od kursantów z opłaconym kursem</span>
+                <span>Zdawalność praktyki: <strong class="tabular">54%</strong> <span class="source-note">(WORD Warszawa, wyniki 2025, aktualizacja 03.2026 · średnia wojewódzka: 52%)</span></span>
+                <span>ul. Puławska 12, Mokotów, Warszawa · <span class="source-note">3 min pieszo od metra Wilanowska</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- OFERTY -->
+    <section class="block" aria-labelledby="offers-title">
+        <h2 id="offers-title">Kursy i ceny</h2>
+        <p class="block-desc">Ceny całkowite — zawierają wszystkie obowiązkowe elementy. Bez gwiazdek i dopłat
+        przy odbiorze.</p>
+        <div class="offers">
+            <div class="card offer offer--featured">
+                <h3>Kurs kategorii B</h3>
+                <ul>
+                    <li>30 h jazd + teoria e-learning</li>
+                    <li>egzamin wewnętrzny w cenie</li>
+                    <li>materiały i testy w aplikacji</li>
+                </ul>
+                <span class="price">3 350,00 zł</span>
+                <span class="price-note">możliwe 4 raty bez dopłat</span>
+                <a class="btn btn--primary" href="#szczegoly" >Zobacz szczegóły</a>
+            </div>
+            <div class="card offer">
+                <h3>Kurs kategorii B1</h3>
+                <ul>
+                    <li>30 h jazd + teoria e-learning</li>
+                    <li>egzamin wewnętrzny w cenie</li>
+                </ul>
+                <span class="price">3 200,00 zł</span>
+                <span class="price-note">możliwe 4 raty bez dopłat</span>
+                <a class="btn btn--outline" href="#" onclick="return false">Zobacz szczegóły</a>
+            </div>
+            <div class="card offer">
+                <h3>Jazdy doszkalające</h3>
+                <ul>
+                    <li>pojedyncze godziny z instruktorem</li>
+                    <li>auto egzaminacyjne (Toyota Yaris)</li>
+                </ul>
+                <span class="price">120,00 zł <span style="font-size:16px">/ h</span></span>
+                <span class="price-note">rezerwacja online po założeniu konta</span>
+                <a class="btn btn--outline" href="#" onclick="return false">Zobacz terminy</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SZCZEGÓŁY OFERTY: suma PRZED CTA -->
+    <section class="block" aria-labelledby="detail-title" id="szczegoly">
+        <h2 id="detail-title">Szczegóły: Kurs kategorii B</h2>
+        <p class="block-desc">Pełne zestawienie przed przejściem do zakupu — cena całkowita obejmuje wszystkie
+        obowiązkowe pozycje.</p>
+        <div class="card pricing-detail" style="max-width:560px">
+            <h3>Co składa się na cenę</h3>
+            <div class="price-line"><span class="lbl">Kurs podstawowy (30 h jazd + teoria)</span><span class="val">3 200,00 zł</span></div>
+            <div class="price-line"><span class="lbl">Egzamin wewnętrzny (obowiązkowy)</span><span class="val">150,00 zł</span></div>
+            <div class="price-line"><span class="lbl">Materiały i testy w aplikacji</span><span class="val">0,00 zł</span></div>
+            <div class="price-total"><span class="lbl">Cena całkowita</span><span class="val">3 350,00 zł</span></div>
+            <div class="cta-row">
+                <a class="btn btn--primary btn--lg" href="#" onclick="return false">Kup kurs</a>
+                <span class="cta-note">albo <span class="tabular">4 × 837,50 zł</span> bez dopłat · płatność po założeniu konta</span>
+            </div>
+            <p class="hint" style="margin-top:16px">Opcjonalnie (nie wliczone, bo niewymagane): jazdy dodatkowe
+            <span class="tabular">120 zł/h</span>, podstawienie auta na egzamin <span class="tabular">200 zł</span>.</p>
+        </div>
+    </section>
+
+    <!-- OPINIE -->
+    <section class="block" aria-labelledby="reviews-title">
+        <h2 id="reviews-title">Opinie kursantów</h2>
+        <p class="block-desc">Opinię może wystawić wyłącznie kursant z opłaconym kursem w tej szkole —
+        każda ma znacznik weryfikacji.</p>
+        <div class="reviews">
+            <div class="card review">
+                <div class="review-head">
+                    <span class="avatar-sq" aria-hidden="true">MK</span>
+                    <div>
+                        <div class="review-name">Marta K.</div>
+                        <div class="review-stars" aria-label="Ocena 5 na 5">★★★★★</div>
+                    </div>
+                </div>
+                <p>Zdałam za pierwszym razem. Pan Marek tłumaczy spokojnie i bez nerwów, a grafik w aplikacji
+                oszczędził mi dzwonienia do biura.</p>
+                <span class="verify-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Zakup potwierdzony · kurs ukończony 05.2026</span>
+            </div>
+            <div class="card review">
+                <div class="review-head">
+                    <span class="avatar-sq" aria-hidden="true">PW</span>
+                    <div>
+                        <div class="review-name">Paweł W.</div>
+                        <div class="review-stars" aria-label="Ocena 4 na 5">★★★★☆</div>
+                    </div>
+                </div>
+                <p>Solidna szkoła, auta zadbane. Jedna uwaga: w piątki trudno o termin po 16:00 — warto
+                rezerwować z wyprzedzeniem.</p>
+                <span class="verify-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Zakup potwierdzony · kurs ukończony 03.2026</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- STANY SEGMENTÓW -->
+    <section class="block" aria-labelledby="states-title">
+        <h2 id="states-title">Warianty stanów strony publicznej</h2>
+        <p class="block-desc">Każdy segment trasy publicznej ma własny loading i error (dziś: brak
+        <code>error.tsx</code>/<code>loading.tsx</code> — błąd API to biała strona; audyt 2026-07-21).
+        Pusty cennik to „dane nieuzupełnione", nigdy „szkoła nie przyjmuje zapisów".</p>
+        <div class="states-grid">
+            <div class="card state" style="justify-items:stretch; text-align:left;">
+                <p class="type-support" style="font-weight:700; margin:0">Loading segmentu</p>
+                <div class="skeleton" aria-hidden="true">
+                    <span style="width:55%"></span><span style="width:90%"></span><span style="width:70%"></span>
+                </div>
+            </div>
+            <div class="card state">
+                <span class="state-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+                </span>
+                <h4>Cennik w przygotowaniu</h4>
+                <p>Szkoła nie uzupełniła jeszcze oferty w Drively. Zapytaj o ceny — odpowie bezpośrednio.</p>
+                <a class="btn btn--outline" href="#" onclick="return false">Zapytaj o ofertę</a>
+            </div>
+            <div class="card state">
+                <span class="state-icon state-icon--error" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                </span>
+                <h4>Nie udało się wczytać opinii</h4>
+                <p>Reszta strony działa normalnie. Spróbuj ponownie za chwilę.</p>
+                <a class="btn btn--primary" href="#" onclick="return false">Spróbuj ponownie</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="pub-footer">
+    Drively — mockup partii 2 · publiczna strona szkoły · wartości tokenów 1:1 z <code>globals.css</code>
+</footer>
+
+<script>
+var toggle = document.getElementById('theme-toggle');
+function applyTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.textContent = dark ? 'Motyw: ciemny' : 'Motyw: jasny';
+    try { localStorage.setItem('drively-mockup-theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+var saved = null;
+try { saved = localStorage.getItem('drively-mockup-theme'); } catch (e) {}
+applyTheme(saved === 'dark');
+toggle.addEventListener('click', function () {
+    applyTheme(!document.documentElement.classList.contains('dark'));
+});
+</script>
+</body>
+</html>
