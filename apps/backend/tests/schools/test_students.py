@@ -192,7 +192,6 @@ def test_school_waiting_instructor_list_returns_queue_context():
         school=school,
         position="Instruktor",
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
-        is_instructor=True,
         categories=["B"],
     )
     proposed_instructor = SchoolStaffMembership.objects.create(
@@ -295,7 +294,6 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         school=school,
         position="Instruktor",
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
-        is_instructor=True,
         categories=["B"],
     )
     other_instructor = SchoolStaffMembership.objects.create(
@@ -307,7 +305,6 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         school=school,
         position="Instruktor",
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
-        is_instructor=True,
         categories=["B"],
     )
     assigned_instructor = SchoolStaffMembership.objects.create(

@@ -37,6 +37,9 @@ class _Membership:
     def __init__(self, permissions):
         self.permissions = permissions
         self.id = _MEMBERSHIP_ID
+        # School-wide by default: branch narrowing has its own tests and would
+        # only add a second dimension to an already exhaustive table.
+        self.all_branches = True
 
 
 class _Lesson:
@@ -244,16 +247,29 @@ def test_enrollment_documentation_matches_oracle(teaches):
 
 
 class _FakeQuerySet:
-    def __init__(self, filtered_by=None):
+    def __init__(self, filtered_by=None, empty=False):
         self.filtered_by = filtered_by
+        self.empty = empty
 
-    def filter(self, **kwargs):
+    def filter(self, *args, **kwargs):
+        # The engine filters with a ``Q``; unwrap it back to kwargs so the
+        # descriptor stays readable and comparable to the oracle's.
+        if args:
+            (condition,) = args
+            kwargs = dict(condition.children)
         return _FakeQuerySet(filtered_by=kwargs)
+
+    def none(self):
+        return _FakeQuerySet(empty=True)
 
 
 def _scope_descriptor(base, result):
-    """'all' if the queryset is returned untouched, else the filter kwargs."""
-    return "all" if result is base else result.filtered_by
+    """'all' untouched, 'none' emptied, else the filter kwargs."""
+    if result is base:
+        return "all"
+    if result.empty:
+        return "none"
+    return result.filtered_by
 
 
 def _oracle_outstanding_scope(queryset, m):
@@ -265,7 +281,29 @@ def _oracle_outstanding_scope(queryset, m):
     return queryset
 
 
-def test_outstanding_scope_matches_oracle():
+def _office_standing(perms):
+    """Office standing as the ABAC-02 engine reads it, within this table.
+
+    ``is_office`` is ``canManageStudents | canManageDocuments |
+    canManageLessons``; only the last of the three appears in ``_KEYS``, so
+    inside this truth table office standing reduces to ``canManageLessons``.
+    """
+    return _has(perms, "canManageLessons")
+
+
+def test_outstanding_scope_differs_from_the_old_oracle_exactly_where_decided():
+    """The gate moved on purpose (owner decision 2026-07-21: roles, not keys).
+
+    The oracle stays as the frozen *old* behaviour, and this pins the delta
+    rather than deleting the check: any shift beyond the two accepted ones still
+    fails here.
+
+    Accepted shifts, both consequences of scoping by role instead of by single
+    key: a subject with neither office standing nor teaching now reaches
+    **nothing** where the old trailing ``return queryset`` handed them
+    everything; and a subject with both now reaches the **whole school**, where
+    the old order peeled teaching first and narrowed them to their own lessons.
+    """
     for perms in _permission_dicts():
         membership = _Membership(perms)
         base_new = _FakeQuerySet()
@@ -273,7 +311,20 @@ def test_outstanding_scope_matches_oracle():
         got = _scope_descriptor(
             base_new, access.apply_outstanding_documentation_scope(base_new, membership)
         )
-        expected = _scope_descriptor(
-            base_oracle, _oracle_outstanding_scope(base_oracle, membership)
-        )
+        old = _scope_descriptor(base_oracle, _oracle_outstanding_scope(base_oracle, membership))
+
+        teaches = _has(perms, "canTeachLessons")
+        if _office_standing(perms):
+            expected = "all"
+        elif teaches:
+            expected = {"lesson__instructor": membership}
+        else:
+            expected = "none"
+
         assert got == expected, perms
+
+        if expected != old:
+            # Every difference must be one of the two decided cases.
+            assert (not _office_standing(perms) and not teaches) or (
+                _office_standing(perms) and teaches
+            ), perms

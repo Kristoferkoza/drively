@@ -61,7 +61,6 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         ),
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
-        is_instructor=True,
         categories=["B"],
     )
 

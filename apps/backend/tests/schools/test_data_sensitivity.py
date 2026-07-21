@@ -71,7 +71,7 @@ def test_personal_is_open_to_office_and_owner():
     office = _membership({**EMPTY_WORK_PERMISSIONS, "canManageStudents": True})
     owner = _membership(MANAGER_WORK_PERMISSIONS)
 
-    assert office.is_office is False, "kolumna jest martwa — o to właśnie chodzi"
+    assert not hasattr(office, "is_office"), "kolumna usunięta — rola liczy się z uprawnień"
     assert can_read_sensitivity(office, DataSensitivity.PERSONAL)
     assert can_read_sensitivity(owner, DataSensitivity.PERSONAL)
 

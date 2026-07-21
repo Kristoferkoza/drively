@@ -12,6 +12,7 @@ object-scope primitive that ABAC-02 generalizes across modules.
 
 from ...capabilities import has_capability
 from ...permissions import has_school_permission
+from ...selectors.object_scope import visible_to
 
 
 def _is_own_lesson(membership, lesson) -> bool:
@@ -45,20 +46,21 @@ def apply_outstanding_documentation_scope(queryset, membership):
     ``canManageLessons`` and office documentation-view roles see everything. The
     queryset must expose a ``lesson`` relation to a ``DrivingLesson``.
 
-    Deliberately still keyed on permission keys rather than the ABAC-02 role
-    engine. Swapping in ``visible_to`` was tried and the golden parity test
-    caught it moving the gate both ways: office standing is a *group* of keys
-    (``canManageStudents``/``canManageDocuments``/``canManageLessons``), so a
-    member holding only ``canViewLessonDocumentation`` would have lost access
-    while one holding ``canTeachLessons`` plus ``canManageStudents`` would have
-    gained it. That is a policy change, not a refactor, and it needs deciding
-    per module rather than smuggling in behind an engine swap.
+    Scoped by the shared ABAC-02 engine, which moves this gate deliberately
+    (owner decision, 2026-07-21: roles, not individual keys). Two shifts, both
+    accepted rather than accidental:
+
+    * a member holding only ``canViewLessonDocumentation`` no longer reaches the
+      whole school — reading everyone's documentation is office standing, and
+      that key alone does not confer it;
+    * a member holding ``canTeachLessons`` *and* office standing now reaches the
+      school rather than only their own lessons — most-permissive means the
+      office half is not cancelled by the teaching half.
+
+    A subject with neither now reaches nothing, where the old trailing
+    ``return queryset`` handed them everything.
     """
-    if has_capability(membership, "lessons:manage"):
-        return queryset
-    if has_school_permission(membership, "canTeachLessons"):
-        return queryset.filter(lesson__instructor=membership)
-    return queryset
+    return visible_to(queryset, membership, owner_field="lesson__instructor")
 
 
 def can_view_enrollment_documentation(membership, enrollment) -> bool:

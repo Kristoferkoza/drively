@@ -148,17 +148,18 @@ def test_a_roleless_membership_and_a_missing_one_reach_nothing(school):
     assert _scoped(school, None) == set()
 
 
-def test_engine_reads_permissions_not_the_stale_is_columns(school):
-    """The ``is_*`` columns are never maintained; trusting them would break this.
+def test_role_is_derived_from_permissions_not_stored(school):
+    """There is no role column left to drift.
 
-    A manager created today carries ``is_manager=False`` in the database, so an
-    engine reading the column would hand the whole school to nobody and the
-    school-wide branch would be dead code.
+    The four ``is_*`` columns were dropped in this slice precisely because
+    nothing kept them in step with the permissions they named — a membership
+    created after the introducing migration carried ``False`` in all four, so an
+    engine reading them would have handed the whole school to nobody.
     """
-    manager = _membership(school, MANAGER_WORK_PERMISSIONS, email="scope-stale@example.com")
+    manager = _membership(school, MANAGER_WORK_PERMISSIONS, email="scope-derived@example.com")
     manager.refresh_from_db()
 
-    assert manager.is_manager is False
+    assert not hasattr(manager, "is_manager")
     assert has_school_wide_scope(manager) is True
 
 

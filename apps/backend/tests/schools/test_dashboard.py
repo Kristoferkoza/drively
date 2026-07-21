@@ -329,7 +329,6 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         user=preferred_instructor,
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
-        is_instructor=True,
         categories=["B"],
     )
     proposed_membership = SchoolStaffMembership.objects.create(

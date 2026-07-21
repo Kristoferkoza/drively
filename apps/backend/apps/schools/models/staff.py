@@ -40,17 +40,13 @@ class SchoolStaffMembership(models.Model):
     instructor_record_number = models.CharField(max_length=64, blank=True)
     categories = models.JSONField(default=list, blank=True)
     permissions = models.JSONField(default=dict, blank=True)
-    # Role attributes (ABAC-01 layer 2). Subject attributes derived once from the
-    # permission preset by the introducing migration, then editable
-    # independently. NOT yet used for authorization (expand phase) — authz still
-    # reads ``permissions``. ``is_owner`` is the full-access preset; the others
-    # are the manage-tier / office-tier / teaching markers, mirrored from the web
-    # role heuristic (``work-permissions/utils.ts``) so the backfill reproduces
-    # today's role labels exactly, without granting any new permission.
-    is_owner = models.BooleanField(default=False)
-    is_manager = models.BooleanField(default=False)
-    is_office = models.BooleanField(default=False)
-    is_instructor = models.BooleanField(default=False)
+    # Role attributes are NOT stored. They were, as four columns filled once by
+    # the migration that introduced them (ABAC-01) and never maintained
+    # afterwards — every membership created since carried False in all four,
+    # which quietly broke a lookup and a classification rule that trusted them.
+    # ``permissions.get_role_attributes`` derives them from ``permissions``
+    # instead: the map every gate already enforces, so a role cannot drift from
+    # the access it names (ABAC-02).
     # Branch scope (IDENT-02). ``all_branches`` is the explicit, fail-closed
     # marker for school-wide access: an empty ``branches`` set never means
     # "all". When ``all_branches`` is False the membership only reaches

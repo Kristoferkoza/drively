@@ -105,7 +105,7 @@ class SchoolPreferredInstructorQueueView(APIView):
         instructor = get_object_or_404(
             SchoolStaffMembership.objects.filter(
                 school=membership.school,
-                is_instructor=True,
+                permissions__canTeachLessons=True,
             ).select_related("user"),
             user__uuid=instructor_uuid,
         )

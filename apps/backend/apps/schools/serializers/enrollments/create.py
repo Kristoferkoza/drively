@@ -113,7 +113,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         if selected_instructor_uuid:
             instructor = (
                 offer.school.staff_memberships.filter(
-                    is_instructor=True,
+                    permissions__canTeachLessons=True,
                     status=SchoolStaffMembershipStatus.ACTIVE,
                     user__uuid=selected_instructor_uuid,
                 )

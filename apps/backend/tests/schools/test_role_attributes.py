@@ -13,6 +13,7 @@ from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
+    get_role_attributes,
     resolve_role_attributes,
 )
 from tests.helpers.schools import create_school, create_user
@@ -70,20 +71,22 @@ def test_resolve_role_attributes_grants_no_permission_expansion():
     assert attrs == {**_NONE, "is_instructor": True}
 
 
-def test_new_membership_does_not_auto_derive_attributes():
-    """Expand phase: is_* are set only by the 0066 backfill (existing rows) or a
-    later consumer slice. A membership created now with a full preset still
-    starts deny-by-default — nothing reads is_* for authorization yet."""
+def test_role_attributes_follow_a_membership_permissions():
+    """Replaces the expand-phase test that pinned the columns starting empty.
+
+    Those columns are gone (ABAC-02). They stayed ``False`` forever because
+    nothing recomputed them, which broke an instructor lookup and a
+    classification rule that trusted them — so a role is now read from
+    ``permissions`` and cannot lag behind it.
+    """
     membership = SchoolStaffMembership.objects.create(
         user=create_user("role-attrs@example.com"),
         school=create_school("OSK Role"),
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    assert not any(
-        [
-            membership.is_owner,
-            membership.is_manager,
-            membership.is_office,
-            membership.is_instructor,
-        ]
-    )
+
+    assert get_role_attributes(membership)["is_manager"] is True
+
+    membership.permissions = {**EMPTY_WORK_PERMISSIONS, "canTeachLessons": True}
+    attributes = get_role_attributes(membership)
+    assert attributes == {**_NONE, "is_instructor": True}
