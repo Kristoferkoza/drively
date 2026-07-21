@@ -17,7 +17,6 @@ from apps.schools.models import (
     DrivingLessonTopic,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
-    SchoolInstructor,
     SchoolStaffMembership,
 )
 from apps.schools.permissions import (
@@ -184,9 +183,16 @@ def test_school_waiting_instructor_list_returns_queue_context():
         last_name="Instruktor",
     )
     school = create_school("OSK Kolejka Instruktora")
-    preferred_instructor = SchoolInstructor.objects.create(
+    preferred_instructor = SchoolStaffMembership.objects.create(
+        user=create_user(
+            "marta.preferowana@example.com",
+            first_name="Marta",
+            last_name="Preferowana",
+        ),
         school=school,
-        name="Marta Preferowana",
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        is_instructor=True,
         categories=["B"],
     )
     proposed_instructor = SchoolStaffMembership.objects.create(
@@ -280,14 +286,28 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
     other_student = create_user("students-preferred-queue-other@example.com")
     assigned_student = create_user("students-preferred-queue-assigned@example.com")
     school = create_school("OSK Kolejka Preferowanego")
-    preferred_instructor = SchoolInstructor.objects.create(
+    preferred_instructor = SchoolStaffMembership.objects.create(
+        user=create_user(
+            "students-preferred-queue-marta@example.com",
+            first_name="Marta",
+            last_name="Preferowana",
+        ),
         school=school,
-        name="Marta Preferowana",
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        is_instructor=True,
         categories=["B"],
     )
-    other_instructor = SchoolInstructor.objects.create(
+    other_instructor = SchoolStaffMembership.objects.create(
+        user=create_user(
+            "students-preferred-queue-adam@example.com",
+            first_name="Adam",
+            last_name="Inny",
+        ),
         school=school,
-        name="Adam Inny",
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        is_instructor=True,
         categories=["B"],
     )
     assigned_instructor = SchoolStaffMembership.objects.create(
@@ -346,12 +366,12 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/students/"
-        f"preferred-instructors/{preferred_instructor.uuid}/queue/"
+        f"preferred-instructors/{preferred_instructor.user.uuid}/queue/"
     )
 
     assert response.status_code == 200
     assert response.data["instructor"] == {
-        "uuid": str(preferred_instructor.uuid),
+        "uuid": str(preferred_instructor.user.uuid),
         "name": "Marta Preferowana",
         "categories": ["B"],
         "isActive": True,
@@ -361,7 +381,9 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         str(first_enrollment.uuid),
         str(second_enrollment.uuid),
     ]
-    assert response.data["items"][0]["preferredInstructorUuid"] == str(preferred_instructor.uuid)
+    assert response.data["items"][0]["preferredInstructorUuid"] == str(
+        preferred_instructor.user.uuid
+    )
     assert response.data["items"][0]["waitEstimate"]["queuePosition"] == 1
     assert response.data["items"][1]["waitEstimate"]["queuePosition"] == 2
 

@@ -17,12 +17,13 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolCourseTheoryOption,
     SchoolCourseVariant,
-    SchoolInstructor,
     SchoolService,
     SchoolServiceFulfillmentType,
     SchoolServiceOrder,
     SchoolServiceType,
+    SchoolStaffMembership,
 )
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 
 pytestmark = pytest.mark.django_db
 
@@ -50,11 +51,18 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         theory_hours=30,
         practice_hours=30,
     )
-    instructor = SchoolInstructor.objects.create(
+    instructor = SchoolStaffMembership.objects.create(
+        user=django_user_model.objects.create_user(
+            email="checkout-instructor@example.com",
+            password="testpass123",
+            birth_date=timezone.datetime(1990, 1, 1).date(),
+            first_name="Anna",
+            last_name="Instruktor",
+        ),
         school=school,
-        name="Anna Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        is_instructor=True,
         categories=["B"],
-        rating=4.9,
     )
 
     client = APIClient()
@@ -62,7 +70,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedInstructorUuid": str(instructor.uuid),
+            "selectedInstructorUuid": str(instructor.user.uuid),
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },

@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from ..models import CourseEnrollment, CourseEnrollmentStatus
+from ..presenters.users import get_user_display_name
 
 
 @dataclass(frozen=True)
@@ -73,7 +74,7 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
             status=CourseEnrollmentStatus.ACTIVE,
         )
         .filter(
-            Q(instructor_name=preferred_instructor.name)
+            Q(instructor_name=get_user_display_name(preferred_instructor.user))
             | Q(preferred_instructor=preferred_instructor, assigned_instructor__isnull=False)
         )
         .count()

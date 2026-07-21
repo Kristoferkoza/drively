@@ -1,3 +1,4 @@
+from ..models import SchoolStaffMembershipStatus
 from ..presenters.users import get_user_display_name
 from .common import (
     CourseDocumentStatus,
@@ -173,7 +174,7 @@ class SchoolStudentListResponseSerializer(serializers.Serializer):
 
 class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializer):
     preferredInstructorUuid = serializers.UUIDField(
-        source="preferred_instructor.uuid",
+        source="preferred_instructor.user.uuid",
         allow_null=True,
     )
     waitingSince = serializers.DateField(source="started_at")
@@ -207,7 +208,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
 
     def get_preferredInstructorName(self, enrollment):
         if enrollment.preferred_instructor_id:
-            return enrollment.preferred_instructor.name
+            return get_membership_display_name(enrollment.preferred_instructor)
         return enrollment.preferred_instructor_name
 
     def get_waitingForLabel(self, enrollment):
@@ -296,10 +297,16 @@ class SchoolStudentWaitingInstructorResponseSerializer(serializers.Serializer):
 
 
 class SchoolPreferredInstructorQueueInstructorSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField()
-    name = serializers.CharField()
+    uuid = serializers.UUIDField(source="user.uuid")
+    name = serializers.SerializerMethodField()
     categories = serializers.JSONField()
-    isActive = serializers.BooleanField(source="is_active")
+    isActive = serializers.SerializerMethodField()
+
+    def get_name(self, membership):
+        return get_membership_display_name(membership)
+
+    def get_isActive(self, membership):
+        return membership.status == SchoolStaffMembershipStatus.ACTIVE
 
 
 class SchoolPreferredInstructorQueueResponseSerializer(serializers.Serializer):

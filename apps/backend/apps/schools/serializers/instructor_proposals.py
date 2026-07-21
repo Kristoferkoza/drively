@@ -17,14 +17,10 @@ class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
     proposedInstructorUuid = serializers.UUIDField(source="proposed_instructor.user.uuid")
     proposedInstructorName = serializers.SerializerMethodField()
     previousPreferredInstructorUuid = serializers.UUIDField(
-        source="previous_preferred_instructor.uuid",
+        source="previous_preferred_instructor.user.uuid",
         allow_null=True,
     )
-    previousPreferredInstructorName = serializers.CharField(
-        source="previous_preferred_instructor.name",
-        allow_blank=True,
-        allow_null=True,
-    )
+    previousPreferredInstructorName = serializers.SerializerMethodField()
     previousAssignedInstructorUuid = serializers.UUIDField(
         source="previous_assigned_instructor.user.uuid",
         allow_null=True,
@@ -68,6 +64,9 @@ class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
 
     def get_proposedInstructorName(self, proposal):
         return get_membership_display_name(proposal.proposed_instructor)
+
+    def get_previousPreferredInstructorName(self, proposal):
+        return get_membership_display_name(proposal.previous_preferred_instructor)
 
     def get_previousAssignedInstructorName(self, proposal):
         return get_membership_display_name(proposal.previous_assigned_instructor)

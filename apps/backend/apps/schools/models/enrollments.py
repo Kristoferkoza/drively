@@ -66,7 +66,7 @@ class CourseEnrollment(models.Model):
         default=CourseEnrollmentStatus.ACTIVE,
     )
     preferred_instructor = models.ForeignKey(
-        "schools.SchoolInstructor",
+        "schools.SchoolStaffMembership",
         related_name="preferred_course_enrollments",
         on_delete=models.SET_NULL,
         null=True,
@@ -197,7 +197,7 @@ class InstructorAssignmentProposal(models.Model):
         on_delete=models.CASCADE,
     )
     previous_preferred_instructor = models.ForeignKey(
-        "schools.SchoolInstructor",
+        "schools.SchoolStaffMembership",
         related_name="assignment_proposals_as_previous_preference",
         on_delete=models.SET_NULL,
         null=True,

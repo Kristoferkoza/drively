@@ -6,7 +6,8 @@ from apps.payments.checkouts import (
 )
 from apps.payments.choices import PaymentScenario
 
-from ...models import CoursePayment
+from ...models import CoursePayment, SchoolStaffMembershipStatus
+from ...presenters.users import get_user_display_name
 from ...services.readiness import sync_required_course_documents
 from ..common import (
     CourseEnrollment,
@@ -110,10 +111,15 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         selected_instructor_uuid = attrs.get("selectedInstructorUuid")
         instructor = None
         if selected_instructor_uuid:
-            instructor = offer.school.instructors.filter(
-                uuid=selected_instructor_uuid,
-                is_active=True,
-            ).first()
+            instructor = (
+                offer.school.staff_memberships.filter(
+                    is_instructor=True,
+                    status=SchoolStaffMembershipStatus.ACTIVE,
+                    user__uuid=selected_instructor_uuid,
+                )
+                .select_related("user")
+                .first()
+            )
             if not instructor or offer.category.code not in (instructor.categories or []):
                 raise serializers.ValidationError(
                     {"selectedInstructorUuid": self.error_messages["invalid_instructor"]}
@@ -333,7 +339,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     course_label=course_label,
                     status=CourseEnrollmentStatus.ACTIVE,
                     preferred_instructor=instructor,
-                    preferred_instructor_name=instructor.name if instructor else "",
+                    preferred_instructor_name=(
+                        get_user_display_name(instructor.user) if instructor else ""
+                    ),
                     selected_service_addons=validated_data.get("selectedServiceAddons", []),
                     theory_mode=selected_theory_option["mode"],
                     theory_mode_label=selected_theory_option["name"],

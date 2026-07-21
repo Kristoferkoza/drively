@@ -132,7 +132,7 @@ class PendingInstructorProposalDashboardSerializer(serializers.ModelSerializer):
     def get_previousPreferredInstructorName(self, proposal):
         if proposal.previous_preferred_instructor is None:
             return ""
-        return proposal.previous_preferred_instructor.name
+        return get_user_display_name(proposal.previous_preferred_instructor.user)
 
     def get_previousAssignedInstructorName(self, proposal):
         if proposal.previous_assigned_instructor is None:

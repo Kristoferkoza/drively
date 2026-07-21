@@ -25,8 +25,8 @@ def get_enrollment_instructor_payload(enrollment):
     preferred_name = enrollment.preferred_instructor_name
     preferred_uuid = None
     if preferred_instructor is not None:
-        preferred_uuid = str(preferred_instructor.uuid)
-        preferred_name = preferred_name or preferred_instructor.name
+        preferred_uuid = str(preferred_instructor.user.uuid)
+        preferred_name = preferred_name or get_user_display_name(preferred_instructor.user)
 
     return {
         "uuid": uuid,

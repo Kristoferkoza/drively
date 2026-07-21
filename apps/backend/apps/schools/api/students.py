@@ -12,7 +12,7 @@ from ..models import (
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
     InstructorAssignmentProposal,
-    SchoolInstructor,
+    SchoolStaffMembership,
 )
 from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
@@ -101,8 +101,11 @@ class SchoolPreferredInstructorQueueView(APIView):
         membership = get_school_student_membership(request.user, school_uuid)
         expire_school_instructor_assignment_proposals(membership.school)
         instructor = get_object_or_404(
-            SchoolInstructor.objects.filter(school=membership.school),
-            uuid=instructor_uuid,
+            SchoolStaffMembership.objects.filter(
+                school=membership.school,
+                is_instructor=True,
+            ).select_related("user"),
+            user__uuid=instructor_uuid,
         )
         queryset = get_school_preferred_instructor_queue_enrollments(
             membership.school,
@@ -178,6 +181,7 @@ class SchoolStudentDetailView(APIView):
                         "proposed_instructor",
                         "proposed_instructor__user",
                         "previous_preferred_instructor",
+                        "previous_preferred_instructor__user",
                         "previous_assigned_instructor",
                         "previous_assigned_instructor__user",
                         "created_by",
