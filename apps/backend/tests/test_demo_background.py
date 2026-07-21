@@ -110,7 +110,10 @@ def test_create_background_people_builds_instructors_and_students():
     for index, instr in enumerate(instructors):
         assert instr.membership.school == school
         assert instr.membership.status == SchoolStaffMembershipStatus.ACTIVE
-        assert instr.membership.categories == BACKGROUND_INSTRUCTOR_CATEGORIES[index]
+        assert (
+            instr.membership.categories
+            == BACKGROUND_INSTRUCTOR_CATEGORIES[index % len(BACKGROUND_INSTRUCTOR_CATEGORIES)]
+        )
         assert not instr.membership.user.has_usable_password()
         for student in instr.roster:
             assert student.enrollment.assigned_instructor == instr.membership

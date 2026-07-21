@@ -7,8 +7,12 @@ from apps.schools.models import VehicleTransmission
 DEMO_BACKGROUND_RNG_SEED = 20260702
 DEMO_BACKGROUND_LESSON_SEED = 20260703
 
-BACKGROUND_INSTRUCTOR_COUNT = 8
-BACKGROUND_STUDENT_COUNT = 40
+# L26-DATA-07: a large, multi-month demo school. 12 instructors and 90 students
+# sit inside the target 10-15 / 80-120 ranges. The per-instructor category and
+# weekly-pattern lists are indexed modulo their length, so these counts no longer
+# have to match the list sizes.
+BACKGROUND_INSTRUCTOR_COUNT = 12
+BACKGROUND_STUDENT_COUNT = 90
 
 # Rolling window: 12 weeks back and 12 weeks forward around "now".
 BACKGROUND_WINDOW_WEEKS = 12
@@ -16,8 +20,9 @@ BACKGROUND_TOTAL_WEEKS = BACKGROUND_WINDOW_WEEKS * 2
 
 LESSON_DURATION_MINUTES = 90
 
-# Volume floor asserted by tests. Expected realised volume is ~500-560.
-BACKGROUND_LESSON_MINIMUM = 400
+# Volume floor asserted by tests. Scales with BACKGROUND_STUDENT_COUNT; at 90
+# students expected realised volume is well over 1000.
+BACKGROUND_LESSON_MINIMUM = 900
 
 # Per-student activity used by the scheduler week-plan (drawn deterministically).
 STUDENT_ACTIVE_LEN_RANGE = (10, 20)  # weeks the student is enrolled/active

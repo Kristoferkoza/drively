@@ -16,8 +16,10 @@ from apps.common.demo_seed.availability import (
 from apps.common.demo_seed.background.constants import (
     BACKGROUND_FLEET,
     BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX,
+    BACKGROUND_INSTRUCTOR_COUNT,
     BACKGROUND_LESSON_MINIMUM,
     BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX,
+    BACKGROUND_STUDENT_COUNT,
 )
 from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
@@ -1593,14 +1595,14 @@ def test_full_seed_adds_background_layer():
             user__email__startswith="bg-instr-",
             status=SchoolStaffMembershipStatus.ACTIVE,
         ).count()
-        == 8
+        == BACKGROUND_INSTRUCTOR_COUNT
     )
     assert (
         CourseEnrollment.objects.filter(
             school=school,
             user__email__startswith="bg-student-",
         ).count()
-        == 40
+        == BACKGROUND_STUDENT_COUNT
     )
 
 
@@ -1615,7 +1617,7 @@ def test_full_seed_background_layer_has_representative_variety():
         school=school,
         user__email__startswith="bg-student-",
     )
-    assert background_enrollments.count() == 40
+    assert background_enrollments.count() == BACKGROUND_STUDENT_COUNT
 
     assert background_enrollments.filter(
         assigned_instructor__isnull=True,
@@ -1643,7 +1645,7 @@ def test_full_seed_background_layer_has_representative_instructor_variety():
             status=SchoolStaffMembershipStatus.ACTIVE,
         ).order_by("user__email")
     )
-    assert len(memberships) == 8
+    assert len(memberships) == BACKGROUND_INSTRUCTOR_COUNT
 
     category_sets = {tuple(membership.categories) for membership in memberships}
     assert len(category_sets) >= 4

@@ -89,7 +89,9 @@ def _create_instructor_membership(*, school, user, index):
         defaults={
             "position": "Instruktor",
             "instructor_record_number": f"EWI-BG-{index + 1:04d}",
-            "categories": BACKGROUND_INSTRUCTOR_CATEGORIES[index],
+            "categories": BACKGROUND_INSTRUCTOR_CATEGORIES[
+                index % len(BACKGROUND_INSTRUCTOR_CATEGORIES)
+            ],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "active_students_count": 5,
             "preferred_lesson_duration_minutes": 90,
@@ -104,7 +106,7 @@ def _background_weekly_pattern(index: int) -> dict:
         return BACKGROUND_LOW_AVAILABILITY_WEEKLY_PATTERN
     if index == BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX:
         return BACKGROUND_HEAVY_LOAD_WEEKLY_PATTERN
-    return BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS[index]
+    return BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS[index % len(BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS)]
 
 
 def _create_student_enrollment(*, school, offer, user, instructor, week_plan, now, student_index):
