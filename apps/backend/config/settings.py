@@ -269,6 +269,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
         "user": "1000/day",
+        # SEC-02: per-user document upload cap (abuse / storage-exhaustion guard).
+        "document_upload": "60/hour",
         # Auth endpoints use dedicated scopes so one of them cannot exhaust the
         # budget of the others, plus per-account (e-mail) limits on the actions
         # that are brute-forced or abused against a specific account.

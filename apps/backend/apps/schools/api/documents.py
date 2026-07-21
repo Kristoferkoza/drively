@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.throttling import UserScopedRateThrottle
 
 from ..models import CourseDocument
 from ..selectors.documents import (
@@ -24,6 +25,7 @@ from ..serializers.documents.write import (
     CourseDocumentUploadSerializer,
 )
 from ..services.readiness import get_required_course_document_types
+from ..throttling import SchoolUserScopedRateThrottle
 from .memberships import (
     get_school_document_management_membership,
     get_school_document_membership,
@@ -97,6 +99,10 @@ class SchoolCourseDocumentDetailView(APIView):
 class SchoolCourseDocumentUploadView(APIView):
     permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser, FormParser)
+    # SEC-02: cap document uploads per staff member (and school) so a compromised
+    # or scripted account cannot flood storage. Rate lives in DEFAULT_THROTTLE_RATES.
+    throttle_classes = (SchoolUserScopedRateThrottle,)
+    throttle_scope = "document_upload"
 
     @transaction.atomic
     def post(self, request, school_uuid, document_uuid):
@@ -127,6 +133,9 @@ class SchoolCourseDocumentUploadView(APIView):
 class MyCourseDocumentUploadView(APIView):
     permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser, FormParser)
+    # SEC-02: cap document uploads per student so an account cannot flood storage.
+    throttle_classes = (UserScopedRateThrottle,)
+    throttle_scope = "document_upload"
 
     @transaction.atomic
     def post(self, request, course_uuid, document_uuid):
