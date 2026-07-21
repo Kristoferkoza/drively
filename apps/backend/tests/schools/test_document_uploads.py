@@ -88,7 +88,7 @@ def test_staff_can_upload_course_document_for_student(settings, tmp_path):
         {
             "file": SimpleUploadedFile(
                 "zgoda.png",
-                b"fake image content",
+                b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR fake png body",
                 content_type="image/png",
             )
         },

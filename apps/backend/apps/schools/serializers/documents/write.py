@@ -12,6 +12,27 @@ ALLOWED_DOCUMENT_UPLOAD_CONTENT_TYPES = {
     "image/png",
     "image/webp",
 }
+# The extension and the browser-sent MIME type are both client-controlled and
+# spoofable, so validate the actual bytes: the file's leading magic signature
+# must match one of the allowed formats. Blocks a script/executable renamed to
+# `.pdf` with a forged content type (SEC-02 content validation).
+_DOCUMENT_MAGIC_SIGNATURES = (
+    (b"%PDF-", "application/pdf"),
+    (b"\xff\xd8\xff", "image/jpeg"),
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+)
+
+
+def detect_document_content_type(header: bytes) -> str | None:
+    """Return the true content type from a file's leading bytes, or ``None`` if
+    it is not one of the allowed document formats."""
+    for signature, content_type in _DOCUMENT_MAGIC_SIGNATURES:
+        if header.startswith(signature):
+            return content_type
+    # WEBP is a RIFF container: 'RIFF' at byte 0 and 'WEBP' at byte 8.
+    if header[:4] == b"RIFF" and header[8:12] == b"WEBP":
+        return "image/webp"
+    return None
 
 
 class CourseDocumentUpdateSerializer(serializers.Serializer):
@@ -68,6 +89,13 @@ class CourseDocumentUploadSerializer(serializers.Serializer):
 
         if uploaded_file.size > MAX_DOCUMENT_UPLOAD_SIZE:
             raise serializers.ValidationError("Plik dokumentu może mieć maksymalnie 10 MB.")
+
+        header = uploaded_file.read(12)
+        uploaded_file.seek(0)
+        if detect_document_content_type(header) is None:
+            raise serializers.ValidationError(
+                "Zawartość pliku nie odpowiada obsługiwanemu formatowi (PDF, JPG, PNG, WEBP)."
+            )
 
         return uploaded_file
 
