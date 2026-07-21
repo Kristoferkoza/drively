@@ -219,3 +219,40 @@ def test_reset_demo_school_data_removes_synthetic_reviews_and_keeps_real_reviews
     # created reviews for it either, before or after the synthetic batch.
     call_command("seed_school_course_offers", reset=True)
     assert SchoolReview.objects.filter(school=school).count() == 0
+
+
+def test_reset_demo_school_data_keeps_a_real_review_by_nulling_its_enrollment(seeded_questions):
+    """A real user review must survive `--reset-demo-school-data` even when it
+    hangs off a demo enrollment. `SchoolReview.enrollment` is SET_NULL, not
+    CASCADE (SEED-006, L26-DATA-02), so demo cleanup deletes the enrollment but
+    only nulls the review's course link instead of deleting the review."""
+    call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
+
+    school = _autowera()
+    user = get_user_model().objects.get(email=PASSED_USER_EMAIL)
+    enrollment = CourseEnrollment.objects.get(school=school, user=user)
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
+        {"rating": 5, "comment": "Prawdziwa opinia dodana recznie."},
+        format="json",
+    )
+    assert response.status_code == 201, getattr(response, "data", response.content)
+    real_review = SchoolReview.objects.get(author=user)
+    assert real_review.enrollment_id == enrollment.id
+
+    call_command("seed_demo_data", "--reset-demo-school-data")
+
+    # The demo enrollment is gone, but the real review survives with its link
+    # cleared; author, rating and comment are untouched.
+    assert not CourseEnrollment.objects.filter(id=enrollment.id).exists()
+    real_review.refresh_from_db()
+    assert real_review.author == user
+    assert real_review.enrollment_id is None
+    assert real_review.rating == 5
+    assert real_review.comment == "Prawdziwa opinia dodana recznie."
+    # Every synthetic (author-less) review was still removed.
+    assert not SchoolReview.objects.filter(school=school, author__isnull=True).exists()
+    assert count_scenario(SCENARIO_KEY) == 0
