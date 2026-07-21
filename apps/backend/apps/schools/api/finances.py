@@ -30,7 +30,7 @@ class SchoolFinanceExportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
-        return build_school_finance_csv_response(membership.school, request)
+        return build_school_finance_csv_response(membership.school, request, membership=membership)
 
 
 class SchoolFinanceSettlementView(APIView):

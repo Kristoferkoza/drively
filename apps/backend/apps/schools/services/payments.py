@@ -11,7 +11,7 @@ from apps.payments.settlements import (
     build_seller_settlement_summary,
 )
 
-from ..models import CoursePaymentStatus
+from ..models import CoursePaymentStatus, DataSensitivity
 from ..presenters.dates import MONTH_LABELS
 from ..presenters.users import get_user_display_name
 from ..selectors.finances import (
@@ -19,6 +19,7 @@ from ..selectors.finances import (
     apply_school_finance_filters,
     get_school_finance_enrollments,
 )
+from ..sensitivity import can_export_data
 
 FINANCE_CSV_COLUMNS = (
     "Kursant",
@@ -270,7 +271,17 @@ def finance_csv_status_label(status_value):
     return "Brak płatności"
 
 
-def build_school_finance_csv_response(school, request):
+def build_school_finance_csv_response(school, request, *, membership=None):
+    """Finance export, with the personal columns held to their own ceiling.
+
+    The endpoint is finance-gated, but the file it produces is not purely
+    financial: the first two columns are a student's name and e-mail. Someone
+    granted the books is not thereby granted the address book, so those columns
+    are redacted unless the subject could read personal data on screen
+    (ABAC-03). Redacted rather than dropped — a finance CSV with a shifting
+    column count would break every spreadsheet consuming it.
+    """
+    can_export_personal = can_export_data(membership, DataSensitivity.PERSONAL, module="students")
     rows = build_school_finance_rows(school, request)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{school.uuid}-finanse.csv"'
@@ -282,8 +293,8 @@ def build_school_finance_csv_response(school, request):
         paid_at = row["paidAt"]
         writer.writerow(
             [
-                row["studentName"],
-                row["studentEmail"],
+                row["studentName"] if can_export_personal else "",
+                row["studentEmail"] if can_export_personal else "",
                 row["category"],
                 row["courseLabel"],
                 finance_csv_status_label(row["status"]),

@@ -78,6 +78,21 @@ def get_model_sensitivity(model_or_instance) -> str:
     return getattr(model_or_instance, "data_sensitivity", DataSensitivity.OPERATIONAL)
 
 
+def can_export_data(membership, sensitivity, *, module: str | None = None) -> bool:
+    """Whether `membership` may export data classified at `sensitivity`.
+
+    Deliberately the same decision as reading it. An export is not a weaker
+    right than a screen — it is a stronger one, because the data leaves the
+    system and stops being revocable. So the ceiling is exactly the read
+    boundary: never export a field the subject could not read on screen.
+
+    It exists as its own name because export sites should say what they are
+    asking about, and because the day the two rules diverge, they diverge here
+    rather than in a dozen CSV writers.
+    """
+    return can_read_sensitivity(membership, sensitivity, module=module)
+
+
 def readable_fields(membership, field_sensitivity, *, module: str | None = None):
     """Names from a ``{field: sensitivity}`` map that `membership` may read.
 

@@ -71,9 +71,21 @@ Encja bez tagu czyta się jako `OPERATIONAL` — inaczej każdy nowy model byłb
 wyciekiem albo blokadą. Natomiast **nieznany poziom i brak membershipu czytają
 się jako brak dostępu**: literówka w klasyfikacji nie może cicho otworzyć danych.
 
-## Czego ta warstwa jeszcze nie robi
+## Pułap eksportu
 
-Egzekucja pułapu eksportu (`can_export_data`: „wolno eksportować do poziomu
-≤ X", a payload eksportu przechodzi przez tę samą politykę) należy do kolejnego
-slice'a `L26-ABAC-03`. Do tego czasu eksporty są chronione wyłącznie swoimi
-dotychczasowymi bramkami uprawnień.
+`can_export_data(membership, sensitivity, module=...)` odpowiada na pytanie
+„wolno wyeksportować dane tego poziomu?" — i **rozstrzyga się dokładnie tak samo
+jak odczyt**. Eksport nie jest słabszym prawem niż ekran, tylko mocniejszym:
+dane opuszczają system i przestają być odwoływalne. Zasada brzmi więc: **nigdy
+nie eksportuj pola, którego podmiot nie mógłby przeczytać na ekranie.**
+
+Osobna nazwa istnieje po to, żeby miejsca eksportu mówiły wprost, o co pytają —
+i żeby w dniu, w którym te dwie reguły się rozjadą, rozjechały się w jednym
+miejscu, a nie w kilkunastu generatorach CSV.
+
+Pierwszy konsument: **eksport finansów**. Endpoint jest bramkowany finansowo,
+ale plik nie jest czysto finansowy — dwie pierwsze kolumny to imię i e-mail
+kursanta. Kto dostał księgi, nie dostał przez to książki adresowej, więc te
+kolumny są **wygaszane** (nie usuwane) dla podmiotu bez dostępu do danych
+osobowych. Wygaszane, bo CSV o zmiennej liczbie kolumn zepsułby każdy arkusz,
+który go czyta.
