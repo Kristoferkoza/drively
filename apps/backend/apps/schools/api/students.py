@@ -70,7 +70,8 @@ class SchoolStudentListView(APIView):
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolStudentListResponseSerializer(
-            {"items": items, "totalCount": total_count}
+            {"items": items, "totalCount": total_count},
+            context={"membership": membership},
         )
         return Response(serializer.data)
 
@@ -89,7 +90,8 @@ class SchoolStudentWaitingInstructorListView(APIView):
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolStudentWaitingInstructorResponseSerializer(
-            {"items": items, "totalCount": total_count}
+            {"items": items, "totalCount": total_count},
+            context={"membership": membership},
         )
         return Response(serializer.data)
 
@@ -118,7 +120,8 @@ class SchoolPreferredInstructorQueueView(APIView):
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolPreferredInstructorQueueResponseSerializer(
-            {"instructor": instructor, "items": items, "totalCount": total_count}
+            {"instructor": instructor, "items": items, "totalCount": total_count},
+            context={"membership": membership},
         )
         return Response(serializer.data)
 
@@ -191,7 +194,7 @@ class SchoolStudentDetailView(APIView):
             ),
             uuid=enrollment_uuid,
         )
-        serializer = SchoolStudentDetailSerializer(enrollment)
+        serializer = SchoolStudentDetailSerializer(enrollment, context={"membership": membership})
         return Response(serializer.data)
 
 
@@ -241,7 +244,9 @@ class SchoolStudentInstructorAssignmentView(APIView):
         )
 
         refreshed = self._get_enrollment(membership.school, enrollment_uuid)
-        response_serializer = SchoolStudentDetailSerializer(refreshed)
+        response_serializer = SchoolStudentDetailSerializer(
+            refreshed, context={"membership": membership}
+        )
         return Response(response_serializer.data)
 
 
@@ -274,7 +279,9 @@ class SchoolStudentInstructorProposalView(APIView):
         )
 
         refreshed = self._get_enrollment(membership.school, enrollment_uuid)
-        response_serializer = SchoolStudentDetailSerializer(refreshed)
+        response_serializer = SchoolStudentDetailSerializer(
+            refreshed, context={"membership": membership}
+        )
         return Response(response_serializer.data)
 
 
@@ -311,7 +318,9 @@ class SchoolStudentInstructorProposalCancelView(APIView):
             get_school_student_enrollments(membership.school),
             uuid=enrollment_uuid,
         )
-        response_serializer = SchoolStudentDetailSerializer(refreshed)
+        response_serializer = SchoolStudentDetailSerializer(
+            refreshed, context={"membership": membership}
+        )
         return Response(response_serializer.data)
 
 

@@ -3,10 +3,14 @@ import uuid
 from django.conf import settings
 from django.db import models
 
-from .choices import CoursePaymentProvider, CoursePaymentStatus
+from .choices import CoursePaymentProvider, CoursePaymentStatus, DataSensitivity
 
 
 class CoursePayment(models.Model):
+    # ABAC-03: money, uniformly. Not a column — the value is a property of the
+    # type, so storing it per row would only invite editing it per row.
+    data_sensitivity = DataSensitivity.FINANCIAL
+
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

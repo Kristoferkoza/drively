@@ -1,5 +1,6 @@
-from ..models import SchoolStaffMembershipStatus
+from ..models import DataSensitivity, SchoolStaffMembershipStatus
 from ..presenters.users import get_user_display_name
+from ..sensitivity import can_read_sensitivity
 from .common import (
     CourseDocumentStatus,
     CourseEnrollment,
@@ -97,10 +98,18 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
     nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
     instructor = serializers.SerializerMethodField()
-    totalPrice = serializers.IntegerField(source="total_price")
+    totalPrice = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
     payment = serializers.SerializerMethodField()
     lessons = serializers.SerializerMethodField()
+
+    def _can_read_money(self) -> bool:
+        """ABAC-03: money needs the finance capability, not merely students:view.
+
+        Fails closed when the view forgot to pass a membership — a serializer
+        that cannot tell who is asking must not answer with amounts.
+        """
+        return can_read_sensitivity(self.context.get("membership"), DataSensitivity.FINANCIAL)
 
     class Meta:
         model = CourseEnrollment
@@ -147,14 +156,30 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             },
         }
 
+    def get_totalPrice(self, enrollment):
+        return enrollment.total_price if self._can_read_money() else None
+
     def get_payment(self, enrollment):
+        """Payment state stays; the amount is what classification withholds.
+
+        Whether a course is paid for is operational — the office schedules
+        around it. How much it costs is financial, so it is dropped rather than
+        the whole object: hiding the status too would break the roster for
+        everyone without adding any protection.
+        """
         payment = getattr(enrollment, "payment", None)
+        can_read_money = self._can_read_money()
+
         if payment is None:
-            return {"status": "MISSING", "amount": enrollment.total_price, "paidAt": None}
+            return {
+                "status": "MISSING",
+                "amount": enrollment.total_price if can_read_money else None,
+                "paidAt": None,
+            }
 
         return {
             "status": payment.status,
-            "amount": payment.amount,
+            "amount": payment.amount if can_read_money else None,
             "paidAt": payment.paid_at,
         }
 
@@ -354,8 +379,14 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
         ).data
 
     def get_payments(self, enrollment):
+        """The payment ledger is financial end to end, so it is withheld whole.
+
+        Unlike the roster's payment object — where the status is operational and
+        worth keeping — a ledger entry exists to state an amount. Handing back a
+        row with the amount stripped would be noise pretending to be data.
+        """
         payment = getattr(enrollment, "payment", None)
-        if payment is None:
+        if payment is None or not self._can_read_money():
             return []
         return [
             {

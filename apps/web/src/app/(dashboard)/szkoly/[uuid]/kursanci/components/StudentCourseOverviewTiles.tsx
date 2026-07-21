@@ -40,7 +40,11 @@ export const StudentCourseOverviewTiles = ({
             variant="bordered"
             icon={CreditCard}
             label="Wartość kursu"
-            value={formatMoney(student.totalPrice)}
+            value={
+                student.totalPrice === null
+                    ? '—'
+                    : formatMoney(student.totalPrice)
+            }
         />
     </MetricTileGrid>
 );

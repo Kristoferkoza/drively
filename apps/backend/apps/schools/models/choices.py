@@ -309,6 +309,20 @@ class OperationsInboxEventType(models.TextChoices):
     )
 
 
+class DataSensitivity(models.TextChoices):
+    """How much damage a leak of this data would do (ABAC-03).
+
+    Lives with the other enums rather than beside the policy that reads it:
+    models declare their own classification, and a model importing the policy
+    module would close an import cycle back through permissions.
+    """
+
+    PUBLIC = "PUBLIC", "Publiczne"
+    OPERATIONAL = "OPERATIONAL", "Operacyjne"
+    PERSONAL = "PERSONAL", "Dane osobowe"
+    FINANCIAL = "FINANCIAL", "Dane finansowe"
+
+
 class SchoolLeadCity(models.TextChoices):
     """Launch cities, plus the expansion signal.
 

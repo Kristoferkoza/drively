@@ -21,9 +21,11 @@ const courseProgressSchema = z.object({
     practice: courseProgressSectionSchema,
 });
 
+// ABAC-03: kwota jest `null` dla podmiotu bez `finances:view` — status
+// płatności zostaje, bo jest operacyjny. Zob. docs/development/data-sensitivity.md
 const coursePaymentSchema = z.object({
     status: z.enum(['SUCCEEDED', 'FAILED', 'MISSING']),
-    amount: z.number().int().min(0),
+    amount: z.number().int().min(0).nullable(),
     paidAt: dateTimeSchema.nullable(),
 });
 
@@ -238,7 +240,7 @@ export const schoolStudentSchema = z.object({
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),
     instructor: studentInstructorSchema,
-    totalPrice: z.number().int().min(0),
+    totalPrice: z.number().int().min(0).nullable(),
     progress: courseProgressSchema,
     payment: coursePaymentSchema,
     lessons: studentLessonStatsSchema,

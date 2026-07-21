@@ -63,9 +63,12 @@ export const getStudentColumns = (schoolUuid: string) => [
         cell: (row) => (
             <div className="space-y-1">
                 <PaymentStatusBadge status={row.payment.status} />
-                <div className="text-muted-foreground text-xs">
-                    {formatMoney(row.payment.amount || row.totalPrice)}
-                </div>
+                {row.payment.amount === null &&
+                row.totalPrice === null ? null : (
+                    <div className="text-muted-foreground text-xs">
+                        {formatMoney(row.payment.amount ?? row.totalPrice ?? 0)}
+                    </div>
+                )}
             </div>
         ),
     }),

@@ -9,6 +9,7 @@ from .choices import (
     CourseEnrollmentStatus,
     CourseInstructorAssignmentHistoryAction,
     CourseTheoryMode,
+    DataSensitivity,
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
 )
@@ -141,6 +142,11 @@ class CourseEnrollment(models.Model):
 
 
 class CourseRequirementStatus(models.Model):
+    # ABAC-03: holds the PKK number and the medical-certificate state. The spec
+    # listed documents and payments but missed this one, and it is where the
+    # identifier actually lives.
+    data_sensitivity = DataSensitivity.PERSONAL
+
     enrollment = models.OneToOneField(
         CourseEnrollment,
         related_name="requirement_status",
