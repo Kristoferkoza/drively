@@ -45,15 +45,36 @@ def _panel(school, *parts):
 
 
 def _manager_client(school, email):
-    manager = create_user(email)
+    return _role_client(school, email, MANAGER_WORK_PERMISSIONS)
+
+
+def _role_client(school, email, permissions):
+    user = create_user(email)
     SchoolStaffMembership.objects.create(
-        user=manager,
+        user=user,
         school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+        permissions=permissions,
     )
     client = APIClient()
-    client.force_authenticate(user=manager)
+    client.force_authenticate(user=user)
     return client
+
+
+# SEC-01 slice 2: the tenant scope must hold for EVERY role, not just a full
+# manager — a lower-privileged role hitting an endpoint it can read must still be
+# denied another school's resource (404, never that resource's data). Instructor
+# and office are the two non-manager tiers that can read student/vehicle detail.
+_OFFICE_WORK_PERMISSIONS = {
+    **INSTRUCTOR_WORK_PERMISSIONS,
+    "canManageStudents": True,
+    "canManageDocuments": True,
+    "canManageLessons": True,
+}
+_READ_ROLES = [
+    ("manager", MANAGER_WORK_PERMISSIONS),
+    ("instructor", INSTRUCTOR_WORK_PERMISSIONS),
+    ("office", _OFFICE_WORK_PERMISSIONS),
+]
 
 
 def _vehicle(school):
@@ -280,3 +301,66 @@ def test_announcement_delete_cannot_touch_other_school_announcement():
 
     assert response.status_code == 404
     assert SchoolAnnouncement.objects.filter(pk=announcement_b.pk).exists()
+
+
+# --- SEC-01 slice 2: per-role cross-school detail + list isolation ------------
+
+
+@pytest.mark.parametrize("label,permissions", _READ_ROLES)
+def test_student_detail_cross_school_denied_for_every_role(label, permissions):
+    school_a = create_school("OSK A students")
+    school_b = create_school("OSK B students")
+    client = _role_client(school_a, f"iso-student-{label}@example.com", permissions)
+    enrollment_b = _enrollment(school_b, f"iso-student-b-{label}@example.com")
+
+    response = client.get(_panel(school_a, "students", str(enrollment_b.uuid)))
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("label,permissions", _READ_ROLES)
+def test_vehicle_detail_cross_school_denied_for_every_role(label, permissions):
+    school_a = create_school("OSK A vehicles")
+    school_b = create_school("OSK B vehicles")
+    client = _role_client(school_a, f"iso-vehicle-{label}@example.com", permissions)
+    vehicle_b = _vehicle(school_b)
+
+    response = client.get(_panel(school_a, "vehicles", str(vehicle_b.uuid)))
+
+    assert response.status_code == 404
+
+
+def test_student_list_excludes_other_school_enrollments():
+    client, school_a, school_b = _setup()
+    enrollment_a = _enrollment(school_a, "iso-list-student-a@example.com")
+    enrollment_b = _enrollment(school_b, "iso-list-student-b@example.com")
+
+    response = client.get(_panel(school_a, "students"))
+
+    assert response.status_code == 200
+    body = str(response.data)
+    assert str(enrollment_a.uuid) in body
+    assert str(enrollment_b.uuid) not in body
+
+
+def test_vehicle_list_excludes_other_school_vehicles():
+    client, school_a, school_b = _setup()
+    vehicle_a = _vehicle(school_a)
+    vehicle_b = _vehicle(school_b)
+
+    response = client.get(_panel(school_a, "vehicles"))
+
+    assert response.status_code == 200
+    body = str(response.data)
+    assert str(vehicle_a.uuid) in body
+    assert str(vehicle_b.uuid) not in body
+
+
+def test_staff_list_excludes_other_school_members():
+    client, school_a, school_b = _setup()
+    member_b = _staff_user(school_b, "iso-list-staff-b@example.com")
+
+    response = client.get(_panel(school_a, "staff"))
+
+    assert response.status_code == 200
+    assert str(member_b.uuid) not in str(response.data)
