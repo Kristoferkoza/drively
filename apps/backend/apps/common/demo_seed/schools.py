@@ -1,5 +1,6 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.management.base import CommandError
 
 from apps.schools.models import (
@@ -22,6 +23,11 @@ from apps.schools.services.student_instructors import assign_course_instructor
 from .announcements import create_demo_announcements
 from .availability import create_demo_availability
 from .background import create_demo_background_operations
+from .constants import (
+    DOCS_CLERK_USER_EMAIL,
+    IDLE_INSTRUCTOR_USER_EMAIL,
+    PRICING_CLERK_USER_EMAIL,
+)
 from .documents import create_demo_readiness
 from .enrollments import create_demo_enrollments
 from .exams import create_demo_course_exams
@@ -34,6 +40,7 @@ from .notifications import (
 from .payments import create_demo_payments
 from .registry import register
 from .time_helpers import demo_datetime_at
+from .users import create_demo_user
 from .vehicles import create_demo_vehicle_operations
 
 DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
@@ -155,6 +162,8 @@ def create_demo_school_data(
     )
     for membership in memberships.values():
         register(scenario_key, membership)
+
+    create_demo_limited_role_staff(school=school, scenario_key=scenario_key)
 
     create_demo_instructor_assignments(
         enrollments=enrollments,
@@ -336,6 +345,94 @@ def create_demo_instructor_assignment_proposals(
         ]
     )
     register(scenario_key, proposal)
+
+
+# Limited-role and empty-state staff personas (L26-DATA-05, SEED-012): a
+# documents-view-only clerk, an offer/pricing-only clerk, and a freshly added
+# instructor with no lessons yet. Each is a stable persona demonstrating a
+# narrowly scoped membership; none carries a full management permission set.
+LIMITED_ROLE_STAFF = (
+    {
+        "email": DOCS_CLERK_USER_EMAIL,
+        "first_name": "Nina",
+        "last_name": "Dokumenty",
+        "birth_date": date(1993, 2, 10),
+        "phone": "+48 501 610 620",
+        "position": "Pracownik biura (podgląd dokumentów)",
+        "categories": [],
+        "instructor_record_number": "",
+        "permissions": {
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewStudents": True,
+            "canViewDocuments": True,
+            "canViewLessonDocumentation": True,
+        },
+    },
+    {
+        "email": PRICING_CLERK_USER_EMAIL,
+        "first_name": "Robert",
+        "last_name": "Cennik",
+        "birth_date": date(1987, 9, 22),
+        "phone": "+48 501 630 640",
+        "position": "Pracownik biura (oferta i cennik)",
+        "categories": [],
+        "instructor_record_number": "",
+        "permissions": {
+            **EMPTY_WORK_PERMISSIONS,
+            "canViewPricing": True,
+            "canManagePricing": True,
+            "canManageCourseCatalog": True,
+        },
+    },
+    {
+        "email": IDLE_INSTRUCTOR_USER_EMAIL,
+        "first_name": "Grzegorz",
+        "last_name": "Nowy",
+        "birth_date": date(1991, 6, 5),
+        "phone": "+48 501 650 660",
+        "position": "Instruktor (nowy, bez lekcji)",
+        "categories": ["B"],
+        "instructor_record_number": "EWI-DR-0103",
+        "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+    },
+)
+
+
+def create_demo_limited_role_staff(*, school, scenario_key):
+    """Stable limited-role / empty-state staff personas for the demo school.
+
+    Self-contained: creates its own persona accounts (idempotent; reset via the
+    shared DEMO_EMAILS teardown) and a narrowly scoped membership each, then
+    registers every membership under the school scenario so
+    `--reset-demo-school-data` removes them. The instructor persona intentionally
+    gets no lessons -- it is the "instructor with no lessons yet" empty state.
+    """
+    user_model = get_user_model()
+    for spec in LIMITED_ROLE_STAFF:
+        user = user_model.objects.filter(email=spec["email"]).first()
+        if user is None:
+            user = create_demo_user(
+                email=spec["email"],
+                first_name=spec["first_name"],
+                last_name=spec["last_name"],
+                birth_date=spec["birth_date"],
+                phone=spec["phone"],
+            )
+        membership, _ = SchoolStaffMembership.objects.update_or_create(
+            user=user,
+            school=school,
+            defaults={
+                "position": spec["position"],
+                "instructor_record_number": spec["instructor_record_number"],
+                "categories": spec["categories"],
+                "permissions": spec["permissions"],
+                "active_students_count": 0,
+                "preferred_lesson_duration_minutes": 90,
+                "next_lesson_at": None,
+                "status": SchoolStaffMembershipStatus.ACTIVE,
+            },
+        )
+        register(scenario_key, membership)
 
 
 def create_demo_staff_memberships(

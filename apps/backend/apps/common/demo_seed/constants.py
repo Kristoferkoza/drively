@@ -16,6 +16,11 @@ INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL = f"instructor-two-schools@{DEMO_DOMAIN}"
 SUPPORT_USER_EMAIL = f"school-office@{DEMO_DOMAIN}"
 PAYMENTS_STAFF_USER_EMAIL = f"payments-staff@{DEMO_DOMAIN}"
 CANDIDATE_USER_EMAIL = f"candidate@{DEMO_DOMAIN}"
+# Limited-role / empty-state staff personas (L26-DATA-05): each demonstrates a
+# narrowly scoped membership or an instructor with no lessons yet.
+DOCS_CLERK_USER_EMAIL = f"office-docs@{DEMO_DOMAIN}"
+PRICING_CLERK_USER_EMAIL = f"office-pricing@{DEMO_DOMAIN}"
+IDLE_INSTRUCTOR_USER_EMAIL = f"instructor-new@{DEMO_DOMAIN}"
 ADMIN_USER_EMAIL = f"admin@{DEMO_DOMAIN}"
 
 DEPRECATED_DEMO_EMAILS = (

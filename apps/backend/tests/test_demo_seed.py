@@ -26,9 +26,11 @@ from apps.common.demo_seed.constants import (
     DEMO_PASSWORD,
     DEMO_USER_EMAIL,
     DEPRECATED_DEMO_EMAILS,
+    DOCS_CLERK_USER_EMAIL,
     ENROLLED_USER_EMAIL,
     EXAM_READY_USER_EMAIL,
     FAILED_EXAM_USER_EMAIL,
+    IDLE_INSTRUCTOR_USER_EMAIL,
     INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
     MANAGER_USER_EMAIL,
@@ -37,6 +39,7 @@ from apps.common.demo_seed.constants import (
     PAPERWORK_USER_EMAIL,
     PASSED_USER_EMAIL,
     PAYMENTS_STAFF_USER_EMAIL,
+    PRICING_CLERK_USER_EMAIL,
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
@@ -151,10 +154,11 @@ CURATED_STAFF_EMAILS = [
     SUPPORT_USER_EMAIL,
 ]
 # Registered curated roots that are neither notifications nor part of the
-# background layer: 7 enrollments, 7 staff memberships, 1 instructor assignment
-# proposal, 2 announcements, 2 join requests, 7 CoursePayment rows, 9 checkout
-# sessions, 2 payouts and the school-wide availability slots.
-CURATED_SCENARIO_ROOTS = 51
+# background layer: 7 enrollments, 7 staff memberships, 3 limited-role/empty-state
+# staff memberships (docs-only, pricing-only, idle instructor), 1 instructor
+# assignment proposal, 2 announcements, 2 join requests, 7 CoursePayment rows,
+# 9 checkout sessions, 2 payouts and the school-wide availability slots.
+CURATED_SCENARIO_ROOTS = 54
 
 
 def create_user(email: str, first_name: str, last_name: str):
@@ -1937,6 +1941,44 @@ def test_background_payments_produce_a_multi_month_revenue_trend(seeded_question
     finances = get_school_dashboard_finances(school, owner_membership.permissions)
     nonzero_months = [row for row in finances if row["revenue"] > 0]
     assert len(nonzero_months) >= min(3, now.month)
+
+
+def test_demo_school_data_seeds_limited_role_and_empty_state_staff(seeded_questions):
+    """L26-DATA-05 slice 2: a documents-only clerk, an offer/pricing-only clerk,
+    and an instructor with no lessons yet -- stable personas for the limited-role
+    and empty-state scenarios (SEED-012)."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+
+    docs_clerk = SchoolStaffMembership.objects.get(school=school, user__email=DOCS_CLERK_USER_EMAIL)
+    assert docs_clerk.permissions["canViewDocuments"] is True
+    assert docs_clerk.permissions["canManageDocuments"] is False
+    assert docs_clerk.permissions["canManagePricing"] is False
+
+    pricing_clerk = SchoolStaffMembership.objects.get(
+        school=school, user__email=PRICING_CLERK_USER_EMAIL
+    )
+    assert pricing_clerk.permissions["canManagePricing"] is True
+    assert pricing_clerk.permissions["canViewStudents"] is False
+    assert pricing_clerk.permissions["canViewDocuments"] is False
+
+    idle_instructor = SchoolStaffMembership.objects.get(
+        school=school, user__email=IDLE_INSTRUCTOR_USER_EMAIL
+    )
+    assert idle_instructor.categories == ["B"]
+    assert not DrivingLesson.objects.filter(instructor=idle_instructor).exists()
+
+    # All three memberships are registered under the school scenario, so the
+    # selective reset removes them (the accounts stay, like every demo persona).
+    call_command("seed_demo_data", "--reset-demo-school-data")
+    assert not SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__in=[
+            DOCS_CLERK_USER_EMAIL,
+            PRICING_CLERK_USER_EMAIL,
+            IDLE_INSTRUCTOR_USER_EMAIL,
+        ],
+    ).exists()
 
 
 def test_seed_demo_data_command_skip_offers_without_flag_is_safe(seeded_questions):
