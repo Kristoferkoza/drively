@@ -2,7 +2,7 @@
 
 **Stan:** obowiązujący kierunek produktu
 
-**Ostatnia aktualizacja:** 2026-07-13
+**Ostatnia aktualizacja:** 2026-07-21
 
 **Horyzont:** przygotowanie produktu do premiery do końca 2026 r.
 
@@ -32,13 +32,22 @@ Główna obietnica dla szkoły:
 
 ## 2. Model biznesowy
 
-1. Główny przychód: prowizja od opłaconego kursu kupionego przez Drively.
+1. Główny przychód: prowizja 5% pełnej ceny kursu kupionego przez Drively,
+   pobierana w całości z zaliczki rezerwacyjnej opłaconej w checkoucie.
+   „Opłacony kurs" (także w North Star, §10) oznacza kurs z opłaconą zaliczką;
+   pozostałą część ceny kursant płaci szkole w ratach — bez prowizji od rat.
 2. Przychód uzupełniający: czasowy dostęp do nauki teorii.
 3. Panel szkoły w pierwszym modelu jest bezpłatny.
 4. Drively nie buduje przed premierą drugiego marketplace'u płatnych materiałów,
    autorów ani ofert pracy.
-5. Środki należne szkole rozdziela licencjonowany operator płatności. Drively nie
-   powinno przechowywać środków szkoły na własnym rachunku.
+5. Sprzedawcą kursu jest szkoła; Drively świadczy usługę pośrednictwa i
+   fakturuje szkole prowizję. Środki należne szkole rozdziela u źródła
+   licencjonowany operator płatności (produkt marketplace z KYC sprzedawcy po
+   stronie operatora). Drively nie przechowuje środków szkoły na własnym
+   rachunku.
+6. Konstrukcję prowizji (baza, zaliczka vs raty, sprzedawca, faktury, zwroty,
+   chargebacki, wypłaty, TTL) rozstrzyga
+   [`docs/backlog/finanse/adr-2026-07-21-model-prowizji.md`](docs/backlog/finanse/adr-2026-07-21-model-prowizji.md).
 
 ## 3. Grupy użytkowników i ich główne zadania
 
