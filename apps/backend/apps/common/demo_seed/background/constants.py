@@ -174,8 +174,11 @@ _LAST_NAMES = [
 ]
 
 
+BACKGROUND_INSTRUCTOR_EMAIL_PREFIX = "bg-instr-"
+
+
 def background_instructor_email(index: int) -> str:
-    return f"bg-instr-{index + 1:02d}@{BACKGROUND_DOMAIN}"
+    return f"{BACKGROUND_INSTRUCTOR_EMAIL_PREFIX}{index + 1:02d}@{BACKGROUND_DOMAIN}"
 
 
 # Stable business signature for the volume "background" student layer. Nothing

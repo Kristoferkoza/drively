@@ -23,6 +23,11 @@ from apps.schools.services.student_instructors import assign_course_instructor
 from .announcements import create_demo_announcements
 from .availability import create_demo_availability
 from .background import create_demo_background_operations
+from .branches import (
+    assign_demo_branch_scope,
+    create_demo_branches,
+    create_demo_single_branch_school,
+)
 from .constants import (
     DOCS_CLERK_USER_EMAIL,
     IDLE_INSTRUCTOR_USER_EMAIL,
@@ -227,6 +232,10 @@ def create_demo_school_data(
         now=now,
         scenario_key=scenario_key,
     )
+    # Branch layout last: every branch-scoped resource already exists, so the
+    # post-pass can place staff, vehicles, enrollments and lessons in one go.
+    assign_demo_branch_scope(school=school, branches=create_demo_branches(school=school))
+    create_demo_single_branch_school(school=secondary_school)
     create_demo_notifications(
         student=student,
         enrolled=enrolled,

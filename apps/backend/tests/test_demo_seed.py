@@ -87,6 +87,7 @@ from apps.payments.models import (
     PaymentTransaction,
 )
 from apps.schools.models import (
+    Branch,
     CourseDocument,
     CourseDocumentStatus,
     CourseEnrollment,
@@ -1915,6 +1916,7 @@ def test_seed_demo_data_command_with_flag_is_idempotent_across_repeated_runs(see
         "memberships": SchoolStaffMembership.objects.filter(school=school).count(),
         "enrollments": CourseEnrollment.objects.filter(school=school).count(),
         "lessons": DrivingLesson.objects.filter(school=school).count(),
+        "branches": Branch.objects.filter(school=school).count(),
         "service_orders": SchoolServiceOrder.objects.filter(
             service__school=school,
             user__email=NEW_USER_EMAIL,
@@ -1932,6 +1934,7 @@ def test_seed_demo_data_command_with_flag_is_idempotent_across_repeated_runs(see
     )
     assert CourseEnrollment.objects.filter(school=school).count() == first_counts["enrollments"]
     assert DrivingLesson.objects.filter(school=school).count() == first_counts["lessons"]
+    assert Branch.objects.filter(school=school).count() == first_counts["branches"]
     assert (
         SchoolServiceOrder.objects.filter(
             service__school=school,
@@ -2017,6 +2020,51 @@ def test_demo_school_data_seeds_limited_role_and_empty_state_staff(seeded_questi
             IDLE_INSTRUCTOR_USER_EMAIL,
         ],
     ).exists()
+
+
+def test_demo_school_data_builds_a_multi_branch_school(seeded_questions):
+    """L26-DATA-07 slice 2: the managed demo school gets a default branch plus
+    two extra ones, staff and branch-scoped resources are spread across them, and
+    the secondary school stays single-branch for contrast."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+    school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
+    secondary = DrivingSchool.objects.get(name=DEMO_SECONDARY_SCHOOL_NAME)
+
+    branches = list(Branch.objects.filter(school=school))
+    assert len(branches) == 3
+    assert len([branch for branch in branches if branch.is_default]) == 1
+    assert Branch.objects.filter(school=secondary).count() == 1
+
+    # Background instructors: some pinned to a single branch, some school-wide.
+    background = SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__startswith="bg-instr-",
+    )
+    scoped = [membership for membership in background if not membership.all_branches]
+    assert scoped, "expected branch-scoped background instructors"
+    assert background.filter(all_branches=True).exists()
+    for membership in scoped:
+        assert membership.branches.count() == 1
+
+    # Curated staff keep full-school visibility (fail-closed default untouched).
+    owner = SchoolStaffMembership.objects.get(school=school, user__email=OWNER_USER_EMAIL)
+    assert owner.all_branches is True
+
+    # Every branch-scoped resource is placed, across more than one branch.
+    assert not SchoolVehicle.objects.filter(school=school, branch__isnull=True).exists()
+    assert not CourseEnrollment.objects.filter(school=school, branch__isnull=True).exists()
+    assert not DrivingLesson.objects.filter(school=school, branch__isnull=True).exists()
+    assert SchoolVehicle.objects.filter(school=school).values("branch").distinct().count() > 1
+    assert DrivingLesson.objects.filter(school=school).values("branch").distinct().count() > 1
+
+    # A pinned instructor's lessons and students live in that instructor's branch.
+    pinned = scoped[0]
+    home = pinned.branches.get()
+    lessons = DrivingLesson.objects.filter(school=school, instructor=pinned)
+    assert lessons.exists()
+    assert set(lessons.values_list("branch_id", flat=True)) == {home.id}
+    enrollments = CourseEnrollment.objects.filter(school=school, assigned_instructor=pinned)
+    assert set(enrollments.values_list("branch_id", flat=True)) == {home.id}
 
 
 def test_seed_demo_data_command_skip_offers_without_flag_is_safe(seeded_questions):
