@@ -1,17 +1,28 @@
 """School app signal receivers.
 
-Currently a single, security-critical invariant: a staff membership can only be
-scoped to branches of *its own* school. Branch scope sits strictly inside tenant
-scope (IDENT-02), so this must hold no matter which write path (service, admin,
-future settings UI, seed) assigns the M2M — a ``m2m_changed`` receiver is the
-only place that catches every path, including the reverse relation.
+Two security-critical invariants that no single write path can own.
+
+The first: a staff membership can only be scoped to branches of *its own*
+school. Branch scope sits strictly inside tenant scope (IDENT-02), so this must
+hold no matter which write path (service, admin, future settings UI, seed)
+assigns the M2M — a ``m2m_changed`` receiver is the only place that catches
+every path, including the reverse relation.
+
+The second: a deleted document attachment takes its stored file with it. Django
+never removes the file behind a ``FileField`` when the row goes, so every
+cascade — a purged enrollment, a reset seed, a removed school — used to leave
+the student's scan (PKK, medical certificate, guardian consent) readable on
+disk with nothing in the database pointing at it. A ``post_delete`` receiver is
+again the only universal hook: it fires for cascades and querysets alike, which
+a service-level delete could never cover (SEC-02).
 """
 
 from django.core.exceptions import ValidationError
-from django.db.models.signals import m2m_changed
+from django.db import transaction
+from django.db.models.signals import m2m_changed, post_delete
 from django.dispatch import receiver
 
-from .models import Branch, SchoolStaffMembership
+from .models import Branch, CourseDocumentAttachment, SchoolStaffMembership
 
 _CROSS_SCHOOL_BRANCH_ERROR = "Oddział musi należeć do tej samej szkoły co członkostwo."
 
@@ -37,3 +48,19 @@ def reject_cross_school_membership_branches(sender, instance, action, reverse, p
 
     if conflict:
         raise ValidationError(_CROSS_SCHOOL_BRANCH_ERROR)
+
+
+@receiver(post_delete, sender=CourseDocumentAttachment)
+def delete_attachment_file_from_storage(sender, instance, **kwargs):
+    """Drop the stored scan once its row is gone, on commit.
+
+    Deferred to commit because the reverse order would be worse than the bug:
+    a rollback after the file is unlinked leaves a live row pointing at nothing,
+    while a rollback before it leaves the file exactly where it was.
+    """
+    stored_file = instance.file
+    if not stored_file:
+        return
+
+    storage, name = stored_file.storage, stored_file.name
+    transaction.on_commit(lambda: storage.delete(name))

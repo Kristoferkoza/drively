@@ -49,3 +49,28 @@ poprawic) - notatke widzi kursant.
 Dopiero zaakceptowany dokument odhacza pozycje na liscie gotowosci kursanta. Kiedy
 wszystkie wymagane dokumenty sa zaakceptowane, kursant ma z glowy formalnosci potrzebne
 do dalszych krokow kursu i egzaminu.
+
+## Jak dlugo zyja przeslane pliki
+
+Przeslany plik to skan wlasnych papierow kursanta - PKK, orzeczenia lekarskiego,
+zgody opiekuna - wiec jest to najwrazliwsza rzecz, jaka system przechowuje.
+Dlatego plik **znika razem ze swoim wpisem**: usuniecie zalacznika, kursu,
+kursanta czy calej szkoly kasuje takze sam plik z dysku. Wczesniej wpis znikal,
+a plik zostawal - skan lezal dalej na serwerze, a w bazie nie bylo juz niczego,
+co by na niego wskazywalo.
+
+Niezaleznie od tego pliki **wygasaja z czasem**. Zalacznik jest kasowany po
+**24 miesiacach od przeslania**, ale tylko wtedy, gdy kurs nie jest juz
+aktywny. Trwajacy kurs trzyma swoje dokumenty przy zyciu niezaleznie od tego,
+jak dlugo trwa - kursowi, ktory przeciagnal sie ponad dwa lata, papiery nie
+znikna w trakcie.
+
+Okres 24 miesiecy to **decyzja produktowa, nie wymog prawny**: zaden przepis nie
+mowi wprost o tych skanach, wiec przyjeto najkrotszy okres juz stosowany w
+produkcie - ten sam, ktory obowiazuje karte przeprowadzonych zajec. Przeglad
+prawny moze go zmienic.
+
+Kasowanie uruchamia komenda `purge_expired_document_attachments` (z `--dry-run`
+do podgladu, ile zalacznikow jest wymagalnych). Komenda jest idempotentna, ale -
+tak jak niszczenie kart zajec - nie ma jeszcze harmonogramu i uruchamia sie ja
+recznie.
