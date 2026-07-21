@@ -6,6 +6,7 @@ from typing import Any
 
 from django.core.management.base import CommandError
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from apps.common.demo_seed.media import save_demo_school_cover, save_demo_school_logo
 from apps.common.demo_seed.school_profiles import SCHOOLS
@@ -209,6 +210,12 @@ def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str,
         "registry_authority": school_data["registry_authority"],
         "registry_verified_at": now if school_data["is_registry_verified"] else None,
         "is_registry_verified": school_data["is_registry_verified"],
+        # Provenance of the publicly sourced profile data (L26-DATA-08). Unlike
+        # `registry_verified_at`, this date is the day the data was actually
+        # confirmed against `data_source_url`, so it is carried by the profile
+        # rather than stamped with the current run's `now`.
+        "data_source_url": school_data.get("data_source_url", ""),
+        "data_verified_at": parse_date(school_data.get("data_verified_at") or ""),
         "is_active": school_data["is_active"],
     }
     model_field_names = {field.name for field in DrivingSchool._meta.get_fields()}

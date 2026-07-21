@@ -572,3 +572,34 @@ def test_seed_school_course_offers_adds_real_bosk_profile_only():
     assert SchoolVehicle.objects.filter(school=school).count() == 0
     assert SchoolReview.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0
+
+
+@pytest.mark.django_db
+def test_seed_school_course_offers_records_public_data_provenance():
+    """L26-DATA-08: a real profile carries the public source its identity data
+    was confirmed against, plus the day of that confirmation.
+
+    The two always travel together -- a date without a source would be an
+    unfalsifiable claim -- and neither is allowed to imply that the school's
+    entry in the official OSK register was checked, which is a separate and
+    currently unconfirmed fact.
+    """
+    call_command("seed_school_course_offers", reset=True)
+
+    seeded = DrivingSchool.objects.filter(registry_number__startswith=SEED_REGISTRY_PREFIX)
+    assert seeded.exists()
+
+    verified = seeded.filter(data_verified_at__isnull=False)
+    assert verified.exists(), "expected at least one profile verified against a public source"
+    for school in verified:
+        assert school.data_source_url, f"{school.name} carries a date but no source"
+
+    for school in seeded.filter(data_source_url=""):
+        assert (
+            school.data_verified_at is None
+        ), f"{school.name} claims a verification date without a source"
+
+    # Registry verification is deliberately NOT implied by source verification:
+    # the official OSK register was not machine-readable, so nothing claims it.
+    assert not seeded.filter(is_registry_verified=True).exists()
+    assert not seeded.filter(registry_verified_at__isnull=False).exists()

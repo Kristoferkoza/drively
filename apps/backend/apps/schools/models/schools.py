@@ -55,6 +55,15 @@ class DrivingSchool(models.Model):
     registry_authority = models.CharField(max_length=255, blank=True)
     registry_verified_at = models.DateTimeField(null=True, blank=True)
     is_registry_verified = models.BooleanField(default=False)
+    # Provenance of the publicly sourced profile data (L26-DATA-08), kept
+    # deliberately separate from the registry fields above. `data_source_url` is
+    # the public page the identity data (address, phone, e-mail) was read from
+    # and `data_verified_at` is the calendar day it was last confirmed there --
+    # a day-level fact, which is why it is a DateField rather than a timestamp.
+    # A school can have verified source data while its entry in the official OSK
+    # register stays unconfirmed, so the two must never be collapsed into one.
+    data_source_url = models.URLField(blank=True)
+    data_verified_at = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
