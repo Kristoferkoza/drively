@@ -3,6 +3,7 @@ from io import StringIO
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models import F
@@ -66,6 +67,7 @@ from apps.common.demo_seed.theory import (
     pick_demo_questions,
 )
 from apps.common.demo_seed.users import create_demo_users, reset_demo_users
+from apps.common.models import DemoSeedRecord
 from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
     CheckoutSessionStatus,
@@ -1798,27 +1800,61 @@ def test_seed_demo_data_command_real_only_summary_states_zero_synthetic_records(
     assert "OSK Bulwar" in output
 
 
-def test_seed_demo_data_command_synthetic_school_summary_shows_mode_and_counts(
+def test_seed_demo_data_command_synthetic_school_summary_counts_live_records_across_reseed(
     seeded_questions,
 ):
+    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
+
+    # Seed, then seed again. The second run's seed_school_course_offers --reset
+    # drops the demo school and cascade-deletes its synthetic workflow, leaving
+    # orphaned registry rows behind - the exact state where counting raw registry
+    # rows used to double the reported numbers.
+    call_command("seed_demo_data", "--with-synthetic-school-data")
     stdout = StringIO()
     call_command("seed_demo_data", "--with-synthetic-school-data", stdout=stdout)
-
     output = stdout.getvalue()
+
     assert "REAL + SYNTHETIC" in output
-    assert "kursanci (CourseEnrollment)" in output
-    assert "kadra (SchoolStaffMembership)" in output
-    assert "lekcje (DrivingLesson)" in output
-    assert "dokumenty (CourseDocument)" in output
     assert "--reset-demo-school-data" in output
 
-    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
-    enrollment_count = count_scenario_by_model(scenario_key, CourseEnrollment)
-    staff_count = count_scenario_by_model(scenario_key, SchoolStaffMembership)
-    assert enrollment_count > 0
-    assert staff_count > 0
-    assert f"kursanci (CourseEnrollment): {enrollment_count}" in output
-    assert f"kadra (SchoolStaffMembership): {staff_count}" in output
+    # Independently derived live counts: iterate the registry (which skips dead
+    # targets) and bucket by type - a different code path than the summary's
+    # count_scenario_by_model, so these assertions are not tautological.
+    live = list(iter_scenario_objects(scenario_key))
+    live_enrollment_ids = [obj.pk for obj in live if isinstance(obj, CourseEnrollment)]
+    enrollment_live = len(live_enrollment_ids)
+    membership_live = sum(1 for obj in live if isinstance(obj, SchoolStaffMembership))
+    lesson_live = sum(1 for obj in live if isinstance(obj, DrivingLesson))
+    payment_live = sum(1 for obj in live if isinstance(obj, CoursePayment))
+    document_live = CourseDocument.objects.filter(enrollment_id__in=live_enrollment_ids).count()
+    exam_live = CourseExam.objects.filter(enrollment_id__in=live_enrollment_ids).count()
+
+    assert enrollment_live > 0
+    assert membership_live > 0
+    assert lesson_live > 0
+    assert payment_live > 0
+    # CourseDocument/CourseExam are not registry-tracked (they cascade from
+    # enrollments); before the fix these lines were structurally always 0.
+    assert document_live > 0
+    assert exam_live > 0
+
+    assert f"- kursanci (CourseEnrollment): {enrollment_live}" in output
+    assert f"- kadra (SchoolStaffMembership): {membership_live}" in output
+    assert f"- lekcje (DrivingLesson): {lesson_live}" in output
+    assert f"- dokumenty (CourseDocument): {document_live}" in output
+    assert f"- płatności (CoursePayment): {payment_live}" in output
+    assert f"- egzaminy (CourseExam): {exam_live}" in output
+
+    # The repeated run really did orphan registry rows: the raw enrollment row
+    # count exceeds the live count. The summary must report the live count, never
+    # the doubled raw one.
+    enrollment_ct = ContentType.objects.get_for_model(CourseEnrollment)
+    raw_enrollment_rows = DemoSeedRecord.objects.filter(
+        scenario_key=scenario_key,
+        content_type=enrollment_ct,
+    ).count()
+    assert raw_enrollment_rows > enrollment_live
+    assert f"- kursanci (CourseEnrollment): {raw_enrollment_rows}" not in output
 
 
 def test_seed_demo_data_command_synthetic_reviews_summary_shows_count(seeded_questions):

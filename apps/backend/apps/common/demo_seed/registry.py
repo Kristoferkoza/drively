@@ -28,22 +28,52 @@ def register(scenario_key: str, obj, run_id: str = "") -> None:
 
 
 def count_scenario(scenario_key: str) -> int:
-    """Return the number of registered rows for `scenario_key`."""
-    return DemoSeedRecord.objects.filter(scenario_key=scenario_key).count()
+    """Return the number of *live* registered objects for `scenario_key`.
+
+    Registry rows whose target object was already deleted are excluded: a
+    re-seed runs `seed_school_course_offers --reset`, which drops the demo
+    school and cascade-deletes its synthetic workflow, leaving the old rows
+    behind pointing at gone objects. Counting raw rows would then double on
+    every repeated run; counting live targets stays accurate.
+    """
+    rows = DemoSeedRecord.objects.filter(scenario_key=scenario_key)
+    ids_by_type: dict[int, list[int]] = {}
+    for content_type_id, object_id in rows.values_list("content_type_id", "object_id"):
+        ids_by_type.setdefault(content_type_id, []).append(object_id)
+    live = 0
+    for content_type_id, object_ids in ids_by_type.items():
+        model = ContentType.objects.get_for_id(content_type_id).model_class()
+        if model is None:
+            continue
+        live += model.objects.filter(pk__in=object_ids).count()
+    return live
+
+
+def live_scenario_ids(scenario_key: str, model) -> list[int]:
+    """Return the PKs of *live* objects registered under `scenario_key`+`model`.
+
+    Excludes orphaned registry rows (target already deleted). Callers use this
+    to count synthetic rows, or to scope a query onto a scenario's synthetic
+    records without ever matching real data - the registry is the only
+    synthetic/real boundary, so filtering by these ids is safe even on a real
+    demo school that may also carry genuine user records.
+    """
+    content_type = ContentType.objects.get_for_model(model)
+    object_ids = DemoSeedRecord.objects.filter(
+        scenario_key=scenario_key,
+        content_type=content_type,
+    ).values_list("object_id", flat=True)
+    return list(model.objects.filter(pk__in=object_ids).values_list("pk", flat=True))
 
 
 def count_scenario_by_model(scenario_key: str, model) -> int:
-    """Return the number of registered rows for `scenario_key` and `model`.
+    """Return the number of *live* registered rows for `scenario_key`+`model`.
 
-    Used to break a scenario's total registry count down per model (e.g. for
-    an operator-facing summary), without touching or iterating the underlying
-    domain objects.
+    Breaks a scenario's live count down per model for an operator-facing
+    summary. Excludes orphaned registry rows so the count stays accurate across
+    repeated seed runs instead of doubling (see `count_scenario`).
     """
-    content_type = ContentType.objects.get_for_model(model)
-    return DemoSeedRecord.objects.filter(
-        scenario_key=scenario_key,
-        content_type=content_type,
-    ).count()
+    return len(live_scenario_ids(scenario_key, model))
 
 
 def iter_scenario_objects(scenario_key: str):

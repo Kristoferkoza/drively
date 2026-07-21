@@ -5,6 +5,7 @@ import pytest
 from apps.common.demo_seed.registry import (
     clear_scenario_model,
     count_scenario,
+    count_scenario_by_model,
     delete_scenario,
     iter_scenario_objects,
     register,
@@ -74,6 +75,24 @@ def test_stale_registry_row_is_skipped_gracefully():
     assert list(iter_scenario_objects("demo:school:stale")) == []
     assert delete_scenario("demo:school:stale") == 0
     assert count_scenario("demo:school:stale") == 0
+
+
+def test_counts_exclude_orphaned_registry_rows():
+    """A re-seed drops and recreates objects with new PKs, orphaning the old
+    registry rows. Counting must ignore the dead targets (so the operator
+    summary does not double on repeated runs) even though the rows remain."""
+    school = create_school("OSK Licznik Osierocony")
+    register("demo:school:orphan-count", school)
+
+    assert count_scenario("demo:school:orphan-count") == 1
+    assert count_scenario_by_model("demo:school:orphan-count", DrivingSchool) == 1
+
+    DrivingSchool.objects.filter(pk=school.pk).delete()
+
+    assert count_scenario("demo:school:orphan-count") == 0
+    assert count_scenario_by_model("demo:school:orphan-count", DrivingSchool) == 0
+    # The row itself is still there - counting just skips the gone target.
+    assert DemoSeedRecord.objects.filter(scenario_key="demo:school:orphan-count").count() == 1
 
 
 def test_clear_scenario_model_removes_only_matching_scenario_and_model():

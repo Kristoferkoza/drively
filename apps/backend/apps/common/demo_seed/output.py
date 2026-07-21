@@ -27,21 +27,40 @@ from .constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
-from .registry import count_scenario_by_model
+from .registry import count_scenario_by_model, live_scenario_ids
 from .reset import scenario_key_for_demo_school
 from .schools import DEMO_MANAGED_SCHOOL_SLUG
 
-# Registry-tracked models counted per category in the synthetic school
-# workflow summary. Order matches how an operator scans the workflow: who
-# is enrolled, who staffs the school, then what happens to them.
-_SYNTHETIC_SCHOOL_MODELS: tuple[tuple[str, type], ...] = (
-    ("kursanci (CourseEnrollment)", CourseEnrollment),
-    ("kadra (SchoolStaffMembership)", SchoolStaffMembership),
-    ("lekcje (DrivingLesson)", DrivingLesson),
-    ("dokumenty (CourseDocument)", CourseDocument),
-    ("płatności (CoursePayment)", CoursePayment),
-    ("egzaminy (CourseExam)", CourseExam),
-)
+
+def _synthetic_school_counts(scenario_key: str) -> list[tuple[str, int]]:
+    """Per-category live counts for the synthetic school workflow summary.
+
+    Order matches how an operator scans the workflow: who is enrolled, who
+    staffs the school, then what happens to them. All counts are *live* (they
+    exclude orphaned registry rows, so a repeated seed run does not double
+    them). CourseDocument and CourseExam are not registry-tracked themselves -
+    they cascade from the registered enrollments (SEED-002) - so they are
+    counted through this scenario's synthetic enrollments, which keeps real
+    user records on the real demo school out of the count.
+    """
+    enrollment_ids = live_scenario_ids(scenario_key, CourseEnrollment)
+    return [
+        ("kursanci (CourseEnrollment)", len(enrollment_ids)),
+        (
+            "kadra (SchoolStaffMembership)",
+            count_scenario_by_model(scenario_key, SchoolStaffMembership),
+        ),
+        ("lekcje (DrivingLesson)", count_scenario_by_model(scenario_key, DrivingLesson)),
+        (
+            "dokumenty (CourseDocument)",
+            CourseDocument.objects.filter(enrollment_id__in=enrollment_ids).count(),
+        ),
+        ("płatności (CoursePayment)", count_scenario_by_model(scenario_key, CoursePayment)),
+        (
+            "egzaminy (CourseExam)",
+            CourseExam.objects.filter(enrollment_id__in=enrollment_ids).count(),
+        ),
+    ]
 
 
 def write_demo_seed_summary(
@@ -171,8 +190,8 @@ def write_demo_seed_summary(
         stdout.write(
             f"\nZarejestrowane syntetyczne rekordy szkoły demo (scenario_key '{scenario_key}'):"
         )
-        for label, model in _SYNTHETIC_SCHOOL_MODELS:
-            stdout.write(f"- {label}: {count_scenario_by_model(scenario_key, model)}")
+        for label, count in _synthetic_school_counts(scenario_key):
+            stdout.write(f"- {label}: {count}")
         stdout.write(
             "\nUWAGA: powyższe dane syntetyczne są w całości fikcyjne. Cały "
             "syntetyczny workflow szkoły (kursanci, kadra, lekcje, dokumenty, "
