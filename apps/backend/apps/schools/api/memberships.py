@@ -62,6 +62,28 @@ def get_staff_join_request_management_membership(user, school_uuid):
     )
 
 
+def get_school_settings_membership_for_branches(user, school_uuid, manage=True):
+    """Gate for branch management (UST-02).
+
+    Reading the branch list is part of reading settings; changing the school's
+    structure is part of managing them.
+    """
+    if manage:
+        return get_staff_membership_with_capabilities(
+            user,
+            school_uuid,
+            ("settings:manage",),
+            "Nie masz uprawnień do zmiany struktury oddziałów tej szkoły.",
+        )
+
+    return get_staff_membership_with_capabilities(
+        user,
+        school_uuid,
+        ("settings:view",),
+        "Nie masz uprawnień do przeglądania oddziałów tej szkoły.",
+    )
+
+
 def get_staff_permissions_management_membership(user, school_uuid):
     return get_staff_membership_with_capabilities(
         user,

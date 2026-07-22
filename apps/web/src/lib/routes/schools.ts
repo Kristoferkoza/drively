@@ -6,6 +6,7 @@ export const schoolRoutes = {
     school: routePath('/szkoly/{schoolUuid}/szkola'),
     schoolData: routePath('/szkoly/{schoolUuid}/szkola/dane'),
     schoolWorkingHours: routePath('/szkoly/{schoolUuid}/szkola/godziny-pracy'),
+    schoolBranches: routePath('/szkoly/{schoolUuid}/szkola/oddzialy'),
     schoolOrganization: routePath('/szkoly/{schoolUuid}/szkola/organizacja'),
     schoolPreferences: routePath('/szkoly/{schoolUuid}/szkola/preferencje'),
     schoolCalendar: routePath('/szkoly/{schoolUuid}/szkola/kalendarz'),

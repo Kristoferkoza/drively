@@ -207,6 +207,12 @@ export const schoolsApiPaths = {
     membershipJoinRequestAction: path(
         '/api/v1/schools/memberships/{schoolUuid}/join-requests/{requestUuid}/{action}/',
     ),
+    membershipBranches: path(
+        '/api/v1/schools/memberships/{schoolUuid}/branches/',
+    ),
+    membershipBranchDetail: path(
+        '/api/v1/schools/memberships/{schoolUuid}/branches/{branchUuid}/',
+    ),
     membershipStaffPermissions: path(
         '/api/v1/schools/memberships/{schoolUuid}/staff/{staffUuid}/permissions/',
     ),

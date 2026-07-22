@@ -29,6 +29,24 @@ Podmiana grafik jest ograniczona - zdjecie w tle i logo mozna zmienic najwyzej
 raz na 12 godzin. Gdy limit zostal wykorzystany, przyciski wgrywania sa chwilowo
 zablokowane z informacja, kiedy bedzie mozna sprobowac ponownie.
 
+## Oddzialy
+
+Zakladka **Oddzialy** pokazuje lokalizacje szkoly. Kazda szkola ma **oddzial
+glowny** zalozony z jej adresu - jest zawsze i **nie da sie go wylaczyc**, bo to
+oddzial, do ktorego trafiaja nowo tworzone zasoby.
+
+Kolejne oddzialy dodaje sie, gdy szkola pracuje z wiecej niz jednej lokalizacji.
+Kazdy ma nazwe i adres, a przy nim widac, ile osob jest przypisanych **wylacznie**
+do niego (osoby z dostepem do calej szkoly nie sa liczone - siegaja wszedzie, wiec
+liczenie ich sugerowaloby obsade, ktorej nikt nie przydzielil).
+
+Oddzialu **nie usuwa sie, tylko wylacza**. Lekcje, pojazdy i zapisy nadal do niego
+naleza, wiec usuniecie albo by sie nie powiodlo, albo zabraloby historie.
+Wylaczony oddzial przestaje sie pojawiac przy nowych przypisaniach.
+
+Zmiana struktury oddzialow wymaga prawa do edycji ustawien szkoly; sam podglad
+listy wystarczy prawo do ich przegladania.
+
 ## Organizacja
 
 Dane rejestrowe i podsumowanie dzialalnosci szkoly.

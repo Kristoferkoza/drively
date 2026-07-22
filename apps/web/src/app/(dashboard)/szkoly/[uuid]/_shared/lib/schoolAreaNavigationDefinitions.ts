@@ -133,6 +133,15 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
         canAccess: canAccessSchoolWorkingHours,
     },
     {
+        key: 'branches',
+        value: 'oddzialy',
+        label: 'Oddziały',
+        icon: Building2,
+        href: (schoolUuid) =>
+            schoolRoutes.schoolBranches.format({ schoolUuid }),
+        canAccess: canAccessSchoolSettings,
+    },
+    {
         key: 'organization',
         value: 'organizacja',
         label: 'Organizacja',

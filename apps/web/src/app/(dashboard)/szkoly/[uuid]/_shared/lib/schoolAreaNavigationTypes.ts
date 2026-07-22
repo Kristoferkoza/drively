@@ -18,6 +18,7 @@ export type SchoolProfileTabKey =
     | 'data'
     | 'workingHours'
     | 'organization'
+    | 'branches'
     | 'preferences'
     | 'calendar'
     | 'announcements'

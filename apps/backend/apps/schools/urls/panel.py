@@ -6,6 +6,11 @@ from ..api.announcements import (
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
 )
+from ..api.branches import (
+    SchoolBranchDetailView,
+    SchoolBranchListCreateView,
+    SchoolStaffBranchesView,
+)
 from ..api.calendar import (
     SchoolCalendarBookableSlotDetailView,
     SchoolCalendarBookableSlotGenerationCommitView,
@@ -237,6 +242,21 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/staff/<uuid:staff_uuid>/",
         SchoolStaffDetailView.as_view(),
         name="school-staff-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/branches/",
+        SchoolBranchListCreateView.as_view(),
+        name="school-branch-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/branches/<uuid:branch_uuid>/",
+        SchoolBranchDetailView.as_view(),
+        name="school-branch-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/staff/<uuid:staff_uuid>/branches/",
+        SchoolStaffBranchesView.as_view(),
+        name="school-staff-branches",
     ),
     path(
         "memberships/<uuid:school_uuid>/staff/<uuid:staff_uuid>/permissions/",
