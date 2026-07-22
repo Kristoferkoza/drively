@@ -11,7 +11,8 @@ export type SchoolAreaKey =
     | 'staff'
     | 'vehicles'
     | 'finances'
-    | 'quality';
+    | 'quality'
+    | 'analytics';
 
 export type SchoolProfileTabKey =
     | 'data'

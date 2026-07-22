@@ -37,6 +37,7 @@ def test_registry_order_is_the_panel_order():
         "vehicles",
         "finances",
         "quality",
+        "analytics",
     )
     assert len(set(SCHOOL_MODULE_KEYS)) == len(SCHOOL_MODULE_KEYS)
 
@@ -49,16 +50,18 @@ def test_every_module_is_named_and_placed():
         assert set(module.platforms) <= {WEB, MOBILE}, module.key
 
 
-def test_the_only_mobile_omission_is_the_operations_desk():
-    """Deliberate difference, documented in the registry — not drift.
+def test_the_web_only_modules_are_the_two_desk_surfaces():
+    """Deliberate differences, documented in the registry — not drift.
 
-    Every other module belongs on both platforms; if that stops being true the
-    difference has to be argued for here rather than discovered in a client.
+    Both are desk work: the operations hub is three queues worked side by side,
+    and analytics is school-wide finance and quality reporting. Every other
+    module belongs on both platforms, and a third exception has to be argued for
+    here rather than discovered in a client.
     """
     web_only = [m.key for m in SCHOOL_MODULES if MOBILE not in m.platforms]
     mobile_only = [m.key for m in SCHOOL_MODULES if WEB not in m.platforms]
 
-    assert web_only == ["operations"]
+    assert web_only == ["operations", "analytics"]
     assert mobile_only == []
 
 
@@ -111,3 +114,21 @@ def test_the_office_preset_reaches_the_desk_but_not_the_team_or_the_money():
 )
 def test_the_operations_hub_opens_for_any_of_its_three_jobs(permissions, expected):
     assert ("operations" in _keys(permissions)) is expected
+
+
+def test_the_analytics_module_opens_for_any_reportable_read():
+    """Reporting sits on top of the modules it summarises (SHELL-03).
+
+    An instructor seeing only their own numbers is scope inside the module
+    (ANA-01), not a different door — so reaching any reportable module is what
+    opens it, and a member with none of them does not see the tile at all.
+    """
+    for permissions in (
+        {"canViewReviews": True},
+        {"canViewFinances": True},
+        {"canViewStudents": True},
+    ):
+        assert "analytics" in _keys(permissions), permissions
+
+    assert "analytics" not in _keys({"canViewVehicles": True})
+    assert "analytics" not in _keys(EMPTY_WORK_PERMISSIONS)

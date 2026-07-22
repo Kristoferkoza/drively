@@ -35,6 +35,8 @@ const getAreaIconColor = (key: SchoolAreaDefinition['key']): BgIconColor => {
             return 'green';
         case 'quality':
             return 'red';
+        case 'analytics':
+            return 'navy';
     }
 };
 
@@ -123,6 +125,11 @@ const getAreaMetrics = (
                 },
             ];
         }
+        case 'analytics':
+            // No numbers on the tile until ANA-01 supplies them; a metric here
+            // would have to be invented, and an invented number on a reporting
+            // tile is worse than none.
+            return [];
         case 'quality':
             return [
                 { label: 'Średnia', value: dashboard.reviews.averageRating },
@@ -148,7 +155,10 @@ export const SchoolAreaGrid = ({
     dashboard: SchoolDashboardData;
     className?: string;
 }) => {
-    const areas = getAccessibleSchoolAreas(schoolDetails).slice(0, 9);
+    // No cap: the backend registry decides which modules this membership
+    // reaches, and a hardcoded limit here silently swallowed the tenth one
+    // (SHELL-03) while every test and the parity validator stayed green.
+    const areas = getAccessibleSchoolAreas(schoolDetails);
 
     return (
         <section className={cn('space-y-4', className)}>

@@ -156,6 +156,26 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
         platforms=(WEB, MOBILE),
         is_accessible=lambda permissions: _has(permissions, "reviews:view"),
     ),
+    SchoolModule(
+        key="analytics",
+        label="Analityka i raporty",
+        description="Trendy, zdawalność i wyniki szkoły w jednym miejscu",
+        icon="ChartColumn",
+        # Deliberately web-only for launch: the numbers are school-wide finance
+        # and quality reporting, which is desk work. Whether the instructor's own
+        # subset belongs on mobile is an open question in the ANA-08 spec, and
+        # guessing it here would put a tile on a phone with nothing behind it.
+        platforms=(WEB,),
+        # Reporting sits on top of the modules it summarises, so reaching any of
+        # them is what opens it. ANA-01 narrows this per metric — an instructor
+        # seeing only their own numbers is scope inside the module, not a
+        # different door.
+        is_accessible=lambda permissions: (
+            _has(permissions, "reviews:view")
+            or _has(permissions, "finances:view")
+            or _has(permissions, "students:view")
+        ),
+    ),
 )
 
 SCHOOL_MODULE_KEYS = tuple(module.key for module in SCHOOL_MODULES)

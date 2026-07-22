@@ -44,6 +44,7 @@ export const schoolRoutes = {
     financesTab: routePath('/szkoly/{schoolUuid}/finanse/{tab}'),
     financesExport: routePath('/szkoly/{schoolUuid}/finanse/export'),
     exams: routePath('/szkoly/{schoolUuid}/kursanci/egzaminy'),
+    analytics: routePath('/szkoly/{schoolUuid}/analityka'),
     reviews: routePath('/szkoly/{schoolUuid}/opinie'),
     reviewsTab: routePath('/szkoly/{schoolUuid}/opinie/{tab}'),
     announcements: routePath('/szkoly/{schoolUuid}/szkola/ogloszenia'),

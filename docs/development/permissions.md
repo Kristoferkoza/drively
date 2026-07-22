@@ -108,7 +108,8 @@ presentation for is skipped, never drawn broken.
 
 Adding a module to the panel is one entry in `modules.py` plus one route entry
 per platform. Deliberate platform differences belong in the registry's
-`platforms` field — today only the operations hub is web-only.
+`platforms` field — today the operations hub and analytics are web-only, both
+because they are desk work rather than phone work.
 
 ## Parity gate (SHELL-02)
 

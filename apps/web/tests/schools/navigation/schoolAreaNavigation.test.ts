@@ -124,6 +124,29 @@ describe('school area navigation', () => {
         assert.deepEqual(getAccessibleSchoolAreas(buildSchoolPolicy()), []);
     });
 
+    it('draws every module the backend sent, however many there are', () => {
+        // A hardcoded cap in the grid silently swallowed the tenth module when
+        // SHELL-03 added it, while every test and the parity validator stayed
+        // green. Nothing between the payload and the tiles may drop entries.
+        const keys = [
+            'school',
+            'operations',
+            'lessons',
+            'students',
+            'messages',
+            'staff',
+            'vehicles',
+            'finances',
+            'quality',
+            'analytics',
+        ];
+
+        assert.equal(
+            getAccessibleSchoolAreas(buildSchoolPolicy([], {}, keys)).length,
+            keys.length,
+        );
+    });
+
     it('skips a module this build has no presentation for', () => {
         // A newer backend module must not render as a broken tile; the parity
         // test (SHELL-02) is what makes the gap loud.

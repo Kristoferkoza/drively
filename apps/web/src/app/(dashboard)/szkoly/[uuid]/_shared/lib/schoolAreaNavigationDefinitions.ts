@@ -4,6 +4,7 @@ import {
     CalendarDays,
     CalendarRange,
     CarFront,
+    ChartColumn,
     ClipboardCheck,
     ClipboardList,
     Clock,
@@ -106,6 +107,10 @@ export const schoolAreaPresentation: Record<
     quality: {
         icon: Star,
         href: (schoolUuid) => schoolRoutes.reviews.format({ schoolUuid }),
+    },
+    analytics: {
+        icon: ChartColumn,
+        href: (schoolUuid) => schoolRoutes.analytics.format({ schoolUuid }),
     },
 };
 
