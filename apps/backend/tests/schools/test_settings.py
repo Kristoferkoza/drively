@@ -326,6 +326,38 @@ def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
+def test_media_limits_report_the_same_budget_under_slug_and_uuid():
+    """L26-STD-03: the payload must not say "available" for a spelling that is
+    in fact throttled — that is the reading side of the same bucket."""
+    cache.clear()
+    manager = create_user("settings-cover-slug@example.com")
+    school = create_school("OSK Limit Slug")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    upload = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
+        {"image": create_uploaded_school_image("first.png")},
+        format="multipart",
+    )
+    by_slug = client.get(f"/api/v1/schools/memberships/{school.slug}/settings/")
+    retry_by_slug = client.post(
+        f"/api/v1/schools/memberships/{school.slug}/settings/cover-image/",
+        {"image": create_uploaded_school_image("second.png")},
+        format="multipart",
+    )
+
+    assert upload.status_code == 200
+    assert by_slug.data["data"]["mediaLimits"]["coverImage"]["available"] is False
+    assert retry_by_slug.status_code == 429
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
 def test_school_logo_can_be_deleted_by_settings_manager():
     cache.clear()
     manager = create_user("settings-logo-delete@example.com")

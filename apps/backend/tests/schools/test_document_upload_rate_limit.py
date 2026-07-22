@@ -89,3 +89,21 @@ def test_document_upload_throttle_is_isolated_per_user():
     assert throttled.status_code == 429
     # A different staff member of the same school has their own budget.
     assert other_upload.status_code == 201
+
+
+@_media_root
+@_low_rate
+def test_document_upload_throttle_survives_switching_uuid_for_slug():
+    """The segment takes both spellings (L26-STD-03); the budget is one school."""
+    cache.clear()
+    _student, manager, school, _enrollment, document = create_document_fixture()
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    by_uuid = f"/api/v1/schools/memberships/{school.uuid}/documents/{document.uuid}/upload/"
+    by_slug = f"/api/v1/schools/memberships/{school.slug}/documents/{document.uuid}/upload/"
+
+    first = client.post(by_uuid, {"file": _pdf("a.pdf")}, format="multipart")
+    second = client.post(by_slug, {"file": _pdf("b.pdf")}, format="multipart")
+
+    assert first.status_code == 201
+    assert second.status_code == 429

@@ -1,5 +1,6 @@
 from apps.common.throttling import get_throttle_status
 
+from ..throttling import build_school_media_throttle_ident
 from .common import DrivingSchool, SchoolStaffMembershipStatus, serializers
 
 
@@ -48,7 +49,7 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
                 },
             }
 
-        ident = f"{request.user.pk}:{school.uuid}"
+        ident = build_school_media_throttle_ident(request.user.pk, school.pk)
         return {
             "coverImage": get_throttle_status("school_cover_upload", ident),
             "logo": get_throttle_status("school_logo_upload", ident),

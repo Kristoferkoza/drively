@@ -1,10 +1,40 @@
 from datetime import date, datetime, time, timedelta
+from uuid import UUID
 
 from django.utils import timezone
 
 from apps.users.models import UserNotificationPreferences
 
-from ..models import SchoolStaffMembership, SchoolStaffMembershipStatus
+from ..models import DrivingSchool, SchoolStaffMembership, SchoolStaffMembershipStatus
+
+
+def build_school_lookup(school_ref, field_prefix=""):
+    """Match a URL segment against the school uuid or slug (L26-STD-03).
+
+    Web routes carry ``DrivingSchool.slug`` so the address bar stays readable;
+    mobile keeps sending the uuid it already stores. Both name the same school,
+    so the segment is resolved by shape rather than by a second set of routes.
+    """
+
+    try:
+        return {f"{field_prefix}uuid": UUID(str(school_ref))}
+    except (TypeError, ValueError):
+        return {f"{field_prefix}slug": school_ref}
+
+
+def get_school_id_for_reference(school_ref):
+    """Return the school's primary key for a uuid or slug segment, or ``None``.
+
+    Anything that keys per-school state off the URL has to collapse both
+    spellings onto one school first, or the second spelling silently opens a
+    second bucket.
+    """
+
+    return (
+        DrivingSchool.objects.filter(**build_school_lookup(school_ref))
+        .values_list("pk", flat=True)
+        .first()
+    )
 
 
 def get_user_learning_hidden(user) -> bool:
