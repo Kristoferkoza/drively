@@ -8,6 +8,7 @@ export {
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
 } from './presets';
 export {
     type PermissionGroupKey,

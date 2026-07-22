@@ -69,7 +69,93 @@ INSTRUCTOR_WORK_PERMISSIONS = {
 # (src/lib/work-permissions/presets.ts). Keep the two in sync — the parity test
 # tests/schools/test_work_permission_presets.py pins the enabled keys here.
 
-MANAGER_WORK_PERMISSIONS = dict.fromkeys(WORK_PERMISSION_KEYS, True)
+OFFICE_WORK_PERMISSIONS = {
+    **EMPTY_WORK_PERMISSIONS,
+    # The front desk runs the day: enrolments, paperwork, exam bookings and the
+    # timetable. It deliberately stops at the money and at staff administration
+    # — a secretary who can grant permissions can grant themselves finances.
+    "canViewLessons": True,
+    "canManageLessons": True,
+    "canViewLessonDocumentation": True,
+    "canEditLessonDocumentation": True,
+    "canViewStudents": True,
+    "canManageStudents": True,
+    "canViewDocuments": True,
+    "canManageDocuments": True,
+    "canViewExams": True,
+    "canManageExams": True,
+    "canViewStaff": True,
+    "canViewVehicles": True,
+    "canManageAnnouncements": True,
+    "canViewPricing": True,
+    "canViewReviews": True,
+    "canViewSchoolSettings": True,
+}
+
+# Spelled out rather than ``dict.fromkeys(WORK_PERMISSION_KEYS, True)``.
+# The generated form quietly handed the owner every key added afterwards,
+# which is the opposite of "the owner is not an automatic superuser" — a new
+# capability now has to be granted here on purpose (ABAC-05).
+OWNER_WORK_PERMISSIONS = {
+    **EMPTY_WORK_PERMISSIONS,
+    **dict.fromkeys(
+        (
+            "canTeachLessons",
+            "canViewLessons",
+            "canManageLessons",
+            "canViewLessonDocumentation",
+            "canEditLessonDocumentation",
+            "canSignLessonDocumentation",
+            "canViewTeachingNotes",
+            "canEditTeachingNotes",
+            "canExportLessonDocumentation",
+            "canViewLessonDocumentationAuditLog",
+            "canCorrectLessonDocumentation",
+            "canManageAvailability",
+            "canViewStudents",
+            "canManageStudents",
+            "canViewDocuments",
+            "canManageDocuments",
+            "canViewExams",
+            "canManageExams",
+            "canViewStaff",
+            "canManageStaff",
+            "canManageStaffPermissions",
+            "canViewVehicles",
+            "canManageVehicles",
+            "canManageAnnouncements",
+            "canViewPricing",
+            "canManagePricing",
+            "canManageCourseCatalog",
+            "canViewReviews",
+            "canManageReviews",
+            "canViewFinances",
+            "canManageFinances",
+            "canViewSchoolSettings",
+            "canEditSchoolSettings",
+        ),
+        True,
+    ),
+}
+
+# Kept as the name the codebase already uses for full access.
+MANAGER_WORK_PERMISSIONS = OWNER_WORK_PERMISSIONS
+
+# Presets are application-layer sugar: applying one writes permissions, and
+# those stay editable key by key afterwards. A preset is never stored as a
+# "role" — nothing reads back which preset was used, because the permissions
+# are the truth (ABAC-05).
+WORK_PERMISSION_PRESETS = {
+    "OWNER": OWNER_WORK_PERMISSIONS,
+    "OFFICE": OFFICE_WORK_PERMISSIONS,
+    "INSTRUCTOR": INSTRUCTOR_WORK_PERMISSIONS,
+}
+
+WORK_PERMISSION_PRESET_LABELS = {
+    "OWNER": "Pełny dostęp",
+    "OFFICE": "Sekretariat",
+    "INSTRUCTOR": "Instruktor",
+}
 
 LESSON_VIEW_PERMISSION_KEYS = (
     "canTeachLessons",

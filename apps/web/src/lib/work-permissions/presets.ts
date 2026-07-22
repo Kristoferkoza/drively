@@ -53,6 +53,31 @@ export const INSTRUCTOR_WORK_PERMISSIONS: WorkPermissions = {
     canViewSchoolSettings: true,
 };
 
+/**
+ * Sekretariat — prowadzi codzienną pracę szkoły, ale zatrzymuje się przed
+ * pieniędzmi i przed administracją kadry: kto może nadawać uprawnienia, może
+ * nadać je sobie. Lustro `OFFICE_WORK_PERMISSIONS` z backendu (ABAC-05).
+ */
+export const OFFICE_WORK_PERMISSIONS: WorkPermissions = {
+    ...EMPTY_WORK_PERMISSIONS,
+    canViewLessons: true,
+    canManageLessons: true,
+    canViewLessonDocumentation: true,
+    canEditLessonDocumentation: true,
+    canViewStudents: true,
+    canManageStudents: true,
+    canViewDocuments: true,
+    canManageDocuments: true,
+    canViewExams: true,
+    canManageExams: true,
+    canViewStaff: true,
+    canViewVehicles: true,
+    canManageAnnouncements: true,
+    canViewPricing: true,
+    canViewReviews: true,
+    canViewSchoolSettings: true,
+};
+
 export const MANAGER_WORK_PERMISSIONS: WorkPermissions = {
     canTeachLessons: true,
     canViewLessons: true,
