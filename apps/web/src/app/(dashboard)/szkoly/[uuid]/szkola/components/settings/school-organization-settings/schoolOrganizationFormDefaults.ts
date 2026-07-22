@@ -6,6 +6,7 @@ export const getSchoolOrganizationDefaultValues = (
 ) => ({
     schoolUuid,
     section: 'organization' as const,
+    joinCodeEnabled: organization.joinCodeEnabled,
     registryNumber: organization.registryNumber,
     registryAuthority: organization.registryAuthority,
 });

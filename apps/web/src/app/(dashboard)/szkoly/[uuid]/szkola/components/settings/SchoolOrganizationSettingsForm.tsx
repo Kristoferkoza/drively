@@ -22,9 +22,9 @@ import {
     type SchoolSettingsOrganization,
 } from '../../lib/settings/schemas';
 import { SettingsFormNotice } from './SettingsFormNotice';
+import { SchoolJoinCodeControls } from './school-organization-settings/SchoolJoinCodeControls';
 import { SchoolOrganizationEditableFields } from './school-organization-settings/SchoolOrganizationEditableFields';
 import {
-    SchoolJoinCodeField,
     SchoolOrganizationStats,
     SchoolRegistryStatus,
 } from './school-organization-settings/SchoolOrganizationMetadata';
@@ -87,8 +87,12 @@ export const SchoolOrganizationSettingsForm = ({
                             <SettingsFormNotice canEdit={canEdit} />
 
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <SchoolJoinCodeField
+                                <SchoolJoinCodeControls
+                                    schoolUuid={schoolUuid}
                                     joinCode={organization.joinCode}
+                                    control={form.control}
+                                    canEdit={canEdit}
+                                    disabled={fieldsDisabled}
                                 />
                                 <SchoolRegistryStatus
                                     organization={organization}

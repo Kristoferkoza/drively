@@ -56,6 +56,7 @@ export const rawSchoolSettingsSchema = z.object({
     }),
     organization: z.object({
         joinCode: z.string(),
+        joinCodeEnabled: z.boolean(),
         registryNumber: z.string(),
         registryAuthority: z.string(),
         isRegistryVerified: z.boolean(),
@@ -109,6 +110,7 @@ export type SchoolSettingsDataUpdateInput = z.output<
 export const schoolSettingsOrganizationUpdateSchema = z.object({
     schoolUuid: z.uuid(),
     section: z.literal('organization'),
+    joinCodeEnabled: z.boolean(),
     registryNumber: z.string().trim(),
     registryAuthority: z.string().trim(),
 });

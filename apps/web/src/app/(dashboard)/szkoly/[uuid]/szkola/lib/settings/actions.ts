@@ -77,6 +77,7 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
         const parsed = schoolSettingsOrganizationUpdateSchema.safeParse({
             schoolUuid: getStringValue(formData, 'schoolUuid'),
             section,
+            joinCodeEnabled: getBooleanValue(formData, 'joinCodeEnabled'),
             registryNumber: getStringValue(formData, 'registryNumber'),
             registryAuthority: getStringValue(formData, 'registryAuthority'),
         });
@@ -85,6 +86,7 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
 
         return {
             organization: {
+                joinCodeEnabled: parsed.data.joinCodeEnabled,
                 registryNumber: parsed.data.registryNumber,
                 registryAuthority: parsed.data.registryAuthority,
             },
@@ -263,3 +265,34 @@ export const deleteSchoolLogoAction = async (
     revalidateSchoolMediaPaths(schoolUuid);
     return settings.data.mediaLimits.logo;
 };
+
+// ONB-03: rotation is its own action, not part of the settings save. Replacing
+// the code is irreversible for everyone still holding the old one, so it must
+// not ride along with an unrelated "Zapisz organizację" click.
+export const rotateSchoolJoinCodeAction = async (
+    schoolUuid: string,
+): Promise<FormState> =>
+    runMutationAction({
+        mutate: () =>
+            api.post(
+                schoolsApiPaths.membershipSettingsJoinCodeRotate.format({
+                    schoolUuid,
+                }),
+            ),
+        isSuccess: responseSucceeded,
+        failure: async (response) => ({
+            success: false,
+            message: await parseApiErrorMessage(
+                response,
+                'Nie udało się wygenerować nowego kodu.',
+            ),
+        }),
+        revalidate: () => getSettingsPaths(schoolUuid),
+        success: () => ({
+            success: true,
+            message:
+                'Nowy kod dołączenia jest już aktywny. Stary przestał działać.',
+        }),
+        errorMessage: 'Nie udało się wygenerować nowego kodu.',
+        logLabel: 'rotateSchoolJoinCodeAction',
+    });

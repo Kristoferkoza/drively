@@ -19,6 +19,9 @@ class DrivingSchool(models.Model):
         unique=True,
         default=generate_school_join_code,
     )
+    # A shared secret is only safe while it can be taken back (ONB-03): the
+    # school can rotate the code or close the door entirely without rotating.
+    join_code_enabled = models.BooleanField(default=True)
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, blank=True, unique=True)
     description = models.TextField(blank=True)

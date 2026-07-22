@@ -36,7 +36,18 @@ Dane rejestrowe i podsumowanie dzialalnosci szkoly.
 Szkola edytuje tu:
 
 - **numer w rejestrze** (OSK),
-- **organ rejestrowy** (np. Prezydent miasta).
+- **organ rejestrowy** (np. Prezydent miasta),
+- **przelacznik "dolaczanie przez kod"** - po wylaczeniu nikt nie wysle
+  zgloszenia tym kodem.
+
+Obok kodu dolaczenia jest **Wygeneruj nowy kod**. Stary kod przestaje dzialac
+natychmiast, wiec kazdy, kto go ma, traci mozliwosc wyslania zgloszenia i nowy
+kod trzeba przekazac zespolowi od nowa. Dlatego akcja prosi o potwierdzenie.
+
+Te dwie rzeczy sa niezalezne i sluza do czego innego. Wylaczenie zamyka
+dolaczanie, ale **nie zmienia kodu** - jesli kod wyciekl, trzeba wygenerowac
+nowy. Kod, ktory zostal wylaczony albo uniewazniony, odpowiada dokladnie tak
+samo jak kod bledny: system nie potwierdza, ze taki kod kiedykolwiek istnial.
 
 Pozostale informacje sa tylko do odczytu:
 

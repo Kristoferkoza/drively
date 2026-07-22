@@ -16,6 +16,7 @@ from apps.common.throttling import MediaUploadThrottled
 
 from ..models import DrivingSchool
 from ..serializers.settings import SchoolSettingsSerializer, SchoolSettingsUpdateSerializer
+from ..services.join_code import rotate_school_join_code
 from ..throttling import SchoolUserScopedRateThrottle
 from .memberships import get_staff_membership_with_capabilities
 
@@ -70,6 +71,27 @@ class SchoolSettingsView(APIView):
                 context={"request": request},
             ).data,
         )
+
+
+class SchoolJoinCodeRotateView(APIView):
+    """Rotate the school join code (ONB-03).
+
+    A code that cannot be replaced is a secret that can only ever leak once and
+    stay leaked. Rotation is the recovery path: the previous code stops working
+    the moment this returns, because joining looks the code up on the school
+    row and there is only ever one.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_school_settings_management_membership(request.user, school_uuid)
+        school = get_object_or_404(
+            DrivingSchool.objects.select_for_update(),
+            pk=membership.school_id,
+        )
+        return Response({"joinCode": rotate_school_join_code(school)})
 
 
 class SchoolMediaUploadView(APIView):

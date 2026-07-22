@@ -210,6 +210,9 @@ export const schoolsApiPaths = {
     membershipSettings: path(
         '/api/v1/schools/memberships/{schoolUuid}/settings/',
     ),
+    membershipSettingsJoinCodeRotate: path(
+        '/api/v1/schools/memberships/{schoolUuid}/settings/join-code/rotate/',
+    ),
     membershipSettingsCoverImage: path(
         '/api/v1/schools/memberships/{schoolUuid}/settings/cover-image/',
     ),

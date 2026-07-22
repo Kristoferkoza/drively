@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { formatDateTime } from '@/lib/formatters/date';
@@ -57,25 +56,6 @@ export const SchoolRegistryStatus = ({
                 })}
             </span>
         </div>
-    </div>
-);
-
-interface SchoolJoinCodeFieldProps {
-    joinCode: string;
-}
-
-export const SchoolJoinCodeField = ({ joinCode }: SchoolJoinCodeFieldProps) => (
-    <div className="space-y-2">
-        <Label htmlFor="joinCode">Kod dołączenia</Label>
-        <Input
-            id="joinCode"
-            value={joinCode}
-            readOnly
-            aria-describedby="joinCode-help"
-        />
-        <p id="joinCode-help" className="text-muted-foreground text-xs">
-            Kod służy do wysyłania próśb o dołączenie do kadry szkoły.
-        </p>
     </div>
 );
 

@@ -54,9 +54,13 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
         if len(normalized_code) != 10:
             raise serializers.ValidationError(self.error_messages["invalid_code"])
 
+        # A disabled code answers exactly like a wrong one: telling the caller
+        # that the code is real but switched off is telling them the secret is
+        # worth keeping (ONB-03).
         school = DrivingSchool.objects.filter(
             join_code=normalized_code,
             is_active=True,
+            join_code_enabled=True,
         ).first()
         if school is None:
             raise serializers.ValidationError(self.error_messages["invalid_code"])

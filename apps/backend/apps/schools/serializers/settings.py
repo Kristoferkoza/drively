@@ -57,6 +57,7 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
 
 class SchoolSettingsOrganizationSerializer(serializers.ModelSerializer):
     joinCode = serializers.CharField(source="join_code")
+    joinCodeEnabled = serializers.BooleanField(source="join_code_enabled")
     registryNumber = serializers.CharField(source="registry_number")
     registryAuthority = serializers.CharField(source="registry_authority")
     registryVerifiedAt = serializers.DateTimeField(source="registry_verified_at")
@@ -70,6 +71,7 @@ class SchoolSettingsOrganizationSerializer(serializers.ModelSerializer):
         model = DrivingSchool
         fields = (
             "joinCode",
+            "joinCodeEnabled",
             "registryNumber",
             "registryAuthority",
             "isRegistryVerified",
@@ -163,6 +165,9 @@ class SchoolSettingsDataWriteSerializer(serializers.Serializer):
 
 
 class SchoolSettingsOrganizationWriteSerializer(serializers.Serializer):
+    # Closing the door does not change the code, so a leaked code stays leaked
+    # until it is rotated — the two controls are deliberately independent.
+    joinCodeEnabled = serializers.BooleanField(required=False)
     registryNumber = serializers.CharField(
         required=False,
         max_length=120,
@@ -211,6 +216,7 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
             "openingHours": "opening_hours",
             "latitude": "latitude",
             "longitude": "longitude",
+            "joinCodeEnabled": "join_code_enabled",
             "registryNumber": "registry_number",
             "registryAuthority": "registry_authority",
             "isActive": "is_active",
