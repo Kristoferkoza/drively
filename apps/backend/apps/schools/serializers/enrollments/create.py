@@ -12,6 +12,7 @@ from ...presenters.users import get_user_display_name
 from ...services.readiness import sync_required_course_documents
 from ..common import (
     CourseEnrollment,
+    CourseEnrollmentSource,
     CourseEnrollmentStatus,
     CoursePaymentStatus,
     CourseTheoryMode,
@@ -339,6 +340,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     category=offer.category.code,
                     course_label=course_label,
                     status=CourseEnrollmentStatus.ACTIVE,
+                    # The only path that reaches here is the paid Drively
+                    # checkout, so this enrollment is a marketplace match.
+                    source=CourseEnrollmentSource.MARKETPLACE,
                     preferred_instructor=instructor,
                     preferred_instructor_name=(
                         get_user_display_name(instructor.user) if instructor else ""

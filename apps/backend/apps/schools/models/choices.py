@@ -7,6 +7,24 @@ class CourseEnrollmentStatus(models.TextChoices):
     INACTIVE = "INACTIVE", "Zakończony"
 
 
+class CourseEnrollmentSource(models.TextChoices):
+    """How the school got this student (AN-08).
+
+    The panel is free and unconditional, so a school can consume the whole
+    platform and sell through its own channel for nothing. The North Star counts
+    paid courses but cannot see the courses **lost** to the direct channel —
+    without this column there is no way to tell whether the business thesis
+    holds.
+
+    Set by the server at creation and never by the school: an attribution the
+    measured party can edit measures nothing.
+    """
+
+    MARKETPLACE = "MARKETPLACE", "Marketplace Drively"
+    SCHOOL_DIRECT = "SCHOOL_DIRECT", "Kanał własny szkoły"
+    IMPORT = "IMPORT", "Import"
+
+
 class CoursePaymentStatus(models.TextChoices):
     SUCCEEDED = "SUCCEEDED", "Opłacona"
     FAILED = "FAILED", "Odrzucona"

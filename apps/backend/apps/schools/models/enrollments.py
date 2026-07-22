@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from .choices import (
+    CourseEnrollmentSource,
     CourseEnrollmentStatus,
     CourseInstructorAssignmentHistoryAction,
     CourseTheoryMode,
@@ -65,6 +66,17 @@ class CourseEnrollment(models.Model):
         max_length=20,
         choices=CourseEnrollmentStatus.choices,
         default=CourseEnrollmentStatus.ACTIVE,
+    )
+    # AN-08: where this student came from. Server-set at creation, never
+    # writable by the school — an attribution the measured party can edit
+    # measures nothing. Defaults to the school's own channel, so a path that
+    # forgets to say otherwise is counted as leakage rather than as a sale the
+    # platform can claim.
+    source = models.CharField(
+        max_length=20,
+        choices=CourseEnrollmentSource.choices,
+        default=CourseEnrollmentSource.SCHOOL_DIRECT,
+        db_index=True,
     )
     preferred_instructor = models.ForeignKey(
         "schools.SchoolStaffMembership",
