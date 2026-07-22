@@ -56,135 +56,135 @@ from ..api.reviews import SchoolReviewListView
 
 urlpatterns = [
     path(
-        "memberships/<uuid:school_uuid>/availability/",
+        "memberships/<slug:school_uuid>/availability/",
         SchoolAvailabilityView.as_view(),
         name="school-availability",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/preview/",
+        "memberships/<slug:school_uuid>/availability/preview/",
         SchoolAvailabilityPreviewView.as_view(),
         name="school-availability-preview",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/date-exceptions/",
+        "memberships/<slug:school_uuid>/availability/date-exceptions/",
         SchoolAvailabilityDateExceptionListView.as_view(),
         name="school-availability-date-exception-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/date-exceptions/<uuid:exception_uuid>/",
+        "memberships/<slug:school_uuid>/availability/date-exceptions/<uuid:exception_uuid>/",
         SchoolAvailabilityDateExceptionDetailView.as_view(),
         name="school-availability-date-exception-detail",
     ),
     path(
-        "memberships/<uuid:school_uuid>/reviews/",
+        "memberships/<slug:school_uuid>/reviews/",
         SchoolReviewListView.as_view(),
         name="school-review-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/practical-exam-attempts/",
+        "memberships/<slug:school_uuid>/practical-exam-attempts/",
         SchoolPracticalExamAttemptListView.as_view(),
         name="school-practical-exam-attempt-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/me/",
+        "memberships/<slug:school_uuid>/availability/me/",
         MyInstructorAvailabilityView.as_view(),
         name="my-instructor-availability",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/me/preview/",
+        "memberships/<slug:school_uuid>/availability/me/preview/",
         MyInstructorAvailabilityPreviewView.as_view(),
         name="my-instructor-availability-preview",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/me/date-exceptions/",
+        "memberships/<slug:school_uuid>/availability/me/date-exceptions/",
         MyInstructorAvailabilityDateExceptionListView.as_view(),
         name="my-instructor-availability-date-exception-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/me/date-exceptions/<uuid:exception_uuid>/",
+        "memberships/<slug:school_uuid>/availability/me/date-exceptions/<uuid:exception_uuid>/",
         MyInstructorAvailabilityDateExceptionDetailView.as_view(),
         name="my-instructor-availability-date-exception-detail",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/instructors/<uuid:instructor_uuid>/",
+        "memberships/<slug:school_uuid>/availability/instructors/<uuid:instructor_uuid>/",
         InstructorAvailabilityDetailView.as_view(),
         name="instructor-availability",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/instructors/<uuid:instructor_uuid>/preview/",
+        "memberships/<slug:school_uuid>/availability/instructors/<uuid:instructor_uuid>/preview/",
         InstructorAvailabilityPreviewView.as_view(),
         name="instructor-availability-preview",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/"
+        "memberships/<slug:school_uuid>/availability/"
         "instructors/<uuid:instructor_uuid>/date-exceptions/",
         InstructorAvailabilityDateExceptionListView.as_view(),
         name="instructor-availability-date-exception-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/availability/"
+        "memberships/<slug:school_uuid>/availability/"
         "instructors/<uuid:instructor_uuid>/date-exceptions/<uuid:exception_uuid>/",
         InstructorAvailabilityDateExceptionDetailView.as_view(),
         name="instructor-availability-date-exception-detail",
     ),
     path(
-        "memberships/<uuid:school_uuid>/exams/",
+        "memberships/<slug:school_uuid>/exams/",
         SchoolCourseExamListCreateView.as_view(),
         name="school-course-exam-list-create",
     ),
     path(
-        "memberships/<uuid:school_uuid>/exams/<uuid:exam_uuid>/",
+        "memberships/<slug:school_uuid>/exams/<uuid:exam_uuid>/",
         SchoolCourseExamDetailView.as_view(),
         name="school-course-exam-detail",
     ),
     path(
-        "memberships/<uuid:school_uuid>/documents/",
+        "memberships/<slug:school_uuid>/documents/",
         SchoolCourseDocumentListView.as_view(),
         name="school-course-document-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/documents/<uuid:document_uuid>/",
+        "memberships/<slug:school_uuid>/documents/<uuid:document_uuid>/",
         SchoolCourseDocumentDetailView.as_view(),
         name="school-course-document-detail",
     ),
     path(
-        "memberships/<uuid:school_uuid>/documents/<uuid:document_uuid>/upload/",
+        "memberships/<slug:school_uuid>/documents/<uuid:document_uuid>/upload/",
         SchoolCourseDocumentUploadView.as_view(),
         name="school-course-document-upload",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/options/",
+        "memberships/<slug:school_uuid>/lessons/options/",
         SchoolDrivingLessonOptionsView.as_view(),
         name="school-driving-lesson-options",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/available-slots/",
+        "memberships/<slug:school_uuid>/lessons/available-slots/",
         SchoolDrivingLessonAvailableSlotListView.as_view(),
         name="school-driving-lesson-available-slots",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/",
+        "memberships/<slug:school_uuid>/lessons/",
         SchoolDrivingLessonListView.as_view(),
         name="school-driving-lesson-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/documentation/outstanding/",
+        "memberships/<slug:school_uuid>/lessons/documentation/outstanding/",
         SchoolLessonDocumentationOutstandingListView.as_view(),
         name="school-lesson-documentation-outstanding",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/",
         SchoolDrivingLessonDocumentationView.as_view(),
         name="school-driving-lesson-documentation",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/amendments/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/amendments/",
         SchoolDrivingLessonDocumentationAmendmentView.as_view(),
         name="school-driving-lesson-documentation-amendments",
     ),
     path(
         (
-            "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/"
+            "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/"
             "documentation/amendments/<uuid:amendment_uuid>/approve/"
         ),
         SchoolDrivingLessonDocumentationAmendmentApproveView.as_view(),
@@ -192,79 +192,79 @@ urlpatterns = [
     ),
     path(
         (
-            "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/"
+            "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/"
             "documentation/amendments/<uuid:amendment_uuid>/reject/"
         ),
         SchoolDrivingLessonDocumentationAmendmentRejectView.as_view(),
         name="school-driving-lesson-documentation-amendment-reject",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/audit-log/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/audit-log/",
         SchoolDrivingLessonDocumentationAuditLogView.as_view(),
         name="school-driving-lesson-documentation-audit-log",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/export/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/export/",
         SchoolDrivingLessonDocumentationExportView.as_view(),
         name="school-driving-lesson-documentation-export",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/sign/instructor/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/sign/instructor/",
         SchoolDrivingLessonInstructorSignatureView.as_view(),
         name="school-driving-lesson-documentation-sign-instructor",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/sign/student/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/sign/student/",
         SchoolDrivingLessonStudentSignatureView.as_view(),
         name="school-driving-lesson-documentation-sign-student",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/lock/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/documentation/lock/",
         SchoolDrivingLessonDocumentationLockView.as_view(),
         name="school-driving-lesson-documentation-lock",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/",
         SchoolDrivingLessonDetailView.as_view(),
         name="school-driving-lesson-detail",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/cancel/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/cancel/",
         SchoolDrivingLessonCancelView.as_view(),
         name="school-driving-lesson-cancel",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/complete/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/complete/",
         SchoolDrivingLessonCompleteView.as_view(),
         name="school-driving-lesson-complete",
     ),
     path(
-        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/no-show/",
+        "memberships/<slug:school_uuid>/lessons/<uuid:lesson_uuid>/no-show/",
         SchoolDrivingLessonNoShowView.as_view(),
         name="school-driving-lesson-no-show",
     ),
     path(
-        "memberships/<uuid:school_uuid>/chat/threads/",
+        "memberships/<slug:school_uuid>/chat/threads/",
         SchoolChatThreadListView.as_view(),
         name="school-chat-thread-list",
     ),
     path(
-        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/chat/",
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/chat/",
         SchoolCourseChatView.as_view(),
         name="school-course-chat",
     ),
     path(
-        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/chat/messages/",
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/chat/messages/",
         SchoolCourseChatMessageCreateView.as_view(),
         name="school-course-chat-message-create",
     ),
     path(
-        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/chat/read/",
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/chat/read/",
         SchoolCourseChatReadView.as_view(),
         name="school-course-chat-read",
     ),
     path(
-        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/documentation-card/",
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/documentation-card/",
         SchoolStudentDocumentationCardView.as_view(),
         name="school-student-documentation-card",
     ),

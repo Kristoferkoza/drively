@@ -5,6 +5,8 @@ groups. Each capability resolves to the same ``*_PERMISSION_KEYS`` group the
 panel used before, so this is exact parity — no gate widens or narrows.
 """
 
+from uuid import UUID
+
 from django.shortcuts import get_object_or_404
 
 from apps.common.db_scope import set_current_school
@@ -13,16 +15,33 @@ from ..capabilities import require_any_capability
 from ..selectors.common import get_active_staff_memberships
 
 
+def _school_lookup(school_ref):
+    """Match the URL segment against the uuid or the slug (L26-STD-03).
+
+    Web routes carry ``DrivingSchool.slug`` so the address bar stays readable;
+    mobile keeps sending the uuid it already stores. Both name the same school,
+    so the segment is resolved by shape rather than by a second route.
+    """
+
+    try:
+        return {"school__uuid": UUID(str(school_ref))}
+    except (TypeError, ValueError):
+        return {"school__slug": school_ref}
+
+
 def resolve_active_membership(user, school_uuid):
     """Look up an active membership in this school, or 404.
 
     Every school-scoped route resolves through here, so the database scope is
     set in exactly one place and no route can forget it.
+
+    The URL kwarg keeps the name ``school_uuid`` across ~90 views; the value it
+    carries may be either identifier.
     """
 
     membership = get_object_or_404(
         get_active_staff_memberships(user),
-        school__uuid=school_uuid,
+        **_school_lookup(school_uuid),
     )
 
     # Row level security is scoped from the membership that was just proved,

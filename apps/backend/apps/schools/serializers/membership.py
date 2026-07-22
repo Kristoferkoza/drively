@@ -55,11 +55,12 @@ def build_membership_school_location(school):
 
 class DashboardNavSchoolSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(source="school.uuid")
+    slug = serializers.CharField(source="school.slug")
     name = serializers.CharField(source="school.name")
 
     class Meta:
         model = SchoolStaffMembership
-        fields = ("uuid", "name")
+        fields = ("uuid", "slug", "name")
 
 
 class DashboardNavStateSerializer(serializers.Serializer):
@@ -74,6 +75,7 @@ class SchoolMembershipSerializer(
     serializers.ModelSerializer,
 ):
     uuid = serializers.UUIDField(source="school.uuid")
+    slug = serializers.CharField(source="school.slug")
     schoolName = serializers.CharField(source="school.name")
     city = serializers.CharField(source="school.city")
     roleAttributes = serializers.SerializerMethodField()
@@ -85,6 +87,7 @@ class SchoolMembershipSerializer(
         model = SchoolStaffMembership
         fields = (
             "uuid",
+            "slug",
             "schoolName",
             "city",
             "permissions",
@@ -101,6 +104,7 @@ class SchoolMembershipDetailSerializer(
 ):
     joinCode = serializers.CharField(source="school.join_code")
     uuid = serializers.UUIDField(source="school.uuid")
+    slug = serializers.CharField(source="school.slug")
     schoolName = serializers.CharField(source="school.name")
     description = serializers.CharField(source="school.description", allow_blank=True)
     city = serializers.CharField(source="school.city")
@@ -142,6 +146,7 @@ class SchoolMembershipDetailSerializer(
         model = SchoolStaffMembership
         fields = (
             "uuid",
+            "slug",
             "schoolName",
             "description",
             "city",
