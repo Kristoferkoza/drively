@@ -1,6 +1,8 @@
 from django.db.models import Count, F, Prefetch, Q
 from django.utils import timezone
 
+from apps.common.db_scope import set_current_user
+
 from ..models import (
     CourseDocument,
     CourseEnrollment,
@@ -15,6 +17,14 @@ from .lessons import get_driving_lesson_queryset
 
 
 def get_user_course_enrollments(user):
+    # The student-side counterpart of resolve_active_membership: this is where a
+    # request establishes that the courses it is about belong to the caller, so
+    # it is where row level security learns whose paperwork may be read
+    # (L26-SEC-07). Every caller passes request.user, never another account, and
+    # a student is enrolled across schools - one school setting cannot cover the
+    # course list's per-enrollment unread counters.
+    set_current_user(user.pk)
+
     upcoming_lessons = (
         get_driving_lesson_queryset()
         .filter(

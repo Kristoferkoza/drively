@@ -98,6 +98,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Last, so the restricted database role is held for the view and nothing else.
+    "apps.common.db_scope.RowLevelSecurityMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

@@ -7,8 +7,29 @@ panel used before, so this is exact parity — no gate widens or narrows.
 
 from django.shortcuts import get_object_or_404
 
+from apps.common.db_scope import set_current_school
+
 from ..capabilities import require_any_capability
 from ..selectors.common import get_active_staff_memberships
+
+
+def resolve_active_membership(user, school_uuid):
+    """Look up an active membership in this school, or 404.
+
+    Every school-scoped route resolves through here, so the database scope is
+    set in exactly one place and no route can forget it.
+    """
+
+    membership = get_object_or_404(
+        get_active_staff_memberships(user),
+        school__uuid=school_uuid,
+    )
+
+    # Row level security is scoped from the membership that was just proved,
+    # never from the identifier in the URL (L26-SEC-07).
+    set_current_school(membership.school_id)
+
+    return membership
 
 
 def get_staff_membership_with_capabilities(user, school_uuid, capabilities, error_message):
@@ -16,10 +37,7 @@ def get_staff_membership_with_capabilities(user, school_uuid, capabilities, erro
     named capabilities (``"<module>:view"``/``"<module>:manage"`` or
     ``"action:<name>"``)."""
 
-    membership = get_object_or_404(
-        get_active_staff_memberships(user),
-        school__uuid=school_uuid,
-    )
+    membership = resolve_active_membership(user, school_uuid)
 
     require_any_capability(membership, capabilities, error_message)
 
@@ -45,10 +63,7 @@ def get_staff_join_request_management_membership(user, school_uuid):
 
 
 def get_school_announcement_membership(user, school_uuid):
-    return get_object_or_404(
-        get_active_staff_memberships(user),
-        school__uuid=school_uuid,
-    )
+    return resolve_active_membership(user, school_uuid)
 
 
 def get_school_announcement_management_membership(user, school_uuid):

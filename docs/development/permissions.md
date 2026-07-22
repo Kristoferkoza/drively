@@ -157,6 +157,61 @@ Examples:
 
 Finance management is intentionally narrower at this stage because the module starts as a payments overview and CSV export.
 
+## Tenant isolation floor (SEC-07)
+
+Permissions decide what a member may do inside a school. A second, lower layer
+decides which school's rows exist at all, and it is enforced by PostgreSQL
+rather than by the ORM.
+
+Filtering by school in a queryset is opt-in once per query, so one forgotten
+`.filter(school=...)` returns every school. Row level security inverts that: an
+API request runs as `drively_app`, a role the policies bind, and rows outside
+the scope the request already proved simply are not there.
+
+Covered so far: `CourseDocument`, `CourseDocumentAttachment` and
+`CourseChatMessage` — the scans of PKK, medical certificates and guardian
+consents, plus the course thread.
+
+Two session settings carry the scope. Both are written where the request proves
+what it may reach, never from an identifier in the URL:
+
+| Setting | Written in | Means |
+|---|---|---|
+| `app.current_school` | `api/memberships.py::resolve_active_membership` | a staff membership in this school was just verified |
+| `app.current_user` | `selectors/students.py::get_user_course_enrollments` | the request is acting on its own courses |
+
+A student belongs to whole schools at a time and the course list counts unread
+messages per enrollment, so one school setting could never describe the student
+side — hence the second one. **Neither set means no rows.** Unscoped is empty,
+not everything.
+
+### What the floor does not cover, on purpose
+
+Only HTTP requests under `/api/` enter the restricted role. Migrations,
+management commands, the demo seed and the Django admin stay the owner and keep
+reading every school. That is deliberate: retention
+(`purge_expired_document_attachments`) has to scan across all of them, and a
+silent zero there would keep licence scans forever — the exact opposite of what
+it is for. The loud complement for those paths, a scoped manager that raises
+instead of returning nothing, is the second half of `L26-SEC-07`.
+
+`SET ROLE` is undone by `RESET ROLE`, so this stops a forgotten filter, not an
+attacker who can already run arbitrary SQL. The backend contains no `raw()`,
+`cursor()` or `.extra()` at all, so that vector does not currently exist; if one
+is ever added, connect as a dedicated login role instead of entering it.
+
+### Working with it
+
+- Route every school-scoped view through `resolve_active_membership` (directly
+  or through one of the `get_school_*_membership` gates). A view that resolves a
+  membership its own way gets no scope, and on those three tables that means no
+  rows.
+- The fast test lane is SQLite, which has no policies. Anything touching these
+  tables must be verified on the PostgreSQL lane (`pnpm nx test backend`).
+- `tests/schools/test_row_level_security.py` pairs every "the floor holds" test
+  with a "this path still works" one. Keep that pairing: a policy that is too
+  tight fails silently, so proving the deny is only half the evidence.
+
 ## Adding a new permission
 
 When adding a new permission:

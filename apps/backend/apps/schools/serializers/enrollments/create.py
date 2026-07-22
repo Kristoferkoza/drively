@@ -1,5 +1,6 @@
 from django.db import transaction
 
+from apps.common.db_scope import set_current_user
 from apps.payments.checkouts import (
     create_course_enrollment_checkout,
     normalize_payment_scenario,
@@ -353,6 +354,11 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 )
                 payment.enrollment = enrollment
                 payment.save(update_fields=["enrollment"])
+                # Signing up is the one student write that does not go through
+                # get_user_course_enrollments, so row level security is told
+                # whose course this is before the required documents are created
+                # (L26-SEC-07).
+                set_current_user(request.user.pk)
                 sync_required_course_documents(enrollment)
 
         if payment_failed:

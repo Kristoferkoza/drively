@@ -1,4 +1,3 @@
-from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -16,6 +15,7 @@ from ..serializers.membership import (
     SchoolMembershipSerializer,
 )
 from ..services.lessons import build_lesson_serializer_context
+from .memberships import resolve_active_membership
 
 
 class DashboardNavStateView(APIView):
@@ -55,9 +55,9 @@ class SchoolMembershipDetailView(generics.RetrieveAPIView):
     lookup_url_kwarg = "school_uuid"
 
     def get_object(self):
-        return get_object_or_404(
-            get_active_staff_memberships(self.request.user),
-            school__uuid=self.kwargs[self.lookup_url_kwarg],
+        return resolve_active_membership(
+            self.request.user,
+            self.kwargs[self.lookup_url_kwarg],
         )
 
 
@@ -65,10 +65,7 @@ class SchoolDashboardView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
-        membership = get_object_or_404(
-            get_active_staff_memberships(request.user),
-            school__uuid=school_uuid,
-        )
+        membership = resolve_active_membership(request.user, school_uuid)
         serializer = SchoolDashboardSerializer(
             build_school_dashboard_payload(membership),
             context=build_lesson_serializer_context(membership),
