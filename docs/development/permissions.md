@@ -110,6 +110,27 @@ Adding a module to the panel is one entry in `modules.py` plus one route entry
 per platform. Deliberate platform differences belong in the registry's
 `platforms` field — today only the operations hub is web-only.
 
+## Parity gate (SHELL-02)
+
+```bash
+node scripts/claude/validate-policy-parity.mjs
+```
+
+Nothing in a type-check, a pytest run or a Jest run sees both sides of the
+contract, so the drift that survives all three is exactly the dangerous kind: a
+renamed capability reads as denied (a feature quietly disappears) and a module
+without a presentation entry is quietly skipped. This validator reads all three
+trees and fails on:
+
+- a capability name a client references that the backend does not emit, or the
+  other way round;
+- a module the registry places on a platform that has no presentation there, or
+  a presentation for a module the registry dropped;
+- two platforms drawing one module with different icons.
+
+It runs in `preflight.mjs` and in the `automation` gate of
+`required-checks.mjs`.
+
 ## Access helper pattern
 
 School panel pages should use:

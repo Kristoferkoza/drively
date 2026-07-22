@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+// SHELL-02: cross-language parity between the backend policy source and the two
+// clients that consume it.
+//
+// Since ABAC-04/SHELL-01 the backend is the only place that decides which
+// permission keys a capability needs and which modules the panel has. What the
+// clients still hold is a *vocabulary*: capability name literals and a
+// per-module presentation entry. Those are exactly the things that can drift
+// without anything failing — a renamed capability reads as denied (fail-closed,
+// so a feature silently disappears), and a module with no presentation entry is
+// silently skipped. Neither shows up in a type-check, a pytest run, or a Jest
+// run, because no single language sees both sides.
+//
+// This validator is the only place that does. It reads all three trees on the
+// host and refuses to pass on a mismatch — including a mismatch of the *icon*
+// each platform picked for a module, which is how "CarFront" and "Car" ended up
+// on the same tile before SHELL-01.
+//
+// Usage:
+//   node scripts/claude/validate-policy-parity.mjs [--json]
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SOURCES = {
+  capabilities: "apps/backend/apps/schools/capabilities.py",
+  modules: "apps/backend/apps/schools/modules.py",
+  webCapabilities: "apps/web/src/lib/work-permissions/access.ts",
+  webModules: "apps/web/src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigationDefinitions.ts",
+  mobileCapabilities: "apps/mobile/src/lib/permissions/capabilities.ts",
+  mobileModules: "apps/mobile/src/features/schoolWork/sections.ts",
+};
+
+// A regex that matches nothing turns this validator into a tautology that
+// passes forever, so every extractor is required to find something.
+function requireMatches(values, what, file) {
+  if (!values.length) {
+    throw new Error(`nie znaleziono ${what} w ${file} — wzorzec ekstrakcji przestał pasować, popraw walidator`);
+  }
+  return values;
+}
+
+function block(text, header, file, what) {
+  const start = text.indexOf(header);
+  if (start === -1) throw new Error(`nie znaleziono „${header}" w ${file} — ${what}`);
+  const end = text.indexOf("\n}", start);
+  return text.slice(start, end === -1 ? undefined : end);
+}
+
+export function backendCapabilities(text, file = SOURCES.capabilities) {
+  const keysOf = (header) =>
+    requireMatches(
+      [...block(text, header, file, "rejestr capabilities").matchAll(/^\s{4}"([a-z_]+)":/gm)].map((match) => match[1]),
+      `kluczy w ${header}`,
+      file,
+    );
+
+  return {
+    modules: keysOf("_MODULE_KEYS"),
+    actions: keysOf("_ACTION_KEYS"),
+  };
+}
+
+export function backendModules(text, file = SOURCES.modules) {
+  const entries = [...text.matchAll(/SchoolModule\(\s*\n\s*key="([a-z]+)",[\s\S]*?icon="([A-Za-z0-9]+)",[\s\S]*?platforms=\(([^)]*)\)/g)].map(
+    ([, key, icon, platforms]) => ({
+      key,
+      icon,
+      platforms: [...platforms.matchAll(/\b(WEB|MOBILE)\b/g)].map((match) => match[1].toLowerCase()),
+    }),
+  );
+  return requireMatches(entries, "wpisów SchoolModule", file);
+}
+
+// `| 'lessons'` members of a TypeScript union.
+export function unionMembers(text, typeName, file) {
+  const start = text.indexOf(`export type ${typeName} =`);
+  if (start === -1) throw new Error(`nie znaleziono typu ${typeName} w ${file}`);
+  const end = text.indexOf(";", start);
+  const body = text.slice(start, end === -1 ? undefined : end);
+  return requireMatches(
+    [...body.matchAll(/'([a-z_]+)'/g)].map((match) => match[1]),
+    `członków ${typeName}`,
+    file,
+  );
+}
+
+// `key: { icon: Something, ... }` / `key: { slug: '…', icon: Something }`.
+export function presentationIcons(text, mapName, file) {
+  const start = text.indexOf(mapName);
+  if (start === -1) throw new Error(`nie znaleziono mapy ${mapName} w ${file}`);
+  const body = text.slice(start);
+  const entries = [...body.matchAll(/^\s{4}([a-z]+):\s*\{[^{}]*?icon:\s*([A-Za-z0-9]+)/gm)].map(([, key, icon]) => ({ key, icon }));
+  return requireMatches(entries, `wpisów prezentacji w ${mapName}`, file);
+}
+
+const missing = (expected, actual) => expected.filter((item) => !actual.includes(item));
+
+export function validatePolicyParity({ root = process.cwd(), read } = {}) {
+  const load = read ?? ((relative) => fs.readFileSync(path.join(root, relative), "utf8"));
+  const errors = [];
+  const text = Object.fromEntries(Object.entries(SOURCES).map(([name, relative]) => [name, load(relative)]));
+
+  // 1. Capability vocabulary: both clients name exactly what the backend emits.
+  const backend = backendCapabilities(text.capabilities);
+  for (const [client, source, file] of [
+    ["web", text.webCapabilities, SOURCES.webCapabilities],
+    ["mobile", text.mobileCapabilities, SOURCES.mobileCapabilities],
+  ]) {
+    const clientModules = unionMembers(source, "CapabilityModule", file);
+    const clientActions = unionMembers(source, "CapabilityAction", file);
+
+    for (const name of missing(backend.modules, clientModules)) {
+      errors.push(`${client}: moduł capability "${name}" jest emitowany przez backend, ale nie ma go w CapabilityModule (${file})`);
+    }
+    for (const name of missing(clientModules, backend.modules)) {
+      errors.push(`${client}: CapabilityModule nazywa "${name}", którego backend nie emituje — sprawdzenie zawsze odmawia (${file})`);
+    }
+    for (const name of missing(backend.actions, clientActions)) {
+      errors.push(`${client}: akcja "${name}" jest emitowana przez backend, ale nie ma jej w CapabilityAction (${file})`);
+    }
+    for (const name of missing(clientActions, backend.actions)) {
+      errors.push(`${client}: CapabilityAction nazywa "${name}", którego backend nie emituje — sprawdzenie zawsze odmawia (${file})`);
+    }
+  }
+
+  // 2. Module registry: every module the registry places on a platform is
+  //    drawable there, no client routes a module the registry dropped, and the
+  //    icon is the one the registry picked.
+  const registry = backendModules(text.modules);
+  const clients = [
+    ["web", presentationIcons(text.webModules, "schoolAreaPresentation", SOURCES.webModules), SOURCES.webModules],
+    ["mobile", presentationIcons(text.mobileModules, "SCHOOL_WORK_PRESENTATION", SOURCES.mobileModules), SOURCES.mobileModules],
+  ];
+
+  for (const [platform, presentation, file] of clients) {
+    const byKey = new Map(presentation.map((entry) => [entry.key, entry.icon]));
+
+    for (const module of registry) {
+      const placed = module.platforms.includes(platform);
+      const drawn = byKey.has(module.key);
+
+      if (placed && !drawn) {
+        errors.push(`${platform}: rejestr umieszcza moduł "${module.key}" na tej platformie, ale nie ma dla niego prezentacji (${file})`);
+      }
+      if (!placed && drawn) {
+        errors.push(`${platform}: prezentacja modułu "${module.key}" istnieje, choć rejestr go tu nie umieszcza (${file})`);
+      }
+      if (drawn && byKey.get(module.key) !== module.icon) {
+        errors.push(`${platform}: moduł "${module.key}" rysuje ikonę ${byKey.get(module.key)}, a rejestr wskazuje ${module.icon} (${file})`);
+      }
+    }
+
+    for (const key of byKey.keys()) {
+      if (!registry.some((module) => module.key === key)) {
+        errors.push(`${platform}: prezentacja dla "${key}", którego nie ma w rejestrze modułów (${file})`);
+      }
+    }
+  }
+
+  return { errors, capabilities: backend.modules.length + backend.actions.length, modules: registry.length };
+}
+
+function main() {
+  const json = process.argv.includes("--json");
+  let result;
+  try {
+    result = validatePolicyParity({ root: process.cwd() });
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    for (const error of result.errors) console.error(`ERROR: ${error}`);
+    console.log(`POLICY_PARITY capabilities=${result.capabilities} modules=${result.modules} errors=${result.errors.length}`);
+  }
+  if (result.errors.length) process.exitCode = 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

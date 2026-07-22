@@ -90,6 +90,10 @@ export const checks = {
     const result = runCmd("node", ["scripts/claude/validate-backlog.mjs"]);
     return { id: "backlog", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
   },
+  policyParity: () => {
+    const result = runCmd("node", ["scripts/claude/validate-policy-parity.mjs"]);
+    return { id: "policy-parity", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
+  },
   runtimeWritable: (root = process.cwd()) => {
     try {
       const probe = path.join(root, ".claude", "runtime", `.write-probe-${process.pid}`);
