@@ -5,6 +5,7 @@ import { ClipboardList } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { SchoolOperationsTabs } from '../_shared/components/SchoolAreaTabs';
 import { canAccessSchoolOperations } from '../_shared/lib/schoolAreaNavigation';
@@ -20,7 +21,7 @@ const SchoolOperationsLayout = async ({
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid);
 
-    if (!canAccessSchoolOperations(schoolDetails.permissions)) notFound();
+    if (!canAccessSchoolOperations(schoolDetails)) notFound();
 
     return (
         <div className="space-y-6">
@@ -36,7 +37,7 @@ const SchoolOperationsLayout = async ({
 
             <SchoolOperationsTabs
                 schoolUuid={schoolDetails.uuid}
-                permissions={schoolDetails.permissions}
+                policy={toSchoolPolicy(schoolDetails)}
             >
                 {children}
             </SchoolOperationsTabs>

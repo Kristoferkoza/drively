@@ -16,10 +16,9 @@ interface LessonsPageProps {
 const LessonsPage = async ({ params }: LessonsPageProps) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['lessonView'],
+        requireCapabilitiesAny: ['lessons:view'],
     });
-    const permissions = schoolDetails.permissions;
-    const showSettlements = canAccessLessonSettlements(permissions);
+    const showSettlements = canAccessLessonSettlements(schoolDetails);
 
     const [upcomingLessons, todayLessons, tomorrowLessons, historyLessons] =
         await Promise.all([

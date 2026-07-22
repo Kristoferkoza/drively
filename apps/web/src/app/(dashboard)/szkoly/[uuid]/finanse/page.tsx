@@ -1,4 +1,5 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { FinanceOverviewPanel } from './components/FinanceOverviewPanel';
@@ -18,7 +19,7 @@ const FinanceOverviewPage = async ({
 
     const [access, finances] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, {
-            requireGroupsAny: ['financeView'],
+            requireCapabilitiesAny: ['finances:view'],
         }),
         getSchoolFinances(uuid),
     ]);
@@ -26,7 +27,7 @@ const FinanceOverviewPage = async ({
     return (
         <FinancesAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <FinanceOverviewPanel finances={finances} schoolUuid={uuid} />
         </FinancesAreaShell>

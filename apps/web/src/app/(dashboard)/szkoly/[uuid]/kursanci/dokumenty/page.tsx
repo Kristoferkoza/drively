@@ -26,7 +26,7 @@ const DocumentsPage = async ({
         await loadSchoolDocumentsSearchParams(searchParams);
 
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['documentView'],
+        requireCapabilitiesAny: ['documents:view'],
     });
 
     const [documents, categories] = await Promise.all([

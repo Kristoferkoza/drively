@@ -35,7 +35,7 @@ const StudentsPage = async ({
     } = await loadSchoolStudentsSearchParams(searchParams);
 
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['studentView'],
+        requireCapabilitiesAny: ['students:view'],
     });
 
     const [students, categories] = await Promise.all([

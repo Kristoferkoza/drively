@@ -23,7 +23,7 @@ const SchoolOperationsPage = async ({
         getSchoolOperationsInbox(uuid),
     ]);
 
-    if (!canAccessSchoolOperations(schoolDetails.permissions)) notFound();
+    if (!canAccessSchoolOperations(schoolDetails)) notFound();
     if (!dashboard) notFound();
 
     return (

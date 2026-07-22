@@ -22,7 +22,7 @@ const SchoolOperationsProposalsPage = async ({
         getSchoolDashboard(uuid),
     ]);
 
-    if (!canAccessOperationTab(schoolDetails.permissions, 'proposals')) {
+    if (!canAccessOperationTab(schoolDetails, 'proposals')) {
         notFound();
     }
     if (!dashboard) notFound();

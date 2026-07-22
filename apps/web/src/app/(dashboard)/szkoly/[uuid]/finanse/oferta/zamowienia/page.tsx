@@ -33,7 +33,7 @@ const SchoolServiceOrdersPage = async ({
         parsedSearchParams;
 
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['financeView'],
+        requireCapabilitiesAny: ['finances:view'],
     });
     const ordersResponse = await getSchoolServiceOrders(uuid, {
         search: szukaj,

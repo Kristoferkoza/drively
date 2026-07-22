@@ -6,14 +6,14 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import type { LicenseCategory } from '@/lib/category';
 import { schoolRoutes } from '@/lib/routes';
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import { SchoolVehiclesTabs } from '../../_shared/components/SchoolAreaTabs';
 import { VehicleDialog } from './VehicleDialog';
 
 interface VehiclesAreaShellProps {
     schoolUuid: string;
-    permissions: WorkPermissions;
+    policy: SchoolPolicy;
     categories: LicenseCategory[];
     canManageVehicles: boolean;
     children: ReactNode;
@@ -21,7 +21,7 @@ interface VehiclesAreaShellProps {
 
 export const VehiclesAreaShell = ({
     schoolUuid,
-    permissions,
+    policy,
     categories,
     canManageVehicles,
     children,
@@ -45,7 +45,7 @@ export const VehiclesAreaShell = ({
             ) : null}
         </DashboardHeader>
 
-        <SchoolVehiclesTabs schoolUuid={schoolUuid} permissions={permissions}>
+        <SchoolVehiclesTabs schoolUuid={schoolUuid} policy={policy}>
             {children}
         </SchoolVehiclesTabs>
     </div>

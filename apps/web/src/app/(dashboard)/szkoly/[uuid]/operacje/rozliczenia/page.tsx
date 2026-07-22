@@ -22,9 +22,7 @@ const SchoolOperationsSettlementsPage = async ({
         getSchoolDashboard(uuid),
     ]);
 
-    if (
-        !canAccessOperationTab(schoolDetails.permissions, 'lessonSettlements')
-    ) {
+    if (!canAccessOperationTab(schoolDetails, 'lessonSettlements')) {
         notFound();
     }
     if (!dashboard) notFound();

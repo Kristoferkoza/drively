@@ -30,7 +30,7 @@ const StaffWorkloadPage = async ({
     const { uuid } = await params;
     const resolvedSearchParams = await searchParams;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['staffView'],
+        requireCapabilitiesAny: ['staff:view'],
     });
 
     const workload = await getStaffWorkload(uuid, {

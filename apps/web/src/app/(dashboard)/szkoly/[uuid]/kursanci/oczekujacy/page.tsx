@@ -23,7 +23,7 @@ const WaitingInstructorStudentsPage = async ({
     const { limit, offset } = await loadPaginationParams(searchParams);
 
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['studentManage'],
+        requireCapabilitiesAny: ['students:manage'],
     });
 
     const queue = await getSchoolStudentsWaitingInstructor(uuid, {

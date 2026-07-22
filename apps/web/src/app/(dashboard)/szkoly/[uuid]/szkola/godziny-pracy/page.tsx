@@ -4,6 +4,7 @@ import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHou
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolAvailability } from '../../lib/api';
@@ -27,7 +28,7 @@ const SchoolWorkingHoursPage = async ({
     const { uuid } = await params;
 
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['schoolAvailabilityManage'],
+        requireCapabilitiesAny: ['action:manage_school_availability'],
     });
     const availability = await getSchoolAvailability(uuid);
     if (!availability) notFound();
@@ -35,7 +36,7 @@ const SchoolWorkingHoursPage = async ({
     return (
         <SchoolProfileAreaShell
             schoolUuid={uuid}
-            permissions={access.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <div className="space-y-4">
                 <div className="space-y-1">

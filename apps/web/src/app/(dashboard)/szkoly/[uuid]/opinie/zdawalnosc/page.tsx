@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { canAccessQualityTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -27,10 +28,10 @@ const PassRatePage = async ({
     const { limit, offset } =
         await loadSchoolPassRateSearchParams(searchParams);
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['reviewView'],
+        requireCapabilitiesAny: ['reviews:view'],
     });
 
-    if (!canAccessQualityTab(access.schoolDetails.permissions, 'passRate')) {
+    if (!canAccessQualityTab(access.schoolDetails, 'passRate')) {
         notFound();
     }
 
@@ -42,7 +43,7 @@ const PassRatePage = async ({
     return (
         <ReviewsAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <PassRateSummaryCards summary={practicalExamAttempts.summary} />
             <PracticalExamAttemptsSection

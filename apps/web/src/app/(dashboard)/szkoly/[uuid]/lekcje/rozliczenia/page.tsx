@@ -33,7 +33,7 @@ const LessonSettlementsPage = async ({
     ]);
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid);
 
-    if (!canAccessLessonTab(schoolDetails.permissions, 'settlements')) {
+    if (!canAccessLessonTab(schoolDetails, 'settlements')) {
         notFound();
     }
 

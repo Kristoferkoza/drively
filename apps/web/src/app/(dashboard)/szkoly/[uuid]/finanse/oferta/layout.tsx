@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 
+import { toSchoolPolicy } from '@/lib/work-permissions';
+
 import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
@@ -14,17 +16,17 @@ const FinanceOfferLayout = async ({
 }) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['financeView', 'pricingView'],
+        requireCapabilitiesAny: ['finances:view', 'pricing:view'],
     });
 
-    if (!canAccessFinanceTab(access.schoolDetails.permissions, 'offer')) {
+    if (!canAccessFinanceTab(access.schoolDetails, 'offer')) {
         notFound();
     }
 
     return (
         <FinancesAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <div className="space-y-4">
                 <div className="space-y-1">
@@ -37,7 +39,7 @@ const FinanceOfferLayout = async ({
 
                 <FinanceOfferTabs
                     schoolUuid={uuid}
-                    permissions={access.schoolDetails.permissions}
+                    policy={toSchoolPolicy(access.schoolDetails)}
                 >
                     {children}
                 </FinanceOfferTabs>

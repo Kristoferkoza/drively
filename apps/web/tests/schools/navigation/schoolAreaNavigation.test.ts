@@ -8,28 +8,25 @@ import {
     getAccessibleSchoolProfileTabs,
 } from '@/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation';
 import { schoolRoutes } from '@/lib/routes';
-import { EMPTY_WORK_PERMISSIONS } from '@/lib/work-permissions';
+
+import { buildSchoolPolicy } from '../../helpers/schoolPolicy';
 
 const schoolUuid = 'school-uuid';
 
 describe('school area navigation', () => {
     it('opens school data as the default school area tab for settings staff', () => {
-        const permissions = {
-            ...EMPTY_WORK_PERMISSIONS,
+        const policy = buildSchoolPolicy(['settings:view'], {
             canViewSchoolSettings: true,
-        };
+        });
 
-        const schoolArea = getAccessibleSchoolAreas(permissions).find(
+        const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
         );
-        const schoolTabs = getAccessibleSchoolProfileTabs(
-            schoolUuid,
-            permissions,
-        );
+        const schoolTabs = getAccessibleSchoolProfileTabs(schoolUuid, policy);
 
         assert.ok(schoolArea);
         assert.equal(
-            schoolArea.href(schoolUuid, permissions),
+            schoolArea.href(schoolUuid, policy),
             schoolRoutes.schoolData.format({ schoolUuid }),
         );
         assert.deepEqual(
@@ -39,22 +36,18 @@ describe('school area navigation', () => {
     });
 
     it('opens my schedule when school settings are unavailable for an instructor', () => {
-        const permissions = {
-            ...EMPTY_WORK_PERMISSIONS,
+        const policy = buildSchoolPolicy(['lessons:view'], {
             canTeachLessons: true,
-        };
+        });
 
-        const schoolArea = getAccessibleSchoolAreas(permissions).find(
+        const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
         );
-        const schoolTabs = getAccessibleSchoolProfileTabs(
-            schoolUuid,
-            permissions,
-        );
+        const schoolTabs = getAccessibleSchoolProfileTabs(schoolUuid, policy);
 
         assert.ok(schoolArea);
         assert.equal(
-            schoolArea.href(schoolUuid, permissions),
+            schoolArea.href(schoolUuid, policy),
             schoolRoutes.mySchedule.format({ schoolUuid }),
         );
         assert.deepEqual(
@@ -64,12 +57,9 @@ describe('school area navigation', () => {
     });
 
     it('adds instructor calendar to the lessons area without today and tomorrow tabs', () => {
-        const permissions = {
-            ...EMPTY_WORK_PERMISSIONS,
-            canViewLessons: true,
-        };
+        const policy = buildSchoolPolicy(['lessons:view']);
 
-        const lessonTabs = getAccessibleLessonTabs(schoolUuid, permissions);
+        const lessonTabs = getAccessibleLessonTabs(schoolUuid, policy);
 
         assert.deepEqual(
             lessonTabs.map((tab) => tab.value),
@@ -82,41 +72,45 @@ describe('school area navigation', () => {
     });
 
     it('opens the finance overview for staff with finance access', () => {
-        const permissions = {
-            ...EMPTY_WORK_PERMISSIONS,
-            canViewFinances: true,
-        };
+        const policy = buildSchoolPolicy(['finances:view']);
 
-        const financeArea = getAccessibleSchoolAreas(permissions).find(
+        const financeArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'finances',
         );
 
         assert.ok(financeArea);
         assert.equal(
-            financeArea.href(schoolUuid, permissions),
+            financeArea.href(schoolUuid, policy),
             schoolRoutes.finances.format({ schoolUuid }),
         );
     });
 
     it('opens the offer tab for staff with pricing access only', () => {
-        const permissions = {
-            ...EMPTY_WORK_PERMISSIONS,
-            canViewPricing: true,
-        };
+        const policy = buildSchoolPolicy(['pricing:view']);
 
-        const financeArea = getAccessibleSchoolAreas(permissions).find(
+        const financeArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'finances',
         );
-        const financeTabs = getAccessibleFinanceTabs(schoolUuid, permissions);
+        const financeTabs = getAccessibleFinanceTabs(schoolUuid, policy);
 
         assert.ok(financeArea);
         assert.equal(
-            financeArea.href(schoolUuid, permissions),
+            financeArea.href(schoolUuid, policy),
             schoolRoutes.financeOffer.format({ schoolUuid }),
         );
         assert.deepEqual(
             financeTabs.map((tab) => tab.value),
             ['oferta'],
         );
+    });
+
+    it('hides an area whose capability the backend stopped emitting', () => {
+        // Fail-closed: an unknown or missing capability is never a grant, so a
+        // renamed backend module hides its tile instead of exposing it.
+        const areas = getAccessibleSchoolAreas(buildSchoolPolicy([])).map(
+            (area) => area.key,
+        );
+
+        assert.deepEqual(areas, ['school']);
     });
 });

@@ -1,4 +1,5 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { FinanceOfferPanel } from '../components/FinanceOfferPanel';
@@ -14,13 +15,13 @@ const FinanceOfferPage = async ({
 }) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['financeView', 'pricingView'],
+        requireCapabilitiesAny: ['finances:view', 'pricing:view'],
     });
 
     return (
         <FinanceOfferPanel
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         />
     );
 };

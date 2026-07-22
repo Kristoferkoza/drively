@@ -7,14 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
-import {
-    canAccessSchoolSection,
-    type WorkPermissions,
-} from '@/lib/work-permissions';
+import { hasCapability, type SchoolPolicy } from '@/lib/work-permissions';
 
 interface FinanceOfferPanelProps {
     schoolUuid: string;
-    permissions: WorkPermissions;
+    policy: SchoolPolicy;
 }
 
 const offerLinks = [
@@ -24,8 +21,8 @@ const offerLinks = [
         icon: GraduationCap,
         href: (schoolUuid: string) =>
             schoolRoutes.pricing.format({ schoolUuid }),
-        canAccess: (permissions: WorkPermissions) =>
-            canAccessSchoolSection(permissions, 'pricing'),
+        canAccess: ({ capabilities }: SchoolPolicy) =>
+            hasCapability(capabilities, 'pricing:view'),
     },
     {
         title: 'Usługi szkoły',
@@ -34,8 +31,8 @@ const offerLinks = [
         icon: Tags,
         href: (schoolUuid: string) =>
             schoolRoutes.services.format({ schoolUuid }),
-        canAccess: (permissions: WorkPermissions) =>
-            canAccessSchoolSection(permissions, 'pricing'),
+        canAccess: ({ capabilities }: SchoolPolicy) =>
+            hasCapability(capabilities, 'pricing:view'),
     },
     {
         title: 'Zamówienia usług',
@@ -44,18 +41,16 @@ const offerLinks = [
         icon: ClipboardList,
         href: (schoolUuid: string) =>
             schoolRoutes.serviceOrders.format({ schoolUuid }),
-        canAccess: (permissions: WorkPermissions) =>
-            canAccessSchoolSection(permissions, 'finances'),
+        canAccess: ({ capabilities }: SchoolPolicy) =>
+            hasCapability(capabilities, 'finances:view'),
     },
 ];
 
 export const FinanceOfferPanel = ({
     schoolUuid,
-    permissions,
+    policy,
 }: FinanceOfferPanelProps) => {
-    const accessibleLinks = offerLinks.filter((item) =>
-        item.canAccess(permissions),
-    );
+    const accessibleLinks = offerLinks.filter((item) => item.canAccess(policy));
 
     return (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

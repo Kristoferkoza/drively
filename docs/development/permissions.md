@@ -41,9 +41,11 @@ Important concepts:
 - `EMPTY_WORK_PERMISSIONS` - safe default with all permissions disabled.
 - `INSTRUCTOR_WORK_PERMISSIONS` - instructor preset.
 - `MANAGER_WORK_PERMISSIONS` - manager preset.
-- `hasAnyPermission()` and `hasAllPermissions()` - direct checks.
-- `hasPermissionGroup()` - domain checks.
-- `canAccessSchoolSection()` - section-level access.
+- `hasAnyPermission()` and `hasAllPermissions()` - direct checks on single keys.
+- `hasCapability()` / `hasAnyCapability()` - module and action checks against the
+  capability set the backend resolved.
+- `SchoolPolicy` / `toSchoolPolicy()` - the `{ permissions, capabilities }` pair
+  every gating helper takes.
 
 ## Resolved authorization (ABAC-01)
 
@@ -63,8 +65,27 @@ The backend stays authoritative for the label, so the parity guarantee lives in
 `tests/schools/test_membership_authorization_serializer.py`.
 
 These fields are emitted only on the **session** endpoints, not on the staff
-roster (`.../staff/`). Roster and the permission editor still read the raw
-`permissions` dict; migrating that gating onto `capabilities` is `ABAC-02`.
+roster (`.../staff/`). The roster and the permission editor still read the raw
+`permissions` dict — there the keys *are* the subject of the screen.
+
+## Shared policy engine (ABAC-04)
+
+Which permission keys a module or action requires is decided in exactly one
+place: `apps/backend/apps/schools/capabilities.py`. The backend resolves it per
+membership and emits the answer as `capabilities`; web and mobile only name the
+capability they need:
+
+```ts
+hasCapability(capabilities, 'students:view');
+hasCapability(capabilities, 'action:export_lesson_documentation');
+```
+
+The naming is the backend's: `"<module>:view"`, `"<module>:manage"` and
+`"action:<name>"`, matching `capabilities.py::_capability_keys`. An unknown or
+no-longer-emitted capability reads as **denied**, never granted.
+
+Clients keep reading single `canX` keys directly — those are layer-1 primitives
+the backend emits verbatim, and they carry no hidden grouping.
 
 ## Access helper pattern
 
@@ -72,11 +93,11 @@ School panel pages should use:
 
 ```ts
 const access = await getSchoolAccessOrNotFound(uuid, {
-    requireAny: ['canViewStudents', 'canManageStudents'],
+    requireCapabilitiesAny: ['students:view'],
 });
 ```
 
-or a section/group based option when available.
+`requireAny` remains for gates that genuinely hang on one raw permission key.
 
 ## Permission naming
 

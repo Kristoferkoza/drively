@@ -17,7 +17,7 @@ const SchoolMessageThreadPage = async ({
 }) => {
     const { uuid, enrollmentUuid } = await params;
     await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canManageStudents', 'canTeachLessons'],
+        requireCapabilitiesAny: ['chat:view'],
     });
 
     const chat = await getSchoolStudentChat(uuid, enrollmentUuid);

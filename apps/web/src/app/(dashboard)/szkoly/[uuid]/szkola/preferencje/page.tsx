@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
@@ -18,7 +19,7 @@ const SchoolPreferencesPage = async ({
 }) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['schoolSettingsView'],
+        requireCapabilitiesAny: ['settings:view'],
     });
     const settings = await getSchoolSettings(uuid);
     if (!settings) notFound();
@@ -26,7 +27,7 @@ const SchoolPreferencesPage = async ({
     return (
         <SchoolProfileAreaShell
             schoolUuid={uuid}
-            permissions={access.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <div className="space-y-4">
                 <div className="space-y-1">

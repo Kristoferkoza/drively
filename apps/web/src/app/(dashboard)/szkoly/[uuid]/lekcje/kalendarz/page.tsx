@@ -92,7 +92,7 @@ const LessonCalendarPage = async ({
     const { uuid } = await params;
     const resolvedSearchParams = await searchParams;
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['lessonView'],
+        requireCapabilitiesAny: ['lessons:view'],
     });
 
     const requestedInstructorUuid = getSearchParam(

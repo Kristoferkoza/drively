@@ -5,19 +5,19 @@ import { Building2 } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import { SchoolProfileTabs } from '../../_shared/components/SchoolAreaTabs';
 
 interface SchoolProfileAreaShellProps {
     schoolUuid: string;
-    permissions: WorkPermissions;
+    policy: SchoolPolicy;
     children: ReactNode;
 }
 
 export const SchoolProfileAreaShell = ({
     schoolUuid,
-    permissions,
+    policy,
     children,
 }: SchoolProfileAreaShellProps) => (
     <div className="space-y-6">
@@ -30,7 +30,7 @@ export const SchoolProfileAreaShell = ({
             backLinkText="Wróć do centrum szkoły"
         />
 
-        <SchoolProfileTabs schoolUuid={schoolUuid} permissions={permissions}>
+        <SchoolProfileTabs schoolUuid={schoolUuid} policy={policy}>
             {children}
         </SchoolProfileTabs>
     </div>

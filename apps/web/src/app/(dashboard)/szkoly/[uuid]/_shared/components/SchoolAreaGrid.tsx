@@ -148,10 +148,7 @@ export const SchoolAreaGrid = ({
     dashboard: SchoolDashboardData;
     className?: string;
 }) => {
-    const areas = getAccessibleSchoolAreas(schoolDetails.permissions).slice(
-        0,
-        9,
-    );
+    const areas = getAccessibleSchoolAreas(schoolDetails).slice(0, 9);
 
     return (
         <section className={cn('space-y-4', className)}>
@@ -178,10 +175,7 @@ export const SchoolAreaGrid = ({
                             key={area.key}
                             title={area.title}
                             description={area.description}
-                            href={area.href(
-                                schoolDetails.uuid,
-                                schoolDetails.permissions,
-                            )}
+                            href={area.href(schoolDetails.uuid, schoolDetails)}
                             icon={area.icon}
                             iconColor={getAreaIconColor(area.key)}
                             metrics={metrics}

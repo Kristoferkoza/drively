@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 export type SchoolAreaKey =
     | 'school'
@@ -47,8 +47,8 @@ export interface SchoolAreaDefinition {
     title: string;
     description: string;
     icon: LucideIcon;
-    href: (schoolUuid: string, permissions: WorkPermissions) => string;
-    canAccess: (permissions: WorkPermissions) => boolean;
+    href: (schoolUuid: string, policy: SchoolPolicy) => string;
+    canAccess: (policy: SchoolPolicy) => boolean;
 }
 
 export interface SchoolTabDefinition<TKey extends string> {
@@ -58,7 +58,7 @@ export interface SchoolTabDefinition<TKey extends string> {
     icon: LucideIcon;
     href: (schoolUuid: string) => string;
     exact?: boolean;
-    canAccess: (permissions: WorkPermissions) => boolean;
+    canAccess: (policy: SchoolPolicy) => boolean;
 }
 
 export type SchoolProfileTabDefinition =

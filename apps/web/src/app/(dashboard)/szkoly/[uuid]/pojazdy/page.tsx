@@ -1,5 +1,6 @@
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { VehiclesAreaShell } from './components/VehiclesAreaShell';
@@ -17,7 +18,9 @@ const VehiclesPage = async ({
 }) => {
     const { uuid } = await params;
     const [access, vehicles, categories] = await Promise.all([
-        getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['vehicleView'] }),
+        getSchoolAccessOrNotFound(uuid, {
+            requireCapabilitiesAny: ['vehicles:view'],
+        }),
         getSchoolVehicles(uuid),
         getLicenseCategories(),
     ]);
@@ -25,7 +28,7 @@ const VehiclesPage = async ({
     return (
         <VehiclesAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
             categories={categories}
             canManageVehicles={access.canManageVehicles}
         >

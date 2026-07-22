@@ -30,7 +30,7 @@ export const StudentDetailsPageContent = async ({
     activeTab,
 }: StudentDetailsPageContentProps) => {
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['studentView'],
+        requireCapabilitiesAny: ['students:view'],
     });
     const [student, readiness, instructorOptions] = await Promise.all([
         getSchoolStudent(uuid, courseuuid),

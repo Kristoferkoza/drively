@@ -5,19 +5,19 @@ import { Wallet } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import { SchoolFinancesTabs } from '../../_shared/components/SchoolAreaTabs';
 
 interface FinancesAreaShellProps {
     schoolUuid: string;
-    permissions: WorkPermissions;
+    policy: SchoolPolicy;
     children: ReactNode;
 }
 
 export const FinancesAreaShell = ({
     schoolUuid,
-    permissions,
+    policy,
     children,
 }: FinancesAreaShellProps) => (
     <div className="space-y-6">
@@ -30,7 +30,7 @@ export const FinancesAreaShell = ({
             backLinkText="Wróć do centrum szkoły"
         />
 
-        <SchoolFinancesTabs schoolUuid={schoolUuid} permissions={permissions}>
+        <SchoolFinancesTabs schoolUuid={schoolUuid} policy={policy}>
             {children}
         </SchoolFinancesTabs>
     </div>

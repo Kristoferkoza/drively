@@ -8,20 +8,20 @@ import {
 import type { TabOption } from '@/components/tab-nav';
 
 import { schoolRoutes } from '@/lib/routes';
-import { canAccessSchoolSection } from '@/lib/work-permissions/access';
-import type { WorkPermissions } from '@/lib/work-permissions/schemas';
+import { hasCapability } from '@/lib/work-permissions/access';
+import type { SchoolPolicy } from '@/lib/work-permissions/access';
 
 export type FinanceOfferTabValue = '' | 'cennik' | 'uslugi' | 'zamowienia';
 
 interface FinanceOfferTabOption extends TabOption {
     value: FinanceOfferTabValue;
     href: string;
-    canAccess: (permissions: WorkPermissions) => boolean;
+    canAccess: (policy: SchoolPolicy) => boolean;
 }
 
 export const getFinanceOfferTabOptions = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] => {
     const options: FinanceOfferTabOption[] = [
         {
@@ -37,26 +37,26 @@ export const getFinanceOfferTabOptions = (
             label: 'Cennik kursów',
             icon: GraduationCap,
             href: schoolRoutes.pricing.format({ schoolUuid }),
-            canAccess: (userPermissions: WorkPermissions) =>
-                canAccessSchoolSection(userPermissions, 'pricing'),
+            canAccess: ({ capabilities }: SchoolPolicy) =>
+                hasCapability(capabilities, 'pricing:view'),
         },
         {
             value: 'uslugi',
             label: 'Usługi',
             icon: Tags,
             href: schoolRoutes.services.format({ schoolUuid }),
-            canAccess: (userPermissions: WorkPermissions) =>
-                canAccessSchoolSection(userPermissions, 'pricing'),
+            canAccess: ({ capabilities }: SchoolPolicy) =>
+                hasCapability(capabilities, 'pricing:view'),
         },
         {
             value: 'zamowienia',
             label: 'Zamówienia',
             icon: ClipboardList,
             href: schoolRoutes.serviceOrders.format({ schoolUuid }),
-            canAccess: (userPermissions: WorkPermissions) =>
-                canAccessSchoolSection(userPermissions, 'finances'),
+            canAccess: ({ capabilities }: SchoolPolicy) =>
+                hasCapability(capabilities, 'finances:view'),
         },
     ];
 
-    return options.filter((option) => option.canAccess(permissions));
+    return options.filter((option) => option.canAccess(policy));
 };

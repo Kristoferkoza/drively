@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -31,19 +32,19 @@ const FinanceSettlementsPage = async ({
 
     const [access, settlement] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, {
-            requireGroupsAny: ['financeView'],
+            requireCapabilitiesAny: ['finances:view'],
         }),
         getSchoolFinanceSettlement(uuid),
     ]);
 
-    if (!canAccessFinanceTab(access.schoolDetails.permissions, 'settlements')) {
+    if (!canAccessFinanceTab(access.schoolDetails, 'settlements')) {
         notFound();
     }
 
     return (
         <FinancesAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <div className="space-y-6">
                 <SettlementSummaryCards settlement={settlement.summary} />

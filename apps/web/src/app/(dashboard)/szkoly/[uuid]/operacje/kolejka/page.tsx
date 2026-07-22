@@ -22,7 +22,7 @@ const SchoolOperationsQueuePage = async ({
         getSchoolDashboard(uuid),
     ]);
 
-    if (!canAccessOperationTab(schoolDetails.permissions, 'queue')) notFound();
+    if (!canAccessOperationTab(schoolDetails, 'queue')) notFound();
     if (!dashboard) notFound();
 
     return (

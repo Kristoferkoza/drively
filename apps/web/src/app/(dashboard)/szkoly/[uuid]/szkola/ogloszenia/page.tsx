@@ -1,4 +1,5 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
@@ -25,7 +26,7 @@ const AnnouncementsPage = async ({
     return (
         <SchoolProfileAreaShell
             schoolUuid={uuid}
-            permissions={schoolDetails.permissions}
+            policy={toSchoolPolicy(schoolDetails)}
         >
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

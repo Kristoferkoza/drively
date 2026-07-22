@@ -22,7 +22,9 @@ const StaffMemberDetailsPage = async ({
 }) => {
     const { uuid, staffuuid } = await params;
 
-    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['staffView'] });
+    await getSchoolAccessOrNotFound(uuid, {
+        requireCapabilitiesAny: ['staff:view'],
+    });
     const staff = await getSchoolStaffMember(uuid, staffuuid);
     if (!staff) notFound();
 

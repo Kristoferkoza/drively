@@ -3,7 +3,12 @@ export {
     PERMISSION_AREAS,
     getEnabledPermissionAreas,
 } from './constants';
-export { type WorkPermissions, workPermissionsSchema } from './schemas';
+export {
+    type Capabilities,
+    type WorkPermissions,
+    capabilitiesSchema,
+    workPermissionsSchema,
+} from './schemas';
 export {
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -11,12 +16,13 @@ export {
     OFFICE_WORK_PERMISSIONS,
 } from './presets';
 export {
-    type PermissionGroupKey,
-    type SchoolSectionKey,
-    canAccessSchoolSection,
+    type CapabilityName,
+    type SchoolPolicy,
     hasAllPermissions,
+    hasAnyCapability,
     hasAnyPermission,
-    hasPermissionGroup,
+    hasCapability,
+    toSchoolPolicy,
 } from './access';
 export {
     type PermissionKey,

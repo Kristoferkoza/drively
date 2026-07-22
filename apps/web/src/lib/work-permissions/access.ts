@@ -1,36 +1,15 @@
-import type { WorkPermissions } from './schemas';
+import { safeGet } from '@/utils/safeGet';
+
+import type { Capabilities, WorkPermissions } from './schemas';
 import { hasPermission, type PermissionKey } from './utils';
 
-export type PermissionGroupKey =
-    | 'lessonView'
-    | 'lessonManage'
-    | 'lessonDocumentationView'
-    | 'lessonDocumentationEdit'
-    | 'lessonTeachingNoteView'
-    | 'lessonTeachingNoteEdit'
-    | 'lessonDocumentationExport'
-    | 'lessonDocumentationAuditLogView'
-    | 'lessonDocumentationCorrect'
-    | 'studentView'
-    | 'studentManage'
-    | 'documentView'
-    | 'documentManage'
-    | 'examView'
-    | 'examManage'
-    | 'staffView'
-    | 'staffManage'
-    | 'vehicleView'
-    | 'vehicleManage'
-    | 'pricingView'
-    | 'pricingManage'
-    | 'reviewView'
-    | 'financeView'
-    | 'schoolSettingsView'
-    | 'availabilityView'
-    | 'instructorAvailabilityManage'
-    | 'schoolAvailabilityManage';
-
-export type SchoolSectionKey =
+// ABAC-04: the backend is the only place that knows WHICH permission keys a
+// module or action requires (apps/backend/apps/schools/capabilities.py). It
+// resolves them per membership and emits the answer as `capabilities`; the web
+// only names what it needs. The key groups that used to live here were a copy of
+// that policy and drifted silently — the names below are shared vocabulary, and
+// the backend↔web↔mobile parity test pins them.
+export type CapabilityModule =
     | 'lessons'
     | 'students'
     | 'documents'
@@ -41,103 +20,66 @@ export type SchoolSectionKey =
     | 'reviews'
     | 'finances'
     | 'settings'
-    | 'availability';
+    | 'announcements'
+    | 'availability'
+    | 'chat';
 
-const getPermissionGroupKeys = (
-    group: PermissionGroupKey,
-): readonly PermissionKey[] => {
-    switch (group) {
-        case 'lessonView':
-            return ['canTeachLessons', 'canViewLessons', 'canManageLessons'];
-        case 'lessonManage':
-            return ['canManageLessons'];
-        case 'lessonDocumentationView':
-            return [
-                'canViewLessonDocumentation',
-                'canManageLessons',
-                'canTeachLessons',
-            ];
-        case 'lessonDocumentationEdit':
-            return ['canEditLessonDocumentation', 'canManageLessons'];
-        case 'lessonTeachingNoteView':
-            return [
-                'canViewTeachingNotes',
-                'canManageLessons',
-                'canTeachLessons',
-            ];
-        case 'lessonTeachingNoteEdit':
-            return [
-                'canEditTeachingNotes',
-                'canManageLessons',
-                'canTeachLessons',
-            ];
-        case 'lessonDocumentationExport':
-            return ['canExportLessonDocumentation', 'canManageLessons'];
-        case 'lessonDocumentationAuditLogView':
-            return ['canViewLessonDocumentationAuditLog', 'canManageLessons'];
-        case 'lessonDocumentationCorrect':
-            return ['canCorrectLessonDocumentation', 'canManageLessons'];
-        case 'studentView':
-            return ['canViewStudents', 'canManageStudents'];
-        case 'studentManage':
-            return ['canManageStudents'];
-        case 'documentView':
-            return [
-                'canViewDocuments',
-                'canManageDocuments',
-                'canViewStudents',
-                'canManageStudents',
-            ];
-        case 'documentManage':
-            return ['canManageDocuments', 'canManageStudents'];
-        case 'examView':
-            return [
-                'canViewExams',
-                'canManageExams',
-                'canViewStudents',
-                'canManageStudents',
-            ];
-        case 'examManage':
-            return ['canManageExams', 'canManageStudents'];
-        case 'staffView':
-            return [
-                'canViewStaff',
-                'canManageStaff',
-                'canManageStaffPermissions',
-            ];
-        case 'staffManage':
-            return ['canManageStaff', 'canManageStaffPermissions'];
-        case 'vehicleView':
-            return ['canViewVehicles', 'canManageVehicles'];
-        case 'vehicleManage':
-            return ['canManageVehicles'];
-        case 'pricingView':
-            return [
-                'canViewPricing',
-                'canManagePricing',
-                'canManageCourseCatalog',
-            ];
-        case 'pricingManage':
-            return ['canManagePricing', 'canManageCourseCatalog'];
-        case 'reviewView':
-            return ['canViewReviews', 'canManageReviews'];
-        case 'financeView':
-            return ['canViewFinances', 'canManageFinances'];
-        case 'schoolSettingsView':
-            return ['canViewSchoolSettings', 'canEditSchoolSettings'];
-        case 'availabilityView':
-            return [
-                'canTeachLessons',
-                'canManageAvailability',
-                'canViewSchoolSettings',
-                'canEditSchoolSettings',
-            ];
-        case 'instructorAvailabilityManage':
-            return ['canTeachLessons', 'canManageAvailability'];
-        case 'schoolAvailabilityManage':
-            return ['canManageAvailability', 'canEditSchoolSettings'];
+export type CapabilityAction =
+    | 'view_lesson_documentation'
+    | 'edit_lesson_documentation'
+    | 'sign_lesson_documentation'
+    | 'correct_lesson_documentation'
+    | 'view_lesson_documentation_audit'
+    | 'export_lesson_documentation'
+    | 'view_teaching_notes'
+    | 'edit_teaching_notes'
+    | 'manage_staff_permissions'
+    | 'manage_own_availability'
+    | 'manage_school_availability';
+
+export type CapabilityName =
+    | `${CapabilityModule}:view`
+    | `${CapabilityModule}:manage`
+    | `action:${CapabilityAction}`;
+
+// Everything the client needs to answer an authorization question: the raw
+// layer-1 permission keys and the capabilities the backend resolved from them.
+// `SchoolDetails` and `SchoolAccess` both satisfy it structurally.
+export interface SchoolPolicy {
+    permissions: WorkPermissions;
+    capabilities: Capabilities;
+}
+
+// Narrows any authorization-carrying payload to just the policy. Client
+// components get the two fields they need instead of the whole school record.
+export const toSchoolPolicy = ({
+    permissions,
+    capabilities,
+}: SchoolPolicy): SchoolPolicy => ({ permissions, capabilities });
+
+export const hasCapability = (
+    capabilities: Capabilities,
+    capability: CapabilityName,
+): boolean => {
+    const separatorIndex = capability.indexOf(':');
+    const scope = capability.slice(0, separatorIndex);
+    const name = capability.slice(separatorIndex + 1);
+
+    // A capability the backend no longer emits reads as denied, never granted.
+    if (scope === 'action') {
+        return safeGet(capabilities.actions, name) === true;
     }
+
+    const resolved = safeGet(capabilities.modules, scope);
+    if (!resolved) return false;
+
+    return name === 'manage' ? resolved.manage : resolved.view;
 };
+
+export const hasAnyCapability = (
+    capabilities: Capabilities,
+    names: readonly CapabilityName[],
+): boolean => names.some((name) => hasCapability(capabilities, name));
 
 export const hasAnyPermission = (
     permissions: WorkPermissions,
@@ -154,38 +96,3 @@ export const hasAllPermissions = (
     permissionKeys.every((permissionKey) =>
         hasPermission(permissions, permissionKey),
     );
-
-export const hasPermissionGroup = (
-    permissions: WorkPermissions,
-    group: PermissionGroupKey,
-): boolean => hasAnyPermission(permissions, getPermissionGroupKeys(group));
-
-export const canAccessSchoolSection = (
-    permissions: WorkPermissions,
-    section: SchoolSectionKey,
-): boolean => {
-    switch (section) {
-        case 'lessons':
-            return hasPermissionGroup(permissions, 'lessonView');
-        case 'students':
-            return hasPermissionGroup(permissions, 'studentView');
-        case 'documents':
-            return hasPermissionGroup(permissions, 'documentView');
-        case 'exams':
-            return hasPermissionGroup(permissions, 'examView');
-        case 'staff':
-            return hasPermissionGroup(permissions, 'staffView');
-        case 'vehicles':
-            return hasPermissionGroup(permissions, 'vehicleView');
-        case 'pricing':
-            return hasPermissionGroup(permissions, 'pricingView');
-        case 'reviews':
-            return hasPermissionGroup(permissions, 'reviewView');
-        case 'finances':
-            return hasPermissionGroup(permissions, 'financeView');
-        case 'settings':
-            return hasPermissionGroup(permissions, 'schoolSettingsView');
-        case 'availability':
-            return hasPermissionGroup(permissions, 'availabilityView');
-    }
-};

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { canAccessQualityTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -26,10 +27,10 @@ const PendingReviewsPage = async ({
     const { uuid } = await params;
     const { limit, offset } = await loadReviewListSearchParams(searchParams);
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['reviewView'],
+        requireCapabilitiesAny: ['reviews:view'],
     });
 
-    if (!canAccessQualityTab(access.schoolDetails.permissions, 'pending')) {
+    if (!canAccessQualityTab(access.schoolDetails, 'pending')) {
         notFound();
     }
 
@@ -46,7 +47,7 @@ const PendingReviewsPage = async ({
     return (
         <ReviewsAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <ReviewsSummaryCards summary={reviews.summary} />
             <PendingReviewsPanel

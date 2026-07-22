@@ -1,6 +1,6 @@
 import type { TabOption } from '@/components/tab-nav';
 
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import {
     schoolAreaDefinitions,
@@ -95,106 +95,106 @@ const toTabOption = <TKey extends string>(
 
 const getAccessibleTabs = <TKey extends string>(
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     definitions: SchoolTabDefinition<TKey>[],
 ): TabOption[] =>
     definitions
-        .filter((tab) => tab.canAccess(permissions))
+        .filter((tab) => tab.canAccess(policy))
         .map((tab) => toTabOption(schoolUuid, tab));
 
 const canAccessTab = <TKey extends string>(
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     definitions: SchoolTabDefinition<TKey>[],
     tab: TKey,
 ): boolean =>
     Boolean(
         definitions
             .find((definition) => definition.key === tab)
-            ?.canAccess(permissions),
+            ?.canAccess(policy),
     );
 
-export const getAccessibleSchoolAreas = (permissions: WorkPermissions) =>
-    schoolAreaDefinitions.filter((area) => area.canAccess(permissions));
+export const getAccessibleSchoolAreas = (policy: SchoolPolicy) =>
+    schoolAreaDefinitions.filter((area) => area.canAccess(policy));
 
 export const getAccessibleSchoolProfileTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolProfileTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolProfileTabDefinitions);
 
 export const getAccessibleOperationTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolOperationTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolOperationTabDefinitions);
 
 export const getAccessibleLessonTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolLessonTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolLessonTabDefinitions);
 
 export const getAccessibleStudentTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolStudentTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolStudentTabDefinitions);
 
 export const getAccessibleStaffTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolStaffTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolStaffTabDefinitions);
 
 export const getAccessibleVehicleTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolVehicleTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolVehicleTabDefinitions);
 
 export const getAccessibleFinanceTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolFinanceTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolFinanceTabDefinitions);
 
 export const getAccessibleQualityTabs = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): TabOption[] =>
-    getAccessibleTabs(schoolUuid, permissions, schoolQualityTabDefinitions);
+    getAccessibleTabs(schoolUuid, policy, schoolQualityTabDefinitions);
 
 export const canAccessOperationTab = (
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     tab: SchoolOperationTabKey,
-): boolean => canAccessTab(permissions, schoolOperationTabDefinitions, tab);
+): boolean => canAccessTab(policy, schoolOperationTabDefinitions, tab);
 
 export const canAccessLessonTab = (
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     tab: SchoolLessonTabKey,
-): boolean => canAccessTab(permissions, schoolLessonTabDefinitions, tab);
+): boolean => canAccessTab(policy, schoolLessonTabDefinitions, tab);
 
 export const canAccessStudentTab = (
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     tab: SchoolStudentTabKey,
-): boolean => canAccessTab(permissions, schoolStudentTabDefinitions, tab);
+): boolean => canAccessTab(policy, schoolStudentTabDefinitions, tab);
 
 export const canAccessStaffTab = (
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     tab: SchoolStaffTabKey,
-): boolean => canAccessTab(permissions, schoolStaffTabDefinitions, tab);
+): boolean => canAccessTab(policy, schoolStaffTabDefinitions, tab);
 
 export const canAccessVehicleTab = (
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     tab: SchoolVehicleTabKey,
-): boolean => canAccessTab(permissions, schoolVehicleTabDefinitions, tab);
+): boolean => canAccessTab(policy, schoolVehicleTabDefinitions, tab);
 
 export const canAccessFinanceTab = (
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     tab: SchoolFinanceTabKey,
-): boolean => canAccessTab(permissions, schoolFinanceTabDefinitions, tab);
+): boolean => canAccessTab(policy, schoolFinanceTabDefinitions, tab);
 
 export const canAccessQualityTab = (
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
     tab: SchoolQualityTabKey,
-): boolean => canAccessTab(permissions, schoolQualityTabDefinitions, tab);
+): boolean => canAccessTab(policy, schoolQualityTabDefinitions, tab);

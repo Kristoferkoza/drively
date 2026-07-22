@@ -25,7 +25,7 @@ const PreferredInstructorQueuePage = async ({
 
     const [{ schoolDetails }, queue] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, {
-            requireGroupsAny: ['studentManage'],
+            requireCapabilitiesAny: ['students:manage'],
         }),
         getSchoolPreferredInstructorQueue(uuid, instructoruuid, {
             limit,

@@ -5,6 +5,7 @@ import { Users } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { SchoolStaffTabs } from '../../_shared/components/SchoolAreaTabs';
 import type { SchoolDetails } from '../../lib/schemas';
@@ -32,7 +33,7 @@ export const StaffAreaShell = ({
 
         <SchoolStaffTabs
             schoolUuid={schoolDetails.uuid}
-            permissions={schoolDetails.permissions}
+            policy={toSchoolPolicy(schoolDetails)}
         >
             {children}
         </SchoolStaffTabs>

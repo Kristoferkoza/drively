@@ -9,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -90,7 +91,7 @@ const SchoolCalendarPage = async ({
     return (
         <SchoolProfileAreaShell
             schoolUuid={uuid}
-            permissions={access.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">

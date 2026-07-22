@@ -3,7 +3,7 @@
 import { TabNav } from '@/components/tab-nav';
 import type { TabOption } from '@/components/tab-nav';
 
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import {
     getAccessibleFinanceTabs,
@@ -18,22 +18,22 @@ import {
 
 type SchoolAreaTabsProps = {
     schoolUuid: string;
-    permissions: WorkPermissions;
+    policy: SchoolPolicy;
     children: React.ReactNode;
 };
 
 type SchoolAreaTabsResolver = (
     schoolUuid: string,
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ) => TabOption[];
 
 const SchoolAreaTabs = ({
     schoolUuid,
-    permissions,
+    policy,
     children,
     getOptions,
 }: SchoolAreaTabsProps & { getOptions: SchoolAreaTabsResolver }) => {
-    const options = getOptions(schoolUuid, permissions);
+    const options = getOptions(schoolUuid, policy);
 
     return (
         <TabNav baseHref={options[0]?.href ?? ''} options={options}>

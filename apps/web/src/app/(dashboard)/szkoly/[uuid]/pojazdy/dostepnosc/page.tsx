@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { canAccessVehicleTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -20,21 +21,21 @@ const VehicleAvailabilityPage = async ({
 }) => {
     const { uuid } = await params;
     const [access, vehicles, categories] = await Promise.all([
-        getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['vehicleView'] }),
+        getSchoolAccessOrNotFound(uuid, {
+            requireCapabilitiesAny: ['vehicles:view'],
+        }),
         getSchoolVehicles(uuid),
         getLicenseCategories(),
     ]);
 
-    if (
-        !canAccessVehicleTab(access.schoolDetails.permissions, 'availability')
-    ) {
+    if (!canAccessVehicleTab(access.schoolDetails, 'availability')) {
         notFound();
     }
 
     return (
         <VehiclesAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
             categories={categories}
             canManageVehicles={access.canManageVehicles}
         >

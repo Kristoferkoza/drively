@@ -28,7 +28,7 @@ const StaffPage = async ({
         await loadStaffListSearchParams(searchParams);
     const { canManageStaff, canManageStaffPermissions, schoolDetails } =
         await getSchoolAccessOrNotFound(uuid, {
-            requireGroupsAny: ['staffView'],
+            requireCapabilitiesAny: ['staff:view'],
         });
 
     const staff = await getSchoolStaff(uuid, {

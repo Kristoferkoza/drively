@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { ReviewsAreaShell } from './components/ReviewsAreaShell';
@@ -22,7 +23,7 @@ const ReviewsPage = async ({
 }) => {
     const { uuid } = await params;
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['reviewView'],
+        requireCapabilitiesAny: ['reviews:view'],
     });
 
     const { szukaj, status, ocena, kategoria, sortowanie, limit, offset } =
@@ -40,7 +41,7 @@ const ReviewsPage = async ({
     return (
         <ReviewsAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <ReviewsSummaryCards summary={reviews.summary} />
             <ReviewsSection

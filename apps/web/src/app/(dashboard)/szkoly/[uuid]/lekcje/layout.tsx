@@ -3,6 +3,7 @@ import { Calendar } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { SchoolLessonsTabs } from '../_shared/components/SchoolAreaTabs';
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -18,7 +19,7 @@ const LessonsLayout = async ({
 }) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['lessonView'],
+        requireCapabilitiesAny: ['lessons:view'],
     });
 
     const schedulingOptions = await getSchoolLessonSchedulingOptions(uuid);
@@ -49,7 +50,7 @@ const LessonsLayout = async ({
 
             <SchoolLessonsTabs
                 schoolUuid={schoolDetails.uuid}
-                permissions={schoolDetails.permissions}
+                policy={toSchoolPolicy(schoolDetails)}
             >
                 {children}
             </SchoolLessonsTabs>

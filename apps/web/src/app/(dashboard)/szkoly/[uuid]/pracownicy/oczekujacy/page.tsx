@@ -18,7 +18,7 @@ const PendingStaffPage = async ({
 }) => {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['staffManage'],
+        requireCapabilitiesAny: ['staff:manage'],
     });
 
     const pendingStaff = await getPendingStaffRequests(uuid);

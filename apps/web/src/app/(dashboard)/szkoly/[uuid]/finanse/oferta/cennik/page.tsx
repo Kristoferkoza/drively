@@ -17,7 +17,9 @@ const PricingPage = async ({
 }) => {
     const { uuid } = await params;
     const [{ canManagePricing }, offers, categories] = await Promise.all([
-        getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['pricingView'] }),
+        getSchoolAccessOrNotFound(uuid, {
+            requireCapabilitiesAny: ['pricing:view'],
+        }),
         getSchoolCourseOffers(uuid),
         getLicenseCategories(),
     ]);

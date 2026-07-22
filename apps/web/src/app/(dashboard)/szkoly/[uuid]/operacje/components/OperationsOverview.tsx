@@ -18,10 +18,9 @@ export const OperationsOverview = ({
     dashboard: SchoolDashboardData;
     inboxItems: OperationsInboxItem[];
 }) => {
-    const permissions = schoolDetails.permissions;
     const schoolUuid = schoolDetails.uuid;
-    const showQueue = canAccessOperationTab(permissions, 'queue');
-    const showFirstLesson = canAccessFirstLessonPlanning(permissions);
+    const showQueue = canAccessOperationTab(schoolDetails, 'queue');
+    const showFirstLesson = canAccessFirstLessonPlanning(schoolDetails);
 
     return (
         <div className="space-y-5">

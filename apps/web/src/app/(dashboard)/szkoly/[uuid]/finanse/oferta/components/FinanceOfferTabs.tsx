@@ -2,20 +2,20 @@
 
 import { TabNav } from '@/components/tab-nav';
 
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import { getFinanceOfferTabOptions } from '../lib/constants';
 
 export const FinanceOfferTabs = ({
     schoolUuid,
-    permissions,
+    policy,
     children,
 }: {
     schoolUuid: string;
-    permissions: WorkPermissions;
+    policy: SchoolPolicy;
     children: React.ReactNode;
 }) => {
-    const options = getFinanceOfferTabOptions(schoolUuid, permissions);
+    const options = getFinanceOfferTabOptions(schoolUuid, policy);
 
     return (
         <TabNav baseHref={options[0]?.href ?? ''} options={options}>

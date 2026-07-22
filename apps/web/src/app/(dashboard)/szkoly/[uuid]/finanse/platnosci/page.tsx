@@ -4,6 +4,7 @@ import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -39,7 +40,7 @@ const FinancePaymentsPage = async ({
 
     const [access, finances, categories] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, {
-            requireGroupsAny: ['financeView'],
+            requireCapabilitiesAny: ['finances:view'],
         }),
         getSchoolFinances(uuid, {
             search: szukaj,
@@ -53,14 +54,14 @@ const FinancePaymentsPage = async ({
         getLicenseCategories(),
     ]);
 
-    if (!canAccessFinanceTab(access.schoolDetails.permissions, 'payments')) {
+    if (!canAccessFinanceTab(access.schoolDetails, 'payments')) {
         notFound();
     }
 
     return (
         <FinancesAreaShell
             schoolUuid={uuid}
-            permissions={access.schoolDetails.permissions}
+            policy={toSchoolPolicy(access.schoolDetails)}
         >
             <FinancePaymentsPanel
                 payments={finances.payments}

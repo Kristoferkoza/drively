@@ -5,9 +5,11 @@ import {
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
-    hasPermissionGroup,
+    hasCapability,
     workPermissionsSchema,
 } from '@/lib/work-permissions';
+
+import { buildSchoolPolicy } from './helpers/schoolPolicy';
 
 describe('lesson documentation work permissions', () => {
     it('keeps lesson documentation permissions in presets and schema', () => {
@@ -39,34 +41,29 @@ describe('lesson documentation work permissions', () => {
         );
     });
 
-    it('groups documentation access separately from generic lesson management', () => {
+    it('keeps documentation access separate from generic lesson management', () => {
+        // WHICH keys resolve each documentation action is backend-owned since
+        // ABAC-04 (apps/schools/capabilities.py, tests/schools/test_capabilities.py
+        // — including the instructor preset reaching view/sign but not correct).
+        // What the web still owns, and what breaks silently if it regresses, is
+        // that lessons:manage never stands in for a documentation action.
+        const lessonManager = buildSchoolPolicy(['lessons:manage']);
+
         assert.equal(
-            hasPermissionGroup(
-                INSTRUCTOR_WORK_PERMISSIONS,
-                'lessonDocumentationView',
-            ),
+            hasCapability(lessonManager.capabilities, 'lessons:manage'),
             true,
         );
-        assert.equal(
-            hasPermissionGroup(
-                EMPTY_WORK_PERMISSIONS,
-                'lessonDocumentationView',
-            ),
-            false,
-        );
-        assert.equal(
-            hasPermissionGroup(
-                MANAGER_WORK_PERMISSIONS,
-                'lessonDocumentationAuditLogView',
-            ),
-            true,
-        );
-        assert.equal(
-            hasPermissionGroup(
-                MANAGER_WORK_PERMISSIONS,
-                'lessonDocumentationCorrect',
-            ),
-            true,
-        );
+        for (const action of [
+            'action:view_lesson_documentation',
+            'action:view_lesson_documentation_audit',
+            'action:correct_lesson_documentation',
+            'action:export_lesson_documentation',
+        ] as const) {
+            assert.equal(
+                hasCapability(lessonManager.capabilities, action),
+                false,
+                action,
+            );
+        }
     });
 });

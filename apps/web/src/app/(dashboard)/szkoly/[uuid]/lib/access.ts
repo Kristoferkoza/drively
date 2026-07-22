@@ -3,12 +3,9 @@ import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 
 import {
-    canAccessSchoolSection,
-    hasAllPermissions,
+    hasCapability,
     hasPermission,
-    hasPermissionGroup,
-    type PermissionGroupKey,
-    type SchoolSectionKey,
+    type CapabilityName,
     type WorkPermissions,
 } from '@/lib/work-permissions';
 
@@ -21,102 +18,84 @@ export interface SchoolAccess extends WorkPermissions {
     school: SchoolDetails;
     schoolDetails: SchoolDetails;
     permissions: SchoolDetails['permissions'];
+    capabilities: SchoolDetails['capabilities'];
 }
 
 export type SchoolAccessRequirement = keyof SchoolAccessFlags;
 
 interface SchoolAccessOptions {
     requireAny?: readonly SchoolAccessRequirement[];
-    requireAll?: readonly SchoolAccessRequirement[];
-    requireGroupsAny?: readonly PermissionGroupKey[];
-    requireGroupsAll?: readonly PermissionGroupKey[];
-    requireSection?: SchoolSectionKey;
+    requireCapabilitiesAny?: readonly CapabilityName[];
 }
 
 interface SchoolAccessRedirectOptions extends SchoolAccessOptions {
     redirectTo: string;
 }
 
+// The resolved view of one membership. Every non-primitive answer comes from the
+// backend's capability set; the remaining flags are raw layer-1 keys, which the
+// backend emits verbatim and which stand for themselves.
 export const buildSchoolAccess = (
     schoolDetails: SchoolDetails,
 ): SchoolAccess => {
     const permissions = schoolDetails.permissions;
+    const capabilities = schoolDetails.capabilities;
+    const can = (capability: CapabilityName) =>
+        hasCapability(capabilities, capability);
 
     return {
         school: schoolDetails,
         schoolDetails,
         permissions,
+        capabilities,
         canTeachLessons: hasPermission(permissions, 'canTeachLessons'),
-        canViewLessons: hasPermissionGroup(permissions, 'lessonView'),
-        canManageLessons: hasPermissionGroup(permissions, 'lessonManage'),
-        canViewLessonDocumentation: hasPermissionGroup(
-            permissions,
-            'lessonDocumentationView',
+        canViewLessons: can('lessons:view'),
+        canManageLessons: can('lessons:manage'),
+        canViewLessonDocumentation: can('action:view_lesson_documentation'),
+        canEditLessonDocumentation: can('action:edit_lesson_documentation'),
+        canSignLessonDocumentation: can('action:sign_lesson_documentation'),
+        canViewTeachingNotes: can('action:view_teaching_notes'),
+        canEditTeachingNotes: can('action:edit_teaching_notes'),
+        canExportLessonDocumentation: can('action:export_lesson_documentation'),
+        canViewLessonDocumentationAuditLog: can(
+            'action:view_lesson_documentation_audit',
         ),
-        canEditLessonDocumentation: hasPermissionGroup(
-            permissions,
-            'lessonDocumentationEdit',
-        ),
-        canSignLessonDocumentation:
-            hasPermission(permissions, 'canSignLessonDocumentation') ||
-            hasPermission(permissions, 'canTeachLessons') ||
-            hasPermission(permissions, 'canManageLessons'),
-        canViewTeachingNotes: hasPermissionGroup(
-            permissions,
-            'lessonTeachingNoteView',
-        ),
-        canEditTeachingNotes: hasPermissionGroup(
-            permissions,
-            'lessonTeachingNoteEdit',
-        ),
-        canExportLessonDocumentation: hasPermissionGroup(
-            permissions,
-            'lessonDocumentationExport',
-        ),
-        canViewLessonDocumentationAuditLog: hasPermissionGroup(
-            permissions,
-            'lessonDocumentationAuditLogView',
-        ),
-        canCorrectLessonDocumentation: hasPermissionGroup(
-            permissions,
-            'lessonDocumentationCorrect',
+        canCorrectLessonDocumentation: can(
+            'action:correct_lesson_documentation',
         ),
         canManageAvailability: hasPermission(
             permissions,
             'canManageAvailability',
         ),
-        canViewStudents: hasPermissionGroup(permissions, 'studentView'),
-        canManageStudents: hasPermissionGroup(permissions, 'studentManage'),
-        canViewDocuments: hasPermissionGroup(permissions, 'documentView'),
-        canManageDocuments: hasPermissionGroup(permissions, 'documentManage'),
-        canViewExams: hasPermissionGroup(permissions, 'examView'),
-        canManageExams: hasPermissionGroup(permissions, 'examManage'),
-        canViewStaff: hasPermissionGroup(permissions, 'staffView'),
-        canManageStaff: hasPermissionGroup(permissions, 'staffManage'),
+        canViewStudents: can('students:view'),
+        canManageStudents: can('students:manage'),
+        canViewDocuments: can('documents:view'),
+        canManageDocuments: can('documents:manage'),
+        canViewExams: can('exams:view'),
+        canManageExams: can('exams:manage'),
+        canViewStaff: can('staff:view'),
+        canManageStaff: can('staff:manage'),
         canManageStaffPermissions: hasPermission(
             permissions,
             'canManageStaffPermissions',
         ),
-        canViewVehicles: hasPermissionGroup(permissions, 'vehicleView'),
-        canManageVehicles: hasPermissionGroup(permissions, 'vehicleManage'),
+        canViewVehicles: can('vehicles:view'),
+        canManageVehicles: can('vehicles:manage'),
         canManageAnnouncements: hasPermission(
             permissions,
             'canManageAnnouncements',
         ),
-        canViewPricing: hasPermissionGroup(permissions, 'pricingView'),
-        canManagePricing: hasPermissionGroup(permissions, 'pricingManage'),
+        canViewPricing: can('pricing:view'),
+        canManagePricing: can('pricing:manage'),
         canManageCourseCatalog: hasPermission(
             permissions,
             'canManageCourseCatalog',
         ),
-        canViewReviews: hasPermissionGroup(permissions, 'reviewView'),
+        canViewReviews: can('reviews:view'),
         canManageReviews: hasPermission(permissions, 'canManageReviews'),
-        canViewFinances: hasPermissionGroup(permissions, 'financeView'),
+        canViewFinances: can('finances:view'),
         canManageFinances: hasPermission(permissions, 'canManageFinances'),
-        canViewSchoolSettings: hasPermissionGroup(
-            permissions,
-            'schoolSettingsView',
-        ),
+        canViewSchoolSettings: can('settings:view'),
         canEditSchoolSettings: hasPermission(
             permissions,
             'canEditSchoolSettings',
@@ -133,15 +112,6 @@ export const canAccessSchool = (
     access: SchoolAccess,
     options: SchoolAccessOptions = {},
 ): boolean => {
-    const permissions = access.permissions;
-
-    if (
-        options.requireSection &&
-        !canAccessSchoolSection(permissions, options.requireSection)
-    ) {
-        return false;
-    }
-
     if (
         options.requireAny?.length &&
         !options.requireAny.some((requirement) =>
@@ -152,25 +122,9 @@ export const canAccessSchool = (
     }
 
     if (
-        options.requireAll?.length &&
-        !hasAllPermissions(permissions, options.requireAll)
-    ) {
-        return false;
-    }
-
-    if (
-        options.requireGroupsAny?.length &&
-        !options.requireGroupsAny.some((group) =>
-            hasPermissionGroup(permissions, group),
-        )
-    ) {
-        return false;
-    }
-
-    if (
-        options.requireGroupsAll?.length &&
-        !options.requireGroupsAll.every((group) =>
-            hasPermissionGroup(permissions, group),
+        options.requireCapabilitiesAny?.length &&
+        !options.requireCapabilitiesAny.some((capability) =>
+            hasCapability(access.capabilities, capability),
         )
     ) {
         return false;

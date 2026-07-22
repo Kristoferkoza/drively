@@ -75,8 +75,8 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         title: 'Szkoła',
         description: 'Dane szkoły, godziny pracy, ogłoszenia i grafiki',
         icon: Building2,
-        href: (schoolUuid, permissions) =>
-            getDefaultSchoolProfileAreaHref(schoolUuid, permissions),
+        href: (schoolUuid, policy) =>
+            getDefaultSchoolProfileAreaHref(schoolUuid, policy),
         canAccess: canAccessSchoolProfileArea,
     },
     {

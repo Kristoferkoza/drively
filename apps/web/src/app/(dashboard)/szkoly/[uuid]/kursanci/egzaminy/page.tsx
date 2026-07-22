@@ -38,7 +38,7 @@ const SchoolExamsPage = async ({
     } = await loadSchoolExamsSearchParams(searchParams);
 
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['examView'],
+        requireCapabilitiesAny: ['exams:view'],
     });
 
     const [exams, students, categories] = await Promise.all([
