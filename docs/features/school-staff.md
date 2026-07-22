@@ -57,6 +57,18 @@ albo Pelny dostep. Nic nie jest zaznaczone z gory: dostep jest decyzja, a nie
 domyslna wartoscia, wiec bez wyboru nie da sie zatwierdzic. Wybrany zestaw
 obowiazuje od razu i mozna go pozniej zmienic w szczegolach pracownika.
 
+## Cofniecie dostepu a aplikacja mobilna
+
+Cofniecie albo zawieszenie czlonkostwa dziala natychmiast po stronie serwera, ale
+telefon moze jeszcze przez chwile pokazywac dane szkoly z pamieci. Aplikacja
+mobilna reaguje przy **najblizszym zadaniu**: odmowa z ekranu szkoly kaze jej
+przeczytac liste szkol od nowa. Jesli szkoly juz na niej nie ma, aplikacja
+kasuje jej dane z pamieci, wraca do centrum pracy i pisze wprost, ze dostep
+zostal cofniety.
+
+Uzytkownik **nie jest wylogowywany** - strata jednej szkoly to zmiana kontekstu,
+a nie koniec sesji. Jesli pracuje w kilku szkolach, przechodzi do nastepnej.
+
 Nie da sie nadac uprawnien, ktorych sie samemu nie ma - proba konczy sie
 odmowa z nazwa brakujacego uprawnienia. Kod dolaczenia jest wspolnym sekretem i
 sam z siebie nie daje zadnego dostepu; gdyby zatwierdzenie moglo wykroczyc poza

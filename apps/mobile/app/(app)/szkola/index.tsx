@@ -19,6 +19,7 @@ import {
     canSeeDashboardSummary,
 } from '@/features/schoolWork/DashboardSummary';
 import { InstructorDashboard } from '@/features/schoolWork/InstructorDashboard';
+import { RevokedSchoolNotice } from '@/features/schoolWork/RevokedSchoolNotice';
 import { SchoolHomeHeader } from '@/features/schoolWork/SchoolHomeHeader';
 import { SchoolSwitcher } from '@/features/schoolWork/SchoolSwitcher';
 import { fetchSchoolDashboard } from '@/features/schoolWork/dashboardApi';
@@ -67,6 +68,8 @@ export default function SchoolWorkHubScreen() {
             <Stack.Screen
                 options={{ headerShown: true, title: 'Praca w szkole' }}
             />
+
+            <RevokedSchoolNotice />
 
             {status === 'loading' ? (
                 <View className="items-center py-10">

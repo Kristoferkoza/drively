@@ -1,13 +1,31 @@
 import { Pressable, Text as RNText } from 'react-native';
 
+import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
+
+import { fetchValidated } from '@/lib/api/client';
 import { saveTokens } from '@/lib/auth/storage';
-import { fireEvent, mockFetchJson, renderWithProviders, screen } from '@/test';
+import {
+    createTestQueryClient,
+    fakeResponse,
+    fireEvent,
+    mockFetch,
+    mockFetchJson,
+    renderWithProviders,
+    screen,
+    waitFor,
+} from '@/test';
 
 import { ActiveSchoolProvider, useActiveSchool } from './ActiveSchoolProvider';
 import {
     getActiveSchoolUuid,
     setActiveSchoolUuid,
 } from './activeSchoolStorage';
+
+jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { router } = require('expo-router') as { router: { replace: jest.Mock } };
 
 // ABAC-01 slice 6: the session serializer also emits server-resolved
 // authorization; empty permissions resolve to no attributes and a custom label.
@@ -38,18 +56,44 @@ const SCHOOL_2 = {
 };
 
 function Probe() {
-    const { status, activeSchool, memberships, setActiveSchool } =
-        useActiveSchool();
+    const {
+        status,
+        activeSchool,
+        memberships,
+        setActiveSchool,
+        refetch,
+        revokedSchool,
+    } = useActiveSchool();
     return (
         <>
             <RNText>{`status:${status}`}</RNText>
             <RNText>{`active:${activeSchool?.uuid ?? '-'}`}</RNText>
             <RNText>{`count:${memberships.length}`}</RNText>
+            <RNText>{`revoked:${revokedSchool?.name ?? '-'}`}</RNText>
             <Pressable onPress={() => setActiveSchool('school-2')}>
                 <RNText>pick-2</RNText>
             </Pressable>
+            <Pressable onPress={refetch}>
+                <RNText>reload</RNText>
+            </Pressable>
         </>
     );
+}
+
+// Stands in for any screen that reads school-scoped data. Its failure is the
+// signal the provider reacts to, so the test drives the real path rather than
+// calling the internals.
+function SchoolScopedQuery({ schoolUuid }: { schoolUuid: string }) {
+    useQuery({
+        queryKey: ['school-lessons', schoolUuid],
+        queryFn: () =>
+            fetchValidated(
+                z.array(z.unknown()),
+                `/api/v1/schools/memberships/${schoolUuid}/lessons/`,
+            ),
+        retry: false,
+    });
+    return null;
 }
 
 function renderProvider() {
@@ -109,5 +153,79 @@ describe('ActiveSchoolProvider', () => {
 
         expect(await screen.findByText('active:school-2')).toBeTruthy();
         expect(await getActiveSchoolUuid()).toBe('school-2');
+    });
+
+    it('drops a revoked school without signing the user out', async () => {
+        // MOBP-01: a revoke removes the school from the memberships list (the
+        // backend returns active ones only). The user keeps the other school
+        // and stays logged in — losing one school is a change of context.
+        let memberships = [SCHOOL_1, SCHOOL_2];
+        mockFetch(() => fakeResponse(memberships));
+        renderProvider();
+
+        await screen.findByText('active:school-1');
+
+        memberships = [SCHOOL_2];
+        fireEvent.press(screen.getByText('reload'));
+
+        expect(await screen.findByText('active:school-2')).toBeTruthy();
+        expect(await screen.findByText('revoked:OSK Alfa')).toBeTruthy();
+        expect(screen.getByText('count:1')).toBeTruthy();
+        // Pushed out of the revoked school's screens, still inside the app.
+        await waitFor(() =>
+            expect(router.replace).toHaveBeenCalledWith('/szkola'),
+        );
+    });
+
+    it('says nothing when the active school merely changes by choice', async () => {
+        // The notice must mean "you lost access", not "the school changed".
+        mockFetchJson([SCHOOL_1, SCHOOL_2]);
+        renderProvider();
+
+        await screen.findByText('active:school-1');
+        fireEvent.press(screen.getByText('pick-2'));
+
+        await screen.findByText('active:school-2');
+        expect(screen.getByText('revoked:-')).toBeTruthy();
+        expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it('re-reads the memberships when a school-scoped request says no', async () => {
+        // Nothing else asks for the list again, so without this a long-lived
+        // token keeps rendering a school the backend has already closed.
+        let membershipCalls = 0;
+        mockFetch((url) => {
+            if (url.endsWith('/lessons/')) {
+                return fakeResponse({ detail: 'Nie znaleziono.' }, 404);
+            }
+            membershipCalls += 1;
+            return fakeResponse([SCHOOL_1]);
+        });
+
+        // One client for both renders: the default wrapper builds a fresh one
+        // per render, which would hide the refetch behind a remount.
+        const client = createTestQueryClient();
+        const { rerender } = renderWithProviders(
+            <ActiveSchoolProvider>
+                <Probe />
+            </ActiveSchoolProvider>,
+            { client },
+        );
+
+        await screen.findByText('active:school-1');
+        const afterFirstLoad = membershipCalls;
+
+        // The screen opens once the list has settled, which is the real
+        // sequence: a request fails against a policy the client already holds.
+        rerender(
+            <ActiveSchoolProvider>
+                <Probe />
+                <SchoolScopedQuery schoolUuid="school-1" />
+            </ActiveSchoolProvider>,
+        );
+
+        await waitFor(() =>
+            expect(membershipCalls).toBeGreaterThan(afterFirstLoad),
+        );
     });
 });

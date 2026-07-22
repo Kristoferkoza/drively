@@ -1,13 +1,17 @@
 import {
     createContext,
+    useCallback,
     useContext,
     useEffect,
+    useRef,
     useState,
     type ReactNode,
 } from 'react';
+import { router } from 'expo-router';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { ApiError } from '@/lib/api/client';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 import {
@@ -22,17 +26,36 @@ import { fetchMyMemberships, type SchoolMembership } from './api';
 // - ready: at least one active membership; `activeSchool` is set.
 type ActiveSchoolStatus = 'loading' | 'no-school' | 'error' | 'ready';
 
+type RevokedSchool = { uuid: string; name: string };
+
 type ActiveSchoolValue = {
     status: ActiveSchoolStatus;
     memberships: SchoolMembership[];
     activeSchool: SchoolMembership | null;
     setActiveSchool: (uuid: string) => void;
     refetch: () => void;
+    // MOBP-01: set when access to the school the user was working in
+    // disappeared, so the hub can say what happened instead of silently
+    // showing another school's numbers under the same screen.
+    revokedSchool: RevokedSchool | null;
+    dismissRevokedSchool: () => void;
 };
 
 const ActiveSchoolContext = createContext<ActiveSchoolValue | null>(null);
 
+// A revoked or suspended membership drops out of the memberships list (the
+// backend returns active ones only), but nothing asks for that list again on
+// its own — a long-lived mobile token would keep rendering the old school until
+// the app restarts. Any school-scoped 403/404 is the signal that the client may
+// be acting on a policy that no longer holds, so it re-reads the memberships
+// and lets the list decide. It is not treated as proof of a revoke: a genuinely
+// missing resource answers 404 too, and then the refetch simply confirms the
+// membership is still there.
+const looksLikeLostAccess = (error: unknown): boolean =>
+    error instanceof ApiError && (error.status === 403 || error.status === 404);
+
 export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
+    const queryClient = useQueryClient();
     const membershipsQuery = useQuery({
         queryKey: ['memberships'],
         queryFn: fetchMyMemberships,
@@ -43,6 +66,9 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
     // `selectedUuid` as undefined and fall back to the first membership.
     const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
     const [storageLoaded, setStorageLoaded] = useState(false);
+    const [revokedSchool, setRevokedSchool] = useState<RevokedSchool | null>(
+        null,
+    );
     useEffect(() => {
         getActiveSchoolUuid().then((uuid) => {
             setSelectedUuid(uuid);
@@ -60,6 +86,42 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         memberships[0] ??
         null;
 
+    const refetch = useCallback(() => {
+        void queryClient.refetchQueries({ queryKey: ['memberships'] });
+    }, [queryClient]);
+
+    // Re-read the memberships whenever a school-scoped request says no. The
+    // memberships query itself is skipped so a failure there cannot feed
+    // itself, and an already-running refetch is not queued behind another.
+    const isFetchingMemberships = membershipsQuery.isFetching;
+    useEffect(() => {
+        return queryClient.getQueryCache().subscribe((event) => {
+            if (event.query.queryKey[0] === 'memberships') return;
+            if (!looksLikeLostAccess(event.query.state.error)) return;
+            if (isFetchingMemberships) return;
+            void queryClient.refetchQueries({ queryKey: ['memberships'] });
+        });
+    }, [queryClient, isFetchingMemberships]);
+
+    // Being pushed out of a school is a change of context, not a sign-out: the
+    // user stays logged in and keeps their other schools. What must not survive
+    // is the old school's cached data sitting under a screen that now belongs
+    // to a different one.
+    const lastActive = useRef<SchoolMembership | null>(null);
+    useEffect(() => {
+        const previous = lastActive.current;
+        lastActive.current = activeSchool;
+
+        if (!previous || previous.uuid === activeSchool?.uuid) return;
+        if (memberships.some((m) => m.uuid === previous.uuid)) return;
+
+        queryClient.removeQueries({
+            predicate: (query) => query.queryKey.includes(previous.uuid),
+        });
+        setRevokedSchool({ uuid: previous.uuid, name: previous.schoolName });
+        router.replace('/szkola');
+    }, [activeSchool, memberships, queryClient]);
+
     // Keep the persisted value in step with the resolved school (covers both the
     // first pick and stale-membership recovery). Only writes when they diverge.
     useEffect(() => {
@@ -76,6 +138,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
     const setActiveSchool = (uuid: string) => {
         setSelectedUuid(uuid);
         void setActiveSchoolUuid(uuid);
+        setRevokedSchool(null);
     };
 
     const status: ActiveSchoolStatus = membershipsQuery.isLoading
@@ -95,7 +158,9 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
                 memberships,
                 activeSchool,
                 setActiveSchool,
-                refetch: () => void membershipsQuery.refetch(),
+                refetch,
+                revokedSchool,
+                dismissRevokedSchool: () => setRevokedSchool(null),
             }}
         >
             {children}
