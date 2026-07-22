@@ -82,6 +82,22 @@ require_any_school_permission(membership, ["canViewStudents", "canManageStudents
 # presets: MANAGER_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 ```
 
+### Scheduled work
+
+Recurring expiry and retention work runs in the `scheduler` compose service,
+which is one long-lived process running
+`manage.py run_scheduled_tasks`. It is a ticker, not a task queue: the commands
+listed in `SCHEDULED_TASKS` are dispatched in order on a fixed interval, with no
+broker, no result backend and no extra dependency.
+
+Adding recurring work is an entry in that tuple plus its interval. A failing
+task is logged and skipped, so it cannot stop the clock for the others.
+
+The ceiling is deliberate and worth knowing before leaning on it: one process,
+no per-task retry, no distributed lock, and a slow task delays the ones behind
+it. Work that needs any of those — a delivery worker with retries and backoff is
+the obvious case — is the point at which to introduce a real queue.
+
 ## Frontend
 
 Next.js App Router. Dashboard routes are server-rendered pages; forms,

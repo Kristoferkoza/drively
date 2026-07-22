@@ -1,0 +1,115 @@
+"""RT-01: the ticker that makes the expiry commands actually run.
+
+Fifteen management commands existed and nothing called them, so a checkout
+session sat ``PENDING`` forever despite its 30-minute TTL, attachments outlived
+their retention window, and lesson proposals never expired. The commands were
+correct; there was simply no clock.
+
+This is a ticker, not a task queue. It runs the due commands in one process on a
+fixed interval, in the order listed. That is enough for expiry and retention
+work, which is idempotent, has no fan-out and does not care whether it runs at
+12:00:00 or 12:04:00. It deliberately does not add a broker, a result backend or
+a dependency — reaching for Celery to delete stale rows would cost a Redis in
+every environment to solve a problem a loop solves.
+
+The ceiling is real and worth naming before someone leans on it: one process, no
+per-task retry, no distributed lock, and a slow task delays the ones behind it.
+When work appears that needs any of those — a delivery worker with retries and
+backoff (``L26-KOM-02``) is the obvious candidate — that is the moment to bring
+in a real queue, not now.
+"""
+
+import signal
+import time
+from dataclasses import dataclass
+
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+
+DEFAULT_INTERVAL_SECONDS = 300
+
+
+@dataclass(frozen=True)
+class ScheduledTask:
+    command: str
+    # How often the task is due. Anything below the tick interval simply runs
+    # every tick; the ticker never runs a task twice in one pass.
+    every_seconds: int
+
+
+# Ordered by urgency, so a slow task never delays a time-critical one behind it.
+# An expired checkout still holds its slot, so it goes first.
+SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
+    ScheduledTask("expire_payment_checkouts", 5 * 60),
+    ScheduledTask("expire_lesson_proposals", 15 * 60),
+    ScheduledTask("expire_payment_subscriptions", 60 * 60),
+    # Retention and destruction: legally bounded, not time-critical to the
+    # minute, and heavier than the expiry passes.
+    ScheduledTask("purge_expired_document_attachments", 24 * 60 * 60),
+    ScheduledTask("destroy_expired_lesson_cards", 24 * 60 * 60),
+)
+
+
+class Command(BaseCommand):
+    help = (
+        "Runs the recurring expiry and retention commands on a fixed interval. "
+        "Intended to run as its own long-lived process (the `scheduler` service)."
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--interval",
+            type=int,
+            default=DEFAULT_INTERVAL_SECONDS,
+            help=f"Seconds between ticks (default: {DEFAULT_INTERVAL_SECONDS}).",
+        )
+        parser.add_argument(
+            "--once",
+            action="store_true",
+            help="Run every due task once and exit. Used by tests and by hand.",
+        )
+
+    def handle(self, *args, **options):
+        interval = options["interval"]
+        # Never runs a task on the first tick unless it is due: start every task
+        # as due, so a restart does not skip a day's retention pass.
+        last_run: dict[str, float] = {}
+        stopping = {"now": False}
+
+        def request_stop(*_):
+            # A container stop must not kill a half-finished retention pass, so
+            # the flag is checked between tasks rather than interrupting one.
+            stopping["now"] = True
+
+        signal.signal(signal.SIGTERM, request_stop)
+        signal.signal(signal.SIGINT, request_stop)
+
+        while True:
+            self._tick(last_run, stopping)
+            if options["once"] or stopping["now"]:
+                return
+            time.sleep(interval)
+
+    def _tick(self, last_run, stopping):
+        now = time.monotonic()
+        for task in SCHEDULED_TASKS:
+            if stopping["now"]:
+                return
+            previous = last_run.get(task.command)
+            if previous is not None and now - previous < task.every_seconds:
+                continue
+
+            last_run[task.command] = now
+            self._run(task)
+
+    def _run(self, task):
+        started = timezone.now().isoformat(timespec="seconds")
+        try:
+            call_command(task.command)
+        except Exception as error:  # noqa: BLE001
+            # One failing task must not stop the clock for the others: a broken
+            # retention pass cannot be allowed to keep checkout sessions alive.
+            self.stderr.write(f"[{started}] {task.command}: {error}")
+        else:
+            self.stdout.write(f"[{started}] {task.command}: ok")

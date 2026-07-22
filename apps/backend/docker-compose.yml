@@ -17,6 +17,20 @@ services:
       db:
         condition: service_healthy
 
+  # RT-01: the clock the expiry and retention commands never had. A ticker, not
+  # a task queue — see apps/common/management/commands/run_scheduled_tasks.py
+  # for what that buys and what it rules out.
+  scheduler:
+    build: .
+    command: python manage.py run_scheduled_tasks
+    env_file:
+      - .env
+    volumes:
+      - ${BACKEND_HOST_PATH:-.}:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:16-alpine
     environment:
