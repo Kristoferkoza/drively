@@ -2,7 +2,7 @@
 
 **Stan:** obowiązujący kontekst projektowy
 
-**Ostatnia aktualizacja:** 2026-07-13
+**Ostatnia aktualizacja:** 2026-07-22
 
 Ten dokument prowadzi audyty i implementację UI na webie i mobile. Uzupełnia
 `PRODUCT.md`; nie zastępuje tokenów ani reguł technicznych opisanych w
@@ -83,21 +83,38 @@ definicję, zakres dat, porównanie i tabelaryczny odpowiednik lub drill-down.
 
 ## 5. System wizualny
 
-### Tożsamość — luka świadoma i zaplanowana
+### Tożsamość — „Tablica”
 
-Reguły w tym rozdziale są niemal wyłącznie **zakazami**. Chronią przed slopem i
-mają zostać, ale nie mówią, **jak Drively wygląda**. Ten dokument definiuje dziś
-jakość, nie tożsamość — a wynikiem takiego zestawu reguł jest interfejs
-poprawny, spójny, dostępny i anonimowy.
+**Drively wygląda tak: znaczenie niosą krawędź i kształt, nie wypełnienie i
+cień.** Przesłanką jest tablica „L" — niebieski kwadrat z białą literą, montowany
+na dachu auta szkoleniowego i podświetlany po zmroku. To oznakowanie branży, nie
+wybór estetyczny, więc interfejs bierze z niego cztery rzeczy:
 
-Zdanie pozytywne („Drively wygląda tak: …") powstaje w `L26-DS-01` jako ADR i
-wraca **tutaj**. Do tego czasu nie improwizuj własnego kierunku w pojedynczym
-PR-ze: brak reguły nie jest zaproszeniem do jej wymyślenia przy okazji innej
-zmiany.
+1. **Jeden kontener na poziom.** Karta w karcie przestaje być kartą — zostaje
+   linia i oddech. Powtórzenie tego samego `rounded-xl border shadow` na kolejnym
+   poziomie zagnieżdżenia jest defektem, nie wariantem stylu: skoro każdy poziom
+   wygląda tak samo, żaden nie jest ważniejszy.
+2. **Marker sekcji.** Pionowy pasek `--primary` na lewej krawędzi karty
+   najwyższego poziomu — stałe miejsce, jak znak na dachu. **W motywie ciemnym
+   marker jaśnieje i ma poświatę, nie przygasa**; tablica w ciemności świeci, więc
+   przyciemnienie zaprzeczałoby źródłu.
+3. **Etykieta mówi wersalikami, treść nie.** Etykieta pola: Archivo, ~10 px,
+   rozstrzelona, `--muted-foreground`. Nazwa obiektu — imię kursanta, tytuł
+   sekcji — zostaje bohaterem i wersalików nie dostaje.
+4. **Cyfry są tabelaryczne.** Kwoty, godziny i liczniki skanuje się w kolumnie,
+   a nie czyta.
 
-Twarde ograniczenia (decyzja właściciela 2026-07-16): niebieski zostaje kolorem
-głównym, oba motywy zostają, to **nie jest** redesign. Szczegóły i stan
-faktyczny systemu tokenów:
+Kierunek wchodzi przez prymitywy i tokeny, nigdy przez przemalowanie pojedynczego
+ekranu — inaczej nie odziedziczy go widok dopisany jutro. Uzasadnienie, odrzucone
+warianty i dowód: [`docs/decisions/2026-07-22-kierunek-wizualny.md`](docs/decisions/2026-07-22-kierunek-wizualny.md).
+
+Reguły poniżej są niemal wyłącznie **zakazami** i mają zostać — chronią przed
+slopem. Powyższe zdanie pozytywne ich nie znosi: żaden punkt tożsamości nie jest
+licencją na hover lift, blur ani gradient jako sposób budowania hierarchii.
+
+Twarde ograniczenia (decyzja właściciela 2026-07-16, potwierdzona 2026-07-22):
+niebieski zostaje kolorem głównym, oba motywy zostają, to **nie jest** redesign.
+Szczegóły i stan faktyczny systemu tokenów:
 [`docs/backlog/design/00-spec-tozsamosc-wizualna.md`](docs/backlog/design/00-spec-tozsamosc-wizualna.md).
 
 ### Źródła tokenów
