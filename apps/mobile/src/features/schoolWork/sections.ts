@@ -10,8 +10,11 @@ import {
     type LucideIcon,
 } from 'lucide-react-native';
 
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
-import { type WorkPermissions } from '@/lib/permissions/workPermissions';
+import {
+    hasAnyCapability,
+    hasCapability,
+    type SchoolPolicy,
+} from '@/lib/permissions/capabilities';
 
 // Top-level school-work areas shown in the hub, mirroring the web
 // schoolAreaDefinitions. `slug` is the route segment under /szkola/. Each area's
@@ -22,7 +25,7 @@ export type SchoolWorkSection = {
     label: string;
     description: string;
     icon: LucideIcon;
-    canAccess: (permissions: WorkPermissions) => boolean;
+    canAccess: (policy: SchoolPolicy) => boolean;
 };
 
 export const SCHOOL_WORK_SECTIONS: SchoolWorkSection[] = [
@@ -31,71 +34,73 @@ export const SCHOOL_WORK_SECTIONS: SchoolWorkSection[] = [
         label: 'Zajęcia',
         description: 'Kalendarz, jazdy i dokumentacja.',
         icon: CalendarDays,
-        canAccess: (p) => canAccessSchoolSection(p, 'lessons'),
+        canAccess: ({ capabilities }) =>
+            hasCapability(capabilities, 'lessons:view'),
     },
     {
         slug: 'kursanci',
         label: 'Kursanci',
         description: 'Lista kursantów, dokumenty i egzaminy.',
         icon: Users,
-        canAccess: (p) =>
-            canAccessSchoolSection(p, 'students') ||
-            canAccessSchoolSection(p, 'documents') ||
-            canAccessSchoolSection(p, 'exams'),
+        canAccess: ({ capabilities }) =>
+            hasAnyCapability(capabilities, [
+                'students:view',
+                'documents:view',
+                'exams:view',
+            ]),
     },
     {
         slug: 'wiadomosci',
         label: 'Wiadomości',
         description: 'Rozmowy z kursantami.',
         icon: MessageCircle,
-        // No section key for messages; direct mirror of the web
-        // canAccessMessagesArea (manage-students or teaches-lessons).
-        canAccess: (p) =>
-            p.canManageStudents === true || p.canTeachLessons === true,
+        canAccess: ({ capabilities }) =>
+            hasCapability(capabilities, 'chat:view'),
     },
     {
         slug: 'kadra',
         label: 'Kadra',
         description: 'Pracownicy i uprawnienia.',
         icon: UserCog,
-        canAccess: (p) => canAccessSchoolSection(p, 'staff'),
+        canAccess: ({ capabilities }) =>
+            hasCapability(capabilities, 'staff:view'),
     },
     {
         slug: 'pojazdy',
         label: 'Pojazdy',
         description: 'Flota i serwis.',
         icon: Car,
-        canAccess: (p) => canAccessSchoolSection(p, 'vehicles'),
+        canAccess: ({ capabilities }) =>
+            hasCapability(capabilities, 'vehicles:view'),
     },
     {
         slug: 'finanse',
         label: 'Finanse',
         description: 'Płatności, oferta i cennik.',
         icon: Wallet,
-        canAccess: (p) =>
-            canAccessSchoolSection(p, 'finances') ||
-            canAccessSchoolSection(p, 'pricing'),
+        canAccess: ({ capabilities }) =>
+            hasAnyCapability(capabilities, ['finances:view', 'pricing:view']),
     },
     {
         slug: 'opinie',
         label: 'Opinie i zdawalność',
         description: 'Oceny szkoły i statystyki.',
         icon: Star,
-        canAccess: (p) => canAccessSchoolSection(p, 'reviews'),
+        canAccess: ({ capabilities }) =>
+            hasCapability(capabilities, 'reviews:view'),
     },
     {
         slug: 'ustawienia',
         label: 'Ustawienia szkoły',
         description: 'Dane, godziny i preferencje.',
         icon: Settings,
-        canAccess: (p) => canAccessSchoolSection(p, 'settings'),
+        canAccess: ({ capabilities }) =>
+            hasCapability(capabilities, 'settings:view'),
     },
 ];
 
 export function getAccessibleSchoolWorkSections(
-    permissions: WorkPermissions,
+    policy: SchoolPolicy,
 ): SchoolWorkSection[] {
-    return SCHOOL_WORK_SECTIONS.filter((section) =>
-        section.canAccess(permissions),
-    );
+    return SCHOOL_WORK_SECTIONS.filter((section) => section.canAccess(policy));
 }

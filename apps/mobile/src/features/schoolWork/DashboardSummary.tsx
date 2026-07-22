@@ -9,8 +9,12 @@ import {
 } from 'lucide-react-native';
 
 import { MetricTile } from '@/components/ui';
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
-import { type WorkPermissions } from '@/lib/permissions/workPermissions';
+import {
+    hasAnyCapability,
+    hasCapability,
+    type CapabilityName,
+} from '@/lib/permissions/capabilities';
+import { type Capabilities } from '@/lib/permissions/workPermissions';
 
 import { type SchoolDashboard } from './dashboardApi';
 
@@ -25,17 +29,15 @@ type MetricCard = {
 // The sections whose summaries this component can render. Single source of truth
 // so the home screen can skip the heavier dashboard fetch entirely when none is
 // viewable (a pure instructor) without drifting from what the cards actually gate.
-const DASHBOARD_SUMMARY_SECTIONS = [
-    'students',
-    'staff',
-    'vehicles',
-    'reviews',
-] as const;
+const DASHBOARD_SUMMARY_CAPABILITIES: CapabilityName[] = [
+    'students:view',
+    'staff:view',
+    'vehicles:view',
+    'reviews:view',
+];
 
-export function canSeeDashboardSummary(permissions: WorkPermissions): boolean {
-    return DASHBOARD_SUMMARY_SECTIONS.some((section) =>
-        canAccessSchoolSection(permissions, section),
-    );
+export function canSeeDashboardSummary(capabilities: Capabilities): boolean {
+    return hasAnyCapability(capabilities, DASHBOARD_SUMMARY_CAPABILITIES);
 }
 
 // Manager KPI cards for the school-work home. Each card is gated by the same
@@ -43,15 +45,15 @@ export function canSeeDashboardSummary(permissions: WorkPermissions): boolean {
 // so we never show a misleading "0" to someone who simply can't view that area.
 // A pure instructor sees no cards here — their lesson-focused dashboard is D03.
 export function DashboardSummary({
-    permissions,
+    capabilities,
     data,
 }: {
-    permissions: WorkPermissions;
+    capabilities: Capabilities;
     data: SchoolDashboard;
 }) {
     const cards: MetricCard[] = [];
 
-    if (canAccessSchoolSection(permissions, 'students')) {
+    if (hasCapability(capabilities, 'students:view')) {
         cards.push({
             key: 'students',
             label: 'Aktywni kursanci',
@@ -60,7 +62,7 @@ export function DashboardSummary({
             icon: Users,
         });
     }
-    if (canAccessSchoolSection(permissions, 'staff')) {
+    if (hasCapability(capabilities, 'staff:view')) {
         const { totalCount, presentCount, pendingCount } = data.staff;
         cards.push({
             key: 'staff',
@@ -73,7 +75,7 @@ export function DashboardSummary({
             icon: UserCog,
         });
     }
-    if (canAccessSchoolSection(permissions, 'vehicles')) {
+    if (hasCapability(capabilities, 'vehicles:view')) {
         cards.push({
             key: 'vehicles',
             label: 'Dostępne pojazdy',
@@ -82,7 +84,7 @@ export function DashboardSummary({
             icon: Car,
         });
     }
-    if (canAccessSchoolSection(permissions, 'reviews')) {
+    if (hasCapability(capabilities, 'reviews:view')) {
         cards.push({
             key: 'reviews',
             label: 'Średnia ocena',

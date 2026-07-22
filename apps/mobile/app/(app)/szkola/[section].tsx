@@ -22,9 +22,7 @@ export default function SchoolWorkSectionPlaceholder() {
 
     const section = SCHOOL_WORK_SECTIONS.find((s) => s.slug === slug);
     const allowed =
-        !!section &&
-        !!activeSchool &&
-        section.canAccess(activeSchool.permissions);
+        !!section && !!activeSchool && section.canAccess(activeSchool);
 
     return (
         <Screen edges={['bottom']} className="p-6">

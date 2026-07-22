@@ -47,7 +47,7 @@ export default function SchoolWorkHubScreen() {
     // pays nothing and gets no spurious spinner/error. Its own query so a failure
     // never blocks the profile or the nav.
     const canSeeSummary =
-        !!activeSchool && canSeeDashboardSummary(activeSchool.permissions);
+        !!activeSchool && canSeeDashboardSummary(activeSchool.capabilities);
     const isInstructor = activeSchool?.permissions.canTeachLessons === true;
     const canSeeDashboard = canSeeSummary || isInstructor;
     const dashboard = useQuery({
@@ -58,7 +58,7 @@ export default function SchoolWorkHubScreen() {
     useAuthErrorSignOut(detail.error ?? dashboard.error);
 
     const sections = activeSchool
-        ? getAccessibleSchoolWorkSections(activeSchool.permissions)
+        ? getAccessibleSchoolWorkSections(activeSchool)
         : [];
 
     return (
@@ -113,8 +113,8 @@ export default function SchoolWorkHubScreen() {
                                 <View className="gap-6">
                                     {canSeeSummary ? (
                                         <DashboardSummary
-                                            permissions={
-                                                activeSchool.permissions
+                                            capabilities={
+                                                activeSchool.capabilities
                                             }
                                             data={dashboard.data}
                                         />

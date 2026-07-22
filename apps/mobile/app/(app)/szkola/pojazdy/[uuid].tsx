@@ -15,7 +15,7 @@ import {
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { VehicleCard } from '@/features/vehicles/VehicleCard';
 import { fetchSchoolVehicle } from '@/features/vehicles/api';
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
+import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Vehicle detail. Reuses VehicleCard for the shared summary and adds the fields
@@ -27,7 +27,7 @@ export default function VehicleDetailScreen() {
     const schoolUuid = activeSchool?.uuid;
     const allowed =
         !!activeSchool &&
-        canAccessSchoolSection(activeSchool.permissions, 'vehicles');
+        hasCapability(activeSchool.capabilities, 'vehicles:view');
 
     const vehicle = useQuery({
         queryKey: ['school-vehicle', schoolUuid, uuid],

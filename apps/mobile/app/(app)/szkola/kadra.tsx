@@ -15,7 +15,7 @@ import {
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { StaffCard } from '@/features/staff/StaffCard';
 import { fetchSchoolStaff } from '@/features/staff/api';
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
+import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School staff roster. Concrete route overriding the [section] placeholder for
@@ -27,7 +27,7 @@ export default function SchoolStaffScreen() {
     const schoolUuid = activeSchool?.uuid;
     const allowed =
         !!activeSchool &&
-        canAccessSchoolSection(activeSchool.permissions, 'staff');
+        hasCapability(activeSchool.capabilities, 'staff:view');
 
     const staff = useQuery({
         queryKey: ['school-staff', schoolUuid],

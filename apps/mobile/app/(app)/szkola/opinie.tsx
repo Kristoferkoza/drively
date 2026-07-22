@@ -9,7 +9,7 @@ import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { ReviewCard } from '@/features/reviews/ReviewCard';
 import { ReviewsSummary } from '@/features/reviews/ReviewsSummary';
 import { fetchSchoolReviews } from '@/features/reviews/api';
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
+import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School reviews overview. Concrete route overriding the [section] placeholder
@@ -20,7 +20,7 @@ export default function SchoolReviewsScreen() {
     const schoolUuid = activeSchool?.uuid;
     const allowed =
         !!activeSchool &&
-        canAccessSchoolSection(activeSchool.permissions, 'reviews');
+        hasCapability(activeSchool.capabilities, 'reviews:view');
 
     const reviews = useQuery({
         queryKey: ['school-reviews', schoolUuid],

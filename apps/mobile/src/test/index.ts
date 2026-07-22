@@ -10,3 +10,4 @@ export {
 } from './providers';
 export { fakeResponse, mockFetch, mockFetchJson } from './fetch';
 export { parseFixture } from './fixtures';
+export { buildSchoolPolicy } from './schoolPolicy';

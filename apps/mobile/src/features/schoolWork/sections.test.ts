@@ -1,47 +1,70 @@
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
-import { workPermissionsSchema } from '@/lib/permissions/workPermissions';
+import { hasCapability } from '@/lib/permissions/capabilities';
+import { buildSchoolPolicy } from '@/test';
 
 import { getAccessibleSchoolWorkSections } from './sections';
 
-// The backend INSTRUCTOR preset (apps/schools/permissions.py).
-const instructor = workPermissionsSchema.parse({
-    canTeachLessons: true,
-    canViewLessons: true,
-    canViewLessonDocumentation: true,
-    canSignLessonDocumentation: true,
-    canViewTeachingNotes: true,
-    canEditTeachingNotes: true,
-    canViewStudents: true,
-    canViewExams: true,
-    canViewDocuments: true,
-    canViewVehicles: true,
-    canViewPricing: true,
-    canViewReviews: true,
-    canViewSchoolSettings: true,
-});
-
-// MANAGER preset = every permission true.
-const manager = workPermissionsSchema.parse(
-    Object.fromEntries(Object.keys(instructor).map((k) => [k, true])),
+// WHICH permission keys grant each capability is backend-owned (ABAC-04):
+// apps/schools/capabilities.py, pinned by tests/schools/test_capabilities.py.
+// These fixtures state the capabilities the backend resolves for the presets,
+// so this file tests what mobile actually owns — capability to section.
+const instructor = buildSchoolPolicy(
+    [
+        'lessons:view',
+        'students:view',
+        'documents:view',
+        'exams:view',
+        'vehicles:view',
+        'pricing:view',
+        'reviews:view',
+        'settings:view',
+        'availability:view',
+        // canTeachLessons is one of the chat keys, so the instructor reaches it.
+        'chat:view',
+        'action:view_lesson_documentation',
+    ],
+    { canTeachLessons: true },
 );
 
-const none = workPermissionsSchema.parse({});
+const manager = buildSchoolPolicy([
+    'lessons:manage',
+    'students:manage',
+    'documents:manage',
+    'exams:manage',
+    'staff:manage',
+    'vehicles:manage',
+    'pricing:manage',
+    'reviews:manage',
+    'finances:manage',
+    'settings:manage',
+    'announcements:manage',
+    'availability:view',
+    'chat:view',
+]);
 
-describe('canAccessSchoolSection', () => {
-    it('gates sections by the instructor view permissions', () => {
-        expect(canAccessSchoolSection(instructor, 'lessons')).toBe(true);
-        expect(canAccessSchoolSection(instructor, 'students')).toBe(true);
-        expect(canAccessSchoolSection(instructor, 'vehicles')).toBe(true);
-        // Instructor cannot view staff or finances.
-        expect(canAccessSchoolSection(instructor, 'staff')).toBe(false);
-        expect(canAccessSchoolSection(instructor, 'finances')).toBe(false);
+const none = buildSchoolPolicy();
+
+describe('hasCapability', () => {
+    it('reads the module capabilities the backend resolved', () => {
+        expect(hasCapability(instructor.capabilities, 'lessons:view')).toBe(
+            true,
+        );
+        expect(hasCapability(instructor.capabilities, 'students:view')).toBe(
+            true,
+        );
+        // The instructor preset resolves to no staff or finance access.
+        expect(hasCapability(instructor.capabilities, 'staff:view')).toBe(
+            false,
+        );
+        expect(hasCapability(instructor.capabilities, 'finances:view')).toBe(
+            false,
+        );
     });
 
-    it('grants everything to a manager and nothing to empty permissions', () => {
-        expect(canAccessSchoolSection(manager, 'staff')).toBe(true);
-        expect(canAccessSchoolSection(manager, 'finances')).toBe(true);
-        expect(canAccessSchoolSection(none, 'lessons')).toBe(false);
-        expect(canAccessSchoolSection(none, 'students')).toBe(false);
+    it('denies a capability the backend does not emit', () => {
+        // Fail-closed: a renamed or dropped module hides its section instead of
+        // exposing it, because a missing entry is never a grant.
+        expect(hasCapability(none.capabilities, 'lessons:view')).toBe(false);
+        expect(hasCapability(manager.capabilities, 'chat:manage')).toBe(false);
     });
 });
 
@@ -56,7 +79,7 @@ describe('getAccessibleSchoolWorkSections', () => {
         expect(slugs).not.toContain('kadra');
     });
 
-    it('shows every area to a manager and none to empty permissions', () => {
+    it('shows every area to a manager and none to empty capabilities', () => {
         expect(getAccessibleSchoolWorkSections(manager)).toHaveLength(8);
         expect(getAccessibleSchoolWorkSections(none)).toHaveLength(0);
     });

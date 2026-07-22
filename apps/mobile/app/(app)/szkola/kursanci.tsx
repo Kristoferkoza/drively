@@ -8,7 +8,7 @@ import { Button, EmptyState, QueryState, Screen, Text } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { StudentCard } from '@/features/students/StudentCard';
 import { fetchSchoolStudents } from '@/features/students/api';
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
+import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School learner roster. Concrete route overriding the [section] placeholder for
@@ -19,7 +19,7 @@ export default function SchoolStudentsScreen() {
     const schoolUuid = activeSchool?.uuid;
     const allowed =
         !!activeSchool &&
-        canAccessSchoolSection(activeSchool.permissions, 'students');
+        hasCapability(activeSchool.capabilities, 'students:view');
 
     const students = useQuery({
         queryKey: ['school-students', schoolUuid],

@@ -31,7 +31,7 @@ import {
     type CalendarEvent,
 } from '@/features/schoolWork/calendarApi';
 import { formatDayHeader } from '@/lib/date';
-import { canAccessSchoolSection } from '@/lib/permissions/sections';
+import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
@@ -59,7 +59,7 @@ export default function SchoolLessonsCalendarScreen() {
     const dateTo = toISODate(addDays(weekStart, 6));
     const allowed =
         !!activeSchool &&
-        canAccessSchoolSection(activeSchool.permissions, 'lessons');
+        hasCapability(activeSchool.capabilities, 'lessons:view');
 
     const calendar = useQuery({
         queryKey: ['school-calendar', schoolUuid, dateFrom],

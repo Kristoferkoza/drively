@@ -1,5 +1,4 @@
-import { workPermissionsSchema } from '@/lib/permissions/workPermissions';
-import { renderWithProviders, screen } from '@/test';
+import { buildSchoolPolicy, renderWithProviders, screen } from '@/test';
 
 import { DashboardSummary, canSeeDashboardSummary } from './DashboardSummary';
 import { schoolDashboardSchema } from './dashboardApi';
@@ -31,12 +30,10 @@ const DATA = schoolDashboardSchema.parse({
 
 describe('DashboardSummary', () => {
     it('shows only the cards the permissions allow', () => {
-        const permissions = workPermissionsSchema.parse({
-            canViewStudents: true,
-        });
+        const { capabilities } = buildSchoolPolicy(['students:view']);
 
         renderWithProviders(
-            <DashboardSummary permissions={permissions} data={DATA} />,
+            <DashboardSummary capabilities={capabilities} data={DATA} />,
         );
 
         expect(screen.getByText('Aktywni kursanci')).toBeTruthy();
@@ -46,15 +43,15 @@ describe('DashboardSummary', () => {
     });
 
     it('shows every manager card when all view permissions are present', () => {
-        const permissions = workPermissionsSchema.parse({
-            canViewStudents: true,
-            canViewStaff: true,
-            canViewVehicles: true,
-            canViewReviews: true,
-        });
+        const { capabilities } = buildSchoolPolicy([
+            'students:view',
+            'staff:view',
+            'vehicles:view',
+            'reviews:view',
+        ]);
 
         renderWithProviders(
-            <DashboardSummary permissions={permissions} data={DATA} />,
+            <DashboardSummary capabilities={capabilities} data={DATA} />,
         );
 
         expect(screen.getByText('Aktywni kursanci')).toBeTruthy();
@@ -64,12 +61,10 @@ describe('DashboardSummary', () => {
     });
 
     it('renders nothing when no section is viewable (e.g. a pure instructor)', () => {
-        const permissions = workPermissionsSchema.parse({
-            canTeachLessons: true,
-        });
+        const { capabilities } = buildSchoolPolicy(['lessons:view']);
 
         renderWithProviders(
-            <DashboardSummary permissions={permissions} data={DATA} />,
+            <DashboardSummary capabilities={capabilities} data={DATA} />,
         );
 
         expect(screen.queryByText('Aktywni kursanci')).toBeNull();
@@ -81,13 +76,13 @@ describe('canSeeDashboardSummary', () => {
     it('is true when any summary section is viewable, false for a pure instructor', () => {
         expect(
             canSeeDashboardSummary(
-                workPermissionsSchema.parse({ canViewStudents: true }),
+                buildSchoolPolicy(['students:view']).capabilities,
             ),
         ).toBe(true);
         // Gates the (heavier) dashboard fetch away from users who see no cards.
         expect(
             canSeeDashboardSummary(
-                workPermissionsSchema.parse({ canTeachLessons: true }),
+                buildSchoolPolicy(['lessons:view']).capabilities,
             ),
         ).toBe(false);
     });
