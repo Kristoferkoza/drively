@@ -35,18 +35,16 @@ import {
     canAccessFirstLessonPlanning,
     canAccessLessonArea,
     canAccessLessonSettlements,
-    canAccessMessagesArea,
     canAccessMyAvailability,
+    canAccessOperationsHub,
     canAccessOutstandingDocs,
     canAccessPendingStaffRequests,
     canAccessQualityArea,
     canAccessSchoolCalendar,
-    canAccessSchoolOperations,
     canAccessSchoolProfileArea,
     canAccessSchoolSettings,
     canAccessSchoolWorkingHours,
     canAccessStaffArea,
-    canAccessStudentArea,
     canAccessStudentDocuments,
     canAccessStudentExams,
     canAccessStudentList,
@@ -58,7 +56,8 @@ import {
     getDefaultStudentAreaHref,
 } from './schoolAreaNavigationAccess';
 import type {
-    SchoolAreaDefinition,
+    SchoolAreaKey,
+    SchoolAreaPresentation,
     SchoolFinanceTabDefinition,
     SchoolLessonTabDefinition,
     SchoolOperationTabDefinition,
@@ -69,81 +68,46 @@ import type {
     SchoolVehicleTabDefinition,
 } from './schoolAreaNavigationTypes';
 
-export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
-    {
-        key: 'school',
-        title: 'Szkoła',
-        description: 'Dane szkoły, godziny pracy, ogłoszenia i grafiki',
+// Web presentation for the modules the backend registry emits (SHELL-01): the
+// icon component and where the tile points. Label, description, order and who
+// reaches the module all come from the payload — adding a module is an entry in
+// apps/schools/modules.py plus one line here for the route.
+export const schoolAreaPresentation: Record<
+    SchoolAreaKey,
+    SchoolAreaPresentation
+> = {
+    school: {
         icon: Building2,
         href: (schoolUuid, policy) =>
             getDefaultSchoolProfileAreaHref(schoolUuid, policy),
-        canAccess: canAccessSchoolProfileArea,
     },
-    {
-        key: 'operations',
-        title: 'Operacje',
-        description: 'Sprawy wymagające reakcji biura lub instruktora',
+    operations: {
         icon: ClipboardList,
         href: (schoolUuid) => schoolRoutes.operations.format({ schoolUuid }),
-        canAccess: canAccessSchoolOperations,
     },
-    {
-        key: 'lessons',
-        title: 'Lekcje',
-        description: 'Plan jazd, historia i rozliczanie zajęć',
+    lessons: {
         icon: CalendarDays,
         href: (schoolUuid) => schoolRoutes.lessons.format({ schoolUuid }),
-        canAccess: canAccessLessonArea,
     },
-    {
-        key: 'students',
-        title: 'Kursanci',
-        description: 'Lista, postęp, dokumenty i egzaminy kursantów',
-        icon: Users,
-        href: getDefaultStudentAreaHref,
-        canAccess: canAccessStudentArea,
-    },
-    {
-        key: 'messages',
-        title: 'Wiadomości',
-        description: 'Czat z kursantami szkoły',
+    students: { icon: Users, href: getDefaultStudentAreaHref },
+    messages: {
         icon: MessageCircle,
         href: (schoolUuid) => schoolRoutes.messages.format({ schoolUuid }),
-        canAccess: canAccessMessagesArea,
     },
-    {
-        key: 'staff',
-        title: 'Instruktorzy',
-        description: 'Zespół, dostępność i obłożenie instruktorów',
+    staff: {
         icon: UserCog,
         href: (schoolUuid) => schoolRoutes.staff.format({ schoolUuid }),
-        canAccess: canAccessStaffArea,
     },
-    {
-        key: 'vehicles',
-        title: 'Pojazdy',
-        description: 'Flota, dostępność i status pojazdów',
+    vehicles: {
         icon: CarFront,
         href: (schoolUuid) => schoolRoutes.vehicles.format({ schoolUuid }),
-        canAccess: canAccessVehicleArea,
     },
-    {
-        key: 'finances',
-        title: 'Finanse',
-        description: 'Wpłaty, rozliczenia, oferta i ceny',
-        icon: WalletCards,
-        href: getDefaultFinanceAreaHref,
-        canAccess: canAccessFinanceOffer,
-    },
-    {
-        key: 'quality',
-        title: 'Opinie i jakość',
-        description: 'Opinie, zdawalność i jakość obsługi',
+    finances: { icon: WalletCards, href: getDefaultFinanceAreaHref },
+    quality: {
         icon: Star,
         href: (schoolUuid) => schoolRoutes.reviews.format({ schoolUuid }),
-        canAccess: canAccessQualityArea,
     },
-];
+};
 
 export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
     {
@@ -448,7 +412,7 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
         icon: ClipboardList,
         href: (schoolUuid) => schoolRoutes.operations.format({ schoolUuid }),
         exact: true,
-        canAccess: canAccessSchoolOperations,
+        canAccess: canAccessOperationsHub,
     },
     {
         key: 'queue',

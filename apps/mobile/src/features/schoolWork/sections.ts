@@ -1,106 +1,68 @@
 import {
+    Building2,
     CalendarDays,
-    Car,
+    CarFront,
     MessageCircle,
-    Settings,
     Star,
     UserCog,
     Users,
-    Wallet,
+    WalletCards,
     type LucideIcon,
 } from 'lucide-react-native';
 
-import {
-    hasAnyCapability,
-    hasCapability,
-    type SchoolPolicy,
-} from '@/lib/permissions/capabilities';
+import { type SchoolPolicy } from '@/lib/permissions/capabilities';
+import { type SchoolModule } from '@/lib/permissions/workPermissions';
 
-// Top-level school-work areas shown in the hub, mirroring the web
-// schoolAreaDefinitions. `slug` is the route segment under /szkola/. Each area's
-// screens land in the D-G stacks; until then the slug routes to the shared
-// "w przygotowaniu" placeholder.
-export type SchoolWorkSection = {
+// SHELL-01: which modules exist, in what order, what they are called and who
+// reaches them is the backend registry's answer (apps/schools/modules.py).
+// Mobile owns presentation and routing only: the icon component for the shared
+// lucide identifier, and the route segment under /szkola/. Screens land in the
+// D-G stacks; until then a slug routes to the shared "w przygotowaniu" screen.
+//
+// The registry marks `operations` as web-only — the operations hub is a desk
+// workflow, and mobile reaches the same items from the lesson and student
+// screens. That difference is stated there, not discovered here.
+type SchoolWorkPresentation = {
     slug: string;
-    label: string;
-    description: string;
     icon: LucideIcon;
-    canAccess: (policy: SchoolPolicy) => boolean;
 };
 
-export const SCHOOL_WORK_SECTIONS: SchoolWorkSection[] = [
-    {
-        slug: 'zajecia',
-        label: 'Zajęcia',
-        description: 'Kalendarz, jazdy i dokumentacja.',
-        icon: CalendarDays,
-        canAccess: ({ capabilities }) =>
-            hasCapability(capabilities, 'lessons:view'),
-    },
-    {
-        slug: 'kursanci',
-        label: 'Kursanci',
-        description: 'Lista kursantów, dokumenty i egzaminy.',
-        icon: Users,
-        canAccess: ({ capabilities }) =>
-            hasAnyCapability(capabilities, [
-                'students:view',
-                'documents:view',
-                'exams:view',
-            ]),
-    },
-    {
-        slug: 'wiadomosci',
-        label: 'Wiadomości',
-        description: 'Rozmowy z kursantami.',
-        icon: MessageCircle,
-        canAccess: ({ capabilities }) =>
-            hasCapability(capabilities, 'chat:view'),
-    },
-    {
-        slug: 'kadra',
-        label: 'Kadra',
-        description: 'Pracownicy i uprawnienia.',
-        icon: UserCog,
-        canAccess: ({ capabilities }) =>
-            hasCapability(capabilities, 'staff:view'),
-    },
-    {
-        slug: 'pojazdy',
-        label: 'Pojazdy',
-        description: 'Flota i serwis.',
-        icon: Car,
-        canAccess: ({ capabilities }) =>
-            hasCapability(capabilities, 'vehicles:view'),
-    },
-    {
-        slug: 'finanse',
-        label: 'Finanse',
-        description: 'Płatności, oferta i cennik.',
-        icon: Wallet,
-        canAccess: ({ capabilities }) =>
-            hasAnyCapability(capabilities, ['finances:view', 'pricing:view']),
-    },
-    {
-        slug: 'opinie',
-        label: 'Opinie i zdawalność',
-        description: 'Oceny szkoły i statystyki.',
-        icon: Star,
-        canAccess: ({ capabilities }) =>
-            hasCapability(capabilities, 'reviews:view'),
-    },
-    {
-        slug: 'ustawienia',
-        label: 'Ustawienia szkoły',
-        description: 'Dane, godziny i preferencje.',
-        icon: Settings,
-        canAccess: ({ capabilities }) =>
-            hasCapability(capabilities, 'settings:view'),
-    },
-];
+const SCHOOL_WORK_PRESENTATION: Record<string, SchoolWorkPresentation> = {
+    school: { slug: 'ustawienia', icon: Building2 },
+    lessons: { slug: 'zajecia', icon: CalendarDays },
+    students: { slug: 'kursanci', icon: Users },
+    messages: { slug: 'wiadomosci', icon: MessageCircle },
+    staff: { slug: 'kadra', icon: UserCog },
+    vehicles: { slug: 'pojazdy', icon: CarFront },
+    finances: { slug: 'finanse', icon: WalletCards },
+    quality: { slug: 'opinie', icon: Star },
+};
+
+export type SchoolWorkSection = SchoolWorkPresentation & {
+    key: string;
+    label: string;
+    description: string;
+};
+
+const toSection = (module: SchoolModule): SchoolWorkSection | null => {
+    const presentation = SCHOOL_WORK_PRESENTATION[module.key];
+    // A module this build has no screen for is skipped rather than routed
+    // nowhere; the parity test (SHELL-02) is what makes the gap loud.
+    if (!presentation) return null;
+
+    return {
+        key: module.key,
+        label: module.label,
+        description: module.description,
+        ...presentation,
+    };
+};
 
 export function getAccessibleSchoolWorkSections(
     policy: SchoolPolicy,
 ): SchoolWorkSection[] {
-    return SCHOOL_WORK_SECTIONS.filter((section) => section.canAccess(policy));
+    return policy.modules
+        .filter((module) => module.platforms.includes('mobile'))
+        .map(toSection)
+        .filter((section): section is SchoolWorkSection => section !== null);
 }

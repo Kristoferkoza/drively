@@ -24,6 +24,7 @@ const RAW_MEMBERSHIP = {
     },
     roleLabel: 'Instruktor',
     capabilities: { modules: {}, actions: {} },
+    modules: [],
 };
 
 describe('schoolMembershipSchema', () => {
@@ -59,6 +60,7 @@ describe('fetchMyMemberships', () => {
                 },
                 roleLabel: 'Dostęp niestandardowy',
                 capabilities: { modules: {}, actions: {} },
+                modules: [],
             },
         ]);
 
@@ -105,6 +107,7 @@ const RAW_DETAIL = {
     },
     roleLabel: 'Dostęp niestandardowy',
     capabilities: { modules: {}, actions: {} },
+    modules: [],
 };
 
 describe('schoolMembershipDetailSchema', () => {

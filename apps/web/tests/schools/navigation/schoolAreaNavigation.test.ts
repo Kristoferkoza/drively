@@ -15,9 +15,11 @@ const schoolUuid = 'school-uuid';
 
 describe('school area navigation', () => {
     it('opens school data as the default school area tab for settings staff', () => {
-        const policy = buildSchoolPolicy(['settings:view'], {
-            canViewSchoolSettings: true,
-        });
+        const policy = buildSchoolPolicy(
+            ['settings:view'],
+            { canViewSchoolSettings: true },
+            ['school'],
+        );
 
         const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
@@ -36,9 +38,11 @@ describe('school area navigation', () => {
     });
 
     it('opens my schedule when school settings are unavailable for an instructor', () => {
-        const policy = buildSchoolPolicy(['lessons:view'], {
-            canTeachLessons: true,
-        });
+        const policy = buildSchoolPolicy(
+            ['lessons:view'],
+            { canTeachLessons: true },
+            ['school'],
+        );
 
         const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
@@ -72,7 +76,7 @@ describe('school area navigation', () => {
     });
 
     it('opens the finance overview for staff with finance access', () => {
-        const policy = buildSchoolPolicy(['finances:view']);
+        const policy = buildSchoolPolicy(['finances:view'], {}, ['finances']);
 
         const financeArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'finances',
@@ -86,7 +90,7 @@ describe('school area navigation', () => {
     });
 
     it('opens the offer tab for staff with pricing access only', () => {
-        const policy = buildSchoolPolicy(['pricing:view']);
+        const policy = buildSchoolPolicy(['pricing:view'], {}, ['finances']);
 
         const financeArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'finances',
@@ -104,13 +108,30 @@ describe('school area navigation', () => {
         );
     });
 
-    it('hides an area whose capability the backend stopped emitting', () => {
-        // Fail-closed: an unknown or missing capability is never a grant, so a
-        // renamed backend module hides its tile instead of exposing it.
-        const areas = getAccessibleSchoolAreas(buildSchoolPolicy([])).map(
-            (area) => area.key,
-        );
+    it('draws the tiles the backend sent, in the order it sent them', () => {
+        // SHELL-01: composition and order are the backend registry's answer;
+        // the web only adds the icon and the route.
+        const policy = buildSchoolPolicy([], {}, [
+            'school',
+            'lessons',
+            'finances',
+        ]);
 
-        assert.deepEqual(areas, ['school']);
+        assert.deepEqual(
+            getAccessibleSchoolAreas(policy).map((area) => area.key),
+            ['school', 'lessons', 'finances'],
+        );
+        assert.deepEqual(getAccessibleSchoolAreas(buildSchoolPolicy()), []);
+    });
+
+    it('skips a module this build has no presentation for', () => {
+        // A newer backend module must not render as a broken tile; the parity
+        // test (SHELL-02) is what makes the gap loud.
+        const policy = buildSchoolPolicy([], {}, ['lessons', 'teoria']);
+
+        assert.deepEqual(
+            getAccessibleSchoolAreas(policy).map((area) => area.key),
+            ['lessons'],
+        );
     });
 });

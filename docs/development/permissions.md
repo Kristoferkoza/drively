@@ -58,6 +58,8 @@ user's own memberships:
   `permissions.py::resolve_role_label`.
 - `roleAttributes` - `{ isOwner, isManager, isOffice, isInstructor }`.
 - `capabilities` - `{ modules: { name: { view, manage } }, actions: { name } }`.
+- `modules` - the panel modules this membership reaches, in panel order
+  (`SHELL-01`, see below).
 
 The UI renders `roleLabel` verbatim; it is **not** re-derived on the client (the
 `getMembershipAccessLabel` heuristic was removed in the ABAC-01 contract slice).
@@ -86,6 +88,27 @@ no-longer-emitted capability reads as **denied**, never granted.
 
 Clients keep reading single `canX` keys directly — those are layer-1 primitives
 the backend emits verbatim, and they carry no hidden grouping.
+
+## Module registry (SHELL-01)
+
+`apps/backend/apps/schools/modules.py` is the panel's module list. It decides
+which modules exist, in what order, what each is called, who reaches it, and
+which platforms it belongs on. The session endpoints emit only the modules the
+membership reaches:
+
+```json
+{ "key": "lessons", "label": "Lekcje", "description": "…",
+  "icon": "CalendarDays", "platforms": ["web", "mobile"] }
+```
+
+Each client adds presentation only: the icon component for the shared lucide
+identifier (`lucide-react` / `lucide-react-native`) and the route (web tab
+hrefs, mobile route slugs). A module the payload carries but a client has no
+presentation for is skipped, never drawn broken.
+
+Adding a module to the panel is one entry in `modules.py` plus one route entry
+per platform. Deliberate platform differences belong in the registry's
+`platforms` field — today only the operations hub is web-only.
 
 ## Access helper pattern
 

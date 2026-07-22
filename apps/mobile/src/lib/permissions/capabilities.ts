@@ -1,4 +1,8 @@
-import { type Capabilities, type WorkPermissions } from './workPermissions';
+import {
+    type Capabilities,
+    type SchoolModule,
+    type WorkPermissions,
+} from './workPermissions';
 
 // ABAC-04: which permission keys a module or action requires is decided in one
 // place — apps/backend/apps/schools/capabilities.py. The backend resolves it per
@@ -48,6 +52,16 @@ export type CapabilityName =
 export interface SchoolPolicy {
     permissions: WorkPermissions;
     capabilities: Capabilities;
+    modules: SchoolModule[];
+}
+
+// SHELL-01: the backend sends only the modules this membership reaches, so
+// presence is the whole question — the client never re-decides it.
+export function hasSchoolModule(
+    modules: readonly SchoolModule[],
+    key: string,
+): boolean {
+    return modules.some((module) => module.key === key);
 }
 
 export function hasCapability(

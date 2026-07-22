@@ -13,8 +13,9 @@ import { safeGet } from '@/utils/safeGet';
 export const buildSchoolPolicy = (
     granted: readonly CapabilityName[] = [],
     permissions: Partial<WorkPermissions> = {},
+    modules: readonly string[] = [],
 ): SchoolPolicy => {
-    const modules: SchoolPolicy['capabilities']['modules'] = {};
+    const moduleCapabilities: SchoolPolicy['capabilities']['modules'] = {};
     const actions: SchoolPolicy['capabilities']['actions'] = {};
 
     for (const capability of granted) {
@@ -28,11 +29,11 @@ export const buildSchoolPolicy = (
         }
 
         // manage implies view, exactly as the backend resolves it.
-        const current = safeGet(modules, scope) ?? {
+        const current = safeGet(moduleCapabilities, scope) ?? {
             view: false,
             manage: false,
         };
-        Object.assign(modules, {
+        Object.assign(moduleCapabilities, {
             [scope]:
                 name === 'manage'
                     ? { view: true, manage: true }
@@ -42,6 +43,13 @@ export const buildSchoolPolicy = (
 
     return {
         permissions: { ...EMPTY_WORK_PERMISSIONS, ...permissions },
-        capabilities: { modules, actions },
+        capabilities: { modules: moduleCapabilities, actions },
+        modules: modules.map((key) => ({
+            key,
+            label: key,
+            description: key,
+            icon: key,
+            platforms: ['web', 'mobile'],
+        })),
     };
 };

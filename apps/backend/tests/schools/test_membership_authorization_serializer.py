@@ -10,6 +10,7 @@ pins the role label to the web heuristic and the emitted shape to the resolvers.
 import pytest
 
 from apps.schools.capabilities import resolve_capabilities
+from apps.schools.modules import SCHOOL_MODULE_KEYS, resolve_school_modules
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -78,11 +79,35 @@ def test_membership_serializer_instructor_scoped_capabilities():
     assert data["capabilities"]["modules"]["staff"]["manage"] is False
 
 
-def _membership(permissions):
+@pytest.mark.django_db
+def test_membership_serializer_emits_the_module_registry():
+    """SHELL-01: the panel's tiles ride the same payload as the capabilities.
+
+    The clients keep no module list of their own, so this is the whole contract
+    — order included, because the tile order is the registry's answer.
+    """
+    manager = SchoolMembershipSerializer(_membership(MANAGER_WORK_PERMISSIONS)).data
+
+    assert manager["modules"] == resolve_school_modules(MANAGER_WORK_PERMISSIONS)
+    assert [module["key"] for module in manager["modules"]] == list(SCHOOL_MODULE_KEYS)
+
+    instructor = SchoolMembershipSerializer(
+        _membership(INSTRUCTOR_WORK_PERMISSIONS, email="instructor-modules@example.com")
+    ).data
+    keys = [module["key"] for module in instructor["modules"]]
+
+    assert "lessons" in keys
+    assert "staff" not in keys
+    # Every entry carries what a client needs to draw it and nothing it decides.
+    for module in instructor["modules"]:
+        assert module["label"] and module["icon"] and module["platforms"]
+
+
+def _membership(permissions, email="session-authz@example.com"):
     from apps.schools.models import SchoolStaffMembership
 
     return SchoolStaffMembership.objects.create(
-        user=create_user("session-authz@example.com"),
+        user=create_user(email),
         school=create_school("OSK Authz"),
         permissions=permissions,
     )

@@ -1,9 +1,10 @@
 import type { TabOption } from '@/components/tab-nav';
 
 import type { SchoolPolicy } from '@/lib/work-permissions';
+import { safeGet } from '@/utils/safeGet';
 
 import {
-    schoolAreaDefinitions,
+    schoolAreaPresentation,
     schoolFinanceTabDefinitions,
     schoolLessonTabDefinitions,
     schoolOperationTabDefinitions,
@@ -14,6 +15,8 @@ import {
     schoolVehicleTabDefinitions,
 } from './schoolAreaNavigationDefinitions';
 import type {
+    SchoolAreaDefinition,
+    SchoolAreaKey,
     SchoolFinanceTabKey,
     SchoolLessonTabKey,
     SchoolOperationTabKey,
@@ -35,12 +38,11 @@ export {
     canAccessPendingStaffRequests,
     canAccessQualityArea,
     canAccessSchoolCalendar,
-    canAccessSchoolOperations,
+    canAccessOperationsHub,
     canAccessSchoolProfileArea,
     canAccessSchoolSettings,
     canAccessSchoolWorkingHours,
     canAccessStaffArea,
-    canAccessStudentArea,
     canAccessStudentDocuments,
     canAccessStudentExams,
     canAccessStudentList,
@@ -50,7 +52,7 @@ export {
     getDefaultSchoolProfileAreaHref,
 } from './schoolAreaNavigationAccess';
 export {
-    schoolAreaDefinitions,
+    schoolAreaPresentation,
     schoolFinanceTabDefinitions,
     schoolLessonTabDefinitions,
     schoolOperationTabDefinitions,
@@ -113,8 +115,30 @@ const canAccessTab = <TKey extends string>(
             ?.canAccess(policy),
     );
 
-export const getAccessibleSchoolAreas = (policy: SchoolPolicy) =>
-    schoolAreaDefinitions.filter((area) => area.canAccess(policy));
+// SHELL-01: the backend registry decides which modules exist, in what order and
+// who reaches them; the web adds the icon and the route. A module the payload
+// carries but this build has no presentation for is skipped rather than drawn
+// broken — the backend↔web↔mobile parity test is what makes that loud.
+export const getAccessibleSchoolAreas = (
+    policy: SchoolPolicy,
+): SchoolAreaDefinition[] =>
+    policy.modules
+        .filter((module) => module.platforms.includes('web'))
+        .map((module) => {
+            const presentation = safeGet(
+                schoolAreaPresentation,
+                module.key as SchoolAreaKey,
+            );
+            if (!presentation) return null;
+
+            return {
+                key: module.key as SchoolAreaKey,
+                title: module.label,
+                description: module.description,
+                ...presentation,
+            };
+        })
+        .filter((area) => area !== null);
 
 export const getAccessibleSchoolProfileTabs = (
     schoolUuid: string,

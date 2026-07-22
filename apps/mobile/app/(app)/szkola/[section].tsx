@@ -5,7 +5,7 @@ import { Hammer, ShieldOff } from 'lucide-react-native';
 
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
-import { SCHOOL_WORK_SECTIONS } from '@/features/schoolWork/sections';
+import { getAccessibleSchoolWorkSections } from '@/features/schoolWork/sections';
 
 // Shared "coming soon" screen for school-work areas whose real screens have not
 // landed yet (D-G stacks). Concrete routes like szkola/kursanci.tsx take
@@ -20,9 +20,15 @@ export default function SchoolWorkSectionPlaceholder() {
     const { section: slug } = useLocalSearchParams<{ section: string }>();
     const { status, activeSchool, refetch } = useActiveSchool();
 
-    const section = SCHOOL_WORK_SECTIONS.find((s) => s.slug === slug);
-    const allowed =
-        !!section && !!activeSchool && section.canAccess(activeSchool);
+    // The backend sends only the modules this membership reaches, so a slug
+    // that is not among them is exactly the denial case — one lookup, no
+    // second copy of the rule (SHELL-01).
+    const section = activeSchool
+        ? getAccessibleSchoolWorkSections(activeSchool).find(
+              (s) => s.slug === slug,
+          )
+        : undefined;
+    const allowed = !!section;
 
     return (
         <Screen edges={['bottom']} className="p-6">

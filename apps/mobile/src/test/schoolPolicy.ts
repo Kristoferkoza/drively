@@ -15,8 +15,9 @@ import {
 export function buildSchoolPolicy(
     granted: readonly CapabilityName[] = [],
     permissions: Partial<WorkPermissions> = {},
+    modules: readonly string[] = [],
 ): SchoolPolicy {
-    const modules: Capabilities['modules'] = {};
+    const moduleCapabilities: Capabilities['modules'] = {};
     const actions: Capabilities['actions'] = {};
 
     for (const capability of granted) {
@@ -30,8 +31,11 @@ export function buildSchoolPolicy(
         }
 
         // manage implies view, exactly as the backend resolves it.
-        const current = modules[scope] ?? { view: false, manage: false };
-        modules[scope] =
+        const current = moduleCapabilities[scope] ?? {
+            view: false,
+            manage: false,
+        };
+        moduleCapabilities[scope] =
             name === 'manage'
                 ? { view: true, manage: true }
                 : { ...current, view: true };
@@ -39,6 +43,13 @@ export function buildSchoolPolicy(
 
     return {
         permissions: { ...EMPTY_WORK_PERMISSIONS, ...permissions },
-        capabilities: { modules, actions },
+        capabilities: { modules: moduleCapabilities, actions },
+        modules: modules.map((key) => ({
+            key,
+            label: key,
+            description: key,
+            icon: key,
+            platforms: ['web', 'mobile'],
+        })),
     };
 }

@@ -5,8 +5,10 @@ export {
 } from './constants';
 export {
     type Capabilities,
+    type SchoolModule,
     type WorkPermissions,
     capabilitiesSchema,
+    schoolModulesSchema,
     workPermissionsSchema,
 } from './schemas';
 export {
@@ -22,6 +24,7 @@ export {
     hasAnyCapability,
     hasAnyPermission,
     hasCapability,
+    hasSchoolModule,
     toSchoolPolicy,
 } from './access';
 export {

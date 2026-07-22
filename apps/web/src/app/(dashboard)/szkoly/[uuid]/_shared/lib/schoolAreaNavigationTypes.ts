@@ -42,13 +42,17 @@ export type SchoolFinanceTabKey =
     'overview' | 'payments' | 'settlements' | 'offer';
 export type SchoolQualityTabKey = 'reviews' | 'pending' | 'passRate';
 
-export interface SchoolAreaDefinition {
+// SHELL-01: what a module IS (key, order, label, who reaches it) comes from the
+// backend registry; the web owns only how to draw and where to send it.
+export interface SchoolAreaPresentation {
+    icon: LucideIcon;
+    href: (schoolUuid: string, policy: SchoolPolicy) => string;
+}
+
+export interface SchoolAreaDefinition extends SchoolAreaPresentation {
     key: SchoolAreaKey;
     title: string;
     description: string;
-    icon: LucideIcon;
-    href: (schoolUuid: string, policy: SchoolPolicy) => string;
-    canAccess: (policy: SchoolPolicy) => boolean;
 }
 
 export interface SchoolTabDefinition<TKey extends string> {

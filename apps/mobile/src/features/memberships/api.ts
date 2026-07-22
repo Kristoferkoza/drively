@@ -4,6 +4,7 @@ import { fetchValidated } from '@/lib/api/client';
 import {
     capabilitiesSchema,
     roleAttributesSchema,
+    schoolModulesSchema,
     workPermissionsSchema,
     type WorkPermissions,
 } from '@/lib/permissions/workPermissions';
@@ -26,6 +27,7 @@ export const schoolMembershipSchema = z.object({
     roleAttributes: roleAttributesSchema,
     roleLabel: z.string(),
     capabilities: capabilitiesSchema,
+    modules: schoolModulesSchema,
 });
 
 export const schoolMembershipsSchema = z.array(schoolMembershipSchema);
@@ -83,6 +85,7 @@ export const schoolMembershipDetailSchema = z.object({
     roleAttributes: roleAttributesSchema,
     roleLabel: z.string(),
     capabilities: capabilitiesSchema,
+    modules: schoolModulesSchema,
 });
 
 export type SchoolMembershipDetail = z.infer<

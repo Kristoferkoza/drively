@@ -1,4 +1,5 @@
 from ..capabilities import resolve_capabilities
+from ..modules import resolve_school_modules
 from ..permissions import resolve_role_attributes, resolve_role_label
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
 from .common import (
@@ -36,6 +37,9 @@ class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
 
     def get_capabilities(self, membership):
         return resolve_capabilities(membership.permissions)
+
+    def get_modules(self, membership):
+        return resolve_school_modules(membership.permissions)
 
 
 def build_membership_school_location(school):
@@ -75,6 +79,7 @@ class SchoolMembershipSerializer(
     roleAttributes = serializers.SerializerMethodField()
     roleLabel = serializers.SerializerMethodField()
     capabilities = serializers.SerializerMethodField()
+    modules = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolStaffMembership
@@ -86,6 +91,7 @@ class SchoolMembershipSerializer(
             "roleAttributes",
             "roleLabel",
             "capabilities",
+            "modules",
         )
 
 
@@ -130,6 +136,7 @@ class SchoolMembershipDetailSerializer(
     roleAttributes = serializers.SerializerMethodField()
     roleLabel = serializers.SerializerMethodField()
     capabilities = serializers.SerializerMethodField()
+    modules = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolStaffMembership
@@ -160,6 +167,7 @@ class SchoolMembershipDetailSerializer(
             "roleAttributes",
             "roleLabel",
             "capabilities",
+            "modules",
         )
 
     def get_passRate(self, membership):

@@ -1,6 +1,6 @@
 import { safeGet } from '@/utils/safeGet';
 
-import type { Capabilities, WorkPermissions } from './schemas';
+import type { Capabilities, SchoolModule, WorkPermissions } from './schemas';
 import { hasPermission, type PermissionKey } from './utils';
 
 // ABAC-04: the backend is the only place that knows WHICH permission keys a
@@ -42,20 +42,30 @@ export type CapabilityName =
     | `${CapabilityModule}:manage`
     | `action:${CapabilityAction}`;
 
-// Everything the client needs to answer an authorization question: the raw
-// layer-1 permission keys and the capabilities the backend resolved from them.
+// Everything the client needs to answer an authorization or navigation
+// question: the raw layer-1 permission keys, the capabilities the backend
+// resolved from them, and the modules it decided this membership reaches.
 // `SchoolDetails` and `SchoolAccess` both satisfy it structurally.
 export interface SchoolPolicy {
     permissions: WorkPermissions;
     capabilities: Capabilities;
+    modules: SchoolModule[];
 }
 
+// SHELL-01: the backend sends only the modules this membership reaches, so
+// presence is the whole question — the client never re-decides it.
+export const hasSchoolModule = (
+    modules: readonly SchoolModule[],
+    key: string,
+): boolean => modules.some((module) => module.key === key);
+
 // Narrows any authorization-carrying payload to just the policy. Client
-// components get the two fields they need instead of the whole school record.
+// components get the three fields they need instead of the whole school record.
 export const toSchoolPolicy = ({
     permissions,
     capabilities,
-}: SchoolPolicy): SchoolPolicy => ({ permissions, capabilities });
+    modules,
+}: SchoolPolicy): SchoolPolicy => ({ permissions, capabilities, modules });
 
 export const hasCapability = (
     capabilities: Capabilities,

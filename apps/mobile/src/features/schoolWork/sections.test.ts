@@ -3,10 +3,11 @@ import { buildSchoolPolicy } from '@/test';
 
 import { getAccessibleSchoolWorkSections } from './sections';
 
-// WHICH permission keys grant each capability is backend-owned (ABAC-04):
-// apps/schools/capabilities.py, pinned by tests/schools/test_capabilities.py.
-// These fixtures state the capabilities the backend resolves for the presets,
-// so this file tests what mobile actually owns — capability to section.
+// WHICH permission keys grant each capability, and which modules a membership
+// reaches, is backend-owned (ABAC-04 / SHELL-01): apps/schools/capabilities.py
+// and apps/schools/modules.py, pinned by tests/schools/test_capabilities.py and
+// test_school_modules.py. These tests cover what mobile actually owns — turning
+// the emitted registry into routed, drawable sections.
 const instructor = buildSchoolPolicy(
     [
         'lessons:view',
@@ -23,22 +24,26 @@ const instructor = buildSchoolPolicy(
         'action:view_lesson_documentation',
     ],
     { canTeachLessons: true },
+    [
+        'school',
+        'lessons',
+        'students',
+        'messages',
+        'vehicles',
+        'finances',
+        'quality',
+    ],
 );
 
-const manager = buildSchoolPolicy([
-    'lessons:manage',
-    'students:manage',
-    'documents:manage',
-    'exams:manage',
-    'staff:manage',
-    'vehicles:manage',
-    'pricing:manage',
-    'reviews:manage',
-    'finances:manage',
-    'settings:manage',
-    'announcements:manage',
-    'availability:view',
-    'chat:view',
+const manager = buildSchoolPolicy(['staff:view', 'finances:manage'], {}, [
+    'school',
+    'lessons',
+    'students',
+    'messages',
+    'staff',
+    'vehicles',
+    'finances',
+    'quality',
 ]);
 
 const none = buildSchoolPolicy();
@@ -79,8 +84,34 @@ describe('getAccessibleSchoolWorkSections', () => {
         expect(slugs).not.toContain('kadra');
     });
 
-    it('shows every area to a manager and none to empty capabilities', () => {
-        expect(getAccessibleSchoolWorkSections(manager)).toHaveLength(8);
+    it('renders the modules the backend sent, in the order it sent them', () => {
+        expect(
+            getAccessibleSchoolWorkSections(manager).map((s) => s.key),
+        ).toEqual([
+            'school',
+            'lessons',
+            'students',
+            'messages',
+            'staff',
+            'vehicles',
+            'finances',
+            'quality',
+        ]);
         expect(getAccessibleSchoolWorkSections(none)).toHaveLength(0);
+    });
+
+    it('skips a web-only module and one this build cannot route', () => {
+        const policy = buildSchoolPolicy([], {}, ['lessons', 'teoria']);
+        policy.modules.push({
+            key: 'operations',
+            label: 'Operacje',
+            description: 'Desk workflow',
+            icon: 'ClipboardList',
+            platforms: ['web'],
+        });
+
+        expect(
+            getAccessibleSchoolWorkSections(policy).map((s) => s.key),
+        ).toEqual(['lessons']);
     });
 });

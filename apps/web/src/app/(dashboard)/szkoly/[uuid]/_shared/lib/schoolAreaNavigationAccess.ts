@@ -1,5 +1,5 @@
 import { schoolRoutes } from '@/lib/routes';
-import { hasCapability } from '@/lib/work-permissions/access';
+import { hasCapability, hasSchoolModule } from '@/lib/work-permissions/access';
 import type { SchoolPolicy } from '@/lib/work-permissions/access';
 
 import type { SchoolFinanceTabKey } from './schoolAreaNavigationTypes';
@@ -16,6 +16,12 @@ export const canAccessStudentOperations = ({
     permissions.canManageStudents;
 
 export const canAccessSchoolProfileArea = () => true;
+
+// The operations hub is a union of three unrelated jobs; the backend registry
+// decides it (apps/schools/modules.py) and its presence in the payload is the
+// answer — restating the union here is how the two drifted before SHELL-01.
+export const canAccessOperationsHub = ({ modules }: SchoolPolicy) =>
+    hasSchoolModule(modules, 'operations');
 
 export const canAccessSchoolSettings = ({ permissions }: SchoolPolicy) =>
     permissions.canViewSchoolSettings || permissions.canEditSchoolSettings;
@@ -37,14 +43,6 @@ export const canAccessStudentDocuments = ({ capabilities }: SchoolPolicy) =>
 
 export const canAccessStudentExams = ({ capabilities }: SchoolPolicy) =>
     hasCapability(capabilities, 'exams:view');
-
-export const canAccessStudentArea = (policy: SchoolPolicy) =>
-    canAccessStudentList(policy) ||
-    canAccessStudentDocuments(policy) ||
-    canAccessStudentExams(policy);
-
-export const canAccessMessagesArea = ({ capabilities }: SchoolPolicy) =>
-    hasCapability(capabilities, 'chat:view');
 
 export const canAccessLessonArea = ({ capabilities }: SchoolPolicy) =>
     hasCapability(capabilities, 'lessons:view');
@@ -134,11 +132,6 @@ export const canAccessLessonSettlements = ({ permissions }: SchoolPolicy) =>
 
 export const canAccessOutstandingDocs = ({ capabilities }: SchoolPolicy) =>
     hasCapability(capabilities, 'action:view_lesson_documentation');
-
-export const canAccessSchoolOperations = (policy: SchoolPolicy) =>
-    canAccessStudentOperations(policy) ||
-    canAccessFirstLessonPlanning(policy) ||
-    canAccessLessonSettlements(policy);
 
 export const getDefaultStudentAreaHref = (
     schoolUuid: string,

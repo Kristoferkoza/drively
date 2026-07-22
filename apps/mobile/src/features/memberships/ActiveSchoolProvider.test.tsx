@@ -20,6 +20,7 @@ const EMPTY_AUTHORIZATION = {
     },
     roleLabel: 'Dostęp niestandardowy',
     capabilities: { modules: {}, actions: {} },
+    modules: [],
 };
 const SCHOOL_1 = {
     uuid: 'school-1',

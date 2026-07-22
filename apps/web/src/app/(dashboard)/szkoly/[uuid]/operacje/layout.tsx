@@ -8,7 +8,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { SchoolOperationsTabs } from '../_shared/components/SchoolAreaTabs';
-import { canAccessSchoolOperations } from '../_shared/lib/schoolAreaNavigation';
+import { canAccessOperationsHub } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 
 const SchoolOperationsLayout = async ({
@@ -21,7 +21,7 @@ const SchoolOperationsLayout = async ({
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid);
 
-    if (!canAccessSchoolOperations(schoolDetails)) notFound();
+    if (!canAccessOperationsHub(schoolDetails)) notFound();
 
     return (
         <div className="space-y-6">

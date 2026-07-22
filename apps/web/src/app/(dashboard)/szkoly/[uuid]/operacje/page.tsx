@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { canAccessSchoolOperations } from '../_shared/lib/schoolAreaNavigation';
+import { canAccessOperationsHub } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolDashboard, getSchoolOperationsInbox } from '../lib/api';
 import { OperationsOverview } from './components/OperationsOverview';
@@ -23,7 +23,7 @@ const SchoolOperationsPage = async ({
         getSchoolOperationsInbox(uuid),
     ]);
 
-    if (!canAccessSchoolOperations(schoolDetails)) notFound();
+    if (!canAccessOperationsHub(schoolDetails)) notFound();
     if (!dashboard) notFound();
 
     return (

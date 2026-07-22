@@ -5,6 +5,7 @@ import { dateTimeSchema } from '@/lib/schemas/transforms';
 import {
     capabilitiesSchema,
     roleAttributesSchema,
+    schoolModulesSchema,
     workPermissionsSchema,
 } from '@/lib/work-permissions/schemas';
 
@@ -42,6 +43,7 @@ export const schoolDetails = z.object({
     roleAttributes: roleAttributesSchema,
     roleLabel: z.string(),
     capabilities: capabilitiesSchema,
+    modules: schoolModulesSchema,
 });
 
 export type SchoolDetails = z.infer<typeof schoolDetails>;
