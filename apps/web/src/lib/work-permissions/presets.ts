@@ -113,3 +113,39 @@ export const MANAGER_WORK_PERMISSIONS: WorkPermissions = {
     canViewSchoolSettings: true,
     canEditSchoolSettings: true,
 };
+
+// The presets an admin can hand out (ONB-01 grant, UST-01 edit). Keys mirror the
+// backend registry `WORK_PERMISSION_PRESETS` (apps/schools/permissions.py) — the
+// API takes the key, so a drifting key is a 400, not a silent wrong grant; the
+// enabled sets themselves are pinned by tests on both sides.
+//
+// Ordered by increasing access, so the least-privilege option is the first one
+// read rather than the one buried at the bottom. Descriptions name the LIMIT,
+// not the grant: the reason to read this before clicking is to notice that the
+// front desk reaches the paperwork but not the money.
+export type WorkPermissionPresetKey = 'INSTRUCTOR' | 'OFFICE' | 'OWNER';
+
+export const WORK_PERMISSION_PRESET_OPTIONS: readonly {
+    key: WorkPermissionPresetKey;
+    label: string;
+    description: string;
+}[] = [
+    {
+        key: 'INSTRUCTOR',
+        label: 'Instruktor',
+        description:
+            'Własne jazdy, dokumentacja i podgląd kursantów. Bez edycji danych szkoły.',
+    },
+    {
+        key: 'OFFICE',
+        label: 'Sekretariat',
+        description:
+            'Zapisy, dokumenty, egzaminy i harmonogram. Bez finansów i bez nadawania uprawnień.',
+    },
+    {
+        key: 'OWNER',
+        label: 'Pełny dostęp',
+        description:
+            'Pełen dostęp do szkoły, w tym finansów i uprawnień kadry.',
+    },
+];

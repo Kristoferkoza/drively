@@ -49,9 +49,18 @@ zakladce, gotowy do udostepnienia.
 
 Zakladka **Zgloszenia** zbiera osoby czekajace na akceptacje. Przy kazdym
 zgloszeniu widac imie, nazwisko, e-mail, telefon i date wyslania. Szkola moze
-**zatwierdzic** albo **odrzucic** kazde zgloszenie - po zatwierdzeniu osoba staje
-sie czlonkiem zespolu. Rozpatrywanie zgloszen jest dostepne tylko dla osob z
-prawem do zarzadzania kadra.
+**zatwierdzic** albo **odrzucic** kazde zgloszenie. Rozpatrywanie zgloszen jest
+dostepne tylko dla osob z prawem do zarzadzania kadra.
+
+Zatwierdzenie **wymaga wybrania zestawu uprawnien** - Instruktor, Sekretariat
+albo Pelny dostep. Nic nie jest zaznaczone z gory: dostep jest decyzja, a nie
+domyslna wartoscia, wiec bez wyboru nie da sie zatwierdzic. Wybrany zestaw
+obowiazuje od razu i mozna go pozniej zmienic w szczegolach pracownika.
+
+Nie da sie nadac uprawnien, ktorych sie samemu nie ma - proba konczy sie
+odmowa z nazwa brakujacego uprawnienia. Kod dolaczenia jest wspolnym sekretem i
+sam z siebie nie daje zadnego dostepu; gdyby zatwierdzenie moglo wykroczyc poza
+zakres zatwierdzajacego, wyciek kodu stalby sie droga do pelnych uprawnien.
 
 ## Obciazenie instruktorow
 

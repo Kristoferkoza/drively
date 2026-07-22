@@ -7,13 +7,18 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { DateTime } from '@/components/time/DateTime';
 import { Card } from '@/components/ui/card';
 
+import type { WorkPermissionPresetKey } from '@/lib/work-permissions';
+
 import type { PendingStaffMember } from '../lib/schemas';
 import { ApprovePendingRequestDialog } from './ApprovePendingRequestDialog';
 import { RejectPendingRequestDialog } from './RejectPendingRequestDialog';
 
 interface PendingRequestCardProps {
     request: PendingStaffMember;
-    onApprove?: (request: PendingStaffMember) => void;
+    onApprove?: (
+        request: PendingStaffMember,
+        preset: WorkPermissionPresetKey,
+    ) => void;
     onReject?: (request: PendingStaffMember) => void;
     disabled?: boolean;
 }

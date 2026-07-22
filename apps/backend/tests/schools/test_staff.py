@@ -183,6 +183,8 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
 
     approve_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/join-requests/{join_request.uuid}/approve/",
+        {"preset": "INSTRUCTOR"},
+        format="json",
     )
 
     assert approve_response.status_code == 200
@@ -222,6 +224,8 @@ def test_approving_join_request_does_not_reactivate_revoked_membership():
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/join-requests/{join_request.uuid}/approve/",
+        {"preset": "INSTRUCTOR"},
+        format="json",
     )
 
     assert response.status_code == 400

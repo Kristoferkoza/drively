@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import { EmptyState } from '@/components/EmptyState';
 import { SectionHeader } from '@/components/SectionHeader';
 
+import type { WorkPermissionPresetKey } from '@/lib/work-permissions';
+
 import {
     approvePendingStaffRequestAction,
     rejectPendingStaffRequestAction,
@@ -25,11 +27,15 @@ export const PendingStaffList = ({
 }: PendingStaffListProps) => {
     const [pending, startTransition] = useTransition();
 
-    const handleApprove = (request: PendingStaffMember) => {
+    const handleApprove = (
+        request: PendingStaffMember,
+        preset: WorkPermissionPresetKey,
+    ) => {
         startTransition(async () => {
             const result = await approvePendingStaffRequestAction(
                 schoolUuid,
                 request.uuid,
+                preset,
             );
 
             if (result.success) {

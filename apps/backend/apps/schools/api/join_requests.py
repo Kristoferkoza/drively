@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,8 +12,14 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
+from ..permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    WORK_PERMISSION_LABELS,
+    WORK_PERMISSION_PRESET_LABELS,
+    WORK_PERMISSION_PRESETS,
+)
 from ..serializers.staff.join_requests import (
+    SchoolStaffJoinRequestApproveSerializer,
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
 )
@@ -64,6 +71,29 @@ class SchoolStaffJoinRequestListView(APIView):
         return Response(serializer.data)
 
 
+def reject_permission_escalation(approver, granted):
+    """Nobody hands out access they do not hold themselves.
+
+    The approve gate is ``staff:manage``, which a membership can hold without
+    holding finances or settings. Without this check that membership could
+    register a second account, join with the school code, approve it as the
+    owner preset, and walk in through the door it just built. The join code is a
+    shared secret precisely because it grants nothing on its own; an approval
+    that can exceed the approver would give it teeth again.
+    """
+    approver_permissions = approver.permissions or {}
+    exceeded = [
+        key for key, value in granted.items() if value and not approver_permissions.get(key)
+    ]
+    if not exceeded:
+        return
+
+    names = ", ".join(WORK_PERMISSION_LABELS.get(key, key) for key in exceeded)
+    raise PermissionDenied(
+        f"Nie możesz nadać uprawnień, których sam nie masz: {names}.",
+    )
+
+
 class SchoolStaffJoinRequestApproveView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -73,6 +103,12 @@ class SchoolStaffJoinRequestApproveView(APIView):
             request.user,
             school_uuid,
         )
+        payload = SchoolStaffJoinRequestApproveSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        preset = payload.validated_data["preset"]
+        granted = WORK_PERMISSION_PRESETS[preset]
+        reject_permission_escalation(membership, granted)
+
         join_request = get_object_or_404(
             SchoolStaffJoinRequest.objects.select_for_update().select_related(
                 "school",
@@ -83,21 +119,26 @@ class SchoolStaffJoinRequestApproveView(APIView):
             status=SchoolStaffJoinRequestStatus.PENDING,
         )
 
-        staff_membership, created = SchoolStaffMembership.objects.get_or_create(
+        # Created with nothing: a pending membership is a placeholder, and the
+        # permissions arrive with the approval that follows in this same
+        # transaction — never before someone chose them.
+        staff_membership, _ = SchoolStaffMembership.objects.get_or_create(
             user=join_request.user,
             school=join_request.school,
             defaults={
-                "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+                "permissions": EMPTY_WORK_PERMISSIONS,
                 "status": SchoolStaffMembershipStatus.PENDING,
             },
         )
-        if not created and not staff_membership.permissions:
-            set_membership_permissions(
-                staff_membership,
-                INSTRUCTOR_WORK_PERMISSIONS,
-                actor=request.user,
-                reason="Nadano domyślne uprawnienia instruktora przy akceptacji prośby.",
-            )
+        set_membership_permissions(
+            staff_membership,
+            granted,
+            actor=request.user,
+            reason=(
+                "Nadano uprawnienia z presetu "
+                f"„{WORK_PERMISSION_PRESET_LABELS[preset]}” przy akceptacji prośby."
+            ),
+        )
 
         # Raises ValidationError (400) instead of silently reactivating a
         # revoked membership; a same-state active membership is a no-op.

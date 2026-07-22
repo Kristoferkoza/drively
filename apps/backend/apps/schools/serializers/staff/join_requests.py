@@ -1,3 +1,4 @@
+from ...permissions import WORK_PERMISSION_PRESETS
 from ..common import (
     DrivingSchool,
     SchoolStaffJoinRequest,
@@ -6,6 +7,18 @@ from ..common import (
     SchoolStaffMembershipStatus,
     serializers,
 )
+
+
+class SchoolStaffJoinRequestApproveSerializer(serializers.Serializer):
+    """The grant an approval hands out — never a default (ONB-01).
+
+    Approving used to write ``INSTRUCTOR_WORK_PERMISSIONS`` unconditionally, so a
+    single click handed out thirteen permissions nobody chose, among them the
+    price list and the school settings. The preset is required: a grant is a
+    decision, and a request body without one is a 400 rather than a guess.
+    """
+
+    preset = serializers.ChoiceField(choices=sorted(WORK_PERMISSION_PRESETS))
 
 
 class SchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
