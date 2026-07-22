@@ -146,6 +146,39 @@ def test_retention_still_purges_when_run_the_way_a_command_runs_it(settings, tmp
         assert purge_expired_document_attachments() == 1
 
 
+def test_the_retention_command_runs_the_way_the_scheduler_runs_it(settings, tmp_path):
+    """`run_scheduled_tasks` (RT-01) fires this every 24h from its own container.
+
+    Nothing else covers that path end to end: the scheduler's own tests patch
+    `call_command` out, and the retention tests run under the suite-wide scope
+    declaration, so both would stay green while the nightly container crashed on
+    the first tick. Both entry points are exercised, the purge and the dry run —
+    the dry run counts through a queryset that outlives the block declaring it,
+    which is exactly the shape that would break quietly.
+    """
+    settings.MEDIA_ROOT = tmp_path
+    enrollment = _enrollment("guard-scheduler@example.com", "OSK Scheduler")
+    document = CourseDocument.objects.create(
+        enrollment=enrollment,
+        type=CourseDocumentType.MEDICAL_CERTIFICATE,
+        status=CourseDocumentStatus.PENDING,
+    )
+    _attachment(document)
+    CourseDocumentAttachment.objects.update(created_at=timezone.now() - timedelta(days=31 * 30))
+    CourseEnrollment.objects.update(status="COMPLETED")
+
+    # The assertions sit outside the block on purpose: reading a scoped model
+    # with no scope is exactly what the guard forbids, so a check placed inside
+    # would fail as itself rather than as the thing under test.
+    with outside_a_request():
+        call_command("purge_expired_document_attachments", "--dry-run", verbosity=0)
+    assert CourseDocumentAttachment.objects.exists(), "a dry run must not delete"
+
+    with outside_a_request():
+        call_command("purge_expired_document_attachments", verbosity=0)
+    assert not CourseDocumentAttachment.objects.exists()
+
+
 def test_the_demo_seed_declares_its_own_scope(seeded_questions):
     """The seed builds several schools at once, which is what the guard forbids.
 

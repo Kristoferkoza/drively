@@ -230,6 +230,15 @@ is ever added, connect as a dedicated login role instead of entering it.
 - `tests/schools/test_row_level_security.py` pairs every "the floor holds" test
   with a "this path still works" one. Keep that pairing: a policy that is too
   tight fails silently, so proving the deny is only half the evidence.
+- **Every `/api/` request returns 500 until migration `0074` has run**, because
+  the middleware enters a role the database does not have yet. On a development
+  database that has been sitting unmigrated, `pnpm nx run backend:migrate` is the
+  fix. The hard failure is deliberate — the alternative, skipping the role when
+  it is missing, would turn a missing floor into something nobody notices.
+- A command, task or script that reads these tables outside a request must wrap
+  the work in `global_scope()`. `run_scheduled_tasks` reaches retention that way
+  every 24 hours, and `test_tenant_scope_guard.py` runs that exact path — the
+  scheduler's own tests patch `call_command` out, so they would not catch it.
 
 ## Adding a new permission
 
