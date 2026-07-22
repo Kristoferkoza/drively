@@ -3,6 +3,8 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from apps.common.db_scope import TenantScopedManager
+
 from .choices import CourseDocumentStatus, CourseDocumentType, DataSensitivity
 from .utils import course_document_attachment_upload_path
 
@@ -11,6 +13,10 @@ class CourseDocument(models.Model):
     # ABAC-03: PKK, medical certificates, guardian consents — the record is
     # about a person's paperwork, so the whole entity carries the tag.
     data_sensitivity = DataSensitivity.PERSONAL
+
+    # SEC-07: row level security is the floor inside a request; outside one this
+    # refuses to answer at all rather than answering for every school.
+    objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(
@@ -58,6 +64,8 @@ class CourseDocument(models.Model):
 
 class CourseDocumentAttachment(models.Model):
     data_sensitivity = DataSensitivity.PERSONAL
+
+    objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     document = models.ForeignKey(

@@ -21,17 +21,30 @@ seed stay the owner and keep reading every school, because retention has to
 delete across all of them - a silent zero there would keep licence scans
 forever, the exact opposite of the point.
 
+That exemption is the hole this module's second half closes. Outside a request
+there is no floor, so the models raise instead: code that reads a tenant-scoped
+table from a command, a task or a script has to say ``global_scope()`` out loud.
+Forgetting still fails - it just fails loudly, at the first query, rather than
+quietly returning every school.
+
 ponytail: SET ROLE is undone by RESET ROLE, so this stops a forgotten filter,
 not an attacker who can already run arbitrary SQL. The backend has no ``raw()``,
 ``cursor()`` or ``.extra()`` at all, so that vector does not currently exist. If
 one ever appears, connect as a dedicated login role instead of entering it.
 """
 
-from django.db import connection
+from contextlib import contextmanager
+from contextvars import ContextVar
+
+from django.db import connection, models
 
 RESTRICTED_ROLE = "drively_app"
 SCHOOL_SETTING = "app.current_school"
 USER_SETTING = "app.current_user"
+
+# ContextVar rather than threading.local: it is the one that survives async
+# views and does not bleed between tasks sharing a thread.
+_scope_declared: ContextVar[bool] = ContextVar("drively_scope_declared", default=False)
 
 
 def _row_level_security_available() -> bool:
@@ -88,25 +101,74 @@ def set_current_user(user_id) -> None:
         _write_setting(cursor, USER_SETTING, user_id)
 
 
+class TenantScopeMissing(RuntimeError):
+    """A tenant-scoped table was queried with nothing saying what may be read."""
+
+
+@contextmanager
+def global_scope():
+    """Declare that this block reads across every school, on purpose.
+
+    Retention, the demo seed and anything else that legitimately works on the
+    whole database says so here. The declaration is the point: it turns a global
+    read from something you get by forgetting into something you ask for.
+    """
+    token = _scope_declared.set(True)
+    try:
+        yield
+    finally:
+        _scope_declared.reset(token)
+
+
+class TenantScopedManager(models.Manager):
+    """Refuses to build a queryset when nothing has established a scope.
+
+    Inside a request the floor is row level security, so the scope is whatever
+    the request proved and this manager only checks that a request is what we
+    are in. Outside one there is no floor at all, which is why the answer is an
+    exception rather than an empty result - a command that silently reads every
+    school looks exactly like a command that works.
+
+    ponytail: guards reads, which is where leaking happens. ``instance.save()``
+    goes through ``_base_manager`` and slips past - deliberately, because the
+    same property keeps cascading deletes working. Move to a base-manager
+    subclass if a write path ever needs the same guarantee.
+    """
+
+    def get_queryset(self):
+        if not _scope_declared.get():
+            raise TenantScopeMissing(
+                f"{self.model.__name__} is tenant-scoped and was queried outside a "
+                "request. Wrap the code in apps.common.db_scope.global_scope() if it "
+                "really must read every school."
+            )
+        return super().get_queryset()
+
+
 class RowLevelSecurityMiddleware:
     """Enter the restricted role for API requests, leave it afterwards.
 
     Placed last in ``MIDDLEWARE`` so the role is held for the view and nothing
-    else. The admin lives outside ``/api/`` and stays unrestricted: it is a
-    superuser tool that reads across schools by design.
+    else. Only ``/api/`` drops into the restricted role; the admin stays the
+    owner and reads across schools by design.
+
+    The in-process declaration covers every request, admin included, because it
+    answers a different question: not *which* school, but *is anything at all
+    accountable for this query*. In a request something always is.
     """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        # path_info, not path: the URLconf matches on it too, so a deployment
-        # mounted under a script prefix still lines up.
-        if not request.path_info.startswith("/api/"):
-            return self.get_response(request)
+        with global_scope():
+            # path_info, not path: the URLconf matches on it too, so a deployment
+            # mounted under a script prefix still lines up.
+            if not request.path_info.startswith("/api/"):
+                return self.get_response(request)
 
-        enter_restricted_role()
-        try:
-            return self.get_response(request)
-        finally:
-            leave_restricted_role()
+            enter_restricted_role()
+            try:
+                return self.get_response(request)
+            finally:
+                leave_restricted_role()

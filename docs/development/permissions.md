@@ -185,15 +185,34 @@ messages per enrollment, so one school setting could never describe the student
 side — hence the second one. **Neither set means no rows.** Unscoped is empty,
 not everything.
 
-### What the floor does not cover, on purpose
+### Outside a request the models raise instead
 
-Only HTTP requests under `/api/` enter the restricted role. Migrations,
-management commands, the demo seed and the Django admin stay the owner and keep
-reading every school. That is deliberate: retention
-(`purge_expired_document_attachments`) has to scan across all of them, and a
-silent zero there would keep licence scans forever — the exact opposite of what
-it is for. The loud complement for those paths, a scoped manager that raises
-instead of returning nothing, is the second half of `L26-SEC-07`.
+Only HTTP requests under `/api/` enter the restricted role, so migrations,
+management commands, the demo seed and the Django admin have no floor beneath
+them. Rather than let them read every school by accident, the three models use
+`TenantScopedManager`, which refuses to build a queryset unless something has
+declared a scope:
+
+```py
+from apps.common.db_scope import global_scope
+
+with global_scope():
+    ...  # reads every school, on purpose
+```
+
+Requests declare it automatically (the middleware wraps the whole request, admin
+included — there, the question is not *which* school but whether anything is
+accountable for the query at all). Everything else says it in the open. Retention
+and the demo seed do, because sweeping the whole database is exactly their job:
+scoping `purge_expired_document_attachments` to a tenant would quietly stop it
+deleting anything.
+
+Forgetting still fails — it just fails at the first query with a message naming
+the way out, instead of silently returning other schools' rows.
+
+The test suite declares a scope globally (`tests/conftest.py`), because a test
+*is* the scope it builds, usually two schools at once. The guard is exercised by
+`tests/schools/test_tenant_scope_guard.py`, which takes that back.
 
 `SET ROLE` is undone by `RESET ROLE`, so this stops a forgotten filter, not an
 attacker who can already run arbitrary SQL. The backend contains no `raw()`,

@@ -3,6 +3,8 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from apps.common.db_scope import TenantScopedManager
+
 
 class CourseChatMessage(models.Model):
     """Message in a course chat thread (student <-> school).
@@ -10,6 +12,10 @@ class CourseChatMessage(models.Model):
     No editing or deletion in v1 - the thread is a plain record of
     school-student communication (useful in disputes).
     """
+
+    # SEC-07: see CourseDocument - a thread read with no scope is a bug, not a
+    # request for every school's messages.
+    objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(

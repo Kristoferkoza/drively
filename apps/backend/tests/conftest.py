@@ -2,6 +2,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
+from apps.common.db_scope import global_scope
 from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
 from apps.theory.importers import ensure_license_categories
 from apps.theory.models import Question, QuestionOption
@@ -18,6 +19,23 @@ def _clear_rate_limit_cache():
     cache.clear()
     yield
     cache.clear()
+
+
+@pytest.fixture(autouse=True)
+def _tenant_scope_declared():
+    """Let tests build fixtures across schools without declaring a scope (SEC-07).
+
+    A test *is* the scope: it constructs the world it then makes assertions
+    about, usually two schools at once so it can prove one cannot see the other.
+    Making all of them say `global_scope()` would add the same line 53 times and
+    assert nothing about the product.
+
+    The guard is not left untested by this — `test_tenant_scope_guard.py` turns
+    it back on and proves it fires. What the guard protects is runtime code
+    outside a request, and test code is not that.
+    """
+    with global_scope():
+        yield
 
 
 @pytest.fixture

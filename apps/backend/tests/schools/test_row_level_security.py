@@ -192,6 +192,22 @@ def test_a_forgotten_school_filter_cannot_leak_another_school(world, restricted)
     ]
 
 
+def test_raw_sql_cannot_step_around_the_floor(world, restricted):
+    """The point of a floor below the ORM: leaving the ORM does not lift it.
+
+    L26-SEC-01 asks for this explicitly. The backend has no `raw()` today, so
+    the query here is written by hand — the claim being pinned is that adding
+    one later would not open a way out.
+    """
+    set_current_school(world.school_a.id)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM schools_coursedocument")
+        visible = cursor.fetchone()[0]
+
+    assert visible == 1
+
+
 def test_an_attachment_follows_the_scope_of_its_document(world, restricted):
     """Attachments carry no enrollment of their own — the scan is two hops out."""
     set_current_school(world.school_b.id)

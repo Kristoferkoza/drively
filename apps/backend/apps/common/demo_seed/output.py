@@ -1,3 +1,4 @@
+from apps.common.db_scope import global_scope
 from apps.schools.models import (
     CourseDocument,
     CourseEnrollment,
@@ -63,6 +64,9 @@ def _synthetic_school_counts(scenario_key: str) -> list[tuple[str, int]]:
     ]
 
 
+# Counts every seeded school, and runs after seed_demo_data has returned — so it
+# needs its own declaration rather than inheriting one (SEC-07).
+@global_scope()
 def write_demo_seed_summary(
     stdout,
     style,

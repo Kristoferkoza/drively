@@ -3,6 +3,7 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.common.db_scope import global_scope
 from apps.payments.catalog_sync import sync_payment_catalog
 from apps.theory.constants import TOTAL_QUESTIONS
 
@@ -25,7 +26,10 @@ from .theory import create_demo_theory_progress, pick_demo_questions
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
 
+# The seed builds several schools in one transaction, which is exactly the shape
+# a tenant scope forbids — so it says so (SEC-07).
 @transaction.atomic
+@global_scope()
 def seed_demo_data(
     *,
     skip_offers: bool,

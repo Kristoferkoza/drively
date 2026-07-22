@@ -25,6 +25,7 @@ legal review tracked in ``docs/backlog/prawo`` may move it.
 
 from django.utils import timezone
 
+from apps.common.db_scope import global_scope
 from apps.schools.models import CourseDocumentAttachment
 from apps.schools.models.choices import CourseEnrollmentStatus
 
@@ -46,10 +47,16 @@ def get_attachment_retention_cutoff(now):
 
 
 def get_expired_attachments(cutoff):
-    """Return attachments past `cutoff` whose course is no longer running."""
-    return CourseDocumentAttachment.objects.filter(created_at__lt=cutoff).exclude(
-        document__enrollment__status=CourseEnrollmentStatus.ACTIVE
-    )
+    """Return attachments past `cutoff` whose course is no longer running.
+
+    Every school at once, declared rather than assumed (SEC-07): retention is
+    one of the few things that is *supposed* to sweep the whole database, and
+    scoping it to a tenant would quietly stop it deleting anything.
+    """
+    with global_scope():
+        return CourseDocumentAttachment.objects.filter(created_at__lt=cutoff).exclude(
+            document__enrollment__status=CourseEnrollmentStatus.ACTIVE
+        )
 
 
 def purge_expired_document_attachments(*, now=None) -> int:
@@ -64,7 +71,8 @@ def purge_expired_document_attachments(*, now=None) -> int:
     """
     cutoff = get_attachment_retention_cutoff(now or timezone.now())
 
-    # ponytail: one batch per run. Chunk it if a purge ever spans tens of
-    # thousands of rows — the ORM loads each instance to fire the signal.
-    _total, per_model = get_expired_attachments(cutoff).delete()
+    with global_scope():
+        # ponytail: one batch per run. Chunk it if a purge ever spans tens of
+        # thousands of rows — the ORM loads each instance to fire the signal.
+        _total, per_model = get_expired_attachments(cutoff).delete()
     return per_model.get("schools.CourseDocumentAttachment", 0)
