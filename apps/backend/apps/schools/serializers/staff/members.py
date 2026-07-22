@@ -1,3 +1,4 @@
+from ...permissions import normalize_work_permissions
 from ...presenters.availability import build_date_exceptions, build_weekly_availability
 from ...presenters.users import get_user_display_name
 from ..common import (
@@ -168,3 +169,19 @@ class SchoolStaffListResponseSerializer(serializers.Serializer):
     items = SchoolStaffMemberSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
     pendingRequestsCount = serializers.IntegerField(min_value=0)
+
+
+class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
+    """The permission set an admin writes onto an existing membership (UST-01).
+
+    A complete map, not a patch: sending only the keys that change would make
+    "take this away" indistinguishable from "leave it alone", and revoking is
+    the half that matters. Unknown keys are dropped and missing keys read as
+    false through ``normalize_work_permissions``, so the stored map always has
+    exactly the keys the backend knows.
+    """
+
+    permissions = serializers.DictField(child=serializers.BooleanField())
+
+    def validate_permissions(self, value):
+        return normalize_work_permissions(value)

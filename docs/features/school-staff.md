@@ -57,6 +57,25 @@ albo Pelny dostep. Nic nie jest zaznaczone z gory: dostep jest decyzja, a nie
 domyslna wartoscia, wiec bez wyboru nie da sie zatwierdzic. Wybrany zestaw
 obowiazuje od razu i mozna go pozniej zmienic w szczegolach pracownika.
 
+## Zmiana uprawnien pracownika
+
+Na karcie pracownika osoba z prawem do zarzadzania uprawnieniami kadry moze
+**zmienic jego zestaw uprawnien**: klucz po kluczu albo jednym kliknieciem
+przez preset (Instruktor, Sekretariat, Pelny dostep, Bez uprawnien). Preset
+tylko wypelnia formularz - zapisuja sie same uprawnienia, wiec po presecie
+mozna dowolnie dobrac pojedyncze pozycje.
+
+Zmiana obowiazuje **od razu** i zostawia wpis w historii czlonkostwa: kto,
+kiedy i co zmienil.
+
+Dwie rzeczy sa niemozliwe:
+
+- **nadanie uprawnienia, ktorego samemu sie nie ma** - odmowa nazywa brakujace
+  uprawnienie;
+- **zmiana wlasnych uprawnien** - jedno klikniecie dzieli od zamkniecia sobie
+  dostepu do wlasnej szkoly, a nie ma gwarancji, ze jest druga osoba, ktora to
+  cofnie. Swoj zestaw zmienia ktos inny z prawem do kadry.
+
 ## Cofniecie dostepu a aplikacja mobilna
 
 Cofniecie albo zawieszenie czlonkostwa dziala natychmiast po stronie serwera, ale

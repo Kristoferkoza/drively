@@ -14,10 +14,11 @@ change leaves an accountability trail.
 """
 
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from ..models.choices import SchoolStaffMembershipAuditAction, SchoolStaffMembershipStatus
 from ..models.staff import SchoolStaffMembership, SchoolStaffMembershipAudit
+from ..permissions import WORK_PERMISSION_LABELS
 
 # `revoked` is a terminal state: it has no outgoing transitions, including
 # back to `active`. Moving backwards from `active`/`suspended` into
@@ -121,3 +122,25 @@ def set_membership_permissions(
         reason=reason,
     )
     return membership
+
+
+def reject_permission_escalation(actor_membership, granted):
+    """Nobody hands out access they do not hold themselves.
+
+    Both doors into a permission set are gated on managing staff, which a
+    membership can hold without holding finances or settings. Without this check
+    the holder could register a second account, join with the school code,
+    approve it as the owner preset, and walk in through the door it just built
+    — or simply edit an existing colleague up and use their account. The owner
+    exception from the ABAC decisions needs no special case: an owner already
+    holds everything, so nothing is ever above them.
+    """
+    actor_permissions = actor_membership.permissions or {}
+    exceeded = [key for key, value in granted.items() if value and not actor_permissions.get(key)]
+    if not exceeded:
+        return
+
+    names = ", ".join(WORK_PERMISSION_LABELS.get(key, key) for key in exceeded)
+    raise PermissionDenied(
+        f"Nie możesz nadać uprawnień, których sam nie masz: {names}.",
+    )

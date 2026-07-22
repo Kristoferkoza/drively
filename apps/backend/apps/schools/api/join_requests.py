@@ -1,7 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,7 +13,6 @@ from ..models import (
 )
 from ..permissions import (
     EMPTY_WORK_PERMISSIONS,
-    WORK_PERMISSION_LABELS,
     WORK_PERMISSION_PRESET_LABELS,
     WORK_PERMISSION_PRESETS,
 )
@@ -24,6 +22,7 @@ from ..serializers.staff.join_requests import (
     SchoolStaffJoinRequestSerializer,
 )
 from ..services.membership import (
+    reject_permission_escalation,
     set_membership_permissions,
     transition_membership_status,
 )
@@ -69,29 +68,6 @@ class SchoolStaffJoinRequestListView(APIView):
         )
         serializer = SchoolStaffJoinRequestSerializer(join_requests, many=True)
         return Response(serializer.data)
-
-
-def reject_permission_escalation(approver, granted):
-    """Nobody hands out access they do not hold themselves.
-
-    The approve gate is ``staff:manage``, which a membership can hold without
-    holding finances or settings. Without this check that membership could
-    register a second account, join with the school code, approve it as the
-    owner preset, and walk in through the door it just built. The join code is a
-    shared secret precisely because it grants nothing on its own; an approval
-    that can exceed the approver would give it teeth again.
-    """
-    approver_permissions = approver.permissions or {}
-    exceeded = [
-        key for key, value in granted.items() if value and not approver_permissions.get(key)
-    ]
-    if not exceeded:
-        return
-
-    names = ", ".join(WORK_PERMISSION_LABELS.get(key, key) for key in exceeded)
-    raise PermissionDenied(
-        f"Nie możesz nadać uprawnień, których sam nie masz: {names}.",
-    )
 
 
 class SchoolStaffJoinRequestApproveView(APIView):

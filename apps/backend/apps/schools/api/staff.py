@@ -1,8 +1,10 @@
 from datetime import timedelta
 
+from django.db import transaction
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,7 +18,11 @@ from ..models import (
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
 )
-from ..permissions import STAFF_MANAGE_PERMISSION_KEYS, has_any_work_permission
+from ..permissions import (
+    STAFF_MANAGE_PERMISSION_KEYS,
+    has_any_work_permission,
+    normalize_work_permissions,
+)
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.staff import STAFF_ROLE_FILTERS, get_staff_member_status, has_full_staff_access
 from ..selectors.staff_workload import (
@@ -27,9 +33,17 @@ from ..selectors.staff_workload import (
 from ..serializers.staff.members import (
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
+    SchoolStaffPermissionsUpdateSerializer,
 )
 from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
-from .memberships import get_staff_list_membership
+from ..services.membership import (
+    reject_permission_escalation,
+    set_membership_permissions,
+)
+from .memberships import (
+    get_staff_list_membership,
+    get_staff_permissions_management_membership,
+)
 
 
 class SchoolStaffListView(APIView):
@@ -165,6 +179,46 @@ class SchoolStaffDetailView(APIView):
         )
         serializer = SchoolStaffDetailSerializer(staff_member)
         return Response(serializer.data)
+
+
+class SchoolStaffPermissionsView(APIView):
+    """Edit an existing membership's permissions (UST-01).
+
+    Until now canManageStaffPermissions guarded nothing: permissions were
+    written once at approval and no endpoint could change them, so the key hid a
+    feature that did not exist. It is the gate here, which is the first time it
+    defends a mutation.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, staff_uuid):
+        membership = get_staff_permissions_management_membership(request.user, school_uuid)
+        payload = SchoolStaffPermissionsUpdateSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        granted = payload.validated_data["permissions"]
+
+        target = get_object_or_404(
+            SchoolStaffMembership.objects.select_for_update().select_related("user"),
+            school=membership.school,
+            user__uuid=staff_uuid,
+        )
+        # Editing your own set is how an admin locks themselves out of their own
+        # school with one click, and there is no second admin guaranteed to undo
+        # it. Changing your own access is a different job than administering
+        # someone else's.
+        if target.pk == membership.pk:
+            raise PermissionDenied("Nie możesz zmienić własnych uprawnień.")
+
+        reject_permission_escalation(membership, granted)
+        set_membership_permissions(
+            target,
+            granted,
+            actor=request.user,
+            reason="Zmieniono uprawnienia pracownika w panelu kadry.",
+        )
+        return Response({"permissions": normalize_work_permissions(target.permissions)})
 
 
 class SchoolStaffWorkloadView(APIView):

@@ -62,6 +62,15 @@ def get_staff_join_request_management_membership(user, school_uuid):
     )
 
 
+def get_staff_permissions_management_membership(user, school_uuid):
+    return get_staff_membership_with_capabilities(
+        user,
+        school_uuid,
+        ("action:manage_staff_permissions",),
+        "Nie masz uprawnień do zmiany uprawnień pracowników.",
+    )
+
+
 def get_school_announcement_membership(user, school_uuid):
     return resolve_active_membership(user, school_uuid)
 

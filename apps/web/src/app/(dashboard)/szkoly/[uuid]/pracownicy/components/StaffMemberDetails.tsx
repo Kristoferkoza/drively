@@ -10,11 +10,15 @@ import { StaffSummaryTiles } from './StaffSummaryTiles';
 interface StaffMemberDetailsProps {
     staff: StaffMemberDetailsType;
     schoolUuid: string;
+    canManagePermissions: boolean;
+    isSelf: boolean;
 }
 
 export const StaffMemberDetails = ({
     staff,
     schoolUuid,
+    canManagePermissions,
+    isSelf,
 }: StaffMemberDetailsProps) => (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
@@ -37,7 +41,13 @@ export const StaffMemberDetails = ({
 
         <div className="space-y-4">
             <StaffContactCard staff={staff} />
-            <StaffPermissionsCard permissions={staff.permissions} />
+            <StaffPermissionsCard
+                schoolUuid={schoolUuid}
+                staffUuid={staff.uuid}
+                permissions={staff.permissions}
+                canEdit={canManagePermissions}
+                isSelf={isSelf}
+            />
             <StaffAvailabilityCard
                 weeklyAvailability={staff.weeklyAvailability}
             />
