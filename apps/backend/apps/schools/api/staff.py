@@ -150,6 +150,7 @@ class SchoolStaffDetailView(APIView):
         staff_member = get_object_or_404(
             SchoolStaffMembership.objects.select_related("user", "school")
             .prefetch_related(
+                "branches",
                 Prefetch(
                     "availability_slots",
                     queryset=InstructorAvailabilitySlot.objects.order_by(

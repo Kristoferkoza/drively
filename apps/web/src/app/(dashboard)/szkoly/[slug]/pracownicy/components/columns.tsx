@@ -7,7 +7,9 @@ import { schoolRoutes } from '@/lib/routes';
 import type { StaffMember } from '../lib/schemas';
 import { StaffStatusBadge } from './StaffStatusBadge';
 
-export const staffColumns = [
+// The detail link takes the school slug from the list's own route rather than
+// from each row, so the row schema does not have to carry it (L26-STD-03).
+export const buildStaffColumns = (schoolSlug: string) => [
     createColumn<StaffMember, string>({
         accessorKey: 'fullName',
         header: 'Imię i nazwisko',
@@ -27,7 +29,7 @@ export const staffColumns = [
     createDateColumn<StaffMember>('joinDate', 'Dołączył', 'monthYear'),
     createDetailsColumn<StaffMember>((row) =>
         schoolRoutes.staffMember.format({
-            schoolSlug: row.schoolSlug,
+            schoolSlug,
             staffUuid: row.uuid,
         }),
     ),

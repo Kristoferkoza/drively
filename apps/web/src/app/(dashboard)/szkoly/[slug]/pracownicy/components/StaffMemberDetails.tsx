@@ -1,5 +1,7 @@
+import type { SchoolBranches } from '../../szkola/lib/branches/schemas';
 import type { StaffMemberDetails as StaffMemberDetailsType } from '../lib/schemas';
 import { StaffAvailabilityCard } from './StaffAvailabilityCard';
+import { StaffBranchesCard } from './StaffBranchesCard';
 import { StaffContactCard } from './StaffContactCard';
 import { StaffDateExceptionsCard } from './StaffDateExceptionsCard';
 import { StaffLessonsList } from './StaffLessonsList';
@@ -10,6 +12,7 @@ import { StaffSummaryTiles } from './StaffSummaryTiles';
 interface StaffMemberDetailsProps {
     staff: StaffMemberDetailsType;
     schoolSlug: string;
+    branches: SchoolBranches;
     canManagePermissions: boolean;
     isSelf: boolean;
 }
@@ -17,6 +20,7 @@ interface StaffMemberDetailsProps {
 export const StaffMemberDetails = ({
     staff,
     schoolSlug,
+    branches,
     canManagePermissions,
     isSelf,
 }: StaffMemberDetailsProps) => (
@@ -45,6 +49,15 @@ export const StaffMemberDetails = ({
                 schoolSlug={schoolSlug}
                 staffUuid={staff.uuid}
                 permissions={staff.permissions}
+                canEdit={canManagePermissions}
+                isSelf={isSelf}
+            />
+            <StaffBranchesCard
+                schoolSlug={schoolSlug}
+                staffUuid={staff.uuid}
+                branches={branches}
+                allBranches={staff.allBranches}
+                branchUuids={staff.branchUuids}
                 canEdit={canManagePermissions}
                 isSelf={isSelf}
             />

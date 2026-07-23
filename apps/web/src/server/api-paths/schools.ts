@@ -216,6 +216,9 @@ export const schoolsApiPaths = {
     membershipStaffPermissions: path(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/permissions/',
     ),
+    membershipStaffBranches: path(
+        '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/branches/',
+    ),
     membershipSettings: path(
         '/api/v1/schools/memberships/{schoolSlug}/settings/',
     ),

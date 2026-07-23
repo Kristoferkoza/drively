@@ -68,7 +68,11 @@ const StaffPage = async ({
                     />
                 ) : null}
 
-                <StaffList staff={staff.items} totalCount={staff.totalCount} />
+                <StaffList
+                    staff={staff.items}
+                    totalCount={staff.totalCount}
+                    schoolSlug={slug}
+                />
             </div>
         </StaffAreaShell>
     );

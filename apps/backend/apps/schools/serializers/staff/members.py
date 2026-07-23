@@ -62,6 +62,8 @@ class StaffStudentSummarySerializer(serializers.Serializer):
 class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
     categories = serializers.JSONField()
+    allBranches = serializers.BooleanField(source="all_branches")
+    branchUuids = serializers.SerializerMethodField()
     activeStudents = serializers.SerializerMethodField()
     upcomingLessons = serializers.SerializerMethodField()
     lessonHistory = serializers.SerializerMethodField()
@@ -72,12 +74,23 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         fields = SchoolStaffMemberSerializer.Meta.fields + (
             "phoneNumber",
             "categories",
+            "allBranches",
+            "branchUuids",
             "activeStudents",
             "upcomingLessons",
             "lessonHistory",
             "weeklyAvailability",
             "dateExceptions",
         )
+
+    def get_branchUuids(self, membership):
+        # The assignment only means something while all_branches is off — a
+        # school-wide member reaches every branch regardless of this list, so
+        # the write path clears it. Mirror that here rather than surfacing a
+        # stale set the marker overrides.
+        if membership.all_branches:
+            return []
+        return [str(uuid) for uuid in membership.branches.values_list("uuid", flat=True)]
 
     def _lessons(self, membership, attr, status=None, limit=8):
         lessons = getattr(membership, attr, None)

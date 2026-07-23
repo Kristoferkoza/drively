@@ -146,3 +146,36 @@ def test_the_school_wide_marker_clears_a_stale_assignment():
     colleague.refresh_from_db()
     assert colleague.all_branches is True
     assert list(colleague.branches.all()) == []
+
+
+def test_staff_detail_reports_the_branch_access_the_editor_renders():
+    """The assignment UI (UST-02 slice 2) reads the current state from the staff
+    detail payload, so it has to carry it — and hide the list a school-wide
+    marker overrides, matching the write path."""
+    client, school = _setup()
+    branch = Branch.objects.create(school=school, name="Praga")
+    pinned = SchoolStaffMembership.objects.create(
+        user=create_user("branch-pinned@example.com"),
+        school=school,
+        all_branches=False,
+    )
+    pinned.branches.set([branch])
+    wide = SchoolStaffMembership.objects.create(
+        user=create_user("branch-everywhere@example.com"),
+        school=school,
+        all_branches=True,
+    )
+    wide.branches.set([branch])  # stale list the marker must hide
+
+    pinned_payload = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/{pinned.user.uuid}/",
+    )
+    wide_payload = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/{wide.user.uuid}/",
+    )
+
+    assert pinned_payload.status_code == 200
+    assert pinned_payload.data["allBranches"] is False
+    assert pinned_payload.data["branchUuids"] == [str(branch.uuid)]
+    assert wide_payload.data["allBranches"] is True
+    assert wide_payload.data["branchUuids"] == []

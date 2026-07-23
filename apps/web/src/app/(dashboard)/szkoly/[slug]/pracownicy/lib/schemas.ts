@@ -2,14 +2,13 @@ import z from 'zod';
 
 import { availabilityDateExceptionSchema } from '@/lib/availability/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
-import {
-    dateSchema,
-    dateTimeSchema,
-    schoolSlugSchema,
-} from '@/lib/schemas/transforms';
+import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 import { workPermissionsSchema } from '@/lib/work-permissions';
 
+// The row carries no school identifier: a staff list is single-school, and the
+// pages that link out of it already hold the slug from their own route. The
+// backend still sends schoolUuid; it is simply ignored here.
 const staffMemberBaseSchema = z.object({
     uuid: z.uuid(),
     firstName: z.string(),
@@ -19,7 +18,6 @@ const staffMemberBaseSchema = z.object({
     status: z.enum(['ACTIVE', 'INACTIVE']),
     permissions: workPermissionsSchema,
     joinDate: dateSchema,
-    schoolSlug: schoolSlugSchema,
 });
 
 export const appendFullName = <
@@ -48,6 +46,8 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
     .extend({
         phoneNumber: z.string(),
         categories: z.array(z.string()),
+        allBranches: z.boolean(),
+        branchUuids: z.array(z.uuid()),
         activeStudents: z.array(staffStudentSummarySchema),
         upcomingLessons: z.array(drivingLessonSchema),
         lessonHistory: z.array(drivingLessonSchema),

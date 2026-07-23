@@ -7,14 +7,19 @@ import { StaticTable } from '@/components/static-table';
 
 import type { StaffMember } from '../lib/schemas';
 import { StaffListFilters } from './StaffListFilters';
-import { staffColumns } from './columns';
+import { buildStaffColumns } from './columns';
 
 interface StaffListProps {
     staff: StaffMember[];
     totalCount: number;
+    schoolSlug: string;
 }
 
-export const StaffList = ({ staff, totalCount }: StaffListProps) => {
+export const StaffList = ({
+    staff,
+    totalCount,
+    schoolSlug,
+}: StaffListProps) => {
     const [pending, startTransition] = useTransition();
 
     return (
@@ -23,7 +28,7 @@ export const StaffList = ({ staff, totalCount }: StaffListProps) => {
 
             <StaticTable
                 data={staff}
-                columns={staffColumns}
+                columns={buildStaffColumns(schoolSlug)}
                 getRowKey={(row) => row.uuid}
                 disabled={pending}
             />
