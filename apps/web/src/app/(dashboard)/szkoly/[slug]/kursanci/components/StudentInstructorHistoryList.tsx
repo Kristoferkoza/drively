@@ -75,7 +75,7 @@ export const StudentInstructorHistoryList = ({
                 {history.map((entry) => (
                     <div
                         key={entry.uuid}
-                        className="bg-muted/40 rounded-md border p-3 text-sm"
+                        className="bg-muted/40 rounded-none border p-3 text-sm"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="font-bold">

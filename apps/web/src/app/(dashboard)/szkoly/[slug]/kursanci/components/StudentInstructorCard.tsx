@@ -90,7 +90,7 @@ export const StudentInstructorCard = ({
                     )}
                 </div>
 
-                <div className="bg-muted/40 space-y-2 rounded-lg border p-3">
+                <div className="bg-muted/40 space-y-2 rounded-none border p-3">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold">
                             Szacowanie kolejki

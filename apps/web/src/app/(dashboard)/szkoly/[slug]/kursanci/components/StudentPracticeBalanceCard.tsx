@@ -70,7 +70,7 @@ export const StudentPracticeBalanceCard = ({
             </MetricTileGrid>
 
             {balance.additionalPurchasedUnits > 0 ? (
-                <div className="space-y-2 rounded-lg border p-3">
+                <div className="space-y-2 rounded-none border p-3">
                     <div className="flex items-center justify-between gap-3 text-xs">
                         <span className="font-bold">Jazdy dodatkowe</span>
                         <span className="text-muted-foreground">

@@ -41,7 +41,7 @@ export const StudentRisksCard = ({ risks }: StudentRisksCardProps) => (
                     {risks.map((risk) => (
                         <div
                             key={risk.id}
-                            className="bg-muted/40 space-y-2 rounded-lg border p-3 text-sm"
+                            className="bg-muted/40 space-y-2 rounded-none border p-3 text-sm"
                         >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div className="space-y-1">

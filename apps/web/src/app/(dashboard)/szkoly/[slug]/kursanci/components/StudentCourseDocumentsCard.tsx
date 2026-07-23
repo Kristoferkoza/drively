@@ -15,8 +15,8 @@ export const StudentCourseDocumentsCard = ({
     documents,
     formalitiesHref,
 }: StudentCourseDocumentsCardProps) => (
-    <div className="space-y-3 rounded-xl border p-4">
-        <h2 className="text-sm font-bold">Dokumenty</h2>
+    <div className="bg-card space-y-3 rounded-sm border p-4">
+        <h2 className="font-heading text-sm font-bold">Dokumenty</h2>
         {documents.length > 0 ? (
             <div className="space-y-2">
                 {documents.map((document) => (

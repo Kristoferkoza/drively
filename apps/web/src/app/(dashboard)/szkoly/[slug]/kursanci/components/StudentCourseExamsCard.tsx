@@ -19,7 +19,7 @@ interface StudentCourseExamsCardProps {
 export const StudentCourseExamsCard = ({
     exams,
 }: StudentCourseExamsCardProps) => (
-    <div className="space-y-3 rounded-xl border p-4">
+    <div className="bg-card space-y-3 rounded-sm border p-4">
         <IconText icon={CalendarCheck} className="text-sm font-bold">
             Egzaminy
         </IconText>

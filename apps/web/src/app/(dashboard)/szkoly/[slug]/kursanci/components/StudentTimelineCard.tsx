@@ -20,9 +20,11 @@ interface StudentTimelineCardProps {
 }
 
 export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
-    <div className="space-y-3 rounded-xl border p-4">
+    <div className="bg-card space-y-3 rounded-sm border p-4">
         <div>
-            <h2 className="text-sm font-bold">Oś czasu kursanta</h2>
+            <h2 className="font-heading text-sm font-bold">
+                Oś czasu kursanta
+            </h2>
             <p className="text-muted-foreground text-xs">
                 Najważniejsze zdarzenia z kursu, dokumentów, płatności,
                 instruktora, lekcji i egzaminów.
@@ -34,7 +36,7 @@ export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
                 {timeline.map((item) => (
                     <div
                         key={item.id}
-                        className="bg-muted/40 rounded-lg border p-3 text-sm"
+                        className="bg-muted/40 rounded-none border p-3 text-sm"
                     >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="space-y-1">
