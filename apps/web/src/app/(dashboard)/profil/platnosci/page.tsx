@@ -1,5 +1,3 @@
-import { redirect } from 'next/navigation';
-
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { ProfilePaymentsTab } from './components/ProfilePaymentsTab';
@@ -10,8 +8,11 @@ export const metadata = privatePageMetadata(
     'Przeglądaj subskrypcje, płatności, uprawnienia i kody promocyjne przypisane do konta.',
 );
 const ProfilePaymentsPage = async () => {
-    const payments = await getProfilePaymentsAction().catch(() => null);
-    if (!payments) redirect('/logowanie');
+    // Każde z czterech wywołań ma fallback [] na 401/403/404, więc akcja nie
+    // zwraca null z powodu sesji — a (dashboard)/layout autoryzuje wejście tutaj.
+    // Błąd, który tu przecieka, to awaria usługi płatności (5xx/sieć); niech
+    // trafi do error boundary z retry, nie wylogowuje zalogowanego użytkownika.
+    const payments = await getProfilePaymentsAction();
 
     return <ProfilePaymentsTab payments={payments} />;
 };
