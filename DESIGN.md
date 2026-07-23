@@ -114,6 +114,25 @@ Reguły poniżej są niemal wyłącznie **zakazami** i mają zostać — chroni�
 slopem. Powyższe zdanie pozytywne ich nie znosi: żaden punkt tożsamości nie jest
 licencją na hover lift, blur ani gradient jako sposób budowania hierarchii.
 
+### Język ruchu
+
+Ruch ma cztery jawne role i żadnych innych: **wejście** (pojawienie się
+warstwy — dialog, sheet, sekcja landingu), **zmiana stanu** (przejścia koloru
+i obrysu na interakcjach), **potwierdzenie** (toast po akcji), **błąd**
+(nośnikiem jest kolor i tekst — nigdy sama animacja). Zasady:
+
+- Żadna informacja nie istnieje wyłącznie w ruchu; usunięcie animacji nie
+  odbiera znaczenia (spinner pod reduced-motion zostaje statycznym glifem,
+  a stan ładowania nazywa tekst).
+- Ruch nie opóźnia akcji użytkownika — animacja nie blokuje kliknięcia ani
+  nawigacji.
+- `prefers-reduced-motion` oznacza **pełne wyłączenie** ruchu, nie jego
+  skrócenie. Na web egzekwuje to globalna reguła w `globals.css` (zeruje
+  animacje i przejścia, również te z tw-animate-css); na mobile jedyny ruch
+  to natywne przejścia nawigatora, które respektują ustawienie systemowe —
+  każda przyszła animacja Reanimated przechodzi przez skill
+  `drively-mobile-animation` z obowiązkiem reduced-motion.
+
 Twarde ograniczenia (decyzja właściciela 2026-07-16, potwierdzona 2026-07-22):
 niebieski zostaje kolorem głównym, oba motywy zostają, to **nie jest** redesign.
 Szczegóły i stan faktyczny systemu tokenów:

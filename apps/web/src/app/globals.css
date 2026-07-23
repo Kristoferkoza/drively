@@ -556,6 +556,27 @@
     }
 }
 
+/* ======= Język ruchu (L26-DS-05) =======
+   Role ruchu: wejście (fade/slide przy montowaniu warstw), zmiana stanu
+   (transition-colors na interakcjach), potwierdzenie (toast), błąd (kolor i
+   tekst — nigdy sama animacja). Żadna informacja nie istnieje wyłącznie w
+   ruchu i ruch nie opóźnia akcji. Przy prefers-reduced-motion ruch jest
+   WYŁĄCZANY W CAŁOŚCI (nie skracany): reguła niżej zeruje animacje i
+   przejścia globalnie — także te z tw-animate-css (dialogi, sheety,
+   dropdowny), których klasy same z siebie preferencji nie respektują.
+   Spinner pozostaje widoczny jako statyczny glif — informację o ładowaniu
+   niesie ikona i tekst, nie obrót. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 /* ======= Landing page entrance animations ======= */
 @keyframes landingFadeUp {
     from {
