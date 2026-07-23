@@ -83,7 +83,7 @@ const LessonDocumentationPrintPage = async ({
             <LessonDocumentationPrintPageActions backHref={backHref} />
             <LessonDocumentationPrintDocument
                 payload={exportPayload}
-                className="lesson-documentation-print-page-document rounded-md border bg-white p-6 shadow-sm"
+                className="lesson-documentation-print-page-document rounded-sm border bg-white p-6"
             />
         </main>
     );

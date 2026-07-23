@@ -81,7 +81,7 @@ const EnrollmentDocumentationCardPrintPage = async ({
             <EnrollmentDocumentationCardPrintPageActions backHref={backHref} />
             <EnrollmentDocumentationCardDocument
                 card={card}
-                className="rounded-md border bg-white p-6 shadow-sm"
+                className="rounded-sm border bg-white p-6"
             />
         </main>
     );
