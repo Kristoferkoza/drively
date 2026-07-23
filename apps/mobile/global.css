@@ -24,6 +24,7 @@
         --color-border: 177 181 185;
         --color-input: 177 181 185;
         --color-ring: 14 108 202;
+        --color-marker: 14 108 202;
         --color-destructive: 220 38 38;
         --color-success: 21 128 61;
         --color-warning: 227 146 40;
@@ -46,6 +47,7 @@
         --color-border: 51 70 94;
         --color-input: 51 70 94;
         --color-ring: 14 108 202;
+        --color-marker: 84 154 239;
         --color-destructive: 248 113 113;
         --color-success: 74 222 128;
         --color-warning: 251 191 36;

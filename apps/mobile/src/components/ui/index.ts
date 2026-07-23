@@ -7,4 +7,5 @@ export { Input } from './Input';
 export { MetricTile } from './MetricTile';
 export { QueryState } from './QueryState';
 export { Screen } from './Screen';
+export { SignTile } from './SignTile';
 export { Heading, Label, Text } from './Text';

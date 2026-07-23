@@ -7,10 +7,11 @@ import {
     CreditCard,
     GraduationCap,
     MessageCircle,
+    TrendingUp,
     User,
 } from 'lucide-react-native';
 
-import { Badge, Button, Card, Heading, Text } from '@/components/ui';
+import { Badge, Button, Card, Heading, SignTile, Text } from '@/components/ui';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -110,7 +111,10 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
             </Pressable>
 
             <Card className="gap-3">
-                <Heading className="text-lg">Postępy</Heading>
+                <View className="flex-row items-center gap-2">
+                    <SignTile icon={TrendingUp} variant="soft" size="sm" />
+                    <Heading className="text-lg">Postępy</Heading>
+                </View>
                 <ProgressRow label="Teoria" part={course.progress.theory} />
                 <ProgressRow label="Praktyka" part={course.progress.practice} />
                 <ProgressRow

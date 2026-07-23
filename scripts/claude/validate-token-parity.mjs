@@ -133,6 +133,9 @@ const PARITY = [
   { web: "primary", mobile: "primary", light: "match", dark: "match" },
   { web: "primary-foreground", mobile: "primary-foreground", light: "match", dark: "match" },
   { web: "ring", mobile: "ring", light: "match", dark: "match" },
+  // motyw „Tablica" (DS-03): marker sekcji / poświata — light = brand blue,
+  // dark = referencyjny odcień ADR (#549AEF); obie strony muszą się zgadzać
+  { web: "marker", mobile: "marker", light: "match", dark: "match" },
 
   // neutrale i statusy — zestrojone w light, rozjechane w dark (patrz reason)
   { web: "primary-hover", mobile: "primary-hover", light: "match",

@@ -2,9 +2,18 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Car } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 
-import { Button, Field, Heading, Input, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Field,
+    Heading,
+    Input,
+    Screen,
+    SignTile,
+    Text,
+} from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
 import { loginSchema, type LoginValues } from '@/lib/auth/schemas';
 import { useSession } from '@/lib/auth/session';
@@ -42,7 +51,8 @@ export default function LoginScreen() {
                 className="flex-1"
             >
                 <View className="flex-1 justify-center gap-8 px-6">
-                    <View className="gap-2">
+                    <View className="gap-3">
+                        <SignTile icon={Car} variant="solid" size="lg" />
                         <Heading className="text-3xl">Drively</Heading>
                         <Text className="text-muted-foreground">
                             Zaloguj się do swojego konta
