@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { sortAnnouncements } from '@/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/components/announcement-dialogs/announcementDialogHelpers';
+import { sortAnnouncements } from '@/app/(dashboard)/szkoly/[slug]/szkola/ogloszenia/components/announcement-dialogs/announcementDialogHelpers';
 import {
     getAnnouncementUpdateInput,
     parseCreateAnnouncementInput,
     toPublishedAt,
-} from '@/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/lib/announcement-actions/payload';
-import type { Announcement } from '@/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/lib/schemas';
+} from '@/app/(dashboard)/szkoly/[slug]/szkola/ogloszenia/lib/announcement-actions/payload';
+import type { Announcement } from '@/app/(dashboard)/szkoly/[slug]/szkola/ogloszenia/lib/schemas';
 
 const makeAnnouncement = (
     overrides: Partial<Announcement> = {},
@@ -57,7 +57,7 @@ describe('toPublishedAt', () => {
 describe('parseCreateAnnouncementInput', () => {
     it('returns validated data for a valid form', () => {
         const formData = makeFormData({
-            schoolUuid: '11111111-1111-4111-8111-111111111111',
+            schoolSlug: '11111111-1111-4111-8111-111111111111',
             title: 'Tytuł ogłoszenia',
             content: 'Treść ogłoszenia o wystarczającej długości.',
             pinned: 'on',
@@ -68,7 +68,7 @@ describe('parseCreateAnnouncementInput', () => {
 
         assert.equal(result.success, true);
         assert.deepEqual(result.success ? result.data : null, {
-            schoolUuid: '11111111-1111-4111-8111-111111111111',
+            schoolSlug: '11111111-1111-4111-8111-111111111111',
             title: 'Tytuł ogłoszenia',
             content: 'Treść ogłoszenia o wystarczającej długości.',
             pinned: true,
@@ -78,7 +78,7 @@ describe('parseCreateAnnouncementInput', () => {
 
     it('interprets a missing checkbox as pinned=false (deadline empty as in the RHF form)', () => {
         const formData = makeFormData({
-            schoolUuid: '11111111-1111-4111-8111-111111111111',
+            schoolSlug: '11111111-1111-4111-8111-111111111111',
             title: 'Tytuł ogłoszenia',
             content: 'Treść ogłoszenia o wystarczającej długości.',
             deadline: '',
@@ -92,7 +92,7 @@ describe('parseCreateAnnouncementInput', () => {
 
     it('returns success:false when the title is too short', () => {
         const formData = makeFormData({
-            schoolUuid: '11111111-1111-4111-8111-111111111111',
+            schoolSlug: '11111111-1111-4111-8111-111111111111',
             title: 'Krótki',
             content: 'Treść ogłoszenia o wystarczającej długości.',
         });
@@ -118,7 +118,7 @@ describe('getAnnouncementUpdateInput', () => {
         assert.deepEqual(result, {
             success: true,
             data: {
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 announcementUuid: 'announcement-uuid',
                 payload: {
                     title: 'Zaktualizowany tytuł ogłoszenia',

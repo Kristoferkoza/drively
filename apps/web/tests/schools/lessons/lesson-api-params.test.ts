@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { buildLessonParams } from '@/app/(dashboard)/szkoly/[uuid]/lib/lesson-api-params';
+import { buildLessonParams } from '@/app/(dashboard)/szkoly/[slug]/lib/lesson-api-params';
 
 describe('buildLessonParams', () => {
     it('sends the English names the backend reads, not the Polish URL ones', () => {

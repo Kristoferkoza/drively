@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getVehicleErrorState } from '@/app/(dashboard)/szkoly/[uuid]/pojazdy/lib/vehicle-action-errors';
+import { getVehicleErrorState } from '@/app/(dashboard)/szkoly/[slug]/pojazdy/lib/vehicle-action-errors';
 import type { ParsedApiErrorResponse } from '@/lib/api-errors';
 
 const makeError = (

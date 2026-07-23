@@ -2,234 +2,234 @@ import { path } from '@/server/path';
 
 export const schoolsApiPaths = {
     memberships: path('/api/v1/schools/memberships/'),
-    membership: path('/api/v1/schools/memberships/{schoolUuid}/'),
+    membership: path('/api/v1/schools/memberships/{schoolSlug}/'),
     membershipDashboard: path(
-        '/api/v1/schools/memberships/{schoolUuid}/dashboard/',
+        '/api/v1/schools/memberships/{schoolSlug}/dashboard/',
     ),
     membershipOperationsInbox: path(
-        '/api/v1/schools/memberships/{schoolUuid}/operations/inbox/',
+        '/api/v1/schools/memberships/{schoolSlug}/operations/inbox/',
     ),
     membershipCalendarRange: path(
-        '/api/v1/schools/memberships/{schoolUuid}/calendar/range/',
+        '/api/v1/schools/memberships/{schoolSlug}/calendar/range/',
     ),
     membershipCalendarBookableSlots: path(
-        '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/',
+        '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/',
     ),
     membershipCalendarBookableSlotsGeneratePreview: path(
-        '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/generate-preview/',
+        '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/generate-preview/',
     ),
     membershipCalendarBookableSlotsGenerateCommit: path(
-        '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/generate-commit/',
+        '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/generate-commit/',
     ),
     membershipCalendarBookableSlot: path(
-        '/api/v1/schools/memberships/{schoolUuid}/calendar/bookable-slots/{slotUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/{slotUuid}/',
     ),
     membershipCalendarInstructorPreferences: path(
-        '/api/v1/schools/memberships/{schoolUuid}/calendar/instructor-preferences/',
+        '/api/v1/schools/memberships/{schoolSlug}/calendar/instructor-preferences/',
     ),
     membershipLessons: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/',
     ),
     membershipLessonOptions: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/options/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/options/',
     ),
     membershipLessonAvailableSlots: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/available-slots/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/available-slots/',
     ),
     membershipLesson: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/',
     ),
     membershipLessonCancel: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/cancel/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/cancel/',
     ),
     membershipLessonComplete: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/complete/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/complete/',
     ),
     membershipLessonDocumentation: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/',
     ),
     membershipLessonDocumentationSignInstructor: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/sign/instructor/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/sign/instructor/',
     ),
     membershipLessonDocumentationSignStudent: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/sign/student/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/sign/student/',
     ),
     membershipLessonDocumentationLock: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/lock/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/lock/',
     ),
     membershipLessonDocumentationAuditLog: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/audit-log/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/audit-log/',
     ),
     membershipLessonDocumentationOutstanding: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/documentation/outstanding/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/documentation/outstanding/',
     ),
     membershipLessonDocumentationExport: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/export/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/export/',
     ),
     membershipLessonDocumentationAmendments: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/amendments/',
     ),
     membershipLessonDocumentationAmendmentApprove: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/approve/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/approve/',
     ),
     membershipLessonDocumentationAmendmentReject: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/reject/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/reject/',
     ),
     membershipLessonNoShow: path(
-        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/no-show/',
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/no-show/',
     ),
     membershipAvailability: path(
-        '/api/v1/schools/memberships/{schoolUuid}/availability/',
+        '/api/v1/schools/memberships/{schoolSlug}/availability/',
     ),
     membershipOwnAvailability: path(
-        '/api/v1/schools/memberships/{schoolUuid}/availability/me/',
+        '/api/v1/schools/memberships/{schoolSlug}/availability/me/',
     ),
     membershipOwnAvailabilityPreview: path(
-        '/api/v1/schools/memberships/{schoolUuid}/availability/me/preview/',
+        '/api/v1/schools/memberships/{schoolSlug}/availability/me/preview/',
     ),
     membershipOwnAvailabilityDateExceptions: path(
-        '/api/v1/schools/memberships/{schoolUuid}/availability/me/date-exceptions/',
+        '/api/v1/schools/memberships/{schoolSlug}/availability/me/date-exceptions/',
     ),
     membershipOwnAvailabilityDateException: path(
-        '/api/v1/schools/memberships/{schoolUuid}/availability/me/date-exceptions/{exceptionUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/availability/me/date-exceptions/{exceptionUuid}/',
     ),
     membershipCourseOffers: path(
-        '/api/v1/schools/memberships/{schoolUuid}/course-offers/',
+        '/api/v1/schools/memberships/{schoolSlug}/course-offers/',
     ),
     membershipCourseOffer: path(
-        '/api/v1/schools/memberships/{schoolUuid}/course-offers/{offerUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/course-offers/{offerUuid}/',
     ),
     membershipCourseOfferDeactivate: path(
-        '/api/v1/schools/memberships/{schoolUuid}/course-offers/{offerUuid}/deactivate/',
+        '/api/v1/schools/memberships/{schoolSlug}/course-offers/{offerUuid}/deactivate/',
     ),
     membershipServices: path(
-        '/api/v1/schools/memberships/{schoolUuid}/services/',
+        '/api/v1/schools/memberships/{schoolSlug}/services/',
     ),
     membershipService: path(
-        '/api/v1/schools/memberships/{schoolUuid}/services/{serviceUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/services/{serviceUuid}/',
     ),
     membershipServiceDeactivate: path(
-        '/api/v1/schools/memberships/{schoolUuid}/services/{serviceUuid}/deactivate/',
+        '/api/v1/schools/memberships/{schoolSlug}/services/{serviceUuid}/deactivate/',
     ),
     membershipServiceOrders: path(
-        '/api/v1/schools/memberships/{schoolUuid}/service-orders/',
+        '/api/v1/schools/memberships/{schoolSlug}/service-orders/',
     ),
     membershipServiceOrder: path(
-        '/api/v1/schools/memberships/{schoolUuid}/service-orders/{orderUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/service-orders/{orderUuid}/',
     ),
     membershipDocuments: path(
-        '/api/v1/schools/memberships/{schoolUuid}/documents/',
+        '/api/v1/schools/memberships/{schoolSlug}/documents/',
     ),
     membershipDocument: path(
-        '/api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/documents/{documentUuid}/',
     ),
     membershipDocumentUpload: path(
-        '/api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/upload/',
+        '/api/v1/schools/memberships/{schoolSlug}/documents/{documentUuid}/upload/',
     ),
-    membershipExams: path('/api/v1/schools/memberships/{schoolUuid}/exams/'),
+    membershipExams: path('/api/v1/schools/memberships/{schoolSlug}/exams/'),
     membershipExam: path(
-        '/api/v1/schools/memberships/{schoolUuid}/exams/{examUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/exams/{examUuid}/',
     ),
     membershipFinances: path(
-        '/api/v1/schools/memberships/{schoolUuid}/finances/',
+        '/api/v1/schools/memberships/{schoolSlug}/finances/',
     ),
     membershipFinancesExport: path(
-        '/api/v1/schools/memberships/{schoolUuid}/finances/export/',
+        '/api/v1/schools/memberships/{schoolSlug}/finances/export/',
     ),
     membershipFinanceSettlement: path(
-        '/api/v1/schools/memberships/{schoolUuid}/finances/settlement/',
+        '/api/v1/schools/memberships/{schoolSlug}/finances/settlement/',
     ),
     membershipStudents: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/',
     ),
     membershipStudentsWaitingInstructor: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/waiting-instructor/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/waiting-instructor/',
     ),
     membershipStudentsPreferredInstructorQueue: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/preferred-instructors/{instructorUuid}/queue/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/preferred-instructors/{instructorUuid}/queue/',
     ),
     membershipStudent: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/',
     ),
     membershipStudentInstructor: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/instructor/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/instructor/',
     ),
     membershipStudentInstructorProposals: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/instructor-proposals/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/instructor-proposals/',
     ),
     membershipStudentInstructorProposalCancel: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/instructor-proposals/{proposalUuid}/cancel/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/instructor-proposals/{proposalUuid}/cancel/',
     ),
     membershipStudentReadiness: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/readiness/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/readiness/',
     ),
     membershipStudentDocumentationCard: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{enrollmentUuid}/documentation-card/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/documentation-card/',
     ),
     membershipAnnouncements: path(
-        '/api/v1/schools/memberships/{schoolUuid}/announcements/',
+        '/api/v1/schools/memberships/{schoolSlug}/announcements/',
     ),
     membershipAnnouncement: path(
-        '/api/v1/schools/memberships/{schoolUuid}/announcements/{announcementUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/announcements/{announcementUuid}/',
     ),
     membershipReviews: path(
-        '/api/v1/schools/memberships/{schoolUuid}/reviews/',
+        '/api/v1/schools/memberships/{schoolSlug}/reviews/',
     ),
-    chatThreads: path('/api/v1/schools/memberships/{schoolUuid}/chat/threads/'),
+    chatThreads: path('/api/v1/schools/memberships/{schoolSlug}/chat/threads/'),
     studentChat: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{enrollmentUuid}/chat/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/',
     ),
     studentChatMessages: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{enrollmentUuid}/chat/messages/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/messages/',
     ),
     studentChatRead: path(
-        '/api/v1/schools/memberships/{schoolUuid}/students/{enrollmentUuid}/chat/read/',
+        '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/read/',
     ),
     membershipVehicles: path(
-        '/api/v1/schools/memberships/{schoolUuid}/vehicles/',
+        '/api/v1/schools/memberships/{schoolSlug}/vehicles/',
     ),
     membershipVehicle: path(
-        '/api/v1/schools/memberships/{schoolUuid}/vehicles/{vehicleUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/vehicles/{vehicleUuid}/',
     ),
     membershipVehicleDeactivate: path(
-        '/api/v1/schools/memberships/{schoolUuid}/vehicles/{vehicleUuid}/deactivate/',
+        '/api/v1/schools/memberships/{schoolSlug}/vehicles/{vehicleUuid}/deactivate/',
     ),
-    membershipStaff: path('/api/v1/schools/memberships/{schoolUuid}/staff/'),
+    membershipStaff: path('/api/v1/schools/memberships/{schoolSlug}/staff/'),
     membershipStaffMember: path(
-        '/api/v1/schools/memberships/{schoolUuid}/staff/{staffUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/',
     ),
     membershipStaffWorkload: path(
-        '/api/v1/schools/memberships/{schoolUuid}/staff/workload/',
+        '/api/v1/schools/memberships/{schoolSlug}/staff/workload/',
     ),
     membershipJoinRequests: path(
-        '/api/v1/schools/memberships/{schoolUuid}/join-requests/',
+        '/api/v1/schools/memberships/{schoolSlug}/join-requests/',
     ),
     membershipJoinRequestAction: path(
-        '/api/v1/schools/memberships/{schoolUuid}/join-requests/{requestUuid}/{action}/',
+        '/api/v1/schools/memberships/{schoolSlug}/join-requests/{requestUuid}/{action}/',
     ),
     membershipBranches: path(
-        '/api/v1/schools/memberships/{schoolUuid}/branches/',
+        '/api/v1/schools/memberships/{schoolSlug}/branches/',
     ),
     membershipBranchDetail: path(
-        '/api/v1/schools/memberships/{schoolUuid}/branches/{branchUuid}/',
+        '/api/v1/schools/memberships/{schoolSlug}/branches/{branchUuid}/',
     ),
     membershipStaffPermissions: path(
-        '/api/v1/schools/memberships/{schoolUuid}/staff/{staffUuid}/permissions/',
+        '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/permissions/',
     ),
     membershipSettings: path(
-        '/api/v1/schools/memberships/{schoolUuid}/settings/',
+        '/api/v1/schools/memberships/{schoolSlug}/settings/',
     ),
     membershipSettingsJoinCodeRotate: path(
-        '/api/v1/schools/memberships/{schoolUuid}/settings/join-code/rotate/',
+        '/api/v1/schools/memberships/{schoolSlug}/settings/join-code/rotate/',
     ),
     membershipSettingsCoverImage: path(
-        '/api/v1/schools/memberships/{schoolUuid}/settings/cover-image/',
+        '/api/v1/schools/memberships/{schoolSlug}/settings/cover-image/',
     ),
     membershipSettingsLogo: path(
-        '/api/v1/schools/memberships/{schoolUuid}/settings/logo/',
+        '/api/v1/schools/memberships/{schoolSlug}/settings/logo/',
     ),
     membershipPracticalExamAttempts: path(
-        '/api/v1/schools/memberships/{schoolUuid}/practical-exam-attempts/',
+        '/api/v1/schools/memberships/{schoolSlug}/practical-exam-attempts/',
     ),
     connections: path('/api/v1/schools/connections/'),
     joinRequests: path('/api/v1/schools/join-requests/'),

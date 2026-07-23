@@ -5,7 +5,7 @@ import {
     buildUpdatePayload,
     createDraft,
     getZodFieldErrors,
-} from '@/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-documentation/lesson-documentation-draft';
+} from '@/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-documentation/lesson-documentation-draft';
 import {
     lessonDocumentationUpdatePayloadSchema,
     rawLessonDocumentationSchema,

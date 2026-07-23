@@ -1,0 +1,104 @@
+import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
+import type { FormState } from '@/types/formState';
+
+export interface LessonFieldErrors {
+    schoolSlug?: string;
+    lessonUuid?: string;
+    lessonSourceKey?: string;
+    enrollmentUuid?: string;
+    drivingHourBalanceUuid?: string;
+    instructorUuid?: string;
+    vehicleUuid?: string;
+    category?: string;
+    lessonDate?: string;
+    startTime?: string;
+    startsAt?: string;
+    durationMinutes?: string;
+    endsAt?: string;
+    practiceUnits?: string;
+    topic?: string;
+    startLocation?: string;
+    startLocationNote?: string;
+    requiresStudentConfirmation?: string;
+}
+
+export interface LessonFormState extends FormState {
+    fieldErrors?: LessonFieldErrors;
+}
+
+type LessonFieldName = keyof LessonFieldErrors;
+
+const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
+    lessonSourceKey: 'lessonSourceKey',
+    schoolSlug: 'schoolSlug',
+    lessonUuid: 'lessonUuid',
+    enrollmentUuid: 'enrollmentUuid',
+    enrollment: 'enrollmentUuid',
+    drivingHourBalanceUuid: 'drivingHourBalanceUuid',
+    driving_hour_balance: 'drivingHourBalanceUuid',
+    driving_hour_balance_uuid: 'drivingHourBalanceUuid',
+    instructorUuid: 'instructorUuid',
+    instructor: 'instructorUuid',
+    vehicleUuid: 'vehicleUuid',
+    vehicle: 'vehicleUuid',
+    category: 'category',
+    lessonDate: 'lessonDate',
+    lesson_date: 'lessonDate',
+    startTime: 'startTime',
+    start_time: 'startTime',
+    durationMinutes: 'durationMinutes',
+    duration_minutes: 'durationMinutes',
+    startsAt: 'startsAt',
+    starts_at: 'startsAt',
+    start: 'startsAt',
+    endsAt: 'endsAt',
+    ends_at: 'endsAt',
+    end: 'endsAt',
+    practiceUnits: 'practiceUnits',
+    practice_units: 'practiceUnits',
+    topic: 'topic',
+    startLocation: 'startLocation',
+    start_location: 'startLocation',
+    startLocationNote: 'startLocationNote',
+    start_location_note: 'startLocationNote',
+    requiresStudentConfirmation: 'requiresStudentConfirmation',
+    requires_student_confirmation: 'requiresStudentConfirmation',
+};
+
+export const lessonFieldErrorKeys = [
+    'schoolSlug',
+    'lessonUuid',
+    'lessonSourceKey',
+    'enrollmentUuid',
+    'drivingHourBalanceUuid',
+    'instructorUuid',
+    'vehicleUuid',
+    'category',
+    'lessonDate',
+    'startTime',
+    'startsAt',
+    'durationMinutes',
+    'endsAt',
+    'practiceUnits',
+    'topic',
+    'startLocation',
+    'startLocationNote',
+    'requiresStudentConfirmation',
+] as const satisfies readonly LessonFieldName[];
+
+export const getLessonErrorState = async (
+    response: Response,
+    fallback: string,
+): Promise<LessonFormState> => {
+    const error = await parseApiErrorResponse(response, fallback);
+    const fieldErrors = parseApiFieldErrors<LessonFieldName>(
+        error.raw,
+        LESSON_FIELD_MAP,
+    );
+
+    return {
+        success: false,
+        message: error.message,
+        ...(Object.keys(fieldErrors).length > 0 ? { fieldErrors } : {}),
+    };
+};

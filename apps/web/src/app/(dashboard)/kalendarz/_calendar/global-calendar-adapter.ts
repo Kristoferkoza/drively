@@ -5,6 +5,8 @@ import {
     type ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
 
+import { appendQueryString, myCourseRoutes, schoolRoutes } from '@/lib/routes';
+
 import type {
     UserCalendarEvent,
     UserCalendarRange,
@@ -86,7 +88,19 @@ export const getGlobalCalendarEventHref = (
 ): string => {
     const day = formatScheduleCalendarDateParam(new Date(event.startsAt));
     if (event.sourceContextKind === 'course') {
-        return `/moje-kursy/${event.sourceContextUuid}/jazdy?dzien=${day}`;
+        return appendQueryString(
+            myCourseRoutes.detailsBooking.format({
+                courseUuid: event.sourceContextUuid,
+            }),
+            new URLSearchParams({ dzien: day }),
+        );
     }
-    return `/szkoly/${event.sourceContextUuid}/lekcje/kalendarz?dzien=${day}`;
+    // The aggregate calendar only carries the school uuid, not its slug; the
+    // panel route resolves both (L26-STD-03), so the link works either way.
+    return appendQueryString(
+        schoolRoutes.lessonCalendar.format({
+            schoolSlug: event.sourceContextUuid,
+        }),
+        new URLSearchParams({ dzien: day }),
+    );
 };

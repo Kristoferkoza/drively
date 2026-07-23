@@ -6,8 +6,8 @@ import {
     getCalendarInstructorPreferredLessonDuration,
     getLessonSchedulingOptionsForCalendarInstructor,
     hasCalendarLessonProposalOptions,
-} from '@/app/(dashboard)/szkoly/[uuid]/_calendar/components/calendar-instructor-context';
-import type { SchoolCalendarInstructor } from '@/app/(dashboard)/szkoly/[uuid]/lib/calendar-schemas';
+} from '@/app/(dashboard)/szkoly/[slug]/_calendar/components/calendar-instructor-context';
+import type { SchoolCalendarInstructor } from '@/app/(dashboard)/szkoly/[slug]/lib/calendar-schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 const instructorUuid = '00000000-0000-4000-8000-000000000001';

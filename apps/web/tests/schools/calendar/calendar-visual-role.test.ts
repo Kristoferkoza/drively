@@ -5,7 +5,7 @@ import {
     getSchoolScheduleCalendarKindLabel,
     getSchoolScheduleCalendarVisualRole,
     withSchoolScheduleCalendarVisualRoles,
-} from '@/app/(dashboard)/szkoly/[uuid]/lib/calendar-visual-role';
+} from '@/app/(dashboard)/szkoly/[slug]/lib/calendar-visual-role';
 
 describe('school calendar visual roles', () => {
     it('renders school extra availability and instructor availability as distinct roles', () => {

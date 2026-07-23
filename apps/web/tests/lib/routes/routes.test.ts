@@ -13,160 +13,160 @@ describe('application route builders', () => {
     it('formats school routes', () => {
         assert.equal(
             schoolRoutes.student.format({
-                schoolUuid: 'school uuid',
+                schoolSlug: 'school uuid',
                 courseUuid: 'course/uuid',
             }),
             '/szkoly/school%20uuid/kursanci/course%2Fuuid',
         );
         assert.equal(
             schoolRoutes.studentTab.format({
-                schoolUuid: 'school uuid',
+                schoolSlug: 'school uuid',
                 courseUuid: 'course/uuid',
                 tab: 'lekcje',
             }),
             '/szkoly/school%20uuid/kursanci/course%2Fuuid/lekcje',
         );
         assert.equal(
-            schoolRoutes.school.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.school.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/szkola',
         );
         assert.equal(
-            schoolRoutes.schoolData.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.schoolData.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/szkola/dane',
         );
         assert.equal(
             schoolRoutes.schoolWorkingHours.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/szkoly/school-uuid/szkola/godziny-pracy',
         );
         assert.equal(
             schoolRoutes.schoolOrganization.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/szkoly/school-uuid/szkola/organizacja',
         );
         assert.equal(
             schoolRoutes.schoolPreferences.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/szkoly/school-uuid/szkola/preferencje',
         );
         assert.equal(
             schoolRoutes.schoolCalendar.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/szkoly/school-uuid/szkola/kalendarz',
         );
         assert.equal(
             schoolRoutes.lessonCalendar.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/szkoly/school-uuid/lekcje/kalendarz',
         );
         assert.equal(
-            schoolRoutes.mySchedule.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.mySchedule.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/szkola/moj-grafik',
         );
         assert.equal(
-            schoolRoutes.vacations.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.vacations.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/szkola/urlopy',
         );
         assert.equal(
             schoolRoutes.extraAvailability.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/szkoly/school-uuid/szkola/dodatkowa-dostepnosc',
         );
         assert.equal(
-            schoolRoutes.operations.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.operations.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/operacje',
         );
         assert.equal(
             schoolRoutes.operationsTab.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 tab: 'kolejka',
             }),
             '/szkoly/school-uuid/operacje/kolejka',
         );
         assert.equal(
-            schoolRoutes.lessons.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.lessons.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/lekcje',
         );
         assert.equal(
             schoolRoutes.lessonTab.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 tab: 'nadchodzace',
             }),
             '/szkoly/school-uuid/lekcje/nadchodzace',
         );
         assert.equal(
             schoolRoutes.studentsWaitingInstructor.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/szkoly/school-uuid/kursanci/oczekujacy',
         );
         assert.equal(
-            schoolRoutes.documents.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.documents.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/kursanci/dokumenty',
         );
         assert.equal(
-            schoolRoutes.exams.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.exams.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/kursanci/egzaminy',
         );
         assert.equal(
             schoolRoutes.preferredInstructorQueue.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 instructorUuid: 'instructor uuid',
             }),
             '/szkoly/school-uuid/kursanci/oczekujacy/instruktorzy/instructor%20uuid',
         );
         assert.equal(
-            schoolRoutes.staffRequests.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.staffRequests.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/pracownicy/oczekujacy',
         );
         assert.equal(
             schoolRoutes.vehiclesTab.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 tab: 'serwis',
             }),
             '/szkoly/school-uuid/pojazdy/serwis',
         );
         assert.equal(
             schoolRoutes.financesTab.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 tab: 'platnosci',
             }),
             '/szkoly/school-uuid/finanse/platnosci',
         );
         assert.equal(
             schoolRoutes.reviewsTab.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 tab: 'zdawalnosc',
             }),
             '/szkoly/school-uuid/opinie/zdawalnosc',
         );
         assert.equal(
-            schoolRoutes.financeOffer.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.financeOffer.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/finanse/oferta',
         );
         assert.equal(
             schoolRoutes.financeOfferTab.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 tab: 'cennik',
             }),
             '/szkoly/school-uuid/finanse/oferta/cennik',
         );
         assert.equal(
-            schoolRoutes.pricing.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.pricing.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/finanse/oferta/cennik',
         );
         assert.equal(
-            schoolRoutes.services.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.services.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/finanse/oferta/uslugi',
         );
         assert.equal(
-            schoolRoutes.serviceOrders.format({ schoolUuid: 'school-uuid' }),
+            schoolRoutes.serviceOrders.format({ schoolSlug: 'school-uuid' }),
             '/szkoly/school-uuid/finanse/oferta/zamowienia',
         );
     });
@@ -298,12 +298,12 @@ describe('application route builders', () => {
     });
 
     it('throws when a route param is missing at runtime', () => {
-        const route = routePath('/szkoly/{schoolUuid}');
+        const route = routePath('/szkoly/{schoolSlug}');
 
         assert.throws(
             () =>
                 route.format({
-                    schoolUuid: '',
+                    schoolSlug: '',
                 }),
             /Missing value for route param/,
         );

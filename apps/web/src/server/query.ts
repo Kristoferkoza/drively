@@ -90,13 +90,13 @@ const logReadError = (path: string, error: unknown) => {
  *
  * @example
  * // Optional detail: returns `School | null` on expected missing access/data.
- * query(schoolsApiPaths.membership.format({ schoolUuid }), schoolSchema, {
+ * query(schoolsApiPaths.membership.format({ schoolSlug }), schoolSchema, {
  *     nullableStatuses: [401, 403, 404],
  * });
  *
  * @example
  * // Optional list: returns an empty response on expected missing access/data.
- * query(schoolsApiPaths.membershipLessons.format({ schoolUuid }), lessonsSchema, {
+ * query(schoolsApiPaths.membershipLessons.format({ schoolSlug }), lessonsSchema, {
  *     params: { limit: 20, offset: 0 },
  *     fallback: { items: [], totalCount: 0 },
  *     fallbackStatuses: [401, 403, 404],

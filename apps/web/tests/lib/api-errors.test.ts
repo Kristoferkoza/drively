@@ -109,13 +109,13 @@ describe('api error helpers', () => {
                 ],
             },
             {
-                school_uuid: 'schoolUuid',
+                school_uuid: 'schoolSlug',
                 starts_at: 'startsAt',
             },
         );
 
         assert.deepEqual(fieldErrors, {
-            schoolUuid: 'Nieprawidłowa szkoła.',
+            schoolSlug: 'Nieprawidłowa szkoła.',
             startsAt: 'Termin jest zajęty.',
         });
     });

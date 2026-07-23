@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     operationsInboxItemSchema,
     rawOperationsInboxResponseSchema,
-} from '@/app/(dashboard)/szkoly/[uuid]/operacje/lib/operationsInboxSchemas';
+} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operationsInboxSchemas';
 
 const lessonItem = {
     id: 'LESSON_SIGNATURE_MISSING:446fdefe-aaa8-4c95-9787-e79892babaa3',

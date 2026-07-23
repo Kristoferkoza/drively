@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     BOOKABLE_SLOT_GENERATION_STALE_PREVIEW_DESCRIPTION,
     getBookableSlotGenerationCommitErrorDescription,
-} from '@/app/(dashboard)/szkoly/[uuid]/_calendar/lib/bookable-slot-generation-errors';
+} from '@/app/(dashboard)/szkoly/[slug]/_calendar/lib/bookable-slot-generation-errors';
 
 describe('bookable slot generation error helpers', () => {
     it('adds a refresh-preview hint for stale commit validation errors', () => {

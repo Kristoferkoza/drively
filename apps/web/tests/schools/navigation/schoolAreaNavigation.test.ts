@@ -6,12 +6,12 @@ import {
     getAccessibleLessonTabs,
     getAccessibleSchoolAreas,
     getAccessibleSchoolProfileTabs,
-} from '@/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation';
+} from '@/app/(dashboard)/szkoly/[slug]/_shared/lib/schoolAreaNavigation';
 import { schoolRoutes } from '@/lib/routes';
 
 import { buildSchoolPolicy } from '../../helpers/schoolPolicy';
 
-const schoolUuid = 'school-uuid';
+const schoolSlug = 'school-uuid';
 
 describe('school area navigation', () => {
     it('opens school data as the default school area tab for settings staff', () => {
@@ -24,12 +24,12 @@ describe('school area navigation', () => {
         const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
         );
-        const schoolTabs = getAccessibleSchoolProfileTabs(schoolUuid, policy);
+        const schoolTabs = getAccessibleSchoolProfileTabs(schoolSlug, policy);
 
         assert.ok(schoolArea);
         assert.equal(
-            schoolArea.href(schoolUuid, policy),
-            schoolRoutes.schoolData.format({ schoolUuid }),
+            schoolArea.href(schoolSlug, policy),
+            schoolRoutes.schoolData.format({ schoolSlug }),
         );
         assert.deepEqual(
             schoolTabs.map((tab) => tab.value),
@@ -47,12 +47,12 @@ describe('school area navigation', () => {
         const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
         );
-        const schoolTabs = getAccessibleSchoolProfileTabs(schoolUuid, policy);
+        const schoolTabs = getAccessibleSchoolProfileTabs(schoolSlug, policy);
 
         assert.ok(schoolArea);
         assert.equal(
-            schoolArea.href(schoolUuid, policy),
-            schoolRoutes.mySchedule.format({ schoolUuid }),
+            schoolArea.href(schoolSlug, policy),
+            schoolRoutes.mySchedule.format({ schoolSlug }),
         );
         assert.deepEqual(
             schoolTabs.map((tab) => tab.value),
@@ -63,7 +63,7 @@ describe('school area navigation', () => {
     it('adds instructor calendar to the lessons area without today and tomorrow tabs', () => {
         const policy = buildSchoolPolicy(['lessons:view']);
 
-        const lessonTabs = getAccessibleLessonTabs(schoolUuid, policy);
+        const lessonTabs = getAccessibleLessonTabs(schoolSlug, policy);
 
         assert.deepEqual(
             lessonTabs.map((tab) => tab.value),
@@ -71,7 +71,7 @@ describe('school area navigation', () => {
         );
         assert.equal(
             lessonTabs.find((tab) => tab.value === 'kalendarz')?.href,
-            schoolRoutes.lessonCalendar.format({ schoolUuid }),
+            schoolRoutes.lessonCalendar.format({ schoolSlug }),
         );
     });
 
@@ -84,8 +84,8 @@ describe('school area navigation', () => {
 
         assert.ok(financeArea);
         assert.equal(
-            financeArea.href(schoolUuid, policy),
-            schoolRoutes.finances.format({ schoolUuid }),
+            financeArea.href(schoolSlug, policy),
+            schoolRoutes.finances.format({ schoolSlug }),
         );
     });
 
@@ -95,12 +95,12 @@ describe('school area navigation', () => {
         const financeArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'finances',
         );
-        const financeTabs = getAccessibleFinanceTabs(schoolUuid, policy);
+        const financeTabs = getAccessibleFinanceTabs(schoolSlug, policy);
 
         assert.ok(financeArea);
         assert.equal(
-            financeArea.href(schoolUuid, policy),
-            schoolRoutes.financeOffer.format({ schoolUuid }),
+            financeArea.href(schoolSlug, policy),
+            schoolRoutes.financeOffer.format({ schoolSlug }),
         );
         assert.deepEqual(
             financeTabs.map((tab) => tab.value),

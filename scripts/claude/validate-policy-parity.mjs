@@ -26,7 +26,7 @@ const SOURCES = {
   capabilities: "apps/backend/apps/schools/capabilities.py",
   modules: "apps/backend/apps/schools/modules.py",
   webCapabilities: "apps/web/src/lib/work-permissions/access.ts",
-  webModules: "apps/web/src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigationDefinitions.ts",
+  webModules: "apps/web/src/app/(dashboard)/szkoly/[slug]/_shared/lib/schoolAreaNavigationDefinitions.ts",
   mobileCapabilities: "apps/mobile/src/lib/permissions/capabilities.ts",
   mobileModules: "apps/mobile/src/features/schoolWork/sections.ts",
 };

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar';
 
-import { isBookableSlotEditable } from '@/app/(dashboard)/szkoly/[uuid]/_calendar/lib/bookable-slot-drag';
+import { isBookableSlotEditable } from '@/app/(dashboard)/szkoly/[slug]/_calendar/lib/bookable-slot-drag';
 
 const DAY = '2026-07-06';
 

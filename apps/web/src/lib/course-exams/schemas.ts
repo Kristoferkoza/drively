@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import {
+    createRawSchema,
+    dateTimeSchema,
+    schoolSlugSchema,
+} from '@/lib/schemas/transforms';
 
 import {
     addScheduledAtPartIssues,
@@ -60,7 +64,7 @@ export const courseExamListResponseSchema = z.object({
 
 export const courseExamWriteSchema = z
     .object({
-        schoolUuid: z.uuid().optional(),
+        schoolSlug: schoolSlugSchema.optional(),
         examUuid: z.uuid().optional(),
         enrollmentUuid: z.uuid().optional(),
         examKind: courseExamKindSchema.refine((value) => value === 'INTERNAL', {

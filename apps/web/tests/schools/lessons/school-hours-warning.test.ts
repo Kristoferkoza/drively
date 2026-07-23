@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getSchoolHoursWarning } from '@/app/(dashboard)/szkoly/[uuid]/lekcje/lib/school-hours-warning';
+import { getSchoolHoursWarning } from '@/app/(dashboard)/szkoly/[slug]/lekcje/lib/school-hours-warning';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 

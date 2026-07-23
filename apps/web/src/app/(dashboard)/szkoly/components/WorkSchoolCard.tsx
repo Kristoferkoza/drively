@@ -18,7 +18,7 @@ export const WorkSchoolCard = ({
     <li>
         <Link
             href={schoolRoutes.dashboard.format({
-                schoolUuid: membership.uuid,
+                schoolSlug: membership.slug,
             })}
             className={cn(
                 'group border-border bg-card block w-full rounded-2xl border p-5 text-left',

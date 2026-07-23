@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getDefaultBookableSlotDuration } from '@/app/(dashboard)/szkoly/[uuid]/_calendar/components/bookable-slot-duration';
+import { getDefaultBookableSlotDuration } from '@/app/(dashboard)/szkoly/[slug]/_calendar/components/bookable-slot-duration';
 
 describe('bookable slot duration helpers', () => {
     it('uses the clicked calendar range when it matches a supported duration', () => {

@@ -1,0 +1,70 @@
+'use client';
+
+import { TabNav } from '@/components/tab-nav';
+import type { TabOption } from '@/components/tab-nav';
+
+import type { SchoolPolicy } from '@/lib/work-permissions';
+
+import {
+    getAccessibleFinanceTabs,
+    getAccessibleLessonTabs,
+    getAccessibleOperationTabs,
+    getAccessibleQualityTabs,
+    getAccessibleSchoolProfileTabs,
+    getAccessibleStaffTabs,
+    getAccessibleStudentTabs,
+    getAccessibleVehicleTabs,
+} from '../lib/schoolAreaNavigation';
+
+type SchoolAreaTabsProps = {
+    schoolSlug: string;
+    policy: SchoolPolicy;
+    children: React.ReactNode;
+};
+
+type SchoolAreaTabsResolver = (
+    schoolSlug: string,
+    policy: SchoolPolicy,
+) => TabOption[];
+
+const SchoolAreaTabs = ({
+    schoolSlug,
+    policy,
+    children,
+    getOptions,
+}: SchoolAreaTabsProps & { getOptions: SchoolAreaTabsResolver }) => {
+    const options = getOptions(schoolSlug, policy);
+
+    return (
+        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
+            {children}
+        </TabNav>
+    );
+};
+
+const createSchoolAreaTabs = (getOptions: SchoolAreaTabsResolver) => {
+    const SchoolAreaTabsWrapper = (props: SchoolAreaTabsProps) => (
+        <SchoolAreaTabs {...props} getOptions={getOptions} />
+    );
+
+    return SchoolAreaTabsWrapper;
+};
+
+export const SchoolProfileTabs = createSchoolAreaTabs(
+    getAccessibleSchoolProfileTabs,
+);
+export const SchoolOperationsTabs = createSchoolAreaTabs(
+    getAccessibleOperationTabs,
+);
+export const SchoolLessonsTabs = createSchoolAreaTabs(getAccessibleLessonTabs);
+export const SchoolStudentsTabs = createSchoolAreaTabs(
+    getAccessibleStudentTabs,
+);
+export const SchoolStaffTabs = createSchoolAreaTabs(getAccessibleStaffTabs);
+export const SchoolVehiclesTabs = createSchoolAreaTabs(
+    getAccessibleVehicleTabs,
+);
+export const SchoolFinancesTabs = createSchoolAreaTabs(
+    getAccessibleFinanceTabs,
+);
+export const SchoolQualityTabs = createSchoolAreaTabs(getAccessibleQualityTabs);

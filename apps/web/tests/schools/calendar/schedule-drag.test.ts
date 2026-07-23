@@ -9,7 +9,7 @@ import {
     buildWeeklyAvailabilityFormData,
     isOwnDateExceptionEditable,
     isOwnWeeklyScheduleEditable,
-} from '@/app/(dashboard)/szkoly/[uuid]/_calendar/lib/schedule-drag';
+} from '@/app/(dashboard)/szkoly/[slug]/_calendar/lib/schedule-drag';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 
@@ -389,7 +389,7 @@ describe('buildDateExceptionEditSubmission', () => {
 describe('buildWeeklyAvailabilityFormData', () => {
     it('serializes the grid into the day.enabled / day.ranges.i.from|to shape', () => {
         const fd = buildWeeklyAvailabilityFormData('school-1', weekly());
-        assert.equal(fd.get('schoolUuid'), 'school-1');
+        assert.equal(fd.get('schoolSlug'), 'school-1');
         assert.equal(fd.get('MONDAY.enabled'), 'true');
         assert.equal(fd.get('MONDAY.ranges.0.from'), '13:00');
         assert.equal(fd.get('MONDAY.ranges.0.to'), '19:00');

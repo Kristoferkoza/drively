@@ -22,7 +22,7 @@ interface ChatComposerProps {
  * Chat message composer form, shared by the student and the school.
  * The caller supplies the server action (`useActionState`) and the hidden
  * inputs identifying the thread (e.g. `courseUuid` or
- * `schoolUuid`+`enrollmentUuid`) through `children`.
+ * `schoolSlug`+`enrollmentUuid`) through `children`.
  *
  * The textarea is CONTROLLED: React 19 resets uncontrolled fields after
  * every form action completes (including on error), and the content must

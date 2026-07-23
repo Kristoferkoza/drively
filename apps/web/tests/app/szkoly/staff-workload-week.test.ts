@@ -6,7 +6,7 @@ import {
     formatWeekRangeLabel,
     parseIsoDate,
     shiftWeekStart,
-} from '@/app/(dashboard)/szkoly/[uuid]/pracownicy/obciazenie/lib/week';
+} from '@/app/(dashboard)/szkoly/[slug]/pracownicy/obciazenie/lib/week';
 
 describe('staff workload week navigation', () => {
     it('parses and formats an ISO week start without a timezone shift', () => {

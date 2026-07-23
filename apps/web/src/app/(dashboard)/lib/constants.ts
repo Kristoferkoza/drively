@@ -255,6 +255,6 @@ export const getWorkSchoolSubItems = (nav: DashboardNavState): NavSubItem[] => {
     return nav.schools.map((s) => ({
         key: `school-${s.uuid}`,
         label: s.name,
-        href: schoolRoutes.dashboard.format({ schoolUuid: s.uuid }),
+        href: schoolRoutes.dashboard.format({ schoolSlug: s.slug }),
     }));
 };

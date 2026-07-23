@@ -4,6 +4,7 @@ import { createRawSchema } from '@/lib/schemas/transforms';
 
 const dashboardNavSchoolSchema = z.object({
     uuid: z.uuid(),
+    slug: z.string(),
     name: z.string(),
 });
 

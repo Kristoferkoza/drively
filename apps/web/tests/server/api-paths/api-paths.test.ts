@@ -110,14 +110,14 @@ describe('api path builders', () => {
     it('formats school membership paths', () => {
         assert.equal(
             schoolsApiPaths.membershipCalendarRange.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/api/v1/schools/memberships/school-uuid/calendar/range/',
         );
         assert.equal(
             schoolsApiPaths.membershipCalendarBookableSlotsGeneratePreview.format(
                 {
-                    schoolUuid: 'school-uuid',
+                    schoolSlug: 'school-uuid',
                 },
             ),
             '/api/v1/schools/memberships/school-uuid/calendar/bookable-slots/generate-preview/',
@@ -125,34 +125,34 @@ describe('api path builders', () => {
         assert.equal(
             schoolsApiPaths.membershipCalendarBookableSlotsGenerateCommit.format(
                 {
-                    schoolUuid: 'school-uuid',
+                    schoolSlug: 'school-uuid',
                 },
             ),
             '/api/v1/schools/memberships/school-uuid/calendar/bookable-slots/generate-commit/',
         );
         assert.equal(
             schoolsApiPaths.membershipCalendarInstructorPreferences.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/api/v1/schools/memberships/school-uuid/calendar/instructor-preferences/',
         );
         assert.equal(
             schoolsApiPaths.membershipLesson.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 lessonUuid: 'lesson-uuid',
             }),
             '/api/v1/schools/memberships/school-uuid/lessons/lesson-uuid/',
         );
         assert.equal(
             schoolsApiPaths.membershipLessonNoShow.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 lessonUuid: 'lesson-uuid',
             }),
             '/api/v1/schools/memberships/school-uuid/lessons/lesson-uuid/no-show/',
         );
         assert.equal(
             schoolsApiPaths.membershipJoinRequestAction.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
                 requestUuid: 'request-uuid',
                 action: 'approve',
             }),
@@ -160,7 +160,7 @@ describe('api path builders', () => {
         );
         assert.equal(
             schoolsApiPaths.membershipFinanceSettlement.format({
-                schoolUuid: 'school-uuid',
+                schoolSlug: 'school-uuid',
             }),
             '/api/v1/schools/memberships/school-uuid/finances/settlement/',
         );

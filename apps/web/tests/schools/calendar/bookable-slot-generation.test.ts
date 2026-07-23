@@ -19,7 +19,7 @@ import {
     rawBookableSlotGenerationPreviewSchema,
     sortBookableSlotDraftsChronologically,
     validateBookableSlotDrafts,
-} from '@/app/(dashboard)/szkoly/[uuid]/_calendar/lib/bookable-slot-generation';
+} from '@/app/(dashboard)/szkoly/[slug]/_calendar/lib/bookable-slot-generation';
 
 describe('bookable slot generation helpers', () => {
     it('parses and flattens generated preview days into editable drafts', () => {

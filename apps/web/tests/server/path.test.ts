@@ -10,12 +10,12 @@ describe('path', () => {
 
     it('formats and URL-encodes path parameters', () => {
         const schoolPath = path(
-            '/api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/',
+            '/api/v1/schools/memberships/{schoolSlug}/documents/{documentUuid}/',
         );
 
         assert.equal(
             schoolPath.format({
-                schoolUuid: 'school/with/slash',
+                schoolSlug: 'school/with/slash',
                 documentUuid: 'document with space',
             }),
             '/api/v1/schools/memberships/school%2Fwith%2Fslash/documents/document%20with%20space/',
@@ -24,13 +24,13 @@ describe('path', () => {
 
     it('throws when a required path parameter is missing at runtime', () => {
         const lessonPath = path(
-            '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/',
+            '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/',
         );
 
         assert.throws(
             () =>
                 lessonPath.format({
-                    schoolUuid: 'school-uuid',
+                    schoolSlug: 'school-uuid',
                     lessonUuid: '',
                 }),
             /Missing value for path param/,

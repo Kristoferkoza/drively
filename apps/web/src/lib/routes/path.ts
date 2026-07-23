@@ -2,8 +2,8 @@
  * Extracts parameter names from an application route template.
  *
  * Example:
- * "/szkoly/{schoolUuid}/kursanci/{courseUuid}" ->
- * "schoolUuid" | "courseUuid"
+ * "/szkoly/{schoolSlug}/kursanci/{courseUuid}" ->
+ * "schoolSlug" | "courseUuid"
  */
 type ExtractRouteParams<TPath extends string> =
     TPath extends `${string}{${infer Param}}${infer Rest}`

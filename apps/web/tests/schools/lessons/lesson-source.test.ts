@@ -5,7 +5,7 @@ import {
     buildCourseEnrollmentLessonSourceKey,
     buildDrivingHourBalanceLessonSourceKey,
     parseLessonSourceKey,
-} from '@/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-source';
+} from '@/app/(dashboard)/szkoly/[slug]/lekcje/lib/lesson-source';
 
 describe('lesson source keys', () => {
     it('builds and parses course enrollment sources', () => {

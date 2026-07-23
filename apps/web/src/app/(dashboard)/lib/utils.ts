@@ -12,7 +12,7 @@ export const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
 export const workHref = (nav: DashboardNavState) => {
     if (nav.schools.length === 1)
         return schoolRoutes.dashboard.format({
-            schoolUuid: nav.schools[0].uuid,
+            schoolSlug: nav.schools[0].slug,
         });
     return schoolRoutes.list.format();
 };

@@ -7,7 +7,7 @@ import {
     getOverlappingDateExceptions,
     removeDateExceptionsByUuid,
     toGroupedVacationDateExceptionSummary,
-} from '@/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
+} from '@/app/(dashboard)/szkoly/[slug]/szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
 
 describe('date exception planning', () => {
     it('builds one extra availability exception for every suggested range', () => {

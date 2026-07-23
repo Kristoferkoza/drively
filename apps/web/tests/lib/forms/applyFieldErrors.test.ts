@@ -30,15 +30,15 @@ describe('applyFieldErrors', () => {
                 school_uuid: 'Nieprawidłowa szkoła.',
                 name: 'Nazwa jest wymagana.',
             },
-            { school_uuid: 'schoolUuid', name: 'name' },
+            { school_uuid: 'schoolSlug', name: 'name' },
         );
 
         assert.equal(
-            errors.get('schoolUuid')?.message,
+            errors.get('schoolSlug')?.message,
             'Nieprawidłowa szkoła.',
         );
         assert.equal(errors.get('name')?.message, 'Nazwa jest wymagana.');
-        assert.equal(errors.get('schoolUuid')?.type, 'server');
+        assert.equal(errors.get('schoolSlug')?.type, 'server');
     });
 
     it('does not call setError when fieldErrors is undefined', () => {

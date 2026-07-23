@@ -8,6 +8,7 @@ import {
 
 export const schoolMembershipSchema = z.object({
     uuid: z.uuid(),
+    slug: z.string(),
     schoolName: z.string(),
     city: z.string(),
     permissions: workPermissionsSchema,

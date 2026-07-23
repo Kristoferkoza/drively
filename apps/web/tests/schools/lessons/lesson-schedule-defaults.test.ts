@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getDefaultLessonScheduleValues } from '@/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-defaults';
+import { getDefaultLessonScheduleValues } from '@/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-schedule-defaults';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
-const schoolUuid = '00000000-0000-4000-8000-000000000001';
+const schoolSlug = '00000000-0000-4000-8000-000000000001';
 const instructorUuid = '00000000-0000-4000-8000-000000000101';
 const categoryAStudentUuid = '00000000-0000-4000-8000-000000000201';
 const categoryBStudentUuid = '00000000-0000-4000-8000-000000000202';
@@ -70,7 +70,7 @@ const getOptions = (
 describe('getDefaultLessonScheduleValues', () => {
     it('prefers a lesson source matching the selected calendar instructor categories', () => {
         const values = getDefaultLessonScheduleValues(
-            schoolUuid,
+            schoolSlug,
             getOptions(),
             undefined,
             instructorUuid,
@@ -83,7 +83,7 @@ describe('getDefaultLessonScheduleValues', () => {
 
     it('falls back to matching driving hour balances when no course student matches the instructor', () => {
         const values = getDefaultLessonScheduleValues(
-            schoolUuid,
+            schoolSlug,
             getOptions({
                 students: [],
                 instructors: [
