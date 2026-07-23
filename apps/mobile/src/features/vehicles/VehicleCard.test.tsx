@@ -59,12 +59,13 @@ describe('VehicleCard', () => {
         ).toBeTruthy();
     });
 
-    it('marks a vehicle in service', () => {
+    it('marks a vehicle in service with the shared status label', () => {
         renderWithProviders(
             <VehicleCard vehicle={makeVehicle({ status: 'SERVICE' })} />,
         );
 
-        expect(screen.getByText('W serwisie')).toBeTruthy();
+        // Parytet etykiet z web lib/status/vehicles.ts (L26-DS-07).
+        expect(screen.getByText('Serwis')).toBeTruthy();
     });
 
     it('calls onPress when tapped', () => {

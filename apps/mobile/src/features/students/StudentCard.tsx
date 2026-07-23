@@ -5,12 +5,14 @@ import { formatDateTime } from '@/lib/date';
 
 import { type Student } from './api';
 
+// Parytet z web lib/status/students.ts (L26-DS-07): kursant SUSPENDED to
+// „Wstrzymany" (inaczej niż kurs, który jest „Zawieszony").
 const STATUS: Record<
     Student['status'],
     { label: string; variant: 'success' | 'warning' | 'default' }
 > = {
     ACTIVE: { label: 'Aktywny', variant: 'success' },
-    SUSPENDED: { label: 'Zawieszony', variant: 'warning' },
+    SUSPENDED: { label: 'Wstrzymany', variant: 'warning' },
     INACTIVE: { label: 'Zakończony', variant: 'default' },
 };
 

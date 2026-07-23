@@ -19,7 +19,8 @@ export function StaffCard({ member }: { member: StaffMember }) {
                 <Text weight="bold" className="flex-1">
                     {displayName}
                 </Text>
-                <Badge variant={isActive ? 'success' : 'pending'}>
+                {/* Parytet z web lib/status/staff.ts: Nieaktywny = ton secondary. */}
+                <Badge variant={isActive ? 'success' : 'secondary'}>
                     {isActive ? 'Aktywny' : 'Nieaktywny'}
                 </Badge>
             </View>

@@ -5,13 +5,14 @@ import { formatDate, toISODate } from '@/lib/date';
 
 import { type Vehicle } from './api';
 
+// Parytet z web lib/status/vehicles.ts (L26-DS-07).
 const STATUS: Record<
     Vehicle['status'],
-    { label: string; variant: 'success' | 'warning' | 'default' }
+    { label: string; variant: 'success' | 'warning' | 'destructive' }
 > = {
     ACTIVE: { label: 'Aktywny', variant: 'success' },
-    SERVICE: { label: 'W serwisie', variant: 'warning' },
-    RETIRED: { label: 'Wycofany', variant: 'default' },
+    SERVICE: { label: 'Serwis', variant: 'warning' },
+    RETIRED: { label: 'Wycofany', variant: 'destructive' },
 };
 
 const TRANSMISSION: Record<Vehicle['transmission'], string> = {

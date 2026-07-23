@@ -146,7 +146,12 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
 ### Kolor i status
 
 - Kolor nigdy nie jest jedynym nośnikiem statusu.
-- Ten sam status ma ten sam label, ikonę i ton na webie i mobile.
+- Ten sam status ma ten sam label, ikonę i ton na webie i mobile. Mapa
+  ton→glif żyje w `Badge` obu platform (web `BADGE_VARIANT_ICON`, mobile
+  `VARIANTS`): success = ✓ w kółku, warning = trójkąt ostrzegawczy,
+  danger = ✗ w kółku, pending = zegar; jedna rodzina ikon (lucide) na obu
+  platformach. Etykiety domenowe bierze się z web `lib/status/*` — mobile
+  ich nie wymyśla po swojemu.
 - Status domenowy nie może być zgadywany przez frontend na podstawie daty, jeśli
   backend może dostarczyć prawdziwy stan.
 - Czerwony jest zarezerwowany dla błędu, ryzyka i destrukcji, nie dekoracji.

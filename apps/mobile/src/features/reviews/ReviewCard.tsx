@@ -6,14 +6,15 @@ import { formatDate } from '@/lib/date';
 import { StarRating } from './StarRating';
 import { type Review } from './api';
 
-// Non-public statuses get a badge so staff see moderation state; a public review
-// carries no badge. PENDING -> warning, HIDDEN -> neutral.
+// Non-public statuses get a badge so staff see moderation state; a public
+// review carries no badge. Parytet z web lib/status/reviews.ts (L26-DS-07):
+// PENDING -> pending, HIDDEN -> warning.
 const STATUS_VARIANT: Record<
     Exclude<Review['status'], 'PUBLIC'>,
-    'warning' | 'default'
+    'pending' | 'warning'
 > = {
-    PENDING: 'warning',
-    HIDDEN: 'default',
+    PENDING: 'pending',
+    HIDDEN: 'warning',
 };
 
 export function ReviewCard({ review }: { review: Review }) {

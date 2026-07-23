@@ -2,19 +2,26 @@ import * as React from 'react';
 
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { CheckCircle2, CircleXIcon, ClockIcon, InfoIcon } from 'lucide-react';
+import {
+    CheckCircle2,
+    CircleXIcon,
+    ClockIcon,
+    TriangleAlertIcon,
+} from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
+// Status mówi wersalikami jak etykieta (rola text-label, „Tablica") — kolor
+// nigdy nie jest jedynym nośnikiem: zawsze towarzyszy mu tekst, a tonom
+// statusowym domyślny glif z BADGE_VARIANT_ICON.
 const badgeVariants = cva(
-    'flex items-center justify-center rounded-md px-2 has-[svg]:pl-1 py-0.5 text-xs w-fit whitespace-nowrap shrink-0 [&>svg]:size-4 gap-1 overflow-hidden',
+    'font-heading flex items-center justify-center rounded-sm px-2 has-[svg]:pl-1 py-0.5 text-label uppercase w-fit whitespace-nowrap shrink-0 [&>svg]:size-3.5 gap-1 overflow-hidden',
     {
         variants: {
             variant: {
                 default: 'bg-muted text-foreground hover:bg-muted/80',
-                primary: 'bg-primary !text-white font-bold hover:bg-primary/90',
-                secondary:
-                    'bg-secondary !text-white font-bold hover:bg-secondary/90',
+                primary: 'bg-primary !text-white hover:bg-primary/90',
+                secondary: 'bg-secondary !text-white hover:bg-secondary/90',
                 success: 'bg-green-600 !text-white hover:bg-green-600/90',
                 warning: 'bg-yellow-700 !text-gray-950 hover:bg-yellow-700/90',
                 destructive:
@@ -38,6 +45,19 @@ type BadgeIconComponent = React.ComponentType<{
     'aria-hidden'?: boolean;
 }>;
 
+// System statusów (L26-DS-07): ten sam ton ma ten sam glif na web i mobile —
+// success = ✓ w kółku, warning = trójkąt ostrzegawczy, danger = ✗ w kółku,
+// pending = zegar. Mobile lustruje tę mapę w apps/mobile/.../ui/Badge.tsx;
+// zmieniasz glif tutaj → zmień go też tam.
+export const BADGE_VARIANT_ICON: Partial<
+    Record<BadgeVariant, BadgeIconComponent>
+> = {
+    success: CheckCircle2,
+    warning: TriangleAlertIcon,
+    destructive: CircleXIcon,
+    pending: ClockIcon,
+};
+
 const BadgeVariantIcon = ({
     variant,
     className,
@@ -45,20 +65,10 @@ const BadgeVariantIcon = ({
     variant: BadgeVariant;
     className?: string;
 }) => {
-    switch (variant) {
-        case 'success':
-            return <CheckCircle2 className={className} aria-hidden="true" />;
-        case 'warning':
-            return <InfoIcon className={className} aria-hidden="true" />;
-        case 'destructive':
-            return <CircleXIcon className={className} aria-hidden="true" />;
-        case 'pending':
-            return <ClockIcon className={className} aria-hidden="true" />;
-        case 'default':
-        case 'primary':
-        case 'secondary':
-            return null;
-    }
+    // eslint-disable-next-line security/detect-object-injection -- variant is the closed BadgeVariant union, not user input
+    const Icon = BADGE_VARIANT_ICON[variant];
+    if (!Icon) return null;
+    return <Icon className={className} aria-hidden />;
 };
 
 const BadgeIcon = ({
@@ -114,4 +124,4 @@ const Badge = ({
     );
 };
 
-export { Badge, type BadgeVariant };
+export { Badge, badgeVariants, type BadgeVariant };

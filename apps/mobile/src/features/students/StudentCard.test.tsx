@@ -25,11 +25,12 @@ describe('StudentCard', () => {
         expect(screen.getByText('Aktywny')).toBeTruthy();
     });
 
-    it('marks a suspended learner', () => {
+    it('marks a suspended learner with the shared status label', () => {
         renderWithProviders(
             <StudentCard student={makeStudent({ status: 'SUSPENDED' })} />,
         );
 
-        expect(screen.getByText('Zawieszony')).toBeTruthy();
+        // Parytet etykiet z web lib/status/students.ts (L26-DS-07).
+        expect(screen.getByText('Wstrzymany')).toBeTruthy();
     });
 });

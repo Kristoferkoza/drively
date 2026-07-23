@@ -1,6 +1,12 @@
 import { View } from 'react-native';
 
-import { Check, Clock, Info, X, type LucideIcon } from 'lucide-react-native';
+import {
+    CheckCircle2,
+    CircleX,
+    Clock,
+    TriangleAlert,
+    type LucideIcon,
+} from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
@@ -8,11 +14,13 @@ import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 import { Text } from './Text';
 
 type BadgeVariant =
-    'success' | 'warning' | 'destructive' | 'pending' | 'default';
+    'success' | 'warning' | 'destructive' | 'pending' | 'secondary' | 'default';
 
-// Mirrors the web Badge: each status variant carries its own default icon
-// (success->check, warning->info, destructive->x, pending->clock). The icon
-// color is a token key so it resolves against the active (light/dark) scheme.
+// System statusów (L26-DS-07): ten sam ton ma ten sam glif na web i mobile —
+// success = ✓ w kółku, warning = trójkąt ostrzegawczy, danger = ✗ w kółku,
+// pending = zegar. Web lustruje tę mapę w components/ui/badge.tsx
+// (BADGE_VARIANT_ICON); zmieniasz glif tam → zmień go też tu. Kolor ikony to
+// klucz tokenu, więc rozwiązuje się w aktywnym motywie.
 const VARIANTS: Record<
     BadgeVariant,
     {
@@ -25,19 +33,19 @@ const VARIANTS: Record<
     success: {
         container: 'bg-success/10',
         label: 'text-success',
-        icon: Check,
+        icon: CheckCircle2,
         colorKey: 'success',
     },
     warning: {
         container: 'bg-warning-bg',
         label: 'text-warning',
-        icon: Info,
+        icon: TriangleAlert,
         colorKey: 'warning',
     },
     destructive: {
         container: 'bg-destructive/10',
         label: 'text-destructive',
-        icon: X,
+        icon: CircleX,
         colorKey: 'destructive',
     },
     pending: {
@@ -45,6 +53,12 @@ const VARIANTS: Record<
         label: 'text-muted-foreground',
         icon: Clock,
         colorKey: 'muted-foreground',
+    },
+    secondary: {
+        container: 'bg-secondary/10',
+        label: 'text-secondary',
+        icon: null,
+        colorKey: 'secondary',
     },
     default: {
         container: 'bg-muted',
@@ -69,13 +83,20 @@ export function Badge({
     return (
         <View
             className={cn(
-                'flex-row items-center gap-1 self-start rounded-md px-2 py-1',
+                'flex-row items-center gap-1 self-start rounded-sm px-2 py-1',
                 v.container,
                 className,
             )}
         >
             {Icon ? <Icon size={14} color={colors[v.colorKey]} /> : null}
-            <Text weight="bold" className={cn('text-xs', v.label)}>
+            {/* Status mówi wersalikami jak etykieta — parytet web text-label. */}
+            <Text
+                weight="bold"
+                className={cn(
+                    'font-heading-bold text-label uppercase tracking-[1.1px]',
+                    v.label,
+                )}
+            >
                 {children}
             </Text>
         </View>

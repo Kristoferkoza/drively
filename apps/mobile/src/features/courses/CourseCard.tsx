@@ -9,13 +9,14 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type CourseStatus, type MyCourse } from './api';
 
+// Parytet z web lib/status/courses.ts (L26-DS-07): te same etykiety i tony.
 export const COURSE_STATUS: Record<
     CourseStatus,
-    { label: string; variant: 'success' | 'warning' | 'pending' }
+    { label: string; variant: 'success' | 'warning' | 'default' }
 > = {
     ACTIVE: { label: 'Aktywny', variant: 'success' },
     SUSPENDED: { label: 'Zawieszony', variant: 'warning' },
-    INACTIVE: { label: 'Zakończony', variant: 'pending' },
+    INACTIVE: { label: 'Zakończony', variant: 'default' },
 };
 
 export function CourseCard({ course }: { course: MyCourse }) {

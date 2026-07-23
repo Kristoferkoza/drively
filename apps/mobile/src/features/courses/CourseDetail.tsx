@@ -18,13 +18,13 @@ import { useThemeColors } from '@/theme/useThemeColors';
 import { COURSE_STATUS } from './CourseCard';
 import { type MyCourseDetail } from './api';
 
-// Mirrors the web payment-status labels (SUCCEEDED/FAILED, else "brak").
+// Parytet z web lib/status/payments.ts, kontekst kursu (L26-DS-07).
 const PAYMENT: Record<
     'SUCCEEDED' | 'FAILED' | 'MISSING',
     { label: string; variant: 'success' | 'destructive' | 'pending' }
 > = {
-    SUCCEEDED: { label: 'Opłacone', variant: 'success' },
-    FAILED: { label: 'Płatność nieudana', variant: 'destructive' },
+    SUCCEEDED: { label: 'Opłacony', variant: 'success' },
+    FAILED: { label: 'Odrzucona', variant: 'destructive' },
     MISSING: { label: 'Brak płatności', variant: 'pending' },
 };
 
