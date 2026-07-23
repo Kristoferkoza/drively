@@ -1,7 +1,7 @@
 import { ChartColumn } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -51,6 +51,16 @@ const SchoolAnalyticsPage = async ({
                 icon={ChartColumn}
                 title="Raporty są w przygotowaniu"
                 description="Liczby, które tu trafią, znajdziesz na razie w swoich modułach: przychód i rozliczenia w Finansach, zdawalność i oceny w Opiniach, a bieżące sprawy w Operacjach."
+                action={
+                    <EmptyStateAction
+                        href={schoolRoutes.finances.format({
+                            schoolSlug: slug,
+                        })}
+                        variant="outline"
+                    >
+                        Przejdź do Finansów
+                    </EmptyStateAction>
+                }
             />
         </div>
     );
