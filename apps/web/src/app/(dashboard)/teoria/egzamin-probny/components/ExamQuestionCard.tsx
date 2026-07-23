@@ -65,7 +65,7 @@ export const ExamQuestionCard = ({
 
     return (
         <>
-            <Card className="overflow-hidden rounded-lg shadow-sm">
+            <Card className="overflow-hidden">
                 <CardContent
                     className={cn(
                         'grid gap-5 p-4 sm:p-5',

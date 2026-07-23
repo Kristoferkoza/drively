@@ -4,7 +4,7 @@ import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent } from '@/components/ui/card';
 
 export const ExamLoadingState = () => (
-    <Card className="rounded-lg shadow-sm" aria-busy="true" aria-live="polite">
+    <Card aria-busy="true" aria-live="polite">
         <CardContent className="flex items-center gap-3 p-4 sm:p-5">
             <BgIcon icon={Loader2} size="xl" iconClassName="animate-spin" />
 

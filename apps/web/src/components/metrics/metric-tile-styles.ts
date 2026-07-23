@@ -1,13 +1,15 @@
 import type { MetricTileVariant } from './metric-tile-types';
 
+// Kafle wewnątrz karty mają promień 0 — „Tablica": promień maleje w głąb
+// (powierzchnia sekcji 4 px, wnętrze 0).
 export const getMetricTileClassName = (variant: MetricTileVariant) => {
     switch (variant) {
         case 'bordered':
-            return 'rounded-xl border p-4';
+            return 'rounded-none border p-4';
         case 'soft':
-            return 'rounded-xl border border-border bg-muted/40 p-3';
+            return 'rounded-none border border-border bg-muted/40 p-3';
         case 'centered':
-            return 'bg-card flex flex-col items-center rounded-xl border px-3 py-4 text-center';
+            return 'bg-card flex flex-col items-center rounded-none border px-3 py-4 text-center';
         case 'card':
         case 'summary':
         case 'inline':

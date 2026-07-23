@@ -59,7 +59,7 @@ export const ChangePasswordCard = () => {
     });
 
     return (
-        <Card className="border-border shadow-sm">
+        <Card className="border-border">
             <CardHeader>
                 <CardTitle>Zmiana hasła</CardTitle>
                 <CardDescription>

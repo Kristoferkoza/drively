@@ -125,6 +125,9 @@
     --color-danger-text: var(--danger-text);
     --color-primary-text: var(--primary-text);
 
+    /* Marker sekcji (motyw „Tablica") */
+    --color-marker: var(--marker);
+
     --color-border: var(--border);
     --color-ring: var(--ring);
     --color-input: var(--input);
@@ -338,6 +341,13 @@
        darker for white-on-primary buttons. */
     --primary-text: var(--blue-600);
 
+    /* Motyw sygnaturowy „Tablica" (L26-DS-03): marker sekcji na lewej
+       krawędzi karty nazywającej obiekt ekranu oraz poświata SignTile.
+       W light poświata jest wyłączona; w dark marker jaśnieje i świeci —
+       tablica „L" jest po zmroku podświetlana, nie przygaszona. */
+    --marker: var(--blue-600);
+    --accent-glow: transparent;
+
     --border: var(--gray-200);
     --input: var(--gray-200);
 
@@ -416,6 +426,11 @@
     /* Brand-blue text lifted like --info-text; raw blue-600 is only 3.5:1
        on the dark page/card backgrounds. */
     --primary-text: oklch(0.68 0.145 254.4);
+
+    /* Tablica świeci w ciemności: marker w referencyjnym odcieniu ADR
+       (#549AEF) plus realna poświata. */
+    --marker: oklch(0.68 0.145 254.4);
+    --accent-glow: oklch(0.68 0.145 254.4 / 0.45);
 
     --border: oklch(
         0.32 0.028 255

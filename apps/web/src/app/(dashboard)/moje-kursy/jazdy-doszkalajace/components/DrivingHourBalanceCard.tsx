@@ -41,7 +41,7 @@ export const DrivingHourBalanceCard = ({
     );
 
     return (
-        <Card className="border-border shadow-sm">
+        <Card className="border-border">
             <CardContent className="space-y-4 p-4">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div className="flex min-w-0 items-start gap-3">

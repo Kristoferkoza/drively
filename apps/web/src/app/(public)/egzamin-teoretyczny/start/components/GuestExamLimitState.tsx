@@ -11,7 +11,7 @@ import { getPaymentPricingPath, publicRoutes } from '@/lib/routes';
 const theoryPricingPath = getPaymentPricingPath('theory');
 
 export const GuestExamLimitState = () => (
-    <Card className="rounded-lg shadow-sm" role="status">
+    <Card role="status">
         <CardContent className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="flex items-start gap-4">
                 <BgIcon icon={CalendarClock} color="blue" size="xl" />

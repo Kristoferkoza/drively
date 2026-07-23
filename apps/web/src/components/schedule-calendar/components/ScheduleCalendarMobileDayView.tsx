@@ -56,7 +56,7 @@ export const ScheduleCalendarMobileDayView = <
     const hasOnlyHiddenEvents = events.length === 0 && hiddenEventsCount > 0;
 
     return (
-        <Card className="bg-card border-border overflow-hidden rounded-md shadow-sm md:hidden">
+        <Card className="bg-card border-border overflow-hidden rounded-md md:hidden">
             <CardContent className="p-0">
                 <ScheduleCalendarTimeline
                     columnsClassName="grid grid-cols-[60px_minmax(0,1fr)]"

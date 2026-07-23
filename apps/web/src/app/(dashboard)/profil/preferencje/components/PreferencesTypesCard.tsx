@@ -19,7 +19,7 @@ export const PreferencesTypesCard = ({
     onToggle: (key: keyof NotificationPreferences) => void;
     pendingKey: string | null;
 }) => (
-    <Card className="border-border shadow-sm">
+    <Card className="border-border">
         <CardHeader>
             <CardTitle>Rodzaje powiadomień</CardTitle>
             <CardDescription>

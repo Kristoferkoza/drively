@@ -19,7 +19,7 @@ export const PreferencesUiCard = ({
     onToggle: (key: keyof NotificationPreferences) => void;
     pendingKey: string | null;
 }) => (
-    <Card className="border-border shadow-sm">
+    <Card className="border-border">
         <CardHeader>
             <CardTitle>Interfejs</CardTitle>
             <CardDescription>Dostosuj wygląd aplikacji</CardDescription>

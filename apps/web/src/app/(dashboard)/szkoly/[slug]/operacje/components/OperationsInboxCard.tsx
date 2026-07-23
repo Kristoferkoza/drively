@@ -97,6 +97,7 @@ export const OperationsInboxCard = ({
             description="Zbiorczy widok zaległości i spraw do reakcji"
             icon={Inbox}
             iconColor="red"
+            marker
             contentClassName="px-4 pt-2"
         >
             {visibleItems.length === 0 ? (

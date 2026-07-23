@@ -4,7 +4,7 @@ import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent } from '@/components/ui/card';
 
 export const QuestionReviewEmptyState = () => (
-    <Card className="rounded-lg border-dashed shadow-none">
+    <Card className="border-dashed shadow-none">
         <CardContent className="flex items-start gap-3 p-4 text-sm">
             <BgIcon icon={CircleHelp} color="gray" />
             <div className="space-y-1">

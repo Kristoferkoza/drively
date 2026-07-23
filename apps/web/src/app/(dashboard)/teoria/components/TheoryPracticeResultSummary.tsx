@@ -40,7 +40,7 @@ export const TheoryPracticeResultSummary = <
         getTheoryPracticeSummary(items);
 
     return (
-        <Card className="rounded-lg shadow-sm">
+        <Card>
             <CardHeader className="gap-3">
                 <div className="flex items-start gap-3">
                     <BgIcon

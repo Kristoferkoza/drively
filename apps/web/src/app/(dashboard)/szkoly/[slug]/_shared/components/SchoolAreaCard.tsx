@@ -35,11 +35,11 @@ export const SchoolAreaCard = ({
     metrics,
     priority = 'default',
 }: SchoolAreaCardProps) => (
-    <Link href={href} className="group focus-ring block h-full rounded-2xl">
+    <Link href={href} className="group focus-ring block h-full rounded-sm">
         <Card
             variant="interactive"
             className={cn(
-                'h-full rounded-2xl',
+                'h-full',
                 priority === 'attention' &&
                     'border-yellow-500/40 bg-yellow-500/8',
             )}

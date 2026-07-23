@@ -10,7 +10,7 @@ interface ExamErrorStateProps {
 }
 
 export const ExamErrorState = ({ error, onRetry }: ExamErrorStateProps) => (
-    <Card className="rounded-lg shadow-sm" role="alert">
+    <Card role="alert">
         <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex items-start gap-3">
                 <BgIcon icon={AlertTriangle} color="red" size="xl" />

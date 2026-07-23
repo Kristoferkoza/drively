@@ -60,7 +60,7 @@ export const ExamResultSummary = ({
     const iconColor: BgIconColor = passed ? 'green' : 'red';
 
     return (
-        <Card className="rounded-lg shadow-sm">
+        <Card>
             <CardContent className="space-y-5 p-4 sm:p-6">
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
                     <div className="flex min-w-0 items-start gap-4">

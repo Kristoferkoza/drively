@@ -19,7 +19,7 @@ export const PreferencesChannelsCard = ({
     onToggle: (key: keyof NotificationPreferences) => void;
     pendingKey: string | null;
 }) => (
-    <Card className="border-border shadow-sm">
+    <Card className="border-border">
         <CardHeader>
             <CardTitle>Kanały powiadomień</CardTitle>
             <CardDescription>

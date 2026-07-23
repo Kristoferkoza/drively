@@ -14,7 +14,7 @@ export const LoginHistoryCard = ({
 }: {
     sessions: LoginSession[];
 }) => (
-    <Card className="border-border shadow-sm">
+    <Card className="border-border">
         <CardHeader>
             <CardTitle>Historia logowań</CardTitle>
             <CardDescription>

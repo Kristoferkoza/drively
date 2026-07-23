@@ -22,7 +22,7 @@ export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => {
         : null;
 
     return (
-        <Card className="border-border border shadow-sm">
+        <Card className="border-border border">
             <CardContent className="space-y-4 p-4">
                 {/* Header */}
                 <SchoolHeader name={school.name} city={school.city} />

@@ -35,7 +35,7 @@ export const StudentDetailsSummaryCard = ({
     student,
     canOpenChat = false,
 }: StudentDetailsSummaryCardProps) => (
-    <Card>
+    <Card marker>
         <CardHeader className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
                 <CardTitle>{student.fullName}</CardTitle>
@@ -118,7 +118,7 @@ interface SummaryItemProps {
 }
 
 const SummaryItem = ({ label, icon, children }: SummaryItemProps) => (
-    <div className="rounded-xl border p-3">
+    <div className="rounded-none border p-3">
         <p className="font-heading text-label text-muted-foreground mb-1 uppercase">
             {label}
         </p>

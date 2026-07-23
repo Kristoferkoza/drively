@@ -48,7 +48,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
     return (
         <Card
             className={cn(
-                'border-border border shadow-sm transition-all',
+                'border-border border transition-all',
                 isActive && 'border-primary/30 ring-primary/10 ring-1',
             )}
         >

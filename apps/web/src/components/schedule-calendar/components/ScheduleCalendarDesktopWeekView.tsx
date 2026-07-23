@@ -40,7 +40,7 @@ export const ScheduleCalendarDesktopWeekView = <
     isEventEditable,
     onEventDraftChange,
 }: ScheduleCalendarDesktopWeekViewProps<TEvent>) => (
-    <Card className="bg-card border-border hidden overflow-hidden rounded-md shadow-sm md:block">
+    <Card className="bg-card border-border hidden overflow-hidden rounded-md md:block">
         <CardContent className="p-0">
             <ScheduleCalendarTimeline
                 columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]"

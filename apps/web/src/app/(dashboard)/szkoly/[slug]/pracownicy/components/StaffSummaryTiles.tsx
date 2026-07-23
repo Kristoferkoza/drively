@@ -10,7 +10,7 @@ interface StaffSummaryTilesProps {
 }
 
 export const StaffSummaryTiles = ({ staff }: StaffSummaryTilesProps) => (
-    <Card>
+    <Card marker>
         <CardHeader>
             <CardTitle>{staff.fullName}</CardTitle>
             <p className="text-muted-foreground text-sm">

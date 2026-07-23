@@ -77,6 +77,8 @@ interface DashboardCardProps {
     description?: React.ReactNode;
     children: React.ReactNode;
     variant?: DashboardCardVariant;
+    /** Marker sekcji „Tablica" — karta nazywająca obiekt ekranu, jedna na widok. */
+    marker?: boolean;
 
     className?: string;
     contentClassName?: string;
@@ -101,17 +103,10 @@ const CardInner = ({
     actionLabel,
     headerRight,
     clickable,
+    marker,
     resolvedVariant,
 }: CardInnerProps) => (
-    <Card
-        variant={resolvedVariant}
-        className={cn(
-            resolvedVariant !== 'compact' &&
-                resolvedVariant !== 'flat' &&
-                'rounded-2xl',
-            className,
-        )}
-    >
+    <Card variant={resolvedVariant} marker={marker} className={className}>
         <CardHeader
             className={dashboardCardHeaderVariants({
                 variant: resolvedVariant,
@@ -181,6 +176,7 @@ export const DashboardCardWrapper = ({
     description,
     children,
     variant,
+    marker,
     className,
     contentClassName,
     actionLabel,
@@ -200,6 +196,7 @@ export const DashboardCardWrapper = ({
             actionLabel={actionLabel}
             headerRight={headerRight}
             clickable={clickable}
+            marker={marker}
             resolvedVariant={resolvedVariant}
         >
             {children}
@@ -211,7 +208,7 @@ export const DashboardCardWrapper = ({
     return (
         <Link
             href={href}
-            className="group focus-ring block rounded-2xl"
+            className="group focus-ring block rounded-sm"
             aria-label={`${title} - przejdź do szczegółów`}
         >
             {inner}

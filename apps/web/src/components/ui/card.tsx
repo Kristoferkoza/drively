@@ -4,20 +4,33 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/cn';
 
+// Tożsamość „Tablica" (DESIGN.md §5): znaczenie niosą krawędź i kształt, nie
+// wypełnienie i cień — powierzchnia sekcji ma promień 4 px i zero cienia.
+// Karta zagnieżdżona w karcie przestaje być kartą: traci pudełko, zostaje
+// linia i oddech (selektor [[data-slot=card]_&]).
 const cardVariants = cva(
-    'bg-card text-card-foreground flex flex-col rounded-xl border shadow-sm transition-all',
+    'bg-card text-card-foreground relative flex flex-col rounded-sm border transition-all [[data-slot=card]_&]:rounded-none [[data-slot=card]_&]:border-x-0 [[data-slot=card]_&]:border-b-0 [[data-slot=card]_&]:bg-transparent',
     {
         variants: {
             variant: {
                 default: '',
-                interactive: 'hover:border-primary/60 hover:shadow-md',
-                summary: 'border-primary/20 bg-primary/5 shadow-sm',
-                compact: 'rounded-xl shadow-none',
-                flat: 'border-transparent bg-transparent shadow-none',
+                interactive: 'hover:border-primary/60',
+                summary: 'border-primary/20 bg-primary/5',
+                compact: '',
+                flat: 'border-transparent bg-transparent',
+            },
+            // Marker sekcji: pionowy pasek na lewej krawędzi karty nazywającej
+            // obiekt ekranu — jedna na widok, jak tablica na dachu. Kolor i
+            // poświatę niosą tokeny --marker/--accent-glow (w dark marker
+            // jaśnieje i świeci; statyczny box-shadow, bez animacji).
+            marker: {
+                true: 'before:bg-marker before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-l-sm before:shadow-[0_0_12px_2px_var(--accent-glow)] before:content-[""]',
+                false: '',
             },
         },
         defaultVariants: {
             variant: 'default',
+            marker: false,
         },
     },
 );
@@ -29,12 +42,13 @@ export type CardVariant = NonNullable<
 const Card = ({
     className,
     variant,
+    marker,
     ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof cardVariants>) => {
     return (
         <div
             data-slot="card"
-            className={cn(cardVariants({ variant }), className)}
+            className={cn(cardVariants({ variant, marker }), className)}
             {...props}
         />
     );
@@ -120,4 +134,5 @@ export {
     CardAction,
     CardDescription,
     CardContent,
+    cardVariants,
 };

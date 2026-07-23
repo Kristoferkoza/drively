@@ -98,7 +98,7 @@ export const ExamSessionHeader = ({
           : 'active';
 
     return (
-        <Card className="rounded-lg shadow-sm">
+        <Card>
             <CardContent className="space-y-4 p-4 sm:p-5">
                 <div className="grid gap-4 lg:grid-cols-[1fr_360px] lg:items-start">
                     <div className="space-y-3">

@@ -37,7 +37,7 @@ export const ExamQuestionReview = ({ session }: ExamQuestionReviewProps) => {
     }
 
     return (
-        <Card className="rounded-lg shadow-sm">
+        <Card>
             <CardContent className="space-y-4 p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                     <BgIcon icon={ListChecks} color="blue" />

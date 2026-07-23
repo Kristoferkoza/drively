@@ -33,7 +33,7 @@ export const TheoryQuestionCard = ({
     const hasMedia = Boolean(media);
 
     return (
-        <Card className="overflow-hidden rounded-lg shadow-sm">
+        <Card className="overflow-hidden">
             <CardHeader className="gap-4 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-2">
                     {badges}

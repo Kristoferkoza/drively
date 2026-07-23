@@ -97,7 +97,9 @@ wybór estetyczny, więc interfejs bierze z niego cztery rzeczy:
 2. **Marker sekcji.** Pionowy pasek `--primary` na lewej krawędzi karty
    najwyższego poziomu — stałe miejsce, jak znak na dachu. **W motywie ciemnym
    marker jaśnieje i ma poświatę, nie przygasa**; tablica w ciemności świeci, więc
-   przyciemnienie zaprzeczałoby źródłu.
+   przyciemnienie zaprzeczałoby źródłu. W kodzie: prop `marker` prymitywu `Card`
+   (tokeny `--marker`/`--accent-glow`), jedna karta na widok — ta, która nazywa
+   obiekt ekranu.
 3. **Etykieta mówi wersalikami, treść nie.** Etykieta pola: Archivo, ~10 px,
    rozstrzelona, `--muted-foreground`. Nazwa obiektu — imię kursanta, tytuł
    sekcji — zostaje bohaterem i wersalików nie dostaje.

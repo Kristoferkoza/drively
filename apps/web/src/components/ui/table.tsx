@@ -38,7 +38,7 @@ const Table = ({ className, ...props }: React.ComponentProps<'table'>) => {
                       'aria-label': 'Tabela przewijana w poziomie',
                   }
                 : {})}
-            className="bg-card border-border focus-ring relative w-full overflow-x-auto rounded-md border shadow-sm"
+            className="bg-card border-border focus-ring relative w-full overflow-x-auto rounded-sm border"
         >
             <table
                 data-slot="table"
