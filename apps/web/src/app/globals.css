@@ -448,6 +448,15 @@
     --table-row-alt: oklch(0.175 0.02 257);
     --table-row-hover: oklch(0.235 0.025 255);
     --table-row-selected: oklch(0.265 0.03 253);
+
+    /* ========= Charts dark (L26-DS-06) =========
+       Wypełnienia podniesione jak statusowe teksty — seria na ciemnej
+       powierzchni ma czytać się bez wysiłku, a nie przygasać. */
+    --chart-1: oklch(0.68 0.145 254.4); /* lifted brand blue (#549AEF) */
+    --chart-2: oklch(0.62 0.11 256); /* lifted navy */
+    --chart-3: oklch(0.74 0.155 150.07); /* lifted green */
+    --chart-4: var(--yellow-300);
+    --chart-5: oklch(0.68 0.185 27.33); /* lifted red */
 }
 
 @layer base {
