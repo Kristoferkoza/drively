@@ -31,18 +31,17 @@ export const getMetricTileContentClassName = (variant: MetricTileVariant) => {
     }
 };
 
+// Etykieta metryki mówi wersalikami (rola text-label), wartość zostaje
+// bohaterem w kroju body z cyframi tabelarycznymi (ADR „Tablica", pkt 3-4).
 export const getMetricTileLabelClassName = (variant: MetricTileVariant) => {
     switch (variant) {
         case 'card':
         case 'inline':
-            return 'text-muted-foreground text-xs';
         case 'summary':
         case 'centered':
-            return 'text-muted-foreground text-sm';
         case 'bordered':
-            return 'text-sm font-bold';
         case 'soft':
-            return 'text-muted-foreground text-xs';
+            return 'font-heading text-label text-muted-foreground uppercase';
     }
 };
 
@@ -54,11 +53,11 @@ export const getMetricTileValueClassName = (variant: MetricTileVariant) => {
         case 'centered':
             return 'text-2xl font-bold tabular-nums';
         case 'bordered':
-            return 'text-sm';
+            return 'text-sm tabular-nums';
         case 'soft':
-            return 'text-foreground text-lg font-bold';
+            return 'text-foreground text-lg font-bold tabular-nums';
         case 'inline':
-            return 'text-foreground text-sm font-bold';
+            return 'text-foreground text-sm font-bold tabular-nums';
     }
 };
 

@@ -111,7 +111,10 @@ const SheetTitle = ({
     return (
         <SheetPrimitive.Title
             data-slot="sheet-title"
-            className={cn('text-foreground text-lg font-bold', className)}
+            className={cn(
+                'font-heading text-foreground text-lg font-bold',
+                className,
+            )}
             {...props}
         />
     );

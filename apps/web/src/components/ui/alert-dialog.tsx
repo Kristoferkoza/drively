@@ -132,7 +132,7 @@ const AlertDialogTitle = ({
             data-slot="alert-dialog-title"
             data-variant={variant}
             className={cn(
-                'flex items-center gap-2 text-xl font-bold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+                'font-heading flex items-center gap-2 text-xl font-bold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
                 variant === 'destructive' && 'text-destructive',
                 variant === 'default' && 'text-foreground',
                 className,

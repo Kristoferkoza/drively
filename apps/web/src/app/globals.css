@@ -38,10 +38,20 @@
     --color-red-100: var(--red-100);
     --color-red-600: var(--red-600);
 
-    /* ========= Typography ========= */
-    --font-manrope: var(--font-manrope); /* body */
-    --font-archivo: var(--font-archivo); /* display / headlines */
-    --font-roboto: var(--font-roboto); /* social-brand buttons */
+    /* ========= Typography =========
+       Skala ról (parytet nazw z apps/mobile/src/theme/tokens.json fontFamily):
+       - heading (Archivo, krój tablicy): tytuły stron/kart/dialogów oraz
+         etykiety wersalikami (text-label). Używany oszczędnie — DESIGN.md §5
+         zakazuje nadmiaru wielkich nagłówków i wag na jednym ekranie.
+       - body (Manrope): cała reszta interfejsu; wagi wyłącznie 400/700.
+       - roboto: WYŁĄCZNIE przyciski brandowane social (Google/Facebook) —
+         wymóg brandbooków; ładowana jest tylko waga 500.
+       Liczby porównywane w kolumnie (kwoty, godziny, liczniki): tabular-nums. */
+    --font-manrope: var(--font-manrope);
+    --font-archivo: var(--font-archivo);
+    --font-body: var(--font-manrope);
+    --font-heading: var(--font-archivo);
+    --font-roboto: var(--font-roboto);
 
     --text-xxs: 0.625rem; /* 10px */
     --text-xs: 0.75rem; /* 12px */
@@ -53,6 +63,15 @@
     --text-3xl: 3rem; /* 48px */
     --text-4xl: 3.5rem; /* 56px */
     --text-5xl: 4.5rem; /* 72px */
+
+    /* Etykieta wersalikami (ADR „Tablica", pkt 3): Archivo ~10 px, rozstrzelona,
+       zwykle --muted-foreground. Użycie: `font-heading text-label uppercase`.
+       Nazwa obiektu (imię kursanta, tytuł sekcji) zostaje bohaterem i
+       wersalików nie dostaje — wersaliki są dla etykiet, nie dla treści. */
+    --text-label: 0.625rem; /* 10px */
+    --text-label--line-height: 1.5;
+    --text-label--letter-spacing: 0.11em;
+    --text-label--font-weight: 700;
 
     --text-xxs--line-height: 150%;
     --text-xs--line-height: 150%;

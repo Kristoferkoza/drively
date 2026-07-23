@@ -128,9 +128,17 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
 
 ### Typografia
 
+- Role krojów (te same nazwy w `apps/web/src/app/globals.css` i
+  `apps/mobile/src/theme/tokens.json`): `heading` (Archivo) niesie tytuły
+  stron, kart i dialogów oraz etykiety wersalikami — rola `text-label`
+  (~10 px, rozstrzelenie 0.11em, wersaliki, zwykle `--muted-foreground`);
+  `body` (Manrope, wagi wyłącznie 400/700) niesie całą resztę. Roboto istnieje
+  tylko na przyciskach brandowanych social.
 - Nagłówek opisuje rezultat lub obiekt, nie nazwę techniczną modułu.
 - Tekst pomocniczy nie może zastępować widocznej etykiety pola.
-- Liczby finansowe, godziny i statusy muszą być łatwe do skanowania.
+- Liczby finansowe, godziny i statusy muszą być łatwe do skanowania — kwoty,
+  godziny i liczniki porównywane w kolumnie renderujemy z `tabular-nums`
+  (TableCell i MetricTile mają to w prymitywie).
 - Unikamy nadmiaru wielkich nagłówków i wielu wag fontu na jednym ekranie.
 
 ### Kolor i status

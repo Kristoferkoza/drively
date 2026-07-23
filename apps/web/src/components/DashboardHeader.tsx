@@ -53,7 +53,7 @@ export const DashboardHeader = ({
                     className="rounded-xl"
                 />
                 <div>
-                    <h1 className="font-archivo text-foreground text-2xl font-bold tracking-tight">
+                    <h1 className="font-heading text-foreground text-2xl font-bold tracking-tight">
                         {title}
                     </h1>
                     {description && (

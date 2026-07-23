@@ -119,7 +119,9 @@ interface SummaryItemProps {
 
 const SummaryItem = ({ label, icon, children }: SummaryItemProps) => (
     <div className="rounded-xl border p-3">
-        <p className="text-muted-foreground mb-1 text-xs">{label}</p>
+        <p className="font-heading text-label text-muted-foreground mb-1 uppercase">
+            {label}
+        </p>
         <IconText icon={icon} size="sm" className="text-sm font-bold">
             {children}
         </IconText>

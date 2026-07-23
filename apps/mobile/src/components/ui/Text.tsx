@@ -36,3 +36,18 @@ export function Heading({ className, ...rest }: TextProps) {
         />
     );
 }
+
+// Etykieta wersalikami (ADR „Tablica", pkt 3) — parytet roli `text-label` z web
+// globals.css: Archivo ~10 px, rozstrzelona, muted. Nazwa obiektu zostaje
+// bohaterem i wersalików nie dostaje.
+export function Label({ className, ...rest }: TextProps) {
+    return (
+        <RNText
+            className={cn(
+                'font-heading-bold text-label uppercase tracking-[1.1px] text-muted-foreground',
+                className,
+            )}
+            {...rest}
+        />
+    );
+}

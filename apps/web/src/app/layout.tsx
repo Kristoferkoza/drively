@@ -23,8 +23,10 @@ const archivo = Archivo({
     subsets: ['latin', 'latin-ext'],
 });
 
+// Social-brand buttons only (Google/Facebook wymagają Roboto Medium);
+// pozostałe wagi wycięte z bundle'a — L26-DS-02.
 const roboto = Roboto({
-    weight: ['400', '500', '700'],
+    weight: ['500'],
     subsets: ['latin', 'latin-ext'],
     variable: '--font-roboto',
 });

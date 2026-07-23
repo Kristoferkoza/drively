@@ -9,7 +9,7 @@ export const SectionHeader = ({
     label,
     headingTag: Heading = 'h2',
 }: SectionHeaderProps) => (
-    <Heading className="text-muted-foreground font-bold tracking-wide uppercase">
+    <Heading className="font-heading text-label text-muted-foreground uppercase">
         {label}
     </Heading>
 );

@@ -116,7 +116,7 @@ const TableHead = ({ className, ...props }: React.ComponentProps<'th'>) => {
             data-slot="table-head"
             scope="col"
             className={cn(
-                'text-foreground bg-table-header h-12 px-4 text-left align-middle font-bold whitespace-nowrap first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
+                'font-heading text-label text-muted-foreground bg-table-header h-12 px-4 text-left align-middle whitespace-nowrap uppercase first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
                 className,
             )}
             {...props}
@@ -129,7 +129,7 @@ const TableCell = ({ className, ...props }: React.ComponentProps<'td'>) => {
         <td
             data-slot="table-cell"
             className={cn(
-                'bg-card px-4 py-2.5 align-middle first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
+                'bg-card px-4 py-2.5 align-middle tabular-nums first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
                 className,
             )}
             {...props}

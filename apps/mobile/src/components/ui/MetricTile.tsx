@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { Card } from './Card';
-import { Heading, Text } from './Text';
+import { Heading, Label, Text } from './Text';
 
 // KPI tile (mirrors the web MetricTile 'card' variant): optional icon chip,
 // label, big value, optional helper. The web variant matrix is skipped until a
@@ -34,8 +34,13 @@ export function MetricTile({
                 </View>
             ) : null}
             <View className="gap-1">
-                <Text className="text-sm text-muted-foreground">{label}</Text>
-                <Heading className="text-2xl">{value}</Heading>
+                <Label>{label}</Label>
+                <Heading
+                    className="text-2xl"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                >
+                    {value}
+                </Heading>
                 {helper ? (
                     <Text className="text-xs text-muted-foreground">
                         {helper}
