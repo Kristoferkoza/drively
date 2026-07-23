@@ -121,7 +121,7 @@ export const OperationsInboxCard = ({
                 <div className="space-y-4">
                     {visibleGroups.map((group) => (
                         <div key={group.bucket} className="space-y-3">
-                            <p className="text-muted-foreground text-xs font-bold uppercase">
+                            <p className="font-heading text-label text-muted-foreground uppercase">
                                 {group.label} ({group.items.length})
                             </p>
                             {group.items.map((item) => (
