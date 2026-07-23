@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { HttpError } from '@/lib/errors';
 
 import { api, type QueryParams } from './api';
+import { FORBIDDEN, type Forbidden } from './query-access';
 
 const UNAUTHORIZED_STATUS = 401;
 
@@ -33,6 +34,13 @@ interface BaseOptions<TFallback = never> {
 
 interface SelectOptions<S extends z.ZodTypeAny, O> {
     select?: (parsed: z.output<S>) => O;
+}
+
+// Tylko dla implementacji i queryOrForbidden - celowo poza publicznym
+// BaseOptions, żeby zwykłe query() nie mogło zwrócić FORBIDDEN przy typie,
+// który o tym nie wie. Brak uprawnienia nie jest pustym stanem (DESIGN.md §6).
+interface ForbiddenAwareOptions {
+    forbiddenStatuses?: readonly number[];
 }
 
 interface RequiredOptions {
@@ -70,6 +78,60 @@ const logReadError = (path: string, error: unknown) => {
 
     console.error(`[query] Fetch failed for ${path}:`, error);
 };
+
+// Wspólna implementacja query/queryOrForbidden — poza przeciążeniami, żeby
+// queryOrForbidden mogło przekazać forbiddenStatuses bez łamania publicznych
+// sygnatur.
+async function queryImpl<S extends z.ZodTypeAny, O>(
+    path: string,
+    schema: S,
+    {
+        params,
+        next,
+        nullableStatuses = [],
+        fallbackStatuses = [],
+        forbiddenStatuses = [],
+        fallback,
+        select,
+    }: BaseOptions<z.output<S> | O> &
+        SelectOptions<S, O> &
+        ForbiddenAwareOptions = {},
+): Promise<z.output<S> | O | Forbidden | null> {
+    try {
+        const response = await api.get(path, params, next);
+
+        if (!response.ok) {
+            if (includesStatus(forbiddenStatuses, response.status)) {
+                return FORBIDDEN;
+            }
+
+            if (
+                fallback !== undefined &&
+                includesStatus(fallbackStatuses, response.status)
+            ) {
+                return resolveFallback(fallback);
+            }
+
+            if (includesStatus(nullableStatuses, response.status)) {
+                return null;
+            }
+
+            throw new HttpError(
+                path,
+                response.status,
+                await readErrorPreview(response),
+            );
+        }
+
+        const raw = await response.json();
+        const parsed = schema.parse(raw);
+
+        return select ? select(parsed) : parsed;
+    } catch (error) {
+        logReadError(path, error);
+        throw error;
+    }
+}
 
 /**
  * Fetch and validate a read-only backend endpoint with a Zod schema.
@@ -138,45 +200,26 @@ export async function query<S extends z.ZodTypeAny, O>(
 export async function query<S extends z.ZodTypeAny, O>(
     path: string,
     schema: S,
-    {
-        params,
-        next,
-        nullableStatuses = [],
-        fallbackStatuses = [],
-        fallback,
-        select,
-    }: BaseOptions<z.output<S> | O> & SelectOptions<S, O> = {},
+    options: BaseOptions<z.output<S> | O> & SelectOptions<S, O> = {},
 ): Promise<z.output<S> | O | null> {
-    try {
-        const response = await api.get(path, params, next);
+    return queryImpl(path, schema, options) as Promise<z.output<S> | O | null>;
+}
 
-        if (!response.ok) {
-            if (
-                fallback !== undefined &&
-                includesStatus(fallbackStatuses, response.status)
-            ) {
-                return resolveFallback(fallback);
-            }
-
-            if (includesStatus(nullableStatuses, response.status)) {
-                return null;
-            }
-
-            throw new HttpError(
-                path,
-                response.status,
-                await readErrorPreview(response),
-            );
-        }
-
-        const raw = await response.json();
-        const parsed = schema.parse(raw);
-
-        return select ? select(parsed) : parsed;
-    } catch (error) {
-        logReadError(path, error);
-        throw error;
-    }
+/**
+ * Jak `query`, ale 403 wraca jako sentinel FORBIDDEN zamiast rozpuszczać się w
+ * null/pustce - ekran renderuje wtedy ForbiddenState (brak uprawnienia nie
+ * jest pustym stanem, DESIGN.md §6). 404 pozostaje do dyspozycji
+ * `nullableStatuses`/`fallbackStatuses`; 401 celowo dalej wybucha.
+ */
+export async function queryOrForbidden<S extends z.ZodTypeAny>(
+    path: string,
+    schema: S,
+    options: BaseOptions<z.output<S>> = {},
+): Promise<z.output<S> | Forbidden | null> {
+    return queryImpl(path, schema, {
+        ...options,
+        forbiddenStatuses: [403],
+    }) as Promise<z.output<S> | Forbidden | null>;
 }
 
 // Overload 1: No `select` option.

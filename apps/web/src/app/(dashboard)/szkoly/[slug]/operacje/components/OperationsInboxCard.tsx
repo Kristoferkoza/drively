@@ -1,6 +1,7 @@
 import { Inbox, UserRoundCheck, UserRoundCog } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { ForbiddenState } from '@/components/ForbiddenState';
 import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
@@ -81,8 +82,11 @@ const OperationsInboxRow = ({ item }: { item: OperationsInboxItem }) => (
 
 export const OperationsInboxCard = ({
     items,
+    forbidden = false,
 }: {
     items: OperationsInboxItem[];
+    /** 403 z API — rola nie obejmuje skrzynki; nie udajemy pustej listy. */
+    forbidden?: boolean;
 }) => {
     const visibleItems = groupOperationsInboxItemsByBucket(items)
         .flatMap((group) => group.items)
@@ -100,7 +104,13 @@ export const OperationsInboxCard = ({
             marker
             contentClassName="px-4 pt-2"
         >
-            {visibleItems.length === 0 ? (
+            {forbidden ? (
+                <ForbiddenState
+                    variant="inline"
+                    titleAs="h3"
+                    description="Skrzynka spraw jest dostępna dla biura i właściciela szkoły. Jeśli jej potrzebujesz, poproś o uprawnienia operacyjne."
+                />
+            ) : visibleItems.length === 0 ? (
                 <EmptyState
                     icon={Inbox}
                     title="Brak spraw operacyjnych"

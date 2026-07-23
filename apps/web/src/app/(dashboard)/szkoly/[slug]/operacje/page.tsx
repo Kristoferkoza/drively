@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { isForbidden } from '@/server';
 
 import { canAccessOperationsHub } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -26,11 +27,14 @@ const SchoolOperationsPage = async ({
     if (!canAccessOperationsHub(schoolDetails)) notFound();
     if (!dashboard) notFound();
 
+    const inboxForbidden = isForbidden(inbox);
+
     return (
         <OperationsOverview
             schoolDetails={schoolDetails}
             dashboard={dashboard}
-            inboxItems={inbox?.items ?? []}
+            inboxItems={inboxForbidden ? [] : (inbox?.items ?? [])}
+            inboxForbidden={inboxForbidden}
         />
     );
 };

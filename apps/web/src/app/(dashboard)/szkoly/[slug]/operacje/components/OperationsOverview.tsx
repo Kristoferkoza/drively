@@ -13,10 +13,12 @@ export const OperationsOverview = ({
     schoolDetails,
     dashboard,
     inboxItems,
+    inboxForbidden = false,
 }: {
     schoolDetails: SchoolDetails;
     dashboard: SchoolDashboardData;
     inboxItems: OperationsInboxItem[];
+    inboxForbidden?: boolean;
 }) => {
     const schoolSlug = schoolDetails.slug;
     const showQueue = canAccessOperationTab(schoolDetails, 'queue');
@@ -47,7 +49,10 @@ export const OperationsOverview = ({
                     />
                 )}
 
-                <OperationsInboxCard items={inboxItems} />
+                <OperationsInboxCard
+                    items={inboxItems}
+                    forbidden={inboxForbidden}
+                />
             </div>
         </div>
     );

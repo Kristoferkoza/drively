@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import { SearchX, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
-import { useThemeColors } from '@/theme/useThemeColors';
 
+import { SignTile } from './SignTile';
 import { Heading, Text } from './Text';
 
 // The single empty/placeholder component (mirrors the web EmptyState): a muted
@@ -25,7 +25,6 @@ export function EmptyState({
     action?: ReactNode;
     className?: string;
 }) {
-    const colors = useThemeColors();
     return (
         <View
             className={cn(
@@ -33,9 +32,8 @@ export function EmptyState({
                 className,
             )}
         >
-            <View className="h-20 w-20 items-center justify-center rounded-2xl bg-muted">
-                <Icon size={32} color={colors['muted-foreground']} />
-            </View>
+            {/* Kafel motywu „Tablica" zamiast szarego kwadratu (L26-DS-04). */}
+            <SignTile icon={Icon} variant="soft" size="lg" />
             <View className="items-center gap-2">
                 <Heading className="text-center text-xl">{title}</Heading>
                 {description ? (

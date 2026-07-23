@@ -4,20 +4,24 @@ import Link from 'next/link';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { SearchX, type LucideIcon } from 'lucide-react';
 
+import { SignTile } from '@/components/brand/SignTile';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
+// Pusty stan mówi „Tablicą" (L26-DS-04): powierzchnia w gramatyce sekcji
+// (promień 4 px, bez cienia), a kafel ikony to SignTile — motyw marki zamiast
+// stockowego szarego kwadratu. Pusty stan wyjaśnia i prowadzi do akcji.
 const emptyStateVariants = cva(
     'flex w-full flex-col items-center justify-center text-center',
     {
         variants: {
             variant: {
                 default:
-                    'bg-background gap-4 overflow-hidden rounded-2xl border px-6 py-10',
+                    'bg-background gap-4 overflow-hidden rounded-sm border px-6 py-10',
                 compact:
-                    'bg-background gap-3 overflow-hidden rounded-xl border px-4 py-6',
-                card: 'bg-card gap-4 overflow-hidden rounded-2xl border p-6 shadow-sm',
+                    'bg-background gap-3 overflow-hidden rounded-sm border px-4 py-6',
+                card: 'bg-card gap-4 overflow-hidden rounded-sm border p-6',
                 inline: 'gap-3 px-2 py-4',
             },
         },
@@ -27,38 +31,14 @@ const emptyStateVariants = cva(
     },
 );
 
-const emptyStateIconVariants = cva(
-    'bg-muted text-muted-foreground flex items-center justify-center rounded-2xl',
-    {
-        variants: {
-            variant: {
-                default: 'size-20',
-                compact: 'size-14 rounded-xl',
-                card: 'size-16',
-                inline: 'size-12 rounded-xl',
-            },
-        },
-        defaultVariants: {
-            variant: 'default',
-        },
-    },
-);
+const emptyStateTileSize = {
+    default: 'lg',
+    compact: 'md',
+    card: 'lg',
+    inline: 'sm',
+} as const;
 
-const emptyStateIconSizeVariants = cva('shrink-0', {
-    variants: {
-        variant: {
-            default: 'size-8',
-            compact: 'size-6',
-            card: 'size-7',
-            inline: 'size-5',
-        },
-    },
-    defaultVariants: {
-        variant: 'default',
-    },
-});
-
-const emptyStateTitleVariants = cva('font-bold', {
+const emptyStateTitleVariants = cva('font-heading font-bold', {
     variants: {
         variant: {
             default: 'text-2xl',
@@ -138,19 +118,18 @@ export const EmptyStateAction = ({
 export const EmptyState = ({
     title,
     description,
-    icon: Icon = SearchX,
+    icon = SearchX,
     variant = 'default',
     titleAs: TitleTag = 'h2',
     action,
     className,
 }: EmptyStateProps) => (
     <div className={cn(emptyStateVariants({ variant }), className)}>
-        <div className={emptyStateIconVariants({ variant })}>
-            <Icon
-                className={emptyStateIconSizeVariants({ variant })}
-                aria-hidden="true"
-            />
-        </div>
+        <SignTile
+            icon={icon}
+            variant="soft"
+            size={emptyStateTileSize[variant ?? 'default']}
+        />
 
         <div className="space-y-2">
             <TitleTag className={emptyStateTitleVariants({ variant })}>
@@ -167,3 +146,5 @@ export const EmptyState = ({
         {action && <div>{action}</div>}
     </div>
 );
+
+export { emptyStateVariants };

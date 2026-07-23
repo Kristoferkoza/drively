@@ -33,7 +33,13 @@ import {
     type LessonAvailableSlotsResponse,
     type LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
-import { api, query, type QueryParamValue } from '@/server';
+import {
+    api,
+    query,
+    queryOrForbidden,
+    type Forbidden,
+    type QueryParamValue,
+} from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -81,13 +87,15 @@ export const getSchoolDashboard = async (
     );
 };
 
+// 403 wraca jako FORBIDDEN, nie jako pusta skrzynka: instruktor bez uprawnień
+// biura ma zobaczyć „brak dostępu", a nie kłamliwe „brak spraw" (L26-DS-04).
 export const getSchoolOperationsInbox = async (
     uuid: string,
-): Promise<OperationsInboxResponse | null> => {
-    return query(
+): Promise<OperationsInboxResponse | Forbidden | null> => {
+    return queryOrForbidden(
         schoolsApiPaths.membershipOperationsInbox.format({ schoolSlug: uuid }),
         rawOperationsInboxResponseSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [404] },
     );
 };
 
