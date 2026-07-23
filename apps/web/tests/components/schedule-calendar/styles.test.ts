@@ -64,15 +64,16 @@ describe('schedule calendar styles', () => {
         assert.match(className, /right-2\.5/);
     });
 
-    it('shows event kind chips only on mobile and wide timeline cards', () => {
-        assert.equal(
-            getScheduleCalendarEventKindLabelVisibilityClassName('absolute'),
-            'md:hidden 2xl:inline-flex',
-        );
-        assert.equal(
-            getScheduleCalendarEventKindLabelVisibilityClassName('list'),
-            'inline-flex',
-        );
+    it('keeps event kind chips visible at every width', () => {
+        // Wcześniej `md:hidden 2xl:inline-flex` gasiło etykietę między 768
+        // a 1536 px, więc na typowym laptopie rodzaj wpisu niósł sam kolor
+        // (WCAG 2.2 SC 1.4.1).
+        for (const mode of ['absolute', 'list'] as const) {
+            assert.equal(
+                getScheduleCalendarEventKindLabelVisibilityClassName(mode),
+                'inline-flex',
+            );
+        }
     });
 
     it('returns inline placement for colliding event columns', () => {

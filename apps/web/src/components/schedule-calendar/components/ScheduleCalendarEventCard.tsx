@@ -189,8 +189,10 @@ export const ScheduleCalendarEventCard = <
                     ? cn(
                           'absolute min-h-10',
                           getScheduleCalendarEventPlacementClassName(event),
-                          collisionLayout?.isColliding && 'shadow-md',
-                          collisionLayout?.isCrowded && 'pt-5 shadow-lg',
+                          // pt-5 robi miejsce na wskaźnik nakładania, który
+                          // pojawia się już przy dwóch wpisach.
+                          collisionLayout?.isColliding && 'pt-5 shadow-md',
+                          collisionLayout?.isCrowded && 'shadow-lg',
                       )
                     : 'block min-h-0 w-full',
                 dragEnabled && 'cursor-grab touch-none select-none',

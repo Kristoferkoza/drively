@@ -187,15 +187,22 @@ export const getScheduleCalendarEventCollisionLayouts = <
     });
 };
 
+/**
+ * Wskaźnik nakładania się wpisów. Bramkowany przez `isColliding` (dwa wpisy), a
+ * nie `isCrowded` (trzy i więcej): podwójna rezerwacja tego samego instruktora
+ * lub pojazdu to najczęstszy realny konflikt w grafiku, a przy zawężonym kafelku
+ * i cieniu jako jedynych sygnałach jest niewidoczna dla czytnika ekranu i łatwa
+ * do przeoczenia na gęstym dniu (WCAG 2.2 SC 1.4.1).
+ */
 export const getScheduleCalendarEventCollisionLabel = ({
     columnIndex,
     columnCount,
-    isCrowded,
+    isColliding,
 }: Pick<
     ScheduleCalendarEventCollisionLayout,
-    'columnIndex' | 'columnCount' | 'isCrowded'
+    'columnIndex' | 'columnCount' | 'isColliding'
 >): string | undefined => {
-    if (!isCrowded) return undefined;
+    if (!isColliding) return undefined;
 
     return `${columnIndex + 1}/${columnCount}`;
 };
@@ -203,12 +210,12 @@ export const getScheduleCalendarEventCollisionLabel = ({
 export const getScheduleCalendarEventCollisionDescription = ({
     columnIndex,
     columnCount,
-    isCrowded,
+    isColliding,
 }: Pick<
     ScheduleCalendarEventCollisionLayout,
-    'columnIndex' | 'columnCount' | 'isCrowded'
+    'columnIndex' | 'columnCount' | 'isColliding'
 >): string | undefined => {
-    if (!isCrowded) return undefined;
+    if (!isColliding) return undefined;
 
     return `Nakładający się wpis ${columnIndex + 1} z ${columnCount}.`;
 };

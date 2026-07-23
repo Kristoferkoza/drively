@@ -135,13 +135,33 @@ describe('schedule calendar collision layout', () => {
         );
     });
 
-    it('does not describe ordinary two-column collisions as crowded', () => {
+    it('describes an ordinary two-column collision, not only a crowded one', () => {
+        // Podwójna rezerwacja tego samego instruktora lub pojazdu to najczęstszy
+        // realny konflikt w grafiku. Wcześniej sygnał pojawiał się dopiero przy
+        // trzech nakładających się wpisach, więc dla czytnika ekranu klasyczny
+        // konflikt dwóch jazd nie istniał (WCAG 2.2 SC 1.4.1).
         const layout = getLayoutByUuid(
             getScheduleCalendarEventCollisionLayouts([
                 makeEvent('first', '08:00', '10:00'),
                 makeEvent('second', '08:15', '09:45'),
             ]),
             'second',
+        );
+
+        assert.equal(layout.isCrowded, false);
+        assert.equal(getScheduleCalendarEventCollisionLabel(layout), '2/2');
+        assert.equal(
+            getScheduleCalendarEventCollisionDescription(layout),
+            'Nakładający się wpis 2 z 2.',
+        );
+    });
+
+    it('leaves a lone event without a collision signal', () => {
+        const layout = getLayoutByUuid(
+            getScheduleCalendarEventCollisionLayouts([
+                makeEvent('only', '08:00', '10:00'),
+            ]),
+            'only',
         );
 
         assert.equal(getScheduleCalendarEventCollisionLabel(layout), undefined);

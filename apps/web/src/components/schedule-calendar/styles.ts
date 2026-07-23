@@ -87,10 +87,16 @@ export const getScheduleCalendarEventPlacementClassName = (
  * very wide screens. Plain list rendering keeps the chip visible because it is
  * not constrained by the timeline column width.
  */
+/**
+ * Etykieta rodzaju wpisu zostaje widoczna w każdej szerokości. Wcześniej
+ * `md:hidden 2xl:inline-flex` gasiło ją między 768 a 1536 px — czyli na typowym
+ * laptopie biura — i w tym przedziale rodzaj wpisu niósł już wyłącznie kolor
+ * (WCAG 2.2 SC 1.4.1). Etykieta ma `truncate`, więc w wąskim kaflu skraca się,
+ * zamiast rozpychać layout.
+ */
 export const getScheduleCalendarEventKindLabelVisibilityClassName = (
-    mode: ScheduleCalendarEventMode,
-): string =>
-    mode === 'absolute' ? 'md:hidden 2xl:inline-flex' : 'inline-flex';
+    _mode: ScheduleCalendarEventMode,
+): string => 'inline-flex';
 
 interface ScheduleCalendarEventCollisionStyleInput {
     columnIndex: number;
