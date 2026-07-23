@@ -2,10 +2,13 @@ import Link from 'next/link';
 
 import { AlertCircle } from 'lucide-react';
 
+import { EmptyStateAction } from '@/components/EmptyState';
+import { ForbiddenState } from '@/components/ForbiddenState';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { isForbidden } from '@/server';
 
 import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api';
 import { LessonDocumentationPrintDocument } from '../../../nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument';
@@ -33,12 +36,28 @@ const LessonDocumentationPrintPage = async ({
         lessonUuid,
     );
 
+    // Brak uprawnienia i brak wpisu to dwie różne informacje (L26-DS-04).
+    if (isForbidden(exportPayload)) {
+        return (
+            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+                <ForbiddenState
+                    description="Wydruk dokumentacji wymaga uprawnień do dokumentacji lekcji. Jeśli go potrzebujesz, poproś właściciela lub biuro."
+                    action={
+                        <EmptyStateAction href={backHref} variant="outline">
+                            Wróć do lekcji
+                        </EmptyStateAction>
+                    }
+                />
+            </main>
+        );
+    }
+
     if (!exportPayload) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
                 <div
                     role="alert"
-                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
+                    className="text-danger-text rounded-sm border border-red-600/30 bg-red-600/10 p-4 text-sm"
                 >
                     <div className="flex items-start gap-2">
                         <AlertCircle
@@ -46,9 +65,8 @@ const LessonDocumentationPrintPage = async ({
                             aria-hidden="true"
                         />
                         <p>
-                            Nie udało się przygotować widoku wydruku. Nie masz
-                            dostępu do eksportu tej dokumentacji albo wpis nie
-                            istnieje.
+                            Nie udało się przygotować widoku wydruku — wpis
+                            dokumentacji dla tej lekcji nie istnieje.
                         </p>
                     </div>
                 </div>

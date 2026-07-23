@@ -74,3 +74,38 @@ describe('skrzynka operacyjna nie kłamie przy 403', () => {
         assert.match(inboxCardSource, /ForbiddenState/);
     });
 });
+
+describe('strony wydruku rozdzielają brak dostępu od braku zapisu (s2)', () => {
+    const enrollmentPrintSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/dokumentacja/wydruk/page.tsx',
+        'utf8',
+    );
+    const lessonPrintSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/lekcje/[lessonUuid]/dokumentacja/wydruk/page.tsx',
+        'utf8',
+    );
+    const schoolApiSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/lib/api.ts',
+        'utf8',
+    );
+
+    it('oba fetch-e wydruku używają queryOrForbidden', () => {
+        assert.match(
+            schoolApiSource,
+            /getSchoolEnrollmentDocumentationCard[\s\S]{0,260}queryOrForbidden/,
+        );
+        assert.match(
+            schoolApiSource,
+            /getSchoolLessonDocumentationExportPayload[\s\S]{0,260}queryOrForbidden/,
+        );
+    });
+
+    it('obie strony mają gałąź ForbiddenState i osobny komunikat 404', () => {
+        for (const source of [enrollmentPrintSource, lessonPrintSource]) {
+            assert.match(source, /isForbidden\(/);
+            assert.match(source, /ForbiddenState/);
+            assert.match(source, /nie istnieje/);
+            assert.doesNotMatch(source, /Nie masz dostępu[\s\S]{0,40}albo/);
+        }
+    });
+});

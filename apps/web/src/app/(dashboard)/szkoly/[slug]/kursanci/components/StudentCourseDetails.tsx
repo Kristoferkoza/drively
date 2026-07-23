@@ -131,6 +131,11 @@ export const StudentCourseDetails = ({
                     <div className="grid gap-4 xl:grid-cols-2">
                         <StudentCourseDocumentsCard
                             documents={student.documents}
+                            formalitiesHref={schoolRoutes.studentTab.format({
+                                schoolSlug,
+                                courseUuid,
+                                tab: 'formalnosci',
+                            })}
                         />
                         <StudentCoursePaymentsCard
                             payments={student.payments}

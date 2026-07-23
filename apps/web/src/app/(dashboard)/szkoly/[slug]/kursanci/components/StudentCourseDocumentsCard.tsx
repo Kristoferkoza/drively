@@ -1,16 +1,19 @@
 import { FileText } from 'lucide-react';
 
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { DocumentStatusBadge } from '@/components/status';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 
 interface StudentCourseDocumentsCardProps {
     documents: SchoolStudentDetail['documents'];
+    /** Link do zakładki Formalności — pusty stan prowadzi do akcji (DS-04). */
+    formalitiesHref?: string;
 }
 
 export const StudentCourseDocumentsCard = ({
     documents,
+    formalitiesHref,
 }: StudentCourseDocumentsCardProps) => (
     <div className="space-y-3 rounded-xl border p-4">
         <h2 className="text-sm font-bold">Dokumenty</h2>
@@ -40,6 +43,17 @@ export const StudentCourseDocumentsCard = ({
                 title="Brak dokumentów"
                 description="Do tego kursu nie przypisano jeszcze dokumentów."
                 variant="inline"
+                action={
+                    formalitiesHref && (
+                        <EmptyStateAction
+                            href={formalitiesHref}
+                            variant="outline"
+                            size="sm"
+                        >
+                            Przejdź do formalności
+                        </EmptyStateAction>
+                    )
+                }
             />
         )}
     </div>

@@ -2,10 +2,13 @@ import Link from 'next/link';
 
 import { AlertCircle } from 'lucide-react';
 
+import { EmptyStateAction } from '@/components/EmptyState';
+import { ForbiddenState } from '@/components/ForbiddenState';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { isForbidden } from '@/server';
 
 import { getSchoolEnrollmentDocumentationCard } from '../../../../lib/api';
 import { EnrollmentDocumentationCardDocument } from './EnrollmentDocumentationCardDocument';
@@ -31,12 +34,28 @@ const EnrollmentDocumentationCardPrintPage = async ({
     });
     const card = await getSchoolEnrollmentDocumentationCard(slug, courseuuid);
 
+    // Brak uprawnienia i brak zapisu to dwie różne informacje (L26-DS-04).
+    if (isForbidden(card)) {
+        return (
+            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+                <ForbiddenState
+                    description="Podgląd dokumentacji jazd wymaga uprawnień do dokumentacji lekcji. Jeśli go potrzebujesz, poproś właściciela lub biuro."
+                    action={
+                        <EmptyStateAction href={backHref} variant="outline">
+                            Wróć do kursanta
+                        </EmptyStateAction>
+                    }
+                />
+            </main>
+        );
+    }
+
     if (!card) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
                 <div
                     role="alert"
-                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
+                    className="text-danger-text rounded-sm border border-red-600/30 bg-red-600/10 p-4 text-sm"
                 >
                     <div className="flex items-start gap-2">
                         <AlertCircle
@@ -44,9 +63,8 @@ const EnrollmentDocumentationCardPrintPage = async ({
                             aria-hidden="true"
                         />
                         <p>
-                            Nie udało się przygotować podglądu dokumentacji. Nie
-                            masz dostępu do dokumentacji tego kursanta albo
-                            zapis nie istnieje.
+                            Nie udało się przygotować podglądu dokumentacji —
+                            zapis dokumentacji dla tego kursu nie istnieje.
                         </p>
                     </div>
                 </div>

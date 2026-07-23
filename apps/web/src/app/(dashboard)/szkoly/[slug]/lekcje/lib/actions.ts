@@ -18,6 +18,7 @@ import {
 } from '@/lib/lesson/documentation-schemas';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
+import { isForbidden } from '@/server';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -416,13 +417,19 @@ export async function getLessonDocumentationExportPayloadAction(
             parsed.data.lessonUuid,
         );
 
+        // Rozdzielone komunikaty: brak uprawnienia ≠ brak wpisu (L26-DS-04).
+        if (isForbidden(exportPayload)) {
+            return {
+                success: false,
+                message:
+                    'Nie masz uprawnień do eksportu tej dokumentacji. Poproś właściciela lub biuro o dostęp.',
+            };
+        }
+
         if (!exportPayload) {
             return {
                 success: false,
-                message: [
-                    'Nie masz dostępu do eksportu tej dokumentacji',
-                    'albo wpis nie istnieje.',
-                ].join(' '),
+                message: 'Wpis dokumentacji dla tej lekcji nie istnieje.',
             };
         }
 

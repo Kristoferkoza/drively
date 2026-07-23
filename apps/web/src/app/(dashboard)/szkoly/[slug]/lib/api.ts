@@ -253,31 +253,36 @@ export const getSchoolLessonDocumentationAuditLog = async (
     );
 };
 
+// Jak przy karcie dokumentacji niżej: strona wydruku lekcji nie ma bramki
+// capabilities, więc 403 wraca jako FORBIDDEN zamiast zlewać się z 404.
 export const getSchoolLessonDocumentationExportPayload = async (
     uuid: string,
     lessonUuid: string,
-): Promise<LessonDocumentationExportPayload | null> => {
-    return query(
+): Promise<LessonDocumentationExportPayload | Forbidden | null> => {
+    return queryOrForbidden(
         schoolsApiPaths.membershipLessonDocumentationExport.format({
             schoolSlug: uuid,
             lessonUuid,
         }),
         rawLessonDocumentationExportPayloadSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [404] },
     );
 };
 
+// Strona wydruku nie ma bramki capabilities — 403 z API jest tu jedyną
+// zaporą, więc musi wrócić jako FORBIDDEN, a nie zlać się z „nie istnieje"
+// (L26-DS-04 s2).
 export const getSchoolEnrollmentDocumentationCard = async (
     uuid: string,
     enrollmentUuid: string,
-): Promise<EnrollmentDocumentationCardResponse | null> => {
-    return query(
+): Promise<EnrollmentDocumentationCardResponse | Forbidden | null> => {
+    return queryOrForbidden(
         schoolsApiPaths.membershipStudentDocumentationCard.format({
             schoolSlug: uuid,
             enrollmentUuid,
         }),
         rawEnrollmentDocumentationCardResponseSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [404] },
     );
 };
 

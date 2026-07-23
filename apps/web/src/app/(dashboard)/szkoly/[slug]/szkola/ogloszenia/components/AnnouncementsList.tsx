@@ -8,12 +8,24 @@ import { AnnouncementsListItem } from './AnnouncementsListItem';
 export const AnnouncementsList = ({
     announcements,
     onSelect,
+    canManage = false,
 }: {
     announcements: Announcement[];
     onSelect(announcement: Announcement): void;
+    canManage?: boolean;
 }) => {
     if (announcements.length === 0) {
-        return <EmptyState title="Brak ogłoszeń" variant="inline" />;
+        return (
+            <EmptyState
+                title="Brak ogłoszeń"
+                description={
+                    canManage
+                        ? 'Ogłoszenia trafiają do kursantów i zespołu szkoły. Pierwsze dodasz przyciskiem „Dodaj ogłoszenie" powyżej.'
+                        : 'Ogłoszenia publikuje biuro lub właściciel szkoły — gdy się pojawią, zobaczysz je tutaj.'
+                }
+                variant="inline"
+            />
+        );
     }
 
     return (

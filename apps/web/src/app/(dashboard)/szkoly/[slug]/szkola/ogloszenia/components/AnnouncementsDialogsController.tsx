@@ -37,6 +37,7 @@ export const AnnouncementsDialogsController = ({
             <AnnouncementsList
                 announcements={announcements}
                 onSelect={openViewDialog}
+                canManage={canManageAnnouncements}
             />
 
             <ManagedAnnouncementDialogs
