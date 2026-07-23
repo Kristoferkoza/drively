@@ -47,13 +47,23 @@ export const PublicSchoolCard = ({ school }: PublicSchoolCardProps) => {
                     priority={false}
                 />
                 <div className="absolute top-3 right-3">
-                    <Badge className="bg-background/90 text-foreground border-0 backdrop-blur-sm">
-                        <Star
-                            className="size-3 shrink-0 fill-yellow-500 text-yellow-500"
-                            aria-hidden="true"
-                        />
-                        {formatRating(school.rating)}
-                    </Badge>
+                    {school.rating > 0 ? (
+                        <Badge className="bg-background/90 text-foreground border-0 backdrop-blur-sm">
+                            <Star
+                                className="size-3 shrink-0 fill-yellow-500 text-yellow-500"
+                                aria-hidden="true"
+                            />
+                            {formatRating(school.rating)}
+                        </Badge>
+                    ) : (
+                        // Brak opinii to nie zero: gwiazdka z „0,0" jest nie do
+                        // odróżnienia od najgorszej oceny. Lista niesie samą
+                        // ocenę (bez reviewCount), więc rating>0 jest sygnałem, że
+                        // opinie istnieją.
+                        <Badge className="bg-background/90 text-muted-foreground border-0 backdrop-blur-sm">
+                            Nowa
+                        </Badge>
+                    )}
                 </div>
             </div>
 

@@ -37,13 +37,21 @@ export const PublicSchoolHeader = ({ school }: PublicSchoolHeaderProps) => (
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-            <Badge showIcon={false}>
-                <Star
-                    className="size-3 shrink-0 fill-yellow-500 text-yellow-500"
-                    aria-hidden="true"
-                />
-                {formatRating(school.rating)} ({school.reviewCount} opinii)
-            </Badge>
+            {school.reviewCount > 0 ? (
+                <Badge showIcon={false}>
+                    <Star
+                        className="size-3 shrink-0 fill-yellow-500 text-yellow-500"
+                        aria-hidden="true"
+                    />
+                    {formatRating(school.rating ?? 0)} ({school.reviewCount}{' '}
+                    opinii)
+                </Badge>
+            ) : (
+                // Brak opinii to nie ocena 0,0 — pokazujemy stan, nie zero.
+                <Badge showIcon={false} className="text-muted-foreground">
+                    Brak opinii
+                </Badge>
+            )}
             <Badge showIcon={false}>
                 <CheckCircle
                     className="size-3 shrink-0 text-green-600"
