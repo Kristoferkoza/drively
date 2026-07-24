@@ -1,8 +1,10 @@
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';
+import type { Forbidden } from '@/server';
 import type { FormState } from '@/types/formState';
 
 import type { StudentDetailTabValue } from '../lib/constants';
@@ -23,6 +25,7 @@ import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
 import { StudentRisksCard } from './StudentRisksCard';
+import { StudentDocumentationCard } from './StudentDocumentationCard';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
 interface StudentCourseDetailsProps {
@@ -37,6 +40,7 @@ interface StudentCourseDetailsProps {
     canOpenChat?: boolean;
     instructorOptions?: StudentInstructorOption[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
+    documentationCard: EnrollmentDocumentationCardResponse | Forbidden | null;
     updateReadinessAction: (
         prev: FormState,
         formData: FormData,
@@ -59,6 +63,7 @@ export const StudentCourseDetails = ({
     canOpenChat = false,
     instructorOptions = [],
     lessonSchedulingOptions = null,
+    documentationCard,
     updateReadinessAction,
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
@@ -105,6 +110,11 @@ export const StudentCourseDetails = ({
                         <StudentLessonSummaryCard lessons={student.lessons} />
                         <StudentPracticeBalanceCard
                             balance={student.practiceBalance}
+                        />
+                        <StudentDocumentationCard
+                            schoolSlug={schoolSlug}
+                            courseUuid={courseUuid}
+                            card={documentationCard}
                         />
                     </div>
                     <StudentCourseRecentLessonsCard

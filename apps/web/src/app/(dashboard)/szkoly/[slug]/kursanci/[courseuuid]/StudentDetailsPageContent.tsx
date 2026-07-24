@@ -7,7 +7,10 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { getSchoolLessonSchedulingOptions } from '../../lib/api';
+import {
+    getSchoolEnrollmentDocumentationCard,
+    getSchoolLessonSchedulingOptions,
+} from '../../lib/api';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
 import { uploadSchoolCourseDocument } from '../dokumenty/lib/actions';
 import { updateStudentReadiness } from '../lib/actions';
@@ -32,13 +35,15 @@ export const StudentDetailsPageContent = async ({
     const access = await getSchoolAccessOrNotFound(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
-    const [student, readiness, instructorOptions] = await Promise.all([
-        getSchoolStudent(slug, courseuuid),
-        getSchoolStudentReadiness(slug, courseuuid),
-        access.canManageStudents
-            ? getSchoolStudentInstructorOptions(slug, courseuuid)
-            : Promise.resolve(null),
-    ]);
+    const [student, readiness, instructorOptions, documentationCard] =
+        await Promise.all([
+            getSchoolStudent(slug, courseuuid),
+            getSchoolStudentReadiness(slug, courseuuid),
+            access.canManageStudents
+                ? getSchoolStudentInstructorOptions(slug, courseuuid)
+                : Promise.resolve(null),
+            getSchoolEnrollmentDocumentationCard(slug, courseuuid),
+        ]);
     if (!student || !readiness) notFound();
 
     const lessonSchedulingOptions = access.canManageLessons
@@ -75,6 +80,7 @@ export const StudentDetailsPageContent = async ({
                 canOpenChat={access.canManageStudents || access.canTeachLessons}
                 instructorOptions={instructorOptions?.options ?? []}
                 lessonSchedulingOptions={lessonSchedulingOptions}
+                documentationCard={documentationCard}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
                     access.canManageStudents
