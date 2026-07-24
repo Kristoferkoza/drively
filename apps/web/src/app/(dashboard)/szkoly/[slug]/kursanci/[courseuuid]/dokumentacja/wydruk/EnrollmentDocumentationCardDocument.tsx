@@ -12,6 +12,10 @@ import {
     isEnrollmentDocumentationCardDraft,
     sortEnrollmentDocumentationCompletenessIssues,
 } from './enrollment-documentation-card-helpers';
+import {
+    ENROLLMENT_CARD_TEMPLATE,
+    ENROLLMENT_CARD_TEMPLATE_VERSION,
+} from './template-version';
 
 type Row = { label: string; value: string | number };
 
@@ -109,6 +113,10 @@ export const EnrollmentDocumentationCardDocument = ({
             <header className="print-header">
                 <h1>Zbiorcza dokumentacja jazd kursanta</h1>
                 <p>Wygenerowano: {formatDateTime(new Date())}</p>
+                <p data-enrollment-documentation-card-template>
+                    Wzór: {ENROLLMENT_CARD_TEMPLATE} ·{' '}
+                    {ENROLLMENT_CARD_TEMPLATE_VERSION}
+                </p>
                 {isDraft ? (
                     <p
                         role="status"

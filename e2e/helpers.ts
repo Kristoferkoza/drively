@@ -33,3 +33,8 @@ export const demoStudent = {
   email: process.env.DRIVELY_E2E_EMAIL ?? "student@drively.com",
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
+
+export const demoOwner = {
+  email: process.env.DRIVELY_E2E_OWNER_EMAIL ?? "owner@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
