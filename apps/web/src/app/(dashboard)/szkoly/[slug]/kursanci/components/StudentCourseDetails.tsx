@@ -20,12 +20,12 @@ import { StudentCourseProgressCard } from './StudentCourseProgressCard';
 import { StudentCourseRecentLessonsCard } from './StudentCourseRecentLessonsCard';
 import { StudentDetailsSummaryCard } from './StudentDetailsSummaryCard';
 import { StudentDetailsTabNav } from './StudentDetailsTabNav';
+import { StudentDocumentationCard } from './StudentDocumentationCard';
 import { StudentInstructorCard } from './StudentInstructorCard';
 import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
 import { StudentRisksCard } from './StudentRisksCard';
-import { StudentDocumentationCard } from './StudentDocumentationCard';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
 interface StudentCourseDetailsProps {

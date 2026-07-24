@@ -15,6 +15,7 @@ import { StaticTable } from '@/components/static-table';
 import type { LessonDocumentationOutstandingItem } from '@/lib/lesson/documentation-schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
+import { dueLevelLabel } from '../lib/dueLevelLabel';
 import { getOutstandingDocsColumns } from './columns';
 
 interface OutstandingDocsTableProps {
@@ -32,32 +33,58 @@ export const OutstandingDocsTable = ({
 }: OutstandingDocsTableProps) => {
     const [pending, startTransition] = useTransition();
 
-    const [{ instruktor }, setFilters] = useQueryStates(
+    const [{ instruktor, stan }, setFilters] = useQueryStates(
         {
             instruktor: parseAsString,
+            stan: parseAsString,
             strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, limitUrlUpdates: debounce(200), startTransition },
     );
 
     const setInstructor = createNullableFilterSetter(setFilters, 'instruktor');
+    const setDueLevel = createNullableFilterSetter(setFilters, 'stan');
 
     const instructorOptions = instructors.map((i) => ({
         value: i.uuid,
         label: i.name,
     }));
 
+    // Centrum dokumentacji (L26-DOC-05 s2): filtr stanu zaległości — te same
+    // etykiety co badge w tabeli (dueLevelLabel).
+    const dueLevelOptions = [
+        {
+            value: 'instructor_overdue',
+            label: dueLevelLabel('instructor_overdue'),
+        },
+        {
+            value: 'manager_escalation',
+            label: dueLevelLabel('manager_escalation'),
+        },
+    ];
+
     return (
         <div className="space-y-4" aria-busy={pending}>
-            <SingleSelect
-                label="Instruktor"
-                showLabel={false}
-                placeholder="Wszyscy instruktorzy"
-                options={instructorOptions}
-                value={instruktor ?? ''}
-                onValueChange={setInstructor}
-                containerClassName="w-full sm:w-64"
-            />
+            <div className="flex flex-col gap-3 sm:flex-row">
+                <SingleSelect
+                    label="Instruktor"
+                    showLabel={false}
+                    placeholder="Wszyscy instruktorzy"
+                    options={instructorOptions}
+                    value={instruktor ?? ''}
+                    onValueChange={setInstructor}
+                    containerClassName="w-full sm:w-64"
+                />
+                <SingleSelect
+                    label="Stan zaległości"
+                    showLabel={false}
+                    placeholder="Każdy stan"
+                    options={dueLevelOptions}
+                    value={stan ?? ''}
+                    onValueChange={setDueLevel}
+                    containerClassName="w-full sm:w-64"
+                />
+            </div>
             <EntityListContent pending={pending}>
                 {items.length === 0 ? (
                     <EmptyState

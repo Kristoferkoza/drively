@@ -13,7 +13,7 @@ export const metadata = privatePageMetadata(
     'Znajdź lekcje wymagające uzupełnienia dokumentacji lub rozliczenia.',
 );
 interface OutstandingDocsPageProps {
-    params: Promise<{ uuid: string }>;
+    params: Promise<{ slug: string }>;
     searchParams: Promise<SearchParams>;
 }
 
@@ -21,27 +21,28 @@ const OutstandingDocsPage = async ({
     params,
     searchParams,
 }: OutstandingDocsPageProps) => {
-    const [{ uuid }, pagination] = await Promise.all([
+    const [{ slug }, pagination] = await Promise.all([
         params,
         loadOutstandingDocsSearchParams(searchParams),
     ]);
 
-    await getSchoolAccessOrNotFound(uuid, {
+    await getSchoolAccessOrNotFound(slug, {
         requireCapabilitiesAny: ['action:view_lesson_documentation'],
     });
 
     const [response, schedulingOptions] = await Promise.all([
-        fetchOutstandingDocumentation(uuid, {
+        fetchOutstandingDocumentation(slug, {
             instructor: pagination.instruktor,
+            dueLevel: pagination.stan,
             limit: pagination.limit,
             offset: pagination.offset,
         }),
-        getSchoolLessonSchedulingOptions(uuid),
+        getSchoolLessonSchedulingOptions(slug),
     ]);
 
     return (
         <OutstandingDocsTable
-            schoolSlug={uuid}
+            schoolSlug={slug}
             items={response.results}
             totalCount={response.count}
             instructors={schedulingOptions?.instructors ?? []}

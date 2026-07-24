@@ -10,8 +10,11 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.users.serializers.common import get_client_ip
 
-from ..models import LessonDocumentationAuditAction
-from ..selectors.lesson_documentation import outstanding_official_entries
+from ..models import LessonDocumentationAuditAction, LessonDocumentationReminderLevel
+from ..selectors.lesson_documentation import (
+    entry_due_level,
+    outstanding_official_entries,
+)
 from ..selectors.lessons import (
     apply_instructor_lesson_scope,
     apply_school_lesson_filters,
@@ -127,10 +130,28 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
                 ) from None
             qs = qs.filter(lesson__instructor__user__uuid=instructor)
 
-        total_count = qs.count()
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
-        entries = list(qs[offset : offset + limit])
+
+        # L26-DOC-05 s2: filtr stanu zaległości. Poziom jest liczony w Pythonie
+        # z progów szkoły (entry_due_level), nie z kolumny, więc filtrowanie
+        # schodzi na listę — kolejka zaległych jest z natury mała (niepodpisane
+        # wpisy), a stronicowanie musi liczyć po przefiltrowaniu.
+        due_level = request.query_params.get("due_level")
+        if due_level:
+            wanted = due_level.upper()
+            allowed = {
+                LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE,
+                LessonDocumentationReminderLevel.MANAGER_ESCALATION,
+            }
+            if wanted not in allowed:
+                raise DRFValidationError({"due_level": "Nieprawidłowy poziom zaległości."})
+            filtered = [entry for entry in qs if entry_due_level(entry) == wanted]
+            total_count = len(filtered)
+            entries = filtered[offset : offset + limit]
+        else:
+            total_count = qs.count()
+            entries = list(qs[offset : offset + limit])
 
         serializer = LessonDocumentationOutstandingSerializer(
             entries,

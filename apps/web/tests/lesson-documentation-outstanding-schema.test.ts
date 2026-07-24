@@ -7,6 +7,7 @@ describe('lessonDocumentationOutstandingItemSchema', () => {
     it('parses a backend item', () => {
         const parsed = lessonDocumentationOutstandingItemSchema.parse({
             lesson_uuid: '11111111-1111-4111-8111-111111111111',
+            enrollment_uuid: '22222222-2222-4222-8222-222222222222',
             student_name: 'Jan Kowalski',
             instructor_name: 'Anna Nowak',
             lesson_date: '2026-06-20',
@@ -16,5 +17,9 @@ describe('lessonDocumentationOutstandingItemSchema', () => {
         });
         assert.equal(parsed.studentName, 'Jan Kowalski');
         assert.equal(parsed.dueLevel, 'instructor_overdue');
+        assert.equal(
+            parsed.enrollmentUuid,
+            '22222222-2222-4222-8222-222222222222',
+        );
     });
 });

@@ -16,7 +16,7 @@ export const metadata = privatePageMetadata(
     'Sprawdzaj najbliższe lekcje praktyczne i przygotuj zespół do realizacji grafiku.',
 );
 interface UpcomingLessonsPageProps {
-    params: Promise<{ uuid: string }>;
+    params: Promise<{ slug: string }>;
     searchParams: Promise<SearchParams>;
 }
 
@@ -24,12 +24,12 @@ const UpcomingLessonsPage = async ({
     params,
     searchParams,
 }: UpcomingLessonsPageProps) => {
-    const [{ uuid }, filters] = await Promise.all([
+    const [{ slug }, filters] = await Promise.all([
         params,
         loadSchoolLessonsSearchParams(searchParams),
     ]);
     const [lessons, schedulingOptions, categories] = await Promise.all([
-        getSchoolLessons(uuid, {
+        getSchoolLessons(slug, {
             status: 'SCHEDULED',
             scope: 'upcoming',
             search: filters.szukaj,
@@ -38,14 +38,14 @@ const UpcomingLessonsPage = async ({
             limit: filters.limit,
             offset: filters.offset,
         }),
-        getSchoolLessonSchedulingOptions(uuid),
+        getSchoolLessonSchedulingOptions(slug),
         getLicenseCategories(),
     ]);
     const groupedLessons = groupUpcomingLessonsByDay(lessons.items);
 
     return (
         <UpcomingLessons
-            schoolSlug={uuid}
+            schoolSlug={slug}
             groupedLessons={groupedLessons}
             totalCount={lessons.totalCount}
             schedulingOptions={schedulingOptions}

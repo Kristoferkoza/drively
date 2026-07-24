@@ -258,3 +258,74 @@ def test_outstanding_list_manager_sees_every_instructor():
 
     assert resp.status_code == 200
     assert resp.data["count"] == 2
+
+
+def test_outstanding_payload_carries_enrollment_uuid_for_student_card_link():
+    """L26-DOC-05 s2: queue rows link to the student card, so the payload
+    carries the enrollment uuid."""
+    school = create_school("OSK Outstanding Enrollment Link")
+    create_weekly_availability(school)
+    entry = _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
+
+    manager = create_user("outstanding-enrollment-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    resp = client.get(_outstanding_url(school))
+
+    assert resp.status_code == 200
+    assert str(resp.data["results"][0]["enrollment_uuid"]) == str(entry.enrollment.uuid)
+
+
+def test_outstanding_due_level_filter_returns_only_matching_entries():
+    """L26-DOC-05 s2: ?due_level narrows to the computed reminder level, with
+    the count reflecting the filtered set (default thresholds: 72h/168h)."""
+    school = create_school("OSK Outstanding Due Filter")
+    create_weekly_availability(school)
+    escalated = _make_completed_entry(
+        school,
+        status=LessonOfficialEntryStatus.COMPLETED,
+        ended_at=timezone.now() - timedelta(days=30),
+    )
+    _make_completed_entry(
+        school,
+        status=LessonOfficialEntryStatus.COMPLETED,
+        ended_at=timezone.now() - timedelta(minutes=5),
+    )
+
+    manager = create_user("outstanding-due-filter-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    resp = client.get(_outstanding_url(school), {"due_level": "manager_escalation"})
+
+    assert resp.status_code == 200
+    assert resp.data["count"] == 1
+    assert str(resp.data["results"][0]["lesson_uuid"]) == str(escalated.lesson.uuid)
+
+
+def test_outstanding_invalid_due_level_returns_400():
+    school = create_school("OSK Outstanding Due Invalid")
+    create_weekly_availability(school)
+    manager = create_user("outstanding-due-invalid-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    resp = client.get(_outstanding_url(school), {"due_level": "nonsense"})
+
+    assert resp.status_code == 400

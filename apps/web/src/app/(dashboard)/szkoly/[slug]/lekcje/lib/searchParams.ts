@@ -10,4 +10,5 @@ export const loadSchoolLessonsSearchParams = createPaginationLoader({
 
 export const loadOutstandingDocsSearchParams = createPaginationLoader({
     instruktor: parseAsString,
+    stan: parseAsString,
 });

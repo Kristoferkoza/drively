@@ -15,14 +15,14 @@ const PastLessonsPage = async ({
     params,
     searchParams,
 }: {
-    params: Promise<{ uuid: string }>;
+    params: Promise<{ slug: string }>;
     searchParams: Promise<SearchParams>;
 }) => {
-    const [{ uuid }, pagination] = await Promise.all([
+    const [{ slug }, pagination] = await Promise.all([
         params,
         loadSchoolLessonsSearchParams(searchParams),
     ]);
-    const lessons = await getSchoolLessons(uuid, {
+    const lessons = await getSchoolLessons(slug, {
         status: ['SCHEDULED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'],
         scope: 'past',
         limit: pagination.limit,
@@ -32,7 +32,7 @@ const PastLessonsPage = async ({
 
     return (
         <UpcomingLessons
-            schoolSlug={uuid}
+            schoolSlug={slug}
             groupedLessons={groupedLessons}
             totalCount={lessons.totalCount}
             emptyMessage="Brak przeszłych lekcji."

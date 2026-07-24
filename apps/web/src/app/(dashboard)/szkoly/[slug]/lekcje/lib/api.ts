@@ -9,6 +9,7 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 interface FetchOutstandingDocumentationParams {
     instructor?: string | null;
+    dueLevel?: string | null;
     limit?: number;
     offset?: number;
 }
@@ -30,6 +31,7 @@ export const fetchOutstandingDocumentation = async (
         {
             params: {
                 instructor: params.instructor,
+                due_level: params.dueLevel,
                 limit: params.limit,
                 offset: params.offset,
             },

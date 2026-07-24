@@ -1,16 +1,20 @@
+import Link from 'next/link';
+
 import { formatDistance } from 'date-fns';
 import { pl } from 'date-fns/locale';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, UserRound } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 import type {
     LessonDocumentationDueLevel,
     LessonDocumentationOutstandingItem,
 } from '@/lib/lesson/documentation-schemas';
+import { schoolRoutes } from '@/lib/routes';
 
 import { LessonDocumentationDialog } from '../../nadchodzace/components/LessonDocumentationDialog';
 import { dueLevelLabel } from '../lib/dueLevelLabel';
@@ -64,10 +68,33 @@ export const getOutstandingDocsColumns = ({
         headerClassName: 'w-0 text-right',
         cellClassName: 'text-right',
         cell: (item) => (
-            <LessonDocumentationDialog
-                schoolSlug={schoolSlug}
-                lessonUuid={item.lessonUuid}
-            />
+            <div className="flex items-center justify-end gap-1">
+                {/* Centrum dokumentacji (DOC-05 s2): pozycja prowadzi też do
+                    karty kursanta z kartą dokumentacji; jazdy z salda godzin
+                    nie mają zapisu kursu, więc link bywa nieobecny. */}
+                {item.enrollmentUuid && (
+                    <Button asChild size="xs" variant="ghost">
+                        <Link
+                            href={schoolRoutes.studentTab.format({
+                                schoolSlug,
+                                courseUuid: item.enrollmentUuid,
+                                tab: 'lekcje',
+                            })}
+                            aria-label={`Karta kursanta: ${item.studentName}`}
+                        >
+                            <UserRound
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Karta
+                        </Link>
+                    </Button>
+                )}
+                <LessonDocumentationDialog
+                    schoolSlug={schoolSlug}
+                    lessonUuid={item.lessonUuid}
+                />
+            </div>
         ),
         width: 'fit',
     }),

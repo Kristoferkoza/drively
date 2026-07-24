@@ -227,6 +227,7 @@ describe('lessonDocumentationOutstandingListResponseSchema', () => {
             results: [
                 {
                     lessonUuid: '88888888-8888-4888-8888-888888888888',
+                    enrollmentUuid: null,
                     studentName: 'Ola Nowak',
                     instructorName: 'Piotr Zieliński',
                     lessonDate: '2026-06-25',

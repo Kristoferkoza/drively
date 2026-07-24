@@ -19,7 +19,7 @@ export const metadata = privatePageMetadata(
     'Kontroluj rozliczenia lekcji praktycznych, instruktorów i kursantów.',
 );
 interface LessonSettlementsPageProps {
-    params: Promise<{ uuid: string }>;
+    params: Promise<{ slug: string }>;
     searchParams: Promise<SearchParams>;
 }
 
@@ -27,30 +27,30 @@ const LessonSettlementsPage = async ({
     params,
     searchParams,
 }: LessonSettlementsPageProps) => {
-    const [{ uuid }, pagination] = await Promise.all([
+    const [{ slug }, pagination] = await Promise.all([
         params,
         loadSchoolLessonsSearchParams(searchParams),
     ]);
-    const { schoolDetails } = await getSchoolAccessOrNotFound(uuid);
+    const { schoolDetails } = await getSchoolAccessOrNotFound(slug);
 
     if (!canAccessLessonTab(schoolDetails, 'settlements')) {
         notFound();
     }
 
     const [lessons, schedulingOptions] = await Promise.all([
-        getSchoolLessons(uuid, {
+        getSchoolLessons(slug, {
             status: 'SCHEDULED',
             scope: 'past',
             limit: pagination.limit,
             offset: pagination.offset,
         }),
-        getSchoolLessonSchedulingOptions(uuid),
+        getSchoolLessonSchedulingOptions(slug),
     ]);
     const groupedLessons = groupPastLessonsByDay(lessons.items);
 
     return (
         <UpcomingLessons
-            schoolSlug={uuid}
+            schoolSlug={slug}
             groupedLessons={groupedLessons}
             totalCount={lessons.totalCount}
             emptyMessage="Brak zaległych lekcji do rozliczenia."
