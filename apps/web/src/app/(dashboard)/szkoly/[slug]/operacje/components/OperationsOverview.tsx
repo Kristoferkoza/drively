@@ -51,6 +51,7 @@ export const OperationsOverview = ({
 
                 <OperationsInboxCard
                     items={inboxItems}
+                    schoolSlug={schoolSlug}
                     forbidden={inboxForbidden}
                 />
             </div>

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { schoolRoutes } from '@/lib/routes';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safeGet';
 
@@ -66,6 +67,40 @@ const FALLBACK_EVENT_TYPE_LABEL = 'Sprawa operacyjna';
 export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
     safeGet(OPERATIONS_INBOX_EVENT_TYPE_LABELS, eventType) ??
     (eventType || FALLBACK_EVENT_TYPE_LABEL);
+
+// L26-OPS-01 s4: każda sprawa prowadzi do właściwego kontekstu pracy.
+// Wpisy dokumentacyjne lądują w centrum dokumentacji (uuid podmiotu to wpis
+// oficjalny, nie lekcja — pojedynczy dialog nie ma jak się otworzyć), reszta
+// w swoich zakładkach; typ nieznany = brak linku, nie zgadujemy trasy.
+export const getOperationsInboxItemHref = (
+    item: Pick<OperationsInboxItem, 'eventType'>,
+    schoolSlug: string,
+): string | null => {
+    switch (item.eventType) {
+        case 'LESSON_DOCUMENTATION_MISSING':
+        case 'LESSON_SIGNATURE_MISSING':
+            return schoolRoutes.lessonTab.format({
+                schoolSlug,
+                tab: 'do-uzupelnienia',
+            });
+        case 'LESSON_REQUIRES_SETTLEMENT':
+            return schoolRoutes.lessonTab.format({
+                schoolSlug,
+                tab: 'rozliczenia',
+            });
+        case 'INSTRUCTOR_PROPOSAL_PENDING':
+            return schoolRoutes.operationsTab.format({
+                schoolSlug,
+                tab: 'propozycje',
+            });
+        case 'EXAM_UPCOMING':
+            return schoolRoutes.students.format({ schoolSlug });
+        case 'VEHICLE_DOCUMENT_EXPIRING':
+            return schoolRoutes.vehicles.format({ schoolSlug });
+        default:
+            return null;
+    }
+};
 
 export const getOperationsInboxBadgeVariant = (
     item: Pick<OperationsInboxItem, 'urgent' | 'bucket'>,
