@@ -120,6 +120,8 @@ const PREFIX_CAPABILITIES = [
   [/^L26-(UX|DS|DOC|FRM|DISC|AN|OPS|FIN|FUNNEL|MKT|KUR|KAD|EGZ|HAR|FLO|UST|SHELL|TEO|KOM|SUPPLY|LEX|SUPPORT)-/i, ["playwright", "podman"]],
   // Backend, infrastructure and decision-only work.
   [/^L26-(DATA|SEED|PAY|SEC|THEORY|FND|DZ|PREM|STD|LIFE|IDENT|ABAC|ONB|RT|OBS|REL|UAT)-/i, ["podman"]],
+  // Human-only gates (owner audits): no agent capabilities required.
+  [/^L26-AUD-/i, []],
 ];
 
 // `capabilitiesForTaskRow` cannot express "I did not recognise this prefix":
