@@ -98,7 +98,8 @@ matching files are touched; do not restate them here or in skills.
 - Selecting or starting a backlog task: `drively-task-intake`.
 - User-visible web change before completion: `drively-browser-qa`.
 - Before completion: `drively-test-and-verify`.
-- Before publishing a stack: `drively-stacked-pr`.
+- Closing a single independent slice as one self-merged PR: `drively-ship-slice`.
+- Before publishing a dependent PR stack: `drively-stacked-pr`.
 - High-risk or broad PR: `drively-pr-review`.
 
 ## Git and release safety
