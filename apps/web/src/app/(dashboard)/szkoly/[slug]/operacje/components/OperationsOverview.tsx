@@ -13,11 +13,13 @@ export const OperationsOverview = ({
     schoolDetails,
     dashboard,
     inboxItems,
+    inboxTotalCount,
     inboxForbidden = false,
 }: {
     schoolDetails: SchoolDetails;
     dashboard: SchoolDashboardData;
     inboxItems: OperationsInboxItem[];
+    inboxTotalCount: number;
     inboxForbidden?: boolean;
 }) => {
     const schoolSlug = schoolDetails.slug;
@@ -51,6 +53,7 @@ export const OperationsOverview = ({
 
                 <OperationsInboxCard
                     items={inboxItems}
+                    totalCount={inboxTotalCount}
                     schoolSlug={schoolSlug}
                     forbidden={inboxForbidden}
                 />

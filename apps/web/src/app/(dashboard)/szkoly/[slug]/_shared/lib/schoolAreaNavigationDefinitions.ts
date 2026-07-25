@@ -13,6 +13,7 @@ import {
     FileWarning,
     Gauge,
     History,
+    Inbox,
     Landmark,
     Megaphone,
     MessageCircle,
@@ -426,6 +427,15 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
         icon: ClipboardList,
         href: (schoolSlug) => schoolRoutes.operations.format({ schoolSlug }),
         exact: true,
+        canAccess: canAccessOperationsHub,
+    },
+    {
+        key: 'inbox',
+        value: 'skrzynka',
+        label: 'Skrzynka',
+        icon: Inbox,
+        href: (schoolSlug) =>
+            schoolRoutes.operationsTab.format({ schoolSlug, tab: 'skrzynka' }),
         canAccess: canAccessOperationsHub,
     },
     {

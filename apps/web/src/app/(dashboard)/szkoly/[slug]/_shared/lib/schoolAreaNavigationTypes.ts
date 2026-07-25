@@ -25,7 +25,12 @@ export type SchoolProfileTabKey =
     | 'mySchedule';
 
 export type SchoolOperationTabKey =
-    'todo' | 'queue' | 'firstLesson' | 'proposals' | 'lessonSettlements';
+    | 'todo'
+    | 'inbox'
+    | 'queue'
+    | 'firstLesson'
+    | 'proposals'
+    | 'lessonSettlements';
 
 export type SchoolLessonTabKey =
     | 'overview'

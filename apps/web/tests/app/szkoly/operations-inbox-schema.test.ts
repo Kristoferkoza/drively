@@ -60,13 +60,18 @@ describe('rawOperationsInboxResponseSchema', () => {
         const parsed = rawOperationsInboxResponseSchema.parse({
             items: [lessonItem, vehicleDocumentItem],
             counts: {
-                by_bucket: { OVERDUE: 1, LATER: 1 },
-                by_type: {
-                    LESSON_SIGNATURE_MISSING: 1,
-                    VEHICLE_DOCUMENT_EXPIRING: 1,
-                },
+                by_bucket: [
+                    { bucket: 'OVERDUE', count: 1 },
+                    { bucket: 'LATER', count: 1 },
+                ],
+                by_type: [
+                    { event_type: 'LESSON_SIGNATURE_MISSING', count: 1 },
+                    { event_type: 'VEHICLE_DOCUMENT_EXPIRING', count: 1 },
+                ],
+                urgent: 1,
                 total: 2,
             },
+            total_count: 2,
         });
         assert.equal(parsed.items.length, 2);
         assert.equal(parsed.counts.total, 2);

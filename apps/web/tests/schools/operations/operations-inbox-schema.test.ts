@@ -34,15 +34,45 @@ describe('operations inbox schema', () => {
         const parsed = rawOperationsInboxResponseSchema.parse({
             items: [buildRawItem()],
             counts: {
-                by_bucket: { urgent: 1 },
-                by_type: { LESSON_DOCUMENTATION_MISSING: 1 },
+                by_bucket: [{ bucket: 'urgent', count: 1 }],
+                by_type: [
+                    { event_type: 'LESSON_DOCUMENTATION_MISSING', count: 1 },
+                ],
+                urgent: 1,
                 total: 1,
             },
+            total_count: 1,
         });
 
         assert.equal(parsed.items.length, 1);
         assert.equal(parsed.items[0].eventType, 'LESSON_DOCUMENTATION_MISSING');
         assert.equal(parsed.counts.total, 1);
+    });
+
+    it('zachowuje wartości kubełków i typów mimo camel-case kluczy', () => {
+        // L26-OPS-02: liczniki są listą, bo `camelcaseKeys(deep)` zamieniłby
+        // klucze słownika (`OVERDUE` → `overdue`) i etykiety filtrów pokazałyby
+        // zera przy niepustej skrzynce.
+        const parsed = rawOperationsInboxResponseSchema.parse({
+            items: [],
+            counts: {
+                by_bucket: [{ bucket: 'OVERDUE', count: 7 }],
+                by_type: [{ event_type: 'LESSON_SIGNATURE_MISSING', count: 7 }],
+                urgent: 5,
+                total: 7,
+            },
+            total_count: 0,
+        });
+
+        assert.deepEqual(parsed.counts.byBucket, [
+            { bucket: 'OVERDUE', count: 7 },
+        ]);
+        assert.equal(
+            parsed.counts.byType[0].eventType,
+            'LESSON_SIGNATURE_MISSING',
+        );
+        assert.equal(parsed.counts.urgent, 5);
+        assert.equal(parsed.totalCount, 0);
     });
 
     it('parses an item with an unrecognized eventType/bucket instead of throwing', () => {
@@ -53,7 +83,8 @@ describe('operations inbox schema', () => {
                     bucket: 'someday',
                 }),
             ],
-            counts: { by_bucket: {}, by_type: {}, total: 1 },
+            counts: { by_bucket: [], by_type: [], urgent: 0, total: 1 },
+            total_count: 1,
         });
 
         assert.equal(parsed.items[0].eventType, 'SOME_FUTURE_EVENT');

@@ -36,7 +36,7 @@ automatically with no separate "resolved" flag to maintain.
 from __future__ import annotations
 
 from collections import Counter
-from datetime import datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 from django.utils import timezone
 
@@ -402,20 +402,72 @@ PROVIDERS = {
 }
 
 
+_BUCKET_ORDER = {
+    OperationsInboxBucket.OVERDUE: 0,
+    OperationsInboxBucket.TODAY: 1,
+    OperationsInboxBucket.THIS_WEEK: 2,
+    OperationsInboxBucket.LATER: 3,
+}
+_UNDATED_PLACEHOLDER = datetime.min.replace(tzinfo=UTC)
+
+
+def _ordering_key(item):
+    """Most pressing first: bucket, then urgency, then the due date itself.
+
+    An undated item sorts after dated ones inside its bucket — there is no date
+    to act on, so it cannot be the next thing to do. The placeholder is only
+    ever compared against itself (the ``is None`` rank separates the two
+    groups first), so it never meets a real timestamp.
+    """
+    due_at = item["dueAt"]
+    return (
+        _BUCKET_ORDER.get(item["bucket"], len(_BUCKET_ORDER)),
+        0 if item["urgent"] else 1,
+        due_at is None,
+        due_at or _UNDATED_PLACEHOLDER,
+        item["id"],
+    )
+
+
 def _build_counts(items):
+    """Counts per bucket and per event type, plus the cross-cutting urgent one.
+
+    Buckets and types are **values in a list**, not keys of a dictionary: the
+    web client camel-cases every key of every response, deeply, so a dictionary
+    keyed by ``OVERDUE`` reaches the browser as ``overdue`` and every lookup by
+    the enum value silently reads zero (OPS-002). Urgency cuts across buckets,
+    so it cannot be summed out of ``byBucket`` and gets its own number.
+    """
+    bucket_counter = Counter(item["bucket"] for item in items)
+    type_counter = Counter(item["eventType"] for item in items)
     return {
-        "byBucket": dict(Counter(item["bucket"] for item in items)),
-        "byType": dict(Counter(item["eventType"] for item in items)),
+        "byBucket": [
+            {"bucket": bucket, "count": count} for bucket, count in bucket_counter.items()
+        ],
+        "byType": [
+            {"eventType": event_type, "count": count} for event_type, count in type_counter.items()
+        ],
+        "urgent": sum(1 for item in items if item["urgent"]),
         "total": len(items),
     }
 
 
-def build_school_operations_inbox(membership):
+def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False):
     """Build the operations inbox read model for one staff membership.
 
     Types the membership lacks permission for are omitted entirely -- no
-    error, no partial item. Counts are computed from the same final item
-    list the caller receives, so filters/counts never drift apart.
+    error, no partial item.
+
+    ``bucket`` (a time bucket) and ``urgent_only`` (the priority flag) narrow
+    the returned ``items`` (OPS-002). ``counts`` stay computed from the
+    **unfiltered** set the membership may see: they label the filter controls,
+    and a count that shrank with the filter it labels would tell the office
+    there is nothing left to look at. ``totalCount`` is the size of the filtered
+    set, so a caller paginating ``items`` knows how far the list goes.
+
+    Items come back in one deterministic order — bucket, then urgent, then
+    due date — instead of provider registration order. A page of results only
+    means something if page 2 holds what page 1 left behind.
     """
 
     now = timezone.now()
@@ -425,4 +477,12 @@ def build_school_operations_inbox(membership):
             continue
         items.extend(provider(membership, now=now))
 
-    return {"items": items, "counts": _build_counts(items)}
+    items.sort(key=_ordering_key)
+    counts = _build_counts(items)
+
+    if bucket is not None:
+        items = [item for item in items if item["bucket"] == bucket]
+    if urgent_only:
+        items = [item for item in items if item["urgent"]]
+
+    return {"items": items, "counts": counts, "totalCount": len(items)}

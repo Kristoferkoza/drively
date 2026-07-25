@@ -12,6 +12,9 @@ export const metadata = privatePageMetadata(
     'Operacje szkoły',
     'Zarządzaj bieżącą pracą szkoły, zadaniami zespołu i wyjątkami w procesach.',
 );
+
+const INBOX_PREVIEW_LIMIT = 6;
+
 const SchoolOperationsPage = async ({
     params,
 }: {
@@ -21,7 +24,9 @@ const SchoolOperationsPage = async ({
     const [{ schoolDetails }, dashboard, inbox] = await Promise.all([
         getSchoolAccessOrNotFound(slug),
         getSchoolDashboard(slug),
-        getSchoolOperationsInbox(slug),
+        // Kafel to podgląd najpilniejszych spraw; pełna lista z filtrami żyje
+        // w zakładce „Skrzynka" (L26-OPS-02).
+        getSchoolOperationsInbox(slug, { limit: INBOX_PREVIEW_LIMIT }),
     ]);
 
     if (!canAccessOperationsHub(schoolDetails)) notFound();
@@ -34,6 +39,7 @@ const SchoolOperationsPage = async ({
             schoolDetails={schoolDetails}
             dashboard={dashboard}
             inboxItems={inboxForbidden ? [] : (inbox?.items ?? [])}
+            inboxTotalCount={inboxForbidden ? 0 : (inbox?.counts.total ?? 0)}
             inboxForbidden={inboxForbidden}
         />
     );

@@ -26,12 +26,26 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     owner = OperationsInboxOwnerSerializer(allow_null=True)
 
 
+class OperationsInboxBucketCountSerializer(serializers.Serializer):
+    bucket = serializers.CharField()
+    count = serializers.IntegerField(min_value=0)
+
+
+class OperationsInboxTypeCountSerializer(serializers.Serializer):
+    eventType = serializers.CharField()
+    count = serializers.IntegerField(min_value=0)
+
+
 class OperationsInboxCountsSerializer(serializers.Serializer):
-    byBucket = serializers.DictField(child=serializers.IntegerField())
-    byType = serializers.DictField(child=serializers.IntegerField())
+    byBucket = OperationsInboxBucketCountSerializer(many=True)
+    byType = OperationsInboxTypeCountSerializer(many=True)
+    urgent = serializers.IntegerField(min_value=0)
     total = serializers.IntegerField(min_value=0)
 
 
 class OperationsInboxResponseSerializer(serializers.Serializer):
     items = OperationsInboxItemSerializer(many=True)
     counts = OperationsInboxCountsSerializer()
+    # Size of the filtered list before paging; ``counts`` stay unfiltered
+    # because they label the filter controls (OPS-002).
+    totalCount = serializers.IntegerField(min_value=0)

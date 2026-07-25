@@ -43,6 +43,10 @@ import {
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    buildOperationsInboxParams,
+    type OperationsInboxParams,
+} from '../operacje/lib/operationsInboxParams';
+import {
     rawOperationsInboxResponseSchema,
     type OperationsInboxResponse,
 } from '../operacje/lib/operationsInboxSchemas';
@@ -91,11 +95,15 @@ export const getSchoolDashboard = async (
 // biura ma zobaczyć „brak dostępu", a nie kłamliwe „brak spraw" (L26-DS-04).
 export const getSchoolOperationsInbox = async (
     uuid: string,
+    params: OperationsInboxParams = {},
 ): Promise<OperationsInboxResponse | Forbidden | null> => {
     return queryOrForbidden(
         schoolsApiPaths.membershipOperationsInbox.format({ schoolSlug: uuid }),
         rawOperationsInboxResponseSchema,
-        { nullableStatuses: [404] },
+        {
+            nullableStatuses: [404],
+            params: buildOperationsInboxParams(params),
+        },
     );
 };
 

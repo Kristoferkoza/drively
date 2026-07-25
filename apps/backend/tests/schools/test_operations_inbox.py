@@ -213,8 +213,8 @@ def test_counts_match_returned_items():
     counts = response.data["counts"]
     items = response.data["items"]
     assert counts["total"] == len(items)
-    assert sum(counts["byBucket"].values()) == len(items)
-    assert sum(counts["byType"].values()) == len(items)
+    assert sum(entry["count"] for entry in counts["byBucket"]) == len(items)
+    assert sum(entry["count"] for entry in counts["byType"]) == len(items)
 
 
 def test_operations_inbox_requires_school_membership():
