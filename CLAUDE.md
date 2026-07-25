@@ -23,8 +23,12 @@ file named in the item's `Spec` column.
 
 A queue row carries its own gates: `N3` says whether an agent may start without a
 human, `Depends-on` lists full IDs, `Slice` gives the exact slice count, and
-`Dowód` holds merged SHAs — never a branch name. `Dowód` never carries a
-dependency: a cell naming a precondition is not evidence of progress.
+`Dowód` holds the merged PR number (e.g. `#238`) — never a branch name, never a
+raw SHA. The PR number is known the moment `gh pr create` returns, so a slice
+records its evidence and flips its row to ✅ in that same PR (create the PR, write
+`(#N)` into `Dowód`, push, merge) — no separate SHA-carrying follow-up PR. `Dowód`
+never carries a dependency: a cell naming a precondition is not evidence of
+progress.
 
 ## Sources of truth
 

@@ -15,7 +15,7 @@ Wykonaj przed pierwszym commitem nowego zadania:
    która nie czeka na decyzję, i nazwij granicę w `Next-slice`. `tak` = wolno
    zacząć samodzielnie.
 3. Zależności: każdy ID w kolumnie `Depends-on` musi mieć stan ✅ (albo jego
-   slice'y muszą być zmergowane — sprawdź `Slice` i SHA w `Dowód`).
+   slice'y muszą być zmergowane — sprawdź `Slice` i numer PR w `Dowód`).
    Niezaspokojona zależność = pomiń zadanie i zapisz powód. `none` znaczy brak
    zależności, nie „nie wiadomo".
 4. **`Dowód` nie jest zależnością i odwrotnie.** Komórka `Dowód` opisuje, co jest
@@ -40,8 +40,11 @@ Wykonaj przed pierwszym commitem nowego zadania:
    zamiast pozwolić totalowi dryfować w locie (`L26-DOC-03` dryfnął z `3/3` na
    `3/4`). Nigdy `n/?`.
 10. Każdy slice **zapisuje swój stan w `docs/backlog/launch-2026.md`** — `Stan`,
-    `Slice` i `Dowód` (SHA, nie nazwa brancha). To jedyny nośnik postępu, który
-    przeżywa merge; `check-pr-content.mjs` odrzuca PR bez tej zmiany.
+    `Slice` i `Dowód` (numer zmergowanego PR-a, np. `#238`, nie SHA ani nazwa
+    brancha). Numer PR jest znany od `gh pr create`, więc zamykaj wiersz na ✅ w
+    tym samym PR-ze (utwórz PR → wpisz `(#N)` w `Dowód` → push → merge), bez
+    osobnego PR-a domykającego. To jedyny nośnik postępu, który przeżywa merge;
+    `check-pr-content.mjs` odrzuca PR bez tej zmiany.
 11. Zapisz w ledgerze sesji: wybrane ID, powód wyboru, powody pominięcia
     kandydatów (max 3), plan slice'ów i bramki.
 12. Unikaj konfliktu plików z otwartymi PR-ami stosu:
