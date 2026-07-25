@@ -10,6 +10,18 @@ kadre, a dopiero wyzsze uprawnienia pozwalaja zarzadzac pracownikami i
 rozpatrywac zgloszenia o dolaczenie. Osoba bez prawa do podgladu kadry w ogole
 nie widzi tego modulu.
 
+## Kogo widac na liscie zespolu
+
+Wlasciciel, manager i biuro widza cala kadre szkoly. Pracownik, ktory wylacznie
+uczy, widzi **wylacznie siebie** - takze w wyszukiwarce, na karcie pracownika i w
+zestawieniu obciazenia instruktorow. Prowadzenie jazd nie jest powodem do
+ogladania danych kontaktowych kolegow; jesli szkola nada instruktorowi podglad
+kadry, dostaje wlasny wiersz, a nie caly zespol.
+
+Pracownik z recznie zlozonym zestawem uprawnien, ktory nie jest ani instruktorem,
+ani rola biurowa (np. koordynator z samym podgladem kadry), widzi cala kadre - to
+znaczenie, ktore uprawnienie „Kadra" mialo od poczatku.
+
 ## Zespol
 
 Lista wszystkich pracownikow szkoly. Nad lista widac, ilu jest pracownikow i ile

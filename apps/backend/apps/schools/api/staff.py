@@ -24,7 +24,12 @@ from ..permissions import (
     normalize_work_permissions,
 )
 from ..selectors.lessons import get_driving_lesson_queryset
-from ..selectors.staff import STAFF_ROLE_FILTERS, get_staff_member_status, has_full_staff_access
+from ..selectors.staff import (
+    STAFF_ROLE_FILTERS,
+    apply_staff_scope,
+    get_staff_member_status,
+    has_full_staff_access,
+)
 from ..selectors.staff_workload import (
     WEEK_LENGTH_DAYS,
     build_instructor_workload_rows,
@@ -51,10 +56,11 @@ class SchoolStaffListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_staff_list_membership(request.user, school_uuid)
-        staff_memberships = (
+        staff_memberships = apply_staff_scope(
             SchoolStaffMembership.objects.filter(school=membership.school)
             .select_related("user", "school")
-            .order_by("user__last_name", "user__first_name", "user__email")
+            .order_by("user__last_name", "user__first_name", "user__email"),
+            membership,
         )
 
         search = (request.query_params.get("search") or "").strip()
@@ -148,7 +154,11 @@ class SchoolStaffDetailView(APIView):
         membership = get_staff_list_membership(request.user, school_uuid)
         now = timezone.now()
         staff_member = get_object_or_404(
-            SchoolStaffMembership.objects.select_related("user", "school")
+            apply_staff_scope(
+                SchoolStaffMembership.objects.filter(school=membership.school),
+                membership,
+            )
+            .select_related("user", "school")
             .prefetch_related(
                 "branches",
                 Prefetch(
@@ -174,8 +184,7 @@ class SchoolStaffDetailView(APIView):
                     .order_by("-starts_at", "-id"),
                     to_attr="prefetched_staff_lesson_history",
                 ),
-            )
-            .filter(school=membership.school),
+            ),
             user__uuid=staff_uuid,
         )
         serializer = SchoolStaffDetailSerializer(staff_member)
@@ -235,7 +244,7 @@ class SchoolStaffWorkloadView(APIView):
         week_start = resolve_week_start(
             request.query_params.get("weekStart") or request.query_params.get("tydzien")
         )
-        rows = build_instructor_workload_rows(school=membership.school, week_start=week_start)
+        rows = build_instructor_workload_rows(membership=membership, week_start=week_start)
         serializer = SchoolStaffWorkloadResponseSerializer(
             {
                 "weekStart": week_start,

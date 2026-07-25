@@ -36,7 +36,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..services.time_ranges import merge_ranges, subtract_ranges, time_to_minutes
-from .staff import STAFF_ROLE_FILTERS
+from .staff import STAFF_ROLE_FILTERS, apply_staff_scope
 
 WEEK_LENGTH_DAYS = 7
 
@@ -133,14 +133,23 @@ def _build_row(membership: SchoolStaffMembership, week_start: date) -> dict:
     }
 
 
-def build_instructor_workload_rows(*, school, week_start: date) -> list[dict]:
+def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict]:
+    """Weekly workload rows for the team this membership may see (KAD-02).
+
+    Takes a membership rather than a school for the same reason the roster does:
+    an instructor's workload view is their own week, not a board of who on the
+    team still has free hours.
+    """
     week_end_date = week_start + timedelta(days=WEEK_LENGTH_DAYS)
     week_starts_at, week_ends_at = _week_datetime_bounds(week_start)
 
     memberships = list(
-        SchoolStaffMembership.objects.filter(
-            school=school,
-            status=SchoolStaffMembershipStatus.ACTIVE,
+        apply_staff_scope(
+            SchoolStaffMembership.objects.filter(
+                school=membership.school,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            ),
+            membership,
         )
         .filter(STAFF_ROLE_FILTERS["instructor"])
         .select_related("user")
