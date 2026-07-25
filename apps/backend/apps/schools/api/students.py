@@ -18,6 +18,7 @@ from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.students import (
     apply_school_student_filters,
+    apply_student_scope,
     get_school_preferred_instructor_queue_enrollments,
     get_school_student_enrollments,
     get_school_waiting_instructor_enrollments,
@@ -57,7 +58,7 @@ class SchoolStudentListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
-        queryset = get_school_student_enrollments(membership.school)
+        queryset = get_school_student_enrollments(membership)
         queryset = apply_school_student_filters(queryset, request)
         queryset = order_school_student_enrollments(
             queryset,
@@ -82,7 +83,7 @@ class SchoolStudentWaitingInstructorListView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         expire_school_instructor_assignment_proposals(membership.school)
-        queryset = get_school_waiting_instructor_enrollments(membership.school)
+        queryset = get_school_waiting_instructor_enrollments(membership)
 
         total_count = queryset.count()
         offset = get_offset_query_param(request)
@@ -110,7 +111,7 @@ class SchoolPreferredInstructorQueueView(APIView):
             user__uuid=instructor_uuid,
         )
         queryset = get_school_preferred_instructor_queue_enrollments(
-            membership.school,
+            membership,
             instructor,
         )
 
@@ -140,7 +141,7 @@ class SchoolStudentDetailView(APIView):
             .order_by("-starts_at", "-id")
         )
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership.school).prefetch_related(
+            get_school_student_enrollments(membership).prefetch_related(
                 Prefetch(
                     "driving_lessons",
                     queryset=recent_lessons,
@@ -201,20 +202,27 @@ class SchoolStudentDetailView(APIView):
 class SchoolStudentInstructorAssignmentView(APIView):
     permission_classes = (IsAuthenticated,)
 
-    def _get_enrollment(self, school, enrollment_uuid, *, lock=False):
+    def _get_enrollment(self, membership, enrollment_uuid, *, lock=False):
         if lock:
             # select_for_update() is incompatible with GROUP BY (annotations),
             # so lock on a plain queryset, then re-read with annotations below.
+            # Scoped as well: a row this membership may not see is not a row it
+            # may lock and then mutate.
             get_object_or_404(
-                CourseEnrollment.objects.select_for_update(of=("self",)).filter(school=school),
+                apply_student_scope(
+                    CourseEnrollment.objects.select_for_update(of=("self",)).filter(
+                        school=membership.school
+                    ),
+                    membership,
+                ),
                 uuid=enrollment_uuid,
             )
-        qs = get_school_student_enrollments(school)
+        qs = get_school_student_enrollments(membership)
         return get_object_or_404(qs, uuid=enrollment_uuid)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        enrollment = self._get_enrollment(membership.school, enrollment_uuid)
+        enrollment = self._get_enrollment(membership, enrollment_uuid)
         instructors = get_assignable_instructors(membership.school, enrollment.category)
         serializer = SchoolStudentInstructorOptionsResponseSerializer(
             {
@@ -227,7 +235,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
     @transaction.atomic
     def patch(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        enrollment = self._get_enrollment(membership.school, enrollment_uuid, lock=True)
+        enrollment = self._get_enrollment(membership, enrollment_uuid, lock=True)
         serializer = SchoolStudentInstructorAssignmentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -243,7 +251,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
             changed_by=request.user,
         )
 
-        refreshed = self._get_enrollment(membership.school, enrollment_uuid)
+        refreshed = self._get_enrollment(membership, enrollment_uuid)
         response_serializer = SchoolStudentDetailSerializer(
             refreshed, context={"membership": membership}
         )
@@ -253,15 +261,15 @@ class SchoolStudentInstructorAssignmentView(APIView):
 class SchoolStudentInstructorProposalView(APIView):
     permission_classes = (IsAuthenticated,)
 
-    def _get_enrollment(self, school, enrollment_uuid):
+    def _get_enrollment(self, membership, enrollment_uuid):
         return get_object_or_404(
-            get_school_student_enrollments(school),
+            get_school_student_enrollments(membership),
             uuid=enrollment_uuid,
         )
 
     def post(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        enrollment = self._get_enrollment(membership.school, enrollment_uuid)
+        enrollment = self._get_enrollment(membership, enrollment_uuid)
         serializer = SchoolStudentInstructorProposalSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         proposed_instructor = get_assignable_instructor_or_error(
@@ -278,7 +286,7 @@ class SchoolStudentInstructorProposalView(APIView):
             created_by=request.user,
         )
 
-        refreshed = self._get_enrollment(membership.school, enrollment_uuid)
+        refreshed = self._get_enrollment(membership, enrollment_uuid)
         response_serializer = SchoolStudentDetailSerializer(
             refreshed, context={"membership": membership}
         )
@@ -291,7 +299,7 @@ class SchoolStudentInstructorProposalCancelView(APIView):
     def patch(self, request, school_uuid, enrollment_uuid, proposal_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership.school),
+            get_school_student_enrollments(membership),
             uuid=enrollment_uuid,
         )
         proposal = get_object_or_404(
@@ -315,7 +323,7 @@ class SchoolStudentInstructorProposalCancelView(APIView):
         )
 
         refreshed = get_object_or_404(
-            get_school_student_enrollments(membership.school),
+            get_school_student_enrollments(membership),
             uuid=enrollment_uuid,
         )
         response_serializer = SchoolStudentDetailSerializer(
@@ -330,7 +338,7 @@ class SchoolStudentReadinessView(APIView):
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership.school).prefetch_related(
+            get_school_student_enrollments(membership).prefetch_related(
                 "documents__attachments__uploaded_by"
             ),
             uuid=enrollment_uuid,
@@ -341,7 +349,7 @@ class SchoolStudentReadinessView(APIView):
     def patch(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership.school).prefetch_related(
+            get_school_student_enrollments(membership).prefetch_related(
                 "documents__attachments__uploaded_by"
             ),
             uuid=enrollment_uuid,
@@ -351,7 +359,7 @@ class SchoolStudentReadinessView(APIView):
         serializer.save(enrollment=enrollment, updated_by=request.user)
 
         refreshed = get_object_or_404(
-            get_school_student_enrollments(membership.school).prefetch_related(
+            get_school_student_enrollments(membership).prefetch_related(
                 "documents__attachments__uploaded_by"
             ),
             uuid=enrollment_uuid,

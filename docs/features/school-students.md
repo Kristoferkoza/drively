@@ -14,6 +14,25 @@ jej bezposrednio z adresu. Dokumenty i egzaminy celowo zyja wewnatrz obszaru
 kursantow, a nie jako osobne sekcje szkoly. Kafelek **Kursanci** na pulpicie
 pojawia sie, gdy pracownik moze otworzyc przynajmniej jedna z tych zakladek.
 
+## Kogo pracownik widzi na liscie
+
+Modul kursantow nie pokazuje kazdemu pracownikowi calej szkoly:
+
+- **wlasciciel i manager** widza wszystkich kursantow szkoly,
+- **biuro** widzi cala szkole albo - jesli ma przypisane oddzialy - kursantow
+  swoich oddzialow,
+- **instruktor** widzi wylacznie swoich kursantow: przypisanych do niego oraz
+  tych, ktorych jazdy prowadzi (zastepstwo za kolege). Kursanci czekajacy na
+  przypisanie instruktora nalezaja jeszcze do nikogo, wiec zostaja w kolejce
+  biura,
+- pracownik z recznie nadanym samym podgladem kursantow, bez zadnej z powyzszych
+  rol, widzi cala szkole - tak jak to uprawnienie znaczylo do tej pory.
+
+Zakres obowiazuje wszedzie tam, gdzie modul czyta kursanta: liste, wyszukiwarke
+(instruktor nie znajdzie po nazwisku kursanta, ktorego nie uczy), karte kursanta,
+checkliste gotowosci i przypisywanie instruktora. Karta kursanta spoza zakresu nie
+otwiera sie - strona pokazuje "nie znaleziono", a nie pusta karte.
+
 ## Lista kursantow
 
 Lista pokazuje kursy kursantow wraz z najwazniejszymi danymi: kursant i jego

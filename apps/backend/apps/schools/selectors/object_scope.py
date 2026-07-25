@@ -45,13 +45,19 @@ def has_school_wide_scope(membership) -> bool:
     return attributes["is_owner"] or attributes["is_manager"] or attributes["is_office"]
 
 
-def visible_to(queryset, membership, *, owner_field, branch_field="branch"):
+def visible_to(queryset, membership, *, owner_field, branch_field="branch", also_own=None):
     """Narrow an already school-scoped `queryset` to what `membership` may see.
 
     ``owner_field`` names the relation making a row "theirs" — ``instructor`` on
     a lesson, ``assigned_instructor`` on an enrollment, ``lesson__instructor``
     across a join. It is required rather than guessed: a wrong default here
     silently widens access, and there is no name that is right for every model.
+
+    ``also_own`` is an extra ``Q`` OR-ed into the instructor branch for models
+    where one relation does not describe ownership — an enrollment is "theirs"
+    when assigned to them *or* when they teach one of its lessons (a stand-in
+    for a colleague). It stays a parameter rather than a second engine: the same
+    role ladder must decide, or the copies drift.
     """
     if membership is None:
         return queryset.none()
@@ -73,6 +79,8 @@ def visible_to(queryset, membership, *, owner_field, branch_field="branch"):
 
     if attributes["is_instructor"]:
         scope |= Q(**{owner_field: membership})
+        if also_own is not None:
+            scope |= also_own
         matched = True
 
     if not matched:

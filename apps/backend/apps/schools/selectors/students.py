@@ -8,12 +8,15 @@ from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CoursePaymentStatus,
+    DrivingLesson,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
 )
+from ..permissions import get_role_attributes
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
+from .object_scope import visible_to
 
 
 def get_user_course_enrollments(user):
@@ -84,9 +87,54 @@ def get_user_course_enrollments(user):
     )
 
 
-def get_school_student_enrollments(school):
+def apply_student_scope(queryset, membership):
+    """Narrow an already school-scoped enrollment queryset to ``membership``.
+
+    Object scope (ABAC-02) classifies owner / manager / office / instructor, and
+    an instructor's own rows are the courses assigned to them. A membership the
+    role vocabulary does not describe at all — a hand-built permission set whose
+    only student key is the ``students:view`` gate this route already enforced —
+    keeps the school-wide reach that key has always meant. Fail-closed belongs
+    where a role exists and its scope is empty (an office member assigned to no
+    branch), not where there is no role to scope: silently emptying "Kursanci:
+    podgląd" would make the permission mean nothing without anyone changing it.
+
+    "Theirs" is assignment **or** teaching: an instructor standing in for a
+    colleague drives that student, documents the lesson and already reaches its
+    documentation card (owner decision 2026-07-20), so refusing them the
+    student's contact data would only leave the queue's "Karta" link dead.
+    """
+    if not any(get_role_attributes(membership).values()):
+        return queryset
+    return visible_to(
+        queryset,
+        membership,
+        owner_field="assigned_instructor",
+        also_own=Q(
+            pk__in=DrivingLesson.objects.filter(instructor=membership).values("enrollment_id")
+        ),
+    )
+
+
+def get_school_student_enrollments(membership):
+    """Enrollments of ``membership``'s school, narrowed to what it may see (KUR-01).
+
+    Takes a membership, not a school: the school-only signature is exactly what
+    let every holder of ``canViewStudents`` — the instructor preset included —
+    read the whole roster with its contact data. Object scope (ABAC-02) decides
+    here, once, so every reader built on this queryset (list, detail, readiness,
+    instructor assignment, proposals) is scoped by construction instead of by
+    each call site remembering to filter.
+
+    An instructor's own rows are the courses assigned to them; a course still
+    waiting for an instructor belongs to nobody yet, so it stays with the office
+    that assigns it.
+    """
     return (
-        CourseEnrollment.objects.filter(school=school)
+        apply_student_scope(
+            CourseEnrollment.objects.filter(school=membership.school),
+            membership,
+        )
         .select_related(
             "user",
             "school",
@@ -152,9 +200,9 @@ def with_waiting_instructor_queue_context(queryset):
     )
 
 
-def get_school_waiting_instructor_enrollments(school):
+def get_school_waiting_instructor_enrollments(membership):
     return with_waiting_instructor_queue_context(
-        get_school_student_enrollments(school).filter(
+        get_school_student_enrollments(membership).filter(
             status=CourseEnrollmentStatus.ACTIVE,
             assigned_instructor__isnull=True,
             instructor_name="",
@@ -162,9 +210,9 @@ def get_school_waiting_instructor_enrollments(school):
     ).order_by("started_at", "created_at", "user__last_name", "user__first_name")
 
 
-def get_school_preferred_instructor_queue_enrollments(school, instructor):
+def get_school_preferred_instructor_queue_enrollments(membership, instructor):
     return with_waiting_instructor_queue_context(
-        get_school_student_enrollments(school).filter(
+        get_school_student_enrollments(membership).filter(
             status=CourseEnrollmentStatus.ACTIVE,
             assigned_instructor__isnull=True,
             instructor_name="",

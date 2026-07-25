@@ -48,7 +48,7 @@ def _waiting_for_instructor_base(membership):
     ):
         return CourseEnrollment.objects.none()
 
-    return get_school_waiting_instructor_enrollments(membership.school)
+    return get_school_waiting_instructor_enrollments(membership)
 
 
 def get_students_waiting_for_instructor(membership):
