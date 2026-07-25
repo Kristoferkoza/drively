@@ -38,6 +38,13 @@ export const CoursePaymentCard = ({
                 label="Kwota"
                 value={payment ? formatMoney(payment.amount) : '-'}
             />
+            {payment && payment.refundedAmount > 0 && (
+                <CourseInfoStat
+                    icon={CreditCard}
+                    label="Zwrócono"
+                    value={formatMoney(payment.refundedAmount)}
+                />
+            )}
         </CardContent>
     </Card>
 );

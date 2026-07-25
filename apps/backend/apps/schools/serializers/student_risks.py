@@ -177,6 +177,36 @@ def _append_payment_risks(risks, enrollment):
             description=("Płatność za kurs zakończyła się błędem i wymaga kontaktu z kursantem."),
             action_label="Przypomnij o płatności",
         )
+        return
+
+    if payment.status == CoursePaymentStatus.REFUNDED:
+        _append_risk(
+            risks,
+            code="PAYMENT_REFUNDED",
+            severity="HIGH",
+            category="PAYMENT",
+            title="Płatność zwrócona w całości",
+            description=(
+                "Kurs nie ma już pokrycia w płatności — ustal z kursantem dalszy "
+                "przebieg kursu i rozliczenie."
+            ),
+            action_label="Sprawdź rozliczenie",
+        )
+        return
+
+    if payment.status == CoursePaymentStatus.PARTIALLY_REFUNDED:
+        _append_risk(
+            risks,
+            code="PAYMENT_PARTIALLY_REFUNDED",
+            severity="MEDIUM",
+            category="PAYMENT",
+            title="Płatność częściowo zwrócona",
+            description=(
+                "Część płatności za kurs została zwrócona — sprawdź, czy zakres "
+                "kursu i rozliczenie są aktualne."
+            ),
+            action_label="Sprawdź rozliczenie",
+        )
 
 
 def _append_lesson_risks(risks, enrollment):

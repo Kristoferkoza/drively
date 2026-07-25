@@ -18,12 +18,21 @@ Zakladka startowa pokazuje finanse szkoly w jednym miejscu:
 Pelna lista platnosci kursantow za kursy. Kazda platnosc ma swoj status:
 
 - oplacona - platnosc zakonczona sukcesem,
+- czesciowo zwrocona - czesc wplaty wrocila do kursanta,
+- zwrocona - cala wplata wrocila do kursanta,
 - nieudana - platnosc sie nie powiodla,
 - brak platnosci - nie ma zapisu platnosci dla danego zapisu na kurs (przydatne do audytu).
 
+Zwroty wykonane w systemie platnosci (reklamacje, korekty) sa od razu widoczne
+po stronie szkoly: status platnosci sie zmienia, przychody i "nalezne szkole"
+licza sie netto (po odjeciu zwrotow), a zwrocona kwota wraca do naleznosci
+kursanta. Dzieki temu podsumowanie i rozliczenie z platforma pokazuja te same
+liczby - bez sprzecznosci z checkoutem.
+
 Liste mozna zawezac po kursancie, kategorii, statusie i dacie. Wyniki mozna
 wyeksportowac do pliku CSV - eksport obejmuje wszystkie platnosci pasujace do
-ustawionych filtrow, a nie tylko te widoczne na biezacej stronie.
+ustawionych filtrow (z osobna kolumna "Zwrocono"), a nie tylko te widoczne na
+biezacej stronie.
 
 ## Rozliczenia
 

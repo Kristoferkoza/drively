@@ -45,6 +45,12 @@ class CoursePayment(models.Model):
     )
     failure_reason = models.CharField(max_length=255, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
+    # Mirror of the SUCCEEDED refunds on the checkout session with the same
+    # provider_reference (FIN-01). apps.payments owns the refund ledger; this
+    # denormalized pair keeps every schools-side read (roster filters, risks,
+    # finance rows) truthful without a cross-app join per row.
+    refunded_amount = models.PositiveIntegerField(default=0)
+    refunded_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

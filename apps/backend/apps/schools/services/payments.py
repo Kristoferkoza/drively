@@ -1,17 +1,24 @@
 import csv
 
+from django.db.models import Max, Sum
 from django.http import HttpResponse
 from django.utils import timezone
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
-from apps.payments.models import PaymentCheckoutSession
+from apps.payments.choices import PaymentRefundStatus
+from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.payments.settlements import (
     build_seller_settlement_details,
     build_seller_settlement_summary,
 )
 
-from ..models import CoursePaymentStatus, DataSensitivity
+from ..models import (
+    COURSE_PAYMENT_PAID_STATUSES,
+    CoursePayment,
+    CoursePaymentStatus,
+    DataSensitivity,
+)
 from ..presenters.dates import MONTH_LABELS
 from ..presenters.users import get_user_display_name
 from ..selectors.finances import (
@@ -28,6 +35,7 @@ FINANCE_CSV_COLUMNS = (
     "Kurs",
     "Status",
     "Kwota brutto",
+    "Zwrocono",
     "Prowizja platformy",
     "Oplata operatora",
     "Nalezne szkole",
@@ -35,6 +43,36 @@ FINANCE_CSV_COLUMNS = (
     "Data platnosci",
     "Data rozpoczecia",
 )
+
+
+def sync_course_payment_refund_state(session):
+    """Mirror a checkout session's SUCCEEDED refunds onto its CoursePayment.
+
+    Called from the ``payment_refund_succeeded`` signal and from the demo seed
+    (which writes refund rows directly). Recomputes from the refund ledger each
+    time, so repeated calls converge instead of accumulating.
+    """
+    payment = CoursePayment.objects.filter(provider_reference=session.provider_reference).first()
+    if payment is None or payment.status not in COURSE_PAYMENT_PAID_STATUSES:
+        return
+
+    totals = PaymentRefund.objects.filter(
+        checkout_session=session,
+        status=PaymentRefundStatus.SUCCEEDED,
+    ).aggregate(amount=Sum("amount"), last_processed_at=Max("processed_at"))
+    refunded_amount = min(totals["amount"] or 0, payment.amount)
+
+    if refunded_amount > 0 and refunded_amount >= payment.amount:
+        status_value = CoursePaymentStatus.REFUNDED
+    elif refunded_amount > 0:
+        status_value = CoursePaymentStatus.PARTIALLY_REFUNDED
+    else:
+        status_value = CoursePaymentStatus.SUCCEEDED
+
+    payment.refunded_amount = refunded_amount
+    payment.refunded_at = totals["last_processed_at"] if refunded_amount > 0 else None
+    payment.status = status_value
+    payment.save(update_fields=("refunded_amount", "refunded_at", "status"))
 
 
 def get_finance_payment_status(enrollment):
@@ -51,10 +89,17 @@ def get_finance_payment_amount(enrollment):
     return payment.amount
 
 
+def get_finance_refunded_amount(enrollment):
+    payment = getattr(enrollment, "payment", None)
+    if payment is None:
+        return 0
+    return payment.refunded_amount
+
+
 def get_finance_outstanding_amount(enrollment):
     status_value = get_finance_payment_status(enrollment)
-    if status_value == CoursePaymentStatus.SUCCEEDED:
-        return 0
+    if status_value in COURSE_PAYMENT_PAID_STATUSES:
+        return get_finance_refunded_amount(enrollment)
     return get_finance_payment_amount(enrollment)
 
 
@@ -82,26 +127,72 @@ def get_checkout_sessions_by_provider_reference(enrollments):
     }
 
 
-def build_finance_payment_row(enrollment, checkout_sessions_by_reference):
+def get_refund_fee_totals_by_provider_reference(checkout_sessions_by_reference):
+    """Aggregate SUCCEEDED refund fee splits per checkout session.
+
+    The refund ledger stores the exact proportional split each refund took out
+    of the platform/provider/seller cut — summing it beats recomputing the
+    proportion and keeps the finance summary equal to the settlement's math.
+    """
+    if not checkout_sessions_by_reference:
+        return {}
+
+    rows = (
+        PaymentRefund.objects.filter(
+            checkout_session__provider_reference__in=checkout_sessions_by_reference.keys(),
+            status=PaymentRefundStatus.SUCCEEDED,
+        )
+        .values("checkout_session__provider_reference")
+        .annotate(
+            platform_fee_amount=Sum("platform_fee_amount"),
+            provider_fee_amount=Sum("provider_fee_amount"),
+            seller_amount=Sum("seller_amount"),
+        )
+    )
+    return {row["checkout_session__provider_reference"]: row for row in rows}
+
+
+def build_finance_payment_row(
+    enrollment,
+    checkout_sessions_by_reference,
+    refund_fee_totals_by_reference,
+):
     payment = getattr(enrollment, "payment", None)
     checkout_session = (
         checkout_sessions_by_reference.get(payment.provider_reference)
         if payment is not None
         else None
     )
+    refund_fee_totals = (
+        refund_fee_totals_by_reference.get(payment.provider_reference, {})
+        if payment is not None
+        else {}
+    )
     status_value = get_finance_payment_status(enrollment)
     amount = get_finance_payment_amount(enrollment)
+    refunded_amount = get_finance_refunded_amount(enrollment)
     platform_fee_amount = 0
     provider_fee_amount = 0
     seller_amount = 0
 
-    if status_value == CoursePaymentStatus.SUCCEEDED:
+    if status_value in COURSE_PAYMENT_PAID_STATUSES:
         if checkout_session is not None:
-            platform_fee_amount = checkout_session.platform_fee_amount
-            provider_fee_amount = checkout_session.provider_fee_amount
-            seller_amount = checkout_session.seller_amount
+            platform_fee_amount = max(
+                0,
+                checkout_session.platform_fee_amount
+                - (refund_fee_totals.get("platform_fee_amount") or 0),
+            )
+            provider_fee_amount = max(
+                0,
+                checkout_session.provider_fee_amount
+                - (refund_fee_totals.get("provider_fee_amount") or 0),
+            )
+            seller_amount = max(
+                0,
+                checkout_session.seller_amount - (refund_fee_totals.get("seller_amount") or 0),
+            )
         else:
-            seller_amount = amount
+            seller_amount = max(0, amount - refunded_amount)
 
     return {
         "uuid": enrollment.uuid,
@@ -114,10 +205,12 @@ def build_finance_payment_row(enrollment, checkout_sessions_by_reference):
         "categoryName": get_enrollment_category_name(enrollment),
         "status": status_value,
         "amount": amount,
+        "refundedAmount": refunded_amount,
+        "refundedAt": payment.refunded_at if payment else None,
         "platformFeeAmount": platform_fee_amount,
         "providerFeeAmount": provider_fee_amount,
         "sellerAmount": seller_amount,
-        "outstandingAmount": 0 if status_value == CoursePaymentStatus.SUCCEEDED else amount,
+        "outstandingAmount": get_finance_outstanding_amount(enrollment),
         "totalPrice": enrollment.total_price,
         "paidAt": payment.paid_at if payment else None,
         "startedAt": enrollment.started_at,
@@ -126,8 +219,15 @@ def build_finance_payment_row(enrollment, checkout_sessions_by_reference):
 
 def build_finance_payment_rows(enrollments):
     checkout_sessions_by_reference = get_checkout_sessions_by_provider_reference(enrollments)
+    refund_fee_totals_by_reference = get_refund_fee_totals_by_provider_reference(
+        checkout_sessions_by_reference
+    )
     return [
-        build_finance_payment_row(enrollment, checkout_sessions_by_reference)
+        build_finance_payment_row(
+            enrollment,
+            checkout_sessions_by_reference,
+            refund_fee_totals_by_reference,
+        )
         for enrollment in enrollments
     ]
 
@@ -148,12 +248,14 @@ def build_finance_monthly_revenue(rows):
 
     for row in rows:
         paid_at = row["paidAt"]
-        if row["status"] != CoursePaymentStatus.SUCCEEDED or paid_at is None:
+        if row["status"] not in COURSE_PAYMENT_PAID_STATUSES or paid_at is None:
             continue
         paid_at = timezone.localtime(paid_at)
         if paid_at.year != current_year:
             continue
-        revenue_by_month[paid_at.month] += row["amount"]
+        # A refund reduces revenue in the month the payment landed; proper
+        # accounting periods arrive with the corrections ledger (FIN-05).
+        revenue_by_month[paid_at.month] += row["amount"] - row["refundedAmount"]
 
     return [
         {
@@ -183,8 +285,8 @@ def build_finance_category_totals(rows):
 
         totals[key]["paymentsCount"] += 1
         totals[key]["outstandingAmount"] += row["outstandingAmount"]
-        if row["status"] == CoursePaymentStatus.SUCCEEDED:
-            totals[key]["revenue"] += row["amount"]
+        if row["status"] in COURSE_PAYMENT_PAID_STATUSES:
+            totals[key]["revenue"] += row["amount"] - row["refundedAmount"]
             totals[key]["platformFeeAmount"] += row["platformFeeAmount"]
             totals[key]["providerFeeAmount"] += row["providerFeeAmount"]
             totals[key]["sellerAmount"] += row["sellerAmount"]
@@ -209,9 +311,10 @@ def build_finance_summary(rows):
 
     for row in rows:
         outstanding_amount += row["outstandingAmount"]
-        if row["status"] == CoursePaymentStatus.SUCCEEDED:
-            paid_count += 1
-            total_revenue += row["amount"]
+        is_paid_family = row["status"] in COURSE_PAYMENT_PAID_STATUSES
+        if is_paid_family:
+            net_amount = row["amount"] - row["refundedAmount"]
+            total_revenue += net_amount
             total_platform_fee_amount += row["platformFeeAmount"]
             total_provider_fee_amount += row["providerFeeAmount"]
             total_seller_amount += row["sellerAmount"]
@@ -219,12 +322,16 @@ def build_finance_summary(rows):
             if paid_at is not None:
                 local_paid_at = timezone.localtime(paid_at)
                 if local_paid_at.year == current_year and local_paid_at.month == current_month:
-                    monthly_revenue += row["amount"]
+                    monthly_revenue += net_amount
                     monthly_platform_fee_amount += row["platformFeeAmount"]
                     monthly_provider_fee_amount += row["providerFeeAmount"]
                     monthly_seller_amount += row["sellerAmount"]
-        else:
+        # A row is either settled (paid, nothing owed) or a receivable —
+        # a refunded course lands back among receivables, not among paid.
+        if row["outstandingAmount"] > 0:
             overdue_count += 1
+        elif is_paid_family:
+            paid_count += 1
 
     return {
         "monthlyRevenue": monthly_revenue,
@@ -268,6 +375,10 @@ def finance_csv_status_label(status_value):
         return "Opłacona"
     if status_value == CoursePaymentStatus.FAILED:
         return "Odrzucona"
+    if status_value == CoursePaymentStatus.PARTIALLY_REFUNDED:
+        return "Częściowo zwrócona"
+    if status_value == CoursePaymentStatus.REFUNDED:
+        return "Zwrócona"
     return "Brak płatności"
 
 
@@ -299,6 +410,7 @@ def build_school_finance_csv_response(school, request, *, membership=None):
                 row["courseLabel"],
                 finance_csv_status_label(row["status"]),
                 row["amount"],
+                row["refundedAmount"],
                 row["platformFeeAmount"],
                 row["providerFeeAmount"],
                 row["sellerAmount"],

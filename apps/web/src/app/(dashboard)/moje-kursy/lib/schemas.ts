@@ -15,7 +15,12 @@ import {
 } from '@/lib/schemas/transforms';
 
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
-export const coursePaymentStatusSchema = z.enum(['SUCCEEDED', 'FAILED']);
+export const coursePaymentStatusSchema = z.enum([
+    'SUCCEEDED',
+    'PARTIALLY_REFUNDED',
+    'REFUNDED',
+    'FAILED',
+]);
 export const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
 
 export const instructorAssignmentProposalStatusSchema = z.enum([
@@ -143,9 +148,11 @@ export const practiceProgressSchema = progressPartSchema.extend({
 export const coursePaymentSchema = z.object({
     status: coursePaymentStatusSchema,
     amount: z.number(),
+    refundedAmount: z.number().int().min(0),
     provider: z.string().min(1),
     providerReference: z.string().min(1),
     paidAt: dateTimeSchema.nullable(),
+    refundedAt: dateTimeSchema.nullable(),
 });
 
 export const createMyCourseStateExamSchema = z

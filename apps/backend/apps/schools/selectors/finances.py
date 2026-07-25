@@ -8,6 +8,8 @@ from ..models import CourseEnrollment, CoursePaymentStatus
 FINANCE_PAYMENT_STATUS_MISSING = "MISSING"
 FINANCE_PAYMENT_STATUSES = (
     CoursePaymentStatus.SUCCEEDED,
+    CoursePaymentStatus.PARTIALLY_REFUNDED,
+    CoursePaymentStatus.REFUNDED,
     CoursePaymentStatus.FAILED,
     FINANCE_PAYMENT_STATUS_MISSING,
 )

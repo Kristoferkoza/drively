@@ -22,6 +22,8 @@ from django.db import transaction
 from django.db.models.signals import m2m_changed, post_delete
 from django.dispatch import receiver
 
+from apps.payments.signals import payment_refund_succeeded
+
 from .models import Branch, CourseDocumentAttachment, SchoolStaffMembership
 
 _CROSS_SCHOOL_BRANCH_ERROR = "Oddział musi należeć do tej samej szkoły co członkostwo."
@@ -64,3 +66,16 @@ def delete_attachment_file_from_storage(sender, instance, **kwargs):
 
     storage, name = stored_file.storage, stored_file.name
     transaction.on_commit(lambda: storage.delete(name))
+
+
+@receiver(payment_refund_succeeded)
+def sync_course_payment_after_refund(sender, session, **kwargs):
+    """Keep the schools-side CoursePayment truthful after a refund (FIN-01).
+
+    Refunds are created in apps.payments (admin panel, complaint resolution);
+    without this mirror the school panel keeps reporting a fully refunded
+    course as paid.
+    """
+    from .services.payments import sync_course_payment_refund_state
+
+    sync_course_payment_refund_state(session)

@@ -49,8 +49,11 @@ const CoursePaymentSuccessPage = async ({
 
     // Referencja płatności bez potwierdzonego stanu = operator jeszcze nie
     // potwierdził (webhook w drodze) — to jest „w przetwarzaniu", nie sukces.
+    // Statusy zwrotu oznaczają, że pierwotna wpłata doszła do skutku.
     const state: 'succeeded' | 'processing' | 'failed' | 'enrolled' =
-        paymentStatus === 'SUCCEEDED'
+        paymentStatus === 'SUCCEEDED' ||
+        paymentStatus === 'PARTIALLY_REFUNDED' ||
+        paymentStatus === 'REFUNDED'
             ? 'succeeded'
             : paymentStatus === 'FAILED'
               ? 'failed'

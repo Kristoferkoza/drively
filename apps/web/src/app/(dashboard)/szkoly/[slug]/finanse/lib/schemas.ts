@@ -11,6 +11,8 @@ import { monthlyIncomeSchema } from './monthly-income-schema';
 
 export const financePaymentStatusSchema = z.enum([
     'SUCCEEDED',
+    'PARTIALLY_REFUNDED',
+    'REFUNDED',
     'FAILED',
     'MISSING',
 ]);
@@ -26,12 +28,14 @@ export const financePaymentSchema = z.object({
     categoryName: z.string(),
     status: financePaymentStatusSchema,
     amount: z.number().int().min(0),
+    refundedAmount: z.number().int().min(0),
     platformFeeAmount: z.number().int().min(0),
     providerFeeAmount: z.number().int().min(0),
     sellerAmount: z.number().int().min(0),
     outstandingAmount: z.number().int().min(0),
     totalPrice: z.number().int().min(0),
     paidAt: dateTimeSchema.nullable(),
+    refundedAt: dateTimeSchema.nullable(),
     startedAt: dateSchema,
 });
 

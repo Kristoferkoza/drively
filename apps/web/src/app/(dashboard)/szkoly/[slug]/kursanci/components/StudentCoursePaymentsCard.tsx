@@ -38,6 +38,21 @@ export const StudentCoursePaymentsCard = ({
                                     'Brak daty płatności'
                                 )}
                             </div>
+                            {payment.refundedAmount > 0 && (
+                                <div className="text-muted-foreground text-xs">
+                                    Zwrócono{' '}
+                                    {formatMoney(payment.refundedAmount)}
+                                    {payment.refundedAt && (
+                                        <>
+                                            {' · '}
+                                            <DateTime
+                                                date={payment.refundedAt}
+                                                format="date"
+                                            />
+                                        </>
+                                    )}
+                                </div>
+                            )}
                         </div>
                         <PaymentStatusBadge status={payment.status} />
                     </div>

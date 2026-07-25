@@ -35,7 +35,16 @@ export const financePaymentColumns = [
     createColumn<FinancePayment, number>({
         accessorKey: 'amount',
         header: 'Kwota brutto',
-        cell: (_payment, amount) => formatMoney(amount),
+        cell: (payment, amount) => (
+            <div className="space-y-0.5">
+                <div>{formatMoney(amount)}</div>
+                {payment.refundedAmount > 0 && (
+                    <div className="text-muted-foreground text-xs font-normal">
+                        zwrot {formatMoney(payment.refundedAmount)}
+                    </div>
+                )}
+            </div>
+        ),
         cellClassName: 'font-bold tabular-nums',
     }),
     createColumn<FinancePayment, number>({

@@ -73,8 +73,14 @@ const myCourseDetailSchema = z.object({
     }),
     payment: z
         .object({
-            status: z.enum(['SUCCEEDED', 'FAILED']),
+            status: z.enum([
+                'SUCCEEDED',
+                'PARTIALLY_REFUNDED',
+                'REFUNDED',
+                'FAILED',
+            ]),
             amount: z.number(),
+            refundedAmount: z.number().int().min(0),
         })
         .nullable(),
 });

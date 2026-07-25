@@ -1,10 +1,10 @@
 """Finance-related dashboard selectors."""
 
-from django.db.models import Q, Sum
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 
 from ...capabilities import permissions_have_capability
-from ...models import CoursePayment, CoursePaymentStatus
+from ...models import COURSE_PAYMENT_PAID_STATUSES, CoursePayment
 from ...presenters.dates import MONTH_LABELS
 
 
@@ -19,11 +19,11 @@ def get_school_dashboard_finances(school, permissions):
     rows = (
         CoursePayment.objects.filter(
             Q(enrollment__school=school) | Q(course_offer__school=school),
-            status=CoursePaymentStatus.SUCCEEDED,
+            status__in=COURSE_PAYMENT_PAID_STATUSES,
             paid_at__year=year,
         )
         .values("paid_at__month")
-        .annotate(revenue=Sum("amount"))
+        .annotate(revenue=Sum(F("amount") - F("refunded_amount")))
     )
     revenue_by_month = {item["paid_at__month"]: item["revenue"] or 0 for item in rows}
     return [

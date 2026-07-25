@@ -87,28 +87,40 @@ def _append_payment_events(events, enrollment):
     if payment is None:
         return
 
-    status_to_type = {
-        CoursePaymentStatus.SUCCEEDED: "PAYMENT_SUCCEEDED",
-        CoursePaymentStatus.FAILED: "PAYMENT_FAILED",
-    }
-    status_to_title = {
-        CoursePaymentStatus.SUCCEEDED: "Płatność opłacona",
-        CoursePaymentStatus.FAILED: "Płatność odrzucona",
-    }
-    event_type = status_to_type.get(payment.status)
-    if event_type is None:
-        return
+    # A refunded payment still succeeded once — the timeline keeps the original
+    # charge and adds the refund as its own event instead of erasing history.
+    if payment.status == CoursePaymentStatus.FAILED:
+        event_type = "PAYMENT_FAILED"
+        event_key = "failed"
+        title = "Płatność odrzucona"
+    else:
+        event_type = "PAYMENT_SUCCEEDED"
+        event_key = "succeeded"
+        title = "Płatność opłacona"
 
     _append_event(
         events,
-        event_id=f"payment:{payment.uuid}:{payment.status.lower()}",
+        event_id=f"payment:{payment.uuid}:{event_key}",
         event_type=event_type,
         category="PAYMENT",
-        title=status_to_title[payment.status],
+        title=title,
         description=f"Kwota: {_format_money(payment.amount)}",
         related_uuid=str(payment.uuid),
         occurred_at=payment.paid_at or payment.created_at,
     )
+
+    if payment.refunded_amount > 0:
+        full_refund = payment.status == CoursePaymentStatus.REFUNDED
+        _append_event(
+            events,
+            event_id=f"payment:{payment.uuid}:refunded",
+            event_type="PAYMENT_REFUNDED",
+            category="PAYMENT",
+            title="Zwrot płatności" if full_refund else "Częściowy zwrot płatności",
+            description=f"Kwota zwrotu: {_format_money(payment.refunded_amount)}",
+            related_uuid=str(payment.uuid),
+            occurred_at=payment.refunded_at or payment.created_at,
+        )
 
 
 def _append_instructor_events(events, enrollment):

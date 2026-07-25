@@ -35,6 +35,7 @@ from apps.payments.orders import ensure_order_for_session
 from apps.payments.refunds import update_order_status_after_refund
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import CoursePayment, CoursePaymentStatus
+from apps.schools.services.payments import sync_course_payment_refund_state
 
 from .constants import (
     ENROLLED_USER_EMAIL,
@@ -475,6 +476,9 @@ def create_demo_course_refund(
             },
         )
         update_order_status_after_refund(session)
+        # The seed writes refund rows directly (bypassing the refund service),
+        # so the schools-side mirror has to be pulled up explicitly (FIN-01).
+        sync_course_payment_refund_state(session)
     return refund
 
 
@@ -606,6 +610,32 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
             refund=refund,
             handled_by=payments_staff,
             resolution_note="Sprawa weryfikowana przez staff płatności.",
+            now=now,
+        )
+
+    paperwork_session = sessions_by_email.get(PAPERWORK_USER_EMAIL)
+    if paperwork_session is not None:
+        refund = create_demo_course_refund(
+            session=paperwork_session,
+            provider_reference=f"{paperwork_session.provider_reference}-REFUND-FULL",
+            amount=paperwork_session.amount,
+            status=PaymentRefundStatus.SUCCEEDED,
+            reason="Rezygnacja z kursu przed rozpoczęciem zajęć — pełny zwrot.",
+            now=now,
+        )
+        upsert_demo_course_complaint(
+            session=paperwork_session,
+            subject="Rezygnacja z kursu i pełny zwrot płatności",
+            complaint_type=PaymentComplaintType.REFUND_REQUEST,
+            status=PaymentComplaintStatus.RESOLVED,
+            message=(
+                "Kursant zrezygnował z kursu przed pierwszymi zajęciami "
+                "i poprosił o zwrot całej wpłaty."
+            ),
+            requested_amount=paperwork_session.amount,
+            refund=refund,
+            handled_by=payments_staff,
+            resolution_note="Zaakceptowano pełny zwrot w demo workflow.",
             now=now,
         )
 

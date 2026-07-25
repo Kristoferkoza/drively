@@ -9,6 +9,7 @@ from .availability import InstructorAvailabilitySlot, InstructorBookableLessonSl
 from .branches import Branch
 from .chat import CourseChatMessage, CourseChatReadState
 from .choices import (
+    COURSE_PAYMENT_PAID_STATUSES,
     AvailabilityWeekday,
     CourseDocumentStatus,
     CourseDocumentType,
@@ -112,6 +113,7 @@ __all__ = [
     "CoursePayment",
     "CoursePaymentProvider",
     "CoursePaymentStatus",
+    "COURSE_PAYMENT_PAID_STATUSES",
     "DataSensitivity",
     "CourseRequirementStatus",
     "DrivingHourBalance",

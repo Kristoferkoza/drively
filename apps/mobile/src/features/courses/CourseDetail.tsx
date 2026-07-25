@@ -20,10 +20,15 @@ import { type MyCourseDetail } from './api';
 
 // Parytet z web lib/status/payments.ts, kontekst kursu (L26-DS-07).
 const PAYMENT: Record<
-    'SUCCEEDED' | 'FAILED' | 'MISSING',
-    { label: string; variant: 'success' | 'destructive' | 'pending' }
+    'SUCCEEDED' | 'PARTIALLY_REFUNDED' | 'REFUNDED' | 'FAILED' | 'MISSING',
+    {
+        label: string;
+        variant: 'success' | 'warning' | 'destructive' | 'pending';
+    }
 > = {
     SUCCEEDED: { label: 'Opłacony', variant: 'success' },
+    PARTIALLY_REFUNDED: { label: 'Częściowo zwrócony', variant: 'warning' },
+    REFUNDED: { label: 'Zwrócony', variant: 'warning' },
     FAILED: { label: 'Odrzucona', variant: 'destructive' },
     MISSING: { label: 'Brak płatności', variant: 'pending' },
 };

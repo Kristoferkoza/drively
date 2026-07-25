@@ -174,13 +174,17 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             return {
                 "status": "MISSING",
                 "amount": enrollment.total_price if can_read_money else None,
+                "refundedAmount": 0 if can_read_money else None,
                 "paidAt": None,
+                "refundedAt": None,
             }
 
         return {
             "status": payment.status,
             "amount": payment.amount if can_read_money else None,
+            "refundedAmount": payment.refunded_amount if can_read_money else None,
             "paidAt": payment.paid_at,
+            "refundedAt": payment.refunded_at,
         }
 
     def get_lessons(self, enrollment):
@@ -393,9 +397,11 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
                 "uuid": str(payment.uuid),
                 "status": payment.status,
                 "amount": payment.amount,
+                "refundedAmount": payment.refunded_amount,
                 "provider": payment.provider,
                 "providerReference": payment.provider_reference,
                 "paidAt": payment.paid_at,
+                "refundedAt": payment.refunded_at,
             }
         ]
 

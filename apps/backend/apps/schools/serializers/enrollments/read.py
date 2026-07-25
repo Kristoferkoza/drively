@@ -139,9 +139,11 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         return {
             "status": payment.status,
             "amount": payment.amount,
+            "refundedAmount": payment.refunded_amount,
             "provider": payment.provider,
             "providerReference": payment.provider_reference,
             "paidAt": payment.paid_at,
+            "refundedAt": payment.refunded_at,
         }
 
     def get_exams(self, enrollment):

@@ -1,21 +1,15 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
+// Domena płatności kursowej (CoursePayment) — statusy sesji checkout
+// (PENDING, EXPIRED, ...) mają własne etykiety w lib/payments/labels.
 export type PaymentStatus =
-    | 'PENDING'
-    | 'REQUIRES_ACTION'
-    | 'SUCCEEDED'
-    | 'FAILED'
-    | 'CANCELLED'
-    | 'EXPIRED'
-    | 'MISSING';
+    'SUCCEEDED' | 'PARTIALLY_REFUNDED' | 'REFUNDED' | 'FAILED' | 'MISSING';
 
 export const paymentStatusValues = [
-    'PENDING',
-    'REQUIRES_ACTION',
     'SUCCEEDED',
+    'PARTIALLY_REFUNDED',
+    'REFUNDED',
     'FAILED',
-    'CANCELLED',
-    'EXPIRED',
     'MISSING',
 ] as const satisfies PaymentStatus[];
 
@@ -24,18 +18,14 @@ export const paymentStatusValues = [
  */
 export const getPaymentStatusLabel = (status: PaymentStatus): string => {
     switch (status) {
-        case 'PENDING':
-            return 'Oczekuje';
-        case 'REQUIRES_ACTION':
-            return 'Wymaga działania';
         case 'SUCCEEDED':
             return 'Opłacona';
+        case 'PARTIALLY_REFUNDED':
+            return 'Częściowo zwrócona';
+        case 'REFUNDED':
+            return 'Zwrócona';
         case 'FAILED':
             return 'Odrzucona';
-        case 'CANCELLED':
-            return 'Anulowana';
-        case 'EXPIRED':
-            return 'Wygasła';
         case 'MISSING':
             return 'Brak płatności';
         default:
@@ -48,18 +38,14 @@ export const getPaymentStatusLabel = (status: PaymentStatus): string => {
  */
 export const getCoursePaymentStatusLabel = (status: PaymentStatus): string => {
     switch (status) {
-        case 'PENDING':
-            return 'Oczekuje';
-        case 'REQUIRES_ACTION':
-            return 'Wymaga działania';
         case 'SUCCEEDED':
             return 'Opłacony';
+        case 'PARTIALLY_REFUNDED':
+            return 'Częściowo zwrócony';
+        case 'REFUNDED':
+            return 'Zwrócony';
         case 'FAILED':
             return 'Odrzucona';
-        case 'CANCELLED':
-            return 'Anulowana';
-        case 'EXPIRED':
-            return 'Wygasła';
         case 'MISSING':
             return 'Brak płatności';
         default:
@@ -72,18 +58,14 @@ export const getCoursePaymentStatusLabel = (status: PaymentStatus): string => {
  */
 export const getPaymentStatusFilterLabel = (status: PaymentStatus): string => {
     switch (status) {
-        case 'PENDING':
-            return 'Oczekujące';
-        case 'REQUIRES_ACTION':
-            return 'Wymagające działania';
         case 'SUCCEEDED':
             return 'Opłacone';
+        case 'PARTIALLY_REFUNDED':
+            return 'Częściowo zwrócone';
+        case 'REFUNDED':
+            return 'Zwrócone';
         case 'FAILED':
             return 'Odrzucone';
-        case 'CANCELLED':
-            return 'Anulowane';
-        case 'EXPIRED':
-            return 'Wygasłe';
         case 'MISSING':
             return 'Brak płatności';
         default:
@@ -100,12 +82,11 @@ export const getPaymentStatusVariant = (
     switch (status) {
         case 'SUCCEEDED':
             return 'success';
+        case 'PARTIALLY_REFUNDED':
+        case 'REFUNDED':
+            return 'warning';
         case 'FAILED':
-        case 'CANCELLED':
-        case 'EXPIRED':
             return 'destructive';
-        case 'PENDING':
-        case 'REQUIRES_ACTION':
         case 'MISSING':
             return 'pending';
         default:

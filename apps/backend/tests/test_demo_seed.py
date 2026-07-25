@@ -882,12 +882,33 @@ def test_demo_school_data_seeds_course_payment_scenarios():
     assert pending_refund.status == PaymentRefundStatus.PENDING
     assert pending_refund.checkout_session.user.email == EXAM_READY_USER_EMAIL
 
+    # FIN-01: a fully refunded course payment on the schools side, mirrored from
+    # the refund ledger — gives the panel a REFUNDED (not "paid") example.
+    full_refund = PaymentRefund.objects.get(
+        provider_reference__endswith="REFUND-FULL",
+    )
+    assert full_refund.status == PaymentRefundStatus.SUCCEEDED
+    assert full_refund.checkout_session.user.email == PAPERWORK_USER_EMAIL
+    assert full_refund.checkout_session.order.status == PaymentOrderStatus.REFUNDED
+    paperwork_payment = CoursePayment.objects.get(
+        provider_reference=full_refund.checkout_session.provider_reference,
+    )
+    assert paperwork_payment.status == CoursePaymentStatus.REFUNDED
+    assert paperwork_payment.refunded_amount == paperwork_payment.amount
+    assert paperwork_payment.refunded_at is not None
+
+    failed_exam_payment = CoursePayment.objects.get(
+        provider_reference=partial_refund.checkout_session.provider_reference,
+    )
+    assert failed_exam_payment.status == CoursePaymentStatus.PARTIALLY_REFUNDED
+    assert 0 < failed_exam_payment.refunded_amount < failed_exam_payment.amount
+
     assert (
         PaymentComplaint.objects.filter(
             metadata__coursePaymentSeed=True,
             status=PaymentComplaintStatus.RESOLVED,
         ).count()
-        == 1
+        == 2
     )
     assert (
         PaymentComplaint.objects.filter(

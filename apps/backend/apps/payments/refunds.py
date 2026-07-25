@@ -16,6 +16,7 @@ from .models import PaymentCheckoutSession, PaymentOrder, PaymentRefund, Payment
 from .money import calculate_proportional_amount
 from .notifications import notify_payment_refund_succeeded
 from .orders import get_order_status_for_checkout_status
+from .signals import payment_refund_succeeded
 
 
 def get_succeeded_refunds_for_session(session: PaymentCheckoutSession):
@@ -200,5 +201,6 @@ def create_demo_refund_for_session(
     )
     update_order_status_after_refund(session)
     revoke_access_after_full_refund(session)
+    payment_refund_succeeded.send(sender=PaymentRefund, session=session, refund=refund)
     notify_payment_refund_succeeded(refund)
     return refund

@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { financePaymentSchema } from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/schemas';
+import {
+    getPaymentStatusFilterLabel,
+    getPaymentStatusLabel,
+    getPaymentStatusVariant,
+    paymentStatusValues,
+} from '@/lib/status/payments';
+
+// L26-FIN-01: statusy zwrotów są pełnoprawną częścią domeny płatności kursowej.
+describe('course payment refund statuses', () => {
+    it('zwroty mają etykiety i wariant ostrzegawczy', () => {
+        assert.equal(getPaymentStatusLabel('REFUNDED'), 'Zwrócona');
+        assert.equal(
+            getPaymentStatusLabel('PARTIALLY_REFUNDED'),
+            'Częściowo zwrócona',
+        );
+        assert.equal(getPaymentStatusVariant('REFUNDED'), 'warning');
+        assert.equal(getPaymentStatusVariant('PARTIALLY_REFUNDED'), 'warning');
+    });
+
+    it('lista wartości filtra pokrywa wyłącznie domenę CoursePayment', () => {
+        assert.deepEqual(
+            [...paymentStatusValues],
+            [
+                'SUCCEEDED',
+                'PARTIALLY_REFUNDED',
+                'REFUNDED',
+                'FAILED',
+                'MISSING',
+            ],
+        );
+        for (const value of paymentStatusValues) {
+            assert.notEqual(getPaymentStatusFilterLabel(value), value);
+        }
+    });
+
+    it('wiersz finansów wymaga pól zwrotu i przyjmuje status REFUNDED', () => {
+        const row = financePaymentSchema.parse({
+            uuid: '7d9a4f24-1a5b-4f7e-9a44-3e1c2b8d9e10',
+            enrollmentUuid: '7d9a4f24-1a5b-4f7e-9a44-3e1c2b8d9e10',
+            paymentUuid: 'a6f1c3d5-2b4e-4c6d-8e9f-0a1b2c3d4e5f',
+            studentName: 'Jan Zwrotny',
+            studentEmail: 'jan@example.com',
+            courseLabel: 'Kurs B',
+            category: 'B',
+            categoryName: 'Kategoria B',
+            status: 'REFUNDED',
+            amount: 3200,
+            refundedAmount: 3200,
+            platformFeeAmount: 0,
+            providerFeeAmount: 0,
+            sellerAmount: 0,
+            outstandingAmount: 3200,
+            totalPrice: 3200,
+            paidAt: '2026-07-01T10:00:00Z',
+            refundedAt: '2026-07-10T10:00:00Z',
+            startedAt: '2026-07-01',
+        });
+        assert.equal(row.status, 'REFUNDED');
+        assert.equal(row.refundedAmount, 3200);
+
+        const missingRefundFields = financePaymentSchema.safeParse({
+            uuid: '7d9a4f24-1a5b-4f7e-9a44-3e1c2b8d9e10',
+            enrollmentUuid: '7d9a4f24-1a5b-4f7e-9a44-3e1c2b8d9e10',
+            paymentUuid: null,
+            studentName: 'Jan Zwrotny',
+            studentEmail: 'jan@example.com',
+            courseLabel: 'Kurs B',
+            category: 'B',
+            categoryName: 'Kategoria B',
+            status: 'SUCCEEDED',
+            amount: 3200,
+            platformFeeAmount: 0,
+            providerFeeAmount: 0,
+            sellerAmount: 3200,
+            outstandingAmount: 0,
+            totalPrice: 3200,
+            paidAt: '2026-07-01T10:00:00Z',
+            startedAt: '2026-07-01',
+        });
+        assert.equal(missingRefundFields.success, false);
+    });
+});

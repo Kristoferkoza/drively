@@ -25,9 +25,17 @@ const courseProgressSchema = z.object({
 // ABAC-03: kwota jest `null` dla podmiotu bez `finances:view` — status
 // płatności zostaje, bo jest operacyjny. Zob. docs/development/data-sensitivity.md
 const coursePaymentSchema = z.object({
-    status: z.enum(['SUCCEEDED', 'FAILED', 'MISSING']),
+    status: z.enum([
+        'SUCCEEDED',
+        'PARTIALLY_REFUNDED',
+        'REFUNDED',
+        'FAILED',
+        'MISSING',
+    ]),
     amount: z.number().int().min(0).nullable(),
+    refundedAmount: z.number().int().min(0).nullable(),
     paidAt: dateTimeSchema.nullable(),
+    refundedAt: dateTimeSchema.nullable(),
 });
 
 const studentInstructorPreferredSchema = z.object({
@@ -184,11 +192,19 @@ const studentTimelineItemSchema = z.object({
 
 const studentPaymentDetailSchema = z.object({
     uuid: z.uuid(),
-    status: z.enum(['SUCCEEDED', 'FAILED', 'MISSING']),
+    status: z.enum([
+        'SUCCEEDED',
+        'PARTIALLY_REFUNDED',
+        'REFUNDED',
+        'FAILED',
+        'MISSING',
+    ]),
     amount: z.number().int().min(0),
+    refundedAmount: z.number().int().min(0),
     provider: z.string(),
     providerReference: z.string(),
     paidAt: dateTimeSchema.nullable(),
+    refundedAt: dateTimeSchema.nullable(),
 });
 
 const studentLessonStatsSchema = z.object({

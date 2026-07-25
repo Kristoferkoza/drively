@@ -1,0 +1,12 @@
+# Root ignore for prettier invoked from the workspace root (nx format:*).
+# apps/* have their own .prettierignore for their app-local format targets.
+
+node_modules
+.claude/
+
+# Internal working docs (append-heavy queue, specs, audit logs). A padded
+# markdown table would force a whole-file reflow on every one-row edit, so
+# these stay out of code formatting. Product docs (docs/features,
+# docs/development) remain formatted.
+docs/backlog/
+docs/superpowers/

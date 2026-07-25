@@ -28,6 +28,18 @@ class CourseEnrollmentSource(models.TextChoices):
 class CoursePaymentStatus(models.TextChoices):
     SUCCEEDED = "SUCCEEDED", "Opłacona"
     FAILED = "FAILED", "Odrzucona"
+    PARTIALLY_REFUNDED = "PARTIALLY_REFUNDED", "Częściowo zwrócona"
+    REFUNDED = "REFUNDED", "Zwrócona"
+
+
+# Statuses whose original charge succeeded — the money actually arrived once,
+# even if part or all of it has since gone back. Revenue math starts from these
+# and subtracts `refunded_amount`; FAILED never enters it.
+COURSE_PAYMENT_PAID_STATUSES = (
+    CoursePaymentStatus.SUCCEEDED,
+    CoursePaymentStatus.PARTIALLY_REFUNDED,
+    CoursePaymentStatus.REFUNDED,
+)
 
 
 class CourseInstructorAssignmentHistoryAction(models.TextChoices):
