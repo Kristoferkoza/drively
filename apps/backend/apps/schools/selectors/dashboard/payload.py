@@ -22,7 +22,9 @@ from .students import (
     get_instructor_dashboard_students,
     get_school_dashboard_students,
     get_students_waiting_for_instructor,
+    get_students_waiting_for_instructor_count,
     get_students_without_first_lesson,
+    get_students_without_first_lesson_count,
 )
 from .vehicles import get_school_dashboard_vehicles
 
@@ -39,8 +41,14 @@ def build_school_dashboard_payload(membership):
         "studentsWaitingForInstructor": list(
             get_students_waiting_for_instructor(membership),
         ),
+        "studentsWaitingForInstructorCount": get_students_waiting_for_instructor_count(
+            membership,
+        ),
         "studentsWithoutFirstLesson": list(
             get_students_without_first_lesson(membership),
+        ),
+        "studentsWithoutFirstLessonCount": get_students_without_first_lesson_count(
+            membership,
         ),
         "pendingInstructorProposals": list(
             get_pending_instructor_assignment_proposals(membership),

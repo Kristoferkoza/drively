@@ -373,6 +373,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
 
     assert response.status_code == 200
     assert len(response.data["studentsWaitingForInstructor"]) == 1
+    assert response.data["studentsWaitingForInstructorCount"] == 1
     item = response.data["studentsWaitingForInstructor"][0]
     assert item["uuid"] == str(waiting_enrollment.uuid)
     assert item["fullName"] == "Anna Czekająca"
@@ -383,6 +384,39 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
     assert item["preferredInstructorName"] == "Marta Preferowana"
     assert item["activeProposal"]["proposedInstructorName"] == "Adam Alternatywny"
     assert item["actionHint"] == "Poczekaj na decyzję kursanta albo anuluj propozycję."
+
+
+def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
+    # AN-02: the queue KPI must be the true population size; the preview list
+    # is capped at 6, so a school with more waiting students must still see the
+    # real number — the count stalling at 6 hides exactly the backlog that
+    # needs attention.
+    manager = create_user("waiting-count-manager@example.com")
+    school = create_school("OSK Kolejka Licznik")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    for index in range(7):
+        student = create_user(f"waiting-count-student-{index}@example.com")
+        CourseEnrollment.objects.create(
+            user=student,
+            school=school,
+            category="B",
+            status="ACTIVE",
+            started_at=timezone.localdate() - timedelta(days=index + 1),
+        )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["studentsWaitingForInstructor"]) == 6
+    assert response.data["studentsWaitingForInstructorCount"] == 7
 
 
 def test_school_dashboard_returns_students_without_first_lesson():
@@ -460,6 +494,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
 
     assert response.status_code == 200
     assert len(response.data["studentsWithoutFirstLesson"]) == 1
+    assert response.data["studentsWithoutFirstLessonCount"] == 1
     item = response.data["studentsWithoutFirstLesson"][0]
     assert item["uuid"] == str(missing_first_lesson.uuid)
     assert item["fullName"] == "Ola Startowa"

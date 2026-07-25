@@ -34,17 +34,32 @@ def get_school_dashboard_students(school, permissions):
     }
 
 
-def get_students_waiting_for_instructor(membership):
+# Dashboard tiles show a preview list capped at DASHBOARD_PREVIEW_LIMIT plus a
+# KPI that must be the *true* size of the same population — counting len() of the
+# capped list stalls the number exactly when it matters (AN-02). Preview and
+# count therefore share one gated base queryset so they can never drift.
+DASHBOARD_PREVIEW_LIMIT = 6
+
+
+def _waiting_for_instructor_base(membership):
     if not (
         has_capability(membership, "students:view")
         and has_capability(membership, "students:manage")
     ):
         return CourseEnrollment.objects.none()
 
-    return get_school_waiting_instructor_enrollments(membership.school)[:6]
+    return get_school_waiting_instructor_enrollments(membership.school)
 
 
-def get_students_without_first_lesson(membership):
+def get_students_waiting_for_instructor(membership):
+    return _waiting_for_instructor_base(membership)[:DASHBOARD_PREVIEW_LIMIT]
+
+
+def get_students_waiting_for_instructor_count(membership):
+    return _waiting_for_instructor_base(membership).count()
+
+
+def _without_first_lesson_base(membership):
     if not (
         has_capability(membership, "students:view")
         and has_capability(membership, "lessons:view")
@@ -52,14 +67,18 @@ def get_students_without_first_lesson(membership):
     ):
         return CourseEnrollment.objects.none()
 
+    return CourseEnrollment.objects.filter(
+        school=membership.school,
+        status=CourseEnrollmentStatus.ACTIVE,
+        assigned_instructor__isnull=False,
+        last_lesson_at__isnull=True,
+        next_lesson_at__isnull=True,
+    )
+
+
+def get_students_without_first_lesson(membership):
     return (
-        CourseEnrollment.objects.filter(
-            school=membership.school,
-            status=CourseEnrollmentStatus.ACTIVE,
-            assigned_instructor__isnull=False,
-            last_lesson_at__isnull=True,
-            next_lesson_at__isnull=True,
-        )
+        _without_first_lesson_base(membership)
         .select_related("user", "assigned_instructor", "assigned_instructor__user")
         .order_by(
             F("assigned_instructor_at").asc(nulls_last=True),
@@ -68,8 +87,12 @@ def get_students_without_first_lesson(membership):
             "user__last_name",
             "user__first_name",
             "id",
-        )[:6]
+        )[:DASHBOARD_PREVIEW_LIMIT]
     )
+
+
+def get_students_without_first_lesson_count(membership):
+    return _without_first_lesson_base(membership).count()
 
 
 def get_instructor_dashboard_students(membership):
