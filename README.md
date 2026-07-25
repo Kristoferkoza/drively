@@ -29,19 +29,19 @@ pnpm nx build web
 
 pnpm nx serve backend    # podman compose up (API on port 8000)
 pnpm nx check backend    # ruff + black + fast tests (SQLite, no db service)
-pnpm nx test backend     # full pytest suite (PostgreSQL) — run before merge
+pnpm nx test backend     # full pytest suite (PostgreSQL); see backend-django rule for the targeted lane
 
 pnpm nx serve mobile     # expo start
 pnpm nx check mobile     # typecheck + prettier
 pnpm nx test mobile      # Jest
-pnpm nx lint mobile      # ESLint; not part of check/CI yet, see apps/mobile/eslint.config.js
+pnpm nx lint mobile      # ESLint; not part of check yet, see apps/mobile/eslint.config.js
 
 pnpm nx affected -t check   # only projects affected by your changes
 ```
 
-Every pull request runs web, mobile, backend and automation checks through
-[GitHub Actions](.github/workflows/ci.yml). The backend job installs its
-dependencies directly and runs the full PostgreSQL lane, because the Nx targets
-shell out to Podman Compose, which the runner does not provide.
+There is no GitHub CI. Local gates are authoritative: run `pnpm nx check` /
+`pnpm nx test` for the affected apps and the `scripts/claude/*` validators before
+opening a PR, and merge once those pass. (GitHub Actions were removed — they only
+produced billing-blocked red runs that never gated anything.)
 
 Backend containers reuse the pre-monorepo compose project name `drively-backend`, so existing local database volumes keep working.

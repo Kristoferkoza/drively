@@ -118,10 +118,15 @@ changes is not.
 Merging is allowed only on an explicit human instruction in the current
 conversation, and only through `gh pr merge` — never a local merge into `main`
 followed by a push. Approval covers the PR it was given for and does not carry
-over to the next one. Before merging, report the PR's checks and review state;
-if a check is failing or missing, say so and let the human decide rather than
-merging quietly. `main` has no branch protection on this repository, so this
+over to the next one. `main` has no branch protection on this repository, so this
 instruction is the only gate that exists.
+
+There is no GitHub CI — the Actions workflow was removed on the owner's
+instruction because billing left it permanently red without ever gating a merge.
+Local gates are authoritative: the relevant `pnpm nx check` / `pnpm nx test`
+targets and the `scripts/claude/*` validators. Before merging, report those local
+results; a PR whose local gates pass may be merged. Do not wait for, or re-raise,
+any GitHub check state — there is none.
 
 ## Secrets and data
 

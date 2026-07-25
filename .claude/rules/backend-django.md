@@ -16,8 +16,31 @@ paths:
   `pnpm nx check backend` (ruff + black + szybkie testy SQLite) oraz
   `pnpm nx test backend` (pełny PostgreSQL). Z izolowanego worktree wyłącznie
   wrapper `scripts/claude/backend-worktree-check.ps1` / `.sh`.
+- **Ograniczenie tego środowiska:** długie procesy w tle (~10+ min) są ubijane
+  systemowo, a foreground ma twardy limit 10 min — **pełnego suite (`nx check
+  backend` z pełnym `test:fast`, ani `nx test backend` na PostgreSQL) NIE DA SIĘ
+  tu doprowadzić do końca.** Zamiast tego uruchamiaj **wąsko dotknięty obszar**
+  bezpośrednio, jako pojedynczy kontener: `podman compose run --rm backend pytest
+  tests/<obszar> [-p no:cacheprovider]` (bez `--no-deps` = PostgreSQL; z
+  `--ds=config.test_settings` = szybka linia SQLite). Uzupełnij to **analizą
+  blast-radius** (`git grep` importerów zmienionych funkcji): jeśli jedynym
+  konsumentem jest endpoint pokryty przechodzącym plikiem testowym, pełny suite
+  nic nie doda. Ruff/black osobno: `podman compose run --rm --no-deps backend sh
+  -c "ruff check <pliki> && black --check <pliki>"`.
+- Bramka formatu to **`pnpm nx check backend`** (odpala target
+  `backend:format:check` = `black --check` w kontenerze). NIE używaj
+  `pnpm nx format:check backend` — to wbudowany formatter Nx (prettier z pluginem
+  `@ianvs/...`), który na tej maszynie zawsze pada i nie jest bramką backendu.
 - Konfiguracja przez zmienne środowiskowe i root `.env` (django-environ);
   nigdy nie czytaj realnego `.env`, korzystaj z `apps/backend/.env.example`.
-- Serwer dev słucha na porcie 8000; Postgres na 5432. Kontenery starego,
-  przedmonorepowego projektu również potrafią zajmować port 8000 — zweryfikuj,
-  że odpowiadający proces pochodzi z compose `drively-backend`.
+- Serwer dev nasłuchuje w kontenerze na 8000, Postgres na 5432. **Kontener dev
+  nie łapie zmian kodu auto-reloadem w tym środowisku** — po zmianie backendu, a
+  przed QA w przeglądarce, wykonaj `podman compose restart backend` (baza w
+  osobnym kontenerze, seed zostaje), inaczej odpowiedź bez nowych pól wywali Zod
+  na webie w mylący error-state.
+- **Port 8000 bywa martwy z hosta na Windows:** stała reguła `netsh portproxy`
+  (`0.0.0.0:8000 → 127.0.0.1:8000`, trzymana przez `svchost`) zasłania publish
+  podmana i przekierowuje na pusty endpoint. Obejście = lokalny (gitignorowany)
+  `apps/backend/docker-compose.override.yml` publikujący `8010:8000`; QA i skrypty
+  celuj w `http://127.0.0.1:8010`. Usunięcie reguły (`netsh interface portproxy
+  delete v4tov4 listenaddress=0.0.0.0 listenport=8000`) wymaga admina.

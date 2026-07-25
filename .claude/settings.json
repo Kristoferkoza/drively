@@ -97,12 +97,12 @@
       "Bash(pnpm nx lint backend*)",
       "Bash(pnpm nx test:fast backend*)",
       "Bash(pnpm nx test backend*)",
-      "Bash(pnpm nx format:check backend*)",
+      "Bash(pnpm nx run backend:format:check*)",
       "PowerShell(pnpm nx check backend*)",
       "PowerShell(pnpm nx lint backend*)",
       "PowerShell(pnpm nx test:fast backend*)",
       "PowerShell(pnpm nx test backend*)",
-      "PowerShell(pnpm nx format:check backend*)",
+      "PowerShell(pnpm nx run backend:format:check*)",
       "Bash(git switch -c claude/*)",
       "Bash(git checkout -b claude/*)",
       "Bash(git switch claude/*)",
@@ -333,7 +333,7 @@
     "playwright@claude-plugins-official": false,
     "security-guidance@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": false
+    "pyright-lsp@claude-plugins-official": true
   },
   "language": "polish",
   "minimumVersion": "2.1.207",
