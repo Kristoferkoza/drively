@@ -64,6 +64,9 @@ export const getVehicleColumns = ({
             <div className="space-y-1 text-sm">
                 <div>Przegląd: {formatDate(vehicle.inspectionValidUntil)}</div>
                 <div>OC: {formatDate(vehicle.insuranceValidUntil)}</div>
+                {vehicle.autocascoValidUntil && (
+                    <div>AC: {formatDate(vehicle.autocascoValidUntil)}</div>
+                )}
                 {vehicle.serviceNotes && (
                     <div className="text-muted-foreground flex items-start gap-1 text-xs">
                         <Wrench className="mt-0.5 size-3 shrink-0" />

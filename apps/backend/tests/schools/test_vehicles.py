@@ -34,6 +34,7 @@ def test_school_vehicles_can_be_managed_by_manager():
             "status": "ACTIVE",
             "inspectionValidUntil": "2026-12-31",
             "insuranceValidUntil": "2026-11-30",
+            "autocascoValidUntil": "2026-10-31",
             "serviceNotes": "Auto po przeglądzie.",
         },
         format="json",
@@ -42,6 +43,7 @@ def test_school_vehicles_can_be_managed_by_manager():
     assert create_response.status_code == 201
     assert create_response.data["registrationNumber"] == "KR 123AB"
     assert create_response.data["status"] == SchoolVehicleStatus.ACTIVE
+    assert create_response.data["autocascoValidUntil"] == "2026-10-31"
 
     vehicle = SchoolVehicle.objects.get(uuid=create_response.data["uuid"])
     update_response = client.patch(

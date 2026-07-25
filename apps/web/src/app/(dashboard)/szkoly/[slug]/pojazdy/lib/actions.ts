@@ -49,6 +49,9 @@ const getVehicleFormInput = (formData: FormData) =>
         insuranceValidUntil: toNullableDate(
             formData.get('insuranceValidUntil'),
         ),
+        autocascoValidUntil: toNullableDate(
+            formData.get('autocascoValidUntil'),
+        ),
         serviceNotes: String(formData.get('serviceNotes') ?? ''),
     });
 

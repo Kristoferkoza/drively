@@ -22,6 +22,10 @@ class SchoolVehicleSerializer(serializers.ModelSerializer):
         source="insurance_valid_until",
         allow_null=True,
     )
+    autocascoValidUntil = serializers.DateField(
+        source="autocasco_valid_until",
+        allow_null=True,
+    )
     serviceNotes = serializers.CharField(source="service_notes", allow_blank=True)
     isActive = serializers.BooleanField(source="is_active")
     scheduledLessonsCount = serializers.SerializerMethodField()
@@ -41,6 +45,7 @@ class SchoolVehicleSerializer(serializers.ModelSerializer):
             "status",
             "inspectionValidUntil",
             "insuranceValidUntil",
+            "autocascoValidUntil",
             "serviceNotes",
             "isActive",
             "scheduledLessonsCount",
@@ -77,6 +82,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
     )
     inspectionValidUntil = serializers.DateField(required=False, allow_null=True)
     insuranceValidUntil = serializers.DateField(required=False, allow_null=True)
+    autocascoValidUntil = serializers.DateField(required=False, allow_null=True)
     serviceNotes = serializers.CharField(
         required=False,
         allow_blank=True,
@@ -145,6 +151,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         registration_number = data.pop("registrationNumber", "")
         inspection_valid_until = data.pop("inspectionValidUntil", None)
         insurance_valid_until = data.pop("insuranceValidUntil", None)
+        autocasco_valid_until = data.pop("autocascoValidUntil", None)
         service_notes = data.pop("serviceNotes", "")
         status = data.get("status", SchoolVehicleStatus.ACTIVE)
 
@@ -155,6 +162,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
             "registration_number": registration_number,
             "inspection_valid_until": inspection_valid_until,
             "insurance_valid_until": insurance_valid_until,
+            "autocasco_valid_until": autocasco_valid_until,
             "service_notes": service_notes,
             "is_active": status == SchoolVehicleStatus.ACTIVE,
         }

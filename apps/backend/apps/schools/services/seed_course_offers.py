@@ -304,6 +304,7 @@ def upsert_vehicles(
                     "status": SchoolVehicleStatus.ACTIVE,
                     "inspection_valid_until": date(2027, 12, 31) - timedelta(days=fleet_index * 7),
                     "insurance_valid_until": date(2027, 11, 30) - timedelta(days=fleet_index * 5),
+                    "autocasco_valid_until": date(2027, 10, 31) - timedelta(days=fleet_index * 6),
                     "service_notes": "Pojazd testowy z publicznego seedu Drively.",
                 },
             )

@@ -24,6 +24,8 @@ const VEHICLE_FIELD_MAP: Record<string, VehicleFieldName> = {
     inspection_valid_until: 'inspectionValidUntil',
     insuranceValidUntil: 'insuranceValidUntil',
     insurance_valid_until: 'insuranceValidUntil',
+    autocascoValidUntil: 'autocascoValidUntil',
+    autocasco_valid_until: 'autocascoValidUntil',
     serviceNotes: 'serviceNotes',
     service_notes: 'serviceNotes',
 };

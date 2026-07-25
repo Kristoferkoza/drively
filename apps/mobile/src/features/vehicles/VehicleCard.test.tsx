@@ -16,6 +16,7 @@ const makeVehicle = (overrides: Record<string, unknown>) =>
         status: 'ACTIVE',
         inspectionValidUntil: '2099-12-31',
         insuranceValidUntil: '2099-12-31',
+        autocascoValidUntil: null,
         serviceNotes: '',
         isActive: true,
         scheduledLessonsCount: 0,
@@ -76,5 +77,21 @@ describe('VehicleCard', () => {
 
         fireEvent.press(screen.getByLabelText('Toyota Yaris, Aktywny'));
         expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the AC line only when autocasco is set (FLO-01)', () => {
+        const { rerender } = renderWithProviders(
+            <VehicleCard
+                vehicle={makeVehicle({ autocascoValidUntil: null })}
+            />,
+        );
+        expect(screen.queryByText(/^AC:/)).toBeNull();
+
+        rerender(
+            <VehicleCard
+                vehicle={makeVehicle({ autocascoValidUntil: '2099-12-31' })}
+            />,
+        );
+        expect(screen.getByText(/AC: 31\.12\.2099/)).toBeTruthy();
     });
 });

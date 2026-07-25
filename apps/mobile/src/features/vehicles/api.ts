@@ -18,6 +18,7 @@ export const vehicleSchema = z.object({
     status: z.enum(['ACTIVE', 'SERVICE', 'RETIRED']),
     inspectionValidUntil: z.string().nullable(), // 'YYYY-MM-DD'
     insuranceValidUntil: z.string().nullable(),
+    autocascoValidUntil: z.string().nullable(),
     serviceNotes: z.string(),
     isActive: z.boolean(),
     scheduledLessonsCount: z.number().int(),

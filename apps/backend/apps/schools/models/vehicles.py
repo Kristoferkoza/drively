@@ -43,6 +43,9 @@ class SchoolVehicle(models.Model):
     )
     inspection_valid_until = models.DateField(null=True, blank=True)
     insurance_valid_until = models.DateField(null=True, blank=True)
+    # OC (insurance_valid_until) is mandatory liability; autocasco is the
+    # optional comprehensive cover a school may also want to track (FLO-01).
+    autocasco_valid_until = models.DateField(null=True, blank=True)
     service_notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 

@@ -42,6 +42,7 @@ const toPayload = (input: SchoolVehicleFormInput) => ({
     status: input.status,
     inspectionValidUntil: input.inspectionValidUntil || null,
     insuranceValidUntil: input.insuranceValidUntil || null,
+    autocascoValidUntil: input.autocascoValidUntil || null,
     serviceNotes: input.serviceNotes,
 });
 

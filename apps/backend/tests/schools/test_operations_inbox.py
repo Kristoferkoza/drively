@@ -507,7 +507,13 @@ def test_exam_upcoming_hidden_without_permission():
     assert all(row["eventType"] != "EXAM_UPCOMING" for row in response.data["items"])
 
 
-def _create_vehicle(school, *, inspection_valid_until=None, insurance_valid_until=None):
+def _create_vehicle(
+    school,
+    *,
+    inspection_valid_until=None,
+    insurance_valid_until=None,
+    autocasco_valid_until=None,
+):
     category = LicenseCategory.objects.get(code="B")
     return SchoolVehicle.objects.create(
         school=school,
@@ -517,6 +523,7 @@ def _create_vehicle(school, *, inspection_valid_until=None, insurance_valid_unti
         year=2024,
         inspection_valid_until=inspection_valid_until,
         insurance_valid_until=insurance_valid_until,
+        autocasco_valid_until=autocasco_valid_until,
     )
 
 
@@ -547,6 +554,31 @@ def test_vehicle_document_expiring_emits_two_items_for_both_dates():
     assert inspection_item["bucket"] == "OVERDUE"
     assert inspection_item["owner"] is None
     assert inspection_item["stateSince"] is None
+
+
+def test_vehicle_document_expiring_includes_autocasco():
+    # FLO-01: autocasco (AC) is an optional fleet deadline, but once set it
+    # raises the same proactive alert as the mandatory inspection and OC dates.
+    school = create_school("OSK Pojazdy Autocasco")
+    manager, _ = _make_manager(school)
+    today = timezone.localdate()
+    vehicle = _create_vehicle(
+        school,
+        autocasco_valid_until=today - timedelta(days=2),
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = _inbox(client, school)
+
+    vehicle_items = [
+        row for row in response.data["items"] if row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING"
+    ]
+    assert len(vehicle_items) == 1
+    item = vehicle_items[0]
+    assert item["id"] == f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:autocasco"
+    assert item["title"] == "Kończy się ważność autocasco (AC)"
+    assert item["bucket"] == "OVERDUE"
 
 
 def test_vehicle_document_expiring_emits_one_item_for_single_date():

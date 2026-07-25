@@ -20,6 +20,7 @@ export interface SchoolVehicleFieldErrors {
     status?: string;
     inspectionValidUntil?: string;
     insuranceValidUntil?: string;
+    autocascoValidUntil?: string;
     serviceNotes?: string;
 }
 

@@ -15,6 +15,7 @@ const RAW_VEHICLE = {
     status: 'ACTIVE',
     inspectionValidUntil: '2026-12-01',
     insuranceValidUntil: null,
+    autocascoValidUntil: null,
     serviceNotes: '',
     isActive: true,
     scheduledLessonsCount: 3,

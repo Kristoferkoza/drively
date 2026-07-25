@@ -17,5 +17,6 @@ export const getVehicleFormDefaultValues = (
     status: vehicle?.status ?? 'ACTIVE',
     inspectionValidUntil: vehicle?.inspectionValidUntil ?? '',
     insuranceValidUntil: vehicle?.insuranceValidUntil ?? '',
+    autocascoValidUntil: vehicle?.autocascoValidUntil ?? '',
     serviceNotes: vehicle?.serviceNotes ?? '',
 });

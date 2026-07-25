@@ -100,8 +100,15 @@ export const VehicleFormFields = ({
             <DatePickerFormField
                 control={control}
                 name="insuranceValidUntil"
-                label="Ubezpieczenie ważne do"
-                placeholder="Wybierz datę ubezpieczenia"
+                label="OC ważne do"
+                placeholder="Wybierz datę OC"
+            />
+
+            <DatePickerFormField
+                control={control}
+                name="autocascoValidUntil"
+                label="AC (autocasco) ważne do"
+                placeholder="Wybierz datę AC"
             />
         </div>
 

@@ -70,6 +70,7 @@ export const VehicleDialog = ({
             status: 'status',
             inspectionValidUntil: 'inspectionValidUntil',
             insuranceValidUntil: 'insuranceValidUntil',
+            autocascoValidUntil: 'autocascoValidUntil',
             serviceNotes: 'serviceNotes',
         });
     }, [form, state.fieldErrors]);

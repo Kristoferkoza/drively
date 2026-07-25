@@ -361,6 +361,16 @@ def _vehicle_document_expiring_items(membership, *, now):
                     now=now,
                 )
             )
+        if vehicle.autocasco_valid_until is not None:
+            items.append(
+                _vehicle_document_item(
+                    vehicle,
+                    qualifier="autocasco",
+                    valid_until=vehicle.autocasco_valid_until,
+                    title="Kończy się ważność autocasco (AC)",
+                    now=now,
+                )
+            )
     return items
 
 

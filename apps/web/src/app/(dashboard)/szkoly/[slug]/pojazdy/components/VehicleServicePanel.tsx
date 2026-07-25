@@ -61,7 +61,10 @@ const getDateStatus = (dateValue: string | null): DateStatus => {
 const getServicePriority = (vehicle: SchoolVehicle) => {
     const inspectionDays = getDaysUntil(vehicle.inspectionValidUntil);
     const insuranceDays = getDaysUntil(vehicle.insuranceValidUntil);
-    const relevantDays = [inspectionDays, insuranceDays].filter(
+    // Autocasco is optional, so a missing AC never flags the vehicle — but an
+    // AC that IS set and lapsing should surface it like any other deadline.
+    const autocascoDays = getDaysUntil(vehicle.autocascoValidUntil);
+    const relevantDays = [inspectionDays, insuranceDays, autocascoDays].filter(
         (days): days is number => days !== null,
     );
 
@@ -103,6 +106,9 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                             const insuranceStatus = getDateStatus(
                                 vehicle.insuranceValidUntil,
                             );
+                            const autocascoStatus = vehicle.autocascoValidUntil
+                                ? getDateStatus(vehicle.autocascoValidUntil)
+                                : null;
 
                             return (
                                 <div
@@ -165,6 +171,28 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                                 {insuranceStatus.label}
                                             </Badge>
                                         </div>
+
+                                        {autocascoStatus ? (
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <ShieldCheck
+                                                    className="text-muted-foreground size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                <span>
+                                                    AC:{' '}
+                                                    {formatDate(
+                                                        vehicle.autocascoValidUntil,
+                                                    )}
+                                                </span>
+                                                <Badge
+                                                    variant={
+                                                        autocascoStatus.variant
+                                                    }
+                                                >
+                                                    {autocascoStatus.label}
+                                                </Badge>
+                                            </div>
+                                        ) : null}
 
                                         {vehicle.serviceNotes ? (
                                             <div className="bg-muted/50 flex gap-2 rounded-md p-3 text-xs">

@@ -18,6 +18,7 @@ export const schoolVehicleSchema = z.object({
     status: vehicleStatusSchema,
     inspectionValidUntil: z.string().nullable(),
     insuranceValidUntil: z.string().nullable(),
+    autocascoValidUntil: z.string().nullable(),
     serviceNotes: z.string().default(''),
     isActive: z.boolean(),
     scheduledLessonsCount: z.number().int().nonnegative(),
@@ -38,6 +39,7 @@ export const schoolVehicleFormSchema = z.object({
     status: vehicleStatusSchema,
     inspectionValidUntil: z.string().trim().optional().nullable(),
     insuranceValidUntil: z.string().trim().optional().nullable(),
+    autocascoValidUntil: z.string().trim().optional().nullable(),
     serviceNotes: z.string().trim().max(2000).default(''),
 });
 

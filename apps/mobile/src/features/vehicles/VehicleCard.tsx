@@ -69,6 +69,13 @@ export function VehicleCard({
                     iso={vehicle.insuranceValidUntil}
                     today={today}
                 />
+                {vehicle.autocascoValidUntil ? (
+                    <ValidityLine
+                        label="AC"
+                        iso={vehicle.autocascoValidUntil}
+                        today={today}
+                    />
+                ) : null}
             </View>
         </Card>
     );
