@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import date
 
 import pytest
@@ -271,6 +273,85 @@ def test_school_finances_export_requires_finance_permission():
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/csv")
     assert "Kursant" in response.content.decode("utf-8-sig")
+
+
+def test_finance_csv_export_reconciles_with_overview_totals():
+    # AN-03: the export and the on-screen finance view derive from the same
+    # rows (build_school_finance_rows), so the file's numbers must add up to the
+    # overview summary. A report that disagrees with the screen is worse than no
+    # report, so the reconciliation is pinned here rather than only argued
+    # structurally.
+    manager = create_user("finance-reconcile-manager@example.com")
+    paid_student = create_user("finance-reconcile-paid@example.com")
+    missing_student = create_user("finance-reconcile-missing@example.com")
+    school = create_school("OSK Rekoncyliacja")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=get_category("B"),
+        name="Kurs B",
+        base_price=3200,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions={"canViewFinances": True, "canViewStudents": True},
+    )
+    paid_enrollment = CourseEnrollment.objects.create(
+        user=paid_student,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        total_price=3200,
+    )
+    CoursePayment.objects.create(
+        user=paid_student,
+        course_offer=offer,
+        enrollment=paid_enrollment,
+        amount=3200,
+        provider_reference="DEMO-RECONCILE-PAID",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    CourseEnrollment.objects.create(
+        user=missing_student,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 12),
+        total_price=2600,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    overview = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
+    assert overview.status_code == 200
+    summary = overview.data["summary"]
+
+    export = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
+    assert export.status_code == 200
+    rows = list(csv.DictReader(io.StringIO(export.content.decode("utf-8-sig"))))
+
+    # The file covers the same population as the paginated overview total.
+    assert len(rows) == overview.data["paymentsTotalCount"]
+    # Receivables in the file add up to the summary's outstanding total.
+    assert sum(int(row["Zaleglosc"]) for row in rows) == summary["outstandingAmount"]
+    # Gross minus refunds across the file equals the summary revenue.
+    assert (
+        sum(
+            int(row["Kwota brutto"]) - int(row["Zwrocono"])
+            for row in rows
+            if row["Status"] == "Opłacona"
+        )
+        == summary["totalRevenue"]
+    )
 
 
 def test_school_finance_settlement_lists_provider_transactions_and_payouts():
