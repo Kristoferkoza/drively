@@ -25,7 +25,14 @@ Mobile:
 Backend in the main checkout:
 - `pnpm nx check backend`
 - targeted pytest while iterating
-- `pnpm nx test backend` when the PostgreSQL lane is required
+- When the PostgreSQL lane is required: the full `pnpm nx test backend` suite
+  cannot finish in this environment — long processes are killed at ~10 min and
+  the foreground caps there too. Run the touched area directly as a single
+  container: `podman compose run --rm backend pytest tests/<area> [-p no:cacheprovider]`
+  (no `--no-deps` = PostgreSQL; `--ds=config.test_settings` = fast SQLite), and
+  confirm the change's blast radius with a `git grep` for importers of the
+  changed code. If the only consumer is an endpoint covered by a passing test
+  file, the full suite adds nothing. See the `backend-django` rule.
 
 Backend in an isolated worktree:
 - Windows fast lane: `& scripts/claude/backend-worktree-check.ps1 test-fast [pytest paths/args]`
