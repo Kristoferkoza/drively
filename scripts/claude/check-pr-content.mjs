@@ -43,6 +43,18 @@ const errors = [];
 if (/co-authored-by\s*:/i.test(commits)) errors.push("commit contains Co-Authored-By");
 if (/co-authored-by\s*:/i.test(body)) errors.push("PR body contains Co-Authored-By");
 
+// A backlog-slice PR carries the metadata block (Backlog-status et al.) and must
+// satisfy the full slice contract below. An infra / config / docs-tooling PR has
+// no slice to record, so it only owes the universal no-AI-attribution rule —
+// forcing it to invent a launch-2026 row and slice metadata would be noise. The
+// `Backlog-status:` line is the discriminator: slice PRs always include it.
+const isSlicePr = /^Backlog-status:\s*\S/m.test(body);
+if (!isSlicePr) {
+  if (errors.length) fail(errors.join("; "), 2);
+  console.log("PR content policy OK (infra PR — no Backlog-status metadata, slice checks skipped)");
+  process.exit(0);
+}
+
 for (const heading of ["Cel", "Zakres zmian", "Testy", "Dowody weryfikacji", "Ryzyka i ograniczenia"]) {
   if (!new RegExp(`^##\\s+${heading}\\s*$`, "mi").test(body)) {
     errors.push(`missing Polish heading: ## ${heading}`);

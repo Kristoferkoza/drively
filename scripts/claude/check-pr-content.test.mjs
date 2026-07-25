@@ -100,6 +100,26 @@ try {
     missingQueue.status === 2 && missingQueue.stderr.includes("docs/backlog/launch-2026.md"),
     missingQueue.stderr || missingQueue.stdout,
   );
+
+  // An infra / config PR carries no slice metadata, so it owes only the
+  // no-attribution rule — not a launch-2026 row (still on claude/test-no-queue,
+  // which changes source.txt and never touches the queue).
+  const infraBody = "## Zmiana konfiguracji\nUsunięto martwy target formatu.\n";
+  fs.writeFileSync(bodyPath, infraBody);
+  const infra = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
+  check(
+    "accepts an infra PR without backlog metadata or queue change",
+    infra.status === 0 && infra.stdout.includes("infra PR"),
+    infra.stderr || infra.stdout,
+  );
+
+  fs.writeFileSync(bodyPath, `${infraBody}\nCo-Authored-By: Bot <bot@example.invalid>\n`);
+  const infraAttributed = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
+  check(
+    "still rejects attribution on an infra PR",
+    infraAttributed.status === 2 && infraAttributed.stderr.includes("Co-Authored-By"),
+    infraAttributed.stderr || infraAttributed.stdout,
+  );
 } finally {
   fs.rmSync(repo, { recursive: true, force: true });
 }
