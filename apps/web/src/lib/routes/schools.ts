@@ -29,6 +29,10 @@ export const schoolRoutes = {
     services: routePath('/szkoly/{schoolSlug}/finanse/oferta/uslugi'),
     serviceOrders: routePath('/szkoly/{schoolSlug}/finanse/oferta/zamowienia'),
     students: routePath('/szkoly/{schoolSlug}/kursanci'),
+    studentTheory: routePath('/szkoly/{schoolSlug}/kursanci/teoria'),
+    studentTheorySession: routePath(
+        '/szkoly/{schoolSlug}/kursanci/teoria/{sessionUuid}',
+    ),
     studentsWaitingInstructor: routePath(
         '/szkoly/{schoolSlug}/kursanci/oczekujacy',
     ),

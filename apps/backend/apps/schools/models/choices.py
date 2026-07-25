@@ -353,6 +353,19 @@ class DataSensitivity(models.TextChoices):
     FINANCIAL = "FINANCIAL", "Dane finansowe"
 
 
+class TheoryAttendanceStatus(models.TextChoices):
+    """Attendance at one theory class (L26-TEO-01).
+
+    ``EXCUSED`` is separate from ``ABSENT`` because the school needs the
+    difference in its own records; the statutory 80% threshold counts presence,
+    so both non-present states are equally missing hours.
+    """
+
+    PRESENT = "PRESENT", "Obecny"
+    ABSENT = "ABSENT", "Nieobecny"
+    EXCUSED = "EXCUSED", "Nieobecność usprawiedliwiona"
+
+
 class SchoolLeadCity(models.TextChoices):
     """Launch cities, plus the expansion signal.
 

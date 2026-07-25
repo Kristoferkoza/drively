@@ -1,0 +1,63 @@
+import type { SearchParams } from 'nuqs/server';
+
+import { loadPaginationParams } from '@/lib/pagination';
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
+import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { StudentsAreaShell } from '../components/StudentsAreaShell';
+import { WaitingInstructorQueuePagination } from '../components/WaitingInstructorQueuePagination';
+import { TheorySessionForm } from './components/TheorySessionForm';
+import { TheorySessionList } from './components/TheorySessionList';
+import { getSchoolTheorySessions } from './lib/api';
+
+export const metadata = privatePageMetadata(
+    'Zajęcia teoretyczne',
+    'Prowadź harmonogram zajęć teoretycznych szkoły i listy obecności kursantów.',
+);
+
+const SchoolTheoryPage = async ({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<SearchParams>;
+}) => {
+    const { slug } = await params;
+    const { limit, offset } = await loadPaginationParams(searchParams);
+
+    const access = await getSchoolAccessOrNotFound(slug, {
+        requireCapabilitiesAny: ['students:view'],
+    });
+    const sessions = await getSchoolTheorySessions(slug, { limit, offset });
+
+    return (
+        <StudentsAreaShell schoolDetails={access.schoolDetails}>
+            <div className="space-y-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                        <h2 className="text-lg font-bold">
+                            Zajęcia teoretyczne
+                        </h2>
+                        <p className="text-muted-foreground text-sm">
+                            Terminy, miejsce i godziny zajęć oraz lista
+                            obecności każdego spotkania.
+                        </p>
+                    </div>
+                    {access.canManageStudents && (
+                        <TheorySessionForm schoolSlug={slug} />
+                    )}
+                </div>
+
+                <TheorySessionList
+                    sessions={sessions.items}
+                    schoolSlug={slug}
+                />
+                <WaitingInstructorQueuePagination
+                    totalCount={sessions.totalCount}
+                />
+            </div>
+        </StudentsAreaShell>
+    );
+};
+
+export default SchoolTheoryPage;

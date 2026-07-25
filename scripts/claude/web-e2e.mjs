@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+/**
+ * Build the web app, serve the production bundle and run Playwright against it.
+ *
+ * Why this exists: on this machine `next dev` does not hydrate and `next start`
+ * refuses the `output: standalone` bundle, so a browser check took a manual
+ * dance of build → copy static → pick a free port → export DRIVELY_WEB_URL.
+ * Every one of those steps is a place to get it subtly wrong (a stale build
+ * silently passing, a server left listening), so it lives in one script.
+ *
+ * Usage:
+ *   node scripts/claude/web-e2e.mjs                      # all specs
+ *   node scripts/claude/web-e2e.mjs e2e/foo.spec.ts      # one spec
+ *   node scripts/claude/web-e2e.mjs --skip-build e2e/... # reuse last build
+ *
+ * The backend is expected to be up already (see .claude/rules/backend-django.md
+ * for the 8010 override); this script never starts or migrates it.
+ */
+
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { cpSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+
+const repoRoot = path.resolve(import.meta.dirname, '..', '..');
+const webRoot = path.join(repoRoot, 'apps', 'web');
+const standaloneRoot = path.join(
+    webRoot,
+    '.next',
+    'standalone',
+    'apps',
+    'web',
+);
+
+const API_URL = process.env.DRIVELY_API_URL ?? 'http://127.0.0.1:8010';
+const serverEnv = {
+    ...process.env,
+    INTERNAL_API_URL: API_URL,
+    PUBLIC_API_URL: API_URL,
+    NEXT_PUBLIC_API_URL: API_URL,
+};
+
+const args = process.argv.slice(2);
+const skipBuild = args.includes('--skip-build');
+const specs = args.filter((arg) => !arg.startsWith('--'));
+
+function run(command, commandArgs, options = {}) {
+    const result = spawnSync(command, commandArgs, {
+        stdio: 'inherit',
+        shell: process.platform === 'win32',
+        ...options,
+    });
+    if (result.status !== 0) {
+        throw new Error(`${command} ${commandArgs.join(' ')} failed`);
+    }
+}
+
+async function findFreePort() {
+    return new Promise((resolve, reject) => {
+        const probe = createServer();
+        probe.unref();
+        probe.on('error', reject);
+        probe.listen(0, '127.0.0.1', () => {
+            const { port } = probe.address();
+            probe.close(() => resolve(port));
+        });
+    });
+}
+
+async function waitForServer(url, timeoutMs = 120_000) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        try {
+            const response = await fetch(url, { redirect: 'manual' });
+            if (response.status > 0) return;
+        } catch {
+            // Not listening yet.
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    throw new Error(`Server at ${url} did not answer within ${timeoutMs}ms`);
+}
+
+function buildWeb() {
+    console.log('[web-e2e] building the production bundle');
+    // next build rewrites the standalone bundle itself; deleting it first is
+    // not possible on Windows while a previous server still holds a handle, and
+    // the build's own output is what we serve, so the freshness guarantee comes
+    // from always rebuilding rather than from wiping the directory.
+    run('pnpm', ['build'], { cwd: webRoot, env: serverEnv });
+}
+
+function prepareStandalone() {
+    // `output: standalone` emits server.js without the static assets, so the
+    // page would render unstyled and the client bundle would 404.
+    const staticSource = path.join(webRoot, '.next', 'static');
+    const publicSource = path.join(webRoot, 'public');
+    cpSync(staticSource, path.join(standaloneRoot, '.next', 'static'), {
+        recursive: true,
+    });
+    if (existsSync(publicSource)) {
+        cpSync(publicSource, path.join(standaloneRoot, 'public'), {
+            recursive: true,
+        });
+    }
+}
+
+async function main() {
+    if (!skipBuild) buildWeb();
+    if (!existsSync(path.join(standaloneRoot, 'server.js'))) {
+        throw new Error(
+            'No standalone build found — run without --skip-build first.',
+        );
+    }
+    prepareStandalone();
+
+    const port = await findFreePort();
+    const baseUrl = `http://127.0.0.1:${port}`;
+    console.log(`[web-e2e] serving ${baseUrl}`);
+
+    const server = spawn(process.execPath, ['server.js'], {
+        cwd: standaloneRoot,
+        env: { ...serverEnv, PORT: String(port), HOSTNAME: '127.0.0.1' },
+        stdio: 'inherit',
+    });
+
+    let exitCode = 1;
+    try {
+        await waitForServer(`${baseUrl}/logowanie`);
+        console.log('[web-e2e] running Playwright');
+        const playwright = spawnSync(
+            'pnpm',
+            ['exec', 'playwright', 'test', ...specs, '--reporter=list'],
+            {
+                cwd: repoRoot,
+                stdio: 'inherit',
+                shell: process.platform === 'win32',
+                env: { ...process.env, DRIVELY_WEB_URL: baseUrl },
+            },
+        );
+        exitCode = playwright.status ?? 1;
+    } finally {
+        server.kill();
+    }
+
+    process.exit(exitCode);
+}
+
+main().catch((error) => {
+    console.error(`[web-e2e] ${error.message}`);
+    process.exit(1);
+});

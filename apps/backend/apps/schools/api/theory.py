@@ -1,0 +1,160 @@
+from django.shortcuts import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
+from ..capabilities import has_capability
+from ..models import CourseEnrollment, SchoolStaffMembership, TheorySession
+from ..selectors.theory import (
+    get_attendance_candidates,
+    get_school_theory_sessions,
+    get_session_attendance,
+    with_attendance_counts,
+)
+from ..serializers.theory import (
+    TheoryAttendanceWriteSerializer,
+    TheorySessionDetailSerializer,
+    TheorySessionListResponseSerializer,
+    TheorySessionSerializer,
+    TheorySessionWriteSerializer,
+)
+from ..services.branches import resolve_membership_home_branch
+from ..services.theory import set_session_attendance
+from .memberships import get_school_student_membership
+
+
+def _may_manage(membership, session=None) -> bool:
+    """Who may create a class and mark its attendance.
+
+    The office runs the timetable, and the instructor standing in front of the
+    room marks their own class: attendance taken by anyone but the person who
+    held the class is how a register drifts from what happened.
+    """
+    if has_capability(membership, "students:manage"):
+        return True
+    return session is not None and session.instructor_id == membership.pk
+
+
+class SchoolTheorySessionListView(APIView):
+    """Theory classes of the school (L26-TEO-01)."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        queryset = with_attendance_counts(get_school_theory_sessions(membership))
+
+        total_count = queryset.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        serializer = TheorySessionListResponseSerializer(
+            {"items": list(queryset[offset : offset + limit]), "totalCount": total_count}
+        )
+        return Response(serializer.data)
+
+    def post(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        if not _may_manage(membership):
+            return Response(
+                {"detail": "Nie masz uprawnień do planowania zajęć teoretycznych."},
+                status=403,
+            )
+
+        payload = TheorySessionWriteSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        data = payload.validated_data
+
+        instructor = None
+        instructor_uuid = data.get("instructorUuid")
+        if instructor_uuid:
+            instructor = get_object_or_404(
+                SchoolStaffMembership.objects.filter(school=membership.school),
+                user__uuid=instructor_uuid,
+            )
+
+        session = TheorySession.objects.create(
+            school=membership.school,
+            branch=resolve_membership_home_branch(membership),
+            topic=data["topic"],
+            location=data["location"],
+            starts_at=data["startsAt"],
+            ends_at=data["endsAt"],
+            notes=data.get("notes", ""),
+            instructor=instructor,
+            created_by=request.user,
+        )
+        created = with_attendance_counts(
+            TheorySession.objects.filter(pk=session.pk).select_related(
+                "instructor", "instructor__user", "branch"
+            )
+        ).first()
+        return Response(TheorySessionSerializer(created).data, status=201)
+
+
+class SchoolTheorySessionDetailView(APIView):
+    """One theory class with its attendance sheet (L26-TEO-01)."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def _get_session(self, membership, session_uuid):
+        return get_object_or_404(
+            with_attendance_counts(get_school_theory_sessions(membership)),
+            uuid=session_uuid,
+        )
+
+    def get(self, request, school_uuid, session_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        session = self._get_session(membership, session_uuid)
+        serializer = TheorySessionDetailSerializer(
+            {
+                "session": session,
+                "attendance": list(get_session_attendance(session)),
+                "candidates": list(get_attendance_candidates(session, membership)),
+                "canManage": _may_manage(membership, session),
+            }
+        )
+        return Response(serializer.data)
+
+    def put(self, request, school_uuid, session_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        session = self._get_session(membership, session_uuid)
+        if not _may_manage(membership, session):
+            return Response(
+                {"detail": "Nie masz uprawnień do zapisu obecności na tych zajęciach."},
+                status=403,
+            )
+
+        payload = TheoryAttendanceWriteSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+
+        wanted = payload.validated_data["entries"]
+        enrollments = {
+            enrollment.uuid: enrollment
+            for enrollment in CourseEnrollment.objects.filter(
+                school=membership.school,
+                uuid__in=[entry["enrollmentUuid"] for entry in wanted],
+            )
+        }
+        entries = [
+            (
+                enrollments[entry["enrollmentUuid"]],
+                entry["status"],
+                entry.get("note", ""),
+            )
+            for entry in wanted
+            if entry["enrollmentUuid"] in enrollments
+        ]
+        set_session_attendance(session, entries=entries, marked_by=request.user)
+
+        refreshed = self._get_session(membership, session_uuid)
+        serializer = TheorySessionDetailSerializer(
+            {
+                "session": refreshed,
+                "attendance": list(get_session_attendance(refreshed)),
+                "candidates": list(get_attendance_candidates(refreshed, membership)),
+                "canManage": True,
+            }
+        )
+        return Response(serializer.data)

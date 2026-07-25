@@ -56,6 +56,7 @@ from .choices import (
     SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
     SchoolVehicleStatus,
+    TheoryAttendanceStatus,
     VehicleTransmission,
 )
 from .documents import CourseDocument, CourseDocumentAttachment
@@ -85,6 +86,7 @@ from .staff import (
     SchoolStaffMembership,
     SchoolStaffMembershipAudit,
 )
+from .theory import TheoryAttendance, TheorySession
 from .utils import (
     SCHOOL_JOIN_CODE_LENGTH,
     course_document_attachment_upload_path,
@@ -172,6 +174,9 @@ __all__ = [
     "SchoolStaffMembershipStatus",
     "SchoolVehicle",
     "SchoolVehicleStatus",
+    "TheoryAttendance",
+    "TheoryAttendanceStatus",
+    "TheorySession",
     "TrainingCompletionCertificate",
     "TrainingCompletionCertificateRefusal",
     "VehicleTransmission",

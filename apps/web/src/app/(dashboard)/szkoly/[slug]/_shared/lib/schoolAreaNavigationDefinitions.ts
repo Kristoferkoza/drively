@@ -12,6 +12,7 @@ import {
     FileText,
     FileWarning,
     Gauge,
+    GraduationCap,
     History,
     Inbox,
     Landmark,
@@ -265,6 +266,14 @@ export const schoolStudentTabDefinitions: SchoolStudentTabDefinition[] = [
         href: (schoolSlug) =>
             schoolRoutes.studentsWaitingInstructor.format({ schoolSlug }),
         canAccess: canAccessWaitingInstructorQueue,
+    },
+    {
+        key: 'theory',
+        value: 'teoria',
+        label: 'Teoria',
+        icon: GraduationCap,
+        href: (schoolSlug) => schoolRoutes.studentTheory.format({ schoolSlug }),
+        canAccess: canAccessStudentList,
     },
     {
         key: 'documents',

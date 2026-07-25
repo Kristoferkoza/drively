@@ -1,0 +1,247 @@
+"""L26-TEO-01 — group theory classes and attendance.
+
+The school side of theory used to be a number somebody typed into
+``theory_done``. These tests pin the record that replaces it: a class with a
+date, a place and hours, and an attendance sheet that says who was there.
+"""
+
+from datetime import date, timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    SchoolStaffMembership,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
+)
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
+from tests.helpers.schools import create_school, create_user
+
+pytestmark = pytest.mark.django_db
+
+SESSIONS_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/"
+SESSION_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/{session}/"
+
+
+def _staff(school, slug, permissions, position="Kierownik"):
+    return SchoolStaffMembership.objects.create(
+        user=create_user(f"theory-{slug}@example.com", first_name="Imie", last_name=slug),
+        school=school,
+        position=position,
+        permissions=permissions,
+        categories=["B"],
+    )
+
+
+def _enrollment(school, slug, last_name="Kursant"):
+    return CourseEnrollment.objects.create(
+        user=create_user(f"theory-student-{slug}@example.com", last_name=last_name),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+
+def _client(membership):
+    client = APIClient()
+    client.force_authenticate(user=membership.user)
+    return client
+
+
+def _session(school, *, instructor=None, topic="Znaki drogowe"):
+    starts_at = timezone.now() + timedelta(days=1)
+    return TheorySession.objects.create(
+        school=school,
+        topic=topic,
+        location="Sala 2, ul. Prosta 5",
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+        instructor=instructor,
+    )
+
+
+def _create_payload(**overrides):
+    starts_at = timezone.now() + timedelta(days=2)
+    return {
+        "topic": "Pierwsza pomoc",
+        "location": "Sala 1, ul. Prosta 5",
+        "startsAt": starts_at.isoformat(),
+        "endsAt": (starts_at + timedelta(hours=3)).isoformat(),
+        "notes": "",
+        **overrides,
+    }
+
+
+def test_the_office_schedules_a_class_with_its_place_and_hours():
+    school = create_school("OSK Teoria")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+
+    response = _client(manager).post(
+        SESSIONS_URL.format(uuid=school.uuid), _create_payload(), format="json"
+    )
+
+    assert response.status_code == 201
+    assert response.data["topic"] == "Pierwsza pomoc"
+    assert response.data["location"] == "Sala 1, ul. Prosta 5"
+    assert TheorySession.objects.filter(school=school).count() == 1
+
+
+def test_a_class_cannot_end_before_it_starts():
+    school = create_school("OSK Teoria Czas")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    starts_at = timezone.now() + timedelta(days=2)
+
+    response = _client(manager).post(
+        SESSIONS_URL.format(uuid=school.uuid),
+        _create_payload(
+            startsAt=starts_at.isoformat(),
+            endsAt=(starts_at - timedelta(hours=1)).isoformat(),
+        ),
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not TheorySession.objects.exists()
+
+
+def test_marking_attendance_records_present_and_absent():
+    school = create_school("OSK Obecnosci")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    session = _session(school)
+    present = _enrollment(school, "a", "Obecny")
+    absent = _enrollment(school, "b", "Nieobecny")
+
+    response = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {
+            "entries": [
+                {"enrollmentUuid": str(present.uuid), "status": "PRESENT", "note": ""},
+                {"enrollmentUuid": str(absent.uuid), "status": "ABSENT", "note": "Choroba"},
+            ]
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["session"]["presentCount"] == 1
+    assert response.data["session"]["markedCount"] == 2
+    assert TheoryAttendance.objects.get(enrollment=absent).note == "Choroba"
+
+
+def test_saving_the_sheet_again_replaces_it():
+    """The saved list is the list the school sees: an enrollment dropped from
+    the payload loses its record instead of lingering."""
+    school = create_school("OSK Obecnosci Ponownie")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    session = _session(school)
+    first = _enrollment(school, "a")
+    second = _enrollment(school, "b")
+    client = _client(manager)
+    url = SESSION_URL.format(uuid=school.uuid, session=session.uuid)
+
+    client.put(
+        url,
+        {
+            "entries": [
+                {"enrollmentUuid": str(first.uuid), "status": "PRESENT"},
+                {"enrollmentUuid": str(second.uuid), "status": "PRESENT"},
+            ]
+        },
+        format="json",
+    )
+    response = client.put(
+        url,
+        {"entries": [{"enrollmentUuid": str(first.uuid), "status": "EXCUSED"}]},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert TheoryAttendance.objects.filter(session=session).count() == 1
+    assert TheoryAttendance.objects.get(session=session).status == TheoryAttendanceStatus.EXCUSED
+
+
+def test_the_instructor_who_holds_the_class_marks_it():
+    school = create_school("OSK Teoria Instruktor")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    session = _session(school, instructor=instructor)
+    student = _enrollment(school, "a")
+
+    response = _client(instructor).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(student.uuid), "status": "PRESENT"}]},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert TheoryAttendance.objects.filter(session=session).count() == 1
+
+
+def test_an_instructor_does_not_mark_someone_elses_class():
+    school = create_school("OSK Teoria Cudza")
+    holder = _staff(school, "holder", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    other = _staff(school, "other", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    session = _session(school, instructor=holder)
+    student = _enrollment(school, "a")
+
+    response = _client(other).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(student.uuid), "status": "PRESENT"}]},
+        format="json",
+    )
+
+    # The scope hides a class taught by someone else entirely.
+    assert response.status_code == 404
+    assert not TheoryAttendance.objects.exists()
+
+
+def test_an_instructor_sees_only_the_classes_they_teach():
+    school = create_school("OSK Teoria Scope")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    _session(school, instructor=instructor, topic="Moje zajęcia")
+    _session(school, topic="Cudze zajęcia")
+
+    response = _client(instructor).get(SESSIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["topic"] == "Moje zajęcia"
+
+
+def test_the_office_sees_every_class_and_its_turnout():
+    school = create_school("OSK Teoria Biuro")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    session = _session(school)
+    TheoryAttendance.objects.create(
+        session=session,
+        enrollment=_enrollment(school, "a"),
+        status=TheoryAttendanceStatus.PRESENT,
+    )
+
+    response = _client(manager).get(SESSIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["presentCount"] == 1
+
+
+def test_a_school_outsider_reaches_nothing():
+    school = create_school("OSK Teoria Obca")
+    session = _session(school)
+    outsider = create_user("theory-outsider@example.com")
+    client = APIClient()
+    client.force_authenticate(user=outsider)
+
+    listing = client.get(SESSIONS_URL.format(uuid=school.uuid))
+    detail = client.get(SESSION_URL.format(uuid=school.uuid, session=session.uuid))
+
+    assert listing.status_code == 404
+    assert detail.status_code == 404
