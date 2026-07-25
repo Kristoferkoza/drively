@@ -31,7 +31,7 @@ from ..models import (
 )
 from ..services.readiness.requirements import get_or_create_requirement_status
 
-# Art. 27 ust. 4: "co najmniej 80% zajęć teoretycznych".
+# Art. 27 ust. 4: at least 80% of the theory classes.
 THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
 
 REQUIREMENT_LABELS = {

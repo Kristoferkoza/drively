@@ -3,9 +3,9 @@ import type { QueryParams } from '@/server';
 import { OPERATIONS_INBOX_BUCKET_ORDER } from './operationsInboxSchemas';
 
 export interface OperationsInboxParams {
-    /** Kubełek czasu (`OVERDUE`/`TODAY`/`THIS_WEEK`/`LATER`) albo brak = każdy. */
+    /** Time bucket (`OVERDUE`/`TODAY`/`THIS_WEEK`/`LATER`); absent = any. */
     bucket?: string;
-    /** `true` = tylko sprawy pilne (przeterminowane lub z terminem w 24h). */
+    /** `true` = urgent cases only (overdue or due within 24h). */
     urgent?: boolean;
     limit?: number;
     offset?: number;
@@ -14,13 +14,13 @@ export interface OperationsInboxParams {
 export const OPERATIONS_INBOX_URGENT_FILTER_VALUE = 'pilne';
 
 /**
- * Skrzynka jest filtrowana z polskiego URL-a (`termin`, `priorytet`), a backend
- * czyta angielskie `bucket`/`urgent`
- * (docs/development/language-convention.md, „Kontrakt API").
+ * The inbox is filtered from a Polish URL (`termin`, `priorytet`) while the
+ * backend reads English `bucket`/`urgent`
+ * (docs/development/language-convention.md, "The API contract").
  *
- * Nieznana wartość z URL-a jest odrzucana **tutaj**, a nie wysyłana dalej:
- * backend odpowiedziałby na nią 400, czyli ręcznie zepsuty adres wywaliłby
- * stronę zamiast pokazać pełną listę.
+ * An unknown URL value is rejected **here** rather than forwarded: the backend
+ * answers 400 for it, so a hand-broken address would blow up the page instead
+ * of showing the full list.
  */
 export const buildOperationsInboxParams = (
     params: OperationsInboxParams,

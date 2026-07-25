@@ -20,13 +20,13 @@ import type { CompletionCertificateState } from '../lib/completionCertificateSch
 const INITIAL_STATE: FormState = { success: false };
 
 /**
- * Zaświadczenie o ukończeniu szkolenia (L26-DOC-07).
+ * Certificate of completed training (L26-DOC-07).
  *
- * Art. 27 ust. 4-5 ustawy o kierujących pojazdami: zaświadczenie należy się
- * wyłącznie kursantowi, który uczestniczył w co najmniej 80% zajęć
- * teoretycznych, odbył całość praktyki i zdał egzamin wewnętrzny; podpisuje
- * kierownik szkoły. Panel nazywa stan przesłanek, ale nie jest bramką — odmowa
- * zapada na backendzie i zostawia ślad w rejestrze.
+ * Art. 27 ust. 4-5 of the driver licensing act: the certificate goes only to
+ * someone who attended at least 80% of the theory classes, completed the
+ * practical training in full and passed the internal exam; the school manager
+ * signs it. The panel names the state of those conditions but is not the gate —
+ * the refusal happens in the backend and leaves a record.
  */
 export const StudentCompletionCertificateCard = ({
     state,

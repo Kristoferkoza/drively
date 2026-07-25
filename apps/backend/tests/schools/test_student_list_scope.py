@@ -158,8 +158,8 @@ def test_office_scoped_to_a_branch_sees_only_that_branch():
 
 
 def test_instructor_standing_in_for_a_colleague_sees_that_student():
-    """Zastepstwo: prowadze jego jazde, wiec widze jego karte — inaczej link
-    "Karta" z kolejki dokumentacji (DOC-05) prowadzilby w 404."""
+    """Standing in: I drive their lesson, so I reach their card — otherwise the
+    "Karta" link in the documentation queue (DOC-05) would lead to a 404."""
     school = create_school("OSK Zastepstwo")
     instructor_a = _instructor(school, "a")
     instructor_b = _instructor(school, "b")
@@ -192,8 +192,8 @@ def test_instructor_standing_in_for_a_colleague_sees_that_student():
 
 
 def test_custom_view_only_membership_keeps_the_whole_roster():
-    """ "Kursanci: podglad" nadane recznie, bez zadnej roli ABAC, dalej znaczy
-    to co zawsze znaczylo — inaczej uprawnienie cicho przestaloby dzialac."""
+    """A hand-granted "Kursanci: podglad" without any ABAC role still means
+    what it always meant — otherwise the permission would quietly stop working."""
     school = create_school("OSK Podglad Kursanci")
     instructor_a = _instructor(school, "a")
     _enrollment(school, "a", "Kowalski", instructor=instructor_a)

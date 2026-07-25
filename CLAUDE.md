@@ -77,8 +77,14 @@ Use Nx wrappers from the root unless a documented app-local command is required.
 - Use a planner for cross-app, permission-sensitive, migration, payment, or multi-PR tasks.
 - Keep changes coherent and reviewable; do not mix opportunistic refactors into a feature PR.
 - Update relevant feature/development docs in the same change as behavior.
-- Use Polish UI strings and product terminology; code identifiers remain conventional English.
-  See `docs/development/language-convention.md` for the full PL/EN rule set.
+- **Read `docs/development/language-convention.md` before writing code in a new
+  area of the repository, and again whenever a change adds comments, test names
+  or user-facing text.** The split is not "Polish product, English code" alone:
+  code comments, docstrings, test names (`it`/`describe`/`def test_`) and commit
+  messages are **English**; UI strings, user-facing error text, URL segments and
+  query params, PR descriptions and `docs/features/` are **Polish**;
+  `docs/development/` is English. A Polish comment in a `.ts`/`.py` file is a
+  violation even when the surrounding feature is Polish.
 - Never assume an external library API is current: use pinned project versions and official documentation.
 
 Path-scoped constraints live in `.claude/rules/*.md` and load automatically when

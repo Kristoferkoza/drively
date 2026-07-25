@@ -20,12 +20,12 @@ export const OperationsInboxCard = ({
     schoolSlug,
     forbidden = false,
 }: {
-    /** Podgląd — pierwsze sprawy według pilności; pełna lista żyje w zakładce. */
+    /** Preview: the most pressing cases; the full list lives in the tab. */
     items: OperationsInboxItem[];
-    /** Wszystkie sprawy, jakie widzi ten pracownik — nie długość podglądu. */
+    /** Every case this member can see, not the length of the preview. */
     totalCount: number;
     schoolSlug: string;
-    /** 403 z API — rola nie obejmuje skrzynki; nie udajemy pustej listy. */
+    /** API 403: the role has no inbox. Never fake an empty list. */
     forbidden?: boolean;
 }) => {
     const groups = groupOperationsInboxItemsByBucket(items);

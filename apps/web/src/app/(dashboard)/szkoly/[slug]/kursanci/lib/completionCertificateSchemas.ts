@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-// L26-DOC-07: zaświadczenie o ukończeniu szkolenia. Art. 27 ust. 4-5 ustawy o
-// kierujących pojazdami pozwala je wydać wyłącznie po spełnieniu przesłanek —
-// bramkę trzyma backend, a panel tylko nazywa jej wynik.
+// L26-DOC-07: certificate of completed training. Art. 27 ust. 4-5 of the driver
+// licensing act allows issuing it only once the statutory conditions are met —
+// the backend holds that gate and the panel only names its outcome.
 export const completionCertificateSchema = z.object({
     uuid: z.string(),
     number: z.string(),
@@ -19,7 +19,7 @@ export const completionRequirementSchema = z.object({
 });
 
 export const completionCertificateStateSchema = z.object({
-    // Kto podpisuje, rozstrzyga backend — panel tylko nazywa wynik polityki.
+    // Who may sign is decided by the backend; the panel names the outcome.
     canIssue: z.boolean(),
     eligible: z.boolean(),
     requirements: z.array(completionRequirementSchema),

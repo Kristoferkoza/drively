@@ -28,9 +28,9 @@ import { OperationsInboxRow } from './OperationsInboxRow';
 interface OperationsInboxListProps {
     schoolSlug: string;
     items: OperationsInboxItem[];
-    /** Rozmiar listy po filtrach — do stronicowania. */
+    /** Size of the filtered list, for paging. */
     totalCount: number;
-    /** Liczniki sprzed filtrów — etykietują filtry terminu i priorytetu. */
+    /** Unfiltered counts; they label the time and priority filters. */
     counts: OperationsInboxResponse['counts'];
 }
 

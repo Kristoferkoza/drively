@@ -24,8 +24,8 @@ const SchoolOperationsPage = async ({
     const [{ schoolDetails }, dashboard, inbox] = await Promise.all([
         getSchoolAccessOrNotFound(slug),
         getSchoolDashboard(slug),
-        // Kafel to podgląd najpilniejszych spraw; pełna lista z filtrami żyje
-        // w zakładce „Skrzynka" (L26-OPS-02).
+        // The card previews the most pressing cases; the full filtered list
+        // lives in the "Skrzynka" tab (L26-OPS-02).
         getSchoolOperationsInbox(slug, { limit: INBOX_PREVIEW_LIMIT }),
     ]);
 

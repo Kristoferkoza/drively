@@ -40,9 +40,9 @@ def _client(membership):
     return client
 
 
-# Preset instruktora nie ma canViewStaff — luka dotyczy szkoly, ktora nadaje go
-# recznie (np. zeby instruktor widzial grafik zespolu) i tym samym oddaje mu dane
-# kontaktowe calej kadry.
+# The instructor preset has no canViewStaff — the gap is about a school that
+# grants it by hand (e.g. so an instructor can see the team's schedule) and hands
+# over the whole team's contact data along with it.
 INSTRUCTOR_WITH_STAFF_VIEW = {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True}
 
 
@@ -129,8 +129,8 @@ def test_the_scope_helper_passes_office_through_and_narrows_an_instructor():
 
 
 def test_a_hand_built_view_only_membership_keeps_the_team():
-    """ "Kadra: podglad" nadane recznie, bez roli ABAC, dalej znaczy to samo —
-    zawezenie nalezy sie roli, nie jej brakowi."""
+    """A hand-granted "Kadra: podglad" without an ABAC role still means the
+    same — narrowing belongs to a role, not to the absence of one."""
     school, _, _, _ = _school_with_team()
     viewer = _member(school, "viewer", {"canViewStaff": True}, position="Koordynator")
 

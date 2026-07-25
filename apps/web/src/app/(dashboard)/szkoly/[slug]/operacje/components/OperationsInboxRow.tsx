@@ -15,7 +15,7 @@ import {
     getOperationsInboxItemHref,
 } from '../lib/operationsInboxSchemas';
 
-/** Jeden wiersz skrzynki — wspólny dla kafla na pulpicie i pełnej listy. */
+/** One inbox row, shared by the dashboard card and the full list. */
 export const OperationsInboxRow = ({
     item,
     schoolSlug,

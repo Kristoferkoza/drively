@@ -229,13 +229,13 @@ export const cancelStudentInstructorProposal = async (
 };
 
 /**
- * Wydanie zaświadczenia o ukończeniu szkolenia (L26-DOC-07).
+ * Issue the certificate of completed training (L26-DOC-07).
  *
- * Bramka ustawowa (art. 27 ust. 4-5) żyje na backendzie, więc akcja nie liczy
- * przesłanek po swojemu — przekazuje odmowę wraz z listą braków. Ukrycie
- * przycisku nie jest zabezpieczeniem, dlatego kierownik może kliknąć także
- * wtedy, gdy panel pokazuje braki, i dostaje wtedy jawną odpowiedź, która
- * zostawia ślad w rejestrze odmów.
+ * The statutory gate (art. 27 ust. 4-5) lives in the backend, so this action
+ * does not evaluate the conditions itself — it passes the refusal through with
+ * its list of unmet ones. Hiding the button is not a safeguard, so the manager
+ * may press it even when the panel shows gaps; the answer is explicit and the
+ * attempt is recorded.
  */
 export const issueStudentCompletionCertificate = async (
     _prev: FormState,

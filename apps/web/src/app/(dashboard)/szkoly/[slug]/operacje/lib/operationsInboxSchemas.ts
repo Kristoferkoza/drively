@@ -34,11 +34,11 @@ export const operationsInboxItemSchema = z.object({
 
 export const operationsInboxResponseSchema = z.object({
     items: z.array(operationsInboxItemSchema),
-    // counts liczy się przed filtrami (etykiety filtrów), totalCount po nich
-    // (rozmiar listy do stronicowania) — L26-OPS-02.
-    // Liczniki są listą, nie słownikiem: klient camel-case'uje każdy klucz
-    // odpowiedzi, więc słownik po `OVERDUE` dotarłby tu jako `overdue`, a każdy
-    // odczyt po wartości enuma cicho zwracałby zero (L26-OPS-02).
+    // counts are computed before the filters (they label the filter controls),
+    // totalCount after them (the size of the paged list) — L26-OPS-02.
+    // They are a list rather than a dictionary: the client camel-cases every
+    // response key, so a dictionary keyed by `OVERDUE` would arrive as
+    // `overdue` and every lookup by the enum value would silently read zero.
     counts: z.object({
         byBucket: z.array(z.object({ bucket: z.string(), count: z.number() })),
         byType: z.array(z.object({ eventType: z.string(), count: z.number() })),

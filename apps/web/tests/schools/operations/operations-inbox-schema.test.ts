@@ -49,10 +49,10 @@ describe('operations inbox schema', () => {
         assert.equal(parsed.counts.total, 1);
     });
 
-    it('zachowuje wartości kubełków i typów mimo camel-case kluczy', () => {
-        // L26-OPS-02: liczniki są listą, bo `camelcaseKeys(deep)` zamieniłby
-        // klucze słownika (`OVERDUE` → `overdue`) i etykiety filtrów pokazałyby
-        // zera przy niepustej skrzynce.
+    it('keeps bucket and type values despite camel-cased keys', () => {
+        // L26-OPS-02: the counts are a list because `camelcaseKeys(deep)`
+        // would rewrite dictionary keys (`OVERDUE` → `overdue`) and the filter
+        // labels would read zero over a non-empty inbox.
         const parsed = rawOperationsInboxResponseSchema.parse({
             items: [],
             counts: {

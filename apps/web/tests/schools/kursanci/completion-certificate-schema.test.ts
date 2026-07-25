@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import { rawCompletionCertificateStateSchema } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/completionCertificateSchemas';
 
-// L26-DOC-07: panel czyta stan przesłanek ustawowych i to, czy TEN pracownik
-// może podpisać zaświadczenie — obie odpowiedzi pochodzą z backendu.
+// L26-DOC-07: the panel reads the state of the statutory conditions and
+// whether THIS member may sign — both answers come from the backend.
 const buildRawState = (overrides: Record<string, unknown> = {}) => ({
     can_issue: true,
     eligible: false,
@@ -39,7 +39,7 @@ const buildRawState = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe('completion certificate state schema', () => {
-    it('czyta stan przesłanek, gdy zaświadczenia jeszcze nie wydano', () => {
+    it('reads the condition state while no certificate exists yet', () => {
         const parsed =
             rawCompletionCertificateStateSchema.parse(buildRawState());
 
@@ -51,7 +51,7 @@ describe('completion certificate state schema', () => {
         assert.equal(parsed.snapshot.theoryAttendancePercent, 33);
     });
 
-    it('czyta wydane zaświadczenie razem z numerem i datą', () => {
+    it('reads an issued certificate with its number and date', () => {
         const parsed = rawCompletionCertificateStateSchema.parse(
             buildRawState({
                 eligible: true,
@@ -69,8 +69,8 @@ describe('completion certificate state schema', () => {
         assert.ok(parsed.certificate?.issuedAt instanceof Date);
     });
 
-    it('odrzuca odpowiedź bez informacji o uprawnieniu do wydania', () => {
-        // Brak `can_issue` oznaczałby, że panel musiałby zgadywać politykę.
+    it('rejects a response that omits the issuing permission', () => {
+        // Without `can_issue` the panel would have to guess the policy.
         const { can_issue: _omitted, ...withoutCanIssue } = buildRawState();
 
         assert.throws(() =>
