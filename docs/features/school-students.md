@@ -100,6 +100,26 @@ kursantow i na karcie.
 Edycja checklisty i wgrywanie dokumentow z karty kursanta sa dostepne tylko dla
 pracownikow, ktorzy moga zarzadzac kursantami.
 
+## Zaswiadczenie o ukonczeniu szkolenia
+
+Na zakladce **Formalnosci** karta kursanta pokazuje stan zaswiadczenia o
+ukonczeniu szkolenia wraz z trzema przeslankami z ustawy: uczestnictwem w co
+najmniej 80% zajec teoretycznych, odbyciem calosci praktyki i zdanym egzaminem
+wewnetrznym. Przy kazdej przeslance widac, czy jest spelniona, a pod spodem
+liczby, z ktorych to wynika.
+
+Zaswiadczenie wydaje **kierownik szkoly** - biuro widzi stan, ale nie podpisuje.
+Proba wydania przy niespelnionych przeslankach konczy sie odmowa z lista brakow i
+zostawia slad w rejestrze: pozniejsze pytanie „dlaczego kursant tego nie dostal"
+ma odpowiedz. Wydane zaswiadczenie ma numer kolejny w szkole i roku, date oraz
+osobe wydajaca; jednemu kursowi odpowiada jedno zaswiadczenie.
+
+Ustawienie szkoly „egzamin wewnetrzny wymagany" dotyczy checklisty gotowosci i
+nie zwalnia z ustawowego warunku zdanego egzaminu wewnetrznego.
+
+Wydruk zgodny z urzedowym wzorem czeka na potwierdzenie wymaganej formy - produkt
+nie twierdzi, ze wydany dokument jest zgodny ze wzorem.
+
 ## Saldo godzin praktyki
 
 Zakladka **Lekcje** pokazuje saldo godzin praktyki: liczbe godzin wymaganych w

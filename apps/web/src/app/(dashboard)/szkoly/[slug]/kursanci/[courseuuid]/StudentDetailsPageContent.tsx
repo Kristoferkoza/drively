@@ -16,6 +16,7 @@ import { uploadSchoolCourseDocument } from '../dokumenty/lib/actions';
 import { updateStudentReadiness } from '../lib/actions';
 import {
     getSchoolStudent,
+    getSchoolStudentCompletionCertificate,
     getSchoolStudentInstructorOptions,
     getSchoolStudentReadiness,
 } from '../lib/api';
@@ -35,15 +36,21 @@ export const StudentDetailsPageContent = async ({
     const access = await getSchoolAccessOrNotFound(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
-    const [student, readiness, instructorOptions, documentationCard] =
-        await Promise.all([
-            getSchoolStudent(slug, courseuuid),
-            getSchoolStudentReadiness(slug, courseuuid),
-            access.canManageStudents
-                ? getSchoolStudentInstructorOptions(slug, courseuuid)
-                : Promise.resolve(null),
-            getSchoolEnrollmentDocumentationCard(slug, courseuuid),
-        ]);
+    const [
+        student,
+        readiness,
+        instructorOptions,
+        documentationCard,
+        completionCertificate,
+    ] = await Promise.all([
+        getSchoolStudent(slug, courseuuid),
+        getSchoolStudentReadiness(slug, courseuuid),
+        access.canManageStudents
+            ? getSchoolStudentInstructorOptions(slug, courseuuid)
+            : Promise.resolve(null),
+        getSchoolEnrollmentDocumentationCard(slug, courseuuid),
+        getSchoolStudentCompletionCertificate(slug, courseuuid),
+    ]);
     if (!student || !readiness) notFound();
 
     const lessonSchedulingOptions = access.canManageLessons
@@ -81,6 +88,7 @@ export const StudentDetailsPageContent = async ({
                 instructorOptions={instructorOptions?.options ?? []}
                 lessonSchedulingOptions={lessonSchedulingOptions}
                 documentationCard={documentationCard}
+                completionCertificate={completionCertificate}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
                     access.canManageStudents

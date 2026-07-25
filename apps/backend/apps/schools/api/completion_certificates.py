@@ -1,0 +1,89 @@
+from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..models import TrainingCompletionCertificate
+from ..permissions import get_role_attributes
+from ..selectors.students import get_school_student_enrollments
+from ..serializers.completion_certificates import (
+    TrainingCompletionCertificateStateSerializer,
+)
+from ..services.completion_certificates import (
+    REQUIREMENT_LABELS,
+    evaluate_completion_eligibility,
+    issue_training_completion_certificate,
+)
+from .memberships import get_school_student_management_membership, get_school_student_membership
+
+
+def _may_issue(membership) -> bool:
+    """Art. 27: the certificate is signed by the school manager.
+
+    Answered here rather than by the client: the panel names the policy, it does
+    not hold a second copy of it.
+    """
+    attributes = get_role_attributes(membership)
+    return bool(attributes["is_owner"] or attributes["is_manager"])
+
+
+def _build_state(enrollment, membership):
+    evaluation = evaluate_completion_eligibility(enrollment)
+    certificate = TrainingCompletionCertificate.objects.filter(enrollment=enrollment).first()
+    return {
+        "canIssue": _may_issue(membership),
+        "eligible": evaluation["eligible"],
+        "requirements": [
+            {
+                "key": key,
+                "label": REQUIREMENT_LABELS[key],
+                "met": met,
+            }
+            for key, met in evaluation["checks"].items()
+        ],
+        "snapshot": evaluation["snapshot"],
+        "certificate": certificate,
+    }
+
+
+class SchoolStudentCompletionCertificateView(APIView):
+    """Statutory state of the completion certificate for one enrollment (DOC-07).
+
+    ``GET`` is part of reading a student's paperwork. ``POST`` issues, and is
+    reserved for the owner or manager: art. 27 has the school manager sign the
+    certificate, so the front desk seeing the state does not mean the front desk
+    signs it.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def _get_enrollment(self, membership, enrollment_uuid):
+        return get_object_or_404(
+            get_school_student_enrollments(membership),
+            uuid=enrollment_uuid,
+        )
+
+    def get(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        enrollment = self._get_enrollment(membership, enrollment_uuid)
+        serializer = TrainingCompletionCertificateStateSerializer(
+            _build_state(enrollment, membership)
+        )
+        return Response(serializer.data)
+
+    def post(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        if not _may_issue(membership):
+            raise PermissionDenied(
+                "Zaświadczenie o ukończeniu szkolenia wydaje kierownik szkoły.",
+            )
+
+        enrollment = self._get_enrollment(membership, enrollment_uuid)
+        issue_training_completion_certificate(enrollment, issued_by=request.user)
+
+        enrollment.refresh_from_db()
+        serializer = TrainingCompletionCertificateStateSerializer(
+            _build_state(enrollment, membership)
+        )
+        return Response(serializer.data, status=201)

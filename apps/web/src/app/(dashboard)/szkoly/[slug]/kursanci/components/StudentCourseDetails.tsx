@@ -7,11 +7,13 @@ import { schoolRoutes } from '@/lib/routes';
 import type { Forbidden } from '@/server';
 import type { FormState } from '@/types/formState';
 
+import type { CompletionCertificateState } from '../lib/completionCertificateSchemas';
 import type { StudentDetailTabValue } from '../lib/constants';
 import type {
     SchoolStudentDetail,
     StudentInstructorOption,
 } from '../lib/schemas';
+import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
 import { StudentCourseDocumentsCard } from './StudentCourseDocumentsCard';
 import { StudentCourseExamsCard } from './StudentCourseExamsCard';
 import { StudentCourseOverviewTiles } from './StudentCourseOverviewTiles';
@@ -41,6 +43,7 @@ interface StudentCourseDetailsProps {
     instructorOptions?: StudentInstructorOption[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
     documentationCard: EnrollmentDocumentationCardResponse | Forbidden | null;
+    completionCertificate: CompletionCertificateState | null;
     updateReadinessAction: (
         prev: FormState,
         formData: FormData,
@@ -64,6 +67,7 @@ export const StudentCourseDetails = ({
     instructorOptions = [],
     lessonSchedulingOptions = null,
     documentationCard,
+    completionCertificate,
     updateReadinessAction,
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
@@ -152,6 +156,11 @@ export const StudentCourseDetails = ({
                         />
                     </div>
                     <StudentCourseExamsCard exams={student.exams} />
+                    <StudentCompletionCertificateCard
+                        state={completionCertificate}
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
+                    />
                 </div>
             )}
 

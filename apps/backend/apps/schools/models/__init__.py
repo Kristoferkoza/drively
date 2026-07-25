@@ -7,6 +7,10 @@ The domain models are split into small modules, but existing imports should use
 from .announcements import SchoolAnnouncement
 from .availability import InstructorAvailabilitySlot, InstructorBookableLessonSlot
 from .branches import Branch
+from .certificates import (
+    TrainingCompletionCertificate,
+    TrainingCompletionCertificateRefusal,
+)
 from .chat import CourseChatMessage, CourseChatReadState
 from .choices import (
     COURSE_PAYMENT_PAID_STATUSES,
@@ -168,6 +172,8 @@ __all__ = [
     "SchoolStaffMembershipStatus",
     "SchoolVehicle",
     "SchoolVehicleStatus",
+    "TrainingCompletionCertificate",
+    "TrainingCompletionCertificateRefusal",
     "VehicleTransmission",
     "course_document_attachment_upload_path",
     "generate_school_join_code",

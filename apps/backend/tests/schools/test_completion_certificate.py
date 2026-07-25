@@ -1,0 +1,225 @@
+"""L26-DOC-07 — the statutory gate on the certificate of completed training.
+
+Art. 27 ust. 4-5 ustawy o kierujących pojazdami: the certificate may go only to
+someone who attended at least 80% of the theory classes, completed the practical
+training in full and passed the internal exam; the school manager signs it. The
+acceptance criterion is a **refusal gate** — the system must not issue one when
+the conditions are unmet, and the attempt must leave a trace.
+"""
+
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    CourseRequirementStatus,
+    SchoolStaffMembership,
+    TrainingCompletionCertificate,
+    TrainingCompletionCertificateRefusal,
+)
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
+)
+from tests.helpers.schools import create_school, create_user
+
+pytestmark = pytest.mark.django_db
+
+CURRENT_YEAR = timezone.localdate().year
+
+CERTIFICATE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/completion-certificate/"
+
+
+def _enrollment(
+    school,
+    *,
+    slug="ready",
+    theory_done=30,
+    theory_required=30,
+    practice_done="30.00",
+    practice_required="30.00",
+    internal_theory=True,
+    internal_practical=True,
+):
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user(f"cert-student-{slug}@example.com", first_name="Lena", last_name="K"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        theory_done=theory_done,
+        theory_required=theory_required,
+        practice_done=Decimal(practice_done),
+        practice_required=Decimal(practice_required),
+    )
+    CourseRequirementStatus.objects.create(
+        enrollment=enrollment,
+        internal_theory_exam_passed=internal_theory,
+        internal_practical_exam_passed=internal_practical,
+    )
+    return enrollment
+
+
+def _staff_client(school, permissions, slug):
+    user = create_user(f"cert-{slug}@example.com")
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        position=slug,
+        permissions=permissions,
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client
+
+
+def _issue(client, school, enrollment):
+    return client.post(
+        CERTIFICATE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {},
+        format="json",
+    )
+
+
+def test_manager_issues_a_certificate_when_every_condition_is_met():
+    school = create_school("OSK Zaświadczenia")
+    enrollment = _enrollment(school)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 201
+    assert response.data["certificate"]["number"] == f"1/{CURRENT_YEAR}"
+    assert response.data["eligible"] is True
+    certificate = TrainingCompletionCertificate.objects.get(enrollment=enrollment)
+    assert certificate.requirements_snapshot["theoryAttendancePercent"] == 100
+    assert not TrainingCompletionCertificateRefusal.objects.exists()
+
+
+@pytest.mark.parametrize(
+    ("case", "overrides", "missing_key"),
+    [
+        ("teoria-ponizej-80", {"theory_done": 23, "theory_required": 30}, "theory_attendance"),
+        (
+            "niepelna-praktyka",
+            {"practice_done": "29.00", "practice_required": "30.00"},
+            "practice_completed",
+        ),
+        ("brak-teorii-wewnetrznej", {"internal_theory": False}, "internal_exam_passed"),
+        ("brak-praktyki-wewnetrznej", {"internal_practical": False}, "internal_exam_passed"),
+    ],
+)
+def test_each_unmet_condition_refuses_and_leaves_a_trace(case, overrides, missing_key):
+    school = create_school(f"OSK Odmowa {case}")
+    enrollment = _enrollment(school, slug=case, **overrides)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 400
+    assert not TrainingCompletionCertificate.objects.filter(enrollment=enrollment).exists()
+    refusal = TrainingCompletionCertificateRefusal.objects.get(enrollment=enrollment)
+    assert missing_key in refusal.missing_requirements
+    assert refusal.requirements_snapshot["theoryRequired"]
+
+
+def test_a_theory_attendance_of_exactly_80_percent_is_enough():
+    """The act says "co najmniej 80%", so the boundary belongs inside the gate."""
+    school = create_school("OSK Próg")
+    enrollment = _enrollment(school, theory_done=24, theory_required=30)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 201
+    assert response.data["snapshot"]["theoryAttendancePercent"] == 80
+
+
+def test_a_school_cannot_waive_the_internal_exam_through_its_own_checklist():
+    """``internal_exam_required=False`` governs the school's readiness checklist;
+    a school setting does not waive a statutory condition."""
+    school = create_school("OSK Bez Egzaminu")
+    enrollment = _enrollment(school, internal_theory=False, internal_practical=False)
+    enrollment.requirement_status.internal_exam_required = False
+    enrollment.requirement_status.save(update_fields=["internal_exam_required"])
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 400
+    assert TrainingCompletionCertificateRefusal.objects.filter(enrollment=enrollment).exists()
+
+
+def test_the_certificate_is_issued_once():
+    school = create_school("OSK Duplikat")
+    enrollment = _enrollment(school)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    first = _issue(client, school, enrollment)
+    second = _issue(client, school, enrollment)
+
+    assert first.status_code == 201
+    assert second.status_code == 400
+    assert TrainingCompletionCertificate.objects.filter(enrollment=enrollment).count() == 1
+
+
+def test_numbers_run_in_sequence_within_the_school_and_year():
+    school = create_school("OSK Numeracja")
+    first_enrollment = _enrollment(school, slug="a")
+    second_enrollment = _enrollment(school, slug="b")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    first = _issue(client, school, first_enrollment)
+    second = _issue(client, school, second_enrollment)
+
+    assert first.data["certificate"]["number"] == f"1/{CURRENT_YEAR}"
+    assert second.data["certificate"]["number"] == f"2/{CURRENT_YEAR}"
+
+
+def test_the_front_desk_reads_the_state_but_does_not_sign():
+    """Art. 27: the school manager signs. Office sees the state, cannot issue."""
+    school = create_school("OSK Biuro Zaświadczenia")
+    enrollment = _enrollment(school)
+    client = _staff_client(school, OFFICE_WORK_PERMISSIONS, "office")
+
+    state = client.get(CERTIFICATE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+    issue = _issue(client, school, enrollment)
+
+    assert state.status_code == 200
+    assert state.data["eligible"] is True
+    assert issue.status_code == 403
+    assert not TrainingCompletionCertificate.objects.exists()
+
+
+def test_an_instructor_cannot_reach_another_instructors_student():
+    school = create_school("OSK Scope Zaświadczenia")
+    enrollment = _enrollment(school)
+    client = _staff_client(school, INSTRUCTOR_WORK_PERMISSIONS, "instructor")
+
+    response = client.get(CERTIFICATE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert response.status_code == 404
+
+
+def test_the_state_lists_every_statutory_condition():
+    school = create_school("OSK Stan Przesłanek")
+    enrollment = _enrollment(school, theory_done=10, theory_required=30)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    response = client.get(CERTIFICATE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert response.status_code == 200
+    assert response.data["eligible"] is False
+    keys = {item["key"]: item["met"] for item in response.data["requirements"]}
+    assert keys == {
+        "theory_attendance": False,
+        "practice_completed": True,
+        "internal_exam_passed": True,
+    }
+    assert response.data["certificate"] is None

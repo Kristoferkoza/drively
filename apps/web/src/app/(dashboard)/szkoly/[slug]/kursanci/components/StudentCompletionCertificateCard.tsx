@@ -1,0 +1,185 @@
+'use client';
+
+import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { BadgeCheck, Check, X } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
+import { DateTime } from '@/components/time/DateTime';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import type { FormState } from '@/types/formState';
+
+import { issueStudentCompletionCertificate } from '../lib/actions';
+import type { CompletionCertificateState } from '../lib/completionCertificateSchemas';
+
+const INITIAL_STATE: FormState = { success: false };
+
+/**
+ * Zaświadczenie o ukończeniu szkolenia (L26-DOC-07).
+ *
+ * Art. 27 ust. 4-5 ustawy o kierujących pojazdami: zaświadczenie należy się
+ * wyłącznie kursantowi, który uczestniczył w co najmniej 80% zajęć
+ * teoretycznych, odbył całość praktyki i zdał egzamin wewnętrzny; podpisuje
+ * kierownik szkoły. Panel nazywa stan przesłanek, ale nie jest bramką — odmowa
+ * zapada na backendzie i zostawia ślad w rejestrze.
+ */
+export const StudentCompletionCertificateCard = ({
+    state,
+    schoolSlug,
+    courseUuid,
+}: {
+    state: CompletionCertificateState | null;
+    schoolSlug: string;
+    courseUuid: string;
+}) => {
+    const router = useRouter();
+    const [state_, formAction, pending] = useActionState(
+        issueStudentCompletionCertificate,
+        INITIAL_STATE,
+    );
+
+    useFormStateToast(state_, {
+        onSuccess: () => {
+            router.refresh();
+        },
+    });
+
+    if (!state) {
+        return (
+            <div className="bg-card space-y-3 rounded-sm border p-4">
+                <h2 className="font-heading text-sm font-bold">
+                    Zaświadczenie o ukończeniu szkolenia
+                </h2>
+                <EmptyState
+                    icon={BadgeCheck}
+                    title="Brak danych o przesłankach"
+                    description="Stan zaświadczenia policzymy, gdy kurs będzie miał zapisane godziny i egzamin wewnętrzny."
+                    variant="inline"
+                />
+            </div>
+        );
+    }
+
+    const { certificate, requirements, snapshot, eligible, canIssue } = state;
+
+    return (
+        <div className="bg-card space-y-4 rounded-sm border p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1">
+                    <h2 className="font-heading text-sm font-bold">
+                        Zaświadczenie o ukończeniu szkolenia
+                    </h2>
+                    <p className="text-muted-foreground text-xs">
+                        Art. 27 ust. 4-5 ustawy o kierujących pojazdami
+                    </p>
+                </div>
+                {certificate ? (
+                    <Badge variant="success">Wydane</Badge>
+                ) : (
+                    <Badge variant={eligible ? 'secondary' : 'warning'}>
+                        {eligible
+                            ? 'Gotowe do wydania'
+                            : 'Przesłanki niespełnione'}
+                    </Badge>
+                )}
+            </div>
+
+            {certificate ? (
+                <dl className="grid gap-2 text-sm sm:grid-cols-3">
+                    <div>
+                        <dt className="text-muted-foreground text-xs">Numer</dt>
+                        <dd className="font-bold">{certificate.number}</dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground text-xs">
+                            Data wydania
+                        </dt>
+                        <dd>
+                            <DateTime
+                                date={certificate.issuedAt}
+                                format="date"
+                            />
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground text-xs">Wydał</dt>
+                        <dd>
+                            {certificate.issuedByName || 'Kierownik szkoły'}
+                        </dd>
+                    </div>
+                </dl>
+            ) : (
+                <ul className="space-y-2 text-sm">
+                    {requirements.map((requirement) => (
+                        <li
+                            key={requirement.key}
+                            className="flex items-start gap-2"
+                        >
+                            {requirement.met ? (
+                                <Check
+                                    className="text-success-text mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <X
+                                    className="text-destructive mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            <span>
+                                {requirement.label}
+                                <span className="sr-only">
+                                    {requirement.met
+                                        ? ' — spełnione'
+                                        : ' — niespełnione'}
+                                </span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <p className="text-muted-foreground text-xs">
+                Teoria: {snapshot.theoryDone} z {snapshot.theoryRequired} godzin
+                ({snapshot.theoryAttendancePercent}%). Praktyka:{' '}
+                {snapshot.practiceDone} z {snapshot.practiceRequired} godzin.
+            </p>
+
+            {!certificate &&
+                (canIssue ? (
+                    <form action={formAction}>
+                        <input
+                            type="hidden"
+                            name="schoolSlug"
+                            value={schoolSlug}
+                        />
+                        <input
+                            type="hidden"
+                            name="courseUuid"
+                            value={courseUuid}
+                        />
+                        <Button type="submit" size="sm" disabled={pending}>
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <BadgeCheck
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            Wydaj zaświadczenie
+                        </Button>
+                    </form>
+                ) : (
+                    <p className="text-muted-foreground text-xs">
+                        Zaświadczenie wydaje kierownik szkoły.
+                    </p>
+                ))}
+        </div>
+    );
+};

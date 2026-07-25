@@ -13,6 +13,7 @@ import type { FormState } from '@/types/formState';
 import {
     cancelSchoolStudentInstructorProposal,
     createSchoolStudentInstructorProposal,
+    issueSchoolStudentCompletionCertificate,
     updateSchoolStudentInstructor,
     updateSchoolStudentReadiness,
 } from './api';
@@ -222,6 +223,57 @@ export const cancelStudentInstructorProposal = async (
         invalidMessage: 'Nieprawidłowe dane anulowania propozycji.',
         errorMessage: 'Nie udało się anulować propozycji instruktora.',
         logLabel: 'cancelStudentInstructorProposal',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/**
+ * Wydanie zaświadczenia o ukończeniu szkolenia (L26-DOC-07).
+ *
+ * Bramka ustawowa (art. 27 ust. 4-5) żyje na backendzie, więc akcja nie liczy
+ * przesłanek po swojemu — przekazuje odmowę wraz z listą braków. Ukrycie
+ * przycisku nie jest zabezpieczeniem, dlatego kierownik może kliknąć także
+ * wtedy, gdy panel pokazuje braki, i dostaje wtedy jawną odpowiedź, która
+ * zostawia ślad w rejestrze odmów.
+ */
+export const issueStudentCompletionCertificate = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<{ schoolSlug: string; courseUuid: string }> => {
+            const getField = createFieldGetter(data);
+            const schoolSlug = getField('schoolSlug');
+            const courseUuid = getField('courseUuid');
+            if (!schoolSlug || !courseUuid) return { success: false };
+            return { success: true, data: { schoolSlug, courseUuid } };
+        },
+        mutate: ({ schoolSlug, courseUuid }) =>
+            issueSchoolStudentCompletionCertificate(schoolSlug, courseUuid),
+        isSuccess: (result) => result.ok,
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Zaświadczenie o ukończeniu szkolenia zostało wydane.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message:
+                result.message ??
+                'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane wydania zaświadczenia.',
+        errorMessage:
+            'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
+        logLabel: 'issueStudentCompletionCertificate',
     });
 
     return mutation(_prev, formData);

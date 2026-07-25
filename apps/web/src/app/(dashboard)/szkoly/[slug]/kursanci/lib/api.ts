@@ -9,6 +9,10 @@ import { api, query, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    rawCompletionCertificateStateSchema,
+    type CompletionCertificateState,
+} from './completionCertificateSchemas';
+import {
     rawSchoolPreferredInstructorQueueResponseSchema,
     rawSchoolStudentDetailSchema,
     rawSchoolStudentsResponseSchema,
@@ -134,6 +138,54 @@ export const updateSchoolStudentReadiness = async (
 
     const raw = await response.json();
     return rawCourseReadinessSchema.parse(raw);
+};
+
+export const getSchoolStudentCompletionCertificate = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<CompletionCertificateState | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentCompletionCertificate.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        rawCompletionCertificateStateSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+/**
+ * Wydanie zaświadczenia (L26-DOC-07). Backend odmawia z listą niespełnionych
+ * przesłanek ustawowych, więc treść błędu wraca do formularza zamiast być
+ * zastąpiona ogólnym komunikatem — kierownik ma wiedzieć, czego brakuje.
+ */
+export const issueSchoolStudentCompletionCertificate = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<{ ok: boolean; message?: string }> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentCompletionCertificate.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        {},
+    );
+
+    if (response.ok) return { ok: true };
+
+    const body = await response.json().catch(() => null);
+    const detail =
+        body && typeof body.detail === 'string' ? body.detail : undefined;
+    const missing =
+        body && Array.isArray(body.missing)
+            ? (body.missing as string[]).join(', ')
+            : undefined;
+
+    return {
+        ok: false,
+        message:
+            [detail, missing].filter(Boolean).join(' Brakuje: ') || undefined,
+    };
 };
 
 export const getSchoolStudentInstructorOptions = async (
