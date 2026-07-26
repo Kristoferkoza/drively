@@ -1,4 +1,5 @@
 import {
+    BookOpen,
     BookOpenCheck,
     Building2,
     CalendarDays,
@@ -458,6 +459,18 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
                 tab: 'zgloszenia',
             }),
         canAccess: canAccessOperationsHub,
+    },
+    {
+        key: 'trainingRegister',
+        value: 'ksiazka-ewidencji',
+        label: 'Książka ewidencji',
+        icon: BookOpen,
+        href: (schoolSlug) =>
+            schoolRoutes.operationsTab.format({
+                schoolSlug,
+                tab: 'ksiazka-ewidencji',
+            }),
+        canAccess: canAccessStudentOperations,
     },
     {
         key: 'queue',

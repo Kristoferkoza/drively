@@ -1,0 +1,102 @@
+"""The training register — książka ewidencji osób szkolonych (L26-DOC-08).
+
+§ 6 of the training regulation (Dz.U. 2016 poz. 280) has the school keep a
+register of the people it trains; § 17 requires the realised hours and the date
+to be entered once training ends *or is interrupted*. The register is kept for
+ten years.
+
+The register is derived, not stored. Every column the regulation asks for
+already lives on the enrollment, the student and the instructor membership — a
+parallel table would be a second copy of the same facts, free to drift from the
+one the panel actually works with. What the closing event snapshots (L26-KUR-03)
+is what the register shows; open courses report their running totals and say so.
+
+The ordinal counts within the year training started, in start-date order — the
+way a paper register runs one book per year. Numbering per year rather than per
+school keeps an entry's number the same whether the whole register or a single
+year is on screen; a number that moved with a filter would be no number at all.
+
+Identification is the date of birth, not the PESEL: § 6 asks for the date, and
+the product has no reason to collect a national identity number it would then
+have to protect for ten years.
+"""
+
+from ..models import CourseClosureReason
+
+REGISTER_VERSION = (
+    "książka ewidencji osób szkolonych · układ roboczy v1 (2026-07) — "
+    "oczekuje na potwierdzenie praktyków OSK"
+)
+
+LEGAL_BASIS = (
+    "§ 6 i § 17 rozporządzenia w sprawie szkolenia osób ubiegających się "
+    "o uprawnienia do kierowania pojazdami (Dz.U. 2016 poz. 280)"
+)
+
+_CLOSURE_LABELS = dict(CourseClosureReason.choices)
+
+
+def _entry(enrollment, ordinal):
+    user = enrollment.user
+    instructor = enrollment.assigned_instructor
+    closed = enrollment.closed_at is not None
+
+    return {
+        "ordinal": ordinal,
+        "enrollmentUuid": enrollment.uuid,
+        "fullName": f"{user.first_name} {user.last_name}".strip() or user.email,
+        "birthDate": user.birth_date,
+        "pkkNumber": getattr(getattr(enrollment, "requirement_status", None), "pkk_number", ""),
+        "category": enrollment.category,
+        "courseLabel": enrollment.course_label,
+        "startedAt": enrollment.started_at,
+        "instructorName": (
+            f"{instructor.user.first_name} {instructor.user.last_name}".strip()
+            if instructor
+            else enrollment.instructor_name
+        ),
+        "instructorRecordNumber": (instructor.instructor_record_number if instructor else ""),
+        # Closed courses report the snapshot the register is meant to carry;
+        # open ones report where the course stands today and are marked as such,
+        # so nobody reads a running total as a final entry.
+        "theoryHours": (enrollment.closed_theory_hours if closed else enrollment.theory_done),
+        "practiceHours": (enrollment.closed_practice_hours if closed else enrollment.practice_done),
+        "closedAt": enrollment.closed_at,
+        "closureReason": enrollment.closure_reason,
+        "closureReasonLabel": _CLOSURE_LABELS.get(enrollment.closure_reason, ""),
+        "isClosed": closed,
+    }
+
+
+def build_training_register(school, *, enrollments, year=None) -> dict:
+    """Build the register for a school, optionally narrowed to one start year."""
+    ordered = list(enrollments)
+    years = sorted(
+        {item.started_at.year for item in ordered if item.started_at},
+        reverse=True,
+    )
+
+    entries = []
+    ordinals = {}
+    for enrollment in ordered:
+        entry_year = enrollment.started_at.year if enrollment.started_at else None
+        ordinals[entry_year] = ordinals.get(entry_year, 0) + 1
+        if year is not None and entry_year != year:
+            continue
+        entries.append(_entry(enrollment, ordinals[entry_year]))
+
+    closed_count = sum(1 for entry in entries if entry["isClosed"])
+
+    return {
+        "schoolName": school.name,
+        "legalBasis": LEGAL_BASIS,
+        "registerVersion": REGISTER_VERSION,
+        "year": year,
+        "availableYears": years,
+        "entries": entries,
+        "summary": {
+            "totalCount": len(entries),
+            "closedCount": closed_count,
+            "openCount": len(entries) - closed_count,
+        },
+    }

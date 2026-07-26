@@ -175,6 +175,9 @@ export const schoolsApiPaths = {
     membershipAuthorityInternalExamReport: path(
         '/api/v1/schools/memberships/{schoolSlug}/authority-reports/internal-exams/',
     ),
+    membershipTrainingRegister: path(
+        '/api/v1/schools/memberships/{schoolSlug}/training-register/',
+    ),
     membershipTheorySessions: path(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/',
     ),

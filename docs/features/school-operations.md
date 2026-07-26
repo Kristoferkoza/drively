@@ -68,5 +68,29 @@ jako PDF; w wydruku znika nawigacja i przyciski.
 Gdy szkola nie ma jeszcze zaplanowanych zajec teoretycznych, dokument mowi o tym
 wprost zamiast podawac wymyslona date.
 
-Dane uczestnikow po zakonczeniu kursu (art. 27 ust. 1 pkt 4) czekaja na
-zdarzenie zakonczenia kursu, ktorego produkt jeszcze nie ma.
+Dane uczestnikow po zakonczeniu kursu (art. 27 ust. 1 pkt 4) beda kolejna
+sekcja tej zakladki - zdarzenie zakonczenia kursu juz istnieje.
+
+## Ksiazka ewidencji osob szkolonych
+
+Zakladka **Operacje > Ksiazka ewidencji** prowadzi rejestr osob szkolonych
+wymagany § 6 rozporzadzenia szkoleniowego. Wpis powstaje z chwila zapisania
+kursanta na kurs i zawiera liczbe porzadkowa, imie i nazwisko, date urodzenia,
+numer PKK, zakres szkolenia, date rozpoczecia, instruktora wraz z jego numerem
+ewidencyjnym, liczbe zrealizowanych godzin oraz date i powod zakonczenia.
+
+Ksiazka **nie jest osobna tabela do wypelniania** - wynika z danych, ktore
+szkola juz prowadzi. Kurs zamkniety pokazuje godziny z chwili zamkniecia (§ 17),
+a kurs w toku pokazuje stan biezacy i jest tak oznaczony, zeby nikt nie odczytal
+biezacego licznika jako wpisu koncowego.
+
+Numeracja biegnie **w obrebie rocznika rozpoczecia**, tak jak w papierowej
+ksiazce prowadzonej rocznikami. Numer wpisu nie zmienia sie po przelaczeniu
+widoku na pojedynczy rocznik.
+
+Tozsamosc kursanta identyfikuje **data urodzenia, nie PESEL** - § 6 pyta o date,
+a produkt nie zbiera numeru, ktory musialby potem chronic przez dziesiec lat.
+
+Ksiazke prowadzi szkola, wiec zakladke widzi pracownik zarzadzajacy kursantami;
+instruktor jej nie otwiera, bo jego zakres obejmuje wylacznie wlasnych kursantow.
+Dokument mozna wydrukowac albo zapisac jako PDF.
