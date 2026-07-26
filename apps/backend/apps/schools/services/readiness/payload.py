@@ -1,4 +1,10 @@
-from apps.schools.models import CourseDocumentType
+from decimal import Decimal
+
+from apps.schools.models import (
+    CourseDocumentType,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+)
 
 from .documents import (
     get_course_document_meta,
@@ -45,6 +51,39 @@ def build_document_requirement_item(document_type, document, *, required=True):
         is_document_accepted(document),
         required=required,
         description=meta["description"],
+    )
+
+
+# Art. 27 ust. 4: the certificate needs attendance at at least 80% of the
+# theory classes. The checklist reports what the register says; it does not
+# grade the course — the statutory gate itself lives with the certificate
+# (L26-DOC-07). "Not required" here means the school has not recorded any
+# theory classes for this student, which is a different statement from "0%".
+THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
+
+
+def build_theory_attendance_item(enrollment):
+    """Readiness item fed by the theory attendance register (L26-TEO-01)."""
+    records = list(
+        TheoryAttendance.objects.filter(enrollment=enrollment).values_list("status", flat=True)
+    )
+    total = len(records)
+    present = sum(1 for status in records if status == TheoryAttendanceStatus.PRESENT)
+    share = Decimal(present) / Decimal(total) if total else Decimal(0)
+    percent = int(share * 100)
+
+    return build_requirement_item(
+        "theoryAttendance",
+        "Obecność na zajęciach teoretycznych",
+        total > 0 and share >= THEORY_ATTENDANCE_THRESHOLD,
+        required=total > 0,
+        automatic=True,
+        description=(
+            f"Odnotowano obecność na {present} z {total} zajęć ({percent}%). "
+            "Ustawa wymaga co najmniej 80%."
+            if total
+            else "Szkoła nie odnotowała jeszcze zajęć teoretycznych tego kursanta."
+        ),
     )
 
 
@@ -127,6 +166,7 @@ def build_readiness_payload(enrollment):
                     "oznaczeniu zdanej teorii w WORD."
                 ),
             ),
+            build_theory_attendance_item(enrollment),
             build_requirement_item(
                 "firstAid",
                 "Pierwsza pomoc",

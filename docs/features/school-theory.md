@@ -39,6 +39,17 @@ Obecnosc na zajeciach teoretycznych jest przeslanka ustawowa zaswiadczenia o
 ukonczeniu szkolenia (art. 27 ust. 4: co najmniej 80% zajec). Recznie wpisany
 licznik nie da sie obronic przy kontroli - lista obecnosci tak.
 
+## Obecnosc a gotowosc kursanta
+
+Checklista gotowosci na karcie kursanta ma pozycje **Obecnosc na zajeciach
+teoretycznych**: pokazuje, na ilu z odnotowanych zajec kursant byl obecny i jaki
+to procent, oraz przypomina ustawowy prog 80%.
+
+Pozycja **raportuje ewidencje, nie ocenia kursu**: sam prog rozstrzyga sie przy
+zaswiadczeniu o ukonczeniu szkolenia. Kurs, ktoremu szkola nie odnotowala zadnych
+zajec teoretycznych, ma te pozycje jako niedotyczaca - „brak odnotowanych zajec"
+to inna informacja niz „0% obecnosci".
+
 ## Harmonogram zajec teoretycznych kursu
 
 Karta kursanta (zakladka **Formalnosci**) prowadzi do dokumentu **Harmonogram

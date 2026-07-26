@@ -245,3 +245,46 @@ def test_a_school_outsider_reaches_nothing():
 
     assert listing.status_code == 404
     assert detail.status_code == 404
+
+
+def test_attendance_feeds_the_course_readiness_checklist():
+    """L26-TEO-01 slice 2/2: the checklist reports what the register says. It
+    does not grade the course — the statutory gate lives with the certificate."""
+    school = create_school("OSK Teoria Gotowosc")
+    manager = _staff(school, "readiness-manager", MANAGER_WORK_PERMISSIONS)
+    student = _enrollment(school, "readiness")
+    for index in range(5):
+        session = _session(school, topic=f"Zajęcia {index}")
+        TheoryAttendance.objects.create(
+            session=session,
+            enrollment=student,
+            status=(TheoryAttendanceStatus.PRESENT if index < 4 else TheoryAttendanceStatus.ABSENT),
+        )
+
+    response = _client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{student.uuid}/readiness/"
+    )
+
+    assert response.status_code == 200
+    item = next(
+        entry for entry in response.data["items"] if entry["key"] == "theoryAttendance"
+    )
+    assert item["status"] == "COMPLETED"
+    assert "4 z 5" in item["description"]
+    assert "80%" in item["description"]
+
+
+def test_a_course_without_recorded_classes_is_not_marked_missing():
+    """No recorded classes is a different statement from 0% attendance."""
+    school = create_school("OSK Teoria Bez Zajec")
+    manager = _staff(school, "empty-manager", MANAGER_WORK_PERMISSIONS)
+    student = _enrollment(school, "empty")
+
+    response = _client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{student.uuid}/readiness/"
+    )
+
+    item = next(
+        entry for entry in response.data["items"] if entry["key"] == "theoryAttendance"
+    )
+    assert item["status"] == "NOT_REQUIRED"
