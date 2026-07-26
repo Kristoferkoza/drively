@@ -333,6 +333,10 @@ class OperationsInboxEventType(models.TextChoices):
     DOCUMENT_REVIEW_PENDING = "DOCUMENT_REVIEW_PENDING", "Dokument do weryfikacji"
     EXAM_UPCOMING = "EXAM_UPCOMING", "Nadchodzący egzamin"
     VEHICLE_DOCUMENT_EXPIRING = "VEHICLE_DOCUMENT_EXPIRING", "Wygasający dokument pojazdu"
+    STAFF_CERTIFICATE_EXPIRING = (
+        "STAFF_CERTIFICATE_EXPIRING",
+        "Wygasające uprawnienie instruktora",
+    )
     INSTRUCTOR_ABSENCE_AFFECTS_LESSONS = (
         "INSTRUCTOR_ABSENCE_AFFECTS_LESSONS",
         "Nieobecność instruktora wpływa na jazdy",

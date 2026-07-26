@@ -21,8 +21,9 @@ from apps.schools.models import (
     SchoolStaffMembershipStatus,
     SchoolVehicle,
 )
+from apps.schools.models.choices import OperationsInboxEventType
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
-from apps.schools.selectors.operations_inbox import bucket_for_due_at
+from apps.schools.selectors.operations_inbox import PROVIDERS, bucket_for_due_at
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.schools import create_school, create_user, create_weekly_availability
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
@@ -658,3 +659,55 @@ def test_operations_inbox_excludes_inactive_membership():
 
     assert response.status_code == 404
     assert membership.status == SchoolStaffMembershipStatus.SUSPENDED
+
+
+def test_staff_certificate_expiring_appears_and_disappears():
+    """L26-KAD-01: an instructor may not teach the day their medical exam or
+    licence lapses, and a school that hears it from an inspection hears it too
+    late. An empty date means "not tracked", never "expired"."""
+    school = create_school("OSK Waznosci Kadry")
+    manager, _ = _make_manager(school)
+    instructor_user = create_user("kad01-instructor@example.com")
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        medical_exam_valid_until=timezone.localdate() + timedelta(days=10),
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = _inbox(client, school)
+    items = [
+        row for row in response.data["items"] if row["eventType"] == "STAFF_CERTIFICATE_EXPIRING"
+    ]
+    assert len(items) == 1
+    assert items[0]["title"] == "Kończy się ważność badań lekarskich"
+    assert items[0]["instructor"]["uuid"] == str(instructor_user.uuid)
+
+    instructor.medical_exam_valid_until = None
+    instructor.save(update_fields=["medical_exam_valid_until"])
+
+    cleared = _inbox(client, school)
+    assert all(row["eventType"] != "STAFF_CERTIFICATE_EXPIRING" for row in cleared.data["items"])
+
+
+def test_staff_certificates_need_the_staff_capability():
+    """Checked at the provider rather than through the API: the inbox route
+    already requires staff:view, so every caller reaching it holds the
+    capability. This gate is what keeps that true if the route ever widens."""
+    school = create_school("OSK Waznosci Bez Kadry")
+    membership = SchoolStaffMembership.objects.create(
+        user=create_user("kad01-no-staff@example.com"),
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        medical_exam_valid_until=timezone.localdate() + timedelta(days=5),
+    )
+
+    permission_check, provider = PROVIDERS[OperationsInboxEventType.STAFF_CERTIFICATE_EXPIRING]
+
+    assert permission_check(membership) is False
+    # The provider itself still finds the date; the gate is what withholds it.
+    assert provider(membership, now=timezone.now())

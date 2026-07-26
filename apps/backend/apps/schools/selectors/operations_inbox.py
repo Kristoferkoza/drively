@@ -48,6 +48,8 @@ from ..models import (
     DrivingLessonStatus,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     SchoolVehicle,
 )
 from ..models.choices import (
@@ -374,6 +376,79 @@ def _vehicle_document_expiring_items(membership, *, now):
     return items
 
 
+def _staff_certificate_item(membership, *, qualifier, valid_until, title, now):
+    due_at = _date_to_due_at(valid_until)
+    bucket, urgent = bucket_for_due_at(due_at, now=now)
+    return {
+        **_build_item(
+            event_type=OperationsInboxEventType.STAFF_CERTIFICATE_EXPIRING,
+            bucket=bucket,
+            urgent=urgent,
+            due_at=due_at,
+            state_since=None,
+            title=title,
+            subject_type="school_staff_membership",
+            subject_uuid=membership.user.uuid,
+            student=None,
+            instructor=_person(membership.user),
+            owner=_owner(membership),
+        ),
+        "id": (
+            f"{OperationsInboxEventType.STAFF_CERTIFICATE_EXPIRING}:"
+            f"{membership.user.uuid}:{qualifier}"
+        ),
+    }
+
+
+def _has_staff_permission(membership):
+    return has_capability(membership, "staff:view")
+
+
+def _staff_certificate_expiring_items(membership, *, now):
+    """Instructor certificates about to lapse (L26-KAD-01).
+
+    An instructor may not teach the day their medical exam or licence expires,
+    and a school that learns this from an inspection learns it too late. Only
+    dates the school actually keeps produce an item: an empty field means "not
+    tracked", never "expired".
+    """
+    staff = SchoolStaffMembership.objects.filter(
+        school=membership.school,
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    ).select_related("user")
+
+    fields = (
+        ("medical", "medical_exam_valid_until", "Kończy się ważność badań lekarskich"),
+        (
+            "psychological",
+            "psychological_exam_valid_until",
+            "Kończy się ważność badań psychologicznych",
+        ),
+        (
+            "licence",
+            "instructor_licence_valid_until",
+            "Kończy się ważność legitymacji instruktora",
+        ),
+    )
+
+    items = []
+    for staff_membership in staff:
+        for qualifier, field, title in fields:
+            valid_until = getattr(staff_membership, field)
+            if valid_until is None:
+                continue
+            items.append(
+                _staff_certificate_item(
+                    staff_membership,
+                    qualifier=qualifier,
+                    valid_until=valid_until,
+                    title=title,
+                    now=now,
+                )
+            )
+    return items
+
+
 PROVIDERS = {
     OperationsInboxEventType.LESSON_DOCUMENTATION_MISSING: (
         _has_documentation_permission,
@@ -398,6 +473,10 @@ PROVIDERS = {
     OperationsInboxEventType.VEHICLE_DOCUMENT_EXPIRING: (
         _has_vehicle_permission,
         _vehicle_document_expiring_items,
+    ),
+    OperationsInboxEventType.STAFF_CERTIFICATE_EXPIRING: (
+        _has_staff_permission,
+        _staff_certificate_expiring_items,
     ),
 }
 

@@ -53,6 +53,18 @@ roli - dla instruktora widac przede wszystkim jego prace z kursantami:
 Szczegoly pracownika sluza do podgladu. Sam grafik dostepnosci ustawia sie w
 module dostepnosci szkoly, a nie na profilu pracownika.
 
+## Uprawnienia i waznosci instruktora
+
+Karta pracownika pokazuje terminy, po ktorych instruktor przestaje moc uczyc:
+**badania lekarskie**, **badania psychologiczne** i **legitymacja instruktora**.
+Kazdy termin ma status: wazny, konczacy sie w ciagu 30 dni albo po terminie.
+Termin, ktorego szkola nie prowadzi, jest opisany jako nieprowadzony - to inna
+informacja niz „po terminie".
+
+Konczace sie terminy trafiaja do **skrzynki spraw operacyjnych** tak samo jak
+terminy pojazdow, wiec biuro widzi je razem z reszta zaleglosci zamiast szukac
+po kartach pracownikow.
+
 ## Zgloszenia i dolaczanie do szkoly
 
 Nowi pracownicy dolaczaja do szkoly **kodem dolaczenia** - szkola przekazuje im

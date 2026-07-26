@@ -39,6 +39,14 @@ class SchoolStaffMembership(models.Model):
     position = models.CharField(max_length=120, blank=True)
     instructor_record_number = models.CharField(max_length=64, blank=True)
     categories = models.JSONField(default=list, blank=True)
+    # L26-KAD-01: an instructor stops being allowed to teach the day one of
+    # these lapses, and the school finds out from the register — or from an
+    # inspection. Vehicles have had their deadlines since FLO-01; the people
+    # driving them did not. Optional: a school that does not track a date leaves
+    # it empty and gets no alert for it, rather than a false one.
+    medical_exam_valid_until = models.DateField(null=True, blank=True)
+    psychological_exam_valid_until = models.DateField(null=True, blank=True)
+    instructor_licence_valid_until = models.DateField(null=True, blank=True)
     permissions = models.JSONField(default=dict, blank=True)
     # Role attributes are NOT stored. They were, as four columns filled once by
     # the migration that introduced them (ABAC-01) and never maintained

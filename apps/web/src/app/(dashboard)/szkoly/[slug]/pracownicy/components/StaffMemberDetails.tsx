@@ -2,6 +2,7 @@ import type { SchoolBranches } from '../../szkola/lib/branches/schemas';
 import type { StaffMemberDetails as StaffMemberDetailsType } from '../lib/schemas';
 import { StaffAvailabilityCard } from './StaffAvailabilityCard';
 import { StaffBranchesCard } from './StaffBranchesCard';
+import { StaffCertificatesCard } from './StaffCertificatesCard';
 import { StaffContactCard } from './StaffContactCard';
 import { StaffDateExceptionsCard } from './StaffDateExceptionsCard';
 import { StaffLessonsList } from './StaffLessonsList';
@@ -45,6 +46,7 @@ export const StaffMemberDetails = ({
 
         <div className="space-y-4">
             <StaffContactCard staff={staff} />
+            <StaffCertificatesCard staff={staff} />
             <StaffPermissionsCard
                 schoolSlug={schoolSlug}
                 staffUuid={staff.uuid}

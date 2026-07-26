@@ -62,6 +62,16 @@ class StaffStudentSummarySerializer(serializers.Serializer):
 class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
     categories = serializers.JSONField()
+    # L26-KAD-01: the dates an instructor stops being allowed to teach on.
+    medicalExamValidUntil = serializers.DateField(
+        source="medical_exam_valid_until", allow_null=True
+    )
+    psychologicalExamValidUntil = serializers.DateField(
+        source="psychological_exam_valid_until", allow_null=True
+    )
+    instructorLicenceValidUntil = serializers.DateField(
+        source="instructor_licence_valid_until", allow_null=True
+    )
     allBranches = serializers.BooleanField(source="all_branches")
     branchUuids = serializers.SerializerMethodField()
     activeStudents = serializers.SerializerMethodField()
@@ -74,6 +84,9 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         fields = SchoolStaffMemberSerializer.Meta.fields + (
             "phoneNumber",
             "categories",
+            "medicalExamValidUntil",
+            "psychologicalExamValidUntil",
+            "instructorLicenceValidUntil",
             "allBranches",
             "branchUuids",
             "activeStudents",
