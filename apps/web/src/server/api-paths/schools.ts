@@ -196,6 +196,9 @@ export const schoolsApiPaths = {
     membershipStudentInstallmentPayment: path(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/{installmentUuid}/payment/',
     ),
+    membershipInstructorSettlements: path(
+        '/api/v1/schools/memberships/{schoolSlug}/instructor-settlements/',
+    ),
     membershipTrainingRegister: path(
         '/api/v1/schools/memberships/{schoolSlug}/training-register/',
     ),

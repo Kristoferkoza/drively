@@ -1,8 +1,12 @@
 import 'server-only';
 
-import { api, queryRequired, type QueryParams } from '@/server';
+import { api, query, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
+import {
+    rawInstructorSettlementsSchema,
+    type InstructorSettlements,
+} from './instructorSettlementSchemas';
 import {
     rawFinanceOverviewSchema,
     rawFinanceSettlementDetailSchema,
@@ -55,5 +59,15 @@ export const getSchoolFinanceSettlement = async (
     return queryRequired(
         schoolsApiPaths.membershipFinanceSettlement.format({ schoolSlug }),
         rawFinanceSettlementDetailSchema,
+    );
+};
+
+export const getSchoolInstructorSettlements = async (
+    schoolSlug: string,
+): Promise<InstructorSettlements | null> => {
+    return query(
+        schoolsApiPaths.membershipInstructorSettlements.format({ schoolSlug }),
+        rawInstructorSettlementsSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
 };

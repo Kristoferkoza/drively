@@ -1,0 +1,103 @@
+"""What the school owes its instructors for a period (L26-FIN-03).
+
+Research put this among the basics: competitors have it even in cheap plans, and
+an owner can treat its absence as disqualifying. The school already records
+every completed lesson — what it could not do was turn those hours into "how
+much do I pay Jan this month".
+
+Two rules the module keeps, and both are the owner's decision (2026-07-26,
+question 13):
+
+* **The rate lives on the membership**, per instructor, because that is how
+  schools agree it. No rate means "not agreed": the settlement reports the hours
+  and says the rate is missing, rather than printing a zero that reads like "we
+  owe nothing".
+* **Hours are visible to whoever manages lessons; money is not.** Amounts only
+  appear for `finances:view`. The head instructor checking who drove how much
+  has no business seeing what a colleague earns.
+
+Hours come from lessons that actually happened. A cancelled lesson is not work,
+and a no-show is settled by whatever the school agreed with the student — not
+silently by this report.
+"""
+
+from decimal import Decimal
+
+from ..capabilities import has_capability
+from ..models import DrivingLesson, DrivingLessonStatus, SchoolStaffMembership
+
+SECONDS_PER_HOUR = Decimal(3600)
+
+
+def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
+    """Hours per instructor in a period, with amounts only when allowed."""
+    show_amounts = has_capability(membership, "finances:view")
+
+    lessons = (
+        DrivingLesson.objects.filter(
+            school=membership.school,
+            status=DrivingLessonStatus.COMPLETED,
+            starts_at__date__gte=date_from,
+            starts_at__date__lte=date_to,
+            instructor__isnull=False,
+        )
+        .select_related("instructor__user")
+        .order_by("instructor_id")
+    )
+
+    totals: dict[int, dict] = {}
+    for lesson in lessons:
+        instructor = lesson.instructor
+        entry = totals.setdefault(
+            instructor.pk,
+            {"membership": instructor, "hours": Decimal(0), "lessonCount": 0},
+        )
+        duration = Decimal((lesson.ends_at - lesson.starts_at).total_seconds())
+        entry["hours"] += duration / SECONDS_PER_HOUR
+        entry["lessonCount"] += 1
+
+    rows = []
+    for entry in totals.values():
+        instructor = entry["membership"]
+        user = instructor.user
+        hours = entry["hours"].quantize(Decimal("0.01"))
+        rate = instructor.hourly_rate
+        amount = (
+            int((hours * Decimal(rate)).quantize(Decimal("1"))) if show_amounts and rate else None
+        )
+        rows.append(
+            {
+                "instructorUuid": user.uuid,
+                "instructorName": f"{user.first_name} {user.last_name}".strip() or user.email,
+                "lessonCount": entry["lessonCount"],
+                "hours": hours,
+                "hourlyRate": rate if show_amounts else None,
+                "amount": amount,
+                # Said out loud so the panel can explain a blank instead of
+                # rendering an unexplained gap.
+                "rateMissing": show_amounts and not rate,
+            }
+        )
+
+    rows.sort(key=lambda row: row["instructorName"])
+
+    return {
+        "dateFrom": date_from,
+        "dateTo": date_to,
+        "showAmounts": show_amounts,
+        "rows": rows,
+        "totalHours": sum((row["hours"] for row in rows), Decimal(0)),
+        "totalAmount": (sum(row["amount"] or 0 for row in rows) if show_amounts else None),
+    }
+
+
+def set_instructor_hourly_rate(instructor_uuid, *, school, hourly_rate):
+    """Agree (or clear) the hourly rate for one instructor.
+
+    Identified by the user's uuid, the way every other instructor reference in
+    the panel works — a membership has no public id of its own.
+    """
+    instructor = SchoolStaffMembership.objects.get(user__uuid=instructor_uuid, school=school)
+    instructor.hourly_rate = hourly_rate or None
+    instructor.save(update_fields=["hourly_rate"])
+    return instructor

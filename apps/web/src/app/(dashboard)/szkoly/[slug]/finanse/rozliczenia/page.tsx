@@ -14,10 +14,14 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
+import { InstructorSettlementsCard } from '../components/settlements/InstructorSettlementsCard';
 import { SettlementPayoutsList } from '../components/settlements/SettlementPayoutsList';
 import { SettlementSummaryCards } from '../components/settlements/SettlementSummaryCards';
 import { SettlementTransactionsList } from '../components/settlements/SettlementTransactionsList';
-import { getSchoolFinanceSettlement } from '../lib/api';
+import {
+    getSchoolFinanceSettlement,
+    getSchoolInstructorSettlements,
+} from '../lib/api';
 
 export const metadata = privatePageMetadata(
     'Rozliczenia szkoły',
@@ -30,11 +34,12 @@ const FinanceSettlementsPage = async ({
 }) => {
     const { slug } = await params;
 
-    const [access, settlement] = await Promise.all([
+    const [access, settlement, instructorSettlements] = await Promise.all([
         getSchoolAccessOrNotFound(slug, {
             requireCapabilitiesAny: ['finances:view'],
         }),
         getSchoolFinanceSettlement(slug),
+        getSchoolInstructorSettlements(slug),
     ]);
 
     if (!canAccessFinanceTab(access.schoolDetails, 'settlements')) {
@@ -48,6 +53,9 @@ const FinanceSettlementsPage = async ({
         >
             <div className="space-y-6">
                 <SettlementSummaryCards settlement={settlement.summary} />
+                <InstructorSettlementsCard
+                    settlements={instructorSettlements}
+                />
 
                 <Card>
                     <CardHeader>

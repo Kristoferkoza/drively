@@ -1,0 +1,177 @@
+"""L26-FIN-03 — what the school owes its instructors for a period.
+
+Hours come from lessons that actually happened. Money is gated: whoever runs
+lessons sees the hours, only finance roles see what a colleague earns.
+"""
+
+from datetime import timedelta
+from decimal import Decimal
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
+from tests.helpers.schools import create_school, create_user, get_category
+
+pytestmark = pytest.mark.django_db
+
+SETTLEMENTS_URL = "/api/v1/schools/memberships/{uuid}/instructor-settlements/"
+
+
+def _staff(school, slug, permissions, **extra):
+    return SchoolStaffMembership.objects.create(
+        user=create_user(f"settle-{slug}-{school.pk}@example.com", **extra),
+        school=school,
+        position=slug,
+        permissions=permissions,
+        categories=["B"],
+    )
+
+
+def _client(membership):
+    client = APIClient()
+    client.force_authenticate(user=membership.user)
+    return client
+
+
+def _completed_lesson(school, instructor, *, hours=2, slug="a"):
+    student = create_user(f"settle-student-{slug}-{school.pk}@example.com")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=timezone.localdate(),
+    )
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=get_category("B"),
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    starts_at = timezone.now() - timedelta(days=1)
+    return DrivingLesson.objects.create(
+        school=school,
+        category=get_category("B"),
+        enrollment=enrollment,
+        instructor=instructor,
+        vehicle=vehicle,
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=hours),
+    )
+
+
+def _period():
+    today = timezone.localdate()
+    return {"od": (today - timedelta(days=7)).isoformat(), "do": today.isoformat()}
+
+
+def test_hours_and_amount_are_reported_for_a_finance_role():
+    school = create_school("OSK Rozliczenia")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(
+        school, "instructor", INSTRUCTOR_WORK_PERMISSIONS, first_name="Jan", last_name="Nowak"
+    )
+    instructor.hourly_rate = 60
+    instructor.save(update_fields=["hourly_rate"])
+    _completed_lesson(school, instructor, hours=2)
+
+    response = _client(manager).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.status_code == 200
+    row = response.data["rows"][0]
+    assert row["instructorName"] == "Jan Nowak"
+    assert Decimal(row["hours"]) == Decimal("2.00")
+    assert row["hourlyRate"] == 60
+    assert row["amount"] == 120
+    assert response.data["showAmounts"] is True
+
+
+def test_a_missing_rate_reports_hours_and_says_the_rate_is_missing():
+    """A zero would read like 'we owe nothing', which is a different claim."""
+    school = create_school("OSK Rozliczenia Bez Stawki")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+    _completed_lesson(school, instructor, hours=3, slug="b")
+
+    response = _client(manager).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    row = response.data["rows"][0]
+    assert Decimal(row["hours"]) == Decimal("3.00")
+    assert row["amount"] is None
+    assert row["rateMissing"] is True
+
+
+def test_an_instructor_sees_hours_but_never_the_money():
+    school = create_school("OSK Rozliczenia Zakres")
+    instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+    instructor.hourly_rate = 70
+    instructor.save(update_fields=["hourly_rate"])
+    _completed_lesson(school, instructor, hours=2, slug="c")
+
+    response = _client(instructor).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.status_code == 200
+    assert response.data["showAmounts"] is False
+    row = response.data["rows"][0]
+    assert row["hourlyRate"] is None
+    assert row["amount"] is None
+    assert Decimal(row["hours"]) == Decimal("2.00")
+
+
+def test_an_instructor_cannot_set_a_rate():
+    school = create_school("OSK Rozliczenia Stawka")
+    instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+
+    response = _client(instructor).post(
+        SETTLEMENTS_URL.format(uuid=school.uuid),
+        {"instructorUuid": str(instructor.user.uuid), "hourlyRate": 999},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    instructor.refresh_from_db()
+    assert instructor.hourly_rate is None
+
+
+def test_only_lessons_that_happened_are_counted():
+    school = create_school("OSK Rozliczenia Odwolane")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+    cancelled = _completed_lesson(school, instructor, hours=2, slug="d")
+    cancelled.status = DrivingLessonStatus.CANCELLED
+    cancelled.save(update_fields=["status"])
+
+    response = _client(manager).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.data["rows"] == []
+
+
+def test_the_manager_agrees_a_rate():
+    school = create_school("OSK Rozliczenia Zapis")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+
+    response = _client(manager).post(
+        SETTLEMENTS_URL.format(uuid=school.uuid),
+        {"instructorUuid": str(instructor.user.uuid), "hourlyRate": 55},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    instructor.refresh_from_db()
+    assert instructor.hourly_rate == 55

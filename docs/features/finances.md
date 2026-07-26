@@ -53,3 +53,20 @@ Przychody, platnosci i rozliczenia widza pracownicy z dostepem do finansow.
 Cennik i uslugi szkoly widza pracownicy z dostepem do oferty. Pracownik z
 dostepem tylko do oferty trafia od razu do cennika, bez podgladu przychodow.
 Nikt nie widzi zakladek, ktorych nie moze otworzyc.
+
+## Rozliczenie instruktorow
+
+Zakladka **Finanse > Rozliczenia** pokazuje, ile godzin przejezdzil kazdy
+instruktor w wybranym okresie i ile mu za to przysluguje. Liczone sa wylacznie
+jazdy **zrealizowane** - zaplanowane i odwolane nie sa praca.
+
+Stawke godzinowa ustala sie **per instruktor**, bo tak umawiaja sie szkoly.
+Ustala ja osoba z dostepem do zarzadzania finansami.
+
+Gdy stawki nie uzgodniono, rozliczenie pokazuje godziny i mowi wprost **"brak
+ustalonej stawki"**. Zero w tym miejscu znaczyloby "nic nie jestesmy winni", co
+jest zupelnie inna informacja.
+
+**Kwoty widzi tylko osoba z dostepem do finansow.** Kierownik sprawdzajacy, kto
+ile jezdzil, widzi godziny; zarobki kolegi to nie jest informacja, ktora
+potrzebuje do tej pracy.

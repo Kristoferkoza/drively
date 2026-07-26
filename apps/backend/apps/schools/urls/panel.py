@@ -45,6 +45,7 @@ from ..api.installments import (
     SchoolStudentInstallmentPaymentView,
     SchoolStudentInstallmentsView,
 )
+from ..api.instructor_settlements import SchoolInstructorSettlementsView
 from ..api.join_requests import (
     SchoolStaffJoinRequestApproveView,
     SchoolStaffJoinRequestListView,
@@ -377,6 +378,11 @@ urlpatterns = [
         "/installments/<uuid:installment_uuid>/payment/",
         SchoolStudentInstallmentPaymentView.as_view(),
         name="school-student-installment-payment",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/instructor-settlements/",
+        SchoolInstructorSettlementsView.as_view(),
+        name="school-instructor-settlements",
     ),
     path(
         "memberships/<slug:school_uuid>/training-register/",

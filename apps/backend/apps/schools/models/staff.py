@@ -38,6 +38,11 @@ class SchoolStaffMembership(models.Model):
     )
     position = models.CharField(max_length=120, blank=True)
     instructor_record_number = models.CharField(max_length=64, blank=True)
+    # L26-FIN-03: what the school pays this instructor for an hour of driving,
+    # in whole złote like every other amount. Null means "not agreed" — the
+    # settlement then reports the hours and says the rate is missing, instead of
+    # inventing a zero that reads like "we owe nothing".
+    hourly_rate = models.PositiveIntegerField(null=True, blank=True)
     categories = models.JSONField(default=list, blank=True)
     # L26-KAD-01: an instructor stops being allowed to teach the day one of
     # these lapses, and the school finds out from the register — or from an
