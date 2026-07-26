@@ -60,6 +60,7 @@ from .choices import (
     TheoryAttendanceStatus,
     VehicleTransmission,
 )
+from .document_snapshots import GeneratedDocumentSnapshot
 from .documents import CourseDocument, CourseDocumentAttachment
 from .enrollments import (
     CourseEnrollment,
@@ -181,6 +182,7 @@ __all__ = [
     "TheoryAttendanceStatus",
     "TheorySession",
     "CourseInstallment",
+    "GeneratedDocumentSnapshot",
     "TrainingCompletionCertificate",
     "TrainingCompletionCertificateRefusal",
     "VehicleTransmission",

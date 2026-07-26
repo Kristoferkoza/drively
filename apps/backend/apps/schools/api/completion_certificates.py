@@ -19,6 +19,7 @@ from ..services.completion_certificates import (
     evaluate_completion_eligibility,
     issue_training_completion_certificate,
 )
+from ..services.document_snapshots import record_document_snapshot
 from .memberships import get_school_student_management_membership, get_school_student_membership
 
 
@@ -112,4 +113,13 @@ class SchoolStudentCompletionCertificateDocumentView(APIView):
             uuid=enrollment_uuid,
         )
         payload = build_completion_certificate_document(enrollment)
+        # L26-DOC-04: remember that this version existed, so "which sheet did the
+        # student get" has an answer after the numbers move on.
+        record_document_snapshot(
+            enrollment,
+            kind="completionCertificate",
+            payload=payload,
+            template_version=payload.get("templateVersion", ""),
+            user=request.user,
+        )
         return Response(CompletionCertificateDocumentSerializer(payload).data)

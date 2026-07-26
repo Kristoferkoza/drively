@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.student_contract import StudentContractSerializer
+from ..services.document_snapshots import record_document_snapshot
 from ..services.student_contract import build_student_contract
 from .memberships import get_school_student_management_membership
 
@@ -25,4 +26,11 @@ class SchoolStudentContractView(APIView):
             uuid=enrollment_uuid,
         )
         payload = build_student_contract(enrollment)
+        record_document_snapshot(
+            enrollment,
+            kind="contract",
+            payload=payload,
+            template_version=payload.get("templateVersion", ""),
+            user=request.user,
+        )
         return Response(StudentContractSerializer(payload).data)

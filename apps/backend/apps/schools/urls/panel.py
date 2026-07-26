@@ -36,6 +36,7 @@ from ..api.dashboard import (
     SchoolMembershipDetailView,
     SchoolMembershipListView,
 )
+from ..api.document_snapshots import SchoolStudentDocumentHistoryView
 from ..api.finances import (
     SchoolFinanceExportView,
     SchoolFinanceOverviewView,
@@ -362,6 +363,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-practice/",
         SchoolStudentTheoryPracticeView.as_view(),
         name="school-student-theory-practice",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/document-history/",
+        SchoolStudentDocumentHistoryView.as_view(),
+        name="school-student-document-history",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-package/",

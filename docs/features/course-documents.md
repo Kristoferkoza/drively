@@ -86,3 +86,23 @@ Wczesniej karta kursanta pytala o zarzadzanie kursantami, a lista dokumentow o
 zarzadzanie dokumentami. Pracownik biura z dostepem do dokumentow, ale bez
 dostepu do kursantow, nie widzial na karcie przycisku, ktory backend by mu
 przepuscil - i odwrotnie.
+
+
+## Historia wygenerowanych dokumentow
+
+Wydruk powstaje zawsze z **aktualnych** danych, wiec sam z siebie nie odpowiada
+na pytanie, ktore zadaje kontrola: **ktora wersje kursant faktycznie dostal**.
+Godziny bywaja korygowane, instruktor sie zmienia, wzor jest poprawiany - i
+arkusz wydany w marcu przestaje byc odtwarzalny w czerwcu.
+
+Dlatego przy generowaniu zaswiadczenia i umowy zapisuje sie **slad wersji**: kto,
+kiedy, dla ktorego kursu, z ktorej wersji wzoru i skrot tresci, z ktorej dokument
+powstal.
+
+Nowy wpis powstaje **tylko wtedy, gdy tresc sie roznila**. Odswiezenie strony nie
+jest zdarzeniem audytowym i nie zasypuje kilku prawdziwych wersji setkami
+identycznych.
+
+Samego pliku PDF **nie przechowujemy**. Skrot tresci wystarcza, zeby wykazac, co
+zostalo wygenerowane, bez trzymania przez dziesiec lat kopii dokumentu z danymi
+osobowymi.
