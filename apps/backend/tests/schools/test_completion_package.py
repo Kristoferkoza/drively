@@ -14,6 +14,7 @@ from rest_framework.test import APIClient
 from apps.schools.models import (
     CourseEnrollment,
     CourseInstallment,
+    CourseRequirementStatus,
     SchoolStaffMembership,
 )
 from apps.schools.permissions import (
@@ -113,3 +114,29 @@ def test_the_package_counts_what_is_ready():
     ready = sum(1 for item in response.data["documents"] if item["available"])
     assert response.data["readyCount"] == ready
     assert response.data["totalCount"] == len(response.data["documents"])
+
+
+def test_the_package_remembers_the_pkk_has_to_go_back():
+    """L26-FRM-02: the profile is a physical thing the office returns."""
+    school = create_school("OSK Pakiet PKK")
+    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "pkk")
+    CourseRequirementStatus.objects.create(enrollment=enrollment)
+
+    response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    entry = next(item for item in response.data["documents"] if item["key"] == "pkkReturn")
+    assert entry["available"] is False
+    assert "nie zostal jeszcze zwrocony" in entry["reason"].replace("ł", "l").replace("ó", "o")
+
+
+def test_a_returned_pkk_is_marked_done():
+    school = create_school("OSK Pakiet PKK Zwrocony")
+    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "pkk-done")
+    CourseRequirementStatus.objects.create(enrollment=enrollment, pkk_returned_at=timezone.now())
+
+    response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    entry = next(item for item in response.data["documents"] if item["key"] == "pkkReturn")
+    assert entry["available"] is True

@@ -192,6 +192,12 @@ class CourseRequirementStatus(models.Model):
     )
     pkk_number = models.CharField(max_length=32, blank=True)
     pkk_completed = models.BooleanField(default=False)
+    # L26-FRM-02: the profile physically travels — the office collects it from
+    # the starostwo before training and hands it back after. Two booleans could
+    # not say where it is now, and "where is this student PKK" is the question
+    # the front desk actually asks.
+    pkk_downloaded_at = models.DateTimeField(null=True, blank=True)
+    pkk_returned_at = models.DateTimeField(null=True, blank=True)
     medical_certificate_completed = models.BooleanField(default=False)
     guardian_consent_completed = models.BooleanField(default=False)
     psychological_certificate_completed = models.BooleanField(default=False)

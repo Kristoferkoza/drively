@@ -58,6 +58,25 @@ def build_completion_package(enrollment, membership) -> dict:
         )
     )
 
+    # L26-FRM-02: the profile has to go back to the starostwo once training
+    # ends. It is not a document the product prints — it is a thing the office
+    # physically returns, and the package is where that is remembered.
+    requirements = getattr(enrollment, "requirement_status", None)
+    returned_at = getattr(requirements, "pkk_returned_at", None)
+    documents.append(
+        _document(
+            "pkkReturn",
+            "Zwrot profilu PKK do starostwa",
+            available=returned_at is not None,
+            reason=(
+                ""
+                if returned_at
+                else "Profil nie został jeszcze zwrócony po zakończeniu szkolenia."
+            ),
+            route="formalnosci",
+        )
+    )
+
     if has_capability(membership, "students:manage"):
         documents.append(
             _document(
