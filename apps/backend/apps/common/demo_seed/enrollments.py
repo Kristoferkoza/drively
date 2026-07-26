@@ -1,6 +1,10 @@
 from datetime import timedelta
 
-from apps.schools.models import CourseEnrollment, CourseOfferVariantType
+from apps.schools.models import (
+    CourseClosureReason,
+    CourseEnrollment,
+    CourseOfferVariantType,
+)
 
 from .offers import get_active_service_addon_selections
 from .time_helpers import demo_datetime_at
@@ -247,6 +251,23 @@ def create_demo_enrollments(
         first_aid_required=6,
         practice_done=30,
     )
+    # L26-KUR-03/DOC-08/LEX-04: a demo school with no closed course would show
+    # an empty training register and an empty pkt 4 report — the two documents
+    # that only exist once training ends. One recent closure lands inside the
+    # 14-day reporting window, one old one only reaches the register.
+    _close_enrollment(
+        passed_b_enrollment,
+        reason=CourseClosureReason.COMPLETED,
+        closed_at=demo_datetime_at(now, days_offset=-5, hour=12),
+        note="Szkolenie ukończone, kursant zdał egzamin państwowy.",
+    )
+    _close_enrollment(
+        student_a_enrollment,
+        reason=CourseClosureReason.INTERRUPTED,
+        closed_at=demo_datetime_at(now, days_offset=-300, hour=10),
+        note="Kursant zrezygnował po części teoretycznej.",
+    )
+
     return {
         "student_b": student_b_enrollment,
         "student_a": student_a_enrollment,
@@ -256,3 +277,21 @@ def create_demo_enrollments(
         "failed_exam_b": failed_exam_b_enrollment,
         "passed_b": passed_b_enrollment,
     }
+
+
+def _close_enrollment(enrollment, *, reason, closed_at, note):
+    """Close a demo enrollment the same way the panel does (L26-KUR-03)."""
+    enrollment.closed_at = closed_at
+    enrollment.closure_reason = reason
+    enrollment.closure_note = note
+    enrollment.closed_theory_hours = enrollment.theory_done
+    enrollment.closed_practice_hours = enrollment.practice_done
+    enrollment.save(
+        update_fields=[
+            "closed_at",
+            "closure_reason",
+            "closure_note",
+            "closed_theory_hours",
+            "closed_practice_hours",
+        ]
+    )

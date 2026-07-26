@@ -59,7 +59,10 @@ zlozyc staroscie na podstawie art. 27 ustawy o kierujacych pojazdami:
   aktywni kursanci z kategoria i data rozpoczecia kursu oraz najblizsze
   zaplanowane zajecia teoretyczne wraz z miejscem,
 - **terminy egzaminow wewnetrznych** (art. 27 ust. 1 pkt 3) - zaplanowane
-  egzaminy wewnetrzne, zglaszane na trzy dni przed terminem.
+  egzaminy wewnetrzne, zglaszane na trzy dni przed terminem,
+- **dane uczestnikow po zakonczeniu kursu** (art. 27 ust. 1 pkt 4) - kursy
+  zamkniete jako ukonczone albo przerwane, wraz z terminem zgloszenia liczonym
+  od daty zamkniecia.
 
 Produkt **generuje dokument, nie wysyla go** - to ta sama decyzja co przy PKK:
 nie udajemy integracji, ktorej nie ma. Obie sekcje mozna wydrukowac albo zapisac
@@ -68,8 +71,15 @@ jako PDF; w wydruku znika nawigacja i przyciski.
 Gdy szkola nie ma jeszcze zaplanowanych zajec teoretycznych, dokument mowi o tym
 wprost zamiast podawac wymyslona date.
 
-Dane uczestnikow po zakonczeniu kursu (art. 27 ust. 1 pkt 4) beda kolejna
-sekcja tej zakladki - zdarzenie zakonczenia kursu juz istnieje.
+Zestawienie po zakonczeniu kursu liczy **czternascie dni od daty zamkniecia**
+i pokazuje, ile dni zostalo. Zgloszenie po terminie **nie znika z listy** - jest
+oznaczone, bo ukrycie niedopelnionego obowiazku byloby jedyna rzecza gorsza od
+jego niedopelnienia.
+
+Lista siega **trzydziesci dni wstecz**. Produkt nie wie, co szkola juz zlozyla,
+wiec zestawienie ciagnace sie bez konca szybko skladaloby sie glownie ze spraw
+zamknietych i nikt by go nie czytal. Kazdy kurs zostaje w ksiazce ewidencji
+niezaleznie od tego okna.
 
 ## Ksiazka ewidencji osob szkolonych
 

@@ -47,11 +47,40 @@ export const authorityInternalExamReportSchema = z.object({
     ),
 });
 
+// Pkt 4: participants of courses that ended. The 14-day clock runs from the
+// closing date (L26-KUR-03), so the report carries the deadline rather than
+// leaving the school to count.
+export const authorityCompletedParticipantsReportSchema = z.object({
+    schoolName: z.string(),
+    generatedAt: dateTimeSchema,
+    reportVersion: z.string(),
+    legalBasis: z.string(),
+    reportingWindowDays: z.number(),
+    lookbackDays: z.number(),
+    participants: z.array(
+        z.object({
+            enrollmentUuid: z.string(),
+            fullName: z.string(),
+            category: z.string(),
+            startedAt: dateSchema.nullable(),
+            closedAt: dateTimeSchema,
+            closureReasonLabel: z.string(),
+            reportingDeadline: dateTimeSchema,
+            daysLeft: z.number(),
+            isOverdue: z.boolean(),
+        }),
+    ),
+});
+
 export const rawAuthorityParticipantsReportSchema = createRawSchema(
     authorityParticipantsReportSchema,
 );
 export const rawAuthorityInternalExamReportSchema = createRawSchema(
     authorityInternalExamReportSchema,
+);
+
+export const rawAuthorityCompletedParticipantsReportSchema = createRawSchema(
+    authorityCompletedParticipantsReportSchema,
 );
 
 export type AuthorityParticipantsReport = z.infer<

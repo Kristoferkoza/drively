@@ -37,3 +37,21 @@ class AuthorityInternalExamReportSerializer(serializers.Serializer):
     reportVersion = serializers.CharField()
     legalBasis = serializers.CharField()
     exams = AuthorityReportExamSerializer(many=True)
+
+
+class AuthorityCompletedParticipantSerializer(AuthorityReportParticipantSerializer):
+    closedAt = serializers.DateTimeField()
+    closureReasonLabel = serializers.CharField(allow_blank=True)
+    reportingDeadline = serializers.DateTimeField()
+    daysLeft = serializers.IntegerField()
+    isOverdue = serializers.BooleanField()
+
+
+class AuthorityCompletedParticipantsReportSerializer(serializers.Serializer):
+    schoolName = serializers.CharField()
+    generatedAt = serializers.DateTimeField()
+    reportVersion = serializers.CharField()
+    legalBasis = serializers.CharField()
+    reportingWindowDays = serializers.IntegerField()
+    lookbackDays = serializers.IntegerField()
+    participants = AuthorityCompletedParticipantSerializer(many=True)

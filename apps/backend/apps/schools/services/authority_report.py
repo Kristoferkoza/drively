@@ -13,14 +13,17 @@ existing decision on PKK: we do not pretend to have an integration that does
 not exist, and a generated document a human files is worth more than an
 integration nobody can use yet.
 
-This slice covers pkt 1 and pkt 3 — both are about courses that are running,
-which is what the panel knows today. Pkt 4 needs the course-completion event
-the product does not have yet (see the DOC-08 note in the queue).
+Pkt 4 reports on courses that have ended. It reads the closing event added in
+L26-KUR-03: the 14-day clock starts the day training ends or is interrupted, and
+a report that could not name that moment could not name the deadline either.
 """
+
+from datetime import timedelta
 
 from django.utils import timezone
 
 from ..models import (
+    CourseClosureReason,
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseExam,
@@ -28,6 +31,13 @@ from ..models import (
     CourseExamStatus,
     TheorySession,
 )
+
+REPORTING_WINDOW_DAYS = 14
+# How far back the pkt 4 report looks. The obligation itself lasts 14 days; the
+# extra fortnight keeps a missed one visible instead of quietly ageing it out.
+# The product does not track what a school has already filed, so a list that ran
+# forever would soon be mostly filed cases and nobody would read it.
+REPORTING_LOOKBACK_DAYS = 30
 
 REPORT_VERSION = (
     "zgłoszenie do starosty · układ roboczy v1 (2026-07) — "
@@ -109,4 +119,48 @@ def build_internal_exam_report(membership):
             }
             for exam in exams
         ],
+    }
+
+
+def build_completed_participants_report(membership):
+    """Art. 27 ust. 1 pkt 4: participants' data within 14 days of the course end.
+
+    The window is anchored on the closing date, so the report says how many days
+    are left rather than leaving the school to count. Entries whose deadline has
+    already passed stay on the list and are marked: hiding a missed obligation
+    would be the one thing worse than missing it.
+    """
+    now = timezone.now()
+    enrollments = (
+        CourseEnrollment.objects.filter(
+            school=membership.school,
+            closed_at__gte=now - timedelta(days=REPORTING_LOOKBACK_DAYS),
+        )
+        .select_related("user")
+        .order_by("-closed_at")
+    )
+
+    closure_labels = dict(CourseClosureReason.choices)
+    participants = []
+    for enrollment in enrollments:
+        deadline = enrollment.closed_at + timedelta(days=REPORTING_WINDOW_DAYS)
+        participants.append(
+            {
+                **_person_row(enrollment),
+                "closedAt": enrollment.closed_at,
+                "closureReasonLabel": closure_labels.get(enrollment.closure_reason, ""),
+                "reportingDeadline": deadline,
+                "daysLeft": (deadline.date() - now.date()).days,
+                "isOverdue": deadline < now,
+            }
+        )
+
+    return {
+        "schoolName": membership.school.name,
+        "generatedAt": now,
+        "reportVersion": REPORT_VERSION,
+        "legalBasis": "art. 27 ust. 1 pkt 4 ustawy o kierujących pojazdami",
+        "reportingWindowDays": REPORTING_WINDOW_DAYS,
+        "lookbackDays": REPORTING_LOOKBACK_DAYS,
+        "participants": participants,
     }

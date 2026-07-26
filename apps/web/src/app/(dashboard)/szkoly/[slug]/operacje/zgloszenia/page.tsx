@@ -14,6 +14,7 @@ import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from './authority-report-print-styles';
 import {
+    rawAuthorityCompletedParticipantsReportSchema,
     rawAuthorityInternalExamReportSchema,
     rawAuthorityParticipantsReportSchema,
 } from './authority-report-schemas';
@@ -34,7 +35,7 @@ const SchoolAuthorityReportsPage = async ({
     });
     if (!canAccessOperationsHub(schoolDetails)) notFound();
 
-    const [participants, exams] = await Promise.all([
+    const [participants, exams, completed] = await Promise.all([
         query(
             schoolsApiPaths.membershipAuthorityParticipantsReport.format({
                 schoolSlug: slug,
@@ -49,8 +50,15 @@ const SchoolAuthorityReportsPage = async ({
             rawAuthorityInternalExamReportSchema,
             { nullableStatuses: [401, 403, 404] },
         ),
+        query(
+            schoolsApiPaths.membershipAuthorityCompletedParticipantsReport.format(
+                { schoolSlug: slug },
+            ),
+            rawAuthorityCompletedParticipantsReportSchema,
+            { nullableStatuses: [401, 403, 404] },
+        ),
     ]);
-    if (!participants || !exams) notFound();
+    if (!participants || !exams || !completed) notFound();
 
     return (
         <div className="space-y-6">
@@ -244,6 +252,107 @@ const SchoolAuthorityReportsPage = async ({
                         </tbody>
                     </table>
                 )}
+            </article>
+
+            <article
+                data-authority-report-root
+                className="bg-card space-y-4 rounded-sm border p-4"
+            >
+                <header className="space-y-1">
+                    <h3 className="font-bold">
+                        Dane uczestników po zakończeniu kursu
+                    </h3>
+                    <p className="text-muted-foreground text-xs">
+                        {completed.legalBasis} · zgłoszenie składa się w{' '}
+                        {completed.reportingWindowDays} dni od zakończenia lub
+                        przerwania szkolenia
+                    </p>
+                </header>
+
+                {completed.participants.length === 0 ? (
+                    <EmptyState
+                        icon={FileText}
+                        title="Brak kursów zakończonych w ostatnich dniach"
+                        description={`Zestawienie obejmuje kursy zamknięte w ciągu ostatnich ${completed.lookbackDays} dni.`}
+                        variant="inline"
+                    />
+                ) : (
+                    <table className="w-full border-collapse text-sm">
+                        <caption className="sr-only">
+                            Uczestnicy zakończonych kursów zgłaszani staroście
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    Uczestnik
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    Kategoria
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    Zakończenie
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    Termin zgłoszenia
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {completed.participants.map((participant) => (
+                                <tr key={participant.enrollmentUuid}>
+                                    <td className="border p-2">
+                                        {participant.fullName}
+                                    </td>
+                                    <td className="border p-2">
+                                        {participant.category}
+                                    </td>
+                                    <td className="border p-2">
+                                        <DateTime
+                                            date={participant.closedAt}
+                                            format="date"
+                                        />
+                                        <span className="text-muted-foreground block text-xs">
+                                            {participant.closureReasonLabel}
+                                        </span>
+                                    </td>
+                                    <td className="border p-2">
+                                        <DateTime
+                                            date={participant.reportingDeadline}
+                                            format="date"
+                                        />
+                                        <span
+                                            className={
+                                                participant.isOverdue
+                                                    ? 'text-destructive block text-xs font-bold'
+                                                    : 'text-muted-foreground block text-xs'
+                                            }
+                                        >
+                                            {participant.isOverdue
+                                                ? 'po terminie'
+                                                : `pozostało ${participant.daysLeft} dni`}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+
+                <p className="text-muted-foreground text-xs">
+                    {completed.reportVersion}
+                </p>
             </article>
         </div>
     );

@@ -1,8 +1,9 @@
 """L26-LEX-04 — the reports a school owes the starosta.
 
 Art. 27 ust. 1: the list of participants with the date of the first class
-(pkt 1) and the date of an internal exam three days ahead (pkt 3). The product
-generates the document; the school files it — the same decision as PKK.
+(pkt 1), the date of an internal exam three days ahead (pkt 3) and the data of
+participants within 14 days of the course ending (pkt 4). The product generates
+the document; the school files it — the same decision as PKK.
 """
 
 from datetime import date, timedelta
@@ -12,6 +13,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    CourseClosureReason,
     CourseEnrollment,
     CourseExam,
     CourseExamKind,
@@ -27,6 +29,7 @@ pytestmark = pytest.mark.django_db
 
 PARTICIPANTS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/participants/"
 EXAMS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/internal-exams/"
+COMPLETED_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/completed-participants/"
 
 
 def _school_with_manager(name):
@@ -145,3 +148,50 @@ def test_a_school_outsider_gets_nothing():
     response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 404
+
+
+def test_the_completed_report_counts_the_deadline_from_the_closing_date():
+    """Art. 27 ust. 1 pkt 4: 14 days from the end of training."""
+    school, client = _school_with_manager("OSK Starosta Zakonczone")
+    recent = _enrollment(school, "closed-recent", "Zamkniety")
+    recent.closed_at = timezone.now() - timedelta(days=2)
+    recent.closure_reason = CourseClosureReason.COMPLETED
+    recent.save(update_fields=["closed_at", "closure_reason"])
+
+    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    entry = response.data["participants"][0]
+    assert entry["fullName"].endswith("Zamkniety")
+    assert entry["daysLeft"] == 12
+    assert entry["isOverdue"] is False
+    assert entry["closureReasonLabel"]
+    assert response.data["reportingWindowDays"] == 14
+
+
+def test_a_missed_deadline_stays_on_the_list_and_is_marked():
+    """Hiding a missed obligation would be worse than missing it."""
+    school, client = _school_with_manager("OSK Starosta Po Terminie")
+    overdue = _enrollment(school, "closed-overdue", "Spozniony")
+    overdue.closed_at = timezone.now() - timedelta(days=20)
+    overdue.closure_reason = CourseClosureReason.INTERRUPTED
+    overdue.save(update_fields=["closed_at", "closure_reason"])
+
+    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
+
+    entry = response.data["participants"][0]
+    assert entry["isOverdue"] is True
+    assert entry["daysLeft"] < 0
+
+
+def test_the_completed_report_ignores_open_courses_and_old_closures():
+    school, client = _school_with_manager("OSK Starosta Zakres")
+    _enrollment(school, "still-open", "Otwarty")
+    stale = _enrollment(school, "closed-stale", "Dawny")
+    stale.closed_at = timezone.now() - timedelta(days=60)
+    stale.closure_reason = CourseClosureReason.COMPLETED
+    stale.save(update_fields=["closed_at", "closure_reason"])
+
+    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
+
+    assert response.data["participants"] == []
