@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+
+import { demoOwner, trackPageTelemetry } from "./helpers";
+
+// L26-LEX-04: the school reaches both art. 27 documents from the operations
+// module and can print them. The product generates; the school files.
+test("the starosta reports render and print", async ({ page }) => {
+  const telemetry = trackPageTelemetry(page);
+
+  await page.goto("/logowanie");
+  await page.locator("input[type=email]").fill(demoOwner.email);
+  await page.locator("input[type=password]").fill(demoOwner.password);
+  await page.locator("button[type=submit]").click();
+  await page.waitForURL("**/strona-glowna");
+
+  await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia");
+
+  await expect(page.getByText("Zgłoszenia do starosty")).toBeVisible();
+  await expect(page.getByText("art. 27 ust. 1 pkt 1")).toBeVisible();
+  await expect(page.getByText("art. 27 ust. 1 pkt 3")).toBeVisible();
+  await expect(page.getByText("układ roboczy")).toBeVisible();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
+
+  const realFailures = telemetry.failedRequests.filter(
+    (entry) => !entry.includes("ERR_ABORTED"),
+  );
+  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expect(realFailures, realFailures.join("\n")).toEqual([]);
+});

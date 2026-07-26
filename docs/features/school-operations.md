@@ -48,3 +48,25 @@ skrzynce, ktora oznacza, ze nic nie wymaga reakcji.
 Skrzynka pokazuje wylacznie sprawy z uprawnien danego pracownika: typ sprawy,
 ktorego nie wolno mu ogladac, nie pojawia sie wcale, a instruktor widzi
 dokumentacje wlasnych jazd, nie calej szkoly.
+
+
+## Zgloszenia do starosty
+
+Zakladka **Operacje > Zgloszenia** przygotowuje dokumenty, ktore szkola musi
+zlozyc staroscie na podstawie art. 27 ustawy o kierujacych pojazdami:
+
+- **liste uczestnikow z terminem pierwszych zajec** (art. 27 ust. 1 pkt 1) -
+  aktywni kursanci z kategoria i data rozpoczecia kursu oraz najblizsze
+  zaplanowane zajecia teoretyczne wraz z miejscem,
+- **terminy egzaminow wewnetrznych** (art. 27 ust. 1 pkt 3) - zaplanowane
+  egzaminy wewnetrzne, zglaszane na trzy dni przed terminem.
+
+Produkt **generuje dokument, nie wysyla go** - to ta sama decyzja co przy PKK:
+nie udajemy integracji, ktorej nie ma. Obie sekcje mozna wydrukowac albo zapisac
+jako PDF; w wydruku znika nawigacja i przyciski.
+
+Gdy szkola nie ma jeszcze zaplanowanych zajec teoretycznych, dokument mowi o tym
+wprost zamiast podawac wymyslona date.
+
+Dane uczestnikow po zakonczeniu kursu (art. 27 ust. 1 pkt 4) czekaja na
+zdarzenie zakonczenia kursu, ktorego produkt jeszcze nie ma.

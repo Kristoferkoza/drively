@@ -169,6 +169,12 @@ export const schoolsApiPaths = {
     membershipStudentTheorySchedule: path(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/theory-schedule/',
     ),
+    membershipAuthorityParticipantsReport: path(
+        '/api/v1/schools/memberships/{schoolSlug}/authority-reports/participants/',
+    ),
+    membershipAuthorityInternalExamReport: path(
+        '/api/v1/schools/memberships/{schoolSlug}/authority-reports/internal-exams/',
+    ),
     membershipTheorySessions: path(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/',
     ),

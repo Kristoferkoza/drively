@@ -6,6 +6,10 @@ from ..api.announcements import (
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
 )
+from ..api.authority_report import (
+    SchoolAuthorityInternalExamReportView,
+    SchoolAuthorityParticipantsReportView,
+)
 from ..api.branches import (
     SchoolBranchDetailView,
     SchoolBranchListCreateView,
@@ -313,6 +317,16 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-schedule/",
         SchoolStudentTheoryScheduleView.as_view(),
         name="school-student-theory-schedule",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/authority-reports/participants/",
+        SchoolAuthorityParticipantsReportView.as_view(),
+        name="school-authority-report-participants",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/authority-reports/internal-exams/",
+        SchoolAuthorityInternalExamReportView.as_view(),
+        name="school-authority-report-internal-exams",
     ),
     path(
         "memberships/<slug:school_uuid>/theory-sessions/",

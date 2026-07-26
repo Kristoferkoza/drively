@@ -27,6 +27,7 @@ export type SchoolProfileTabKey =
 export type SchoolOperationTabKey =
     | 'todo'
     | 'inbox'
+    | 'authorityReports'
     | 'queue'
     | 'firstLesson'
     | 'proposals'
