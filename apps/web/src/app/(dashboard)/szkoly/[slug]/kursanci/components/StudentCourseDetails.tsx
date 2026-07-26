@@ -16,6 +16,7 @@ import type {
     SchoolStudentDetail,
     StudentInstructorOption,
 } from '../lib/schemas';
+import type { TheoryPracticeSignal } from '../lib/theoryPracticeSchemas';
 import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
 import { StudentCompletionPackageCard } from './StudentCompletionPackageCard';
 import { StudentCourseClosureCard } from './StudentCourseClosureCard';
@@ -34,6 +35,7 @@ import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
 import { StudentRisksCard } from './StudentRisksCard';
+import { StudentTheoryPracticeCard } from './StudentTheoryPracticeCard';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
 interface StudentCourseDetailsProps {
@@ -48,6 +50,7 @@ interface StudentCourseDetailsProps {
     openSchedulingOnMount?: boolean;
     installments?: CourseInstallmentSummary | null;
     completionPackage?: CompletionPackage | null;
+    theoryPractice?: TheoryPracticeSignal | null;
     canOpenChat?: boolean;
     instructorOptions?: StudentInstructorOption[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
@@ -77,6 +80,7 @@ export const StudentCourseDetails = ({
     openSchedulingOnMount = false,
     installments = null,
     completionPackage = null,
+    theoryPractice = null,
     canOpenChat = false,
     instructorOptions = [],
     lessonSchedulingOptions = null,
@@ -184,6 +188,7 @@ export const StudentCourseDetails = ({
                         courseUuid={courseUuid}
                         canManage={canManageReadiness}
                     />
+                    <StudentTheoryPracticeCard signal={theoryPractice} />
                     <StudentCompletionPackageCard
                         packageState={completionPackage}
                         schoolSlug={schoolSlug}

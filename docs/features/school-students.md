@@ -116,6 +116,21 @@ poprawia w jej przeplywach.
 
 Kurs zamkniety zachowuje historie rat, ale nowych rat sie do niego nie dopisuje.
 
+## Nauka teorii w aplikacji
+
+Na zakladce **Formalnosci** karta **Nauka teorii w aplikacji** pokazuje wyniki
+egzaminow probnych, ktore kursant rozwiazal w bazie pytan Drively: date, wynik
+punktowy i to, czy proba bylaby zdana.
+
+Podglad jest **wylacznie informacyjny**. Rozwiazanie bazy pytan nie jest zdaniem
+egzaminu, o ktorym mowi ustawa, wiec nic tutaj nie zaznacza checklisty gotowosci
+ani nie zblizajac kursanta do zaswiadczenia. Formalne pozycje pozostaja decyzja
+pracownika.
+
+Konto teorii kursanta jest **globalne** - istnieje niezaleznie od szkoly.
+Dlatego szkola widzi te dane wylacznie przez kursanta, ktorego szkoli: inna
+szkola nie odczyta jego postepow tylko dlatego, ze konto istnieje.
+
 ## Pakiet zakonczenia kursu
 
 Na zakladce **Formalnosci** karta **Pakiet zakonczenia kursu** zbiera w jednym

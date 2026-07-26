@@ -22,6 +22,7 @@ import {
     getSchoolStudentInstallments,
     getSchoolStudentInstructorOptions,
     getSchoolStudentReadiness,
+    getSchoolStudentTheoryPractice,
 } from '../lib/api';
 import type { StudentDetailTabValue } from '../lib/constants';
 
@@ -50,6 +51,7 @@ export const StudentDetailsPageContent = async ({
         courseClosure,
         installments,
         completionPackage,
+        theoryPractice,
     ] = await Promise.all([
         getSchoolStudent(slug, courseuuid),
         getSchoolStudentReadiness(slug, courseuuid),
@@ -61,6 +63,7 @@ export const StudentDetailsPageContent = async ({
         getSchoolStudentCourseClosure(slug, courseuuid),
         getSchoolStudentInstallments(slug, courseuuid),
         getSchoolStudentCompletionPackage(slug, courseuuid),
+        getSchoolStudentTheoryPractice(slug, courseuuid),
     ]);
     if (!student || !readiness) notFound();
 
@@ -104,6 +107,7 @@ export const StudentDetailsPageContent = async ({
                 courseClosure={courseClosure}
                 installments={installments}
                 completionPackage={completionPackage}
+                theoryPractice={theoryPractice}
                 canCloseCourse={completionCertificate?.canIssue ?? false}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={

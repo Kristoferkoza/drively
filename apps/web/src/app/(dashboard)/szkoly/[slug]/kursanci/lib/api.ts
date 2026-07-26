@@ -39,6 +39,10 @@ import {
     type StudentInstructorProposalCancelInput,
     type StudentInstructorProposalInput,
 } from './schemas';
+import {
+    rawTheoryPracticeSignalSchema,
+    type TheoryPracticeSignal,
+} from './theoryPracticeSchemas';
 import type { SchoolStudentsParams } from './types';
 
 const buildSchoolStudentsParams = ({
@@ -185,6 +189,20 @@ export const closeSchoolStudentCourse = async (
     const detail =
         body && typeof body.detail === 'string' ? body.detail : undefined;
     return { ok: false, message: detail };
+};
+
+export const getSchoolStudentTheoryPractice = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<TheoryPracticeSignal | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentTheoryPractice.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        rawTheoryPracticeSignalSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
 };
 
 export const getSchoolStudentCompletionPackage = async (

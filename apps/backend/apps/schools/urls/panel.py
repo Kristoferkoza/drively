@@ -90,6 +90,7 @@ from ..api.theory import (
     SchoolTheorySessionDetailView,
     SchoolTheorySessionListView,
 )
+from ..api.theory_practice import SchoolStudentTheoryPracticeView
 from ..api.theory_schedule import SchoolStudentTheoryScheduleView
 from ..api.training_register import SchoolTrainingRegisterView
 from ..api.vehicles import (
@@ -343,6 +344,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/authority-reports/completed-participants/",
         SchoolAuthorityCompletedParticipantsReportView.as_view(),
         name="school-authority-report-completed-participants",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-practice/",
+        SchoolStudentTheoryPracticeView.as_view(),
+        name="school-student-theory-practice",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-package/",
