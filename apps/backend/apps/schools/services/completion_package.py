@@ -1,0 +1,102 @@
+"""The end-of-course document package (L26-DOC-06).
+
+One place to answer "what do we hand this student, and what is still missing".
+The package does not generate anything new — every document in it already exists
+(L26-DOC-03, L26-DOC-07, L26-TEO-03, L26-EGZ-02). What was missing was the
+single point where the office sees them together at the moment a course ends.
+
+Two rules the spec is explicit about, and they are the reason this lives in the
+domain rather than in the panel:
+
+* every document carries its own permission — the package must not reveal
+  financial data to someone whose access is limited to lesson records,
+* every document carries its own inclusion rule, and a document that cannot be
+  issued yet says *why* rather than silently disappearing. "Nothing here" and
+  "not yet earned" are different answers.
+"""
+
+from ..capabilities import has_capability
+from ..models import CourseInstallment, TheoryAttendance, TrainingCompletionCertificate
+
+
+def _document(key, title, *, available, reason="", route=""):
+    return {
+        "key": key,
+        "title": title,
+        "available": available,
+        "reason": reason,
+        "route": route,
+    }
+
+
+def build_completion_package(enrollment, membership) -> dict:
+    documents = []
+
+    certificate = TrainingCompletionCertificate.objects.filter(enrollment=enrollment).first()
+    documents.append(
+        _document(
+            "completionCertificate",
+            "Zaświadczenie o ukończeniu szkolenia",
+            available=certificate is not None,
+            reason=(
+                ""
+                if certificate
+                else "Zaświadczenie nie zostało jeszcze wydane przez kierownika szkoły."
+            ),
+            route="zaswiadczenie",
+        )
+    )
+
+    has_theory = TheoryAttendance.objects.filter(enrollment=enrollment).exists()
+    documents.append(
+        _document(
+            "theorySchedule",
+            "Harmonogram zajęć teoretycznych",
+            available=has_theory,
+            reason="" if has_theory else "Kursant nie ma odnotowanych zajęć teoretycznych.",
+            route="harmonogram-teorii",
+        )
+    )
+
+    if has_capability(membership, "documents:view"):
+        documents.append(
+            _document(
+                "trainingRecord",
+                "Karta przeprowadzonych zajęć",
+                available=True,
+                route="dokumentacja/wydruk",
+            )
+        )
+
+    if has_capability(membership, "exams:view"):
+        documents.append(
+            _document(
+                "internalExam",
+                "Arkusz egzaminu wewnętrznego",
+                available=True,
+                route="egzamin",
+            )
+        )
+
+    # Money is the one thing the spec names outright: whoever only keeps lesson
+    # records has no business seeing what the student paid.
+    if has_capability(membership, "finances:view"):
+        installments = CourseInstallment.objects.filter(enrollment=enrollment)
+        outstanding = sum(item.amount for item in installments if item.paid_at is None)
+        documents.append(
+            _document(
+                "settlement",
+                "Rozliczenie kursanta",
+                available=True,
+                reason=(f"Do rozliczenia pozostało {outstanding} zł." if outstanding else ""),
+                route="formalnosci",
+            )
+        )
+
+    return {
+        "closedAt": enrollment.closed_at,
+        "isClosed": enrollment.closed_at is not None,
+        "documents": documents,
+        "readyCount": sum(1 for item in documents if item["available"]),
+        "totalCount": len(documents),
+    }

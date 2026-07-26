@@ -1,0 +1,115 @@
+"""L26-DOC-06 — the end-of-course document package.
+
+One place to see what the school hands over and what is still missing. The
+package generates nothing new; it decides, per document, whether it may be
+included and whether the reader may see it at all.
+"""
+
+from datetime import date
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    CourseInstallment,
+    SchoolStaffMembership,
+)
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
+from tests.helpers.schools import create_school, create_user
+
+pytestmark = pytest.mark.django_db
+
+PACKAGE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/completion-package/"
+
+
+def _client(school, slug, permissions):
+    membership = SchoolStaffMembership.objects.create(
+        user=create_user(f"package-{slug}-{school.pk}@example.com"),
+        school=school,
+        position=slug,
+        permissions=permissions,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=membership.user)
+    return client, membership
+
+
+def _enrollment(school, slug="a", **extra):
+    return CourseEnrollment.objects.create(
+        user=create_user(f"package-student-{slug}-{school.pk}@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        **extra,
+    )
+
+
+def _keys(response):
+    return [item["key"] for item in response.data["documents"]]
+
+
+def test_the_package_lists_what_is_ready_and_why_the_rest_is_not():
+    school = create_school("OSK Pakiet")
+    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+
+    response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert response.status_code == 200
+    certificate = next(
+        item for item in response.data["documents"] if item["key"] == "completionCertificate"
+    )
+    assert certificate["available"] is False
+    # "Not yet earned" is a different answer from "nothing here".
+    assert "nie zostało jeszcze wydane" in certificate["reason"]
+
+
+def test_the_package_reports_the_closing_date_of_the_course():
+    school = create_school("OSK Pakiet Zamkniety")
+    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    closed_at = timezone.now()
+    enrollment = _enrollment(school, "closed", closed_at=closed_at)
+
+    response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert response.data["isClosed"] is True
+    assert response.data["closedAt"] is not None
+
+
+def test_money_stays_out_of_the_package_for_whoever_cannot_see_finances():
+    """The spec is explicit: lesson-record access is not financial access."""
+    school = create_school("OSK Pakiet Finanse")
+    enrollment = _enrollment(school, "money")
+    CourseInstallment.objects.create(enrollment=enrollment, amount=1000, due_on=date(2026, 3, 1))
+
+    manager_client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor_client, _ = _client(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+
+    manager = manager_client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+    instructor = instructor_client.get(
+        PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+    )
+
+    assert "settlement" in _keys(manager)
+    if instructor.status_code == 200:
+        assert "settlement" not in _keys(instructor)
+
+
+def test_the_package_counts_what_is_ready():
+    school = create_school("OSK Pakiet Licznik")
+    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "count")
+
+    response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    ready = sum(1 for item in response.data["documents"] if item["available"])
+    assert response.data["readyCount"] == ready
+    assert response.data["totalCount"] == len(response.data["documents"])

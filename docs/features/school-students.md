@@ -116,6 +116,24 @@ poprawia w jej przeplywach.
 
 Kurs zamkniety zachowuje historie rat, ale nowych rat sie do niego nie dopisuje.
 
+## Pakiet zakonczenia kursu
+
+Na zakladce **Formalnosci** karta **Pakiet zakonczenia kursu** zbiera w jednym
+miejscu wszystko, co szkola wydaje kursantowi na koniec: zaswiadczenie o
+ukonczeniu szkolenia, harmonogram zajec teoretycznych, karte przeprowadzonych
+zajec, arkusz egzaminu wewnetrznego i rozliczenie.
+
+Pakiet **niczego nowego nie generuje** - kazdy z tych dokumentow juz istnieje w
+panelu. Brakowalo jednego miejsca, do ktorego biuro zaglada w chwili konczenia
+kursu.
+
+Dokument, ktorego jeszcze nie da sie wydac, **mowi dlaczego** zamiast po cichu
+znikac: "brak" i "jeszcze niespelnione przeslanki" to dwie rozne odpowiedzi.
+
+Kazda pozycja ma **wlasne uprawnienie**. Rozliczenie kursanta widzi wylacznie
+pracownik z dostepem do finansow - kto prowadzi tylko dokumentacje jazd, nie
+zobaczy, ile kursant zaplacil.
+
 ## Zakonczenie kursu
 
 Na zakladce **Formalnosci** kierownik szkoly zamyka kurs, wybierajac powod:

@@ -8,6 +8,7 @@ import type { Forbidden } from '@/server';
 import type { FormState } from '@/types/formState';
 
 import type { CompletionCertificateState } from '../lib/completionCertificateSchemas';
+import type { CompletionPackage } from '../lib/completionPackageSchemas';
 import type { StudentDetailTabValue } from '../lib/constants';
 import type { CourseClosureState } from '../lib/courseClosureSchemas';
 import type { CourseInstallmentSummary } from '../lib/installmentSchemas';
@@ -16,6 +17,7 @@ import type {
     StudentInstructorOption,
 } from '../lib/schemas';
 import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
+import { StudentCompletionPackageCard } from './StudentCompletionPackageCard';
 import { StudentCourseClosureCard } from './StudentCourseClosureCard';
 import { StudentCourseDocumentsCard } from './StudentCourseDocumentsCard';
 import { StudentCourseExamsCard } from './StudentCourseExamsCard';
@@ -45,6 +47,7 @@ interface StudentCourseDetailsProps {
     canManageLessons?: boolean;
     openSchedulingOnMount?: boolean;
     installments?: CourseInstallmentSummary | null;
+    completionPackage?: CompletionPackage | null;
     canOpenChat?: boolean;
     instructorOptions?: StudentInstructorOption[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
@@ -73,6 +76,7 @@ export const StudentCourseDetails = ({
     canManageLessons = false,
     openSchedulingOnMount = false,
     installments = null,
+    completionPackage = null,
     canOpenChat = false,
     instructorOptions = [],
     lessonSchedulingOptions = null,
@@ -179,6 +183,11 @@ export const StudentCourseDetails = ({
                         schoolSlug={schoolSlug}
                         courseUuid={courseUuid}
                         canManage={canManageReadiness}
+                    />
+                    <StudentCompletionPackageCard
+                        packageState={completionPackage}
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
                     />
                     <StudentCourseClosureCard
                         state={courseClosure}

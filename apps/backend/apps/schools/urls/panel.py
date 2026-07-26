@@ -28,6 +28,7 @@ from ..api.completion_certificates import (
     SchoolStudentCompletionCertificateDocumentView,
     SchoolStudentCompletionCertificateView,
 )
+from ..api.completion_package import SchoolStudentCompletionPackageView
 from ..api.course_closure import SchoolStudentCourseClosureView
 from ..api.dashboard import (
     SchoolDashboardView,
@@ -342,6 +343,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/authority-reports/completed-participants/",
         SchoolAuthorityCompletedParticipantsReportView.as_view(),
         name="school-authority-report-completed-participants",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-package/",
+        SchoolStudentCompletionPackageView.as_view(),
+        name="school-student-completion-package",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/installments/",

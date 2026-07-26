@@ -13,6 +13,10 @@ import {
     type CompletionCertificateState,
 } from './completionCertificateSchemas';
 import {
+    rawCompletionPackageSchema,
+    type CompletionPackage,
+} from './completionPackageSchemas';
+import {
     rawCourseClosureStateSchema,
     type CourseClosureState,
 } from './courseClosureSchemas';
@@ -181,6 +185,20 @@ export const closeSchoolStudentCourse = async (
     const detail =
         body && typeof body.detail === 'string' ? body.detail : undefined;
     return { ok: false, message: detail };
+};
+
+export const getSchoolStudentCompletionPackage = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<CompletionPackage | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentCompletionPackage.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        rawCompletionPackageSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
 };
 
 export const getSchoolStudentInstallments = async (

@@ -1,0 +1,108 @@
+import Link from 'next/link';
+
+import { Check, FileText, X } from 'lucide-react';
+
+import { DateTime } from '@/components/time/DateTime';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+import type { CompletionPackage } from '../lib/completionPackageSchemas';
+
+/**
+ * The end-of-course document package (L26-DOC-06).
+ *
+ * Nothing here is new: every document already exists somewhere in the panel.
+ * What was missing was the one place the office looks at the moment a course
+ * ends. A document that cannot be issued yet says why — "nothing here" and
+ * "not yet earned" are different answers.
+ */
+export const StudentCompletionPackageCard = ({
+    packageState,
+    schoolSlug,
+    courseUuid,
+}: {
+    packageState: CompletionPackage | null;
+    schoolSlug: string;
+    courseUuid: string;
+}) => {
+    if (!packageState) return null;
+
+    return (
+        <div className="bg-card space-y-3 rounded-sm border p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1">
+                    <h2 className="font-heading text-sm font-bold">
+                        Pakiet zakończenia kursu
+                    </h2>
+                    <p className="text-muted-foreground text-xs">
+                        {packageState.isClosed && packageState.closedAt ? (
+                            <>
+                                Kurs zamknięty{' '}
+                                <DateTime
+                                    date={packageState.closedAt}
+                                    format="date"
+                                />
+                                .
+                            </>
+                        ) : (
+                            'Kurs jeszcze trwa — pakiet pokazuje, co już jest gotowe.'
+                        )}
+                    </p>
+                </div>
+                <Badge
+                    variant={
+                        packageState.readyCount === packageState.totalCount
+                            ? 'success'
+                            : 'secondary'
+                    }
+                >
+                    Gotowe: {packageState.readyCount}/{packageState.totalCount}
+                </Badge>
+            </div>
+
+            <ul className="space-y-2">
+                {packageState.documents.map((document) => (
+                    <li
+                        key={document.key}
+                        className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm"
+                    >
+                        <div className="flex min-w-0 items-start gap-2">
+                            {document.available ? (
+                                <Check
+                                    className="text-success-text mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <X
+                                    className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            <div className="min-w-0">
+                                <p className="truncate">{document.title}</p>
+                                {document.reason && (
+                                    <p className="text-muted-foreground text-xs">
+                                        {document.reason}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                        {document.available && document.route && (
+                            <Button asChild variant="outline" size="sm">
+                                <Link
+                                    href={`/szkoly/${schoolSlug}/kursanci/${courseUuid}/${document.route}`}
+                                >
+                                    <FileText
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    Otwórz
+                                </Link>
+                            </Button>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+};
