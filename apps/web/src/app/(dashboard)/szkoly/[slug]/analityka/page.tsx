@@ -1,22 +1,26 @@
+import { notFound } from 'next/navigation';
+
 import { ChartColumn } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { query } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
+import { rawSchoolAnalyticsSchema } from './analytics-schemas';
 
 export const metadata = privatePageMetadata(
     'Analityka i raporty',
     'Trendy, zdawalność i wyniki szkoły jazdy w jednym miejscu.',
 );
 
-// SHELL-03: the module exists in the registry (apps/schools/modules.py) and the
-// tile is drawn from there — this route is what it points at. The reports
-// themselves are ANA-01, so the page says so plainly instead of showing an
-// empty chart that looks like a school with no data.
+// L26-AN-05: the page used to say "reports are coming". It now answers the four
+// questions the owner actually asks — deliberately four and not twenty, because
+// a dashboard nobody reads is worse than a few numbers that matter.
 const SchoolAnalyticsPage = async ({
     params,
 }: {
@@ -34,6 +38,13 @@ const SchoolAnalyticsPage = async ({
         ],
     });
 
+    const analytics = await query(
+        schoolsApiPaths.membershipAnalytics.format({ schoolSlug: slug }),
+        rawSchoolAnalyticsSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+    if (!analytics) notFound();
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -47,21 +58,7 @@ const SchoolAnalyticsPage = async ({
                 backLinkText="Wróć do centrum szkoły"
             />
 
-            <EmptyState
-                icon={ChartColumn}
-                title="Raporty są w przygotowaniu"
-                description="Liczby, które tu trafią, znajdziesz na razie w swoich modułach: przychód i rozliczenia w Finansach, zdawalność i oceny w Opiniach, a bieżące sprawy w Operacjach."
-                action={
-                    <EmptyStateAction
-                        href={schoolRoutes.finances.format({
-                            schoolSlug: slug,
-                        })}
-                        variant="outline"
-                    >
-                        Przejdź do Finansów
-                    </EmptyStateAction>
-                }
-            />
+            <SchoolAnalyticsCharts analytics={analytics} />
         </div>
     );
 };

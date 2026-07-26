@@ -159,3 +159,25 @@ a produkt nie zbiera numeru, ktory musialby potem chronic przez dziesiec lat.
 Ksiazke prowadzi szkola, wiec zakladke widzi pracownik zarzadzajacy kursantami;
 instruktor jej nie otwiera, bo jego zakres obejmuje wylacznie wlasnych kursantow.
 Dokument mozna wydrukowac albo zapisac jako PDF.
+
+
+## Analityka szkoly
+
+Zakladka **Analityka i raporty** odpowiada na cztery pytania, ktore wlasciciel
+szkoly zadaje naprawde:
+
+- **czy przybywa kursantow** - nowe zapisy w kolejnych miesiacach,
+- **czy auta pracuja** - zrealizowane jazdy w miesiacach,
+- **czy pieniadze wplywaja** - wplacone raty i zaleglosc (tylko dla dostepu do
+  finansow),
+- **gdzie stoja kursanci** - aktywne kursy wedlug postepu praktyki.
+
+Wykresow jest **kilka, nie kilkanascie**. Tablica dwudziestu paneli, ktorej nikt
+nie czyta, jest gorsza od czterech liczb, na ktore ktos reaguje. Reszta raportow
+poczeka na sygnal, ze jest potrzebna.
+
+Kazdy wykres ma **tabele z tymi samymi liczbami** - dane musza byc dostepne bez
+odczytywania ksztaltu slupka.
+
+Kurs zamkniety nie pojawia sie w podziale wedlug postepu: kurs, ktory sie
+skonczyl, nie stoi w miejscu.

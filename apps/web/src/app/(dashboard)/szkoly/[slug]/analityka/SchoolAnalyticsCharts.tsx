@@ -1,0 +1,201 @@
+'use client';
+
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+
+import {
+    ChartContainer,
+    ChartTooltip,
+    type ChartConfig,
+} from '@/components/ui/chart';
+
+import { formatMoney } from '@/lib/formatters/money';
+
+import type { SchoolAnalytics } from './analytics-schemas';
+
+const enrollmentConfig = {
+    count: { label: 'Zapisy', color: 'var(--chart-1)' },
+} satisfies ChartConfig;
+
+const lessonConfig = {
+    count: { label: 'Jazdy', color: 'var(--chart-2)' },
+} satisfies ChartConfig;
+
+const progressConfig = {
+    count: { label: 'Kursanci', color: 'var(--chart-3)' },
+} satisfies ChartConfig;
+
+// L26-DS-06: każdy wykres jest jednoseryjny. Przy dokładaniu drugiej serii
+// rozróżnij je wzorem lub kształtem, nie samym kolorem (WCAG 1.4.1).
+const MonthlyChart = ({
+    title,
+    description,
+    data,
+    config,
+    emptyLabel,
+}: {
+    title: string;
+    description: string;
+    data: { month: string; count: number }[];
+    config: ChartConfig;
+    emptyLabel: string;
+}) => (
+    <div className="bg-card space-y-3 rounded-sm border p-4">
+        <div className="space-y-1">
+            <h2 className="font-heading text-sm font-bold">{title}</h2>
+            <p className="text-muted-foreground text-xs">{description}</p>
+        </div>
+        {data.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{emptyLabel}</p>
+        ) : (
+            <>
+                <ChartContainer config={config} className="h-56 w-full">
+                    <BarChart data={data}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="month"
+                            tickLine={false}
+                            axisLine={false}
+                        />
+                        <YAxis
+                            allowDecimals={false}
+                            tickLine={false}
+                            axisLine={false}
+                        />
+                        <ChartTooltip />
+                        <Bar
+                            dataKey="count"
+                            fill="var(--color-count)"
+                            radius={4}
+                        />
+                    </BarChart>
+                </ChartContainer>
+                {/* Tabela obok wykresu: liczby muszą być dostępne bez odczytu
+                    kształtu (DESIGN.md, WCAG 1.1.1). */}
+                <table className="w-full text-sm">
+                    <caption className="sr-only">{title}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" className="text-left">
+                                Miesiąc
+                            </th>
+                            <th scope="col" className="text-left">
+                                Liczba
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {data.map((point) => (
+                            <tr key={point.month}>
+                                <td>{point.month}</td>
+                                <td>{point.count}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </>
+        )}
+    </div>
+);
+
+export const SchoolAnalyticsCharts = ({
+    analytics,
+}: {
+    analytics: SchoolAnalytics;
+}) => (
+    <div className="space-y-4">
+        <div className="bg-card grid gap-3 rounded-sm border p-4 sm:grid-cols-3">
+            <div>
+                <p className="text-muted-foreground text-xs">
+                    Aktywni kursanci
+                </p>
+                <p className="text-lg font-bold">
+                    {analytics.activeStudentCount}
+                </p>
+            </div>
+            {analytics.showMoney && analytics.money && (
+                <>
+                    <div>
+                        <p className="text-muted-foreground text-xs">
+                            Wpłacone raty
+                        </p>
+                        <p className="text-lg font-bold">
+                            {formatMoney(analytics.money.paidAmount)}
+                        </p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground text-xs">
+                            Pozostało do zapłaty
+                        </p>
+                        <p className="text-lg font-bold">
+                            {formatMoney(analytics.money.outstandingAmount)}
+                        </p>
+                    </div>
+                </>
+            )}
+        </div>
+
+        <MonthlyChart
+            title="Nowe zapisy w miesiącach"
+            description="Ilu kursantów rozpoczęło kurs — ostatnie 12 miesięcy."
+            data={analytics.enrollmentsByMonth}
+            config={enrollmentConfig}
+            emptyLabel="Brak zapisów w tym okresie."
+        />
+
+        <MonthlyChart
+            title="Zrealizowane jazdy w miesiącach"
+            description="Ile jazd faktycznie się odbyło — obłożenie instruktorów i aut."
+            data={analytics.lessonsByMonth}
+            config={lessonConfig}
+            emptyLabel="Brak zrealizowanych jazd w tym okresie."
+        />
+
+        <div className="bg-card space-y-3 rounded-sm border p-4">
+            <div className="space-y-1">
+                <h2 className="font-heading text-sm font-bold">
+                    Gdzie stoją kursanci
+                </h2>
+                <p className="text-muted-foreground text-xs">
+                    Aktywne kursy według postępu praktyki. Zamknięty kurs nie
+                    stoi w miejscu, więc go tu nie ma.
+                </p>
+            </div>
+            <ChartContainer config={progressConfig} className="h-56 w-full">
+                <BarChart data={analytics.progressBands}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} />
+                    <YAxis
+                        allowDecimals={false}
+                        tickLine={false}
+                        axisLine={false}
+                    />
+                    <ChartTooltip />
+                    <Bar dataKey="count" fill="var(--color-count)" radius={4} />
+                </BarChart>
+            </ChartContainer>
+            <table className="w-full text-sm">
+                <caption className="sr-only">
+                    Aktywne kursy według postępu praktyki
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col" className="text-left">
+                            Postęp
+                        </th>
+                        <th scope="col" className="text-left">
+                            Kursanci
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {analytics.progressBands.map((band) => (
+                        <tr key={band.label}>
+                            <td>{band.label}</td>
+                            <td>{band.count}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    </div>
+);

@@ -1,0 +1,123 @@
+"""School analytics: a dozen numbers a school owner actually asks about (L26-AN-05).
+
+The owner narrowed this deliberately (2026-07-26, question 14): a handful of
+charts now, the rest later. That is the right call — a dashboard of twenty
+panels nobody reads is worse than four that answer real questions.
+
+The four questions this answers:
+
+* are we getting more students, or fewer (enrolments per month),
+* are the cars busy (lessons per month),
+* does the money arrive (instalments paid vs due, for finance roles only),
+* where do courses get stuck (students by progress band).
+
+Every series is scoped to the school and computed from live rows. There is no
+cache: at this data size caching would add a staleness bug in exchange for
+milliseconds nobody notices. When a school has years of history and the query
+starts to hurt, caching is a real task with a real reason — not now.
+"""
+
+from datetime import date
+from decimal import Decimal
+
+from django.db.models import Count, Q
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+
+from ..capabilities import has_capability
+from ..models import (
+    CourseEnrollment,
+    CourseInstallment,
+    DrivingLesson,
+    DrivingLessonStatus,
+)
+
+MONTHS_BACK = 12
+# Progress bands. Four buckets, because "just started", "halfway", "nearly done"
+# and "done" are the four things an owner does something different about.
+PROGRESS_BANDS = (
+    ("0-25%", Decimal("0"), Decimal("0.25")),
+    ("26-50%", Decimal("0.25"), Decimal("0.5")),
+    ("51-75%", Decimal("0.5"), Decimal("0.75")),
+    ("76-100%", Decimal("0.75"), Decimal("1.01")),
+)
+
+
+def _month_start(value: date) -> date:
+    return value.replace(day=1)
+
+
+def _window_start(today: date) -> date:
+    year = today.year
+    month = today.month - (MONTHS_BACK - 1)
+    while month <= 0:
+        month += 12
+        year -= 1
+    return date(year, month, 1)
+
+
+def _monthly_series(queryset, field):
+    rows = (
+        queryset.annotate(month=TruncMonth(field))
+        .values("month")
+        .annotate(count=Count("id"))
+        .order_by("month")
+    )
+    return [
+        {"month": row["month"].strftime("%Y-%m"), "count": row["count"]}
+        for row in rows
+        if row["month"] is not None
+    ]
+
+
+def build_school_analytics(membership) -> dict:
+    school = membership.school
+    today = timezone.localdate()
+    start = _window_start(today)
+
+    enrollments = CourseEnrollment.objects.filter(school=school, started_at__gte=start)
+    lessons = DrivingLesson.objects.filter(
+        school=school,
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at__date__gte=start,
+    )
+
+    # Progress bands over active courses only: a closed course is not stuck.
+    active = CourseEnrollment.objects.filter(school=school, status="ACTIVE", closed_at__isnull=True)
+    bands = []
+    for label, lower, upper in PROGRESS_BANDS:
+        count = 0
+        for enrollment in active.only("practice_done", "practice_required"):
+            required = Decimal(enrollment.practice_required or 0)
+            if required <= 0:
+                continue
+            share = Decimal(enrollment.practice_done or 0) / required
+            if lower <= share < upper:
+                count += 1
+        bands.append({"label": label, "count": count})
+
+    show_money = has_capability(membership, "finances:view")
+    money = None
+    if show_money:
+        installments = CourseInstallment.objects.filter(enrollment__school=school)
+        aggregate = installments.aggregate(
+            paid=Count("id", filter=Q(paid_at__isnull=False)),
+            total=Count("id"),
+        )
+        money = {
+            "paidCount": aggregate["paid"],
+            "totalCount": aggregate["total"],
+            "paidAmount": sum(item.amount for item in installments if item.paid_at is not None),
+            "outstandingAmount": sum(item.amount for item in installments if item.paid_at is None),
+        }
+
+    return {
+        "windowFrom": start,
+        "windowTo": today,
+        "enrollmentsByMonth": _monthly_series(enrollments, "started_at"),
+        "lessonsByMonth": _monthly_series(lessons, "starts_at"),
+        "progressBands": bands,
+        "activeStudentCount": active.count(),
+        "showMoney": show_money,
+        "money": money,
+    }
