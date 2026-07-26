@@ -7,6 +7,19 @@ class CourseEnrollmentStatus(models.TextChoices):
     INACTIVE = "INACTIVE", "Zakończony"
 
 
+class CourseClosureReason(models.TextChoices):
+    """Why a course stopped (L26-KUR-03).
+
+    § 17 of the training regulation treats completion and interruption as the
+    same event with different consequences: both close the record-book entry,
+    only one leads to a certificate. Keeping them as one field with two values
+    means no code has to guess which of two dates it is looking at.
+    """
+
+    COMPLETED = "COMPLETED", "Szkolenie ukończone"
+    INTERRUPTED = "INTERRUPTED", "Szkolenie przerwane"
+
+
 class CourseEnrollmentSource(models.TextChoices):
     """How the school got this student (AN-08).
 

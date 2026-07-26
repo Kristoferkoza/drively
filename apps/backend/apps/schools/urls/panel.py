@@ -24,6 +24,7 @@ from ..api.calendar import (
     SchoolCalendarRangeView,
 )
 from ..api.completion_certificates import SchoolStudentCompletionCertificateView
+from ..api.course_closure import SchoolStudentCourseClosureView
 from ..api.dashboard import (
     SchoolDashboardView,
     SchoolMembershipDetailView,
@@ -337,6 +338,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/theory-sessions/<uuid:session_uuid>/",
         SchoolTheorySessionDetailView.as_view(),
         name="school-theory-session-detail",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/closure/",
+        SchoolStudentCourseClosureView.as_view(),
+        name="school-student-course-closure",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-certificate/",

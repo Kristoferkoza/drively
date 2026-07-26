@@ -31,6 +31,7 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from .availability import is_lesson_within_availability
+from .course_closure import assert_enrollment_open
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
 LESSON_PROPOSAL_CONFIRMATION_WINDOW = timedelta(hours=24)
@@ -359,12 +360,18 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
         )
 
     if enrollment_uuid:
+        # A closed course is looked up without the status filter on purpose
+        # (L26-KUR-03): "nie znaleziono kursanta" would send the front desk
+        # hunting for a typo, when the truth is that the course is finished and
+        # its register entry is already written.
         enrollment = get_object_or_404(
             CourseEnrollment.objects.select_related("user", "school"),
             school=school,
             uuid=enrollment_uuid,
-            status=CourseEnrollmentStatus.ACTIVE,
         )
+        assert_enrollment_open(enrollment)
+        if enrollment.status != CourseEnrollmentStatus.ACTIVE:
+            raise ValidationError({"detail": "Kurs nie jest aktywny — nie można zaplanować jazdy."})
         return enrollment, None, enrollment.user
 
     balance = get_object_or_404(

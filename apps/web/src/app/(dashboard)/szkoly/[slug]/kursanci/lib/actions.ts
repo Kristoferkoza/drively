@@ -12,6 +12,7 @@ import type { FormState } from '@/types/formState';
 
 import {
     cancelSchoolStudentInstructorProposal,
+    closeSchoolStudentCourse,
     createSchoolStudentInstructorProposal,
     issueSchoolStudentCompletionCertificate,
     updateSchoolStudentInstructor,
@@ -274,6 +275,69 @@ export const issueStudentCompletionCertificate = async (
         errorMessage:
             'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
         logLabel: 'issueStudentCompletionCertificate',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/**
+ * Close a course as completed or interrupted (L26-KUR-03).
+ *
+ * One-way on purpose: closing writes the training-register entry and starts the
+ * 14-day clock towards the starosta, so reopening would falsify a document the
+ * school has already produced. A course that resumes is a new enrollment.
+ */
+export const closeStudentCourse = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<{
+            schoolSlug: string;
+            courseUuid: string;
+            reason: string;
+            note: string;
+        }> => {
+            const getField = createFieldGetter(data);
+            const schoolSlug = getField('schoolSlug');
+            const courseUuid = getField('courseUuid');
+            const reason = getField('reason');
+            if (!schoolSlug || !courseUuid || !reason) {
+                return { success: false };
+            }
+            return {
+                success: true,
+                data: {
+                    schoolSlug,
+                    courseUuid,
+                    reason,
+                    note: getField('note') ?? '',
+                },
+            };
+        },
+        mutate: ({ schoolSlug, courseUuid, reason, note }) =>
+            closeSchoolStudentCourse(schoolSlug, courseUuid, { reason, note }),
+        isSuccess: (result) => result.ok,
+        revalidate: ({ input }) => [
+            schoolRoutes.students.format({ schoolSlug: input.schoolSlug }),
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Kurs został zamknięty.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.message ?? 'Nie udało się zamknąć kursu.',
+        }),
+        invalidMessage: 'Wybierz powód zakończenia kursu.',
+        errorMessage: 'Nie udało się zamknąć kursu.',
+        logLabel: 'closeStudentCourse',
     });
 
     return mutation(_prev, formData);

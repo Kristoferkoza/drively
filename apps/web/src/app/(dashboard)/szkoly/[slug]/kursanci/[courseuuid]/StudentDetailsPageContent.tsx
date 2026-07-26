@@ -17,6 +17,7 @@ import { updateStudentReadiness } from '../lib/actions';
 import {
     getSchoolStudent,
     getSchoolStudentCompletionCertificate,
+    getSchoolStudentCourseClosure,
     getSchoolStudentInstructorOptions,
     getSchoolStudentReadiness,
 } from '../lib/api';
@@ -42,6 +43,7 @@ export const StudentDetailsPageContent = async ({
         instructorOptions,
         documentationCard,
         completionCertificate,
+        courseClosure,
     ] = await Promise.all([
         getSchoolStudent(slug, courseuuid),
         getSchoolStudentReadiness(slug, courseuuid),
@@ -50,6 +52,7 @@ export const StudentDetailsPageContent = async ({
             : Promise.resolve(null),
         getSchoolEnrollmentDocumentationCard(slug, courseuuid),
         getSchoolStudentCompletionCertificate(slug, courseuuid),
+        getSchoolStudentCourseClosure(slug, courseuuid),
     ]);
     if (!student || !readiness) notFound();
 
@@ -89,6 +92,8 @@ export const StudentDetailsPageContent = async ({
                 lessonSchedulingOptions={lessonSchedulingOptions}
                 documentationCard={documentationCard}
                 completionCertificate={completionCertificate}
+                courseClosure={courseClosure}
+                canCloseCourse={completionCertificate?.canIssue ?? false}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
                     access.canManageStudents

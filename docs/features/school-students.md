@@ -100,6 +100,27 @@ kursantow i na karcie.
 Edycja checklisty i wgrywanie dokumentow z karty kursanta sa dostepne tylko dla
 pracownikow, ktorzy moga zarzadzac kursantami.
 
+## Zakonczenie kursu
+
+Na zakladce **Formalnosci** kierownik szkoly zamyka kurs, wybierajac powod:
+**szkolenie ukonczone** albo **szkolenie przerwane**. Zamkniecie zapisuje date,
+liczbe zrealizowanych godzin teorii i praktyki oraz osobe, ktora go dokonala.
+
+Zamkniecie jest **jednokierunkowe**. Od tego momentu:
+
+- wpis trafia do ksiazki ewidencji osob szkolonych (wymog § 17),
+- zaczyna biec 14-dniowy termin zgloszenia danych kursanta staroście,
+- kurs przestaje przyjmowac nowe jazdy - proba zaplanowania konczy sie jasnym
+  komunikatem, a nie „nie znaleziono kursanta",
+- wznowienie szkolenia wymaga nowego zapisu kursanta, tak jak w papierowej
+  ksiazce ewidencji.
+
+Godziny zapisane przy zamknieciu to **stan na ten dzien**. Pozniejsze korekty
+licznikow nie zmieniaja wpisu, ktory szkola juz wykazala.
+
+Potwierdzenie przed zamknieciem nazywa skutek, a nie pyta „czy na pewno" -
+kierownik widzi, co dokladnie sie stanie, zanim kliknie.
+
 ## Zaswiadczenie o ukonczeniu szkolenia
 
 Na zakladce **Formalnosci** karta kursanta pokazuje stan zaswiadczenia o

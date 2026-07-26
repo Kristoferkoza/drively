@@ -9,11 +9,13 @@ import type { FormState } from '@/types/formState';
 
 import type { CompletionCertificateState } from '../lib/completionCertificateSchemas';
 import type { StudentDetailTabValue } from '../lib/constants';
+import type { CourseClosureState } from '../lib/courseClosureSchemas';
 import type {
     SchoolStudentDetail,
     StudentInstructorOption,
 } from '../lib/schemas';
 import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
+import { StudentCourseClosureCard } from './StudentCourseClosureCard';
 import { StudentCourseDocumentsCard } from './StudentCourseDocumentsCard';
 import { StudentCourseExamsCard } from './StudentCourseExamsCard';
 import { StudentCourseOverviewTiles } from './StudentCourseOverviewTiles';
@@ -44,6 +46,8 @@ interface StudentCourseDetailsProps {
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
     documentationCard: EnrollmentDocumentationCardResponse | Forbidden | null;
     completionCertificate: CompletionCertificateState | null;
+    courseClosure: CourseClosureState | null;
+    canCloseCourse?: boolean;
     updateReadinessAction: (
         prev: FormState,
         formData: FormData,
@@ -68,6 +72,8 @@ export const StudentCourseDetails = ({
     lessonSchedulingOptions = null,
     documentationCard,
     completionCertificate,
+    courseClosure,
+    canCloseCourse = false,
     updateReadinessAction,
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
@@ -160,6 +166,12 @@ export const StudentCourseDetails = ({
                         state={completionCertificate}
                         schoolSlug={schoolSlug}
                         courseUuid={courseUuid}
+                    />
+                    <StudentCourseClosureCard
+                        state={courseClosure}
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
+                        canClose={canCloseCourse}
                     />
                 </div>
             )}

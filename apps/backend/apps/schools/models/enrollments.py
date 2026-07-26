@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from .choices import (
+    CourseClosureReason,
     CourseEnrollmentSource,
     CourseEnrollmentStatus,
     CourseInstructorAssignmentHistoryAction,
@@ -134,6 +135,31 @@ class CourseEnrollment(models.Model):
     # § 18 ust. 3, which is why they only ever grow.
     record_book_practice_minutes = models.PositiveIntegerField(default=0)
     hours_carried_over_at = models.DateTimeField(null=True, blank=True)
+    # L26-KUR-03: a course used to run forever — nothing in the product ever
+    # ended one. § 17 requires an entry in the training register after training
+    # ends *or is interrupted*, and art. 27 ust. 1 pkt 4 puts a 14-day clock on
+    # reporting to the starosta; both start at a moment the product could not
+    # name. The hours are snapshotted here rather than read live later: the
+    # register records what was realised by the closing date, and the counters
+    # keep moving.
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closure_reason = models.CharField(
+        max_length=20,
+        choices=CourseClosureReason.choices,
+        blank=True,
+    )
+    closure_note = models.CharField(max_length=255, blank=True)
+    closed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="closed_course_enrollments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    closed_theory_hours = models.PositiveSmallIntegerField(null=True, blank=True)
+    closed_practice_hours = models.DecimalField(
+        max_digits=6, decimal_places=2, null=True, blank=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

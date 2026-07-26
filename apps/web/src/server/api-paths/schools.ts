@@ -181,6 +181,9 @@ export const schoolsApiPaths = {
     membershipTheorySession: path(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/{sessionUuid}/',
     ),
+    membershipStudentCourseClosure: path(
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/closure/',
+    ),
     membershipStudentCompletionCertificate: path(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/completion-certificate/',
     ),

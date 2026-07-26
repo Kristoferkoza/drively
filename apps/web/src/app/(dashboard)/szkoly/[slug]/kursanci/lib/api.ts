@@ -13,6 +13,10 @@ import {
     type CompletionCertificateState,
 } from './completionCertificateSchemas';
 import {
+    rawCourseClosureStateSchema,
+    type CourseClosureState,
+} from './courseClosureSchemas';
+import {
     rawSchoolPreferredInstructorQueueResponseSchema,
     rawSchoolStudentDetailSchema,
     rawSchoolStudentsResponseSchema,
@@ -138,6 +142,41 @@ export const updateSchoolStudentReadiness = async (
 
     const raw = await response.json();
     return rawCourseReadinessSchema.parse(raw);
+};
+
+export const getSchoolStudentCourseClosure = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<CourseClosureState | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentCourseClosure.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        rawCourseClosureStateSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const closeSchoolStudentCourse = async (
+    schoolSlug: string,
+    courseUuid: string,
+    input: { reason: string; note?: string },
+): Promise<{ ok: boolean; message?: string }> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentCourseClosure.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        input,
+    );
+
+    if (response.ok) return { ok: true };
+
+    const body = await response.json().catch(() => null);
+    const detail =
+        body && typeof body.detail === 'string' ? body.detail : undefined;
+    return { ok: false, message: detail };
 };
 
 export const getSchoolStudentCompletionCertificate = async (

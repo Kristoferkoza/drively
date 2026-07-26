@@ -1,0 +1,191 @@
+"""L26-KUR-03 — closing a course as completed or interrupted.
+
+A course used to run forever. § 17 of the training regulation requires a
+register entry after training ends *or is interrupted*, and art. 27 ust. 1 pkt 4
+gives the school 14 days from the end to report to the starosta — both clocks
+start at a moment the product could not name.
+"""
+
+from datetime import date, timedelta
+from decimal import Decimal
+
+import pytest
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from tests.helpers.schools import (
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+    get_next_available_lesson_start,
+)
+
+pytestmark = pytest.mark.django_db
+
+CLOSURE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/closure/"
+LESSONS_URL = "/api/v1/schools/memberships/{uuid}/lessons/"
+
+
+def _staff(school, slug, permissions):
+    return SchoolStaffMembership.objects.create(
+        user=create_user(f"closure-{slug}@example.com"),
+        school=school,
+        position=slug,
+        permissions=permissions,
+        categories=["B"],
+    )
+
+
+def _client(membership):
+    client = APIClient()
+    client.force_authenticate(user=membership.user)
+    return client
+
+
+def _enrollment(school, slug="a", *, instructor=None):
+    return CourseEnrollment.objects.create(
+        user=create_user(f"closure-student-{slug}@example.com", last_name="Kursant"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status=CourseEnrollmentStatus.ACTIVE,
+        started_at=date(2026, 1, 10),
+        theory_done=28,
+        theory_required=30,
+        practice_done=Decimal("30.00"),
+        practice_required=Decimal("30.00"),
+        assigned_instructor=instructor,
+    )
+
+
+def test_the_manager_closes_a_finished_course_and_the_hours_are_snapshotted():
+    school = create_school("OSK Zamkniecie")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED", "note": "Kurs ukończony."},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is not None
+    assert enrollment.closure_reason == "COMPLETED"
+    assert enrollment.closed_theory_hours == 28
+    assert enrollment.closed_practice_hours == Decimal("30.00")
+    assert enrollment.status == CourseEnrollmentStatus.INACTIVE
+
+
+def test_an_interrupted_course_is_closed_the_same_way():
+    """§ 17 treats interruption as the same event with different consequences."""
+    school = create_school("OSK Przerwanie")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "INTERRUPTED", "note": "Kursant zrezygnował."},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.closure_reason == "INTERRUPTED"
+    assert enrollment.closed_at is not None
+
+
+def test_a_course_is_closed_only_once():
+    """Reopening would falsify a register entry that has already been made; a
+    course that resumes is a new enrollment."""
+    school = create_school("OSK Zamkniecie Dwukrotne")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    url = CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+    client = _client(manager)
+
+    first = client.post(url, {"reason": "COMPLETED"}, format="json")
+    second = client.post(url, {"reason": "INTERRUPTED"}, format="json")
+
+    assert first.status_code == 201
+    assert second.status_code == 400
+    enrollment.refresh_from_db()
+    assert enrollment.closure_reason == "COMPLETED"
+
+
+def test_the_front_desk_reads_the_state_but_does_not_close():
+    school = create_school("OSK Zamkniecie Biuro")
+    office = _staff(school, "office", OFFICE_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    url = CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+
+    state = _client(office).get(url)
+    attempt = _client(office).post(url, {"reason": "COMPLETED"}, format="json")
+
+    assert state.status_code == 200
+    assert state.data["closedAt"] is None
+    assert attempt.status_code == 403
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None
+
+
+def test_a_closed_course_refuses_new_lessons():
+    """The register entry is already written; a lesson added afterwards would
+    make it wrong."""
+    school = create_school("OSK Zamkniecie Jazdy")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(school, "instructor", MANAGER_WORK_PERMISSIONS)
+    create_weekly_availability(school, instructor)
+    enrollment = _enrollment(school, instructor=instructor)
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=get_category("B"),
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    client = _client(manager)
+    client.post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED"},
+        format="json",
+    )
+
+    starts_at = get_next_available_lesson_start()
+    response = client.post(
+        LESSONS_URL.format(uuid=school.uuid),
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "instructorUuid": str(instructor.user.uuid),
+            "vehicleUuid": str(vehicle.uuid),
+            "category": "B",
+            "startsAt": starts_at.isoformat(),
+            "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "zamknięty" in str(response.data).lower()
+
+
+def test_the_state_lists_the_available_reasons_for_the_panel():
+    school = create_school("OSK Zamkniecie Powody")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+
+    response = _client(manager).get(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+    )
+
+    values = {reason["value"] for reason in response.data["reasons"]}
+    assert values == {"COMPLETED", "INTERRUPTED"}
+    assert all(reason["label"] for reason in response.data["reasons"])

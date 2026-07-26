@@ -11,6 +11,7 @@ from apps.users.models import UserNotificationType
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..models.choices import LessonDocumentationReminderLevel
 from .availability import create_availability_date_exception, is_lesson_within_availability
+from .course_closure import assert_enrollment_open
 from .lesson_documentation import ensure_lesson_completion_documentation
 from .lesson_documentation_reminders import send_documentation_reminder
 from .lessons import (
@@ -44,6 +45,9 @@ def _get_school_lesson_for_update(membership, lesson_uuid):
 @transaction.atomic
 def create_school_driving_lesson(*, membership, data):
     payload = resolve_scheduled_lesson_payload(membership, data)
+    # L26-KUR-03: a closed course already has its register entry written; a
+    # lesson added afterwards would make that entry wrong.
+    assert_enrollment_open(payload.get("enrollment"))
     requires_confirmation = data.get("requiresStudentConfirmation", False)
     if requires_confirmation:
         validate_lesson_proposal_start(payload["starts_at"])

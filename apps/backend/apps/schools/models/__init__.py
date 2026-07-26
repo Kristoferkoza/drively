@@ -15,6 +15,7 @@ from .chat import CourseChatMessage, CourseChatReadState
 from .choices import (
     COURSE_PAYMENT_PAID_STATUSES,
     AvailabilityWeekday,
+    CourseClosureReason,
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollmentSource,
@@ -101,6 +102,7 @@ __all__ = [
     "Branch",
     "CourseChatMessage",
     "CourseChatReadState",
+    "CourseClosureReason",
     "CourseDocument",
     "CourseDocumentAttachment",
     "CourseDocumentStatus",
