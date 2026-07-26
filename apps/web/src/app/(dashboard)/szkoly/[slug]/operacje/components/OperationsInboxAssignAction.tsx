@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { UserRoundPlus } from 'lucide-react';
+import { CalendarPlus, UserRoundPlus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -47,6 +47,26 @@ export const OperationsInboxAssignAction = ({
         courseUuid: item.subjectUuid,
         tab: 'instruktor',
     });
+
+    // Scheduling a lesson is a date, a vehicle and an instructor — not a
+    // single click. The quick action opens the planning dialog directly
+    // instead of pretending the decision can be made for the office.
+    if (item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON') {
+        return (
+            <Button asChild size="sm">
+                <Link
+                    href={`${schoolRoutes.studentTab.format({
+                        schoolSlug,
+                        courseUuid: item.subjectUuid,
+                        tab: 'lekcje',
+                    })}?planuj=1`}
+                >
+                    <CalendarPlus className="size-4" aria-hidden="true" />
+                    Zaplanuj pierwszą jazdę
+                </Link>
+            </Button>
+        );
+    }
 
     if (!item.instructor) {
         return (

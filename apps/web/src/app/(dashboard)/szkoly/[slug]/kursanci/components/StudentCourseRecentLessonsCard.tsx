@@ -14,6 +14,7 @@ interface StudentCourseRecentLessonsCardProps {
     schoolSlug: string;
     student: SchoolStudentDetail;
     schedulingOptions?: LessonSchedulingOptions | null;
+    openSchedulingOnMount?: boolean;
     canManageLessons: boolean;
 }
 
@@ -43,6 +44,7 @@ export const StudentCourseRecentLessonsCard = ({
     student,
     schedulingOptions,
     canManageLessons,
+    openSchedulingOnMount = false,
 }: StudentCourseRecentLessonsCardProps) => {
     const studentSchedulingOptions = schedulingOptions
         ? buildStudentSchedulingOptions(student, schedulingOptions)
@@ -70,6 +72,7 @@ export const StudentCourseRecentLessonsCard = ({
                         schoolSlug={schoolSlug}
                         options={studentSchedulingOptions}
                         defaultInstructorUuid={student.instructor.uuid}
+                        defaultOpen={openSchedulingOnMount}
                     />
                 ) : null}
             </div>

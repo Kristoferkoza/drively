@@ -38,6 +38,12 @@ interface LessonScheduleDialogProps {
     lesson?: DrivingLesson;
     defaultInstructorUuid?: string | null;
     triggerClassName?: string;
+    /**
+     * Open on mount, for links that carry the intent (L26-OPS-03): the inbox
+     * sends the office here to schedule a first lesson, and landing on a page
+     * with the dialog closed would put the step back.
+     */
+    defaultOpen?: boolean;
 }
 
 export const LessonScheduleDialog = ({
@@ -46,8 +52,9 @@ export const LessonScheduleDialog = ({
     lesson,
     defaultInstructorUuid = null,
     triggerClassName,
+    defaultOpen = false,
 }: LessonScheduleDialogProps) => {
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(defaultOpen);
     const action = lesson ? rescheduleLessonAction : createLessonAction;
     const defaultFormValues = useMemo(
         () =>

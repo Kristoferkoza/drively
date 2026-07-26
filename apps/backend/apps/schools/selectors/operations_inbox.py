@@ -3,6 +3,7 @@
 This module implements the reusable framework -- one item shape, a
 permission-gated provider registry and a date-bucket engine -- plus
 providers for the implemented event types: ``STUDENT_WAITING_FOR_INSTRUCTOR``,
+``STUDENT_WITHOUT_FIRST_LESSON``,
 ``LESSON_DOCUMENTATION_MISSING``,
 ``LESSON_SIGNATURE_MISSING``, ``INSTRUCTOR_PROPOSAL_PENDING``,
 ``LESSON_REQUIRES_SETTLEMENT``, ``EXAM_UPCOMING`` and
@@ -278,6 +279,48 @@ def _student_waiting_for_instructor_items(membership, *, now):
     return [_student_waiting_for_instructor_item(enrollment, now=now) for enrollment in enrollments]
 
 
+def _student_without_first_lesson_item(enrollment, *, now):
+    """An assigned student whose practice has not started yet.
+
+    The clock runs from the assignment, not from the enrolment: before a student
+    has an instructor the case is the *other* row (waiting for one), and showing
+    both for the same student would double-count one problem.
+    """
+    assigned_at = enrollment.assigned_instructor_at
+    bucket, urgent = (
+        bucket_for_due_at(assigned_at, now=now)
+        if assigned_at
+        else (OperationsInboxBucket.LATER, False)
+    )
+    instructor = enrollment.assigned_instructor
+    return _build_item(
+        event_type=OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON,
+        bucket=bucket,
+        urgent=urgent,
+        due_at=assigned_at,
+        state_since=assigned_at,
+        title="Kurs bez pierwszej jazdy",
+        subject_type="course_enrollment",
+        subject_uuid=enrollment.uuid,
+        student=_person(enrollment.user),
+        instructor=_person(instructor.user) if instructor else None,
+        owner=_owner(instructor),
+    )
+
+
+def _student_without_first_lesson_items(membership, *, now):
+    # The selector already carries the capability rule for this view, so the
+    # provider gate above stays coarse on purpose: one copy of the policy.
+    from .dashboard.students import get_enrollments_without_first_lesson
+
+    enrollments = (
+        get_enrollments_without_first_lesson(membership)
+        .select_related("user", "assigned_instructor__user")
+        .order_by("assigned_instructor_at", "started_at", "id")
+    )
+    return [_student_without_first_lesson_item(enrollment, now=now) for enrollment in enrollments]
+
+
 def _has_school_lesson_permission(membership):
     return has_capability(membership, "lessons:view")
 
@@ -503,6 +546,10 @@ PROVIDERS = {
     OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR: (
         _has_instructor_proposal_permission,
         _student_waiting_for_instructor_items,
+    ),
+    OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON: (
+        _has_school_lesson_permission,
+        _student_without_first_lesson_items,
     ),
     OperationsInboxEventType.INSTRUCTOR_PROPOSAL_PENDING: (
         _has_instructor_proposal_permission,

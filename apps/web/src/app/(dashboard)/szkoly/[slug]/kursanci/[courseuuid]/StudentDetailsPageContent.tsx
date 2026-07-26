@@ -27,12 +27,14 @@ interface StudentDetailsPageContentProps {
     slug: string;
     courseuuid: string;
     activeTab: StudentDetailTabValue;
+    openSchedulingOnMount?: boolean;
 }
 
 export const StudentDetailsPageContent = async ({
     slug,
     courseuuid,
     activeTab,
+    openSchedulingOnMount = false,
 }: StudentDetailsPageContentProps) => {
     const access = await getSchoolAccessOrNotFound(slug, {
         requireCapabilitiesAny: ['students:view'],
@@ -87,6 +89,7 @@ export const StudentDetailsPageContent = async ({
                 canManageReadiness={access.canManageStudents}
                 canManageInstructor={Boolean(instructorOptions)}
                 canManageLessons={access.canManageLessons}
+                openSchedulingOnMount={openSchedulingOnMount}
                 canOpenChat={access.canManageStudents || access.canTeachLessons}
                 instructorOptions={instructorOptions?.options ?? []}
                 lessonSchedulingOptions={lessonSchedulingOptions}

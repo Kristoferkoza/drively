@@ -41,6 +41,7 @@ interface StudentCourseDetailsProps {
     canManageReadiness: boolean;
     canManageInstructor?: boolean;
     canManageLessons?: boolean;
+    openSchedulingOnMount?: boolean;
     canOpenChat?: boolean;
     instructorOptions?: StudentInstructorOption[];
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
@@ -67,6 +68,7 @@ export const StudentCourseDetails = ({
     canManageReadiness,
     canManageInstructor = false,
     canManageLessons = false,
+    openSchedulingOnMount = false,
     canOpenChat = false,
     instructorOptions = [],
     lessonSchedulingOptions = null,
@@ -131,6 +133,7 @@ export const StudentCourseDetails = ({
                         schoolSlug={schoolSlug}
                         student={student}
                         schedulingOptions={lessonSchedulingOptions}
+                        openSchedulingOnMount={openSchedulingOnMount}
                         canManageLessons={canManageLessons}
                     />
                 </div>

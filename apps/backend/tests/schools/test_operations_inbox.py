@@ -822,3 +822,69 @@ def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
     # Refusal, not an empty inbox: 'no access' and 'nothing to do' are different
     # answers, and the panel must not confuse them (L26-DS-04).
     assert response.status_code == 403
+
+
+def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
+    """L26-OPS-03 slice 2/2: practice that never started is an operational case."""
+    school = create_school("OSK Skrzynka Pierwsza Jazda")
+    manager, membership = _make_manager(school)
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    instructor = SchoolStaffMembership.objects.create(
+        user=create_user(
+            "inbox-first-lesson-instructor@example.com",
+            first_name="Adam",
+            last_name="Prowadzacy",
+        ),
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    assigned_at = timezone.now() - timedelta(days=9)
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user("inbox-first-lesson-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        assigned_instructor=instructor,
+        assigned_instructor_at=assigned_at,
+        last_lesson_at=None,
+    )
+
+    item = _item(
+        _inbox(client, school),
+        OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON,
+    )
+
+    assert item["subjectUuid"] == str(enrollment.uuid)
+    assert item["instructor"]["name"] == "Adam Prowadzacy"
+    # The clock runs from the assignment: before that the case is the other row.
+    assert item["dueAt"].startswith(assigned_at.date().isoformat())
+
+
+def test_a_student_still_waiting_for_an_instructor_is_only_one_case():
+    """Two rows for one problem would double-count the office's work."""
+    school = create_school("OSK Skrzynka Bez Dublowania")
+    manager, membership = _make_manager(school)
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    CourseEnrollment.objects.create(
+        user=create_user("inbox-single-case-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    items = _inbox(client, school).data["items"]
+    types = [entry["eventType"] for entry in items]
+
+    assert OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR in types
+    assert OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON not in types

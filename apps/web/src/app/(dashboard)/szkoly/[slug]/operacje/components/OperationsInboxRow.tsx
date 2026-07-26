@@ -26,7 +26,8 @@ export const OperationsInboxRow = ({
 }) => {
     const href = getOperationsInboxItemHref(item, schoolSlug);
     const quickAction =
-        item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR' ? (
+        item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR' ||
+        item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON' ? (
             <OperationsInboxAssignAction item={item} schoolSlug={schoolSlug} />
         ) : null;
     const row = (
@@ -122,7 +123,11 @@ export const OperationsInboxRow = ({
                                 iconClassName="size-3"
                                 className="text-muted-foreground truncate text-xs"
                             >
-                                Preferowany: {item.instructor.name}
+                                {item.eventType ===
+                                'STUDENT_WAITING_FOR_INSTRUCTOR'
+                                    ? 'Preferowany: '
+                                    : 'Instruktor: '}
+                                {item.instructor.name}
                             </IconText>
                         )}
                     </div>

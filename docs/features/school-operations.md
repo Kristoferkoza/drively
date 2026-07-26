@@ -60,6 +60,15 @@ Tak samo dziala "Wybierz innego".
 Po przypisaniu wpis znika ze skrzynki, bo skrzynka czyta stan zrodlowy, a nie
 wlasna liste zadan.
 
+**Kurs bez pierwszej jazdy** - kursant ma juz instruktora, ale praktyka sie nie
+zaczela. Wpis liczy czas od **przypisania instruktora**, nie od zapisu na kurs:
+zanim kursant ma kogos, kto go uczy, sprawa jest tym drugim wpisem, a dwa wiersze
+o jednym problemie liczylyby te sama prace dwa razy.
+
+Ta akcja **nie jest jednym klikniecem i nie udaje, ze jest**: zaplanowanie jazdy
+to termin, pojazd i instruktor. Przycisk otwiera od razu okno planowania na
+karcie kursanta, zamiast zostawiac biuro na poczatku tej samej sciezki.
+
 ## Zakres pracownika
 
 Skrzynka pokazuje wylacznie sprawy z uprawnien danego pracownika: typ sprawy,

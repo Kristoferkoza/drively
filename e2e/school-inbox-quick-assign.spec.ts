@@ -33,6 +33,18 @@ test("the inbox offers a one-click assignment for a waiting student", async ({
   });
   await expect(assignButton.or(pickLink).first()).toBeVisible();
 
+  // Slice 2/2: a course whose practice never started sends the office straight
+  // into the planning dialog — scheduling is a date and a vehicle, not a click.
+  const firstLessonRow = page
+    .getByText('Kurs bez pierwszej jazdy')
+    .first()
+    .locator("xpath=ancestor::div[contains(@class,'rounded-md')][1]");
+  if (await firstLessonRow.isVisible().catch(() => false)) {
+    await expect(
+      firstLessonRow.getByRole('link', { name: 'Zaplanuj pierwszą jazdę' }),
+    ).toBeVisible();
+  }
+
   const realFailures = telemetry.failedRequests.filter(
     (entry) => !entry.includes("ERR_ABORTED"),
   );

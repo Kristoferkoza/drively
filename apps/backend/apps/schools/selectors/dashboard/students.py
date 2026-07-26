@@ -59,7 +59,7 @@ def get_students_waiting_for_instructor_count(membership):
     return _waiting_for_instructor_base(membership).count()
 
 
-def _without_first_lesson_base(membership):
+def get_enrollments_without_first_lesson(membership):
     if not (
         has_capability(membership, "students:view")
         and has_capability(membership, "lessons:view")
@@ -78,7 +78,7 @@ def _without_first_lesson_base(membership):
 
 def get_students_without_first_lesson(membership):
     return (
-        _without_first_lesson_base(membership)
+        get_enrollments_without_first_lesson(membership)
         .select_related("user", "assigned_instructor", "assigned_instructor__user")
         .order_by(
             F("assigned_instructor_at").asc(nulls_last=True),
@@ -92,7 +92,7 @@ def get_students_without_first_lesson(membership):
 
 
 def get_students_without_first_lesson_count(membership):
-    return _without_first_lesson_base(membership).count()
+    return get_enrollments_without_first_lesson(membership).count()
 
 
 def get_instructor_dashboard_students(membership):

@@ -11,10 +11,13 @@ export const metadata = privatePageMetadata(
 );
 const StudentDetailsTabPage = async ({
     params,
+    searchParams,
 }: {
     params: Promise<{ slug: string; courseuuid: string; tab: string }>;
+    searchParams: Promise<{ planuj?: string }>;
 }) => {
     const { slug, courseuuid, tab } = await params;
+    const { planuj } = await searchParams;
 
     if (!isStudentDetailTabValue(tab)) notFound();
 
@@ -23,6 +26,7 @@ const StudentDetailsTabPage = async ({
             slug={slug}
             courseuuid={courseuuid}
             activeTab={tab}
+            openSchedulingOnMount={planuj === '1'}
         />
     );
 };
