@@ -6,6 +6,8 @@ import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 // having the same piece of paper is the point.
 export const studentContractSchema = z.object({
     templateVersion: z.string(),
+    privacyNoticeVersion: z.string(),
+    privacyNoticePoints: z.array(z.string()),
     school: z.object({
         name: z.string(),
         city: z.string(),

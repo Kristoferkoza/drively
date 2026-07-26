@@ -31,6 +31,12 @@ test("the training contract opens from the package and prints", async ({
   // The instalment schedule from FIN-02 is what the contract states.
   await expect(page.getByText("Zaliczka przy zapisie")).toBeVisible();
 
+  // L26-LEX-01: the notice informs, it does not ask for consent.
+  await expect(
+    page.getByText("§ 5. Informacja o przetwarzaniu danych osobowych"),
+  ).toBeVisible();
+  await expect(page.getByText(/art. 17 ust. 3 lit. b/)).toBeVisible();
+
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
   await expect(page.getByText("§ 1. Strony umowy")).toBeVisible();

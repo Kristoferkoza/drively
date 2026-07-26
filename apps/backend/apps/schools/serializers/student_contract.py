@@ -34,6 +34,8 @@ class ContractInstallmentSerializer(serializers.Serializer):
 
 class StudentContractSerializer(serializers.Serializer):
     templateVersion = serializers.CharField()
+    privacyNoticeVersion = serializers.CharField()
+    privacyNoticePoints = serializers.ListField(child=serializers.CharField())
     school = ContractSchoolSerializer()
     student = ContractStudentSerializer()
     course = ContractCourseSerializer()

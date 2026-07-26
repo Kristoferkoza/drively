@@ -15,9 +15,41 @@ Two honesty rules the document keeps:
 
 The financial terms come from the instalment schedule (L26-FIN-02) when one
 exists, so the contract and the panel cannot disagree about what was agreed.
+
+The document also carries the privacy notice (L26-LEX-01). The research behind
+that task overturned its original framing: a driving school does not process a
+student's data **on consent**. It processes it because the law obliges it to
+(art. 6 ust. 1 lit. c RODO — the training register, the reports to the starosta)
+and because it is performing a contract (lit. b). Asking for consent would be
+worse than useless: it would suggest the student can withdraw it and have the
+data erased, when art. 17 ust. 3 lit. b explicitly rules that out for records the
+school must keep. So the product **informs** (art. 13) instead of collecting a
+consent it would then have to honour and could not.
 """
 
 from ..models import CourseInstallment
+
+PRIVACY_NOTICE_VERSION = (
+    "informacja o przetwarzaniu danych · wersja robocza v1 (2026-07) — "
+    "projekt do weryfikacji prawnej"
+)
+
+# Art. 13 RODO: what the student has to be told, in the order they need it.
+PRIVACY_NOTICE_POINTS = (
+    "Administratorem danych jest ośrodek szkolenia kierowców wskazany w § 1.",
+    "Dane przetwarzamy, aby wykonać umowę szkolenia (art. 6 ust. 1 lit. b RODO) "
+    "oraz wypełnić obowiązki ciążące na ośrodku — prowadzenie książki ewidencji "
+    "osób szkolonych i zgłoszenia do starosty (art. 6 ust. 1 lit. c RODO).",
+    "Podanie danych jest warunkiem zawarcia umowy i rozpoczęcia szkolenia; bez "
+    "nich ośrodek nie może zgłosić uczestnika ani wydać zaświadczenia.",
+    "Dane z dokumentacji szkolenia przechowujemy przez okres wymagany przepisami "
+    "(książka ewidencji osób szkolonych — 10 lat).",
+    "Przysługuje prawo dostępu do danych, ich sprostowania, ograniczenia "
+    "przetwarzania oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych "
+    "Osobowych.",
+    "Prawo do usunięcia danych nie obejmuje dokumentacji, którą ośrodek ma "
+    "obowiązek przechowywać (art. 17 ust. 3 lit. b RODO).",
+)
 
 TEMPLATE_VERSION = (
     "umowa o szkolenie · wzór roboczy v1 (2026-07) — "
@@ -32,6 +64,8 @@ def build_student_contract(enrollment) -> dict:
 
     return {
         "templateVersion": TEMPLATE_VERSION,
+        "privacyNoticeVersion": PRIVACY_NOTICE_VERSION,
+        "privacyNoticePoints": list(PRIVACY_NOTICE_POINTS),
         "school": {
             "name": school.name,
             "city": school.city,

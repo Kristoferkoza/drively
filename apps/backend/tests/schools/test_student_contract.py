@@ -104,3 +104,23 @@ def test_an_instructor_does_not_reach_the_contract():
     response = client.get(CONTRACT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
 
     assert response.status_code in (403, 404)
+
+
+def test_the_contract_informs_about_data_processing_instead_of_asking_consent():
+    """L26-LEX-01: a school does not process this data on consent.
+
+    The obligation to keep the training register and report to the starosta is
+    the basis; asking for consent would suggest a right to withdraw it and have
+    the records erased, which art. 17 ust. 3 lit. b rules out.
+    """
+    school = create_school("OSK Umowa RODO")
+    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "e")
+
+    response = client.get(CONTRACT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    points = " ".join(response.data["privacyNoticePoints"])
+    assert "art. 6 ust. 1 lit. c" in points
+    assert "art. 17 ust. 3 lit. b" in points
+    assert "10 lat" in points
+    assert response.data["privacyNoticeVersion"]

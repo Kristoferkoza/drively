@@ -117,6 +117,23 @@ export const ContractDocument = ({
             </p>
         </section>
 
+        <section className="space-y-2">
+            <h3 className="text-sm font-bold">
+                § 5. Informacja o przetwarzaniu danych osobowych
+            </h3>
+            {/* L26-LEX-01: informacja, nie zgoda. Szkoła przetwarza dane na
+                podstawie obowiązku prawnego i umowy, a zgoda sugerowałaby prawo
+                do usunięcia, którego przy tej dokumentacji nie ma. */}
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+                {contract.privacyNoticePoints.map((point) => (
+                    <li key={point}>{point}</li>
+                ))}
+            </ul>
+            <p className="text-muted-foreground text-xs">
+                {contract.privacyNoticeVersion}
+            </p>
+        </section>
+
         <section className="grid gap-8 pt-10 sm:grid-cols-2">
             <p className="w-full border-t pt-1 text-xs">
                 Podpis osoby reprezentującej ośrodek

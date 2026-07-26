@@ -148,6 +148,14 @@ byloby gorsze niz ich brak.
 Wzor jest **projektem do weryfikacji prawnej** i nosi to wprost w naglowku.
 Produkt nigdzie nie twierdzi, ze tresc zostala sprawdzona przez prawnika.
 
+Umowa zawiera tez **informacje o przetwarzaniu danych osobowych**. Szkola nie
+prosi kursanta o zgode, bo nie na zgodzie opiera przetwarzanie: podstawa jest
+wykonanie umowy oraz obowiazek prawny - ksiazka ewidencji osob szkolonych i
+zgloszenia do starosty. Zgoda sugerowalaby prawo do wycofania jej i usuniecia
+danych, ktorego przy tej dokumentacji nie ma (art. 17 ust. 3 lit. b RODO).
+Dlatego produkt **informuje**, zamiast zbierac zgode, ktorej i tak nie moglby
+uszanowac.
+
 Umowe otwiera pracownik zarzadzajacy kursantami - dokument niesie cene i warunki
 platnosci, co nie nalezy do pracy instruktora.
 
