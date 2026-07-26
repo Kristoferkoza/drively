@@ -1,0 +1,168 @@
+import { notFound } from 'next/navigation';
+
+import { DateTime } from '@/components/time/DateTime';
+
+import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
+import { query } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { safeGet } from '@/utils/safeGet';
+
+import { getSchoolAccessOrNotFound } from '../../../../lib/access';
+import { ExamSheetPageActions } from './ExamSheetPageActions';
+import { EXAM_SHEET_PRINT_STYLES } from './exam-sheet-print-styles';
+import {
+    EXAM_SHEET_STATUS_LABELS,
+    EXAM_SHEET_TYPE_LABELS,
+    rawInternalExamSheetSchema,
+} from './exam-sheet-schemas';
+
+export const metadata = privatePageMetadata(
+    'Arkusz przebiegu egzaminu wewnętrznego',
+    'Dokument przebiegu egzaminu wewnętrznego wraz z podpisami egzaminatora i kursanta.',
+);
+
+const SchoolInternalExamSheetPage = async ({
+    params,
+}: {
+    params: Promise<{ slug: string; courseuuid: string; examuuid: string }>;
+}) => {
+    const { slug, courseuuid, examuuid } = await params;
+    await getSchoolAccessOrNotFound(slug, {
+        requireCapabilitiesAny: ['students:view'],
+    });
+
+    const sheet = await query(
+        schoolsApiPaths.membershipInternalExamSheet.format({
+            schoolSlug: slug,
+            courseUuid: courseuuid,
+            examUuid: examuuid,
+        }),
+        rawInternalExamSheetSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+    if (!sheet) notFound();
+
+    const typeLabel = safeGet(EXAM_SHEET_TYPE_LABELS, sheet.type) ?? sheet.type;
+    const statusLabel =
+        safeGet(EXAM_SHEET_STATUS_LABELS, sheet.status) ?? sheet.status;
+
+    return (
+        <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+            <style>{EXAM_SHEET_PRINT_STYLES}</style>
+            <ExamSheetPageActions
+                backHref={schoolRoutes.student.format({
+                    schoolSlug: slug,
+                    courseUuid: courseuuid,
+                })}
+            />
+
+            <article data-exam-sheet-root className="space-y-4">
+                <header className="space-y-1">
+                    <h2 className="text-lg font-bold">
+                        Arkusz przebiegu egzaminu wewnętrznego
+                    </h2>
+                    <p className="text-sm">{sheet.schoolName}</p>
+                    <p className="text-sm">
+                        {sheet.studentName} · kategoria {sheet.category} ·
+                        egzamin {typeLabel}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                        Podstawa: §§ 13 i 20-21 rozporządzenia w sprawie
+                        szkolenia osób ubiegających się o uprawnienia do
+                        kierowania pojazdami
+                    </p>
+                </header>
+
+                <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                    <div>
+                        <dt className="text-muted-foreground text-xs">
+                            Termin egzaminu
+                        </dt>
+                        <dd>
+                            {sheet.scheduledAt ? (
+                                <DateTime
+                                    date={sheet.scheduledAt}
+                                    format="datetime"
+                                />
+                            ) : (
+                                'nieustalony'
+                            )}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt className="text-muted-foreground text-xs">Wynik</dt>
+                        <dd className="font-bold">{statusLabel}</dd>
+                    </div>
+                    {sheet.theoryPoints !== null && (
+                        <div>
+                            <dt className="text-muted-foreground text-xs">
+                                Punkty (część teoretyczna)
+                            </dt>
+                            <dd>{sheet.theoryPoints}</dd>
+                        </div>
+                    )}
+                    <div>
+                        <dt className="text-muted-foreground text-xs">
+                            Egzaminator
+                        </dt>
+                        <dd>{sheet.examinerName || 'nieprzypisany'}</dd>
+                    </div>
+                </dl>
+
+                <section className="space-y-1">
+                    <h3 className="text-sm font-bold">Zakres egzaminu</h3>
+                    <p className="text-sm">
+                        {sheet.courseScope || 'Nie odnotowano zakresu.'}
+                    </p>
+                </section>
+
+                <section className="space-y-1">
+                    <h3 className="text-sm font-bold">Przebieg i uwagi</h3>
+                    <p className="text-sm">
+                        {sheet.remarks || sheet.resultNote || 'Brak uwag.'}
+                    </p>
+                </section>
+
+                <section className="grid gap-4 pt-4 text-sm sm:grid-cols-2">
+                    <div>
+                        <p className="font-bold">Podpis egzaminatora</p>
+                        <p className="text-muted-foreground text-xs">
+                            {sheet.examinerSignedAt ? (
+                                <>
+                                    podpisano{' '}
+                                    <DateTime
+                                        date={sheet.examinerSignedAt}
+                                        format="datetime"
+                                    />
+                                </>
+                            ) : (
+                                'brak podpisu'
+                            )}
+                        </p>
+                        <p className="pt-6">............................</p>
+                    </div>
+                    <div>
+                        <p className="font-bold">Podpis osoby szkolonej</p>
+                        <p className="text-muted-foreground text-xs">
+                            {sheet.studentSignedAt ? (
+                                <>
+                                    podpisano{' '}
+                                    <DateTime
+                                        date={sheet.studentSignedAt}
+                                        format="datetime"
+                                    />
+                                </>
+                            ) : (
+                                'brak podpisu'
+                            )}
+                        </p>
+                        <p className="pt-6">............................</p>
+                    </div>
+                </section>
+            </article>
+        </main>
+    );
+};
+
+export default SchoolInternalExamSheetPage;

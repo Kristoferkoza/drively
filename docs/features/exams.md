@@ -72,3 +72,21 @@ widac imie i nazwisko kursanta, kurs i kategorie prawa jazdy.
 Zdawalnosc szkoly to procent zdanych praktycznych egzaminow WORD. Pokazujemy go
 publicznie na profilu i w wyszukiwarce szkol. Publicznie widac tylko sam procent -
 nigdy pojedynczych podejsc konkretnych kursantow.
+
+
+## Arkusz przebiegu egzaminu wewnetrznego
+
+Egzamin wewnetrzny ma wlasny dokument: **arkusz przebiegu**. Zbiera zakres
+egzaminu, przebieg i uwagi, wynik oraz egzaminatora, a na koncu miejsca na
+podpis egzaminatora i osoby szkolonej wraz z data zlozenia podpisu.
+
+Kolejnosc podpisow nie jest przypadkowa:
+
+- arkusz podpisuje sie **po zapisaniu wyniku** - podpis pod pustym wynikiem
+  niczego nie potwierdza,
+- kursant podpisuje **po egzaminatorze** - arkusz, ktorego egzaminator nie
+  zamknal, nie jest dokumentem, ktory kursant potwierdza,
+- podpisu nie sklada sie dwa razy.
+
+Arkusz dotyczy wylacznie egzaminow wewnetrznych; egzamin panstwowy dokumentuje
+WORD. Strone mozna wydrukowac lub zapisac jako PDF - w wydruku znikaja przyciski.

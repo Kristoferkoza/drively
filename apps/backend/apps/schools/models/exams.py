@@ -36,6 +36,28 @@ class CourseExam(models.Model):
     theory_points = models.PositiveSmallIntegerField(null=True, blank=True)
     practice_passed = models.BooleanField(null=True, blank=True)
     result_note = models.TextField(blank=True)
+    # L26-EGZ-02: §§ 13 and 20-21 want the internal exam recorded as a sheet —
+    # what was examined, how it went, and the signatures of the examiner and of
+    # the person examined. The exam existed here as a flag and a score; these
+    # fields are what turn it into a document. Electronic form is allowed.
+    examiner = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="examined_course_exams",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    course_scope = models.TextField(blank=True)
+    remarks = models.TextField(blank=True)
+    examiner_signed_at = models.DateTimeField(null=True, blank=True)
+    examiner_signed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="signed_exam_sheets_as_examiner",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    student_signed_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="created_course_exams",

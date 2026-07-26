@@ -32,6 +32,7 @@ from ..api.exams import (
     SchoolCourseExamListCreateView,
     SchoolPracticalExamAttemptListView,
 )
+from ..api.internal_exam_sheet import SchoolInternalExamSheetView
 from ..api.lesson_slots import SchoolDrivingLessonAvailableSlotListView
 from ..api.lessons import (
     SchoolDrivingLessonCancelView,
@@ -55,6 +56,11 @@ from ..api.lessons import (
 from ..api.reviews import SchoolReviewListView
 
 urlpatterns = [
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/exams/<uuid:exam_uuid>/sheet/",
+        SchoolInternalExamSheetView.as_view(),
+        name="school-internal-exam-sheet",
+    ),
     path(
         "memberships/<slug:school_uuid>/availability/",
         SchoolAvailabilityView.as_view(),
