@@ -100,6 +100,22 @@ kursantow i na karcie.
 Edycja checklisty i wgrywanie dokumentow z karty kursanta sa dostepne tylko dla
 pracownikow, ktorzy moga zarzadzac kursantami.
 
+## Raty i wplaty
+
+Na zakladce **Formalnosci** szkola prowadzi harmonogram rat uzgodniony z
+kursantem: kwote, termin i opis kazdej raty. Wplate gotowka albo przelewem
+odnotowuje biuro osobnym przyciskiem - to **harmonogram, nie bramka platnosci**.
+
+Karta pokazuje, ile uzgodniono, ile wplacono i ile zostalo. Rata po terminie jest
+oznaczona, a nad lista pojawia sie ostrzezenie z laczna zalegloscia.
+
+**Zaleglosc niczego nie blokuje.** Jazdy planuje sie dalej, a decyzje o
+wstrzymaniu szkolenia podejmuje szkola. Produkt, ktory odmawia nauki z powodu
+kilkudniowego opoznienia, psuje relacje szkoly z kursantem i niczego nie
+poprawia w jej przeplywach.
+
+Kurs zamkniety zachowuje historie rat, ale nowych rat sie do niego nie dopisuje.
+
 ## Zakonczenie kursu
 
 Na zakladce **Formalnosci** kierownik szkoly zamyka kurs, wybierajac powod:

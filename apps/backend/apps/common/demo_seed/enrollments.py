@@ -268,6 +268,10 @@ def create_demo_enrollments(
         note="Kursant zrezygnował po części teoretycznej.",
     )
 
+    # L26-FIN-02: paying in instalments is the norm, so the demo shows all three
+    # states the office deals with — paid, upcoming and overdue.
+    _add_demo_installments(paperwork_b_enrollment, now)
+
     return {
         "student_b": student_b_enrollment,
         "student_a": student_a_enrollment,
@@ -294,4 +298,32 @@ def _close_enrollment(enrollment, *, reason, closed_at, note):
             "closed_theory_hours",
             "closed_practice_hours",
         ]
+    )
+
+
+def _add_demo_installments(enrollment, now):
+    """Advance paid, next instalment upcoming, one already overdue."""
+    from apps.schools.models import CourseInstallment
+
+    if enrollment is None or enrollment.installments.exists():
+        return
+
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=1200,
+        due_on=(now - timedelta(days=40)).date(),
+        paid_at=demo_datetime_at(now, days_offset=-38, hour=11),
+        note="Zaliczka przy zapisie",
+    )
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=1000,
+        due_on=(now - timedelta(days=5)).date(),
+        note="Druga rata",
+    )
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=1100,
+        due_on=(now + timedelta(days=25)).date(),
+        note="Trzecia rata",
     )

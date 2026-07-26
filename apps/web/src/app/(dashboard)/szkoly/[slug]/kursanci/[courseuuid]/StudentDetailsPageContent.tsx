@@ -18,6 +18,7 @@ import {
     getSchoolStudent,
     getSchoolStudentCompletionCertificate,
     getSchoolStudentCourseClosure,
+    getSchoolStudentInstallments,
     getSchoolStudentInstructorOptions,
     getSchoolStudentReadiness,
 } from '../lib/api';
@@ -46,6 +47,7 @@ export const StudentDetailsPageContent = async ({
         documentationCard,
         completionCertificate,
         courseClosure,
+        installments,
     ] = await Promise.all([
         getSchoolStudent(slug, courseuuid),
         getSchoolStudentReadiness(slug, courseuuid),
@@ -55,6 +57,7 @@ export const StudentDetailsPageContent = async ({
         getSchoolEnrollmentDocumentationCard(slug, courseuuid),
         getSchoolStudentCompletionCertificate(slug, courseuuid),
         getSchoolStudentCourseClosure(slug, courseuuid),
+        getSchoolStudentInstallments(slug, courseuuid),
     ]);
     if (!student || !readiness) notFound();
 
@@ -96,6 +99,7 @@ export const StudentDetailsPageContent = async ({
                 documentationCard={documentationCard}
                 completionCertificate={completionCertificate}
                 courseClosure={courseClosure}
+                installments={installments}
                 canCloseCourse={completionCertificate?.canIssue ?? false}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={

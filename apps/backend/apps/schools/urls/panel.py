@@ -39,6 +39,10 @@ from ..api.finances import (
     SchoolFinanceOverviewView,
     SchoolFinanceSettlementView,
 )
+from ..api.installments import (
+    SchoolStudentInstallmentPaymentView,
+    SchoolStudentInstallmentsView,
+)
 from ..api.join_requests import (
     SchoolStaffJoinRequestApproveView,
     SchoolStaffJoinRequestListView,
@@ -338,6 +342,17 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/authority-reports/completed-participants/",
         SchoolAuthorityCompletedParticipantsReportView.as_view(),
         name="school-authority-report-completed-participants",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/installments/",
+        SchoolStudentInstallmentsView.as_view(),
+        name="school-student-installments",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>"
+        "/installments/<uuid:installment_uuid>/payment/",
+        SchoolStudentInstallmentPaymentView.as_view(),
+        name="school-student-installment-payment",
     ),
     path(
         "memberships/<slug:school_uuid>/training-register/",

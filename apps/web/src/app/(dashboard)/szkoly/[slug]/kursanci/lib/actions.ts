@@ -11,13 +11,21 @@ import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
+    addSchoolStudentInstallment,
     cancelSchoolStudentInstructorProposal,
     closeSchoolStudentCourse,
     createSchoolStudentInstructorProposal,
     issueSchoolStudentCompletionCertificate,
+    markSchoolStudentInstallmentPaid,
     updateSchoolStudentInstructor,
     updateSchoolStudentReadiness,
 } from './api';
+import {
+    courseInstallmentCreateSchema,
+    courseInstallmentPaymentSchema,
+    type CourseInstallmentCreateInput,
+    type CourseInstallmentPaymentInput,
+} from './installmentSchemas';
 import {
     studentInstructorAssignmentSchema,
     studentInstructorProposalCancelSchema,
@@ -282,6 +290,101 @@ export const issueStudentCompletionCertificate = async (
         errorMessage:
             'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
         logLabel: 'issueStudentCompletionCertificate',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/**
+ * Agree a new instalment with the student (L26-FIN-02).
+ *
+ * The office records what was agreed; the money itself arrives by transfer or
+ * in cash. An overdue instalment warns whoever schedules a lesson — it never
+ * refuses to teach.
+ */
+export const addStudentInstallment = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<CourseInstallmentCreateInput> => {
+            const getField = createFieldGetter(data);
+            const parsed = courseInstallmentCreateSchema.safeParse({
+                schoolSlug: getField('schoolSlug'),
+                courseUuid: getField('courseUuid'),
+                amount: (getField('amount') ?? '').replace(',', '.'),
+                dueOn: getField('dueOn'),
+                note: getField('note') ?? '',
+            });
+            if (!parsed.success) return { success: false };
+            return { success: true, data: parsed.data };
+        },
+        mutate: ({ schoolSlug, courseUuid, amount, dueOn, note }) =>
+            addSchoolStudentInstallment(schoolSlug, courseUuid, {
+                amount: Math.round(amount),
+                dueOn,
+                note,
+            }),
+        isSuccess: (result) => result.ok,
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({ success: true, message: 'Rata została zapisana.' }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.message ?? 'Nie udało się zapisać raty.',
+        }),
+        invalidMessage: 'Podaj kwotę raty i termin płatności.',
+        errorMessage: 'Nie udało się zapisać raty.',
+        logLabel: 'addStudentInstallment',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/** Record that an agreed instalment was actually paid (L26-FIN-02). */
+export const markStudentInstallmentPaid = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<CourseInstallmentPaymentInput> => {
+            const getField = createFieldGetter(data);
+            const parsed = courseInstallmentPaymentSchema.safeParse({
+                schoolSlug: getField('schoolSlug'),
+                courseUuid: getField('courseUuid'),
+                installmentUuid: getField('installmentUuid'),
+            });
+            if (!parsed.success) return { success: false };
+            return { success: true, data: parsed.data };
+        },
+        mutate: ({ schoolSlug, courseUuid, installmentUuid }) =>
+            markSchoolStudentInstallmentPaid(
+                schoolSlug,
+                courseUuid,
+                installmentUuid,
+            ),
+        isSuccess: Boolean,
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Rata oznaczona jako opłacona.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane raty.',
+        errorMessage: 'Nie udało się oznaczyć raty jako opłaconej.',
+        logLabel: 'markStudentInstallmentPaid',
     });
 
     return mutation(_prev, formData);

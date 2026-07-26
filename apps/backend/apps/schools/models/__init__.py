@@ -68,6 +68,7 @@ from .enrollments import (
     InstructorAssignmentProposal,
 )
 from .exams import CourseExam
+from .installments import CourseInstallment
 from .leads import SchoolLead
 from .lesson_documentation import (
     LessonDocumentationAuditLog,
@@ -179,6 +180,7 @@ __all__ = [
     "TheoryAttendance",
     "TheoryAttendanceStatus",
     "TheorySession",
+    "CourseInstallment",
     "TrainingCompletionCertificate",
     "TrainingCompletionCertificateRefusal",
     "VehicleTransmission",

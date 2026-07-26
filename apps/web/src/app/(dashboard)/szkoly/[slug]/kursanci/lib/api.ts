@@ -17,6 +17,10 @@ import {
     type CourseClosureState,
 } from './courseClosureSchemas';
 import {
+    rawCourseInstallmentSummarySchema,
+    type CourseInstallmentSummary,
+} from './installmentSchemas';
+import {
     rawSchoolPreferredInstructorQueueResponseSchema,
     rawSchoolStudentDetailSchema,
     rawSchoolStudentsResponseSchema,
@@ -177,6 +181,58 @@ export const closeSchoolStudentCourse = async (
     const detail =
         body && typeof body.detail === 'string' ? body.detail : undefined;
     return { ok: false, message: detail };
+};
+
+export const getSchoolStudentInstallments = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<CourseInstallmentSummary | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentInstallments.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        rawCourseInstallmentSummarySchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const addSchoolStudentInstallment = async (
+    schoolSlug: string,
+    courseUuid: string,
+    input: { amount: number; dueOn: string; note?: string },
+): Promise<{ ok: boolean; message?: string }> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentInstallments.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        input,
+    );
+
+    if (response.ok) return { ok: true };
+
+    const body = await response.json().catch(() => null);
+    const detail =
+        body && typeof body.detail === 'string' ? body.detail : undefined;
+    return { ok: false, message: detail };
+};
+
+export const markSchoolStudentInstallmentPaid = async (
+    schoolSlug: string,
+    courseUuid: string,
+    installmentUuid: string,
+): Promise<boolean> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentInstallmentPayment.format({
+            schoolSlug,
+            courseUuid,
+            installmentUuid,
+        }),
+        {},
+    );
+
+    return response.ok;
 };
 
 export const getSchoolStudentCompletionCertificate = async (
