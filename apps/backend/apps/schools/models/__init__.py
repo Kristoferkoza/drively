@@ -48,6 +48,7 @@ from .choices import (
     SchoolLeadInterest,
     SchoolLeadSource,
     SchoolLeadStatus,
+    SchoolMessageTemplateKind,
     SchoolReviewStatus,
     SchoolServiceFulfillmentType,
     SchoolServiceOrderFulfillmentStatus,
@@ -80,6 +81,7 @@ from .lesson_documentation import (
     LessonTeachingNote,
 )
 from .lessons import DrivingLesson
+from .message_templates import SchoolMessageTemplate
 from .offers import SchoolCourseOffer, SchoolCourseTheoryOption, SchoolCourseVariant
 from .office_tasks import OfficeTask
 from .payments import CoursePayment
@@ -186,6 +188,8 @@ __all__ = [
     "CourseInstallment",
     "GeneratedDocumentSnapshot",
     "OfficeTask",
+    "SchoolMessageTemplate",
+    "SchoolMessageTemplateKind",
     "OfficeTaskStatus",
     "TrainingCompletionCertificate",
     "TrainingCompletionCertificateRefusal",

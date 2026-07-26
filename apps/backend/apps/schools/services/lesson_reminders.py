@@ -31,7 +31,8 @@ from apps.users.models.notifications import (
 )
 from apps.users.services.notifications import create_user_notification
 
-from ..models import DrivingLesson, DrivingLessonStatus
+from ..models import DrivingLesson, DrivingLessonStatus, SchoolMessageTemplateKind
+from .message_templates import get_template, render_template
 
 # How far ahead a reminder is worth sending: far enough to rearrange the day,
 # near enough to still be about today or tomorrow.
@@ -104,14 +105,23 @@ def generate_lesson_reminders() -> dict:
             f"{instructor.first_name} {instructor.last_name}".strip() if instructor else ""
         )
 
+        # L26-KOM-03: the school's own wording when it wrote one, ours otherwise.
+        title, body = get_template(lesson.school, SchoolMessageTemplateKind.LESSON_REMINDER)
+        message = render_template(
+            body,
+            {
+                "imie": student.first_name,
+                "data": local_start.strftime("%d.%m.%Y"),
+                "godzina": local_start.strftime("%H:%M"),
+                "instruktor": instructor_name,
+                "szkola": lesson.school.name,
+            },
+        )
+
         create_user_notification(
             user=student,
-            title="Przypomnienie o jeździe",
-            message=(
-                f"Twoja jazda odbędzie się {local_start.strftime('%d.%m.%Y')} "
-                f"o {local_start.strftime('%H:%M')}"
-                + (f" z instruktorem {instructor_name}." if instructor_name else ".")
-            ),
+            title=title,
+            message=message,
             notification_type=UserNotificationType.LESSON_REMINDER,
             priority=UserNotificationPriority.HIGH,
             school_name=lesson.school.name,

@@ -52,6 +52,7 @@ from ..api.join_requests import (
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
 )
+from ..api.message_templates import SchoolMessageTemplateView
 from ..api.office_tasks import (
     SchoolOfficeTaskDetailView,
     SchoolOfficeTaskListView,
@@ -388,6 +389,11 @@ urlpatterns = [
         "/installments/<uuid:installment_uuid>/payment/",
         SchoolStudentInstallmentPaymentView.as_view(),
         name="school-student-installment-payment",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/message-templates/",
+        SchoolMessageTemplateView.as_view(),
+        name="school-message-templates",
     ),
     path(
         "memberships/<slug:school_uuid>/office-tasks/",

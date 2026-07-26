@@ -319,6 +319,17 @@ class LessonDocumentationReminderLevel(models.TextChoices):
     MANAGER_ESCALATION = "MANAGER_ESCALATION", "Eskalacja do kierownika"
 
 
+class SchoolMessageTemplateKind(models.TextChoices):
+    """Message types a school may reword (L26-KOM-03).
+
+    One entry for now: the reminder is the only message the product actually
+    sends. Adding a type here without something that sends it would be a
+    settings screen for a message nobody receives.
+    """
+
+    LESSON_REMINDER = "LESSON_REMINDER", "Przypomnienie o jeździe"
+
+
 class OfficeTaskStatus(models.TextChoices):
     """L26-OPS-04: two states, because a task is either waiting or done.
 

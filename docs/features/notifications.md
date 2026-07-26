@@ -98,3 +98,22 @@ Dwa przelaczniki w preferencjach znacza dwie rozne rzeczy:
 Przypomnien nie dostaje sie o jazdach **odwolanych i zakonczonych** ani o takich,
 ktore zaczynaja sie za chwile - wiadomosc, ktora przychodzi, gdy kursant juz
 wyjechal z domu, jest szumem, nie pomoca.
+
+## Szablony komunikatow szkoly
+
+Szkola moze napisac wlasna tresc przypomnienia - wiadomosc wychodzi pod jej
+nazwa, nie nasza. Ustawienia komunikatow prowadzi ta sama osoba, ktora zarzadza
+ogloszeniami, bo to ta sama praca: decydowanie, co szkola mowi kursantom.
+
+Szablon **nie jest dowolna interpolacja**. Kazdy typ komunikatu ma **zamkniete
+listy zmiennych** (dla przypomnienia: imie, data, godzina, instruktor, szkola),
+a wpisanie czegokolwiek innego jest odrzucane **w chwili zapisu**, z informacja,
+co jest dozwolone. Literowka psuje sie wtedy, gdy kierownik ja pisze, a nie po
+cichu o trzeciej w nocy, gdy wychodzi przypomnienie.
+
+Gdy zmienna nie ma wartosci, w tresci pojawia sie pusty ciag zamiast bledu.
+Wiadomosc krotsza o jedno slowo jest warta wiecej niz wiadomosc, ktora nie
+wyszla.
+
+Szkola, ktora nic nie napisala, uzywa **naszej domyslnej tresci** - i panel mowi
+to wprost, zamiast udawac, ze to jej szablon.
