@@ -39,3 +39,36 @@ class TrainingCompletionCertificateStateSerializer(serializers.Serializer):
     requirements = TrainingCompletionRequirementSerializer(many=True)
     snapshot = TrainingCompletionSnapshotSerializer()
     certificate = TrainingCompletionCertificateSerializer(allow_null=True)
+
+
+class CompletionCertificateDocumentSchoolSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    city = serializers.CharField(allow_blank=True)
+    street = serializers.CharField(allow_blank=True)
+    registryNumber = serializers.CharField(allow_blank=True)
+
+
+class CompletionCertificateDocumentStudentSerializer(serializers.Serializer):
+    fullName = serializers.CharField()
+    birthDate = serializers.DateField(allow_null=True)
+
+
+class CompletionCertificateDocumentTrainingSerializer(serializers.Serializer):
+    category = serializers.CharField()
+    courseLabel = serializers.CharField(allow_blank=True)
+    startedAt = serializers.DateField(allow_null=True)
+    closedAt = serializers.DateTimeField(allow_null=True)
+    theoryHours = serializers.CharField(allow_blank=True)
+    practiceHours = serializers.CharField(allow_blank=True)
+    theoryAttendancePercent = serializers.IntegerField()
+
+
+class CompletionCertificateDocumentSerializer(serializers.Serializer):
+    number = serializers.CharField()
+    issuedAt = serializers.DateTimeField()
+    issuedByName = serializers.CharField(allow_blank=True)
+    templateVersion = serializers.CharField()
+    legalBasis = serializers.CharField()
+    school = CompletionCertificateDocumentSchoolSerializer()
+    student = CompletionCertificateDocumentStudentSerializer()
+    training = CompletionCertificateDocumentTrainingSerializer()

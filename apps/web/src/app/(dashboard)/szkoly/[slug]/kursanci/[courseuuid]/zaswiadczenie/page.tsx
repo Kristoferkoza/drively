@@ -1,0 +1,55 @@
+import { notFound } from 'next/navigation';
+
+import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
+import { query } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
+
+import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import { CertificateDocument } from './CertificateDocument';
+import { CertificatePageActions } from './CertificatePageActions';
+import { CERTIFICATE_PRINT_STYLES } from './certificate-print-styles';
+import { rawCompletionCertificateDocumentSchema } from './certificate-schemas';
+
+export const metadata = privatePageMetadata(
+    'Zaświadczenie o ukończeniu szkolenia',
+    'Wydruk zaświadczenia wydanego kursantowi po spełnieniu przesłanek art. 27 ustawy.',
+);
+
+const SchoolCompletionCertificatePage = async ({
+    params,
+}: {
+    params: Promise<{ slug: string; courseuuid: string }>;
+}) => {
+    const { slug, courseuuid } = await params;
+    await getSchoolAccessOrNotFound(slug, {
+        requireCapabilitiesAny: ['students:view'],
+    });
+
+    // 404 also covers "not issued yet": there is no unsigned preview, because a
+    // sheet that looks like a certificate is one to whoever receives it.
+    const certificate = await query(
+        schoolsApiPaths.membershipStudentCompletionCertificateDocument.format({
+            schoolSlug: slug,
+            courseUuid: courseuuid,
+        }),
+        rawCompletionCertificateDocumentSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+    if (!certificate) notFound();
+
+    return (
+        <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+            <style>{CERTIFICATE_PRINT_STYLES}</style>
+            <CertificatePageActions
+                backHref={schoolRoutes.student.format({
+                    schoolSlug: slug,
+                    courseUuid: courseuuid,
+                })}
+            />
+            <CertificateDocument certificate={certificate} />
+        </main>
+    );
+};
+
+export default SchoolCompletionCertificatePage;

@@ -1,0 +1,126 @@
+import { DateTime } from '@/components/time/DateTime';
+
+import type { CompletionCertificateDocument } from './certificate-schemas';
+
+const Field = ({
+    label,
+    children,
+}: {
+    label: string;
+    children: React.ReactNode;
+}) => (
+    <div>
+        <dt className="text-muted-foreground">{label}</dt>
+        <dd className="font-bold">{children}</dd>
+    </div>
+);
+
+export const CertificateDocument = ({
+    certificate,
+}: {
+    certificate: CompletionCertificateDocument;
+}) => (
+    <article
+        data-certificate-root
+        className="bg-card space-y-6 rounded-sm border p-6"
+    >
+        <header className="space-y-1 text-center">
+            <h2 className="font-heading text-lg font-bold">
+                Zaświadczenie o ukończeniu szkolenia
+            </h2>
+            <p className="text-muted-foreground text-xs">
+                {certificate.legalBasis}
+            </p>
+            <p className="text-sm">
+                Nr {certificate.number} · wydane{' '}
+                <DateTime date={certificate.issuedAt} format="date" />
+            </p>
+        </header>
+
+        <section className="space-y-2">
+            <h3 className="text-sm font-bold">Ośrodek szkolenia kierowców</h3>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                <Field label="Nazwa">{certificate.school.name}</Field>
+                <Field label="Adres">
+                    {[certificate.school.street, certificate.school.city]
+                        .filter(Boolean)
+                        .join(', ') || '—'}
+                </Field>
+                <Field label="Numer w rejestrze">
+                    {certificate.school.registryNumber || '—'}
+                </Field>
+            </dl>
+        </section>
+
+        <section className="space-y-2">
+            <h3 className="text-sm font-bold">Osoba szkolona</h3>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                <Field label="Imię i nazwisko">
+                    {certificate.student.fullName}
+                </Field>
+                <Field label="Data urodzenia">
+                    {certificate.student.birthDate ? (
+                        <DateTime
+                            date={certificate.student.birthDate}
+                            format="date"
+                        />
+                    ) : (
+                        '—'
+                    )}
+                </Field>
+            </dl>
+        </section>
+
+        <section className="space-y-2">
+            <h3 className="text-sm font-bold">Przebieg szkolenia</h3>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                <Field label="Zakres szkolenia">
+                    kat. {certificate.training.category}
+                    {certificate.training.courseLabel
+                        ? ` · ${certificate.training.courseLabel}`
+                        : ''}
+                </Field>
+                <Field label="Rozpoczęcie szkolenia">
+                    {certificate.training.startedAt ? (
+                        <DateTime
+                            date={certificate.training.startedAt}
+                            format="date"
+                        />
+                    ) : (
+                        '—'
+                    )}
+                </Field>
+                <Field label="Zakończenie szkolenia">
+                    {certificate.training.closedAt ? (
+                        <DateTime
+                            date={certificate.training.closedAt}
+                            format="date"
+                        />
+                    ) : (
+                        'kurs nie został jeszcze zamknięty'
+                    )}
+                </Field>
+                <Field label="Zrealizowane godziny">
+                    teoria {certificate.training.theoryHours || '0'} · praktyka{' '}
+                    {certificate.training.practiceHours || '0'}
+                </Field>
+                <Field label="Obecność na zajęciach teoretycznych">
+                    {certificate.training.theoryAttendancePercent}%
+                </Field>
+            </dl>
+        </section>
+
+        <section className="space-y-1 pt-8">
+            <p className="text-sm">
+                {certificate.issuedByName || 'Kierownik ośrodka szkolenia'}
+            </p>
+            <p className="w-64 border-t pt-1 text-xs">
+                Podpis kierownika ośrodka szkolenia kierowców
+            </p>
+        </section>
+
+        <p className="text-muted-foreground text-xs">
+            {certificate.templateVersion}
+        </p>
+    </article>
+);

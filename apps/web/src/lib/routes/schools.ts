@@ -33,6 +33,9 @@ export const schoolRoutes = {
     studentExamSheet: routePath(
         '/szkoly/{schoolSlug}/kursanci/{courseUuid}/egzamin/{examUuid}',
     ),
+    studentCompletionCertificate: routePath(
+        '/szkoly/{schoolSlug}/kursanci/{courseUuid}/zaswiadczenie',
+    ),
     studentTheorySchedule: routePath(
         '/szkoly/{schoolSlug}/kursanci/{courseUuid}/harmonogram-teorii',
     ),

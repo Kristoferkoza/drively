@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { BadgeCheck, Check, X } from 'lucide-react';
+import { BadgeCheck, Check, Printer, X } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { DateTime } from '@/components/time/DateTime';
@@ -113,6 +113,21 @@ export const StudentCompletionCertificateCard = ({
                         <dd>
                             {certificate.issuedByName || 'Kierownik szkoły'}
                         </dd>
+                    </div>
+                    <div className="sm:col-span-3">
+                        <Button asChild variant="outline" size="sm">
+                            <Link
+                                href={schoolRoutes.studentCompletionCertificate.format(
+                                    { schoolSlug, courseUuid },
+                                )}
+                            >
+                                <Printer
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                Otwórz wydruk zaświadczenia
+                            </Link>
+                        </Button>
                     </div>
                 </dl>
             ) : (

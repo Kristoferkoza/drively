@@ -210,6 +210,12 @@ def create_demo_school_data(
         manager=manager,
         now=now,
     )
+    # L26-DOC-07: the certificate and its printout only exist once a manager has
+    # signed one, so a demo without an issued certificate leaves both screens
+    # empty. This goes through the statutory gate rather than around it — if the
+    # demo student stopped meeting the conditions, the seed would stop issuing
+    # it, which is the correct thing to notice.
+    _issue_demo_completion_certificate(enrollments.get("passed_b"), manager)
     create_demo_availability(
         school=school,
         memberships=memberships,
@@ -586,3 +592,19 @@ def create_demo_join_requests(*, candidate, passed, school, scenario_key):
             },
         )
         register(scenario_key, join_request)
+
+
+def _issue_demo_completion_certificate(enrollment, manager):
+    from rest_framework.exceptions import ValidationError as DRFValidationError
+
+    from apps.schools.services.completion_certificates import (
+        issue_training_completion_certificate,
+    )
+
+    if enrollment is None or manager is None:
+        return
+    try:
+        issue_training_completion_certificate(enrollment, issued_by=manager)
+    except DRFValidationError:
+        # The gate refused; the refusal record is itself demo-worthy.
+        pass

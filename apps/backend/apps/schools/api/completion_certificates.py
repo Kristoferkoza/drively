@@ -8,7 +8,11 @@ from ..models import TrainingCompletionCertificate
 from ..permissions import get_role_attributes
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.completion_certificates import (
+    CompletionCertificateDocumentSerializer,
     TrainingCompletionCertificateStateSerializer,
+)
+from ..services.completion_certificate_document import (
+    build_completion_certificate_document,
 )
 from ..services.completion_certificates import (
     REQUIREMENT_LABELS,
@@ -87,3 +91,25 @@ class SchoolStudentCompletionCertificateView(APIView):
             _build_state(enrollment, membership)
         )
         return Response(serializer.data, status=201)
+
+
+class SchoolStudentCompletionCertificateDocumentView(APIView):
+    """The printable certificate for one enrollment (L26-DOC-07 slice 2/2).
+
+    Art. 27 allows electronic course records except the certificate itself, so
+    this sheet is the only form the law recognises. Reading it needs no more
+    than reading the student's paperwork — but there is nothing to read until
+    the manager has issued the certificate, and the service says so with a 404
+    rather than rendering an unsigned lookalike.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership),
+            uuid=enrollment_uuid,
+        )
+        payload = build_completion_certificate_document(enrollment)
+        return Response(CompletionCertificateDocumentSerializer(payload).data)

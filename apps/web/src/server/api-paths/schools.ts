@@ -190,6 +190,9 @@ export const schoolsApiPaths = {
     membershipStudentCourseClosure: path(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/closure/',
     ),
+    membershipStudentCompletionCertificateDocument: path(
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/completion-certificate/document/',
+    ),
     membershipStudentCompletionCertificate: path(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/completion-certificate/',
     ),

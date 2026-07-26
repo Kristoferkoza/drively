@@ -33,6 +33,9 @@ pytestmark = pytest.mark.django_db
 CURRENT_YEAR = timezone.localdate().year
 
 CERTIFICATE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/completion-certificate/"
+DOCUMENT_URL = (
+    "/api/v1/schools/memberships/{uuid}/students/{enrollment}" "/completion-certificate/document/"
+)
 
 
 def _enrollment(
@@ -223,3 +226,32 @@ def test_the_state_lists_every_statutory_condition():
         "internal_exam_passed": True,
     }
     assert response.data["certificate"] is None
+
+
+def test_the_printable_document_states_what_the_certificate_has_to_say():
+    """Slice 2/2: art. 27 recognises only the printed certificate."""
+    school = create_school("OSK Zaswiadczenie Wydruk")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "wydruk-manager")
+    enrollment = _enrollment(school, slug="wydruk")
+    _issue(client, school, enrollment)
+
+    response = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert response.status_code == 200
+    assert response.data["number"]
+    assert response.data["school"]["name"] == "OSK Zaswiadczenie Wydruk"
+    assert response.data["training"]["category"] == "B"
+    assert response.data["legalBasis"].startswith("art. 27 ust. 4-5")
+    # The product never claims the sheet matches an official template.
+    assert "układ roboczy" in response.data["templateVersion"]
+
+
+def test_there_is_no_document_before_the_manager_signs_one():
+    """An unsigned lookalike would be a certificate to whoever receives it."""
+    school = create_school("OSK Zaswiadczenie Niewydane")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "niewydane-manager")
+    enrollment = _enrollment(school, slug="niewydane")
+
+    response = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert response.status_code == 404

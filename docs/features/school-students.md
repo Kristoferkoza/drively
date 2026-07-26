@@ -138,8 +138,18 @@ osobe wydajaca; jednemu kursowi odpowiada jedno zaswiadczenie.
 Ustawienie szkoly „egzamin wewnetrzny wymagany" dotyczy checklisty gotowosci i
 nie zwalnia z ustawowego warunku zdanego egzaminu wewnetrznego.
 
-Wydruk zgodny z urzedowym wzorem czeka na potwierdzenie wymaganej formy - produkt
-nie twierdzi, ze wydany dokument jest zgodny ze wzorem.
+Wydane zaswiadczenie mozna **otworzyc jako wydruk** - ustawa dopuszcza
+elektroniczna dokumentacje kursu z wylaczeniem zaswiadczenia, wiec wydruk jest ta
+forma, ktora kursant faktycznie otrzymuje. Dokument nosi numer, date wydania,
+dane szkoly i osoby szkolonej, zakres i przebieg szkolenia oraz miejsce na podpis
+kierownika osrodka.
+
+Przed wydaniem **nie ma czego drukowac** - trasa wydruku odpowiada "nie
+znaleziono". Arkusz wygladajacy jak zaswiadczenie bylby zaswiadczeniem dla
+kazdego, kto go dostanie.
+
+Uklad wydruku jest **robocza wersja z jawna adnotacja**; produkt nigdzie nie
+twierdzi, ze dokument jest zgodny z urzedowym wzorem.
 
 ## Saldo godzin praktyki
 
