@@ -14,6 +14,7 @@ import {
     getOperationsInboxEventTypeLabel,
     getOperationsInboxItemHref,
 } from '../lib/operationsInboxSchemas';
+import { OperationsInboxAssignAction } from './OperationsInboxAssignAction';
 
 /** One inbox row, shared by the dashboard card and the full list. */
 export const OperationsInboxRow = ({
@@ -24,6 +25,10 @@ export const OperationsInboxRow = ({
     schoolSlug: string;
 }) => {
     const href = getOperationsInboxItemHref(item, schoolSlug);
+    const quickAction =
+        item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR' ? (
+            <OperationsInboxAssignAction item={item} schoolSlug={schoolSlug} />
+        ) : null;
     const row = (
         <div
             className={cn(
@@ -93,6 +98,57 @@ export const OperationsInboxRow = ({
             </div>
         </div>
     );
+
+    if (quickAction) {
+        return (
+            <div className="bg-muted/50 space-y-3 rounded-md px-4 py-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 space-y-1">
+                        <p className="truncate text-sm font-bold">
+                            {item.title}
+                        </p>
+                        {item.student && (
+                            <IconText
+                                icon={UserRoundCheck}
+                                iconClassName="size-3"
+                                className="text-muted-foreground truncate text-xs"
+                            >
+                                Kursant: {item.student.name}
+                            </IconText>
+                        )}
+                        {item.instructor && (
+                            <IconText
+                                icon={UserRoundCog}
+                                iconClassName="size-3"
+                                className="text-muted-foreground truncate text-xs"
+                            >
+                                Preferowany: {item.instructor.name}
+                            </IconText>
+                        )}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                        <Badge
+                            variant={getOperationsInboxBadgeVariant(item)}
+                            className="w-fit"
+                        >
+                            {getOperationsInboxEventTypeLabel(item.eventType)}
+                        </Badge>
+                        <p className="text-muted-foreground text-xs">
+                            {item.dueAt ? (
+                                <>
+                                    Czeka od{' '}
+                                    <DateTime date={item.dueAt} format="date" />
+                                </>
+                            ) : (
+                                'Bez terminu'
+                            )}
+                        </p>
+                    </div>
+                </div>
+                {quickAction}
+            </div>
+        );
+    }
 
     if (!href) return row;
 

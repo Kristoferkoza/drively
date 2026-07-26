@@ -711,3 +711,114 @@ def test_staff_certificates_need_the_staff_capability():
     assert permission_check(membership) is False
     # The provider itself still finds the date; the gate is what withholds it.
     assert provider(membership, now=timezone.now())
+
+
+def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice():
+    """L26-OPS-03: the row has to name the preferred instructor, or the quick
+    action would have nobody to assign in one click."""
+    school = create_school("OSK Skrzynka Oczekujacy")
+    manager, membership = _make_manager(school)
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    instructor_user = create_user(
+        "inbox-waiting-instructor@example.com",
+        first_name="Ola",
+        last_name="Instruktorka",
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user("inbox-waiting-student@example.com", last_name="Czekajacy"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        preferred_instructor=instructor,
+    )
+
+    item = _item(
+        _inbox(client, school),
+        OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR,
+    )
+
+    assert item["subjectUuid"] == str(enrollment.uuid)
+    assert item["student"]["name"].endswith("Czekajacy")
+    assert item["instructor"]["uuid"] == str(instructor_user.uuid)
+    # Waiting starts the day the course did, so that is the due date.
+    assert item["dueAt"].startswith("2026-01-10")
+
+
+def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
+    school = create_school("OSK Skrzynka Przypisany")
+    manager, membership = _make_manager(school)
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    instructor = SchoolStaffMembership.objects.create(
+        user=create_user("inbox-assigned-instructor@example.com"),
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user("inbox-assigned-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    before = _inbox(client, school).data["items"]
+    assert any(
+        entry["eventType"] == OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR
+        for entry in before
+    )
+
+    enrollment.assigned_instructor = instructor
+    enrollment.save(update_fields=["assigned_instructor"])
+
+    after = _inbox(client, school).data["items"]
+    assert not any(
+        entry["eventType"] == OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR
+        for entry in after
+    )
+
+
+def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
+    school = create_school("OSK Skrzynka Uprawnienia")
+    CourseEnrollment.objects.create(
+        user=create_user("inbox-hidden-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    instructor_user = create_user("inbox-hidden-instructor@example.com")
+    SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = _inbox(client, school)
+
+    # Refusal, not an empty inbox: 'no access' and 'nothing to do' are different
+    # answers, and the panel must not confuse them (L26-DS-04).
+    assert response.status_code == 403

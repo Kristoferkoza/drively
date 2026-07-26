@@ -43,6 +43,23 @@ Dluga lista jest stronicowana. Gdy filtry nic nie zwracaja, skrzynka mowi wprost
 ze to wynik filtrow, i proponuje ich zmiane - inaczej niz przy naprawde pustej
 skrzynce, ktora oznacza, ze nic nie wymaga reakcji.
 
+## Szybkie akcje w skrzynce
+
+Sprawa, ktora da sie zamknac jednym ruchem, zamyka sie **w skrzynce**, bez
+otwierania karty kursanta.
+
+**Kursant czeka na instruktora** - wpis pokazuje, kogo kursant sobie zyczyl, i
+pozwala przypisac te osobe jednym klikniecem. Wpis liczy czas oczekiwania od
+**daty rozpoczecia kursu**: kurs, ktory trwa bez instruktora, jest sprawa
+zalegla od pierwszego dnia, a nie po wymyslonym okresie karencji.
+
+Gdy kursant nie wskazal nikogo, wiersz nie zgaduje - kieruje na zakladke
+**Instruktor** na karcie kursanta, gdzie wybor jest decyzja, a nie klikniecem.
+Tak samo dziala "Wybierz innego".
+
+Po przypisaniu wpis znika ze skrzynki, bo skrzynka czyta stan zrodlowy, a nie
+wlasna liste zadan.
+
 ## Zakres pracownika
 
 Skrzynka pokazuje wylacznie sprawy z uprawnien danego pracownika: typ sprawy,

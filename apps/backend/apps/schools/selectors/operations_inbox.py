@@ -2,7 +2,8 @@
 
 This module implements the reusable framework -- one item shape, a
 permission-gated provider registry and a date-bucket engine -- plus
-providers for six event types: ``LESSON_DOCUMENTATION_MISSING``,
+providers for the implemented event types: ``STUDENT_WAITING_FOR_INSTRUCTOR``,
+``LESSON_DOCUMENTATION_MISSING``,
 ``LESSON_SIGNATURE_MISSING``, ``INSTRUCTOR_PROPOSAL_PENDING``,
 ``LESSON_REQUIRES_SETTLEMENT``, ``EXAM_UPCOMING`` and
 ``VEHICLE_DOCUMENT_EXPIRING``. The remaining backlog event types are
@@ -236,6 +237,47 @@ def _instructor_proposal_pending_items(membership, *, now):
     return [_instructor_proposal_item(proposal, now=now) for proposal in proposals]
 
 
+def _student_waiting_for_instructor_item(enrollment, *, now):
+    """A student who started training and still has nobody teaching them.
+
+    The waiting starts on the day the course did, so that date *is* the due
+    date — no invented "reasonable waiting window" is needed to know that a
+    course running without an instructor is already late.
+    """
+    started_at = enrollment.started_at
+    due_at = datetime.combine(started_at, time.min, tzinfo=UTC) if started_at else None
+    if due_at is None:
+        bucket, urgent = OperationsInboxBucket.LATER, False
+    else:
+        bucket, urgent = bucket_for_due_at(due_at, now=now)
+
+    preferred = enrollment.preferred_instructor
+    return _build_item(
+        event_type=OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR,
+        bucket=bucket,
+        urgent=urgent,
+        due_at=due_at,
+        state_since=due_at,
+        title="Kursant czeka na instruktora",
+        subject_type="course_enrollment",
+        subject_uuid=enrollment.uuid,
+        student=_person(enrollment.user),
+        # The preferred instructor is who the student asked for, not who teaches
+        # them — naming them here is what makes the row actionable in one step.
+        instructor=_person(preferred.user) if preferred else None,
+        owner=None,
+    )
+
+
+def _student_waiting_for_instructor_items(membership, *, now):
+    from .students import get_school_waiting_instructor_enrollments
+
+    enrollments = get_school_waiting_instructor_enrollments(membership).select_related(
+        "user", "preferred_instructor__user"
+    )
+    return [_student_waiting_for_instructor_item(enrollment, now=now) for enrollment in enrollments]
+
+
 def _has_school_lesson_permission(membership):
     return has_capability(membership, "lessons:view")
 
@@ -457,6 +499,10 @@ PROVIDERS = {
     OperationsInboxEventType.LESSON_SIGNATURE_MISSING: (
         _has_documentation_permission,
         _lesson_signature_missing_items,
+    ),
+    OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR: (
+        _has_instructor_proposal_permission,
+        _student_waiting_for_instructor_items,
     ),
     OperationsInboxEventType.INSTRUCTOR_PROPOSAL_PENDING: (
         _has_instructor_proposal_permission,

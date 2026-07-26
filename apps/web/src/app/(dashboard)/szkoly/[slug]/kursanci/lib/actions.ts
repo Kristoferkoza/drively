@@ -127,6 +127,13 @@ export const updateStudentInstructor = async (
                 schoolSlug: input.schoolSlug,
                 courseUuid: input.courseUuid,
             }),
+            // L26-OPS-03: the inbox row disappears once the student has an
+            // instructor, so the inbox has to be revalidated with the card.
+            schoolRoutes.operations.format({ schoolSlug: input.schoolSlug }),
+            schoolRoutes.operationsTab.format({
+                schoolSlug: input.schoolSlug,
+                tab: 'skrzynka',
+            }),
         ],
         success: () => ({
             success: true,
