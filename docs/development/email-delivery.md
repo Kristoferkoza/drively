@@ -65,6 +65,17 @@ means real messages go to addresses nobody reads.
 | `skipped` | Nothing was attempted, and `error_message` says why (no key, no sender, recipient without an address). Not an error. |
 | `failed` | The provider rejected the message or was unreachable. Safe to investigate and re-queue. |
 
+## Common rejections
+
+**HTTP 403** almost always means one of two things:
+
+- the sender address is not on a domain verified in step 2, or
+- the account is still in testing mode, where the provider delivers **only to
+  the address that owns the account**. Sending to anyone else is refused.
+
+The delivery row now says this rather than just quoting the status code, because
+the status code alone does not tell anyone what to change.
+
 ## Changing provider
 
 `apps/users/services/email_delivery.py` talks to an `EmailAdapter`: something

@@ -117,12 +117,11 @@ class ResendEmailAdapter(EmailAdapter):
                 data = json.loads(response.read().decode("utf-8") or "{}")
             return DeliveryOutcome(delivered=True, message_id=str(data.get("id", "")))
         except urllib.error.HTTPError as error:
-            # The provider's body can echo the recipient; the status is what the
-            # school needs and the only thing safe to keep.
-            return DeliveryOutcome(
-                delivered=False,
-                error=f"Dostawca odrzucił wiadomość (HTTP {error.code}).",
-            )
+            # A bare status does not say what to fix — that cost a real
+            # debugging session. The provider's error *name* does say it
+            # (validation_error, not_authorized...) and, unlike the message
+            # body, cannot echo the recipient's address.
+            return DeliveryOutcome(delivered=False, error=_describe_http_error(error))
         except (urllib.error.URLError, TimeoutError, ValueError) as error:
             logger.warning("Resend delivery failed: %s", type(error).__name__)
             return DeliveryOutcome(
@@ -141,6 +140,27 @@ def blocked_domains() -> tuple[str, ...]:
 def is_blocked_recipient(email: str) -> bool:
     domain = email.rsplit("@", 1)[-1].lower()
     return domain in blocked_domains()
+
+
+def _describe_http_error(error) -> str:
+    """Turn a provider rejection into something the school can act on."""
+    if error.code == 403:
+        return (
+            "Dostawca odrzucił wiadomość (HTTP 403). Najczęstsza przyczyna: "
+            "adres nadawcy spoza zweryfikowanej domeny albo tryb testowy, "
+            "który wysyła wyłącznie na adres właściciela konta."
+        )
+
+    name = ""
+    try:
+        body = json.loads(error.read().decode("utf-8") or "{}")
+        name = str(body.get("name", ""))
+    except (ValueError, OSError):
+        name = ""
+
+    if name:
+        return f"Dostawca odrzucił wiadomość (HTTP {error.code}, {name})."
+    return f"Dostawca odrzucił wiadomość (HTTP {error.code})."
 
 
 def get_email_adapter() -> EmailAdapter:

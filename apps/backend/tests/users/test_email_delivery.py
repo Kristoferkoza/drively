@@ -130,3 +130,17 @@ def test_demo_addresses_are_never_actually_e_mailed():
     assert counts["skipped"] == 1
     assert delivery.status == UserNotificationDeliveryStatus.SKIPPED
     assert "demonstracyjnych" in delivery.error_message
+
+
+def test_a_rejected_message_explains_what_to_check():
+    """ "HTTP 403" alone does not tell a school what to fix."""
+    from urllib.error import HTTPError
+
+    from apps.users.services.email_delivery import _describe_http_error
+
+    message = _describe_http_error(
+        HTTPError("https://api.resend.com/emails", 403, "Forbidden", {}, None)
+    )
+
+    assert "403" in message
+    assert "zweryfikowanej domeny" in message
