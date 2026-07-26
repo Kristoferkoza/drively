@@ -1,0 +1,32 @@
+from .common import serializers
+
+
+class OfficeTaskSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    title = serializers.CharField()
+    note = serializers.CharField(allow_blank=True)
+    dueOn = serializers.DateField(allow_null=True)
+    status = serializers.CharField()
+    isOverdue = serializers.BooleanField()
+    assigneeName = serializers.CharField(allow_blank=True)
+    studentName = serializers.CharField(allow_blank=True)
+    studentCourseUuid = serializers.UUIDField(allow_null=True)
+    completedAt = serializers.DateTimeField(allow_null=True)
+
+
+class OfficeTaskListSerializer(serializers.Serializer):
+    tasks = OfficeTaskSerializer(many=True)
+    openCount = serializers.IntegerField()
+    overdueCount = serializers.IntegerField()
+
+
+class OfficeTaskCreateSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=160)
+    note = serializers.CharField(max_length=500, required=False, allow_blank=True)
+    dueOn = serializers.DateField(required=False, allow_null=True)
+    assigneeUuid = serializers.UUIDField(required=False, allow_null=True)
+    courseUuid = serializers.UUIDField(required=False, allow_null=True)
+
+
+class OfficeTaskUpdateSerializer(serializers.Serializer):
+    done = serializers.BooleanField()

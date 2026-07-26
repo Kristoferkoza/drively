@@ -196,6 +196,12 @@ export const schoolsApiPaths = {
     membershipStudentInstallmentPayment: path(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/{installmentUuid}/payment/',
     ),
+    membershipOfficeTasks: path(
+        '/api/v1/schools/memberships/{schoolSlug}/office-tasks/',
+    ),
+    membershipOfficeTask: path(
+        '/api/v1/schools/memberships/{schoolSlug}/office-tasks/{taskUuid}/',
+    ),
     membershipInstructorSettlements: path(
         '/api/v1/schools/memberships/{schoolSlug}/instructor-settlements/',
     ),

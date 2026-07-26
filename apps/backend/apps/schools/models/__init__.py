@@ -40,6 +40,7 @@ from .choices import (
     LessonOfficialEntryStatus,
     LessonSignatureMethod,
     LessonTeachingNoteVisibility,
+    OfficeTaskStatus,
     SchoolAnnouncementVisibility,
     SchoolLeadCity,
     SchoolLeadDeclineReason,
@@ -80,6 +81,7 @@ from .lesson_documentation import (
 )
 from .lessons import DrivingLesson
 from .offers import SchoolCourseOffer, SchoolCourseTheoryOption, SchoolCourseVariant
+from .office_tasks import OfficeTask
 from .payments import CoursePayment
 from .reviews import SchoolReview
 from .schools import DrivingSchool
@@ -183,6 +185,8 @@ __all__ = [
     "TheorySession",
     "CourseInstallment",
     "GeneratedDocumentSnapshot",
+    "OfficeTask",
+    "OfficeTaskStatus",
     "TrainingCompletionCertificate",
     "TrainingCompletionCertificateRefusal",
     "VehicleTransmission",

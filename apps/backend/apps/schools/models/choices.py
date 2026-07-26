@@ -319,6 +319,17 @@ class LessonDocumentationReminderLevel(models.TextChoices):
     MANAGER_ESCALATION = "MANAGER_ESCALATION", "Eskalacja do kierownika"
 
 
+class OfficeTaskStatus(models.TextChoices):
+    """L26-OPS-04: two states, because a task is either waiting or done.
+
+    "In progress" would be a third state nobody could act on differently, and
+    every board that has one ends up with tasks parked there for months.
+    """
+
+    OPEN = "OPEN", "Do zrobienia"
+    DONE = "DONE", "Zrobione"
+
+
 class OperationsInboxEventType(models.TextChoices):
     """Event types for the school operational inbox read model (OPS-001).
 

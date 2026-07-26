@@ -43,6 +43,26 @@ Dluga lista jest stronicowana. Gdy filtry nic nie zwracaja, skrzynka mowi wprost
 ze to wynik filtrow, i proponuje ich zmiane - inaczej niz przy naprawde pustej
 skrzynce, ktora oznacza, ze nic nie wymaga reakcji.
 
+## Zadania biura
+
+Zakladka **Operacje > Zadania biura** trzyma sprawy, ktorych skrzynka nie
+policzy sama - bo istnieja **tylko dlatego, ze ktos sie na nie umowil**:
+"zamowic papier na zaswiadczenia", "oddzwonic do Anny w sprawie zmiany godzin".
+
+Rozdzielenie jest celowe. Skrzynka mowi, **co produkt widzi** w danych; zadania
+mowia, **na co sie umowilismy**. Zmieszanie jednego z drugim sprawiloby, ze
+ktores zaczyna klamac: wpis wyliczony z danych, ktorego nikt nie moze zamknac,
+albo wpis reczny, ktory znika po cichu, gdy zmieni sie stan gdzie indziej.
+
+Zadanie ma tytul, opcjonalna notatke, termin i moze wskazywac **kursanta tej
+szkoly** - wskazanie kursanta z innej szkoly jest odrzucane. Statusy sa dwa:
+do zrobienia i zrobione. "W toku" byloby trzecim stanem, na ktory nikt nie
+reaguje inaczej, a kazda tablica, ktora go ma, konczy z zadaniami parkowanymi
+tam miesiacami.
+
+Zadania po terminie sa oznaczone. Zamkniecie i przywrocenie to ta sama akcja z
+innym argumentem, wiec pomylka kosztuje jedno klikniecie.
+
 ## Szybkie akcje w skrzynce
 
 Sprawa, ktora da sie zamknac jednym ruchem, zamyka sie **w skrzynce**, bez

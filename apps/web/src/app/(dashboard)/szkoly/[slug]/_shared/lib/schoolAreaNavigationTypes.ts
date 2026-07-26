@@ -29,6 +29,7 @@ export type SchoolOperationTabKey =
     | 'inbox'
     | 'authorityReports'
     | 'trainingRegister'
+    | 'officeTasks'
     | 'queue'
     | 'firstLesson'
     | 'proposals'
