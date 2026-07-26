@@ -111,7 +111,12 @@ export const StudentDetailsPageContent = async ({
                 canCloseCourse={completionCertificate?.canIssue ?? false}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
-                    access.canManageStudents
+                    // L26-FRM-01: wgrywanie dokumentu to uprawnienie modułu
+                    // Dokumenty, tak jak po stronie backendu. Pytanie o
+                    // zarządzanie kursantami było drugim mechanizmem dla tej
+                    // samej czynności i ukrywało przycisk przed osobą, której
+                    // backend na nią pozwala.
+                    access.canManageDocuments
                         ? uploadSchoolCourseDocument.bind(null, slug)
                         : undefined
                 }

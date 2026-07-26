@@ -74,3 +74,15 @@ Kasowanie uruchamia komenda `purge_expired_document_attachments` (z `--dry-run`
 do podgladu, ile zalacznikow jest wymagalnych). Komenda jest idempotentna, ale -
 tak jak niszczenie kart zajec - nie ma jeszcze harmonogramu i uruchamia sie ja
 recznie.
+
+
+## Kto moze wgrywac i weryfikowac dokumenty
+
+Modul Dokumenty ma **jedno uprawnienie**, niezaleznie od tego, skad wchodzisz.
+Wgranie dokumentu z karty kursanta i wgranie go z listy dokumentow to ta sama
+czynnosc, wiec pyta o to samo: uprawnienie do zarzadzania dokumentami.
+
+Wczesniej karta kursanta pytala o zarzadzanie kursantami, a lista dokumentow o
+zarzadzanie dokumentami. Pracownik biura z dostepem do dokumentow, ale bez
+dostepu do kursantow, nie widzial na karcie przycisku, ktory backend by mu
+przepuscil - i odwrotnie.
