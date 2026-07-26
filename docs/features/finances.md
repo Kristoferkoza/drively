@@ -54,6 +54,21 @@ Cennik i uslugi szkoly widza pracownicy z dostepem do oferty. Pracownik z
 dostepem tylko do oferty trafia od razu do cennika, bez podgladu przychodow.
 Nikt nie widzi zakladek, ktorych nie moze otworzyc.
 
+## Trzy rozne "rozliczenia"
+
+Slowo "rozliczenie" znaczylo w panelu trzy rozne rzeczy naraz. Kazde ma teraz
+wlasna nazwe i wlasne miejsce:
+
+- **Jazdy do rozliczenia** (Lekcje) - jazdy, ktore sie odbyly i czekaja na
+  domkniecie dokumentacji. Nie chodzi o pieniadze.
+- **Wyplaty z Drively** (Finanse) - pieniadze, ktore platforma przekazuje
+  szkole po platnosciach kursantow.
+- **Wyplaty instruktorow** (Finanse) - pieniadze, ktore szkola placi wlasnym
+  instruktorom za przejechane godziny.
+
+Kierunek pieniedzy jest inny w kazdym przypadku, wiec wspolna nazwa
+kosztowala biuro chwile zastanowienia za kazdym wejsciem.
+
 ## Rozliczenie instruktorow
 
 Zakladka **Finanse > Rozliczenia** pokazuje, ile godzin przejezdzil kazdy

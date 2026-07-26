@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import { demoOwner, trackPageTelemetry } from "./helpers";
 
-// L26-FIN-03: hours per instructor, with money behind the finance gate.
-test("the finance settlements page reports instructor hours", async ({ page }) => {
+// L26-FIN-03 + L26-FIN-04: hours per instructor on their own tab, so that
+// "rozliczenie" stops meaning three different things at once.
+test("the instructor payouts tab reports hours and amounts", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 
   await page.goto("/logowanie");
@@ -12,9 +13,13 @@ test("the finance settlements page reports instructor hours", async ({ page }) =
   await page.locator("button[type=submit]").click();
   await page.waitForURL("**/strona-glowna");
 
-  await page.goto("/szkoly/warszawa-autowera/finanse/rozliczenia");
+  await page.goto("/szkoly/warszawa-autowera/finanse/instruktorzy");
 
   await expect(page.getByText("Rozliczenie instruktorów")).toBeVisible();
+  // The Drively payouts tab is a different page with a different name.
+  await expect(
+    page.getByRole("link", { name: "Wypłaty z Drively" }),
+  ).toBeVisible();
   // The owner sees money, so the money columns must be there.
   await expect(
     page.getByRole("columnheader", { name: "Do wypłaty" }),

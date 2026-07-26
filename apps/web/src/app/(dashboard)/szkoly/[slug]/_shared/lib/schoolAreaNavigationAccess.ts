@@ -71,6 +71,7 @@ export const canAccessFinanceTab = (
         case 'overview':
         case 'payments':
         case 'settlements':
+        case 'instructorPayouts':
             return canAccessFinanceArea(policy);
         case 'offer':
             return canAccessFinanceOffer(policy);

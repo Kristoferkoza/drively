@@ -26,6 +26,7 @@ import {
     Tags,
     UserCog,
     UserPlus,
+    UserRoundCog,
     Users,
     WalletCards,
     Wrench,
@@ -220,7 +221,8 @@ export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
     {
         key: 'settlements',
         value: 'rozliczenia',
-        label: 'Do rozliczenia',
+        // L26-FIN-04: lessons waiting to be settled, not money.
+        label: 'Jazdy do rozliczenia',
         icon: BookOpenCheck,
         href: (schoolSlug) =>
             schoolRoutes.lessonTab.format({ schoolSlug, tab: 'rozliczenia' }),
@@ -380,12 +382,26 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
     {
         key: 'settlements',
         value: 'rozliczenia',
-        label: 'Rozliczenia',
+        // L26-FIN-04: three different things were called "rozliczenia". This one
+        // is money moving from Drively to the school; the label says so.
+        label: 'Wypłaty z Drively',
         icon: Landmark,
         href: (schoolSlug) =>
             schoolRoutes.financesTab.format({
                 schoolSlug,
                 tab: 'rozliczenia',
+            }),
+        canAccess: canAccessFinanceArea,
+    },
+    {
+        key: 'instructorPayouts',
+        value: 'instruktorzy',
+        label: 'Wypłaty instruktorów',
+        icon: UserRoundCog,
+        href: (schoolSlug) =>
+            schoolRoutes.financesTab.format({
+                schoolSlug,
+                tab: 'instruktorzy',
             }),
         canAccess: canAccessFinanceArea,
     },

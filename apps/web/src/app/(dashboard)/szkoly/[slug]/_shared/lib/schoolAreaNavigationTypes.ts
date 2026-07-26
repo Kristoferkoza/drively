@@ -48,7 +48,7 @@ export type SchoolStudentTabKey =
 export type SchoolStaffTabKey = 'team' | 'requests' | 'workload';
 export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
 export type SchoolFinanceTabKey =
-    'overview' | 'payments' | 'settlements' | 'offer';
+    'overview' | 'payments' | 'settlements' | 'instructorPayouts' | 'offer';
 export type SchoolQualityTabKey = 'reviews' | 'pending' | 'passRate';
 
 // SHELL-01: what a module IS (key, order, label, who reaches it) comes from the
