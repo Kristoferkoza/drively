@@ -1,0 +1,33 @@
+// Typography applies on screen and in print so the preview matches the sheet
+// both sides sign. Mirrors L26-DOC-07.
+export const CONTRACT_PRINT_STYLES = `
+[data-contract-root] {
+  color: #111;
+  font-family: Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+}
+
+[data-contract-root] table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-contract-root] th,
+[data-contract-root] td {
+  border: 1px solid #999;
+  padding: 4pt 6pt;
+  text-align: left;
+}
+
+@media print {
+  [data-contract-print-chrome] {
+    display: none !important;
+  }
+
+  [data-contract-root] {
+    margin: 0;
+    border: none;
+  }
+}
+`;

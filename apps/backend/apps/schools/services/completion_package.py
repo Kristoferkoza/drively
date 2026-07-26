@@ -58,6 +58,16 @@ def build_completion_package(enrollment, membership) -> dict:
         )
     )
 
+    if has_capability(membership, "students:manage"):
+        documents.append(
+            _document(
+                "contract",
+                "Umowa o szkolenie",
+                available=True,
+                route="umowa",
+            )
+        )
+
     if has_capability(membership, "documents:view"):
         documents.append(
             _document(

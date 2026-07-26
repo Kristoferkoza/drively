@@ -131,6 +131,26 @@ Konto teorii kursanta jest **globalne** - istnieje niezaleznie od szkoly.
 Dlatego szkola widzi te dane wylacznie przez kursanta, ktorego szkoli: inna
 szkola nie odczyta jego postepow tylko dlatego, ze konto istnieje.
 
+## Umowa o szkolenie
+
+Z pakietu zakonczenia kursu otwiera sie **umowa o szkolenie**: strony, zakres
+szkolenia z liczba godzin, cena i harmonogram rat, obowiazki obu stron oraz
+miejsce na dwa podpisy.
+
+Ustawa **nie wymaga** pisemnej umowy - to wartosc dla kursanta, nie obowiazek
+prawny. Umowa porzadkuje to, co szkola i kursant i tak ustalili.
+
+Warunki platnosci biora sie z **harmonogramu rat**, wiec umowa i panel nie moga
+sie roznic co do tego, co uzgodniono. Gdy szkola nie ustalila rat, umowa podaje
+sama cene i o ratach milczy - wymyslenie warunkow, ktorych nikt nie uzgodnil,
+byloby gorsze niz ich brak.
+
+Wzor jest **projektem do weryfikacji prawnej** i nosi to wprost w naglowku.
+Produkt nigdzie nie twierdzi, ze tresc zostala sprawdzona przez prawnika.
+
+Umowe otwiera pracownik zarzadzajacy kursantami - dokument niesie cene i warunki
+platnosci, co nie nalezy do pracy instruktora.
+
 ## Pakiet zakonczenia kursu
 
 Na zakladce **Formalnosci** karta **Pakiet zakonczenia kursu** zbiera w jednym

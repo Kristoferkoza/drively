@@ -1,0 +1,28 @@
+from django.shortcuts import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..selectors.students import get_school_student_enrollments
+from ..serializers.student_contract import StudentContractSerializer
+from ..services.student_contract import build_student_contract
+from .memberships import get_school_student_management_membership
+
+
+class SchoolStudentContractView(APIView):
+    """The training contract for one course (L26-LEX-02).
+
+    Managing students rather than merely viewing them: the contract carries the
+    price and the payment terms, which is not part of an instructor's job.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership),
+            uuid=enrollment_uuid,
+        )
+        payload = build_student_contract(enrollment)
+        return Response(StudentContractSerializer(payload).data)
