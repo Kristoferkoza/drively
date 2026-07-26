@@ -74,10 +74,34 @@ class PracticalExamAttemptSummarySerializer(serializers.Serializer):
     cancelledAttempts = serializers.IntegerField(min_value=0)
 
 
+class PassRateInstructorRowSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    totalCount = serializers.IntegerField(min_value=0)
+    passedCount = serializers.IntegerField(min_value=0)
+    passRate = serializers.IntegerField(min_value=0, max_value=100)
+
+
+class PassRateCategoryRowSerializer(serializers.Serializer):
+    category = serializers.CharField()
+    totalCount = serializers.IntegerField(min_value=0)
+    passedCount = serializers.IntegerField(min_value=0)
+    passRate = serializers.IntegerField(min_value=0, max_value=100)
+
+
+class PassRateBreakdownSerializer(serializers.Serializer):
+    instructors = PassRateInstructorRowSerializer(many=True)
+    categories = PassRateCategoryRowSerializer(many=True)
+
+
 class PracticalExamAttemptListResponseSerializer(serializers.Serializer):
     items = CourseExamSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
     summary = PracticalExamAttemptSummarySerializer()
+    # L26-AN-06: the same population as the summary, split by who taught and by
+    # category, so a school can compare itself with the starosta's published
+    # analysis (art. 43 ust. 1 pkt 6) instead of guessing.
+    breakdown = PassRateBreakdownSerializer()
 
 
 class CourseExamWriteSerializer(serializers.Serializer):

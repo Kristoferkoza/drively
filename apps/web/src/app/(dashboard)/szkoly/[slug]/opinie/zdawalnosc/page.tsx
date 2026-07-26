@@ -8,6 +8,7 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 import { canAccessQualityTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { ReviewsAreaShell } from '../components/ReviewsAreaShell';
+import { PassRateBreakdownSection } from './components/PassRateBreakdownSection';
 import { PassRateSummaryCards } from './components/PassRateSummaryCards';
 import { PracticalExamAttemptsSection } from './components/PracticalExamAttemptsSection';
 import { getSchoolPracticalExamAttempts } from './lib/api';
@@ -46,6 +47,9 @@ const PassRatePage = async ({
             policy={toSchoolPolicy(access.schoolDetails)}
         >
             <PassRateSummaryCards summary={practicalExamAttempts.summary} />
+            <PassRateBreakdownSection
+                breakdown={practicalExamAttempts.breakdown}
+            />
             <PracticalExamAttemptsSection
                 attempts={practicalExamAttempts.items}
                 summary={practicalExamAttempts.summary}

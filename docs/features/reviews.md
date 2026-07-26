@@ -58,3 +58,18 @@ ukrywac opinii - inaczej mozna by ukrywac negatywne oceny. Ukrywanie opinii jest
 zarezerwowane dla przyszlej, oddzielnej moderacji administratora (np. gdy opinia
 zostanie zgloszona i potwierdzona jako naruszajaca zasady). Opinie oczekujace i
 ukryte pozostaja w panelu szkoly jako zapis do wgladu, dla przejrzystosci.
+
+
+## Zdawalnosc wedlug instruktora i kategorii
+
+Pod podsumowaniem zdawalnosci szkola widzi dwa podzialy tej samej populacji
+egzaminow: **wedlug instruktora** (kursanci przypisani do danej osoby) i
+**wedlug kategorii**. Liczone sa wylacznie panstwowe egzaminy praktyczne z
+wynikiem - dokladnie te same, ktore skladaja sie na liczbe zbiorcza szkoly.
+
+Instruktor, ktorego kursanci nie podchodzili jeszcze do egzaminu, ma wpisane
+„brak podejsc", a nie 0%. Zero procent bylby werdyktem, ktorego dane nie
+potwierdzaja.
+
+Podzial pozwala porownac wlasne liczby z analiza zdawalnosci, ktora starosta
+publikuje dla osrodkow i kategorii (art. 43 ust. 1 pkt 6 ustawy).

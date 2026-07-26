@@ -1,0 +1,114 @@
+import { ChartColumn } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import type { PassRateBreakdown } from '../lib/schemas';
+
+type Row = {
+    key: string;
+    label: string;
+    totalCount: number;
+    passedCount: number;
+    passRate: number;
+};
+
+const RowList = ({ rows, emptyText }: { rows: Row[]; emptyText: string }) => {
+    if (rows.length === 0) {
+        return (
+            <EmptyState
+                icon={ChartColumn}
+                title="Brak danych"
+                description={emptyText}
+                variant="inline"
+            />
+        );
+    }
+
+    return (
+        <ul className="space-y-3">
+            {rows.map((row) => (
+                <li key={row.key} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="min-w-0 truncate">{row.label}</span>
+                        <span className="font-bold">
+                            {row.totalCount === 0
+                                ? 'brak podejść'
+                                : `${row.passRate}%`}
+                        </span>
+                    </div>
+                    <div
+                        className="bg-muted h-2 w-full overflow-hidden rounded-full"
+                        role="img"
+                        aria-label={
+                            row.totalCount === 0
+                                ? `${row.label}: brak podejść do egzaminu`
+                                : `${row.label}: ${row.passRate}% zdanych, ${row.passedCount} z ${row.totalCount} podejść`
+                        }
+                    >
+                        <div
+                            className="bg-primary h-full"
+                            style={{ width: `${row.passRate}%` }}
+                        />
+                    </div>
+                    <p className="text-muted-foreground text-xs">
+                        {row.totalCount === 0
+                            ? 'Kursanci nie podchodzili jeszcze do egzaminu państwowego.'
+                            : `${row.passedCount} z ${row.totalCount} podejść zakończonych wynikiem pozytywnym.`}
+                    </p>
+                </li>
+            ))}
+        </ul>
+    );
+};
+
+/**
+ * Pass rate by instructor and by category (L26-AN-06).
+ *
+ * A row with no attempts states that instead of showing 0%: an instructor whose
+ * students have not sat the exam has no pass rate, and a bar at zero reads as a
+ * verdict the data does not support.
+ */
+export const PassRateBreakdownSection = ({
+    breakdown,
+}: {
+    breakdown: PassRateBreakdown;
+}) => (
+    <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+            <CardHeader>
+                <CardTitle>Zdawalność według instruktora</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <RowList
+                    rows={breakdown.instructors.map((row) => ({
+                        key: row.uuid,
+                        label: row.name,
+                        totalCount: row.totalCount,
+                        passedCount: row.passedCount,
+                        passRate: row.passRate,
+                    }))}
+                    emptyText="Przypisz kursantów do instruktorów, aby zobaczyć podział."
+                />
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Zdawalność według kategorii</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <RowList
+                    rows={breakdown.categories.map((row) => ({
+                        key: row.category,
+                        label: `Kategoria ${row.category}`,
+                        totalCount: row.totalCount,
+                        passedCount: row.passedCount,
+                        passRate: row.passRate,
+                    }))}
+                    emptyText="Zdawalność w podziale na kategorie pojawi się po pierwszych egzaminach."
+                />
+            </CardContent>
+        </Card>
+    </div>
+);

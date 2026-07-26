@@ -17,6 +17,7 @@ from ..selectors.exams import (
     order_course_exams,
 )
 from ..selectors.pass_rate import (
+    build_pass_rate_breakdown,
     build_practical_exam_attempt_summary,
     get_practical_exam_attempt_queryset,
 )
@@ -61,6 +62,7 @@ class SchoolPracticalExamAttemptListView(APIView):
                 "items": items,
                 "totalCount": total_count,
                 "summary": build_practical_exam_attempt_summary(base_queryset),
+                "breakdown": build_pass_rate_breakdown(membership),
             }
         )
         return Response(serializer.data)

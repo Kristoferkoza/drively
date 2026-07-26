@@ -124,3 +124,88 @@ def build_practical_exam_attempt_summary(queryset):
         "scheduledAttempts": counts["scheduled_count"],
         "cancelledAttempts": counts["cancelled_count"],
     }
+
+
+def build_pass_rate_breakdown(membership):
+    """Pass rate split by instructor and by category (L26-AN-06).
+
+    Art. 43 ust. 1 pkt 6 obliges the starosta to publish an analysis of pass
+    rates per school and category, so a school that keeps its own numbers can
+    compare like with like instead of guessing. The breakdown counts state
+    practical exams with a result, which is the same population the school-wide
+    number already uses — one definition, two views.
+
+    A row with no results reports zero attempts rather than a 0% pass rate: an
+    instructor whose students have not sat the exam yet has no pass rate, and
+    printing one would be a verdict the data does not support.
+    """
+    from django.db.models import Count, Q
+
+    from ..models import CourseEnrollment
+
+    result_filter = Q(
+        exams__kind=CourseExamKind.STATE,
+        exams__type=CourseExamType.PRACTICAL,
+        exams__status__in=PRACTICAL_STATE_EXAM_RESULT_STATUSES,
+    )
+    passed_filter = Q(
+        exams__kind=CourseExamKind.STATE,
+        exams__type=CourseExamType.PRACTICAL,
+        exams__status=CourseExamStatus.PASSED,
+    )
+
+    enrollments = CourseEnrollment.objects.filter(school=membership.school)
+
+    by_instructor = (
+        enrollments.filter(assigned_instructor__isnull=False)
+        .values(
+            "assigned_instructor__user__uuid",
+            "assigned_instructor__user__first_name",
+            "assigned_instructor__user__last_name",
+            "assigned_instructor__user__email",
+        )
+        .annotate(
+            total=Count("exams", filter=result_filter, distinct=True),
+            passed=Count("exams", filter=passed_filter, distinct=True),
+        )
+        .order_by("assigned_instructor__user__last_name")
+    )
+
+    by_category = (
+        enrollments.values("category")
+        .annotate(
+            total=Count("exams", filter=result_filter, distinct=True),
+            passed=Count("exams", filter=passed_filter, distinct=True),
+        )
+        .order_by("category")
+    )
+
+    return {
+        "instructors": [
+            {
+                "uuid": row["assigned_instructor__user__uuid"],
+                "name": (
+                    f"{row['assigned_instructor__user__first_name']} "
+                    f"{row['assigned_instructor__user__last_name']}"
+                ).strip()
+                or row["assigned_instructor__user__email"],
+                "totalCount": row["total"],
+                "passedCount": row["passed"],
+                "passRate": calculate_pass_rate(
+                    passed_count=row["passed"], total_count=row["total"]
+                ),
+            }
+            for row in by_instructor
+        ],
+        "categories": [
+            {
+                "category": row["category"],
+                "totalCount": row["total"],
+                "passedCount": row["passed"],
+                "passRate": calculate_pass_rate(
+                    passed_count=row["passed"], total_count=row["total"]
+                ),
+            }
+            for row in by_category
+        ],
+    }
