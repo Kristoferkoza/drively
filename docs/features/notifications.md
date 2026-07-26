@@ -67,6 +67,13 @@ Statusy dostarczenia:
 Instrukcja konfiguracji krok po kroku znajduje sie w dokumentacji technicznej
 (docs/development/email-delivery.md).
 
+### Adresy demonstracyjne
+
+Konta z danych demo maja adresy, ktorych nikt nie czyta. Produkt **nigdy na nie
+nie wysyla** - wpis dostaje status "pominiete" z ta informacja. Seria odbic z
+fikcyjnych adresow zepsulaby reputacje nadawcy, zanim wyszedlby pierwszy
+prawdziwy mail.
+
 ### Kanaly SMS i push
 
 Model dostarczen zna te kanaly, ale **nic na nich nie wysyla**, wiec ekran

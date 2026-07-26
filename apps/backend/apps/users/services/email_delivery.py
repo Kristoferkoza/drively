@@ -20,6 +20,12 @@ Three decisions worth stating, because each one had a tempting alternative:
 
 The key never reaches the code, the logs or a test: it is read from the
 environment at send time and only its absence is ever reported.
+
+One guard exists for a mistake that is easy to make and expensive to undo: the
+demo seed creates dozens of accounts on a domain nobody reads. Sending to them
+would produce a burst of bounces, and a new sending domain that starts with
+bounces gets its reputation ruined before it sends its first real message. Those
+addresses are therefore skipped, not attempted.
 """
 
 from __future__ import annotations
@@ -47,6 +53,10 @@ REQUEST_TIMEOUT_SECONDS = 10
 # an unbounded job. What is left waits for the next run, which is the correct
 # behaviour for a queue.
 DELIVERY_BATCH_SIZE = 50
+# Addresses that exist only in seeded demo data. Configurable because a
+# deployment may seed something else, but never empty by default: the cost of
+# forgetting is measured in sender reputation, not in a failed test.
+DEFAULT_BLOCKED_DOMAINS = ("drively.com",)
 
 
 @dataclass(frozen=True)
@@ -121,6 +131,18 @@ class ResendEmailAdapter(EmailAdapter):
             )
 
 
+def blocked_domains() -> tuple[str, ...]:
+    configured = getattr(settings, "NOTIFICATION_EMAIL_BLOCKED_DOMAINS", None)
+    if configured is None:
+        return DEFAULT_BLOCKED_DOMAINS
+    return tuple(domain.strip().lower() for domain in configured if domain.strip())
+
+
+def is_blocked_recipient(email: str) -> bool:
+    domain = email.rsplit("@", 1)[-1].lower()
+    return domain in blocked_domains()
+
+
 def get_email_adapter() -> EmailAdapter:
     """Pick the adapter from configuration, never from the caller."""
     api_key = getattr(settings, "RESEND_API_KEY", "")
@@ -158,6 +180,15 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
                 delivery,
                 UserNotificationDeliveryStatus.SKIPPED,
                 error="Odbiorca nie ma adresu e-mail.",
+            )
+            counts["skipped"] += 1
+            continue
+
+        if is_blocked_recipient(recipient):
+            _record(
+                delivery,
+                UserNotificationDeliveryStatus.SKIPPED,
+                error="Adres należy do danych demonstracyjnych — nie wysyłamy.",
             )
             counts["skipped"] += 1
             continue

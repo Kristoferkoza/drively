@@ -116,3 +116,17 @@ def test_a_recipient_without_an_address_is_skipped_not_failed():
     delivery.refresh_from_db()
     assert counts["skipped"] == 1
     assert delivery.status == UserNotificationDeliveryStatus.SKIPPED
+
+
+def test_demo_addresses_are_never_actually_e_mailed():
+    """A burst of bounces from seeded accounts would ruin a new sending domain."""
+    delivery = _pending_delivery("student@drively.com")
+    adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="msg_3"))
+
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert adapter.sent == []
+    assert counts["skipped"] == 1
+    assert delivery.status == UserNotificationDeliveryStatus.SKIPPED
+    assert "demonstracyjnych" in delivery.error_message

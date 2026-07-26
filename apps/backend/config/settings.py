@@ -16,6 +16,7 @@ env = environ.Env(
     DEFAULT_FROM_EMAIL=(str, "no-reply@drively.local"),
     RESEND_API_KEY=(str, ""),
     NOTIFICATION_EMAIL_FROM=(str, ""),
+    NOTIFICATION_EMAIL_BLOCKED_DOMAINS=(list, ["drively.com"]),
     EMAIL_DEBUG_LINKS=(bool, False),
     EMAIL_HOST=(str, ""),
     EMAIL_PORT=(int, 587),
@@ -203,6 +204,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
 # failing. Setup lives in docs/development/email-delivery.md.
 RESEND_API_KEY = env("RESEND_API_KEY")
 NOTIFICATION_EMAIL_FROM = env("NOTIFICATION_EMAIL_FROM")
+# Demo accounts live on a domain nobody reads; sending there would burn the
+# sending reputation on bounces before the first real message goes out.
+NOTIFICATION_EMAIL_BLOCKED_DOMAINS = env.list("NOTIFICATION_EMAIL_BLOCKED_DOMAINS")
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     default="django.core.mail.backends.console.EmailBackend",

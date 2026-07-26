@@ -46,6 +46,16 @@ broken and nothing is silently lost — "we never sent it" always has an answer.
    */5 * * * * cd /srv/drively/apps/backend && python manage.py deliver_notification_emails
    ```
 
+## Addresses that are never e-mailed
+
+The demo seed creates dozens of accounts on `drively.com` — a domain nobody
+reads. Sending to them would produce a burst of bounces, and a new sending
+domain that starts with bounces has its reputation ruined before the first real
+message goes out. Those recipients are therefore **skipped, not attempted**.
+
+The list is `NOTIFICATION_EMAIL_BLOCKED_DOMAINS` (comma-separated). Clearing it
+means real messages go to addresses nobody reads.
+
 ## What each delivery status means
 
 | Status | Meaning |
