@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { BadgeCheck, Check, X } from 'lucide-react';
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import { issueStudentCompletionCertificate } from '../lib/actions';
@@ -149,6 +151,16 @@ export const StudentCompletionCertificateCard = ({
                 ({snapshot.theoryAttendancePercent}%). Praktyka:{' '}
                 {snapshot.practiceDone} z {snapshot.practiceRequired} godzin.
             </p>
+
+            <Link
+                href={schoolRoutes.studentTheorySchedule.format({
+                    schoolSlug,
+                    courseUuid,
+                })}
+                className="focus-ring text-primary-text inline-block rounded-md text-xs font-bold"
+            >
+                Harmonogram zajęć teoretycznych kursu
+            </Link>
 
             {!certificate &&
                 (canIssue ? (

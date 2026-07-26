@@ -38,3 +38,22 @@ listy przy kolejnym zapisie, znika tez z ewidencji.
 Obecnosc na zajeciach teoretycznych jest przeslanka ustawowa zaswiadczenia o
 ukonczeniu szkolenia (art. 27 ust. 4: co najmniej 80% zajec). Recznie wpisany
 licznik nie da sie obronic przy kontroli - lista obecnosci tak.
+
+## Harmonogram zajec teoretycznych kursu
+
+Karta kursanta (zakladka **Formalnosci**) prowadzi do dokumentu **Harmonogram
+zajec teoretycznych kursu**. Dokument zbiera zajecia, na ktorych kursant zostal
+odnotowany, i dla kazdych podaje termin, godziny, temat, miejsce oraz obecnosc,
+a pod tabela - liczbe zajec, liczbe obecnosci z procentem i laczny czas.
+
+Harmonogram wynika z listy obecnosci, a nie z osobnego planu: plan, na ktory
+nikt nie przyszedl, i lista obecnosci, ktorej nikt nie zaplanowal, to dokladnie
+te dwa dokumenty, ktore kontrola zestawia ze soba.
+
+Strone mozna wydrukowac lub zapisac jako PDF; w wydruku znikaja przyciski, a
+tabela nie lamie sie w poprzek wiersza. Dokument niesie jawna wersje ukladu i
+**nigdzie nie twierdzi, ze jest zgodny z urzedowym wzorem** - to czeka na
+potwierdzenie praktykow OSK.
+
+Procent obecnosci jest informacja, nie ocena: ustawowy prog 80% rozstrzyga sie
+przy zaswiadczeniu o ukonczeniu szkolenia, nie tutaj.

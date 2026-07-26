@@ -76,6 +76,7 @@ from ..api.theory import (
     SchoolTheorySessionDetailView,
     SchoolTheorySessionListView,
 )
+from ..api.theory_schedule import SchoolStudentTheoryScheduleView
 from ..api.vehicles import (
     SchoolVehicleDeactivateView,
     SchoolVehicleDetailView,
@@ -307,6 +308,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/readiness/",
         SchoolStudentReadinessView.as_view(),
         name="school-student-readiness",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-schedule/",
+        SchoolStudentTheoryScheduleView.as_view(),
+        name="school-student-theory-schedule",
     ),
     path(
         "memberships/<slug:school_uuid>/theory-sessions/",

@@ -1,0 +1,53 @@
+import { notFound } from 'next/navigation';
+
+import { schoolRoutes } from '@/lib/routes';
+import { privatePageMetadata } from '@/lib/seo/metadata';
+import { query } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
+
+import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import { TheoryScheduleDocument } from './TheoryScheduleDocument';
+import { TheorySchedulePageActions } from './TheorySchedulePageActions';
+import { THEORY_SCHEDULE_PRINT_STYLES } from './theory-schedule-print-styles';
+import { rawTheoryScheduleSchema } from './theory-schedule-schemas';
+
+export const metadata = privatePageMetadata(
+    'Harmonogram zajęć teoretycznych',
+    'Dokument z terminami, miejscem i godzinami zajęć teoretycznych kursu.',
+);
+
+const SchoolTheorySchedulePage = async ({
+    params,
+}: {
+    params: Promise<{ slug: string; courseuuid: string }>;
+}) => {
+    const { slug, courseuuid } = await params;
+    await getSchoolAccessOrNotFound(slug, {
+        requireCapabilitiesAny: ['students:view'],
+    });
+
+    const schedule = await query(
+        schoolsApiPaths.membershipStudentTheorySchedule.format({
+            schoolSlug: slug,
+            courseUuid: courseuuid,
+        }),
+        rawTheoryScheduleSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+    if (!schedule) notFound();
+
+    return (
+        <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+            <style>{THEORY_SCHEDULE_PRINT_STYLES}</style>
+            <TheorySchedulePageActions
+                backHref={schoolRoutes.student.format({
+                    schoolSlug: slug,
+                    courseUuid: courseuuid,
+                })}
+            />
+            <TheoryScheduleDocument schedule={schedule} />
+        </main>
+    );
+};
+
+export default SchoolTheorySchedulePage;
