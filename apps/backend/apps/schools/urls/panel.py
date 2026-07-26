@@ -7,6 +7,7 @@ from ..api.announcements import (
     SchoolAnnouncementListCreateView,
 )
 from ..api.authority_report import (
+    SchoolAuthorityAnnualReportView,
     SchoolAuthorityCompletedParticipantsReportView,
     SchoolAuthorityInternalExamReportView,
     SchoolAuthorityParticipantsReportView,
@@ -340,6 +341,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/authority-reports/internal-exams/",
         SchoolAuthorityInternalExamReportView.as_view(),
         name="school-authority-report-internal-exams",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/authority-reports/annual/",
+        SchoolAuthorityAnnualReportView.as_view(),
+        name="school-authority-report-annual",
     ),
     path(
         "memberships/<slug:school_uuid>/authority-reports/completed-participants/",

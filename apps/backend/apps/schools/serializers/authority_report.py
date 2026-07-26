@@ -55,3 +55,23 @@ class AuthorityCompletedParticipantsReportSerializer(serializers.Serializer):
     reportingWindowDays = serializers.IntegerField()
     lookbackDays = serializers.IntegerField()
     participants = AuthorityCompletedParticipantSerializer(many=True)
+
+
+class AuthorityAnnualCategorySerializer(serializers.Serializer):
+    category = serializers.CharField()
+    startedCount = serializers.IntegerField()
+    closedCount = serializers.IntegerField()
+    completedCount = serializers.IntegerField()
+    interruptedCount = serializers.IntegerField()
+
+
+class AuthorityAnnualReportSerializer(serializers.Serializer):
+    schoolName = serializers.CharField()
+    generatedAt = serializers.DateTimeField()
+    reportVersion = serializers.CharField()
+    legalBasis = serializers.CharField()
+    year = serializers.IntegerField()
+    deadline = serializers.CharField()
+    categories = AuthorityAnnualCategorySerializer(many=True)
+    startedTotal = serializers.IntegerField()
+    closedTotal = serializers.IntegerField()

@@ -72,6 +72,31 @@ export const authorityCompletedParticipantsReportSchema = z.object({
     ),
 });
 
+// Pkt 6: the annual report, filed by 31 January for the previous year.
+export const authorityAnnualReportSchema = z.object({
+    schoolName: z.string(),
+    generatedAt: dateTimeSchema,
+    reportVersion: z.string(),
+    legalBasis: z.string(),
+    year: z.number(),
+    deadline: z.string(),
+    categories: z.array(
+        z.object({
+            category: z.string(),
+            startedCount: z.number(),
+            closedCount: z.number(),
+            completedCount: z.number(),
+            interruptedCount: z.number(),
+        }),
+    ),
+    startedTotal: z.number(),
+    closedTotal: z.number(),
+});
+
+export const rawAuthorityAnnualReportSchema = createRawSchema(
+    authorityAnnualReportSchema,
+);
+
 export const rawAuthorityParticipantsReportSchema = createRawSchema(
     authorityParticipantsReportSchema,
 );

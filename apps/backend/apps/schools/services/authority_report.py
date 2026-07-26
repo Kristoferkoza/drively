@@ -6,7 +6,8 @@ school to notify the starosta:
 * pkt 1 — the list of course participants and the date of the first class, no
   later than the next working day after the course starts,
 * pkt 3 — the date of the internal exam, three days ahead,
-* pkt 4 — participants' data within 14 days of the course ending.
+* pkt 4 — participants' data within 14 days of the course ending,
+* pkt 6 — an annual report on the courses run, by 31 January.
 
 The product generates the document; the school files it. That mirrors the
 existing decision on PKK: we do not pretend to have an integration that does
@@ -163,4 +164,73 @@ def build_completed_participants_report(membership):
         "reportingWindowDays": REPORTING_WINDOW_DAYS,
         "lookbackDays": REPORTING_LOOKBACK_DAYS,
         "participants": participants,
+    }
+
+
+ANNUAL_REPORT_DEADLINE = "31 stycznia"
+
+
+def build_annual_report(membership, *, year):
+    """Art. 27 ust. 1 pkt 6: what the school ran during one calendar year.
+
+    Counted from the enrollment dates rather than from a separate register: a
+    course that started is a course that started, and a second place to record
+    it would only be a second place to get it wrong.
+
+    A course still running at the turn of the year appears as started and not
+    yet finished — that is the truth about it, and the report says so instead of
+    forcing every row into a closed/completed shape.
+    """
+    started = CourseEnrollment.objects.filter(
+        school=membership.school,
+        started_at__year=year,
+    ).select_related("user")
+    closed = CourseEnrollment.objects.filter(
+        school=membership.school,
+        closed_at__year=year,
+    ).select_related("user")
+
+    by_category = {}
+    for enrollment in started:
+        row = by_category.setdefault(
+            enrollment.category,
+            {
+                "category": enrollment.category,
+                "startedCount": 0,
+                "closedCount": 0,
+                "completedCount": 0,
+                "interruptedCount": 0,
+            },
+        )
+        row["startedCount"] += 1
+
+    for enrollment in closed:
+        row = by_category.setdefault(
+            enrollment.category,
+            {
+                "category": enrollment.category,
+                "startedCount": 0,
+                "closedCount": 0,
+                "completedCount": 0,
+                "interruptedCount": 0,
+            },
+        )
+        row["closedCount"] += 1
+        if enrollment.closure_reason == CourseClosureReason.COMPLETED:
+            row["completedCount"] += 1
+        elif enrollment.closure_reason == CourseClosureReason.INTERRUPTED:
+            row["interruptedCount"] += 1
+
+    categories = sorted(by_category.values(), key=lambda row: row["category"])
+
+    return {
+        "schoolName": membership.school.name,
+        "generatedAt": timezone.now(),
+        "reportVersion": REPORT_VERSION,
+        "legalBasis": "art. 27 ust. 1 pkt 6 ustawy o kierujących pojazdami",
+        "year": year,
+        "deadline": ANNUAL_REPORT_DEADLINE,
+        "categories": categories,
+        "startedTotal": sum(row["startedCount"] for row in categories),
+        "closedTotal": sum(row["closedCount"] for row in categories),
     }

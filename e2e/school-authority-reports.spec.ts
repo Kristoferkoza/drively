@@ -28,6 +28,12 @@ test("the starosta reports render and print", async ({ page }) => {
   await expect(page.getByText(/pozostało \d+ dni|po terminie/).first()).toBeVisible();
   await expect(page.getByText(/układ roboczy/).first()).toBeVisible();
 
+  // L26-LEX-03: the annual report, due 31 January for the previous year.
+  await expect(page.getByText("art. 27 ust. 1 pkt 6")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Roczne sprawozdanie/ }),
+  ).toBeVisible();
+
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
 

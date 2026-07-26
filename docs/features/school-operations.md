@@ -88,7 +88,10 @@ zlozyc staroscie na podstawie art. 27 ustawy o kierujacych pojazdami:
   egzaminy wewnetrzne, zglaszane na trzy dni przed terminem,
 - **dane uczestnikow po zakonczeniu kursu** (art. 27 ust. 1 pkt 4) - kursy
   zamkniete jako ukonczone albo przerwane, wraz z terminem zgloszenia liczonym
-  od daty zamkniecia.
+  od daty zamkniecia,
+- **roczne sprawozdanie o przeprowadzonych kursach** (art. 27 ust. 1 pkt 6) -
+  zestawienie kursow rozpoczetych i zakonczonych w danym roku, w podziale na
+  kategorie, skladane do 31 stycznia.
 
 Produkt **generuje dokument, nie wysyla go** - to ta sama decyzja co przy PKK:
 nie udajemy integracji, ktorej nie ma. Obie sekcje mozna wydrukowac albo zapisac
@@ -101,6 +104,12 @@ Zestawienie po zakonczeniu kursu liczy **czternascie dni od daty zamkniecia**
 i pokazuje, ile dni zostalo. Zgloszenie po terminie **nie znika z listy** - jest
 oznaczone, bo ukrycie niedopelnionego obowiazku byloby jedyna rzecza gorsza od
 jego niedopelnienia.
+
+Sprawozdanie roczne liczy sie **z dat zapisow**, a nie z osobnego rejestru:
+kurs, ktory sie zaczal, po prostu sie zaczal, a drugie miejsce na te sama
+informacje byloby tylko drugim miejscem, w ktorym moze sie rozjechac. Kurs
+trwajacy na przelomie roku jest **rozpoczety i jeszcze niezakonczony** - i tak
+jest pokazany, zamiast na sile domykac go w statystyce.
 
 Lista siega **trzydziesci dni wstecz**. Produkt nie wie, co szkola juz zlozyla,
 wiec zestawienie ciagnace sie bez konca szybko skladaloby sie glownie ze spraw

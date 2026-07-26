@@ -29,6 +29,7 @@ pytestmark = pytest.mark.django_db
 
 PARTICIPANTS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/participants/"
 EXAMS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/internal-exams/"
+ANNUAL_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/annual/"
 COMPLETED_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/completed-participants/"
 
 
@@ -195,3 +196,34 @@ def test_the_completed_report_ignores_open_courses_and_old_closures():
     response = client.get(COMPLETED_URL.format(uuid=school.uuid))
 
     assert response.data["participants"] == []
+
+
+def test_the_annual_report_counts_what_the_school_ran_in_one_year():
+    """Art. 27 ust. 1 pkt 6, składany do 31 stycznia."""
+    school, client = _school_with_manager("OSK Raport Roczny")
+    finished = _enrollment(school, "annual-done", "Ukonczony")
+    finished.closed_at = timezone.now().replace(year=2026, month=6, day=1)
+    finished.closure_reason = CourseClosureReason.COMPLETED
+    finished.save(update_fields=["closed_at", "closure_reason"])
+    _enrollment(school, "annual-open", "Trwajacy")
+
+    response = client.get(ANNUAL_URL.format(uuid=school.uuid), {"rok": "2026"})
+
+    assert response.status_code == 200
+    assert response.data["year"] == 2026
+    assert response.data["startedTotal"] == 2
+    assert response.data["closedTotal"] == 1
+    row = response.data["categories"][0]
+    assert row["completedCount"] == 1
+    assert row["interruptedCount"] == 0
+
+
+def test_a_course_running_over_the_new_year_is_started_but_not_finished():
+    """That is the truth about it; forcing a closed shape would falsify it."""
+    school, client = _school_with_manager("OSK Raport Przelom")
+    _enrollment(school, "annual-crossing", "Przelom")
+
+    response = client.get(ANNUAL_URL.format(uuid=school.uuid), {"rok": "2026"})
+
+    assert response.data["startedTotal"] == 1
+    assert response.data["closedTotal"] == 0

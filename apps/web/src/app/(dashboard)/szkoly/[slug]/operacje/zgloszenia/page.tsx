@@ -14,6 +14,7 @@ import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from './authority-report-print-styles';
 import {
+    rawAuthorityAnnualReportSchema,
     rawAuthorityCompletedParticipantsReportSchema,
     rawAuthorityInternalExamReportSchema,
     rawAuthorityParticipantsReportSchema,
@@ -35,7 +36,7 @@ const SchoolAuthorityReportsPage = async ({
     });
     if (!canAccessOperationsHub(schoolDetails)) notFound();
 
-    const [participants, exams, completed] = await Promise.all([
+    const [participants, exams, completed, annual] = await Promise.all([
         query(
             schoolsApiPaths.membershipAuthorityParticipantsReport.format({
                 schoolSlug: slug,
@@ -57,8 +58,15 @@ const SchoolAuthorityReportsPage = async ({
             rawAuthorityCompletedParticipantsReportSchema,
             { nullableStatuses: [401, 403, 404] },
         ),
+        query(
+            schoolsApiPaths.membershipAuthorityAnnualReport.format({
+                schoolSlug: slug,
+            }),
+            rawAuthorityAnnualReportSchema,
+            { nullableStatuses: [401, 403, 404] },
+        ),
     ]);
-    if (!participants || !exams || !completed) notFound();
+    if (!participants || !exams || !completed || !annual) notFound();
 
     return (
         <div className="space-y-6">
@@ -352,6 +360,100 @@ const SchoolAuthorityReportsPage = async ({
 
                 <p className="text-muted-foreground text-xs">
                     {completed.reportVersion}
+                </p>
+            </article>
+
+            <article
+                data-authority-report-root
+                className="bg-card space-y-4 rounded-sm border p-4"
+            >
+                <header className="space-y-1">
+                    <h3 className="font-bold">
+                        Roczne sprawozdanie o przeprowadzonych kursach
+                    </h3>
+                    <p className="text-muted-foreground text-xs">
+                        {annual.legalBasis} · rok {annual.year} · termin
+                        złożenia: {annual.deadline}
+                    </p>
+                </header>
+
+                <p className="text-sm">
+                    Rozpoczęte kursy: <strong>{annual.startedTotal}</strong> ·
+                    zakończone: <strong>{annual.closedTotal}</strong>
+                </p>
+
+                {annual.categories.length === 0 ? (
+                    <EmptyState
+                        icon={FileText}
+                        title="Brak kursów w tym roku"
+                        description="Sprawozdanie obejmuje kursy rozpoczęte lub zakończone w wybranym roku."
+                        variant="inline"
+                    />
+                ) : (
+                    <table className="w-full border-collapse text-sm">
+                        <caption className="sr-only">
+                            Kursy przeprowadzone w roku {annual.year}
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    Kategoria
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    Rozpoczęte
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    Zakończone
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    W tym ukończone
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="border p-2 text-left"
+                                >
+                                    W tym przerwane
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {annual.categories.map((row) => (
+                                <tr key={row.category}>
+                                    <td className="border p-2">
+                                        kat. {row.category}
+                                    </td>
+                                    <td className="border p-2">
+                                        {row.startedCount}
+                                    </td>
+                                    <td className="border p-2">
+                                        {row.closedCount}
+                                    </td>
+                                    <td className="border p-2">
+                                        {row.completedCount}
+                                    </td>
+                                    <td className="border p-2">
+                                        {row.interruptedCount}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+
+                <p className="text-muted-foreground text-xs">
+                    {annual.reportVersion}
                 </p>
             </article>
         </div>
