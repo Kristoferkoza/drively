@@ -43,3 +43,33 @@ Czesc powiadomien zalezy od Twoich wlasnych ustawien:
 
 Sposob dostarczania (e-mail, push, SMS) i ogolne rodzaje powiadomien wlaczasz
 w **Profil > Preferencje**.
+
+## Dostarczanie powiadomien e-mail
+
+Powiadomienie zapisuje sie osobno dla kazdego kanalu. Kanal **platforma** widac
+od razu w skrzynce w panelu. Kanal **e-mail** oproznia zaplanowane zadanie po
+stronie serwera - dotad wpisy e-mailowe czekaly w nieskonczonosc, czyli produkt
+obiecywal cos, czego nie robil.
+
+Dopoki szkola nie skonfiguruje dostawcy poczty, produkt **niczego nie wysyla i
+mowi o tym wprost**: kazdy wpis dostaje status "pominiete" z powodem. Nic nie
+jest zepsute i nic nie ginie po cichu - na pytanie "dlaczego kursant tego nie
+dostal" zawsze jest odpowiedz.
+
+Statusy dostarczenia:
+
+- **oczekuje** - czeka na najblizsze uruchomienie wysylki,
+- **dostarczono** - dostawca przyjal wiadomosc,
+- **pominiete** - nic nie probowano wyslac i wpis mowi dlaczego (brak klucza,
+  brak nadawcy, odbiorca bez adresu); to nie jest blad,
+- **blad** - dostawca odrzucil wiadomosc albo byl nieosiagalny.
+
+Instrukcja konfiguracji krok po kroku znajduje sie w dokumentacji technicznej
+(docs/development/email-delivery.md).
+
+### Kanaly SMS i push
+
+Model dostarczen zna te kanaly, ale **nic na nich nie wysyla**, wiec ekran
+preferencji ich nie oferuje. Przelacznik obiecujacy kanal, ktorego nikt nie
+obsluguje, jest gorszy niz jego brak - uzytkownik jest przekonany, ze cos
+wlaczyl. Wroca razem z realna wysylka.

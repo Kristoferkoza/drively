@@ -1,11 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-    Bell,
     Car,
     ClipboardCheck,
     GraduationCap,
     Mail,
-    Smartphone,
     Tag,
     TrendingUp,
 } from 'lucide-react';
@@ -33,22 +31,6 @@ export const CHANNEL_ROWS: ToggleRowConfig[] = [
         description: 'Otrzymuj powiadomienia na e-mail',
         icon: Mail,
         iconColor: 'blue',
-    },
-    {
-        id: 'push-notif',
-        key: 'push',
-        title: 'Powiadomienia push',
-        description: 'Powiadomienia w przeglądarce',
-        icon: Bell,
-        iconColor: 'navy',
-    },
-    {
-        id: 'sms-notif',
-        key: 'sms',
-        title: 'SMS',
-        description: 'Ważne powiadomienia przez SMS',
-        icon: Smartphone,
-        iconColor: 'green',
     },
 ];
 

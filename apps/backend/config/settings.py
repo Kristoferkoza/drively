@@ -14,6 +14,8 @@ env = environ.Env(
     REFRESH_TOKEN_LIFETIME_DAYS=(int, 7),
     FRONTEND_APP_URL=(str, "http://localhost:3001"),
     DEFAULT_FROM_EMAIL=(str, "no-reply@drively.local"),
+    RESEND_API_KEY=(str, ""),
+    NOTIFICATION_EMAIL_FROM=(str, ""),
     EMAIL_DEBUG_LINKS=(bool, False),
     EMAIL_HOST=(str, ""),
     EMAIL_PORT=(int, 587),
@@ -197,6 +199,10 @@ if THEORY_MEDIA_STORAGE_BACKEND == "s3":
 
 FRONTEND_APP_URL = env("FRONTEND_APP_URL")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
+# L26-KOM-02: no key means no sending, and the queue records why rather than
+# failing. Setup lives in docs/development/email-delivery.md.
+RESEND_API_KEY = env("RESEND_API_KEY")
+NOTIFICATION_EMAIL_FROM = env("NOTIFICATION_EMAIL_FROM")
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     default="django.core.mail.backends.console.EmailBackend",
