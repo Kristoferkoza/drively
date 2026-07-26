@@ -73,3 +73,21 @@ Model dostarczen zna te kanaly, ale **nic na nich nie wysyla**, wiec ekran
 preferencji ich nie oferuje. Przelacznik obiecujacy kanal, ktorego nikt nie
 obsluguje, jest gorszy niz jego brak - uzytkownik jest przekonany, ze cos
 wlaczyl. Wroca razem z realna wysylka.
+
+## Przypomnienia o jazdach
+
+Kursant dostaje przypomnienie o zaplanowanej jezdzie na **dobe przed** jej
+rozpoczeciem: date, godzine i instruktora, z przejsciem do szczegolow jazdy.
+
+Przypomnienie powstaje **raz na jazde**. Zadanie generujace mozna uruchamiac co
+kilka minut - kursant nie dostanie dwunastu wiadomosci na godzine.
+
+Dwa przelaczniki w preferencjach znacza dwie rozne rzeczy:
+
+- **Przypomnienia o lekcjach** wylaczone - przypomnienie w ogole nie powstaje,
+- **E-mail** wylaczony przy wlaczonych przypomnieniach - przypomnienie trafia do
+  skrzynki w aplikacji, ale nie na pocztę.
+
+Przypomnien nie dostaje sie o jazdach **odwolanych i zakonczonych** ani o takich,
+ktore zaczynaja sie za chwile - wiadomosc, ktora przychodzi, gdy kursant juz
+wyjechal z domu, jest szumem, nie pomoca.
