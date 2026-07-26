@@ -14,7 +14,7 @@
  *   node scripts/claude/web-e2e.mjs --skip-build e2e/... # reuse last build
  *
  * The backend is expected to be up already (see .claude/rules/backend-django.md
- * for the 8010 override); this script never starts or migrates it.
+ * on 8000); this script never starts or migrates it.
  */
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -33,7 +33,7 @@ const standaloneRoot = path.join(
     'web',
 );
 
-const API_URL = process.env.DRIVELY_API_URL ?? 'http://127.0.0.1:8010';
+const API_URL = process.env.DRIVELY_API_URL ?? 'http://127.0.0.1:8000';
 const serverEnv = {
     ...process.env,
     INTERNAL_API_URL: API_URL,

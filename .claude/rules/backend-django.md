@@ -38,9 +38,12 @@ paths:
   przed QA w przeglądarce, wykonaj `podman compose restart backend` (baza w
   osobnym kontenerze, seed zostaje), inaczej odpowiedź bez nowych pól wywali Zod
   na webie w mylący error-state.
-- **Port 8000 bywa martwy z hosta na Windows:** stała reguła `netsh portproxy`
-  (`0.0.0.0:8000 → 127.0.0.1:8000`, trzymana przez `svchost`) zasłania publish
-  podmana i przekierowuje na pusty endpoint. Obejście = lokalny (gitignorowany)
-  `apps/backend/docker-compose.override.yml` publikujący `8010:8000`; QA i skrypty
-  celuj w `http://127.0.0.1:8010`. Usunięcie reguły (`netsh interface portproxy
-  delete v4tov4 listenaddress=0.0.0.0 listenport=8000`) wymaga admina.
+- **Backend słucha na `http://127.0.0.1:8000`** — tak publikuje go komitowany
+  `docker-compose.yml` i tego portu używają skrypty QA.
+- **Jeśli 8000 przestanie odpowiadać z hosta na Windows**, sprawdź najpierw
+  `netsh interface portproxy show all`. Wpis `0.0.0.0:8000 → 127.0.0.1:8000`
+  jest pętlą na samą siebie: zajmuje port (przez `svchost`/`iphlpsvc`), więc
+  publish podmana nie wstaje, a żądania trafiają w pustkę. Usuwa go
+  `netsh interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport=8000`
+  z uprawnieniami administratora — **krok człowieka**. Regułę potrafi dodać
+  Docker Desktop albo WSL przy aktualizacji, więc może wrócić.
