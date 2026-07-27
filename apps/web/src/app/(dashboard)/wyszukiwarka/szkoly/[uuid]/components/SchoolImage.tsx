@@ -3,41 +3,43 @@ import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
 
+import { SchoolCoverFallback } from '@/components/brand/SchoolCoverFallback';
 import { Button } from '@/components/ui/button';
 
 import { resolveMediaUrl } from '@/lib/media-url';
 import { searchRoutes } from '@/lib/routes';
-
-const FALLBACK_IMAGE =
-    'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
 interface SchoolImageProps {
     schoolName: string;
     imageUrl?: string;
 }
 
-const getImageSrc = (imageUrl?: string) => {
-    return resolveMediaUrl(imageUrl) || FALLBACK_IMAGE;
-};
-
 export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {
-    const imageSrc = getImageSrc(imageUrl);
+    const imageSrc = resolveMediaUrl(imageUrl);
 
     return (
         <div className="relative h-48 overflow-hidden md:h-64">
-            <Image
-                src={imageSrc}
-                alt={schoolName}
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 800px"
-                className="object-cover"
-            />
+            {imageSrc ? (
+                <Image
+                    src={imageSrc}
+                    alt={schoolName}
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 100vw, 800px"
+                    className="object-cover"
+                />
+            ) : (
+                <SchoolCoverFallback schoolName={schoolName} />
+            )}
 
-            <div
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 to-transparent"
-                aria-hidden="true"
-            />
+            {/* The scrim only earns its place over a real photo: on the brand
+                fallback it would darken a flat surface for nothing. */}
+            {imageSrc ? (
+                <div
+                    className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 to-transparent"
+                    aria-hidden="true"
+                />
+            ) : null}
 
             <Button
                 type="button"

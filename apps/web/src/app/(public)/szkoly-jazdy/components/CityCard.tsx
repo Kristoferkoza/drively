@@ -15,7 +15,7 @@ interface CityCardProps {
 }
 
 export const CityCard = ({ city }: CityCardProps) => (
-    <Card className="focus-within:ring-primary relative transition-all duration-200 focus-within:ring-2 hover:shadow-lg">
+    <Card className="focus-within:ring-primary hover:border-primary/60 relative transition-colors focus-within:ring-2">
         <CardContent className="space-y-1 p-4">
             <h2 className="text-lg font-bold">
                 <Link

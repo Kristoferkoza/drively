@@ -5,6 +5,7 @@ import { CheckCircle, ExternalLink, MapPin, Star } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { SchoolLogo } from '@/components/SchoolLogo';
+import { SchoolCoverFallback } from '@/components/brand/SchoolCoverFallback';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -39,9 +40,7 @@ export const SchoolCard = ({
     const previewVariants = course?.variants.slice(0, 3) ?? [];
     const hasDistance = school.distanceKm !== null;
 
-    const imageSrc =
-        resolveMediaUrl(school.imageUrl) ||
-        'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
+    const imageSrc = resolveMediaUrl(school.imageUrl);
 
     const hrefParams = new URLSearchParams();
     if (selectedCategory) hrefParams.set('kategoria', selectedCategory);
@@ -53,16 +52,20 @@ export const SchoolCard = ({
     }`;
 
     return (
-        <Card className="border-border group focus-within:ring-primary relative overflow-hidden transition-all duration-200 focus-within:ring-2 hover:shadow-lg">
+        <Card className="border-border group focus-within:ring-primary hover:border-primary/60 relative overflow-hidden transition-colors focus-within:ring-2">
             <div className="relative h-36 overflow-hidden">
-                <Image
-                    src={imageSrc}
-                    alt={`Zdjęcie szkoły: ${school.name}`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 600px"
-                    className="object-cover"
-                    priority={false}
-                />
+                {imageSrc ? (
+                    <Image
+                        src={imageSrc}
+                        alt={`Zdjęcie szkoły: ${school.name}`}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 600px"
+                        className="object-cover"
+                        priority={false}
+                    />
+                ) : (
+                    <SchoolCoverFallback schoolName={school.name} />
+                )}
                 <div className="absolute top-3 right-3 flex gap-2">
                     <Badge className="bg-background/90 text-foreground border-0 backdrop-blur-sm">
                         <Star
