@@ -21,11 +21,22 @@ import {
     type StickyPosition,
 } from './columns';
 
+/** One message for both layouts, so the table and the cards cannot drift. */
+const EMPTY_MESSAGE = 'Brak wyników.';
+
 export interface StaticTableProps<TData> {
     /** Array of data to render in table rows */
     data: TData[];
     /** Column definitions */
     columns: StaticTableColumnDef<TData>[];
+    /**
+     * Accessible name of the table, rendered as a visually hidden caption.
+     * Without it a screen reader announces an unnamed table, which is useless
+     * on a screen that carries more than one.
+     */
+    caption?: string;
+    /** Replaces the default "no results" copy in both layouts. */
+    emptyMessage?: React.ReactNode;
     /** Function to generate unique keys for rows */
     getRowKey?: (row: TData) => React.Key;
     /** Extra classes for a row based on its data */
@@ -70,6 +81,9 @@ const getWidthClassName = (width: ColumnWidth = 'auto'): string | undefined => {
     if (width === 'full') return 'w-full';
 };
 
+// The pinned edge is drawn with a border, not a drop shadow: the raw slate
+// shadow used before is invisible on a dark surface, and elevation in the page
+// flow is carried by an edge everywhere else in the product.
 const getStickyClassName = (
     variant: 'head' | 'cell',
     sticky?: StickyPosition,
@@ -81,12 +95,12 @@ const getStickyClassName = (
         variant === 'head' ? 'z-20' : 'z-10',
         sticky === 'left'
             ? [
-                  'left-0 shadow-[4px_0_6px_-4px_rgb(15_23_42_/_0.12)]',
+                  'border-border left-0 border-r',
                   'after:pointer-events-none after:absolute after:top-0 after:right-[-16px] after:h-full after:w-4 after:bg-inherit after:content-[""]',
                   'after:[mask-image:linear-gradient(to_right,black,transparent)]',
               ]
             : [
-                  'right-0 shadow-[-4px_0_6px_-4px_rgb(15_23_42_/_0.12)]',
+                  'border-border right-0 border-l',
                   'after:pointer-events-none after:absolute after:top-0 after:left-[-16px] after:h-full after:w-4 after:bg-inherit after:content-[""]',
                   'after:[mask-image:linear-gradient(to_left,black,transparent)]',
               ],
@@ -96,6 +110,7 @@ const getStickyClassName = (
 const StaticTableBody = <TData,>({
     data,
     columns,
+    emptyMessage = EMPTY_MESSAGE,
     getRowKey,
     getRowClassName,
     getRowAttributes,
@@ -108,7 +123,7 @@ const StaticTableBody = <TData,>({
                     colSpan={columns.length}
                     className={cn(classNames?.cell, 'text-center')}
                 >
-                    Brak wyników.
+                    {emptyMessage}
                 </TableCell>
             </TableRow>
         );
@@ -152,14 +167,15 @@ const StaticTableBody = <TData,>({
 const StaticTableCards = <TData,>({
     data,
     columns,
+    emptyMessage = EMPTY_MESSAGE,
     getRowKey,
     getRowClassName,
     getRowAttributes,
 }: StaticTableProps<TData>) => {
     if (!data.length) {
         return (
-            <div className="bg-card text-muted-foreground rounded-xl border p-4 text-center">
-                Brak wyników.
+            <div className="bg-card text-muted-foreground rounded-lg border p-4 text-center">
+                {emptyMessage}
             </div>
         );
     }
@@ -187,7 +203,7 @@ const StaticTableCards = <TData,>({
                     <li
                         key={rowKey}
                         className={cn(
-                            'bg-card border-border flex flex-col gap-3 rounded-xl border p-4',
+                            'bg-card border-border flex flex-col gap-3 rounded-lg border p-4',
                             getRowClassName?.(row),
                         )}
                         {...getRowAttributes?.(row)}
@@ -274,6 +290,8 @@ const StaticTableCards = <TData,>({
 export const StaticTable = <TData,>({
     data,
     columns,
+    caption,
+    emptyMessage,
     getRowKey,
     getRowClassName,
     getRowAttributes,
@@ -286,8 +304,14 @@ export const StaticTable = <TData,>({
                 'hidden md:block',
                 disabled && 'pointer-events-none opacity-50 select-none',
             )}
+            // Removing pointer events without saying so leaves a keyboard or
+            // screen-reader user pressing a control that silently does nothing.
+            aria-disabled={disabled || undefined}
         >
             <Table className={classNames?.table}>
+                {caption ? (
+                    <caption className="sr-only">{caption}</caption>
+                ) : null}
                 <TableHeader>
                     <TableRow className={classNames?.row}>
                         {columns.map((col, idx) => (
@@ -308,6 +332,7 @@ export const StaticTable = <TData,>({
                     <StaticTableBody
                         data={data}
                         columns={columns}
+                        emptyMessage={emptyMessage}
                         getRowKey={getRowKey}
                         getRowClassName={getRowClassName}
                         getRowAttributes={getRowAttributes}
@@ -322,10 +347,13 @@ export const StaticTable = <TData,>({
                 'md:hidden',
                 disabled && 'pointer-events-none opacity-50 select-none',
             )}
+            aria-disabled={disabled || undefined}
         >
+            {caption ? <h2 className="sr-only">{caption}</h2> : null}
             <StaticTableCards
                 data={data}
                 columns={columns}
+                emptyMessage={emptyMessage}
                 getRowKey={getRowKey}
                 getRowClassName={getRowClassName}
                 getRowAttributes={getRowAttributes}

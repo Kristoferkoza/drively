@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { BookOpen } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { StaticTable, createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,12 +18,100 @@ import { canAccessStudentOperations } from '../../_shared/lib/schoolAreaNavigati
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from '../zgloszenia/authority-report-print-styles';
+import type { TrainingRegister } from './training-register-schemas';
 import { rawTrainingRegisterSchema } from './training-register-schemas';
 
 export const metadata = privatePageMetadata(
     'Książka ewidencji osób szkolonych',
     'Rejestr osób szkolonych wymagany § 6 rozporządzenia, uzupełniany o godziny i datę po zakończeniu lub przerwaniu szkolenia.',
 );
+
+type RegisterEntry = TrainingRegister['entries'][number];
+
+// The columns follow section 6 of the regulation, in its order. Below `md` the
+// shared table falls back to one card per person, which the hand-rolled grid
+// this replaced could not do: on a phone it was a nine-column spreadsheet.
+const registerColumns = [
+    createColumn<RegisterEntry>({
+        header: 'Lp.',
+        cell: (entry) => entry.ordinal,
+        width: 'fit',
+        role: 'meta',
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Osoba szkolona',
+        cell: (entry) => entry.fullName,
+        cellClassName: 'font-bold',
+        role: 'title',
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Data urodzenia',
+        cell: (entry) =>
+            entry.birthDate ? (
+                <DateTime date={entry.birthDate} format="date" />
+            ) : (
+                '—'
+            ),
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Numer PKK',
+        cell: (entry) => entry.pkkNumber || '—',
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Zakres szkolenia',
+        cell: (entry) => `kat. ${entry.category}`,
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Rozpoczęcie',
+        cell: (entry) =>
+            entry.startedAt ? (
+                <DateTime date={entry.startedAt} format="date" />
+            ) : (
+                '—'
+            ),
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Instruktor',
+        cell: (entry) => (
+            <>
+                {entry.instructorName || '—'}
+                {entry.instructorRecordNumber && (
+                    <span className="text-muted-foreground block text-xs">
+                        nr ewid. {entry.instructorRecordNumber}
+                    </span>
+                )}
+            </>
+        ),
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Godziny',
+        cell: (entry) => (
+            <>
+                teoria {entry.theoryHours ?? 0}, praktyka{' '}
+                {entry.practiceHours ?? '0'}
+                {!entry.isClosed && (
+                    <span className="text-muted-foreground block text-xs">
+                        stan bieżący
+                    </span>
+                )}
+            </>
+        ),
+    }),
+    createColumn<RegisterEntry>({
+        header: 'Zakończenie',
+        cell: (entry) =>
+            entry.closedAt ? (
+                <>
+                    <DateTime date={entry.closedAt} format="date" />
+                    <span className="block text-xs">
+                        {entry.closureReasonLabel}
+                    </span>
+                </>
+            ) : (
+                <Badge variant="secondary">Szkolenie w toku</Badge>
+            ),
+    }),
+];
 
 const SchoolTrainingRegisterPage = async ({
     params,
@@ -148,149 +237,14 @@ const SchoolTrainingRegisterPage = async ({
                         variant="inline"
                     />
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-sm tabular-nums">
-                            <caption className="sr-only">
-                                Osoby szkolone w szkole {register.schoolName}
-                            </caption>
-                            <thead>
-                                <tr>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Lp.
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Osoba szkolona
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Data urodzenia
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Numer PKK
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Zakres szkolenia
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Rozpoczęcie
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Instruktor
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Godziny
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Zakończenie
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {register.entries.map((entry) => (
-                                    <tr key={entry.enrollmentUuid}>
-                                        <td className="border p-2">
-                                            {entry.ordinal}
-                                        </td>
-                                        <td className="border p-2">
-                                            {entry.fullName}
-                                        </td>
-                                        <td className="border p-2">
-                                            {entry.birthDate ? (
-                                                <DateTime
-                                                    date={entry.birthDate}
-                                                    format="date"
-                                                />
-                                            ) : (
-                                                '—'
-                                            )}
-                                        </td>
-                                        <td className="border p-2">
-                                            {entry.pkkNumber || '—'}
-                                        </td>
-                                        <td className="border p-2">
-                                            kat. {entry.category}
-                                        </td>
-                                        <td className="border p-2">
-                                            {entry.startedAt ? (
-                                                <DateTime
-                                                    date={entry.startedAt}
-                                                    format="date"
-                                                />
-                                            ) : (
-                                                '—'
-                                            )}
-                                        </td>
-                                        <td className="border p-2">
-                                            {entry.instructorName || '—'}
-                                            {entry.instructorRecordNumber && (
-                                                <span className="text-muted-foreground block text-xs">
-                                                    nr ewid.{' '}
-                                                    {
-                                                        entry.instructorRecordNumber
-                                                    }
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="border p-2">
-                                            teoria {entry.theoryHours ?? 0},
-                                            praktyka{' '}
-                                            {entry.practiceHours ?? '0'}
-                                            {!entry.isClosed && (
-                                                <span className="text-muted-foreground block text-xs">
-                                                    stan bieżący
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="border p-2">
-                                            {entry.closedAt ? (
-                                                <>
-                                                    <DateTime
-                                                        date={entry.closedAt}
-                                                        format="date"
-                                                    />
-                                                    <span className="block text-xs">
-                                                        {
-                                                            entry.closureReasonLabel
-                                                        }
-                                                    </span>
-                                                </>
-                                            ) : (
-                                                <Badge variant="secondary">
-                                                    Szkolenie w toku
-                                                </Badge>
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    <StaticTable
+                        data={register.entries}
+                        columns={registerColumns}
+                        caption={`Osoby szkolone w szkole ${register.schoolName}`}
+                        getRowKey={(entry) => entry.enrollmentUuid}
+                        emptyMessage="Brak wpisów w wybranym roczniku."
+                        classNames={{ table: 'tabular-nums' }}
+                    />
                 )}
 
                 <p className="text-muted-foreground text-xs">
