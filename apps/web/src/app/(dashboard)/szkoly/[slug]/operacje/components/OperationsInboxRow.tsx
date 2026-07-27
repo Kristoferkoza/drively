@@ -88,6 +88,15 @@ export const OperationsInboxRow = ({
                     >
                         {getOperationsInboxEventTypeLabel(item.eventType)}
                     </Badge>
+                    {/* Urgency used to live only in the badge tint, and the
+                        glyph that came with it is aria-hidden — so a screen
+                        reader heard nothing and a colour-blind user saw one
+                        chip. It gets a word (DESIGN.md §5). */}
+                    {item.urgent && (
+                        <Badge variant="destructive" className="w-fit">
+                            Pilne
+                        </Badge>
+                    )}
                     <p className="text-muted-foreground text-xs">
                         {item.dueAt ? (
                             <DateTime date={item.dueAt} format="datetime" />

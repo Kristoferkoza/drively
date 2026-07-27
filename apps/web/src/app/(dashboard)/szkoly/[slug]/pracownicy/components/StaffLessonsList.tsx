@@ -28,7 +28,7 @@ export const StaffLessonsList = ({
                     {lessons.map((lesson) => (
                         <div
                             key={lesson.uuid}
-                            className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-2 border-b py-3 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div className="space-y-1 text-sm">
                                 <div className="font-bold">

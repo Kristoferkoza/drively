@@ -32,7 +32,7 @@ export const FinanceCategoryTotals = ({
                     {totals.map((item) => (
                         <div
                             key={item.category}
-                            className="rounded-lg border p-4"
+                            className="rounded-none border p-4"
                         >
                             <div className="flex items-center justify-between gap-3">
                                 <Badge showIcon={false}>{item.category}</Badge>
@@ -40,7 +40,7 @@ export const FinanceCategoryTotals = ({
                                     {item.paymentsCount} płatn.
                                 </span>
                             </div>
-                            <div className="mt-3 space-y-1">
+                            <div className="mt-3 space-y-1 tabular-nums">
                                 <p className="text-lg font-bold tabular-nums">
                                     {formatMoney(item.revenue)}
                                 </p>

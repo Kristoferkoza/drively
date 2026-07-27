@@ -67,7 +67,7 @@ const SchoolTrainingRegisterPage = async ({
                 className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
             >
                 <div className="space-y-1">
-                    <h2 className="text-lg font-bold">
+                    <h2 className="font-heading text-lg font-bold">
                         Książka ewidencji osób szkolonych
                     </h2>
                     <p className="text-muted-foreground text-sm">
@@ -126,7 +126,7 @@ const SchoolTrainingRegisterPage = async ({
                 className="bg-card space-y-4 rounded-sm border p-4"
             >
                 <header className="space-y-1">
-                    <h3 className="font-bold">
+                    <h3 className="font-heading font-bold">
                         {register.schoolName}
                         {register.year ? ` · rocznik ${register.year}` : ''}
                     </h3>
@@ -149,7 +149,7 @@ const SchoolTrainingRegisterPage = async ({
                     />
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-sm">
+                        <table className="w-full border-collapse text-sm tabular-nums">
                             <caption className="sr-only">
                                 Osoby szkolone w szkole {register.schoolName}
                             </caption>

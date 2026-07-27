@@ -21,7 +21,7 @@ export const SettlementAccountDetails = ({
     const lastPayout = settlement.lastProviderPayout;
 
     return (
-        <div className="rounded-lg border p-4">
+        <div className="border-t pt-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <p className="font-bold">{settlement.sellerName}</p>

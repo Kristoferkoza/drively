@@ -51,7 +51,7 @@ export const InstructorSettlementsCard = ({
                     variant="inline"
                 />
             ) : (
-                <table className="w-full border-collapse text-sm">
+                <table className="w-full border-collapse text-sm tabular-nums">
                     <caption className="sr-only">
                         Godziny i należności instruktorów
                     </caption>

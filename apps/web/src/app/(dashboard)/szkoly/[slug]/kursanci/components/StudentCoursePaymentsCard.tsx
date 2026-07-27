@@ -22,10 +22,10 @@ export const StudentCoursePaymentsCard = ({
                 {payments.map((payment) => (
                     <div
                         key={payment.uuid}
-                        className="bg-muted flex items-center justify-between rounded-lg p-3 text-sm"
+                        className="bg-muted flex items-center justify-between rounded-none p-3 text-sm"
                     >
                         <div>
-                            <div className="font-bold">
+                            <div className="font-bold tabular-nums">
                                 {formatMoney(payment.amount)}
                             </div>
                             <div className="text-muted-foreground text-xs">
@@ -39,7 +39,7 @@ export const StudentCoursePaymentsCard = ({
                                 )}
                             </div>
                             {payment.refundedAmount > 0 && (
-                                <div className="text-muted-foreground text-xs">
+                                <div className="text-muted-foreground text-xs tabular-nums">
                                     Zwrócono{' '}
                                     {formatMoney(payment.refundedAmount)}
                                     {payment.refundedAt && (

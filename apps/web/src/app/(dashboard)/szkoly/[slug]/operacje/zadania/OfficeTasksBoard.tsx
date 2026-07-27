@@ -77,7 +77,9 @@ export const OfficeTasksBoard = ({
         <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="text-lg font-bold">Zadania biura</h2>
+                    <h2 className="font-heading text-lg font-bold">
+                        Zadania biura
+                    </h2>
                     <p className="text-muted-foreground text-sm">
                         Sprawy, których skrzynka nie policzy sama — bo istnieją
                         tylko dlatego, że ktoś się na nie umówił.

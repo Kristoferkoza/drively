@@ -17,7 +17,7 @@ const SettlementMetric = ({
     label: string;
     value: string;
 }) => (
-    <div className="rounded-lg border p-4">
+    <div className="rounded-none border p-4">
         <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <Icon className="size-4" aria-hidden="true" />
             {label}

@@ -32,12 +32,12 @@ export const SettlementPayoutsList = ({
                 payouts.map((payout) => (
                     <article
                         key={payout.uuid}
-                        className="rounded-lg border p-4"
+                        className="rounded-none border p-4"
                     >
                         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                             <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="font-bold">
+                                    <h3 className="font-bold tabular-nums">
                                         {formatMoney(payout.payoutAmount, {
                                             currency: payout.currency,
                                         })}

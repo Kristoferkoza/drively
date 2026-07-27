@@ -91,7 +91,7 @@ export const StudentInstallmentsCard = ({
                 />
             ) : (
                 <>
-                    <dl className="grid gap-2 text-sm sm:grid-cols-3">
+                    <dl className="grid gap-2 text-sm tabular-nums sm:grid-cols-3">
                         <div>
                             <dt className="text-muted-foreground text-xs">
                                 Uzgodniono
@@ -118,10 +118,10 @@ export const StudentInstallmentsCard = ({
                         {summary.installments.map((installment) => (
                             <li
                                 key={installment.uuid}
-                                className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm"
+                                className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-none px-3 py-2 text-sm"
                             >
                                 <div>
-                                    <p className="font-bold">
+                                    <p className="font-bold tabular-nums">
                                         {formatMoney(installment.amount)}
                                     </p>
                                     <p className="text-muted-foreground text-xs">

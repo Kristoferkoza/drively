@@ -56,12 +56,28 @@ const SchoolOperationsInboxPage = async ({
     if (!inbox) notFound();
 
     return (
-        <OperationsInboxList
-            schoolSlug={slug}
-            items={inbox.items}
-            totalCount={inbox.totalCount}
-            counts={inbox.counts}
-        />
+        <div className="space-y-4">
+            {/* The sibling tabs (zadania, zgloszenia, ksiazka ewidencji) all
+                open with a title and a line of context; this one opened
+                straight into the list, so the heading outline had a hole in
+                it and the tab never named itself. */}
+            <div className="space-y-1">
+                <h2 className="font-heading text-lg font-bold">
+                    Skrzynka spraw
+                </h2>
+                <p className="text-muted-foreground text-sm">
+                    Wszystko, co produkt potrafi wyliczyć z danych szkoły —
+                    posortowane po tym, co pali się najbardziej.
+                </p>
+            </div>
+
+            <OperationsInboxList
+                schoolSlug={slug}
+                items={inbox.items}
+                totalCount={inbox.totalCount}
+                counts={inbox.counts}
+            />
+        </div>
     );
 };
 

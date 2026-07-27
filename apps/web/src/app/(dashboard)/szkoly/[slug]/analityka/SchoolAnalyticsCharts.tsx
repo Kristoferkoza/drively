@@ -71,7 +71,7 @@ const MonthlyChart = ({
                 </ChartContainer>
                 {/* A table beside the chart: the numbers have to be readable
                     without reading a shape (DESIGN.md, WCAG 1.1.1). */}
-                <table className="w-full text-sm">
+                <table className="w-full text-sm tabular-nums">
                     <caption className="sr-only">{title}</caption>
                     <thead>
                         <tr>
@@ -103,7 +103,7 @@ export const SchoolAnalyticsCharts = ({
     analytics: SchoolAnalytics;
 }) => (
     <div className="space-y-4">
-        <div className="bg-card grid gap-3 rounded-sm border p-4 sm:grid-cols-3">
+        <div className="bg-card grid gap-3 rounded-sm border p-4 tabular-nums sm:grid-cols-3">
             <div>
                 <p className="text-muted-foreground text-xs">
                     Aktywni kursanci
@@ -173,7 +173,7 @@ export const SchoolAnalyticsCharts = ({
                     <Bar dataKey="count" fill="var(--color-count)" radius={4} />
                 </BarChart>
             </ChartContainer>
-            <table className="w-full text-sm">
+            <table className="w-full text-sm tabular-nums">
                 <caption className="sr-only">
                     Aktywne kursy według postępu praktyki
                 </caption>

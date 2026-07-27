@@ -78,7 +78,7 @@ const SchoolAuthorityReportsPage = async ({
                 className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
             >
                 <div className="space-y-1">
-                    <h2 className="text-lg font-bold">
+                    <h2 className="font-heading text-lg font-bold">
                         Zgłoszenia do starosty
                     </h2>
                     <p className="text-muted-foreground text-sm">
@@ -94,7 +94,7 @@ const SchoolAuthorityReportsPage = async ({
                 className="bg-card space-y-4 rounded-sm border p-4"
             >
                 <header className="space-y-1">
-                    <h3 className="font-bold">
+                    <h3 className="font-heading font-bold">
                         Lista uczestników i termin pierwszych zajęć
                     </h3>
                     <p className="text-muted-foreground text-xs">
@@ -133,55 +133,61 @@ const SchoolAuthorityReportsPage = async ({
                         variant="inline"
                     />
                 ) : (
-                    <table className="w-full border-collapse text-sm">
-                        <caption className="sr-only">
-                            Uczestnicy kursu zgłaszani staroście
-                        </caption>
-                        <thead>
-                            <tr>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Uczestnik
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Kategoria
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Rozpoczęcie kursu
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {participants.participants.map((participant) => (
-                                <tr key={participant.enrollmentUuid}>
-                                    <td className="border p-2">
-                                        {participant.fullName}
-                                    </td>
-                                    <td className="border p-2">
-                                        {participant.category}
-                                    </td>
-                                    <td className="border p-2">
-                                        {participant.startedAt ? (
-                                            <DateTime
-                                                date={participant.startedAt}
-                                                format="date"
-                                            />
-                                        ) : (
-                                            '—'
-                                        )}
-                                    </td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm tabular-nums">
+                            <caption className="sr-only">
+                                Uczestnicy kursu zgłaszani staroście
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Uczestnik
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Kategoria
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Rozpoczęcie kursu
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {participants.participants.map(
+                                    (participant) => (
+                                        <tr key={participant.enrollmentUuid}>
+                                            <td className="border p-2">
+                                                {participant.fullName}
+                                            </td>
+                                            <td className="border p-2">
+                                                {participant.category}
+                                            </td>
+                                            <td className="border p-2">
+                                                {participant.startedAt ? (
+                                                    <DateTime
+                                                        date={
+                                                            participant.startedAt
+                                                        }
+                                                        format="date"
+                                                    />
+                                                ) : (
+                                                    '—'
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ),
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
 
                 <p className="text-muted-foreground text-xs">
@@ -194,7 +200,7 @@ const SchoolAuthorityReportsPage = async ({
                 className="bg-card space-y-4 rounded-sm border p-4"
             >
                 <header className="space-y-1">
-                    <h3 className="font-bold">
+                    <h3 className="font-heading font-bold">
                         Terminy egzaminów wewnętrznych
                     </h3>
                     <p className="text-muted-foreground text-xs">
@@ -211,55 +217,57 @@ const SchoolAuthorityReportsPage = async ({
                         variant="inline"
                     />
                 ) : (
-                    <table className="w-full border-collapse text-sm">
-                        <caption className="sr-only">
-                            Egzaminy wewnętrzne zgłaszane staroście
-                        </caption>
-                        <thead>
-                            <tr>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Kursant
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Kategoria
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Termin
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {exams.exams.map((exam) => (
-                                <tr key={exam.examUuid}>
-                                    <td className="border p-2">
-                                        {exam.fullName}
-                                    </td>
-                                    <td className="border p-2">
-                                        {exam.category}
-                                    </td>
-                                    <td className="border p-2">
-                                        {exam.scheduledAt ? (
-                                            <DateTime
-                                                date={exam.scheduledAt}
-                                                format="datetime"
-                                            />
-                                        ) : (
-                                            'nieustalony'
-                                        )}
-                                    </td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm tabular-nums">
+                            <caption className="sr-only">
+                                Egzaminy wewnętrzne zgłaszane staroście
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Kursant
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Kategoria
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Termin
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {exams.exams.map((exam) => (
+                                    <tr key={exam.examUuid}>
+                                        <td className="border p-2">
+                                            {exam.fullName}
+                                        </td>
+                                        <td className="border p-2">
+                                            {exam.category}
+                                        </td>
+                                        <td className="border p-2">
+                                            {exam.scheduledAt ? (
+                                                <DateTime
+                                                    date={exam.scheduledAt}
+                                                    format="datetime"
+                                                />
+                                            ) : (
+                                                'nieustalony'
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
             </article>
 
@@ -268,7 +276,7 @@ const SchoolAuthorityReportsPage = async ({
                 className="bg-card space-y-4 rounded-sm border p-4"
             >
                 <header className="space-y-1">
-                    <h3 className="font-bold">
+                    <h3 className="font-heading font-bold">
                         Dane uczestników po zakończeniu kursu
                     </h3>
                     <p className="text-muted-foreground text-xs">
@@ -286,79 +294,84 @@ const SchoolAuthorityReportsPage = async ({
                         variant="inline"
                     />
                 ) : (
-                    <table className="w-full border-collapse text-sm">
-                        <caption className="sr-only">
-                            Uczestnicy zakończonych kursów zgłaszani staroście
-                        </caption>
-                        <thead>
-                            <tr>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Uczestnik
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Kategoria
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Zakończenie
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Termin zgłoszenia
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {completed.participants.map((participant) => (
-                                <tr key={participant.enrollmentUuid}>
-                                    <td className="border p-2">
-                                        {participant.fullName}
-                                    </td>
-                                    <td className="border p-2">
-                                        {participant.category}
-                                    </td>
-                                    <td className="border p-2">
-                                        <DateTime
-                                            date={participant.closedAt}
-                                            format="date"
-                                        />
-                                        <span className="text-muted-foreground block text-xs">
-                                            {participant.closureReasonLabel}
-                                        </span>
-                                    </td>
-                                    <td className="border p-2">
-                                        <DateTime
-                                            date={participant.reportingDeadline}
-                                            format="date"
-                                        />
-                                        <span
-                                            className={
-                                                participant.isOverdue
-                                                    ? 'text-destructive block text-xs font-bold'
-                                                    : 'text-muted-foreground block text-xs'
-                                            }
-                                        >
-                                            {participant.isOverdue
-                                                ? 'po terminie'
-                                                : participant.daysLeft === 0
-                                                  ? 'termin mija dziś'
-                                                  : `pozostało ${formatDaysPl(participant.daysLeft)}`}
-                                        </span>
-                                    </td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm tabular-nums">
+                            <caption className="sr-only">
+                                Uczestnicy zakończonych kursów zgłaszani
+                                staroście
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Uczestnik
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Kategoria
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Zakończenie
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Termin zgłoszenia
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {completed.participants.map((participant) => (
+                                    <tr key={participant.enrollmentUuid}>
+                                        <td className="border p-2">
+                                            {participant.fullName}
+                                        </td>
+                                        <td className="border p-2">
+                                            {participant.category}
+                                        </td>
+                                        <td className="border p-2">
+                                            <DateTime
+                                                date={participant.closedAt}
+                                                format="date"
+                                            />
+                                            <span className="text-muted-foreground block text-xs">
+                                                {participant.closureReasonLabel}
+                                            </span>
+                                        </td>
+                                        <td className="border p-2">
+                                            <DateTime
+                                                date={
+                                                    participant.reportingDeadline
+                                                }
+                                                format="date"
+                                            />
+                                            <span
+                                                className={
+                                                    participant.isOverdue
+                                                        ? 'text-destructive block text-xs font-bold'
+                                                        : 'text-muted-foreground block text-xs'
+                                                }
+                                            >
+                                                {participant.isOverdue
+                                                    ? 'po terminie'
+                                                    : participant.daysLeft === 0
+                                                      ? 'termin mija dziś'
+                                                      : `pozostało ${formatDaysPl(participant.daysLeft)}`}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
 
                 <p className="text-muted-foreground text-xs">
@@ -371,7 +384,7 @@ const SchoolAuthorityReportsPage = async ({
                 className="bg-card space-y-4 rounded-sm border p-4"
             >
                 <header className="space-y-1">
-                    <h3 className="font-bold">
+                    <h3 className="font-heading font-bold">
                         Roczne sprawozdanie o przeprowadzonych kursach
                     </h3>
                     <p className="text-muted-foreground text-xs">
@@ -393,66 +406,68 @@ const SchoolAuthorityReportsPage = async ({
                         variant="inline"
                     />
                 ) : (
-                    <table className="w-full border-collapse text-sm">
-                        <caption className="sr-only">
-                            Kursy przeprowadzone w roku {annual.year}
-                        </caption>
-                        <thead>
-                            <tr>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Kategoria
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Rozpoczęte
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    Zakończone
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    W tym ukończone
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="border p-2 text-left"
-                                >
-                                    W tym przerwane
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {annual.categories.map((row) => (
-                                <tr key={row.category}>
-                                    <td className="border p-2">
-                                        kat. {row.category}
-                                    </td>
-                                    <td className="border p-2">
-                                        {row.startedCount}
-                                    </td>
-                                    <td className="border p-2">
-                                        {row.closedCount}
-                                    </td>
-                                    <td className="border p-2">
-                                        {row.completedCount}
-                                    </td>
-                                    <td className="border p-2">
-                                        {row.interruptedCount}
-                                    </td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm tabular-nums">
+                            <caption className="sr-only">
+                                Kursy przeprowadzone w roku {annual.year}
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Kategoria
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Rozpoczęte
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        Zakończone
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        W tym ukończone
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="border p-2 text-left"
+                                    >
+                                        W tym przerwane
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {annual.categories.map((row) => (
+                                    <tr key={row.category}>
+                                        <td className="border p-2">
+                                            kat. {row.category}
+                                        </td>
+                                        <td className="border p-2">
+                                            {row.startedCount}
+                                        </td>
+                                        <td className="border p-2">
+                                            {row.closedCount}
+                                        </td>
+                                        <td className="border p-2">
+                                            {row.completedCount}
+                                        </td>
+                                        <td className="border p-2">
+                                            {row.interruptedCount}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
 
                 <p className="text-muted-foreground text-xs">

@@ -6,6 +6,7 @@ import { Inbox } from 'lucide-react';
 import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { EmptyState } from '@/components/EmptyState';
+import { SectionHeader } from '@/components/SectionHeader';
 import { EntityListContent } from '@/components/entity';
 import { createNullableFilterSetter } from '@/components/entity/filters';
 import { Pagination } from '@/components/pagination';
@@ -116,9 +117,10 @@ export const OperationsInboxList = ({
                     <div className="space-y-6">
                         {groups.map((group) => (
                             <div key={group.bucket} className="space-y-3">
-                                <p className="font-heading text-label text-muted-foreground uppercase">
-                                    {group.label} ({group.items.length})
-                                </p>
+                                <SectionHeader
+                                    headingTag="h3"
+                                    label={`${group.label} (${group.items.length})`}
+                                />
                                 {group.items.map((item) => (
                                     <OperationsInboxRow
                                         key={item.id}

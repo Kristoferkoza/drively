@@ -27,7 +27,7 @@ export const StaffDateExceptionsCard = ({
                             item.uuid ??
                             `${formatIsoDate(item.date)}-${item.from}`
                         }
-                        className="rounded-lg border p-3"
+                        className="border-b pb-2 last:border-0 last:pb-0"
                     >
                         <div className="font-bold">
                             <DateTime date={item.date} />

@@ -31,7 +31,7 @@ export const StaffStudentsList = ({
                             schoolSlug,
                             courseUuid: student.uuid,
                         })}
-                        className="hover:bg-muted block rounded-lg border p-3 transition"
+                        className="hover:bg-muted block border-b py-3 transition last:border-0 last:pb-0"
                     >
                         <div className="font-bold">{student.fullName}</div>
                         <div className="text-muted-foreground text-xs">

@@ -51,7 +51,7 @@ export const StudentTheoryPracticeCard = ({
                     {signal.attempts.map((attempt, index) => (
                         <li
                             key={`${attempt.finishedAt?.toISOString() ?? 'brak'}-${index}`}
-                            className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm"
+                            className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-none px-3 py-2 text-sm"
                         >
                             <span>
                                 {attempt.finishedAt ? (
@@ -64,7 +64,7 @@ export const StudentTheoryPracticeCard = ({
                                 )}{' '}
                                 · kat. {attempt.category}
                             </span>
-                            <span className="flex items-center gap-2">
+                            <span className="flex items-center gap-2 tabular-nums">
                                 {attempt.score}/{attempt.maxScore} pkt
                                 <Badge
                                     variant={
