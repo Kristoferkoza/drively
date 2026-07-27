@@ -54,9 +54,10 @@ export const INSTRUCTOR_WORK_PERMISSIONS: WorkPermissions = {
 };
 
 /**
- * Sekretariat — prowadzi codzienną pracę szkoły, ale zatrzymuje się przed
- * pieniędzmi i przed administracją kadry: kto może nadawać uprawnienia, może
- * nadać je sobie. Lustro `OFFICE_WORK_PERMISSIONS` z backendu (ABAC-05).
+ * Front desk: runs the school's day-to-day work, but stops short of the
+ * money and of staff administration, since whoever can grant permissions
+ * can grant them to themselves. Mirrors `OFFICE_WORK_PERMISSIONS` from the
+ * backend (ABAC-05).
  */
 export const OFFICE_WORK_PERMISSIONS: WorkPermissions = {
     ...EMPTY_WORK_PERMISSIONS,

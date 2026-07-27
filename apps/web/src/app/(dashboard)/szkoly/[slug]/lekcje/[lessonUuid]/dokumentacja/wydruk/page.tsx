@@ -36,7 +36,8 @@ const LessonDocumentationPrintPage = async ({
         lessonUuid,
     );
 
-    // Brak uprawnienia i brak wpisu to dwie różne informacje (L26-DS-04).
+    // Missing permission and missing entry are two different pieces of
+    // information (L26-DS-04).
     if (isForbidden(exportPayload)) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">

@@ -1,7 +1,7 @@
-// L26-DS-04: brak uprawnienia NIE jest pustym stanem (DESIGN.md §6).
-// Sentinel jest zwykłym, zamrożonym obiektem — musi przetrwać serializację na
-// granicy RSC (Symbol by jej nie przeżył), więc strażnik sprawdza kształt,
-// nie tożsamość referencji.
+// L26-DS-04: a missing permission is NOT an empty state (DESIGN.md §6).
+// The sentinel is a plain frozen object: it must survive serialization across
+// the RSC boundary (a Symbol would not survive it), so the guard checks the
+// shape, not reference identity.
 
 export interface Forbidden {
     readonly forbidden: true;

@@ -36,9 +36,10 @@ interface SelectOptions<S extends z.ZodTypeAny, O> {
     select?: (parsed: z.output<S>) => O;
 }
 
-// Tylko dla implementacji i queryOrForbidden - celowo poza publicznym
-// BaseOptions, żeby zwykłe query() nie mogło zwrócić FORBIDDEN przy typie,
-// który o tym nie wie. Brak uprawnienia nie jest pustym stanem (DESIGN.md §6).
+// For the implementation and queryOrForbidden only, deliberately outside the
+// public BaseOptions so a plain query() can't return FORBIDDEN against a type
+// that doesn't know about it. A missing permission is not an empty state
+// (DESIGN.md §6).
 interface ForbiddenAwareOptions {
     forbiddenStatuses?: readonly number[];
 }
@@ -79,9 +80,9 @@ const logReadError = (path: string, error: unknown) => {
     console.error(`[query] Fetch failed for ${path}:`, error);
 };
 
-// Wspólna implementacja query/queryOrForbidden — poza przeciążeniami, żeby
-// queryOrForbidden mogło przekazać forbiddenStatuses bez łamania publicznych
-// sygnatur.
+// Shared implementation of query/queryOrForbidden, outside the overloads so
+// that queryOrForbidden can pass forbiddenStatuses without breaking the
+// public signatures.
 async function queryImpl<S extends z.ZodTypeAny, O>(
     path: string,
     schema: S,
@@ -206,10 +207,11 @@ export async function query<S extends z.ZodTypeAny, O>(
 }
 
 /**
- * Jak `query`, ale 403 wraca jako sentinel FORBIDDEN zamiast rozpuszczać się w
- * null/pustce - ekran renderuje wtedy ForbiddenState (brak uprawnienia nie
- * jest pustym stanem, DESIGN.md §6). 404 pozostaje do dyspozycji
- * `nullableStatuses`/`fallbackStatuses`; 401 celowo dalej wybucha.
+ * Like `query`, but a 403 comes back as the FORBIDDEN sentinel instead of
+ * dissolving into null/empty; the screen then renders ForbiddenState (a
+ * missing permission is not an empty state, DESIGN.md §6). 404 remains
+ * available to `nullableStatuses`/`fallbackStatuses`; a 401 is deliberately
+ * still left to throw.
  */
 export async function queryOrForbidden<S extends z.ZodTypeAny>(
     path: string,

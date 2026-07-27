@@ -6,8 +6,9 @@ import { cn } from '@/lib/cn';
 const signTile = cva('flex shrink-0 items-center justify-center', {
     variants: {
         variant: {
-            // Tablica „L" świeci po zmroku: wariant solid dostaje w dark
-            // poświatę z tokenu --accent-glow (statyczną, bez animacji).
+            // The "L" sign glows after dark: the solid variant gets a
+            // static glow (no animation) from the --accent-glow token in
+            // dark mode.
             solid: 'bg-blue-600 text-white shadow-sm dark:shadow-[0_0_16px_2px_var(--accent-glow)]',
             soft: 'bg-blue-600/10 text-info-text',
             onInk: 'bg-blue-600/20 text-blue-100',

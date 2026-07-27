@@ -40,8 +40,8 @@ export const submitSchoolLead = async (
         };
     }
 
-    // Pułapka na boty: pole ukryte przed człowiekiem. Odpowiadamy sukcesem, bo
-    // bot poinformowany o porażce po prostu spróbuje ponownie bez tego pola.
+    // Bot honeypot: a field hidden from humans. We respond with success
+    // because a bot told about a failure would simply retry without this field.
     if (String(formData.get('website') ?? '').trim()) {
         return { success: true };
     }

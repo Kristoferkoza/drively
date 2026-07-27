@@ -88,11 +88,11 @@ export const getScheduleCalendarEventPlacementClassName = (
  * not constrained by the timeline column width.
  */
 /**
- * Etykieta rodzaju wpisu zostaje widoczna w każdej szerokości. Wcześniej
- * `md:hidden 2xl:inline-flex` gasiło ją między 768 a 1536 px — czyli na typowym
- * laptopie biura — i w tym przedziale rodzaj wpisu niósł już wyłącznie kolor
- * (WCAG 2.2 SC 1.4.1). Etykieta ma `truncate`, więc w wąskim kaflu skraca się,
- * zamiast rozpychać layout.
+ * The event-kind label stays visible at every width. Previously
+ * `md:hidden 2xl:inline-flex` hid it between 768 and 1536 px (a typical office
+ * laptop width), and in that range the event kind was carried by color alone
+ * (WCAG 2.2 SC 1.4.1). The label has `truncate`, so it shortens inside a
+ * narrow tile instead of pushing the layout out.
  */
 export const getScheduleCalendarEventKindLabelVisibilityClassName = (
     _mode: ScheduleCalendarEventMode,

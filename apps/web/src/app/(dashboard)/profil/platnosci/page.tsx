@@ -8,10 +8,11 @@ export const metadata = privatePageMetadata(
     'Przeglądaj subskrypcje, płatności, uprawnienia i kody promocyjne przypisane do konta.',
 );
 const ProfilePaymentsPage = async () => {
-    // Każde z czterech wywołań ma fallback [] na 401/403/404, więc akcja nie
-    // zwraca null z powodu sesji — a (dashboard)/layout autoryzuje wejście tutaj.
-    // Błąd, który tu przecieka, to awaria usługi płatności (5xx/sieć); niech
-    // trafi do error boundary z retry, nie wylogowuje zalogowanego użytkownika.
+    // Each of the four calls falls back to [] on 401/403/404, so the action
+    // never returns null because of the session (the (dashboard)/layout
+    // already authorizes entry here). An error that leaks through here is a
+    // payments-service failure (5xx/network); let it reach the error boundary
+    // with retry instead of logging out an already authenticated user.
     const payments = await getProfilePaymentsAction();
 
     return <ProfilePaymentsTab payments={payments} />;

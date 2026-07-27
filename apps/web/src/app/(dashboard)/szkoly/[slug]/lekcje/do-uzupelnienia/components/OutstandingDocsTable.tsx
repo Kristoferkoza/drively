@@ -50,8 +50,8 @@ export const OutstandingDocsTable = ({
         label: i.name,
     }));
 
-    // Centrum dokumentacji (L26-DOC-05 s2): filtr stanu zaległości — te same
-    // etykiety co badge w tabeli (dueLevelLabel).
+    // Documentation center (L26-DOC-05 s2): backlog-state filter, using the
+    // same labels as the badge in the table (dueLevelLabel).
     const dueLevelOptions = [
         {
             value: 'instructor_overdue',

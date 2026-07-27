@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
 /**
- * L26-SUPPLY-01 — kontrakt formularza zainteresowania szkoły.
+ * L26-SUPPLY-01: contract for the school interest lead form.
  *
- * Ten sam schemat waliduje wysyłkę na serwerze i opisuje opcje pól, więc lista
- * miast czy przedziałów nie może rozjechać się między selectem a walidacją.
- * Backend waliduje wszystko ponownie — to jest wygoda użytkownika, nie bramka.
+ * The same schema validates the server submission and describes the field
+ * options, so the list of cities or ranges cannot drift between the select
+ * and the validation. The backend validates everything again: this is a
+ * user convenience, not a gate.
  */
 
 export const LEAD_CITY_OPTIONS = [
@@ -22,9 +23,9 @@ export const LEAD_INSTRUCTOR_COUNT_OPTIONS = [
 ];
 
 /**
- * Zainteresowania jako osobne pola boolean, a nie tablica: spec opisuje je jako
- * multi-checkbox, a `useHookFormActionState` scala do `FormData` wyłącznie
- * wartości skalarne — tablica cicho by nie dojechała.
+ * Interests as separate boolean fields rather than an array: the spec
+ * describes them as multi-checkbox, and `useHookFormActionState` merges only
+ * scalar values into `FormData`, so an array would silently not arrive.
  */
 export const LEAD_INTEREST_FIELDS = [
     {
@@ -55,8 +56,9 @@ const instructorCountValues = LEAD_INSTRUCTOR_COUNT_OPTIONS.map(
     (option) => option.value,
 ) as [string, ...string[]];
 
-// Tyle cyfr ma polski numer krajowy. Luźno — szkoła pod nietypowym numerem to
-// nadal szkoła, a formularz, który ją odrzuca, nie robi swojej jedynej roboty.
+// This is how many digits a Polish domestic number has. Loosely checked: a
+// school with an unusual number is still a school, and a form that rejects it
+// fails at its one job.
 const MINIMUM_PHONE_DIGITS = 9;
 
 export const schoolLeadSchema = z
@@ -98,13 +100,13 @@ export const schoolLeadSchema = z
 
 export type SchoolLeadFormValues = z.infer<typeof schoolLeadSchema>;
 
-/** Źródło z linku wejściowego; nieznane degraduje do organicznego. */
+/** Source from the inbound link; unknown falls back to organic. */
 export const normalizeLeadSource = (value: unknown): string => {
     const candidate = String(value ?? '').toUpperCase();
     return LEAD_SOURCES.includes(candidate) ? candidate : 'ORGANIC';
 };
 
-/** Zaznaczone checkboxy → lista wartości oczekiwana przez API. */
+/** Checked checkboxes to the list of values expected by the API. */
 export const collectLeadInterests = (
     values: Pick<
         SchoolLeadFormValues,

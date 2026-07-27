@@ -11,9 +11,9 @@ import {
 
 import { cn } from '@/lib/cn';
 
-// Status mówi wersalikami jak etykieta (rola text-label, „Tablica") — kolor
-// nigdy nie jest jedynym nośnikiem: zawsze towarzyszy mu tekst, a tonom
-// statusowym domyślny glif z BADGE_VARIANT_ICON.
+// Status text is uppercase, like a label (text-label role, "Tablica"):
+// color is never the only carrier. Text always accompanies it, and status
+// tones get a default glyph from BADGE_VARIANT_ICON.
 const badgeVariants = cva(
     'font-heading flex items-center justify-center rounded-sm px-2 has-[svg]:pl-1 py-0.5 text-label uppercase w-fit whitespace-nowrap shrink-0 [&>svg]:size-3.5 gap-1 overflow-hidden',
     {
@@ -45,10 +45,11 @@ type BadgeIconComponent = React.ComponentType<{
     'aria-hidden'?: boolean;
 }>;
 
-// System statusów (L26-DS-07): ten sam ton ma ten sam glif na web i mobile —
-// success = ✓ w kółku, warning = trójkąt ostrzegawczy, danger = ✗ w kółku,
-// pending = zegar. Mobile lustruje tę mapę w apps/mobile/.../ui/Badge.tsx;
-// zmieniasz glif tutaj → zmień go też tam.
+// Status system (L26-DS-07): the same tone gets the same glyph on web and
+// mobile: success = check in a circle, warning = warning triangle,
+// danger = X in a circle, pending = clock. Mobile mirrors this map in
+// apps/mobile/.../ui/Badge.tsx; if you change the glyph here, change it
+// there too.
 export const BADGE_VARIANT_ICON: Partial<
     Record<BadgeVariant, BadgeIconComponent>
 > = {

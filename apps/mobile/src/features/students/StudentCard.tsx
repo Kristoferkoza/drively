@@ -5,8 +5,8 @@ import { formatDateTime } from '@/lib/date';
 
 import { type Student } from './api';
 
-// Parytet z web lib/status/students.ts (L26-DS-07): kursant SUSPENDED to
-// „Wstrzymany" (inaczej niż kurs, który jest „Zawieszony").
+// Parity with web lib/status/students.ts (L26-DS-07): a student in SUSPENDED
+// state is "Wstrzymany" (unlike a course, which is "Zawieszony").
 const STATUS: Record<
     Student['status'],
     { label: string; variant: 'success' | 'warning' | 'default' }

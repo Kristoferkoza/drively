@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
-// Pusty stan mówi „Tablicą" (L26-DS-04): powierzchnia w gramatyce sekcji
-// (promień 4 px, bez cienia), a kafel ikony to SignTile — motyw marki zamiast
-// stockowego szarego kwadratu. Pusty stan wyjaśnia i prowadzi do akcji.
+// The empty state speaks "Tablica" (L26-DS-04): the surface follows section
+// grammar (4px radius, no shadow), and the icon tile is SignTile, a brand
+// motif instead of a stock gray square. The empty state explains and leads
+// to an action.
 const emptyStateVariants = cva(
     'flex w-full flex-col items-center justify-center text-center',
     {

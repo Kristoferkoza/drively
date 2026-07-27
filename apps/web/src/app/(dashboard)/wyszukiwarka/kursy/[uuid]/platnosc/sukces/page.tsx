@@ -26,10 +26,10 @@ export const metadata = privatePageMetadata(
     'Sprawdź prawdziwy status płatności i kolejne kroki po zapisaniu się na kurs.',
 );
 
-// L26-UX-04 (P0 z audytu UX-01): powrót z bramki płatności NIE potwierdza
-// płatności — wiarygodny jest wyłącznie stan zapisany po webhooku. Strona
-// czyta prawdziwy stan kursu i mówi jeden z czterech stanów: opłacone,
-// w przetwarzaniu, nieudane, przyjęte bez płatności online.
+// L26-UX-04 (P0 from the UX-01 audit): the redirect back from the payment
+// gateway does NOT confirm payment, only the state saved after the webhook is
+// trustworthy. The page reads the real course state and shows one of four
+// states: paid, processing, failed, accepted without online payment.
 const CoursePaymentSuccessPage = async ({
     params,
     searchParams,
@@ -47,9 +47,9 @@ const CoursePaymentSuccessPage = async ({
     const course = enrollmentUuid ? await getMyCourse(enrollmentUuid) : null;
     const paymentStatus = course?.payment?.status ?? null;
 
-    // Referencja płatności bez potwierdzonego stanu = operator jeszcze nie
-    // potwierdził (webhook w drodze) — to jest „w przetwarzaniu", nie sukces.
-    // Statusy zwrotu oznaczają, że pierwotna wpłata doszła do skutku.
+    // A payment reference without a confirmed state means the operator has not
+    // confirmed yet (webhook in transit), so this is "processing", not
+    // success. Refund statuses mean the original payment did go through.
     const state: 'succeeded' | 'processing' | 'failed' | 'enrolled' =
         paymentStatus === 'SUCCEEDED' ||
         paymentStatus === 'PARTIALLY_REFUNDED' ||

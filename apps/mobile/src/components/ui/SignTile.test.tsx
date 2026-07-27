@@ -3,9 +3,9 @@ import { Car } from 'lucide-react-native';
 
 import { SignTile } from './SignTile';
 
-// Kafel jest dekoracyjny (ukryty dla technologii asystujących jak web
-// aria-hidden), więc zapytania muszą jawnie sięgać po elementy ukryte —
-// to samo w sobie potwierdza ukrycie.
+// The tile is decorative (hidden from assistive technology like web
+// aria-hidden), so queries must explicitly reach for hidden elements;
+// that itself confirms the hiding.
 const queryOptions = { includeHiddenElements: true } as const;
 
 describe('SignTile', () => {

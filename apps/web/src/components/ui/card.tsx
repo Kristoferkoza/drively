@@ -4,10 +4,11 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/cn';
 
-// Tożsamość „Tablica" (DESIGN.md §5): znaczenie niosą krawędź i kształt, nie
-// wypełnienie i cień — powierzchnia sekcji ma promień 4 px i zero cienia.
-// Karta zagnieżdżona w karcie przestaje być kartą: traci pudełko, zostaje
-// linia i oddech (selektor [[data-slot=card]_&]).
+// The "Tablica" identity (DESIGN.md §5): meaning is carried by edge and
+// shape, not fill and shadow. A section surface has a 4px radius and zero
+// shadow. A card nested inside a card stops being a card: it loses the
+// box, leaving only a line and breathing room (selector
+// [[data-slot=card]_&]).
 const cardVariants = cva(
     'bg-card text-card-foreground relative flex flex-col rounded-sm border transition-all [[data-slot=card]_&]:rounded-none [[data-slot=card]_&]:border-x-0 [[data-slot=card]_&]:border-b-0 [[data-slot=card]_&]:bg-transparent',
     {
@@ -19,10 +20,11 @@ const cardVariants = cva(
                 compact: '',
                 flat: 'border-transparent bg-transparent',
             },
-            // Marker sekcji: pionowy pasek na lewej krawędzi karty nazywającej
-            // obiekt ekranu — jedna na widok, jak tablica na dachu. Kolor i
-            // poświatę niosą tokeny --marker/--accent-glow (w dark marker
-            // jaśnieje i świeci; statyczny box-shadow, bez animacji).
+            // Section marker: a vertical bar on the left edge of the card
+            // that names the screen's subject, one per view, like a sign
+            // on a roof. Color and glow are carried by the
+            // --marker/--accent-glow tokens (in dark mode the marker
+            // brightens and glows; static box-shadow, no animation).
             marker: {
                 true: 'before:bg-marker before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-l-sm before:shadow-[0_0_12px_2px_var(--accent-glow)] before:content-[""]',
                 false: '',

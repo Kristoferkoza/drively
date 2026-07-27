@@ -16,11 +16,12 @@ import { Text } from './Text';
 type BadgeVariant =
     'success' | 'warning' | 'destructive' | 'pending' | 'secondary' | 'default';
 
-// System statusów (L26-DS-07): ten sam ton ma ten sam glif na web i mobile —
-// success = ✓ w kółku, warning = trójkąt ostrzegawczy, danger = ✗ w kółku,
-// pending = zegar. Web lustruje tę mapę w components/ui/badge.tsx
-// (BADGE_VARIANT_ICON); zmieniasz glif tam → zmień go też tu. Kolor ikony to
-// klucz tokenu, więc rozwiązuje się w aktywnym motywie.
+// Status system (L26-DS-07): the same tone has the same glyph on web and
+// mobile: success = checkmark in a circle, warning = warning triangle,
+// danger = X in a circle, pending = clock. Web mirrors this map in
+// components/ui/badge.tsx (BADGE_VARIANT_ICON); change the glyph there,
+// change it here too. The icon color is a token key, so it resolves against
+// the active theme.
 const VARIANTS: Record<
     BadgeVariant,
     {
@@ -89,7 +90,7 @@ export function Badge({
             )}
         >
             {Icon ? <Icon size={14} color={colors[v.colorKey]} /> : null}
-            {/* Status mówi wersalikami jak etykieta — parytet web text-label. */}
+            {/* Status speaks in uppercase like a label, parity with web text-label. */}
             <Text
                 weight="bold"
                 className={cn(

@@ -15,7 +15,7 @@ describe('Text roles', () => {
 
     it('renders the uppercase label role (parity with web text-label)', () => {
         render(<Label>Kategoria</Label>);
-        // Wersaliki robi textTransform w stylach — treść zostaje jak w propsach.
+        // Uppercase is done via textTransform in the styles; the content stays as passed in props.
         expect(screen.getByText('Kategoria')).toBeTruthy();
     });
 });

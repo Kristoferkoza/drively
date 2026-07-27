@@ -77,7 +77,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
             >
                 <input type="hidden" name="source" value={source} />
 
-                {/* Pułapka na boty — ukryta przed człowiekiem i przed czytnikiem ekranu. */}
+                {/* Bot honeypot, hidden from humans and from screen readers. */}
                 <div aria-hidden="true" className="hidden">
                     <label htmlFor="lead-website">
                         Nie wypełniaj tego pola

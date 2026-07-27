@@ -56,10 +56,10 @@ export const PublicSchoolCard = ({ school }: PublicSchoolCardProps) => {
                             {formatRating(school.rating)}
                         </Badge>
                     ) : (
-                        // Brak opinii to nie zero: gwiazdka z „0,0" jest nie do
-                        // odróżnienia od najgorszej oceny. Lista niesie samą
-                        // ocenę (bez reviewCount), więc rating>0 jest sygnałem, że
-                        // opinie istnieją.
+                        // No reviews is not zero: a star with "0.0" is
+                        // indistinguishable from the worst rating. The list
+                        // only carries the rating (no reviewCount), so
+                        // rating>0 is the signal that reviews exist.
                         <Badge className="bg-background/90 text-muted-foreground border-0 backdrop-blur-sm">
                             Nowa
                         </Badge>

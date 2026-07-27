@@ -1,7 +1,7 @@
 import type { MetricTileVariant } from './metric-tile-types';
 
-// Kafle wewnątrz karty mają promień 0 — „Tablica": promień maleje w głąb
-// (powierzchnia sekcji 4 px, wnętrze 0).
+// Tiles inside a card have radius 0, "Tablica": radius shrinks toward the
+// interior (4px section surface, 0 for the interior).
 export const getMetricTileClassName = (variant: MetricTileVariant) => {
     switch (variant) {
         case 'bordered':
@@ -33,8 +33,8 @@ export const getMetricTileContentClassName = (variant: MetricTileVariant) => {
     }
 };
 
-// Etykieta metryki mówi wersalikami (rola text-label), wartość zostaje
-// bohaterem w kroju body z cyframi tabelarycznymi (ADR „Tablica", pkt 3-4).
+// The metric label speaks in caps (text-label role), the value stays the
+// hero in the body typeface with tabular figures (ADR "Tablica", pt. 3-4).
 export const getMetricTileLabelClassName = (variant: MetricTileVariant) => {
     switch (variant) {
         case 'card':

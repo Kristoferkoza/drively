@@ -5,10 +5,11 @@ import { Lock } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
-// L26-DS-04: brak uprawnienia NIE jest pustym stanem (DESIGN.md §6) — to
-// osobny wzorzec. Mówi wprost, że sekcja istnieje, ale rola użytkownika jej
-// nie obejmuje, i wskazuje drogę (poproś o uprawnienia), zamiast udawać brak
-// danych. Kafel w tonie warning odróżnia go od niebieskiego pustego stanu.
+// L26-DS-04: missing permission is NOT an empty state (DESIGN.md §6), it is
+// a separate pattern. It states plainly that the section exists but the
+// user's role does not cover it, and points to a path forward (ask for
+// permissions) instead of pretending there is no data. The warning-toned
+// tile distinguishes it from the blue empty state.
 const forbiddenStateVariants = cva(
     'flex w-full flex-col items-center justify-center text-center',
     {
@@ -27,14 +28,14 @@ const forbiddenStateVariants = cva(
 );
 
 type ForbiddenStateProps = {
-    /** Nagłówek; domyślnie nazywa wprost brak dostępu. */
+    /** Heading; defaults to naming the missing access plainly. */
     title?: string;
-    /** Wyjaśnienie i następny krok; domyślne prowadzi do właściciela szkoły. */
+    /** Explanation and next step; default points to the school owner. */
     description?: ReactNode;
     variant?: VariantProps<typeof forbiddenStateVariants>['variant'];
-    /** Poziom nagłówka — jak w EmptyState, dla poprawnego konspektu strony. */
+    /** Heading level, as in EmptyState, to keep the page outline correct. */
     titleAs?: 'h2' | 'h3' | 'h4' | 'p';
-    /** Opcjonalna akcja, zwykle EmptyStateAction z linkiem powrotu. */
+    /** Optional action, usually EmptyStateAction with a link back. */
     action?: ReactNode;
     className?: string;
 };

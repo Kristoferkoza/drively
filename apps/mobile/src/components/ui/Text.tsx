@@ -37,9 +37,9 @@ export function Heading({ className, ...rest }: TextProps) {
     );
 }
 
-// Etykieta wersalikami (ADR „Tablica", pkt 3) — parytet roli `text-label` z web
-// globals.css: Archivo ~10 px, rozstrzelona, muted. Nazwa obiektu zostaje
-// bohaterem i wersalików nie dostaje.
+// Uppercase label (ADR "Tablica", point 3), parity with the `text-label`
+// role from web globals.css: Archivo ~10px, letter-spaced, muted. The
+// object's name stays the hero and does not get uppercased.
 export function Label({ className, ...rest }: TextProps) {
     return (
         <RNText

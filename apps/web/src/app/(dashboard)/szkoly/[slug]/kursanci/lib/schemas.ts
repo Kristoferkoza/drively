@@ -22,8 +22,8 @@ const courseProgressSchema = z.object({
     practice: courseProgressSectionSchema,
 });
 
-// ABAC-03: kwota jest `null` dla podmiotu bez `finances:view` — status
-// płatności zostaje, bo jest operacyjny. Zob. docs/development/data-sensitivity.md
+// ABAC-03: the amount is `null` for a subject without `finances:view`, the
+// payment status stays because it is operational. See docs/development/data-sensitivity.md
 const coursePaymentSchema = z.object({
     status: z.enum([
         'SUCCEEDED',

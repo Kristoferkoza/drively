@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react-native';
 
 import { Badge } from './Badge';
 
-// L26-DS-07: warianty tonów statusowych — każdy renderuje etykietę,
-// glify są po stronie implementacji lustrzane z web BADGE_VARIANT_ICON.
+// L26-DS-07: status tone variants, each renders a label; the glyphs are
+// mirrored on the implementation side from the web BADGE_VARIANT_ICON.
 describe('Badge', () => {
     it.each([
         ['success', 'Aktywny'],

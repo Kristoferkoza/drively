@@ -1,9 +1,9 @@
-// L26-DOC-03 s3: dokument regulowany niesie jawną wersję wzoru (DESIGN.md §8).
-// Układ odwzorowuje załącznik nr 3 do rozporządzenia w sprawie szkolenia osób
-// ubiegających się o uprawnienia do kierowania pojazdami. Etykieta „zgodny"
-// celowo NIE pada nigdzie w produkcie — zgodność wymaga akceptacji praktyków
-// OSK (otwarta bramka ludzka, §17 kolejki). Zmiana układu dokumentu = nowa
-// wersja tutaj, w jednym miejscu.
+// L26-DOC-03 s3: a regulated document carries an explicit template version
+// (DESIGN.md §8). The layout mirrors attachment no. 3 to the regulation on
+// training persons applying for the right to drive vehicles. The label
+// "compliant" deliberately does NOT appear anywhere in the product: compliance
+// requires acceptance from driving school (OSK) practitioners (open human gate,
+// queue §17). A document layout change means a new version here, in one place.
 export const ENROLLMENT_CARD_TEMPLATE =
     'załącznik nr 3 — karta przeprowadzonych zajęć';
 

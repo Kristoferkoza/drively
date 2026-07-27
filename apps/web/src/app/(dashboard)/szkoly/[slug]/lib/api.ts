@@ -91,8 +91,9 @@ export const getSchoolDashboard = async (
     );
 };
 
-// 403 wraca jako FORBIDDEN, nie jako pusta skrzynka: instruktor bez uprawnień
-// biura ma zobaczyć „brak dostępu", a nie kłamliwe „brak spraw" (L26-DS-04).
+// A 403 comes back as FORBIDDEN rather than an empty inbox: an instructor
+// without the office capability must see "no access", not the lie "no cases"
+// (L26-DS-04).
 export const getSchoolOperationsInbox = async (
     uuid: string,
     params: OperationsInboxParams = {},
@@ -261,8 +262,9 @@ export const getSchoolLessonDocumentationAuditLog = async (
     );
 };
 
-// Jak przy karcie dokumentacji niżej: strona wydruku lekcji nie ma bramki
-// capabilities, więc 403 wraca jako FORBIDDEN zamiast zlewać się z 404.
+// Same as the documentation card below: the lesson print page has no
+// capability gate, so a 403 comes back as FORBIDDEN instead of blending into
+// a 404.
 export const getSchoolLessonDocumentationExportPayload = async (
     uuid: string,
     lessonUuid: string,
@@ -277,9 +279,9 @@ export const getSchoolLessonDocumentationExportPayload = async (
     );
 };
 
-// Strona wydruku nie ma bramki capabilities — 403 z API jest tu jedyną
-// zaporą, więc musi wrócić jako FORBIDDEN, a nie zlać się z „nie istnieje"
-// (L26-DS-04 s2).
+// The print page has no capability gate — the API's 403 is the only barrier
+// here, so it must come back as FORBIDDEN rather than blend into "does not
+// exist" (L26-DS-04 s2).
 export const getSchoolEnrollmentDocumentationCard = async (
     uuid: string,
     enrollmentUuid: string,

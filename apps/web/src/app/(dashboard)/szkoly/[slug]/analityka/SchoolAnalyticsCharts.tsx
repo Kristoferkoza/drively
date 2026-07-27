@@ -24,8 +24,8 @@ const progressConfig = {
     count: { label: 'Kursanci', color: 'var(--chart-3)' },
 } satisfies ChartConfig;
 
-// L26-DS-06: każdy wykres jest jednoseryjny. Przy dokładaniu drugiej serii
-// rozróżnij je wzorem lub kształtem, nie samym kolorem (WCAG 1.4.1).
+// L26-DS-06: every chart here is single-series. Adding a second one means
+// telling them apart by pattern or shape, not by colour alone (WCAG 1.4.1).
 const MonthlyChart = ({
     title,
     description,
@@ -69,8 +69,8 @@ const MonthlyChart = ({
                         />
                     </BarChart>
                 </ChartContainer>
-                {/* Tabela obok wykresu: liczby muszą być dostępne bez odczytu
-                    kształtu (DESIGN.md, WCAG 1.1.1). */}
+                {/* A table beside the chart: the numbers have to be readable
+                    without reading a shape (DESIGN.md, WCAG 1.1.1). */}
                 <table className="w-full text-sm">
                     <caption className="sr-only">{title}</caption>
                     <thead>

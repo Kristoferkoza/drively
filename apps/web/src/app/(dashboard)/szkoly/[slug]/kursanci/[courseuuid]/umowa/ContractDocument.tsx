@@ -121,9 +121,10 @@ export const ContractDocument = ({
             <h3 className="text-sm font-bold">
                 § 5. Informacja o przetwarzaniu danych osobowych
             </h3>
-            {/* L26-LEX-01: informacja, nie zgoda. Szkoła przetwarza dane na
-                podstawie obowiązku prawnego i umowy, a zgoda sugerowałaby prawo
-                do usunięcia, którego przy tej dokumentacji nie ma. */}
+            {/* L26-LEX-01: a notice, not a consent. The school processes data
+                on the basis of a legal obligation and the contract, and a
+                consent would imply a right to erasure that does not exist
+                for this documentation. */}
             <ul className="list-disc space-y-1 pl-5 text-sm">
                 {contract.privacyNoticePoints.map((point) => (
                     <li key={point}>{point}</li>

@@ -27,13 +27,13 @@ const chartConfig = {
     },
 } satisfies ChartConfig;
 
-// L26-DS-06: wykres jest jednoseryjny — przy dokładaniu drugiej serii
-// rozróżnij je wzorem wypełnienia lub kształtem, nie samym kolorem
+// L26-DS-06: the chart is single-series; when adding a second series,
+// distinguish them by fill pattern or shape, not by color alone
 // (WCAG 1.4.1; DESIGN.md §8).
 export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
-    // Backend buduje pełny rok od stycznia; miesiące po bieżącym to
-    // strukturalne zera, nie zmierzone dane — zero ≠ brak danych (DS-06),
-    // więc przyszłość nie wchodzi na wykres ani do tabeli.
+    // The backend builds the full year starting from January; months after
+    // the current one are structural zeros, not measured data (zero != no
+    // data, DS-06), so the future never enters the chart or the table.
     const measured = income.slice(0, new Date().getMonth() + 1);
     const total = measured.reduce((sum, month) => sum + month.revenue, 0);
     const best = measured.reduce(
@@ -97,7 +97,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
                 </BarChart>
             </ChartContainer>
 
-            {/* Tekstowy odpowiednik wykresu (DESIGN.md §8). */}
+            {/* Text equivalent of the chart (DESIGN.md §8). */}
             <p className="text-muted-foreground text-sm">
                 Zmierzone miesiące: {measured.length}. Łącznie:{' '}
                 <span className="text-foreground font-bold tabular-nums">

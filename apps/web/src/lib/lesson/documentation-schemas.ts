@@ -430,7 +430,7 @@ export const lessonDocumentationDueLevelSchema = z.preprocess(
 
 const lessonDocumentationOutstandingItemBaseSchema = z.object({
     lessonUuid: z.uuid(),
-    // Jazdy z salda godzin nie mają zapisu kursu (L26-DOC-05 s2).
+    // Lessons drawn from the hours balance have no enrollment record (L26-DOC-05 s2).
     enrollmentUuid: z.uuid().nullable(),
     studentName: z.string().default(''),
     instructorName: z.string().default(''),

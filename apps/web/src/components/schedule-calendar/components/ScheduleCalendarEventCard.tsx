@@ -189,8 +189,8 @@ export const ScheduleCalendarEventCard = <
                     ? cn(
                           'absolute min-h-10',
                           getScheduleCalendarEventPlacementClassName(event),
-                          // pt-5 robi miejsce na wskaźnik nakładania, który
-                          // pojawia się już przy dwóch wpisach.
+                          // pt-5 makes room for the collision indicator,
+                          // which already appears with two entries.
                           collisionLayout?.isColliding && 'pt-5 shadow-md',
                           collisionLayout?.isCrowded && 'shadow-lg',
                       )

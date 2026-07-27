@@ -188,11 +188,11 @@ export const getScheduleCalendarEventCollisionLayouts = <
 };
 
 /**
- * Wskaźnik nakładania się wpisów. Bramkowany przez `isColliding` (dwa wpisy), a
- * nie `isCrowded` (trzy i więcej): podwójna rezerwacja tego samego instruktora
- * lub pojazdu to najczęstszy realny konflikt w grafiku, a przy zawężonym kafelku
- * i cieniu jako jedynych sygnałach jest niewidoczna dla czytnika ekranu i łatwa
- * do przeoczenia na gęstym dniu (WCAG 2.2 SC 1.4.1).
+ * Collision indicator for overlapping entries. Gated by `isColliding` (two
+ * entries), not `isCrowded` (three or more): a double booking of the same
+ * instructor or vehicle is the most common real conflict in a schedule, and
+ * with a narrowed tile and a shadow as the only signals it is invisible to a
+ * screen reader and easy to miss on a dense day (WCAG 2.2 SC 1.4.1).
  */
 export const getScheduleCalendarEventCollisionLabel = ({
     columnIndex,

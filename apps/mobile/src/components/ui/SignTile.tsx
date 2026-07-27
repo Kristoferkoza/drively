@@ -6,10 +6,11 @@ import { useColorScheme } from 'nativewind';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// Parytet web components/brand/SignTile: kwadratowy kafel nawiązujący do
-// tablicy „L" — nośnik marki przy nazwie ekranu, krokach i postępie kursu.
-// Wariant solid świeci w dark (tablica jest po zmroku podświetlana, nie
-// przygaszona) — statyczny boxShadow z tokenu `marker`, zero animacji.
+// Parity with web components/brand/SignTile: a square tile referencing the
+// "L" plate, a brand carrier next to the screen name, steps and course
+// progress. The solid variant glows in dark mode (the plate is lit at
+// night, not dimmed): a static boxShadow from the `marker` token, no
+// animation.
 const TILE = {
     sm: { box: 'h-10 w-10 rounded-lg', icon: 20 },
     md: { box: 'h-12 w-12 rounded-xl', icon: 24 },
@@ -31,7 +32,7 @@ export function SignTile({
     const { colorScheme } = useColorScheme();
     const glow =
         variant === 'solid' && colorScheme === 'dark'
-            ? // 0x73 ≈ 45% — ta sama poświata co web --accent-glow
+            ? // 0x73 ≈ 45%, the same glow as web --accent-glow
               { boxShadow: `0 0 16px 2px ${colors.marker}73` }
             : undefined;
 

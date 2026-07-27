@@ -1,7 +1,7 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
-// Domena płatności kursowej (CoursePayment) — statusy sesji checkout
-// (PENDING, EXPIRED, ...) mają własne etykiety w lib/payments/labels.
+// Course payment domain (CoursePayment): checkout session statuses
+// (PENDING, EXPIRED, ...) have their own labels in lib/payments/labels.
 export type PaymentStatus =
     'SUCCEEDED' | 'PARTIALLY_REFUNDED' | 'REFUNDED' | 'FAILED' | 'MISSING';
 

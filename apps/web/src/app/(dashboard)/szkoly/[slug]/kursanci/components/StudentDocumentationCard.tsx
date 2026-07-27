@@ -11,11 +11,12 @@ import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documenta
 import { schoolRoutes } from '@/lib/routes';
 import { isForbidden, type Forbidden } from '@/server';
 
-// L26-DOC-05 s1 (DOC-004): dokumentacja szkolenia wchodzi na kartę kursanta —
-// stan kompletności, braki i wejście do podglądu wydruku (dotąd trasa wydruku
-// była nieosiągalna z UI). Dostęp rozstrzyga backend: bramka na poziomie
-// zapisu (uczysz tego kursanta → pełny agregat; decyzja właściciela
-// 2026-07-20), więc 403 renderuje się jako ForbiddenState, nie pustka.
+// L26-DOC-05 s1 (DOC-004): training documentation enters the student card:
+// completeness status, gaps and an entry point into the print preview
+// (until now the print route was unreachable from the UI). Access is
+// decided by the backend: a gate at the enrollment level (you teach this
+// student -> full aggregate; owner decision 2026-07-20), so a 403 renders as
+// ForbiddenState, not an empty state.
 const COMPLETENESS_BADGE = {
     ready: { label: 'Gotowa', variant: 'success' },
     warning: { label: 'Z ostrzeżeniami', variant: 'warning' },
