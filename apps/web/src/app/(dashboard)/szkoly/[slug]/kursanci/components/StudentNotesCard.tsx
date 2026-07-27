@@ -10,7 +10,7 @@ interface StudentNotesCardProps {
 export const StudentNotesCard = ({ schoolNotes }: StudentNotesCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Notatki szkoły</CardTitle>
+            <CardTitle as="h2">Notatki szkoły</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
             <IconText icon={StickyNote}>

@@ -38,7 +38,7 @@ export const StudentDetailsSummaryCard = ({
     <Card marker>
         <CardHeader className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-                <CardTitle>{student.fullName}</CardTitle>
+                <CardTitle as="h2">{student.fullName}</CardTitle>
                 <StudentStatusBadge status={student.status} />
                 <PaymentStatusBadge status={student.payment.status} />
             </div>

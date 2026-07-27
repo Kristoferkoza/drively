@@ -33,7 +33,7 @@ const riskCategoryLabels = {
 export const StudentRisksCard = ({ risks }: StudentRisksCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Ryzyka kursanta</CardTitle>
+            <CardTitle as="h2">Ryzyka kursanta</CardTitle>
         </CardHeader>
         <CardContent>
             {risks.length > 0 ? (

@@ -69,9 +69,23 @@ const CardHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
     );
 };
 
-const CardTitle = ({ className, ...props }: React.ComponentProps<'div'>) => {
+/**
+ * The name of the object a card is about.
+ *
+ * `as` exists because this rendered a plain `div`, so a card title looked like
+ * a heading and was not one: screen-reader users navigating by heading skipped
+ * every card on the page, and the outline DESIGN.md section 10 asks for had a
+ * hole exactly where the sections are. The default stays `div` so no existing
+ * screen changes by accident - a screen opts in with the level its own outline
+ * calls for (a page whose title is an h1 gives its section cards h2).
+ */
+const CardTitle = ({
+    className,
+    as: Component = 'div',
+    ...props
+}: React.ComponentProps<'div'> & { as?: 'div' | 'h2' | 'h3' | 'h4' }) => {
     return (
-        <div
+        <Component
             data-slot="card-title"
             className={cn(
                 'font-heading text-lg leading-none font-bold tracking-tight',

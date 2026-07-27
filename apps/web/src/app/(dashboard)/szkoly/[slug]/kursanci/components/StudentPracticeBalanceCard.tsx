@@ -17,7 +17,7 @@ export const StudentPracticeBalanceCard = ({
 }: StudentPracticeBalanceCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Saldo godzin jazdy</CardTitle>
+            <CardTitle as="h2">Saldo godzin jazdy</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
             <div className="space-y-2">

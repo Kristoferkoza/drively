@@ -58,7 +58,7 @@ export const StudentInstructorCard = ({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Instruktor</CardTitle>
+                <CardTitle as="h2">Instruktor</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="space-y-2">

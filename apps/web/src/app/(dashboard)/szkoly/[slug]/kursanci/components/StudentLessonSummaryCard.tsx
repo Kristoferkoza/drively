@@ -14,7 +14,7 @@ export const StudentLessonSummaryCard = ({
 }: StudentLessonSummaryCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Podsumowanie lekcji</CardTitle>
+            <CardTitle as="h2">Podsumowanie lekcji</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
             <IconText icon={Car}>Zaplanowane: {lessons.scheduled}</IconText>
