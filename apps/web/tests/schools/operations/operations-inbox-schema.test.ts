@@ -99,10 +99,14 @@ describe('operations inbox schema', () => {
         }
     });
 
-    it('falls back to a non-crashing label for an unknown event type', () => {
+    // The fallback used to echo the event type, which is how a Polish inbox
+    // ended up showing badges reading STAFF_CERTIFICATE_EXPIRING when the
+    // backend gained an event the label map had not caught up with. An unknown
+    // type is now named generically: still non-crashing, but never an enum.
+    it('names an unknown event type generically instead of echoing it', () => {
         assert.equal(
             getOperationsInboxEventTypeLabel('UNKNOWN_EVENT'),
-            'UNKNOWN_EVENT',
+            'Sprawa operacyjna',
         );
     });
 

@@ -29,9 +29,9 @@ import { courseInstallmentFormSchema } from '../lib/installmentSchemas';
 /**
  * Agree one instalment with the student (L26-FIN-02).
  *
- * The amount is entered in złote because that is what the school and the
- * student agree on; the product converts to grosze, which is what it stores
- * everywhere else.
+ * The amount is entered and stored in whole złote, the unit every other amount
+ * in the product uses. Groszy are refused by the form rather than rounded, so
+ * the schedule cannot drift from what the school agreed with the student.
  */
 export const StudentInstallmentForm = ({
     schoolSlug,

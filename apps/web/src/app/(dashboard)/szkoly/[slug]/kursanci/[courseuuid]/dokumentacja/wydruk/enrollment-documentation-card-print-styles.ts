@@ -1,3 +1,5 @@
+import { buildPrintIsolation } from '@/lib/print/isolation';
+
 // Base typography/table rules apply on screen and in print so the preview
 // matches the printed page. Only chrome-hiding, positioning and page-break
 // control are scoped to `@media print`. Selectors key off the
@@ -78,26 +80,7 @@ export const ENROLLMENT_DOCUMENTATION_CARD_PRINT_STYLES = `
 }
 
 @media print {
-  body * {
-    visibility: hidden !important;
-  }
-
-  [data-enrollment-documentation-card-root],
-  [data-enrollment-documentation-card-root] * {
-    visibility: visible !important;
-  }
-
-  [data-enrollment-documentation-card-root] {
-    background: #fff !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    display: block !important;
-    left: 0;
-    padding: 0;
-    position: absolute !important;
-    top: 0;
-    width: 100%;
-  }
+  ${buildPrintIsolation('data-enrollment-documentation-card-root')}
 
   [data-enrollment-documentation-card-root] .print-header,
   [data-enrollment-documentation-card-root] .print-section,

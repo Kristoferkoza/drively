@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { parseApiErrorMessageOrUndefined } from '@/lib/api-errors';
 import {
     rawCourseReadinessSchema,
     type CourseReadiness,
@@ -185,10 +186,10 @@ export const closeSchoolStudentCourse = async (
 
     if (response.ok) return { ok: true };
 
-    const body = await response.json().catch(() => null);
-    const detail =
-        body && typeof body.detail === 'string' ? body.detail : undefined;
-    return { ok: false, message: detail };
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
 };
 
 export const getSchoolStudentTheoryPractice = async (
@@ -248,10 +249,10 @@ export const addSchoolStudentInstallment = async (
 
     if (response.ok) return { ok: true };
 
-    const body = await response.json().catch(() => null);
-    const detail =
-        body && typeof body.detail === 'string' ? body.detail : undefined;
-    return { ok: false, message: detail };
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
 };
 
 export const markSchoolStudentInstallmentPaid = async (
@@ -305,6 +306,9 @@ export const issueSchoolStudentCompletionCertificate = async (
 
     if (response.ok) return { ok: true };
 
+    // The refusal payload is crafted: `detail` says the certificate cannot be
+    // issued and `missing` names which statutory conditions are unmet, so both
+    // halves are read here rather than through the generic message path.
     const body = await response.json().catch(() => null);
     const detail =
         body && typeof body.detail === 'string' ? body.detail : undefined;

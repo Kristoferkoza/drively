@@ -1,3 +1,5 @@
+import { buildPrintIsolation } from '@/lib/print/isolation';
+
 // Typography and table rules apply on screen and in print so the preview
 // matches the printed page; only chrome hiding and page-break control are
 // scoped to `@media print`. Mirrors the documentation card (L26-DOC-03).
@@ -23,16 +25,22 @@ export const THEORY_SCHEDULE_PRINT_STYLES = `
 }
 
 @media print {
+  ${buildPrintIsolation('data-theory-schedule-root')}
+
   [data-theory-schedule-print-chrome] {
     display: none !important;
   }
 
-  [data-theory-schedule-root] {
-    margin: 0;
+  [data-theory-schedule-root] thead {
+    display: table-header-group;
   }
 
   [data-theory-schedule-root] tr {
     break-inside: avoid;
+  }
+
+  @page {
+    margin: 14mm;
   }
 }
 `;

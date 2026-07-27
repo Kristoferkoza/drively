@@ -1,5 +1,11 @@
+import { buildPrintIsolation } from '@/lib/print/isolation';
+
 // The panel chrome disappears in print so the sheet the school files carries
 // only the document (mirrors L26-DOC-03 and L26-TEO-03).
+//
+// Isolation keys off `data-authority-report-document`, not the per-section
+// `data-authority-report-root`: the starosta page holds four sections and
+// absolutely positioning each of them would stack all four on the first page.
 export const AUTHORITY_REPORT_PRINT_STYLES = `
 [data-authority-report-root] table {
   width: 100%;
@@ -14,13 +20,33 @@ export const AUTHORITY_REPORT_PRINT_STYLES = `
 }
 
 @media print {
+  ${buildPrintIsolation('data-authority-report-document')}
+
   [data-authority-report-chrome] {
     display: none !important;
   }
 
   [data-authority-report-root] {
-    border: none;
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0;
+  }
+
+  [data-authority-report-root] + [data-authority-report-root] {
+    break-before: page;
+  }
+
+  [data-authority-report-root] thead {
+    display: table-header-group;
+  }
+
+  [data-authority-report-root] tr {
     break-inside: avoid;
+  }
+
+  @page {
+    margin: 14mm;
   }
 }
 `;

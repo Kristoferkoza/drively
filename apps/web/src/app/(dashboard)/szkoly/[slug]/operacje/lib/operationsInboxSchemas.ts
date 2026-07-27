@@ -60,6 +60,10 @@ export type OperationsInboxResponse = z.infer<
     typeof operationsInboxResponseSchema
 >;
 
+// Every event type the backend emits needs a row here. A missing entry used to
+// fall through to the raw enum, so a Polish inbox showed badges reading
+// STAFF_CERTIFICATE_EXPIRING — the label has to be added with the event, and an
+// unknown one is named generically rather than echoed.
 export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
     LESSON_DOCUMENTATION_MISSING: 'Brak dokumentacji jazdy',
     LESSON_SIGNATURE_MISSING: 'Brak podpisu na wpisie',
@@ -67,23 +71,42 @@ export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
     LESSON_REQUIRES_SETTLEMENT: 'Jazda do rozliczenia',
     EXAM_UPCOMING: 'Zbliżający się egzamin',
     VEHICLE_DOCUMENT_EXPIRING: 'Wygasający dokument pojazdu',
+    STUDENT_WAITING_FOR_INSTRUCTOR: 'Kursant czeka na instruktora',
+    STUDENT_WITHOUT_FIRST_LESSON: 'Brak pierwszej jazdy',
+    STAFF_CERTIFICATE_EXPIRING: 'Kończąca się ważność uprawnień',
 };
 
 const FALLBACK_EVENT_TYPE_LABEL = 'Sprawa operacyjna';
 
 export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
     safeGet(OPERATIONS_INBOX_EVENT_TYPE_LABELS, eventType) ??
-    (eventType || FALLBACK_EVENT_TYPE_LABEL);
+    FALLBACK_EVENT_TYPE_LABEL;
 
-// L26-OPS-01 s4: każda sprawa prowadzi do właściwego kontekstu pracy.
-// Wpisy dokumentacyjne lądują w centrum dokumentacji (uuid podmiotu to wpis
-// oficjalny, nie lekcja — pojedynczy dialog nie ma jak się otworzyć), reszta
-// w swoich zakładkach; typ nieznany = brak linku, nie zgadujemy trasy.
+// L26-OPS-01 s4: every case leads to the work context that closes it.
+// Documentation rows land in the documentation centre (the subject uuid is the
+// official entry, not the lesson, so a single dialog has no way to open), the
+// rest in their own tabs; an unknown type gets no link rather than a guessed
+// route.
 export const getOperationsInboxItemHref = (
-    item: Pick<OperationsInboxItem, 'eventType'>,
+    item: Pick<OperationsInboxItem, 'eventType' | 'subjectUuid'>,
     schoolSlug: string,
 ): string | null => {
     switch (item.eventType) {
+        case 'STAFF_CERTIFICATE_EXPIRING':
+            return schoolRoutes.staffMember.format({
+                schoolSlug,
+                staffUuid: item.subjectUuid,
+            });
+        case 'STUDENT_WAITING_FOR_INSTRUCTOR':
+            return schoolRoutes.studentsWaitingInstructor.format({
+                schoolSlug,
+            });
+        case 'STUDENT_WITHOUT_FIRST_LESSON':
+            return schoolRoutes.studentTab.format({
+                schoolSlug,
+                courseUuid: item.subjectUuid,
+                tab: 'lekcje',
+            });
         case 'LESSON_DOCUMENTATION_MISSING':
         case 'LESSON_SIGNATURE_MISSING':
             return schoolRoutes.lessonTab.format({

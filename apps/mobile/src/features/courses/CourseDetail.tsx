@@ -165,6 +165,19 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                         <Text weight="bold">{course.payment.amount} zł</Text>
                     ) : null}
                 </View>
+                {/* Parity with the web payment card: a refund is the one thing
+                    a student checks after asking for one, and the amount was
+                    fetched here without ever being shown. */}
+                {course.payment && course.payment.refundedAmount > 0 ? (
+                    <View className="flex-row items-center justify-between gap-2">
+                        <Text className="text-muted-foreground text-sm">
+                            Zwrócono
+                        </Text>
+                        <Text weight="bold">
+                            {course.payment.refundedAmount} zł
+                        </Text>
+                    </View>
+                ) : null}
             </Card>
 
             <Card className="gap-3">

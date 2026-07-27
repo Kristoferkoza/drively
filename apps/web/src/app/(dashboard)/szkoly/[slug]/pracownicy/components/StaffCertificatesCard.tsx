@@ -4,6 +4,8 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { formatDaysPl } from '@/utils/pluralizePl';
+
 import type { StaffMemberDetails } from '../lib/schemas';
 
 const EXPIRY_WARNING_DAYS = 30;
@@ -24,8 +26,12 @@ const statusFor = (validUntil: Date | null) => {
     const days = daysUntil(validUntil);
     if (days < 0)
         return { label: 'Po terminie', variant: 'destructive' as const };
+    if (days === 0) return { label: 'Dziś', variant: 'warning' as const };
     if (days <= EXPIRY_WARNING_DAYS) {
-        return { label: `Za ${days} dni`, variant: 'warning' as const };
+        return {
+            label: `Za ${formatDaysPl(days)}`,
+            variant: 'warning' as const,
+        };
     }
     return { label: 'Ważne', variant: 'success' as const };
 };

@@ -1,3 +1,5 @@
+import { buildPrintIsolation } from '@/lib/print/isolation';
+
 // Typography applies on screen and in print so the preview matches the page;
 // only chrome hiding is scoped to `@media print` (mirrors L26-DOC-03).
 export const EXAM_SHEET_PRINT_STYLES = `
@@ -9,12 +11,18 @@ export const EXAM_SHEET_PRINT_STYLES = `
 }
 
 @media print {
+  ${buildPrintIsolation('data-exam-sheet-root')}
+
   [data-exam-sheet-print-chrome] {
     display: none !important;
   }
 
   [data-exam-sheet-root] section {
     break-inside: avoid;
+  }
+
+  @page {
+    margin: 14mm;
   }
 }
 `;

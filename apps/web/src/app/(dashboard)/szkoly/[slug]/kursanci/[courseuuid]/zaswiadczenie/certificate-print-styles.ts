@@ -1,3 +1,5 @@
+import { buildPrintIsolation } from '@/lib/print/isolation';
+
 // Typography applies on screen and in print so the preview matches the sheet
 // the school hands over; only chrome hiding is scoped to `@media print`.
 // Mirrors L26-DOC-03 and L26-TEO-03.
@@ -16,14 +18,14 @@ export const CERTIFICATE_PRINT_STYLES = `
 }
 
 @media print {
+  ${buildPrintIsolation('data-certificate-root')}
+
   [data-certificate-print-chrome] {
     display: none !important;
   }
 
-  [data-certificate-root] {
-    margin: 0;
-    border: none;
-    break-inside: avoid;
+  @page {
+    margin: 14mm;
   }
 }
 `;

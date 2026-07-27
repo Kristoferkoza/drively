@@ -8,6 +8,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import { canAccessOperationsHub } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
@@ -69,7 +70,7 @@ const SchoolAuthorityReportsPage = async ({
     if (!participants || !exams || !completed || !annual) notFound();
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6" data-authority-report-document>
             <style>{AUTHORITY_REPORT_PRINT_STYLES}</style>
 
             <div
@@ -349,7 +350,9 @@ const SchoolAuthorityReportsPage = async ({
                                         >
                                             {participant.isOverdue
                                                 ? 'po terminie'
-                                                : `pozostało ${participant.daysLeft} dni`}
+                                                : participant.daysLeft === 0
+                                                  ? 'termin mija dziś'
+                                                  : `pozostało ${formatDaysPl(participant.daysLeft)}`}
                                         </span>
                                     </td>
                                 </tr>

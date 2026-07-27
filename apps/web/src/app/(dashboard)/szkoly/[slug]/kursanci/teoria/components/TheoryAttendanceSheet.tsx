@@ -66,7 +66,17 @@ export const TheoryAttendanceSheet = ({
 
     useFormStateToast(state, { onSuccess: () => router.refresh() });
 
-    if (detail.candidates.length === 0) {
+    // Attendance stays on the record after a course closes, but a closed course
+    // is no longer a candidate. Showing those entries read-only keeps the sheet
+    // honest about who was in the room; the backend refuses to delete them.
+    const candidateUuids = new Set(
+        detail.candidates.map((candidate) => candidate.enrollmentUuid),
+    );
+    const archivedEntries = detail.attendance.filter(
+        (entry) => !candidateUuids.has(entry.enrollmentUuid),
+    );
+
+    if (detail.candidates.length === 0 && archivedEntries.length === 0) {
         return (
             <EmptyState
                 icon={Users}
@@ -181,6 +191,35 @@ export const TheoryAttendanceSheet = ({
                     </li>
                 ))}
             </ul>
+
+            {archivedEntries.length > 0 && (
+                <section className="space-y-2">
+                    <h3 className="font-heading text-label">
+                        Kursanci spoza aktywnej listy
+                    </h3>
+                    <p className="text-muted-foreground text-xs">
+                        Ich kurs został zamknięty po tych zajęciach. Wpis
+                        zostaje w ewidencji i nie zmienia się przy zapisie
+                        listy.
+                    </p>
+                    <ul className="space-y-2">
+                        {archivedEntries.map((entry) => (
+                            <li
+                                key={entry.enrollmentUuid}
+                                className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 rounded-sm border border-dashed p-3 text-sm"
+                            >
+                                <span className="truncate">
+                                    {entry.fullName}
+                                </span>
+                                <span className="text-xs">
+                                    {safeGet(STATUS_LABELS, entry.status) ??
+                                        entry.status}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             {detail.canManage ? (
                 <Button type="submit" disabled={pending}>

@@ -12,6 +12,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
+import { SchoolAreaForbidden } from '../../_shared/components/SchoolAreaForbidden';
 import { canAccessStudentOperations } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
@@ -35,7 +36,15 @@ const SchoolTrainingRegisterPage = async ({
     const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
-    if (!canAccessStudentOperations(schoolDetails)) notFound();
+    if (!canAccessStudentOperations(schoolDetails)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                title="Książka ewidencji jest poza Twoim zakresem"
+                description="Rejestr obejmuje wszystkie osoby szkolone w szkole, więc prowadzi go biuro. Poproś właściciela o uprawnienie „Kursanci: zarządzanie”, jeśli masz go prowadzić."
+            />
+        );
+    }
 
     const register = await query(
         schoolsApiPaths.membershipTrainingRegister.format({ schoolSlug: slug }),
@@ -50,7 +59,7 @@ const SchoolTrainingRegisterPage = async ({
     const basePath = `/szkoly/${slug}/operacje/ksiazka-ewidencji`;
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6" data-authority-report-document>
             <style>{AUTHORITY_REPORT_PRINT_STYLES}</style>
 
             <div

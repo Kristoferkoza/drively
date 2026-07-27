@@ -323,7 +323,7 @@ export const addStudentInstallment = async (
         },
         mutate: ({ schoolSlug, courseUuid, amount, dueOn, note }) =>
             addSchoolStudentInstallment(schoolSlug, courseUuid, {
-                amount: Math.round(amount),
+                amount,
                 dueOn,
                 note,
             }),

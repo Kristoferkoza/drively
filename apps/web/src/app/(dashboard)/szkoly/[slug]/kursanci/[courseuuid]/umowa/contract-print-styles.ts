@@ -1,3 +1,5 @@
+import { buildPrintIsolation } from '@/lib/print/isolation';
+
 // Typography applies on screen and in print so the preview matches the sheet
 // both sides sign. Mirrors L26-DOC-07.
 export const CONTRACT_PRINT_STYLES = `
@@ -21,13 +23,18 @@ export const CONTRACT_PRINT_STYLES = `
 }
 
 @media print {
+  ${buildPrintIsolation('data-contract-root')}
+
   [data-contract-print-chrome] {
     display: none !important;
   }
 
-  [data-contract-root] {
-    margin: 0;
-    border: none;
+  [data-contract-root] tr {
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 14mm;
   }
 }
 `;

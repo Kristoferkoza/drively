@@ -31,6 +31,12 @@ import type { CourseClosureState } from '../lib/courseClosureSchemas';
 
 const INITIAL_STATE: FormState = { success: false };
 
+// The confirmation button lives inside AlertDialogContent, which Radix renders
+// through a portal into document.body — outside the form in the DOM. Without
+// this explicit form owner the click would only close the dialog and the
+// closure would never be submitted.
+const CLOSURE_FORM_ID = 'close-course-form';
+
 /**
  * Close a course (L26-KUR-03).
  *
@@ -125,7 +131,11 @@ export const StudentCourseClosureCard = ({
             </p>
 
             {canClose ? (
-                <form action={formAction} className="space-y-3">
+                <form
+                    id={CLOSURE_FORM_ID}
+                    action={formAction}
+                    className="space-y-3"
+                >
                     <input type="hidden" name="schoolSlug" value={schoolSlug} />
                     <input type="hidden" name="courseUuid" value={courseUuid} />
                     <input type="hidden" name="reason" value={reason} />
@@ -205,7 +215,10 @@ export const StudentCourseClosureCard = ({
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                                 <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                                <AlertDialogAction type="submit">
+                                <AlertDialogAction
+                                    type="submit"
+                                    form={CLOSURE_FORM_ID}
+                                >
                                     Zamknij kurs
                                 </AlertDialogAction>
                             </AlertDialogFooter>

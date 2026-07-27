@@ -39,7 +39,10 @@ export type CourseInstallmentSummary = z.infer<
 >;
 
 // What the dialog collects. Amount arrives as text because that is what an
-// input gives us; the action turns złote into grosze.
+// input gives us, and stays in whole złote all the way to the database — the
+// same unit every other amount in the product uses. Groszy are rejected here
+// rather than rounded away: a schedule silently 50 gr off what the school
+// agreed with the student is worse than a message asking for a round number.
 export const courseInstallmentFormSchema = z.object({
     schoolSlug: z.string().min(1),
     courseUuid: z.string().min(1),
@@ -49,6 +52,10 @@ export const courseInstallmentFormSchema = z.object({
         .refine(
             (value) => Number(value.replace(',', '.')) > 0,
             'Kwota raty musi być większa od zera.',
+        )
+        .refine(
+            (value) => Number.isInteger(Number(value.replace(',', '.'))),
+            'Podaj kwotę w pełnych złotych.',
         ),
     dueOn: z.string().min(1, 'Podaj termin płatności.'),
     note: z.string().max(255).optional(),
@@ -57,7 +64,7 @@ export const courseInstallmentFormSchema = z.object({
 export const courseInstallmentCreateSchema = z.object({
     schoolSlug: z.string().min(1),
     courseUuid: z.string().min(1),
-    amount: z.coerce.number().positive(),
+    amount: z.coerce.number().int().positive(),
     dueOn: z.string().min(1),
     note: z.string().max(255).optional(),
 });

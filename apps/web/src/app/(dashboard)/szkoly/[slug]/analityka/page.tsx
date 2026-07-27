@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation';
 import { ChartColumn } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { ForbiddenState } from '@/components/ForbiddenState';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { query } from '@/server';
+import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -38,10 +39,15 @@ const SchoolAnalyticsPage = async ({
         ],
     });
 
-    const analytics = await query(
+    // The module door is wider than the data endpoint's gate: a member with
+    // only `finances:view` reaches this page and gets a 403 from the API. That
+    // is a real answer ("this module is not yours"), not a missing page, so it
+    // renders ForbiddenState — collapsing it into notFound() would 404 someone
+    // on a tile the product had just offered them (DS-04).
+    const analytics = await queryOrForbidden(
         schoolsApiPaths.membershipAnalytics.format({ schoolSlug: slug }),
         rawSchoolAnalyticsSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [401, 404] },
     );
     if (!analytics) notFound();
 
@@ -58,7 +64,15 @@ const SchoolAnalyticsPage = async ({
                 backLinkText="Wróć do centrum szkoły"
             />
 
-            <SchoolAnalyticsCharts analytics={analytics} />
+            {isForbidden(analytics) ? (
+                <ForbiddenState
+                    title="Analityka jest poza Twoim zakresem"
+                    description="Zestawienia obejmują dane kursantów całej szkoły. Poproś właściciela o uprawnienie „Kursanci: podgląd”, jeśli potrzebujesz tych liczb."
+                    titleAs="h2"
+                />
+            ) : (
+                <SchoolAnalyticsCharts analytics={analytics} />
+            )}
         </div>
     );
 };

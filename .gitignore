@@ -84,3 +84,8 @@ playwright-report/
 .playwright-mcp/
 motion-audits/
 .impeccable/config.local.json
+
+# Screenshots a browser QA session drops in the working directory. They are
+# evidence for one review, never part of the product, and the checkpoint hook
+# would otherwise sweep them into a commit.
+/*.png

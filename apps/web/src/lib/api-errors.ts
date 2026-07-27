@@ -91,6 +91,22 @@ export const parseApiErrorMessage = async (
     return error.message;
 };
 
+/**
+ * The backend's own message, or undefined when it did not send one.
+ *
+ * Mutation clients report `message?: string` and let the action supply the
+ * Polish fallback, so "no message" has to stay undefined. Reading `body.detail`
+ * by hand instead — as several clients did — drops every field-keyed DRF
+ * validation error (`{"endsAt": ["..."]}`), which is exactly where the backend
+ * puts its most specific messages.
+ */
+export const parseApiErrorMessageOrUndefined = async (
+    response: Response,
+): Promise<string | undefined> => {
+    const { message } = await parseApiErrorResponse(response, '');
+    return message || undefined;
+};
+
 export const throwApiErrorResponse = async (
     response: Response,
     fallback: string,

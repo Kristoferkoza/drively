@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { parseApiErrorMessageOrUndefined } from '@/lib/api-errors';
 import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
@@ -54,10 +55,10 @@ export const createSchoolTheorySession = async (
 
     if (response.ok) return { ok: true };
 
-    const body = await response.json().catch(() => null);
-    const detail =
-        body && typeof body.detail === 'string' ? body.detail : undefined;
-    return { ok: false, message: detail };
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
 };
 
 export interface TheoryAttendanceInput {
@@ -79,8 +80,8 @@ export const saveSchoolTheoryAttendance = async (
 
     if (response.ok) return { ok: true };
 
-    const body = await response.json().catch(() => null);
-    const detail =
-        body && typeof body.detail === 'string' ? body.detail : undefined;
-    return { ok: false, message: detail };
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
 };

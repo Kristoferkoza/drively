@@ -1,23 +1,29 @@
 'use client';
 
 import { useActionState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CircleAlert, ClipboardList, Plus } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { DatePickerFormField, InputFormField } from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import { createOfficeTask, toggleOfficeTask } from './actions';
-import type { OfficeTaskList } from './office-task-schemas';
+import {
+    officeTaskFormSchema,
+    type OfficeTaskList,
+} from './office-task-schemas';
 
 const INITIAL_STATE: FormState = { success: false };
 
@@ -31,22 +37,41 @@ const INITIAL_STATE: FormState = { success: false };
 export const OfficeTasksBoard = ({
     tasks,
     schoolSlug,
+    showDone,
 }: {
     tasks: OfficeTaskList;
     schoolSlug: string;
+    showDone: boolean;
 }) => {
     const router = useRouter();
-    const [createState, createAction, creating] = useActionState(
-        createOfficeTask,
-        INITIAL_STATE,
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: createOfficeTask,
+            schema: officeTaskFormSchema,
+            defaultFormValues: {
+                schoolSlug,
+                title: '',
+                note: '',
+                dueOn: '',
+            },
+        });
     const [toggleState, toggleAction, toggling] = useActionState(
         toggleOfficeTask,
         INITIAL_STATE,
     );
 
-    useFormStateToast(createState, { onSuccess: () => router.refresh() });
+    useFormStateToast(state, {
+        onSuccess: () => {
+            form.reset({ schoolSlug, title: '', note: '', dueOn: '' });
+            router.refresh();
+        },
+    });
     useFormStateToast(toggleState, { onSuccess: () => router.refresh() });
+
+    const basePath = schoolRoutes.operationsTab.format({
+        schoolSlug,
+        tab: 'zadania',
+    });
 
     return (
         <div className="space-y-4">
@@ -65,37 +90,72 @@ export const OfficeTasksBoard = ({
                 )}
             </div>
 
-            <form
-                action={createAction}
-                className="bg-card grid gap-3 rounded-sm border p-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end"
-            >
-                <input type="hidden" name="schoolSlug" value={schoolSlug} />
-                <div className="space-y-1">
-                    <Label htmlFor="task-title" className="text-xs">
-                        Co trzeba zrobić
-                    </Label>
-                    <Input
-                        id="task-title"
-                        name="title"
-                        placeholder="Np. Zamówić papier na zaświadczenia"
-                        required
-                    />
-                </div>
-                <div className="space-y-1">
-                    <Label htmlFor="task-note" className="text-xs">
-                        Notatka (opcjonalnie)
-                    </Label>
-                    <Input id="task-note" name="note" placeholder="Szczegóły" />
-                </div>
-                <Button type="submit" size="sm" disabled={creating}>
-                    {creating ? (
-                        <Spinner />
-                    ) : (
-                        <Plus className="size-4" aria-hidden="true" />
-                    )}
-                    Dodaj zadanie
+            {/* Closed tasks are reachable, not gone: the board offers
+                "Przywróć" and without this switch there was no way to see the
+                rows it applies to. */}
+            <nav aria-label="Widok zadań" className="flex flex-wrap gap-2">
+                <Button
+                    asChild
+                    size="sm"
+                    variant={showDone ? 'outline' : 'default'}
+                >
+                    <Link
+                        href={basePath}
+                        aria-current={showDone ? undefined : 'page'}
+                    >
+                        Do zrobienia ({tasks.openCount})
+                    </Link>
                 </Button>
-            </form>
+                <Button
+                    asChild
+                    size="sm"
+                    variant={showDone ? 'default' : 'outline'}
+                >
+                    <Link
+                        href={`${basePath}?zrobione=1`}
+                        aria-current={showDone ? 'page' : undefined}
+                    >
+                        Razem z zakończonymi
+                    </Link>
+                </Button>
+            </nav>
+
+            <Form {...form}>
+                <form
+                    ref={formRef}
+                    onSubmit={handleSubmit}
+                    noValidate
+                    className="bg-card grid gap-3 rounded-sm border p-4 sm:grid-cols-[2fr_1fr_10rem_auto] sm:items-end"
+                >
+                    <input type="hidden" name="schoolSlug" value={schoolSlug} />
+                    <InputFormField
+                        control={form.control}
+                        name="title"
+                        label="Co trzeba zrobić"
+                        placeholder="Np. Zamówić papier na zaświadczenia"
+                    />
+                    <InputFormField
+                        control={form.control}
+                        name="note"
+                        label="Notatka (opcjonalnie)"
+                        placeholder="Szczegóły"
+                    />
+                    <DatePickerFormField
+                        control={form.control}
+                        name="dueOn"
+                        label="Termin (opcjonalnie)"
+                        placeholder="Bez terminu"
+                    />
+                    <Button type="submit" size="sm" disabled={pending}>
+                        {pending ? (
+                            <Spinner />
+                        ) : (
+                            <Plus className="size-4" aria-hidden="true" />
+                        )}
+                        Dodaj zadanie
+                    </Button>
+                </form>
+            </Form>
 
             {tasks.tasks.length === 0 ? (
                 <EmptyState
@@ -139,6 +199,11 @@ export const OfficeTasksBoard = ({
                                 </p>
                             </div>
                             <div className="flex items-center gap-2">
+                                {task.status === 'DONE' && (
+                                    <Badge variant="secondary">
+                                        Zakończone
+                                    </Badge>
+                                )}
                                 {task.isOverdue && (
                                     <Badge variant="destructive">
                                         <CircleAlert

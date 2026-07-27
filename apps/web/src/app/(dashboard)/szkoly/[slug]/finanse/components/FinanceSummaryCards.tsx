@@ -16,6 +16,15 @@ interface FinanceSummaryCardsProps {
     summary: FinanceOverview['summary'];
 }
 
+/**
+ * The school's own view of course money.
+ *
+ * These totals cover **course payments**, including the ones the school
+ * recorded itself. The settlement widget further down the same page counts a
+ * different population — the marketplace transactions the provider settled —
+ * so the two commission figures legitimately differ and each names its scope
+ * rather than pretending to be the same number.
+ */
 export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
     <EntitySummaryCards
         items={[
@@ -33,7 +42,7 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 icon: Landmark,
                 label: 'Należne szkołom',
                 value: formatMoney(summary.totalSellerAmount),
-                helper: `${formatMoney(summary.totalPlatformFeeAmount)} prowizji · ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`,
+                helper: `Z opłaconych kursów: ${formatMoney(summary.totalPlatformFeeAmount)} prowizji Drively, ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`,
             },
             {
                 icon: AlertTriangle,

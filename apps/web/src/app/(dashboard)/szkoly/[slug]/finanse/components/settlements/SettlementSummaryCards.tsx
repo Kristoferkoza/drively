@@ -26,9 +26,14 @@ const SummaryCard = ({
             <span className="bg-primary/10 text-primary-text rounded-lg p-3">
                 <Icon className="size-5" aria-hidden="true" />
             </span>
-            <div className="space-y-1">
+            {/* min-w-0 because a formatted amount is one unbreakable token
+                (Intl joins the groups and the currency with non-breaking
+                spaces). Without it the text block refuses to shrink inside the
+                flex row and the value runs out of the tile - at five columns
+                the school saw "390 z" instead of "390 zł". */}
+            <div className="min-w-0 space-y-1">
                 <p className="text-muted-foreground text-sm">{label}</p>
-                <p className="text-2xl font-bold tabular-nums">{value}</p>
+                <p className="text-xl font-bold tabular-nums">{value}</p>
                 <p className="text-muted-foreground text-xs">{helper}</p>
             </div>
         </CardContent>
@@ -76,7 +81,7 @@ export const SettlementSummaryCards = ({
             value={formatMoney(settlement.platformFeeAmount, {
                 currency: settlement.currency,
             })}
-            helper="Suma prowizji z zakończonych płatności."
+            helper="Suma prowizji z transakcji rozliczonych przez operatora płatności. Kursy opłacone poza Drively tu nie wchodzą."
             icon={ReceiptText}
         />
     </div>
