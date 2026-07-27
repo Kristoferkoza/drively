@@ -4,6 +4,7 @@ export const LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES = `
 @media screen {
   .lesson-documentation-print-page-document {
     color: #111;
+    background: #ffffff;
     font-family: Arial, sans-serif;
     font-size: 11pt;
     line-height: 1.4;

@@ -5,6 +5,7 @@ import { buildPrintIsolation } from '@/lib/print/isolation';
 export const CONTRACT_PRINT_STYLES = `
 [data-contract-root] {
   color: #111;
+  background: #ffffff;
   font-family: Arial, sans-serif;
   font-size: 11pt;
   line-height: 1.5;
