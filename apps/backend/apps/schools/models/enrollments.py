@@ -166,6 +166,19 @@ class CourseEnrollment(models.Model):
 
     class Meta:
         ordering = ("status", "-started_at", "-created_at")
+        constraints = [
+            # One live enrolment per person per offer. The checkout has no
+            # idempotency key, so a slow response plus a Back-and-submit (or a
+            # second tab) charged twice and produced two active courses for the
+            # same offer, each with its own document checklist and register row.
+            # Resuming after a closed course is untouched: closure moves the
+            # enrolment out of ACTIVE, which is what the condition keys on.
+            models.UniqueConstraint(
+                fields=("user", "course_offer"),
+                condition=models.Q(status=CourseEnrollmentStatus.ACTIVE),
+                name="uniq_active_enrollment_per_offer",
+            ),
+        ]
         indexes = [
             models.Index(fields=("user", "status")),
             models.Index(fields=("school", "status")),

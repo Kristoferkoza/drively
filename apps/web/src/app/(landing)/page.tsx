@@ -7,7 +7,7 @@ import {
 } from '@/components/public-site';
 
 import { publicPageMetadata } from '@/lib/seo/metadata';
-import { getCurrentUser } from '@/server';
+import { getCurrentUserOptional } from '@/server';
 
 import { CTASection } from './components/CTASection';
 import { FAQSection } from './components/FAQSection';
@@ -25,7 +25,7 @@ export const metadata = publicPageMetadata({
 });
 
 const LandingPage = async () => {
-    const currentUser = await getCurrentUser();
+    const currentUser = await getCurrentUserOptional();
 
     if (currentUser) {
         redirect('/strona-glowna');

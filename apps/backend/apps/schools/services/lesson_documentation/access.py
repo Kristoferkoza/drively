@@ -60,7 +60,17 @@ def apply_outstanding_documentation_scope(queryset, membership):
     A subject with neither now reaches nothing, where the old trailing
     ``return queryset`` handed them everything.
     """
-    return visible_to(queryset, membership, owner_field="lesson__instructor")
+    # The branch lives on the lesson, not on the entry. Left at the default
+    # ``branch``, an office member scoped to one branch produced a filter on a
+    # column this model does not have, so the outstanding-documentation list
+    # answered 500 for exactly those members - and only for them, which is why
+    # it survived normal testing.
+    return visible_to(
+        queryset,
+        membership,
+        owner_field="lesson__instructor",
+        branch_field="lesson__branch",
+    )
 
 
 def can_view_enrollment_documentation(membership, enrollment) -> bool:

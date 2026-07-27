@@ -1,4 +1,4 @@
-from ..presenters.users import get_user_display_name
+from ..presenters.users import get_public_author_name
 from .common import (
     CourseEnrollmentStatus,
     DrivingLessonStatus,
@@ -120,7 +120,7 @@ class CourseReviewCreateSerializer(serializers.Serializer):
             school=enrollment.school,
             enrollment=enrollment,
             author=user,
-            author_name=get_user_display_name(user),
+            author_name=get_public_author_name(user),
             author_avatar_url=getattr(user, "avatar_url", "") or "",
             category=self._get_category(enrollment),
             rating=validated_data["rating"],

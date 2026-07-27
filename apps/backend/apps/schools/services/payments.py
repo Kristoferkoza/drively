@@ -18,6 +18,10 @@ from ..models import (
     CoursePayment,
     CoursePaymentStatus,
     DataSensitivity,
+    DrivingHourBalanceStatus,
+    SchoolServiceOrder,
+    SchoolServiceOrderFulfillmentStatus,
+    SchoolServiceOrderStatus,
 )
 from ..presenters.dates import MONTH_LABELS
 from ..presenters.users import get_user_display_name
@@ -73,6 +77,52 @@ def sync_course_payment_refund_state(session):
     payment.refunded_at = totals["last_processed_at"] if refunded_amount > 0 else None
     payment.status = status_value
     payment.save(update_fields=("refunded_amount", "refunded_at", "status"))
+
+
+def unwind_school_service_fulfilment_after_refund(session):
+    """Take back what a refunded school-service order handed over (FIN-01).
+
+    Refunding a payment revoked the entitlement but left everything the school
+    side had created: the order still read PAID in the panel, and a driving-hour
+    package still had its hours ACTIVE and spendable. Lesson scheduling never
+    consults entitlements, so a student refunded for a ten-hour package could
+    book and drive all ten of them.
+
+    Only a full refund unwinds. A partial one leaves the order standing (the
+    school and the student agreed on something in between) and the panel shows
+    the refunded amount on the payment, which is the honest picture.
+
+    Hours already driven are never taken back below what was used: the balance
+    is capped at ``used_units`` instead, so the record keeps saying what really
+    happened and the check constraint stays satisfied.
+    """
+    orders = SchoolServiceOrder.objects.filter(checkout_session=session).exclude(
+        status=SchoolServiceOrderStatus.REFUNDED
+    )
+    if not orders.exists():
+        return
+
+    refunded_amount = (
+        PaymentRefund.objects.filter(
+            checkout_session=session,
+            status=PaymentRefundStatus.SUCCEEDED,
+        ).aggregate(amount=Sum("amount"))["amount"]
+        or 0
+    )
+    if refunded_amount < session.amount:
+        return
+
+    for order in orders.select_related("driving_hour_balance"):
+        order.status = SchoolServiceOrderStatus.REFUNDED
+        order.fulfillment_status = SchoolServiceOrderFulfillmentStatus.CANCELLED
+        order.save(update_fields=("status", "fulfillment_status", "updated_at"))
+
+        balance = getattr(order, "driving_hour_balance", None)
+        if balance is None or balance.status != DrivingHourBalanceStatus.ACTIVE:
+            continue
+        balance.purchased_units = balance.used_units
+        balance.status = DrivingHourBalanceStatus.CANCELLED
+        balance.save(update_fields=("purchased_units", "status", "updated_at"))
 
 
 def get_finance_payment_status(enrollment):

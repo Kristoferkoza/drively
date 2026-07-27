@@ -12,6 +12,7 @@ from ..models import (
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
+from ..selectors.staff_counts import with_active_students_count
 from .instructor_notifications import notify_about_course_instructor_assignment
 
 
@@ -19,9 +20,11 @@ def get_assignable_instructors(school, category: str | None = None):
     """Return active staff members who can teach lessons for the category."""
 
     instructors = (
-        SchoolStaffMembership.objects.filter(
-            school=school,
-            status=SchoolStaffMembershipStatus.ACTIVE,
+        with_active_students_count(
+            SchoolStaffMembership.objects.filter(
+                school=school,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            )
         )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")

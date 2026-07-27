@@ -33,14 +33,26 @@ def _make_instructor(school, *, active_students_count=3, categories=None):
     instructor_user = create_user(
         "workload-instructor@example.com", first_name="Adam", last_name="Instruktor"
     )
-    return SchoolStaffMembership.objects.create(
+    instructor = SchoolStaffMembership.objects.create(
         user=instructor_user,
         school=school,
         position="Instruktor",
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=categories or ["B"],
-        active_students_count=active_students_count,
     )
+    # The queue count is derived from the assignments themselves, so the
+    # fixture has to create them rather than write a number nothing backs.
+    for index in range(active_students_count):
+        CourseEnrollment.objects.create(
+            user=create_user(f"workload-student-{index}@example.com"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10),
+            assigned_instructor=instructor,
+        )
+    return instructor
 
 
 def _make_manager(school):

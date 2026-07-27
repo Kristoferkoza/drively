@@ -1,6 +1,24 @@
 """User presentation helpers shared by school selectors, services and serializers."""
 
 
+def get_public_author_name(user) -> str:
+    """How a person is named on a page anyone can read.
+
+    First name plus the initial of the surname, the way the demo reviews are
+    written ("Karolina W."). Never the e-mail: the panel-wide display helper
+    falls back to it when both name fields are empty, and a review is snapshot
+    onto an indexable, cached public page - so a student who cleared their name
+    for privacy had their address published instead.
+    """
+    if user is None:
+        return "Kursant"
+    first_name = (user.first_name or "").strip()
+    last_name = (user.last_name or "").strip()
+    if first_name and last_name:
+        return f"{first_name} {last_name[0].upper()}."
+    return first_name or "Kursant"
+
+
 def get_user_display_name(user):
     """How a person is named in the panel: full name, or the e-mail if empty.
 

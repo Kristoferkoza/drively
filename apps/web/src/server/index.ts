@@ -12,6 +12,7 @@ export {
     currentUserSchema,
     getAccessToken,
     getCurrentUser,
+    getCurrentUserOptional,
     getRefreshToken,
     readAuthTokens,
     refreshAuthTokens,

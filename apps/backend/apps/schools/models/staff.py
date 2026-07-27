@@ -70,7 +70,6 @@ class SchoolStaffMembership(models.Model):
         related_name="staff_memberships",
         blank=True,
     )
-    active_students_count = models.PositiveIntegerField(default=0)
     preferred_lesson_duration_minutes = models.PositiveSmallIntegerField(
         choices=PreferredLessonDuration.choices,
         default=PreferredLessonDuration.NINETY,

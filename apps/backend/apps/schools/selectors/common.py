@@ -6,6 +6,7 @@ from django.utils import timezone
 from apps.users.models import UserNotificationPreferences
 
 from ..models import DrivingSchool, SchoolStaffMembership, SchoolStaffMembershipStatus
+from .staff_counts import with_active_students_count
 
 
 def build_school_lookup(school_ref, field_prefix=""):
@@ -46,10 +47,12 @@ def get_user_learning_hidden(user) -> bool:
 
 def get_active_staff_memberships(user):
     return (
-        SchoolStaffMembership.objects.filter(
-            user=user,
-            status=SchoolStaffMembershipStatus.ACTIVE,
-            school__is_active=True,
+        with_active_students_count(
+            SchoolStaffMembership.objects.filter(
+                user=user,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+                school__is_active=True,
+            )
         )
         .select_related("school")
         .order_by("school__name", "school__city")

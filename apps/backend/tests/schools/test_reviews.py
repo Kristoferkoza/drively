@@ -158,7 +158,10 @@ def test_student_can_create_one_public_review_for_own_course_after_progress():
     assert response.status_code == 201
     assert response.data["status"] == SchoolReviewStatus.PUBLIC
     assert "isPublic" not in response.data
-    assert response.data["authorName"] == "Anna Kursantka"
+    # First name plus the surname initial: a review is published on an
+    # indexable page, so it names the author the way the seeded reviews do
+    # ("Karolina W."), not with a full surname.
+    assert response.data["authorName"] == "Anna K."
     assert response.data["authorAvatarUrl"] == "https://example.com/avatar.png"
     review = SchoolReview.objects.get(enrollment=enrollment)
     assert review.author == student

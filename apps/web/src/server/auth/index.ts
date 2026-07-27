@@ -8,4 +8,9 @@ export {
     type AuthTokens,
 } from './tokens';
 export { readAuthTokens, refreshAuthTokens, requestAuthTokens } from './client';
-export { currentUserSchema, getCurrentUser, type CurrentUser } from './user';
+export {
+    currentUserSchema,
+    getCurrentUser,
+    getCurrentUserOptional,
+    type CurrentUser,
+} from './user';

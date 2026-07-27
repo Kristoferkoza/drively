@@ -70,12 +70,16 @@ def delete_attachment_file_from_storage(sender, instance, **kwargs):
 
 @receiver(payment_refund_succeeded)
 def sync_course_payment_after_refund(sender, session, **kwargs):
-    """Keep the schools-side CoursePayment truthful after a refund (FIN-01).
+    """Keep the school side truthful after a refund (FIN-01).
 
     Refunds are created in apps.payments (admin panel, complaint resolution);
     without this mirror the school panel keeps reporting a fully refunded
-    course as paid.
+    course as paid, and a refunded service package keeps its hours spendable.
     """
-    from .services.payments import sync_course_payment_refund_state
+    from .services.payments import (
+        sync_course_payment_refund_state,
+        unwind_school_service_fulfilment_after_refund,
+    )
 
     sync_course_payment_refund_state(session)
+    unwind_school_service_fulfilment_after_refund(session)

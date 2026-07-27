@@ -12,6 +12,7 @@ from apps.users.serializers.auth import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
 )
+from apps.users.services.sessions import revoke_user_refresh_tokens
 from apps.users.throttling import (
     PasswordResetConfirmUidRateThrottle,
     PasswordResetEmailRateThrottle,
@@ -69,5 +70,9 @@ class PasswordChangeView(APIView):
         request.user.set_password(serializer.validated_data["newPassword"])
         request.user.last_password_change_at = timezone.now()
         request.user.save(update_fields=["password", "last_password_change_at"])
+        # Whoever else held a session loses it here. Without this the refresh
+        # token issued before the change keeps working and the remediation
+        # changes nothing for them.
+        revoke_user_refresh_tokens(request.user)
 
         return Response(status=status.HTTP_204_NO_CONTENT)

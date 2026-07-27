@@ -32,6 +32,7 @@ a scope helper that answers "everything" for a subject it cannot classify is
 worse than no helper.
 """
 
+from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 
 from ..permissions import get_role_attributes
@@ -43,6 +44,27 @@ def has_school_wide_scope(membership) -> bool:
         return False
     attributes = get_role_attributes(membership)
     return attributes["is_owner"] or attributes["is_manager"] or attributes["is_office"]
+
+
+def _assert_field_resolves(queryset, path: str) -> None:
+    """Fail with the model's name instead of Django's opaque FieldError.
+
+    The branch filter only runs for an office member scoped to branches, so a
+    model without the column reaches production and answers 500 to exactly
+    those members - the narrowest audience there is, and the one least likely
+    to appear in testing. This turns that into a message naming the model and
+    the path, at the moment the call is written.
+    """
+    model = queryset.model
+    root = path.split("__", 1)[0]
+    try:
+        model._meta.get_field(root)
+    except FieldDoesNotExist as error:  # pragma: no cover - defensive
+        raise FieldDoesNotExist(
+            f"{model.__name__} has no field '{root}': object scope was asked to "
+            f"narrow by '{path}'. Pass the relation that actually carries the "
+            f"branch (for example 'lesson__branch')."
+        ) from error
 
 
 def visible_to(queryset, membership, *, owner_field, branch_field="branch", also_own=None):
@@ -74,6 +96,7 @@ def visible_to(queryset, membership, *, owner_field, branch_field="branch", also
             return queryset
         branch_ids = list(membership.branches.values_list("id", flat=True))
         if branch_ids:
+            _assert_field_resolves(queryset, branch_field)
             scope |= Q(**{f"{branch_field}__in": branch_ids})
             matched = True
 

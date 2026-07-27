@@ -30,15 +30,41 @@ export const currentUserSchema = z.object({
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;
 
+/**
+ * The signed-in user, or null when nobody is signed in.
+ *
+ * `null` means exactly one thing: the backend said the caller is not
+ * authenticated. Every other failure - the backend being down, a 5xx, a
+ * payload that no longer matches the schema - is rethrown so it reaches the
+ * route error boundary. Collapsing them all into `null` told the dashboard
+ * layout "logged out", so a backend outage or one contract change signed
+ * everybody out and sent them to /logowanie, where the login attempt then also
+ * failed. An error page saying something went wrong is the honest answer.
+ */
 export const getCurrentUser = async (): Promise<CurrentUser | null> => {
-    try {
-        const response = await api.get(authApiPaths.me.format());
-        if (!response.ok) return null;
+    const response = await api.get(authApiPaths.me.format());
+    if (response.status === 401 || response.status === 403) return null;
+    if (!response.ok) {
+        throw new Error(`CURRENT_USER_REQUEST_FAILED_${response.status}`);
+    }
 
-        const raw = await response.json();
-        return currentUserSchema.parse(raw);
+    const raw = await response.json();
+    return currentUserSchema.parse(raw);
+};
+
+/**
+ * The signed-in user where not knowing is an acceptable answer.
+ *
+ * For surfaces that only personalise themselves - the public landing page
+ * redirecting a signed-in visitor to their dashboard, for instance. A page
+ * anonymous visitors read must not go down with the backend, so here every
+ * failure means "treat them as a guest".
+ */
+export const getCurrentUserOptional = async (): Promise<CurrentUser | null> => {
+    try {
+        return await getCurrentUser();
     } catch (error) {
-        console.error('[getCurrentUser] API error:', error);
+        console.error('[getCurrentUserOptional] treating as guest:', error);
         return null;
     }
 };

@@ -157,12 +157,19 @@ export async function proxy(request: NextRequest) {
     return response;
 }
 
+// Every segment of the (dashboard) route group belongs here. A page render
+// cannot write cookies, so a route the middleware does not cover never gets its
+// token pair refreshed and persisted: the user is signed out the moment the
+// access token expires while sitting on it. `kalendarz` and `platnosci` were
+// the two that had been left out.
 export const config = {
     matcher: [
         '/',
         '/api/payments/:path*',
         '/api/theory/:path*',
+        '/kalendarz/:path*',
         '/moje-kursy/:path*',
+        '/platnosci/:path*',
         '/powiadomienia/:path*',
         '/profil/:path*',
         '/strefa-kierowcy',

@@ -288,6 +288,23 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     def create(self, validated_data):
         request = self.context["request"]
         offer = self.context["offer"]
+        # Checked before anything is charged. The unique constraint on the model
+        # settles the race between two simultaneous submits; this is what turns
+        # the ordinary case - a slow response and a second click - into a
+        # sentence the student can act on instead of a second charge.
+        if CourseEnrollment.objects.filter(
+            user=request.user,
+            course_offer=offer,
+            status=CourseEnrollmentStatus.ACTIVE,
+        ).exists():
+            raise serializers.ValidationError(
+                {
+                    "detail": (
+                        "Masz już aktywny kurs w tej ofercie. "
+                        "Sprawdź go w „Moje kursy”, nie pobraliśmy drugiej opłaty."
+                    )
+                }
+            )
         instructor = validated_data.get("instructor")
         variant = validated_data.get("variant")
         payment_scenario = normalize_payment_scenario(

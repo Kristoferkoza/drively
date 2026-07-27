@@ -11,6 +11,8 @@ from rest_framework_simplejwt.serializers import (
 )
 from rest_framework_simplejwt.settings import api_settings
 
+from apps.users.services.sessions import revoke_user_refresh_tokens
+
 from .birth_date import validate_birth_date
 from .common import User, record_login_event
 from .profile import UserSerializer
@@ -231,6 +233,9 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         user.set_password(self.validated_data["newPassword"])
         user.last_password_change_at = timezone.now()
         user.save(update_fields=["password", "last_password_change_at"])
+        # A reset is the stronger claim of the two: the person could not sign
+        # in at all, so any session that still exists is not theirs.
+        revoke_user_refresh_tokens(user)
         return user
 
 

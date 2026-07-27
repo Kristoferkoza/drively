@@ -34,7 +34,6 @@ def test_user_connections_include_courses_and_staff_affiliations():
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
-        active_students_count=12,
         next_lesson_at=next_lesson_at,
     )
     CourseEnrollment.objects.create(

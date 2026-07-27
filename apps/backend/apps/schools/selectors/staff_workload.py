@@ -12,7 +12,8 @@ Metric definitions:
 - ``scheduledHours`` - the total duration of the instructor's scheduled driving
   lessons (``DrivingLessonStatus.SCHEDULED``) in the week.
 - ``freeHours`` - ``max(availableHours - scheduledHours, 0)``.
-- ``queueCount`` - ``SchoolStaffMembership.active_students_count``
+- ``queueCount`` - active students assigned to the instructor, counted from the
+  assignments themselves (see ``selectors/staff_counts.py``)
   (an existing, denormalized field - the queue of assigned students).
 
 The week runs from Monday (ISO) through Sunday inclusive. Rows cover active
@@ -37,6 +38,7 @@ from ..models import (
 )
 from ..services.time_ranges import merge_ranges, subtract_ranges, time_to_minutes
 from .staff import STAFF_ROLE_FILTERS, apply_staff_scope
+from .staff_counts import with_active_students_count
 
 WEEK_LENGTH_DAYS = 7
 
@@ -144,12 +146,14 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
     week_starts_at, week_ends_at = _week_datetime_bounds(week_start)
 
     memberships = list(
-        apply_staff_scope(
-            SchoolStaffMembership.objects.filter(
-                school=membership.school,
-                status=SchoolStaffMembershipStatus.ACTIVE,
-            ),
-            membership,
+        with_active_students_count(
+            apply_staff_scope(
+                SchoolStaffMembership.objects.filter(
+                    school=membership.school,
+                    status=SchoolStaffMembershipStatus.ACTIVE,
+                ),
+                membership,
+            )
         )
         .filter(STAFF_ROLE_FILTERS["instructor"])
         .select_related("user")

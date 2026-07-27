@@ -11,7 +11,6 @@ class SchoolStaffMembershipAdmin(admin.ModelAdmin):
         "position",
         "preferred_lesson_duration_minutes",
         "status",
-        "active_students_count",
     )
     search_fields = ("user__email", "school__name", "position")
     list_filter = ("status", "school__city")

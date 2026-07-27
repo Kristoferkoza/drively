@@ -1,3 +1,16 @@
+"""Making sure a seller account exists before money moves through it.
+
+These are ``ensure`` helpers, not sync helpers, and the difference matters.
+They used to ``update_or_create``, so every checkout rewrote the row with the
+same hardcoded defaults: an admin who suspended a school's account during a
+payout dispute (``status=DISABLED``, a note in ``metadata``) had all of it
+undone by the next student who bought anything from that school. The defaults
+describe how an account *starts*, never what it currently is.
+
+The one field that legitimately keeps following its source is the display name:
+a school that renames itself should not keep settling under the old name.
+"""
+
 from django.utils.text import slugify
 
 from .choices import (
@@ -10,13 +23,25 @@ from .choices import (
 from .models import PaymentSellerAccount
 
 
+def _ensure(*, source_type: str, source_id: str, display_name: str, defaults: dict):
+    seller_account, created = PaymentSellerAccount.objects.get_or_create(
+        source_type=source_type,
+        source_id=source_id,
+        defaults={"display_name": display_name, **defaults},
+    )
+    if not created and seller_account.display_name != display_name:
+        seller_account.display_name = display_name
+        seller_account.save(update_fields=["display_name"])
+    return seller_account
+
+
 def ensure_platform_seller_account() -> PaymentSellerAccount:
-    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
+    return _ensure(
         source_type="platform",
         source_id="drively",
+        display_name="Drively",
         defaults={
             "account_type": PaymentSellerAccountType.PLATFORM,
-            "display_name": "Drively",
             "status": PaymentSellerAccountStatus.ACTIVE,
             "provider": PaymentProvider.DEMO,
             "provider_account_id": "demo_platform_drively",
@@ -26,16 +51,15 @@ def ensure_platform_seller_account() -> PaymentSellerAccount:
             "currency": "PLN",
         },
     )
-    return seller_account
 
 
 def ensure_school_seller_account(school) -> PaymentSellerAccount:
-    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
+    return _ensure(
         source_type="school",
         source_id=str(school.uuid),
+        display_name=school.name,
         defaults={
             "account_type": PaymentSellerAccountType.SCHOOL,
-            "display_name": school.name,
             "status": PaymentSellerAccountStatus.ACTIVE,
             "provider": PaymentProvider.DEMO,
             "provider_account_id": f"demo_school_{school.uuid}",
@@ -50,18 +74,17 @@ def ensure_school_seller_account(school) -> PaymentSellerAccount:
             },
         },
     )
-    return seller_account
 
 
 def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
     author_name = (post.author_name or "Autor materiałów").strip()
     source_id = slugify(author_name) or str(post.uuid)
-    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
+    return _ensure(
         source_type="driver_zone_author",
         source_id=source_id,
+        display_name=author_name,
         defaults={
             "account_type": PaymentSellerAccountType.AUTHOR,
-            "display_name": author_name,
             "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
             "provider": PaymentProvider.DEMO,
             "provider_account_id": f"demo_author_{source_id}",
@@ -76,4 +99,3 @@ def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
             },
         },
     )
-    return seller_account

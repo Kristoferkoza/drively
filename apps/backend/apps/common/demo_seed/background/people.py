@@ -93,7 +93,6 @@ def _create_instructor_membership(*, school, user, index):
                 index % len(BACKGROUND_INSTRUCTOR_CATEGORIES)
             ],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
-            "active_students_count": 5,
             "preferred_lesson_duration_minutes": 90,
             "status": SchoolStaffMembershipStatus.ACTIVE,
         },
