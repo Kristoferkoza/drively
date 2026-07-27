@@ -127,7 +127,7 @@ export const TheoryAttendanceSheet = ({
                 {detail.candidates.map((candidate) => (
                     <li
                         key={candidate.enrollmentUuid}
-                        className="bg-card rounded-sm border p-3"
+                        className="bg-card rounded-lg border p-3"
                     >
                         <input
                             type="hidden"

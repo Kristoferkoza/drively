@@ -22,7 +22,7 @@ export const TheoryExamTopicsSection = () => (
             <SectionEyebrow>Zakres teorii</SectionEyebrow>
             <h2
                 id="exam-topics-heading"
-                className="font-archivo text-3xl font-bold tracking-tight text-balance"
+                className="font-heading text-3xl font-bold tracking-tight text-balance"
             >
                 Egzamin sprawdza nie tylko znaki, ale też decyzje na drodze
             </h2>
@@ -52,7 +52,7 @@ export const TheoryExamTopicsSection = () => (
                         <BookOpenCheck className="size-5" />
                     </span>
                     <div>
-                        <h3 className="font-archivo text-lg font-bold tracking-tight">
+                        <h3 className="font-heading text-lg font-bold tracking-tight">
                             Po teście warto uczyć się z błędów
                         </h3>
                         <p className="text-muted-foreground mt-1 text-sm text-pretty">

@@ -188,7 +188,7 @@ export const BookableSlotsForm = ({
             </div>
 
             {isInstructorLocked ? (
-                <div className="bg-muted/40 rounded-2xl border px-4 py-3 text-sm">
+                <div className="bg-muted/40 rounded-lg border px-4 py-3 text-sm">
                     <div className="flex items-start gap-3">
                         <Info
                             className="text-muted-foreground mt-0.5 size-4 shrink-0"

@@ -149,7 +149,7 @@ const BookableSlotDraftRow = ({
 }: BookableSlotDraftRowProps) => (
     <div
         className={cn(
-            'grid gap-3 rounded-2xl border p-3 md:grid-cols-[1.1fr_1fr_1fr_1fr_minmax(0,1.2fr)] md:items-end',
+            'grid gap-3 rounded-lg border p-3 md:grid-cols-[1.1fr_1fr_1fr_1fr_minmax(0,1.2fr)] md:items-end',
             isInvalid
                 ? 'border-destructive/50 bg-destructive/5'
                 : 'bg-background',

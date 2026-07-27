@@ -31,7 +31,7 @@ export const NextLessonBanner = ({
                 </span>
             </IconText>
 
-            <h3 className="font-archivo text-lg font-bold tracking-tight">
+            <h3 className="font-heading text-lg font-bold tracking-tight">
                 {topic}
             </h3>
 

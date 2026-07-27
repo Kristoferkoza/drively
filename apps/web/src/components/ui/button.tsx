@@ -19,30 +19,30 @@ const buttonVariants = cva(baseButton, {
     variants: {
         variant: {
             default: cn(
-                'bg-blue-600 text-white shadow-sm',
-                'hover:bg-primary-hover hover:-translate-y-px hover:shadow-card-hover',
-                'active:bg-primary-active active:shadow-sm',
+                'bg-blue-600 text-white ',
+                'hover:bg-primary-hover ',
+                'active:bg-primary-active ',
                 'disabled:bg-muted disabled:shadow-none disabled:translate-y-0',
             ),
 
             secondary: cn(
-                'bg-navy-700 text-white shadow-sm',
-                'hover:bg-secondary-hover hover:-translate-y-px hover:shadow-card-hover',
-                'active:bg-secondary-active active:shadow-sm',
+                'bg-navy-700 text-white ',
+                'hover:bg-secondary-hover ',
+                'active:bg-secondary-active ',
                 'disabled:bg-muted disabled:shadow-none disabled:translate-y-0',
             ),
 
             success: cn(
-                'bg-green-600 text-white shadow-sm',
-                'hover:bg-success-hover hover:-translate-y-px hover:shadow-card-hover',
-                'active:bg-success-active active:shadow-sm',
+                'bg-green-600 text-white ',
+                'hover:bg-success-hover ',
+                'active:bg-success-active ',
                 'disabled:bg-muted disabled:shadow-none disabled:translate-y-0',
             ),
 
             destructive: cn(
-                'bg-red-600 text-white shadow-sm',
-                'hover:bg-destructive-hover hover:-translate-y-px hover:shadow-card-hover',
-                'active:bg-destructive-active active:shadow-sm',
+                'bg-red-600 text-white ',
+                'hover:bg-destructive-hover ',
+                'active:bg-destructive-active ',
                 'disabled:bg-muted disabled:shadow-none disabled:translate-y-0',
             ),
 

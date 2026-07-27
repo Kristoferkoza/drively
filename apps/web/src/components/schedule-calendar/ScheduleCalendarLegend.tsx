@@ -1,11 +1,16 @@
 import { ScheduleCalendarLegendShowAllButton } from './components/ScheduleCalendarLegendShowAllButton';
 import { ScheduleCalendarLegendToggleButton } from './components/ScheduleCalendarLegendToggleButton';
 import type { ScheduleCalendarLegendItem } from './types';
-import { getScheduleCalendarLegendVisibilityState } from './utils';
+import {
+    formatScheduleCalendarHiddenEventBadge,
+    getScheduleCalendarLegendVisibilityState,
+} from './utils';
 
 interface ScheduleCalendarLegendProps {
     legend: readonly ScheduleCalendarLegendItem[];
     hiddenTypes?: readonly string[];
+    /** Entries removed from the timeline by the active legend filters. */
+    hiddenEventCount?: number;
     onToggleType: (type: string) => void;
     onShowAll: () => void;
 }
@@ -22,6 +27,7 @@ interface ScheduleCalendarLegendProps {
 export const ScheduleCalendarLegend = ({
     legend,
     hiddenTypes = [],
+    hiddenEventCount = 0,
     onToggleType,
     onShowAll,
 }: ScheduleCalendarLegendProps) => {
@@ -32,7 +38,7 @@ export const ScheduleCalendarLegend = ({
     );
 
     return (
-        <div className="bg-card border-border rounded-md border px-3 py-2 shadow-sm">
+        <div className="bg-card border-border rounded-md border px-3 py-2">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-0.5">
                     <p className="text-foreground text-sm font-bold">Legenda</p>
@@ -41,10 +47,17 @@ export const ScheduleCalendarLegend = ({
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <p className="text-muted-foreground text-xs font-bold">
+                    <p className="text-muted-foreground text-xs font-bold tabular-nums">
                         {visibilityState.visibleCount}/
                         {visibilityState.totalCount} widoczne
                     </p>
+                    {hiddenEventCount > 0 ? (
+                        <p className="text-warning-text text-xs font-bold tabular-nums">
+                            {formatScheduleCalendarHiddenEventBadge(
+                                hiddenEventCount,
+                            )}
+                        </p>
+                    ) : null}
                     {visibilityState.hasHiddenTypes ? (
                         <ScheduleCalendarLegendShowAllButton
                             onShowAll={onShowAll}

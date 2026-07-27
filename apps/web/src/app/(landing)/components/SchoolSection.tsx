@@ -48,7 +48,7 @@ export const SchoolSection = () => (
                 {benefits.map(({ icon, title, description }) => (
                     <div
                         key={title}
-                        className="rounded-2xl border border-white/10 bg-white/5 p-6 transition-colors hover:border-white/20 hover:bg-white/[0.07]"
+                        className="rounded-lg border border-white/10 bg-white/5 p-6 transition-colors hover:border-white/20 hover:bg-white/[0.07]"
                     >
                         <SignTile
                             icon={icon}
@@ -56,7 +56,7 @@ export const SchoolSection = () => (
                             size="md"
                             className="mb-4"
                         />
-                        <h3 className="font-archivo mb-2 font-bold text-white">
+                        <h3 className="font-heading mb-2 font-bold text-white">
                             {title}
                         </h3>
                         <p className="text-sm text-white/60">{description}</p>

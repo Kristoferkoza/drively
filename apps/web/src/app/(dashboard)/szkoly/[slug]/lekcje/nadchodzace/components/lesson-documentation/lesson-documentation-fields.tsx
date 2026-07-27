@@ -68,7 +68,7 @@ const FieldError = ({ id, message }: { id: string; message?: string }) => {
     if (!message) return null;
 
     return (
-        <p id={id} className="text-destructive text-xs" role="alert">
+        <p id={id} className="text-danger-text text-xs" role="alert">
             {message}
         </p>
     );

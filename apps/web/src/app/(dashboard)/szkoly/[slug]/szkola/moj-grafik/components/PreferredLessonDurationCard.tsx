@@ -103,7 +103,7 @@ const PreferredLessonDurationCardForm = ({
                         </Button>
                     </div>
 
-                    <div className="bg-muted/40 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm">
+                    <div className="bg-muted/40 flex items-start gap-3 rounded-lg border px-4 py-3 text-sm">
                         <Clock
                             className="text-muted-foreground mt-0.5 size-4 shrink-0"
                             aria-hidden="true"

@@ -10,10 +10,10 @@ import type { LegalSectionData } from './legal-types';
 export const LegalSection = ({ section }: { section: LegalSectionData }) => (
     <section id={section.id} className="scroll-mt-8">
         <div className="flex items-baseline gap-3">
-            <span className="font-archivo text-info-text text-2xl font-bold tracking-tight tabular-nums">
+            <span className="font-heading text-info-text text-2xl font-bold tracking-tight tabular-nums">
                 §{section.no}
             </span>
-            <h2 className="font-archivo text-xl font-bold tracking-tight sm:text-2xl">
+            <h2 className="font-heading text-xl font-bold tracking-tight sm:text-2xl">
                 {section.title}
             </h2>
         </div>

@@ -56,7 +56,7 @@ export const PaymentComplaintCancelButton = ({
                 {isPending ? 'Anuluję zgłoszenie...' : 'Anuluj zgłoszenie'}
             </Button>
             {error && (
-                <p className="text-destructive text-xs font-bold">{error}</p>
+                <p className="text-danger-text text-xs font-bold">{error}</p>
             )}
         </div>
     );

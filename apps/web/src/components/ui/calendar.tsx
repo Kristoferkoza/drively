@@ -80,7 +80,7 @@ const Calendar = ({
                     defaultClassNames.dropdowns,
                 ),
                 dropdown_root: cn(
-                    'relative rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50',
+                    'relative rounded-md border border-input has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50',
                     defaultClassNames.dropdown_root,
                 ),
                 dropdown: cn(

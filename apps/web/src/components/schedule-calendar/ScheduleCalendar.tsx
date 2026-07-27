@@ -236,6 +236,10 @@ export const ScheduleCalendar = <
                 <ScheduleCalendarLegend
                     legend={legend}
                     hiddenTypes={hiddenLegendTypes}
+                    hiddenEventCount={Math.max(
+                        events.length - visibleEvents.length,
+                        0,
+                    )}
                     onToggleType={handleToggleLegendType}
                     onShowAll={handleShowAllLegendTypes}
                 />

@@ -116,7 +116,7 @@ export const PromotionCodeRedeemCard = () => {
                         <p className="text-success-text text-sm">{message}</p>
                     )}
                     {error && (
-                        <p className="text-destructive text-sm font-bold">
+                        <p className="text-danger-text text-sm font-bold">
                             {error}
                         </p>
                     )}

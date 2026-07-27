@@ -16,7 +16,7 @@ export const StepElement = ({
     isCompleted,
 }: StepElementProps) => {
     const dotClass = cn(
-        'flex size-10 items-center justify-center rounded-full text-sm font-bold shadow-sm transition-colors',
+        'flex size-10 items-center justify-center rounded-full text-sm font-bold transition-colors',
         isCompleted && 'bg-primary text-primary-foreground',
         isCurrent &&
             'bg-primary text-primary-foreground ring-4 ring-primary/20',

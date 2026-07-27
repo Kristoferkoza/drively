@@ -232,7 +232,7 @@ export const PaymentCheckoutButton = ({
                 <CreditCard className="size-4 shrink-0" aria-hidden="true" />
             </Button>
             {error && (
-                <p className="text-destructive text-sm font-bold">{error}</p>
+                <p className="text-danger-text text-sm font-bold">{error}</p>
             )}
         </div>
     );

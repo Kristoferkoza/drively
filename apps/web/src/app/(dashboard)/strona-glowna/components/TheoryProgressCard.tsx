@@ -31,14 +31,14 @@ export const TheoryProgressCard = ({
     const percent = calculatePercent(questionsCompleted, totalQuestions);
 
     return (
-        <article className="shadow-card hover:shadow-card-hover bg-card border-border flex flex-col rounded-2xl border p-6 transition-shadow duration-300">
+        <article className="bg-card border-border flex flex-col rounded-lg border p-6 transition-shadow duration-300">
             <div className="flex items-start gap-4">
                 <SignTile icon={BookOpen} variant="soft" size="sm" />
                 <div className="min-w-0 flex-1">
                     <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
                         Przygotowanie do egzaminu
                     </p>
-                    <h2 className="font-archivo text-xl font-bold">Teoria</h2>
+                    <h2 className="font-heading text-xl font-bold">Teoria</h2>
                 </div>
             </div>
 
@@ -50,7 +50,7 @@ export const TheoryProgressCard = ({
                                 {formatNumber(questionsCompleted)} z{' '}
                                 {formatNumber(totalQuestions)} pytań
                             </span>
-                            <span className="font-archivo text-info-text text-lg font-bold tabular-nums">
+                            <span className="font-heading text-info-text text-lg font-bold tabular-nums">
                                 {formatPercent(percent)}
                             </span>
                         </div>

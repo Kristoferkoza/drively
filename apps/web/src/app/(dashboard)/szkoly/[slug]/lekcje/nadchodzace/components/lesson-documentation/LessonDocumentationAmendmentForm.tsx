@@ -142,7 +142,7 @@ const LessonDocumentationAmendmentFormFields = ({
             {formError ? (
                 <p
                     id={formErrorId}
-                    className="text-destructive text-xs"
+                    className="text-danger-text text-xs"
                     role="alert"
                 >
                     {formError}

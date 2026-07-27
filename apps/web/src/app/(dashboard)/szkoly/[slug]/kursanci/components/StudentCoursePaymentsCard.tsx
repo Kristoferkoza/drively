@@ -15,7 +15,7 @@ interface StudentCoursePaymentsCardProps {
 export const StudentCoursePaymentsCard = ({
     payments,
 }: StudentCoursePaymentsCardProps) => (
-    <div className="bg-card space-y-3 rounded-sm border p-4">
+    <div className="bg-card space-y-3 rounded-lg border p-4">
         <h2 className="font-heading text-sm font-bold">Płatności</h2>
         {payments.length > 0 ? (
             <div className="space-y-2">

@@ -16,8 +16,8 @@ const forbiddenStateVariants = cva(
         variants: {
             variant: {
                 default:
-                    'bg-background gap-4 overflow-hidden rounded-sm border px-6 py-10',
-                card: 'bg-card gap-4 overflow-hidden rounded-sm border p-6',
+                    'bg-background gap-4 overflow-hidden rounded-lg border px-6 py-10',
+                card: 'bg-card gap-4 overflow-hidden rounded-lg border p-6',
                 inline: 'gap-3 px-2 py-4',
             },
         },

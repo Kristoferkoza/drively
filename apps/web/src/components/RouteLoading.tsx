@@ -29,7 +29,7 @@ const LoadingCar = () => (
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="h-14 w-24 drop-shadow-sm sm:h-16 sm:w-28 lg:h-20 lg:w-36"
+        className="h-14 w-24 sm:h-16 sm:w-28 lg:h-20 lg:w-36"
     >
         <path
             d="M18 28.5C20.4 20.1 26.9 14 35.8 14H56.5C64.2 14 70.7 19.2 72.6 26.6L77.7 28.5C82.6 30.3 85.8 35 85.8 40.2V42H10.2V39.4C10.2 34.3 13.4 29.8 18 28.5Z"
@@ -72,7 +72,7 @@ export const RouteLoading = ({
             aria-label={label}
             className="flex flex-col items-center gap-5 text-center"
         >
-            <div className="bg-sky ring-border/70 relative flex h-36 w-72 items-end justify-center overflow-hidden rounded-3xl p-6 shadow-sm ring-1 sm:h-40 sm:w-80 lg:h-48 lg:w-md lg:p-8">
+            <div className="bg-sky ring-border/70 relative flex h-36 w-72 items-end justify-center overflow-hidden rounded-xl p-6 ring-1 sm:h-40 sm:w-80 lg:h-48 lg:w-md lg:p-8">
                 <div className="bg-primary/15 absolute top-6 left-8 h-3 w-14 rounded-full blur-sm sm:w-16 lg:top-8 lg:left-12 lg:h-4 lg:w-20" />
                 <div className="bg-primary/10 absolute top-12 right-7 h-2.5 w-16 rounded-full blur-sm sm:w-20 lg:top-16 lg:right-10 lg:h-3 lg:w-24" />
 

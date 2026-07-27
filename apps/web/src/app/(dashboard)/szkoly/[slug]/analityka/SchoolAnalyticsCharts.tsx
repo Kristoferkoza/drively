@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
     ChartContainer,
     ChartTooltip,
+    ChartTooltipContent,
     type ChartConfig,
 } from '@/components/ui/chart';
 
@@ -39,7 +40,7 @@ const MonthlyChart = ({
     config: ChartConfig;
     emptyLabel: string;
 }) => (
-    <div className="bg-card space-y-3 rounded-sm border p-4">
+    <div className="bg-card space-y-3 rounded-lg border p-4">
         <div className="space-y-1">
             <h2 className="font-heading text-sm font-bold">{title}</h2>
             <p className="text-muted-foreground text-xs">{description}</p>
@@ -49,7 +50,7 @@ const MonthlyChart = ({
         ) : (
             <>
                 <ChartContainer config={config} className="h-56 w-full">
-                    <BarChart data={data}>
+                    <BarChart accessibilityLayer data={data}>
                         <CartesianGrid vertical={false} />
                         <XAxis
                             dataKey="month"
@@ -61,7 +62,7 @@ const MonthlyChart = ({
                             tickLine={false}
                             axisLine={false}
                         />
-                        <ChartTooltip />
+                        <ChartTooltip content={<ChartTooltipContent />} />
                         <Bar
                             dataKey="count"
                             fill="var(--color-count)"
@@ -103,7 +104,7 @@ export const SchoolAnalyticsCharts = ({
     analytics: SchoolAnalytics;
 }) => (
     <div className="space-y-4">
-        <div className="bg-card grid gap-3 rounded-sm border p-4 tabular-nums sm:grid-cols-3">
+        <div className="bg-card grid gap-3 rounded-lg border p-4 tabular-nums sm:grid-cols-3">
             <div>
                 <p className="text-muted-foreground text-xs">
                     Aktywni kursanci
@@ -150,7 +151,7 @@ export const SchoolAnalyticsCharts = ({
             emptyLabel="Brak zrealizowanych jazd w tym okresie."
         />
 
-        <div className="bg-card space-y-3 rounded-sm border p-4">
+        <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="space-y-1">
                 <h2 className="font-heading text-sm font-bold">
                     Gdzie stoją kursanci
@@ -169,7 +170,7 @@ export const SchoolAnalyticsCharts = ({
                         tickLine={false}
                         axisLine={false}
                     />
-                    <ChartTooltip />
+                    <ChartTooltip content={<ChartTooltipContent />} />
                     <Bar dataKey="count" fill="var(--color-count)" radius={4} />
                 </BarChart>
             </ChartContainer>

@@ -68,7 +68,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
             </div>
             <div className="mx-auto w-full max-w-md space-y-6">
                 <div className="space-y-1 text-center">
-                    <h1 className="font-archivo text-3xl font-bold tracking-tight">
+                    <h1 className="font-heading text-3xl font-bold tracking-tight">
                         Witaj ponownie
                     </h1>
                     <p className="text-muted-foreground">

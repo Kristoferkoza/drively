@@ -23,7 +23,7 @@ export const HeroSection = () => (
                     </SectionEyebrow>
                 </div>
 
-                <h1 className="font-archivo animate-landing-in-d1 text-foreground mb-6 text-4xl font-bold tracking-tight text-balance md:text-5xl">
+                <h1 className="font-heading animate-landing-in-d1 text-foreground mb-6 text-4xl font-bold tracking-tight text-balance md:text-5xl">
                     Zdobądź prawo jazdy -{' '}
                     <span className="text-info-text">
                         wszystko w jednym miejscu.

@@ -56,7 +56,7 @@ export const StudentCourseRecentLessonsCard = ({
         studentSchedulingOptions.vehicles.length > 0;
 
     return (
-        <div className="bg-card space-y-3 rounded-sm border p-4">
+        <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="font-heading text-sm font-bold">

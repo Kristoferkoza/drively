@@ -20,6 +20,7 @@ import {
 } from '../utils';
 import { ScheduleCalendarEmptySlotLayer } from './ScheduleCalendarEmptySlotLayer';
 import { ScheduleCalendarEventCard } from './ScheduleCalendarEventCard';
+import { ScheduleCalendarNowLine } from './ScheduleCalendarNowLine';
 
 interface ScheduleCalendarDayColumnProps<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -146,6 +147,8 @@ export const ScheduleCalendarDayColumn = <
                     events={occupancyEvents}
                     renderEmptySlotAction={renderEmptySlotAction}
                 />
+
+                {isToday ? <ScheduleCalendarNowLine /> : null}
 
                 {eventLayouts.map((eventLayout) => (
                     <ScheduleCalendarEventCard

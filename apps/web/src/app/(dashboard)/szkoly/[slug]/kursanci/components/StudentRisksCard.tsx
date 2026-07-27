@@ -1,13 +1,21 @@
+import Link from 'next/link';
+
 import { CheckCircle2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import { cn } from '@/lib/cn';
+import { schoolRoutes } from '@/lib/routes/schools';
 
 import type { StudentRisk } from '../lib/schemas';
 
 interface StudentRisksCardProps {
     risks: StudentRisk[];
+    schoolSlug: string;
+    courseUuid: string;
 }
 
 const riskSeverityLabels = {
@@ -22,6 +30,12 @@ const riskSeverityVariants = {
     LOW: 'pending',
 } as const satisfies Record<StudentRisk['severity'], BadgeVariant>;
 
+const riskSeverityMarkers = {
+    HIGH: 'bg-red-600',
+    MEDIUM: 'bg-yellow-500',
+    LOW: 'bg-blue-600',
+} as const satisfies Record<StudentRisk['severity'], string>;
+
 const riskCategoryLabels = {
     INSTRUCTOR: 'Instruktor',
     DOCUMENT: 'Dokumenty',
@@ -30,8 +44,29 @@ const riskCategoryLabels = {
     EXAM: 'Egzaminy',
 } as const satisfies Record<StudentRisk['category'], string>;
 
-export const StudentRisksCard = ({ risks }: StudentRisksCardProps) => (
-    <Card>
+// The backend names the action but not the place, so the card resolves the tab
+// where that risk is actually closed - the same rule the operations inbox uses.
+const riskCategoryTabs = {
+    INSTRUCTOR: 'instruktor',
+    DOCUMENT: 'formalnosci',
+    PAYMENT: 'formalnosci',
+    LESSON: 'lekcje',
+    EXAM: 'formalnosci',
+} as const satisfies Record<StudentRisk['category'], string>;
+
+/**
+ * Risks that block the course, shown above the overview tiles.
+ *
+ * Each row is a marker, the finding and one call to action that names the
+ * effect, so the card reads as "what stops this student today" rather than as
+ * another metric panel (design mockup 04-karta-kursanta).
+ */
+export const StudentRisksCard = ({
+    risks,
+    schoolSlug,
+    courseUuid,
+}: StudentRisksCardProps) => (
+    <Card variant="summary" marker={risks.length > 0}>
         <CardHeader>
             <CardTitle as="h2">Ryzyka kursanta</CardTitle>
         </CardHeader>
@@ -41,15 +76,28 @@ export const StudentRisksCard = ({ risks }: StudentRisksCardProps) => (
                     {risks.map((risk) => (
                         <div
                             key={risk.id}
-                            className="bg-muted/40 space-y-2 rounded-none border p-3 text-sm"
+                            className="bg-card flex flex-col gap-3 rounded-none border p-3 text-sm sm:flex-row sm:items-start sm:justify-between"
                         >
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                                <div className="space-y-1">
+                            <div className="flex min-w-0 gap-3">
+                                <span
+                                    className={cn(
+                                        'mt-1 size-2.5 shrink-0 rounded-[2px]',
+                                        riskSeverityMarkers[risk.severity],
+                                    )}
+                                    aria-hidden="true"
+                                />
+                                <div className="min-w-0 space-y-1">
                                     <p className="font-bold">{risk.title}</p>
                                     <p className="text-muted-foreground text-xs">
                                         {riskCategoryLabels[risk.category]}
                                     </p>
+                                    <p className="text-muted-foreground text-xs">
+                                        {risk.description}
+                                    </p>
                                 </div>
+                            </div>
+
+                            <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
                                 <Badge
                                     variant={
                                         riskSeverityVariants[risk.severity]
@@ -58,17 +106,32 @@ export const StudentRisksCard = ({ risks }: StudentRisksCardProps) => (
                                 >
                                     {riskSeverityLabels[risk.severity]}
                                 </Badge>
+                                {risk.actionLabel && (
+                                    <Button
+                                        asChild
+                                        size="sm"
+                                        variant={
+                                            risk.severity === 'HIGH'
+                                                ? 'default'
+                                                : 'outline'
+                                        }
+                                    >
+                                        <Link
+                                            href={schoolRoutes.studentTab.format(
+                                                {
+                                                    schoolSlug,
+                                                    courseUuid,
+                                                    tab: riskCategoryTabs[
+                                                        risk.category
+                                                    ],
+                                                },
+                                            )}
+                                        >
+                                            {risk.actionLabel}
+                                        </Link>
+                                    </Button>
+                                )}
                             </div>
-
-                            <p className="text-muted-foreground text-xs">
-                                {risk.description}
-                            </p>
-
-                            {risk.actionLabel && (
-                                <p className="text-xs font-bold">
-                                    {risk.actionLabel}
-                                </p>
-                            )}
                         </div>
                     ))}
                 </div>

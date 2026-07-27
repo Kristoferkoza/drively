@@ -6,7 +6,7 @@ import { examFacts } from '../lib/content';
 const previewAnswers = ['Tak', 'Nie', 'Tylko poza obszarem zabudowanym'];
 
 export const ExamPreviewCard = () => (
-    <Card className="shadow-card dark:bg-card/95 relative overflow-hidden border-blue-600/15 bg-white/90">
+    <Card className="dark:bg-card/95 relative overflow-hidden border-blue-600/15 bg-white/90">
         <div
             className="absolute inset-x-0 top-0 h-1 bg-blue-600"
             aria-hidden="true"
@@ -17,7 +17,7 @@ export const ExamPreviewCard = () => (
                     <Badge variant="pending" showIcon={false}>
                         Przykładowy ekran egzaminu
                     </Badge>
-                    <h2 className="font-archivo text-xl font-bold tracking-tight">
+                    <h2 className="font-heading text-xl font-bold tracking-tight">
                         Egzamin teoretyczny kat. B
                     </h2>
                     <p className="text-muted-foreground text-sm">
@@ -62,7 +62,7 @@ export const ExamPreviewCard = () => (
             <div className="grid grid-cols-3 gap-3 border-t pt-5">
                 {examFacts.map(({ label, value }) => (
                     <div key={label} className="min-w-0">
-                        <p className="font-archivo text-lg font-bold">
+                        <p className="font-heading text-lg font-bold">
                             {value}
                         </p>
                         <p className="text-muted-foreground text-xs text-pretty">

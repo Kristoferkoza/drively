@@ -59,12 +59,12 @@ export const TheoryQuestionMedia = ({
     return (
         <figure
             className={cn(
-                'border-border bg-muted/60 relative self-start overflow-hidden rounded-lg border shadow-sm',
+                'border-border bg-muted/60 relative self-start overflow-hidden rounded-lg border',
                 className,
             )}
             aria-label={media?.title ?? 'Materiał do pytania'}
         >
-            <div className="bg-card absolute top-3 left-3 z-10 rounded-md shadow-sm">
+            <div className="bg-card absolute top-3 left-3 z-10 rounded-md">
                 <Badge variant={badgeVariant} icon={Icon}>
                     {getMediaTypeLabel(type)}
                 </Badge>
@@ -105,7 +105,7 @@ export const TheoryQuestionMedia = ({
                     </video>
                 ) : (
                     <div className="from-primary/10 via-card to-secondary/10 flex size-full items-center justify-center bg-linear-to-br p-6">
-                        <div className="border-border/80 bg-card/80 flex max-w-sm flex-col items-center gap-3 rounded-xl border border-dashed p-6 text-center shadow-sm backdrop-blur-sm">
+                        <div className="border-border/80 bg-card/80 flex max-w-sm flex-col items-center gap-3 rounded-xl border border-dashed p-6 text-center backdrop-blur-sm">
                             <div className="bg-primary/10 text-primary-text flex size-14 items-center justify-center rounded-full">
                                 {type === 'video' ? (
                                     <PlayCircle

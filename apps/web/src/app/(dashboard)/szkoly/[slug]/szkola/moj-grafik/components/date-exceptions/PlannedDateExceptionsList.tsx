@@ -239,7 +239,7 @@ export const PlannedDateExceptionsList = ({
                 </CardHeader>
                 <CardContent className="space-y-3">
                     {previewError && (
-                        <div className="bg-destructive/10 text-destructive rounded-xl p-4 text-sm font-bold">
+                        <div className="bg-destructive/10 text-danger-text rounded-xl p-4 text-sm font-bold">
                             {previewError}
                         </div>
                     )}
@@ -430,7 +430,7 @@ export const PlannedDateExceptionsList = ({
 
                                         {deleteConfirmation.preview
                                             .hasLessonConflicts ? (
-                                            <div className="bg-destructive/10 text-destructive w-full space-y-3 rounded-xl p-4">
+                                            <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-xl p-4">
                                                 <div className="flex gap-3">
                                                     <AlertTriangle
                                                         className="mt-0.5 size-4 shrink-0"

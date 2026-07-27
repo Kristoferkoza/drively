@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { ForbiddenState } from '@/components/ForbiddenState';
 
+import { resolvePageSize } from '@/lib/pagination';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
@@ -19,8 +20,6 @@ export const metadata = privatePageMetadata(
     'Przeglądaj wszystkie sprawy operacyjne szkoły i filtruj je po terminie i priorytecie.',
 );
 
-const INBOX_PAGE_SIZE = 25;
-
 const SchoolOperationsInboxPage = async ({
     params,
     searchParams,
@@ -33,7 +32,12 @@ const SchoolOperationsInboxPage = async ({
 
     if (!canAccessOperationsHub(schoolDetails)) notFound();
 
-    const page = Number(query.strona) > 0 ? Number(query.strona) : 1;
+    // Rozmiar strony bierze się z adresu, tak jak w każdej innej liście
+    // produktu. Zaszyta na sztywno wartość 25 rozjeżdżała się ze stopką
+    // paginacji, która liczy zakres z parametru: stopka mówiła „1-10 z 40"
+    // pod dwudziestoma pięcioma wierszami, a selektor rozmiaru nic nie robił.
+    const pageIndex = Math.max(Number(query.strona) || 1, 1) - 1;
+    const pageSize = resolvePageSize(Number(query.rozmiarStrony) || 0);
     const bucket = parseOperationsInboxBucketFilter(
         typeof query.termin === 'string' ? query.termin : undefined,
     );
@@ -44,8 +48,8 @@ const SchoolOperationsInboxPage = async ({
     const inbox = await getSchoolOperationsInbox(slug, {
         bucket,
         urgent,
-        limit: INBOX_PAGE_SIZE,
-        offset: (page - 1) * INBOX_PAGE_SIZE,
+        limit: pageSize,
+        offset: pageIndex * pageSize,
     });
 
     if (isForbidden(inbox)) {

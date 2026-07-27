@@ -54,7 +54,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                     aria-hidden="true"
                     className="text-primary mx-auto size-8"
                 />
-                <p className="font-archivo text-xl font-bold">
+                <p className="font-heading text-xl font-bold">
                     Zgłoszenie przyjęte
                 </p>
                 <p className="text-muted-foreground text-sm">

@@ -69,7 +69,7 @@ export const BookableSlotGenerationDialog = ({
 
                 {dialog.hasInstructorContext ? (
                     <div className="grid gap-5">
-                        <div className="bg-muted/40 rounded-2xl border px-4 py-3 text-sm">
+                        <div className="bg-muted/40 rounded-lg border px-4 py-3 text-sm">
                             <p className="font-bold">Instruktor</p>
                             <p>{dialog.instructorName}</p>
                             <p className="text-muted-foreground">
@@ -156,7 +156,7 @@ export const BookableSlotGenerationDialog = ({
                         )}
                     </div>
                 ) : (
-                    <div className="text-warning-text rounded-2xl border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm">
+                    <div className="text-warning-text rounded-lg border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm">
                         Wybierz instruktora w filtrze kalendarza, żeby
                         wygenerować sloty dla jego grafiku.
                     </div>

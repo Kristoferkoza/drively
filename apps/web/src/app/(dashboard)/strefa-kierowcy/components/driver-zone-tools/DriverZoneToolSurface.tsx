@@ -7,10 +7,10 @@ import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
 
-const driverZoneToolSurfaceClassName = 'rounded-xl bg-muted/40 p-4 shadow-xs';
+const driverZoneToolSurfaceClassName = 'rounded-xl bg-muted/40 p-4 ';
 
 const driverZoneToolOptionClassName =
-    'rounded-xl bg-card p-3 shadow-xs transition-[background-color,box-shadow] hover:bg-muted/40 hover:shadow-sm';
+    'rounded-xl bg-card p-3 transition-[background-color,box-shadow] hover:bg-muted/40 ';
 
 export const DriverZoneToolSurface = ({
     className,

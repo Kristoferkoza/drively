@@ -104,13 +104,16 @@ export const StudentCourseDetails = ({
         >
             {activeTab === 'podsumowanie' && (
                 <div className="space-y-4">
+                    {/* Risks sit above the tiles: what blocks the course is
+                        read before its metrics (design mockup
+                        04-karta-kursanta). */}
+                    <StudentRisksCard
+                        risks={student.risks}
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
+                    />
                     <StudentCourseOverviewTiles student={student} />
-                    <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
-                        <StudentCourseProgressCard
-                            progress={student.progress}
-                        />
-                        <StudentRisksCard risks={student.risks} />
-                    </div>
+                    <StudentCourseProgressCard progress={student.progress} />
                     <StudentNotesCard schoolNotes={student.schoolNotes} />
                 </div>
             )}

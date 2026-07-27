@@ -25,7 +25,7 @@ const Tabs = ({
 
 const tabsListVariants = cva(
     cn(
-        'bg-muted/40 w-full rounded-2xl border p-1',
+        'bg-muted/40 w-full rounded-lg border p-1',
         'group-data-[orientation=horizontal]/tabs:grid',
         'group-data-[orientation=horizontal]/tabs:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]',
         'group-data-[orientation=horizontal]/tabs:gap-x-2 group-data-[orientation=horizontal]/tabs:gap-y-1',
@@ -78,7 +78,7 @@ const tabsTriggerVariants = cva(
                 default: cn(
                     'text-muted-foreground hover:bg-background/60 hover:text-foreground',
                     'data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:font-bold',
-                    'data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-black/5',
+                    'data-[state=active]:data-[state=active]:ring-1 data-[state=active]:ring-black/5',
                 ),
                 line: cn(
                     'rounded-md px-2 py-2 text-muted-foreground hover:text-foreground',

@@ -64,7 +64,7 @@ export const DriverZonePublicationRules = ({
                 </div>
 
                 {submissionLimit.blockingReason && (
-                    <p className="border-destructive/30 bg-destructive/10 text-destructive rounded-lg border p-3 text-sm">
+                    <p className="border-destructive/30 bg-destructive/10 text-danger-text rounded-lg border p-3 text-sm">
                         {submissionLimit.blockingReason}
                     </p>
                 )}

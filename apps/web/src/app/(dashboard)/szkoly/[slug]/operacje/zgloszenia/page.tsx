@@ -91,7 +91,7 @@ const SchoolAuthorityReportsPage = async ({
 
             <article
                 data-authority-report-root
-                className="bg-card space-y-4 rounded-sm border p-4"
+                className="bg-card space-y-4 rounded-lg border p-4"
             >
                 <header className="space-y-1">
                     <h3 className="font-heading font-bold">
@@ -197,7 +197,7 @@ const SchoolAuthorityReportsPage = async ({
 
             <article
                 data-authority-report-root
-                className="bg-card space-y-4 rounded-sm border p-4"
+                className="bg-card space-y-4 rounded-lg border p-4"
             >
                 <header className="space-y-1">
                     <h3 className="font-heading font-bold">
@@ -273,7 +273,7 @@ const SchoolAuthorityReportsPage = async ({
 
             <article
                 data-authority-report-root
-                className="bg-card space-y-4 rounded-sm border p-4"
+                className="bg-card space-y-4 rounded-lg border p-4"
             >
                 <header className="space-y-1">
                     <h3 className="font-heading font-bold">
@@ -356,7 +356,7 @@ const SchoolAuthorityReportsPage = async ({
                                             <span
                                                 className={
                                                     participant.isOverdue
-                                                        ? 'text-destructive block text-xs font-bold'
+                                                        ? 'text-danger-text block text-xs font-bold'
                                                         : 'text-muted-foreground block text-xs'
                                                 }
                                             >
@@ -381,7 +381,7 @@ const SchoolAuthorityReportsPage = async ({
 
             <article
                 data-authority-report-root
-                className="bg-card space-y-4 rounded-sm border p-4"
+                className="bg-card space-y-4 rounded-lg border p-4"
             >
                 <header className="space-y-1">
                     <h3 className="font-heading font-bold">

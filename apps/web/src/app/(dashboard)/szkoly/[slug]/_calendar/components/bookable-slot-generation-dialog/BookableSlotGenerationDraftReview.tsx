@@ -79,7 +79,7 @@ export const BookableSlotGenerationDraftReview = ({
         />
         <input type="hidden" name="payload" value={commitPayload} />
 
-        <div className="rounded-2xl border p-4">
+        <div className="rounded-lg border p-4">
             <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                 <div>
                     <h3 className="font-bold">Proponowane sloty</h3>
@@ -108,7 +108,7 @@ export const BookableSlotGenerationDraftReview = ({
             </div>
 
             {draftSlots.length === 0 ? (
-                <div className="text-muted-foreground mt-4 rounded-2xl border border-dashed px-4 py-6 text-sm">
+                <div className="text-muted-foreground mt-4 rounded-lg border border-dashed px-4 py-6 text-sm">
                     Lista propozycji jest pusta. Dodaj slot ręcznie albo
                     wygeneruj podgląd ponownie z innymi ustawieniami.
                 </div>

@@ -8,7 +8,7 @@ interface StudentCourseProgressCardProps {
 export const StudentCourseProgressCard = ({
     progress,
 }: StudentCourseProgressCardProps) => (
-    <div className="bg-card space-y-3 rounded-sm border p-4">
+    <div className="bg-card space-y-3 rounded-lg border p-4">
         <h2 className="font-heading text-sm font-bold">Postęp kursu</h2>
         <ProgressSummary label="Teoria" value={progress.theory} />
         <ProgressSummary label="Pierwsza pomoc" value={progress.firstAid} />

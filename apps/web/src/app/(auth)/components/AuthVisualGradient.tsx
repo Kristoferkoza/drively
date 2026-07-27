@@ -61,7 +61,7 @@ export const AuthVisualGradient = () => (
             <DrivelyLogo size={60} />
 
             <div className="space-y-3">
-                <h2 className="font-archivo text-3xl font-bold text-balance text-white">
+                <h2 className="font-heading text-3xl font-bold text-balance text-white">
                     Twoja droga do prawa jazdy
                 </h2>
                 <p className="text-base text-pretty text-blue-100/70">

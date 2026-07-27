@@ -226,7 +226,7 @@ const ChartTooltipContent = ({
                                             !hideIndicator && (
                                                 <div
                                                     className={cn(
-                                                        'shrink-0 rounded-xs border-(--color-border) bg-(--color-bg)',
+                                                        'shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)',
                                                         {
                                                             'size-2.5':
                                                                 indicator ===
@@ -335,7 +335,7 @@ const ChartLegendContent = ({
                                 <itemConfig.icon />
                             ) : (
                                 <div
-                                    className="h-2 w-2 shrink-0 rounded-xs"
+                                    className="h-2 w-2 shrink-0 rounded-sm"
                                     style={{
                                         backgroundColor: item.color,
                                     }}

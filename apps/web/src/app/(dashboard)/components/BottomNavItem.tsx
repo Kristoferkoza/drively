@@ -22,7 +22,7 @@ export const BottomNavItem = ({
     <Link
         href={href}
         className={cn(
-            'flex min-w-0 flex-col items-center gap-0.5 rounded-xl p-2 transition-all duration-200',
+            'focus-ring flex min-w-0 flex-col items-center gap-1 rounded-md p-2 transition-colors',
             isActive
                 ? 'text-info-text'
                 : 'text-muted-foreground hover:text-foreground',
@@ -32,26 +32,35 @@ export const BottomNavItem = ({
         title={label}
     >
         <div className="relative">
-            <Icon
-                className={cn(
-                    'size-5 shrink-0 transition-transform duration-200',
-                    isActive && 'scale-110',
-                )}
-                aria-hidden="true"
-            />
+            <Icon className="size-5 shrink-0" aria-hidden="true" />
             {badge && (
                 <Badge
                     variant="primary"
                     showIcon={false}
-                    className="text-xxs absolute -top-2 -right-2 min-w-4 rounded-full px-1 text-center text-white"
+                    className="absolute -top-2 -right-2 min-w-4 px-1 text-center tabular-nums"
                 >
                     {badge > 99 ? '99+' : badge}
                 </Badge>
             )}
         </div>
 
-        <span className="max-w-20 min-w-0 truncate text-center text-xs font-bold">
+        <span
+            className={cn(
+                'max-w-20 min-w-0 truncate text-center text-xs',
+                isActive ? 'font-bold' : 'font-normal',
+            )}
+        >
             {shortLabel ?? label}
         </span>
+
+        {/* The active tab is marked by the same square the sidebar uses, so
+            the shell speaks one language at every width. */}
+        <span
+            className={cn(
+                'size-1.5 rounded-[2px]',
+                isActive ? 'bg-primary-text' : 'invisible',
+            )}
+            aria-hidden="true"
+        />
     </Link>
 );

@@ -363,7 +363,7 @@ export const ExtraAvailabilityEditor = ({
                         </div>
 
                         {error && (
-                            <p className="text-destructive text-sm font-bold">
+                            <p className="text-danger-text text-sm font-bold">
                                 {error}
                             </p>
                         )}

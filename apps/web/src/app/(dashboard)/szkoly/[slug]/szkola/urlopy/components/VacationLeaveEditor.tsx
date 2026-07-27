@@ -249,7 +249,7 @@ export const VacationLeaveEditor = ({
                         </div>
 
                         {error && (
-                            <p className="text-destructive text-sm font-bold">
+                            <p className="text-danger-text text-sm font-bold">
                                 {error}
                             </p>
                         )}

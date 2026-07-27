@@ -1,22 +1,66 @@
 import Link from 'next/link';
 
-import { UserRoundCheck, UserRoundCog } from 'lucide-react';
+import {
+    CalendarPlus,
+    Car,
+    FileText,
+    GraduationCap,
+    IdCard,
+    Inbox,
+    PenLine,
+    UserRoundCheck,
+    UserRoundCog,
+    Wallet,
+    type LucideIcon,
+} from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safeGet';
 
 import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
 import {
+    getOperationsInboxActionLabel,
     getOperationsInboxBadgeVariant,
     getOperationsInboxEventTypeLabel,
     getOperationsInboxItemHref,
 } from '../lib/operationsInboxSchemas';
 import { OperationsInboxAssignAction } from './OperationsInboxAssignAction';
 
-/** One inbox row, shared by the dashboard card and the full list. */
+/** Square wash tile holding the case-type glyph. */
+const OperationsInboxTypeIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
+    <span
+        className="text-info-text flex size-8 shrink-0 items-center justify-center rounded-sm bg-blue-600/12"
+        aria-hidden="true"
+    >
+        <Icon className="size-4" />
+    </span>
+);
+
+const OPERATIONS_INBOX_EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
+    LESSON_DOCUMENTATION_MISSING: FileText,
+    LESSON_SIGNATURE_MISSING: PenLine,
+    INSTRUCTOR_PROPOSAL_PENDING: UserRoundCog,
+    LESSON_REQUIRES_SETTLEMENT: Wallet,
+    EXAM_UPCOMING: GraduationCap,
+    VEHICLE_DOCUMENT_EXPIRING: Car,
+    STUDENT_WAITING_FOR_INSTRUCTOR: UserRoundCheck,
+    STUDENT_WITHOUT_FIRST_LESSON: CalendarPlus,
+    STAFF_CERTIFICATE_EXPIRING: IdCard,
+};
+
+/**
+ * One inbox row, shared by the dashboard card and the full list.
+ *
+ * The row follows the approved mockup: a square type icon on a wash, the title,
+ * one meta line joining the people with the deadline, and exactly one call to
+ * action naming the effect. A missed deadline promotes that action to the
+ * primary button; everything else stays outlined, so red and weight both mean
+ * "this one is actually late".
+ */
 export const OperationsInboxRow = ({
     item,
     schoolSlug,
@@ -25,59 +69,51 @@ export const OperationsInboxRow = ({
     schoolSlug: string;
 }) => {
     const href = getOperationsInboxItemHref(item, schoolSlug);
-    const quickAction =
+    const isOverdue = item.bucket === 'OVERDUE';
+    const typeIcon =
+        safeGet(OPERATIONS_INBOX_EVENT_TYPE_ICONS, item.eventType) ?? Inbox;
+    const hasAssignAction =
         item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR' ||
-        item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON' ? (
-            <OperationsInboxAssignAction item={item} schoolSlug={schoolSlug} />
-        ) : null;
-    const row = (
-        <div
-            className={cn(
-                'bg-muted/50 rounded-md px-4 py-3',
-                href && 'hover:bg-muted transition-colors',
-            )}
-        >
+        item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON';
+
+    const people = [
+        item.student && `Kursant: ${item.student.name}`,
+        item.instructor &&
+            `${
+                item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR'
+                    ? 'Preferowany'
+                    : 'Instruktor'
+            }: ${item.instructor.name}`,
+        item.owner && `Odpowiedzialny: ${item.owner.name}`,
+    ].filter(Boolean) as string[];
+
+    return (
+        <div className="bg-muted/50 space-y-3 rounded-md px-4 py-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 space-y-2">
-                    <div className="space-y-1">
+                <div className="flex min-w-0 gap-3">
+                    <OperationsInboxTypeIcon icon={typeIcon} />
+                    <div className="min-w-0 space-y-1">
                         <p className="truncate text-sm font-bold">
                             {item.title}
                         </p>
-                        <p className="text-muted-foreground truncate text-xs">
-                            {getOperationsInboxEventTypeLabel(item.eventType)}
+                        <p className="text-muted-foreground text-xs">
+                            {people.length > 0 ? (
+                                <span className="wrap-break-word">
+                                    {people.join(' · ')}
+                                    {' · '}
+                                </span>
+                            ) : null}
+                            <span className="tabular-nums">
+                                {item.dueAt ? (
+                                    <DateTime
+                                        date={item.dueAt}
+                                        format="datetime"
+                                    />
+                                ) : (
+                                    'Bez terminu'
+                                )}
+                            </span>
                         </p>
-                    </div>
-
-                    <div className="text-muted-foreground space-y-1 text-xs">
-                        {item.student && (
-                            <IconText
-                                icon={UserRoundCheck}
-                                iconClassName="size-3"
-                                className="truncate"
-                            >
-                                Kursant: {item.student.name}
-                            </IconText>
-                        )}
-
-                        {item.instructor && (
-                            <IconText
-                                icon={UserRoundCog}
-                                iconClassName="size-3"
-                                className="truncate"
-                            >
-                                Instruktor: {item.instructor.name}
-                            </IconText>
-                        )}
-
-                        {item.owner && (
-                            <IconText
-                                icon={UserRoundCog}
-                                iconClassName="size-3"
-                                className="truncate"
-                            >
-                                Odpowiedzialny: {item.owner.name}
-                            </IconText>
-                        )}
                     </div>
                 </div>
 
@@ -97,82 +133,26 @@ export const OperationsInboxRow = ({
                             Pilne
                         </Badge>
                     )}
-                    <p className="text-muted-foreground text-xs">
-                        {item.dueAt ? (
-                            <DateTime date={item.dueAt} format="datetime" />
-                        ) : (
-                            'Bez terminu'
-                        )}
-                    </p>
                 </div>
             </div>
+
+            {hasAssignAction ? (
+                <OperationsInboxAssignAction
+                    item={item}
+                    schoolSlug={schoolSlug}
+                />
+            ) : href ? (
+                <Button
+                    asChild
+                    size="sm"
+                    variant={isOverdue ? 'default' : 'outline'}
+                    className={cn('w-full sm:w-auto')}
+                >
+                    <Link href={href}>
+                        {getOperationsInboxActionLabel(item.eventType)}
+                    </Link>
+                </Button>
+            ) : null}
         </div>
-    );
-
-    if (quickAction) {
-        return (
-            <div className="bg-muted/50 space-y-3 rounded-md px-4 py-3">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 space-y-1">
-                        <p className="truncate text-sm font-bold">
-                            {item.title}
-                        </p>
-                        {item.student && (
-                            <IconText
-                                icon={UserRoundCheck}
-                                iconClassName="size-3"
-                                className="text-muted-foreground truncate text-xs"
-                            >
-                                Kursant: {item.student.name}
-                            </IconText>
-                        )}
-                        {item.instructor && (
-                            <IconText
-                                icon={UserRoundCog}
-                                iconClassName="size-3"
-                                className="text-muted-foreground truncate text-xs"
-                            >
-                                {item.eventType ===
-                                'STUDENT_WAITING_FOR_INSTRUCTOR'
-                                    ? 'Preferowany: '
-                                    : 'Instruktor: '}
-                                {item.instructor.name}
-                            </IconText>
-                        )}
-                    </div>
-                    <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-                        <Badge
-                            variant={getOperationsInboxBadgeVariant(item)}
-                            className="w-fit"
-                        >
-                            {getOperationsInboxEventTypeLabel(item.eventType)}
-                        </Badge>
-                        <p className="text-muted-foreground text-xs">
-                            {item.dueAt ? (
-                                <>
-                                    Czeka od{' '}
-                                    <DateTime date={item.dueAt} format="date" />
-                                </>
-                            ) : (
-                                'Bez terminu'
-                            )}
-                        </p>
-                    </div>
-                </div>
-                {quickAction}
-            </div>
-        );
-    }
-
-    if (!href) return row;
-
-    return (
-        <Link
-            href={href}
-            className="focus-ring block rounded-md"
-            aria-label={`${item.title} — przejdź do kontekstu sprawy`}
-        >
-            {row}
-        </Link>
     );
 };

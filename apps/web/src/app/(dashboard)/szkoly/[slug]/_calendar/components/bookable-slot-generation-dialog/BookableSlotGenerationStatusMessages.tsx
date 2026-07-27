@@ -24,7 +24,7 @@ export const BookableSlotGenerationStatusMessages = ({
     if (commitErrorNotice) {
         return (
             <div
-                className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+                className="border-destructive/30 bg-destructive/5 text-danger-text rounded-lg border px-4 py-3 text-sm"
                 aria-live="polite"
             >
                 <div className="flex items-start gap-2">
@@ -49,7 +49,7 @@ export const BookableSlotGenerationStatusMessages = ({
     if (!draftValidation.isValid) {
         return (
             <div
-                className="border-destructive/30 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+                className="border-destructive/30 bg-destructive/5 text-danger-text rounded-lg border px-4 py-3 text-sm"
                 aria-live="polite"
             >
                 <div className="flex items-start gap-2">
@@ -79,7 +79,7 @@ export const BookableSlotGenerationStatusMessages = ({
     if (draftGapWarnings.length > 0) {
         return (
             <div
-                className="text-warning-text rounded-2xl border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm"
+                className="text-warning-text rounded-lg border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm"
                 aria-live="polite"
             >
                 <div className="flex items-start gap-2">
@@ -114,7 +114,7 @@ export const BookableSlotGenerationStatusMessages = ({
     if (draftCount > 0) {
         return (
             <div
-                className="text-success-text rounded-2xl border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm"
+                className="text-success-text rounded-lg border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm"
                 aria-live="polite"
             >
                 <div className="flex items-start gap-2">

@@ -16,7 +16,7 @@ export const LessonDocumentationPrintPageActions = ({
     };
 
     return (
-        <div className="lesson-documentation-print-actions bg-card flex flex-col gap-3 rounded-sm border p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="lesson-documentation-print-actions bg-card flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
                 <h1 className="text-xl font-bold">
                     Widok wydruku dokumentacji lekcji

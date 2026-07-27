@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+﻿import { redirect } from 'next/navigation';
 
 import {
     PublicSiteFooter,
@@ -32,7 +32,7 @@ const LandingPage = async () => {
     }
 
     return (
-        <div className="bg-background flex h-screen w-full flex-col">
+        <div className="bg-background flex h-dvh w-full flex-col">
             <PublicSiteNavbar
                 items={landingNavItems}
                 variant="landing"

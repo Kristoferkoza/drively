@@ -22,7 +22,6 @@ interface TabOptionMapped extends TabOption {
 interface TabNavProps {
     baseHref: string;
     options: TabOption[];
-    defaultValue?: string;
     className?: string;
     contentClassName?: string;
     children: React.ReactNode;
@@ -31,7 +30,6 @@ interface TabNavProps {
 export const TabNav = ({
     baseHref,
     options,
-    defaultValue,
     className,
     contentClassName,
     children,
@@ -53,10 +51,6 @@ export const TabNav = ({
 
     if (!options.length) return null;
 
-    const activeTabValue = optionsMapped.find((o) => o.active)?.value;
-    const defaultTabActive =
-        activeTabValue === (defaultValue ?? options[0].value);
-
     return (
         <div className={cn('flex flex-col gap-6', className)}>
             <NavigationMenuPrimitive.Root>
@@ -76,11 +70,7 @@ export const TabNav = ({
                 </TabNavList>
             </NavigationMenuPrimitive.Root>
 
-            <TabNavContent
-                pending={pending}
-                rounded={!defaultTabActive}
-                className={contentClassName}
-            >
+            <TabNavContent pending={pending} className={contentClassName}>
                 {children}
             </TabNavContent>
         </div>
@@ -92,12 +82,19 @@ interface TabNavListProps {
     children: React.ReactNode;
 }
 
+/**
+ * Tabs read as a rail, not as a pill switcher.
+ *
+ * The track-plus-white-pill treatment is the default shadcn segmented control
+ * and it looked borrowed. A line under the bar with the active item sitting on
+ * a thicker segment of that line is the idiom of a working tool, costs no fill
+ * and no shadow, and survives nine tabs by scrolling instead of shrinking the
+ * labels to icons.
+ */
 const TabNavList = ({ disabled, children }: TabNavListProps) => (
     <NavigationMenuPrimitive.List
         className={cn(
-            'bg-muted/40 w-full rounded-2xl border p-1',
-            'grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-x-2 gap-y-1',
-            'max-sm:grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] max-sm:gap-1',
+            'border-border custom-scrollbar flex w-full items-stretch gap-x-1 overflow-x-auto border-b',
             disabled && 'pointer-events-none opacity-70 select-none',
         )}
     >
@@ -122,7 +119,7 @@ const TabNavLink = ({
     startTransition,
     children,
 }: TabNavLinkProps) => (
-    <NavigationMenuPrimitive.Item className="min-w-0">
+    <NavigationMenuPrimitive.Item className="shrink-0">
         <NavigationMenuPrimitive.Link asChild>
             <Link
                 href={href}
@@ -130,25 +127,30 @@ const TabNavLink = ({
                 onClick={() => startTransition(() => {})}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                    'group flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5',
-                    'focus-ring text-sm transition-colors',
+                    'group -mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 whitespace-nowrap',
+                    'focus-ring rounded-t-md text-sm transition-colors',
                     active
-                        ? 'bg-background text-foreground font-bold shadow-sm ring-1 ring-black/5'
-                        : 'text-muted-foreground hover:bg-background/60 hover:text-foreground',
+                        ? 'border-primary-text text-foreground font-bold'
+                        : 'hover:border-border text-muted-foreground hover:text-foreground border-transparent',
                 )}
             >
                 <Icon
                     className={cn(
-                        'size-5 shrink-0 transition-colors sm:size-4',
+                        'size-4 shrink-0 transition-colors',
                         active
-                            ? 'text-foreground'
+                            ? 'text-primary-text'
                             : 'text-muted-foreground group-hover:text-foreground',
                     )}
                     aria-hidden="true"
                 />
-                <span className="sr-only sm:not-sr-only">{children}</span>
+                {/* The label stays visible at every width. Hiding it left the
+                    operations module as nine unlabelled glyphs, two pairs of
+                    which were indistinguishable. */}
+                <span>{children}</span>
                 {badge != null && badge > 0 && (
-                    <Badge variant="secondary">{badge}</Badge>
+                    <Badge variant="primary" className="tabular-nums">
+                        {badge}
+                    </Badge>
                 )}
             </Link>
         </NavigationMenuPrimitive.Link>
@@ -157,7 +159,6 @@ const TabNavLink = ({
 
 interface TabNavContentProps {
     pending: boolean;
-    rounded: boolean;
     className?: string;
     children: React.ReactNode;
 }
@@ -167,13 +168,10 @@ const TabNavContent = ({
     className,
     children,
 }: TabNavContentProps) => (
-    <div
-        className={cn(
-            'bg-background rounded-2xl border p-6 shadow-sm',
-            className,
-        )}
-        aria-busy={pending || undefined}
-    >
+    // No box around the tab body: the rail above already separates it, and a
+    // panel here produced three nested frames on one screen (panel, card,
+    // hand-rolled row) on every module of the product.
+    <div className={className} aria-busy={pending || undefined}>
         <div
             className={cn(
                 'transition-opacity',

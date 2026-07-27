@@ -21,8 +21,8 @@ export const WorkSchoolCard = ({
                 schoolSlug: membership.slug,
             })}
             className={cn(
-                'group border-border bg-card block w-full rounded-2xl border p-5 text-left',
-                'hover:border-primary/60 transition-all duration-200 hover:shadow-md',
+                'group border-border bg-card block w-full rounded-lg border p-5 text-left',
+                'hover:border-primary/60 transition-all duration-200',
                 'focus-ring',
             )}
             aria-label={`Wybierz szkołę: ${membership.schoolName}`}

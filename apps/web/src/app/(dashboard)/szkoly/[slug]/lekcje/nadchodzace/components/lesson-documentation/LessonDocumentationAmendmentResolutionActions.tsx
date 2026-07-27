@@ -157,7 +157,7 @@ const ResolutionDialog = ({
                     {errorMessage ? (
                         <p
                             id={errorId}
-                            className="text-destructive text-xs"
+                            className="text-danger-text text-xs"
                             role="alert"
                         >
                             {errorMessage}

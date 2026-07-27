@@ -89,7 +89,7 @@ export const BookableSlotGenerationSettingsForm = ({
             </Button>
         </div>
 
-        <div className="flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm">
+        <div className="flex items-start gap-3 rounded-lg border px-4 py-3 text-sm">
             <Checkbox
                 id="bookable-slot-generation-replace"
                 checked={replaceExistingFreeSlots}

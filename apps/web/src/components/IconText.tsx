@@ -81,7 +81,7 @@ const getIconToneClassName = (tone: IconTextIconTone) => {
         case 'warning':
             return 'text-yellow-500';
         case 'danger':
-            return 'text-destructive';
+            return 'text-danger-text';
     }
 };
 

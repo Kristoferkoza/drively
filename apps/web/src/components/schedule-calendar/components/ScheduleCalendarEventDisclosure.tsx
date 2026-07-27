@@ -296,7 +296,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     </DrawerHeader>
 
                     <div className="grid gap-3 py-4">
-                        <div className="grid gap-2 rounded-md border border-blue-600/10 bg-blue-600/10 p-3 text-sm shadow-xs">
+                        <div className="grid gap-2 rounded-md border border-blue-600/10 bg-blue-600/10 p-3 text-sm">
                             <div className="flex items-start gap-2">
                                 <Clock3
                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
@@ -338,7 +338,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         </div>
 
                         {details.length > 0 ? (
-                            <dl className="bg-card grid gap-2 rounded-md border p-3 text-sm shadow-xs">
+                            <dl className="bg-card grid gap-2 rounded-md border p-3 text-sm">
                                 {details.map((detail) => (
                                     <div
                                         key={`${detail.label}-${detail.value}`}
@@ -356,7 +356,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         ) : null}
 
                         {event.note ? (
-                            <div className="bg-card flex gap-2 rounded-md border p-3 text-sm shadow-xs">
+                            <div className="bg-card flex gap-2 rounded-md border p-3 text-sm">
                                 <Info
                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"

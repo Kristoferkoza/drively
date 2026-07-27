@@ -31,7 +31,7 @@ export const InstructorSelectCard = ({
             disabled={!hasCategory}
             aria-pressed={isSelected}
             className={cn(
-                'focus-ring bg-card w-full rounded-2xl border p-4 text-left transition',
+                'focus-ring bg-card w-full rounded-lg border p-4 text-left transition',
                 !hasCategory && 'cursor-not-allowed opacity-50',
                 isSelected
                     ? 'border-primary bg-primary/5'

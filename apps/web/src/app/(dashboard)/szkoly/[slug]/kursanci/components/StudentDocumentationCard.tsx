@@ -36,7 +36,7 @@ export const StudentDocumentationCard = ({
 }) => {
     if (isForbidden(card)) {
         return (
-            <div className="bg-card space-y-3 rounded-sm border p-4">
+            <div className="bg-card space-y-3 rounded-lg border p-4">
                 <h2 className="font-heading text-sm font-bold">
                     Dokumentacja szkolenia
                 </h2>
@@ -51,7 +51,7 @@ export const StudentDocumentationCard = ({
 
     if (!card) {
         return (
-            <div className="bg-card space-y-3 rounded-sm border p-4">
+            <div className="bg-card space-y-3 rounded-lg border p-4">
                 <h2 className="font-heading text-sm font-bold">
                     Dokumentacja szkolenia
                 </h2>
@@ -71,7 +71,7 @@ export const StudentDocumentationCard = ({
     const moreIssues = issues.length - previewIssues.length;
 
     return (
-        <div className="bg-card space-y-3 rounded-sm border p-4">
+        <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-heading text-sm font-bold">
                     Dokumentacja szkolenia

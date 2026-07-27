@@ -44,8 +44,8 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
             className={cn(
                 'focus-ring w-full rounded-xl border-2 p-4 text-left transition',
                 isSelected
-                    ? 'border-primary bg-primary/5 shadow-sm'
-                    : 'border-border bg-card hover:border-primary hover:shadow-sm',
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border bg-card hover:border-primary',
                 disabled &&
                     'hover:border-border cursor-not-allowed opacity-60 hover:shadow-none',
             )}

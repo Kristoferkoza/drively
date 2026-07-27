@@ -37,7 +37,7 @@ export const ProgressCard = ({
                     </p>
 
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="font-archivo text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+                        <span className="font-heading text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
                             {formatNumber(safeTotalDone)}
                         </span>
 

@@ -263,7 +263,7 @@ export const PlanCheckoutSelector = ({
                                 'hover:border-primary/70 hover:bg-primary/5',
                                 'focus-visible:ring-primary/30 focus-visible:ring-2 focus-visible:outline-none',
                                 isSelected &&
-                                    'border-primary bg-primary/5 ring-primary/15 shadow-sm ring-2',
+                                    'border-primary bg-primary/5 ring-primary/15 ring-2',
                             )}
                         >
                             <div className="flex items-start justify-between gap-3">
@@ -396,7 +396,7 @@ export const PlanCheckoutSelector = ({
                         />
                     </Button>
                     {error && (
-                        <p className="text-destructive text-sm font-bold">
+                        <p className="text-danger-text text-sm font-bold">
                             {error}
                         </p>
                     )}

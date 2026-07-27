@@ -21,7 +21,7 @@ export const PublicSchoolHeader = ({ school }: PublicSchoolHeaderProps) => (
                 className="size-16"
             />
             <div className="min-w-0 space-y-1">
-                <h1 className="font-archivo text-3xl font-bold tracking-tight">
+                <h1 className="font-heading text-3xl font-bold tracking-tight">
                     {school.name}
                 </h1>
                 <IconText

@@ -45,7 +45,7 @@ const SchoolTheorySessionPage = async ({
                 backLinkText="Wróć do zajęć teoretycznych"
             />
 
-            <div className="bg-card space-y-2 rounded-sm border p-4">
+            <div className="bg-card space-y-2 rounded-lg border p-4">
                 <p className="text-sm font-bold">
                     <DateTime date={session.startsAt} format="datetime" />
                     {' – '}

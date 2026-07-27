@@ -81,7 +81,7 @@ export const LogoLink = ({
         <DrivelyLogo size={34} />
         <span
             className={cn(
-                'font-archivo text-xl font-bold tracking-tight sm:text-2xl',
+                'font-heading text-xl font-bold tracking-tight sm:text-2xl',
                 dark ? 'text-white' : 'text-foreground',
             )}
         >

@@ -70,9 +70,9 @@ export const getScheduleCalendarEventPlacementClassName = (
 
     switch (visualRole) {
         case 'background':
-            return 'right-0 left-0 z-10 rounded-sm border-x-0 shadow-none hover:shadow-sm';
+            return 'right-0 left-0 z-10 rounded-sm border-x-0 shadow-none ';
         case 'background-overlay':
-            return 'right-1 left-1 z-[15] border-dashed shadow-none hover:shadow-sm';
+            return 'right-1 left-1 z-[15] border-dashed shadow-none ';
         case 'event':
             return 'right-2.5 left-2.5 z-20';
     }

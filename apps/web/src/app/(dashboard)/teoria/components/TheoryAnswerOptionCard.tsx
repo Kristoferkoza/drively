@@ -43,7 +43,7 @@ export const TheoryAnswerOptionCard = ({
                 disabled && !hasFeedback && 'opacity-70',
                 isSelected &&
                     !hasFeedback &&
-                    'border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2',
+                    'border-primary bg-primary/5 ring-primary/20 ring-2',
                 isCorrect && 'border-green-600/30 bg-green-600/10',
                 isWrongSelection && 'border-red-600/30 bg-red-600/10',
             )}

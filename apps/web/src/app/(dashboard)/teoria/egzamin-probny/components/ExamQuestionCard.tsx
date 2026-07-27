@@ -144,7 +144,7 @@ export const ExamQuestionCard = ({
 
                         {error && (
                             <p
-                                className="text-destructive text-sm font-bold"
+                                className="text-danger-text text-sm font-bold"
                                 role="alert"
                             >
                                 {error}

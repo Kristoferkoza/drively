@@ -54,7 +54,7 @@ export const JourneyStrip = () => (
                     >
                         <SignTile icon={icon} variant="onInk" size="md" />
                         <div className="space-y-1">
-                            <p className="font-archivo font-bold text-white">
+                            <p className="font-heading font-bold text-white">
                                 {title}
                             </p>
                             <p className="mx-auto max-w-45 text-sm text-white/55">

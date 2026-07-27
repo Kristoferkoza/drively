@@ -38,14 +38,14 @@ export const DrivingProgressCard = ({
     const percent = calculatePercent(hoursCompleted, totalHours);
 
     return (
-        <article className="shadow-card hover:shadow-card-hover bg-card border-border flex flex-col rounded-2xl border p-6 transition-shadow duration-300">
+        <article className="bg-card border-border flex flex-col rounded-lg border p-6 transition-shadow duration-300">
             <div className="flex items-start gap-4">
                 <SignTile icon={Car} variant="soft" size="sm" />
                 <div className="min-w-0 flex-1">
                     <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
                         Praktyka
                     </p>
-                    <h2 className="font-archivo text-xl font-bold">
+                    <h2 className="font-heading text-xl font-bold">
                         Jazdy praktyczne
                     </h2>
                 </div>
@@ -76,7 +76,7 @@ export const DrivingProgressCard = ({
                                     {formatNumber(hoursCompleted)} /{' '}
                                     {formatNumber(totalHours)}
                                 </span>
-                                <span className="font-archivo text-info-text text-lg font-bold tabular-nums">
+                                <span className="font-heading text-info-text text-lg font-bold tabular-nums">
                                     {formatPercent(percent)}
                                 </span>
                             </div>

@@ -17,7 +17,7 @@ interface LegalLaneNavProps {
  */
 export const LegalLaneNav = ({ sections, activeId }: LegalLaneNavProps) => (
     <nav aria-label="Spis treści dokumentu">
-        <p className="font-archivo text-muted-foreground mb-5 text-xs font-bold tracking-[0.22em] uppercase">
+        <p className="font-heading text-muted-foreground mb-5 text-xs font-bold tracking-[0.22em] uppercase">
             Na tej stronie
         </p>
 
@@ -57,7 +57,7 @@ export const LegalLaneNav = ({ sections, activeId }: LegalLaneNavProps) => (
                             <span className="min-w-0">
                                 <span
                                     className={cn(
-                                        'font-archivo mr-1.5 font-bold tabular-nums',
+                                        'font-heading mr-1.5 font-bold tabular-nums',
                                         isActive
                                             ? 'text-info-text'
                                             : 'text-muted-foreground',

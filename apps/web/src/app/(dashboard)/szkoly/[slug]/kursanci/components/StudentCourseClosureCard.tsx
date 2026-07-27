@@ -74,7 +74,7 @@ export const StudentCourseClosureCard = ({
                 ?.label ?? state.closureReason;
 
         return (
-            <div className="bg-card space-y-3 rounded-sm border p-4">
+            <div className="bg-card space-y-3 rounded-lg border p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <h2 className="font-heading text-sm font-bold">
                         Zakończenie kursu
@@ -120,7 +120,7 @@ export const StudentCourseClosureCard = ({
     }
 
     return (
-        <div className="bg-card space-y-3 rounded-sm border p-4">
+        <div className="bg-card space-y-3 rounded-lg border p-4">
             <h2 className="font-heading text-sm font-bold">
                 Zakończenie kursu
             </h2>

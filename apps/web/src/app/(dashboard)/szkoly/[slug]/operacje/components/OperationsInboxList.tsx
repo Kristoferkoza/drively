@@ -6,12 +6,12 @@ import { Inbox } from 'lucide-react';
 import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { EmptyState } from '@/components/EmptyState';
-import { SectionHeader } from '@/components/SectionHeader';
 import { EntityListContent } from '@/components/entity';
 import { createNullableFilterSetter } from '@/components/entity/filters';
 import { Pagination } from '@/components/pagination';
 import { SingleSelect } from '@/components/select';
 
+import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
 
 import { OPERATIONS_INBOX_URGENT_FILTER_VALUE } from '../lib/operationsInboxParams';
@@ -21,6 +21,7 @@ import type {
 } from '../lib/operationsInboxSchemas';
 import {
     OPERATIONS_INBOX_BUCKET_LABELS,
+    OPERATIONS_INBOX_BUCKET_MARKER_CLASSES,
     OPERATIONS_INBOX_BUCKET_ORDER,
     groupOperationsInboxItemsByBucket,
 } from '../lib/operationsInboxSchemas';
@@ -117,10 +118,33 @@ export const OperationsInboxList = ({
                     <div className="space-y-6">
                         {groups.map((group) => (
                             <div key={group.bucket} className="space-y-3">
-                                <SectionHeader
-                                    headingTag="h3"
-                                    label={`${group.label} (${group.items.length})`}
-                                />
+                                {/* Bucket head: square marker, name and count.
+                                    Red is reserved for a genuinely missed
+                                    deadline (design mockup 03-skrzynka). */}
+                                <div className="flex items-center gap-2">
+                                    <span
+                                        className={cn(
+                                            'size-2.5 shrink-0 rounded-[2px]',
+                                            safeGet(
+                                                OPERATIONS_INBOX_BUCKET_MARKER_CLASSES,
+                                                group.bucket,
+                                            ) ?? 'bg-muted-foreground',
+                                        )}
+                                        aria-hidden="true"
+                                    />
+                                    <h3
+                                        className={cn(
+                                            'font-heading text-base font-bold',
+                                            group.bucket === 'OVERDUE' &&
+                                                'text-danger-text',
+                                        )}
+                                    >
+                                        {group.label}
+                                    </h3>
+                                    <span className="text-muted-foreground text-sm tabular-nums">
+                                        ({group.items.length})
+                                    </span>
+                                </div>
                                 {group.items.map((item) => (
                                     <OperationsInboxRow
                                         key={item.id}

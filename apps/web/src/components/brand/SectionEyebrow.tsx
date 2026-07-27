@@ -18,7 +18,7 @@ export const SectionEyebrow = ({
 }: SectionEyebrowProps) => (
     <span
         className={cn(
-            'font-archivo inline-flex items-center gap-3 text-xs font-bold tracking-[0.22em] uppercase',
+            'font-heading inline-flex items-center gap-3 text-xs font-bold tracking-[0.22em] uppercase',
             onInk ? 'text-blue-100' : 'text-info-text',
             className,
         )}

@@ -50,7 +50,7 @@ export const StudentInstallmentsCard = ({
     if (!summary) return null;
 
     return (
-        <div className="bg-card space-y-4 rounded-sm border p-4">
+        <div className="bg-card space-y-4 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
                     <h2 className="font-heading text-sm font-bold">
@@ -69,7 +69,7 @@ export const StudentInstallmentsCard = ({
             </div>
 
             {summary.overdueCount > 0 && (
-                <p className="text-destructive flex items-start gap-2 text-sm">
+                <p className="text-danger-text flex items-start gap-2 text-sm">
                     <CircleAlert
                         className="mt-0.5 size-4 shrink-0"
                         aria-hidden="true"

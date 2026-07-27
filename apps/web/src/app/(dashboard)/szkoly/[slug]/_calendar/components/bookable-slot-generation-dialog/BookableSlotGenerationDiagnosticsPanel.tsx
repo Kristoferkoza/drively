@@ -305,7 +305,7 @@ const BlockedRangeList = ({
             {groups.map((group) => (
                 <section
                     key={group.source}
-                    className="bg-muted/20 rounded-2xl border px-3 py-3"
+                    className="bg-muted/20 rounded-lg border px-3 py-3"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-bold">
@@ -394,7 +394,7 @@ const DiagnosticsSummaryCard = ({
 }: DiagnosticsSummaryCardProps) => (
     <div
         className={cn(
-            'rounded-2xl border px-4 py-3',
+            'rounded-lg border px-4 py-3',
             getDiagnosticsSummaryCardToneClassName(tone),
         )}
     >
@@ -483,7 +483,7 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
         </div>
 
         {day.diagnostics.replacementRanges.length > 0 && (
-            <div className="text-info-text grid gap-2 rounded-2xl border border-blue-600/25 bg-blue-600/10 px-4 py-3 text-sm">
+            <div className="text-info-text grid gap-2 rounded-lg border border-blue-600/25 bg-blue-600/10 px-4 py-3 text-sm">
                 <p className="font-bold">Wolne sloty do zastąpienia</p>
                 <p className="text-info-text/80">
                     Te sloty zostaną usunięte przy zapisie, bo są bezpieczne do
@@ -496,7 +496,7 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
         )}
 
         {day.diagnostics.warnings.length > 0 && (
-            <div className="text-warning-text rounded-2xl border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm">
+            <div className="text-warning-text rounded-lg border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm">
                 <p className="font-bold">Warto sprawdzić ten dzień</p>
                 <ul className="mt-2 grid list-disc gap-1 pl-4">
                     {day.diagnostics.warnings.map((warning) => (
@@ -538,7 +538,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
     const hiddenDayCount = preview.days.length - visibleDays.length;
 
     return (
-        <div className="rounded-2xl border p-4">
+        <div className="rounded-lg border p-4">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex items-start gap-2">
                     <Info
@@ -556,7 +556,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
 
                 <label
                     htmlFor="bookable-slot-generation-attention-days-only"
-                    className="bg-muted/30 flex items-start gap-3 rounded-2xl border px-3 py-2 text-sm lg:max-w-xs"
+                    className="bg-muted/30 flex items-start gap-3 rounded-lg border px-3 py-2 text-sm lg:max-w-xs"
                 >
                     <Checkbox
                         id="bookable-slot-generation-attention-days-only"
@@ -584,7 +584,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
             <DiagnosticsSummary preview={preview} />
 
             {showOnlyAttentionDays && (
-                <div className="bg-muted/30 mt-4 grid gap-2 rounded-2xl border px-4 py-3">
+                <div className="bg-muted/30 mt-4 grid gap-2 rounded-lg border px-4 py-3">
                     <p className="text-sm font-bold">Typ uwagi</p>
                     <div className="flex flex-wrap gap-2">
                         {attentionFilters.map((filter) => {
@@ -617,14 +617,14 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
             )}
 
             {showOnlyAttentionDays && hiddenDayCount > 0 && (
-                <p className="bg-muted/30 text-muted-foreground mt-4 rounded-2xl border px-4 py-3 text-sm">
+                <p className="bg-muted/30 text-muted-foreground mt-4 rounded-lg border px-4 py-3 text-sm">
                     Ukryto {formatHiddenDayCount(hiddenDayCount)}. Te dni nie
                     pasują do aktualnego filtra diagnostyki.
                 </p>
             )}
 
             {visibleDays.length === 0 ? (
-                <p className="text-success-text mt-4 rounded-2xl border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm">
+                <p className="text-success-text mt-4 rounded-lg border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm">
                     Brak dni pasujących do aktualnego filtra diagnostyki. Zmień
                     typ uwagi albo pokaż pełną listę dni.
                 </p>

@@ -21,7 +21,7 @@ export const TimerCard = ({
 }: TimerCardProps) => (
     <div
         className={cn(
-            'rounded-lg border px-4 py-3 shadow-sm transition-colors',
+            'rounded-lg border px-4 py-3 transition-colors',
             variant === 'default' && 'border-border bg-accent/50',
             variant === 'active' &&
                 'text-info-text border-blue-600/40 bg-blue-600/10',

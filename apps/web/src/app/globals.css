@@ -144,63 +144,25 @@
     --color-table-row-hover: var(--table-row-hover);
     --color-table-row-selected: var(--table-row-selected);
 
-    /* ========= Radius ========= */
-    --radius-sm: calc(var(--radius) - 12px); /* 4px */
-    --radius-md: calc(var(--radius) - 8px); /* 8px */
-    --radius-lg: var(--radius); /* 16px */
-    --radius-xl: calc(var(--radius) + 8px); /* 24px */
+    /* ========= Radius =========
+       `initial` kasuje domyślną skalę Tailwinda, żeby nie zostały w niej
+       nazwy spoza tej skali. Wcześniej domyślny stopień „2xl" (16 px) był
+       równy naszemu „lg", a „xl" (24 px) większy od niego, więc dziecko
+       potrafiło wyjść bardziej zaokrąglone niż rodzic. Skala jest
+       monotoniczna i ma dokładnie cztery stopnie. */
+    --radius-*: initial;
+    --radius-sm: calc(var(--radius) - 12px); /* 4px  — znaczniki, chipy */
+    --radius-md: calc(var(--radius) - 8px); /* 8px  — kontrolki, plakietki */
+    --radius-lg: var(--radius); /* 16px — karty i powierzchnie sekcji */
+    --radius-xl: calc(var(--radius) + 8px); /* 24px — warstwy unoszone */
 
-    /* ========= Shadows ========= */
-    --shadow-sm:
-        0px 2px 4px 0px rgba(0, 0, 0, 0.08),
-        0px 4px 10px 0px rgba(0, 0, 0, 0.06);
-
-    --shadow-lg: 0px 8px 24px 0px oklch(from var(--gray-950) l c h / 0.18);
-
-    --shadow-card:
-        0px 1px 2px 0px rgba(0, 0, 0, 0.05), 0px 2px 8px 0px rgba(0, 0, 0, 0.04);
-
-    --shadow-card-hover:
-        0px 4px 16px 0px rgba(0, 0, 0, 0.1), 0px 2px 4px 0px rgba(0, 0, 0, 0.06);
-
-    /* ========= Utility Backgrounds ========= */
-    --background-image-dashed-h: repeating-linear-gradient(
-        to right,
-        var(--border),
-        var(--border) 4px,
-        transparent 4px,
-        transparent 8px
-    );
-    --background-image-dashed-v: repeating-linear-gradient(
-        to bottom,
-        var(--border),
-        var(--border) 4px,
-        transparent 4px,
-        transparent 8px
-    );
-
-    /* Spinners */
-    --background-image-spinner-white: conic-gradient(
-        from 90deg,
-        rgba(255, 255, 255, 0.6815) 0deg,
-        rgba(255, 255, 255, 1) 82.234deg,
-        rgba(255, 255, 255, 0) 184.067deg,
-        rgba(255, 255, 255, 0.6815) 360deg
-    );
-    --background-image-spinner-primary: conic-gradient(
-        from 90deg,
-        rgba(14, 108, 202, 0.6815) 0deg,
-        rgba(14, 108, 202, 1) 82.234deg,
-        rgba(14, 108, 202, 0) 184.067deg,
-        rgba(14, 108, 202, 0.6815) 360deg
-    );
-    --background-image-spinner-warning: conic-gradient(
-        from 90deg,
-        rgba(245, 158, 11, 0.6815) 0deg,
-        rgba(245, 158, 11, 1) 82.234deg,
-        rgba(245, 158, 11, 0) 184.067deg,
-        rgba(245, 158, 11, 0.6815) 360deg
-    );
+    /* ========= Shadows =========
+       Dwa poziomy elewacji zamiast ośmiu. Wszystko, co stoi w potoku strony,
+       nie ma cienia: powierzchnie oddziela krawędź. Cień należy wyłącznie do
+       warstw unoszonych nad treścią (popover, dialog, sheet, toast) i jest
+       zapisany w OKLCH, żeby ciemny motyw mógł go pogłębić. */
+    --shadow-overlay: 0px 8px 24px 0px oklch(from var(--gray-950) l c h / 0.18);
+    --shadow-lg: var(--shadow-overlay);
 
     /* ========= Optional: component tokens (buttons) ========= */
     --color-primary-hover: var(--primary-hover);
@@ -218,15 +180,7 @@
     --color-warning-hover: var(--warning-hover);
     --color-warning-active: var(--warning-active);
 
-    /* ========= Shadcn Sidebar + Charts (mapped to your palette) ========= */
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
+    /* ========= Charts (mapped to your palette) ========= */
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -341,12 +295,12 @@
        darker for white-on-primary buttons. */
     --primary-text: var(--blue-600);
 
-    /* Motyw sygnaturowy „Tablica" (L26-DS-03): marker sekcji na lewej
-       krawędzi karty nazywającej obiekt ekranu oraz poświata SignTile.
-       W light poświata jest wyłączona; w dark marker jaśnieje i świeci —
-       tablica „L" jest po zmroku podświetlana, nie przygaszona. */
+    /* Motyw sygnaturowy: marker sekcji na lewej krawędzi karty nazywającej
+       obiekt ekranu. Sam kolor, bez poświaty — decyzja właściciela z
+       2026-07-27: rozmyte światło wokół akcentu czytało się jak efekt dla
+       efektu i psuło spokój narzędzia pracy. W dark marker jaśnieje, bo
+       ciemne tło wymaga wyższej jasności, a nie blasku. */
     --marker: var(--blue-600);
-    --accent-glow: transparent;
 
     --border: var(--gray-200);
     --input: var(--gray-200);
@@ -367,16 +321,6 @@
     --chart-3: var(--green-600); /* success */
     --chart-4: var(--yellow-500); /* warning */
     --chart-5: var(--red-600); /* error */
-
-    /* ========= Sidebar (mapped to palette) ========= */
-    --sidebar: var(--surface);
-    --sidebar-foreground: var(--foreground);
-    --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: var(--gray-100);
-    --sidebar-accent-foreground: var(--foreground);
-    --sidebar-border: var(--border);
-    --sidebar-ring: var(--ring);
 }
 
 /* ========= Dark Mode ========= */
@@ -427,10 +371,14 @@
        on the dark page/card backgrounds. */
     --primary-text: oklch(0.68 0.145 254.4);
 
-    /* Tablica świeci w ciemności: marker w referencyjnym odcieniu ADR
-       (#549AEF) plus realna poświata. */
+    /* Marker w referencyjnym odcieniu (#549AEF): jaśniejszy niż w light,
+       żeby wybić się z ciemnego tła. Bez poświaty. */
     --marker: oklch(0.68 0.145 254.4);
-    --accent-glow: oklch(0.68 0.145 254.4 / 0.45);
+
+    /* Pierścień fokusu podnoszony tym samym ruchem co --primary-text: surowy
+       blue-600 daje na ciemnym tle 3,49:1, czyli poniżej progu 3:1 dla
+       elementów nietekstowych z zapasem bliskim zeru (WCAG 1.4.11). */
+    --ring: oklch(0.68 0.145 254.4);
 
     --border: oklch(
         0.32 0.028 255
@@ -487,14 +435,14 @@
         @apply animate-none!;
     }
     .leaflet-popup-close-button {
-        @apply ring-offset-background focus:ring-ring bg-secondary rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-hidden;
+        @apply ring-offset-background focus:ring-ring bg-secondary rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-hidden;
     }
     .leaflet-tooltip,
     .leaflet-draw-tooltip {
         @apply bg-foreground! text-background! animate-none! rounded-md! border-none! p-0! px-3! py-1.5! shadow-none!;
     }
     .leaflet-draw-tooltip:before {
-        @apply bg-foreground top-1/2! right-0.5! size-2.5 translate-x-1/2 -translate-y-1/2 rotate-45 rounded-xs border-none!;
+        @apply bg-foreground top-1/2! right-0.5! size-2.5 translate-x-1/2 -translate-y-1/2 rotate-45 rounded-sm border-none!;
     }
     .leaflet-error-draw-tooltip {
         @apply bg-destructive! text-white!;
@@ -551,8 +499,11 @@
 }
 
 @layer utilities {
+    /* Fokus jest pełnokontrastowy, nie przezroczysty: ring/30 gubił się na
+       kartach i w dark. Pierścień w kolorze marki plus odsunięcie w kolorze
+       tła daje widoczną obwódkę na każdej powierzchni. */
     .focus-ring {
-        @apply focus-visible:ring-ring/30 focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
+        @apply focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
     }
 }
 

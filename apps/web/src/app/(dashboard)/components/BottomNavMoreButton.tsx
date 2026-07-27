@@ -33,7 +33,6 @@ export const BottomNavMoreButton = forwardRef<
             <Ellipsis
                 className={cn(
                     'size-5 shrink-0 transition-transform duration-200',
-                    isActive && 'scale-110',
                 )}
                 aria-hidden="true"
             />

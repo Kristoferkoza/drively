@@ -29,7 +29,7 @@ const NotFound = () => {
                 tabIndex={-1}
                 className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center"
             >
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-blue-600/10">
+                <div className="flex size-20 items-center justify-center rounded-lg bg-blue-600/10">
                     <span className="text-info-text text-3xl font-bold">?</span>
                 </div>
 

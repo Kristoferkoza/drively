@@ -53,7 +53,7 @@ export const StudentCompletionCertificateCard = ({
 
     if (!state) {
         return (
-            <div className="bg-card space-y-3 rounded-sm border p-4">
+            <div className="bg-card space-y-3 rounded-lg border p-4">
                 <h2 className="font-heading text-sm font-bold">
                     Zaświadczenie o ukończeniu szkolenia
                 </h2>
@@ -70,7 +70,7 @@ export const StudentCompletionCertificateCard = ({
     const { certificate, requirements, snapshot, eligible, canIssue } = state;
 
     return (
-        <div className="bg-card space-y-4 rounded-sm border p-4">
+        <div className="bg-card space-y-4 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
                     <h2 className="font-heading text-sm font-bold">
@@ -144,7 +144,7 @@ export const StudentCompletionCertificateCard = ({
                                 />
                             ) : (
                                 <X
-                                    className="text-destructive mt-0.5 size-4 shrink-0"
+                                    className="text-danger-text mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"
                                 />
                             )}

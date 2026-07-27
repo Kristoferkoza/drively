@@ -75,7 +75,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
 
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="font-archivo text-foreground text-base font-bold tracking-tight">
+                                <h2 className="font-heading text-foreground text-base font-bold tracking-tight">
                                     {title}
                                 </h2>
 

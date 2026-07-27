@@ -76,7 +76,7 @@ export const ConfirmEmailCard = ({
             <div className="text-center">
                 <div className="bg-destructive/10 mx-auto mb-6 flex size-16 items-center justify-center rounded-full">
                     <XCircle
-                        className="text-destructive size-8 shrink-0"
+                        className="text-danger-text size-8 shrink-0"
                         aria-hidden="true"
                     />
                 </div>

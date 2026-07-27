@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Archivo, Manrope, Roboto } from 'next/font/google';
 
 import './globals.css';
@@ -18,7 +18,7 @@ const manrope = Manrope({
 
 // Display face for headlines - confident, signage-like grotesk with full Polish support
 const archivo = Archivo({
-    variable: '--font-archivo',
+    variable: '--font-heading',
     weight: ['400', '700'],
     subsets: ['latin', 'latin-ext'],
 });
@@ -30,6 +30,15 @@ const roboto = Roboto({
     subsets: ['latin', 'latin-ext'],
     variable: '--font-roboto',
 });
+
+// Pasek przeglądarki idzie za motywem strony. Bez tego Android malował go na
+// biało również w ciemnym motywie, a manifest deklarował biel w obu.
+export const viewport: Viewport = {
+    themeColor: [
+        { media: '(prefers-color-scheme: light)', color: '#F5F7FA' },
+        { media: '(prefers-color-scheme: dark)', color: '#0B1628' },
+    ],
+};
 
 export const metadata: Metadata = {
     metadataBase: new URL(getSiteOrigin()),

@@ -6,17 +6,18 @@ import { cn } from '@/lib/cn';
 const signTile = cva('flex shrink-0 items-center justify-center', {
     variants: {
         variant: {
-            // The "L" sign glows after dark: the solid variant gets a
-            // static glow (no animation) from the --accent-glow token in
-            // dark mode.
-            solid: 'bg-blue-600 text-white shadow-sm dark:shadow-[0_0_16px_2px_var(--accent-glow)]',
+            // The L-plate is a flat blue sign, not a lamp: no glow, no drop
+            // shadow. Depth comes from the fill against the page.
+            solid: 'bg-blue-600 text-white',
             soft: 'bg-blue-600/10 text-info-text',
             onInk: 'bg-blue-600/20 text-blue-100',
         },
+        // One radius for every size, matching the card surface, so the sign
+        // reads as the same shape family wherever it appears.
         size: {
             sm: 'size-10 rounded-lg',
-            md: 'size-12 rounded-xl',
-            lg: 'size-14 rounded-2xl',
+            md: 'size-12 rounded-lg',
+            lg: 'size-14 rounded-lg',
         },
     },
     defaultVariants: {

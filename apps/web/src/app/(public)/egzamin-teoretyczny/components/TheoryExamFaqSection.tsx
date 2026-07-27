@@ -11,7 +11,7 @@ export const TheoryExamFaqSection = () => (
             <SectionEyebrow>Najczęstsze pytania</SectionEyebrow>
             <h2
                 id="faq-heading"
-                className="font-archivo text-3xl font-bold tracking-tight text-balance"
+                className="font-heading text-3xl font-bold tracking-tight text-balance"
             >
                 Krótko o egzaminie teoretycznym
             </h2>
@@ -25,7 +25,7 @@ export const TheoryExamFaqSection = () => (
                             className="text-info-text size-6"
                             aria-hidden="true"
                         />
-                        <h3 className="font-archivo font-bold tracking-tight text-pretty">
+                        <h3 className="font-heading font-bold tracking-tight text-pretty">
                             {question}
                         </h3>
                         <p className="text-muted-foreground text-sm text-pretty">

@@ -78,7 +78,7 @@ export const StudentLessonActions = ({
     return (
         <div className="space-y-3">
             {isLateCancel ? (
-                <div className="bg-destructive/10 text-destructive flex gap-3 rounded-md p-3 text-sm">
+                <div className="bg-destructive/10 text-danger-text flex gap-3 rounded-md p-3 text-sm">
                     <TriangleAlert
                         className="mt-0.5 size-4 shrink-0"
                         aria-hidden="true"
@@ -133,7 +133,7 @@ export const StudentLessonActions = ({
                             />
 
                             {isLateCancel && (
-                                <div className="bg-destructive/10 text-destructive flex gap-3 rounded-md p-3 text-sm">
+                                <div className="bg-destructive/10 text-danger-text flex gap-3 rounded-md p-3 text-sm">
                                     <TriangleAlert
                                         className="mt-0.5 size-4 shrink-0"
                                         aria-hidden="true"

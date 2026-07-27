@@ -84,7 +84,7 @@ export const SocialOnboardingForm = ({
             >
                 <input type="hidden" name="payload" value={payload} />
 
-                <div className="border-border bg-muted/30 flex items-center gap-4 rounded-2xl border p-4">
+                <div className="border-border bg-muted/30 flex items-center gap-4 rounded-lg border p-4">
                     <UserAvatar
                         avatarUrl={preview.avatarUrl || undefined}
                         fullName={fullName}

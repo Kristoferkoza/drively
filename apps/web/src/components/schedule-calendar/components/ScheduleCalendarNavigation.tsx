@@ -89,8 +89,8 @@ export const ScheduleCalendarNavigation = ({
     };
 
     return (
-        <div className="bg-card overflow-hidden rounded-md border border-blue-600/10 shadow-sm">
-            <div className="via-secondary h-1 bg-linear-to-r from-blue-600 to-green-600" />
+        <div className="bg-card overflow-hidden rounded-md border border-blue-600/10">
+            <div className="bg-border h-px" />
             <div className="p-3 sm:p-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:max-w-2xl lg:flex-1">
@@ -98,7 +98,7 @@ export const ScheduleCalendarNavigation = ({
                             type="button"
                             variant="outline"
                             size="circle"
-                            className="size-10 shrink-0 shadow-xs"
+                            className="size-10 shrink-0"
                             onClick={() => moveSelectedDate(-stepDays)}
                             aria-label={`Poprzedni ${navigationUnitLabel}`}
                         >
@@ -124,7 +124,7 @@ export const ScheduleCalendarNavigation = ({
                             type="button"
                             variant="outline"
                             size="circle"
-                            className="size-10 shrink-0 shadow-xs"
+                            className="size-10 shrink-0"
                             onClick={() => moveSelectedDate(stepDays)}
                             aria-label={`Następny ${navigationUnitLabel}`}
                         >
@@ -140,7 +140,7 @@ export const ScheduleCalendarNavigation = ({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="shadow-xs"
+                            className=""
                             onClick={() => updateSelectedDate(new Date())}
                         >
                             <RotateCcw className="size-4" aria-hidden="true" />
@@ -152,7 +152,7 @@ export const ScheduleCalendarNavigation = ({
                                     type="button"
                                     variant="outline"
                                     size="circle"
-                                    className="size-10 shadow-xs"
+                                    className="size-10"
                                     aria-label="Wybierz dzień z kalendarza"
                                 >
                                     <CalendarDays

@@ -91,7 +91,7 @@ const ImageCropDialogContent = ({
                             <div
                                 className={cn(
                                     'bg-muted/40 border-border overflow-hidden',
-                                    'rounded-2xl border p-2 shadow-inner',
+                                    'rounded-lg border p-2 shadow-inner',
                                 )}
                             >
                                 <div
@@ -146,7 +146,7 @@ const ImageCropDialogContent = ({
 
                             <div
                                 id={previewId}
-                                className="flex items-start gap-3 rounded-2xl border p-4 text-sm"
+                                className="flex items-start gap-3 rounded-lg border p-4 text-sm"
                             >
                                 <Move
                                     className="text-primary-text mt-0.5 size-5 shrink-0"

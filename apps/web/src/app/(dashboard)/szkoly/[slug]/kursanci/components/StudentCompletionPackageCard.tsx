@@ -28,7 +28,7 @@ export const StudentCompletionPackageCard = ({
     if (!packageState) return null;
 
     return (
-        <div className="bg-card space-y-3 rounded-sm border p-4">
+        <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
                     <h2 className="font-heading text-sm font-bold">

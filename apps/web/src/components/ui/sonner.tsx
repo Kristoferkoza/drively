@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { CheckCircle2, Info, TriangleAlert, X, XCircle } from 'lucide-react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
@@ -21,7 +21,7 @@ export const Toaster = ({ ...props }: ToasterProps) => (
                 toast: cn(
                     'relative pointer-events-auto',
                     'flex items-start gap-3',
-                    'rounded-lg border shadow-sm',
+                    'rounded-lg border shadow-lg',
                     'px-4 py-3 pr-12',
                     'w-[min(20rem,calc(100vw-1.5rem))]',
                     'bg-card text-foreground border-border',

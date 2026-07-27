@@ -21,7 +21,7 @@ interface NotificationItemProps {
 
 const statusBorderStyles: Record<NotificationStatus, string> = {
     success: 'border-green-600/50 hover:border-green-600/80',
-    warning: 'border-yellow-500/40 hover:border-yellow-600',
+    warning: 'border-yellow-500/40 hover:border-yellow-500/80',
     error: 'border-red-600/50 hover:border-red-600/80',
     info: 'border-blue-600/50 hover:border-blue-600/80',
 };
@@ -70,7 +70,7 @@ export const NotificationItem = ({
         <div
             className={cn(
                 'bg-card relative rounded-xl border p-4 pr-6 transition-all duration-200',
-                'hover:shadow-md',
+                '',
                 notification.read
                     ? 'border-border'
                     : cn(

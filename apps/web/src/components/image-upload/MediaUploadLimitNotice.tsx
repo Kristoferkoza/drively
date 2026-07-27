@@ -22,7 +22,7 @@ export const MediaUploadLimitNotice = ({
             role="status"
             className={cn(
                 'border-primary/30 bg-primary/10 text-foreground',
-                'flex gap-3 rounded-2xl border p-4 text-sm',
+                'flex gap-3 rounded-lg border p-4 text-sm',
                 className,
             )}
         >

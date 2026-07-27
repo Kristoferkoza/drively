@@ -82,6 +82,26 @@ export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
     safeGet(OPERATIONS_INBOX_EVENT_TYPE_LABELS, eventType) ??
     FALLBACK_EVENT_TYPE_LABEL;
 
+// The row carries one call to action and it names the effect, not the
+// destination ("Udokumentuj jazdę", never "Zobacz szczegóły") - design mockup
+// 03-skrzynka.
+export const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
+    LESSON_DOCUMENTATION_MISSING: 'Udokumentuj jazdę',
+    LESSON_SIGNATURE_MISSING: 'Uzupełnij podpis',
+    INSTRUCTOR_PROPOSAL_PENDING: 'Rozpatrz propozycję',
+    LESSON_REQUIRES_SETTLEMENT: 'Rozlicz jazdę',
+    EXAM_UPCOMING: 'Przygotuj egzamin',
+    VEHICLE_DOCUMENT_EXPIRING: 'Odnów dokument pojazdu',
+    STUDENT_WAITING_FOR_INSTRUCTOR: 'Przypisz instruktora',
+    STUDENT_WITHOUT_FIRST_LESSON: 'Zaplanuj pierwszą jazdę',
+    STAFF_CERTIFICATE_EXPIRING: 'Odnów uprawnienia',
+};
+
+const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
+
+export const getOperationsInboxActionLabel = (eventType: string): string =>
+    safeGet(OPERATIONS_INBOX_ACTION_LABELS, eventType) ?? FALLBACK_ACTION_LABEL;
+
 // L26-OPS-01 s4: every case leads to the work context that closes it.
 // Documentation rows land in the documentation centre (the subject uuid is the
 // official entry, not the lesson, so a single dialog has no way to open), the
@@ -145,10 +165,18 @@ export const OPERATIONS_INBOX_BUCKET_ORDER: readonly string[] = [
 ];
 
 export const OPERATIONS_INBOX_BUCKET_LABELS: Record<string, string> = {
-    OVERDUE: 'Przeterminowane',
-    TODAY: 'Dziś',
+    OVERDUE: 'Po terminie',
+    TODAY: 'Dzisiaj',
     THIS_WEEK: 'W tym tygodniu',
     LATER: 'Później',
+};
+
+/** Marker colour per bucket; red is reserved for a real missed deadline. */
+export const OPERATIONS_INBOX_BUCKET_MARKER_CLASSES: Record<string, string> = {
+    OVERDUE: 'bg-red-600',
+    TODAY: 'bg-blue-600',
+    THIS_WEEK: 'bg-blue-600/50',
+    LATER: 'bg-muted-foreground',
 };
 
 const FALLBACK_BUCKET_LABEL = 'Inne';

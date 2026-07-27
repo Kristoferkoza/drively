@@ -262,7 +262,7 @@ export const LessonDocumentationExportPanel = ({
                 ) : null}
 
                 {errorMessage ? (
-                    <p className="text-destructive text-sm" role="alert">
+                    <p className="text-danger-text text-sm" role="alert">
                         {errorMessage}
                     </p>
                 ) : null}

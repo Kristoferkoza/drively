@@ -95,7 +95,7 @@ export const CourseServiceAddonCard = ({
     return (
         <div
             className={cn(
-                'rounded-2xl border p-4 transition',
+                'rounded-lg border p-4 transition',
                 isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border hover:border-primary/50 hover:bg-muted/30',

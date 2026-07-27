@@ -18,7 +18,7 @@ export const TheoryExamFeatureSection = () => (
                             <Icon className="size-5" />
                         </span>
                         <div className="space-y-2">
-                            <h3 className="font-archivo text-xl font-bold tracking-tight">
+                            <h3 className="font-heading text-xl font-bold tracking-tight">
                                 {title}
                             </h3>
                             <p className="text-muted-foreground text-sm text-pretty">

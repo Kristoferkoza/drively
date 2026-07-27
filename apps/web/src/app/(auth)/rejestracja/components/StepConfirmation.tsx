@@ -25,7 +25,7 @@ export const StepConfirmation = () => {
                 description="Sprawdź dane i zaakceptuj wymagane zgody"
             />
 
-            <div className="bg-muted/30 space-y-3 rounded-2xl p-5">
+            <div className="bg-muted/30 space-y-3 rounded-lg p-5">
                 <DataSummary
                     label="Imię i nazwisko"
                     value={`${v.firstName} ${v.lastName}`}

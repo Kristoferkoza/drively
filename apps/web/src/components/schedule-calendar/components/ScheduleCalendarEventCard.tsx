@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { TriangleAlertIcon } from 'lucide-react';
+
 import { cn } from '@/lib/cn';
 
 import {
@@ -83,7 +85,7 @@ const ResizeHandle = ({
         >
             {/* Visible handle: appears on hover so that resizing is
                 discoverable. */}
-            <span className="h-1 w-8 rounded-full bg-current opacity-0 shadow-sm transition-opacity group-hover:opacity-70" />
+            <span className="h-1 w-8 rounded-full bg-current opacity-0 transition-opacity group-hover:opacity-70" />
         </span>
     );
 };
@@ -178,7 +180,10 @@ export const ScheduleCalendarEventCard = <
             mode={mode}
             details={details}
             className={cn(
-                'overflow-hidden rounded-md border p-2 shadow-xs backdrop-blur-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md',
+                // No hover lift and no backdrop blur on timeline cards: the
+                // hover signal is the border colour alone, so a dense week does
+                // not jitter under the pointer (design mockup 02-kalendarz).
+                'hover:border-primary-text overflow-hidden rounded-md border p-2 transition-[border-color]',
                 getScheduleCalendarEventClassName(event),
                 !isBackground &&
                     cn(
@@ -190,21 +195,33 @@ export const ScheduleCalendarEventCard = <
                           'absolute min-h-10',
                           getScheduleCalendarEventPlacementClassName(event),
                           // pt-5 makes room for the collision indicator,
-                          // which already appears with two entries.
-                          collisionLayout?.isColliding && 'pt-5 shadow-md',
+                          // which already appears with two entries. A conflict
+                          // also carries a red border and an alert icon, so the
+                          // clash never rests on the split layout alone.
+                          collisionLayout?.isColliding && 'border-red-600 pt-5',
                           collisionLayout?.isCrowded && 'shadow-lg',
                       )
                     : 'block min-h-0 w-full',
                 dragEnabled && 'cursor-grab touch-none select-none',
-                isDragging &&
-                    'ring-primary cursor-grabbing shadow-lg ring-2 hover:translate-y-0',
+                isDragging && 'ring-primary cursor-grabbing shadow-lg ring-2',
             )}
             style={style}
             title={getScheduleCalendarEventCardTitle(event)}
             hideInlineContent={mode === 'absolute' && isBackground}
-            inlineIndicator={collisionLabel}
-            inlineIndicatorClassName={getScheduleCalendarEventCollisionIndicatorClassName(
-                event,
+            inlineIndicator={
+                collisionLabel ? (
+                    <>
+                        <TriangleAlertIcon
+                            className="size-3 shrink-0"
+                            aria-hidden="true"
+                        />
+                        {collisionLabel}
+                    </>
+                ) : undefined
+            }
+            inlineIndicatorClassName={cn(
+                'gap-1',
+                getScheduleCalendarEventCollisionIndicatorClassName(event),
             )}
             ariaDescription={collisionDescription}
             interactionProps={dragEnabled ? drag.moveHandlers : undefined}
@@ -219,7 +236,7 @@ export const ScheduleCalendarEventCard = <
                         {previewDraft ? (
                             <span
                                 aria-hidden="true"
-                                className="text-xxs bg-foreground/90 text-background pointer-events-none absolute top-1 left-1/2 z-30 -translate-x-1/2 rounded-md px-1.5 py-0.5 font-bold whitespace-nowrap shadow-sm"
+                                className="text-xxs bg-foreground/90 text-background pointer-events-none absolute top-1 left-1/2 z-30 -translate-x-1/2 rounded-md px-1.5 py-0.5 font-bold whitespace-nowrap"
                             >
                                 {previewDraft.newStartTime}-
                                 {previewDraft.newEndTime}

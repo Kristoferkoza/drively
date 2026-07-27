@@ -75,7 +75,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
                             if (!data) return null;
 
                             return (
-                                <div className="bg-background rounded-sm border px-3 py-2">
+                                <div className="bg-background rounded-lg border px-3 py-2">
                                     <p className="text-muted-foreground text-sm">
                                         {data.fullMonth}
                                     </p>

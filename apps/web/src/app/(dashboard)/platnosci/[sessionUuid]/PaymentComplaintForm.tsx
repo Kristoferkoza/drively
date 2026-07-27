@@ -114,7 +114,7 @@ export const PaymentComplaintForm = ({
                 clearError={clearError}
             />
             {error && (
-                <p className="text-destructive text-sm font-bold">{error}</p>
+                <p className="text-danger-text text-sm font-bold">{error}</p>
             )}
             <Button
                 type="submit"

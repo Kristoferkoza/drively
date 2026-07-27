@@ -96,10 +96,11 @@ wybór estetyczny, więc interfejs bierze z niego cztery rzeczy:
    wygląda tak samo, żaden nie jest ważniejszy.
 2. **Marker sekcji.** Pionowy pasek `--primary` na lewej krawędzi karty
    najwyższego poziomu — stałe miejsce, jak znak na dachu. **W motywie ciemnym
-   marker jaśnieje i ma poświatę, nie przygasa**; tablica w ciemności świeci, więc
-   przyciemnienie zaprzeczałoby źródłu. W kodzie: prop `marker` prymitywu `Card`
-   (tokeny `--marker`/`--accent-glow`), jedna karta na widok — ta, która nazywa
-   obiekt ekranu.
+   marker jaśnieje, ale nie świeci**: poświata wokół akcentu została usunięta
+   decyzją właściciela z 2026-07-27, bo czytała się jako efekt dla efektu i
+   psuła spokój narzędzia pracy. Ciemne tło wymaga wyższej jasności, nie blasku.
+   W kodzie: prop `marker` prymitywu `Card` (token `--marker`), jedna karta na
+   widok — ta, która nazywa obiekt ekranu.
 3. **Etykieta mówi wersalikami, treść nie.** Etykieta pola: Archivo, ~10 px,
    rozstrzelona, `--muted-foreground`. Nazwa obiektu — imię kursanta, tytuł
    sekcji — zostaje bohaterem i wersalików nie dostaje.
@@ -183,6 +184,19 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   budowania hierarchii.
 - Tabela jest lepsza od siatki kart dla wielu rekordów porównywanych po tych
   samych polach.
+- **Skala promieni ma cztery stopnie i tylko one istnieją**: `sm` 4 px
+  (znaczniki, chipy), `md` 8 px (kontrolki, plakietki), `lg` 16 px (karty i
+  powierzchnie sekcji), `xl` 24 px (warstwy unoszone). Namespace Tailwinda jest
+  wyzerowany, więc nazwa spoza skali nie wygeneruje CSS-u i wyjdzie na lincie,
+  zamiast po cichu dać dziecku większe zaokrąglenie niż rodzicowi.
+- **Elewacja ma dwa poziomy**: brak cienia dla wszystkiego, co stoi w potoku
+  strony (powierzchnie oddziela krawędź), i jeden cień dla warstw unoszonych nad
+  treścią — popover, dialog, sheet, toast. Cień nie jest sposobem na hierarchię
+  w płaskim układzie i w ciemnym motywie i tak jej nie niesie.
+- **Kolor jest sygnałem, nie dekoracją.** Moduł, kafel ani nagłówek nie dostają
+  własnej barwy „dla urozmaicenia": kolorowana jest liczba, która oznacza
+  kłopot, i stan, który wymaga reakcji. Ikona nagłówka jest monochromatyczna,
+  bez podkładki w tincie.
 
 ## 6. Wzorce interakcji
 
@@ -258,7 +272,13 @@ mobile agenda i dopiero integracyjny polish.
 Minimum dla każdej zmiany UI:
 
 - poprawna struktura nagłówków i landmarks na webie;
-- widoczny focus i logiczna kolejność klawiatury;
+- widoczny focus i logiczna kolejność klawiatury; pierścień jest nieprzezroczysty
+  i pochodzi z jednej receptury (`.focus-ring`) — wariant z alfą gubił się na
+  kartach i w ciemnym motywie schodził poniżej progu 3:1 (WCAG 1.4.11);
+- tytuł karty jest prawdziwym nagłówkiem (`CardTitle` renderuje `h2`), więc
+  konspekt strony nie zmienia się razem z danymi;
+- motyw domyślnie idzie za ustawieniem systemu, a przełącznik pozwala do niego
+  wrócić — nie tylko wybrać jasny albo ciemny;
 - nazwy dostępności dla ikon i kontrolek bez tekstu;
 - kontrast zgodny co najmniej z WCAG AA;
 - status i błąd odczytywany przez technologie asystujące;

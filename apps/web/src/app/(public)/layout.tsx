@@ -1,4 +1,4 @@
-import {
+﻿import {
     PublicSiteFooter,
     PublicSiteNavbar,
     publicNavItems,
@@ -11,7 +11,7 @@ const PublicLayout = ({
         // body has overflow-hidden (globals.css) - just like dashboard/landing,
         // this page must have its own inner scroller, otherwise content above
         // the viewport is clipped with no way to scroll to it.
-        <div className="bg-background flex h-screen flex-col">
+        <div className="bg-background flex h-dvh flex-col">
             <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
                 <PublicSiteNavbar
                     items={publicNavItems}

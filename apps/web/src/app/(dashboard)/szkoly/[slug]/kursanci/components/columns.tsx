@@ -76,7 +76,11 @@ export const getStudentColumns = (schoolSlug: string) => [
         header: 'Praktyka',
         cell: (row) => (
             <div className="min-w-36">
-                <ProgressSummary label="Jazdy" value={row.progress.practice} />
+                <ProgressSummary
+                    label="Jazdy"
+                    value={row.progress.practice}
+                    variant="bar"
+                />
             </div>
         ),
     }),

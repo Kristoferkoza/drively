@@ -85,7 +85,7 @@ export const ScheduleCalendarTimeline = ({
                 scheduleCalendarShortcutStartMinutes
             }
         >
-            <div className="text-foreground hidden rounded-md border border-blue-600/15 bg-blue-600/10 px-3 py-2 text-xs shadow-xs group-focus-within/schedule-calendar-timeline:flex group-focus-within/schedule-calendar-timeline:flex-wrap group-focus-within/schedule-calendar-timeline:items-center group-focus-within/schedule-calendar-timeline:gap-2">
+            <div className="text-foreground hidden rounded-md border border-blue-600/15 bg-blue-600/10 px-3 py-2 text-xs group-focus-within/schedule-calendar-timeline:flex group-focus-within/schedule-calendar-timeline:flex-wrap group-focus-within/schedule-calendar-timeline:items-center group-focus-within/schedule-calendar-timeline:gap-2">
                 <span className="font-bold">Skróty kalendarza:</span>
                 <span className="inline-flex items-center gap-1">
                     <Kbd>Alt</Kbd>
@@ -147,7 +147,7 @@ export const ScheduleCalendarTimeline = ({
                             {scheduleCalendarHours.slice(0, -1).map((hour) => (
                                 <div
                                     key={hour}
-                                    className="text-muted-foreground border-border/70 h-18 border-b pt-1.5 pr-2 text-right text-xs font-bold"
+                                    className="text-muted-foreground border-border/70 h-18 border-b pt-1.5 pr-2 text-right text-xs font-bold tabular-nums"
                                 >
                                     {String(hour).padStart(2, '0')}:00
                                 </div>

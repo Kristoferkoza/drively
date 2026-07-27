@@ -46,7 +46,7 @@ const EmptyCityPanel = ({
                     <MapPin className="size-6" aria-hidden="true" />
                 </div>
                 <div className="space-y-2">
-                    <h2 className="font-archivo text-xl font-bold tracking-tight">
+                    <h2 className="font-heading text-xl font-bold tracking-tight">
                         Wybierz miasto na mapie
                     </h2>
                     <p className="text-muted-foreground text-sm leading-6">
@@ -83,7 +83,7 @@ export const SelectedCityPanel = ({
             <CardContent className="flex h-full flex-col gap-5 p-6">
                 <div className="space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h2 className="font-archivo text-2xl font-bold tracking-tight">
+                        <h2 className="font-heading text-2xl font-bold tracking-tight">
                             {city.city}
                         </h2>
                         <Badge showIcon={false}>

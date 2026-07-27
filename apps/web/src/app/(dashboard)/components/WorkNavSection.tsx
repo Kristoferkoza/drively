@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-
 import { Briefcase, ChevronDown } from 'lucide-react';
 
 import { getWorkSchoolSubItems } from '../lib/constants';
 import type { DashboardNavState } from '../lib/schemas';
+import { isRouteActive } from '../lib/utils';
 import { SchoolSubItem } from './SchoolSubItem';
 import { SidebarItem } from './SidebarItem';
 
@@ -26,7 +25,7 @@ export const WorkNavSection = ({
                 label="Praca"
                 href={workSchools[0].href}
                 icon={Briefcase}
-                isActive={pathname.startsWith(workSchools[0].href)}
+                isActive={isRouteActive(pathname, workSchools[0].href)}
             />
         );
     }
@@ -36,8 +35,17 @@ export const WorkNavSection = ({
     return (
         <li>
             <details className="group space-y-2" open={openByDefault}>
-                <summary className="hover:bg-muted text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-3 rounded-md px-4 py-3 text-sm font-bold [&::-webkit-details-marker]:hidden">
-                    <Briefcase className="size-5 shrink-0" aria-hidden="true" />
+                <summary className="hover:bg-muted text-foreground flex cursor-pointer list-none items-center gap-3 rounded-md px-4 py-3 text-sm font-normal [&::-webkit-details-marker]:hidden">
+                    {/* Invisible marker keeps the section header aligned with
+                        the items below it. */}
+                    <span
+                        className="invisible size-2.5 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <Briefcase
+                        className="text-muted-foreground size-5 shrink-0"
+                        aria-hidden="true"
+                    />
                     <span className="flex-1">Praca</span>
                     <ChevronDown
                         className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
@@ -51,18 +59,15 @@ export const WorkNavSection = ({
                             key={item.key}
                             href={item.href}
                             label={item.label}
-                            isActive={pathname.startsWith(item.href)}
+                            isActive={isRouteActive(pathname, item.href)}
                         />
                     ))}
 
-                    <li>
-                        <Link
-                            href="/szkoly"
-                            className="hover:bg-muted text-muted-foreground hover:text-foreground ml-8 flex items-center rounded-md px-4 py-2 text-sm font-bold"
-                        >
-                            Wszystkie szkoły
-                        </Link>
-                    </li>
+                    <SchoolSubItem
+                        href="/szkoly"
+                        label="Wszystkie szkoły"
+                        isActive={pathname === '/szkoly'}
+                    />
                 </ul>
             </details>
         </li>

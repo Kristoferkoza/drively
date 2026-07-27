@@ -51,7 +51,7 @@ export const CancelSubscriptionButton = ({
             </Button>
             {message && <p className="text-success-text text-sm">{message}</p>}
             {error && (
-                <p className="text-destructive text-sm font-bold">{error}</p>
+                <p className="text-danger-text text-sm font-bold">{error}</p>
             )}
         </div>
     );

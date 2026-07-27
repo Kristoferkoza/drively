@@ -63,7 +63,7 @@ export const QuickModeCard = ({
             </div>
 
             <div className="text-left">
-                <span className="font-archivo font-bold tracking-tight">
+                <span className="font-heading font-bold tracking-tight">
                     {title}
                 </span>
                 <p className="text-muted-foreground text-xs">{description}</p>

@@ -13,7 +13,7 @@ export const HowTheoryExamWorksSection = () => (
             <SectionEyebrow>Jak to działa</SectionEyebrow>
             <h2
                 id="how-it-works-heading"
-                className="font-archivo text-3xl font-bold tracking-tight text-balance"
+                className="font-heading text-3xl font-bold tracking-tight text-balance"
             >
                 Jeden test ma dać Ci jasną odpowiedź: uczysz się dalej czy
                 jesteś już blisko zdania?
@@ -36,7 +36,7 @@ export const HowTheoryExamWorksSection = () => (
                             {index + 1}
                         </span>
                         <div className="space-y-2">
-                            <h3 className="font-archivo text-xl font-bold tracking-tight">
+                            <h3 className="font-heading text-xl font-bold tracking-tight">
                                 {title}
                             </h3>
                             <p className="text-muted-foreground text-sm text-pretty">

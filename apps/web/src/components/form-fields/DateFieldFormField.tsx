@@ -96,7 +96,7 @@ export const DateFieldFormField = <
                         >
                             <DateInput
                                 className={cn(
-                                    'border-input flex h-12 w-full items-center rounded-md border bg-white px-4 text-base shadow-xs transition-[color,box-shadow]',
+                                    'border-input flex h-12 w-full items-center rounded-md border bg-white px-4 text-base transition-[color,box-shadow]',
                                     'dark:bg-input/30',
                                     'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]',
                                     'data-[invalid=true]:border-destructive data-[invalid=true]:ring-destructive/20 dark:data-[invalid=true]:ring-destructive/40',
@@ -108,7 +108,7 @@ export const DateFieldFormField = <
                                     <DateSegment
                                         segment={segment}
                                         className={cn(
-                                            '-mx-0.5 rounded px-1 py-0.5 tabular-nums transition-colors outline-none',
+                                            '-mx-0.5 rounded-sm px-1 py-0.5 tabular-nums transition-colors outline-none',
                                             'focus:bg-accent focus:text-accent-foreground dark:focus:bg-primary/25 dark:focus:text-foreground',
                                             'data-[placeholder=true]:text-muted-foreground',
                                             'data-[type=literal]:text-muted-foreground data-[type=literal]:mx-0 data-[type=literal]:px-0 data-[type=literal]:py-0',

@@ -31,7 +31,7 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
     return (
         <section className="space-y-3">
             <div>
-                <h2 className="font-archivo text-foreground text-lg font-bold tracking-tight">
+                <h2 className="font-heading text-foreground text-lg font-bold tracking-tight">
                     Twoje kursy
                 </h2>
                 <p className="text-muted-foreground text-sm">

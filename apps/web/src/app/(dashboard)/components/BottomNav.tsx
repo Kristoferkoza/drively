@@ -35,8 +35,11 @@ export const BottomNav = () => {
     if (!isClient) return null;
 
     return (
-        <nav className="fixed right-0 bottom-0 left-0 z-50 md:hidden">
-            <div className="border-border bg-surface border-t shadow-lg">
+        <nav
+            className="fixed right-0 bottom-0 left-0 z-50 md:hidden"
+            aria-label="Nawigacja główna"
+        >
+            <div className="border-border bg-surface border-t">
                 <div className="flex items-center justify-around p-2">
                     {primaryItems.map(
                         ({ href, label, shortLabel, icon: Icon, badge }) => {
@@ -67,7 +70,9 @@ export const BottomNav = () => {
                 </div>
             </div>
 
-            <div className="h-safe-area-inset-bottom bg-surface" />
+            {/* Realny odstęp na wskaźnik home. Poprzednia klasa nie istniała
+                w Tailwindzie, więc pasek siadał pod gestem systemowym. */}
+            <div className="bg-surface pb-[env(safe-area-inset-bottom)]" />
         </nav>
     );
 };

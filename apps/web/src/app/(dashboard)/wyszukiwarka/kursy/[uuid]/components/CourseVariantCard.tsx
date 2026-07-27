@@ -22,7 +22,7 @@ export const CourseVariantCard = ({
         onClick={onSelect}
         aria-pressed={isSelected}
         className={cn(
-            'focus-ring w-full rounded-2xl p-4 text-left transition',
+            'focus-ring w-full rounded-lg p-4 text-left transition',
             isSelected
                 ? 'bg-primary/10 ring-primary ring-2'
                 : 'bg-muted/30 hover:bg-muted/60',

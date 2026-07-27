@@ -20,7 +20,7 @@ interface StudentTimelineCardProps {
 }
 
 export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
-    <div className="bg-card space-y-3 rounded-sm border p-4">
+    <div className="bg-card space-y-3 rounded-lg border p-4">
         <div>
             <h2 className="font-heading text-sm font-bold">
                 Oś czasu kursanta

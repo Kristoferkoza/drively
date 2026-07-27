@@ -34,7 +34,7 @@ const getItemToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
 
 const getPillToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
     if (tone === 'danger') {
-        return 'border-destructive/30 bg-destructive/10 text-destructive';
+        return 'border-destructive/30 bg-destructive/10 text-danger-text';
     }
 
     if (tone === 'warning') {
@@ -78,7 +78,7 @@ export const BookableSlotGenerationDayAccordionItem = ({
     <AccordionItem
         value={value}
         className={cn(
-            'rounded-2xl px-0 shadow-sm transition-colors',
+            'rounded-lg px-0 transition-colors',
             getItemToneClassName(tone),
         )}
     >

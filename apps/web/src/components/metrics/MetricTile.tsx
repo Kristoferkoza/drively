@@ -16,10 +16,11 @@ export const MetricTile = ({
     ...props
 }: MetricTileProps) => {
     if (variant === 'card' || variant === 'summary') {
-        const cardVariant = variant === 'summary' ? 'summary' : undefined;
-
+        // Both variants sit on the neutral card surface. The pastel fill used
+        // to mark `summary` made neighbouring tabs of one module look like two
+        // different products, and the tint carried no state of its own.
         return (
-            <Card variant={cardVariant} className={className}>
+            <Card className={className}>
                 <CardContent
                     className={cn(
                         getMetricTileContentClassName(variant),

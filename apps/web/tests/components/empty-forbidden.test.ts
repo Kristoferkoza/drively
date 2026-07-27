@@ -18,7 +18,7 @@ describe('EmptyState w gramatyce „Tablicy"', () => {
     });
 
     it('powierzchnie mają promień sekcji i zero cienia', () => {
-        assert.match(emptyStateSource, /rounded-sm/);
+        assert.match(emptyStateSource, /rounded-lg/);
         assert.doesNotMatch(emptyStateSource, /rounded-2xl|rounded-xl/);
         assert.doesNotMatch(emptyStateSource, /shadow-sm/);
     });
@@ -46,7 +46,7 @@ describe('ForbiddenState — osobny wzorzec braku uprawnienia', () => {
     });
 
     it('mówi tą samą gramatyką powierzchni co reszta systemu', () => {
-        assert.match(forbiddenStateSource, /rounded-sm/);
+        assert.match(forbiddenStateSource, /rounded-lg/);
         assert.match(forbiddenStateSource, /font-heading/);
         assert.doesNotMatch(forbiddenStateSource, /shadow-sm/);
     });

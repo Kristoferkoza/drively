@@ -19,8 +19,8 @@ export const FeatureCard = ({
 }: FeatureCardProps) => (
     <div
         className={cn(
-            'group bg-card border-border relative overflow-hidden rounded-2xl border transition-all duration-200',
-            'hover:shadow-card-hover hover:-translate-y-0.5 hover:border-blue-600/30 motion-reduce:hover:translate-y-0',
+            'group bg-card border-border relative overflow-hidden rounded-lg border transition-all duration-200',
+            'hover:border-blue-600/30 motion-reduce:hover:translate-y-0',
             large ? 'p-8' : 'p-6',
         )}
         aria-labelledby={`feature-${title}`}
@@ -34,7 +34,7 @@ export const FeatureCard = ({
         <h3
             id={`feature-${title}`}
             className={cn(
-                'font-archivo text-foreground mb-2 font-bold',
+                'font-heading text-foreground mb-2 font-bold',
                 large ? 'text-xl' : 'text-base',
             )}
         >

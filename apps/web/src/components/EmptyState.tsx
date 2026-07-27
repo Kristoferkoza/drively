@@ -19,10 +19,10 @@ const emptyStateVariants = cva(
         variants: {
             variant: {
                 default:
-                    'bg-background gap-4 overflow-hidden rounded-sm border px-6 py-10',
+                    'bg-background gap-4 overflow-hidden rounded-lg border px-6 py-10',
                 compact:
-                    'bg-background gap-3 overflow-hidden rounded-sm border px-4 py-6',
-                card: 'bg-card gap-4 overflow-hidden rounded-sm border p-6',
+                    'bg-background gap-3 overflow-hidden rounded-lg border px-4 py-6',
+                card: 'bg-card gap-4 overflow-hidden rounded-lg border p-6',
                 inline: 'gap-3 px-2 py-4',
             },
         },

@@ -148,7 +148,7 @@ export const AccountVerificationPanel = ({
                             )}
 
                             {verificationError && (
-                                <p className="text-destructive text-sm">
+                                <p className="text-danger-text text-sm">
                                     {verificationError}
                                 </p>
                             )}

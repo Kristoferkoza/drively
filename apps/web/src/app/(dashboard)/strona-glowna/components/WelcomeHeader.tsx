@@ -16,7 +16,7 @@ export const WelcomeHeader = ({
         <div className="min-w-0">
             <SectionEyebrow>Twój postęp</SectionEyebrow>
 
-            <h1 className="font-archivo mt-3 text-2xl font-bold tracking-tight text-balance md:text-3xl">
+            <h1 className="font-heading mt-3 text-2xl font-bold tracking-tight text-balance md:text-3xl">
                 Cześć, {userName}
             </h1>
 

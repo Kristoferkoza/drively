@@ -16,7 +16,7 @@ export const PublicTheoryExamHeroSection = () => (
                 <SectionEyebrow>Egzamin teoretyczny online</SectionEyebrow>
 
                 <div className="space-y-5">
-                    <h1 className="font-archivo text-foreground text-4xl font-bold tracking-tight text-balance md:text-5xl">
+                    <h1 className="font-heading text-foreground text-4xl font-bold tracking-tight text-balance md:text-5xl">
                         Sprawdź, jak wygląda egzamin teoretyczny na prawo jazdy
                     </h1>
                     <p className="text-muted-foreground max-w-2xl text-lg text-pretty">

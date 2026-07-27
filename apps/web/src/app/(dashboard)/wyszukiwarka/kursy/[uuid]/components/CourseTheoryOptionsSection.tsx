@@ -56,7 +56,7 @@ export const CourseTheoryOptionsSection = ({
                             aria-pressed={isSelected}
                             aria-disabled={!option.isAvailable}
                             className={cn(
-                                'focus-ring w-full rounded-2xl p-4 text-left transition',
+                                'focus-ring w-full rounded-lg p-4 text-left transition',
                                 option.isAvailable
                                     ? 'bg-muted/30 hover:bg-muted/60'
                                     : 'bg-muted/25 text-muted-foreground opacity-80',
@@ -72,7 +72,7 @@ export const CourseTheoryOptionsSection = ({
                                         className={cn(
                                             'font-bold whitespace-nowrap',
                                             !option.isAvailable
-                                                ? 'text-destructive'
+                                                ? 'text-danger-text'
                                                 : option.priceDelta === 0
                                                   ? 'text-success-text'
                                                   : 'text-primary-text',

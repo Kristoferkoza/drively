@@ -99,7 +99,7 @@ export const ProfileAvatarTab = ({
                 </CardHeader>
 
                 <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-                    <div className="bg-muted/40 flex flex-col items-center rounded-2xl border p-6 text-center">
+                    <div className="bg-muted/40 flex flex-col items-center rounded-lg border p-6 text-center">
                         <UserAvatar
                             avatarUrl={profile.avatarUrl}
                             fullName={profile.fullName}
@@ -118,7 +118,7 @@ export const ProfileAvatarTab = ({
                     </div>
 
                     <div className="space-y-4">
-                        <div className="flex items-start gap-3 rounded-2xl border p-4">
+                        <div className="flex items-start gap-3 rounded-lg border p-4">
                             <div className="bg-primary/10 text-primary-text rounded-full p-2">
                                 {uploadLocked ? (
                                     <Clock

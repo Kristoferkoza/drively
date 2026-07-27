@@ -158,7 +158,7 @@ const StaticTableCards = <TData,>({
 }: StaticTableProps<TData>) => {
     if (!data.length) {
         return (
-            <div className="bg-card text-muted-foreground rounded-xl border p-4 text-center shadow-sm">
+            <div className="bg-card text-muted-foreground rounded-xl border p-4 text-center">
                 Brak wyników.
             </div>
         );
@@ -187,7 +187,7 @@ const StaticTableCards = <TData,>({
                     <li
                         key={rowKey}
                         className={cn(
-                            'bg-card border-border flex flex-col gap-3 rounded-xl border p-4 shadow-sm',
+                            'bg-card border-border flex flex-col gap-3 rounded-xl border p-4',
                             getRowClassName?.(row),
                         )}
                         {...getRowAttributes?.(row)}

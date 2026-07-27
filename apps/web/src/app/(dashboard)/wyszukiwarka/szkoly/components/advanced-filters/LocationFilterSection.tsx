@@ -70,7 +70,7 @@ export const LocationFilterSection = ({
         )}
 
         {flags.locationError && (
-            <p className="text-destructive text-xs">{flags.locationError}</p>
+            <p className="text-danger-text text-xs">{flags.locationError}</p>
         )}
     </div>
 );

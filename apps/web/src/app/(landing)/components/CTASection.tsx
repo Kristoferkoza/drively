@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 export const CTASection = () => (
     <section className="bg-blue-600 px-10 py-28 lg:px-16">
         <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-archivo mb-5 text-3xl font-bold tracking-tight text-balance text-white md:text-4xl">
+            <h2 className="font-heading mb-5 text-3xl font-bold tracking-tight text-balance text-white md:text-4xl">
                 Zacznij swoją drogę do prawa jazdy
             </h2>
 

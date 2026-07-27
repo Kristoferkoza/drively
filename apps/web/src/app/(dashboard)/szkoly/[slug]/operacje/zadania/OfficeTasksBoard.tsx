@@ -127,7 +127,7 @@ export const OfficeTasksBoard = ({
                     ref={formRef}
                     onSubmit={handleSubmit}
                     noValidate
-                    className="bg-card grid gap-3 rounded-sm border p-4 sm:grid-cols-[2fr_1fr_10rem_auto] sm:items-end"
+                    className="bg-card grid gap-3 rounded-lg border p-4 sm:grid-cols-[2fr_1fr_10rem_auto] sm:items-end"
                 >
                     <input type="hidden" name="schoolSlug" value={schoolSlug} />
                     <InputFormField
@@ -171,7 +171,7 @@ export const OfficeTasksBoard = ({
                     {tasks.tasks.map((task) => (
                         <li
                             key={task.uuid}
-                            className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-sm border p-3 text-sm"
+                            className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
                         >
                             <div className="min-w-0 space-y-1">
                                 <p className="font-bold">{task.title}</p>

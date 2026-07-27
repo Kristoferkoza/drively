@@ -17,10 +17,10 @@ export const metadata: Metadata = {
 
 const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
     return (
-        <div className="[&_h1]:font-archivo [&_h2]:font-archivo relative flex h-dvh w-full flex-col overflow-hidden [&_h1]:tracking-tight [&_h2]:tracking-tight">
+        <div className="[&_h1]:font-heading [&_h2]:font-heading relative flex h-dvh w-full flex-col overflow-hidden [&_h1]:tracking-tight [&_h2]:tracking-tight">
             <ThemeToggle
                 compact
-                className="border-border bg-surface/80 text-foreground hover:bg-muted absolute top-4 right-4 z-20 border shadow-sm backdrop-blur-sm"
+                className="border-border bg-surface/80 text-foreground hover:bg-muted absolute top-4 right-4 z-20 border backdrop-blur-sm"
             />
 
             <div className="grid min-h-0 w-full flex-1 grid-cols-1 lg:grid-cols-2">

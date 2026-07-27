@@ -37,7 +37,7 @@ export const SectionHeader = ({
         )}
         <h2
             className={cn(
-                'font-archivo mb-4 text-3xl font-bold tracking-tight text-balance md:text-4xl',
+                'font-heading mb-4 text-3xl font-bold tracking-tight text-balance md:text-4xl',
                 onInk ? 'text-white' : 'text-foreground',
             )}
         >

@@ -7,7 +7,7 @@ import { benefits } from '../lib/content';
 export const TheoryExamBenefitsSection = () => (
     <section
         aria-labelledby="included-heading"
-        className="bg-ink text-ink-foreground -mx-4 rounded-none px-4 py-12 sm:-mx-10 sm:rounded-3xl sm:px-10 lg:mx-0 lg:px-12"
+        className="bg-ink text-ink-foreground -mx-4 rounded-none px-4 py-12 sm:-mx-10 sm:rounded-xl sm:px-10 lg:mx-0 lg:px-12"
     >
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-4">
@@ -16,7 +16,7 @@ export const TheoryExamBenefitsSection = () => (
                 </Badge>
                 <h2
                     id="included-heading"
-                    className="font-archivo text-3xl font-bold tracking-tight text-balance"
+                    className="font-heading text-3xl font-bold tracking-tight text-balance"
                 >
                     Co dostajesz przed rejestracją?
                 </h2>
@@ -31,7 +31,7 @@ export const TheoryExamBenefitsSection = () => (
                 {benefits.map((benefit) => (
                     <li
                         key={benefit}
-                        className="flex gap-3 rounded-2xl bg-white/10 p-4"
+                        className="flex gap-3 rounded-lg bg-white/10 p-4"
                     >
                         <Sparkles
                             className="mt-0.5 size-5 shrink-0 text-white"

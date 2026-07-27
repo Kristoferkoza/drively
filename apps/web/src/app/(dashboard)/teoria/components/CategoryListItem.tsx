@@ -45,7 +45,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
 
             <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-archivo font-bold tracking-tight">
+                    <h3 className="font-heading font-bold tracking-tight">
                         {name}
                     </h3>
 

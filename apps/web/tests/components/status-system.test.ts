@@ -29,14 +29,17 @@ describe('mapa glifów tonów statusowych', () => {
     });
 });
 
-describe('badge mówi wersalikami jak etykieta', () => {
-    it('baza używa roli text-label i kroju heading', () => {
+describe('badge mówi zdaniem, nie krzykiem', () => {
+    it('baza ma 12 px, promień radius-md i nie krzyczy wersalikami', () => {
         const base = badgeVariants({});
         assert.match(base, /font-heading/);
-        assert.match(base, /text-label/);
-        assert.match(base, /uppercase/);
-        assert.match(base, /rounded-sm/);
-        assert.doesNotMatch(base, /text-xs/);
+        assert.match(base, /text-xs/);
+        assert.match(base, /rounded-md/);
+        // Audyt właściciela (Faza 7, uwaga 1): wersaliki na plakietkach
+        // zostały odrzucone, a makiety partii 1-2 rysują je zdaniem.
+        // Rola text-label z wersalikami zostaje przy etykietach sekcji.
+        assert.doesNotMatch(base, /uppercase/);
+        assert.doesNotMatch(base, /text-label/);
     });
 
     it('warianty statusowe zachowują pary tło/tekst', () => {

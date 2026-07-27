@@ -56,7 +56,7 @@ export const SchoolCodeInput = () => {
             <form
                 ref={formRef}
                 onSubmit={handleSubmit}
-                className="bg-card border-border space-y-4 rounded-2xl border p-5"
+                className="bg-card border-border space-y-4 rounded-lg border p-5"
                 aria-label="Formularz dołączenia do szkoły"
                 noValidate
             >

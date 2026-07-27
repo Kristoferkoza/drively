@@ -58,7 +58,7 @@ const InputOTPSlot = ({
             data-slot="input-otp-slot"
             data-active={isActive}
             className={cn(
-                'border-input relative flex h-12 w-9 items-center justify-center border-y border-r bg-white text-base font-normal uppercase shadow-xs transition-all outline-none',
+                'border-input relative flex h-12 w-9 items-center justify-center border-y border-r bg-white text-base font-normal uppercase transition-all outline-none',
                 'first:rounded-l-md first:border-l last:rounded-r-md',
                 'dark:bg-input/30',
                 'data-[active=true]:border-ring data-[active=true]:ring-ring/50 data-[active=true]:z-10 data-[active=true]:ring-[3px]',

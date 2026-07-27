@@ -71,6 +71,10 @@ export const formatScheduleCalendarVisibleEventCount = (
         'widocznych wpisów',
     );
 
+/** Formats the hidden event count shown next to active legend filters. */
+export const formatScheduleCalendarHiddenEventBadge = (count: number): string =>
+    `Ukryto ${getPolishCountLabel(count, 'wpis', 'wpisy', 'wpisów')}`;
+
 /** Formats hidden event counts for screen-reader friendly calendar summaries. */
 export const formatScheduleCalendarHiddenEventCount = (count: number): string =>
     getPolishCountLabel(

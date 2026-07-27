@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import {
     Drawer,
@@ -78,10 +79,10 @@ export const BottomNavOverflowDrawer = ({
                                             <Link
                                                 href={href}
                                                 className={cn(
-                                                    'border-border flex items-center gap-3 rounded-xl border px-4 py-3 font-bold transition-all duration-200',
+                                                    'focus-ring flex items-center gap-3 rounded-md px-4 py-3 transition-colors',
                                                     itemActive
-                                                        ? 'text-info-text border-blue-600/20 bg-blue-600/10'
-                                                        : 'hover:bg-muted text-muted-foreground hover:text-foreground',
+                                                        ? 'text-info-text bg-blue-600/10 font-bold'
+                                                        : 'hover:bg-muted text-foreground font-normal',
                                                 )}
                                                 aria-current={
                                                     itemActive
@@ -89,11 +90,21 @@ export const BottomNavOverflowDrawer = ({
                                                         : undefined
                                                 }
                                             >
+                                                <span
+                                                    className={cn(
+                                                        'size-2.5 shrink-0 rounded-[2px]',
+                                                        itemActive
+                                                            ? 'bg-primary-text'
+                                                            : 'invisible',
+                                                    )}
+                                                    aria-hidden="true"
+                                                />
                                                 <Icon
                                                     className={cn(
-                                                        'size-5 shrink-0 transition-transform duration-200',
-                                                        itemActive &&
-                                                            'text-info-text scale-110',
+                                                        'size-5 shrink-0',
+                                                        itemActive
+                                                            ? 'text-info-text'
+                                                            : 'text-muted-foreground',
                                                     )}
                                                     aria-hidden="true"
                                                 />
@@ -103,7 +114,7 @@ export const BottomNavOverflowDrawer = ({
                                                 {itemBadgeValue ? (
                                                     <Badge
                                                         variant="primary"
-                                                        className="rounded-full"
+                                                        className="tabular-nums"
                                                     >
                                                         {itemBadgeValue > 99
                                                             ? '99+'
@@ -117,6 +128,34 @@ export const BottomNavOverflowDrawer = ({
                             })}
                         </ul>
                     </nav>
+
+                    {/* Na telefonie ta szuflada jest jedynym miejscem, z
+                        którego da się dosięgnąć motywu i dokumentów prawnych:
+                        sidebar ze stopką znika poniżej 768 px. */}
+                    <div className="border-border mt-4 space-y-2 border-t pt-4">
+                        <ThemeToggle />
+                        <nav
+                            aria-label="Nawigacja stopki"
+                            className="flex flex-wrap gap-x-4 gap-y-1 px-4"
+                        >
+                            <DrawerClose asChild>
+                                <Link
+                                    href="/regulamin"
+                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-sm text-sm"
+                                >
+                                    Regulamin
+                                </Link>
+                            </DrawerClose>
+                            <DrawerClose asChild>
+                                <Link
+                                    href="/polityka-prywatnosci"
+                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-sm text-sm"
+                                >
+                                    Polityka prywatności
+                                </Link>
+                            </DrawerClose>
+                        </nav>
+                    </div>
                 </div>
             </DrawerContent>
         </Drawer>

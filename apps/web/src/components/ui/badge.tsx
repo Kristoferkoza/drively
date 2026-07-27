@@ -11,11 +11,14 @@ import {
 
 import { cn } from '@/lib/cn';
 
-// Status text is uppercase, like a label (text-label role, "Tablica"):
-// color is never the only carrier. Text always accompanies it, and status
-// tones get a default glyph from BADGE_VARIANT_ICON.
+// Badge text is sentence case at 12px, as in the approved mockups: the caps
+// treatment made every chip shout and the owner rejected it in the phase 7
+// audit (note 1). Uppercase stays with the text-label role, which is for
+// section labels, not for status chips. Colour is still never the only
+// carrier: text always accompanies it and status tones get a default glyph
+// from BADGE_VARIANT_ICON.
 const badgeVariants = cva(
-    'font-heading flex items-center justify-center rounded-sm px-2 has-[svg]:pl-1 py-0.5 text-label uppercase w-fit whitespace-nowrap shrink-0 [&>svg]:size-3.5 gap-1 overflow-hidden',
+    'font-heading flex items-center justify-center rounded-md px-2 has-[svg]:pl-1 py-0.5 text-xs w-fit whitespace-nowrap shrink-0 [&>svg]:size-3.5 gap-1 overflow-hidden',
     {
         variants: {
             variant: {

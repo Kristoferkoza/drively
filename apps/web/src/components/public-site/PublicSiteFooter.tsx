@@ -16,7 +16,7 @@ export const PublicSiteFooter = () => (
                     <DrivelyLogo size={36} />
 
                     <div>
-                        <span className="font-archivo block text-lg font-bold text-white">
+                        <span className="font-heading block text-lg font-bold text-white">
                             {BRAND_NAME}
                         </span>
                         <span className="text-sm text-white/50">

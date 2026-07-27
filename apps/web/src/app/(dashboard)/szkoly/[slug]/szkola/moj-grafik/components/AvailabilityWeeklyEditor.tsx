@@ -219,7 +219,7 @@ const AvailabilityDaySlotsEditor = ({
             )}
 
             {dayError && (
-                <p className="text-destructive text-sm">{String(dayError)}</p>
+                <p className="text-danger-text text-sm">{String(dayError)}</p>
             )}
         </div>
     );

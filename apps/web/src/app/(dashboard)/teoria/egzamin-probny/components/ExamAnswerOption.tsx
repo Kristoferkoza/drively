@@ -49,7 +49,7 @@ export const ExamAnswerOption = ({
                         'group-hover:border-primary group-hover:bg-accent/20',
                     disabled && 'opacity-60',
                     isSelected &&
-                        'border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2',
+                        'border-primary bg-primary/5 ring-primary/20 ring-2',
                 )}
             >
                 <AnswerOptionKey answerKey={answerKey} selected={isSelected} />

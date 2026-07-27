@@ -62,7 +62,7 @@ const CityPage = async ({ params }: CityPageProps) => {
             />
 
             <div className="max-w-2xl space-y-2">
-                <h1 className="font-archivo text-3xl font-bold tracking-tight">
+                <h1 className="font-heading text-3xl font-bold tracking-tight">
                     Szkoły jazdy {city.city} - ranking, ceny i opinie
                 </h1>
                 <p className="text-muted-foreground">

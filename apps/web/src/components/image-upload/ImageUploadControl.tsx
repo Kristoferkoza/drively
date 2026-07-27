@@ -194,8 +194,8 @@ const ImageUploadPreview = ({
                 'border-border bg-muted relative flex shrink-0',
                 'items-center justify-center overflow-hidden border text-center',
                 shape === 'circle' && 'size-24 rounded-full',
-                shape === 'square' && 'size-24 rounded-2xl',
-                shape === 'wide' && 'aspect-video w-full rounded-2xl sm:w-64',
+                shape === 'square' && 'size-24 rounded-lg',
+                shape === 'wide' && 'aspect-video w-full rounded-lg sm:w-64',
             )}
         >
             {currentUrl ? (

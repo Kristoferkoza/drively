@@ -720,7 +720,7 @@ const MapPopup = ({
     return (
         <LeafletPopup
             className={cn(
-                'bg-popover text-popover-foreground animate-in fade-out-0 fade-in-0 zoom-out-95 zoom-in-95 slide-in-from-bottom-2 z-50 w-72 rounded-md border p-4 font-sans shadow-md outline-hidden',
+                'bg-popover text-popover-foreground animate-in fade-out-0 fade-in-0 zoom-out-95 zoom-in-95 slide-in-from-bottom-2 z-50 w-72 rounded-md border p-4 font-sans outline-hidden',
                 className,
             )}
             {...props}
@@ -790,7 +790,7 @@ const MapTooltip = ({
             {children}
             <div
                 className={cn(
-                    'bg-foreground fill-foreground absolute z-50 size-2.5 rotate-45 rounded-xs',
+                    'bg-foreground fill-foreground absolute z-50 size-2.5 rotate-45 rounded-sm',
                     arrowPositionClass,
                 )}
             />

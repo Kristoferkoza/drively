@@ -49,7 +49,7 @@ export const FAQSection = () => (
                     <div className="mb-5">
                         <SectionEyebrow>FAQ</SectionEyebrow>
                     </div>
-                    <h2 className="font-archivo text-foreground mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+                    <h2 className="font-heading text-foreground mb-4 text-3xl font-bold tracking-tight md:text-4xl">
                         Często zadawane pytania
                     </h2>
                     <p className="text-muted-foreground text-sm">

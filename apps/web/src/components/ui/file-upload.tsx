@@ -1149,7 +1149,7 @@ const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
             data-slot="file-upload-preview"
             {...previewProps}
             className={cn(
-                'bg-accent/50 relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded border [&>svg]:size-10',
+                'bg-accent/50 relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border [&>svg]:size-10',
                 className,
             )}
         >
@@ -1211,7 +1211,7 @@ const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
                     {itemContext.fileState.error && (
                         <span
                             id={itemContext.messageId}
-                            className="text-destructive text-xs"
+                            className="text-danger-text text-xs"
                         >
                             {itemContext.fileState.error}
                         </span>

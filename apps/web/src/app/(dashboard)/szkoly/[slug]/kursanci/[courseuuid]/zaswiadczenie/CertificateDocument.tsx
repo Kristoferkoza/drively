@@ -22,7 +22,7 @@ export const CertificateDocument = ({
 }) => (
     <article
         data-certificate-root
-        className="bg-card space-y-6 rounded-sm border p-6"
+        className="bg-card space-y-6 rounded-lg border p-6"
     >
         <header className="space-y-1 text-center">
             <h2 className="font-heading text-lg font-bold">

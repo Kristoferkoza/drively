@@ -1,6 +1,7 @@
 'use client';
 
-import { Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 import { useIsClient } from '@/hooks/use-is-client';
@@ -12,12 +13,30 @@ interface ThemeToggleProps {
     compact?: boolean;
 }
 
+// The control cycles instead of flipping, so the system setting stays
+// reachable. A binary switch let the user leave "follow the system" once and
+// never get back to it without clearing site data.
+const THEME_CYCLE = [
+    { value: 'system', label: 'Motyw systemowy', icon: Monitor },
+    { value: 'light', label: 'Tryb jasny', icon: Sun },
+    { value: 'dark', label: 'Tryb ciemny', icon: Moon },
+] as const;
+
+const DEFAULT_THEME_STEP = THEME_CYCLE[0];
+
+const ThemeGlyph = ({
+    icon: Icon,
+    className,
+}: {
+    icon: LucideIcon;
+    className?: string;
+}) => <Icon className={cn('size-5 shrink-0', className)} aria-hidden="true" />;
+
 export const ThemeToggle = ({
     className,
     compact = false,
 }: ThemeToggleProps) => {
-    // resolvedTheme reflects the real applied theme even when theme === 'system'
-    const { resolvedTheme, setTheme } = useTheme();
+    const { theme, setTheme } = useTheme();
     const isClient = useIsClient();
 
     // Avoid hydration mismatch - reserve the same footprint until hydrated.
@@ -30,24 +49,28 @@ export const ThemeToggle = ({
         );
     }
 
-    const isDark = resolvedTheme === 'dark';
-    const label = isDark ? 'Przełącz na tryb jasny' : 'Przełącz na tryb ciemny';
-    const shortLabel = isDark ? 'Tryb jasny' : 'Tryb ciemny';
-    const Icon = isDark ? Sun : Moon;
+    const current =
+        THEME_CYCLE.find((step) => step.value === theme) ?? DEFAULT_THEME_STEP;
+    const next =
+        THEME_CYCLE.at(
+            (THEME_CYCLE.indexOf(current) + 1) % THEME_CYCLE.length,
+        ) ?? DEFAULT_THEME_STEP;
+
+    const label = `${current.label}. Kliknij, aby przełączyć na: ${next.label.toLowerCase()}`;
 
     if (compact) {
         return (
             <button
                 type="button"
-                onClick={() => setTheme(isDark ? 'light' : 'dark')}
+                onClick={() => setTheme(next.value)}
                 className={cn(
                     'text-muted-foreground hover:text-foreground hover:bg-muted focus-ring inline-flex size-11 items-center justify-center rounded-md transition-colors',
                     className,
                 )}
                 aria-label={label}
-                title={shortLabel}
+                title={current.label}
             >
-                <Icon className="size-5 shrink-0" aria-hidden="true" />
+                <ThemeGlyph icon={current.icon} />
             </button>
         );
     }
@@ -55,18 +78,17 @@ export const ThemeToggle = ({
     return (
         <button
             type="button"
-            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            onClick={() => setTheme(next.value)}
             className={cn(
-                'flex w-full items-center gap-3 rounded-md px-4 py-3 font-bold transition-all duration-200',
-                'text-muted-foreground hover:text-foreground hover:bg-muted',
-                'focus-visible:ring-2 focus-visible:ring-blue-600/50 focus-visible:outline-none',
+                'text-foreground hover:bg-muted focus-ring flex w-full items-center gap-3 rounded-md px-4 py-3 font-normal transition-colors',
                 className,
             )}
             aria-label={label}
-            title={shortLabel}
+            title={label}
         >
-            <Icon className="size-5 shrink-0" aria-hidden="true" />
-            <span className="flex-1 text-left text-sm">{shortLabel}</span>
+            <span className="invisible size-2.5 shrink-0" aria-hidden="true" />
+            <ThemeGlyph icon={current.icon} className="text-muted-foreground" />
+            <span className="flex-1 text-left text-sm">{current.label}</span>
         </button>
     );
 };

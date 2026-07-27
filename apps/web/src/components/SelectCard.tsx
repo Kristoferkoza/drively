@@ -145,8 +145,8 @@ export const SelectCard = forwardRef<HTMLButtonElement, SelectCardProps>(
                         isUnavailable
                             ? 'opacity-60'
                             : selected
-                              ? `${styles.ring} shadow-md ring-2`
-                              : `${styles.hover} hover:shadow-md`,
+                              ? `${styles.ring} ring-2`
+                              : `${styles.hover} `,
                     )}
                 >
                     <CardContent className="pt-6">

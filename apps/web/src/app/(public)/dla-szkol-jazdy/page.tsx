@@ -35,7 +35,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
     return (
         <div className="mx-auto max-w-5xl space-y-12">
             <header className="max-w-2xl space-y-4">
-                <h1 className="font-archivo text-3xl font-bold tracking-tight sm:text-4xl">
+                <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
                     Pozyskuj kursantów bez abonamentu
                 </h1>
                 <p className="text-muted-foreground text-lg">
@@ -55,7 +55,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                         key={promise.title}
                         className="border-border bg-card space-y-2 rounded-xl border p-5"
                     >
-                        <h2 className="font-archivo font-bold">
+                        <h2 className="font-heading font-bold">
                             {promise.title}
                         </h2>
                         <p className="text-muted-foreground text-sm">
@@ -67,7 +67,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
 
             <section className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
                 <div className="space-y-4">
-                    <h2 className="font-archivo text-2xl font-bold tracking-tight">
+                    <h2 className="font-heading text-2xl font-bold tracking-tight">
                         Porozmawiajmy
                     </h2>
                     <p className="text-muted-foreground text-sm">
