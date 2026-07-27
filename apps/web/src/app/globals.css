@@ -145,22 +145,22 @@
     --color-table-row-selected: var(--table-row-selected);
 
     /* ========= Radius =========
-       `initial` kasuje domyślną skalę Tailwinda, żeby nie zostały w niej
-       nazwy spoza tej skali. Wcześniej domyślny stopień „2xl" (16 px) był
-       równy naszemu „lg", a „xl" (24 px) większy od niego, więc dziecko
-       potrafiło wyjść bardziej zaokrąglone niż rodzic. Skala jest
-       monotoniczna i ma dokładnie cztery stopnie. */
+       `initial` clears Tailwind's default scale so no name outside this one
+       survives in the namespace. The default "2xl" step (16px) used to equal
+       our "lg", and "xl" (24px) was larger than it, so a child could end up
+       rounder than its parent. The scale is monotonic and has exactly four
+       steps. */
     --radius-*: initial;
-    --radius-sm: calc(var(--radius) - 12px); /* 4px  — znaczniki, chipy */
-    --radius-md: calc(var(--radius) - 8px); /* 8px  — kontrolki, plakietki */
-    --radius-lg: var(--radius); /* 16px — karty i powierzchnie sekcji */
-    --radius-xl: calc(var(--radius) + 8px); /* 24px — warstwy unoszone */
+    --radius-sm: calc(var(--radius) - 12px); /* 4px  - markers, chips */
+    --radius-md: calc(var(--radius) - 8px); /* 8px  - controls, badges */
+    --radius-lg: var(--radius); /* 16px - cards and section surfaces */
+    --radius-xl: calc(var(--radius) + 8px); /* 24px - floating layers */
 
     /* ========= Shadows =========
-       Dwa poziomy elewacji zamiast ośmiu. Wszystko, co stoi w potoku strony,
-       nie ma cienia: powierzchnie oddziela krawędź. Cień należy wyłącznie do
-       warstw unoszonych nad treścią (popover, dialog, sheet, toast) i jest
-       zapisany w OKLCH, żeby ciemny motyw mógł go pogłębić. */
+       Two elevation levels instead of eight. Anything standing in the page
+       flow casts no shadow: surfaces are separated by an edge. The shadow
+       belongs to layers floating above the content (popover, dialog, sheet,
+       toast) and is written in OKLCH so the dark theme can deepen it. */
     --shadow-overlay: 0px 8px 24px 0px oklch(from var(--gray-950) l c h / 0.18);
     --shadow-lg: var(--shadow-overlay);
 
@@ -295,11 +295,11 @@
        darker for white-on-primary buttons. */
     --primary-text: var(--blue-600);
 
-    /* Motyw sygnaturowy: marker sekcji na lewej krawędzi karty nazywającej
-       obiekt ekranu. Sam kolor, bez poświaty — decyzja właściciela z
-       2026-07-27: rozmyte światło wokół akcentu czytało się jak efekt dla
-       efektu i psuło spokój narzędzia pracy. W dark marker jaśnieje, bo
-       ciemne tło wymaga wyższej jasności, a nie blasku. */
+    /* Signature motif: a section marker on the left edge of the card that
+       names the screen's subject. Colour only, no glow - owner decision of
+       2026-07-27: a blurred halo around the accent read as an effect for its
+       own sake and broke the calm of a working tool. In dark the marker
+       brightens, because a dark background needs more lightness, not glare. */
     --marker: var(--blue-600);
 
     --border: var(--gray-200);
@@ -371,13 +371,13 @@
        on the dark page/card backgrounds. */
     --primary-text: oklch(0.68 0.145 254.4);
 
-    /* Marker w referencyjnym odcieniu (#549AEF): jaśniejszy niż w light,
-       żeby wybić się z ciemnego tła. Bez poświaty. */
+    /* Marker in the reference shade (#549AEF): lighter than in the light
+       theme so it lifts off the dark background. No glow. */
     --marker: oklch(0.68 0.145 254.4);
 
-    /* Pierścień fokusu podnoszony tym samym ruchem co --primary-text: surowy
-       blue-600 daje na ciemnym tle 3,49:1, czyli poniżej progu 3:1 dla
-       elementów nietekstowych z zapasem bliskim zeru (WCAG 1.4.11). */
+    /* The focus ring is lifted the same way --primary-text is: raw blue-600
+       scores 3.49:1 on dark surfaces, which clears the 3:1 threshold for
+       non-text elements by almost nothing (WCAG 1.4.11). */
     --ring: oklch(0.68 0.145 254.4);
 
     --border: oklch(
@@ -499,9 +499,9 @@
 }
 
 @layer utilities {
-    /* Fokus jest pełnokontrastowy, nie przezroczysty: ring/30 gubił się na
-       kartach i w dark. Pierścień w kolorze marki plus odsunięcie w kolorze
-       tła daje widoczną obwódkę na każdej powierzchni. */
+    /* Focus is opaque, not translucent: ring/30 disappeared on cards and in
+       dark. A ring in the brand colour plus an offset in the background
+       colour gives a visible outline on every surface. */
     .focus-ring {
         @apply focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
     }

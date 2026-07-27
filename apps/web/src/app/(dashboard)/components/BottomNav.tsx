@@ -70,8 +70,8 @@ export const BottomNav = () => {
                 </div>
             </div>
 
-            {/* Realny odstęp na wskaźnik home. Poprzednia klasa nie istniała
-                w Tailwindzie, więc pasek siadał pod gestem systemowym. */}
+            {/* Real clearance for the home indicator. The previous class does
+                not exist in Tailwind, so the bar sat under the system gesture. */}
             <div className="bg-surface pb-[env(safe-area-inset-bottom)]" />
         </nav>
     );

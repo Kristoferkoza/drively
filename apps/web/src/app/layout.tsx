@@ -31,8 +31,8 @@ const roboto = Roboto({
     variable: '--font-roboto',
 });
 
-// Pasek przeglądarki idzie za motywem strony. Bez tego Android malował go na
-// biało również w ciemnym motywie, a manifest deklarował biel w obu.
+// Browser chrome follows the page theme. Without this Android painted it white
+// in dark mode too, and the manifest declared white for both themes.
 export const viewport: Viewport = {
     themeColor: [
         { media: '(prefers-color-scheme: light)', color: '#F5F7FA' },

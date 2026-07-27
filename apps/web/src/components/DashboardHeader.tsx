@@ -19,7 +19,7 @@ type DashboardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
         icon: LucideIcon;
         title: string;
         description?: string;
-        /** @deprecated Kolor nagłówka nie niesie informacji i jest ignorowany. */
+        /** @deprecated The header colour carried no information and is ignored. */
         iconColor?: BgIconColor;
         children?: React.ReactNode;
     };

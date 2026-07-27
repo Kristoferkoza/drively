@@ -77,18 +77,47 @@ Use Nx wrappers from the root unless a documented app-local command is required.
 - Use a planner for cross-app, permission-sensitive, migration, payment, or multi-PR tasks.
 - Keep changes coherent and reviewable; do not mix opportunistic refactors into a feature PR.
 - Update relevant feature/development docs in the same change as behavior.
-- **Read `docs/development/language-convention.md` before writing code in a new
-  area of the repository, and again whenever a change adds comments, test names
-  or user-facing text.** The split is not "Polish product, English code" alone:
-  code comments, docstrings, test names (`it`/`describe`/`def test_`) and commit
-  messages are **English**; UI strings, user-facing error text, URL segments and
-  query params, PR descriptions and `docs/features/` are **Polish**;
-  `docs/development/` is English. A Polish comment in a `.ts`/`.py` file is a
-  violation even when the surrounding feature is Polish.
+- Language of code and copy: see **Language split** below. It is not optional
+  and it is not a style preference.
 - Never assume an external library API is current: use pinned project versions and official documentation.
 
 Path-scoped constraints live in `.claude/rules/*.md` and load automatically when
 matching files are touched; do not restate them here or in skills.
+
+## Language split (PL/EN) — check before every commit
+
+Full rules: `docs/development/language-convention.md`. The table is here so the
+rule cannot be missed by not opening that file.
+
+| Artifact | Language |
+|---|---|
+| Identifiers, types, enum members and their stored values | **English** |
+| Code comments and docstrings, in every app and every file type (`.ts`, `.tsx`, `.css`, `.py`, `.mjs`) | **English** |
+| Test names: `it`, `describe`, `test`, `def test_`, test IDs | **English** |
+| Commit messages, subject and body | **English** |
+| Developer-facing text: logs, assertions, internal exceptions | **English** |
+| Machine-readable error keys and codes | **English** |
+| `docs/development/` | **English** |
+| UI strings and any text a user can read, including backend-produced error text | **Polish** |
+| URL segments and query params (the whole visible address) | **Polish** |
+| PR and MR descriptions, review replies | **Polish** |
+| `docs/features/`, `docs/backlog/`, `PRODUCT.md`, `DESIGN.md` | **Polish** |
+
+Three traps that have already cost a correction:
+
+1. **A Polish feature does not license a Polish comment.** The surrounding UI
+   strings are Polish product copy; the comment above them is a code artifact
+   and is English. The same line can legitimately hold both: an English comment
+   quoting a Polish label is correct.
+2. **Test names follow the code, not the product.** `it('sets 12px text')`, not
+   `it('ma tekst 12 px')` — even when every assertion is about Polish copy.
+3. **The boundary is `git log` in English, GitHub in Polish.** The same change
+   is described twice, in two languages, on purpose.
+
+The convention is forward-only: it does not ask you to sweep existing
+non-conforming code (that is `L26-STD-02`), but everything **you** add or
+rewrite conforms. Before finishing a change, re-read your own diff for comments
+and test names — that is where this rule gets broken, not in identifiers.
 
 ## Mandatory routing
 

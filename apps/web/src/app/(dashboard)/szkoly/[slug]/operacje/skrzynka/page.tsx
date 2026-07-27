@@ -32,10 +32,10 @@ const SchoolOperationsInboxPage = async ({
 
     if (!canAccessOperationsHub(schoolDetails)) notFound();
 
-    // Rozmiar strony bierze się z adresu, tak jak w każdej innej liście
-    // produktu. Zaszyta na sztywno wartość 25 rozjeżdżała się ze stopką
-    // paginacji, która liczy zakres z parametru: stopka mówiła „1-10 z 40"
-    // pod dwudziestoma pięcioma wierszami, a selektor rozmiaru nic nie robił.
+    // Page size comes from the URL, as in every other list in the product. The
+    // hardcoded 25 disagreed with the pagination footer, which derives its
+    // range from the query param: the footer claimed a range of ten under
+    // twenty-five rows, and the size selector had no effect at all.
     const pageIndex = Math.max(Number(query.strona) || 1, 1) - 1;
     const pageSize = resolvePageSize(Number(query.rozmiarStrony) || 0);
     const bucket = parseOperationsInboxBucketFilter(

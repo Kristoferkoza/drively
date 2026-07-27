@@ -10,39 +10,39 @@ import {
 
 import { BADGE_VARIANT_ICON, badgeVariants } from '@/components/ui/badge';
 
-// L26-DS-07: system statusów. Ten sam ton ma ten sam glif na web i mobile —
-// strażnik pilnuje semantyki glifów (warning to trójkąt, nie „i" w kółku)
-// i sygnalizacyjnej typografii badge'a (rola text-label, „Tablica").
+// L26-DS-07: the status system. The same tone carries the same glyph on web
+// and mobile, so this guard pins the glyph semantics (warning is a triangle,
+// not an "i" in a circle) and the badge typography.
 
-describe('mapa glifów tonów statusowych', () => {
-    it('każdy ton statusowy ma glif o właściwej semantyce', () => {
+describe('status tone glyph map', () => {
+    it('gives every status tone a glyph with the right semantics', () => {
         assert.equal(BADGE_VARIANT_ICON.success, CheckCircle2);
         assert.equal(BADGE_VARIANT_ICON.warning, TriangleAlertIcon);
         assert.equal(BADGE_VARIANT_ICON.destructive, CircleXIcon);
         assert.equal(BADGE_VARIANT_ICON.pending, ClockIcon);
     });
 
-    it('tony neutralne nie dostają glifu', () => {
+    it('leaves neutral tones without a glyph', () => {
         assert.equal(BADGE_VARIANT_ICON.default, undefined);
         assert.equal(BADGE_VARIANT_ICON.primary, undefined);
         assert.equal(BADGE_VARIANT_ICON.secondary, undefined);
     });
 });
 
-describe('badge mówi zdaniem, nie krzykiem', () => {
-    it('baza ma 12 px, promień radius-md i nie krzyczy wersalikami', () => {
+describe('badge speaks in sentence case, not in caps', () => {
+    it('sets 12px text and the radius-md corner without shouting', () => {
         const base = badgeVariants({});
         assert.match(base, /font-heading/);
         assert.match(base, /text-xs/);
         assert.match(base, /rounded-md/);
-        // Audyt właściciela (Faza 7, uwaga 1): wersaliki na plakietkach
-        // zostały odrzucone, a makiety partii 1-2 rysują je zdaniem.
-        // Rola text-label z wersalikami zostaje przy etykietach sekcji.
+        // Owner audit (phase 7, note 1): caps on badges were rejected, and the
+        // approved mockups draw them in sentence case. The uppercase text-label
+        // role stays with section labels.
         assert.doesNotMatch(base, /uppercase/);
         assert.doesNotMatch(base, /text-label/);
     });
 
-    it('warianty statusowe zachowują pary tło/tekst', () => {
+    it('keeps the background and text pairs of status variants', () => {
         assert.match(badgeVariants({ variant: 'destructive' }), /danger-text/);
         assert.match(badgeVariants({ variant: 'pending' }), /info-text/);
     });
