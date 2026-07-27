@@ -1,6 +1,4 @@
-import { Target } from 'lucide-react';
-
-import { BannerWrapper } from '@/components/BannerWrapper';
+import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -16,6 +14,14 @@ interface ProgressCardProps {
     accuracy: number;
 }
 
+/**
+ * Theory progress, the subject of this screen.
+ *
+ * It used to be a blue gradient banner with a blurred pill on top of it, which
+ * is the one visual device the product uses nowhere else. It is now the single
+ * marked card of the view, so the emphasis comes from the marker and the size
+ * of the figure instead of a coloured slab.
+ */
 export const ProgressCard = ({
     totalDone,
     totalQuestions,
@@ -29,49 +35,51 @@ export const ProgressCard = ({
     const remainingQuestions = Math.max(0, safeTotalQuestions - safeTotalDone);
 
     return (
-        <BannerWrapper>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                    <p className="text-primary-foreground/80 text-xs font-bold tracking-[0.18em] uppercase">
-                        Globalny postęp nauki
-                    </p>
+        <Card marker>
+            <CardContent className="space-y-3 p-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                        <p className="font-heading text-label text-muted-foreground uppercase">
+                            Globalny postęp nauki
+                        </p>
 
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="font-heading text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
-                            {formatNumber(safeTotalDone)}
-                        </span>
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                            <span className="font-heading text-3xl font-bold tracking-tight tabular-nums">
+                                {formatNumber(safeTotalDone)}
+                            </span>
 
-                        <span className="text-primary-foreground/70 text-sm sm:text-lg">
-                            / {formatNumber(safeTotalQuestions)} pytań
-                        </span>
+                            <span className="text-muted-foreground text-sm">
+                                / {formatNumber(safeTotalQuestions)} pytań
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="self-start sm:text-right">
+                        <p className="font-heading text-label text-muted-foreground uppercase">
+                            Skuteczność
+                        </p>
+                        <p className="font-heading text-xl font-bold tabular-nums">
+                            {formatPercent(safeAccuracy)}
+                        </p>
                     </div>
                 </div>
 
-                <div className="self-start sm:text-right">
-                    <div className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-sm sm:text-sm">
-                        <Target className="size-3.5 shrink-0 sm:size-4" />
-                        <span className="tabular-nums">
-                            {formatPercent(safeAccuracy)} skuteczność
-                        </span>
-                    </div>
+                <Progress
+                    value={overallProgress}
+                    aria-label={`Postęp nauki teorii: ${formatPercent(overallProgress)}`}
+                />
+
+                <div className="text-muted-foreground flex items-center justify-between gap-1 text-xs">
+                    <span className="tabular-nums">
+                        {formatPercent(overallProgress)} ukończone
+                    </span>
+
+                    <span className="tabular-nums">
+                        Jeszcze {formatNumber(remainingQuestions)} do
+                        mistrzostwa
+                    </span>
                 </div>
-            </div>
-
-            <Progress
-                value={overallProgress}
-                aria-label={`Postęp nauki teorii: ${formatPercent(overallProgress)}`}
-                className="h-2 bg-white/20 [&>div]:bg-white"
-            />
-
-            <div className="text-primary-foreground/80 flex items-center justify-between gap-1 text-xs">
-                <span className="tabular-nums">
-                    {formatPercent(overallProgress)} ukończone
-                </span>
-
-                <span className="tabular-nums">
-                    Jeszcze {formatNumber(remainingQuestions)} do mistrzostwa
-                </span>
-            </div>
-        </BannerWrapper>
+            </CardContent>
+        </Card>
     );
 };

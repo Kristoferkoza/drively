@@ -1,7 +1,7 @@
-import { Calendar, Car, Clock, User } from 'lucide-react';
+import { Calendar, Clock, User } from 'lucide-react';
 
-import { BannerWrapper } from '@/components/BannerWrapper';
 import { IconText } from '@/components/IconText';
+import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDate, formatTime } from '@/lib/formatters/date';
 
@@ -12,56 +12,46 @@ interface NextLessonBannerProps {
     instructorFullName: string;
 }
 
+/**
+ * The lesson the student is waiting for, and the subject of this screen.
+ *
+ * The gradient slab it used to sit on was the only place in the product where
+ * blue meant "important" rather than "interactive", so the emphasis moves to
+ * the section marker and the time, which is what the student actually reads.
+ */
 export const NextLessonBanner = ({
     topic,
     startDatetime,
     endDatetime,
     instructorFullName,
 }: NextLessonBannerProps) => (
-    <BannerWrapper>
-        <div className="space-y-4">
-            <IconText
-                icon={Car}
-                showBackground
-                bgColor="white"
-                iconClassName="size-4"
-            >
-                <span className="text-primary-foreground/80 text-sm font-bold">
-                    Następna jazda
-                </span>
-            </IconText>
+    <Card marker>
+        <CardContent className="space-y-3 p-5">
+            <p className="font-heading text-label text-muted-foreground uppercase">
+                Następna jazda
+            </p>
 
-            <h3 className="font-heading text-lg font-bold tracking-tight">
+            <h2 className="font-heading text-lg font-bold tracking-tight">
                 {topic}
-            </h3>
+            </h2>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
-                <IconText
-                    icon={Calendar}
-                    iconClassName="text-primary-foreground/90 size-4"
-                    className="text-primary-foreground/90 text-sm"
-                >
-                    <span>{formatDate(startDatetime)}</span>
+            <div className="text-muted-foreground flex flex-col gap-2 text-sm sm:flex-row sm:gap-4">
+                <IconText icon={Calendar} iconClassName="size-4">
+                    <span className="tabular-nums">
+                        {formatDate(startDatetime)}
+                    </span>
                 </IconText>
 
-                <IconText
-                    icon={Clock}
-                    iconClassName="text-primary-foreground/90 size-4"
-                    className="text-primary-foreground/90 text-sm"
-                >
-                    <span>
+                <IconText icon={Clock} iconClassName="size-4">
+                    <span className="tabular-nums">
                         {formatTime(startDatetime)} - {formatTime(endDatetime)}
                     </span>
                 </IconText>
 
-                <IconText
-                    icon={User}
-                    iconClassName="text-primary-foreground/90 size-4"
-                    className="text-primary-foreground/90 text-sm"
-                >
+                <IconText icon={User} iconClassName="size-4">
                     <span>Instruktor: {instructorFullName}</span>
                 </IconText>
             </div>
-        </div>
-    </BannerWrapper>
+        </CardContent>
+    </Card>
 );
