@@ -44,6 +44,13 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("expire_payment_checkouts", 5 * 60),
     ScheduledTask("expire_lesson_proposals", 15 * 60),
     ScheduledTask("expire_payment_subscriptions", 60 * 60),
+    # Lesson reminders (L26-KOM-01/KOM-02). Both commands existed and nothing
+    # called them, so the reminder e-mail the panel promises was never written
+    # and never sent: the same gap RT-01 was built to close, reopened by a later
+    # feature. Generating first, then draining, so a reminder created on this
+    # tick goes out on this tick rather than waiting for the next one.
+    ScheduledTask("generate_lesson_reminders", 15 * 60),
+    ScheduledTask("deliver_notification_emails", 5 * 60),
     # Retention and destruction: legally bounded, not time-critical to the
     # minute, and heavier than the expiry passes.
     ScheduledTask("purge_expired_document_attachments", 24 * 60 * 60),

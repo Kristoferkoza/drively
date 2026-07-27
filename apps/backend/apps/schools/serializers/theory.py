@@ -1,4 +1,5 @@
 from ..models import TheoryAttendanceStatus
+from ..presenters.users import get_user_display_name
 from .common import serializers
 
 
@@ -8,7 +9,7 @@ class TheorySessionInstructorSerializer(serializers.Serializer):
 
     def get_name(self, obj) -> str:
         user = obj.user
-        return f"{user.first_name} {user.last_name}".strip() or user.email
+        return get_user_display_name(user)
 
 
 class TheorySessionSerializer(serializers.Serializer):
@@ -55,7 +56,7 @@ class TheoryAttendanceStudentSerializer(serializers.Serializer):
 
     def get_fullName(self, obj) -> str:
         user = obj.user
-        return f"{user.first_name} {user.last_name}".strip() or user.email
+        return get_user_display_name(user)
 
 
 class TheoryAttendanceEntrySerializer(serializers.Serializer):
@@ -66,7 +67,7 @@ class TheoryAttendanceEntrySerializer(serializers.Serializer):
 
     def get_fullName(self, obj) -> str:
         user = obj.enrollment.user
-        return f"{user.first_name} {user.last_name}".strip() or user.email
+        return get_user_display_name(user)
 
 
 class TheorySessionDetailSerializer(serializers.Serializer):

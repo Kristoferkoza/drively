@@ -22,6 +22,7 @@ have to protect for ten years.
 """
 
 from ..models import CourseClosureReason
+from ..presenters.users import get_user_display_name
 
 REGISTER_VERSION = (
     "książka ewidencji osób szkolonych · układ roboczy v1 (2026-07) — "
@@ -44,7 +45,7 @@ def _entry(enrollment, ordinal):
     return {
         "ordinal": ordinal,
         "enrollmentUuid": enrollment.uuid,
-        "fullName": f"{user.first_name} {user.last_name}".strip() or user.email,
+        "fullName": get_user_display_name(user),
         "birthDate": user.birth_date,
         "pkkNumber": getattr(getattr(enrollment, "requirement_status", None), "pkk_number", ""),
         "category": enrollment.category,

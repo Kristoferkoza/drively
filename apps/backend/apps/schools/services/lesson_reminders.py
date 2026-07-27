@@ -21,6 +21,7 @@ Three things this is careful about:
 
 from datetime import timedelta
 
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.users.models.notifications import (
@@ -118,17 +119,25 @@ def generate_lesson_reminders() -> dict:
             },
         )
 
-        create_user_notification(
-            user=student,
-            title=title,
-            message=message,
-            notification_type=UserNotificationType.LESSON_REMINDER,
-            priority=UserNotificationPriority.HIGH,
-            school_name=lesson.school.name,
-            action_url=_lesson_url(lesson),
-            action_label="Zobacz jazdę",
-            delivery_channels=_channels_for(preferences),
-        )
+        try:
+            with transaction.atomic():
+                create_user_notification(
+                    user=student,
+                    title=title,
+                    message=message,
+                    notification_type=UserNotificationType.LESSON_REMINDER,
+                    priority=UserNotificationPriority.HIGH,
+                    school_name=lesson.school.name,
+                    action_url=_lesson_url(lesson),
+                    action_label="Zobacz jazdę",
+                    delivery_channels=_channels_for(preferences),
+                )
+        except IntegrityError:
+            # A concurrent run got there between the check above and this
+            # insert. The unique constraint is what settles it; here it just
+            # means the reminder already exists.
+            counts["skipped"] += 1
+            continue
         counts["created"] += 1
 
     return counts

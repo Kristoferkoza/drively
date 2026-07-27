@@ -133,10 +133,11 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
 
-        # L26-DOC-05 s2: filtr stanu zaległości. Poziom jest liczony w Pythonie
-        # z progów szkoły (entry_due_level), nie z kolumny, więc filtrowanie
-        # schodzi na listę — kolejka zaległych jest z natury mała (niepodpisane
-        # wpisy), a stronicowanie musi liczyć po przefiltrowaniu.
+        # L26-DOC-05 s2: the overdue-state filter. The level is computed in
+        # Python from the school's thresholds (entry_due_level) rather than
+        # stored in a column, so filtering happens on the list — the overdue
+        # queue is small by nature (unsigned entries) and pagination has to
+        # count after the filter.
         due_level = request.query_params.get("due_level")
         if due_level:
             wanted = due_level.upper()

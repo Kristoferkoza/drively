@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 
 from ..models import CourseClosureReason
 from ..permissions import get_role_attributes
+from ..presenters.users import get_user_display_name
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.course_closure import (
     CourseClosureStateSerializer,
@@ -23,11 +24,7 @@ def _closure_state(enrollment):
         "closedAt": enrollment.closed_at,
         "closureReason": enrollment.closure_reason,
         "closureNote": enrollment.closure_note,
-        "closedByName": (
-            f"{closed_by.first_name} {closed_by.last_name}".strip() or closed_by.email
-            if closed_by
-            else ""
-        ),
+        "closedByName": (get_user_display_name(closed_by) if closed_by else ""),
         "closedTheoryHours": enrollment.closed_theory_hours,
         "closedPracticeHours": (
             str(enrollment.closed_practice_hours)

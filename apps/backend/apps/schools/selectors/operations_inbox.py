@@ -60,6 +60,7 @@ from ..models.choices import (
     OperationsInboxBucket,
     OperationsInboxEventType,
 )
+from ..presenters.users import get_user_display_name
 from ..services.lesson_documentation.access import apply_outstanding_documentation_scope
 from .lesson_documentation import entry_due_level, outstanding_official_entries
 
@@ -89,7 +90,7 @@ def bucket_for_due_at(due_at, *, now):
 def _person(user):
     if user is None:
         return None
-    name = f"{user.first_name} {user.last_name}".strip() or user.email
+    name = get_user_display_name(user)
     return {"uuid": user.uuid, "name": name}
 
 

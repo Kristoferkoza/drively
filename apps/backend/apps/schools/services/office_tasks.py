@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from ..models import CourseEnrollment, OfficeTask, OfficeTaskStatus, SchoolStaffMembership
+from ..presenters.users import get_user_display_name
 
 
 def build_office_task_list(membership, *, include_done=False) -> dict:
@@ -30,16 +31,8 @@ def build_office_task_list(membership, *, include_done=False) -> dict:
                     and task.due_on is not None
                     and task.due_on < today
                 ),
-                "assigneeName": (
-                    f"{assignee.first_name} {assignee.last_name}".strip() or assignee.email
-                    if assignee
-                    else ""
-                ),
-                "studentName": (
-                    f"{student.first_name} {student.last_name}".strip() or student.email
-                    if student
-                    else ""
-                ),
+                "assigneeName": (get_user_display_name(assignee) if assignee else ""),
+                "studentName": (get_user_display_name(student) if student else ""),
                 "studentCourseUuid": task.enrollment.uuid if task.enrollment else None,
                 "completedAt": task.completed_at,
             }

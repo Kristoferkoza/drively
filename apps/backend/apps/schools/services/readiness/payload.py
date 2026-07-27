@@ -1,10 +1,7 @@
 from decimal import Decimal
 
-from apps.schools.models import (
-    CourseDocumentType,
-    TheoryAttendance,
-    TheoryAttendanceStatus,
-)
+from apps.schools.models import CourseDocumentType
+from apps.schools.selectors.theory import get_theory_attendance_summary
 
 from .documents import (
     get_course_document_meta,
@@ -64,11 +61,7 @@ THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
 
 def build_theory_attendance_item(enrollment):
     """Readiness item fed by the theory attendance register (L26-TEO-01)."""
-    records = list(
-        TheoryAttendance.objects.filter(enrollment=enrollment).values_list("status", flat=True)
-    )
-    total = len(records)
-    present = sum(1 for status in records if status == TheoryAttendanceStatus.PRESENT)
+    present, total, _ = get_theory_attendance_summary(enrollment)
     share = Decimal(present) / Decimal(total) if total else Decimal(0)
     percent = int(share * 100)
 

@@ -231,9 +231,21 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
     examType = serializers.ChoiceField(choices=CourseExamType.values, required=False)
     status = serializers.ChoiceField(choices=CourseExamStatus.values, required=False)
 
+    # What the internal exam sheet puts under the examiner's signature
+    # (L26-EGZ-02). Changing any of these after that signature would leave the
+    # printed document claiming a result nobody signed for.
+    SHEET_LOCKED_FIELDS = (
+        ("examKind", "kind"),
+        ("examType", "type"),
+        ("status", "status"),
+        ("theoryPoints", "theory_points"),
+        ("practicePassed", "practice_passed"),
+    )
+
     def validate(self, attrs):
         instance = self.context.get("instance")
         if instance is not None:
+            self._reject_changes_to_a_signed_sheet(attrs, instance)
             attrs.setdefault("examKind", instance.kind)
             attrs.setdefault("examType", instance.type)
             attrs.setdefault("status", instance.status)
@@ -242,3 +254,21 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
             attrs.setdefault("practicePassed", instance.practice_passed)
             attrs.setdefault("resultNote", instance.result_note)
         return super().validate(attrs)
+
+    def _reject_changes_to_a_signed_sheet(self, attrs, instance):
+        if instance.kind != CourseExamKind.INTERNAL or instance.examiner_signed_at is None:
+            return
+        changed = [
+            key
+            for key, field in self.SHEET_LOCKED_FIELDS
+            if key in attrs and attrs[key] != getattr(instance, field)
+        ]
+        if changed:
+            raise serializers.ValidationError(
+                {
+                    "detail": (
+                        "Arkusz egzaminu jest podpisany — wyniku nie można już zmienić. "
+                        "Powtórzony egzamin zapisz jako nowe podejście."
+                    )
+                }
+            )

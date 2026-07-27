@@ -28,6 +28,7 @@ consent it would then have to honour and could not.
 """
 
 from ..models import CourseInstallment
+from ..presenters.users import get_user_display_name
 
 PRIVACY_NOTICE_VERSION = (
     "informacja o przetwarzaniu danych · wersja robocza v1 (2026-07) — "
@@ -75,7 +76,7 @@ def build_student_contract(enrollment) -> dict:
             "email": school.email,
         },
         "student": {
-            "fullName": f"{student.first_name} {student.last_name}".strip() or student.email,
+            "fullName": get_user_display_name(student),
             "birthDate": student.birth_date,
             "email": student.email,
             "phone": student.phone,

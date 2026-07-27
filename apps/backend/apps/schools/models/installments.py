@@ -62,7 +62,7 @@ class CourseInstallment(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"Rata {self.amount} gr na {self.due_on}"
+        return f"Rata {self.amount} zł na {self.due_on}"
 
     @property
     def is_paid(self) -> bool:

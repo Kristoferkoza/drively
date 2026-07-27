@@ -74,6 +74,37 @@ def get_attendance_candidates(session, membership):
     return queryset.order_by("user__last_name", "user__first_name", "user__email")
 
 
+def get_theory_attendance_summary(enrollment):
+    """What the attendance register says about one enrollment.
+
+    Returns ``(present, total, attended_hours)``. This is the single measure of
+    art. 27 ust. 4 attendance: the readiness checklist reports it, the
+    certificate gate decides on it and course closure snapshots the hours from
+    it. Before this existed each of the three read ``theory_done``, a counter
+    the product stopped writing when L26-TEO-01 replaced it with the register,
+    so a student present at every class still measured 0%.
+
+    ``total`` of zero means the school keeps no register for this student
+    (online theory, or a school that has not adopted it) — a different statement
+    from "attended nothing", and the callers treat it as such.
+    """
+    records = list(
+        TheoryAttendance.objects.filter(enrollment=enrollment)
+        .select_related("session")
+        .values_list("status", "session__starts_at", "session__ends_at")
+    )
+    total = len(records)
+    present = 0
+    attended_seconds = 0
+    for status, starts_at, ends_at in records:
+        if status != TheoryAttendanceStatus.PRESENT:
+            continue
+        present += 1
+        attended_seconds += max((ends_at - starts_at).total_seconds(), 0)
+
+    return present, total, round(attended_seconds / 3600)
+
+
 def get_enrollment_theory_attendance(enrollment):
     return (
         TheoryAttendance.objects.filter(enrollment=enrollment)

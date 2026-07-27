@@ -26,9 +26,11 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from ..models import (
     CourseEnrollment,
+    DrivingSchool,
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
+from ..selectors.theory import get_theory_attendance_summary
 from ..services.readiness.requirements import get_or_create_requirement_status
 
 # Art. 27 ust. 4: at least 80% of the theory classes.
@@ -63,7 +65,15 @@ def evaluate_completion_eligibility(enrollment) -> dict:
     """
     requirement_status = get_or_create_requirement_status(enrollment)
 
-    theory_ratio = _ratio(enrollment.theory_done, enrollment.theory_required)
+    theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
+    if theory_total:
+        # The register is the measure the act asks for: a share of the classes
+        # that were actually held for this student.
+        theory_ratio = Decimal(theory_present) / Decimal(theory_total)
+    else:
+        # No register for this student — online theory, or a school still
+        # keeping the declared count. Fall back to what it declares.
+        theory_ratio = _ratio(enrollment.theory_done, enrollment.theory_required)
     practice_ratio = _ratio(enrollment.practice_done, enrollment.practice_required)
 
     checks = {
@@ -80,9 +90,11 @@ def evaluate_completion_eligibility(enrollment) -> dict:
         "missing": [key for key, passed in checks.items() if not passed],
         "checks": checks,
         "snapshot": {
-            "theoryDone": str(enrollment.theory_done),
+            "theoryDone": str(theory_hours if theory_total else enrollment.theory_done),
             "theoryRequired": str(enrollment.theory_required),
             "theoryAttendancePercent": int(theory_ratio * 100),
+            "theoryClassesAttended": theory_present,
+            "theoryClassesHeld": theory_total,
             "practiceDone": str(enrollment.practice_done),
             "practiceRequired": str(enrollment.practice_required),
             "internalTheoryExamPassed": requirement_status.internal_theory_exam_passed,
@@ -115,7 +127,11 @@ def _issue_when_eligible(enrollment, *, issued_by):
     criterion asks for.
     """
     # Lock the enrollment so two managers pressing the button at once cannot
-    # produce two certificates for the same course.
+    # produce two certificates for the same course, and the school so they
+    # cannot both count the same N and build the same number: the unique
+    # constraint would then reject the second insert with an unexplained 500
+    # instead of giving it the next number.
+    DrivingSchool.objects.select_for_update(of=("self",)).get(pk=enrollment.school_id)
     locked = CourseEnrollment.objects.select_for_update(of=("self",)).get(pk=enrollment.pk)
     existing = TrainingCompletionCertificate.objects.filter(enrollment=locked).first()
     if existing is not None:

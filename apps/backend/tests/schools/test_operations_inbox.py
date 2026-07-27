@@ -864,7 +864,12 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
     assert item["subjectUuid"] == str(enrollment.uuid)
     assert item["instructor"]["name"] == "Adam Prowadzacy"
     # The clock runs from the assignment: before that the case is the other row.
-    assert item["dueAt"].startswith(assigned_at.date().isoformat())
+    #
+    # Compared in Europe/Warsaw on both sides. The response renders the local
+    # zone, so taking `.date()` off the UTC value made this test fail whenever
+    # it ran after 22:00 UTC — the assertion was about a timezone, not about
+    # the rule it meant to pin.
+    assert item["dueAt"].startswith(timezone.localdate(assigned_at).isoformat())
 
 
 def test_a_student_still_waiting_for_an_instructor_is_only_one_case():

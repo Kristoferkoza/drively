@@ -20,6 +20,7 @@ whoever receives it.
 from rest_framework.exceptions import NotFound
 
 from ..models import TrainingCompletionCertificate
+from ..presenters.users import get_user_display_name
 
 TEMPLATE_VERSION = (
     "zaświadczenie o ukończeniu szkolenia · układ roboczy v1 (2026-07) — "
@@ -45,9 +46,7 @@ def build_completion_certificate_document(enrollment) -> dict:
     return {
         "number": certificate.number,
         "issuedAt": certificate.issued_at,
-        "issuedByName": (
-            f"{issuer.first_name} {issuer.last_name}".strip() or issuer.email if issuer else ""
-        ),
+        "issuedByName": (get_user_display_name(issuer) if issuer else ""),
         "templateVersion": TEMPLATE_VERSION,
         "legalBasis": LEGAL_BASIS,
         "school": {
@@ -57,7 +56,7 @@ def build_completion_certificate_document(enrollment) -> dict:
             "registryNumber": school.registry_number,
         },
         "student": {
-            "fullName": f"{student.first_name} {student.last_name}".strip() or student.email,
+            "fullName": get_user_display_name(student),
             "birthDate": student.birth_date,
         },
         "training": {

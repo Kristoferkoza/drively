@@ -17,6 +17,7 @@ certificate (L26-DOC-07), and this document only says what happened.
 from decimal import Decimal
 
 from ..models import TheoryAttendanceStatus
+from ..presenters.users import get_user_display_name
 
 TEMPLATE_VERSION = (
     "harmonogram zajęć teoretycznych · układ roboczy v1 (2026-07) — "
@@ -55,7 +56,7 @@ def build_theory_schedule(enrollment, *, attendance) -> dict:
 
     student = enrollment.user
     return {
-        "studentName": f"{student.first_name} {student.last_name}".strip() or student.email,
+        "studentName": get_user_display_name(student),
         "category": enrollment.category,
         "courseLabel": enrollment.course_label,
         "schoolName": enrollment.school.name,

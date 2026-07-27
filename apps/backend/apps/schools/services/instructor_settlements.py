@@ -23,8 +23,11 @@ silently by this report.
 
 from decimal import Decimal
 
+from rest_framework.exceptions import ValidationError as DRFValidationError
+
 from ..capabilities import has_capability
 from ..models import DrivingLesson, DrivingLessonStatus, SchoolStaffMembership
+from ..presenters.users import get_user_display_name
 
 SECONDS_PER_HOUR = Decimal(3600)
 
@@ -68,7 +71,7 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
         rows.append(
             {
                 "instructorUuid": user.uuid,
-                "instructorName": f"{user.first_name} {user.last_name}".strip() or user.email,
+                "instructorName": get_user_display_name(user),
                 "lessonCount": entry["lessonCount"],
                 "hours": hours,
                 "hourlyRate": rate if show_amounts else None,
@@ -97,7 +100,13 @@ def set_instructor_hourly_rate(instructor_uuid, *, school, hourly_rate):
     Identified by the user's uuid, the way every other instructor reference in
     the panel works — a membership has no public id of its own.
     """
-    instructor = SchoolStaffMembership.objects.get(user__uuid=instructor_uuid, school=school)
+    instructor = SchoolStaffMembership.objects.filter(
+        user__uuid=instructor_uuid, school=school
+    ).first()
+    if instructor is None:
+        # A uuid from another school, or a member removed since the form was
+        # opened. Both are ordinary answers, not a server fault.
+        raise DRFValidationError({"instructorUuid": "Nie znaleziono pracownika w tej szkole."})
     instructor.hourly_rate = hourly_rate or None
     instructor.save(update_fields=["hourly_rate"])
     return instructor

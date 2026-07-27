@@ -16,7 +16,13 @@ domain rather than in the panel:
 """
 
 from ..capabilities import has_capability
-from ..models import CourseInstallment, TheoryAttendance, TrainingCompletionCertificate
+from ..models import (
+    CourseExam,
+    CourseExamKind,
+    CourseInstallment,
+    TheoryAttendance,
+    TrainingCompletionCertificate,
+)
 
 
 def _document(key, title, *, available, reason="", route=""):
@@ -98,12 +104,25 @@ def build_completion_package(enrollment, membership) -> dict:
         )
 
     if has_capability(membership, "exams:view"):
+        # The sheet belongs to one exam, so the route needs its uuid. Emitting
+        # the bare "egzamin" segment sent the office to a page that does not
+        # exist: a 404 from a button the product itself had just offered.
+        internal_exam = (
+            CourseExam.objects.filter(enrollment=enrollment, kind=CourseExamKind.INTERNAL)
+            .order_by("-scheduled_at", "-id")
+            .first()
+        )
         documents.append(
             _document(
                 "internalExam",
                 "Arkusz egzaminu wewnętrznego",
-                available=True,
-                route="egzamin",
+                available=internal_exam is not None,
+                reason=(
+                    ""
+                    if internal_exam
+                    else "Kursant nie ma jeszcze zaplanowanego egzaminu wewnętrznego."
+                ),
+                route=(f"egzamin/{internal_exam.uuid}" if internal_exam else ""),
             )
         )
 

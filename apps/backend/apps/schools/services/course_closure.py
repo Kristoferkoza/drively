@@ -17,6 +17,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from ..models import CourseClosureReason, CourseEnrollment, CourseEnrollmentStatus
+from ..selectors.theory import get_theory_attendance_summary
 
 
 @transaction.atomic
@@ -40,7 +41,11 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     locked.closure_reason = reason
     locked.closure_note = note or ""
     locked.closed_by = closed_by
-    locked.closed_theory_hours = locked.theory_done
+    # Hours the register can prove beat hours somebody declared: for a student
+    # with recorded classes the ten-year entry carries the attended ones, and
+    # only a course without a register falls back to the declared counter.
+    _, theory_total, theory_hours = get_theory_attendance_summary(locked)
+    locked.closed_theory_hours = theory_hours if theory_total else locked.theory_done
     locked.closed_practice_hours = locked.practice_done
     locked.status = CourseEnrollmentStatus.INACTIVE
     locked.save(

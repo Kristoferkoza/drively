@@ -32,6 +32,7 @@ from ..models import (
     CourseExamStatus,
     TheorySession,
 )
+from ..presenters.users import get_user_display_name
 
 REPORTING_WINDOW_DAYS = 14
 # How far back the pkt 4 report looks. The obligation itself lasts 14 days; the
@@ -50,7 +51,7 @@ def _person_row(enrollment):
     user = enrollment.user
     return {
         "enrollmentUuid": enrollment.uuid,
-        "fullName": f"{user.first_name} {user.last_name}".strip() or user.email,
+        "fullName": get_user_display_name(user),
         "category": enrollment.category,
         "startedAt": enrollment.started_at,
     }
@@ -151,7 +152,11 @@ def build_completed_participants_report(membership):
                 "closedAt": enrollment.closed_at,
                 "closureReasonLabel": closure_labels.get(enrollment.closure_reason, ""),
                 "reportingDeadline": deadline,
-                "daysLeft": (deadline.date() - now.date()).days,
+                # Both dates in Europe/Warsaw: `.date()` on a UTC-aware value
+                # still reads yesterday between local midnight and 02:00, so a
+                # school opening the report after midnight saw one day more
+                # than the calendar on its wall gives it.
+                "daysLeft": (timezone.localdate(deadline) - timezone.localdate(now)).days,
                 "isOverdue": deadline < now,
             }
         )

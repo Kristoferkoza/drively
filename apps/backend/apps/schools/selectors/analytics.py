@@ -83,18 +83,25 @@ def build_school_analytics(membership) -> dict:
     )
 
     # Progress bands over active courses only: a closed course is not stuck.
+    #
+    # One pass over the rows, and the last band is closed at the top: a student
+    # who drove more than the plan required (a repeated manoeuvre, an extra
+    # hour) lands above 100% and used to fall out of every band, so the chart
+    # quietly counted fewer students than the school has.
     active = CourseEnrollment.objects.filter(school=school, status="ACTIVE", closed_at__isnull=True)
-    bands = []
-    for label, lower, upper in PROGRESS_BANDS:
-        count = 0
-        for enrollment in active.only("practice_done", "practice_required"):
-            required = Decimal(enrollment.practice_required or 0)
-            if required <= 0:
-                continue
-            share = Decimal(enrollment.practice_done or 0) / required
-            if lower <= share < upper:
-                count += 1
-        bands.append({"label": label, "count": count})
+    counts = dict.fromkeys((label for label, _, _ in PROGRESS_BANDS), 0)
+    for practice_done, practice_required in active.values_list(
+        "practice_done", "practice_required"
+    ):
+        required = Decimal(practice_required or 0)
+        if required <= 0:
+            continue
+        share = Decimal(practice_done or 0) / required
+        for label, lower, upper in PROGRESS_BANDS:
+            if lower <= share < upper or (share >= upper and label == PROGRESS_BANDS[-1][0]):
+                counts[label] += 1
+                break
+    bands = [{"label": label, "count": counts[label]} for label, _, _ in PROGRESS_BANDS]
 
     show_money = has_capability(membership, "finances:view")
     money = None

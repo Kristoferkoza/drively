@@ -1,3 +1,4 @@
+from ..presenters.users import get_user_display_name
 from .common import serializers
 
 
@@ -11,7 +12,7 @@ class TrainingCompletionCertificateSerializer(serializers.Serializer):
         user = obj.issued_by
         if user is None:
             return ""
-        return f"{user.first_name} {user.last_name}".strip() or user.email
+        return get_user_display_name(user)
 
 
 class TrainingCompletionRequirementSerializer(serializers.Serializer):
