@@ -1,18 +1,23 @@
 import * as React from 'react';
 
-import { Slot } from '@radix-ui/react-slot';
+import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
 const baseButton = cn(
     'inline-flex items-center justify-center gap-2 rounded-md text-center font-bold',
-    'transition-[background-color,color,border-color,box-shadow,transform] duration-150 ease-out cursor-pointer',
+    'transition-[background-color,color,border-color] duration-150 ease-out cursor-pointer',
     'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-muted-foreground',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35',
+    // One focus recipe for the whole product: opaque, brand-coloured, offset
+    // from the box so focusing never resizes the button.
+    'focus-visible:outline-none focus-visible:ring-ring focus-visible:ring-2',
     'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-    // subtle physical lift on filled variants; never affects layout (transform only)
-    'active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none',
+    // A slot-rendered anchor cannot be `disabled`, so blocking is expressed
+    // through aria as well and pointer events are cut for both.
+    'aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed',
+    'motion-reduce:transition-none',
 );
 
 const buttonVariants = cva(baseButton, {
@@ -70,10 +75,13 @@ const buttonVariants = cva(baseButton, {
                 'disabled:no-underline',
             ),
         },
+        // Heights are pinned with `min-h`, not with padding alone: a border no
+        // longer changes the height, and a label that wraps can still grow the
+        // button instead of overflowing it.
         size: {
-            default: 'px-8 py-3 text-base has-[>svg]:px-6',
-            sm: 'px-6 py-2 text-sm has-[>svg]:px-4',
-            xs: 'px-4 py-2 text-sm has-[>svg]:px-4',
+            default: 'min-h-12 px-8 py-3 text-base has-[>svg]:px-6',
+            sm: 'min-h-10 px-6 py-2 text-sm has-[>svg]:px-4',
+            xs: 'min-h-9 px-4 py-2 text-sm has-[>svg]:px-4',
             circle: 'size-11 rounded-full p-0',
         },
     },
@@ -83,24 +91,102 @@ const buttonVariants = cva(baseButton, {
     },
 });
 
+type ButtonIcon = React.ComponentType<React.SVGProps<SVGSVGElement>>;
+
+interface ButtonGlyphProps {
+    loading: boolean;
+    icon?: ButtonIcon;
+    className?: string;
+}
+
+/**
+ * The glyph slot: the icon, or a spinner while the action is pending.
+ *
+ * Under reduced motion the spinner stops turning but stays visible, so the
+ * pending state never lives in movement alone (DESIGN.md, motion language).
+ */
+const ButtonGlyph = ({ loading, icon: Icon, className }: ButtonGlyphProps) => {
+    const glyphClassName = cn('size-4 shrink-0 text-current', className);
+
+    if (loading) {
+        return (
+            <Loader2
+                aria-hidden="true"
+                className={cn(
+                    glyphClassName,
+                    'animate-spin motion-reduce:animate-none',
+                )}
+            />
+        );
+    }
+
+    if (!Icon) return null;
+
+    return <Icon aria-hidden="true" className={glyphClassName} />;
+};
+
+type ButtonProps = React.ComponentProps<'button'> &
+    VariantProps<typeof buttonVariants> & {
+        asChild?: boolean;
+        /**
+         * Swaps the glyph for a spinner and marks the button busy.
+         *
+         * Implies `disabled`, so there is no need to pass both. Keep `disabled`
+         * for conditions unrelated to the pending action, e.g. an invalid form.
+         */
+        loading?: boolean;
+        /** Rendered inside the button, with one size for the whole product. */
+        icon?: ButtonIcon;
+        /** Which side of the label the glyph sits on. */
+        iconPosition?: 'start' | 'end';
+        iconClassName?: string;
+    };
+
 const Button = ({
     className,
     variant,
     size,
     asChild = false,
+    disabled,
+    loading = false,
+    icon,
+    iconPosition = 'start',
+    iconClassName,
+    onClick,
+    tabIndex,
+    children,
     ...props
-}: React.ComponentProps<'button'> &
-    VariantProps<typeof buttonVariants> & {
-        asChild?: boolean;
-    }) => {
+}: ButtonProps) => {
     const Comp = asChild ? Slot : 'button';
+    const isBlocked = disabled || loading;
+    const glyph =
+        loading || icon ? (
+            <ButtonGlyph
+                loading={loading}
+                icon={icon}
+                className={iconClassName}
+            />
+        ) : null;
 
     return (
         <Comp
             data-slot="button"
+            data-loading={loading || undefined}
+            // `disabled` is invalid on the element `asChild` renders (usually an
+            // anchor), so blocking is carried by aria, by dropping the handler
+            // and by taking the element out of the tab order.
+            disabled={asChild ? undefined : isBlocked}
+            aria-disabled={isBlocked || undefined}
+            aria-busy={loading || undefined}
+            onClick={isBlocked ? undefined : onClick}
+            tabIndex={asChild && isBlocked ? -1 : tabIndex}
             className={cn(buttonVariants({ variant, size }), className)}
             {...props}
-        />
+        >
+            {iconPosition === 'start' ? glyph : null}
+            <Slottable>{children}</Slottable>
+            {iconPosition === 'end' ? glyph : null}
+        </Comp>
     );
 };
 
