@@ -2,12 +2,20 @@ from django.db.models import Prefetch, Q
 
 from ..models import CourseDocument, CourseDocumentAttachment, CourseDocumentStatus
 from ..services.documents import ensure_school_course_documents
+from .students import get_scoped_enrollment_ids
 
 
-def get_school_course_document_queryset(school):
-    ensure_school_course_documents(school)
+def get_school_course_document_queryset(membership):
+    """Course documents of the school, narrowed to the membership's students.
+
+    Takes a membership, not a school, for the reason L26-KUR-01 gave the
+    roster: ``documents:view`` sits in the instructor preset, so the school-only
+    signature let an instructor page through every student's name, document
+    number and status — the same data the roster had just stopped serving them.
+    """
+    ensure_school_course_documents(membership.school)
     return (
-        CourseDocument.objects.filter(enrollment__school=school)
+        CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership))
         .select_related(
             "verified_by",
             "enrollment",

@@ -14,17 +14,22 @@ from ..services.installments import (
     build_installment_summary,
     mark_installment_paid,
 )
-from .memberships import (
-    get_school_student_management_membership,
-    get_school_student_membership,
-)
+from .memberships import get_school_student_management_membership
 
 
 class SchoolStudentInstallmentsView(APIView):
     """The instalment schedule for one course (L26-FIN-02).
 
-    Reading it is part of reading a student's paperwork; agreeing to a new
-    instalment or recording a payment is managing them.
+    Reading the schedule is managing a student, not merely viewing one: every
+    row is an amount, and ``CourseInstallment`` is classified ``FINANCIAL``. The
+    student card already hides ``totalPrice`` from anyone without the finance
+    capability, and the training contract gates at ``students:manage`` for the
+    same reason — the price is not part of an instructor's job. With
+    ``students:view`` here, the instructor preset could not see the course price
+    on the card but could read the whole payment schedule one endpoint over.
+
+    The front desk keeps the feature: it runs the payment schedule even though
+    it deliberately has no finance capability.
     """
 
     permission_classes = (IsAuthenticated,)
@@ -36,7 +41,7 @@ class SchoolStudentInstallmentsView(APIView):
         )
 
     def get(self, request, school_uuid, enrollment_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_student_management_membership(request.user, school_uuid)
         enrollment = self._enrollment(membership, enrollment_uuid)
         payload = build_installment_summary(enrollment)
         return Response(CourseInstallmentSummarySerializer(payload).data)

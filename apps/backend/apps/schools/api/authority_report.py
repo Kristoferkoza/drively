@@ -15,7 +15,13 @@ from ..services.authority_report import (
     build_internal_exam_report,
     build_participants_report,
 )
-from .memberships import get_school_student_membership
+from .memberships import get_school_student_management_membership
+
+# Every report here lists the whole school: art. 27 obliges the manager, not the
+# instructor standing in the car. `students:view` would let an instructor preset
+# read the full roster with names, categories and closure dates — exactly the
+# data L26-KUR-01 stopped serving them one endpoint over — so these gate at
+# `students:manage`, the same way the training register does.
 
 
 class SchoolAuthorityParticipantsReportView(APIView):
@@ -24,7 +30,7 @@ class SchoolAuthorityParticipantsReportView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_student_management_membership(request.user, school_uuid)
         payload = build_participants_report(membership)
         return Response(AuthorityParticipantsReportSerializer(payload).data)
 
@@ -35,7 +41,7 @@ class SchoolAuthorityInternalExamReportView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_student_management_membership(request.user, school_uuid)
         payload = build_internal_exam_report(membership)
         return Response(AuthorityInternalExamReportSerializer(payload).data)
 
@@ -46,7 +52,7 @@ class SchoolAuthorityCompletedParticipantsReportView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_student_management_membership(request.user, school_uuid)
         payload = build_completed_participants_report(membership)
         return Response(AuthorityCompletedParticipantsReportSerializer(payload).data)
 
@@ -57,7 +63,7 @@ class SchoolAuthorityAnnualReportView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_student_management_membership(request.user, school_uuid)
         raw_year = request.query_params.get("rok")
         year = int(raw_year) if raw_year and raw_year.isdigit() else timezone.now().year - 1
         payload = build_annual_report(membership, year=year)

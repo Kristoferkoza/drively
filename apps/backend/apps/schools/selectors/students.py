@@ -116,6 +116,20 @@ def apply_student_scope(queryset, membership):
     )
 
 
+def get_scoped_enrollment_ids(membership):
+    """Ids of the enrollments ``membership`` may reach, for scoping related rows.
+
+    Documents and exams hang off an enrollment, so "which students may I see"
+    is the only question that decides who may list them. Sharing the answer
+    keeps them from re-deriving it — a second copy of the role ladder is how
+    the roster ends up narrowed while the documents tab still lists everyone.
+    """
+    return apply_student_scope(
+        CourseEnrollment.objects.filter(school=membership.school),
+        membership,
+    ).values("pk")
+
+
 def get_school_student_enrollments(membership):
     """Enrollments of ``membership``'s school, narrowed to what it may see (KUR-01).
 

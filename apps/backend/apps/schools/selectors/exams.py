@@ -16,8 +16,20 @@ def get_course_exam_queryset():
     )
 
 
-def get_school_course_exam_queryset(school):
-    return get_course_exam_queryset().filter(school=school)
+def get_school_course_exam_queryset(membership):
+    """Exams of the school, narrowed to the membership's students.
+
+    Same reason as the document list: ``exams:view`` sits in the instructor
+    preset, and an exam row carries the student's name and category, so a
+    school-wide list here would hand back the roster L26-KUR-01 narrowed.
+    """
+    # Deferred: the student selectors already import this module.
+    from .students import get_scoped_enrollment_ids
+
+    return get_course_exam_queryset().filter(
+        school=membership.school,
+        enrollment__in=get_scoped_enrollment_ids(membership),
+    )
 
 
 def apply_school_exam_filters(queryset, request):

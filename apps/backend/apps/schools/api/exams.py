@@ -21,7 +21,7 @@ from ..selectors.pass_rate import (
     build_practical_exam_attempt_summary,
     get_practical_exam_attempt_queryset,
 )
-from ..selectors.students import get_user_course_enrollments
+from ..selectors.students import get_scoped_enrollment_ids, get_user_course_enrollments
 from ..serializers.exams import (
     CourseExamListResponseSerializer,
     CourseExamSerializer,
@@ -51,17 +51,25 @@ class SchoolPracticalExamAttemptListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_quality_membership(request.user, school_uuid)
-        base_queryset = get_practical_exam_attempt_queryset(membership.school)
-        total_count = base_queryset.count()
+        school_queryset = get_practical_exam_attempt_queryset(membership.school)
+        # The rate and its breakdown stay school-wide on purpose: that number is
+        # published by the starosta and this product already shows it in public
+        # search. The individual attempts are not — each row names a student —
+        # so the list follows the roster scope (L26-KUR-01) while the aggregate
+        # keeps answering the question the module exists for.
+        listed_queryset = school_queryset.filter(
+            enrollment__in=get_scoped_enrollment_ids(membership)
+        )
+        total_count = listed_queryset.count()
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request, default=20)
-        items = list(base_queryset[offset : offset + limit])
+        items = list(listed_queryset[offset : offset + limit])
 
         serializer = PracticalExamAttemptListResponseSerializer(
             {
                 "items": items,
                 "totalCount": total_count,
-                "summary": build_practical_exam_attempt_summary(base_queryset),
+                "summary": build_practical_exam_attempt_summary(school_queryset),
                 "breakdown": build_pass_rate_breakdown(membership),
             }
         )
@@ -73,7 +81,7 @@ class SchoolCourseExamListCreateView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_exam_membership(request.user, school_uuid)
-        base_queryset = get_school_course_exam_queryset(membership.school)
+        base_queryset = get_school_course_exam_queryset(membership)
         queryset = apply_school_exam_filters(base_queryset, request)
         scheduled_count, passed_count, failed_count, upcoming_count = get_course_exam_counts(
             queryset
@@ -119,7 +127,7 @@ class SchoolCourseExamDetailView(APIView):
     def patch(self, request, school_uuid, exam_uuid):
         membership = get_school_exam_management_membership(request.user, school_uuid)
         exam = get_object_or_404(
-            get_school_course_exam_queryset(membership.school).select_for_update(of=("self",)),
+            get_school_course_exam_queryset(membership).select_for_update(of=("self",)),
             uuid=exam_uuid,
         )
         old_status = exam.status

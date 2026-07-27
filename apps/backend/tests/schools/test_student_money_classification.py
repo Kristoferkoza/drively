@@ -1,10 +1,14 @@
 """L26-ABAC-03: the student roster stops handing out amounts (regression).
 
-The roster is gated on ``students:view``, which the instructor preset grants —
-and it is not scoped to that instructor's own students. Together with the
-``paymentStatus`` filter that made it a debt report on the whole school,
-readable by every instructor. Classification is what closes it: payment
-*status* stays operational, the *amount* is financial.
+The roster is gated on ``students:view``, which the instructor preset grants.
+Classification is what keeps the money out of it: payment *status* stays
+operational, the *amount* is financial.
+
+The instructor here is assigned to the student on purpose. L26-KUR-01 later
+narrowed the roster to an instructor's own students, so an unassigned one now
+sees an empty list — which would make this test pass by accident, asserting
+nothing about amounts. Being the student's instructor is the case that has to
+hold: reaching the row and still not reaching the money.
 """
 
 from datetime import date
@@ -49,20 +53,26 @@ def school_with_paid_student():
     return school
 
 
-def _roster(school, permissions, email):
-    SchoolStaffMembership.objects.create(
+def _roster(school, permissions, email, *, assign_to_enrollment=False):
+    membership = SchoolStaffMembership.objects.create(
         user=create_user(email), school=school, permissions=permissions
     )
+    if assign_to_enrollment:
+        CourseEnrollment.objects.filter(school=school).update(assigned_instructor=membership)
     client = APIClient()
-    client.force_authenticate(user=SchoolStaffMembership.objects.get(user__email=email).user)
+    client.force_authenticate(user=membership.user)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
     assert response.status_code == 200
+    assert response.data["items"], "the roster must reach the student, or nothing is asserted"
     return response.data["items"][0]
 
 
 def test_instructor_sees_the_roster_but_not_the_money(school_with_paid_student):
     item = _roster(
-        school_with_paid_student, INSTRUCTOR_WORK_PERMISSIONS, "money-instructor@example.com"
+        school_with_paid_student,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        "money-instructor@example.com",
+        assign_to_enrollment=True,
     )
 
     assert item["totalPrice"] is None

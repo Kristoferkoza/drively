@@ -37,7 +37,7 @@ class SchoolCourseDocumentListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_document_membership(request.user, school_uuid)
-        base_queryset = get_school_course_document_queryset(membership.school)
+        base_queryset = get_school_course_document_queryset(membership)
         queryset = apply_school_document_filters(base_queryset, request)
         missing_count, needs_correction_count, accepted_count = get_document_counts(queryset)
 
