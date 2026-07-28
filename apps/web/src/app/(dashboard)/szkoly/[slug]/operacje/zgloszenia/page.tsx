@@ -134,7 +134,7 @@ const SchoolAuthorityReportsPage = async ({
                     />
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-sm tabular-nums">
+                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
                             <caption className="sr-only">
                                 Uczestnicy kursu zgłaszani staroście
                             </caption>
@@ -142,19 +142,19 @@ const SchoolAuthorityReportsPage = async ({
                                 <tr>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Uczestnik
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Kategoria
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Rozpoczęcie kursu
                                     </th>
@@ -164,13 +164,13 @@ const SchoolAuthorityReportsPage = async ({
                                 {participants.participants.map(
                                     (participant) => (
                                         <tr key={participant.enrollmentUuid}>
-                                            <td className="border p-2">
+                                            <td className="border-border border-b px-3 py-2 align-top">
                                                 {participant.fullName}
                                             </td>
-                                            <td className="border p-2">
+                                            <td className="border-border border-b px-3 py-2 align-top">
                                                 {participant.category}
                                             </td>
-                                            <td className="border p-2">
+                                            <td className="border-border border-b px-3 py-2 align-top">
                                                 {participant.startedAt ? (
                                                     <DateTime
                                                         date={
@@ -218,7 +218,7 @@ const SchoolAuthorityReportsPage = async ({
                     />
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-sm tabular-nums">
+                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
                             <caption className="sr-only">
                                 Egzaminy wewnętrzne zgłaszane staroście
                             </caption>
@@ -226,19 +226,19 @@ const SchoolAuthorityReportsPage = async ({
                                 <tr>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Kursant
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Kategoria
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Termin
                                     </th>
@@ -247,13 +247,13 @@ const SchoolAuthorityReportsPage = async ({
                             <tbody>
                                 {exams.exams.map((exam) => (
                                     <tr key={exam.examUuid}>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {exam.fullName}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {exam.category}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {exam.scheduledAt ? (
                                                 <DateTime
                                                     date={exam.scheduledAt}
@@ -295,7 +295,7 @@ const SchoolAuthorityReportsPage = async ({
                     />
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-sm tabular-nums">
+                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
                             <caption className="sr-only">
                                 Uczestnicy zakończonych kursów zgłaszani
                                 staroście
@@ -304,25 +304,25 @@ const SchoolAuthorityReportsPage = async ({
                                 <tr>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Uczestnik
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Kategoria
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Zakończenie
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Termin zgłoszenia
                                     </th>
@@ -331,13 +331,13 @@ const SchoolAuthorityReportsPage = async ({
                             <tbody>
                                 {completed.participants.map((participant) => (
                                     <tr key={participant.enrollmentUuid}>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {participant.fullName}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {participant.category}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             <DateTime
                                                 date={participant.closedAt}
                                                 format="date"
@@ -346,7 +346,7 @@ const SchoolAuthorityReportsPage = async ({
                                                 {participant.closureReasonLabel}
                                             </span>
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             <DateTime
                                                 date={
                                                     participant.reportingDeadline
@@ -407,7 +407,7 @@ const SchoolAuthorityReportsPage = async ({
                     />
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-sm tabular-nums">
+                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
                             <caption className="sr-only">
                                 Kursy przeprowadzone w roku {annual.year}
                             </caption>
@@ -415,31 +415,31 @@ const SchoolAuthorityReportsPage = async ({
                                 <tr>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Kategoria
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Rozpoczęte
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         Zakończone
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         W tym ukończone
                                     </th>
                                     <th
                                         scope="col"
-                                        className="border p-2 text-left"
+                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
                                     >
                                         W tym przerwane
                                     </th>
@@ -448,19 +448,19 @@ const SchoolAuthorityReportsPage = async ({
                             <tbody>
                                 {annual.categories.map((row) => (
                                     <tr key={row.category}>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             kat. {row.category}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {row.startedCount}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {row.closedCount}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {row.completedCount}
                                         </td>
-                                        <td className="border p-2">
+                                        <td className="border-border border-b px-3 py-2 align-top">
                                             {row.interruptedCount}
                                         </td>
                                     </tr>

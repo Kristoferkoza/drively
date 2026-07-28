@@ -1,12 +1,57 @@
 import { Wallet } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { StaticTable, createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { InstructorSettlements } from '../../lib/instructorSettlementSchemas';
+
+type SettlementRow = InstructorSettlements['rows'][number];
+
+const baseColumns = [
+    createColumn<SettlementRow>({
+        header: 'Instruktor',
+        role: 'title',
+        cell: (row) => row.instructorName,
+        cellClassName: 'font-bold',
+    }),
+    createColumn<SettlementRow>({
+        header: 'Jazdy',
+        cell: (row) => row.lessonCount,
+        cellClassName: 'tabular-nums',
+    }),
+    createColumn<SettlementRow>({
+        header: 'Godziny',
+        cell: (row) => `${row.hours} h`,
+        cellClassName: 'tabular-nums',
+    }),
+];
+
+// Money columns exist only when the backend says this reader may see them: an
+// instructor gets hours, the office gets hours and amounts.
+const amountColumns = [
+    createColumn<SettlementRow>({
+        header: 'Stawka',
+        cell: (row) =>
+            row.hourlyRate !== null ? `${formatMoney(row.hourlyRate)}/h` : '—',
+        cellClassName: 'tabular-nums',
+    }),
+    createColumn<SettlementRow>({
+        header: 'Do wypłaty',
+        cell: (row) =>
+            row.amount !== null ? (
+                formatMoney(row.amount)
+            ) : (
+                <span className="text-muted-foreground text-xs">
+                    Brak ustalonej stawki
+                </span>
+            ),
+        cellClassName: 'tabular-nums',
+    }),
+];
 
 /**
  * Hours worked per instructor, and what they add up to (L26-FIN-03).
@@ -22,6 +67,10 @@ export const InstructorSettlementsCard = ({
 }) => {
     if (!settlements) return null;
 
+    const columns = settlements.showAmounts
+        ? [...baseColumns, ...amountColumns]
+        : baseColumns;
+
     return (
         <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -35,7 +84,7 @@ export const InstructorSettlementsCard = ({
                         do <DateTime date={settlements.dateTo} format="date" />.
                     </p>
                 </div>
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="tabular-nums">
                     Razem: {settlements.totalHours} h
                     {settlements.showAmounts && settlements.totalAmount !== null
                         ? ` · ${formatMoney(settlements.totalAmount)}`
@@ -51,71 +100,12 @@ export const InstructorSettlementsCard = ({
                     variant="inline"
                 />
             ) : (
-                <table className="w-full border-collapse text-sm tabular-nums">
-                    <caption className="sr-only">
-                        Godziny i należności instruktorów
-                    </caption>
-                    <thead>
-                        <tr>
-                            <th scope="col" className="border p-2 text-left">
-                                Instruktor
-                            </th>
-                            <th scope="col" className="border p-2 text-left">
-                                Jazdy
-                            </th>
-                            <th scope="col" className="border p-2 text-left">
-                                Godziny
-                            </th>
-                            {settlements.showAmounts && (
-                                <>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Stawka
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border p-2 text-left"
-                                    >
-                                        Do wypłaty
-                                    </th>
-                                </>
-                            )}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {settlements.rows.map((row) => (
-                            <tr key={row.instructorUuid}>
-                                <td className="border p-2">
-                                    {row.instructorName}
-                                </td>
-                                <td className="border p-2">
-                                    {row.lessonCount}
-                                </td>
-                                <td className="border p-2">{row.hours} h</td>
-                                {settlements.showAmounts && (
-                                    <>
-                                        <td className="border p-2">
-                                            {row.hourlyRate !== null
-                                                ? `${formatMoney(row.hourlyRate)}/h`
-                                                : '—'}
-                                        </td>
-                                        <td className="border p-2">
-                                            {row.amount !== null ? (
-                                                formatMoney(row.amount)
-                                            ) : (
-                                                <span className="text-muted-foreground text-xs">
-                                                    Brak ustalonej stawki
-                                                </span>
-                                            )}
-                                        </td>
-                                    </>
-                                )}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <StaticTable
+                    data={settlements.rows}
+                    columns={columns}
+                    caption="Godziny i należności instruktorów"
+                    getRowKey={(row) => row.instructorUuid}
+                />
             )}
         </div>
     );

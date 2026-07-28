@@ -301,7 +301,11 @@ export const StaticTable = <TData,>({
     <>
         <div
             className={cn(
-                'hidden md:block',
+                // `print:block` matters for tables that are also filed on
+                // paper: an A4 page is 794 CSS px, only 26 px above the `md`
+                // breakpoint, so without it a slightly narrower page would
+                // print the card layout instead of the document.
+                'hidden md:block print:block',
                 disabled && 'pointer-events-none opacity-50 select-none',
             )}
             // Removing pointer events without saying so leaves a keyboard or
@@ -344,7 +348,7 @@ export const StaticTable = <TData,>({
 
         <div
             className={cn(
-                'md:hidden',
+                'md:hidden print:hidden',
                 disabled && 'pointer-events-none opacity-50 select-none',
             )}
             aria-disabled={disabled || undefined}
