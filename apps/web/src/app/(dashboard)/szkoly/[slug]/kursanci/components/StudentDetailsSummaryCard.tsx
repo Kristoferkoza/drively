@@ -36,15 +36,16 @@ export const StudentDetailsSummaryCard = ({
     canOpenChat = false,
 }: StudentDetailsSummaryCardProps) => (
     <Card marker>
-        <CardHeader className="space-y-3">
+        {/* The name and the course now sit in the page title, so the card
+            carries what the title cannot: the two states of the enrolment. */}
+        <CardHeader>
             <div className="flex flex-wrap items-center gap-2">
-                <CardTitle as="h2">{student.fullName}</CardTitle>
+                <CardTitle as="h2" className="sr-only">
+                    Stan kursu: {student.fullName}
+                </CardTitle>
                 <StudentStatusBadge status={student.status} />
                 <PaymentStatusBadge status={student.payment.status} />
             </div>
-            <p className="text-muted-foreground text-sm">
-                {student.courseLabel || `Kurs kategorii ${student.category}`}
-            </p>
         </CardHeader>
 
         <CardContent className="space-y-4">

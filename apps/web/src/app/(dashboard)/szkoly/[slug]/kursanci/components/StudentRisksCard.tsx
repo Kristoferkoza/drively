@@ -66,7 +66,9 @@ export const StudentRisksCard = ({
     schoolSlug,
     courseUuid,
 }: StudentRisksCardProps) => (
-    <Card variant="summary" marker={risks.length > 0}>
+    // No marker here: the identity card above already carries the one marker
+    // this view is allowed, and two of them stop meaning "start reading here".
+    <Card variant="summary">
         <CardHeader>
             <CardTitle as="h2">Ryzyka kursanta</CardTitle>
         </CardHeader>

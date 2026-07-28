@@ -79,10 +79,15 @@ export const StudentDetailsPageContent = async ({
 
     return (
         <div className="space-y-6">
+            {/* The person is the subject of this screen, so the person is the
+                page title. "Szczegóły kursanta" named the kind of page, not the
+                object, and pushed the only name that matters into a card. */}
             <DashboardHeader
-                title="Szczegóły kursanta"
+                title={student.fullName}
+                description={
+                    student.courseLabel || `Kurs kategorii ${student.category}`
+                }
                 icon={Users}
-                iconColor="navy"
                 backLinkHref={schoolRoutes.students.format({
                     schoolSlug: slug,
                 })}
