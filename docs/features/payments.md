@@ -174,3 +174,37 @@ Zespol obslugi i administracji Drively ma osobne, wewnetrzne widoki platnosci:
 
 Widoki obslugi i administracji sa dostepne tylko dla staffu; zwykly uzytkownik
 jest z nich przekierowywany do wlasnej historii platnosci.
+
+## Płatności w aplikacji mobilnej
+
+Kursant znajduje płatności w profilu, pod pozycją **Płatności**. Ekran
+pokazuje dwie rzeczy, w tej kolejności:
+
+1. **Subskrypcje** — bo to jedyna pozycja, która **jeszcze pobierze**
+   pieniądze. Schowanie jej pod historią rzeczy już rozliczonych stawiałoby
+   na końcu to, z czym da się coś zrobić.
+2. **Historia płatności** — każda pozycja czyta się jak paragon: co, kiedy,
+   ile, czy się udało.
+
+Nieudana płatność **mówi dlaczego**, a nie tylko że się nie udała: kursant,
+któremu przelew nie przeszedł, jest przekonany, że zapłacił, a samo
+„Nieudane" nie mówi mu, co zmienić. Przy zwrocie widać, ile wróciło — kwota
+wyżej przestała już opisywać to, co się stało.
+
+**Dokument sprzedaży otwiera się w telefonie**, a nie w aplikacji: to PDF
+wystawiony przez dostawcę płatności, a czytnik systemowy radzi sobie z nim
+lepiej niż cokolwiek, co warto byłoby tu zbudować.
+
+**Anulowanie subskrypcji** kończy ją z końcem opłaconego okresu, nie
+natychmiast — potwierdzenie podaje **konkretną datę**, do której dostęp
+zostaje. Pomyłka w którąkolwiek stronę to zgłoszenie do obsługi: „zabraliście
+mi pieniądze" albo „odcięliście mnie za wcześnie".
+
+**Reklamację** można złożyć tylko do płatności, która **faktycznie pobrała
+pieniądze**, i tylko jedną naraz — drugie otwarte zgłoszenie do tej samej
+transakcji rozbija odpowiedź na dwa wątki. Sprawę już rozstrzygniętą można
+zgłosić ponownie, bo zwrot potrafi się zepsuć po zamknięciu pierwszej.
+
+Rodzaj zgłoszenia wybiera się z czterech kategorii backendu (zwrot, brak
+dostępu, dokument, inna sprawa), a nie wpisuje własnymi słowami — dzięki temu
+kolejka obsługi zostaje sortowalna.

@@ -2,7 +2,13 @@ import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { Bell, Briefcase, ShieldCheck, UserRound } from 'lucide-react-native';
+import {
+    Bell,
+    Briefcase,
+    Receipt,
+    ShieldCheck,
+    UserRound,
+} from 'lucide-react-native';
 
 import {
     Badge,
@@ -86,6 +92,13 @@ export default function ProfileScreen() {
                     label="Powiadomienia"
                     description="Kanały i tematy, o których informujemy"
                     onPress={() => router.push('/profil/preferencje')}
+                />
+                <View className="h-px bg-border" />
+                <NavRow
+                    icon={Receipt}
+                    label="Płatności"
+                    description="Historia, dokumenty sprzedaży i subskrypcje"
+                    onPress={() => router.push('/profil/platnosci')}
                 />
                 <View className="h-px bg-border" />
                 <NavRow

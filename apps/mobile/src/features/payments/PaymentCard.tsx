@@ -1,0 +1,91 @@
+import { Linking, View } from 'react-native';
+
+import { Badge, Button, Card, Text } from '@/components/ui';
+import { formatDateTime } from '@/lib/date';
+
+import { type Payment } from './api';
+import {
+    canComplain,
+    formatAmount,
+    getComplaintStatusLabel,
+    getPaymentDetail,
+    getPaymentStatus,
+} from './presentation';
+
+/**
+ * One payment, as a receipt reads: what, when, how much, did it work.
+ *
+ * The sales document is a link out rather than an in-app viewer: it is a PDF
+ * issued by the provider, and the phone's own reader handles it better than
+ * anything worth building here.
+ */
+export function PaymentCard({
+    payment,
+    onComplain,
+}: {
+    payment: Payment;
+    onComplain: (payment: Payment) => void;
+}) {
+    const status = getPaymentStatus(payment.status);
+    const detail = getPaymentDetail(payment);
+    const document = payment.billingDocuments[0];
+    const complaint = payment.complaints[0];
+
+    return (
+        <Card className="gap-2">
+            <View className="flex-row items-start justify-between gap-3">
+                <View className="flex-1 gap-0.5">
+                    <Text weight="bold">{payment.productName}</Text>
+                    <Text className="text-xs text-muted-foreground">
+                        {formatDateTime(
+                            payment.completedAt ?? payment.createdAt,
+                        )}
+                    </Text>
+                </View>
+                <Text weight="bold">
+                    {formatAmount(payment.amount, payment.currency)}
+                </Text>
+            </View>
+
+            <Badge variant={status.variant}>{status.label}</Badge>
+
+            {detail ? (
+                <Text className="text-sm text-muted-foreground">{detail}</Text>
+            ) : null}
+
+            {complaint ? (
+                <Text className="text-sm text-muted-foreground">
+                    {`Reklamacja: ${getComplaintStatusLabel(complaint.status)}${
+                        complaint.resolutionNote
+                            ? ` · ${complaint.resolutionNote}`
+                            : ''
+                    }`}
+                </Text>
+            ) : null}
+
+            <View className="gap-2 pt-1">
+                {document?.downloadUrl ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onPress={() =>
+                            void Linking.openURL(document.downloadUrl)
+                        }
+                    >
+                        {`Dokument ${document.number}`}
+                    </Button>
+                ) : null}
+
+                {canComplain(payment) ? (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={() => onComplain(payment)}
+                    >
+                        Zgłoś reklamację
+                    </Button>
+                ) : null}
+            </View>
+        </Card>
+    );
+}
