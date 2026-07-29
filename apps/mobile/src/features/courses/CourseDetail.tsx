@@ -5,6 +5,7 @@ import {
     CalendarClock,
     ChevronRight,
     CreditCard,
+    FileCheck,
     GraduationCap,
     MessageCircle,
     TrendingUp,
@@ -53,6 +54,24 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     Rozpoczęty: {formatDate(course.startedAt)}
                 </Text>
             </Card>
+
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Formalności"
+                onPress={() => router.push(`/kurs/${course.uuid}/formalnosci`)}
+                className="active:opacity-80"
+            >
+                <Card className="flex-row items-center gap-3">
+                    <FileCheck size={20} color={colors.primary} />
+                    <Text weight="bold" className="flex-1">
+                        Formalności
+                    </Text>
+                    <ChevronRight
+                        size={20}
+                        color={colors['muted-foreground']}
+                    />
+                </Card>
+            </Pressable>
 
             <Pressable
                 accessibilityRole="button"

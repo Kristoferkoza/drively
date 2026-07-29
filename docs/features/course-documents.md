@@ -106,3 +106,24 @@ identycznych.
 Samego pliku PDF **nie przechowujemy**. Skrot tresci wystarcza, zeby wykazac, co
 zostalo wygenerowane, bez trzymania przez dziesiec lat kopii dokumentu z danymi
 osobowymi.
+
+## Formalności w aplikacji mobilnej
+
+Kursant widzi swoje formalności na ekranie kursu, pod pozycją **Formalności**.
+Ekran pokazuje to samo, co panel, ale poukładane według tego, **czyj jest
+ruch**:
+
+- **Do dostarczenia** — dokumenty, przy których czeka się na kursanta: brak,
+  do poprawy albo odrzucony. Przy dokumencie do poprawy stoi powód, bo tylko on
+  mówi, co naprawić.
+- **Pozostałe dokumenty** — to, co szkoła już ma albo właśnie ogląda:
+  otrzymany, do weryfikacji, zaakceptowany. Kursant nie musi tu nic robić.
+- **Lista gotowości** — pozycje wymagane przez kurs, z zaznaczeniem, które są
+  odhaczone.
+
+Rozróżnienie „szkoła to ogląda" od „szkoła czeka na Ciebie" jest celowe: gdyby
+oba stany wyglądały tak samo, lista czytałaby się jak praca domowa, którą
+kursant już oddał.
+
+Wgrywania dokumentu z aparatu jeszcze w aplikacji nie ma — dokumenty dostarcza
+się przez panel albo bezpośrednio w szkole.
