@@ -26,6 +26,8 @@ const lesson = (overrides: Partial<SchoolLesson>): SchoolLesson => ({
     noShowNote: '',
     noShowMarkedByName: '',
     noShowMarkedAt: null,
+    canComplete: false,
+    canMarkNoShow: false,
     ...overrides,
 });
 

@@ -690,7 +690,13 @@ class SchoolDrivingLessonCompleteView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
-        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        # Closing a lesson is the instructor's own job, so the coarse gate is
+        # `lessons:view` and the authoritative check is per-object, inside
+        # `complete_school_driving_lesson`: whoever taught the lesson may close
+        # it, anyone else needs `canManageLessons`. Gating the route on
+        # `lessons:manage` locked out exactly the role the settlements tab is
+        # documented for - the button rendered and the request answered 403.
+        membership = get_school_lesson_membership(request.user, school_uuid)
         serializer = DrivingLessonCompleteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         lesson = complete_school_driving_lesson(
@@ -711,7 +717,10 @@ class SchoolDrivingLessonNoShowView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
-        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        # Same reasoning as completion: the instructor standing at the meeting
+        # point is the one who knows nobody came. `mark_school_driving_lesson_no_show`
+        # keeps the per-object check.
+        membership = get_school_lesson_membership(request.user, school_uuid)
         serializer = DrivingLessonNoShowSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         lesson = mark_school_driving_lesson_no_show(

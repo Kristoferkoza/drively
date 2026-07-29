@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Badge, Card, Heading, Text } from '@/components/ui';
 import { formatDayHeader } from '@/lib/date';
 
+import { LessonCloseCard } from './LessonCloseCard';
 import { LessonContactCard } from './LessonContactCard';
 import { type SchoolLesson } from './api';
 import { getLessonOutcome } from './lessonOutcome';
@@ -15,10 +16,16 @@ import {
 /**
  * One lesson, in the order an instructor needs it: when, with whom, then the
  * rest. The times come first and large, because the screen is usually opened to
- * check them; the closing outcome sits at the bottom, since it only exists once
- * the lesson is over.
+ * check them; closing the lesson sits at the bottom, after the details it is
+ * based on, and only while the lesson is still open.
  */
-export function LessonDetail({ lesson }: { lesson: SchoolLesson }) {
+export function LessonDetail({
+    lesson,
+    schoolUuid,
+}: {
+    lesson: SchoolLesson;
+    schoolUuid: string;
+}) {
     const badge = getLessonStatusBadge(lesson.status);
     const outcome = getLessonOutcome(lesson);
     const meetingPoint = lesson.startLocation || 'Miejsce nieustalone';
@@ -54,6 +61,8 @@ export function LessonDetail({ lesson }: { lesson: SchoolLesson }) {
                     </Text>
                 ) : null}
             </Card>
+
+            <LessonCloseCard lesson={lesson} schoolUuid={schoolUuid} />
 
             {outcome ? (
                 <Card className="gap-1">

@@ -12,6 +12,14 @@ Panel lekcji szkoly jest podzielony na zakladki:
 - **Nadchodzace** - lista zaplanowanych lekcji z filtrami; mozna zawezic do dzis, jutro albo najblizszych 7 dni, szukac po imieniu, nazwisku lub e-mailu kursanta oraz filtrowac po kategorii prawa jazdy.
 - **Kalendarz** - grafik instruktora. Instruktor widzi swoj wlasny grafik; pracownik z szerszymi uprawnieniami moze wybrac, ktorego instruktora oglada.
 - **Rozliczenia** - minione lekcje, ktore czekaja na zamkniecie (oznaczenie jako zakonczona albo nieobecnosc). Zakladka jest widoczna tylko dla instruktorow i pracownikow zarzadzajacych lekcjami.
+
+**Kto zamyka jazde.** Zakonczenie jazdy i oznaczenie nieobecnosci to czynnosc
+instruktora, ktory ja prowadzil - nie tylko pracownika zarzadzajacego lekcjami.
+Instruktor zamyka **wylacznie swoje** jazdy; zeby zamknac cudza, trzeba
+uprawnienia do zarzadzania lekcjami. Wczesniej trasa zadala uprawnienia do
+zarzadzania, wiec panel pokazywal instruktorowi przycisk **Zakoncz**, ktory
+konczyl sie odmowa - zakladka Rozliczenia byla dla niego widoczna i bezuzyteczna
+jednoczesnie.
 - **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych.
 
 ## Umawianie lekcji przez szkole
@@ -148,6 +156,18 @@ Ekran układa jazdę w kolejności, w jakiej instruktor jej potrzebuje:
 - **Jak się skończyła** — zakończenie, nieobecność, odwołanie albo wygaśnięcie
   propozycji, wraz z notatką i osobą, która zamknęła jazdę. Sekcja pojawia się
   dopiero wtedy, gdy jazda nie jest już otwarta.
+- **Zamknij jazdę** — notatka po jeździe oraz dwa przyciski: *Zakończ jazdę*
+  i *Kursant się nie stawił*. Sekcja pokazuje się tylko wtedy, gdy backend
+  pozwala na to dla tej konkretnej jazdy; klient nazywa uprawnienie, nie
+  wylicza go samodzielnie.
+
+Zamknięcia nie da się cofnąć z aplikacji, więc każde pyta o potwierdzenie, a
+pytanie nazywa skutek („godziny praktyki zostaną zaliczone kursantowi"),
+zamiast pytać „czy na pewno". Ekran nie zgaduje też nowego statusu:
+przerysowuje się z jazdy, którą odesłał serwer, więc odrzucone żądanie nie
+zostawia na telefonie stanu, którego backend nie ma. Kiedy jazdę zamknął w
+międzyczasie ktoś w biurze, aplikacja pokazuje zdanie backendu, a nie własny
+komunikat o błędzie.
 
 Zakres widzenia jest ten sam, co na liście lekcji: pracownik, który wyłącznie
 uczy, czyta swoje jazdy, a jazda kolegi kończy się dla niego brakiem wyniku —

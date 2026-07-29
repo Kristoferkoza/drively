@@ -36,6 +36,12 @@ export const schoolLessonSchema = z.object({
     noShowNote: z.string(),
     noShowMarkedByName: z.string(),
     noShowMarkedAt: z.string().nullable(),
+    // The backend decides which actions this membership has on THIS lesson
+    // (whoever taught it may close it, anyone else needs canManageLessons). The
+    // client only names them; rescheduling and cancelling stay in the panel, so
+    // their flags are deliberately not read here.
+    canComplete: z.boolean(),
+    canMarkNoShow: z.boolean(),
 });
 
 export type SchoolLesson = z.infer<typeof schoolLessonSchema>;
@@ -47,5 +53,31 @@ export function fetchSchoolLesson(
     return fetchValidated(
         schoolLessonSchema,
         `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/`,
+    );
+}
+
+// Both closing calls answer with the updated lesson, so the screen re-renders
+// from the server's own view of the status instead of guessing it.
+export function completeSchoolLesson(
+    schoolUuid: string,
+    lessonUuid: string,
+    completionNote: string,
+): Promise<SchoolLesson> {
+    return fetchValidated(
+        schoolLessonSchema,
+        `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/complete/`,
+        { method: 'POST', body: { completionNote } },
+    );
+}
+
+export function markSchoolLessonNoShow(
+    schoolUuid: string,
+    lessonUuid: string,
+    note: string,
+): Promise<SchoolLesson> {
+    return fetchValidated(
+        schoolLessonSchema,
+        `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/no-show/`,
+        { method: 'POST', body: { note } },
     );
 }

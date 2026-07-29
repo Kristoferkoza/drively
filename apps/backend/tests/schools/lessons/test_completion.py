@@ -5,7 +5,11 @@ from apps.schools.models import (
     DrivingLessonStatus,
     SchoolStaffMembership,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import (
     create_lesson_fixture,
@@ -143,11 +147,65 @@ def test_no_show_lesson_cannot_be_completed_later():
     assert response.data[0] == "Nieobecności nie można oznaczyć jako zakończonej."
 
 
-def test_instructor_without_manage_permission_cannot_complete_lesson():
+def test_instructor_closes_their_own_lesson_without_manage_permission():
+    """Closing a lesson is the instructor's own job.
+
+    Four sources say so: the settlements tab is documented for instructors
+    (docs/features/school-lessons.md), the web panel shows it to
+    canTeachLessons, `can_complete_driving_lesson` allows the lesson's own
+    instructor, and the serializer therefore answers canComplete=true. The route
+    used to demand `lessons:manage`, which the instructor preset does not carry -
+    so the panel rendered a button that answered 403.
+    """
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
 
     client = APIClient()
     client.force_authenticate(user=instructor_user)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
+        {"completionNote": "Parkowanie równoległe do powtórki."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.COMPLETED
+    assert lesson.completed_by == instructor_user
+
+
+def test_instructor_marks_a_no_show_on_their_own_lesson():
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/no-show/",
+        {"note": "Kursant nie odbierał telefonu."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.NO_SHOW
+    assert lesson.no_show_marked_by == instructor_user
+
+
+def test_instructor_cannot_close_a_lesson_taught_by_somebody_else():
+    """The relaxed route gate is not a free pass: the per-object check in
+    `complete_school_driving_lesson` still narrows a teach-only member to the
+    lessons they actually teach."""
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    other_instructor = create_user("lesson-other-instructor@example.com")
+    SchoolStaffMembership.objects.create(
+        user=other_instructor,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=other_instructor)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
         {},
@@ -155,15 +213,50 @@ def test_instructor_without_manage_permission_cannot_complete_lesson():
     )
 
     assert response.status_code == 403
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
 
 
-def test_instructor_without_manage_permission_cannot_mark_no_show():
-    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+def test_clerk_who_only_reads_lessons_cannot_close_one():
+    """`canViewLessons` reads the timetable; it does not close lessons. The
+    route gate is coarse on purpose, so this case is what proves the per-object
+    check is the one doing the work."""
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    clerk = create_user("lesson-clerk@example.com")
+    SchoolStaffMembership.objects.create(
+        user=clerk,
+        school=school,
+        position="Recepcja",
+        permissions={**EMPTY_WORK_PERMISSIONS, "canViewLessons": True},
+    )
 
     client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client.force_authenticate(user=clerk)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/no-show/",
+        {},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
+
+
+def test_membership_without_lesson_view_permission_cannot_close_a_lesson():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    outsider = create_user("lesson-outsider@example.com")
+    SchoolStaffMembership.objects.create(
+        user=outsider,
+        school=school,
+        position="Marketing",
+        permissions={**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=outsider)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
         {},
         format="json",
     )
