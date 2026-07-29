@@ -181,3 +181,21 @@ odczytywania ksztaltu slupka.
 
 Kurs zamkniety nie pojawia sie w podziale wedlug postepu: kurs, ktory sie
 skonczyl, nie stoi w miejscu.
+
+## Skrzynka operacyjna w aplikacji mobilnej
+
+Pracownik otwiera **Do zrobienia w szkole** z ekranu startowego szkoły.
+Sprawy są pogrupowane w kubełki backendu — przeterminowane, pilne, dziś, w
+tym tygodniu, później — i **w tej kolejności**.
+
+Kolejność jest decyzją, nie sortowaniem po dacie. Sprawa przeterminowana i
+sprawa „na później" to dwie różne ilości kłopotu; ułożenie ich po dacie
+zakopałoby pierwszą pod drugą.
+
+**Kubełek pusty w ogóle nie ma nagłówka.** Widoczne, ale puste
+„Przeterminowane" czyta się jak sekcja, która się zepsuła — brak nagłówka
+jest dobrą wiadomością.
+
+Wiersz prowadzi tam, gdzie sprawę da się załatwić, **jeśli ten build ma taki
+ekran**. Reszta zostaje nieklikalna: wiersz, który nigdzie nie prowadzi, jest
+lepszy niż wiersz prowadzący na pusty ekran.

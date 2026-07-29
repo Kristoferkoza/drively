@@ -282,3 +282,20 @@ część, o którą nikt nie prosił.
 notatki, historia przypisań, propozycje, oś czasu, szacowany czas oczekiwania).
 Telefon bierze z niego to, czego potrzebuje ktoś stojący naprzeciw kursanta;
 reszta to praca zza biurka.
+
+## Wiadomości szkoły w aplikacji mobilnej
+
+Rozmowy są ułożone według tego, **czyj jest ruch**: najpierw te, na które
+szkoła jest winna odpowiedź, potem odpowiedziane.
+
+Do pierwszej grupy trafia rozmowa nieprzeczytana, ale też taka, którą ktoś
+otworzył i **nie odpisał** — przeczytanie nie jest odpowiedzią. Kolejka
+ułożona po samym czasie zakopałaby jedno niezałatwione pytanie pod dziesięcioma
+skończonymi rozmowami.
+
+W obrębie grupy najnowsze są na górze: stara wiadomość bez odpowiedzi wciąż
+jest bez odpowiedzi, ale przy tej świeżej ktoś siedzi z telefonem w ręku.
+
+Otwarcie rozmowy **oznacza ją jako przeczytaną**. Licznik mówi o tym, co ten
+pracownik obejrzał, więc zerowanie go w chwili nadejścia wiadomości gasiłoby
+plakietkę, której nikt nie zobaczył.
