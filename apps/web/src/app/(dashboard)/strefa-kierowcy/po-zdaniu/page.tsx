@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { AlarmClock, ArrowRight, CarFront } from 'lucide-react';
+import { AlarmClock, ArrowRight } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -36,10 +36,8 @@ const DriverZoneAfterPassingPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={CarFront}
                 title="Po zdaniu"
                 description="Przewodnik dla świeżego kierowcy: dokument, pierwsze samodzielne jazdy, zakup auta, podstawy eksploatacji i bezpieczne nawyki po kursie."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

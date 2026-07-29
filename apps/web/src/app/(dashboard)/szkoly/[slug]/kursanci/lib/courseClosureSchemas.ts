@@ -5,7 +5,7 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 // L26-KUR-03: closing a course is the moment the training register entry is
 // written (§ 17) and the 14-day clock towards the starosta starts (art. 27
 // ust. 1 pkt 4). It is one-way: a course that resumes is a new enrollment.
-export const courseClosureStateSchema = z.object({
+const courseClosureStateSchema = z.object({
     closedAt: dateTimeSchema.nullable(),
     closureReason: z.string(),
     closureNote: z.string(),

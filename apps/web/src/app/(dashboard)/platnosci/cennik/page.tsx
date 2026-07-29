@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from 'next';
 
-import { BookOpen, CreditCard, Sparkles } from 'lucide-react';
+import { BookOpen, Sparkles } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { PlanCheckoutSelector } from '@/components/payments/subscription-plans/PlanCheckoutSelector';
@@ -32,7 +32,6 @@ const PaymentPricingPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={CreditCard}
                 title="Cennik Drively"
                 description={
                     premiumEnabled

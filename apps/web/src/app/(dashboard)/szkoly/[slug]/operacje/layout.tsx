@@ -1,7 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { ClipboardList } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -28,7 +26,6 @@ const SchoolOperationsLayout = async ({
             <DashboardHeader
                 title="Operacje"
                 description="Sprawy wymagające reakcji w codziennej pracy szkoły"
-                icon={ClipboardList}
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolSlug: slug,
                 })}

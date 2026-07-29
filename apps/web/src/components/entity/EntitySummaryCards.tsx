@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 
 import { MetricTile, MetricTileGrid } from '@/components/metrics';
 
-export interface EntitySummaryCardItem {
+interface EntitySummaryCardItem {
     label: string;
     value: ReactNode;
     helper?: ReactNode;

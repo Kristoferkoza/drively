@@ -46,7 +46,7 @@ export const TheoryExamTopicsSection = () => (
             <CardContent className="space-y-5 p-6">
                 <div className="flex items-start gap-4">
                     <span
-                        className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white"
                         aria-hidden="true"
                     >
                         <BookOpenCheck className="size-5" />

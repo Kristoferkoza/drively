@@ -266,7 +266,7 @@ export const LessonAvailableSlotsPicker = ({
     const isLoading = state.status === 'loading';
 
     return (
-        <section className="border-border bg-muted/40 space-y-3 rounded-xl border p-4 sm:col-span-2">
+        <section className="border-border bg-muted/40 space-y-3 rounded-md border p-4 sm:col-span-2">
             <div className="flex items-start gap-3">
                 <span className="bg-card text-foreground mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full">
                     {isLoading ? (

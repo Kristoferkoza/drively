@@ -168,7 +168,6 @@ export const SocialOnboardingForm = ({
                         control={form.control}
                         name="confirmData"
                         label="Potwierdzam, że podane przeze mnie dane są zgodne z prawdą"
-                        className="rounded-none border-0 p-0"
                         labelClassName="cursor-pointer text-sm leading-relaxed"
                         submitValue={false}
                     />
@@ -187,7 +186,6 @@ export const SocialOnboardingForm = ({
                                 </Link>
                             </>
                         }
-                        className="rounded-none border-0 p-0"
                         labelClassName="cursor-pointer text-sm leading-relaxed"
                         submitValue={false}
                     />
@@ -206,7 +204,6 @@ export const SocialOnboardingForm = ({
                                 </Link>
                             </>
                         }
-                        className="rounded-none border-0 p-0"
                         labelClassName="cursor-pointer text-sm leading-relaxed"
                         submitValue={false}
                     />

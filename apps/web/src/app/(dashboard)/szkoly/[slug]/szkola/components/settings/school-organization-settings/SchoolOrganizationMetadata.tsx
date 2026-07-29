@@ -16,7 +16,7 @@ interface StatTileProps {
 
 const StatTile = ({ label, value, href }: StatTileProps) => {
     const content = (
-        <div className="bg-muted/40 hover:bg-muted/70 rounded-xl border p-4 transition-colors">
+        <div className="bg-muted/40 hover:bg-muted/70 rounded-md border p-4 transition-colors">
             <p className="text-muted-foreground text-sm">{label}</p>
             <p className="mt-1 text-2xl font-bold">{value}</p>
         </div>

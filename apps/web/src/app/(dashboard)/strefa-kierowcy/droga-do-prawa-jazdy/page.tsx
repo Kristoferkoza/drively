@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -46,10 +46,8 @@ const LearnerJourneyPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={GraduationCap}
                 title="Droga do prawa jazdy"
                 description="Plan dla osoby, która chce przejść cały proces od decyzji o kursie do pierwszych samodzielnych jazd po egzaminie."
-                iconColor="green"
                 backLinkHref={
                     driverZoneEnabled
                         ? driverZoneRoutes.hub.format()

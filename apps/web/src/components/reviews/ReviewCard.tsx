@@ -44,7 +44,7 @@ export const ReviewCard = <TReview extends ReviewCardData>({
             className={cn(
                 variant === 'compact'
                     ? 'bg-card rounded-lg border p-3'
-                    : 'bg-card text-card-foreground rounded-xl border p-4 transition-all',
+                    : 'bg-card text-card-foreground rounded-md border p-4 transition-all',
                 className,
             )}
         >

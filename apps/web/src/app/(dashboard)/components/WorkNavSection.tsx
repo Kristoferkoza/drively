@@ -11,21 +11,32 @@ import { SidebarItem } from './SidebarItem';
 export const WorkNavSection = ({
     navState,
     pathname,
+    collapsed = false,
 }: {
     navState: DashboardNavState;
     pathname: string;
+    collapsed?: boolean;
 }) => {
     const workSchools = getWorkSchoolSubItems(navState);
     if (workSchools.length === 0) return null;
 
     // If only one school exists, render a single nav item linking directly to that school.
-    if (workSchools.length === 1) {
+    // Collapsed, the same is true of several: a rail of icons has no room for a
+    // list of school names, so the item leads to the picker and the names live
+    // one click away instead of being cut off.
+    if (workSchools.length === 1 || collapsed) {
         return (
             <SidebarItem
                 label="Praca"
-                href={workSchools[0].href}
+                href={
+                    workSchools.length === 1 ? workSchools[0].href : '/szkoly'
+                }
                 icon={Briefcase}
-                isActive={isRouteActive(pathname, workSchools[0].href)}
+                // The item stands for the whole work area, not for one route:
+                // matching only the school link left the sidebar unmarked on
+                // the school picker, so the panel looked like nowhere.
+                isActive={isRouteActive(pathname, '/szkoly')}
+                collapsed={collapsed}
             />
         );
     }
@@ -36,12 +47,6 @@ export const WorkNavSection = ({
         <li>
             <details className="group space-y-2" open={openByDefault}>
                 <summary className="hover:bg-muted text-foreground flex cursor-pointer list-none items-center gap-3 rounded-md px-4 py-3 text-sm font-normal [&::-webkit-details-marker]:hidden">
-                    {/* Invisible marker keeps the section header aligned with
-                        the items below it. */}
-                    <span
-                        className="invisible size-2.5 shrink-0"
-                        aria-hidden="true"
-                    />
                     <Briefcase
                         className="text-muted-foreground size-5 shrink-0"
                         aria-hidden="true"

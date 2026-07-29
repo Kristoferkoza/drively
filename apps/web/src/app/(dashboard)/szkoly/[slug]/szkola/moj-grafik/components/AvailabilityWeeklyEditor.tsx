@@ -1,6 +1,8 @@
 'use client';
 
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+
+import { ChevronDown, Copy, Plus, Save, Trash2 } from 'lucide-react';
 import type { FieldPath, UseFormReturn } from 'react-hook-form';
 
 import {
@@ -14,6 +16,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { cn } from '@/lib/cn';
 import {
     WEEKDAYS,
     type DayAvailability,
@@ -21,7 +24,7 @@ import {
     type TimeRange,
     type WeeklyAvailability,
 } from '@/lib/time';
-import { getDayLabel } from '@/lib/time/utils';
+import { formatDayAvailability, getDayLabel } from '@/lib/time/utils';
 import type { FormState } from '@/types/formState';
 import { safeGet } from '@/utils/safeGet';
 
@@ -72,6 +75,17 @@ const DEFAULT_RANGE: TimeRange = {
     to: '16:00',
 };
 
+// The shape most driving schools actually keep, offered as one click instead of
+// ten identical range fields typed by hand.
+const WORKDAY_RANGE: TimeRange = { from: '08:00', to: '20:00' };
+const WORKDAYS: readonly DayOfWeek[] = [
+    'MONDAY',
+    'TUESDAY',
+    'WEDNESDAY',
+    'THURSDAY',
+    'FRIDAY',
+];
+
 const getFallbackRange = (ranges: readonly TimeRange[]): TimeRange => {
     const lastRange = ranges.at(-1);
     return lastRange ? { ...lastRange } : { ...DEFAULT_RANGE };
@@ -106,21 +120,51 @@ const getDefaultValues = (
 
 const getDayFormPaths = (day: DayOfWeek) => safeGet(DAY_FORM_PATHS, day);
 
-interface AvailabilityDaySlotsEditorProps {
+// A half-typed range must not reach the summary line: "08:00 - " reads like a
+// mistake the school made rather than one it is still making.
+const toCompleteRanges = (ranges: RangeInput): TimeRange[] => {
+    const complete: TimeRange[] = [];
+    for (const range of ranges) {
+        if (range?.from && range?.to) {
+            complete.push({ from: range.from, to: range.to });
+        }
+    }
+    return complete;
+};
+
+interface AvailabilityDayRowProps {
     day: DayOfWeek;
     form: AvailabilityWeeklyForm;
+    isOpen: boolean;
+    onToggleOpen: () => void;
 }
 
-const AvailabilityDaySlotsEditor = ({
+/**
+ * One day of the week, read as a line on an opening-hours sign.
+ *
+ * The editor used to print every time field of every day at once: seven days,
+ * forty-three inputs and three and a half metres of scrolling to say "we are
+ * open Monday to Friday". The owner called it unclear in the phase 7 audit
+ * (note 21). Now each day is a row that states its own hours, and the fields
+ * appear only for the day being changed.
+ *
+ * The fields stay mounted while collapsed (`hidden`, not unmounted) because the
+ * action reads the submitted `FormData` straight from the DOM: an unmounted
+ * input would silently drop that day from the save.
+ */
+const AvailabilityDayRow = ({
     day,
     form,
-}: AvailabilityDaySlotsEditorProps) => {
+    isOpen,
+    onToggleOpen,
+}: AvailabilityDayRowProps) => {
     const paths = getDayFormPaths(day);
     if (!paths) return null;
 
     const enabled = form.watch(paths.enabled) === true;
     const ranges = form.watch(paths.ranges) ?? [];
     const dayError = safeGet(form.formState.errors, day)?.ranges?.message;
+    const panelId = `dostepnosc-${day.toLowerCase()}`;
 
     const setRanges = (nextRanges: RangeInput) => {
         form.setValue(paths.ranges, nextRanges, {
@@ -134,9 +178,24 @@ const AvailabilityDaySlotsEditor = ({
     const removeRange = (indexToRemove: number) =>
         setRanges(ranges.filter((_range, index) => index !== indexToRemove));
 
+    const copyToOtherDays = () => {
+        for (const otherDay of WEEKDAYS) {
+            if (otherDay === day) continue;
+            const otherPaths = getDayFormPaths(otherDay);
+            if (!otherPaths) continue;
+
+            form.setValue(otherPaths.enabled, enabled, { shouldDirty: true });
+            form.setValue(
+                otherPaths.ranges,
+                ranges.map((range) => ({ ...range })),
+                { shouldDirty: true, shouldValidate: true },
+            );
+        }
+    };
+
     return (
-        <div className="space-y-3 rounded-xl border p-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="rounded-lg border">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
                 <CheckboxFormField<
                     AvailabilityWeeklyFormInput,
                     EnabledFieldPath,
@@ -145,81 +204,118 @@ const AvailabilityDaySlotsEditor = ({
                     control={form.control}
                     name={paths.enabled}
                     label={getDayLabel(day)}
-                    className="border-0 p-0"
+                    className="w-36"
                     labelClassName="cursor-pointer capitalize"
                 />
 
+                <p className="text-muted-foreground min-w-0 flex-1 text-sm tabular-nums">
+                    {formatDayAvailability({
+                        enabled,
+                        ranges: toCompleteRanges(ranges),
+                    })}
+                </p>
+
                 <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="w-full sm:w-auto"
-                    onClick={addRange}
+                    onClick={onToggleOpen}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
                 >
-                    <Plus className="size-4" aria-hidden="true" />
-                    Dodaj slot
+                    {isOpen ? 'Zwiń' : 'Zmień godziny'}
+                    <ChevronDown
+                        className={cn(
+                            'size-4 transition-transform',
+                            isOpen && 'rotate-180',
+                        )}
+                        aria-hidden="true"
+                    />
                 </Button>
             </div>
 
-            {enabled ? (
-                <div className="space-y-3">
-                    {ranges.map((_range, index) => {
-                        const rangePrefix = `${paths.ranges}.${index}`;
-                        const fromName =
-                            `${rangePrefix}.from` as FieldPath<AvailabilityWeeklyFormInput>;
-                        const toName =
-                            `${rangePrefix}.to` as FieldPath<AvailabilityWeeklyFormInput>;
+            <div
+                id={panelId}
+                className={cn('space-y-3 border-t p-3', !isOpen && 'hidden')}
+            >
+                {ranges.map((_range, index) => {
+                    const rangePrefix = `${paths.ranges}.${index}`;
+                    const fromName =
+                        `${rangePrefix}.from` as FieldPath<AvailabilityWeeklyFormInput>;
+                    const toName =
+                        `${rangePrefix}.to` as FieldPath<AvailabilityWeeklyFormInput>;
 
-                        return (
-                            <div
-                                key={rangePrefix}
-                                className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                    return (
+                        <div
+                            key={rangePrefix}
+                            className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                        >
+                            <TimeRangeFormFields<
+                                AvailabilityWeeklyFormInput,
+                                AvailabilityWeeklyFormData
                             >
-                                <TimeRangeFormFields<
-                                    AvailabilityWeeklyFormInput,
-                                    AvailabilityWeeklyFormData
-                                >
-                                    control={form.control}
-                                    fromName={fromName}
-                                    toName={toName}
-                                    fromLabel={`Slot ${index + 1} od`}
-                                    toLabel="Do"
+                                control={form.control}
+                                fromName={fromName}
+                                toName={toName}
+                                fromLabel={
+                                    ranges.length > 1
+                                        ? `Zakres ${index + 1} od`
+                                        : 'Od'
+                                }
+                                toLabel="Do"
+                            />
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="circle"
+                                className="justify-self-start sm:mb-0 sm:justify-self-auto"
+                                onClick={() => removeRange(index)}
+                                disabled={ranges.length <= 1}
+                                aria-label={`Usuń zakres godzin, ${getDayLabel(day)}`}
+                            >
+                                <Trash2
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
                                 />
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="circle"
-                                    className="justify-self-start sm:mb-0 sm:justify-self-auto"
-                                    onClick={() => removeRange(index)}
-                                    disabled={ranges.length <= 1}
-                                    aria-label="Usuń slot dostępności"
-                                >
-                                    <Trash2
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                </Button>
-                            </div>
-                        );
-                    })}
-
-                    {ranges.length === 0 && (
-                        <div className="text-muted-foreground rounded-lg border border-dashed p-3 text-sm">
-                            Dodaj przynajmniej jeden slot albo odznacz dzień
-                            jako niedostępny.
+                            </Button>
                         </div>
-                    )}
+                    );
+                })}
+
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        icon={Plus}
+                        onClick={addRange}
+                    >
+                        Dodaj przerwę w ciągu dnia
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        icon={Copy}
+                        onClick={copyToOtherDays}
+                    >
+                        Skopiuj do pozostałych dni
+                    </Button>
                 </div>
-            ) : (
-                <p className="text-muted-foreground rounded-lg border border-dashed p-3 text-sm">
-                    Ten dzień jest niedostępny. Zaznacz dzień, aby aktywować
-                    zapisane sloty albo dodać nowe.
-                </p>
-            )}
+
+                {!enabled && (
+                    <p className="text-muted-foreground text-sm">
+                        Ten dzień jest zamknięty. Zaznacz go, aby godziny
+                        zaczęły obowiązywać.
+                    </p>
+                )}
+            </div>
 
             {dayError && (
-                <p className="text-danger-text text-sm">{String(dayError)}</p>
+                <p className="text-danger-text px-3 pb-3 text-sm">
+                    {String(dayError)}
+                </p>
             )}
         </div>
     );
@@ -238,8 +334,25 @@ export const AvailabilityWeeklyEditor = ({
             schema: availabilityWeeklyFormSchema,
             defaultFormValues: getDefaultValues(schoolSlug, availability),
         });
+    const [openDay, setOpenDay] = useState<DayOfWeek | null>(null);
 
     useFormStateToast(state);
+
+    const applyPreset = (days: readonly DayOfWeek[], range: TimeRange) => {
+        for (const day of WEEKDAYS) {
+            const paths = getDayFormPaths(day);
+            if (!paths) continue;
+
+            const isOpenDay = days.includes(day);
+            form.setValue(paths.enabled, isOpenDay, { shouldDirty: true });
+            if (isOpenDay) {
+                form.setValue(paths.ranges, [{ ...range }], {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                });
+            }
+        }
+    };
 
     return (
         <Card>
@@ -257,12 +370,42 @@ export const AvailabilityWeeklyEditor = ({
                     >
                         <input type="hidden" {...form.register('schoolSlug')} />
 
-                        <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-muted-foreground text-sm">
+                                Zacznij od gotowego układu:
+                            </span>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    applyPreset(WORKDAYS, WORKDAY_RANGE)
+                                }
+                            >
+                                Pn–Pt 8:00–20:00
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    applyPreset(WEEKDAYS, WORKDAY_RANGE)
+                                }
+                            >
+                                Cały tydzień 8:00–20:00
+                            </Button>
+                        </div>
+
+                        <div className="space-y-2">
                             {WEEKDAYS.map((day) => (
-                                <AvailabilityDaySlotsEditor
+                                <AvailabilityDayRow
                                     key={day}
                                     day={day}
                                     form={form}
+                                    isOpen={openDay === day}
+                                    onToggleOpen={() =>
+                                        setOpenDay(openDay === day ? null : day)
+                                    }
                                 />
                             ))}
                         </div>
@@ -277,7 +420,7 @@ export const AvailabilityWeeklyEditor = ({
                                         aria-hidden="true"
                                     />
                                 )}
-                                Zapisz dostępność
+                                Zapisz godziny
                             </Button>
                         </div>
                     </form>

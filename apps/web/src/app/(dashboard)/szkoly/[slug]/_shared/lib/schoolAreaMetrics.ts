@@ -6,7 +6,7 @@ import type { SchoolAreaDefinition } from './schoolAreaNavigation';
 // component file does not import React runtime — this module stays testable
 // under node:test.
 
-const formatMoney = (amount: number) =>
+export const formatMoney = (amount: number) =>
     new Intl.NumberFormat('pl-PL', {
         style: 'currency',
         currency: 'PLN',
@@ -34,15 +34,19 @@ export const getCurrentMonthRevenue = (
 // the backend already capped at six (AN-02). Counts come from dedicated
 // backend fields; only genuinely small instructor-scoped previews still use
 // length.
+// Everything the operations area owes an answer to. Exported because the tile
+// also previews those items, and two copies of this sum would drift.
+export const getOperationCount = (dashboard: SchoolDashboardData): number =>
+    dashboard.studentsWaitingForInstructorCount +
+    dashboard.studentsWithoutFirstLessonCount +
+    dashboard.pendingInstructorProposals.length +
+    dashboard.myPendingLessons.length;
+
 export const getAreaMetrics = (
     areaKey: SchoolAreaDefinition['key'],
     dashboard: SchoolDashboardData,
 ): SchoolAreaMetric[] => {
-    const operationCount =
-        dashboard.studentsWaitingForInstructorCount +
-        dashboard.studentsWithoutFirstLessonCount +
-        dashboard.pendingInstructorProposals.length +
-        dashboard.myPendingLessons.length;
+    const operationCount = getOperationCount(dashboard);
 
     switch (areaKey) {
         case 'school':

@@ -2,8 +2,6 @@
 
 import { useActionState, useEffect, useState, useTransition } from 'react';
 
-import { MessageCircle } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import {
     ChatComposer,
@@ -85,8 +83,6 @@ export const SchoolChatThreadPanel = ({
             <DashboardHeader
                 title={chat.studentName}
                 description={`kat. ${chat.category}${chat.courseLabel ? ` · ${chat.courseLabel}` : ''}`}
-                icon={MessageCircle}
-                iconColor="blue"
                 backLinkHref={schoolRoutes.messages.format({ schoolSlug })}
                 backLinkText="Wróć do wiadomości"
             />

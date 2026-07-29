@@ -12,7 +12,7 @@ export const TheoryExamFeatureSection = () => (
                 <Card key={title} className="h-full">
                     <CardContent className="space-y-4 p-6">
                         <span
-                            className="text-info-text flex size-11 items-center justify-center rounded-xl bg-blue-600/10"
+                            className="text-info-text flex size-11 items-center justify-center rounded-md bg-blue-600/10"
                             aria-hidden="true"
                         >
                             <Icon className="size-5" />

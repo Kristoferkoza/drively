@@ -158,10 +158,8 @@ const DriverZoneRemindersPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={AlarmClock}
                 title="Przypomnienia kierowcy"
                 description="Zapisz terminy OC, przeglądu, wymiany opon, badań albo ważności prawa jazdy. Przypomnienia trafiają do wspólnej skrzynki powiadomień."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.afterPassing.format()}
                 backLinkText="Wróć do sekcji Po zdaniu"
             />

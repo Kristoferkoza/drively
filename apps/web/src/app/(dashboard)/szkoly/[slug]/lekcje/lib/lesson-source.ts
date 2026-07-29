@@ -4,7 +4,7 @@ const COURSE_ENROLLMENT_SOURCE_PREFIX = 'course';
 const DRIVING_HOUR_BALANCE_SOURCE_PREFIX = 'balance';
 const LESSON_SOURCE_SEPARATOR = ':';
 
-export type LessonSourceType =
+type LessonSourceType =
     | typeof COURSE_ENROLLMENT_SOURCE_PREFIX
     | typeof DRIVING_HOUR_BALANCE_SOURCE_PREFIX;
 

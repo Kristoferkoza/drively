@@ -42,16 +42,16 @@ const SchoolWorkingHoursPage = async ({
                 <div className="space-y-1">
                     <h2 className="text-lg font-bold">Godziny pracy</h2>
                     <p className="text-muted-foreground text-sm">
-                        Skonfiguruj tygodniowe godziny szkoły jako jeden lub
-                        wiele slotów w ciągu dnia oraz dni, w których szkoła
-                        jest zamknięta albo wyjątkowo dostępna.
+                        Ustaw, w jakich godzinach szkoła przyjmuje jazdy w
+                        każdym dniu tygodnia, oraz dni, w których jest zamknięta
+                        albo wyjątkowo otwarta.
                     </p>
                 </div>
 
                 <AvailabilityWeeklyEditor
                     schoolSlug={slug}
                     title="Tygodniowe godziny pracy szkoły"
-                    description="Zaznacz dni, w których szkoła przyjmuje jazdy, i dodaj jeden lub wiele slotów godzinowych. Wyjątki dat nadpisują tygodniowy grafik."
+                    description="Zaznacz dni, w których szkoła przyjmuje jazdy, i podaj ich godziny. Dzień może mieć przerwę w środku. Wyjątki dat poniżej nadpisują ten grafik."
                     availability={availability.schoolAvailability}
                     action={updateSchoolAvailabilityAction}
                 />

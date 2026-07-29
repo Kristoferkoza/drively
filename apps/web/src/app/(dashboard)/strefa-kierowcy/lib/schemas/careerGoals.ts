@@ -2,13 +2,9 @@ import { z } from 'zod';
 
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const driverZoneCareerGoalCostLevelSchema = z.enum([
-    'LOW',
-    'MEDIUM',
-    'HIGH',
-]);
+const driverZoneCareerGoalCostLevelSchema = z.enum(['LOW', 'MEDIUM', 'HIGH']);
 
-export const driverZoneCareerGoalSchema = z.object({
+const driverZoneCareerGoalSchema = z.object({
     uuid: z.uuid(),
     slug: z.string(),
     title: z.string(),

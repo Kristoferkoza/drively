@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const calendarEventTypeSchema = z.enum([
+const calendarEventTypeSchema = z.enum([
     'lesson',
     'bookable_slot',
     'school_extra_availability',
@@ -12,7 +12,7 @@ export const calendarEventTypeSchema = z.enum([
     'instructor_unavailable',
 ]);
 
-export const calendarEventToneSchema = z.enum([
+const calendarEventToneSchema = z.enum([
     'primary',
     'secondary',
     'success',
@@ -28,7 +28,7 @@ const preferredLessonDurationMinutesSchema = z.union([
     z.literal(120),
 ]);
 
-export const rawSchoolCalendarInstructorSchema = z.object({
+const rawSchoolCalendarInstructorSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     email: z.email(),
@@ -37,7 +37,7 @@ export const rawSchoolCalendarInstructorSchema = z.object({
     isCurrentUser: z.boolean(),
 });
 
-export const rawSchoolCalendarEventSchema = z.object({
+const rawSchoolCalendarEventSchema = z.object({
     type: calendarEventTypeSchema,
     uuid: z.string(),
     date: z.iso.date(),
@@ -62,7 +62,7 @@ export const rawSchoolCalendarEventSchema = z.object({
     drivingHourBalanceUuid: z.uuid().nullable().optional(),
 });
 
-export const rawSchoolCalendarLegendItemSchema = z.object({
+const rawSchoolCalendarLegendItemSchema = z.object({
     type: z.string(),
     label: z.string(),
 });

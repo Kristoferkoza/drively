@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { LifeBuoy } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 
@@ -42,7 +40,6 @@ const PaymentComplaintAdminPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={LifeBuoy}
                 title="Reklamacje płatności"
                 description={[
                     'Kolejka zgłoszeń płatniczych dla zespołu obsługi.',

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { SlidersHorizontal, Sparkles } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -24,10 +24,8 @@ const DriverZoneForMePage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Sparkles}
                 title="Dla mnie"
                 description="Materiały, aktualności i oferty pracy dobrane do Twoich preferencji w Strefie kierowcy."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

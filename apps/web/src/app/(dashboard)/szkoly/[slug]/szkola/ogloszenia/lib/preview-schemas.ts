@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const announcementPreviewItemSchema = z.object({
+const announcementPreviewItemSchema = z.object({
     uuid: z.uuid(),
     title: z.string(),
     date: z.coerce.date(),

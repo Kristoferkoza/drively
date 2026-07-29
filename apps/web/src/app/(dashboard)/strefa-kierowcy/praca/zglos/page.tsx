@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { Send } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getLicenseCategoryShortOptions } from '@/lib/category';
@@ -36,13 +34,11 @@ const DriverZoneJobOfferSubmissionPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Send}
                 title="Zgłoś ofertę pracy"
                 description={
                     'Prześlij ofertę do Strefy kierowcy. Po weryfikacji ' +
                     'przez administrację może pojawić się na liście ofert pracy.'
                 }
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.jobOffers.format()}
                 backLinkText="Wróć do ofert pracy"
             />

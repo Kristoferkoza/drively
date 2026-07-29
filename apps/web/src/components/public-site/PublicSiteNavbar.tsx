@@ -26,7 +26,7 @@ const NavItem = ({ href, label }: PublicSiteNavItem) => (
         <PublicSiteLink
             href={href}
             className={cn(
-                'group focus-ring relative rounded-sm px-1 py-1 text-sm transition-colors',
+                'group focus-ring relative rounded-md px-1 py-1 text-sm transition-colors',
                 'text-muted-foreground hover:text-foreground',
             )}
         >

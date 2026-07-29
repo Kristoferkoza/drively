@@ -4,6 +4,11 @@ import type {
     ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
 
+import {
+    getLessonCalendarEventPattern,
+    lessonCalendarPatternLegend,
+} from '@/lib/lesson/calendar-pattern';
+
 import type {
     StudentCalendarEvent,
     StudentCalendarEventType,
@@ -60,6 +65,7 @@ export const toStudentScheduleCalendarEvents = (
         // Stage 1 student calendar has no quiet availability background; both
         // lessons and bookable slots are concrete foreground cards.
         visualRole: 'event',
+        pattern: getLessonCalendarEventPattern(event),
         bookableSlotUuid: event.bookableSlotUuid,
         canReserve: event.canReserve,
         durationMinutes:
@@ -94,8 +100,10 @@ export const getStudentScheduleCalendarEventDetails = (
     return details;
 };
 
-/** Default legend for the learner calendar. */
+/** Default legend for the learner calendar, plus the card-texture key. */
 export const getStudentScheduleCalendarLegend = (
     legend: readonly { type: string; label: string }[],
-): ScheduleCalendarLegendItem[] =>
-    legend.map((item) => ({ type: item.type, label: item.label }));
+): ScheduleCalendarLegendItem[] => [
+    ...legend.map((item) => ({ type: item.type, label: item.label })),
+    ...lessonCalendarPatternLegend,
+];

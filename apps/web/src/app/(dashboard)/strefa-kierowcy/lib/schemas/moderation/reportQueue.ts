@@ -9,7 +9,7 @@ import {
 } from '../enums';
 import { driverZoneModerationStatusSchema } from './status';
 
-export const driverZoneModerationReportSchema = z.object({
+const driverZoneModerationReportSchema = z.object({
     reason: driverZoneContentReportReasonSchema,
     reasonLabel: z.string(),
     status: driverZoneContentReportStatusSchema,
@@ -20,7 +20,7 @@ export const driverZoneModerationReportSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-export const driverZoneModerationPostSchema = z.object({
+const driverZoneModerationPostSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,
     kindLabel: z.string(),

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const userCalendarEventToneSchema = z.enum([
+const userCalendarEventToneSchema = z.enum([
     'primary',
     'secondary',
     'success',
@@ -12,7 +12,7 @@ export const userCalendarEventToneSchema = z.enum([
     'info',
 ]);
 
-export const rawUserCalendarEventSchema = z.object({
+const rawUserCalendarEventSchema = z.object({
     type: z.string(),
     uuid: z.string(),
     date: z.iso.date(),
@@ -39,7 +39,7 @@ export const rawUserCalendarEventSchema = z.object({
     sourceContextUuid: z.string(),
 });
 
-export const rawUserCalendarLegendItemSchema = z.object({
+const rawUserCalendarLegendItemSchema = z.object({
     type: z.string(),
     label: z.string(),
     defaultHidden: z.boolean(),

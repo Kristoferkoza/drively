@@ -33,7 +33,14 @@ describe('school area navigation', () => {
         );
         assert.deepEqual(
             schoolTabs.map((tab) => tab.value),
-            ['dane', 'oddzialy', 'organizacja', 'preferencje', 'ogloszenia'],
+            [
+                'dane',
+                'zdjecia',
+                'oddzialy',
+                'organizacja',
+                'preferencje',
+                'ogloszenia',
+            ],
         );
     });
 

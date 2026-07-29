@@ -168,7 +168,7 @@ export const VacationLeaveConfirmationDialog = ({
                         <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                             {confirmation && (
                                 <>
-                                    <div className="w-full rounded-xl border p-4">
+                                    <div className="w-full rounded-md border p-4">
                                         <p className="font-bold">
                                             {confirmation.rangeLabel}
                                         </p>
@@ -187,7 +187,7 @@ export const VacationLeaveConfirmationDialog = ({
 
                                     {confirmation.skippedWorkingDates.length >
                                         0 && (
-                                        <div className="w-full rounded-xl border p-4">
+                                        <div className="w-full rounded-md border p-4">
                                             <p className="mb-2 font-bold">
                                                 Dni robocze w wybranym zakresie
                                             </p>
@@ -207,7 +207,7 @@ export const VacationLeaveConfirmationDialog = ({
                                     )}
 
                                     {confirmation.preview.hasLessonConflicts ? (
-                                        <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-xl p-4">
+                                        <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
                                             <div className="flex gap-3">
                                                 <AlertTriangle
                                                     className="mt-0.5 size-4 shrink-0"
@@ -259,7 +259,7 @@ export const VacationLeaveConfirmationDialog = ({
                                             </p>
                                         </div>
                                     ) : (
-                                        <div className="text-muted-foreground w-full rounded-xl border p-4">
+                                        <div className="text-muted-foreground w-full rounded-md border p-4">
                                             Nie znaleziono przyszłych lekcji
                                             kolidujących z tym urlopem.
                                         </div>

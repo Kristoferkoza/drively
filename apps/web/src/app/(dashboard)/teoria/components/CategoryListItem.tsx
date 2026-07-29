@@ -40,7 +40,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
                 icon={icon}
                 color={currentIconColor}
                 size="xl"
-                className="rounded-xl"
+                className="rounded-md"
             />
 
             <div className="min-w-0 flex-1 space-y-2">

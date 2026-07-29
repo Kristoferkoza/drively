@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { BookmarkCheck } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -33,10 +32,8 @@ const SavedMaterialsPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={BookmarkCheck}
                 title="Moja lista materiałów"
                 description="Materiały edukacyjne zapisane na później. Wpisy wycofane z publikacji nie pojawiają się na tej liście."
-                iconColor="blue"
                 backLinkHref={driverZoneRoutes.educationalMaterials.format()}
                 backLinkText="Wróć do materiałów"
             >

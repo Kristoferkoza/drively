@@ -113,7 +113,10 @@ export const StudentCourseDetails = ({
                         courseUuid={courseUuid}
                     />
                     <StudentCourseOverviewTiles student={student} />
-                    <StudentCourseProgressCard progress={student.progress} />
+                    <StudentCourseProgressCard
+                        progress={student.progress}
+                        balance={student.practiceBalance}
+                    />
                     <StudentNotesCard schoolNotes={student.schoolNotes} />
                 </div>
             )}

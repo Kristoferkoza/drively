@@ -20,7 +20,7 @@ const examAttemptSchema = z.object({
     totalAnswers: z.number().int().positive(),
 });
 
-export const examAttemptListSchema = z.array(examAttemptSchema);
+const examAttemptListSchema = z.array(examAttemptSchema);
 
 export type ExamAttempt = z.infer<typeof examAttemptSchema>;
 

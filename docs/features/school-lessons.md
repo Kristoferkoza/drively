@@ -52,6 +52,20 @@ niedostepnosci i tlo z jego dostepnoscia. Instruktor (lub szkola) przygotowuje
 Instruktor ustawia tez swoja **preferowana dlugosc jazdy** (60, 90 lub 120 minut),
 od ktorej startuje generator.
 
+### Czytanie kalendarza
+
+Nad siatką stoi **legenda**: kliknięcie pozycji chowa lub przywraca dany typ
+wpisu, a licznik obok mówi, ile typów jest widocznych i ile wpisów schowały
+filtry. Obok niej stoi klucz wzorów, bo dwa stany karty rozpoznaje się nie po
+kolorze: **propozycja ma przerywaną ramkę**, a **nieobecność jest zakreskowana
+w skos**.
+
+**Przełącznik Dzień / Tydzień** zmienia zakres, który widać. Wybór zapisuje się
+w adresie, więc da się go przesłać razem z resztą filtrów, a strzałki przesuwają
+o tyle, ile widać: w widoku dnia o dzień, w tygodniu o tydzień. Na wąskim
+ekranie kalendarz zawsze pokazuje jeden dzień i przełącznika nie ma - siedem
+kolumn na telefonie jest nieczytelne.
+
 ## Rezerwacja lekcji przez kursanta
 
 Kursant aktywnego kursu moze sam zarezerwowac jazde u przypisanego instruktora.

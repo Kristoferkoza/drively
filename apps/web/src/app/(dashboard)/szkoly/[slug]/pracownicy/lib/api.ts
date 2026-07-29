@@ -19,6 +19,7 @@ const buildStaffListParams = ({
     sortBy,
     status,
     access,
+    branch,
     limit,
     offset,
 }: StaffListParams): QueryParams => ({
@@ -27,6 +28,7 @@ const buildStaffListParams = ({
     sortBy,
     status,
     access,
+    branch,
     limit,
     offset,
 });

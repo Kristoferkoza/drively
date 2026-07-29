@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Calculator, Route } from 'lucide-react';
+import { Calculator } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -35,10 +35,8 @@ const DriverZoneCareerGuidePage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Route}
                 title="Kariera kierowcy"
                 description="Przewodnik po ścieżkach zawodowych: od pierwszych dostaw po transport ciężki, kwalifikacje dodatkowe i pierwszą pracę jako kierowca."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

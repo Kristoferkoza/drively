@@ -13,8 +13,8 @@ import { useThemeColors } from '@/theme/useThemeColors';
 // animation.
 const TILE = {
     sm: { box: 'h-10 w-10 rounded-lg', icon: 20 },
-    md: { box: 'h-12 w-12 rounded-xl', icon: 24 },
-    lg: { box: 'h-14 w-14 rounded-xl', icon: 28 },
+    md: { box: 'h-12 w-12 rounded-md', icon: 24 },
+    lg: { box: 'h-14 w-14 rounded-md', icon: 28 },
 } as const;
 
 export function SignTile({

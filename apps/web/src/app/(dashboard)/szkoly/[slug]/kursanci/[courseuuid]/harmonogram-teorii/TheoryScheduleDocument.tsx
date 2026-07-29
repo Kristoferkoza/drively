@@ -24,7 +24,14 @@ export const TheoryScheduleDocument = ({
 }: {
     schedule: TheorySchedule;
 }) => (
-    <article data-theory-schedule-root className="space-y-4">
+    // A filed document is a surface of the page, like the one on the driving
+    // documentation print view: without the sheet it read as raw text spilled
+    // onto the background, which is what "looks unfinished" meant in the phase 7
+    // audit. White in both themes on purpose - this is paper.
+    <article
+        data-theory-schedule-root
+        className="space-y-4 rounded-lg border bg-white p-6"
+    >
         <header className="space-y-1">
             <h1 className="text-lg font-bold">
                 Harmonogram zajęć teoretycznych

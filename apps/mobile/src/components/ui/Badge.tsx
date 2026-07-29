@@ -84,7 +84,7 @@ export function Badge({
     return (
         <View
             className={cn(
-                'flex-row items-center gap-1 self-start rounded-sm px-2 py-1',
+                'flex-row items-center gap-1 self-start rounded-md px-2 py-1',
                 v.container,
                 className,
             )}

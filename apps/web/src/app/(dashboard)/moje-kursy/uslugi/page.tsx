@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { PackageCheck } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -41,7 +40,6 @@ const MyServiceOrdersPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={PackageCheck}
                 title="Moje usługi"
                 description="Sprawdzaj status usług dodatkowych kupionych poza pełnym kursem."
                 backLinkHref={myCourseRoutes.list.format()}

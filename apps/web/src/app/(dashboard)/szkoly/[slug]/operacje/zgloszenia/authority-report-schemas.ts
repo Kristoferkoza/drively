@@ -9,7 +9,7 @@ import {
 // L26-LEX-04: what the school has to file with the starosta (art. 27 ust. 1).
 // The product generates the document; the school files it — the same decision
 // as PKK, and for the same reason: no integration exists to pretend about.
-export const authorityParticipantsReportSchema = z.object({
+const authorityParticipantsReportSchema = z.object({
     schoolName: z.string(),
     generatedAt: dateTimeSchema,
     reportVersion: z.string(),
@@ -31,7 +31,7 @@ export const authorityParticipantsReportSchema = z.object({
     ),
 });
 
-export const authorityInternalExamReportSchema = z.object({
+const authorityInternalExamReportSchema = z.object({
     schoolName: z.string(),
     generatedAt: dateTimeSchema,
     reportVersion: z.string(),
@@ -50,7 +50,7 @@ export const authorityInternalExamReportSchema = z.object({
 // Pkt 4: participants of courses that ended. The 14-day clock runs from the
 // closing date (L26-KUR-03), so the report carries the deadline rather than
 // leaving the school to count.
-export const authorityCompletedParticipantsReportSchema = z.object({
+const authorityCompletedParticipantsReportSchema = z.object({
     schoolName: z.string(),
     generatedAt: dateTimeSchema,
     reportVersion: z.string(),
@@ -73,7 +73,7 @@ export const authorityCompletedParticipantsReportSchema = z.object({
 });
 
 // Pkt 6: the annual report, filed by 31 January for the previous year.
-export const authorityAnnualReportSchema = z.object({
+const authorityAnnualReportSchema = z.object({
     schoolName: z.string(),
     generatedAt: dateTimeSchema,
     reportVersion: z.string(),

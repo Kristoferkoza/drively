@@ -47,7 +47,7 @@ const canCreateReview = (course: MyCourse): boolean => {
 };
 
 const ReviewPreview = ({ review }: { review: CourseReview }) => (
-    <div className="bg-muted/40 space-y-3 rounded-xl p-4">
+    <div className="bg-muted/40 space-y-3 rounded-md p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
                 <ReviewStars rating={review.rating} />
@@ -107,7 +107,7 @@ export const CourseReviewCard = ({
                         <form
                             ref={formRef}
                             onSubmit={handleSubmit}
-                            className="bg-muted/40 grid gap-3 rounded-xl p-4"
+                            className="bg-muted/40 grid gap-3 rounded-md p-4"
                             noValidate
                         >
                             <p className="text-muted-foreground text-sm">
@@ -145,7 +145,7 @@ export const CourseReviewCard = ({
                         </form>
                     </Form>
                 ) : (
-                    <p className="text-muted-foreground bg-muted/40 rounded-xl p-4 text-sm">
+                    <p className="text-muted-foreground bg-muted/40 rounded-md p-4 text-sm">
                         Opinię będzie można dodać po pierwszej zakończonej
                         jeździe albo po zakończeniu kursu.
                     </p>

@@ -88,7 +88,7 @@ export const CourseNextLessonCard = ({
                 </div>
 
                 {isProposal && (
-                    <div className="bg-muted/50 space-y-3 rounded-xl p-4">
+                    <div className="bg-muted/50 space-y-3 rounded-md p-4">
                         <div className="flex items-start gap-3 text-sm">
                             <Clock3
                                 className="text-warning-text mt-0.5 size-4 shrink-0"

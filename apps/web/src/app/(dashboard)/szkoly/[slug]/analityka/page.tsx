@@ -1,7 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { ChartColumn } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { ForbiddenState } from '@/components/ForbiddenState';
 
@@ -56,8 +54,6 @@ const SchoolAnalyticsPage = async ({
             <DashboardHeader
                 title="Analityka i raporty"
                 description="Trendy, zdawalność i wyniki szkoły w jednym miejscu"
-                icon={ChartColumn}
-                iconColor="navy"
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolSlug: slug,
                 })}

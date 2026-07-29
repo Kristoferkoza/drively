@@ -28,13 +28,13 @@ export interface LearnerJourneyMetric {
     description: string;
 }
 
-export interface LearnerJourneyStatusItem {
+interface LearnerJourneyStatusItem {
     label: string;
     value: string;
     description: string;
 }
 
-export interface LearnerJourneyRecommendedAction extends LearnerJourneyAction {
+interface LearnerJourneyRecommendedAction extends LearnerJourneyAction {
     description: string;
     tag: string;
 }

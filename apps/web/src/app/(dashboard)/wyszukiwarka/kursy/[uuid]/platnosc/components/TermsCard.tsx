@@ -27,7 +27,6 @@ export const TermsCard = ({ control }: TermsCardProps) => (
             <CheckboxFormField
                 control={control}
                 name="acceptedTerms"
-                className="border-0 p-0"
                 contentClassName="space-y-0"
                 labelClassName="text-muted-foreground cursor-pointer text-sm font-normal"
                 label={
@@ -54,7 +53,6 @@ export const TermsCard = ({ control }: TermsCardProps) => (
             <CheckboxFormField
                 control={control}
                 name="acceptedPolicy"
-                className="border-0 p-0"
                 contentClassName="space-y-0"
                 labelClassName="text-muted-foreground cursor-pointer text-sm font-normal"
                 label="Potwierdzam zapoznanie się z polityką zwrotów i rezygnacji."

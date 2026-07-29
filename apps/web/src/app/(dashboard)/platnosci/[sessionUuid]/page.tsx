@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { CircleDollarSign } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,7 +37,6 @@ const PaymentResultPage = async ({ params }: PaymentResultPageProps) => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={CircleDollarSign}
                 title="Płatność"
                 description="Sprawdź status płatności, aktywację dostępu, dokumenty sprzedaży i zgłoszenia."
             />

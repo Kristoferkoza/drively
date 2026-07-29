@@ -1,4 +1,3 @@
-import { Car } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -41,7 +40,6 @@ const SchoolsPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Car}
                 title="Szkoły jazdy"
                 description="Wybierz zweryfikowany ośrodek szkolenia kierowców"
             />

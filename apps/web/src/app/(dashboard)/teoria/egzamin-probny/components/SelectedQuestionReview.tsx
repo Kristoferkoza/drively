@@ -20,7 +20,7 @@ export const SelectedQuestionReview = ({
     const statusMeta = getReviewStatusMeta(item.status);
 
     return (
-        <div className="bg-muted/20 space-y-4 rounded-xl border p-4 sm:p-5">
+        <div className="bg-muted/20 space-y-4 rounded-md border p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
                     <BgIcon

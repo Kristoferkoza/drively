@@ -33,7 +33,7 @@ export const formatScheduleCalendarDateParam = (date: Date): string =>
     format(date, 'yyyy-MM-dd');
 
 /** Returns Monday for the week containing the provided date. */
-export const getScheduleCalendarWeekStart = (date: Date): Date =>
+const getScheduleCalendarWeekStart = (date: Date): Date =>
     startOfWeek(date, { weekStartsOn: 1 });
 
 /** Returns all seven days for the week containing the provided date. */

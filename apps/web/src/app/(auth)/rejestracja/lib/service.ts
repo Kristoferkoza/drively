@@ -14,7 +14,7 @@ export class RegisterConflictError extends Error {
     }
 }
 
-export class RegisterUnexpectedError extends Error {
+class RegisterUnexpectedError extends Error {
     constructor(message: string) {
         super(message);
         this.name = 'RegisterUnexpectedError';

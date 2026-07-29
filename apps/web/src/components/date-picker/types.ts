@@ -3,7 +3,7 @@ export interface DateRangeValue {
     to?: string;
 }
 
-export type PopoverAlign = 'center' | 'end' | 'start';
+type PopoverAlign = 'center' | 'end' | 'start';
 
 interface DatePickerBaseProps {
     id?: string;

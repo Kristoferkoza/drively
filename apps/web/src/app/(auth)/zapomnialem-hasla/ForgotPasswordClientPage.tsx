@@ -152,7 +152,7 @@ export const ForgotPasswordClientPage = () => {
                             .
                         </p>
 
-                        <div className="bg-secondary/50 mb-6 rounded-xl p-4 text-sm">
+                        <div className="bg-secondary/50 mb-6 rounded-md p-4 text-sm">
                             <p>
                                 Wiadomość nie dotarła? Sprawdź folder spam lub
                                 spróbuj ponownie za kilka minut.

@@ -72,7 +72,6 @@ export {
     type SchoolOperationTabDefinition,
     type SchoolOperationTabKey,
     type SchoolProfileTabDefinition,
-    type SchoolProfileTabKey,
     type SchoolQualityTabDefinition,
     type SchoolQualityTabKey,
     type SchoolStaffTabDefinition,

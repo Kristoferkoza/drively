@@ -26,7 +26,7 @@ export const DriverZoneGuideCard = ({
     badge,
     actionLabel = 'Zobacz materiały',
 }: DriverZoneGuideCardProps) => (
-    <Link href={href} className="group block h-full rounded-xl">
+    <Link href={href} className="group block h-full rounded-md">
         <Card className="group-hover:border-primary/40 h-full transition-colors">
             <CardHeader className="space-y-4">
                 <div className="flex items-start justify-between gap-3">

@@ -31,9 +31,7 @@ export const requestAuthTokens = async (
     });
 };
 
-export const requestTokenRefresh = async (
-    refresh: string,
-): Promise<Response> => {
+const requestTokenRefresh = async (refresh: string): Promise<Response> => {
     return fetch(getAuthUrl(authApiPaths.tokenRefresh.format()), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -49,7 +47,7 @@ export const readAuthTokens = async (
     return authTokenSchema.parse(raw);
 };
 
-export const getRefreshedAuthTokens = async (
+const getRefreshedAuthTokens = async (
     refresh: string,
 ): Promise<AuthTokens | null> => {
     try {

@@ -116,7 +116,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
             </p>
 
             <details className="group">
-                <summary className="text-primary-text focus-ring w-fit cursor-pointer rounded-sm text-sm font-bold">
+                <summary className="text-primary-text focus-ring w-fit cursor-pointer rounded-md text-sm font-bold">
                     Dane wykresu (tabela)
                 </summary>
                 <div className="mt-3">

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { Car } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import type { LicenseCategory } from '@/lib/category';
@@ -30,8 +28,6 @@ export const VehiclesAreaShell = ({
         <DashboardHeader
             title="Pojazdy"
             description="Flota, dostępność i terminy techniczne pojazdów szkoły"
-            icon={Car}
-            iconColor="green"
             backLinkHref={schoolRoutes.dashboard.format({
                 schoolSlug,
             })}

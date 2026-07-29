@@ -21,7 +21,7 @@ export interface HomeQuickAction {
     href: string;
 }
 
-export interface HomeDrivingProgress {
+interface HomeDrivingProgress {
     courseTitle: string | null;
     schoolName: string | null;
     hoursCompleted: number;

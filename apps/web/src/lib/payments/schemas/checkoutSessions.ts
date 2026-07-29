@@ -13,7 +13,7 @@ import {
 } from './promotionCodes';
 import { paymentRefundSchema } from './refunds';
 
-export const paymentOrderLineSchema = z.object({
+const paymentOrderLineSchema = z.object({
     uuid: z.uuid(),
     lineKey: z.string().min(1),
     productCode: z.string().min(1),

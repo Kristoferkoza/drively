@@ -9,7 +9,7 @@ import {
 // L26-DOC-07 slice 2/2: the printable certificate. Art. 27 allows electronic
 // course records except this document, so the printed sheet is the only form
 // the law recognises.
-export const completionCertificateDocumentSchema = z.object({
+const completionCertificateDocumentSchema = z.object({
     number: z.string(),
     issuedAt: dateTimeSchema,
     issuedByName: z.string(),

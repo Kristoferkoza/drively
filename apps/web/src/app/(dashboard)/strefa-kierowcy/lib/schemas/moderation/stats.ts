@@ -4,13 +4,13 @@ import { dateTimeSchema } from '@/lib/schemas/transforms';
 
 import { driverZonePostKindSchema } from '../enums';
 
-export const driverZoneModerationStatsBreakdownItemSchema = z.object({
+const driverZoneModerationStatsBreakdownItemSchema = z.object({
     value: z.string(),
     label: z.string(),
     count: z.number().int().min(0),
 });
 
-export const driverZoneModerationStatsMostReportedPostSchema = z.object({
+const driverZoneModerationStatsMostReportedPostSchema = z.object({
     uuid: z.uuid(),
     title: z.string(),
     kind: driverZonePostKindSchema,

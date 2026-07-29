@@ -1,5 +1,3 @@
-import { Calendar } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -34,7 +32,6 @@ const LessonsLayout = async ({
             <DashboardHeader
                 title="Lekcje"
                 description="Plan jazd, kalendarz instruktorów, rozliczenia i historia zajęć"
-                icon={Calendar}
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolSlug: slug,
                 })}

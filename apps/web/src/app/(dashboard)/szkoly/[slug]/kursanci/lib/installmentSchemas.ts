@@ -9,7 +9,7 @@ import {
 // L26-FIN-02: the instalment schedule the school agreed with the student.
 // Money that arrives by transfer or in cash is recorded by the office — this is
 // not a payment gateway, it is what was agreed and what is still owed.
-export const courseInstallmentSummarySchema = z.object({
+const courseInstallmentSummarySchema = z.object({
     installments: z.array(
         z.object({
             uuid: z.string(),

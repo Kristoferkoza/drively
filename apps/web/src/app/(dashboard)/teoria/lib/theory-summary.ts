@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
-export const theorySummarySchema = z.object({
+const theorySummarySchema = z.object({
     licenseCategory: z.string().min(1).optional(),
     totalQuestions: z.number().int().nonnegative(),
     answeredQuestions: z.number().int().nonnegative(),
@@ -18,7 +18,7 @@ export const theorySummarySchema = z.object({
 
 export type TheorySummary = z.infer<typeof theorySummarySchema>;
 
-export const EMPTY_THEORY_SUMMARY: TheorySummary = {
+const EMPTY_THEORY_SUMMARY: TheorySummary = {
     totalQuestions: 0,
     answeredQuestions: 0,
     accuracy: 0,

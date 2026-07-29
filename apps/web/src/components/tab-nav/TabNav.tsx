@@ -92,14 +92,21 @@ interface TabNavListProps {
  * labels to icons.
  */
 const TabNavList = ({ disabled, children }: TabNavListProps) => (
-    <NavigationMenuPrimitive.List
-        className={cn(
-            'border-border custom-scrollbar flex w-full items-stretch gap-x-1 overflow-x-auto border-b',
-            disabled && 'pointer-events-none opacity-70 select-none',
-        )}
-    >
-        {children}
-    </NavigationMenuPrimitive.List>
+    // The rail is drawn by the wrapper, and the scroller is the one pulled a
+    // pixel over it. With the border on the list itself, the active tab had to
+    // hang a pixel below the scroll box to cover the line, and that counted as
+    // vertical overflow: `overflow-x: auto` computes `overflow-y` to `auto`
+    // too, so the browser offered a scrollbar for a single pixel.
+    <div className="border-border border-b">
+        <NavigationMenuPrimitive.List
+            className={cn(
+                'custom-scrollbar -mb-px flex w-full items-stretch gap-x-1 overflow-x-auto',
+                disabled && 'pointer-events-none opacity-70 select-none',
+            )}
+        >
+            {children}
+        </NavigationMenuPrimitive.List>
+    </div>
 );
 
 interface TabNavLinkProps {
@@ -127,7 +134,7 @@ const TabNavLink = ({
                 onClick={() => startTransition(() => {})}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                    'group -mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 whitespace-nowrap',
+                    'group flex items-center gap-2 border-b-2 px-3 py-2.5 whitespace-nowrap',
                     'focus-ring rounded-t-md text-sm transition-colors',
                     active
                         ? 'border-primary-text text-foreground font-bold'
@@ -172,9 +179,14 @@ const TabNavContent = ({
     // panel here produced three nested frames on one screen (panel, card,
     // hand-rolled row) on every module of the product.
     <div className={className} aria-busy={pending || undefined}>
+        {/* A tab body is a page body: blocks placed one after another need air
+            between them. Without it, a page that passes two siblings (summary
+            tiles and a list) glued them together, and every such page had to
+            remember its own wrapper. Pages that already pass a single wrapper
+            with its own spacing are unaffected. */}
         <div
             className={cn(
-                'transition-opacity',
+                'space-y-6 transition-opacity',
                 pending && 'pointer-events-none opacity-50 select-none',
             )}
         >

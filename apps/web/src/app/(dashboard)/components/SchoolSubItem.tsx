@@ -22,13 +22,6 @@ export const SchoolSubItem = ({
             )}
             aria-current={isActive ? 'page' : undefined}
         >
-            <span
-                className={cn(
-                    'size-2.5 shrink-0 rounded-[2px]',
-                    isActive ? 'bg-primary-text' : 'invisible',
-                )}
-                aria-hidden="true"
-            />
             <span className="truncate">{label}</span>
         </Link>
     </li>

@@ -47,7 +47,7 @@ export const studentSortOptions = [
     { value: 'practice-desc', label: 'Postęp praktyki' },
 ] satisfies SelectOption[];
 
-export const studentDetailTabValues = [
+const studentDetailTabValues = [
     'podsumowanie',
     'instruktor',
     'lekcje',

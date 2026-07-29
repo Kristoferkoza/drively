@@ -123,13 +123,11 @@ const DriverZoneJobAlertsPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={BellRing}
                 title="Alerty ofert pracy"
                 description={
                     'Zapisz kryteria, a Drively przypomni Ci o nowych ofertach pracy ' +
                     'pasujących do wybranej kategorii, miasta albo trybu pracy.'
                 }
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.jobOffers.format()}
                 backLinkText="Wróć do ofert pracy"
             />

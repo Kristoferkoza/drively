@@ -3,7 +3,6 @@ import Link from 'next/link';
 
 import {
     ArrowRight,
-    Calculator,
     CheckCircle2,
     FileText,
     HeartPulse,
@@ -82,7 +81,7 @@ const CareerGoalPicker = ({
                     <Link
                         key={goal.uuid}
                         href={createGoalHref(goal.slug)}
-                        className="block rounded-xl"
+                        className="block rounded-md"
                         aria-current={isSelected ? 'true' : undefined}
                     >
                         <Card
@@ -268,10 +267,8 @@ const DriverZoneCareerRequirementCalculatorPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Calculator}
                 title="Kalkulator celu zawodowego"
                 description="Wybierz, co chcesz robić za kierownicą, a Drively pokaże wymagane kategorie, kwalifikacje, dokumenty, badania i kolejne kroki."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.careerGuide.format()}
                 backLinkText="Wróć do kariery kierowcy"
             />

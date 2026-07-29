@@ -2,7 +2,7 @@ import { formatDate, formatDay } from '@/lib/formatters/date';
 
 import type { LessonAvailableSlotDay } from './schemas';
 
-export const LESSON_SLOT_LOOKAHEAD_DAYS = 7;
+const LESSON_SLOT_LOOKAHEAD_DAYS = 7;
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

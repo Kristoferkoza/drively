@@ -146,15 +146,27 @@
 
     /* ========= Radius =========
        `initial` clears Tailwind's default scale so no name outside this one
-       survives in the namespace. The default "2xl" step (16px) used to equal
-       our "lg", and "xl" (24px) was larger than it, so a child could end up
-       rounder than its parent. The scale is monotonic and has exactly four
-       steps. */
+       survives in the namespace, and an unmapped name generates no CSS at all
+       (the lint rule `better-tailwindcss/no-unknown-classes` catches it).
+
+       Two steps carry meaning, and which one applies follows from nesting, not
+       from taste:
+         - `md`  everything inside a surface: controls, inputs, inner boxes;
+         - `lg`  the surface itself: cards, dialogs, popovers, sheets.
+       A box that reads as a row or a cell of its card takes no radius at all.
+
+       `xl` (24px) is gone: it was meant for floating layers, but every one of
+       its 111 uses was an in-page box, so a child ended up rounder than the
+       card holding it. `sm` (4px) survives for shapes smaller than the radius
+       they would otherwise get - a 16px checkbox, an 8px chart swatch, a
+       tooltip arrow - where 8px would round them into blobs. It is not a step
+       for surfaces. */
     --radius-*: initial;
-    --radius-sm: calc(var(--radius) - 12px); /* 4px  - markers, chips */
-    --radius-md: calc(var(--radius) - 8px); /* 8px  - controls, badges */
+    --radius-sm: calc(var(--radius) - 12px); /* 4px  - sub-20px shapes only */
+    --radius-md: calc(
+        var(--radius) - 8px
+    ); /* 8px  - controls and inner boxes */
     --radius-lg: var(--radius); /* 16px - cards and section surfaces */
-    --radius-xl: calc(var(--radius) + 8px); /* 24px - floating layers */
 
     /* ========= Shadows =========
        Two elevation levels instead of eight. Anything standing in the page
@@ -435,14 +447,14 @@
         @apply animate-none!;
     }
     .leaflet-popup-close-button {
-        @apply ring-offset-background focus:ring-ring bg-secondary rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-hidden;
+        @apply ring-offset-background focus:ring-ring bg-secondary rounded-md opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-hidden;
     }
     .leaflet-tooltip,
     .leaflet-draw-tooltip {
         @apply bg-foreground! text-background! animate-none! rounded-md! border-none! p-0! px-3! py-1.5! shadow-none!;
     }
     .leaflet-draw-tooltip:before {
-        @apply bg-foreground top-1/2! right-0.5! size-2.5 translate-x-1/2 -translate-y-1/2 rotate-45 rounded-sm border-none!;
+        @apply bg-foreground top-1/2! right-0.5! size-2.5 translate-x-1/2 -translate-y-1/2 rotate-45 rounded-md border-none!;
     }
     .leaflet-error-draw-tooltip {
         @apply bg-destructive! text-white!;

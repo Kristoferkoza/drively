@@ -12,7 +12,7 @@ export type AvailabilityPreviewAction = (
     | { success: false; message: string }
 >;
 
-export type ExtraAvailabilityOverlapPreview =
+type ExtraAvailabilityOverlapPreview =
     AvailabilityChangePreview['extraAvailabilityOverlaps'][number];
 
 export interface ExtraAvailabilityVacationConflict {

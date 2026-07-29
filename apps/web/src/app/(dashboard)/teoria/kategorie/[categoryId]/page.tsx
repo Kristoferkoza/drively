@@ -58,8 +58,6 @@ const TheoryCategoryPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={category.icon}
-                iconColor={category.iconColor}
                 title={category.name}
                 description={category.description}
                 backLinkHref={getTheoryDashboardPath(

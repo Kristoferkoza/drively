@@ -10,7 +10,7 @@ const getGoogleLoginUrl = () =>
     getSocialLoginUrl(authApiPaths.googleLogin.format(), getPublicApiUrl());
 
 const baseStyles = `
-    relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5
+    relative flex justify-center items-center box-border rounded-md h-10 w-fit mx-auto px-3 py-0 gap-2.5
     font-roboto text-sm font-medium leading-5 tracking-[0.25px]
     bg-[#131314] text-[#E3E3E3]
     border border-[#8E918F]

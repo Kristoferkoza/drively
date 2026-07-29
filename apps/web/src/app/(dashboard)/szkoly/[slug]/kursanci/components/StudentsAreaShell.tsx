@@ -1,5 +1,3 @@
-import { Users } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -21,8 +19,6 @@ export const StudentsAreaShell = ({
         <DashboardHeader
             title="Kursanci"
             description="Lista kursantów, kolejka, dokumenty i egzaminy"
-            icon={Users}
-            iconColor="navy"
             backLinkHref={schoolRoutes.dashboard.format({
                 schoolSlug: schoolDetails.slug,
             })}

@@ -26,7 +26,7 @@ interface BookableSlotCalendarActionsProps {
  * The global calendar accepts this as a render extension, which keeps reusable
  * calendar cards independent from Drively lesson-slot mutations.
  */
-export const BookableSlotCalendarActions = ({
+const BookableSlotCalendarActions = ({
     schoolSlug,
     event,
     mode,

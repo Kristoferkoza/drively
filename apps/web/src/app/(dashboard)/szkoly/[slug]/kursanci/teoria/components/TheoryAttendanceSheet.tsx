@@ -206,7 +206,7 @@ export const TheoryAttendanceSheet = ({
                         {archivedEntries.map((entry) => (
                             <li
                                 key={entry.enrollmentUuid}
-                                className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 rounded-sm border border-dashed p-3 text-sm"
+                                className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed p-3 text-sm"
                             >
                                 <span className="truncate">
                                     {entry.fullName}

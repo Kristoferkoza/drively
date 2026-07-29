@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { Send } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getLicenseCategoryShortOptions } from '@/lib/category';
@@ -36,10 +34,8 @@ const DriverZoneEducationalMaterialSubmissionPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Send}
                 title="Zgłoś materiał edukacyjny"
                 description="Prześlij materiał do Strefy kierowcy. Po weryfikacji przez administrację może pojawić się na liście materiałów."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.educationalMaterials.format()}
                 backLinkText="Wróć do materiałów edukacyjnych"
             />

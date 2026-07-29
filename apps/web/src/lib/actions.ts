@@ -5,9 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import type { FormState } from '@/types/formState';
 
-export const INVALID_FORM_DATA_MESSAGE = 'Nieprawidłowe dane formularza.';
-export const UNEXPECTED_SERVER_ERROR_MESSAGE =
-    'Wystąpił nieoczekiwany błąd serwera.';
+const INVALID_FORM_DATA_MESSAGE = 'Nieprawidłowe dane formularza.';
+const UNEXPECTED_SERVER_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
 export type ValidationResult<TInput> =
     | { success: true; data: TInput }
@@ -74,7 +73,7 @@ const isObjectWithSuccessFlag = (
     );
 };
 
-export const hasMutationSucceeded = (result: unknown): boolean => {
+const hasMutationSucceeded = (result: unknown): boolean => {
     if (isObjectWithSuccessFlag(result)) return result.success;
     return result !== null && result !== undefined && result !== false;
 };

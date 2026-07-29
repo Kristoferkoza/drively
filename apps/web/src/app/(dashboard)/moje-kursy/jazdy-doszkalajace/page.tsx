@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Car } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 
@@ -22,7 +20,6 @@ const MyDrivingHourBalancesPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Car}
                 title="Jazdy doszkalające"
                 description="Kupione pakiety godzin poza kursem i ich aktualne wykorzystanie"
                 backLinkHref={myCourseRoutes.list.format()}

@@ -48,11 +48,13 @@ const toPayload = (input: SchoolVehicleFormInput) => ({
 
 export const getSchoolVehicles = async (
     schoolSlug: string,
+    params: { branch?: string } = {},
 ): Promise<SchoolVehicle[]> => {
     return query(
         schoolsApiPaths.membershipVehicles.format({ schoolSlug }),
         schoolVehiclesSchema,
         {
+            params: { branch: params.branch },
             fallback: [],
             fallbackStatuses: [401, 403, 404],
         },

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { Wallet } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -24,8 +22,6 @@ export const FinancesAreaShell = ({
         <DashboardHeader
             title="Finanse"
             description="Wpłaty, rozliczenia, oferta i ceny szkoły"
-            icon={Wallet}
-            iconColor="navy"
             backLinkHref={schoolRoutes.dashboard.format({ schoolSlug })}
             backLinkText="Wróć do centrum szkoły"
         />

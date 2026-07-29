@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { SlidersHorizontal } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -30,13 +28,11 @@ const DriverZonePreferencesPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={SlidersHorizontal}
                 title="Preferencje Strefy kierowcy"
                 description={
                     'Wybierz kategorie, etap kursu i tematy, które mają być podstawą ' +
                     'przyszłych rekomendacji materiałów, zmian prawnych i ofert pracy.'
                 }
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             />

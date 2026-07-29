@@ -18,7 +18,7 @@ export const DriverZoneSubmissionStatusHistory = ({
     if (items.length === 0) return null;
 
     return (
-        <section className="rounded-xl border p-4">
+        <section className="rounded-md border p-4">
             <div className="space-y-1">
                 <h3 className="text-sm font-bold">Historia statusu</h3>
                 <p className="text-muted-foreground text-sm">

@@ -11,7 +11,7 @@ interface EntityTableProps {
  * Shared overflow and border wrapper for entity tables.
  */
 export const EntityTable = ({ children, className }: EntityTableProps) => (
-    <div className={cn('bg-card overflow-hidden rounded-xl border', className)}>
+    <div className={cn('bg-card overflow-hidden rounded-md border', className)}>
         <div className="overflow-x-auto">{children}</div>
     </div>
 );

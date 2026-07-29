@@ -1,5 +1,5 @@
 /** Removes trailing slashes from a href string. */
-export const normalizeHref = (href: string): string => {
+const normalizeHref = (href: string): string => {
     if (!href) return '/';
     return href.length > 1 ? href.replace(/\/+$/, '') : href;
 };

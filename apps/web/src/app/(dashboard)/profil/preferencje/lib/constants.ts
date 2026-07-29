@@ -12,7 +12,7 @@ import type { BgIconColor } from '@/components/BgIcon';
 
 import type { NotificationPreferences } from './schemas';
 
-export type PreferenceKey = keyof NotificationPreferences;
+type PreferenceKey = keyof NotificationPreferences;
 
 export type ToggleRowConfig = {
     id: string;

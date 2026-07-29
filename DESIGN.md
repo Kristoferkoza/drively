@@ -184,11 +184,19 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   budowania hierarchii.
 - Tabela jest lepsza od siatki kart dla wielu rekordów porównywanych po tych
   samych polach.
-- **Skala promieni ma cztery stopnie i tylko one istnieją**: `sm` 4 px
-  (znaczniki, chipy), `md` 8 px (kontrolki, plakietki), `lg` 16 px (karty i
-  powierzchnie sekcji), `xl` 24 px (warstwy unoszone). Namespace Tailwinda jest
-  wyzerowany, więc nazwa spoza skali nie wygeneruje CSS-u i wyjdzie na lincie,
-  zamiast po cichu dać dziecku większe zaokrąglenie niż rodzicowi.
+- **Promień wynika z zagnieżdżenia, nie z gustu.** Są dwa stopnie niosące
+  znaczenie: `md` 8 px dla wszystkiego wewnątrz powierzchni (kontrolki, pola,
+  wewnętrzne ramki) i `lg` 16 px dla samej powierzchni (karty, dialogi,
+  popovery, sheety). Ramka, która czyta się jak wiersz albo komórka swojej
+  karty, nie dostaje promienia wcale — brak zaokrąglenia jest pełnoprawnym
+  wyborem i daje kontrast wobec karty. Stopień `sm` 4 px zostaje wyłącznie dla
+  kształtów mniejszych niż promień, który by dostały (checkbox 16 px, próbka
+  legendy 8 px, strzałka dymka); nie jest stopniem dla powierzchni. `xl` 24 px
+  nie istnieje: był pomyślany dla warstw unoszonych, a wszystkie 111 użyć
+  okazało się ramkami w potoku strony, więc dziecko bywało bardziej zaokrąglone
+  niż karta, w której siedziało. Namespace Tailwinda jest wyzerowany, więc
+  nazwa spoza skali nie wygeneruje CSS-u i wyjdzie na lincie. Skala jest ta sama
+  w `apps/mobile` (`src/theme/tokens.json`).
 - **Elewacja ma dwa poziomy**: brak cienia dla wszystkiego, co stoi w potoku
   strony (powierzchnie oddziela krawędź), i jeden cień dla warstw unoszonych nad
   treścią — popover, dialog, sheet, toast. Cień nie jest sposobem na hierarchię

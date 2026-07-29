@@ -17,6 +17,12 @@ interface CourseReadinessDocumentsProps {
     ) => Promise<FormState>;
 }
 
+/**
+ * Anchor of this block, shared with the risks card that links straight to it,
+ * so a rename in one place cannot silently break the jump in the other.
+ */
+export const COURSE_READINESS_DOCUMENTS_ANCHOR = 'dokumenty-do-dostarczenia';
+
 export const CourseReadinessDocuments = ({
     documents,
     uploadDocumentAction,
@@ -24,7 +30,13 @@ export const CourseReadinessDocuments = ({
     if (documents.length === 0) return null;
 
     return (
-        <div className="space-y-3 rounded-xl border p-4">
+        // The risks card links straight here, so the block needs a name to be
+        // linked to and room above it: without `scroll-mt` the browser parks
+        // the heading flush against the top edge of the scroll container.
+        <div
+            id={COURSE_READINESS_DOCUMENTS_ANCHOR}
+            className="scroll-mt-6 space-y-3 rounded-md border p-4"
+        >
             <h3 className="text-sm font-bold">Dokumenty do dostarczenia</h3>
             <div className="space-y-2">
                 {documents.map((document) => (

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 
-export interface RatingDistributionItem {
+interface RatingDistributionItem {
     rating: number;
     count: number;
 }

@@ -57,7 +57,13 @@ const SchoolInternalExamSheetPage = async ({
                 })}
             />
 
-            <article data-exam-sheet-root className="space-y-4">
+            {/* Same sheet as the other filed documents: border, padding and
+                white paper, so the three print views do not each look like a
+                different product. */}
+            <article
+                data-exam-sheet-root
+                className="space-y-4 rounded-lg border bg-white p-6"
+            >
                 <header className="space-y-1">
                     <h2 className="text-lg font-bold">
                         Arkusz przebiegu egzaminu wewnętrznego

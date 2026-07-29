@@ -65,7 +65,7 @@ export const updateSchoolSearchFilters = (
     void setFilters({ ...patch, strona: 0 });
 };
 
-export const setFilterValue = (
+const setFilterValue = (
     setFilters: SetSchoolSearchQueryState,
     key: SchoolSearchFilterKey,
     value: string | null,
@@ -76,7 +76,7 @@ export const setFilterValue = (
     });
 };
 
-export const setBooleanFilter = (
+const setBooleanFilter = (
     setFilters: SetSchoolSearchQueryState,
     key: SchoolSearchBooleanFilterKey,
     checked: boolean,

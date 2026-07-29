@@ -6,7 +6,7 @@ export const preferredLessonDurationOptions = [
     { value: '120', label: '120 minut' },
 ] as const;
 
-export const preferredLessonDurationValues = [60, 90, 120] as const;
+const preferredLessonDurationValues = [60, 90, 120] as const;
 
 const preferredLessonDurationValueSet = new Set<number>(
     preferredLessonDurationValues,

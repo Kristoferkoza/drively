@@ -141,7 +141,7 @@ export const getScheduleCalendarFilterA11ySummary = ({
 };
 
 /** Returns event types controlled by one legend item. */
-export const getScheduleCalendarLegendItemEventTypes = (
+const getScheduleCalendarLegendItemEventTypes = (
     item: ScheduleCalendarLegendItem,
 ): readonly string[] => item.eventTypes ?? [item.type];
 

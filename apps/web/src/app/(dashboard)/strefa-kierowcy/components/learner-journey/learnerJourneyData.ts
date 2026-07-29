@@ -5,9 +5,7 @@ export type {
     LearnerJourneyChecklistSummary,
     LearnerJourneyMetric,
     LearnerJourneyProfile,
-    LearnerJourneyRecommendedAction,
     LearnerJourneyRecommendedActions,
-    LearnerJourneyStatusItem,
     LearnerJourneyStep,
     LearnerJourneyStepStatus,
 } from './learnerJourneyTypes';

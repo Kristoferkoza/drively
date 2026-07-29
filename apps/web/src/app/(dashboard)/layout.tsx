@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -10,6 +11,7 @@ import { BottomNav } from './components/BottomNav';
 import { DashboardNavStateProvider } from './components/DashboardNavStateProvider';
 import { Sidebar } from './components/Sidebar';
 import { getDashboardNavState } from './lib/api';
+import { SIDEBAR_COLLAPSED_COOKIE } from './lib/sidebar-preference';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,12 +40,14 @@ const RootLayout = async ({
     }
 
     const navState = await getDashboardNavState();
+    const collapsedSidebar =
+        (await cookies()).get(SIDEBAR_COLLAPSED_COOKIE)?.value === '1';
 
     return (
         <NuqsAdapter>
             <DashboardNavStateProvider initialNavState={navState}>
                 <div className="bg-background flex h-dvh w-full">
-                    <Sidebar />
+                    <Sidebar defaultCollapsed={collapsedSidebar} />
                     <div className="flex flex-1 flex-col overflow-auto">
                         <main
                             id="main-content"

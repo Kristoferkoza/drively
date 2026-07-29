@@ -20,7 +20,7 @@ export const CareerComparisonTable = () => (
             </p>
         </div>
         {/* Table on large screens */}
-        <div className="hidden overflow-x-auto rounded-xl border lg:block">
+        <div className="hidden overflow-x-auto rounded-md border lg:block">
             <Table className="min-w-230">
                 <TableHeader>
                     <TableRow>
@@ -52,7 +52,7 @@ export const CareerComparisonTable = () => (
         {/* Cards on smaller screens - the 920px table does not fit on mobile */}
         <ul className="space-y-3 lg:hidden">
             {careerComparisonRows.map((row) => (
-                <li key={row.path} className="rounded-xl border p-4">
+                <li key={row.path} className="rounded-md border p-4">
                     <h3 className="font-bold">{row.path}</h3>
                     <dl className="mt-3 grid gap-2 text-sm">
                         {[

@@ -9,7 +9,7 @@ import {
 
 import { monthlyIncomeSchema } from './monthly-income-schema';
 
-export const financePaymentStatusSchema = z.enum([
+const financePaymentStatusSchema = z.enum([
     'SUCCEEDED',
     'PARTIALLY_REFUNDED',
     'REFUNDED',
@@ -39,7 +39,7 @@ export const financePaymentSchema = z.object({
     startedAt: dateSchema,
 });
 
-export const financeCategoryTotalSchema = z.object({
+const financeCategoryTotalSchema = z.object({
     category: licenseCategoryCodeSchema,
     categoryName: z.string(),
     revenue: z.number().int().min(0),
@@ -50,7 +50,7 @@ export const financeCategoryTotalSchema = z.object({
     paymentsCount: z.number().int().min(0),
 });
 
-export const financeSummarySchema = z.object({
+const financeSummarySchema = z.object({
     monthlyRevenue: z.number().int().min(0),
     monthlyPlatformFeeAmount: z.number().int().min(0),
     monthlyProviderFeeAmount: z.number().int().min(0),
@@ -64,7 +64,7 @@ export const financeSummarySchema = z.object({
     overdueCount: z.number().int().min(0),
 });
 
-export const financePayoutSchema = z.object({
+const financePayoutSchema = z.object({
     uuid: z.uuid(),
     status: z.string(),
     periodStart: dateSchema,
@@ -81,9 +81,9 @@ export const financePayoutSchema = z.object({
     notes: z.string(),
 });
 
-export const financeLastPayoutSchema = financePayoutSchema;
+const financeLastPayoutSchema = financePayoutSchema;
 
-export const financeSettlementSchema = z.object({
+const financeSettlementSchema = z.object({
     sellerAccountUuid: z.uuid().nullable(),
     sellerName: z.string(),
     sellerStatus: z.string(),
@@ -104,7 +104,7 @@ export const financeSettlementSchema = z.object({
     lastProviderPayout: financeLastPayoutSchema.nullable(),
 });
 
-export const financeSettlementTransactionSchema = z.object({
+const financeSettlementTransactionSchema = z.object({
     uuid: z.uuid(),
     providerReference: z.string(),
     productName: z.string(),
@@ -119,7 +119,7 @@ export const financeSettlementTransactionSchema = z.object({
     completedAt: dateTimeSchema.nullable(),
 });
 
-export const financeSettlementDetailSchema = z.object({
+const financeSettlementDetailSchema = z.object({
     summary: financeSettlementSchema,
     providerPayouts: z.array(financePayoutSchema),
     providerPayoutsTotalCount: z.number().int().min(0),
@@ -127,7 +127,7 @@ export const financeSettlementDetailSchema = z.object({
     transactionsTotalCount: z.number().int().min(0),
 });
 
-export const financeOverviewSchema = z.object({
+const financeOverviewSchema = z.object({
     summary: financeSummarySchema,
     monthlyRevenue: z.array(monthlyIncomeSchema),
     categoryTotals: z.array(financeCategoryTotalSchema),

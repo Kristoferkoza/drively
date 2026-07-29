@@ -3,6 +3,8 @@ import { CalendarX2, EyeOff } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { cn } from '@/lib/cn';
+
 import { formatScheduleCalendarDayLabel } from '../date';
 import type {
     ScheduleCalendarEvent,
@@ -22,16 +24,25 @@ interface ScheduleCalendarMobileDayViewProps<
     emptyTitle?: string;
     emptyDescription?: string;
     filterA11ySummary?: string;
+    /**
+     * True when this view is only the narrow-screen fallback, so CSS must hide
+     * it above `md`. False when the user asked for the day view outright and it
+     * should stay on screen at every width.
+     */
+    isBreakpointScoped?: boolean;
 }
 
 /**
- * Mobile day timeline for the schedule calendar.
+ * Single-day timeline for the schedule calendar.
  *
  * Earlier versions rendered the selected day as a plain list, but that removed
  * the main benefit of a calendar: users could not visually compare where a block
- * starts, ends and how long it lasts. The mobile view now keeps the hour rail and
- * a single day column so event height still communicates duration on narrow
- * screens.
+ * starts, ends and how long it lasts. The day view keeps the hour rail and a
+ * single day column so event height still communicates duration.
+ *
+ * It serves two callers: the automatic narrow-screen layout and the explicit
+ * "Dzień" view, which a school with a dozen instructors wants on a wide screen
+ * too - there a seventh of the width strangles the day the user came to read.
  */
 export const ScheduleCalendarMobileDayView = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
@@ -43,6 +54,7 @@ export const ScheduleCalendarMobileDayView = <
     emptyTitle = 'Brak zdarzeń tego dnia',
     emptyDescription = 'Nie ma jeszcze wpisów w wybranym dniu.',
     filterA11ySummary,
+    isBreakpointScoped = true,
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
@@ -56,7 +68,12 @@ export const ScheduleCalendarMobileDayView = <
     const hasOnlyHiddenEvents = events.length === 0 && hiddenEventsCount > 0;
 
     return (
-        <Card className="bg-card border-border overflow-hidden rounded-md md:hidden">
+        <Card
+            className={cn(
+                'bg-card border-border overflow-hidden rounded-md',
+                isBreakpointScoped && 'md:hidden',
+            )}
+        >
             <CardContent className="p-0">
                 <ScheduleCalendarTimeline
                     columnsClassName="grid grid-cols-[60px_minmax(0,1fr)]"

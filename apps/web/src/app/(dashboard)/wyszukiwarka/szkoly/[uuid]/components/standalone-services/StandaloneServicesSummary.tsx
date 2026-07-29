@@ -21,7 +21,7 @@ export const StandaloneServicesSummary = ({
     }));
 
     return (
-        <div className="bg-muted/30 space-y-3 rounded-xl border p-4">
+        <div className="bg-muted/30 space-y-3 rounded-md border p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p className="text-foreground font-bold">

@@ -6,8 +6,6 @@ export { path } from './path';
 export { query, queryOrForbidden, queryRequired } from './query';
 export { FORBIDDEN, isForbidden, type Forbidden } from './query-access';
 export {
-    ACCESS_TOKEN_COOKIE,
-    REFRESH_TOKEN_COOKIE,
     clearAuthCookies,
     currentUserSchema,
     getAccessToken,
@@ -15,9 +13,6 @@ export {
     getCurrentUserOptional,
     getRefreshToken,
     readAuthTokens,
-    refreshAuthTokens,
     requestAuthTokens,
     setAuthCookies,
-    type AuthTokens,
-    type CurrentUser,
 } from './auth';

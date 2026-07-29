@@ -2,13 +2,9 @@ import { z } from 'zod';
 
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const driverZoneExamMistakeSeveritySchema = z.enum([
-    'LOW',
-    'MEDIUM',
-    'HIGH',
-]);
+const driverZoneExamMistakeSeveritySchema = z.enum(['LOW', 'MEDIUM', 'HIGH']);
 
-export const driverZoneExamMistakeSchema = z.object({
+const driverZoneExamMistakeSchema = z.object({
     uuid: z.uuid(),
     slug: z.string(),
     title: z.string(),

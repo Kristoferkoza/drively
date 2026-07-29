@@ -150,7 +150,7 @@ export const getAvailableCourseTheoryOptions = (
     return [fallbackOnlineOption];
 };
 
-export const getDefaultCourseTheoryOption = (
+const getDefaultCourseTheoryOption = (
     theoryOptions: CourseTheoryOption[],
     theoryHours: number,
 ): CourseTheoryOption => {

@@ -15,7 +15,7 @@ import {
 } from './schemas';
 import type { SchoolFinanceParams } from './types';
 
-export const buildSchoolFinanceParams = ({
+const buildSchoolFinanceParams = ({
     search,
     category,
     status,

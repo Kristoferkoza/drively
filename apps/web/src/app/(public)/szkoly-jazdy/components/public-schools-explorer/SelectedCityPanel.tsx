@@ -56,7 +56,7 @@ const EmptyCityPanel = ({
                 </div>
             </div>
 
-            <div className="bg-background/80 flex items-center gap-3 rounded-xl border p-3">
+            <div className="bg-background/80 flex items-center gap-3 rounded-md border p-3">
                 <div className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
                     <MousePointerClick className="size-4" aria-hidden="true" />
                 </div>

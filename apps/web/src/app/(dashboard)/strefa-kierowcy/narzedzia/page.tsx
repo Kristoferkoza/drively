@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Calculator, ClipboardList, Scale } from 'lucide-react';
+import { ClipboardList, Scale } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -31,10 +31,8 @@ const DriverZoneToolsPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Calculator}
                 title="Narzędzia"
                 description="Kalkulatory, checklisty i szybkie generatory, które pomagają policzyć koszty, przygotować jazdy oraz sprawdzić gotowość przed egzaminem."
-                iconColor="navy"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

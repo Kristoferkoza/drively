@@ -3,7 +3,7 @@ import { ClipboardList } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 
 export const FormalityUsageNotice = () => (
-    <section className="rounded-xl border p-4">
+    <section className="rounded-md border p-4">
         <IconText
             icon={ClipboardList}
             align="start"

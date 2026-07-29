@@ -96,7 +96,7 @@ const ImageCropDialogContent = ({
                             >
                                 <div
                                     className={cn(
-                                        'bg-background relative w-full overflow-hidden rounded-xl',
+                                        'bg-background relative w-full overflow-hidden rounded-md',
                                         'h-[min(72vw,30rem)] min-h-80',
                                         config.aspectRatio !== 1 &&
                                             'sm:h-[min(56vw,32rem)]',

@@ -132,7 +132,8 @@ const PARITY = [
   // brand core — oznakowanie branży, ten sam #0E6CCA po obu stronach i w obu motywach
   { web: "primary", mobile: "primary", light: "match", dark: "match" },
   { web: "primary-foreground", mobile: "primary-foreground", light: "match", dark: "match" },
-  { web: "ring", mobile: "ring", light: "match", dark: "match" },
+  { web: "ring", mobile: "ring", light: "match",
+    dark: "web podnosi pierścień fokusu w ciemnym do referencyjnego #549AEF, bo brand blue ginął na ciemnej powierzchni (redesign Fazy 6); mobile zostaje przy brand blue do zestrojenia w Fazie 8" },
   // motyw „Tablica" (DS-03): marker sekcji / poświata — light = brand blue,
   // dark = referencyjny odcień ADR (#549AEF); obie strony muszą się zgadzać
   { web: "marker", mobile: "marker", light: "match", dark: "match" },

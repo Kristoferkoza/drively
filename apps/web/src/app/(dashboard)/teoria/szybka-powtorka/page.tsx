@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { Zap } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
@@ -44,14 +42,12 @@ const QuickReviewPage = async ({ searchParams }: QuickReviewPageProps) => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Zap}
                 title="Szybka powtórka"
                 description="Krótki quiz z aktywnych błędów, nowych pytań i losowych pytań z banku."
                 backLinkHref={getTheoryDashboardPath(
                     selectedLicenseCategoryCode,
                 )}
                 backLinkText="Wróć do teorii"
-                iconColor="navy"
             />
 
             <QuickReviewQuizClient

@@ -29,7 +29,7 @@ export const ExamPreviewCard = () => (
                 </div>
             </div>
 
-            <div className="bg-sky rounded-xl border p-4">
+            <div className="bg-sky rounded-md border p-4">
                 <p className="text-sm font-bold">Pytanie przykładowe</p>
                 <p className="mt-2 text-pretty">
                     Czy kierujący pojazdem powinien zachować szczególną

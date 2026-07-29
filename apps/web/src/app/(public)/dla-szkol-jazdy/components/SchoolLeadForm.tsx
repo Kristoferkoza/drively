@@ -48,7 +48,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
         return (
             <div
                 role="status"
-                className="border-border bg-card space-y-3 rounded-xl border p-6 text-center"
+                className="border-border bg-card space-y-3 rounded-md border p-6 text-center"
             >
                 <CheckCircle2Icon
                     aria-hidden="true"
@@ -170,7 +170,6 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                                 control={form.control}
                                 name={field.name}
                                 label={field.label}
-                                className="rounded-none border-0 p-0"
                                 labelClassName="cursor-pointer text-sm"
                             />
                         ))}
@@ -182,14 +181,12 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                         control={form.control}
                         name="contactConsent"
                         label="Zgadzam się na kontakt telefoniczny i e-mailowy w sprawie współpracy z Drively."
-                        className="rounded-none border-0 p-0"
                         labelClassName="cursor-pointer text-sm leading-relaxed"
                     />
                     <CheckboxFormField
                         control={form.control}
                         name="marketingConsent"
                         label="Chcę dostawać informacje o nowościach dla szkół (opcjonalnie)."
-                        className="rounded-none border-0 p-0"
                         labelClassName="text-muted-foreground cursor-pointer text-sm leading-relaxed"
                     />
                 </div>

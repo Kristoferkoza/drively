@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { CheckCircle2 } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -33,10 +32,8 @@ const CompletedMaterialsPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={CheckCircle2}
                 title="Przerobione materiały"
                 description="Materiały edukacyjne oznaczone jako przerobione. Wpisy wycofane z publikacji nie pojawiają się na tej liście."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.educationalMaterials.format()}
                 backLinkText="Wróć do materiałów"
             >

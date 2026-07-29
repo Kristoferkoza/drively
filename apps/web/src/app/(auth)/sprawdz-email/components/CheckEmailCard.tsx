@@ -106,7 +106,7 @@ export const CheckEmailCard = ({
                     {error && <ErrorBox>{error}</ErrorBox>}
 
                     {message && (
-                        <div className="text-success-text rounded-xl border border-green-600/20 bg-green-600/5 p-4 text-sm">
+                        <div className="text-success-text rounded-md border border-green-600/20 bg-green-600/5 p-4 text-sm">
                             {message}
                         </div>
                     )}

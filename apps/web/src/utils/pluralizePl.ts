@@ -65,7 +65,7 @@ export const formatCountPl = (n: number, forms: PluralForms): string =>
  * Polish forms for the calendar-day noun ("dzień"). It pluralizes uniformly to
  * "dni" for every value except 1, so `few` and `many` share the same form.
  */
-export const DAY_PLURAL_FORMS: PluralForms = {
+const DAY_PLURAL_FORMS: PluralForms = {
     one: 'dzień',
     few: 'dni',
     many: 'dni',

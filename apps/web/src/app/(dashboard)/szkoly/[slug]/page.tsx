@@ -1,7 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { Building2 } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -32,7 +30,6 @@ const SchoolDetailsPage = async ({
             {/* The school name and the switcher live in the area layout now, so
                 the hub header no longer repeats them. */}
             <DashboardHeader
-                icon={Building2}
                 title="Centrum szkoły"
                 description="Wybierz obszar, którym chcesz się zająć."
             />

@@ -1,6 +1,6 @@
 import type { PaymentRefund } from '../schemas';
 
-export const paymentRefundStatusLabels = {
+const paymentRefundStatusLabels = {
     PENDING: 'Oczekuje',
     SUCCEEDED: 'Zrealizowany',
     FAILED: 'Nieudany',

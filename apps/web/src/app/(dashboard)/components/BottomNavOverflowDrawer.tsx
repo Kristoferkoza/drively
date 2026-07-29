@@ -90,15 +90,6 @@ export const BottomNavOverflowDrawer = ({
                                                         : undefined
                                                 }
                                             >
-                                                <span
-                                                    className={cn(
-                                                        'size-2.5 shrink-0 rounded-[2px]',
-                                                        itemActive
-                                                            ? 'bg-primary-text'
-                                                            : 'invisible',
-                                                    )}
-                                                    aria-hidden="true"
-                                                />
                                                 <Icon
                                                     className={cn(
                                                         'size-5 shrink-0',
@@ -141,7 +132,7 @@ export const BottomNavOverflowDrawer = ({
                             <DrawerClose asChild>
                                 <Link
                                     href="/regulamin"
-                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-sm text-sm"
+                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-md text-sm"
                                 >
                                     Regulamin
                                 </Link>
@@ -149,7 +140,7 @@ export const BottomNavOverflowDrawer = ({
                             <DrawerClose asChild>
                                 <Link
                                     href="/polityka-prywatnosci"
-                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-sm text-sm"
+                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-md text-sm"
                                 >
                                     Polityka prywatności
                                 </Link>

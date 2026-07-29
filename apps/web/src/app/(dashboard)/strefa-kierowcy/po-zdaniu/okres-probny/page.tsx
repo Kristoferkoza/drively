@@ -1,12 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import {
-    AlarmClock,
-    ArrowRight,
-    CheckCircle2,
-    ShieldAlert,
-} from 'lucide-react';
+import { AlarmClock, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -33,10 +28,8 @@ const ProbationPeriodPage = () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={ShieldAlert}
                 title="Okres próbny"
                 description="Od 3 września 2026 r. każde pierwsze prawo jazdy kat. B zaczyna się od okresu próbnego. Sprawdź, co Cię obowiązuje i do kiedy."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.afterPassing.format()}
                 backLinkText="Wróć do etapu po zdaniu"
             />

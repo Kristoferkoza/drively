@@ -6,7 +6,7 @@ import {
     workPermissionsSchema,
 } from '@/lib/work-permissions/schemas';
 
-export const schoolMembershipSchema = z.object({
+const schoolMembershipSchema = z.object({
     uuid: z.uuid(),
     slug: z.string(),
     schoolName: z.string(),

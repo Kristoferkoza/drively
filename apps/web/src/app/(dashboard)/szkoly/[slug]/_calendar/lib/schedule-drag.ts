@@ -13,7 +13,7 @@ import {
 
 export type ScheduleDragChoice = 'weekly' | 'oneTime';
 
-export interface ScheduleDateExceptionPayload {
+interface ScheduleDateExceptionPayload {
     date: string;
     from: string;
     to: string;

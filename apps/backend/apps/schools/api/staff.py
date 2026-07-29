@@ -23,6 +23,7 @@ from ..permissions import (
     has_any_work_permission,
     normalize_work_permissions,
 )
+from ..selectors.branch_scope import get_requested_branch_uuid
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.staff import (
     STAFF_ROLE_FILTERS,
@@ -62,6 +63,18 @@ class SchoolStaffListView(APIView):
             .order_by("user__last_name", "user__first_name", "user__email"),
             membership,
         )
+
+        # "Who works at this branch" means who was assigned to it, not who can
+        # reach it (AUD-03). A school-wide membership reaches every branch, so
+        # counting it here would make each branch look staffed by people nobody
+        # posted there - the same reading SchoolBranchSerializer.staffCount uses,
+        # and the two must not drift apart.
+        branch_uuid = get_requested_branch_uuid(request)
+        if branch_uuid is not None:
+            staff_memberships = staff_memberships.filter(
+                all_branches=False,
+                branches__uuid=branch_uuid,
+            )
 
         search = (request.query_params.get("search") or "").strip()
         if search:

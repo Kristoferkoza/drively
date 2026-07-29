@@ -10,13 +10,13 @@ import {
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
 
-export const schoolServiceOrderStatusSchema = z.enum([
+const schoolServiceOrderStatusSchema = z.enum([
     'PAID',
     'CANCELLED',
     'REFUNDED',
 ]);
 
-export const schoolServiceOrderFulfillmentStatusSchema = z.enum([
+const schoolServiceOrderFulfillmentStatusSchema = z.enum([
     'PENDING',
     'IN_PROGRESS',
     'COMPLETED',
@@ -49,7 +49,7 @@ export const schoolServiceOrderSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-export const schoolServiceOrdersResponseSchema = z.object({
+const schoolServiceOrdersResponseSchema = z.object({
     orders: z.array(schoolServiceOrderSchema),
     ordersTotalCount: z.number().int().nonnegative(),
 });

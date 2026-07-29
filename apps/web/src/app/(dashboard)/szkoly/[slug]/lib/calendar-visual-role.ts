@@ -1,4 +1,9 @@
-import type { ScheduleCalendarEventVisualRole } from '@/components/schedule-calendar';
+import type {
+    ScheduleCalendarEventPattern,
+    ScheduleCalendarEventVisualRole,
+} from '@/components/schedule-calendar';
+
+import { getLessonCalendarEventPattern } from '@/lib/lesson/calendar-pattern';
 
 import type {
     SchoolCalendarEvent,
@@ -52,9 +57,11 @@ export const withSchoolScheduleCalendarVisualRoles = <
 ): (TEvent & {
     visualRole: ScheduleCalendarEventVisualRole;
     kindLabel: string;
+    pattern?: ScheduleCalendarEventPattern;
 })[] =>
     events.map((event) => ({
         ...event,
         visualRole: getSchoolScheduleCalendarVisualRole(event),
         kindLabel: getSchoolScheduleCalendarKindLabel(event),
+        pattern: getLessonCalendarEventPattern(event),
     }));

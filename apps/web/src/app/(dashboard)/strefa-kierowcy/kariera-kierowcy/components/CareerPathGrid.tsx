@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { careerPaths, type CareerPath } from './careerGuideData';
 
 const CareerPathCard = ({ path }: { path: CareerPath }) => (
-    <Link href={path.href} className="group block h-full rounded-xl">
+    <Link href={path.href} className="group block h-full rounded-md">
         <Card className="group-hover:border-primary/40 h-full transition-colors">
             <CardHeader className="space-y-4">
                 <div className="flex items-start justify-between gap-3">

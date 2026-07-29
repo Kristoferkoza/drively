@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const loginSessionSchema = z.object({
+const loginSessionSchema = z.object({
     id: z.number().int().positive(),
     device: z.string().min(1),
     location: z.string().min(1),

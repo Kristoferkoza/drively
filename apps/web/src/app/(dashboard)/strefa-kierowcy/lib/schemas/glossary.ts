@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const driverZoneGlossaryTermSchema = z.object({
+const driverZoneGlossaryTermSchema = z.object({
     uuid: z.uuid(),
     slug: z.string(),
     term: z.string(),

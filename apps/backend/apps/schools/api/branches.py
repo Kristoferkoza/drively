@@ -79,6 +79,28 @@ class SchoolBranchListCreateView(APIView):
 class SchoolBranchDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
+    def get(self, request, school_uuid, branch_uuid):
+        """One branch, for the branch detail screen (AUD-03).
+
+        The screen used to have no source but the list, which meant loading
+        every branch to show one and losing the difference between "this branch
+        does not exist" and "this school has no branches". Reading one branch is
+        reading settings, exactly like reading the list, and the lookup goes
+        through the caller's own school, so a uuid from another school is a 404
+        rather than a leak.
+        """
+        membership = get_school_settings_membership_for_branches(
+            request.user,
+            school_uuid,
+            manage=False,
+        )
+        branch = get_object_or_404(
+            Branch,
+            school=membership.school,
+            uuid=branch_uuid,
+        )
+        return Response(SchoolBranchSerializer(branch).data)
+
     @transaction.atomic
     def patch(self, request, school_uuid, branch_uuid):
         membership = get_school_settings_membership_for_branches(

@@ -23,7 +23,7 @@ export const PreferenceSwitchRow = ({
     iconColor?: BgIconColor;
     disabled?: boolean;
 }) => (
-    <div className="bg-muted/50 rounded-xl p-4">
+    <div className="bg-muted/50 rounded-md p-4">
         <div className="flex flex-1 items-center justify-between gap-4">
             <div className="flex items-start gap-3">
                 {icon && (

@@ -28,7 +28,7 @@ export const SchoolLogo = ({
     const resolvedLogoUrl = resolveMediaUrl(logoUrl);
 
     return (
-        <Avatar className={cn('size-11 shrink-0 rounded-xl', className)}>
+        <Avatar className={cn('size-11 shrink-0 rounded-md', className)}>
             {resolvedLogoUrl ? (
                 <AvatarImage
                     src={resolvedLogoUrl}
@@ -37,7 +37,7 @@ export const SchoolLogo = ({
             ) : null}
             <AvatarFallback
                 className={cn(
-                    'bg-primary/10 text-primary-text rounded-xl text-sm font-bold',
+                    'bg-primary/10 text-primary-text rounded-md text-sm font-bold',
                     fallbackClassName,
                 )}
             >

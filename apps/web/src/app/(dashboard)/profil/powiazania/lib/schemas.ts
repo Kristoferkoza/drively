@@ -6,14 +6,14 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 
-export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
+const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 
-export const progressPartSchema = z.object({
+const progressPartSchema = z.object({
     done: z.number(),
     required: z.number(),
 });
 
-export const studentCourseSchema = z.object({
+const studentCourseSchema = z.object({
     uuid: z.string(),
     category: z.string().min(1),
     courseLabel: z.string().optional(),
@@ -41,7 +41,7 @@ export const studentCourseSchema = z.object({
     }),
 });
 
-export const instructorAffiliationSchema = z.object({
+const instructorAffiliationSchema = z.object({
     uuid: z.string(),
     name: z.string().min(1),
     city: z.string().min(1),
@@ -53,7 +53,7 @@ export const instructorAffiliationSchema = z.object({
     permissions: z.array(z.string().min(1)).default([]),
 });
 
-export const userConnectionsSchema = z.object({
+const userConnectionsSchema = z.object({
     studentCourses: z.array(studentCourseSchema).default([]),
     instructorAffiliations: z.array(instructorAffiliationSchema).default([]),
 });

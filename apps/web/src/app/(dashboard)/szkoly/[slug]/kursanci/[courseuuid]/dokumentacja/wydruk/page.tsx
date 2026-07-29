@@ -55,7 +55,7 @@ const EnrollmentDocumentationCardPrintPage = async ({
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
                 <div
                     role="alert"
-                    className="text-danger-text rounded-sm border border-red-600/30 bg-red-600/10 p-4 text-sm"
+                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
                 >
                     <div className="flex items-start gap-2">
                         <AlertCircle
@@ -81,7 +81,11 @@ const EnrollmentDocumentationCardPrintPage = async ({
             <EnrollmentDocumentationCardPrintPageActions backHref={backHref} />
             <EnrollmentDocumentationCardDocument
                 card={card}
-                className="rounded-sm border bg-white p-6"
+                // The filed document is a surface of the page, a sibling of the
+                // toolbar above it, so it takes the surface radius. Sitting on
+                // the inner-box step made two boxes of the same rank round
+                // differently on one screen.
+                className="rounded-lg border bg-white p-6"
             />
         </main>
     );

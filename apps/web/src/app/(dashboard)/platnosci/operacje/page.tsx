@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { Activity } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getPaymentOperationsSummary } from '@/lib/payments/api';
@@ -30,7 +28,6 @@ const PaymentOperationsPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Activity}
                 title="Operacje płatności"
                 description="Staffowy monitoring checkoutów, zdarzeń płatności, reklamacji, zwrotów i subskrypcji wymagających uwagi."
                 backLinkHref={paymentRoutes.account.format()}

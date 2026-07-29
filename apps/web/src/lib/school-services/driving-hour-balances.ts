@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const drivingHourBalanceStatusSchema = z.enum([
+const drivingHourBalanceStatusSchema = z.enum([
     'active',
     'used_up',
     'cancelled',
@@ -27,7 +27,7 @@ export const drivingHourBalanceSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-export const drivingHourBalancesSchema = z.array(drivingHourBalanceSchema);
+const drivingHourBalancesSchema = z.array(drivingHourBalanceSchema);
 export const rawDrivingHourBalancesSchema = createRawSchema(
     drivingHourBalancesSchema,
 );

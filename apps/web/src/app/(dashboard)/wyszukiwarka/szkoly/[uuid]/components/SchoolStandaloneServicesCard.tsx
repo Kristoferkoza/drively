@@ -103,7 +103,7 @@ export const SchoolStandaloneServicesCard = ({
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="divide-border rounded-xl border">
+                <div className="divide-border rounded-md border">
                     {services.map((service) => {
                         const selected = selectedServiceUuids.includes(
                             service.uuid,

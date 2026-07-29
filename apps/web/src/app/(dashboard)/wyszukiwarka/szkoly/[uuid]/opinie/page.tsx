@@ -1,4 +1,3 @@
-import { Star } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -60,8 +59,6 @@ const PublicSchoolReviewsPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Star}
-                iconColor="yellow"
                 title={`Opinie kursantów: ${school.name}`}
                 description="Przeglądaj publiczne opinie, filtruj po ocenie i kategorii prawa jazdy."
                 backLinkHref={searchRoutes.school.format({ schoolUuid: uuid })}

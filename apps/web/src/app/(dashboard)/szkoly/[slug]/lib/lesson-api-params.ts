@@ -8,6 +8,8 @@ export interface SchoolLessonsParams {
     category?: string;
     enrollmentUuid?: string;
     drivingHourBalanceUuid?: string;
+    /** Narrows the list to one branch (AUD-03), never widens it. */
+    branch?: string;
     limit?: number;
     offset?: number;
 }
@@ -33,6 +35,7 @@ export const buildLessonParams = (
     category: params.category,
     enrollmentUuid: params.enrollmentUuid,
     drivingHourBalanceUuid: params.drivingHourBalanceUuid,
+    branch: params.branch,
     limit: params.limit,
     offset: params.offset,
 });

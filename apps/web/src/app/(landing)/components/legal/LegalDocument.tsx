@@ -96,7 +96,7 @@ export const LegalDocument = ({
                     />
 
                     {/* Mobile: collapsible lane nav */}
-                    <details className="group border-border bg-card mt-6 rounded-xl border lg:hidden">
+                    <details className="group border-border bg-card mt-6 rounded-md border lg:hidden">
                         <summary className="font-heading flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-bold tracking-tight [&::-webkit-details-marker]:hidden">
                             Przejdź do sekcji
                             <ChevronDown
@@ -144,7 +144,7 @@ export const LegalDocument = ({
                                     </p>
                                     <a
                                         href={`mailto:${BRAND_EMAIL}`}
-                                        className="focus-ring text-info-text mt-4 inline-block rounded-sm font-bold"
+                                        className="focus-ring text-info-text mt-4 inline-block rounded-md font-bold"
                                     >
                                         <IconText
                                             as="span"

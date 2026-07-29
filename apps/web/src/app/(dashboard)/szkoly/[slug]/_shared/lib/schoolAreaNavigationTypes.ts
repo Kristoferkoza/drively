@@ -14,8 +14,9 @@ export type SchoolAreaKey =
     | 'quality'
     | 'analytics';
 
-export type SchoolProfileTabKey =
+type SchoolProfileTabKey =
     | 'data'
+    | 'media'
     | 'workingHours'
     | 'organization'
     | 'branches'

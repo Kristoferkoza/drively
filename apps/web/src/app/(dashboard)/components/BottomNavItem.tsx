@@ -52,15 +52,5 @@ export const BottomNavItem = ({
         >
             {shortLabel ?? label}
         </span>
-
-        {/* The active tab is marked by the same square the sidebar uses, so
-            the shell speaks one language at every width. */}
-        <span
-            className={cn(
-                'size-1.5 rounded-[2px]',
-                isActive ? 'bg-primary-text' : 'invisible',
-            )}
-            aria-hidden="true"
-        />
     </Link>
 );

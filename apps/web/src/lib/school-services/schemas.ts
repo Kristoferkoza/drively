@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHOOL_SERVICE_TYPES = [
+const SCHOOL_SERVICE_TYPES = [
     'DRIVING_HOURS',
     'EXAM_CAR_RENTAL',
     'MEDICAL_EXAM',
@@ -15,7 +15,7 @@ export const SCHOOL_SERVICE_TYPES = [
     'OTHER',
 ] as const;
 
-export const SCHOOL_SERVICE_FULFILLMENT_TYPES = [
+const SCHOOL_SERVICE_FULFILLMENT_TYPES = [
     'MANUAL_FULFILLMENT',
     'DRIVING_HOUR_BALANCE',
     'SCHEDULED_APPOINTMENT',

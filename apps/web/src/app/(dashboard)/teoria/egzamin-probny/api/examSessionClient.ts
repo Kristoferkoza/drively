@@ -4,11 +4,11 @@ import type {
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 
-export interface FinishExamSessionParams {
+interface FinishExamSessionParams {
     sessionId: string;
 }
 
-export interface SubmitExamAnswerParams {
+interface SubmitExamAnswerParams {
     sessionId: string;
     questionId: string;
     selectedAnswer: ExamAnswerKey | null;
@@ -40,7 +40,7 @@ const readExamSessionResponse = async (
     return (await response.json()) as ExamSessionPayload;
 };
 
-export const createExamSession = async (licenseCategoryCode: string) => {
+const createExamSession = async (licenseCategoryCode: string) => {
     const response = await fetch('/api/theory/exam-session', {
         method: 'POST',
         headers: {
@@ -54,13 +54,13 @@ export const createExamSession = async (licenseCategoryCode: string) => {
     return readExamSessionResponse(response, 'Nie udało się utworzyć sesji.');
 };
 
-export const getExamSession = async (sessionId: string) => {
+const getExamSession = async (sessionId: string) => {
     const response = await fetch(`/api/theory/exam-session/${sessionId}`);
 
     return readExamSessionResponse(response, 'Nie udało się przywrócić sesji.');
 };
 
-export const submitExamAnswer = async ({
+const submitExamAnswer = async ({
     sessionId,
     questionId,
     selectedAnswer,
@@ -85,9 +85,7 @@ export const submitExamAnswer = async ({
     );
 };
 
-export const finishExamSession = async ({
-    sessionId,
-}: FinishExamSessionParams) => {
+const finishExamSession = async ({ sessionId }: FinishExamSessionParams) => {
     const response = await fetch(
         `/api/theory/exam-session/${sessionId}/finish`,
         {

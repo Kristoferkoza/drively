@@ -1,12 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import {
-    ClipboardList,
-    Compass,
-    SlidersHorizontal,
-    Sparkles,
-} from 'lucide-react';
+import { ClipboardList, SlidersHorizontal, Sparkles } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -63,10 +58,8 @@ const DriverZonePage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Compass}
                 title="Strefa kierowcy"
                 description="Wybierz obszar, który chcesz przeglądać: materiały, aktualności prawne albo oferty pracy."
-                iconColor="green"
             >
                 <div className="flex flex-wrap gap-2">
                     <Button asChild size="sm" variant="outline">

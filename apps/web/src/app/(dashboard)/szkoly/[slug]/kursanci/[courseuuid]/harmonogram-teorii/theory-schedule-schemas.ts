@@ -4,7 +4,7 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 // L26-TEO-03: the course's theory schedule as a document. Art. 27 ust. 1 pkt 2a
 // asks for the date, the place and the start/end hours of each class.
-export const theoryScheduleEntrySchema = z.object({
+const theoryScheduleEntrySchema = z.object({
     sessionUuid: z.string(),
     topic: z.string(),
     location: z.string(),
@@ -14,7 +14,7 @@ export const theoryScheduleEntrySchema = z.object({
     status: z.string(),
 });
 
-export const theoryScheduleSchema = z.object({
+const theoryScheduleSchema = z.object({
     studentName: z.string(),
     category: z.string(),
     courseLabel: z.string(),

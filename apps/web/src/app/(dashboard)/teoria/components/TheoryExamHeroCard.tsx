@@ -25,7 +25,7 @@ export const TheoryExamHeroCard = ({
         className={cn('flex flex-col gap-5 p-5 sm:p-6', className)}
     >
         <div className="flex items-start gap-4">
-            <div className="bg-primary text-primary-foreground flex size-12 shrink-0 items-center justify-center rounded-xl">
+            <div className="bg-primary text-primary-foreground flex size-12 shrink-0 items-center justify-center rounded-md">
                 <ClipboardList className="size-6 shrink-0" aria-hidden="true" />
             </div>
 

@@ -21,6 +21,48 @@ interface SegmentedProgressProps {
 // counted in hundreds would need bucketing before it lands here.
 const MAX_RENDERED_SEGMENTS = 120;
 
+const LEGEND_ITEMS = [
+    { className: 'bg-primary', label: 'zrealizowana' },
+    {
+        className: 'bg-card border-primary-text border-2',
+        label: 'następna w kolejności',
+    },
+    { className: 'border-border border', label: 'pozostała do zrobienia' },
+];
+
+/**
+ * What the three shapes mean, once per card rather than once per row.
+ *
+ * `aria-hidden`, because every bar above already carries the same information
+ * as text in its own label: a screen reader would otherwise hear the key three
+ * times and learn nothing from it.
+ */
+export const SegmentedProgressLegend = ({
+    className,
+}: {
+    className?: string;
+}) => (
+    <ul
+        className={cn(
+            'text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs',
+            className,
+        )}
+        aria-hidden="true"
+    >
+        {LEGEND_ITEMS.map((item) => (
+            <li key={item.label} className="flex items-center gap-1.5">
+                <span
+                    className={cn(
+                        'size-3 shrink-0 rounded-[3px]',
+                        item.className,
+                    )}
+                />
+                {item.label}
+            </li>
+        ))}
+    </ul>
+);
+
 /**
  * Course progress drawn as square segments instead of a filled bar.
  *

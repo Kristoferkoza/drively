@@ -36,20 +36,6 @@ import type {
     ScheduleCalendarEventSummary,
 } from '../types';
 
-const getInlineTimeClassName = (event: ScheduleCalendarEventSummary): string =>
-    event.tone === 'primary' ||
-    event.tone === 'secondary' ||
-    event.tone === 'success'
-        ? 'bg-white/20 text-white'
-        : 'bg-white/70 text-current ring-1 ring-black/5';
-
-const getInlineKindClassName = (event: ScheduleCalendarEventSummary): string =>
-    event.tone === 'primary' ||
-    event.tone === 'secondary' ||
-    event.tone === 'success'
-        ? 'bg-black/15 text-white ring-1 ring-white/15'
-        : 'bg-white/80 text-current ring-1 ring-black/5';
-
 const getEventDisclosureAriaLabel = (
     event: ScheduleCalendarEventSummary,
     ariaDescription?: string,
@@ -84,7 +70,7 @@ const getBadgeVariant = (event: ScheduleCalendarEventSummary) => {
 };
 
 /** Pointer-event handlers spread onto the disclosure trigger for drag support. */
-export interface ScheduleCalendarDisclosureInteractionProps {
+interface ScheduleCalendarDisclosureInteractionProps {
     onPointerDown: (e: PointerEvent<HTMLElement>) => void;
     onPointerMove: (e: PointerEvent<HTMLElement>) => void;
     onPointerUp: (e: PointerEvent<HTMLElement>) => void;
@@ -194,7 +180,7 @@ export const ScheduleCalendarEventDisclosure = ({
                     {inlineIndicator ? (
                         <span
                             className={cn(
-                                'text-xxs pointer-events-none absolute top-1 right-1 z-10 inline-flex items-center rounded-sm px-1 py-0.5 leading-none font-bold ring-1',
+                                'text-xxs pointer-events-none absolute top-1 right-1 z-10 inline-flex items-center rounded-md px-1 py-0.5 leading-none font-bold ring-1',
                                 inlineIndicatorClassName,
                             )}
                             aria-hidden="true"
@@ -208,11 +194,16 @@ export const ScheduleCalendarEventDisclosure = ({
                             hideInlineContent && 'sr-only',
                         )}
                     >
-                        <span className="flex min-w-0 items-center gap-1">
+                        {/* Time and kind are plain text, not chips (mockup
+                            `docs/design/02-kalendarz.html`). The chips were
+                            built for solid cards with white text; on the wash
+                            surface the card uses now, a white-on-white pill was
+                            unreadable in the light theme and a boxed label
+                            inside a boxed card was noise in the dark one. */}
+                        <span className="flex min-w-0 items-center gap-1.5">
                             <span
                                 className={cn(
-                                    'inline-flex max-w-full shrink-0 items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
-                                    getInlineTimeClassName(event),
+                                    'shrink-0 font-bold tabular-nums',
                                     mode === 'absolute'
                                         ? 'text-xxs'
                                         : 'text-xs',
@@ -223,11 +214,10 @@ export const ScheduleCalendarEventDisclosure = ({
                             {event.kindLabel ? (
                                 <span
                                     className={cn(
-                                        'max-w-full min-w-0 items-center rounded-md px-1.5 py-0.5 font-bold tracking-tight',
+                                        'min-w-0 items-center opacity-70',
                                         getScheduleCalendarEventKindLabelVisibilityClassName(
                                             mode,
                                         ),
-                                        getInlineKindClassName(event),
                                         mode === 'absolute'
                                             ? 'text-xxs'
                                             : 'text-xs',

@@ -53,7 +53,7 @@ export const SchoolCodeDisplay = ({
             </IconText>
 
             <div className="flex items-center gap-3 overflow-x-auto">
-                <div className="bg-muted flex-1 rounded-xl px-5 py-1 text-center">
+                <div className="bg-muted flex-1 rounded-md px-5 py-1 text-center">
                     <code className="text-xl font-bold tracking-widest">
                         {schoolCode}
                     </code>

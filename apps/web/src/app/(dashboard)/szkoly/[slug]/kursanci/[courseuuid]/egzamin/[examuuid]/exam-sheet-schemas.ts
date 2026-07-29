@@ -4,7 +4,7 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 // L26-EGZ-02: the internal exam sheet — what was examined, how it went, and who
 // signed it. §§ 13 and 20-21 of the training regulation.
-export const internalExamSheetSchema = z.object({
+const internalExamSheetSchema = z.object({
     uuid: z.string(),
     type: z.string(),
     status: z.string(),

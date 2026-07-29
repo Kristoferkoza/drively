@@ -37,7 +37,7 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
                 className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
             >
                 <div className="flex items-start gap-3">
-                    <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+                    <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-md">
                         <CalendarClock className="size-5 shrink-0" />
                     </div>
 
@@ -117,7 +117,7 @@ export const TheoryExamAttemptsSection = ({
                 {!hasAttempts ? (
                     <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-start gap-3">
-                            <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+                            <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-md">
                                 <ClipboardList className="size-5 shrink-0" />
                             </div>
 
@@ -159,7 +159,7 @@ export const TheoryExamAttemptsSection = ({
             {hasAttempts && showFullHistoryLink ? (
                 <Link
                     href={historyHref}
-                    className="focus-ring block rounded-xl"
+                    className="focus-ring block rounded-md"
                 >
                     {card}
                 </Link>

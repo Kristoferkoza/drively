@@ -2,6 +2,20 @@
 export const SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME =
     'ukryteTypyKalendarza';
 
+/** Search param storing the calendar view chosen by the user. */
+export const SCHEDULE_CALENDAR_VIEW_PARAM_NAME = 'widok';
+
+/**
+ * Views the user may switch between.
+ *
+ * Month is deliberately absent: an hour grid cannot show a month, so that view
+ * needs its own component and a different shape of data, not a toggle here.
+ */
+export const SCHEDULE_CALENDAR_VIEW_PARAM_VALUES = [
+    'dzien',
+    'tydzien',
+] as const;
+
 /** First hour available in the day and week schedule grid. */
 export const SCHEDULE_CALENDAR_DAY_START_HOUR = 0;
 

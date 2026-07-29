@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { BellRing, PauseCircle, PlayCircle, Scale, Trash2 } from 'lucide-react';
+import { BellRing, PauseCircle, PlayCircle, Trash2 } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
@@ -137,13 +137,11 @@ const DriverZoneLegalUpdateSubscriptionsPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Scale}
                 title="Powiadomienia o zmianach prawnych"
                 description={
                     'Zapisz kryteria, a Drively przypomni Ci o nowych aktualnościach ' +
                     'prawnych dotyczących wybranej kategorii, miasta albo grupy kierowców.'
                 }
-                iconColor="blue"
                 backLinkHref={driverZoneRoutes.legalUpdates.format()}
                 backLinkText="Wróć do aktualności"
             />

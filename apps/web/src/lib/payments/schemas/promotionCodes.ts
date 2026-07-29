@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const emptyPaymentPromotionCodeRestrictions = {
+const emptyPaymentPromotionCodeRestrictions = {
     minimumAmount: 0,
     startsAt: null,
     endsAt: null,
@@ -15,7 +15,7 @@ export const emptyPaymentPromotionCodeRestrictions = {
     sourceId: '',
 } as const;
 
-export const paymentPromotionCodeRestrictionsSchema = z.object({
+const paymentPromotionCodeRestrictionsSchema = z.object({
     minimumAmount: z.number().int().nonnegative().optional().default(0),
     startsAt: z.string().nullable().optional().default(null),
     endsAt: z.string().nullable().optional().default(null),
@@ -77,7 +77,7 @@ export const paymentPromotionRedemptionSchema = z.object({
     createdAt: z.string().min(1),
 });
 
-export const paymentPromotionCodePreviewSchema = z.object({
+const paymentPromotionCodePreviewSchema = z.object({
     code: z.string().min(1),
     name: z.string().min(1),
     discountType: z.enum(['NONE', 'PERCENTAGE', 'FIXED_AMOUNT']),

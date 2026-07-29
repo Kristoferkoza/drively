@@ -8,7 +8,7 @@ import {
 } from '@/lib/course-readiness/schemas';
 import { createRawSchema, schoolSlugSchema } from '@/lib/schemas/transforms';
 
-export const schoolCourseDocumentSchema = courseDocumentSchema.extend({
+const schoolCourseDocumentSchema = courseDocumentSchema.extend({
     studentName: z.string(),
     studentEmail: z.email(),
     enrollmentUuid: z.uuid(),
@@ -16,7 +16,7 @@ export const schoolCourseDocumentSchema = courseDocumentSchema.extend({
     courseLabel: z.string(),
 });
 
-export const schoolCourseDocumentListResponseSchema = z.object({
+const schoolCourseDocumentListResponseSchema = z.object({
     items: z.array(schoolCourseDocumentSchema),
     totalCount: z.number().int().min(0),
     missingCount: z.number().int().min(0),

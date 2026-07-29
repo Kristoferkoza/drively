@@ -13,7 +13,7 @@ export const LoginHistoryItem = ({ session }: { session: LoginSession }) => {
     const DeviceIcon = isMobile(session.device) ? Smartphone : Monitor;
 
     return (
-        <div className="bg-muted/50 flex items-start gap-4 rounded-xl p-4">
+        <div className="bg-muted/50 flex items-start gap-4 rounded-md p-4">
             <BgIcon icon={DeviceIcon} />
 
             <div className="min-w-0 flex-1">

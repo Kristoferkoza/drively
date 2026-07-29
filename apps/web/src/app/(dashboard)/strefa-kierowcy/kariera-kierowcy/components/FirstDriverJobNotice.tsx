@@ -3,7 +3,7 @@ import { BriefcaseBusiness } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 
 export const FirstDriverJobNotice = () => (
-    <section className="rounded-xl border p-4">
+    <section className="rounded-md border p-4">
         <IconText
             icon={BriefcaseBusiness}
             align="start"

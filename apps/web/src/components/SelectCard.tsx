@@ -133,7 +133,7 @@ export const SelectCard = forwardRef<HTMLButtonElement, SelectCardProps>(
                 aria-disabled={isUnavailable}
                 aria-label={ariaLabel}
                 className={cn(
-                    'focus-ring w-full rounded-xl text-left',
+                    'focus-ring w-full rounded-md text-left',
                     isUnavailable && 'cursor-not-allowed',
                     className,
                 )}

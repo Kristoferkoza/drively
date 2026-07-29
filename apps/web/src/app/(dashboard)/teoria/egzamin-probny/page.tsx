@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { ClipboardList } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
@@ -33,7 +31,6 @@ const ExamSessionPage = async ({ searchParams }: ExamSessionPageProps) => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={ClipboardList}
                 title="Egzamin próbny"
                 description="32 pytania · 25 minut · warunki zbliżone do egzaminu"
                 backLinkHref={getTheoryDashboardPath(

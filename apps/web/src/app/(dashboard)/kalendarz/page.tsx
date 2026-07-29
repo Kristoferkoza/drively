@@ -1,5 +1,3 @@
-import { CalendarDays } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import {
     formatScheduleCalendarDateParam,
@@ -47,7 +45,6 @@ const CalendarPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={CalendarDays}
                 title="Mój kalendarz"
                 description="Wszystkie Twoje jazdy - jako kursant i jako instruktor - w jednym miejscu."
             />

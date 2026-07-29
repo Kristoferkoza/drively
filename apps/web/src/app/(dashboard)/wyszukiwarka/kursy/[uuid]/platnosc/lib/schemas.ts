@@ -10,7 +10,7 @@ const acceptedPolicySchema = z.boolean().refine((value) => value, {
     message: 'Zaakceptuj politykę zwrotów i rezygnacji, aby kontynuować.',
 });
 
-export const paymentScenarioSchema = z.enum(['success', 'failure']);
+const paymentScenarioSchema = z.enum(['success', 'failure']);
 
 export const courseCheckoutSchema = z.object({
     acceptedTerms: acceptedTermsSchema,

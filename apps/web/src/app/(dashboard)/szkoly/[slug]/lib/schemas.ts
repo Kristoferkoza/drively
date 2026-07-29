@@ -9,7 +9,7 @@ import {
     workPermissionsSchema,
 } from '@/lib/work-permissions/schemas';
 
-export const schoolLocationSchema = z.object({
+const schoolLocationSchema = z.object({
     latitude: z.number(),
     longitude: z.number(),
     googleMapsUrl: z.url(),

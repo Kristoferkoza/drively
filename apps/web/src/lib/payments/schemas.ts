@@ -1,7 +1,6 @@
 export {
     paymentAccessSummarySchema,
     paymentEntitlementListSchema,
-    paymentEntitlementSchema,
     paymentSubscriptionListSchema,
     paymentSubscriptionSchema,
     type PaymentAccessSummary,
@@ -16,7 +15,6 @@ export {
 export {
     paymentCheckoutSessionListSchema,
     paymentCheckoutSessionSchema,
-    paymentOrderLineSchema,
     type PaymentCheckoutSession,
     type PaymentOrderLine,
 } from './schemas/checkoutSessions';
@@ -27,7 +25,6 @@ export {
     type PaymentComplaint,
 } from './schemas/complaints';
 export {
-    paymentOperationsSectionSchema,
     paymentOperationsSummarySchema,
     type PaymentOperationsSection,
     type PaymentOperationsSummary,
@@ -38,18 +35,13 @@ export {
 } from './schemas/policies';
 export {
     paymentCheckoutConsentSchema,
-    paymentPriceSchema,
     paymentProductListSchema,
-    paymentProductSchema,
     type PaymentCheckoutConsent,
     type PaymentPrice,
     type PaymentProduct,
 } from './schemas/products';
 export {
-    emptyPaymentPromotionCodeRestrictions,
     paymentPromotionCodePreviewResponseSchema,
-    paymentPromotionCodePreviewSchema,
-    paymentPromotionCodeRestrictionsSchema,
     paymentPromotionCodeSnapshotSchema,
     paymentPromotionRedemptionListSchema,
     paymentPromotionRedemptionResponseSchema,

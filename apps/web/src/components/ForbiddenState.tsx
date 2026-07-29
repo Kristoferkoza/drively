@@ -57,7 +57,7 @@ export const ForbiddenState = ({
                 'text-warning-text flex items-center justify-center bg-yellow-500/12',
                 variant === 'inline'
                     ? 'size-10 rounded-lg'
-                    : 'size-14 rounded-xl',
+                    : 'size-14 rounded-md',
             )}
             aria-hidden="true"
         >

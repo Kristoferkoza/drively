@@ -9,6 +9,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { formatPkkNumber } from '@/lib/course-readiness/pkk';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -55,7 +56,14 @@ const registerColumns = [
     }),
     createColumn<RegisterEntry>({
         header: 'Numer PKK',
-        cell: (entry) => entry.pkkNumber || '—',
+        // Stored as bare digits; grouped here for the same reason the form
+        // groups them, so a register entry can be compared against a printout
+        // block by block.
+        cell: (entry) => (
+            <span className="whitespace-nowrap tabular-nums">
+                {formatPkkNumber(entry.pkkNumber) || '—'}
+            </span>
+        ),
     }),
     createColumn<RegisterEntry>({
         header: 'Zakres szkolenia',

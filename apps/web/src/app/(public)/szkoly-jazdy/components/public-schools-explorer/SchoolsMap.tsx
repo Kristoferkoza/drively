@@ -19,7 +19,7 @@ interface SchoolsMapProps {
 
 export const SchoolsMap = forwardRef<LeafletMap, SchoolsMapProps>(
     ({ markerCities, selectedCity, onSelectCity, onActivateCity }, ref) => (
-        <div className="relative h-95 overflow-hidden rounded-xl border sm:h-115 lg:h-140">
+        <div className="relative h-95 overflow-hidden rounded-md border sm:h-115 lg:h-140">
             <div className="bg-muted/40 absolute inset-0 animate-pulse" />
             <Map
                 ref={ref}
@@ -31,7 +31,7 @@ export const SchoolsMap = forwardRef<LeafletMap, SchoolsMapProps>(
                 maxBoundsViscosity={0.8}
                 attributionControl
                 scrollWheelZoom={false}
-                className="relative z-10 size-full min-h-0 rounded-xl"
+                className="relative z-10 size-full min-h-0 rounded-md"
             >
                 <MapTileLayer />
                 <MapZoomControl />

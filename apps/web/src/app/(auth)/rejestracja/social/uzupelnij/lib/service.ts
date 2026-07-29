@@ -15,7 +15,7 @@ export class SocialOnboardingValidationError extends Error {
     }
 }
 
-export class SocialOnboardingUnexpectedError extends Error {
+class SocialOnboardingUnexpectedError extends Error {
     constructor(message: string) {
         super(message);
         this.name = 'SocialOnboardingUnexpectedError';

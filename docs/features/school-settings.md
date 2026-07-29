@@ -47,6 +47,23 @@ Wylaczony oddzial przestaje sie pojawiac przy nowych przypisaniach.
 Zmiana struktury oddzialow wymaga prawa do edycji ustawien szkoly; sam podglad
 listy wystarczy prawo do ich przegladania.
 
+### Szczegóły oddziału
+
+Z każdego wiersza listy prowadzi przycisk **Szczegóły** na stronę jednego
+oddziału. Strona nie powtarza pól z listy (edycja zostaje w liście), tylko
+pokazuje, co do tego oddziału należy: **zespół**, **flotę** i **najbliższe
+zaplanowane jazdy**.
+
+Zespół to osoby przypisane wyłącznie do tego oddziału, tak samo jak licznik w
+liście: kto ma dostęp do całej szkoły, sięga wszędzie i nie jest tu liczony.
+Nadchodzące jazdy oznaczają to samo co na zakładce „Nadchodzące" w module
+Lekcje, czyli zaplanowane i jeszcze nietrwające.
+
+Wejście na stronę wymaga prawa do przeglądania ustawień szkoły, ale każdy blok
+pyta osobno o swoje uprawnienie. Kto nie ma dostępu do kadry, floty albo lekcji,
+widzi w tym miejscu komunikat o braku dostępu, a nie pusty blok, bo „oddział nie
+ma pojazdów" i „nie możesz oglądać pojazdów" to dwie różne informacje.
+
 ## Organizacja
 
 Dane rejestrowe i podsumowanie dzialalnosci szkoly.

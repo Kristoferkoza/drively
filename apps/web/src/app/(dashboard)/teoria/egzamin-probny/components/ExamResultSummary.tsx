@@ -68,7 +68,7 @@ export const ExamResultSummary = ({
                             icon={StatusIcon}
                             color={iconColor}
                             size="xl"
-                            className="rounded-xl"
+                            className="rounded-md"
                         />
 
                         <div className="min-w-0 space-y-2">

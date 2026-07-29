@@ -7,7 +7,7 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 const slugSchema = z.string().min(1);
 
-export const publicCityFeaturedSchoolSchema = z.object({
+const publicCityFeaturedSchoolSchema = z.object({
     name: z.string().min(1),
     slug: slugSchema,
     rating: z.coerce.number().nullable().optional(),
@@ -15,7 +15,7 @@ export const publicCityFeaturedSchoolSchema = z.object({
     isRegistryVerified: z.boolean().optional().default(false),
 });
 
-export const publicCitySchema = z.object({
+const publicCitySchema = z.object({
     city: z.string().min(1),
     citySlug: slugSchema,
     schoolCount: z.number().int().nonnegative(),
@@ -29,19 +29,19 @@ export const publicCitySchema = z.object({
 
 export const publicCitiesSchema = z.array(publicCitySchema);
 
-export const publicSchoolListItemSchema = schoolSchema.extend({
+const publicSchoolListItemSchema = schoolSchema.extend({
     slug: slugSchema,
     citySlug: slugSchema,
 });
 
-export const publicSchoolsSchema = z.object({
+const publicSchoolsSchema = z.object({
     items: z.array(publicSchoolListItemSchema),
     totalCount: z.coerce.number().int(),
 });
 
 export const rawPublicSchoolsSchema = createRawSchema(publicSchoolsSchema);
 
-export const publicSchoolDetailsSchema = drivingSchoolDetailsSchema.extend({
+const publicSchoolDetailsSchema = drivingSchoolDetailsSchema.extend({
     slug: slugSchema,
     citySlug: slugSchema,
 });

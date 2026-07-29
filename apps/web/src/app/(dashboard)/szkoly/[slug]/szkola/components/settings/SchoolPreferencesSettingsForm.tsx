@@ -100,12 +100,16 @@ export const SchoolPreferencesSettingsForm = ({
                             disabled={!canEdit || pending}
                         />
 
-                        <div className="bg-muted/40 text-muted-foreground rounded-xl border p-4 text-sm">
-                            Bardziej szczegółowe preferencje, takie jak
-                            automatyczne zapisy, domyślne reguły planowania
-                            lekcji czy polityka widoczności opinii, powinny
-                            trafić tutaj jako osobne pola po dodaniu ich do
-                            modelu backendowego.
+                        {/* The box used to describe a backlog item to the
+                            school ("should land here once added to the backend
+                            model"): a note for developers, in developer words,
+                            on a screen for driving-school staff. What a user
+                            needs here is where the rest of the settings are,
+                            not what has not been built. */}
+                        <div className="bg-muted/40 text-muted-foreground rounded-lg border p-4 text-sm">
+                            To wszystkie preferencje, które ustawia się w tym
+                            miejscu. Godziny pracy, oddziały i dane szkoły mają
+                            własne zakładki powyżej.
                         </div>
 
                         <div className="flex justify-end">

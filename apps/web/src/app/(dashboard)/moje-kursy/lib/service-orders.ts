@@ -11,20 +11,16 @@ import {
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
 
-export const myServiceOrderStatusSchema = z.enum([
-    'PAID',
-    'CANCELLED',
-    'REFUNDED',
-]);
+const myServiceOrderStatusSchema = z.enum(['PAID', 'CANCELLED', 'REFUNDED']);
 
-export const myServiceOrderFulfillmentStatusSchema = z.enum([
+const myServiceOrderFulfillmentStatusSchema = z.enum([
     'PENDING',
     'IN_PROGRESS',
     'COMPLETED',
     'CANCELLED',
 ]);
 
-export const myServiceOrderSchema = z.object({
+const myServiceOrderSchema = z.object({
     uuid: z.uuid(),
     schoolUuid: z.uuid(),
     schoolName: z.string().min(1),
@@ -48,7 +44,7 @@ export const myServiceOrderSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-export const myServiceOrdersResponseSchema = z.object({
+const myServiceOrdersResponseSchema = z.object({
     orders: z.array(myServiceOrderSchema),
     ordersTotalCount: z.number().int().nonnegative(),
 });

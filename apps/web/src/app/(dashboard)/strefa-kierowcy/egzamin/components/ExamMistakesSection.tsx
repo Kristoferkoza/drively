@@ -31,7 +31,7 @@ const getMistakeHref = (mistake: DriverZoneExamMistake) => {
 };
 
 const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (
-    <Link href={getMistakeHref(mistake)} className="group block rounded-xl">
+    <Link href={getMistakeHref(mistake)} className="group block rounded-md">
         <Card className="group-hover:border-primary/40 h-full transition-colors">
             <CardHeader className="space-y-3">
                 <div className="flex items-start justify-between gap-3">

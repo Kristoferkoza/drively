@@ -10,19 +10,19 @@ export const generatedBookableSlotDurationSchema = z.union([
     z.literal(120),
 ]);
 
-export const rawGeneratedBookableSlotSchema = z.object({
+const rawGeneratedBookableSlotSchema = z.object({
     startTime: timeHHmmSchema,
     endTime: timeHHmmSchema,
     durationMinutes: generatedBookableSlotDurationSchema,
 });
 
-export const rawBookableSlotGenerationRangeSchema = z.object({
+const rawBookableSlotGenerationRangeSchema = z.object({
     startTime: timeHHmmSchema,
     endTime: timeHHmmSchema,
     durationMinutes: z.number().int().positive(),
 });
 
-export const rawBookableSlotGenerationBlockedRangeSchema =
+const rawBookableSlotGenerationBlockedRangeSchema =
     rawBookableSlotGenerationRangeSchema.extend({
         source: z.enum([
             'instructor_unavailability',
@@ -34,14 +34,14 @@ export const rawBookableSlotGenerationBlockedRangeSchema =
         description: z.string(),
     });
 
-export const rawBookableSlotGenerationReplacementRangeSchema =
+const rawBookableSlotGenerationReplacementRangeSchema =
     rawBookableSlotGenerationRangeSchema.extend({
         uuid: z.uuid(),
         label: z.string(),
         description: z.string(),
     });
 
-export const rawBookableSlotGenerationWarningSchema = z.object({
+const rawBookableSlotGenerationWarningSchema = z.object({
     code: z.enum([
         'no_availability',
         'fully_blocked',
@@ -51,7 +51,7 @@ export const rawBookableSlotGenerationWarningSchema = z.object({
     message: z.string(),
 });
 
-export const rawBookableSlotGenerationDiagnosticsSchema = z.object({
+const rawBookableSlotGenerationDiagnosticsSchema = z.object({
     message: z.string(),
     warnings: z.array(rawBookableSlotGenerationWarningSchema),
     availabilityRanges: z.array(rawBookableSlotGenerationRangeSchema),
@@ -60,7 +60,7 @@ export const rawBookableSlotGenerationDiagnosticsSchema = z.object({
     blockedRanges: z.array(rawBookableSlotGenerationBlockedRangeSchema),
 });
 
-export const rawGeneratedBookableSlotDaySchema = z.object({
+const rawGeneratedBookableSlotDaySchema = z.object({
     date: z.iso.date(),
     weekday: z.number().int().min(0).max(6),
     slots: z.array(rawGeneratedBookableSlotSchema),
@@ -98,7 +98,7 @@ export type BookableSlotGenerationBlockedRange = z.infer<
 export type BookableSlotGenerationReplacementRange = z.infer<
     typeof rawBookableSlotGenerationReplacementRangeSchema
 >;
-export type BookableSlotGenerationWarning = z.infer<
+type BookableSlotGenerationWarning = z.infer<
     typeof rawBookableSlotGenerationWarningSchema
 >;
 export type BookableSlotGenerationWarningCode =

@@ -58,7 +58,7 @@ const LessonDocumentationPrintPage = async ({
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
                 <div
                     role="alert"
-                    className="text-danger-text rounded-sm border border-red-600/30 bg-red-600/10 p-4 text-sm"
+                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
                 >
                     <div className="flex items-start gap-2">
                         <AlertCircle
@@ -84,7 +84,7 @@ const LessonDocumentationPrintPage = async ({
             <LessonDocumentationPrintPageActions backHref={backHref} />
             <LessonDocumentationPrintDocument
                 payload={exportPayload}
-                className="lesson-documentation-print-page-document rounded-sm border bg-white p-6"
+                className="lesson-documentation-print-page-document rounded-lg border bg-white p-6"
             />
         </main>
     );

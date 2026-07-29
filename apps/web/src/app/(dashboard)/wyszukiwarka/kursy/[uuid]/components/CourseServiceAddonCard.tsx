@@ -105,7 +105,7 @@ export const CourseServiceAddonCard = ({
                 type="button"
                 onClick={select}
                 aria-pressed={isSelected}
-                className="focus-ring w-full rounded-xl text-left"
+                className="focus-ring w-full rounded-md text-left"
             >
                 <div className="flex items-start justify-between gap-3">
                     <div className="space-y-2">

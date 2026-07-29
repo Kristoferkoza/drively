@@ -49,7 +49,7 @@ export const CityListView = ({ cities }: CityListViewProps) => {
             </div>
 
             {filteredCities.length === 0 ? (
-                <p className="text-muted-foreground rounded-xl border p-6 text-sm">
+                <p className="text-muted-foreground rounded-md border p-6 text-sm">
                     Nie znaleźliśmy takiego miasta.
                 </p>
             ) : (

@@ -23,7 +23,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
 
     if (isUnlocked) {
         return (
-            <div className="flex items-center gap-3 rounded-xl border border-green-600/30 bg-green-600/10 px-4 py-3">
+            <div className="flex items-center gap-3 rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3">
                 <CheckCircle2
                     className="text-success-text size-5 shrink-0"
                     aria-hidden="true"

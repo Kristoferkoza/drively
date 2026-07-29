@@ -1,8 +1,9 @@
 'use client';
 
 import { useTransition } from 'react';
+import Link from 'next/link';
 
-import { Building2, Power } from 'lucide-react';
+import { ArrowRight, Building2, Power } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -20,6 +21,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+
+import { schoolRoutes } from '@/lib/routes';
 
 import { deactivateSchoolBranchAction } from '../../lib/branches/actions';
 import type { SchoolBranches } from '../../lib/branches/schemas';
@@ -96,51 +99,80 @@ export const SchoolBranchList = ({
                             </p>
                         </div>
 
-                        {canEdit && branch.isActive && !branch.isDefault && (
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={pending}
-                                    >
-                                        <Power
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
-                                        Wyłącz oddział
-                                    </Button>
-                                </AlertDialogTrigger>
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                asChild
+                            >
+                                <Link
+                                    href={schoolRoutes.schoolBranch.format({
+                                        schoolSlug,
+                                        branchUuid: branch.uuid,
+                                    })}
+                                >
+                                    Szczegóły
+                                    <ArrowRight
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
+                            </Button>
 
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>
-                                            Wyłączyć oddział {branch.name}?
-                                        </AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            Historia oddziału zostaje — lekcje,
-                                            pojazdy i zapisy nadal będą do niego
-                                            przypisane. Oddział przestanie się
-                                            pojawiać przy nowych przypisaniach.
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
+                            {canEdit &&
+                                branch.isActive &&
+                                !branch.isDefault && (
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                disabled={pending}
+                                            >
+                                                <Power
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                Wyłącz oddział
+                                            </Button>
+                                        </AlertDialogTrigger>
 
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>
-                                            Anuluj
-                                        </AlertDialogCancel>
-                                        <AlertDialogAction
-                                            onClick={() =>
-                                                handleDeactivate(branch.uuid)
-                                            }
-                                        >
-                                            Wyłącz oddział
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        )}
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>
+                                                    Wyłączyć oddział{' '}
+                                                    {branch.name}?
+                                                </AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    Historia oddziału zostaje —
+                                                    lekcje, pojazdy i zapisy
+                                                    nadal będą do niego
+                                                    przypisane. Oddział
+                                                    przestanie się pojawiać przy
+                                                    nowych przypisaniach.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>
+                                                    Anuluj
+                                                </AlertDialogCancel>
+                                                <AlertDialogAction
+                                                    onClick={() =>
+                                                        handleDeactivate(
+                                                            branch.uuid,
+                                                        )
+                                                    }
+                                                >
+                                                    Wyłącz oddział
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                )}
+                        </div>
                     </Card>
                 </li>
             ))}

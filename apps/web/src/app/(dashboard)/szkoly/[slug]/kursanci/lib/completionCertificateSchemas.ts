@@ -5,20 +5,20 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 // L26-DOC-07: certificate of completed training. Art. 27 ust. 4-5 of the driver
 // licensing act allows issuing it only once the statutory conditions are met —
 // the backend holds that gate and the panel only names its outcome.
-export const completionCertificateSchema = z.object({
+const completionCertificateSchema = z.object({
     uuid: z.string(),
     number: z.string(),
     issuedAt: dateTimeSchema,
     issuedByName: z.string(),
 });
 
-export const completionRequirementSchema = z.object({
+const completionRequirementSchema = z.object({
     key: z.string(),
     label: z.string(),
     met: z.boolean(),
 });
 
-export const completionCertificateStateSchema = z.object({
+const completionCertificateStateSchema = z.object({
     // Who may sign is decided by the backend; the panel names the outcome.
     canIssue: z.boolean(),
     eligible: z.boolean(),

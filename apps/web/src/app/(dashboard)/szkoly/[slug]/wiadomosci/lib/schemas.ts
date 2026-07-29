@@ -6,7 +6,7 @@ import {
     schoolSlugSchema,
 } from '@/lib/schemas/transforms';
 
-export const schoolChatThreadSchema = z.object({
+const schoolChatThreadSchema = z.object({
     enrollmentUuid: z.uuid(),
     studentName: z.string(),
     courseLabel: z.string(),
@@ -17,7 +17,7 @@ export const schoolChatThreadSchema = z.object({
     unreadCount: z.number().int().min(0),
 });
 
-export const schoolChatThreadsResponseSchema = z.object({
+const schoolChatThreadsResponseSchema = z.object({
     threads: z.array(schoolChatThreadSchema),
 });
 
@@ -25,9 +25,9 @@ export const rawSchoolChatThreadsResponseSchema = createRawSchema(
     schoolChatThreadsResponseSchema,
 );
 
-export const schoolChatSenderRoleSchema = z.enum(['student', 'staff']);
+const schoolChatSenderRoleSchema = z.enum(['student', 'staff']);
 
-export const schoolChatMessageSchema = z.object({
+const schoolChatMessageSchema = z.object({
     uuid: z.uuid(),
     body: z.string(),
     senderName: z.string(),
@@ -36,7 +36,7 @@ export const schoolChatMessageSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-export const schoolStudentChatPayloadSchema = z.object({
+const schoolStudentChatPayloadSchema = z.object({
     messages: z.array(schoolChatMessageSchema),
     unreadCount: z.number().int().min(0),
     canSend: z.boolean(),

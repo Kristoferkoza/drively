@@ -1,7 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { ClipboardList } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { myCourseRoutes } from '@/lib/routes';
@@ -29,7 +27,6 @@ const MyCourseDetailsLayout = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={ClipboardList}
                 title={title}
                 description="Szczegóły kursu, postęp i kontakt ze szkołą"
                 backLinkHref={myCourseRoutes.list.format()}

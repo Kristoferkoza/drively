@@ -2,12 +2,8 @@ import z from 'zod';
 
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const accountStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
-export const verificationStatusSchema = z.enum([
-    'VERIFIED',
-    'PENDING',
-    'UNVERIFIED',
-]);
+const accountStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
+const verificationStatusSchema = z.enum(['VERIFIED', 'PENDING', 'UNVERIFIED']);
 
 export const userAccountSchema = z
     .object({

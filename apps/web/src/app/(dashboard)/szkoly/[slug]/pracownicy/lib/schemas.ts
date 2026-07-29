@@ -20,7 +20,7 @@ const staffMemberBaseSchema = z.object({
     joinDate: dateSchema,
 });
 
-export const appendFullName = <
+const appendFullName = <
     T extends { firstName: string; lastName: string; email?: string },
 >(
     member: T,
@@ -30,8 +30,7 @@ export const appendFullName = <
         `${member.firstName} ${member.lastName}`.trim() || member.email || '',
 });
 
-export const staffMemberSchema =
-    staffMemberBaseSchema.transform(appendFullName);
+const staffMemberSchema = staffMemberBaseSchema.transform(appendFullName);
 
 const staffStudentSummarySchema = z.object({
     uuid: z.uuid(),

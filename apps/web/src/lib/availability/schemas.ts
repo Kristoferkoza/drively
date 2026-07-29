@@ -12,7 +12,7 @@ export const availabilityDateExceptionSchema = z.object({
     note: z.string().default(''),
 });
 
-export const instructorAvailabilityProfileSchema = z.object({
+const instructorAvailabilityProfileSchema = z.object({
     uuid: z.uuid(),
     name: z.string().min(1),
     email: z.email(),
@@ -21,7 +21,7 @@ export const instructorAvailabilityProfileSchema = z.object({
     dateExceptions: z.array(availabilityDateExceptionSchema),
 });
 
-export const schoolAvailabilitySchema = z.object({
+const schoolAvailabilitySchema = z.object({
     schoolAvailability: weeklyAvailabilitySchema,
     schoolDateExceptions: z.array(availabilityDateExceptionSchema),
     instructors: z.array(instructorAvailabilityProfileSchema),
@@ -49,7 +49,7 @@ const extraAvailabilityOverlapPreviewSchema = z.object({
     isFullyCovered: z.boolean(),
 });
 
-export const availabilityChangePreviewSchema = z.object({
+const availabilityChangePreviewSchema = z.object({
     hasLessonConflicts: z.boolean(),
     conflictingLessonsCount: z.number().int().nonnegative(),
     conflictingLessons: z.array(availabilityPreviewLessonSchema),

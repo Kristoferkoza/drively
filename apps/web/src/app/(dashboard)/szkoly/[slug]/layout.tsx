@@ -38,7 +38,7 @@ const SchoolAreaLayout = async ({
             >
                 <Link
                     href={schoolRoutes.dashboard.format({ schoolSlug: slug })}
-                    className="focus-ring text-muted-foreground hover:text-foreground flex min-w-0 items-center gap-2 rounded-sm transition-colors"
+                    className="focus-ring text-muted-foreground hover:text-foreground flex min-w-0 items-center gap-2 rounded-md transition-colors"
                 >
                     <Building2 className="size-4 shrink-0" aria-hidden="true" />
                     <span className="font-heading text-foreground truncate text-sm font-bold">

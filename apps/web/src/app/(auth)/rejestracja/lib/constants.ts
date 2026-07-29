@@ -1,6 +1,6 @@
 import type { RegisterFormValues } from './schemas';
 
-export type WizardStepId = 'personal' | 'confirm';
+type WizardStepId = 'personal' | 'confirm';
 
 export interface WizardStep {
     id: WizardStepId;

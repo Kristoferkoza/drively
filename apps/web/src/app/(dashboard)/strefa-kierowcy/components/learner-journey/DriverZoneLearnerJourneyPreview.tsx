@@ -65,7 +65,7 @@ export const DriverZoneLearnerJourneyPreview = ({
                         </div>
                     </div>
 
-                    <div className="bg-background/70 rounded-xl border p-4">
+                    <div className="bg-background/70 rounded-md border p-4">
                         <p className="text-muted-foreground text-xs">
                             Aktualny etap
                         </p>
@@ -103,7 +103,7 @@ export const DriverZoneLearnerJourneyPreview = ({
                     </div>
                 </div>
 
-                <div className="bg-background/70 space-y-4 rounded-xl border p-4">
+                <div className="bg-background/70 space-y-4 rounded-md border p-4">
                     <IconText
                         icon={PlannerIcon}
                         showBackground

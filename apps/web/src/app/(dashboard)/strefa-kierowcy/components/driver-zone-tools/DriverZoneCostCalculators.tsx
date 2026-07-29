@@ -49,7 +49,7 @@ const DriverZoneCostCalculators = ({
                         />
                     ))}
                 </div>
-                <div className="bg-muted/50 rounded-xl p-4">
+                <div className="bg-muted/50 rounded-md p-4">
                     <p className="text-muted-foreground text-sm">
                         Szacowany koszt startowy
                     </p>
@@ -84,7 +84,7 @@ const DriverZoneCostCalculators = ({
                         />
                     ))}
                 </div>
-                <div className="bg-muted/50 rounded-xl p-4">
+                <div className="bg-muted/50 rounded-md p-4">
                     <p className="text-muted-foreground text-sm">
                         Szacowany koszt kolejnego podejścia
                     </p>

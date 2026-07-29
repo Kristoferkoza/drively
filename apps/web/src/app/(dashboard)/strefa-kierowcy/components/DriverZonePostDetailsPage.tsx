@@ -24,10 +24,8 @@ export const DriverZonePostDetailsPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={section.icon}
                 title={post.title}
                 description={section.title}
-                iconColor={section.color}
                 backLinkHref={section.href}
                 backLinkText={`Wróć do: ${section.title}`}
             />

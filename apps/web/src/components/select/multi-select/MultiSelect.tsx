@@ -167,7 +167,7 @@ export const MultiSelect = <T extends readonly string[]>({
                                 key={optionId}
                                 role="option"
                                 className={cn(
-                                    'text-foreground flex items-center gap-2 rounded-sm px-4 py-3 select-none',
+                                    'text-foreground flex items-center gap-2 rounded-md px-4 py-3 select-none',
                                     'focus:bg-accent hover:bg-accent focus:outline-none',
                                     'data-disabled:text-muted-foreground data-disabled:pointer-events-none',
                                 )}

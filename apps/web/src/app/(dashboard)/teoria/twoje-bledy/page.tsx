@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { AlertCircle } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SectionHeader } from '@/components/SectionHeader';
 
@@ -39,8 +37,6 @@ const TheoryMistakesPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={AlertCircle}
-                iconColor="red"
                 title="Twoje błędy"
                 description="Rozwiąż ponownie pytania, w których ostatnio wystąpił błąd"
                 backLinkHref={getTheoryDashboardPath(

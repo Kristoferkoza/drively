@@ -12,7 +12,7 @@ import {
 import { getWorkSchoolDetails } from './api';
 import type { SchoolDetails } from './schemas';
 
-export type SchoolAccessFlags = WorkPermissions;
+type SchoolAccessFlags = WorkPermissions;
 
 export interface SchoolAccess extends WorkPermissions {
     school: SchoolDetails;
@@ -21,7 +21,7 @@ export interface SchoolAccess extends WorkPermissions {
     capabilities: SchoolDetails['capabilities'];
 }
 
-export type SchoolAccessRequirement = keyof SchoolAccessFlags;
+type SchoolAccessRequirement = keyof SchoolAccessFlags;
 
 interface SchoolAccessOptions {
     requireAny?: readonly SchoolAccessRequirement[];
@@ -35,9 +35,7 @@ interface SchoolAccessRedirectOptions extends SchoolAccessOptions {
 // The resolved view of one membership. Every non-primitive answer comes from the
 // backend's capability set; the remaining flags are raw layer-1 keys, which the
 // backend emits verbatim and which stand for themselves.
-export const buildSchoolAccess = (
-    schoolDetails: SchoolDetails,
-): SchoolAccess => {
+const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
     const permissions = schoolDetails.permissions;
     const capabilities = schoolDetails.capabilities;
     const can = (capability: CapabilityName) =>
@@ -108,7 +106,7 @@ const hasSchoolAccessRequirement = (
     requirement: SchoolAccessRequirement,
 ): boolean => hasPermission(access, requirement);
 
-export const canAccessSchool = (
+const canAccessSchool = (
     access: SchoolAccess,
     options: SchoolAccessOptions = {},
 ): boolean => {
@@ -133,7 +131,7 @@ export const canAccessSchool = (
     return true;
 };
 
-export const requireSchoolPermission = (
+const requireSchoolPermission = (
     access: SchoolAccess,
     options: SchoolAccessOptions = {},
 ): SchoolAccess => {

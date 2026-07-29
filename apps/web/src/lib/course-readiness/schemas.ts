@@ -2,13 +2,15 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const courseReadinessItemStatusSchema = z.enum([
+import { PKK_DIGITS, isPkkNumberComplete } from './pkk';
+
+const courseReadinessItemStatusSchema = z.enum([
     'COMPLETED',
     'MISSING',
     'NOT_REQUIRED',
 ]);
 
-export const courseReadinessStatusSchema = z.enum([
+const courseReadinessStatusSchema = z.enum([
     'READY_FOR_PRACTICAL_EXAM',
     'MISSING_DOCUMENTS',
     'MISSING_LESSONS',
@@ -32,7 +34,7 @@ export const courseDocumentStatusSchema = z.enum([
     'REJECTED',
 ]);
 
-export const courseReadinessItemSchema = z.object({
+const courseReadinessItemSchema = z.object({
     key: z.string(),
     label: z.string(),
     description: z.string(),
@@ -41,7 +43,7 @@ export const courseReadinessItemSchema = z.object({
     automatic: z.boolean(),
 });
 
-export const courseDocumentAttachmentSchema = z.object({
+const courseDocumentAttachmentSchema = z.object({
     uuid: z.uuid(),
     url: z.string(),
     originalFilename: z.string(),
@@ -76,7 +78,7 @@ export const courseDocumentSchema = z.object({
     latestAttachment: courseDocumentAttachmentSchema.nullable().default(null),
 });
 
-export const courseReadinessManualSchema = z.object({
+const courseReadinessManualSchema = z.object({
     pkkNumber: z.string(),
     pkkCompleted: z.boolean(),
     medicalCertificateCompleted: z.boolean(),
@@ -91,11 +93,20 @@ export const courseReadinessManualSchema = z.object({
 });
 
 export const courseReadinessUpdateSchema = courseReadinessManualSchema.extend({
-    pkkNumber: z.string().trim(),
+    // Empty stays valid: the profile number often arrives after the student is
+    // already enrolled, and refusing the whole form until then would stop the
+    // office recording everything else it knows. A half-typed number would not
+    // find anything in the register, so it is refused.
+    pkkNumber: z
+        .string()
+        .trim()
+        .refine(isPkkNumberComplete, {
+            message: `Numer PKK ma ${PKK_DIGITS} cyfr. Zostaw pole puste, jeśli kursant jeszcze go nie ma.`,
+        }),
     notes: z.string().trim(),
 });
 
-export const courseReadinessSchema = z.object({
+const courseReadinessSchema = z.object({
     status: courseReadinessStatusSchema,
     badgeLabel: z.string(),
     theoryExamReady: z.boolean(),

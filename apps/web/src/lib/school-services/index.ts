@@ -1,9 +1,7 @@
 export {
     drivingHourBalanceSchema,
-    drivingHourBalancesSchema,
     rawDrivingHourBalancesSchema,
     type DrivingHourBalance,
-    type DrivingHourBalanceStatus,
 } from './driving-hour-balances';
 export {
     getSchoolServiceFulfillmentLabel,
@@ -19,9 +17,6 @@ export {
     schoolServiceDiscountRuleSchema,
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,
-    SCHOOL_SERVICE_FULFILLMENT_TYPES,
-    SCHOOL_SERVICE_TYPES,
-    type SchoolServiceDiscountRule,
     type SchoolServiceFulfillmentType,
     type SchoolServiceType,
 } from './schemas';

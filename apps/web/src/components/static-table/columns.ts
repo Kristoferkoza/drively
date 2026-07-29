@@ -3,7 +3,7 @@
 
 export type ColumnWidth = 'auto' | 'fit' | 'full';
 export type StickyPosition = 'left' | 'right';
-export type ColumnRole = 'title' | 'action' | 'meta' | 'hidden';
+type ColumnRole = 'title' | 'action' | 'meta' | 'hidden';
 
 type ColumnCell<TData, TValue> = {
     render(row: TData, value: TValue): React.ReactNode;

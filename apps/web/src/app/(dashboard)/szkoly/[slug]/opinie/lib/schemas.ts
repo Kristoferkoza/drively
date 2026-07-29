@@ -2,7 +2,7 @@ import z from 'zod';
 
 import { dateSchema } from '@/lib/schemas/transforms';
 
-export const schoolReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
+const schoolReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
 
 export const schoolReviewSchema = z.object({
     uuid: z.uuid(),
@@ -17,18 +17,18 @@ export const schoolReviewSchema = z.object({
     statusLabel: z.string(),
 });
 
-export const reviewRatingCountSchema = z.object({
+const reviewRatingCountSchema = z.object({
     rating: z.int().min(1).max(5),
     count: z.int(),
 });
 
-export const reviewCategoryCountSchema = z.object({
+const reviewCategoryCountSchema = z.object({
     code: z.string(),
     name: z.string(),
     count: z.int(),
 });
 
-export const schoolReviewsSummarySchema = z.object({
+const schoolReviewsSummarySchema = z.object({
     averageRating: z.number(),
     allCount: z.int(),
     publicCount: z.int(),

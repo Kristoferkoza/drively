@@ -6,7 +6,7 @@ import { driverZonePostKindSchema } from '../enums';
 import { driverZoneFilterOptionSchema } from '../shared';
 import { driverZoneModerationStatusSchema } from './status';
 
-export const driverZoneSubmissionStatusHistorySchema = z.object({
+const driverZoneSubmissionStatusHistorySchema = z.object({
     oldStatus: z.string(),
     oldStatusLabel: z.string(),
     newStatus: driverZoneModerationStatusSchema,
@@ -18,7 +18,7 @@ export const driverZoneSubmissionStatusHistorySchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-export const driverZoneModerationSubmissionSchema = z.object({
+const driverZoneModerationSubmissionSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,
     kindLabel: z.string(),

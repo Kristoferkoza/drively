@@ -1,13 +1,11 @@
-import { CourseDocumentUploadForm } from '@/components/course-readiness/CourseDocumentUploadForm';
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
 import { formatDate } from '@/lib/formatters/date';
 
-import { uploadSchoolCourseDocument } from '../lib/actions';
 import type { SchoolCourseDocument } from '../lib/schemas';
+import { DocumentActionsDialog } from './DocumentActionsDialog';
 import { DocumentStatusBadge } from './DocumentStatusBadge';
-import { DocumentUpdateForm } from './DocumentUpdateForm';
 
 interface DocumentColumnsParams {
     schoolSlug: string;
@@ -90,27 +88,18 @@ export const getDocumentColumns = ({
     }),
     createColumn<SchoolCourseDocument>({
         header: 'Obsługa',
-        headerClassName: 'min-w-md',
         cell: (document) =>
             canManageDocuments ? (
-                <div className="space-y-3">
-                    <CourseDocumentUploadForm
-                        documentUuid={document.uuid}
-                        uploadAction={uploadSchoolCourseDocument.bind(
-                            null,
-                            schoolSlug,
-                        )}
-                        compact
-                    />
-                    <DocumentUpdateForm
-                        schoolSlug={schoolSlug}
-                        document={document}
-                    />
-                </div>
+                <DocumentActionsDialog
+                    schoolSlug={schoolSlug}
+                    document={document}
+                />
             ) : (
                 <span className="text-muted-foreground text-sm">
                     Tylko podgląd
                 </span>
             ),
+        width: 'fit',
+        role: 'action',
     }),
 ];

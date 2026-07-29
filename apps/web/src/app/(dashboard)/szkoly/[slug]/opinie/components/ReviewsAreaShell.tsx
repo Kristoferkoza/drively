@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { Star } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -24,8 +22,6 @@ export const ReviewsAreaShell = ({
         <DashboardHeader
             title="Opinie i jakość"
             description="Opinie kursantów, sprawy do obsługi i zdawalność szkoły"
-            icon={Star}
-            iconColor="yellow"
             backLinkHref={schoolRoutes.dashboard.format({ schoolSlug })}
             backLinkText="Wróć do centrum szkoły"
         />

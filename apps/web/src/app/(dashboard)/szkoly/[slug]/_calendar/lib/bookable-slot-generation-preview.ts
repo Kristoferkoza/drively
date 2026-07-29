@@ -11,7 +11,7 @@ export const isGeneratedBookableSlotPreviewDayRequiringAttention = (
     day: GeneratedBookableSlotDay,
 ) => day.slots.length === 0 || day.diagnostics.warnings.length > 0;
 
-export type GeneratedBookableSlotPreviewDayBadgeType =
+type GeneratedBookableSlotPreviewDayBadgeType =
     | 'no_slots'
     | 'no_availability'
     | 'fully_blocked'
@@ -22,7 +22,7 @@ export type GeneratedBookableSlotPreviewDayBadgeType =
     | 'blocked_existing_bookable_slot'
     | 'replacement';
 
-export type GeneratedBookableSlotPreviewDayBadgeTone =
+type GeneratedBookableSlotPreviewDayBadgeTone =
     'default' | 'danger' | 'warning';
 
 export type GeneratedBookableSlotPreviewAttentionFilter =

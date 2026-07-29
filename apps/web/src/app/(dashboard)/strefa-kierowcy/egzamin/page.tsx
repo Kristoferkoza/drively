@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ClipboardCheck } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 
@@ -93,10 +91,8 @@ const DriverZoneExamPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={ClipboardCheck}
                 title="Egzamin"
                 description="Przygotowanie do egzaminu teoretycznego i praktycznego: checklisty, typowe błędy, ostatni tydzień nauki i aktualności, które mogą dotyczyć terminu w WORD."
-                iconColor="blue"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

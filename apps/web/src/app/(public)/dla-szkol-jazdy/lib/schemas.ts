@@ -46,7 +46,7 @@ export const LEAD_INTEREST_FIELDS = [
     { name: 'interestOther', value: 'OTHER', label: 'Coś innego' },
 ] as const;
 
-export const LEAD_SOURCES = ['ORGANIC', 'OUTBOUND', 'REFERRAL', 'PRINT'];
+const LEAD_SOURCES = ['ORGANIC', 'OUTBOUND', 'REFERRAL', 'PRINT'];
 
 const cityValues = LEAD_CITY_OPTIONS.map((option) => option.value) as [
     string,

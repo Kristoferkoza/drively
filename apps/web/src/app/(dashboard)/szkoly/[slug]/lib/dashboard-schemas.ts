@@ -17,7 +17,7 @@ import { monthlyIncomeSchema } from '../finanse/lib/monthly-income-schema';
 import { schoolReviewSchema } from '../opinie/lib/schemas';
 import { announcementsPreviewSchema } from '../szkola/ogloszenia/lib/preview-schemas';
 
-export const reviewsStatsSchema = z.object({
+const reviewsStatsSchema = z.object({
     averageRating: z.number(),
     passRate: z.int().min(0).max(100),
     allCount: z.int().nonnegative(),
@@ -27,7 +27,7 @@ export const reviewsStatsSchema = z.object({
     latestReviews: z.array(schoolReviewSchema),
 });
 
-export const pricingStatsSchema = z.object({
+const pricingStatsSchema = z.object({
     totalOffersCount: z.int().nonnegative(),
     activeOffersCount: z.int().nonnegative(),
     activeCategoriesCount: z.int().nonnegative(),
@@ -35,7 +35,7 @@ export const pricingStatsSchema = z.object({
     lowestPrice: z.number().int().nonnegative().nullable(),
 });
 
-export const schoolDashboardSchema = z.object({
+const schoolDashboardSchema = z.object({
     upcomingLessons: drivingLessonsSchema,
     tomorrowLessons: drivingLessonsSchema,
     myTodayLessons: drivingLessonsSchema,

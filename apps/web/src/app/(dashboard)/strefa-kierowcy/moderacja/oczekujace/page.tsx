@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { ClipboardCheck } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -42,10 +41,8 @@ const DriverZoneModerationSubmissionsPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={ClipboardCheck}
                 title="Zgłoszenia do publikacji"
                 description={PAGE_DESCRIPTION}
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             />

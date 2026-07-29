@@ -15,6 +15,7 @@ import {
     Gauge,
     GraduationCap,
     History,
+    Image as ImageIcon,
     Inbox,
     Landmark,
     Megaphone,
@@ -125,6 +126,14 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
         label: 'Dane szkoły',
         icon: FileText,
         href: (schoolSlug) => schoolRoutes.schoolData.format({ schoolSlug }),
+        canAccess: canAccessSchoolSettings,
+    },
+    {
+        key: 'media',
+        value: 'zdjecia',
+        label: 'Logo i zdjęcia',
+        icon: ImageIcon,
+        href: (schoolSlug) => schoolRoutes.schoolMedia.format({ schoolSlug }),
         canAccess: canAccessSchoolSettings,
     },
     {

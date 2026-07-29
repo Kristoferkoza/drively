@@ -1,7 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { Users } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -87,7 +85,6 @@ export const StudentDetailsPageContent = async ({
                 description={
                     student.courseLabel || `Kurs kategorii ${student.category}`
                 }
-                icon={Users}
                 backLinkHref={schoolRoutes.students.format({
                     schoolSlug: slug,
                 })}

@@ -16,7 +16,7 @@ import {
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
 
-export const courseVariantSchema = z.object({
+const courseVariantSchema = z.object({
     uuid: z.uuid(),
     variantType: z.enum(COURSE_VARIANT_TYPES),
     name: z.string(),
@@ -28,7 +28,7 @@ export const courseVariantSchema = z.object({
     acceptsEnrollments: z.boolean().optional().default(true),
 });
 
-export const courseSchema = z.object({
+const courseSchema = z.object({
     uuid: z.uuid(),
     category: licenseCategoryCodeSchema,
     basePrice: z.number(),
@@ -39,7 +39,7 @@ export const courseSchema = z.object({
     variants: z.array(courseVariantSchema).optional().default([]),
 });
 
-export const publicSchoolServiceSchema = z.object({
+const publicSchoolServiceSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     description: z.string().optional().default(''),
@@ -67,7 +67,7 @@ export const publicSchoolServiceSchema = z.object({
     availableStandalone: z.boolean().optional().default(true),
 });
 
-export const instructorSchema = z.object({
+const instructorSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     avatarUrl: z.string().nullable(),
@@ -76,7 +76,7 @@ export const instructorSchema = z.object({
     categories: z.array(licenseCategoryCodeSchema),
 });
 
-export const vehicleSchema = z.object({
+const vehicleSchema = z.object({
     uuid: z.uuid(),
     brand: z.string(),
     model: z.string(),
@@ -84,13 +84,13 @@ export const vehicleSchema = z.object({
     licenseCategory: licenseCategoryCodeSchema,
 });
 
-export const schoolLocationSchema = z.object({
+const schoolLocationSchema = z.object({
     latitude: z.number(),
     longitude: z.number(),
     googleMapsUrl: z.url(),
 });
 
-export const reviewSchema = z.object({
+const reviewSchema = z.object({
     uuid: z.uuid(),
     authorName: z.string(),
     authorAvatarUrl: z.string().nullable(),
@@ -101,18 +101,18 @@ export const reviewSchema = z.object({
     comment: z.string().default(''),
 });
 
-export const publicReviewRatingCountSchema = z.object({
+const publicReviewRatingCountSchema = z.object({
     rating: z.number().int().min(1).max(5),
     count: z.number().int(),
 });
 
-export const publicReviewCategoryCountSchema = z.object({
+const publicReviewCategoryCountSchema = z.object({
     code: licenseCategoryCodeSchema,
     name: z.string(),
     count: z.number().int(),
 });
 
-export const publicReviewsSummarySchema = z.object({
+const publicReviewsSummarySchema = z.object({
     averageRating: z.number(),
     publicCount: z.number().int(),
     ratingCounts: z.array(publicReviewRatingCountSchema),

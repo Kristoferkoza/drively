@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
 
-export const vehicleStatusSchema = z.enum(['ACTIVE', 'SERVICE', 'RETIRED']);
-export const vehicleTransmissionSchema = z.enum(['MANUAL', 'AUTOMATIC']);
+const vehicleStatusSchema = z.enum(['ACTIVE', 'SERVICE', 'RETIRED']);
+const vehicleTransmissionSchema = z.enum(['MANUAL', 'AUTOMATIC']);
 
 export const schoolVehicleSchema = z.object({
     uuid: z.uuid(),

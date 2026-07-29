@@ -150,7 +150,7 @@ const toAnswerRecord = (answer: DjangoAnswerRecord): ExamAnswerRecord => {
     };
 };
 
-export const toFrontendExamSessionPayload = (
+const toFrontendExamSessionPayload = (
     payload: DjangoExamSessionPayload,
 ): ExamSessionPayload => {
     return {

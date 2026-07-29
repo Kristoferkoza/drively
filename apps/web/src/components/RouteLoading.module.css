@@ -35,6 +35,23 @@
     }
 }
 
+/* Scenery crosses the frame right to left, entering and leaving fully off-box
+   so nothing pops into existence mid-air. */
+@keyframes routeLoadingScenery {
+    from {
+        transform: translateX(var(--scenery-enter));
+    }
+    to {
+        transform: translateX(var(--scenery-exit));
+    }
+}
+
+/* Hidden by default, shown only where motion is welcome: a frozen roadside
+   sign parked mid-frame would read as a stray dot, not as scenery. */
+.scenery {
+    opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     /* One shared 0.75s base keeps the loop coherent: the road scrolls and the
        wheels turn once per road segment, and the body bobs once per two
@@ -52,5 +69,46 @@
         transform-box: fill-box;
         transform-origin: center;
         animation: routeLoadingWheel 0.75s linear infinite;
+    }
+
+    /* The road moves at 80px/s (60px per 0.75s). Scenery in the near lane is
+       timed to match that rate so the world is one world; the far lane runs
+       slower, which is what distance looks like.
+
+       Durations and delays are deliberately non-harmonic (4.1 / 5.3 / 6.7 /
+       9.1s): their least common multiple is minutes long, so objects never
+       settle into a repeating parade. That is where the "roughly random"
+       feeling comes from - no JS, no random values that would differ between
+       server and client render. */
+    .scenery {
+        opacity: 1;
+        animation-name: routeLoadingScenery;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+    }
+
+    /* Near lane, timed against the road: the frame is 288-448px wide and the
+       road moves 80px/s, so a crossing lands between 5s and 7s. Erring slow
+       reads as a calm drive; erring fast reads as a screensaver. */
+    .sceneryA {
+        animation-duration: 6.5s;
+        animation-delay: -0.7s;
+    }
+
+    .sceneryC {
+        animation-duration: 8.3s;
+        animation-delay: -5.2s;
+    }
+
+    /* Far lane runs at roughly half the speed. That is the only parallax here,
+       and it is small on purpose - depth without a vestibular trigger. */
+    .sceneryB {
+        animation-duration: 11.7s;
+        animation-delay: -3.1s;
+    }
+
+    .sceneryD {
+        animation-duration: 14.9s;
+        animation-delay: -9.4s;
     }
 }

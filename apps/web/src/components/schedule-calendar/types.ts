@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
 
+import type { SCHEDULE_CALENDAR_VIEW_PARAM_VALUES } from './constants';
+
+/** View the user selected in the URL: a single day or the whole week. */
+export type ScheduleCalendarViewParam =
+    (typeof SCHEDULE_CALENDAR_VIEW_PARAM_VALUES)[number];
+
 /**
  * Visual intent used by the reusable schedule calendar.
  *
@@ -25,6 +31,18 @@ export type ScheduleCalendarEventTone =
  */
 export type ScheduleCalendarEventVisualRole =
     'event' | 'background' | 'background-overlay';
+
+/**
+ * Non-colour texture separating event kinds that share a tone.
+ *
+ * The mockup (`docs/design/02-kalendarz.html`) draws a proposal with a dashed
+ * outline and an absence with a diagonal hatch, so neither depends on colour
+ * alone (WCAG 2.2 SC 1.4.1). Tones cannot carry this: a proposal and an
+ * unavailability may legitimately share one, and the same tone means something
+ * else in the school-closures calendar. Domain pages map their own statuses
+ * onto these generic patterns, exactly as they do for `visualRole`.
+ */
+export type ScheduleCalendarEventPattern = 'dashed' | 'hatched';
 
 /**
  * Serializable event summary passed to interactive calendar overlays.
@@ -111,6 +129,11 @@ export interface ScheduleCalendarEvent {
      * into the shared calendar.
      */
     visualRole?: ScheduleCalendarEventVisualRole;
+    /**
+     * Optional texture drawn on top of the tone, for kinds that must stay
+     * distinguishable without colour (proposal, absence).
+     */
+    pattern?: ScheduleCalendarEventPattern;
 }
 
 /**
@@ -164,6 +187,13 @@ export interface ScheduleCalendarLegendItem {
     type: string;
     label: string;
     eventTypes?: readonly string[];
+    /**
+     * Turns the item into a read-only key for a card texture instead of a
+     * filter. Statuses are not filterable event types, so a pattern item never
+     * hides anything - it only tells the reader what the dashes and the hatch
+     * mean.
+     */
+    pattern?: ScheduleCalendarEventPattern;
 }
 
 /**

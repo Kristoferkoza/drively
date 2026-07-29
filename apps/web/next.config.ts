@@ -43,9 +43,25 @@ const getApiMediaRemotePatterns = (): RemotePattern[] =>
             process.env.PUBLIC_API_URL,
     );
 
+// Uploaded media is stored by the backend and addressed as `/media/...`. Left
+// alone, the browser resolves that against the web origin, which serves
+// nothing there, so every school cover and avatar 404s unless
+// `NEXT_PUBLIC_API_URL` happens to be set. Proxying the path server-side makes
+// media same-origin: it works without that variable, and `next/image` treats
+// it as a local file instead of a remote host it has to allow-list (Next 16
+// refuses to optimize images fetched from private IPs, which is exactly what a
+// local backend is).
+const getMediaRewrites = async () => {
+    const target = (process.env.INTERNAL_API_URL || '').replace(/\/$/, '');
+    if (!target) return [];
+
+    return [{ source: '/media/:path*', destination: `${target}/media/:path*` }];
+};
+
 const nextConfig: NextConfig = {
     output: 'standalone',
     poweredByHeader: false,
+    rewrites: getMediaRewrites,
     experimental: {
         serverActions: {
             bodySizeLimit: '5mb',

@@ -40,10 +40,8 @@ export const DriverZoneKindPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={section.icon}
                 title={section.title}
                 description={section.detailsDescription}
-                iconColor={section.color}
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

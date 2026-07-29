@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { FileText } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 
@@ -68,10 +66,8 @@ const DriverZoneFormalitiesPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={FileText}
                 title="Formalności"
                 description="Praktyczny przewodnik po dokumentach, terminach i decyzjach formalnych: od PKK, przez zapis do WORD, po działania po wyniku egzaminu."
-                iconColor="blue"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

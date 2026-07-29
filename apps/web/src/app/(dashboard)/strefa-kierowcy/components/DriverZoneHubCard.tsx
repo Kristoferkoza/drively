@@ -13,7 +13,7 @@ interface DriverZoneHubCardProps {
 }
 
 export const DriverZoneHubCard = ({ section }: DriverZoneHubCardProps) => (
-    <Link href={section.href} className="group block h-full rounded-xl">
+    <Link href={section.href} className="group block h-full rounded-md">
         <Card className="group-hover:border-primary/40 h-full transition-colors">
             <CardHeader className="space-y-4">
                 <BgIcon icon={section.icon} color={section.color} size="lg" />

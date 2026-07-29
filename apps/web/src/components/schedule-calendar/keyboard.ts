@@ -1,18 +1,18 @@
 import type { KeyboardEvent } from 'react';
 
-export const scheduleCalendarKeyboardScopeSelector =
+const scheduleCalendarKeyboardScopeSelector =
     '[data-schedule-calendar-keyboard-scope="true"]';
 
-export const scheduleCalendarKeyboardItemSelector =
+const scheduleCalendarKeyboardItemSelector =
     '[data-schedule-calendar-keyboard-item="true"]';
 
-export const scheduleCalendarKeyboardFocusTargetSelector =
+const scheduleCalendarKeyboardFocusTargetSelector =
     '[data-schedule-calendar-keyboard-focus-target="true"]';
 
-export const scheduleCalendarCreateShortcutItemSelector =
+const scheduleCalendarCreateShortcutItemSelector =
     '[data-schedule-calendar-create-shortcut-item="true"]';
 
-export const scheduleCalendarCreateShortcutTargetSelector =
+const scheduleCalendarCreateShortcutTargetSelector =
     '[data-schedule-calendar-create-shortcut-target="true"]';
 
 export const scheduleCalendarCreateShortcutAriaKey = 'Alt+N';
@@ -224,7 +224,7 @@ export const getScheduleCalendarCreateShortcutTargetIndex = (
 };
 
 /** Opens the nearest empty-slot action from a keyboard shortcut context. */
-export const openScheduleCalendarCreateShortcut = (
+const openScheduleCalendarCreateShortcut = (
     keyboardScope: HTMLElement,
     referenceElement?: HTMLElement | null,
 ): boolean => {

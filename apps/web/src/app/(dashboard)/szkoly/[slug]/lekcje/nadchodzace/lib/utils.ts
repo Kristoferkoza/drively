@@ -17,10 +17,10 @@ const toDateTime = (date: Date, time: string): Date => {
     return result;
 };
 
-export const getLessonStartDateTime = (lesson: Lesson): Date =>
+const getLessonStartDateTime = (lesson: Lesson): Date =>
     toDateTime(lesson.date, lesson.startTime);
 
-export const getLessonEndDateTime = (lesson: Lesson): Date =>
+const getLessonEndDateTime = (lesson: Lesson): Date =>
     toDateTime(lesson.date, lesson.endTime);
 
 const createDayGroups = (lessons: Lesson[]): LessonDayGroup[] => {

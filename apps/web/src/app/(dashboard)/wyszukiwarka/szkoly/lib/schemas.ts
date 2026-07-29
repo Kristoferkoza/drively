@@ -4,7 +4,7 @@ import { licenseCategoryCodeSchema } from '@/lib/category';
 import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
 import { createRawSchema } from '@/lib/schemas/transforms';
 
-export const courseVariantSchema = z.object({
+const courseVariantSchema = z.object({
     uuid: z.uuid(),
     variantType: z.enum(COURSE_VARIANT_TYPES),
     name: z.string(),
@@ -16,7 +16,7 @@ export const courseVariantSchema = z.object({
     acceptsEnrollments: z.boolean().optional().default(true),
 });
 
-export const courseSchema = z.object({
+const courseSchema = z.object({
     uuid: z.uuid(),
     category: licenseCategoryCodeSchema,
     basePrice: z.coerce.number().nonnegative(),
@@ -26,7 +26,7 @@ export const courseSchema = z.object({
     variants: z.array(courseVariantSchema).optional().default([]),
 });
 
-export const schoolLocationSchema = z.object({
+const schoolLocationSchema = z.object({
     latitude: z.number(),
     longitude: z.number(),
     googleMapsUrl: z.url(),
@@ -48,7 +48,7 @@ export const schoolSchema = z.object({
     isRegistryVerified: z.boolean().optional().default(false),
 });
 
-export const schoolsSchema = z.object({
+const schoolsSchema = z.object({
     items: z.array(schoolSchema),
     totalCount: z.coerce.number().int(),
 });

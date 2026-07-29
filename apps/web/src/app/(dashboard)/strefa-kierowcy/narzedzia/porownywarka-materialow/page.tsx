@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ArrowRight, Scale } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -101,10 +101,8 @@ const DriverZoneMaterialComparisonPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={Scale}
                 title="Porównywarka materiałów"
                 description="Zestaw płatne i freemium materiały edukacyjne według ceny, typu, autora, oceny, zakresu oraz czasu pracy przed zakupem lub przejściem do oferty."
-                iconColor="navy"
                 backLinkHref={driverZoneRoutes.tools.format()}
                 backLinkText="Wróć do narzędzi"
             >

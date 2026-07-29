@@ -1,6 +1,6 @@
 import type { CourseVariant, SchoolCourse } from './schemas';
 
-export const getDefaultCourseVariant = (
+const getDefaultCourseVariant = (
     course: SchoolCourse,
 ): CourseVariant | null => {
     if (course.variants.length === 0) return null;

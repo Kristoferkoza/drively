@@ -25,7 +25,7 @@ const mistakeQuestionSchema = z.object({
     lastAnsweredAt: z.string().min(1).optional(),
 });
 
-export const mistakeQuestionListSchema = z.array(mistakeQuestionSchema);
+const mistakeQuestionListSchema = z.array(mistakeQuestionSchema);
 
 export type MistakeQuestion = z.infer<typeof mistakeQuestionSchema>;
 export type AnswerKey = z.infer<typeof answerKeySchema>;

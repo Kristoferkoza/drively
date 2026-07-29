@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { ClipboardList, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -31,10 +31,8 @@ const DriverZoneMySubmissionsPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={ClipboardList}
                 title="Moje zgłoszenia"
                 description="Sprawdzaj status materiałów i ofert pracy przesłanych do moderacji w Strefie kierowcy. Przy odrzuceniu zobaczysz powód oraz notatkę moderatora."
-                iconColor="blue"
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >

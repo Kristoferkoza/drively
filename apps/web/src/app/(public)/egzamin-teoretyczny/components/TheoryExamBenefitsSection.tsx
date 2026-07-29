@@ -7,7 +7,7 @@ import { benefits } from '../lib/content';
 export const TheoryExamBenefitsSection = () => (
     <section
         aria-labelledby="included-heading"
-        className="bg-ink text-ink-foreground -mx-4 rounded-none px-4 py-12 sm:-mx-10 sm:rounded-xl sm:px-10 lg:mx-0 lg:px-12"
+        className="bg-ink text-ink-foreground -mx-4 rounded-none px-4 py-12 sm:-mx-10 sm:rounded-md sm:px-10 lg:mx-0 lg:px-12"
     >
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-4">

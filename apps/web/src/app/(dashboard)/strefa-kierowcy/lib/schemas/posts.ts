@@ -114,7 +114,7 @@ export const driverZonePostsResponseSchema = z.object({
     totalCount: z.number().int().min(0),
 });
 
-export const driverZonePostKindOptionSchema = z.object({
+const driverZonePostKindOptionSchema = z.object({
     value: driverZonePostKindSchema,
     label: z.string(),
 });
@@ -148,7 +148,7 @@ export const driverZonePostFilterOptionsSchema = z.object({
     tags: z.array(driverZoneFilterOptionSchema),
 });
 
-export const driverZoneSubmissionLimitStatusSchema = z.object({
+const driverZoneSubmissionLimitStatusSchema = z.object({
     kind: driverZonePostKindSchema,
     kindLabel: z.string(),
     trustLevel: z.string(),

@@ -15,11 +15,17 @@ export const getStudentColumns = (schoolSlug: string) => [
     createColumn<SchoolStudent>({
         header: 'Kursant',
         cell: (row) => (
+            // A phone number and an address are single tokens: broken across
+            // two lines they stop being copyable at a glance, which is the one
+            // thing the office does with them. `whitespace-nowrap` makes the
+            // column claim the width it needs instead of folding the contact.
             <div className="space-y-1">
                 <div className="font-bold">{row.fullName}</div>
-                <div className="text-muted-foreground text-xs">{row.email}</div>
+                <div className="text-muted-foreground text-xs whitespace-nowrap">
+                    {row.email}
+                </div>
                 {row.phoneNumber && (
-                    <div className="text-muted-foreground text-xs">
+                    <div className="text-muted-foreground text-xs whitespace-nowrap">
                         {row.phoneNumber}
                     </div>
                 )}
@@ -49,9 +55,9 @@ export const getStudentColumns = (schoolSlug: string) => [
         header: 'Instruktor',
         cell: (row) => (
             <div className="space-y-1">
-                <div>{row.instructor.name}</div>
+                <div className="whitespace-nowrap">{row.instructor.name}</div>
                 {row.instructor.phone && (
-                    <div className="text-muted-foreground text-xs">
+                    <div className="text-muted-foreground text-xs whitespace-nowrap">
                         {row.instructor.phone}
                     </div>
                 )}

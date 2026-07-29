@@ -170,7 +170,7 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     fetched here without ever being shown. */}
                 {course.payment && course.payment.refundedAmount > 0 ? (
                     <View className="flex-row items-center justify-between gap-2">
-                        <Text className="text-muted-foreground text-sm">
+                        <Text className="text-sm text-muted-foreground">
                             Zwrócono
                         </Text>
                         <Text weight="bold">

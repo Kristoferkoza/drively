@@ -14,7 +14,7 @@ export const COURSE_VARIANT_TYPES = [
     'PRACTICE_ONLY',
 ] as const;
 
-export const COURSE_VARIANT_FILTER_TYPES = [
+const COURSE_VARIANT_FILTER_TYPES = [
     'STANDARD',
     'WEEKEND',
     'MORNING',

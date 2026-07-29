@@ -124,16 +124,6 @@ const updateInstructorPreferredLessonDurationMutation = createMutationAction<
     logLabel: 'updateInstructorPreferredLessonDurationAction',
 });
 
-const updateMyAvailabilityDateExceptionsMutation = createAvailabilityAction({
-    parse: getDateExceptionsAvailabilityInput,
-    getEndpoint: (schoolSlug) =>
-        schoolsApiPaths.membershipOwnAvailability.format({ schoolSlug }),
-    successMessage: 'Wyjątki dostępności instruktora zostały zapisane.',
-    fallbackErrorMessage:
-        'Nie udało się zapisać wyjątków dostępności instruktora.',
-    logLabel: 'updateMyAvailabilityDateExceptionsAction',
-});
-
 const createMyAvailabilityDateExceptionsMutation = createMutationAction({
     parse: getCreateDateExceptionsInput,
     mutate: async ({ schoolSlug, exceptions }) => {
@@ -243,12 +233,6 @@ export const updateInstructorPreferredLessonDurationAction = async (
     formData: FormData,
 ): Promise<FormState> =>
     updateInstructorPreferredLessonDurationMutation(previousState, formData);
-
-export const updateMyAvailabilityDateExceptionsAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    updateMyAvailabilityDateExceptionsMutation(previousState, formData);
 
 export const createMyAvailabilityDateExceptionsAction = async (
     previousState: FormState,

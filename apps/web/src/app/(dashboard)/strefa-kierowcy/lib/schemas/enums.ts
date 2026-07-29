@@ -1,9 +1,7 @@
 export {
-    driverZoneEmployerVerificationStatusSchema,
     driverZoneJobContractTypeSchema,
     driverZoneJobExperienceLevelSchema,
     driverZoneJobOfferTypeSchema,
-    driverZoneJobSalaryRangeSchema,
     driverZoneJobWorkModeSchema,
     type DriverZoneEmployerVerificationStatus,
     type DriverZoneJobContractType,
@@ -19,12 +17,10 @@ export {
     type DriverZoneLegalUpdateScope,
 } from './enums/legalUpdates';
 export {
-    driverZoneAuthorVerificationStatusSchema,
     driverZoneCommercialLabelSchema,
     driverZoneCourseStageSchema,
     driverZoneLearningCategorySchema,
     driverZoneMaterialDifficultyLevelSchema,
-    driverZoneMaterialDurationRangeSchema,
     driverZoneMaterialPriceTypeSchema,
     driverZoneMaterialTypeSchema,
     type DriverZoneAuthorVerificationStatus,
@@ -57,9 +53,7 @@ export {
     type DriverZoneReminderType,
 } from './enums/reminders';
 export {
-    driverZoneContentFreshnessStatusSchema,
     driverZonePostKindSchema,
-    driverZonePostSortSchema,
     type DriverZoneContentFreshnessStatus,
     type DriverZonePostKind,
     type DriverZonePostSort,

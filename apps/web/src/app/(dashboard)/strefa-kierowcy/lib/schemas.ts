@@ -1,26 +1,20 @@
 export {
-    driverZoneAuthorVerificationStatusSchema,
     driverZoneCommercialLabelSchema,
-    driverZoneContentFreshnessStatusSchema,
     driverZoneContentReportReasonSchema,
     driverZoneContentReportStatusSchema,
     driverZoneCourseStageSchema,
-    driverZoneEmployerVerificationStatusSchema,
     driverZoneJobContractTypeSchema,
     driverZoneJobExperienceLevelSchema,
     driverZoneJobOfferTypeSchema,
-    driverZoneJobSalaryRangeSchema,
     driverZoneJobWorkModeSchema,
     driverZoneLearningCategorySchema,
     driverZoneLegalImpactLevelSchema,
     driverZoneLegalUpdateScopeSchema,
     driverZoneMaterialDifficultyLevelSchema,
-    driverZoneMaterialDurationRangeSchema,
     driverZoneMaterialPriceTypeSchema,
     driverZoneMaterialTypeSchema,
     driverZoneModerationActionSchema,
     driverZonePostKindSchema,
-    driverZonePostSortSchema,
     driverZonePreferenceTopicSchema,
     driverZoneReminderTypeSchema,
     driverZoneSubmissionModerationActionSchema,
@@ -53,23 +47,18 @@ export {
     type DriverZoneSubmissionRejectionReason,
 } from './schemas/enums';
 export {
-    driverZoneCareerGoalCostLevelSchema,
-    driverZoneCareerGoalSchema,
     driverZoneCareerGoalsResponseSchema,
     type DriverZoneCareerGoal,
     type DriverZoneCareerGoalCostLevel,
     type DriverZoneCareerGoalsResponse,
 } from './schemas/careerGoals';
 export {
-    driverZoneExamMistakeSchema,
-    driverZoneExamMistakeSeveritySchema,
     driverZoneExamMistakesResponseSchema,
     type DriverZoneExamMistake,
     type DriverZoneExamMistakeSeverity,
     type DriverZoneExamMistakesResponse,
 } from './schemas/examMistakes';
 export {
-    driverZoneGlossaryTermSchema,
     driverZoneGlossaryTermsResponseSchema,
     type DriverZoneGlossaryTerm,
     type DriverZoneGlossaryTermsResponse,
@@ -95,10 +84,7 @@ export {
     type LegalUpdateSubscriptionFormState,
 } from './schemas/legalUpdateSubscriptions';
 export {
-    driverZoneRecommendationPreferenceSummarySchema,
     driverZoneRecommendationsResponseSchema,
-    driverZoneRecommendationSectionSchema,
-    driverZoneRecommendationSectionIdSchema,
     type DriverZoneRecommendationPreferenceSummary,
     type DriverZoneRecommendationsResponse,
     type DriverZoneRecommendationSection,
@@ -118,18 +104,12 @@ export {
     type DriverZoneUserPreferences,
 } from './schemas/preferences';
 export {
-    driverZoneModerationPostSchema,
     driverZoneModerationQueueResponseSchema,
-    driverZoneModerationReportSchema,
     driverZoneModerationResolveResponseSchema,
-    driverZoneModerationStatsBreakdownItemSchema,
-    driverZoneModerationStatsMostReportedPostSchema,
     driverZoneModerationStatsSchema,
     driverZoneModerationSubmissionQueueResponseSchema,
-    driverZoneModerationSubmissionSchema,
     driverZoneMySubmissionQueueResponseSchema,
     driverZoneSubmissionModerationResponseSchema,
-    driverZoneSubmissionStatusHistorySchema,
     type DriverZoneModerationPost,
     type DriverZoneModerationQueueResponse,
     type DriverZoneModerationReport,
@@ -145,11 +125,9 @@ export {
 } from './schemas/moderation';
 export {
     driverZonePostFilterOptionsSchema,
-    driverZonePostKindOptionSchema,
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
-    driverZoneSubmissionLimitStatusSchema,
     driverZoneSubmissionLimitsResponseSchema,
     type DriverZonePost,
     type DriverZonePostFilterOptions,

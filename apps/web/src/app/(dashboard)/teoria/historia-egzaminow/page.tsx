@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { History } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
@@ -37,7 +35,6 @@ const TheoryExamHistoryPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={History}
                 title="Historia egzaminów"
                 description="Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy."
                 backLinkHref={getTheoryDashboardPath(

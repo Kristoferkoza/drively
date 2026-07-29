@@ -2,12 +2,8 @@ import { z } from 'zod';
 
 import { getBirthDateValidationError } from '@/lib/birth-date';
 
-export const socialProviderSchema = z.enum(['google', 'facebook']);
-export const socialLockedFieldSchema = z.enum([
-    'email',
-    'firstName',
-    'lastName',
-]);
+const socialProviderSchema = z.enum(['google', 'facebook']);
+const socialLockedFieldSchema = z.enum(['email', 'firstName', 'lastName']);
 
 export const socialOnboardingPreviewSchema = z.object({
     provider: socialProviderSchema,

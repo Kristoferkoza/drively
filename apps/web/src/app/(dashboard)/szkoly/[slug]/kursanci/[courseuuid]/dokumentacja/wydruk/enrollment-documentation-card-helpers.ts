@@ -5,7 +5,7 @@ import type {
 } from '@/lib/lesson/documentation-schemas';
 import { safeGet } from '@/utils/safeGet';
 
-export const EMPTY_VALUE = '-';
+const EMPTY_VALUE = '-';
 
 const COMPLETENESS_ISSUE_SEVERITY_ORDER: Record<string, number> = {
     blocked: 0,

@@ -108,7 +108,7 @@ export const DateFieldFormField = <
                                     <DateSegment
                                         segment={segment}
                                         className={cn(
-                                            '-mx-0.5 rounded-sm px-1 py-0.5 tabular-nums transition-colors outline-none',
+                                            '-mx-0.5 rounded-md px-1 py-0.5 tabular-nums transition-colors outline-none',
                                             'focus:bg-accent focus:text-accent-foreground dark:focus:bg-primary/25 dark:focus:text-foreground',
                                             'data-[placeholder=true]:text-muted-foreground',
                                             'data-[type=literal]:text-muted-foreground data-[type=literal]:mx-0 data-[type=literal]:px-0 data-[type=literal]:py-0',

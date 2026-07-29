@@ -5,7 +5,7 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 // L26-TEO-02: the student's own practice in the Drively question bank, shown to
 // the school as a signal. It never moves a statutory readiness flag — passing
 // the question bank is not passing the exam the law means.
-export const theoryPracticeSignalSchema = z.object({
+const theoryPracticeSignalSchema = z.object({
     attempts: z.array(
         z.object({
             finishedAt: dateTimeSchema.nullable(),

@@ -45,7 +45,7 @@ export const ScheduleCalendarNowLine = () => {
             data-schedule-calendar-now-line="true"
         >
             <span className="bg-primary-text absolute -top-[5px] -left-[5px] size-2 rounded-[2px]" />
-            <span className="text-primary-text bg-card text-xxs absolute -top-4.5 right-1 rounded-sm px-1 font-bold tabular-nums">
+            <span className="text-primary-text bg-card text-xxs absolute -top-4.5 right-1 rounded-md px-1 font-bold tabular-nums">
                 <span className="sr-only">Aktualny czas </span>
                 {formatScheduleCalendarMinutes(nowMinutes)}
             </span>

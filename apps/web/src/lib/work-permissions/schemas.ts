@@ -70,7 +70,7 @@ export const roleAttributesSchema = z.object({
 // so the client never re-decides who sees a tile — it decides how to draw one.
 // `icon` is a lucide identifier resolved per platform; `platforms` carries the
 // deliberate web/mobile differences the registry documents.
-export const schoolModuleSchema = z.object({
+const schoolModuleSchema = z.object({
     key: z.string(),
     label: z.string(),
     description: z.string(),

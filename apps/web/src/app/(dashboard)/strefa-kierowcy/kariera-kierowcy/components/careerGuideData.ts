@@ -44,13 +44,13 @@ export interface CareerComparisonRow {
     strengths: string;
 }
 
-export const createCareerMaterialHref = (params: Record<string, string>) =>
+const createCareerMaterialHref = (params: Record<string, string>) =>
     appendQueryString(
         driverZoneRoutes.educationalMaterials.format(),
         new URLSearchParams(params),
     );
 
-export const createCareerJobOfferHref = (params: Record<string, string>) =>
+const createCareerJobOfferHref = (params: Record<string, string>) =>
     appendQueryString(
         driverZoneRoutes.jobOffers.format(),
         new URLSearchParams(params),

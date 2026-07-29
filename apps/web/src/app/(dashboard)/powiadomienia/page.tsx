@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 
-import { Bell } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -36,11 +35,7 @@ const NotificationsPage = async ({
 
     return (
         <div className="space-y-6">
-            <DashboardHeader
-                icon={Bell}
-                title="Powiadomienia"
-                description={description}
-            />
+            <DashboardHeader title="Powiadomienia" description={description} />
 
             <NotificationsList
                 sections={groupNotificationsByDate(notifications.items)}

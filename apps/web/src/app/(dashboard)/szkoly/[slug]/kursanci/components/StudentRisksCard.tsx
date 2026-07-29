@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { COURSE_READINESS_DOCUMENTS_ANCHOR } from '@/components/course-readiness/readiness-card/CourseReadinessDocuments';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,6 +54,13 @@ const riskCategoryTabs = {
     LESSON: 'lekcje',
     EXAM: 'formalnosci',
 } as const satisfies Record<StudentRisk['category'], string>;
+
+// Formalities is a long tab. Landing on it and leaving the reader to hunt for
+// the block that answers the risk they just clicked is half an answer, so a
+// missing document jumps to the list of missing documents.
+const riskCategoryAnchors: Partial<Record<StudentRisk['category'], string>> = {
+    DOCUMENT: COURSE_READINESS_DOCUMENTS_ANCHOR,
+};
 
 /**
  * Risks that block the course, shown above the overview tiles.
@@ -119,7 +127,7 @@ export const StudentRisksCard = ({
                                         }
                                     >
                                         <Link
-                                            href={schoolRoutes.studentTab.format(
+                                            href={`${schoolRoutes.studentTab.format(
                                                 {
                                                     schoolSlug,
                                                     courseUuid,
@@ -127,7 +135,13 @@ export const StudentRisksCard = ({
                                                         risk.category
                                                     ],
                                                 },
-                                            )}
+                                            )}${
+                                                riskCategoryAnchors[
+                                                    risk.category
+                                                ]
+                                                    ? `#${riskCategoryAnchors[risk.category]}`
+                                                    : ''
+                                            }`}
                                         >
                                             {risk.actionLabel}
                                         </Link>

@@ -86,7 +86,7 @@ const instructorAssignmentProposalStatusSchema = z.enum([
     'CANCELLED',
 ]);
 
-export const instructorAssignmentProposalReasonSchema = z.enum([
+const instructorAssignmentProposalReasonSchema = z.enum([
     'LONG_WAIT',
     'VACATION',
     'NO_AVAILABILITY',
@@ -114,7 +114,7 @@ const studentInstructorAssignmentProposalSchema = z.object({
     isActive: z.boolean(),
 });
 
-export const studentInstructorOptionSchema = z.object({
+const studentInstructorOptionSchema = z.object({
     uuid: z.uuid(),
     fullName: z.string(),
     email: z.email(),
@@ -123,7 +123,7 @@ export const studentInstructorOptionSchema = z.object({
     activeStudentsCount: z.number().int().min(0),
 });
 
-export const studentInstructorOptionsResponseSchema = z.object({
+const studentInstructorOptionsResponseSchema = z.object({
     current: studentInstructorSchema,
     options: z.array(studentInstructorOptionSchema),
 });
@@ -242,7 +242,7 @@ const studentPracticeBalanceSchema = z.object({
     additionalBalances: z.array(studentAdditionalHourBalanceSchema),
 });
 
-export const schoolStudentSchema = z.object({
+const schoolStudentSchema = z.object({
     uuid: z.uuid(),
     studentUuid: z.uuid(),
     firstName: z.string(),
@@ -263,7 +263,7 @@ export const schoolStudentSchema = z.object({
     lessons: studentLessonStatsSchema,
 });
 
-export const schoolStudentsResponseSchema = z.object({
+const schoolStudentsResponseSchema = z.object({
     items: z.array(schoolStudentSchema),
     totalCount: z.number().int().min(0),
 });
@@ -303,7 +303,7 @@ const waitingInstructorActiveProposalSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-export const schoolWaitingInstructorStudentSchema = schoolStudentSchema.extend({
+const schoolWaitingInstructorStudentSchema = schoolStudentSchema.extend({
     preferredInstructorUuid: z.uuid().nullable(),
     waitingSince: dateSchema,
     waitingDays: z.number().int().min(0),
@@ -322,18 +322,18 @@ const schoolPreferredInstructorQueueInstructorSchema = z.object({
     isActive: z.boolean(),
 });
 
-export const schoolWaitingInstructorStudentsResponseSchema = z.object({
+const schoolWaitingInstructorStudentsResponseSchema = z.object({
     items: z.array(schoolWaitingInstructorStudentSchema),
     totalCount: z.number().int().min(0),
 });
 
-export const schoolPreferredInstructorQueueResponseSchema = z.object({
+const schoolPreferredInstructorQueueResponseSchema = z.object({
     instructor: schoolPreferredInstructorQueueInstructorSchema,
     items: z.array(schoolWaitingInstructorStudentSchema),
     totalCount: z.number().int().min(0),
 });
 
-export const schoolStudentDetailSchema = schoolStudentSchema.extend({
+const schoolStudentDetailSchema = schoolStudentSchema.extend({
     documents: z.array(courseDocumentSchema),
     payments: z.array(studentPaymentDetailSchema),
     recentLessons: z.array(drivingLessonSchema),

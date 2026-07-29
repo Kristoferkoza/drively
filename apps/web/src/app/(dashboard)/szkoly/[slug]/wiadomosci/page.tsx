@@ -31,8 +31,6 @@ const SchoolMessagesPage = async ({
             <DashboardHeader
                 title="Wiadomości"
                 description="Czat z kursantami szkoły"
-                icon={MessageCircle}
-                iconColor="blue"
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolSlug: slug,
                 })}

@@ -105,12 +105,15 @@ describe('schedule calendar styles', () => {
         );
     });
 
-    it('maps foreground tones to leading accent strips', () => {
+    it('carries the tone on the left border, not on an inset bar', () => {
+        // An inset `::before` bar needed padding to clear it, so it cost a strip
+        // of an already narrow column to draw the line the border draws anyway.
         const className = getScheduleCalendarEventAccentClassName(
             makeEvent({ tone: 'primary' }),
         );
 
-        assert.match(className, /before:bg-blue-600/);
+        assert.match(className, /border-l-blue-600/);
+        assert.doesNotMatch(className, /before:/);
     });
 
     it('returns compact collision indicator classes for crowded cards', () => {

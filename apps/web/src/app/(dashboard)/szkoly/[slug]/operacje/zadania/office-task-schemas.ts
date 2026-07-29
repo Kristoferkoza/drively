@@ -8,7 +8,7 @@ import {
 
 // L26-OPS-04: work the inbox cannot derive, because it exists only because
 // somebody said so.
-export const officeTaskListSchema = z.object({
+const officeTaskListSchema = z.object({
     tasks: z.array(
         z.object({
             uuid: z.string(),

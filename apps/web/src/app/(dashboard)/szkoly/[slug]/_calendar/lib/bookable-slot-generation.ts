@@ -7,15 +7,8 @@ export {
     BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,
     generatedBookableSlotDurationSchema,
     isGeneratedBookableSlotDuration,
-    rawBookableSlotGenerationBlockedRangeSchema,
-    rawBookableSlotGenerationDiagnosticsSchema,
     rawBookableSlotGenerationPreviewSchema,
-    rawBookableSlotGenerationRangeSchema,
-    rawBookableSlotGenerationReplacementRangeSchema,
-    rawBookableSlotGenerationWarningSchema,
     rawGeneratedBookableSlotCommitResponseSchema,
-    rawGeneratedBookableSlotDaySchema,
-    rawGeneratedBookableSlotSchema,
 } from './bookable-slot-generation-schemas';
 
 export type {
@@ -26,7 +19,6 @@ export type {
     BookableSlotGenerationPreview,
     BookableSlotGenerationRange,
     BookableSlotGenerationReplacementRange,
-    BookableSlotGenerationWarning,
     BookableSlotGenerationWarningCode,
     GeneratedBookableSlot,
     GeneratedBookableSlotCommitResponse,
@@ -45,8 +37,6 @@ export {
 export type {
     GeneratedBookableSlotPreviewAttentionFilter,
     GeneratedBookableSlotPreviewDayBadge,
-    GeneratedBookableSlotPreviewDayBadgeTone,
-    GeneratedBookableSlotPreviewDayBadgeType,
     GeneratedBookableSlotPreviewSummary,
 } from './bookable-slot-generation-preview';
 
@@ -71,6 +61,5 @@ export type {
     BookableSlotDraftAvailabilityRange,
     BookableSlotDraftGapWarning,
     BookableSlotDraftGroup,
-    BookableSlotDraftValidationIssue,
     BookableSlotDraftValidationResult,
 } from './bookable-slot-generation-drafts';

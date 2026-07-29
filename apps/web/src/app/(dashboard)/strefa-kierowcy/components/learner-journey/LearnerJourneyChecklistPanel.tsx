@@ -79,7 +79,7 @@ export const LearnerJourneyChecklistPanel = ({
                         manualnymi Strefy Kierowcy.
                     </p>
                 </div>
-                <div className="bg-muted/40 rounded-xl border p-4">
+                <div className="bg-muted/40 rounded-md border p-4">
                     <p className="text-muted-foreground text-xs">
                         Najbliższy krok
                     </p>
@@ -94,7 +94,7 @@ export const LearnerJourneyChecklistPanel = ({
                     return (
                         <div
                             key={item.id}
-                            className="bg-background/80 grid gap-3 rounded-xl border p-4 md:grid-cols-[1fr_auto] md:items-center"
+                            className="bg-background/80 grid gap-3 rounded-md border p-4 md:grid-cols-[1fr_auto] md:items-center"
                         >
                             <IconText
                                 icon={StatusIcon}

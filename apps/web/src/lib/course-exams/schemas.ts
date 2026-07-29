@@ -13,9 +13,9 @@ import {
     optionalExamTimeSchema,
 } from './scheduledAtParts';
 
-export const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
-export const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);
-export const courseExamStatusSchema = z.enum([
+const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
+const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);
+const courseExamStatusSchema = z.enum([
     'SCHEDULED',
     'PASSED',
     'FAILED',
@@ -53,7 +53,7 @@ export const courseExamSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-export const courseExamListResponseSchema = z.object({
+const courseExamListResponseSchema = z.object({
     items: z.array(courseExamSchema),
     totalCount: z.number().int().min(0),
     scheduledCount: z.number().int().min(0),

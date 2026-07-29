@@ -91,7 +91,7 @@ export const lessonSignatureMethodSchema = z.preprocess(
     ]),
 );
 
-export const lessonDocumentationLessonSchema = z.object({
+const lessonDocumentationLessonSchema = z.object({
     uuid: z.uuid(),
     status: workLessonStatusSchema,
     date: dateSchema,
@@ -105,7 +105,7 @@ export const lessonDocumentationLessonSchema = z.object({
     schoolName: z.string().min(1),
 });
 
-export const lessonOfficialEntrySchema = z.object({
+const lessonOfficialEntrySchema = z.object({
     uuid: z.uuid(),
     status: lessonOfficialEntryStatusSchema,
     statusLabel: z.string().min(1),
@@ -132,7 +132,7 @@ export const lessonOfficialEntrySchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-export const lessonTeachingNoteSchema = z.object({
+const lessonTeachingNoteSchema = z.object({
     uuid: z.uuid(),
     visibility: lessonTeachingNoteVisibilitySchema,
     visibilityLabel: z.string().min(1),
@@ -151,7 +151,7 @@ export const lessonTeachingNoteSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-export const lessonDocumentationPermissionsSchema = z.object({
+const lessonDocumentationPermissionsSchema = z.object({
     canViewTeachingNote: z.boolean(),
     canEditOfficialEntry: z.boolean(),
     canEditTeachingNote: z.boolean(),
@@ -161,7 +161,7 @@ export const lessonDocumentationPermissionsSchema = z.object({
     canCorrectOfficialEntry: z.boolean().default(false),
 });
 
-export const lessonDocumentationSchema = z.object({
+const lessonDocumentationSchema = z.object({
     lesson: lessonDocumentationLessonSchema,
     officialEntry: lessonOfficialEntrySchema.nullable(),
     teachingNote: lessonTeachingNoteSchema.nullable(),
@@ -190,7 +190,7 @@ export const lessonDocumentationAuditMetadataSchema = z.preprocess(
     z.record(z.string(), z.unknown()),
 );
 
-export const lessonDocumentationAuditLogItemSchema = z.object({
+const lessonDocumentationAuditLogItemSchema = z.object({
     uuid: z.uuid(),
     action: lessonDocumentationAuditActionSchema,
     actionLabel: z.string().min(1),
@@ -202,7 +202,7 @@ export const lessonDocumentationAuditLogItemSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-export const lessonDocumentationAuditLogResponseSchema = z.object({
+const lessonDocumentationAuditLogResponseSchema = z.object({
     items: z.array(lessonDocumentationAuditLogItemSchema),
     totalCount: z.number().int().min(0),
 });
@@ -229,7 +229,7 @@ export const lessonEntryAmendmentFieldNameSchema = z.enum([
     'instructorRecordNumberSnapshot',
 ]);
 
-export const lessonEntryAmendmentSchema = z.object({
+const lessonEntryAmendmentSchema = z.object({
     uuid: z.uuid(),
     status: lessonEntryAmendmentStatusSchema,
     statusLabel: z.string().min(1),
@@ -246,7 +246,7 @@ export const lessonEntryAmendmentSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-export const lessonEntryAmendmentListResponseSchema = z.object({
+const lessonEntryAmendmentListResponseSchema = z.object({
     items: z.array(lessonEntryAmendmentSchema),
     totalCount: z.number().int().min(0),
 });
@@ -259,7 +259,7 @@ export const rawLessonEntryAmendmentListResponseSchema = createRawSchema(
     lessonEntryAmendmentListResponseSchema,
 );
 
-export const lessonDocumentationExportSchoolSchema = z.object({
+const lessonDocumentationExportSchoolSchema = z.object({
     uuid: z.uuid(),
     name: z.string().min(1),
     city: z.string().default(''),
@@ -269,7 +269,7 @@ export const lessonDocumentationExportSchoolSchema = z.object({
     registryAuthority: z.string().default(''),
 });
 
-export const lessonDocumentationExportCourseSchema = z.object({
+const lessonDocumentationExportCourseSchema = z.object({
     enrollmentUuid: z.uuid().nullable(),
     courseLabel: z.string().default(''),
     category: z.string().default(''),
@@ -278,7 +278,7 @@ export const lessonDocumentationExportCourseSchema = z.object({
     practiceRequired: nullableDecimalNumberSchema,
 });
 
-export const lessonDocumentationExportSignaturesSchema = z.object({
+const lessonDocumentationExportSignaturesSchema = z.object({
     instructorSignedAt: dateTimeSchema.nullable(),
     instructorSignatureMethod: z.string().default(''),
     studentSignedAt: dateTimeSchema.nullable(),
@@ -287,14 +287,14 @@ export const lessonDocumentationExportSignaturesSchema = z.object({
     lockedByName: z.string().default(''),
 });
 
-export const lessonDocumentationExportAuditMetadataSchema = z.object({
+const lessonDocumentationExportAuditMetadataSchema = z.object({
     containsTeachingNotes: z.boolean(),
     containsPrivateNotes: z.boolean(),
     amendmentCount: z.number().int().min(0),
     source: z.string().default(''),
 });
 
-export const lessonDocumentationExportPayloadSchema = z.object({
+const lessonDocumentationExportPayloadSchema = z.object({
     generatedAt: dateTimeSchema,
     exportedByName: z.string().default(''),
     exportFormat: z.enum(['print_payload']),
@@ -311,25 +311,25 @@ export const rawLessonDocumentationExportPayloadSchema = createRawSchema(
     lessonDocumentationExportPayloadSchema,
 );
 
-export const enrollmentDocumentationCardCourseSchema =
+const enrollmentDocumentationCardCourseSchema =
     lessonDocumentationExportCourseSchema.extend({
         studentName: z.string().default(''),
     });
 
-export const enrollmentDocumentationCardTotalsSchema = z.object({
+const enrollmentDocumentationCardTotalsSchema = z.object({
     entryCount: z.number().int().min(0),
     totalDurationMinutes: z.number().int().min(0),
     totalPracticeUnits: decimalNumberSchema,
     totalKilometers: nullableDecimalNumberSchema,
 });
 
-export const enrollmentDocumentationCompletenessStatusSchema = z.preprocess(
+const enrollmentDocumentationCompletenessStatusSchema = z.preprocess(
     (value: unknown) =>
         typeof value === 'string' ? value.toLowerCase() : value,
     z.enum(['ready', 'warning', 'blocked']),
 );
 
-export const enrollmentDocumentationCompletenessIssueSchema = z.object({
+const enrollmentDocumentationCompletenessIssueSchema = z.object({
     code: z.string().min(1),
     severity: z.string().min(1),
     recordType: z.string().default(''),
@@ -337,12 +337,12 @@ export const enrollmentDocumentationCompletenessIssueSchema = z.object({
     message: z.string().min(1),
 });
 
-export const enrollmentDocumentationCompletenessSchema = z.object({
+const enrollmentDocumentationCompletenessSchema = z.object({
     status: enrollmentDocumentationCompletenessStatusSchema,
     issues: z.array(enrollmentDocumentationCompletenessIssueSchema),
 });
 
-export const enrollmentDocumentationCardResponseSchema = z.object({
+const enrollmentDocumentationCardResponseSchema = z.object({
     school: lessonDocumentationExportSchoolSchema,
     course: enrollmentDocumentationCardCourseSchema,
     items: z.array(lessonOfficialEntrySchema),

@@ -6,6 +6,10 @@ membership's school before narrowing by branch. The general object-scope engine
 is the branch primitive it builds on.
 """
 
+from uuid import UUID
+
+from rest_framework.exceptions import ValidationError
+
 
 def apply_branch_scope(queryset, membership):
     """Narrow a (already school-scoped) queryset to ``membership``'s branches.
@@ -20,3 +24,27 @@ def apply_branch_scope(queryset, membership):
         return queryset
     branch_ids = list(membership.branches.values_list("id", flat=True))
     return queryset.filter(branch_id__in=branch_ids)
+
+
+def get_requested_branch_uuid(request):
+    """Read ``?branch=<uuid>`` from a list request, or ``None`` when absent.
+
+    This is what the branch detail screen asks lists for (AUD-03), and it is a
+    *narrowing* filter, never a widening one: callers apply it on top of a
+    queryset that is already scoped to their school and to their own branch
+    scope, so a uuid belonging to another school matches nothing instead of
+    reaching across the tenant boundary.
+
+    A malformed value is rejected rather than ignored. Silently returning the
+    unfiltered list would hand a caller more rows than they asked for, which is
+    the one outcome a scoping filter must never produce.
+    """
+    raw = (request.query_params.get("branch") or "").strip()
+    if not raw:
+        return None
+    try:
+        return UUID(raw)
+    except ValueError:
+        raise ValidationError(
+            {"branch": "Podaj poprawny identyfikator oddziału."},
+        ) from None

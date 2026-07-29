@@ -105,7 +105,7 @@ export const getDateRangeLabel = (startDate: string, endDate: string) => {
     })}`;
 };
 
-export const getDayOfWeekFromIsoDate = (date: string): DayOfWeek | null => {
+const getDayOfWeekFromIsoDate = (date: string): DayOfWeek | null => {
     const parsedDate = parseIsoDate(date);
     if (!parsedDate) return null;
 

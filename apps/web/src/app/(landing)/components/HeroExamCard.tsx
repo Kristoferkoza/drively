@@ -60,7 +60,7 @@ export const HeroExamCard = () => (
                 {answers.map(({ id, text, selected }) => (
                     <div
                         key={id}
-                        className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+                        className={`flex items-center gap-3 rounded-md border px-3 py-2.5 ${
                             selected
                                 ? 'border-blue-600 bg-blue-600/5'
                                 : 'border-border bg-muted/40'

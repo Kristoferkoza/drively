@@ -4,7 +4,7 @@ import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
 // L26-AN-05: a handful of numbers the owner actually asks about. Money only
 // arrives when the reader may see it — the backend decides, not the panel.
-export const schoolAnalyticsSchema = z.object({
+const schoolAnalyticsSchema = z.object({
     windowFrom: dateSchema,
     windowTo: dateSchema,
     enrollmentsByMonth: z.array(

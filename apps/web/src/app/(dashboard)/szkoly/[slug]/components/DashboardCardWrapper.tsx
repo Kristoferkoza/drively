@@ -61,7 +61,7 @@ const dashboardCardTitleVariants = cva('truncate', {
     },
 });
 
-export type DashboardCardVariant = CardVariant;
+type DashboardCardVariant = CardVariant;
 
 const getIconSize = (variant: DashboardCardVariant): BgIconSize => {
     if (variant === 'compact' || variant === 'flat') return 'sm';
@@ -208,7 +208,7 @@ export const DashboardCardWrapper = ({
     return (
         <Link
             href={href}
-            className="group focus-ring block rounded-sm"
+            className="group focus-ring block rounded-md"
             aria-label={`${title} - przejdź do szczegółów`}
         >
             {inner}

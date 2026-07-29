@@ -52,7 +52,7 @@ export const LearnerJourneyStatusPanel = ({
                         {profile.statusItems.map((item) => (
                             <div
                                 key={item.label}
-                                className="bg-background/80 rounded-xl border p-4"
+                                className="bg-background/80 rounded-md border p-4"
                             >
                                 <p className="text-muted-foreground text-xs">
                                     {item.label}
@@ -90,7 +90,7 @@ export const LearnerJourneyStatusPanel = ({
                         <Link
                             key={action.href}
                             href={action.href}
-                            className="hover:border-primary/60 hover:bg-muted/60 block rounded-xl border p-4 transition-colors"
+                            className="hover:border-primary/60 hover:bg-muted/60 block rounded-md border p-4 transition-colors"
                         >
                             <IconText
                                 as="span"

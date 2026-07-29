@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { BriefcaseBusiness } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -33,10 +32,8 @@ const SavedJobOffersPage = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={BriefcaseBusiness}
                 title="Zapisane oferty pracy"
                 description="Oferty, do których chcesz wrócić później. Wygasłe albo wycofane ogłoszenia nie pojawiają się na tej liście."
-                iconColor="green"
                 backLinkHref={driverZoneRoutes.jobOffers.format()}
                 backLinkText="Wróć do ofert pracy"
             >

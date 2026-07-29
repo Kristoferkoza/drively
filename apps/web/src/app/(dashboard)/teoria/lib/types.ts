@@ -7,7 +7,7 @@ import type { BgIconColor } from '@/components/BgIcon';
 export type AccentVariants =
     'primary' | 'secondary' | 'destructive' | 'success';
 
-export interface QuickModeCardProps {
+interface QuickModeCardProps {
     title: string;
     description: string;
     icon: LucideIcon;

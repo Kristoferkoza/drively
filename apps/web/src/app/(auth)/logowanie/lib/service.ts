@@ -17,7 +17,7 @@ export class LoginUnauthorizedError extends Error {
     }
 }
 
-export class LoginUnexpectedError extends Error {
+class LoginUnexpectedError extends Error {
     constructor(message: string) {
         super(message);
         this.name = 'LoginUnexpectedError';

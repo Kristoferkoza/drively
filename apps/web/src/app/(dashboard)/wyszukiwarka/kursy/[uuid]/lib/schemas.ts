@@ -62,7 +62,7 @@ const courseServiceAddonSchema = z.object({
     availableStandalone: z.boolean(),
 });
 
-export const instructorSchema = z.object({
+const instructorSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     avatarUrl: z.string().nullable(),

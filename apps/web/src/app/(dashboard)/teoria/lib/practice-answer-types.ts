@@ -1,4 +1,4 @@
-export type PracticeAnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
+type PracticeAnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
 
 export interface PracticeAnswerResult {
     sourceQuestionId: string;

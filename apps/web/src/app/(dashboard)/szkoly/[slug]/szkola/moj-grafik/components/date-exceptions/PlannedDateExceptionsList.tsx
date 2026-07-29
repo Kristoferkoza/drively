@@ -239,17 +239,17 @@ export const PlannedDateExceptionsList = ({
                 </CardHeader>
                 <CardContent className="space-y-3">
                     {previewError && (
-                        <div className="bg-destructive/10 text-danger-text rounded-xl p-4 text-sm font-bold">
+                        <div className="bg-destructive/10 text-danger-text rounded-md p-4 text-sm font-bold">
                             {previewError}
                         </div>
                     )}
 
                     {exceptions.length === 0 ? (
-                        <div className="bg-muted/30 text-muted-foreground rounded-xl border border-dashed p-5 text-sm">
+                        <div className="bg-muted/30 text-muted-foreground rounded-md border border-dashed p-5 text-sm">
                             {emptyMessage}
                         </div>
                     ) : (
-                        <ul className="divide-y overflow-hidden rounded-xl border">
+                        <ul className="divide-y overflow-hidden rounded-md border">
                             {exceptions.map((exception, index) => {
                                 const exceptionUuids = exception.uuids;
                                 const canDeleteException =
@@ -403,7 +403,7 @@ export const PlannedDateExceptionsList = ({
                             <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                                 {deleteConfirmation && (
                                     <>
-                                        <div className="w-full rounded-xl border p-4">
+                                        <div className="w-full rounded-md border p-4">
                                             <p className="font-bold">
                                                 {getExceptionDateLabel(
                                                     deleteConfirmation.exception,
@@ -430,7 +430,7 @@ export const PlannedDateExceptionsList = ({
 
                                         {deleteConfirmation.preview
                                             .hasLessonConflicts ? (
-                                            <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-xl p-4">
+                                            <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
                                                 <div className="flex gap-3">
                                                     <AlertTriangle
                                                         className="mt-0.5 size-4 shrink-0"
@@ -481,7 +481,7 @@ export const PlannedDateExceptionsList = ({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="text-success-text flex w-full gap-3 rounded-xl bg-green-600/10 p-4">
+                                            <div className="text-success-text flex w-full gap-3 rounded-md bg-green-600/10 p-4">
                                                 <CheckCircle2
                                                     className="mt-0.5 size-4 shrink-0"
                                                     aria-hidden="true"

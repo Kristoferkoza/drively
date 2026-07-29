@@ -131,7 +131,7 @@ export const CourseExamsCard = ({
                     <form
                         ref={formRef}
                         onSubmit={handleSubmit}
-                        className="bg-muted/40 grid gap-3 rounded-xl p-4"
+                        className="bg-muted/40 grid gap-3 rounded-md p-4"
                         noValidate
                     >
                         <div className="text-sm font-bold">

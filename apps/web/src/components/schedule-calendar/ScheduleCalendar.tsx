@@ -2,14 +2,23 @@
 
 import { useMemo } from 'react';
 
-import { parseAsArrayOf, parseAsString, useQueryState } from 'nuqs';
+import {
+    parseAsArrayOf,
+    parseAsString,
+    parseAsStringLiteral,
+    useQueryState,
+} from 'nuqs';
 
 import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
 import { ScheduleCalendarFilteredEmptyState } from './components/ScheduleCalendarFilteredEmptyState';
 import { ScheduleCalendarMobileDayView } from './components/ScheduleCalendarMobileDayView';
 import { ScheduleCalendarNavigation } from './components/ScheduleCalendarNavigation';
-import { SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME } from './constants';
+import {
+    SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
+    SCHEDULE_CALENDAR_VIEW_PARAM_NAME,
+    SCHEDULE_CALENDAR_VIEW_PARAM_VALUES,
+} from './constants';
 import {
     formatScheduleCalendarDayLabel,
     formatScheduleCalendarWeekRange,
@@ -50,9 +59,10 @@ interface ScheduleCalendarProps<
 /**
  * Reusable responsive schedule calendar.
  *
- * The component renders shared date navigation, a mobile day timeline, a desktop
- * week timeline and an optional bottom legend from the same normalized event
- * array. It is domain-agnostic: school, lesson, instructor or student calendars
+ * The component renders shared date navigation with a day/week switch, an
+ * optional legend row, a day timeline and a week timeline from the same
+ * normalized event array. It is domain-agnostic: school, lesson or student
+ * calendars
  * reuse it by passing events that follow the `ScheduleCalendarEvent` contract
  * and optional render hooks for feature-specific actions.
  *
@@ -83,10 +93,28 @@ export const ScheduleCalendar = <
     isEventEditable,
     onEventDraftChange,
 }: ScheduleCalendarProps<TEvent>) => {
-    const activeView = useActiveScheduleCalendarView();
+    const breakpointView = useActiveScheduleCalendarView();
+    const [view, setView] = useQueryState(
+        SCHEDULE_CALENDAR_VIEW_PARAM_NAME,
+        parseAsStringLiteral(SCHEDULE_CALENDAR_VIEW_PARAM_VALUES).withDefault(
+            'tydzien',
+        ),
+    );
     const [rawHiddenTypes, setHiddenTypes] = useQueryState(
         legendFilterParamName,
         parseAsArrayOf(parseAsString).withDefault([]),
+    );
+
+    // A legend item carrying a pattern is a key, not a filter: lesson statuses
+    // are not filterable event types, so they must stay out of every count and
+    // out of the hidden-type set.
+    const filterLegend = useMemo(
+        () => legend?.filter((item) => !item.pattern) ?? [],
+        [legend],
+    );
+    const patternLegend = useMemo(
+        () => legend?.filter((item) => item.pattern) ?? [],
+        [legend],
     );
 
     const resolvedRawHiddenTypes = useMemo(
@@ -101,19 +129,19 @@ export const ScheduleCalendar = <
         () =>
             getScheduleCalendarHiddenLegendTypes(
                 resolvedRawHiddenTypes,
-                legend ?? [],
+                filterLegend,
             ),
-        [resolvedRawHiddenTypes, legend],
+        [resolvedRawHiddenTypes, filterLegend],
     );
 
     const visibleEvents = useMemo(
         () =>
             filterScheduleCalendarEventsByHiddenLegendTypes(
                 events,
-                legend,
+                filterLegend,
                 hiddenLegendTypes,
             ),
-        [events, legend, hiddenLegendTypes],
+        [events, filterLegend, hiddenLegendTypes],
     );
     const groupedEvents = useMemo(
         () => groupScheduleCalendarEventsByDate(visibleEvents),
@@ -138,10 +166,10 @@ export const ScheduleCalendar = <
     const legendVisibilityState = useMemo(
         () =>
             getScheduleCalendarLegendVisibilityState(
-                legend ?? [],
+                filterLegend,
                 hiddenLegendTypes,
             ),
-        [legend, hiddenLegendTypes],
+        [filterLegend, hiddenLegendTypes],
     );
 
     const shouldShowFilteredEmptyState =
@@ -156,11 +184,19 @@ export const ScheduleCalendar = <
     });
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
 
-    // Before mount `activeView` is null so both timelines render and CSS at the
-    // `md` breakpoint hides the inactive one, keeping hydration mismatch-free.
-    // After mount only the active timeline stays in the DOM.
-    const showMobileView = activeView === null || activeView === 'mobile';
-    const showDesktopView = activeView === null || activeView === 'desktop';
+    // The day view is a hard floor below `md`: seven columns on a phone are
+    // unreadable, so a `widok=tydzien` URL opened on a narrow screen still gets
+    // the day timeline. Above `md` the user's choice wins.
+    //
+    // Before mount `breakpointView` is null so both timelines render and CSS at
+    // the `md` breakpoint hides the inactive one, keeping hydration
+    // mismatch-free. `widok=dzien` needs no such fallback: it is known during
+    // the server render, so only the day timeline is ever built.
+    const isDayView = view === 'dzien';
+    const showMobileView =
+        isDayView || breakpointView === null || breakpointView === 'mobile';
+    const showDesktopView =
+        !isDayView && (breakpointView === null || breakpointView === 'desktop');
 
     const handleToggleLegendType = (type: string) => {
         void setHiddenTypes((previous) => {
@@ -194,7 +230,24 @@ export const ScheduleCalendar = <
                 weekRangeLabel={weekRangeLabel}
                 dateParamName={dateParamName}
                 desktopStepDays={navigationStepDays}
+                view={view}
+                onSelectView={(nextView) => void setView(nextView)}
             />
+            {/* The key sits above the grid, where the reader meets the colours
+                it decodes (mockup `docs/design/02-kalendarz.html`). */}
+            {legend?.length ? (
+                <ScheduleCalendarLegend
+                    legend={filterLegend}
+                    patternLegend={patternLegend}
+                    hiddenTypes={hiddenLegendTypes}
+                    hiddenEventCount={Math.max(
+                        events.length - visibleEvents.length,
+                        0,
+                    )}
+                    onToggleType={handleToggleLegendType}
+                    onShowAll={handleShowAllLegendTypes}
+                />
+            ) : null}
             {shouldShowFilteredEmptyState ? (
                 <ScheduleCalendarFilteredEmptyState
                     hiddenCount={legendVisibilityState.hiddenCount}
@@ -204,6 +257,7 @@ export const ScheduleCalendar = <
             ) : null}
             {showMobileView ? (
                 <ScheduleCalendarMobileDayView
+                    isBreakpointScoped={!isDayView}
                     selectedDay={selectedDay}
                     selectedDate={selectedDate}
                     events={selectedDayEvents}
@@ -230,18 +284,6 @@ export const ScheduleCalendar = <
                     filterA11ySummary={filterA11ySummary}
                     isEventEditable={isEventEditable}
                     onEventDraftChange={onEventDraftChange}
-                />
-            ) : null}
-            {legend?.length ? (
-                <ScheduleCalendarLegend
-                    legend={legend}
-                    hiddenTypes={hiddenLegendTypes}
-                    hiddenEventCount={Math.max(
-                        events.length - visibleEvents.length,
-                        0,
-                    )}
-                    onToggleType={handleToggleLegendType}
-                    onShowAll={handleShowAllLegendTypes}
                 />
             ) : null}
         </div>

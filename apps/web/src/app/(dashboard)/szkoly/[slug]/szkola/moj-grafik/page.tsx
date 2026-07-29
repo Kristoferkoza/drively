@@ -85,7 +85,7 @@ const MySchedulePage = async ({
                     <AvailabilityWeeklyEditor
                         schoolSlug={slug}
                         title="Tygodniowy grafik instruktora"
-                        description="Zaznacz stałe dni pracy i dodaj jeden lub wiele slotów godzinowych. Urlopy oraz jednorazowe wyjątki nadpisują ten tygodniowy grafik."
+                        description="Zaznacz stałe dni pracy i podaj ich godziny. Dzień może mieć przerwę w środku. Urlopy oraz jednorazowe wyjątki nadpisują ten grafik."
                         availability={availability.weeklyAvailability}
                         action={updateMyAvailabilityAction}
                     />

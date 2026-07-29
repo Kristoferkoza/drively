@@ -259,7 +259,7 @@ export const PlanCheckoutSelector = ({
                                 clearPriceBoundState();
                             }}
                             className={cn(
-                                'group relative flex cursor-pointer flex-col gap-4 rounded-xl border p-4 text-left transition',
+                                'group relative flex cursor-pointer flex-col gap-4 rounded-md border p-4 text-left transition',
                                 'hover:border-primary/70 hover:bg-primary/5',
                                 'focus-visible:ring-primary/30 focus-visible:ring-2 focus-visible:outline-none',
                                 isSelected &&
@@ -327,7 +327,7 @@ export const PlanCheckoutSelector = ({
 
             <div
                 className={cn(
-                    'bg-muted/20 grid w-full gap-4 rounded-xl border p-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]',
+                    'bg-muted/20 grid w-full gap-4 rounded-md border p-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]',
                     getCheckoutPanelClassName(prices.length),
                 )}
             >

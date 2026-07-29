@@ -1,6 +1,6 @@
 'use client';
 
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
@@ -13,17 +13,6 @@ interface ThemeToggleProps {
     compact?: boolean;
 }
 
-// The control cycles instead of flipping, so the system setting stays
-// reachable. A binary switch let the user leave "follow the system" once and
-// never get back to it without clearing site data.
-const THEME_CYCLE = [
-    { value: 'system', label: 'Motyw systemowy', icon: Monitor },
-    { value: 'light', label: 'Tryb jasny', icon: Sun },
-    { value: 'dark', label: 'Tryb ciemny', icon: Moon },
-] as const;
-
-const DEFAULT_THEME_STEP = THEME_CYCLE[0];
-
 const ThemeGlyph = ({
     icon: Icon,
     className,
@@ -32,11 +21,24 @@ const ThemeGlyph = ({
     className?: string;
 }) => <Icon className={cn('size-5 shrink-0', className)} aria-hidden="true" />;
 
+/**
+ * A two-way switch: light or dark, nothing else.
+ *
+ * "Follow the system" used to be a third step in a cycle. It is not a thing to
+ * choose, it is where everyone starts: `ThemeProvider` keeps
+ * `defaultTheme="system"`, so a first visit already matches the operating
+ * system. By the time someone reaches for this button they have decided the
+ * system is wrong for this screen, and a control that then offers to go back to
+ * it makes the reader work out which of three states they are in.
+ *
+ * The switch reads `resolvedTheme`, not `theme`: before the first click `theme`
+ * is the string "system", which says nothing about what is actually on screen.
+ */
 export const ThemeToggle = ({
     className,
     compact = false,
 }: ThemeToggleProps) => {
-    const { theme, setTheme } = useTheme();
+    const { resolvedTheme, setTheme } = useTheme();
     const isClient = useIsClient();
 
     // Avoid hydration mismatch - reserve the same footprint until hydrated.
@@ -49,28 +51,26 @@ export const ThemeToggle = ({
         );
     }
 
-    const current =
-        THEME_CYCLE.find((step) => step.value === theme) ?? DEFAULT_THEME_STEP;
-    const next =
-        THEME_CYCLE.at(
-            (THEME_CYCLE.indexOf(current) + 1) % THEME_CYCLE.length,
-        ) ?? DEFAULT_THEME_STEP;
-
-    const label = `${current.label}. Kliknij, aby przełączyć na: ${next.label.toLowerCase()}`;
+    const isDark = resolvedTheme === 'dark';
+    const label = isDark ? 'Tryb ciemny' : 'Tryb jasny';
+    const actionLabel = isDark
+        ? 'Tryb ciemny. Kliknij, aby włączyć tryb jasny'
+        : 'Tryb jasny. Kliknij, aby włączyć tryb ciemny';
+    const toggle = () => setTheme(isDark ? 'light' : 'dark');
 
     if (compact) {
         return (
             <button
                 type="button"
-                onClick={() => setTheme(next.value)}
+                onClick={toggle}
                 className={cn(
                     'text-muted-foreground hover:text-foreground hover:bg-muted focus-ring inline-flex size-11 items-center justify-center rounded-md transition-colors',
                     className,
                 )}
-                aria-label={label}
-                title={current.label}
+                aria-label={actionLabel}
+                title={actionLabel}
             >
-                <ThemeGlyph icon={current.icon} />
+                <ThemeGlyph icon={isDark ? Moon : Sun} />
             </button>
         );
     }
@@ -78,17 +78,19 @@ export const ThemeToggle = ({
     return (
         <button
             type="button"
-            onClick={() => setTheme(next.value)}
+            onClick={toggle}
             className={cn(
                 'text-foreground hover:bg-muted focus-ring flex w-full items-center gap-3 rounded-md px-4 py-3 font-normal transition-colors',
                 className,
             )}
-            aria-label={label}
-            title={label}
+            aria-label={actionLabel}
+            title={actionLabel}
         >
-            <span className="invisible size-2.5 shrink-0" aria-hidden="true" />
-            <ThemeGlyph icon={current.icon} className="text-muted-foreground" />
-            <span className="flex-1 text-left text-sm">{current.label}</span>
+            <ThemeGlyph
+                icon={isDark ? Moon : Sun}
+                className="text-muted-foreground"
+            />
+            <span className="flex-1 text-left text-sm">{label}</span>
         </button>
     );
 };

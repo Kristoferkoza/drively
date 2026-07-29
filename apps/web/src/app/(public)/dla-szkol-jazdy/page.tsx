@@ -53,7 +53,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                 {PROMISES.map((promise) => (
                     <article
                         key={promise.title}
-                        className="border-border bg-card space-y-2 rounded-xl border p-5"
+                        className="border-border bg-card space-y-2 rounded-md border p-5"
                     >
                         <h2 className="font-heading font-bold">
                             {promise.title}
@@ -83,7 +83,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                     </p>
                 </div>
 
-                <div className="border-border bg-card rounded-xl border p-6">
+                <div className="border-border bg-card rounded-md border p-6">
                     <SchoolLeadForm source={normalizeLeadSource(source)} />
                 </div>
             </section>

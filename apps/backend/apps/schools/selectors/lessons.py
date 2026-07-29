@@ -8,6 +8,7 @@ from ..permissions import (
     LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS,
     has_any_school_permission,
 )
+from .branch_scope import get_requested_branch_uuid
 from .common import get_local_day_bounds
 
 
@@ -130,5 +131,9 @@ def apply_school_lesson_filters(queryset, request):
                 ]
             )
         )
+
+    branch_uuid = get_requested_branch_uuid(request)
+    if branch_uuid is not None:
+        queryset = queryset.filter(branch__uuid=branch_uuid)
 
     return queryset

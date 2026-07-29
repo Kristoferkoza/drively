@@ -43,7 +43,7 @@ const availabilityStatusStyles: Record<
     muted: 'border-border bg-muted/40 text-muted-foreground',
 };
 
-export const getBookableSlotSummary = (
+const getBookableSlotSummary = (
     startTime: string,
     endTime: string,
     durationMinutes: string,
@@ -250,7 +250,7 @@ export const BookableSlotsForm = ({
 
             <div
                 className={cn(
-                    'rounded-xl border px-4 py-3 text-sm',
+                    'rounded-md border px-4 py-3 text-sm',
                     availabilityStatusStyles[availabilityStatus.kind],
                 )}
             >

@@ -6,7 +6,6 @@ export {
     getPaymentPricingPath,
     paymentPricingSectionIds,
     paymentRoutes,
-    type PaymentPricingSection,
 } from './payments';
 export { publicRoutes } from './public';
 export { schoolRoutes } from './schools';

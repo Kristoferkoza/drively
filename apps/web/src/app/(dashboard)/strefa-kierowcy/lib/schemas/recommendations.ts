@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 import { driverZonePostSchema } from './posts';
 
-export const driverZoneRecommendationSectionIdSchema = z.enum([
+const driverZoneRecommendationSectionIdSchema = z.enum([
     'MATERIALS',
     'JOB_OFFERS',
     'LEGAL_UPDATES',
 ]);
 
-export const driverZoneRecommendationPreferenceSummarySchema = z.object({
+const driverZoneRecommendationPreferenceSummarySchema = z.object({
     city: z.string(),
     courseStage: z.string(),
     courseStageLabel: z.string(),
@@ -20,7 +20,7 @@ export const driverZoneRecommendationPreferenceSummarySchema = z.object({
     hasPreferences: z.boolean(),
 });
 
-export const driverZoneRecommendationSectionSchema = z.object({
+const driverZoneRecommendationSectionSchema = z.object({
     id: driverZoneRecommendationSectionIdSchema,
     title: z.string(),
     description: z.string(),

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 export const ExamSheetPageActions = ({ backHref }: { backHref: string }) => (
     <div
         data-exam-sheet-print-chrome
-        className="bg-card flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+        className="bg-card flex flex-col gap-3 rounded-lg border p-4"
     >
         <div className="space-y-1">
             <h1 className="text-xl font-bold">Arkusz egzaminu wewnętrznego</h1>
@@ -18,7 +18,7 @@ export const ExamSheetPageActions = ({ backHref }: { backHref: string }) => (
                 osoby szkolonej.
             </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
                 <Link href={backHref}>
                     <ArrowLeft className="size-4" aria-hidden="true" />

@@ -69,7 +69,7 @@ export const NotificationItem = ({
     return (
         <div
             className={cn(
-                'bg-card relative rounded-xl border p-4 pr-6 transition-all duration-200',
+                'bg-card relative rounded-md border p-4 pr-6 transition-all duration-200',
                 '',
                 notification.read
                     ? 'border-border'
@@ -89,7 +89,7 @@ export const NotificationItem = ({
                     type="button"
                     onClick={markAsRead}
                     aria-label={`Oznacz jako przeczytane: ${notification.title}`}
-                    className="focus-visible:ring-ring absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+                    className="focus-visible:ring-ring absolute inset-0 z-0 cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none"
                 />
             )}
 

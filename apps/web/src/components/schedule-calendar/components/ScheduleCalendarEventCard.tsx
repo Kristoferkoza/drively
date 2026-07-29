@@ -14,6 +14,7 @@ import {
     getScheduleCalendarEventClassName,
     getScheduleCalendarEventCollisionIndicatorClassName,
     getScheduleCalendarEventCollisionStyle,
+    getScheduleCalendarEventPatternClassName,
     getScheduleCalendarEventPlacementClassName,
 } from '../styles';
 import {
@@ -185,9 +186,13 @@ export const ScheduleCalendarEventCard = <
                 // not jitter under the pointer (design mockup 02-kalendarz).
                 'hover:border-primary-text overflow-hidden rounded-md border p-2 transition-[border-color]',
                 getScheduleCalendarEventClassName(event),
+                getScheduleCalendarEventPatternClassName(event.pattern),
+                // The tone is the left border itself, not a bar drawn inside the
+                // card: the bar needed padding to clear it and ate a strip of a
+                // column that is already narrow (owner, 2026-07-29).
                 !isBackground &&
                     cn(
-                        'relative pl-3 before:absolute before:inset-y-2 before:left-1.5 before:w-1 before:rounded-sm',
+                        'border-l-4',
                         getScheduleCalendarEventAccentClassName(event),
                     ),
                 mode === 'absolute'

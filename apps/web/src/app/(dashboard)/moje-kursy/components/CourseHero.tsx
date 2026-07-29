@@ -25,7 +25,7 @@ export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-4">
                     <span
-                        className="bg-primary/10 text-primary-text font-heading flex size-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold"
+                        className="bg-primary/10 text-primary-text font-heading flex size-12 shrink-0 items-center justify-center rounded-md text-lg font-bold"
                         aria-hidden="true"
                     >
                         {course.category}

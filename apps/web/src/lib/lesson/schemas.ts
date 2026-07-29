@@ -9,7 +9,7 @@ import {
 } from '@/lib/schemas/transforms';
 import { drivingHourBalanceSchema } from '@/lib/school-services';
 
-export const drivingLessonSourceTypeSchema = z.enum([
+const drivingLessonSourceTypeSchema = z.enum([
     'course_enrollment',
     'driving_hour_balance',
 ]);
@@ -94,7 +94,7 @@ export const drivingLessonSchema = z.object({
 
 export const drivingLessonsSchema = z.array(drivingLessonSchema);
 
-export const drivingLessonListResponseSchema = z.object({
+const drivingLessonListResponseSchema = z.object({
     items: drivingLessonsSchema,
     totalCount: z.number().int().min(0),
 });
@@ -141,7 +141,7 @@ const lessonSchedulingDrivingHourBalanceOptionSchema = drivingHourBalanceSchema
         studentEmail: z.email(),
     });
 
-export const lessonSchedulingOptionsSchema = z.object({
+const lessonSchedulingOptionsSchema = z.object({
     students: z.array(lessonSchedulingStudentOptionSchema),
     drivingHourBalances: z
         .array(lessonSchedulingDrivingHourBalanceOptionSchema)
@@ -167,7 +167,7 @@ const lessonAvailableSlotDaySchema = z.object({
     slots: z.array(lessonAvailableSlotSchema),
 });
 
-export const lessonAvailableSlotsResponseSchema = z.object({
+const lessonAvailableSlotsResponseSchema = z.object({
     instructorUuid: z.uuid(),
     vehicleUuid: z.uuid().nullable().default(null),
     enrollmentUuid: z.uuid().nullable().default(null),

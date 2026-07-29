@@ -26,7 +26,7 @@ const GuestTheoryExamStartPage = () => {
             <div className="space-y-3">
                 <Link
                     href={publicRoutes.theoryExam.format()}
-                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-sm text-sm transition-colors"
+                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-md text-sm transition-colors"
                 >
                     <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
                     Wróć do opisu egzaminu
@@ -37,7 +37,7 @@ const GuestTheoryExamStartPage = () => {
                         icon={ClipboardList}
                         color="blue"
                         size="xl"
-                        className="rounded-xl"
+                        className="rounded-md"
                     />
                     <div className="space-y-2">
                         <Badge variant="secondary" showIcon={false}>

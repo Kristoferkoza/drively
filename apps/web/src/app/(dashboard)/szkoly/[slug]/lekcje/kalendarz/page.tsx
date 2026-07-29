@@ -7,6 +7,7 @@ import {
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
+import { lessonCalendarPatternLegend } from '@/lib/lesson/calendar-pattern';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl } from '@/utils/pluralizePl';
 
@@ -138,12 +139,15 @@ const LessonCalendarPage = async ({
     const events = withSchoolScheduleCalendarVisualRoles(
         getInstructorCalendarEvents(calendar.events, selectedInstructorUuid),
     );
-    const legend = calendar.legend
-        .filter((item) => lessonCalendarLegendTypes.has(item.type))
-        .map((item) => ({
-            ...item,
-            eventTypes: getInstructorCalendarLegendEventTypes(item.type),
-        }));
+    const legend = [
+        ...calendar.legend
+            .filter((item) => lessonCalendarLegendTypes.has(item.type))
+            .map((item) => ({
+                ...item,
+                eventTypes: getInstructorCalendarLegendEventTypes(item.type),
+            })),
+        ...lessonCalendarPatternLegend,
+    ];
     return (
         <div className="space-y-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">

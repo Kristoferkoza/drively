@@ -22,7 +22,7 @@ export interface BookableSlotDraft {
     durationMinutes: string;
 }
 
-export interface BookableSlotDraftValidationIssue {
+interface BookableSlotDraftValidationIssue {
     slotId?: string;
     message: string;
 }

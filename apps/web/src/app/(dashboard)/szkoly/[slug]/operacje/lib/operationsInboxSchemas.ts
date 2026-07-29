@@ -32,7 +32,7 @@ export const operationsInboxItemSchema = z.object({
     owner: operationsInboxOwnerSchema.nullable(),
 });
 
-export const operationsInboxResponseSchema = z.object({
+const operationsInboxResponseSchema = z.object({
     items: z.array(operationsInboxItemSchema),
     // counts are computed before the filters (they label the filter controls),
     // totalCount after them (the size of the paged list) — L26-OPS-02.
@@ -85,7 +85,7 @@ export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
 // The row carries one call to action and it names the effect, not the
 // destination ("Udokumentuj jazdę", never "Zobacz szczegóły") - design mockup
 // 03-skrzynka.
-export const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
+const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     LESSON_DOCUMENTATION_MISSING: 'Udokumentuj jazdę',
     LESSON_SIGNATURE_MISSING: 'Uzupełnij podpis',
     INSTRUCTOR_PROPOSAL_PENDING: 'Rozpatrz propozycję',

@@ -26,10 +26,18 @@ describe('buildLessonParams', () => {
                 category: 'B',
                 enrollmentUuid: undefined,
                 drivingHourBalanceUuid: undefined,
+                branch: undefined,
                 limit: 10,
                 offset: 0,
             },
         );
+    });
+
+    it('forwards the branch filter under the name the backend reads', () => {
+        // The branch screen (AUD-03) narrows this list; a dropped or renamed
+        // key here would answer with the whole school instead, which looks like
+        // data rather than like a bug.
+        assert.equal(buildLessonParams({ branch: 'a4b1' }).branch, 'a4b1');
     });
 
     it('forwards no Polish key to the API', () => {

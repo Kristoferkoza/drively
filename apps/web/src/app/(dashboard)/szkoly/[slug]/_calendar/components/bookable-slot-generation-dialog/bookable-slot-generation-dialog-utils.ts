@@ -17,7 +17,7 @@ export const formatBookableSlotCount = (count: number) =>
         many: 'slotów',
     });
 
-export const formatProposalCount = (count: number) =>
+const formatProposalCount = (count: number) =>
     formatCountPl(count, {
         one: 'propozycja',
         few: 'propozycje',

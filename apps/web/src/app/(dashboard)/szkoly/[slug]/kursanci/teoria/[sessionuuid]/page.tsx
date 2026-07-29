@@ -37,8 +37,6 @@ const SchoolTheorySessionPage = async ({
         <div className="space-y-6">
             <DashboardHeader
                 title={session.topic}
-                icon={UserRoundCog}
-                iconColor="navy"
                 backLinkHref={schoolRoutes.studentTheory.format({
                     schoolSlug: slug,
                 })}

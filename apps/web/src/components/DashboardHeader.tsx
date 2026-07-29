@@ -1,8 +1,6 @@
 import Link from 'next/link';
 
-import { ArrowLeft, type LucideIcon } from 'lucide-react';
-
-import type { BgIconColor } from '@/components/BgIcon';
+import { ArrowLeft } from 'lucide-react';
 
 type BackLinkProps =
     | {
@@ -16,31 +14,20 @@ type BackLinkProps =
 
 type DashboardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
     BackLinkProps & {
-        icon: LucideIcon;
         title: string;
         description?: string;
-        /** @deprecated The header colour carried no information and is ignored. */
-        iconColor?: BgIconColor;
         children?: React.ReactNode;
     };
 
-const HeaderGlyph = ({ icon: Icon }: { icon: LucideIcon }) => (
-    <Icon
-        className="text-muted-foreground mt-1 size-6 shrink-0"
-        aria-hidden="true"
-    />
-);
-
 /**
- * Page header: back link, glyph, title, description, actions.
+ * Page header: back link, title, description, actions.
  *
- * The glyph is monochrome and sits in the text flow. The tinted square it used
- * to live in was the single most recognisable "dashboard template" mark in the
- * product: it appeared on every screen, and its colour said nothing, because
- * the same module had one colour here and another one on its tile.
+ * No glyph. The tinted icon square was the most recognisable "dashboard
+ * template" mark in the product, and the monochrome glyph that replaced it
+ * still read as an orphan next to the title: the sidebar already names the
+ * module, and the title already names the page.
  */
 export const DashboardHeader = ({
-    icon,
     title,
     description,
     backLinkText,
@@ -52,7 +39,7 @@ export const DashboardHeader = ({
         {backLinkHref && backLinkText && (
             <Link
                 href={backLinkHref}
-                className="text-muted-foreground hover:text-foreground focus-ring inline-flex items-center gap-1 rounded-sm text-sm transition-colors"
+                className="text-muted-foreground hover:text-foreground focus-ring inline-flex items-center gap-1 rounded-md text-sm transition-colors"
             >
                 <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
                 {backLinkText}
@@ -60,18 +47,15 @@ export const DashboardHeader = ({
         )}
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-start gap-3" {...props}>
-                <HeaderGlyph icon={icon} />
-                <div className="space-y-1">
-                    <h1 className="font-heading text-foreground text-2xl font-bold tracking-tight">
-                        {title}
-                    </h1>
-                    {description && (
-                        <p className="text-muted-foreground max-w-prose text-sm">
-                            {description}
-                        </p>
-                    )}
-                </div>
+            <div className="min-w-0 space-y-1" {...props}>
+                <h1 className="font-heading text-foreground text-2xl font-bold tracking-tight">
+                    {title}
+                </h1>
+                {description && (
+                    <p className="text-muted-foreground max-w-prose text-sm">
+                        {description}
+                    </p>
+                )}
             </div>
 
             {children && <div className="w-full sm:w-auto">{children}</div>}

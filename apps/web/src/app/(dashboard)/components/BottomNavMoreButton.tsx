@@ -19,7 +19,7 @@ export const BottomNavMoreButton = forwardRef<
         ref={ref}
         type={type}
         className={cn(
-            'flex min-w-0 flex-col items-center gap-0.5 rounded-xl p-2 transition-all duration-200',
+            'flex min-w-0 flex-col items-center gap-0.5 rounded-md p-2 transition-all duration-200',
             isActive
                 ? 'text-info-text'
                 : 'text-muted-foreground hover:text-foreground',

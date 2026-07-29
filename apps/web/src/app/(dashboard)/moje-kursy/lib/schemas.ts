@@ -14,16 +14,16 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 
-export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
-export const coursePaymentStatusSchema = z.enum([
+const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
+const coursePaymentStatusSchema = z.enum([
     'SUCCEEDED',
     'PARTIALLY_REFUNDED',
     'REFUNDED',
     'FAILED',
 ]);
-export const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
+const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
 
-export const instructorAssignmentProposalStatusSchema = z.enum([
+const instructorAssignmentProposalStatusSchema = z.enum([
     'PENDING',
     'ACCEPTED',
     'DECLINED',
@@ -31,7 +31,7 @@ export const instructorAssignmentProposalStatusSchema = z.enum([
     'CANCELLED',
 ]);
 
-export const instructorAssignmentProposalReasonSchema = z.enum([
+const instructorAssignmentProposalReasonSchema = z.enum([
     'LONG_WAIT',
     'VACATION',
     'NO_AVAILABILITY',
@@ -39,7 +39,7 @@ export const instructorAssignmentProposalReasonSchema = z.enum([
     'OTHER',
 ]);
 
-export const instructorAssignmentProposalSchema = z.object({
+const instructorAssignmentProposalSchema = z.object({
     uuid: z.uuid(),
     status: instructorAssignmentProposalStatusSchema,
     reason: instructorAssignmentProposalReasonSchema,
@@ -111,7 +111,7 @@ const selectedCourseServiceAddonSchema = z.object({
     purchaseContext: z.string().min(1).optional(),
 });
 
-export const courseReviewSchema = z.object({
+const courseReviewSchema = z.object({
     uuid: z.uuid(),
     authorName: z.string(),
     authorAvatarUrl: z.string().nullable(),
@@ -124,7 +124,7 @@ export const courseReviewSchema = z.object({
     statusLabel: z.string(),
 });
 
-export const progressPartSchema = z.object({
+const progressPartSchema = z.object({
     done: z.number(),
     required: z.number(),
 });
@@ -140,12 +140,12 @@ export const progressPartSchema = z.object({
  * the whole course page renderable; the practice row falls back to `used=done`
  * and `reserved=0` until the richer fields are available.
  */
-export const practiceProgressSchema = progressPartSchema.extend({
+const practiceProgressSchema = progressPartSchema.extend({
     used: z.number().optional(),
     reserved: z.number().optional(),
 });
 
-export const coursePaymentSchema = z.object({
+const coursePaymentSchema = z.object({
     status: coursePaymentStatusSchema,
     amount: z.number(),
     refundedAmount: z.number().int().min(0),
@@ -177,9 +177,9 @@ export const createMyCourseReviewSchema = z.object({
     comment: z.string().trim().max(2000).default(''),
 });
 
-export const myCourseChatSenderRoleSchema = z.enum(['student', 'staff']);
+const myCourseChatSenderRoleSchema = z.enum(['student', 'staff']);
 
-export const myCourseChatMessageSchema = z.object({
+const myCourseChatMessageSchema = z.object({
     uuid: z.uuid(),
     body: z.string(),
     senderName: z.string(),
@@ -188,7 +188,7 @@ export const myCourseChatMessageSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-export const myCourseChatPayloadSchema = z.object({
+const myCourseChatPayloadSchema = z.object({
     messages: z.array(myCourseChatMessageSchema),
     unreadCount: z.number().int().min(0),
     canSend: z.boolean(),
@@ -214,7 +214,7 @@ export const sendMyCourseChatMessageSchema = z.object({
         .max(2000, 'Wiadomość może mieć najwyżej 2000 znaków.'),
 });
 
-export const myCourseSchema = z.object({
+const myCourseSchema = z.object({
     uuid: z.uuid(),
     category: z.string().min(1),
     courseLabel: z.string().optional(),
@@ -270,7 +270,7 @@ export const myCourseSchema = z.object({
     chatUnreadCount: z.number().int().min(0).optional(),
 });
 
-export const myCoursesSchema = z.array(myCourseSchema);
+const myCoursesSchema = z.array(myCourseSchema);
 export const rawMyCoursesSchema = createRawSchema(myCoursesSchema);
 export const rawMyCourseSchema = createRawSchema(myCourseSchema);
 export const rawCourseReviewSchema = createRawSchema(courseReviewSchema);

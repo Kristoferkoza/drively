@@ -41,7 +41,7 @@ export const ScheduleCalendarLegendToggleButton = ({
     >
         <span
             className={cn(
-                'size-3 rounded-sm transition',
+                'size-3 rounded-md transition',
                 getScheduleCalendarLegendDotClassName(type),
                 isHidden && 'opacity-50 grayscale',
             )}

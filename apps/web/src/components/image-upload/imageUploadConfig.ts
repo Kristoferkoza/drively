@@ -11,7 +11,7 @@ export type ImageUploadConfig = {
     helperText: string;
 };
 
-export const imageUploadAccept = 'image/jpeg,image/png,image/webp';
+const imageUploadAccept = 'image/jpeg,image/png,image/webp';
 
 export const profileAvatarUploadConfig: ImageUploadConfig = {
     accept: imageUploadAccept,

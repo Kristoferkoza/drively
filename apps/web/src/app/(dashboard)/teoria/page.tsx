@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { BookOpen } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getPaymentAccessSummary } from '@/lib/payments';
@@ -49,7 +47,6 @@ const TheoryPage = async ({ searchParams }: TheoryPageProps) => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={BookOpen}
                 title="Nauka teorii"
                 description="Ćwicz pytania teoretyczne"
             >

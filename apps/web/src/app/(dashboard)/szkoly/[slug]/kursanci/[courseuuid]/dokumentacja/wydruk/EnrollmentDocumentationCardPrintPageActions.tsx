@@ -16,7 +16,10 @@ export const EnrollmentDocumentationCardPrintPageActions = ({
     };
 
     return (
-        <div className="bg-card flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+        // The actions sit under the heading rather than beside it: the two
+        // labels plus a two-line description never fit one row at panel widths,
+        // so the row broke in an arbitrary place on almost every screen.
+        <div className="bg-card flex flex-col gap-3 rounded-lg border p-4">
             <div className="space-y-1">
                 <h1 className="text-xl font-bold">
                     Widok wydruku dokumentacji jazd kursanta
@@ -26,7 +29,7 @@ export const EnrollmentDocumentationCardPrintPageActions = ({
                     jazd, gotowy do wydruku lub zapisu jako PDF.
                 </p>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
                     <Link href={backHref}>
                         <ArrowLeft className="size-4" aria-hidden="true" />

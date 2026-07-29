@@ -22,7 +22,7 @@ export const paymentCheckoutStatusVariants = {
     PaymentBadgeVariant
 >;
 
-export const paymentOrderStatusLabels = {
+const paymentOrderStatusLabels = {
     DRAFT: 'Szkic',
     PENDING_PAYMENT: 'Oczekuje na płatność',
     PAID: 'Opłacone',

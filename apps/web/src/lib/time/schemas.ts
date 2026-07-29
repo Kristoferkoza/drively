@@ -27,7 +27,7 @@ export const timeHHmmSchema = z.preprocess(
 /**
  * Single time range in a day (e.g. 09:00-13:00).
  */
-export const timeRangeSchema = z
+const timeRangeSchema = z
     .object({
         from: timeHHmmSchema,
         to: timeHHmmSchema,
@@ -51,7 +51,7 @@ export type TimeRange = z.infer<typeof timeRangeSchema>;
  * - enabled=true => requires at least 1 time range
  * Also validates that ranges do not overlap.
  */
-export const dayAvailabilitySchema = z
+const dayAvailabilitySchema = z
     .object({
         enabled: z.boolean().default(false),
         ranges: z.array(timeRangeSchema).default([]),

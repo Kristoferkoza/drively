@@ -84,6 +84,29 @@ Use Nx wrappers from the root unless a documented app-local command is required.
 Path-scoped constraints live in `.claude/rules/*.md` and load automatically when
 matching files are touched; do not restate them here or in skills.
 
+## Keep only what is used
+
+The repository holds code that runs, not code that might. Every line costs
+someone a read, and a symbol that nothing calls is a promise the codebase does
+not keep.
+
+- **Delete, do not comment out.** Git history is the archive; a commented block
+  is a dead body in the room. The same goes for a prop kept "so call sites do
+  not change" and a variant nobody selects.
+- **Export nothing by habit.** A symbol used only inside its own file is not
+  exported. A barrel re-exports what consumers actually import, not everything
+  the folder happens to define.
+- **A prop that is ignored is a bug, not a deprecation.** Remove it together
+  with its call sites in one change; `@deprecated` on a prop that does nothing
+  only postpones the same edit and misleads whoever reads the type.
+- **Check before finishing:** `pnpm nx knip web` lists unused files, exports,
+  types and dependencies. Read the report rather than trusting it blindly: a
+  symbol reached only from a config file outside the project graph (for example
+  a pre-commit hook) is a false positive and belongs in `apps/web/knip.json`
+  under `ignoreDependencies`, not in the bin.
+- **Un-exporting is the cheap half of the job.** Once a symbol is local, ESLint
+  reports it if nothing uses it at all — that is the list worth deleting.
+
 ## Language split (PL/EN) — check before every commit
 
 Full rules: `docs/development/language-convention.md`. The table is here so the

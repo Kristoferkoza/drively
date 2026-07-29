@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const paymentEntitlementSchema = z.object({
+const paymentEntitlementSchema = z.object({
     uuid: z.uuid(),
     code: z.string().min(1),
     label: z.string().min(1),

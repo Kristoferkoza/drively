@@ -11,7 +11,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { hasCapability } from '@/lib/work-permissions/access';
 import type { SchoolPolicy } from '@/lib/work-permissions/access';
 
-export type FinanceOfferTabValue = '' | 'cennik' | 'uslugi' | 'zamowienia';
+type FinanceOfferTabValue = '' | 'cennik' | 'uslugi' | 'zamowienia';
 
 interface FinanceOfferTabOption extends TabOption {
     value: FinanceOfferTabValue;

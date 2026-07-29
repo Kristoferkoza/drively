@@ -10,8 +10,11 @@ type SocialLoginButtonProps = {
 };
 
 const unavailableStyles = 'pointer-events-none cursor-not-allowed opacity-60';
+// A tooltip on the sign-in screen used to name the environment variable that
+// was missing. Nobody reading it can act on that: the person who can is
+// looking at the deployment, not at this button.
 const unavailableTitle =
-    'Logowanie społecznościowe jest niedostępne, ponieważ PUBLIC_API_URL nie jest skonfigurowany jako pełny adres URL backendu.';
+    'Logowanie przez konto zewnętrzne jest chwilowo niedostępne. Zaloguj się adresem e-mail i hasłem.';
 
 export const SocialLoginButton = ({
     children,

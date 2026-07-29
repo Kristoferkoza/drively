@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { Briefcase } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
@@ -18,11 +16,7 @@ const SchoolsPickerPage = async () => {
 
     return (
         <div className="space-y-6">
-            <DashboardHeader
-                icon={Briefcase}
-                title="Praca"
-                description="Wybierz szkołę"
-            />
+            <DashboardHeader title="Praca" description="Wybierz szkołę" />
 
             {schoolMemberships.length > 0 && (
                 <ul className="space-y-3">

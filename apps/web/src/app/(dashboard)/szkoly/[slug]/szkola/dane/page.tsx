@@ -6,7 +6,6 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolDataSettingsForm } from '../components/settings/SchoolDataSettingsForm';
-import { SchoolMediaSettingsSection } from '../components/settings/SchoolMediaSettingsSection';
 import { getSchoolSettings } from '../lib/settings/api';
 
 export const metadata = privatePageMetadata(
@@ -38,12 +37,6 @@ const SchoolDataPage = async ({
                         adres, kontakt i widoczność oferty.
                     </p>
                 </div>
-
-                <SchoolMediaSettingsSection
-                    schoolSlug={slug}
-                    settings={settings.data}
-                    canEdit={access.canEditSchoolSettings}
-                />
 
                 <SchoolDataSettingsForm
                     schoolSlug={slug}

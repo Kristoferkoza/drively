@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
 
-export const announcementDateSchema = z.coerce.date();
+const announcementDateSchema = z.coerce.date();
 
 export const announcementSchema = z.object({
     uuid: z.uuid(),

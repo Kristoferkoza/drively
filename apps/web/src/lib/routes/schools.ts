@@ -5,8 +5,12 @@ export const schoolRoutes = {
     dashboard: routePath('/szkoly/{schoolSlug}'),
     school: routePath('/szkoly/{schoolSlug}/szkola'),
     schoolData: routePath('/szkoly/{schoolSlug}/szkola/dane'),
+    schoolMedia: routePath('/szkoly/{schoolSlug}/szkola/zdjecia'),
     schoolWorkingHours: routePath('/szkoly/{schoolSlug}/szkola/godziny-pracy'),
     schoolBranches: routePath('/szkoly/{schoolSlug}/szkola/oddzialy'),
+    schoolBranch: routePath(
+        '/szkoly/{schoolSlug}/szkola/oddzialy/{branchUuid}',
+    ),
     schoolOrganization: routePath('/szkoly/{schoolSlug}/szkola/organizacja'),
     schoolPreferences: routePath('/szkoly/{schoolSlug}/szkola/preferencje'),
     schoolCalendar: routePath('/szkoly/{schoolSlug}/szkola/kalendarz'),

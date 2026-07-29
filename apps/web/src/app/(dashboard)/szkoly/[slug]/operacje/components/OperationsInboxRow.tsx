@@ -33,7 +33,7 @@ import { OperationsInboxAssignAction } from './OperationsInboxAssignAction';
 /** Square wash tile holding the case-type glyph. */
 const OperationsInboxTypeIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
     <span
-        className="text-info-text flex size-8 shrink-0 items-center justify-center rounded-sm bg-blue-600/12"
+        className="text-info-text flex size-8 shrink-0 items-center justify-center rounded-md bg-blue-600/12"
         aria-hidden="true"
     >
         <Icon className="size-4" />

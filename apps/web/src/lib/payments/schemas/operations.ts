@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const paymentOperationsSectionSchema = z.object({
+const paymentOperationsSectionSchema = z.object({
     code: z.enum([
         'OVERDUE_CHECKOUTS',
         'STALE_CHECKOUTS',

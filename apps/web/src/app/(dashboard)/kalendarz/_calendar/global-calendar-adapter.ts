@@ -5,6 +5,10 @@ import {
     type ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
 
+import {
+    getLessonCalendarEventPattern,
+    lessonCalendarPatternLegend,
+} from '@/lib/lesson/calendar-pattern';
 import { appendQueryString, myCourseRoutes, schoolRoutes } from '@/lib/routes';
 
 import type {
@@ -42,6 +46,7 @@ export const toGlobalScheduleCalendarEvents = (
         instructorName: event.instructorName,
         isBlocking: event.isBlocking,
         visualRole: BACKGROUND_TYPES.has(event.type) ? 'background' : 'event',
+        pattern: getLessonCalendarEventPattern(event),
         schoolName: event.schoolName,
         roleLabel: event.roleLabel,
         sourceLabel: event.sourceLabel,
@@ -56,11 +61,16 @@ export const getGlobalCalendarDefaultHiddenTypes = (
 ): string[] =>
     legend.filter((item) => item.defaultHidden).map((item) => item.type);
 
-/** Strips the backend-only `defaultHidden` flag for the shared legend contract. */
+/**
+ * Strips the backend-only `defaultHidden` flag for the shared legend contract
+ * and appends the read-only key for the two lesson-status textures.
+ */
 export const getGlobalScheduleCalendarLegend = (
     legend: UserCalendarRange['legend'],
-): ScheduleCalendarLegendItem[] =>
-    legend.map((item) => ({ type: item.type, label: item.label }));
+): ScheduleCalendarLegendItem[] => [
+    ...legend.map((item) => ({ type: item.type, label: item.label })),
+    ...lessonCalendarPatternLegend,
+];
 
 /** Drawer detail rows: school, role and who runs the lesson. */
 export const getGlobalScheduleCalendarEventDetails = (

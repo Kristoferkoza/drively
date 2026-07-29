@@ -55,7 +55,7 @@ export const ExtraAvailabilityVacationConflictDialog = ({
                     <div className="w-full space-y-4 text-left text-sm">
                         {conflict && (
                             <>
-                                <div className="w-full rounded-xl border p-4">
+                                <div className="w-full rounded-md border p-4">
                                     <p className="font-bold">
                                         {formatDate(conflict.date, {
                                             long: true,
@@ -67,7 +67,7 @@ export const ExtraAvailabilityVacationConflictDialog = ({
                                     </p>
                                 </div>
 
-                                <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-xl p-4">
+                                <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
                                     <div className="flex gap-3">
                                         <AlertTriangle
                                             className="mt-0.5 size-4 shrink-0"
@@ -155,7 +155,7 @@ export const ExtraAvailabilityExistingTermConflictDialog = ({
                     <div className="w-full space-y-4 text-left text-sm">
                         {conflict && (
                             <>
-                                <div className="w-full rounded-xl border p-4">
+                                <div className="w-full rounded-md border p-4">
                                     <p className="font-bold">
                                         {formatDate(conflict.date, {
                                             long: true,
@@ -167,7 +167,7 @@ export const ExtraAvailabilityExistingTermConflictDialog = ({
                                     </p>
                                 </div>
 
-                                <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-xl p-4">
+                                <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
                                     <div className="flex gap-3">
                                         <AlertTriangle
                                             className="mt-0.5 size-4 shrink-0"
@@ -252,7 +252,7 @@ export const ExtraAvailabilityConfirmationDialog = ({
                     <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                         {confirmation && (
                             <>
-                                <div className="w-full rounded-xl border p-4">
+                                <div className="w-full rounded-md border p-4">
                                     <p className="font-bold">
                                         {formatDate(confirmation.date, {
                                             long: true,
@@ -313,7 +313,7 @@ export const ExtraAvailabilityConfirmationDialog = ({
                                 </div>
 
                                 {confirmation.overlapPreview && (
-                                    <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-xl p-4">
+                                    <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
                                         <div className="flex gap-3">
                                             <AlertTriangle
                                                 className="mt-0.5 size-4 shrink-0"

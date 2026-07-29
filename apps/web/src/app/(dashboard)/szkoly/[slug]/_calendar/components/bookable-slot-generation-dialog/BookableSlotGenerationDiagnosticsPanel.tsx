@@ -273,7 +273,7 @@ const ReplacementRangeList = ({
         {ranges.map((range) => (
             <li
                 key={range.uuid}
-                className="bg-background rounded-xl border border-blue-600/25 px-3 py-2"
+                className="bg-background rounded-md border border-blue-600/25 px-3 py-2"
             >
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-bold">{range.label}</span>
@@ -323,7 +323,7 @@ const BlockedRangeList = ({
                         {group.ranges.map((range) => (
                             <li
                                 key={`${range.source}-${range.startTime}-${range.endTime}-${range.label}`}
-                                className="bg-background rounded-xl border px-3 py-2"
+                                className="bg-background rounded-md border px-3 py-2"
                             >
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <span className="font-bold">

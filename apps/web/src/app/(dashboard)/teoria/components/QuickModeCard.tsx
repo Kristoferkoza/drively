@@ -49,7 +49,7 @@ export const QuickModeCard = ({
         >
             <div
                 className={cn(
-                    'relative flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors',
+                    'relative flex size-10 shrink-0 items-center justify-center rounded-md transition-colors',
                     iconWrapperClassName,
                 )}
             >

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { Users } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -23,8 +21,6 @@ export const StaffAreaShell = ({
         <DashboardHeader
             title="Instruktorzy"
             description="Zespół szkoły, zgłoszenia pracowników i dostęp do szczegółów pracy instruktorów"
-            icon={Users}
-            iconColor="navy"
             backLinkHref={schoolRoutes.dashboard.format({
                 schoolSlug: schoolDetails.slug,
             })}

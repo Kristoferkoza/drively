@@ -36,7 +36,7 @@ export const getCourseServiceAddonUnitPrice = (
         quantity,
     });
 
-export const isFreeCourseServiceAddon = (addon: CourseServiceAddon): boolean =>
+const isFreeCourseServiceAddon = (addon: CourseServiceAddon): boolean =>
     getCourseServiceAddonUnitPrice(
         addon,
         getCourseServiceAddonMinQuantity(addon),

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ClipboardList } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -27,7 +25,6 @@ const MyCoursesPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={ClipboardList}
                 title="Moje kursy"
                 description="Zarządzaj swoimi jazdami i śledź postępy"
             >

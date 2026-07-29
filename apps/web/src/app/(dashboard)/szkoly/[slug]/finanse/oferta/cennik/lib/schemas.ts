@@ -10,7 +10,7 @@ const booleanFormValueSchema = z.preprocess(
 );
 
 const nonnegativeIntegerFormValueSchema = z.coerce.number().int().nonnegative();
-export const courseOfferVariantSchema = z.object({
+const courseOfferVariantSchema = z.object({
     uuid: z.uuid(),
     variantType: z.enum(COURSE_VARIANT_TYPES),
     name: z.string(),
@@ -42,7 +42,7 @@ export const courseOfferSchema = z.object({
 
 export const courseOffersSchema = z.array(courseOfferSchema);
 
-export const courseOfferFormVariantSchema = z.object({
+const courseOfferFormVariantSchema = z.object({
     uuid: z.uuid().optional(),
     variantType: z.string().pipe(z.enum(COURSE_VARIANT_TYPES)),
     name: z.string().trim().min(2).max(120),

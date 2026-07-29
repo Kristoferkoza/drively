@@ -88,7 +88,7 @@ export const getDayLabel = (
     return variant === 'short' ? labels.short : labels.full;
 };
 
-export type DayOption = { value: DayOfWeek; label: string };
+type DayOption = { value: DayOfWeek; label: string };
 
 /**
  * Build options for selects / filters.
@@ -107,7 +107,7 @@ export const getDayOptions = (
  * Format time ranges for UI, e.g. "09:00-13:00, 15:00-18:00".
  * Avoids array indexing to satisfy strict security scanners.
  */
-export const formatTimeRanges = (ranges: readonly TimeRange[]) => {
+const formatTimeRanges = (ranges: readonly TimeRange[]) => {
     const parts: string[] = [];
     for (const r of ranges) {
         parts.push(`${r.from} - ${r.to}`);

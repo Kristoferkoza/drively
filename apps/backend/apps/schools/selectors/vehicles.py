@@ -1,6 +1,7 @@
 from django.db.models import Count, Q
 
 from ..models import DrivingLessonStatus, SchoolVehicle, SchoolVehicleStatus
+from .branch_scope import get_requested_branch_uuid
 
 
 def get_school_vehicle_queryset(school):
@@ -39,5 +40,9 @@ def apply_school_vehicle_filters(queryset, request):
     vehicle_status = (request.query_params.get("status") or "").strip().upper()
     if vehicle_status in SchoolVehicleStatus.values:
         queryset = queryset.filter(status=vehicle_status)
+
+    branch_uuid = get_requested_branch_uuid(request)
+    if branch_uuid is not None:
+        queryset = queryset.filter(branch__uuid=branch_uuid)
 
     return queryset

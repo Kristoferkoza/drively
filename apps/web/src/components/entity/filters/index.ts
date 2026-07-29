@@ -6,7 +6,5 @@ export {
     createNullableFilterSetter,
     setDateRangeFilter,
     setFiltersWithPageReset,
-    setFilterValue,
     setNullableFilter,
-    useUrlStringFilter,
 } from './useUrlFilterState';

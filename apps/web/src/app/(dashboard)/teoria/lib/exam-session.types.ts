@@ -1,7 +1,7 @@
 import type { TheoryQuestionMedia, TheoryQuestionMediaType } from './media';
 
 export type ExamScope = 'basic' | 'specialist';
-export type ExamSessionStatus = 'in-progress' | 'finished' | 'expired';
+type ExamSessionStatus = 'in-progress' | 'finished' | 'expired';
 export type ExamQuestionPhase = 'read' | 'answer' | 'expired';
 export type ExamAnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
 export type ExamMediaType = TheoryQuestionMediaType;
@@ -42,7 +42,7 @@ export interface ExamAnswerRecord {
     timedOut: boolean;
 }
 
-export interface ExamResult {
+interface ExamResult {
     score: number;
     maxScore: number;
     passScore: number;

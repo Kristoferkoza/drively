@@ -5,11 +5,7 @@ export type {
     SchoolAvailability,
 } from './schemas';
 export {
-    availabilityChangePreviewSchema,
-    availabilityDateExceptionSchema,
-    instructorAvailabilityProfileSchema,
     rawAvailabilityChangePreviewSchema,
     rawInstructorAvailabilityProfileSchema,
     rawSchoolAvailabilitySchema,
-    schoolAvailabilitySchema,
 } from './schemas';

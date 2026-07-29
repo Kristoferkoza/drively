@@ -14,7 +14,7 @@ import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
  * - Communication: announcements.
  * - Account & system: security, policy changes, maintenance, general system info.
  */
-export const notificationTypeSchema = z
+const notificationTypeSchema = z
     .enum([
         'lesson_reminder',
         'lesson_proposed',
@@ -47,23 +47,23 @@ export const notificationTypeSchema = z
     // instead of 500-ing the whole notifications page.
     .catch('system');
 
-export const notificationPrioritySchema = z.enum(['low', 'medium', 'high']);
+const notificationPrioritySchema = z.enum(['low', 'medium', 'high']);
 
-export const notificationStatusSchema = z.enum([
+const notificationStatusSchema = z.enum([
     'success',
     'warning',
     'error',
     'info',
 ]);
 
-export const notificationDeliveryChannelSchema = z.enum([
+const notificationDeliveryChannelSchema = z.enum([
     'platform',
     'email',
     'sms',
     'push',
 ]);
 
-export const notificationSchema = z.object({
+const notificationSchema = z.object({
     uuid: z.uuid(),
     type: notificationTypeSchema,
     title: z.string(),
@@ -88,7 +88,7 @@ export type NotificationDeliveryChannel = z.infer<
     typeof notificationDeliveryChannelSchema
 >;
 
-export const notificationSectionIdSchema = z.enum([
+const notificationSectionIdSchema = z.enum([
     'today',
     'yesterday',
     'last_7_days',
@@ -96,7 +96,7 @@ export const notificationSectionIdSchema = z.enum([
     'older',
 ]);
 
-export const notificationSectionSchema = z.object({
+const notificationSectionSchema = z.object({
     id: notificationSectionIdSchema,
     items: z.array(notificationSchema),
 });

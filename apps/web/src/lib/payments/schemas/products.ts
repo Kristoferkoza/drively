@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const paymentPriceSchema = z.object({
+const paymentPriceSchema = z.object({
     uuid: z.uuid(),
     code: z.string().min(1),
     label: z.string().min(1),
@@ -25,7 +25,7 @@ export const paymentCheckoutConsentSchema = z.object({
     acceptedAt: z.string().min(1).optional(),
 });
 
-export const paymentProductSchema = z.object({
+const paymentProductSchema = z.object({
     uuid: z.uuid(),
     code: z.string().min(1),
     name: z.string().min(1),

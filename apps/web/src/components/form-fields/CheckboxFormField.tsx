@@ -50,10 +50,25 @@ export const CheckboxFormField = <
         render={({ field }) => {
             const checked = field.value === true;
 
+            // With a description the label block is several lines tall, so the
+            // box belongs at the top of it. A bare label is one line, and the
+            // same rule left the box three pixels above the text: `items-start`
+            // plus `mt-0.5` aligned a 16px box against a 26px line box, which is
+            // exactly what the eye reads as crooked.
+            const hasDescription = Boolean(description);
+
             return (
+                // No box by default. The framed variant was the default and 11
+                // of 18 call sites immediately undid it with `border-0 p-0`,
+                // which is the codebase saying the default is backwards: a
+                // checkbox is a control, and a frame around every one of them
+                // turns a list of conditions into a stack of cards. A screen
+                // that genuinely wants a selection card passes the frame in
+                // `className`.
                 <FormItem
                     className={cn(
-                        'flex flex-row items-start gap-3 rounded-lg border p-4',
+                        'flex flex-row gap-3',
+                        hasDescription ? 'items-start' : 'items-center',
                         className,
                     )}
                 >
@@ -73,7 +88,10 @@ export const CheckboxFormField = <
                             ) => field.onChange(value === true)}
                             onBlur={field.onBlur}
                             disabled={disabled}
-                            className={cn('mt-0.5', checkboxClassName)}
+                            className={cn(
+                                hasDescription && 'mt-0.5',
+                                checkboxClassName,
+                            )}
                         />
                     </FormControl>
                     <div
@@ -83,7 +101,10 @@ export const CheckboxFormField = <
                         )}
                     >
                         <FormLabel
-                            className={cn('leading-relaxed', labelClassName)}
+                            className={cn(
+                                hasDescription && 'leading-relaxed',
+                                labelClassName,
+                            )}
                         >
                             {label}
                         </FormLabel>

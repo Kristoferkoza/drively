@@ -24,6 +24,8 @@ import {
     formatScheduleCalendarDateParam,
     parseScheduleCalendarDate,
 } from '../date';
+import type { ScheduleCalendarViewParam } from '../types';
+import { ScheduleCalendarViewSwitch } from './ScheduleCalendarViewSwitch';
 
 interface ScheduleCalendarNavigationProps {
     selectedDate: string;
@@ -32,6 +34,8 @@ interface ScheduleCalendarNavigationProps {
     dateParamName?: string;
     desktopStepDays?: number;
     mobileStepDays?: number;
+    view: ScheduleCalendarViewParam;
+    onSelectView: (view: ScheduleCalendarViewParam) => void;
 }
 
 const getNavigationUnitLabel = (stepDays: number) =>
@@ -53,6 +57,8 @@ export const ScheduleCalendarNavigation = ({
     dateParamName = 'dzien',
     desktopStepDays = 7,
     mobileStepDays = 1,
+    view,
+    onSelectView,
 }: ScheduleCalendarNavigationProps) => {
     const router = useRouter();
     const pathname = usePathname();
@@ -60,7 +66,11 @@ export const ScheduleCalendarNavigation = ({
     const [open, setOpen] = useState(false);
     const [isMobileTimeline, setIsMobileTimeline] = useState(false);
     const selectedDay = parseScheduleCalendarDate(selectedDate);
-    const stepDays = isMobileTimeline ? mobileStepDays : desktopStepDays;
+    // The chevrons step by what the user is looking at. A single day is on
+    // screen either because the viewport is narrow or because the user asked
+    // for it, and in both cases jumping a whole week skips six unread days.
+    const showsSingleDay = view === 'dzien' || isMobileTimeline;
+    const stepDays = showsSingleDay ? mobileStepDays : desktopStepDays;
     const navigationUnitLabel = getNavigationUnitLabel(stepDays);
 
     useEffect(() => {
@@ -89,96 +99,102 @@ export const ScheduleCalendarNavigation = ({
     };
 
     return (
-        <div className="bg-card overflow-hidden rounded-md border border-blue-600/10">
-            <div className="bg-border h-px" />
-            <div className="p-3 sm:p-4">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:max-w-2xl lg:flex-1">
+        // A toolbar, not a banner (mockup `docs/design/02-kalendarz.html`, task
+        // `L26-AUD-02`). The range used to sit in a tinted box three lines tall
+        // with an uppercase "ZAKRES TYGODNIA" label above it - a heading for a
+        // value the user can read straight off the grid underneath. The date is
+        // context, so it reads as quiet text next to the controls that change
+        // it, and the row costs one line instead of a hundred pixels.
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {/* Below `sm` the range takes its own line: four controls plus a
+                date label do not fit 390px, and squeezing them truncated the
+                range to "27 lip - …", which is the one thing the row exists to
+                say. */}
+            {/* In the day view the headline is the day, because that is what
+                the grid shows. The swap follows the URL param, not the media
+                query: the viewport is unknown during the server render, and a
+                label that rewrites itself on mount is worse than one that
+                keeps the week range on a narrow screen. */}
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+                <p className="truncate text-base font-bold tabular-nums">
+                    {view === 'dzien' ? selectedDayLabel : weekRangeLabel}
+                </p>
+                <p className="text-muted-foreground truncate text-xs">
+                    {view === 'dzien'
+                        ? `Tydzień: ${weekRangeLabel}`
+                        : `Wybrany dzień: ${selectedDayLabel}`}
+                </p>
+            </div>
+
+            {/* Previous / today / next stay adjacent: they are one control in
+                the user's head, and separating them by the width of the screen
+                (as the banner did) made "Dzisiaj" look like a different tool. */}
+            <div className="flex items-center gap-2">
+                <ScheduleCalendarViewSwitch
+                    view={view}
+                    onSelectView={onSelectView}
+                />
+
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="circle"
+                    onClick={() => moveSelectedDate(-stepDays)}
+                    aria-label={`Poprzedni ${navigationUnitLabel}`}
+                >
+                    <ChevronLeft className="size-4" aria-hidden="true" />
+                </Button>
+
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateSelectedDate(new Date())}
+                >
+                    <RotateCcw className="size-4" aria-hidden="true" />
+                    Dzisiaj
+                </Button>
+
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="circle"
+                    onClick={() => moveSelectedDate(stepDays)}
+                    aria-label={`Następny ${navigationUnitLabel}`}
+                >
+                    <ChevronRight className="size-4" aria-hidden="true" />
+                </Button>
+
+                <Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
                         <Button
                             type="button"
                             variant="outline"
                             size="circle"
-                            className="size-10 shrink-0"
-                            onClick={() => moveSelectedDate(-stepDays)}
-                            aria-label={`Poprzedni ${navigationUnitLabel}`}
+                            aria-label="Wybierz dzień z kalendarza"
                         >
-                            <ChevronLeft
+                            <CalendarDays
                                 className="size-4"
                                 aria-hidden="true"
                             />
                         </Button>
-
-                        <div className="min-w-0 rounded-md bg-blue-600/10 px-3 py-2 text-center ring-1 ring-blue-600/10">
-                            <p className="text-xxs text-info-text font-bold tracking-wide uppercase">
-                                Zakres tygodnia
-                            </p>
-                            <p className="truncate text-base leading-tight font-bold sm:text-lg">
-                                {weekRangeLabel}
-                            </p>
-                            <p className="text-muted-foreground truncate text-xs sm:text-sm">
-                                Wybrany dzień: {selectedDayLabel}
-                            </p>
-                        </div>
-
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="circle"
-                            className="size-10 shrink-0"
-                            onClick={() => moveSelectedDate(stepDays)}
-                            aria-label={`Następny ${navigationUnitLabel}`}
-                        >
-                            <ChevronRight
-                                className="size-4"
-                                aria-hidden="true"
-                            />
-                        </Button>
-                    </div>
-
-                    <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center sm:justify-end">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className=""
-                            onClick={() => updateSelectedDate(new Date())}
-                        >
-                            <RotateCcw className="size-4" aria-hidden="true" />
-                            Dzisiaj
-                        </Button>
-                        <Popover open={open} onOpenChange={setOpen}>
-                            <PopoverTrigger asChild>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="circle"
-                                    className="size-10"
-                                    aria-label="Wybierz dzień z kalendarza"
-                                >
-                                    <CalendarDays
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent
-                                align="end"
-                                sideOffset={8}
-                                className="w-auto overflow-hidden rounded-md p-0 shadow-lg"
-                            >
-                                <Calendar
-                                    mode="single"
-                                    selected={selectedDay}
-                                    defaultMonth={selectedDay}
-                                    onSelect={(date) => {
-                                        if (date) updateSelectedDate(date);
-                                    }}
-                                    locale={pl}
-                                />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-                </div>
+                    </PopoverTrigger>
+                    <PopoverContent
+                        align="end"
+                        sideOffset={8}
+                        className="w-auto overflow-hidden rounded-md p-0 shadow-lg"
+                    >
+                        <Calendar
+                            mode="single"
+                            selected={selectedDay}
+                            defaultMonth={selectedDay}
+                            onSelect={(date) => {
+                                if (date) updateSelectedDate(date);
+                            }}
+                            locale={pl}
+                        />
+                    </PopoverContent>
+                </Popover>
             </div>
         </div>
     );

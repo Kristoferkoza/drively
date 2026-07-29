@@ -9,7 +9,7 @@ import { publicRoutes } from '@/lib/routes';
 export const TheoryExamFinalCtaSection = () => (
     <section
         aria-labelledby="final-cta-heading"
-        className="bg-sky rounded-xl border px-5 py-8 sm:px-8 lg:px-10"
+        className="bg-sky rounded-md border px-5 py-8 sm:px-8 lg:px-10"
     >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-3">

@@ -8,7 +8,7 @@ import { dateTimeSchema } from '@/lib/schemas/transforms';
  * The backend already chooses a semantic tone per event, so the frontend only
  * validates the allowed set instead of re-deriving colors from event types.
  */
-export const studentCalendarEventToneSchema = z.enum([
+const studentCalendarEventToneSchema = z.enum([
     'primary',
     'secondary',
     'success',
@@ -18,12 +18,9 @@ export const studentCalendarEventToneSchema = z.enum([
     'info',
 ]);
 
-export const studentCalendarEventTypeSchema = z.enum([
-    'lesson',
-    'bookable_slot',
-]);
+const studentCalendarEventTypeSchema = z.enum(['lesson', 'bookable_slot']);
 
-export const rawStudentCalendarEventSchema = z.object({
+const rawStudentCalendarEventSchema = z.object({
     type: studentCalendarEventTypeSchema,
     uuid: z.string(),
     date: z.iso.date(),
@@ -53,7 +50,7 @@ export const rawStudentCalendarEventSchema = z.object({
     canReserve: z.boolean().optional(),
 });
 
-export const rawStudentCalendarLegendItemSchema = z.object({
+const rawStudentCalendarLegendItemSchema = z.object({
     type: z.string(),
     label: z.string(),
 });

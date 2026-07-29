@@ -139,7 +139,6 @@ export const CourseOfferVariantsFields = ({
                                     control={form.control}
                                     name={`variants.${index}.isDefault`}
                                     label="Domyślny"
-                                    className="items-center border-0 p-0 shadow-none"
                                     checkboxClassName="mt-0"
                                     contentClassName="space-y-0"
                                 />
@@ -147,7 +146,6 @@ export const CourseOfferVariantsFields = ({
                                     control={form.control}
                                     name={`variants.${index}.acceptsEnrollments`}
                                     label="Przyjmuje zapisy"
-                                    className="items-center border-0 p-0 shadow-none"
                                     checkboxClassName="mt-0"
                                     contentClassName="space-y-0"
                                 />
@@ -155,7 +153,6 @@ export const CourseOfferVariantsFields = ({
                                     control={form.control}
                                     name={`variants.${index}.isActive`}
                                     label="Aktywny"
-                                    className="items-center border-0 p-0 shadow-none"
                                     checkboxClassName="mt-0"
                                     contentClassName="space-y-0"
                                 />

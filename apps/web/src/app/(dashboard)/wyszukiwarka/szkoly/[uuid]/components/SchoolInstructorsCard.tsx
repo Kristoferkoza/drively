@@ -27,7 +27,7 @@ export const SchoolInstructorsCard = ({
             {instructors.map((instructor) => (
                 <div
                     key={instructor.uuid}
-                    className="bg-muted/50 flex items-center gap-3 rounded-xl p-3"
+                    className="bg-muted/50 flex items-center gap-3 rounded-md p-3"
                 >
                     <UserAvatar
                         avatarUrl={instructor.avatarUrl ?? undefined}

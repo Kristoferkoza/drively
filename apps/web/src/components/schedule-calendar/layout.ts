@@ -36,7 +36,7 @@ const getScheduleCalendarEventVisualRole = (
  * Availability backgrounds intentionally keep their full-width layer because
  * they communicate schedule context rather than a concrete competing booking.
  */
-export const isScheduleCalendarEventCollisionCandidate = (
+const isScheduleCalendarEventCollisionCandidate = (
     event: ScheduleCalendarEvent,
 ): boolean => getScheduleCalendarEventVisualRole(event) === 'event';
 

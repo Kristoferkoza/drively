@@ -22,7 +22,7 @@ interface PermissionArea {
     enabled: (permissions: WorkPermissions) => boolean;
 }
 
-export const PERMISSION_AREAS: PermissionArea[] = [
+const PERMISSION_AREAS: PermissionArea[] = [
     {
         key: 'lessons',
         label: 'Zajęcia',

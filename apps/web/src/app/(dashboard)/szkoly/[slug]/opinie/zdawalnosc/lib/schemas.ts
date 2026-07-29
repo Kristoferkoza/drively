@@ -2,7 +2,7 @@ import z from 'zod';
 
 import { courseExamSchema } from '@/lib/course-exams/schemas';
 
-export const practicalExamAttemptSummarySchema = z.object({
+const practicalExamAttemptSummarySchema = z.object({
     passRate: z.int().min(0).max(100),
     totalAttempts: z.int().nonnegative(),
     countedAttempts: z.int().nonnegative(),
@@ -15,7 +15,7 @@ export const practicalExamAttemptSummarySchema = z.object({
 // L26-AN-06: the same exam population as the summary, split by who taught and
 // by category, so the school can compare itself with the starosta's published
 // analysis (art. 43 ust. 1 pkt 6).
-export const passRateBreakdownSchema = z.object({
+const passRateBreakdownSchema = z.object({
     instructors: z.array(
         z.object({
             uuid: z.string(),

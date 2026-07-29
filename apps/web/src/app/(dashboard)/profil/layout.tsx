@@ -1,5 +1,3 @@
-import { UserIcon } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { ProfileTabs } from './ProfileTabs';
@@ -10,7 +8,6 @@ const ProfileLayout = async ({ children }: { children: React.ReactNode }) => {
             <DashboardHeader
                 title="Mój profil"
                 description="Zarządzaj swoimi danymi i ustawieniami konta"
-                icon={UserIcon}
             />
 
             <ProfileTabs>{children}</ProfileTabs>

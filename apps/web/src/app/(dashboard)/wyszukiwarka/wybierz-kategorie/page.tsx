@@ -1,5 +1,3 @@
-import { GraduationCap } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -17,7 +15,6 @@ const CourseCategorySelectPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                icon={GraduationCap}
                 title="Zapisz się na kurs"
                 description="Wybierz kategorię prawa jazdy, która Cię interesuje"
             />

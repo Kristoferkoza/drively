@@ -27,7 +27,7 @@ export const AfterPassingMaterialsSections = () => (
         <Card className="group hover:border-primary/40 relative overflow-hidden transition-colors">
             <Link
                 href={afterPassingMaterialsHref}
-                className="focus-visible:ring-ring absolute inset-0 z-10 rounded-xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                className="focus-visible:ring-ring absolute inset-0 z-10 rounded-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
                 <span className="sr-only">
                     Zobacz materiały dla świeżego kierowcy

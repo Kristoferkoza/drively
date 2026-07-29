@@ -1,7 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { User } from 'lucide-react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -38,8 +36,6 @@ const StaffMemberDetailsPage = async ({
         <div className="space-y-6">
             <DashboardHeader
                 title="Szczegóły pracownika"
-                icon={User}
-                iconColor="navy"
                 backLinkHref={schoolRoutes.staff.format({ schoolSlug: slug })}
                 backLinkText="Wróć do listy pracowników"
             />
