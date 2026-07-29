@@ -1,30 +1,26 @@
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { Car, ShieldOff } from 'lucide-react-native';
+import { Car } from 'lucide-react-native';
 
-import { Button, EmptyState, QueryState, Screen, Text } from '@/components/ui';
-import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { EmptyState, QueryState, Screen } from '@/components/ui';
+import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { VehicleCard } from '@/features/vehicles/VehicleCard';
 import { fetchSchoolVehicles } from '@/features/vehicles/api';
-import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School vehicle fleet. Concrete route overriding the [section] placeholder for
 // the 'pojazdy' slug. Deep link guarded on the vehicles section. Tapping a
 // vehicle opens its detail (G06). Filters and add/edit/service are later PRs.
 export default function SchoolVehiclesScreen() {
-    const { status, activeSchool, refetch } = useActiveSchool();
-    const schoolUuid = activeSchool?.uuid;
-    const allowed =
-        !!activeSchool &&
-        hasCapability(activeSchool.capabilities, 'vehicles:view');
+    const access = useSchoolAccess('vehicles:view');
+    const schoolUuid = access.schoolUuid;
 
     const vehicles = useQuery({
         queryKey: ['school-vehicles', schoolUuid],
         queryFn: () => fetchSchoolVehicles(schoolUuid as string),
-        enabled: !!schoolUuid && allowed,
+        enabled: !!schoolUuid,
     });
     useAuthErrorSignOut(vehicles.error);
 
@@ -32,32 +28,10 @@ export default function SchoolVehiclesScreen() {
         <Screen edges={['bottom']} className="gap-4 p-6">
             <Stack.Screen options={{ headerShown: true, title: 'Pojazdy' }} />
 
-            {status === 'loading' ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : status === 'error' ? (
-                <View className="gap-3">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać danych szkoły.
-                    </Text>
-                    <Button variant="outline" size="sm" onPress={refetch}>
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            ) : !activeSchool ? (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak szkoły"
-                    description="Nie pracujesz obecnie w żadnej szkole."
-                />
-            ) : !allowed ? (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak dostępu"
-                    description="Nie masz uprawnień do listy pojazdów."
-                />
-            ) : (
+            <SchoolGate
+                access={access}
+                deniedDescription="Nie masz uprawnień do listy pojazdów."
+            >
                 <QueryState
                     isLoading={vehicles.isLoading}
                     isError={!!vehicles.error}
@@ -89,7 +63,7 @@ export default function SchoolVehiclesScreen() {
                         }
                     />
                 </QueryState>
-            )}
+            </SchoolGate>
         </Screen>
     );
 }

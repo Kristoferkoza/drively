@@ -1,24 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-    CalendarDays,
-    ChevronLeft,
-    ChevronRight,
-    ShieldOff,
-} from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import {
-    Button,
-    Card,
-    EmptyState,
-    QueryState,
-    Screen,
-    Text,
-} from '@/components/ui';
-import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { Card, EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import {
     addDays,
     formatWeekRange,
@@ -31,7 +19,6 @@ import {
     type CalendarEvent,
 } from '@/features/schoolWork/calendarApi';
 import { formatDayHeader } from '@/lib/date';
-import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
@@ -51,21 +38,18 @@ const TONE_COLOR: Record<string, keyof ThemeColors> = {
 // instructor picker is a later PR. A deep link still guards on the lessons
 // section, since hiding the nav entry is not authorization.
 export default function SchoolLessonsCalendarScreen() {
-    const { status, activeSchool, refetch } = useActiveSchool();
+    const access = useSchoolAccess('lessons:view');
     const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
 
-    const schoolUuid = activeSchool?.uuid;
+    const schoolUuid = access.schoolUuid;
     const dateFrom = toISODate(weekStart);
     const dateTo = toISODate(addDays(weekStart, 6));
-    const allowed =
-        !!activeSchool &&
-        hasCapability(activeSchool.capabilities, 'lessons:view');
 
     const calendar = useQuery({
         queryKey: ['school-calendar', schoolUuid, dateFrom],
         queryFn: () =>
             fetchSchoolCalendarRange(schoolUuid as string, dateFrom, dateTo),
-        enabled: !!schoolUuid && allowed,
+        enabled: !!schoolUuid,
     });
     useAuthErrorSignOut(calendar.error);
 
@@ -75,32 +59,10 @@ export default function SchoolLessonsCalendarScreen() {
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
             <Stack.Screen options={{ headerShown: true, title: 'Zajęcia' }} />
 
-            {status === 'loading' ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : status === 'error' ? (
-                <View className="gap-3">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać danych szkoły.
-                    </Text>
-                    <Button variant="outline" size="sm" onPress={refetch}>
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            ) : !activeSchool ? (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak szkoły"
-                    description="Nie pracujesz obecnie w żadnej szkole."
-                />
-            ) : !allowed ? (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak dostępu"
-                    description="Nie masz uprawnień do kalendarza zajęć."
-                />
-            ) : (
+            <SchoolGate
+                access={access}
+                deniedDescription="Nie masz uprawnień do kalendarza zajęć."
+            >
                 <>
                     <View className="flex-row items-center justify-between">
                         <WeekButton
@@ -156,7 +118,7 @@ export default function SchoolLessonsCalendarScreen() {
                         )}
                     </QueryState>
                 </>
-            )}
+            </SchoolGate>
         </Screen>
     );
 }

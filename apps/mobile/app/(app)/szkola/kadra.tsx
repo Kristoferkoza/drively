@@ -1,21 +1,13 @@
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { Stack } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { ShieldOff, UserCog } from 'lucide-react-native';
+import { UserCog } from 'lucide-react-native';
 
-import {
-    Button,
-    Card,
-    EmptyState,
-    QueryState,
-    Screen,
-    Text,
-} from '@/components/ui';
-import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { Card, EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffCard } from '@/features/staff/StaffCard';
 import { fetchSchoolStaff } from '@/features/staff/api';
-import { hasCapability } from '@/lib/permissions/capabilities';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School staff roster. Concrete route overriding the [section] placeholder for
@@ -23,16 +15,13 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 // authorization). Search / role / status filters and pending-request handling
 // are later PRs (G03).
 export default function SchoolStaffScreen() {
-    const { status, activeSchool, refetch } = useActiveSchool();
-    const schoolUuid = activeSchool?.uuid;
-    const allowed =
-        !!activeSchool &&
-        hasCapability(activeSchool.capabilities, 'staff:view');
+    const access = useSchoolAccess('staff:view');
+    const schoolUuid = access.schoolUuid;
 
     const staff = useQuery({
         queryKey: ['school-staff', schoolUuid],
         queryFn: () => fetchSchoolStaff(schoolUuid as string),
-        enabled: !!schoolUuid && allowed,
+        enabled: !!schoolUuid,
     });
     useAuthErrorSignOut(staff.error);
 
@@ -42,32 +31,10 @@ export default function SchoolStaffScreen() {
         <Screen edges={['bottom']} className="gap-4 p-6">
             <Stack.Screen options={{ headerShown: true, title: 'Kadra' }} />
 
-            {status === 'loading' ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : status === 'error' ? (
-                <View className="gap-3">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać danych szkoły.
-                    </Text>
-                    <Button variant="outline" size="sm" onPress={refetch}>
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            ) : !activeSchool ? (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak szkoły"
-                    description="Nie pracujesz obecnie w żadnej szkole."
-                />
-            ) : !allowed ? (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak dostępu"
-                    description="Nie masz uprawnień do listy kadry."
-                />
-            ) : (
+            <SchoolGate
+                access={access}
+                deniedDescription="Nie masz uprawnień do listy kadry."
+            >
                 <QueryState
                     isLoading={staff.isLoading}
                     isError={!!staff.error}
@@ -101,7 +68,7 @@ export default function SchoolStaffScreen() {
                         }
                     />
                 </QueryState>
-            )}
+            </SchoolGate>
         </Screen>
     );
 }
