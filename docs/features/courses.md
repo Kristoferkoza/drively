@@ -96,11 +96,21 @@ jak szybko tracą ważność:
 3. **płatność** — osobno „kurs czeka na opłatę" i „płatność nie doszła do
    skutku", bo kursant, któremu przelew się nie powiódł, jest przekonany, że
    zapłacił;
-4. **brak przydzielonego instruktora** — bez niego nie da się umówić jazdy;
-5. **teoria** — część, którą kursant rusza sam, kiedy chce.
+4. **formalności** — dokumenty, na które szkoła czeka: brak, do poprawy albo
+   odrzucony. To ruch kursanta i blokuje egzamin, więc stoi wyżej niż rzeczy,
+   z którymi i tak nic nie zrobi;
+5. **brak przydzielonego instruktora** — bez niego nie da się umówić jazdy;
+6. **teoria** — część, którą kursant rusza sam, kiedy chce.
 
-Zaliczona teoria zostaje na liście jako wpis wyciszony („nic tu nie musisz
-robić"), żeby widać było też to, co już z głowy.
+Przy jednym brakującym dokumencie tytuł mówi, o który chodzi, a wiersz pod
+nim cytuje **powód odrzucenia albo poprawy** — to jedyne zdanie, które mówi,
+co naprawić. Przy kilku tytuł podaje liczbę, a wiersz wylicza nazwy.
+Dokumenty, które szkoła właśnie ogląda (otrzymany, do weryfikacji,
+zaakceptowany), na liście spraw nie występują: kursant już swoje zrobił.
+
+Zaliczona teoria i skompletowane formalności zostają na liście jako wpisy
+wyciszone („nic tu nie musisz robić"), żeby widać było też to, co już z
+głowy.
 
 Lista powstaje z danych, które aplikacja i tak pobiera — nie ma osobnego
 źródła „feedu". Kursant bez kursu widzi zaproszenie do nauki teorii, a kursant

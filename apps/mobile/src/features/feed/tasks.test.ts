@@ -1,6 +1,10 @@
 import { type MyCourse } from '@/features/courses/api';
+import {
+    type CourseDocument,
+    type CourseReadiness,
+} from '@/features/courses/readiness';
 
-import { buildFeedTasks, primaryCourse } from './tasks';
+import { buildFeedTasks, primaryCourse, type FeedInput } from './tasks';
 
 const course = (overrides: Partial<MyCourse> = {}): MyCourse =>
     ({
@@ -32,17 +36,44 @@ const lesson = (overrides: Record<string, unknown> = {}) =>
         ...overrides,
     }) as MyCourse['nextLesson'];
 
+const document = (overrides: Partial<CourseDocument> = {}): CourseDocument => ({
+    uuid: 'document-1',
+    type: 'PKK',
+    typeLabel: 'PKK',
+    typeDescription: '',
+    status: 'MISSING',
+    required: true,
+    documentNumber: '',
+    note: '',
+    verifiedAt: null,
+    ...overrides,
+});
+
+const readiness = (documents: CourseDocument[]): CourseReadiness =>
+    ({
+        status: 'IN_PROGRESS',
+        badgeLabel: 'W trakcie',
+        theoryExamReady: false,
+        practicalExamReady: false,
+        pkkNumber: '',
+        items: [],
+        documents,
+    }) as CourseReadiness;
+
+// Every case names only the inputs it is about; the rest default to absent.
+const build = (input: Partial<FeedInput> = {}) =>
+    buildFeedTasks({ course: null, theory: null, readiness: null, ...input });
+
 const ids = (tasks: { id: string }[]) => tasks.map((task) => task.id);
 
 describe('buildFeedTasks', () => {
     it('says nothing when there is no course to talk about', () => {
-        expect(buildFeedTasks({ course: null, theory: null })).toEqual([]);
+        expect(build()).toEqual([]);
     });
 
     it('puts the confirmed lesson first, with the time and the place', () => {
-        const tasks = buildFeedTasks({
+        const tasks = build({
             course: course({ nextLesson: lesson() }),
-            theory: null,
         });
 
         expect(tasks[0]?.id).toBe('next-lesson');
@@ -54,9 +85,8 @@ describe('buildFeedTasks', () => {
     it('treats a proposal as its own task, not as a lesson', () => {
         // A proposal expires by itself, so telling the learner "your next
         // lesson is Thursday" would be a promise nobody made.
-        const tasks = buildFeedTasks({
+        const tasks = build({
             course: course({ nextLesson: lesson({ status: 'proposed' }) }),
-            theory: null,
         });
 
         expect(ids(tasks)).toContain('lesson-proposal');
@@ -65,7 +95,7 @@ describe('buildFeedTasks', () => {
     });
 
     it('ranks the expiring proposal above money and theory', () => {
-        const tasks = buildFeedTasks({
+        const tasks = build({
             course: course({
                 nextLesson: lesson({ status: 'proposed' }),
                 payment: null,
@@ -74,7 +104,6 @@ describe('buildFeedTasks', () => {
                     practice: { done: 0, required: 30 },
                 },
             }),
-            theory: null,
         });
 
         expect(ids(tasks)).toEqual([
@@ -89,38 +118,31 @@ describe('buildFeedTasks', () => {
         // that is a different sentence from "please pay".
         expect(
             ids(
-                buildFeedTasks({
+                build({
                     course: course({
                         payment: { status: 'FAILED', amount: 1 },
                     }),
-                    theory: null,
                 }),
             ),
         ).toContain('payment-failed');
-        expect(
-            ids(
-                buildFeedTasks({
-                    course: course({ payment: null }),
-                    theory: null,
-                }),
-            ),
-        ).toContain('payment-missing');
-        expect(
-            ids(buildFeedTasks({ course: course(), theory: null })),
-        ).not.toContain('payment-missing');
+        expect(ids(build({ course: course({ payment: null }) }))).toContain(
+            'payment-missing',
+        );
+        expect(ids(build({ course: course() }))).not.toContain(
+            'payment-missing',
+        );
     });
 
     it('flags a course nobody teaches yet', () => {
-        const tasks = buildFeedTasks({
+        const tasks = build({
             course: course({ instructor: { name: '', assigned: false } }),
-            theory: null,
         });
 
         expect(ids(tasks)).toContain('instructor-missing');
     });
 
     it('shows finished theory quietly instead of hiding it', () => {
-        const tasks = buildFeedTasks({ course: course(), theory: null });
+        const tasks = build({ course: course() });
         const theory = tasks.find((task) => task.id === 'theory-done');
 
         expect(theory?.settled).toBe(true);
@@ -128,7 +150,7 @@ describe('buildFeedTasks', () => {
     });
 
     it('enriches open theory with the test accuracy when it is known', () => {
-        const tasks = buildFeedTasks({
+        const tasks = build({
             course: course({
                 progress: {
                     theory: { done: 12, required: 30 },
@@ -144,17 +166,110 @@ describe('buildFeedTasks', () => {
     });
 
     it('stays silent about theory the course does not require', () => {
-        const tasks = buildFeedTasks({
+        const tasks = build({
             course: course({
                 progress: {
                     theory: { done: 0, required: 0 },
                     practice: { done: 0, required: 30 },
                 },
             }),
-            theory: null,
         });
 
         expect(ids(tasks).some((id) => id.startsWith('theory'))).toBe(false);
+    });
+
+    it('names the single outstanding document and quotes the reason', () => {
+        // With one document the title already says which; the line below is the
+        // only place the school's "fix this" can go.
+        const tasks = build({
+            course: course(),
+            readiness: readiness([
+                document({
+                    typeLabel: 'Orzeczenie lekarskie',
+                    status: 'NEEDS_CORRECTION',
+                    note: 'Skan jest nieczytelny.',
+                }),
+            ]),
+        });
+        const documents = tasks.find(
+            (task) => task.id === 'documents-outstanding',
+        );
+
+        expect(documents?.title).toContain('Orzeczenie lekarskie');
+        expect(documents?.meta).toBe('Skan jest nieczytelny.');
+        expect(documents?.actions[0]?.href).toBe('/kurs/course-1/formalnosci');
+    });
+
+    it('counts several documents in the Polish form the number takes', () => {
+        const tasks = build({
+            course: course(),
+            readiness: readiness([
+                document({ typeLabel: 'PKK', status: 'MISSING' }),
+                document({ typeLabel: 'Orzeczenie', status: 'REJECTED' }),
+            ]),
+        });
+        const documents = tasks.find(
+            (task) => task.id === 'documents-outstanding',
+        );
+
+        expect(documents?.title).toBe('Do dostarczenia: 2 dokumenty');
+        expect(documents?.meta).toBe('PKK · Orzeczenie');
+    });
+
+    it('phrases the count without a verb, which Polish would also inflect', () => {
+        const five = build({
+            course: course(),
+            readiness: readiness(
+                Array.from({ length: 5 }, (_, index) =>
+                    document({ uuid: `document-${index}` }),
+                ),
+            ),
+        }).find((task) => task.id === 'documents-outstanding');
+
+        expect(five?.title).toBe('Do dostarczenia: 5 dokumentów');
+    });
+
+    it('leaves out what the school is already looking at', () => {
+        // PENDING and ACCEPTED are the school's move; listing them as tasks
+        // would read like homework the learner has already handed in.
+        const tasks = build({
+            course: course(),
+            readiness: readiness([
+                document({ status: 'PENDING' }),
+                document({ status: 'ACCEPTED' }),
+            ]),
+        });
+
+        expect(ids(tasks)).not.toContain('documents-outstanding');
+        expect(ids(tasks)).toContain('documents-settled');
+    });
+
+    it('says nothing about paperwork the course does not require', () => {
+        const tasks = build({
+            course: course(),
+            readiness: readiness([
+                document({ status: 'MISSING', required: false }),
+            ]),
+        });
+
+        expect(ids(tasks).some((id) => id.startsWith('documents'))).toBe(false);
+    });
+
+    it('ranks paperwork under money and above the waiting-on-school entries', () => {
+        const tasks = build({
+            course: course({
+                payment: null,
+                instructor: { name: '', assigned: false },
+            }),
+            readiness: readiness([document({ status: 'MISSING' })]),
+        });
+
+        expect(ids(tasks)).toEqual([
+            'payment-missing',
+            'documents-outstanding',
+            'instructor-missing',
+            'theory-done',
+        ]);
     });
 });
 

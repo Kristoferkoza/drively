@@ -15,6 +15,7 @@ import {
 } from '@/components/ui';
 import { fetchMe, type User } from '@/features/account/api';
 import { fetchMyCourses } from '@/features/courses/api';
+import { fetchCourseReadiness } from '@/features/courses/readiness';
 import { FeedTaskCard } from '@/features/feed/FeedTaskCard';
 import { buildFeedTasks, primaryCourse } from '@/features/feed/tasks';
 import {
@@ -54,13 +55,23 @@ export default function HomeScreen() {
     useAuthErrorSignOut(coursesQuery.error ?? categoriesQuery.error);
 
     const course = coursesQuery.data ? primaryCourse(coursesQuery.data) : null;
+    // Readiness needs a course uuid, so it can only start once the course list
+    // has landed. Like the theory summary, it enriches the feed rather than
+    // gating it: paperwork appears when its answer arrives.
+    const readinessQuery = useQuery({
+        queryKey: ['course-readiness', course?.uuid],
+        queryFn: () => fetchCourseReadiness(course?.uuid as string),
+        enabled: Boolean(course?.uuid),
+    });
+
     const tasks = useMemo(
         () =>
             buildFeedTasks({
                 course,
                 theory: summaryQuery.data ?? null,
+                readiness: readinessQuery.data ?? null,
             }),
-        [course, summaryQuery.data],
+        [course, summaryQuery.data, readinessQuery.data],
     );
 
     return (

@@ -1,6 +1,11 @@
 import { type MyCourse } from '@/features/courses/api';
+import {
+    outstandingDocuments,
+    type CourseReadiness,
+} from '@/features/courses/readiness';
 import { type TheorySummary } from '@/features/theory/api';
 import { formatDate } from '@/lib/date';
+import { plural } from '@/lib/plural';
 
 /**
  * Semantic weight of a feed entry.
@@ -28,6 +33,7 @@ export interface FeedTask {
 export interface FeedInput {
     course: MyCourse | null;
     theory: TheorySummary | null;
+    readiness: CourseReadiness | null;
 }
 
 /**
@@ -60,7 +66,11 @@ const formatLessonWhen = (lesson: {
  * happens tomorrow, a payment has a deadline, theory waits. Rules that cannot
  * be answered from the data at hand are absent rather than guessed.
  */
-export function buildFeedTasks({ course, theory }: FeedInput): FeedTask[] {
+export function buildFeedTasks({
+    course,
+    theory,
+    readiness,
+}: FeedInput): FeedTask[] {
     if (!course) return [];
 
     const tasks: FeedTask[] = [];
@@ -125,7 +135,57 @@ export function buildFeedTasks({ course, theory }: FeedInput): FeedTask[] {
         });
     }
 
-    // 4. Nobody teaches this course yet, so no lesson can be booked at all.
+    // 4. Paperwork. It is the learner's move and it blocks the exam, so it
+    //    stands above things nobody expects them to do anything about.
+    const outstanding = readiness
+        ? outstandingDocuments(readiness.documents)
+        : [];
+    if (outstanding.length > 0) {
+        const first = outstanding[0];
+        tasks.push({
+            id: 'documents-outstanding',
+            tone: 'warning',
+            // Phrased without a verb on purpose: Polish agrees the verb with
+            // the count too ("2 dokumenty czekają" but "5 dokumentów czeka"),
+            // and a noun phrase is correct for every number.
+            title:
+                outstanding.length === 1
+                    ? `Dostarcz dokument: ${first.typeLabel}`
+                    : `Do dostarczenia: ${outstanding.length} ${plural(
+                          outstanding.length,
+                          'dokument',
+                          'dokumenty',
+                          'dokumentów',
+                      )}`,
+            // A single outstanding document is named in the title, so the line
+            // below carries the school's reason instead - the only sentence
+            // that says what to fix.
+            meta:
+                outstanding.length === 1
+                    ? first.note ||
+                      'Szkoła czeka na ten dokument, żeby domknąć formalności.'
+                    : outstanding
+                          .map((document) => document.typeLabel)
+                          .join(' · '),
+            actions: [
+                {
+                    label: 'Otwórz formalności',
+                    href: `${courseHref}/formalnosci`,
+                },
+            ],
+        });
+    } else if (readiness && readiness.documents.some((doc) => doc.required)) {
+        tasks.push({
+            id: 'documents-settled',
+            tone: 'success',
+            title: 'Formalności po Twojej stronie zamknięte',
+            meta: 'Wszystkie wymagane dokumenty są u szkoły.',
+            actions: [],
+            settled: true,
+        });
+    }
+
+    // 5. Nobody teaches this course yet, so no lesson can be booked at all.
     if (course.instructor && !course.instructor.assigned) {
         tasks.push({
             id: 'instructor-missing',
