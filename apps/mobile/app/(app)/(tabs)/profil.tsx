@@ -2,13 +2,14 @@ import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { Briefcase, ChevronRight } from 'lucide-react-native';
+import { Bell, Briefcase, ShieldCheck, UserRound } from 'lucide-react-native';
 
 import {
     Badge,
     Button,
     Card,
     Heading,
+    NavRow,
     QueryState,
     Screen,
     Text,
@@ -19,8 +20,15 @@ import { useSession } from '@/lib/auth/session';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemePreference } from '@/theme/ThemeProvider';
 import { type ThemePreference } from '@/theme/themePreference';
-import { useThemeColors } from '@/theme/useThemeColors';
 
+/**
+ * Account hub.
+ *
+ * The web profile is a row of tabs; on a phone that is the wrong shape, so the
+ * same capabilities become a list of rows that push their own screen. The hub
+ * itself stays short: who you are, where to go, and the two actions that belong
+ * to the device rather than to the account (theme, sign out).
+ */
 export default function ProfileScreen() {
     const { signOut } = useSession();
     const {
@@ -47,25 +55,46 @@ export default function ProfileScreen() {
                 errorText="Nie udało się wczytać konta."
             >
                 {user ? (
-                    <Card className="gap-4">
-                        <Row label="Imię i nazwisko" value={fullName || '-'} />
-                        <Row label="E-mail" value={user.email} />
-                        <Row label="Telefon" value={user.phone || '-'} />
-                        <View className="gap-1">
-                            <Text className="text-sm text-muted-foreground">
-                                E-mail potwierdzony
-                            </Text>
-                            <Badge
-                                variant={
-                                    user.emailVerifiedAt ? 'success' : 'pending'
-                                }
-                            >
-                                {user.emailVerifiedAt ? 'Tak' : 'Nie'}
-                            </Badge>
-                        </View>
+                    <Card className="gap-1">
+                        <Text weight="bold" className="text-lg">
+                            {fullName || user.email}
+                        </Text>
+                        <Text className="text-muted-foreground">
+                            {user.email}
+                        </Text>
+                        {!user.emailVerifiedAt ? (
+                            <View className="mt-2 self-start">
+                                <Badge variant="pending">
+                                    E-mail niepotwierdzony
+                                </Badge>
+                            </View>
+                        ) : null}
                     </Card>
                 ) : null}
             </QueryState>
+
+            <Card className="gap-0 p-0">
+                <NavRow
+                    icon={UserRound}
+                    label="Dane"
+                    description="Imię, nazwisko, telefon i data urodzenia"
+                    onPress={() => router.push('/profil/dane')}
+                />
+                <View className="h-px bg-border" />
+                <NavRow
+                    icon={Bell}
+                    label="Powiadomienia"
+                    description="Kanały i tematy, o których informujemy"
+                    onPress={() => router.push('/profil/preferencje')}
+                />
+                <View className="h-px bg-border" />
+                <NavRow
+                    icon={ShieldCheck}
+                    label="Bezpieczeństwo"
+                    description="Hasło, historia logowań i usunięcie konta"
+                    onPress={() => router.push('/profil/bezpieczenstwo')}
+                />
+            </Card>
 
             <SchoolWorkEntry />
 
@@ -89,30 +118,18 @@ export default function ProfileScreen() {
 // at a school. Learner-only users resolve to no-school and never see it.
 function SchoolWorkEntry() {
     const { status, activeSchool } = useActiveSchool();
-    const colors = useThemeColors();
 
     if (status !== 'ready' || !activeSchool) return null;
 
     return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Praca w szkole"
-            onPress={() => router.push('/szkola')}
-            className="active:opacity-80"
-        >
-            <Card className="flex-row items-center gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
-                    <Briefcase size={20} color={colors.primary} />
-                </View>
-                <View className="flex-1 gap-0.5">
-                    <Text weight="bold">Praca w szkole</Text>
-                    <Text className="text-sm text-muted-foreground">
-                        {activeSchool.schoolName}
-                    </Text>
-                </View>
-                <ChevronRight size={20} color={colors['muted-foreground']} />
-            </Card>
-        </Pressable>
+        <Card className="gap-0 p-0">
+            <NavRow
+                icon={Briefcase}
+                label="Praca w szkole"
+                description={activeSchool.schoolName}
+                onPress={() => router.push('/szkola')}
+            />
+        </Card>
     );
 }
 
@@ -134,7 +151,7 @@ function ThemeSegmentedControl() {
                         onPress={() => setPreference(value)}
                         accessibilityRole="button"
                         accessibilityState={{ selected: isActive }}
-                        className={`flex-1 items-center rounded-lg border py-2 ${
+                        className={`min-h-[44px] flex-1 items-center justify-center rounded-lg border ${
                             isActive
                                 ? 'border-primary bg-primary'
                                 : 'border-border bg-muted'
@@ -152,15 +169,6 @@ function ThemeSegmentedControl() {
                     </Pressable>
                 );
             })}
-        </View>
-    );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="gap-1 border-b border-muted pb-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text>{value}</Text>
         </View>
     );
 }

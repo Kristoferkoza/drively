@@ -63,3 +63,30 @@ Ustawienia powiadomien i wygladu panelu maja osobna zakladke - opisano je w
 
 Uzytkownik moze sie wylogowac oraz usunac konto. Usuniecie konta wymaga
 wpisania frazy potwierdzajacej, zeby nie zrobic tego przez pomylke.
+
+## Profil w aplikacji mobilnej
+
+Aplikacja daje te same możliwości co panel, w układzie natywnym: zakładki
+zamieniają się w listę, a każda pozycja otwiera własny ekran.
+
+Ekran **Twoje konto** pokazuje, kim jesteś, i prowadzi dalej:
+
+- **Dane** — imię, nazwisko, telefon i data urodzenia. Datę wpisuje się jako
+  `DD.MM.RRRR` na klawiaturze numerycznej; adres e-mail jest tylko do odczytu,
+  tak samo jak w panelu.
+- **Powiadomienia** — kanały (telefon, e-mail, SMS) i tematy. Przełącznik
+  reaguje od razu, a jeśli zapis się nie powiedzie, wraca do poprzedniego stanu
+  i mówi dlaczego.
+- **Bezpieczeństwo** — zmiana hasła i historia ostatnich logowań, z oznaczeniem
+  bieżącego urządzenia.
+
+**Zmiana hasła wylogowuje pozostałe urządzenia**, bo unieważnia wszystkie
+sesje. Telefon, na którym zmieniasz hasło, loguje się od razu z nowym hasłem i
+zostajesz w aplikacji; gdyby to się nie udało, aplikacja wylogowuje cię wprost,
+zamiast czekać, aż sesja wygaśnie w tle.
+
+**Usunięcie konta** ma własny ekran otwierany z Bezpieczeństwa, a nie okno
+dialogowe: wymaga wpisania frazy potwierdzającej i obecnego hasła (konta z
+logowaniem społecznościowym zostawiają pole hasła puste).
+
+Zdjęcia profilowego nie zmienia się jeszcze z aplikacji — zostaje to w panelu.

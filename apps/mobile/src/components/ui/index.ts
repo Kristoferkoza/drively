@@ -5,6 +5,7 @@ export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { Input } from './Input';
 export { MetricTile } from './MetricTile';
+export { NavRow } from './NavRow';
 export { QueryState } from './QueryState';
 export { Screen } from './Screen';
 export { SignTile } from './SignTile';
