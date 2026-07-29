@@ -183,6 +183,10 @@ const calendarEventSchema = z.object({
     endTime: z.string(),
     title: z.string(),
     subtitle: z.string(),
+    // Domain status ('completed', 'scheduled', ...). Counting a month reads
+    // this rather than the tone: cancelled and expired share a muted colour,
+    // and a lesson that never happened must not be counted as one that did.
+    status: z.string(),
     statusLabel: z.string(),
     tone: lessonToneSchema,
     note: z.string(),
@@ -195,27 +199,23 @@ const calendarRangeSchema = z.object({
 
 export type CourseLesson = z.infer<typeof calendarEventSchema>;
 
-function isoDate(date: Date): string {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-// Upcoming lessons for the next ~month. The range endpoint caps a request at 31
-// days, so today..+30 is a single call. Returns null when the calendar is
-// unavailable (e.g. no assigned instructor -> 400/403/404, like the web
-// fallback) so the screen can distinguish "unavailable" from "no lessons".
+// Lessons in one date range ('YYYY-MM-DD', at most 31 days - the endpoint caps
+// it, which is exactly one calendar month). Bookable slots come back in the same
+// payload and are filtered out here; reserving one is its own screen.
+//
+// Returns null when the calendar is unavailable (e.g. no assigned instructor ->
+// 400/403/404, like the web fallback) so the screen can distinguish
+// "unavailable" from "no lessons".
 export async function fetchCourseLessons(
     uuid: string,
+    dateFrom: string,
+    dateTo: string,
 ): Promise<CourseLesson[] | null> {
-    const from = new Date();
-    const to = new Date();
-    to.setDate(to.getDate() + 30);
+    const query = new URLSearchParams({ dateFrom, dateTo }).toString();
 
     try {
         const data = await apiFetch(
-            `/api/v1/schools/my-courses/${uuid}/calendar/range/?dateFrom=${isoDate(
-                from,
-            )}&dateTo=${isoDate(to)}`,
+            `/api/v1/schools/my-courses/${uuid}/calendar/range/?${query}`,
         );
         const events = calendarRangeSchema.parse(data).events;
         return events.filter((event) => event.type === 'lesson');

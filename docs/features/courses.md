@@ -116,6 +116,27 @@ Lista powstaje z danych, które aplikacja i tak pobiera — nie ma osobnego
 źródła „feedu". Kursant bez kursu widzi zaproszenie do nauki teorii, a kursant
 bez zaległości informację, że nic nie czeka.
 
+## Kalendarz jazd w aplikacji mobilnej
+
+Ekran **Jazdy** w kursie pokazuje **jeden miesiąc naraz**, ze strzałkami w tył
+i w przód. Miesiąc jest jednostką, o którą kursant pyta („co jeździłem w
+czerwcu", „co mi zostało w tym miesiącu"), i jednocześnie największym
+zakresem, jaki backend przyjmuje w jednym wywołaniu.
+
+Wcześniej ekran pokazywał sztywne trzydzieści dni **licząc od dzisiaj**, więc
+nie odpowiadał na żadne z tych pytań: przeszłe jazdy były po prostu
+nieosiągalne, a granica okna nie odpowiadała niczemu w kalendarzu.
+
+Pod nazwą miesiąca stoi jedno zdanie podsumowania: ile jazd **odbytych**, ile
+**zaplanowanych**. Liczone są po statusie, nie po kolorze — jazda odwołana i
+propozycja, która wygasła, dzielą wyciszony kolor z rzeczami zupełnie innymi,
+a jazda, która się nie odbyła, nie może być policzona jak odbyta. Co nie jest
+ani odbyte, ani przed kursantem, nie trafia do podsumowania, zamiast wpadać do
+sumy, która przestałaby cokolwiek znaczyć.
+
+W tym samym zapytaniu backend zwraca też wolne terminy do rezerwacji. Ekran je
+pomija: rezerwacja to osobna czynność i osobny ekran.
+
 ## Co widzi szkola
 
 Szkola prowadzi kursy kursantow w panelu (**Kursanci**). Dla kazdego kursu ma
