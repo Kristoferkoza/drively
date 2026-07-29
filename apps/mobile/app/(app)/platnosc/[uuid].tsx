@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Linking, View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,8 +18,8 @@ import {
     getCheckoutView,
     nextPollDelayMs,
 } from '@/features/payments/checkoutState';
+import { openCheckout } from '@/features/payments/openCheckout';
 import { formatAmount } from '@/features/payments/presentation';
-import { WEB_URL } from '@/lib/env';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -122,11 +122,15 @@ export default function CheckoutHandoffScreen() {
 
                         {view.canReopen && payment.data.checkoutUrl ? (
                             <Button
-                                onPress={() =>
-                                    void Linking.openURL(
-                                        `${WEB_URL}${payment.data.checkoutUrl}`,
-                                    )
-                                }
+                                onPress={() => {
+                                    // The sheet stays attached to the app, so
+                                    // closing it lands back here and the answer
+                                    // is re-read at once - never inferred from
+                                    // the fact that it closed.
+                                    void openCheckout(
+                                        payment.data.checkoutUrl,
+                                    ).finally(() => void payment.refetch());
+                                }}
                             >
                                 {view.stage === 'action-required'
                                     ? 'Dokończ płatność'

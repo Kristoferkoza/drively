@@ -231,6 +231,14 @@ Status, którego aplikacja nie zna, też czyta się jako „w trakcie" — nie j
 sukces. Przyznanie dostępu na nieznanym statusie to jedyny błąd w tym
 przepływie, którego nie da się cofnąć.
 
+Strona operatora otwiera się **w arkuszu podpiętym do aplikacji**, nie w osobnej
+przeglądarce. Zamknięcie arkusza wraca prosto do ekranu stanu, więc kursant nie
+musi szukać Drively w przełączniku zadań.
+
+To zmienia **kiedy pytamy**, a nie **komu wierzymy**: zamknięcie arkusza mówi
+wyłącznie, że został zamknięty, i nadal nie jest dowodem zapłaty. Po każdym
+powrocie ekran odczytuje sesję z serwera.
+
 Cztery zakończenia mówią różne rzeczy: **opłacone** (dostęp aktywny),
 **wymaga potwierdzenia** (bank czeka na kursanta), **nieudane** (z powodem od
 banku, nie ogólnikiem) i **przerwane** („nic nie zostało pobrane").

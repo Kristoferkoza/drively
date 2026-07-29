@@ -8,6 +8,7 @@ import { CalendarX } from 'lucide-react-native';
 import {
     Button,
     Card,
+    DateTimeField,
     EmptyState,
     Field,
     Heading,
@@ -151,51 +152,47 @@ export default function MyAvailabilityScreen() {
                                 />
                             </View>
 
-                            <Field label="Data (RRRR-MM-DD)">
-                                <Input
-                                    value={draft.date}
-                                    onChangeText={(date) =>
-                                        setDraft((current) => ({
-                                            ...current,
-                                            date,
-                                        }))
-                                    }
-                                    placeholder={today}
-                                    keyboardType="numbers-and-punctuation"
-                                    editable={!busy}
-                                />
-                            </Field>
+                            <DateTimeField
+                                label="Data"
+                                mode="date"
+                                value={draft.date}
+                                disabled={busy}
+                                onChange={(date) =>
+                                    setDraft((current) => ({
+                                        ...current,
+                                        date,
+                                    }))
+                                }
+                            />
 
                             <View className="flex-row gap-3">
                                 <View className="flex-1">
-                                    <Field label="Od (GG:MM)">
-                                        <Input
-                                            value={draft.from}
-                                            onChangeText={(from) =>
-                                                setDraft((current) => ({
-                                                    ...current,
-                                                    from,
-                                                }))
-                                            }
-                                            keyboardType="numbers-and-punctuation"
-                                            editable={!busy}
-                                        />
-                                    </Field>
+                                    <DateTimeField
+                                        label="Od"
+                                        mode="time"
+                                        value={draft.from}
+                                        disabled={busy}
+                                        onChange={(from) =>
+                                            setDraft((current) => ({
+                                                ...current,
+                                                from,
+                                            }))
+                                        }
+                                    />
                                 </View>
                                 <View className="flex-1">
-                                    <Field label="Do (GG:MM)">
-                                        <Input
-                                            value={draft.to}
-                                            onChangeText={(to) =>
-                                                setDraft((current) => ({
-                                                    ...current,
-                                                    to,
-                                                }))
-                                            }
-                                            keyboardType="numbers-and-punctuation"
-                                            editable={!busy}
-                                        />
-                                    </Field>
+                                    <DateTimeField
+                                        label="Do"
+                                        mode="time"
+                                        value={draft.to}
+                                        disabled={busy}
+                                        onChange={(to) =>
+                                            setDraft((current) => ({
+                                                ...current,
+                                                to,
+                                            }))
+                                        }
+                                    />
                                 </View>
                             </View>
 
