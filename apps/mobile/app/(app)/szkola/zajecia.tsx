@@ -94,13 +94,24 @@ export default function SchoolLessonsCalendarScreen() {
                     {/* The agenda answers "what is my Thursday"; the list
                         answers "what still needs me". Different questions, so
                         the queue gets its own screen rather than a filter. */}
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onPress={() => router.push('/szkola/jazdy')}
-                    >
-                        Lista jazd i rozliczenia
-                    </Button>
+                    <View className="gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onPress={() => router.push('/szkola/jazdy')}
+                        >
+                            Lista jazd i rozliczenia
+                        </Button>
+                        {/* The weekly plan is set in the panel; what moves is a
+                            single Tuesday, and that is entered here. */}
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onPress={() => router.push('/szkola/dostepnosc')}
+                        >
+                            Moja dostępność
+                        </Button>
+                    </View>
 
                     <QueryState
                         isLoading={calendar.isLoading}

@@ -106,3 +106,27 @@ dodatkowego terminu sprawdza tylko lekcje w tym konkretnym zakresie. Samo dodani
 dostepnosci albo zdjecie niedostepnosci nigdy nie uniewazni istniejacych lekcji.
 Niedostepnosc ustawiona na konkretna date blokuje termin nawet wtedy, gdy
 tygodniowy grafik normalnie by go dopuszczal.
+
+## Moja dostępność w aplikacji mobilnej
+
+Instruktor wpisuje **własne odstępstwa** od zwykłego tygodnia: dzień wolny,
+wizytę u lekarza, ale też sobotę, którą wyjątkowo bierze. Plan tygodniowy
+zostaje w panelu — on się rzadko zmienia; zmienia się pojedynczy wtorek.
+
+Niedostępność i dodatkowa dostępność to **to samo odstępstwo z przeciwnym
+znakiem**, dlatego pisze je jeden ekran i jeden przełącznik. Rozdzielanie ich
+na dwa formularze wymyślałoby różnicę, której w danych nie ma.
+
+Wpisy czytają się różnie na pierwszy rzut oka: dodatkowy termin ma inną
+plakietkę i inny kolor niż blokada. Ten sam wygląd zmuszałby instruktora do
+czytania drobnego druku, żeby ustalić, czy właśnie zamknął wtorek, czy go
+otworzył.
+
+Minione wpisy **zostają na liście**, tylko bez możliwości usunięcia.
+Instruktor sprawdzający, czemu wtorek był pusty, potrzebuje zobaczyć swój
+urlop, a nie pustą listę.
+
+Daty i godziny wpisuje się z klawiatury, bez natywnego pickera: picker to
+nowa zależność, a jej instalacja jest decyzją człowieka. Format sprawdzany
+jest lokalnie tymi samymi regułami, których pilnuje backend, więc literówka
+nie kosztuje podróży do serwera.
