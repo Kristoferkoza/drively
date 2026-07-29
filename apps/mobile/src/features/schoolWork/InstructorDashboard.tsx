@@ -1,8 +1,12 @@
 import { type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { router } from 'expo-router';
+
+import { ChevronRight } from 'lucide-react-native';
 
 import { Card, Heading, Text } from '@/components/ui';
 import { formatDate } from '@/lib/date';
+import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type DashboardLesson, type SchoolDashboard } from './dashboardApi';
 
@@ -73,30 +77,42 @@ function LessonRow({
     lesson: DashboardLesson;
     showDate: boolean;
 }) {
+    const colors = useThemeColors();
     // "HH:MM:SS" -> "HH:MM".
     const start = lesson.startTime.slice(0, 5);
     const end = lesson.endTime.slice(0, 5);
 
+    // The whole card opens the lesson: the row is what the thumb aims at, and
+    // the student's phone number lives one screen away.
     return (
-        <Card className="flex-row items-center gap-3">
-            <View className="items-center">
-                {showDate ? (
-                    <Text className="text-xs text-muted-foreground">
-                        {formatDate(lesson.date)}
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Jazda ${start}, ${lesson.studentName}`}
+            onPress={() => router.push(`/szkola/jazda/${lesson.uuid}`)}
+            className="active:opacity-70"
+        >
+            <Card className="flex-row items-center gap-3">
+                <View className="items-center">
+                    {showDate ? (
+                        <Text className="text-xs text-muted-foreground">
+                            {formatDate(lesson.date)}
+                        </Text>
+                    ) : null}
+                    <Text weight="bold" className="text-sm">
+                        {start}
                     </Text>
-                ) : null}
-                <Text weight="bold" className="text-sm">
-                    {start}
-                </Text>
-                <Text className="text-xs text-muted-foreground">{end}</Text>
-            </View>
+                    <Text className="text-xs text-muted-foreground">{end}</Text>
+                </View>
 
-            <View className="flex-1 gap-0.5">
-                <Text weight="bold">{lesson.studentName}</Text>
-                <Text className="text-sm text-muted-foreground">
-                    {`kat. ${lesson.category} · ${lesson.topicLabel}`}
-                </Text>
-            </View>
-        </Card>
+                <View className="flex-1 gap-0.5">
+                    <Text weight="bold">{lesson.studentName}</Text>
+                    <Text className="text-sm text-muted-foreground">
+                        {`kat. ${lesson.category} · ${lesson.topicLabel}`}
+                    </Text>
+                </View>
+
+                <ChevronRight size={20} color={colors['muted-foreground']} />
+            </Card>
+        </Pressable>
     );
 }

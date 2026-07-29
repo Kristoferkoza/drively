@@ -126,3 +126,30 @@ jeszcze harmonogramu - dzis uruchamia sie ja recznie.
 
 - **Godziny w ramach kursu** - lekcje kursowe rezerwuja pozostale godziny praktyki juz w chwili umawiania, wiec ani szkola, ani kursant nie zaplanuja wiecej jazd, niz przewiduje kurs. Godziny wliczaja sie ostatecznie dopiero po zakonczeniu lekcji.
 - **Saldo godzin bez kursu** - jazdy doszkalajace nie wymagaja zakladania kursu. Po zakupie odpowiedniej uslugi kursant dostaje **saldo godzin**, z ktorego szkola umawia pojedyncze lekcje. Saldo pokazuje godziny dostepne, zarezerwowane i zuzyte. Zaplanowane lekcje i propozycje rezerwuja godziny, ale zuzywaja je dopiero po zakonczeniu jazdy; odwolanie lub przelozenie zwalnia rezerwacje. Lekcje z salda sa oznaczone plakietka **Saldo godzin**.
+
+## Jazda w aplikacji mobilnej
+
+Instruktor otwiera pojedynczą jazdę z ekranu startowego szkoły (dzisiejsze
+jazdy, jazdy do uzupełnienia) albo z agendy tygodnia. W kalendarzu klikalna jest
+wyłącznie jazda: wolne terminy, dostępność i bloki niedostępności to tło
+grafiku, a wyróżnienie ich obietnicą ekranu, którego nie ma, byłoby ślepym
+zaułkiem.
+
+Ekran układa jazdę w kolejności, w jakiej instruktor jej potrzebuje:
+
+- **Kiedy** — godziny i długość jazdy dużym drukiem, ze statusem, bo po to
+  najczęściej się tu wchodzi.
+- **Z kim** — kursant, a pod nim **telefon i e-mail jako przyciski**. To jest
+  powód, dla którego jazdę otwiera się na telefonie, a nie w panelu: kursanta
+  spóźnionego dziesięć minut wybiera się jednym dotknięciem. Numer jest
+  wypisany na przycisku, więc pozostaje czytelny nawet wtedy, gdy telefon nie
+  potrafi otworzyć dzwonienia.
+- **Co i czym** — temat, kategoria, instruktor, pojazd i miejsce zbiórki.
+- **Jak się skończyła** — zakończenie, nieobecność, odwołanie albo wygaśnięcie
+  propozycji, wraz z notatką i osobą, która zamknęła jazdę. Sekcja pojawia się
+  dopiero wtedy, gdy jazda nie jest już otwarta.
+
+Zakres widzenia jest ten sam, co na liście lekcji: pracownik, który wyłącznie
+uczy, czyta swoje jazdy, a jazda kolegi kończy się dla niego brakiem wyniku —
+nie komunikatem o braku uprawnień. Ładunek niesie dane kontaktowe kursanta, więc
+potwierdzenie, że taka jazda w ogóle istnieje, samo w sobie byłoby wyciekiem.

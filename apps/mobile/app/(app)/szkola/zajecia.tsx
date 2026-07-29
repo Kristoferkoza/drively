@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -186,8 +186,13 @@ function WeekButton({
 function EventRow({ event }: { event: CalendarEvent }) {
     const colors = useThemeColors();
     const tone = colors[TONE_COLOR[event.tone] ?? 'muted-foreground'];
+    // Only a lesson has a detail screen. Free slots, availability blocks and
+    // unavailability are calendar background - making them look tappable would
+    // promise a screen that does not exist.
+    const lessonUuid =
+        event.type === 'lesson' && event.uuid ? event.uuid : null;
 
-    return (
+    const card = (
         <Card className="flex-row items-stretch gap-3">
             <View
                 className="w-1 rounded-full"
@@ -214,6 +219,27 @@ function EventRow({ event }: { event: CalendarEvent }) {
                     </Text>
                 ) : null}
             </View>
+            {lessonUuid ? (
+                <View className="justify-center">
+                    <ChevronRight
+                        size={20}
+                        color={colors['muted-foreground']}
+                    />
+                </View>
+            ) : null}
         </Card>
+    );
+
+    if (!lessonUuid) return card;
+
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Jazda ${event.startTime}, ${event.title}`}
+            onPress={() => router.push(`/szkola/jazda/${lessonUuid}`)}
+            className="active:opacity-70"
+        >
+            {card}
+        </Pressable>
     );
 }

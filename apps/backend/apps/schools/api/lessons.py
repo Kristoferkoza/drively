@@ -369,6 +369,24 @@ class SchoolDrivingLessonListView(APIView):
 class SchoolDrivingLessonDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
+    def get(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_membership(request.user, school_uuid)
+        # Same scope as the list (SEC-03): a member who only teaches reads their
+        # own lessons and nobody else's, because the payload carries student PII
+        # (name, e-mail, phone). Out of scope resolves to 404, not 403 - a
+        # colleague's lesson must not be confirmed to exist.
+        queryset = apply_instructor_lesson_scope(
+            get_driving_lesson_queryset().filter(school=membership.school),
+            membership,
+        )
+        lesson = get_object_or_404(queryset, uuid=lesson_uuid)
+
+        serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(serializer.data)
+
     def patch(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
         serializer = DrivingLessonWriteSerializer(data=request.data, partial=True)
