@@ -1,0 +1,102 @@
+import { ApiError } from '@/lib/api/client';
+
+import {
+    canRescheduleNow,
+    cancellationCost,
+    hoursUntil,
+    lessonActionErrorMessage,
+} from './lessonActions';
+
+const NOW = new Date(2026, 6, 29, 12, 0);
+
+const lesson = (date: string, startTime: string, status = 'scheduled') => ({
+    date,
+    startTime,
+    status,
+});
+
+describe('hoursUntil', () => {
+    it('reads the localised date and time the calendar sends', () => {
+        expect(hoursUntil(lesson('2026-07-30', '12:00'), NOW)).toBe(24);
+        expect(hoursUntil(lesson('2026-07-29', '18:30'), NOW)).toBe(6.5);
+    });
+
+    it('goes negative for a lesson already behind us', () => {
+        expect(hoursUntil(lesson('2026-07-29', '09:00'), NOW)).toBe(-3);
+    });
+
+    it('answers null rather than NaN for an unreadable time', () => {
+        expect(hoursUntil(lesson('', ''), NOW)).toBeNull();
+    });
+});
+
+describe('cancellationCost', () => {
+    it('is free outside the school window and costly inside it', () => {
+        // The window is the whole reason the confirmation exists: inside it the
+        // practice hours are forfeited, counted like a no-show.
+        expect(cancellationCost(lesson('2026-07-31', '12:00'), 24, NOW)).toBe(
+            'free',
+        );
+        expect(cancellationCost(lesson('2026-07-30', '06:00'), 24, NOW)).toBe(
+            'hours-forfeited',
+        );
+    });
+
+    it('treats the exact boundary as inside the window, like the backend', () => {
+        // is_lesson_inside_policy_window uses `now + policy > starts_at`, so
+        // exactly `policy` hours away is already inside.
+        expect(cancellationCost(lesson('2026-07-30', '12:00'), 24, NOW)).toBe(
+            'hours-forfeited',
+        );
+    });
+
+    it('assumes the costly branch when the time cannot be read', () => {
+        // Warning about a loss that does not happen is a smaller harm than
+        // staying silent about one that does.
+        expect(cancellationCost(lesson('', ''), 24, NOW)).toBe(
+            'hours-forfeited',
+        );
+    });
+});
+
+describe('canRescheduleNow', () => {
+    it('allows a move only outside the window, like the backend', () => {
+        expect(canRescheduleNow(lesson('2026-07-31', '12:00'), 24, NOW)).toBe(
+            true,
+        );
+        expect(canRescheduleNow(lesson('2026-07-30', '06:00'), 24, NOW)).toBe(
+            false,
+        );
+    });
+
+    it('refuses to move anything that is not a confirmed lesson', () => {
+        expect(
+            canRescheduleNow(
+                lesson('2026-07-31', '12:00', 'proposed'),
+                24,
+                NOW,
+            ),
+        ).toBe(false);
+        expect(
+            canRescheduleNow(
+                lesson('2026-07-31', '12:00', 'cancelled'),
+                24,
+                NOW,
+            ),
+        ).toBe(false);
+    });
+});
+
+describe('lessonActionErrorMessage', () => {
+    it('repeats the rule the backend states, since it is the authority', () => {
+        const error = new ApiError(400, 'Błąd żądania.', [
+            'Zmiany terminu jazdy są możliwe najpóźniej 24 h przed jej startem. Skontaktuj się ze szkołą.',
+        ]);
+
+        expect(lessonActionErrorMessage(error)).toMatch(/najpóźniej 24 h/);
+    });
+
+    it('has something to say about an error it has never seen', () => {
+        expect(lessonActionErrorMessage(new Error('boom'))).toMatch(/Spróbuj/);
+    });
+});

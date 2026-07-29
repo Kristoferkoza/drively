@@ -164,6 +164,32 @@ Przycisk **Umów kolejną jazdę** pokazuje się na ekranie kursu tylko wtedy, g
 kursant ma przypisanego instruktora — bez niego nikt nie wystawia terminów, a
 przycisk prowadziłby na ekran trwale pusty.
 
+### Propozycje, przełożenie i odwołanie
+
+Akcje siedzą **przy jeździe na liście**, a nie na osobnym ekranie szczegółu:
+karta i tak niesie wszystko, co o jeździe wiadomo, więc dodatkowe kliknięcie
+prowadziłoby do tej samej treści.
+
+- **Propozycja od szkoły** — *Potwierdzam* albo *Nie mogę*. O tym, czy
+  propozycja jest jeszcze do odpowiedzi, decyduje backend (`proposalActionable`),
+  a nie aplikacja licząca czas do wygaśnięcia po swojemu.
+- **Potwierdzona jazda** — *Przełóż* i *Odwołaj*.
+
+Te dwie akcje rządzą się **różnymi regułami** i aplikacja to pokazuje:
+
+- **Przełożenie** jest możliwe tylko **poza oknem polityki szkoły**. Bliżej
+  jazdy przycisk znika, a na jego miejscu stoi zdanie mówiące, ile godzin
+  wcześniej trzeba było zdążyć i co zostaje.
+- **Odwołanie** działa aż do startu jazdy, ale **wewnątrz okna godziny praktyki
+  przepadają** — liczone jak nieobecność. Potwierdzenie mówi to **przed**
+  kliknięciem, bo po kliknięciu nie ma czego cofać. Gdy godziny jazdy nie da
+  się odczytać, aplikacja zakłada wariant kosztowny: ostrzec o stracie, której
+  nie będzie, jest mniejszą szkodą niż przemilczeć tę, która będzie.
+
+Przełożenie prowadzi na **ten sam ekran wolnych terminów**, co umawianie —
+ta sama lista, ta sama blokada wiersza po stronie serwera, inne tylko
+wywołanie. Osobny ekran powielałby całą resztę po to, żeby zmienić jeden adres.
+
 ## Co widzi szkola
 
 Szkola prowadzi kursy kursantow w panelu (**Kursanci**). Dla kazdego kursu ma

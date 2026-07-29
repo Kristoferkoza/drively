@@ -192,12 +192,23 @@ const calendarEventSchema = z.object({
     note: z.string(),
     instructorName: z.string(),
     vehicleName: z.string().optional(),
+    // Set by the backend only while the proposal is still answerable, so the
+    // client never re-derives "may I confirm this" from the status and a clock.
+    proposalActionable: z.boolean().default(false),
 });
 const calendarRangeSchema = z.object({
+    // How many hours before the start the school stops allowing free changes.
+    // The learner needs it before confirming a cancellation, not after: inside
+    // this window the practice hours are forfeited.
+    cancellationPolicyHours: z.number().int().default(0),
     events: z.array(calendarEventSchema),
 });
 
 export type CourseLesson = z.infer<typeof calendarEventSchema>;
+export type CourseCalendar = {
+    cancellationPolicyHours: number;
+    lessons: CourseLesson[];
+};
 
 // Lessons in one date range ('YYYY-MM-DD', at most 31 days - the endpoint caps
 // it, which is exactly one calendar month). Bookable slots come back in the same
@@ -210,15 +221,18 @@ export async function fetchCourseLessons(
     uuid: string,
     dateFrom: string,
     dateTo: string,
-): Promise<CourseLesson[] | null> {
+): Promise<CourseCalendar | null> {
     const query = new URLSearchParams({ dateFrom, dateTo }).toString();
 
     try {
         const data = await apiFetch(
             `/api/v1/schools/my-courses/${uuid}/calendar/range/?${query}`,
         );
-        const events = calendarRangeSchema.parse(data).events;
-        return events.filter((event) => event.type === 'lesson');
+        const range = calendarRangeSchema.parse(data);
+        return {
+            cancellationPolicyHours: range.cancellationPolicyHours,
+            lessons: range.events.filter((event) => event.type === 'lesson'),
+        };
     } catch (error) {
         if (
             error instanceof ApiError &&

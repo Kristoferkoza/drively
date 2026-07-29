@@ -18,6 +18,7 @@ import {
     formatBookableHours,
     getBookingEmptyReason,
 } from '@/features/booking/bookingState';
+import { rescheduleLesson } from '@/features/courses/lessonActions';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // The instructor materialises slots of a fixed length, so the learner picks a
@@ -39,7 +40,14 @@ const DURATION_MINUTES = 90;
  * is told, rather than ending up with a lesson that does not exist.
  */
 export default function CourseBookingScreen() {
-    const { uuid } = useLocalSearchParams<{ uuid: string }>();
+    // `przeloz` carries the lesson being moved. Same slot list, same locking,
+    // one different call - a second screen would duplicate all of it to change
+    // which endpoint the tap hits.
+    const { uuid, przeloz } = useLocalSearchParams<{
+        uuid: string;
+        przeloz?: string;
+    }>();
+    const isReschedule = Boolean(przeloz);
     const queryClient = useQueryClient();
     const [error, setError] = useState<string | null>(null);
     const [window] = useState(() => bookingWindow(new Date()));
@@ -57,7 +65,9 @@ export default function CourseBookingScreen() {
 
     const reserve = useMutation({
         mutationFn: (slot: BookableSlot) =>
-            reserveLesson(uuid, slot.bookableSlotUuid, ''),
+            przeloz
+                ? rescheduleLesson(uuid, przeloz, slot.bookableSlotUuid)
+                : reserveLesson(uuid, slot.bookableSlotUuid, ''),
         onSuccess: () => {
             setError(null);
             // The lesson list, the course card and the home feed all just
@@ -77,11 +87,18 @@ export default function CourseBookingScreen() {
 
     const confirm = (slot: BookableSlot) => {
         Alert.alert(
-            'Zarezerwować ten termin?',
-            `${slot.startTime}–${slot.endTime}, ${slot.vehicleName}. Godziny praktyki zostaną zarezerwowane od razu.`,
+            isReschedule
+                ? 'Przenieść jazdę na ten termin?'
+                : 'Zarezerwować ten termin?',
+            isReschedule
+                ? `${slot.startTime}–${slot.endTime}, ${slot.vehicleName}. Poprzedni termin zwolni się dla innych kursantów.`
+                : `${slot.startTime}–${slot.endTime}, ${slot.vehicleName}. Godziny praktyki zostaną zarezerwowane od razu.`,
             [
                 { text: 'Anuluj', style: 'cancel' },
-                { text: 'Rezerwuję', onPress: () => reserve.mutate(slot) },
+                {
+                    text: isReschedule ? 'Przenoszę' : 'Rezerwuję',
+                    onPress: () => reserve.mutate(slot),
+                },
             ],
         );
     };
@@ -91,7 +108,10 @@ export default function CourseBookingScreen() {
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
             <Stack.Screen
-                options={{ headerShown: true, title: 'Umów jazdę' }}
+                options={{
+                    headerShown: true,
+                    title: isReschedule ? 'Przełóż jazdę' : 'Umów jazdę',
+                }}
             />
 
             {slots.data ? (

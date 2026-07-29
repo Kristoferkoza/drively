@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarOff } from 'lucide-react-native';
 
 import { EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import { LessonActionRow } from '@/features/courses/LessonActionRow';
 import { LessonCard } from '@/features/courses/LessonCard';
 import { MonthSwitch } from '@/features/courses/MonthSwitch';
 import { fetchCourseLessons } from '@/features/courses/api';
@@ -29,9 +30,10 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 export default function CourseLessonsScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const [month, setMonth] = useState(() => monthOf(new Date()));
+    const [actionError, setActionError] = useState<string | null>(null);
 
     const {
-        data: lessons,
+        data: calendar,
         isLoading,
         error,
         refetch,
@@ -44,8 +46,8 @@ export default function CourseLessonsScreen() {
     useAuthErrorSignOut(error);
 
     const sections = useMemo(
-        () => (lessons ? groupLessonsByDay(lessons) : []),
-        [lessons],
+        () => (calendar ? groupLessonsByDay(calendar.lessons) : []),
+        [calendar],
     );
 
     return (
@@ -55,12 +57,21 @@ export default function CourseLessonsScreen() {
 
             <MonthSwitch
                 label={month.label}
-                summary={lessons ? summariseMonth(lessons) : ''}
+                summary={calendar ? summariseMonth(calendar.lessons) : ''}
                 onPrevious={() =>
                     setMonth((current) => shiftMonth(current, -1))
                 }
                 onNext={() => setMonth((current) => shiftMonth(current, 1))}
             />
+
+            {actionError ? (
+                <Text
+                    className="text-sm text-destructive"
+                    accessibilityRole="alert"
+                >
+                    {actionError}
+                </Text>
+            ) : null}
 
             <QueryState
                 isLoading={isLoading}
@@ -68,7 +79,7 @@ export default function CourseLessonsScreen() {
                 onRetry={refetch}
                 errorText="Nie udało się wczytać jazd."
             >
-                {lessons === null ? (
+                {calendar === null ? (
                     <EmptyState
                         icon={CalendarOff}
                         title="Kalendarz niedostępny"
@@ -79,7 +90,19 @@ export default function CourseLessonsScreen() {
                         className="flex-1"
                         sections={sections}
                         keyExtractor={(lesson) => lesson.uuid}
-                        renderItem={({ item }) => <LessonCard lesson={item} />}
+                        renderItem={({ item }) => (
+                            <View className="gap-2">
+                                <LessonCard lesson={item} />
+                                <LessonActionRow
+                                    courseUuid={uuid}
+                                    lesson={item}
+                                    policyHours={
+                                        calendar?.cancellationPolicyHours ?? 0
+                                    }
+                                    onError={setActionError}
+                                />
+                            </View>
+                        )}
                         renderSectionHeader={({ section }) => (
                             <Text weight="bold" className="pb-2 pt-4 text-sm">
                                 {formatDayHeader(section.date)}
