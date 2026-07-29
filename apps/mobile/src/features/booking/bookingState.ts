@@ -4,24 +4,41 @@ import { toISODate } from '@/lib/date';
 
 import { type BookableSlots } from './api';
 
+export const WINDOW_DAYS = 30;
+
 /**
- * The next thirty days, starting today.
+ * A thirty-day window, counted from today and shifted a whole window at a time.
  *
  * Booking is asked as "when is the soonest", so the window rolls forward rather
  * than following the calendar - a month grid would open on days that already
- * happened. Thirty days is also the widest the endpoint accepts in one call.
+ * happened. Thirty days is also the widest the endpoint accepts in one call,
+ * which is why looking further means asking again rather than asking for more.
+ *
+ * `offset` 0 starts today; 1 starts the day after this window ends, so the two
+ * never overlap and no slot is offered twice.
  */
-export function bookingWindow(today: Date): {
-    dateFrom: string;
-    dateTo: string;
-} {
+export function bookingWindow(
+    today: Date,
+    offset = 0,
+): { dateFrom: string; dateTo: string } {
+    const startDay = today.getDate() + offset * (WINDOW_DAYS + 1);
+    const start = new Date(today.getFullYear(), today.getMonth(), startDay);
     const end = new Date(
         today.getFullYear(),
         today.getMonth(),
-        today.getDate() + 30,
+        startDay + WINDOW_DAYS,
     );
 
-    return { dateFrom: toISODate(today), dateTo: toISODate(end) };
+    return { dateFrom: toISODate(start), dateTo: toISODate(end) };
+}
+
+/** "30.07 – 29.08" for the window header. */
+export function formatWindow(window: {
+    dateFrom: string;
+    dateTo: string;
+}): string {
+    const short = (iso: string) => iso.slice(8, 10) + '.' + iso.slice(5, 7);
+    return `${short(window.dateFrom)} – ${short(window.dateTo)}`;
 }
 
 export type BookingEmptyReason = 'not-enough-hours' | 'no-slots' | null;

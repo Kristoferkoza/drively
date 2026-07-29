@@ -5,7 +5,16 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarOff } from 'lucide-react-native';
 
-import { Card, EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    EmptyState,
+    Field,
+    Input,
+    QueryState,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { SlotDaySection } from '@/features/booking/SlotDaySection';
 import {
     fetchBookableSlots,
@@ -16,6 +25,7 @@ import {
     bookingErrorMessage,
     bookingWindow,
     formatBookableHours,
+    formatWindow,
     getBookingEmptyReason,
 } from '@/features/booking/bookingState';
 import { rescheduleLesson } from '@/features/courses/lessonActions';
@@ -50,7 +60,9 @@ export default function CourseBookingScreen() {
     const isReschedule = Boolean(przeloz);
     const queryClient = useQueryClient();
     const [error, setError] = useState<string | null>(null);
-    const [window] = useState(() => bookingWindow(new Date()));
+    const [offset, setOffset] = useState(0);
+    const [meetingPoint, setMeetingPoint] = useState('');
+    const window = bookingWindow(new Date(), offset);
 
     const slots = useQuery({
         queryKey: ['course-slots', uuid, window.dateFrom],
@@ -92,7 +104,11 @@ export default function CourseBookingScreen() {
                 : 'Zarezerwować ten termin?',
             isReschedule
                 ? `${slot.startTime}–${slot.endTime}, ${slot.vehicleName}. Poprzedni termin zwolni się dla innych kursantów.`
-                : `${slot.startTime}–${slot.endTime}, ${slot.vehicleName}. Godziny praktyki zostaną zarezerwowane od razu.`,
+                : `${slot.startTime}–${slot.endTime}, ${slot.vehicleName}.${
+                      meetingPoint.trim()
+                          ? ` Zbiórka: ${meetingPoint.trim()}.`
+                          : ''
+                  } Godziny praktyki zostaną zarezerwowane od razu.`,
             [
                 { text: 'Anuluj', style: 'cancel' },
                 {
@@ -115,13 +131,55 @@ export default function CourseBookingScreen() {
             />
 
             {slots.data ? (
-                <Card className="gap-1">
-                    <Text weight="bold">Wolne terminy na 30 dni</Text>
-                    <Text className="text-sm text-muted-foreground">
-                        {`Do wykorzystania ${formatBookableHours(
-                            slots.data.bookablePracticeUnits,
-                        )} praktyki`}
-                    </Text>
+                <Card className="gap-3">
+                    <View className="gap-1">
+                        <Text weight="bold">
+                            {`Wolne terminy ${formatWindow(window)}`}
+                        </Text>
+                        <Text className="text-sm text-muted-foreground">
+                            {`Do wykorzystania ${formatBookableHours(
+                                slots.data.bookablePracticeUnits,
+                            )} praktyki`}
+                        </Text>
+                    </View>
+
+                    {/* The endpoint caps a request at 31 days, so reaching
+                        further means asking again - not asking for more. */}
+                    <View className="flex-row gap-2">
+                        {offset > 0 ? (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex-1"
+                                onPress={() =>
+                                    setOffset((current) => current - 1)
+                                }
+                            >
+                                Wcześniej
+                            </Button>
+                        ) : null}
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1"
+                            onPress={() => setOffset((current) => current + 1)}
+                        >
+                            Kolejne 30 dni
+                        </Button>
+                    </View>
+
+                    {/* Optional, and it says so: the school has a default
+                        meeting point, and an empty field must not read as a
+                        question the learner failed to answer. */}
+                    <Field label="Miejsce zbiórki (opcjonalnie)">
+                        <Input
+                            value={meetingPoint}
+                            onChangeText={setMeetingPoint}
+                            maxLength={255}
+                            placeholder="Np. parking przy WORD"
+                            editable={!reserve.isPending}
+                        />
+                    </Field>
                 </Card>
             ) : null}
 

@@ -5,6 +5,7 @@ import {
     bookingErrorMessage,
     bookingWindow,
     formatBookableHours,
+    formatWindow,
     getBookingEmptyReason,
 } from './bookingState';
 
@@ -26,6 +27,25 @@ describe('bookingWindow', () => {
 
     it('crosses a month and a year without arithmetic of its own', () => {
         expect(bookingWindow(new Date(2026, 11, 20)).dateTo).toBe('2027-01-19');
+    });
+
+    it('shifts a whole window without overlapping the previous one', () => {
+        // An overlapping window would offer the same slot twice, which reads
+        // as two openings where there is one.
+        const first = bookingWindow(new Date(2026, 6, 29), 0);
+        const second = bookingWindow(new Date(2026, 6, 29), 1);
+
+        expect(first.dateTo).toBe('2026-08-28');
+        expect(second.dateFrom).toBe('2026-08-29');
+        expect(second.dateTo).toBe('2026-09-28');
+    });
+});
+
+describe('formatWindow', () => {
+    it('labels the window without repeating the year twice', () => {
+        expect(
+            formatWindow({ dateFrom: '2026-07-30', dateTo: '2026-08-29' }),
+        ).toBe('30.07 – 29.08');
     });
 });
 
