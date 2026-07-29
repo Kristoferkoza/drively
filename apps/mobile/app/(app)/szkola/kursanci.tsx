@@ -1,5 +1,5 @@
 import { FlatList, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { Users } from 'lucide-react-native';
@@ -43,7 +43,12 @@ export default function SchoolStudentsScreen() {
                         data={students.data?.items ?? []}
                         keyExtractor={(item) => item.uuid}
                         renderItem={({ item }) => (
-                            <StudentCard student={item} />
+                            <StudentCard
+                                student={item}
+                                onPress={() =>
+                                    router.push(`/szkola/kursant/${item.uuid}`)
+                                }
+                            />
                         )}
                         ItemSeparatorComponent={() => <View className="h-3" />}
                         showsVerticalScrollIndicator={false}

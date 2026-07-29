@@ -255,3 +255,30 @@ platnosci i jazdy, ale nie zastepuje ich wlasciwych modulow. Wgrac dokument mozn
 z karty w kontekscie kursu, natomiast weryfikacja dokumentow, tworzenie i edycja
 egzaminow oraz umawianie i zamykanie jazd dziala w swoich zakladkach i modulach.
 Zmiany tam wprowadzone od razu odswiezaja karte kursanta.
+
+## Karta kursanta w aplikacji mobilnej
+
+Pracownik otwiera kursanta z listy. Ekran **zaczyna od tego, co nie gra** —
+ryzyk operacyjnych — a nie od nazwiska i liczb. Kto sięga po telefon, zwykle
+pyta „co jest z tym kursantem nie tak"; imię i postęp są kontekstem dla tej
+odpowiedzi, nie samą odpowiedzią. Panel na biurku może sobie pozwolić na oś
+czasu; ekran w ręku musi zacząć od problemu.
+
+**Ryzyka są tylko malowane, nie liczone.** Backend je układa i nazywa, a
+aplikacja dobiera kolor. Przeliczanie ich po stronie klienta byłoby drugą
+opinią o tym, co pilne, i rozjechałoby się przy pierwszej zmianie reguł szkoły.
+Waga, której aplikacja nie zna, czyta się jako **spokojna** — krzyczenie o
+czymś, czego się nie rozumie, jest gorsze niż pokazanie tego zwyczajnie.
+
+Telefon i e-mail są **przyciskami**, z tego samego powodu, co przy jeździe
+instruktora: pracownik otwiera kartę, żeby się z kursantem skontaktować, a nie
+żeby przeczytać książkę adresową.
+
+Część kursu, której ten kurs **nie wymaga** (`required: 0`), w ogóle nie jest
+rysowana. Pusty pasek mówiłby „zaległość" — a to nie jest zaległość, tylko
+część, o którą nikt nie prosił.
+
+Ładunek z backendu jest znacznie większy (dokumenty, płatności, egzaminy,
+notatki, historia przypisań, propozycje, oś czasu, szacowany czas oczekiwania).
+Telefon bierze z niego to, czego potrzebuje ktoś stojący naprzeciw kursanta;
+reszta to praca zza biurka.
