@@ -82,3 +82,20 @@ czekac na realizacje. Szkola sama ustawia status realizacji (oczekuje, w toku,
 zrealizowane, anulowane). Uslugi automatyczne, jak saldo godzin, sa oznaczane
 jako zrealizowane od razu po utworzeniu salda; uslugi wymagajace obslugi reka
 zostaja przy statusie "oczekuje", zeby szkola mogla sie nimi zajac.
+
+## Usługi i saldo godzin w aplikacji mobilnej
+
+Kursant znajduje je w profilu, pod pozycją **Usługi i godziny**. Na górze
+stoją pakiety, w których **zostały godziny do umówienia** — bo to jedyna
+rzecz na tym ekranie, z którą da się coś zrobić; reszta jest paragonem.
+
+Saldo opisują **cztery różne liczby i żadna nie zastępuje pozostałych**:
+kupione, wyjeżdżone, zarezerwowane i do umówienia. Pokazanie samego „zostało"
+jest tym, co generuje zgłoszenia do obsługi: kursant z dziesięcioma kupionymi
+godzinami, sześcioma wyjeżdżonymi i dwiema zarezerwowanymi widzi dwie wolne i
+jest przekonany, że coś zniknęło. Nazwanie zarezerwowanych jest całym
+wyjaśnieniem.
+
+Pakiety **wykorzystane i wygasłe zostają widoczne** niżej. „Gdzie się podział
+mój pakiet" to realne pytanie, a pusty ekran nie jest na nie odpowiedzią.
+Wykorzystany i wygasły czytają się przy tym różnie — to dwie różne skargi.

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
     Bell,
     Briefcase,
+    PackageOpen,
     Receipt,
     ShieldCheck,
     UserRound,
@@ -92,6 +93,13 @@ export default function ProfileScreen() {
                     label="Powiadomienia"
                     description="Kanały i tematy, o których informujemy"
                     onPress={() => router.push('/profil/preferencje')}
+                />
+                <View className="h-px bg-border" />
+                <NavRow
+                    icon={PackageOpen}
+                    label="Usługi i godziny"
+                    description="Wykupione pakiety godzin i usługi dodatkowe"
+                    onPress={() => router.push('/profil/uslugi')}
                 />
                 <View className="h-px bg-border" />
                 <NavRow
