@@ -125,5 +125,20 @@ Rozróżnienie „szkoła to ogląda" od „szkoła czeka na Ciebie" jest celowe
 oba stany wyglądały tak samo, lista czytałaby się jak praca domowa, którą
 kursant już oddał.
 
-Wgrywania dokumentu z aparatu jeszcze w aplikacji nie ma — dokumenty dostarcza
-się przez panel albo bezpośrednio w szkole.
+### Wysyłanie dokumentu z telefonu
+
+Przy dokumencie, który czeka na kursanta, są dwa przyciski: **Zrób zdjęcie** i
+**Wybierz z galerii**. Aparat jest pierwszy, bo o to w robieniu tego na
+telefonie chodzi — orzeczenie leży na stole, a nie w folderze.
+
+Aplikacja przyjmuje JPG, PNG i WEBP do 10 MB. Zdjęcie z aparatu jest
+zapisywane w jakości wystarczającej, żeby tekst dokumentu był czytelny, ale
+niższej niż pełna: pełna jakość regularnie przekracza limit, a kursant
+dowiadywałby się o tym dopiero po odrzuceniu. Rozmiar sprawdzamy jeszcze przed
+wysłaniem, bo liczba prób wysłania w ciągu doby jest ograniczona.
+
+Po wysłaniu dokument dostaje status **Do weryfikacji** — decyzję podejmuje
+szkoła. Jeśli aplikacja nie dostanie dostępu do aparatu albo do zdjęć, mówi o
+tym wprost i odsyła do ustawień telefonu.
+
+Plików PDF nie wyślesz jeszcze z aplikacji — tę drogę obsługuje panel.

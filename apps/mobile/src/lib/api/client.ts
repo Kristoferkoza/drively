@@ -126,6 +126,58 @@ export async function apiFetch<T = unknown>(
     return (await res.json()) as T;
 }
 
+/**
+ * Multipart POST, for endpoints that take a file rather than JSON.
+ *
+ * It cannot go through `apiFetch`: that one JSON-stringifies the body and sets
+ * `Content-Type: application/json`. Here the header is deliberately left unset
+ * so React Native fills in `multipart/form-data` together with the boundary it
+ * generated - naming the type by hand drops the boundary and the server sees an
+ * empty form.
+ *
+ * The 401-refresh-retry is the same as `apiFetch`, but the FormData is sent
+ * twice at most; a retried upload is a new request to the server, which is safe
+ * here because attaching a document is additive and the screen sends one file.
+ */
+export async function apiUpload<T = unknown>(
+    path: string,
+    form: FormData,
+): Promise<T> {
+    const send = (accessToken: string | null) =>
+        fetch(`${API_URL}${path}`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                ...(accessToken
+                    ? { Authorization: `Bearer ${accessToken}` }
+                    : {}),
+            },
+            body: form,
+        });
+
+    let res = await send((await getTokens()).access);
+
+    if (res.status === 401) {
+        res = await send(await refreshAccessToken());
+    }
+
+    if (!res.ok) {
+        if (res.status === 401) throw new AuthError();
+        const data = await res.json().catch(() => null);
+        throw new ApiError(
+            res.status,
+            messageFromBody(
+                data,
+                res.statusText || 'Nie udało się wysłać pliku.',
+            ),
+            data,
+        );
+    }
+
+    if (res.status === 204) return undefined as T;
+    return (await res.json()) as T;
+}
+
 // apiFetch + Zod validation at the feature boundary. Replaces the
 // `apiFetch(path).then((data) => schema.parse(data))` pattern repeated in every
 // fetcher. Fetchers that post-process (unwrap `.items`, filter, fallback on

@@ -1,10 +1,25 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { useQuery } from '@tanstack/react-query';
-import { Check, CircleDashed, FileText } from 'lucide-react-native';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+    Camera,
+    Check,
+    CircleDashed,
+    FileText,
+    Images,
+} from 'lucide-react-native';
 
-import { Badge, Card, QueryState, Screen, Text } from '@/components/ui';
+import { Badge, Button, Card, QueryState, Screen, Text } from '@/components/ui';
+import {
+    captureDocument,
+    isTooLarge,
+    pickDocumentFromLibrary,
+    uploadCourseDocument,
+    uploadErrorMessage,
+    type PickedDocument,
+} from '@/features/courses/documentUpload';
 import {
     DOCUMENT_STATUS,
     fetchCourseReadiness,
@@ -89,6 +104,8 @@ export default function CourseFormalitiesScreen() {
                                     <DocumentCard
                                         key={document.uuid}
                                         document={document}
+                                        courseUuid={uuid}
+                                        canUpload
                                     />
                                 ))}
                             </Section>
@@ -100,6 +117,7 @@ export default function CourseFormalitiesScreen() {
                                     <DocumentCard
                                         key={document.uuid}
                                         document={document}
+                                        courseUuid={uuid}
                                     />
                                 ))}
                             </Section>
@@ -149,7 +167,15 @@ function Section({
     );
 }
 
-function DocumentCard({ document }: { document: CourseDocument }) {
+function DocumentCard({
+    document,
+    courseUuid,
+    canUpload = false,
+}: {
+    document: CourseDocument;
+    courseUuid: string;
+    canUpload?: boolean;
+}) {
     const status = DOCUMENT_STATUS[document.status];
     const colors = useThemeColors();
 
@@ -189,7 +215,101 @@ function DocumentCard({ document }: { document: CourseDocument }) {
                     ) : null}
                 </View>
             </View>
+
+            {canUpload ? (
+                <DocumentUpload
+                    courseUuid={courseUuid}
+                    documentUuid={document.uuid}
+                />
+            ) : null}
         </Card>
+    );
+}
+
+/**
+ * Camera-or-gallery upload for one document.
+ *
+ * The camera comes first because that is the whole point of doing this on a
+ * phone: the certificate is on the table, not in a folder. The size check runs
+ * before the request, since a rejected upload still spends one of the learner's
+ * throttled attempts.
+ */
+function DocumentUpload({
+    courseUuid,
+    documentUuid,
+}: {
+    courseUuid: string;
+    documentUuid: string;
+}) {
+    const queryClient = useQueryClient();
+    const colors = useThemeColors();
+    const [error, setError] = useState<string | null>(null);
+
+    const mutation = useMutation({
+        mutationFn: (document: PickedDocument) =>
+            uploadCourseDocument({ courseUuid, documentUuid, document }),
+        onSuccess: () =>
+            queryClient.invalidateQueries({
+                queryKey: ['course-readiness', courseUuid],
+            }),
+        onError: (uploadError) => setError(uploadErrorMessage(uploadError)),
+    });
+
+    const send = async (pick: () => Promise<PickedDocument | null>) => {
+        setError(null);
+        try {
+            const document = await pick();
+            if (!document) return;
+            if (isTooLarge(document)) {
+                setError(
+                    'Zdjęcie jest za duże (limit to 10 MB). Zrób je z mniejszej odległości albo wybierz inny plik.',
+                );
+                return;
+            }
+            mutation.mutate(document);
+        } catch (pickError) {
+            setError(uploadErrorMessage(pickError));
+        }
+    };
+
+    return (
+        <View className="gap-2">
+            <View className="flex-row flex-wrap gap-2">
+                <Button
+                    size="sm"
+                    onPress={() => void send(captureDocument)}
+                    loading={mutation.isPending}
+                    accessibilityLabel="Zrób zdjęcie dokumentu"
+                >
+                    Zrób zdjęcie
+                </Button>
+                <Button
+                    size="sm"
+                    variant="outline"
+                    onPress={() => void send(pickDocumentFromLibrary)}
+                    disabled={mutation.isPending}
+                    accessibilityLabel="Wybierz dokument z galerii"
+                >
+                    Wybierz z galerii
+                </Button>
+            </View>
+            <View className="flex-row items-center gap-2">
+                <Camera size={14} color={colors['muted-foreground']} />
+                <Images size={14} color={colors['muted-foreground']} />
+                <Text className="flex-1 text-xs text-muted-foreground">
+                    JPG, PNG lub WEBP, do 10 MB. Szkoła sprawdzi dokument po
+                    wysłaniu.
+                </Text>
+            </View>
+            {error ? (
+                <Text
+                    className="text-sm text-destructive"
+                    accessibilityRole="alert"
+                >
+                    {error}
+                </Text>
+            ) : null}
+        </View>
     );
 }
 
