@@ -194,3 +194,34 @@ Zakres widzenia jest ten sam, co na liście lekcji: pracownik, który wyłączni
 uczy, czyta swoje jazdy, a jazda kolegi kończy się dla niego brakiem wyniku —
 nie komunikatem o braku uprawnień. Ładunek niesie dane kontaktowe kursanta, więc
 potwierdzenie, że taka jazda w ogóle istnieje, samo w sobie byłoby wyciekiem.
+
+### Karta zajęć i podpisy na telefonie
+
+To scenariusz, dla którego ten moduł w ogóle powstał: instruktor zamyka jazdę
+przy krawężniku, podpisuje kartę, oddaje telefon kursantowi, a ten podpisuje
+tę samą kartę. Rozporządzenie wymaga podpisu **obu stron po każdych zajęciach**
+(§ 8 ust. 1) i dopuszcza jako podpis **identyfikator i hasło nadane w tym
+systemie** (§ 6 ust. 7) — więc nie ma tu nic do rysowania, jest zalogowana
+osoba, która potwierdza.
+
+**Ekran pokazuje zawsze tylko jeden przycisk** — następny krok w kolejności:
+podpis instruktora, potem kursanta, potem zamknięcie karty. Wyłożenie
+wszystkich trzech naraz zapraszałoby do podpisania za kogoś, kto stoi obok, a
+temu właśnie ma zapobiegać podpis dwustronny.
+
+Potwierdzenie kursanta mówi **wprost, czyj to podpis** („ten podpis składa
+KURSANT, nie instruktor"), bo telefon należy do instruktora i to on go trzyma
+sekundę wcześniej.
+
+**Karta jest zbiorem migawek**, nie formularzem: dane kursanta, kategoria,
+numer ewidencyjny instruktora i rejestracja pojazdu zostały zapisane w chwili
+zamknięcia jazdy i nie zmieniają się później. Sprzedany za miesiąc samochód
+nie ma prawa po cichu przepisać tego, czym jeżdżono w lipcu.
+
+Braki w danych zatrzymują flow **przed** podpisem, a nie na nim: aplikacja
+sprawdza te same pola, których wymaga backend, więc instruktor dowiaduje się o
+brakach zanim odda telefon kursantowi.
+
+Zamknięcie karty **blokuje wpis**. Od tego momentu poprawka wymaga korekty z
+uzasadnieniem, zatwierdzanej przez szkołę — i potwierdzenie mówi to przed
+kliknięciem.

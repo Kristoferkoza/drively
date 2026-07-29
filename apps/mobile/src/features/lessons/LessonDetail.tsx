@@ -1,6 +1,7 @@
 import { View } from 'react-native';
+import { router } from 'expo-router';
 
-import { Badge, Card, Heading, Text } from '@/components/ui';
+import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { formatDayHeader } from '@/lib/date';
 
 import { LessonCloseCard } from './LessonCloseCard';
@@ -63,6 +64,20 @@ export function LessonDetail({
             </Card>
 
             <LessonCloseCard lesson={lesson} schoolUuid={schoolUuid} />
+
+            {/* The card exists only once the lesson is closed - the backend
+                creates the official entry at completion, so offering it earlier
+                would open an empty screen. */}
+            {lesson.status === 'completed' ? (
+                <Button
+                    variant="outline"
+                    onPress={() =>
+                        router.push(`/szkola/dokumentacja/${lesson.uuid}`)
+                    }
+                >
+                    Karta zajęć i podpisy
+                </Button>
+            ) : null}
 
             {outcome ? (
                 <Card className="gap-1">
