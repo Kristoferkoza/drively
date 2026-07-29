@@ -1,35 +1,37 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useMemo } from 'react';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-    BookOpen,
-    Car,
-    ChevronRight,
-    ClipboardList,
-    Target,
-    type LucideIcon,
-} from 'lucide-react-native';
+import { BookOpen, GraduationCap } from 'lucide-react-native';
 
 import {
     Button,
-    Card,
+    EmptyState,
     Heading,
-    MetricTile,
+    QueryState,
     Screen,
     Text,
 } from '@/components/ui';
 import { fetchMe, type User } from '@/features/account/api';
-import { fetchMyCourses, type MyCourse } from '@/features/courses/api';
+import { fetchMyCourses } from '@/features/courses/api';
+import { FeedTaskCard } from '@/features/feed/FeedTaskCard';
+import { buildFeedTasks, primaryCourse } from '@/features/feed/tasks';
 import {
     fetchLicenseCategories,
     fetchTheorySummary,
     resolveLicenseCategory,
-    type TheorySummary,
 } from '@/features/theory/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
-import { useThemeColors } from '@/theme/useThemeColors';
 
+/**
+ * "Co teraz?" — the screen the learner opens to find out what is on them.
+ *
+ * It replaced a wall of four metric tiles. Tiles told the learner how they were
+ * doing; nobody opens an app to read a scoreboard about their own driving
+ * course. The feed answers the question they actually have, in the order the
+ * answers expire.
+ */
 export default function HomeScreen() {
     const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
     const coursesQuery = useQuery({
@@ -49,157 +51,113 @@ export default function HomeScreen() {
         enabled: Boolean(code),
     });
 
-    const error =
-        categoriesQuery.error ?? summaryQuery.error ?? coursesQuery.error;
+    useAuthErrorSignOut(coursesQuery.error ?? categoriesQuery.error);
 
-    useAuthErrorSignOut(error);
-
-    const summary = summaryQuery.data;
-    const primary = coursesQuery.data ? primaryCourse(coursesQuery.data) : null;
-    const isLoading =
-        categoriesQuery.isLoading ||
-        coursesQuery.isLoading ||
-        (Boolean(code) && summaryQuery.isLoading);
-    const ready = Boolean(summary) && !coursesQuery.isLoading;
+    const course = coursesQuery.data ? primaryCourse(coursesQuery.data) : null;
+    const tasks = useMemo(
+        () =>
+            buildFeedTasks({
+                course,
+                theory: summaryQuery.data ?? null,
+            }),
+        [course, summaryQuery.data],
+    );
 
     return (
         <Screen scroll className="gap-6 p-6">
             <View className="gap-1">
                 <Heading>Cześć, {welcomeName(meQuery.data)}</Heading>
-                <Text className="text-muted-foreground">
-                    {summary ? progressLine(summary) : 'Twoje postępy nauki.'}
-                </Text>
+                {course ? (
+                    <Text className="text-muted-foreground">
+                        Kurs kategorii {course.category} · {course.school.name}
+                    </Text>
+                ) : null}
             </View>
 
-            {isLoading ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : error ? (
-                <View className="gap-3">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać postępów.
-                    </Text>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onPress={() => {
-                            void categoriesQuery.refetch();
-                            void summaryQuery.refetch();
-                            void coursesQuery.refetch();
-                        }}
-                    >
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            ) : ready && summary ? (
-                <View className="flex-row flex-wrap gap-4">
-                    <MetricTile
-                        className="min-w-[45%] flex-1"
-                        icon={BookOpen}
-                        label="Rozwiązane pytania"
-                        value={`${summary.answeredQuestions}/${summary.totalQuestions}`}
-                        helper={`${percent(summary.answeredQuestions, summary.totalQuestions)}% ukończone`}
-                    />
-                    <MetricTile
-                        className="min-w-[45%] flex-1"
-                        icon={Target}
-                        label="Skuteczność"
-                        value={`${summary.accuracy}%`}
-                        helper={`${summary.mistakesCount} błędów do powtórki`}
-                    />
-                    <MetricTile
-                        className="min-w-[45%] flex-1"
-                        icon={Car}
-                        label="Godziny jazd"
-                        value={
-                            primary
-                                ? `${primary.progress.practice.done}/${primary.progress.practice.required}`
-                                : '-'
-                        }
-                        helper={primary ? primary.school.name : 'Brak kursu'}
-                    />
-                    <MetricTile
-                        className="min-w-[45%] flex-1"
-                        icon={ClipboardList}
-                        label="Egzaminy próbne"
-                        value={`${summary.examAttemptsCount}`}
-                        helper={
-                            summary.bestExamScore !== null
-                                ? `Najlepszy wynik: ${summary.bestExamScore}%`
-                                : 'Brak podejść'
-                        }
-                    />
-                </View>
-            ) : null}
+            {course ? <PracticeProgress course={course} /> : null}
 
             <View className="gap-3">
-                <Heading className="text-lg">Szybkie akcje</Heading>
-                <QuickAction
-                    icon={BookOpen}
-                    label="Ucz się teorii"
-                    description="Ćwicz pytania egzaminacyjne."
-                    onPress={() => router.push('/teoria')}
-                />
-                <QuickAction
-                    icon={ClipboardList}
-                    label="Moje kursy"
-                    description="Sprawdź postępy i jazdy."
-                    onPress={() => router.push('/kursy')}
-                />
+                <Heading className="text-lg">Co teraz?</Heading>
+
+                {/* The theory summary only enriches a line of copy, so its
+                    loading state must not hold the feed hostage. */}
+                <QueryState
+                    isLoading={coursesQuery.isLoading}
+                    isError={!!coursesQuery.error}
+                    onRetry={coursesQuery.refetch}
+                    errorText="Nie udało się wczytać Twojego kursu."
+                >
+                    {tasks.length > 0 ? (
+                        <View className="gap-3">
+                            {tasks.map((task) => (
+                                <FeedTaskCard key={task.id} task={task} />
+                            ))}
+                        </View>
+                    ) : course ? (
+                        <EmptyState
+                            icon={GraduationCap}
+                            title="Nic nie czeka na Ciebie"
+                            description="Nie ma zaległości ani terminu do potwierdzenia. Zajrzyj do kursu, żeby zaplanować kolejną jazdę."
+                            action={
+                                <Button
+                                    variant="outline"
+                                    onPress={() =>
+                                        router.push(`/kurs/${course.uuid}`)
+                                    }
+                                >
+                                    Otwórz kurs
+                                </Button>
+                            }
+                        />
+                    ) : (
+                        <EmptyState
+                            icon={BookOpen}
+                            title="Nie masz jeszcze kursu"
+                            description="Gdy szkoła zapisze Cię na kurs, zobaczysz tu wszystko, co masz do zrobienia. Do tego czasu możesz uczyć się teorii."
+                            action={
+                                <Button
+                                    variant="outline"
+                                    onPress={() => router.push('/teoria')}
+                                >
+                                    Ucz się teorii
+                                </Button>
+                            }
+                        />
+                    )}
+                </QueryState>
             </View>
         </Screen>
     );
 }
 
-function QuickAction({
-    icon: Icon,
-    label,
-    description,
-    onPress,
+/** One honest number: how much of the practical course is behind you. */
+function PracticeProgress({
+    course,
 }: {
-    icon: LucideIcon;
-    label: string;
-    description: string;
-    onPress: () => void;
+    course: NonNullable<ReturnType<typeof primaryCourse>>;
 }) {
-    const colors = useThemeColors();
+    const { done, required } = course.progress.practice;
+    const ratio = required > 0 ? Math.min(done / required, 1) : 0;
+
     return (
-        <Pressable
-            accessibilityRole="button"
-            onPress={onPress}
-            className="active:opacity-80"
-        >
-            <Card className="flex-row items-center gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
-                    <Icon size={20} color={colors.primary} />
-                </View>
-                <View className="flex-1 gap-0.5">
-                    <Text weight="bold">{label}</Text>
-                    <Text className="text-sm text-muted-foreground">
-                        {description}
-                    </Text>
-                </View>
-                <ChevronRight size={20} color={colors['muted-foreground']} />
-            </Card>
-        </Pressable>
+        <View className="gap-2">
+            <View
+                className="h-2 overflow-hidden rounded-sm bg-muted"
+                accessibilityRole="progressbar"
+                accessibilityLabel={`Postęp jazd: ${done} z ${required} godzin`}
+            >
+                <View
+                    className="h-full rounded-sm bg-primary"
+                    style={{ width: `${Math.round(ratio * 100)}%` }}
+                />
+            </View>
+            <Text className="text-sm text-muted-foreground">
+                {required > 0
+                    ? `${done} z ${required} godzin jazd`
+                    : 'Kurs bez wymaganych godzin jazd'}
+            </Text>
+        </View>
     );
-}
-
-// Pick the course to feature: the active course with the nearest upcoming
-// lesson, else the first active course, else the first course (mirrors web
-// findPrimaryCourse for the list-only subset).
-function primaryCourse(courses: MyCourse[]): MyCourse | null {
-    const active = courses.filter((course) => course.status === 'ACTIVE');
-    const soonest = active
-        .filter((course) => course.nextLessonAt)
-        .sort(
-            (a, b) =>
-                new Date(a.nextLessonAt as string).getTime() -
-                new Date(b.nextLessonAt as string).getTime(),
-        );
-
-    return soonest[0] ?? active[0] ?? courses[0] ?? null;
 }
 
 function welcomeName(user: User | undefined): string {
@@ -207,16 +165,4 @@ function welcomeName(user: User | undefined): string {
     const first = user.firstName?.trim();
     if (first) return first;
     return user.email.split('@')[0] || 'Kursancie';
-}
-
-function progressLine(summary: TheorySummary): string {
-    if (summary.answeredQuestions > 0) {
-        return `Masz ${summary.answeredQuestions} rozwiązanych pytań teorii.`;
-    }
-    return 'Zacznij od pierwszej sesji teorii.';
-}
-
-function percent(done: number, total: number): number {
-    if (total <= 0) return 0;
-    return Math.round((done / total) * 100);
 }

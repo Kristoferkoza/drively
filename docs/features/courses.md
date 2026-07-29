@@ -83,6 +83,29 @@ godzina liczy sie ostatecznie dopiero po zakonczonej jezdzie, a odwolanie zwalni
 rezerwacje. Obok postepu kursant widzi tez swoje dokumenty, egzaminy i liste
 gotowosci.
 
+## „Co teraz?" w aplikacji mobilnej
+
+Ekran startowy aplikacji odpowiada na jedno pytanie: **co jest teraz po Twojej
+stronie**. Zamiast liczników pokazuje listę spraw, uporządkowaną według tego,
+jak szybko tracą ważność:
+
+1. **propozycja terminu od szkoły** — jako jedyna sama wygasa, więc stoi na
+   górze i jest osobną sprawą, a nie „najbliższą jazdą";
+2. **najbliższa potwierdzona jazda** — data, godzina, instruktor i miejsce
+   startu;
+3. **płatność** — osobno „kurs czeka na opłatę" i „płatność nie doszła do
+   skutku", bo kursant, któremu przelew się nie powiódł, jest przekonany, że
+   zapłacił;
+4. **brak przydzielonego instruktora** — bez niego nie da się umówić jazdy;
+5. **teoria** — część, którą kursant rusza sam, kiedy chce.
+
+Zaliczona teoria zostaje na liście jako wpis wyciszony („nic tu nie musisz
+robić"), żeby widać było też to, co już z głowy.
+
+Lista powstaje z danych, które aplikacja i tak pobiera — nie ma osobnego
+źródła „feedu". Kursant bez kursu widzi zaproszenie do nauki teorii, a kursant
+bez zaległości informację, że nic nie czeka.
+
 ## Co widzi szkola
 
 Szkola prowadzi kursy kursantow w panelu (**Kursanci**). Dla kazdego kursu ma

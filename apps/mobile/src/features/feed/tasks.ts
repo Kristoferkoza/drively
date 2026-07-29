@@ -1,0 +1,185 @@
+import { type MyCourse } from '@/features/courses/api';
+import { type TheorySummary } from '@/features/theory/api';
+import { formatDate } from '@/lib/date';
+
+/**
+ * Semantic weight of a feed entry.
+ *
+ * The same four tones the design system uses elsewhere, so a card here means
+ * the same thing as a badge on a course screen.
+ */
+export type FeedTaskTone = 'primary' | 'warning' | 'info' | 'success';
+
+export interface FeedTaskAction {
+    label: string;
+    href: string;
+}
+
+export interface FeedTask {
+    id: string;
+    tone: FeedTaskTone;
+    title: string;
+    meta: string;
+    actions: FeedTaskAction[];
+    /** Nothing to do here; shown quietly so progress is visible too. */
+    settled?: boolean;
+}
+
+export interface FeedInput {
+    course: MyCourse | null;
+    theory: TheorySummary | null;
+}
+
+/**
+ * "24.07, 15:30-17:00" from the parts the lesson payload carries.
+ *
+ * The backend already localises the lesson (`date` and `HH:MM:SS` in the
+ * school's timezone), so the strings are reformatted rather than re-parsed
+ * through `Date` - that is what keeps a late-evening lesson from sliding a day
+ * on a phone set to another zone.
+ */
+const formatLessonWhen = (lesson: {
+    date: string;
+    startTime: string;
+    endTime: string;
+}): string => {
+    const day = formatDate(lesson.date);
+    const from = lesson.startTime.slice(0, 5);
+    const to = lesson.endTime.slice(0, 5);
+    return [day, from && to ? `${from}-${to}` : from]
+        .filter(Boolean)
+        .join(', ');
+};
+
+/**
+ * Turns the course the learner is actually in into an ordered "what now?" list.
+ *
+ * Everything here is derived from responses the app already fetches - there is
+ * no feed endpoint, and inventing one would put a second opinion about
+ * priority on the server. The order is the answer: a proposal expires, a lesson
+ * happens tomorrow, a payment has a deadline, theory waits. Rules that cannot
+ * be answered from the data at hand are absent rather than guessed.
+ */
+export function buildFeedTasks({ course, theory }: FeedInput): FeedTask[] {
+    if (!course) return [];
+
+    const tasks: FeedTask[] = [];
+    const courseHref = `/kurs/${course.uuid}`;
+    const lesson = course.nextLesson;
+
+    // 1. A proposal blocks the instructor, the vehicle and the learner's hours,
+    //    and expires on its own - it is the only entry with a clock running.
+    if (lesson && lesson.status === 'proposed') {
+        tasks.push({
+            id: 'lesson-proposal',
+            tone: 'warning',
+            title: 'Szkoła proponuje termin jazdy',
+            meta: [
+                formatLessonWhen(lesson),
+                lesson.instructorName,
+                lesson.startLocation,
+            ]
+                .filter(Boolean)
+                .join(' · '),
+            actions: [
+                {
+                    label: 'Odpowiedz na propozycję',
+                    href: `${courseHref}/jazdy`,
+                },
+            ],
+        });
+    }
+
+    // 2. The next confirmed lesson: the one thing a learner opens the app for.
+    if (lesson && lesson.status === 'scheduled') {
+        tasks.push({
+            id: 'next-lesson',
+            tone: 'primary',
+            title: `Najbliższa jazda: ${formatLessonWhen(lesson)}`,
+            meta: [lesson.instructorName, lesson.startLocation]
+                .filter(Boolean)
+                .join(' · '),
+            actions: [
+                { label: 'Szczegóły jazdy', href: `${courseHref}/jazdy` },
+            ],
+        });
+    }
+
+    // 3. Money. A failed payment is louder than an unpaid one: the learner
+    //    already tried and believes it went through.
+    if (course.payment?.status === 'FAILED') {
+        tasks.push({
+            id: 'payment-failed',
+            tone: 'warning',
+            title: 'Płatność za kurs nie doszła do skutku',
+            meta: 'Spróbuj ponownie albo skontaktuj się ze szkołą.',
+            actions: [{ label: 'Zobacz kurs', href: courseHref }],
+        });
+    } else if (!course.payment) {
+        tasks.push({
+            id: 'payment-missing',
+            tone: 'warning',
+            title: 'Kurs czeka na opłatę',
+            meta: 'Do czasu opłacenia szkoła może wstrzymać zapisy na jazdy.',
+            actions: [{ label: 'Zobacz kurs', href: courseHref }],
+        });
+    }
+
+    // 4. Nobody teaches this course yet, so no lesson can be booked at all.
+    if (course.instructor && !course.instructor.assigned) {
+        tasks.push({
+            id: 'instructor-missing',
+            tone: 'info',
+            title: 'Czekasz na przydzielenie instruktora',
+            meta: 'Bez instruktora nie umówisz jazdy. Szkoła robi to po swojej stronie.',
+            actions: [
+                { label: 'Napisz do szkoły', href: `${courseHref}/wiadomosci` },
+            ],
+        });
+    }
+
+    // 5. Theory: the part the learner can move on their own, any time.
+    const theoryProgress = course.progress.theory;
+    if (theoryProgress && theoryProgress.done < theoryProgress.required) {
+        tasks.push({
+            id: 'theory-open',
+            tone: 'info',
+            title: 'Teoria czeka na dokończenie',
+            meta: theory
+                ? `${theoryProgress.done} z ${theoryProgress.required} godzin · skuteczność testów ${theory.accuracy}%`
+                : `${theoryProgress.done} z ${theoryProgress.required} godzin`,
+            actions: [{ label: 'Ucz się teorii', href: '/teoria' }],
+        });
+    } else if (theoryProgress && theoryProgress.required > 0) {
+        tasks.push({
+            id: 'theory-done',
+            tone: 'success',
+            title: 'Teoria zaliczona',
+            meta: 'Nic tu nie musisz robić.',
+            actions: [],
+            settled: true,
+        });
+    }
+
+    return tasks;
+}
+
+/**
+ * The course the feed talks about.
+ *
+ * A learner can hold more than one enrollment; the feed is a single answer, so
+ * it picks the active course with the nearest lesson, then any active course,
+ * then whatever exists. Same rule the home screen used before the feed.
+ */
+export function primaryCourse(courses: MyCourse[]): MyCourse | null {
+    const active = courses.filter((course) => course.status === 'ACTIVE');
+    const soonest = [...active]
+        .filter((course) => course.nextLessonAt)
+        .sort(
+            (a, b) =>
+                new Date(a.nextLessonAt as string).getTime() -
+                new Date(b.nextLessonAt as string).getTime(),
+        );
+
+    return soonest[0] ?? active[0] ?? courses[0] ?? null;
+}

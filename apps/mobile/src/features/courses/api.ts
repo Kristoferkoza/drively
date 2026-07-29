@@ -5,11 +5,27 @@ import { ApiError, apiFetch, fetchValidated } from '@/lib/api/client';
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
 
+// The next lesson, as the enrollment payload already carries it. Widened for
+// the "Co teraz?" feed (L26-MOB-L02), which needs the actual appointment rather
+// than just its timestamp: a proposal and a confirmed lesson are two different
+// things to tell the learner.
+const nextLessonSchema = z.object({
+    uuid: z.string(),
+    // Lowercased by the serializer: 'proposed', 'scheduled', ...
+    status: z.string(),
+    date: z.string(),
+    startTime: z.string(),
+    endTime: z.string(),
+    instructorName: z.string().default(''),
+    startLocation: z.string().default(''),
+    canReschedule: z.boolean().default(false),
+});
+
 // Subset of GET /api/v1/schools/my-courses/ (backend CourseEnrollmentSerializer,
-// camelCase) the course list renders. Zod strips the many unused fields
-// (instructor, exams, chat, payment, ...); the full shape lands in libs/shared
-// when the course-detail screen (PR 5) needs it.
-// ponytail: list-only subset now; extract + widen when a 2nd screen shares it.
+// camelCase). Zod strips the fields no screen reads yet (exams, chat, review,
+// offer/variant, prices).
+// ponytail: still a subset; widen per screen rather than mirroring the whole
+// serializer.
 const myCourseSchema = z.object({
     uuid: z.string(),
     category: z.string().min(1),
@@ -19,8 +35,22 @@ const myCourseSchema = z.object({
         name: z.string().min(1),
         city: z.string().min(1),
     }),
+    instructor: z
+        .object({
+            name: z.string().default(''),
+            assigned: z.boolean().default(false),
+        })
+        .nullish(),
     nextLessonAt: z.string().nullable(),
+    nextLesson: nextLessonSchema.nullish(),
+    payment: z
+        .object({
+            status: z.string(),
+            amount: z.number(),
+        })
+        .nullish(),
     progress: z.object({
+        theory: z.object({ done: z.number(), required: z.number() }).nullish(),
         practice: z.object({
             done: z.number(),
             required: z.number(),
