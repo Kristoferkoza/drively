@@ -1,4 +1,5 @@
 import { Linking, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { Badge, Button, Card, Text } from '@/components/ui';
 import { formatDateTime } from '@/lib/date';
@@ -64,6 +65,19 @@ export function PaymentCard({
             ) : null}
 
             <View className="gap-2 pt-1">
+                {/* An unsettled payment is the one the learner came here about,
+                    so it gets the way back to the provider - the others are
+                    finished and only need their document. */}
+                {status.variant === 'pending' ||
+                status.variant === 'warning' ? (
+                    <Button
+                        size="sm"
+                        onPress={() => router.push(`/platnosc/${payment.uuid}`)}
+                    >
+                        Sprawdź stan płatności
+                    </Button>
+                ) : null}
+
                 {document?.downloadUrl ? (
                     <Button
                         variant="outline"

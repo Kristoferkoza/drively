@@ -208,3 +208,29 @@ zgłosić ponownie, bo zwrot potrafi się zepsuć po zamknięciu pierwszej.
 Rodzaj zgłoszenia wybiera się z czterech kategorii backendu (zwrot, brak
 dostępu, dokument, inna sprawa), a nie wpisuje własnymi słowami — dzięki temu
 kolejka obsługi zostaje sortowalna.
+
+### Powrót z bramki płatności na telefonie
+
+Zapłata odbywa się na stronie operatora, poza aplikacją. Po powrocie kursant
+ląduje na ekranie stanu płatności — dostępnym też jako link głęboki
+(`drively://platnosc/<uuid>`).
+
+**Powrót z bramki niczego nie potwierdza.** Wiarygodny jest wyłącznie webhook,
+więc ekran nie wyciąga żadnego wniosku z samego faktu, że przeglądarka
+wróciła: pyta serwer, jak wygląda transakcja **teraz**. Odświeża się przy
+powrocie aplikacji na pierwszy plan (bo tak wygląda wyjście z przeglądarki), a
+dopóki odpowiedź brzmi „w trakcie" — dopytuje z rosnącym odstępem, do pół
+minuty.
+
+Stan „w trakcie" jest **pełnoprawnym ekranem z własnym tekstem**, a nie
+mignięciem w drodze do sukcesu. Płatność, która wyszła z aplikacji i nie
+została jeszcze potwierdzona, jest naprawdę nieznana, a napisanie w tym
+momencie „gotowe" byłoby obietnicą, której nikt nie złożył.
+
+Status, którego aplikacja nie zna, też czyta się jako „w trakcie" — nie jako
+sukces. Przyznanie dostępu na nieznanym statusie to jedyny błąd w tym
+przepływie, którego nie da się cofnąć.
+
+Cztery zakończenia mówią różne rzeczy: **opłacone** (dostęp aktywny),
+**wymaga potwierdzenia** (bank czeka na kursanta), **nieudane** (z powodem od
+banku, nie ogólnikiem) i **przerwane** („nic nie zostało pobrane").

@@ -35,6 +35,9 @@ const paymentSchema = z.object({
     completedAt: z.string().nullable(),
     billingDocuments: z.array(billingDocumentSchema).default([]),
     complaints: z.array(complaintSchema).default([]),
+    // Relative web path of the provider page (`/platnosci/<uuid>`); the list
+    // sends it too, and the handoff screen turns it into an absolute address.
+    checkoutUrl: z.string().default(''),
 });
 
 // Both list endpoints answer with a bare array, not a paginated envelope -
@@ -92,5 +95,20 @@ export function createComplaint(
     return apiFetch(
         `/api/v1/payments/checkout-sessions/${sessionUuid}/complaints/`,
         { method: 'POST', body },
+    );
+}
+
+/**
+ * One payment, re-read from the server.
+ *
+ * This is the only thing that may decide whether a checkout worked: the return
+ * from the provider proves nothing, only the webhook does. The handoff screen
+ * calls this after coming back, and keeps calling it while the answer is still
+ * "pending".
+ */
+export function fetchPayment(uuid: string): Promise<Payment> {
+    return fetchValidated(
+        paymentSchema,
+        `/api/v1/payments/checkout-sessions/${uuid}/`,
     );
 }
