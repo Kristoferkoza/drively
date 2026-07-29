@@ -137,6 +137,33 @@ sumy, która przestałaby cokolwiek znaczyć.
 W tym samym zapytaniu backend zwraca też wolne terminy do rezerwacji. Ekran je
 pomija: rezerwacja to osobna czynność i osobny ekran.
 
+## Umawianie jazdy w aplikacji mobilnej
+
+Ekran **Umów jazdę** pokazuje wolne terminy, które przygotował przypisany
+instruktor, na **najbliższe 30 dni**. Nie ma tu siatki miesiąca: rezerwację
+zadaje się pytaniem „kiedy najbliżej", a nie „co w lipcu", a widok miesiąca
+otwierałby się na dniach, które już minęły.
+
+Dzień to nagłówek, a termin to sam przycisk z godziną. Pojazd siedzi w opisie
+dla czytnika ekranu, bo liczy się przy potwierdzaniu, a nie przy przeglądaniu
+ośmiu okienek w poszukiwaniu tego, które pasuje.
+
+**Aplikacja nigdy nie wysyła własnej godziny.** Wysyła identyfikator terminu, a
+serwer sam ustala z niego instruktora, pojazd i godziny — pod blokadą wiersza,
+więc dwoje kursantów walczących o to samo okienko nie wygra obojga. Ten, kto
+przegra, dostaje o tym zdanie od serwera („ten termin właśnie przestał być
+wolny"), zamiast jazdy, która nie istnieje.
+
+**Brak terminów ma dwie różne przyczyny i dwa różne komunikaty.** Backend na
+prośbę o jazdę dłuższą niż pozostałe godziny odpowiada **pustą listą, nie
+błędem**, więc „instruktor nic nie wystawił" i „nie masz już tylu godzin"
+przychodzą wyglądając identycznie. Odesłanie kursanta do szkoły, gdy naprawdę
+skończyły mu się godziny kursu, byłoby wysłaniem go w złe miejsce.
+
+Przycisk **Umów kolejną jazdę** pokazuje się na ekranie kursu tylko wtedy, gdy
+kursant ma przypisanego instruktora — bez niego nikt nie wystawia terminów, a
+przycisk prowadziłby na ekran trwale pusty.
+
 ## Co widzi szkola
 
 Szkola prowadzi kursy kursantow w panelu (**Kursanci**). Dla kazdego kursu ma

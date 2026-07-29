@@ -1,0 +1,150 @@
+import { useState } from 'react';
+import { Alert, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CalendarOff } from 'lucide-react-native';
+
+import { Card, EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import { SlotDaySection } from '@/features/booking/SlotDaySection';
+import {
+    fetchBookableSlots,
+    reserveLesson,
+    type BookableSlot,
+} from '@/features/booking/api';
+import {
+    bookingErrorMessage,
+    bookingWindow,
+    formatBookableHours,
+    getBookingEmptyReason,
+} from '@/features/booking/bookingState';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+
+// The instructor materialises slots of a fixed length, so the learner picks a
+// time, not a duration. 90 minutes is the backend's own default and the common
+// lesson; a duration picker would ask the learner to guess what the school
+// actually prepared.
+const DURATION_MINUTES = 90;
+
+/**
+ * Booking: the free times the assigned instructor actually prepared.
+ *
+ * The window is the next thirty days, not a month grid. Booking is asked as
+ * "when is the soonest", never "what about July", and a month view would open
+ * on days that already happened.
+ *
+ * The client never sends a time of its own. It sends the slot uuid; the server
+ * resolves instructor, vehicle and hours from it under a row lock, so two
+ * learners racing for the same opening cannot both win - and the one who loses
+ * is told, rather than ending up with a lesson that does not exist.
+ */
+export default function CourseBookingScreen() {
+    const { uuid } = useLocalSearchParams<{ uuid: string }>();
+    const queryClient = useQueryClient();
+    const [error, setError] = useState<string | null>(null);
+    const [window] = useState(() => bookingWindow(new Date()));
+
+    const slots = useQuery({
+        queryKey: ['course-slots', uuid, window.dateFrom],
+        queryFn: () =>
+            fetchBookableSlots(uuid, {
+                ...window,
+                durationMinutes: DURATION_MINUTES,
+            }),
+        enabled: Boolean(uuid),
+    });
+    useAuthErrorSignOut(slots.error);
+
+    const reserve = useMutation({
+        mutationFn: (slot: BookableSlot) =>
+            reserveLesson(uuid, slot.bookableSlotUuid, ''),
+        onSuccess: () => {
+            setError(null);
+            // The lesson list, the course card and the home feed all just
+            // learned something none of them can find out on its own.
+            void queryClient.invalidateQueries({ queryKey: ['my-course'] });
+            void queryClient.invalidateQueries({ queryKey: ['my-courses'] });
+            void queryClient.invalidateQueries({ queryKey: ['course-slots'] });
+            router.back();
+        },
+        onError: (cause) => {
+            setError(bookingErrorMessage(cause));
+            // Somebody probably took the slot; refetch so the list stops
+            // offering it.
+            void slots.refetch();
+        },
+    });
+
+    const confirm = (slot: BookableSlot) => {
+        Alert.alert(
+            'Zarezerwować ten termin?',
+            `${slot.startTime}–${slot.endTime}, ${slot.vehicleName}. Godziny praktyki zostaną zarezerwowane od razu.`,
+            [
+                { text: 'Anuluj', style: 'cancel' },
+                { text: 'Rezerwuję', onPress: () => reserve.mutate(slot) },
+            ],
+        );
+    };
+
+    const emptyReason = slots.data ? getBookingEmptyReason(slots.data) : null;
+
+    return (
+        <Screen scroll edges={['bottom']} className="gap-4 p-6">
+            <Stack.Screen
+                options={{ headerShown: true, title: 'Umów jazdę' }}
+            />
+
+            {slots.data ? (
+                <Card className="gap-1">
+                    <Text weight="bold">Wolne terminy na 30 dni</Text>
+                    <Text className="text-sm text-muted-foreground">
+                        {`Do wykorzystania ${formatBookableHours(
+                            slots.data.bookablePracticeUnits,
+                        )} praktyki`}
+                    </Text>
+                </Card>
+            ) : null}
+
+            {error ? (
+                <Text
+                    className="text-sm text-destructive"
+                    accessibilityRole="alert"
+                >
+                    {error}
+                </Text>
+            ) : null}
+
+            <QueryState
+                isLoading={slots.isLoading}
+                isError={!!slots.error}
+                onRetry={slots.refetch}
+                errorText="Nie udało się wczytać wolnych terminów."
+            >
+                {emptyReason === 'not-enough-hours' ? (
+                    <EmptyState
+                        icon={CalendarOff}
+                        title="Za mało godzin w kursie"
+                        description="Na jazdę tej długości nie zostało Ci już wystarczająco godzin praktyki. Skontaktuj się ze szkołą."
+                    />
+                ) : emptyReason === 'no-slots' ? (
+                    <EmptyState
+                        icon={CalendarOff}
+                        title="Brak wolnych terminów"
+                        description="Twój instruktor nie wystawił na najbliższe 30 dni żadnego wolnego terminu. Napisz do szkoły, żeby ustalić jazdę."
+                    />
+                ) : (
+                    <View className="gap-5">
+                        {slots.data?.days.map((day) => (
+                            <SlotDaySection
+                                key={day.date}
+                                day={day}
+                                onPick={confirm}
+                                disabled={reserve.isPending}
+                            />
+                        ))}
+                    </View>
+                )}
+            </QueryState>
+        </Screen>
+    );
+}

@@ -134,6 +134,19 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                 </Card>
             </Pressable>
 
+            {/* Booking sits next to the lessons row, not inside it: the list
+                answers "when am I driving", this answers "let me book". Only an
+                assigned instructor materialises slots, so without one the
+                button would lead to a permanently empty screen. */}
+            {course.instructor.assigned ? (
+                <Button
+                    variant="outline"
+                    onPress={() => router.push(`/kurs/${course.uuid}/umow`)}
+                >
+                    Umów kolejną jazdę
+                </Button>
+            ) : null}
+
             <Card className="gap-3">
                 <View className="flex-row items-center gap-2">
                     <SignTile icon={TrendingUp} variant="soft" size="sm" />
