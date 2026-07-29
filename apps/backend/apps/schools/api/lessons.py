@@ -482,6 +482,15 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
             {
                 "items": amendments,
                 "totalCount": total_count,
+                # Same map the POST validates against, so a client cannot offer
+                # a field the write would then refuse.
+                "fields": {
+                    field_name: label
+                    for field_name, (
+                        _model_field,
+                        label,
+                    ) in get_lesson_entry_amendment_fields().items()
+                },
             },
             context={"request": request},
         )

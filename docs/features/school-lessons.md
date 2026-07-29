@@ -225,3 +225,31 @@ brakach zanim odda telefon kursantowi.
 Zamknięcie karty **blokuje wpis**. Od tego momentu poprawka wymaga korekty z
 uzasadnieniem, zatwierdzanej przez szkołę — i potwierdzenie mówi to przed
 kliknięciem.
+
+### Korekta zamkniętej karty i dziennik dostępów
+
+Po zamknięciu wpisu nic go już nie zmienia wprost — **zgłasza się korektę**,
+którą zatwierdza szkoła. Formularz pyta o pole, nową wartość i **powód**,
+i to powód jest tą połową, na której recenzent naprawdę podejmuje decyzję.
+
+Aplikacja wymaga na powód pełnego zdania, choć backendowi wystarczy
+cokolwiek niepustego. Korektę zamkniętego dokumentu prawnego czyta później
+ktoś, kto ocenia, czy zmiana była zasadna, a słowo „poprawka" nie mówi mu nic.
+
+**Lista pól, które wolno poprawiać, przychodzi z backendu** razem z listą
+korekt. Trzymanie jej kopii w aplikacji oznaczałoby drugie źródło prawdy, a
+pole zaoferowane w formularzu i odrzucone przy zapisie to formularz, który
+zawodzi dopiero po wypełnieniu.
+
+Do jednego pola może być otwarta **tylko jedna korekta naraz**. Dwie
+oczekujące zostawiałyby szkole wybór, którą zatwierdzić, a przegrana i tak
+zostawałaby w rejestrze jako odrzucona zmiana, której nikt nie chciał.
+
+Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
+zamknął kartę. Jest wyłącznie do odczytu — dziennik, do którego klient mógłby
+pisać, nie byłby dziennikiem. Ma znaczenie także dlatego, że **przeżywa
+zniszczenie samej karty** po okresie retencji i zostaje jako datowany dowód,
+że podpis albo korekta w ogóle miały miejsce.
+
+Lista jest ucięta do trzydziestu wpisów i **mówi o tym wprost**. Cicho
+pokazane trzydzieści z dwustu czytałoby się jak cała historia.

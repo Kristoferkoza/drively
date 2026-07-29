@@ -348,6 +348,11 @@ class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
 class LessonEntryAmendmentListSerializer(serializers.Serializer):
     items = LessonEntryAmendmentSerializer(many=True)
     totalCount = serializers.IntegerField()
+    # Which fields may be corrected at all, as {fieldName: label}. Sent with the
+    # list so a client offering the correction form does not keep a second copy
+    # of LESSON_ENTRY_AMENDMENT_FIELDS - the copy is what drifts, and a field
+    # offered here but rejected on POST is a form that fails after it is filled.
+    fields = serializers.DictField(child=serializers.CharField())
 
 
 class LessonEntryAmendmentCreateSerializer(serializers.Serializer):

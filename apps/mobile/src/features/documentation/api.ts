@@ -120,3 +120,81 @@ export function lockOfficialEntry(
         body: {},
     });
 }
+
+// One requested change to a locked entry. `oldValueHash` is a fingerprint, not
+// the previous value: the point of an append-only record is that the old
+// reading is not overwritten, and a hash proves what was there without
+// reprinting it.
+const amendmentSchema = z.object({
+    uuid: z.string(),
+    status: z.string(),
+    statusLabel: z.string(),
+    fieldName: z.string(),
+    fieldLabel: z.string(),
+    newValue: z.string(),
+    reason: z.string().default(''),
+    requestedByName: z.string().default(''),
+    resolvedByName: z.string().default(''),
+    resolutionNote: z.string().default(''),
+    resolvedAt: z.string().nullable(),
+    createdAt: z.string(),
+});
+
+const amendmentListSchema = z.object({
+    items: z.array(amendmentSchema),
+    // Which fields may be corrected at all, as the backend defines them:
+    // { fieldName: label }. The client never invents this list.
+    fields: z.record(z.string(), z.string()).default({}),
+});
+
+export type LessonAmendment = z.infer<typeof amendmentSchema>;
+export type LessonAmendmentList = z.infer<typeof amendmentListSchema>;
+
+export function fetchAmendments(
+    schoolUuid: string,
+    lessonUuid: string,
+): Promise<LessonAmendmentList> {
+    return fetchValidated(
+        amendmentListSchema,
+        `${base(schoolUuid, lessonUuid)}amendments/`,
+    );
+}
+
+export function requestAmendment(
+    schoolUuid: string,
+    lessonUuid: string,
+    body: { fieldName: string; newValue: string; reason: string },
+): Promise<unknown> {
+    return apiFetch(`${base(schoolUuid, lessonUuid)}amendments/`, {
+        method: 'POST',
+        body,
+    });
+}
+
+// The trail of who read, edited, signed and locked. Read-only by design: an
+// audit log that a client could write would not be one.
+const auditEntrySchema = z.object({
+    uuid: z.string(),
+    actionLabel: z.string(),
+    actorName: z.string().default(''),
+    membershipPosition: z.string().default(''),
+    createdAt: z.string(),
+});
+
+const auditListSchema = z.object({
+    items: z.array(auditEntrySchema),
+    totalCount: z.number().int(),
+});
+
+export type LessonAuditEntry = z.infer<typeof auditEntrySchema>;
+export type LessonAuditList = z.infer<typeof auditListSchema>;
+
+export function fetchAuditLog(
+    schoolUuid: string,
+    lessonUuid: string,
+): Promise<LessonAuditList> {
+    return fetchValidated(
+        auditListSchema,
+        `${base(schoolUuid, lessonUuid)}audit-log/?limit=30`,
+    );
+}

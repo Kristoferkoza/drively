@@ -18,7 +18,10 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
-from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
+from apps.schools.services.lesson_documentation import (
+    ensure_lesson_completion_documentation,
+    get_lesson_entry_amendment_fields,
+)
 from tests.helpers.schools import create_lesson_fixture, create_user
 
 pytestmark = pytest.mark.django_db
@@ -1016,6 +1019,16 @@ def test_manager_can_list_lesson_entry_amendments():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["fieldName"] == "officialTopic"
     assert response.data["items"][0]["oldValueHash"] == "a" * 64
+
+    # The correctable fields ride along with the list so a client offering the
+    # form does not keep its own copy of LESSON_ENTRY_AMENDMENT_FIELDS. A field
+    # offered by the form but refused by the POST is a form that fails after it
+    # has been filled in.
+    assert response.data["fields"] == {
+        field_name: label
+        for field_name, (_model_field, label) in (get_lesson_entry_amendment_fields().items())
+    }
+    assert response.data["fields"]["officialTopic"] == "Temat oficjalny"
 
 
 def test_manager_can_approve_lesson_entry_amendment():

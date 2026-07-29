@@ -5,10 +5,17 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { Card, QueryState, Screen, Text } from '@/components/ui';
+import {
+    AmendmentForm,
+    AmendmentList,
+} from '@/features/documentation/AmendmentForm';
+import { AuditTrail } from '@/features/documentation/AuditTrail';
 import { OfficialEntryCard } from '@/features/documentation/OfficialEntryCard';
 import { SignaturePanel } from '@/features/documentation/SignaturePanel';
 import {
     confirmStudentSignature,
+    fetchAmendments,
+    fetchAuditLog,
     fetchLessonDocumentation,
     lockOfficialEntry,
     signAsInstructor,
@@ -43,6 +50,23 @@ export default function LessonDocumentationScreen() {
         enabled: !!schoolUuid && !!uuid,
     });
     useAuthErrorSignOut(documentation.error);
+
+    // Corrections and the trail only mean anything once the entry is locked;
+    // before that the instructor edits it directly, so fetching them early
+    // would be two requests for two empty lists.
+    const isLocked = Boolean(documentation.data?.officialEntry?.lockedAt);
+
+    const amendments = useQuery({
+        queryKey: ['lesson-amendments', schoolUuid, uuid],
+        queryFn: () => fetchAmendments(schoolUuid as string, uuid),
+        enabled: !!schoolUuid && !!uuid && isLocked,
+    });
+
+    const audit = useQuery({
+        queryKey: ['lesson-audit', schoolUuid, uuid],
+        queryFn: () => fetchAuditLog(schoolUuid as string, uuid),
+        enabled: !!schoolUuid && !!uuid && isLocked,
+    });
 
     const apply = (updated: LessonDocumentation | unknown) => {
         setError(null);
@@ -129,6 +153,33 @@ export default function LessonDocumentationScreen() {
                                 onSignStudent={() => signStudent.mutate()}
                                 onLock={() => lock.mutate()}
                             />
+
+                            {isLocked ? (
+                                <>
+                                    <AmendmentList
+                                        amendments={
+                                            amendments.data?.items ?? []
+                                        }
+                                    />
+                                    {documentation.data.permissions
+                                        .canCorrectOfficialEntry ? (
+                                        <AmendmentForm
+                                            schoolUuid={schoolUuid as string}
+                                            lessonUuid={uuid}
+                                            fields={
+                                                amendments.data?.fields ?? {}
+                                            }
+                                            amendments={
+                                                amendments.data?.items ?? []
+                                            }
+                                        />
+                                    ) : null}
+                                    <AuditTrail
+                                        entries={audit.data?.items ?? []}
+                                        totalCount={audit.data?.totalCount ?? 0}
+                                    />
+                                </>
+                            ) : null}
                         </View>
                     ) : null}
                 </QueryState>
