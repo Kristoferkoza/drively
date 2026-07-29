@@ -24,6 +24,10 @@ from .location import apply_location_filter
 class PublicSchoolSearchPage:
     items: list
     total_count: int
+    # True when a radius was asked for, matched nothing, and was ignored so the
+    # page would not claim a city has no schools. The client has to say this out
+    # loud: silently widening is the same lie in the other direction.
+    location_widened: bool = False
 
 
 def get_school_course_offers(school):
@@ -166,7 +170,7 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
         )
     ).order_by("name")
 
-    items = apply_location_filter(schools, filters.location)
+    items, location_widened = apply_location_filter(schools, filters.location)
     items = apply_available_now_filter(
         items,
         user,
@@ -181,4 +185,8 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
     return PublicSchoolSearchPage(
         items=sorted_items[offset : offset + limit],
         total_count=len(sorted_items),
+        # Only honest if something survived the later filters: a radius widened
+        # into a list that a pass-rate filter then emptied is an empty list
+        # again, and saying "we widened the search" over nothing is noise.
+        location_widened=location_widened and bool(sorted_items),
     )

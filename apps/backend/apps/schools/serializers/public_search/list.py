@@ -160,6 +160,10 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
 class DrivingSchoolSearchResponseSerializer(serializers.Serializer):
     items = PublicDrivingSchoolSearchSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
+    # Set when the requested radius matched nothing and was ignored so the page
+    # would not claim the city has no schools. The client must say it out loud -
+    # results quietly outside the radius the learner set are a different lie.
+    locationWidened = serializers.BooleanField(source="location_widened")
 
 
 __all__ = [

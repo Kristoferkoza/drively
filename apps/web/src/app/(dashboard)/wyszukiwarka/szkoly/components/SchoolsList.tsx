@@ -20,6 +20,8 @@ interface SchoolListProps {
     totalCount: number;
     categories: LicenseCategory[];
     cities: PublicCity[];
+    /** The radius matched nothing and the backend ignored it (L26-DISC-01). */
+    locationWidened: boolean;
 }
 
 export const SchoolsList = ({
@@ -27,6 +29,7 @@ export const SchoolsList = ({
     totalCount,
     categories,
     cities,
+    locationWidened,
 }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -44,6 +47,11 @@ export const SchoolsList = ({
             shallow: false,
             startTransition,
         }),
+    );
+
+    const [radiusKm] = useQueryState(
+        'promienKm',
+        parseAsString.withOptions({ shallow: false, startTransition }),
     );
 
     return (
@@ -78,6 +86,21 @@ export const SchoolsList = ({
                 />
             ) : (
                 <div className="space-y-4">
+                    {/* The backend widened the radius rather than claim the
+                        area has no schools. Saying so is the other half of that
+                        decision: results quietly outside the radius the learner
+                        set would be a different kind of wrong. */}
+                    {locationWidened ? (
+                        <p
+                            role="status"
+                            className="border-warning bg-card text-foreground rounded-md border border-l-4 p-3 text-sm"
+                        >
+                            {radiusKm
+                                ? `W promieniu ${radiusKm} km nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim — od najbliższej.`
+                                : 'W wybranym promieniu nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim — od najbliższej.'}
+                        </p>
+                    ) : null}
+
                     {schools.map((school) => (
                         <SchoolCard
                             key={school.uuid}

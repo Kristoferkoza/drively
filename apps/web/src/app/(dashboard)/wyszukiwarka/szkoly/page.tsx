@@ -35,7 +35,7 @@ const SchoolsPage = async ({
               limit,
               offset,
           })
-        : { items: [], totalCount: 0 };
+        : { items: [], totalCount: 0, locationWidened: false };
 
     return (
         <div className="space-y-6">
@@ -49,6 +49,7 @@ const SchoolsPage = async ({
                 totalCount={schools.totalCount}
                 categories={categories}
                 cities={cities}
+                locationWidened={schools.locationWidened}
             />
         </div>
     );

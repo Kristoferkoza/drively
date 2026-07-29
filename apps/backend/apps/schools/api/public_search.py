@@ -38,6 +38,7 @@ class PublicDrivingSchoolSearchView(APIView):
             {
                 "items": page.items,
                 "totalCount": page.total_count,
+                "location_widened": page.location_widened,
             },
             context={"request": request},
         )

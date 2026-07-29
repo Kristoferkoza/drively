@@ -51,6 +51,10 @@ export const schoolSchema = z.object({
 const schoolsSchema = z.object({
     items: z.array(schoolSchema),
     totalCount: z.coerce.number().int(),
+    // Set when the requested radius matched nothing and the backend ignored it
+    // rather than claim the area has no schools. Defaulted so an older backend
+    // response still parses.
+    locationWidened: z.boolean().optional().default(false),
 });
 
 export const rawSchoolsSchema = createRawSchema(schoolsSchema);

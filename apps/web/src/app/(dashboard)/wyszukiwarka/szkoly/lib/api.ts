@@ -5,7 +5,11 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { rawSchoolsSchema, type DrivingSchools } from './schemas';
 
-const EMPTY_DRIVING_SCHOOLS: DrivingSchools = { items: [], totalCount: 0 };
+const EMPTY_DRIVING_SCHOOLS: DrivingSchools = {
+    items: [],
+    totalCount: 0,
+    locationWidened: false,
+};
 
 export const getDrivingSchools = async (
     params: QueryParams,
