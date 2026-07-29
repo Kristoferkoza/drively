@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 
 import { ChevronRight } from 'lucide-react-native';
 
-import { Card, Heading, Text } from '@/components/ui';
+import { Button, Card, Heading, Text } from '@/components/ui';
 import { formatDate } from '@/lib/date';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -12,7 +12,7 @@ import { type DashboardLesson, type SchoolDashboard } from './dashboardApi';
 
 // Instructor "your day" block on the school-work home: today's scheduled lessons
 // and past lessons still awaiting completion. Both are backend-capped at 6 and
-// rendered as lists (not totals). The full calendar/completion screens are D04/D09.
+// rendered as lists (not totals).
 export function InstructorDashboard({ data }: { data: SchoolDashboard }) {
     return (
         <View className="gap-4">
@@ -31,6 +31,16 @@ export function InstructorDashboard({ data }: { data: SchoolDashboard }) {
                     showDate
                 />
             ) : null}
+
+            {/* The backend caps both groups at 6, so this is the only way to
+                see the rest - and the only place that says there is a rest. */}
+            <Button
+                variant="outline"
+                size="sm"
+                onPress={() => router.push('/szkola/jazdy')}
+            >
+                Wszystkie jazdy i rozliczenia
+            </Button>
         </View>
     );
 }

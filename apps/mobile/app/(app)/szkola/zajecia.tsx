@@ -5,7 +5,14 @@ import { Stack, router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { Card, EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    EmptyState,
+    QueryState,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import {
     addDays,
@@ -83,6 +90,17 @@ export default function SchoolLessonsCalendarScreen() {
                             }
                         />
                     </View>
+
+                    {/* The agenda answers "what is my Thursday"; the list
+                        answers "what still needs me". Different questions, so
+                        the queue gets its own screen rather than a filter. */}
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onPress={() => router.push('/szkola/jazdy')}
+                    >
+                        Lista jazd i rozliczenia
+                    </Button>
 
                     <QueryState
                         isLoading={calendar.isLoading}

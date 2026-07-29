@@ -169,6 +169,27 @@ zostawia na telefonie stanu, którego backend nie ma. Kiedy jazdę zamknął w
 międzyczasie ktoś w biurze, aplikacja pokazuje zdanie backendu, a nie własny
 komunikat o błędzie.
 
+### Lista jazd i kolejka do rozliczenia
+
+Agenda tygodnia odpowiada na pytanie „co mam w czwartek". Osobne pytanie
+brzmi „co jeszcze mnie czeka" — i to jest lista jazd, otwierana filtrem **Do
+rozliczenia**. Jazda, która już się odbyła, a nadal jest zaplanowana, to
+niedokończona robota i nic innego w telefonie o tym nie mówi.
+
+Filtry: **Do rozliczenia**, **Nadchodzące**, **Zakończone** i **Zamknięte
+inaczej** (odwołane, nieobecności, wygasłe propozycje). Razem pokrywają
+wszystkie statusy backendu i żaden nie występuje w dwóch filtrach naraz —
+status, o który nikt nie pyta, to jazda nie do znalezienia, a status w dwóch
+miejscach to jazda policzona dwa razy.
+
+„Do rozliczenia" pyta backend dokładnie o to samo, co zakładka **Rozliczenia**
+w panelu (`status=SCHEDULED` i zakres przeszły), więc oba miejsca nie mogą
+się rozjechać w definicji zaległości.
+
+Lista pobiera 50 pozycji. Jeśli jest ich więcej, **mówi o tym wprost** —
+pokazanie pięćdziesięciu ze stu dwudziestu bez słowa czytałoby się jak
+„masz pięćdziesiąt".
+
 Zakres widzenia jest ten sam, co na liście lekcji: pracownik, który wyłącznie
 uczy, czyta swoje jazdy, a jazda kolegi kończy się dla niego brakiem wyniku —
 nie komunikatem o braku uprawnień. Ładunek niesie dane kontaktowe kursanta, więc
