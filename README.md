@@ -32,7 +32,8 @@ pnpm nx serve backend    # podman compose up (API on port 8000)
 pnpm nx check backend    # ruff + black + fast tests (SQLite, no db service)
 pnpm nx test backend     # full pytest suite (PostgreSQL); see backend-django rule for the targeted lane
 
-pnpm nx serve mobile     # expo start
+pnpm --dir apps/mobile start   # expo start; use this one to get the QR code
+pnpm nx serve mobile     # same server, but no QR code (see Local environment)
 pnpm nx check mobile     # typecheck + prettier
 pnpm nx test mobile      # Jest
 pnpm nx lint mobile      # ESLint; not part of check yet, see apps/mobile/eslint.config.js
@@ -61,6 +62,19 @@ Stop that server in its own terminal. Do not free the port by killing the PID
 blind: on this machine the two ports are also used by container port forwards,
 and `docs/development/browser-qa.md` documents a Windows quirk on 8000 that a
 kill does not fix.
+
+**Start the mobile dev server with `pnpm --dir apps/mobile start`, not through
+Nx, whenever you want to open the app on a phone.** Expo only renders the QR code
+and the key menu when `process.stdout.isTTY` is true. Nx runs a target through a
+pseudo-terminal when the platform supports one, and `PseudoTerminal.isSupported()`
+is falsy here, so the target's output is piped and Expo drops to its headless
+branch: it prints `Waiting on http://localhost:8081` and nothing to scan. The Nx
+target is still the right one for CI-shaped, non-interactive use.
+
+The project has no `expo-dev-client`, so that QR code targets Expo Go directly;
+there is no launch target to switch. If the phone cannot reach the server after
+scanning, the next thing to check is the Windows firewall on port 8081, not the
+Expo config.
 
 There is no GitHub CI. Local gates are authoritative: run `pnpm nx check` /
 `pnpm nx test` for the affected apps and the `scripts/claude/*` validators before

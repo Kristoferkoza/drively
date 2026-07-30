@@ -7,7 +7,8 @@ SDK 54 is the current product baseline so the app remains usable with the select
 ## Commands
 
 ```bash
-pnpm nx serve mobile
+pnpm --dir apps/mobile start   # from the repo root; this is the one that shows the QR code
+pnpm nx serve mobile           # same server without the QR code, for non-interactive use
 pnpm nx check mobile
 pnpm nx test mobile
 pnpm nx lint mobile

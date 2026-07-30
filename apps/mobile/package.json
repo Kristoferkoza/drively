@@ -20,7 +20,8 @@
   "expo": {
     "install": {
       "exclude": [
-        "@types/react"
+        "@types/react",
+        "eslint-config-expo"
       ]
     }
   },

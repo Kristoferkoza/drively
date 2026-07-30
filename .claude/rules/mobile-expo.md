@@ -6,7 +6,10 @@ paths:
 
 - Nawigacja przez Expo Router (file-based); style przez NativeWind. Auth
   używa nagłówka Bearer i SecureStore — bez zmian kontraktu backendu.
-- Start: `pnpm nx serve mobile` (`expo start`). Testy: `pnpm nx test mobile`
+- Start do testu na telefonie: `pnpm --dir apps/mobile start`. Przez `pnpm nx
+  serve mobile` ten sam serwer wstanie, ale **bez kodu QR**: Expo rysuje QR i
+  menu klawiszy tylko przy `process.stdout.isTTY`, a Nx na tej maszynie nie ma
+  wsparcia dla pseudo-terminala i przekierowuje wyjście. Testy: `pnpm nx test mobile`
   (Jest). Szybka bramka: `pnpm nx check mobile` (typecheck + prettier).
 - `pnpm nx lint mobile` (ESLint + `eslint-config-expo`) istnieje, ale nie wchodzi
   jeszcze do `check`: zgłasza realne błędy Reacta w logice egzaminu, płatności,
