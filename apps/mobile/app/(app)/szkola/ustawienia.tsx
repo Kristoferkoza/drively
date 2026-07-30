@@ -15,13 +15,13 @@ import {
     Screen,
     Text,
 } from '@/components/ui';
-import { closeErrorMessage } from '@/features/lessons/closeErrors';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import {
     fetchSchoolSettings,
     updateSchoolSettings,
     type SchoolSettingsEdit,
 } from '@/features/schoolSettings/api';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const EMPTY_EDIT: Required<SchoolSettingsEdit> = {
@@ -91,7 +91,12 @@ export default function SchoolSettingsScreen() {
         },
         onError: (cause) => {
             setSaved(false);
-            setError(closeErrorMessage(cause));
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zapisać ustawień szkoły. Spróbuj ponownie.',
+                }),
+            );
         },
     });
 

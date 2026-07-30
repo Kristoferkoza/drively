@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Card, Field, Input, Text } from '@/components/ui';
-import { closeErrorMessage } from '@/features/lessons/closeErrors';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 
 import { canRequestFor, validateAmendment } from './amendmentState';
@@ -55,7 +55,12 @@ export function AmendmentForm({
                 queryKey: ['lesson-audit', schoolUuid, lessonUuid],
             });
         },
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback: 'Nie udało się wysłać korekty. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const send = () => {

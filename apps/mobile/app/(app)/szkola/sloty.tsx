@@ -14,7 +14,6 @@ import {
     Screen,
     Text,
 } from '@/components/ui';
-import { closeErrorMessage } from '@/features/lessons/closeErrors';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { SlotDayPicker } from '@/features/slots/SlotDayPicker';
 import { commitSlots, previewSlots } from '@/features/slots/api';
@@ -24,6 +23,7 @@ import {
     toggle,
     validateSelection,
 } from '@/features/slots/selection';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { toISODate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -99,7 +99,13 @@ export default function SchoolSlotsScreen() {
             void queryClient.invalidateQueries({ queryKey: ['slot-preview'] });
             router.back();
         },
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się opublikować terminów. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const publish = () => {

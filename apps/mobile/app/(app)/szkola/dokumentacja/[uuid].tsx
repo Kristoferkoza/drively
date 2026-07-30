@@ -21,8 +21,8 @@ import {
     signAsInstructor,
     type LessonDocumentation,
 } from '@/features/documentation/api';
-import { closeErrorMessage } from '@/features/lessons/closeErrors';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -88,17 +88,35 @@ export default function LessonDocumentationScreen() {
     const signInstructor = useMutation({
         mutationFn: () => signAsInstructor(schoolUuid as string, uuid),
         onSuccess: apply,
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się złożyć podpisu instruktora. Spróbuj ponownie.',
+                }),
+            ),
     });
     const signStudent = useMutation({
         mutationFn: () => confirmStudentSignature(schoolUuid as string, uuid),
         onSuccess: apply,
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się potwierdzić podpisu kursanta. Spróbuj ponownie.',
+                }),
+            ),
     });
     const lock = useMutation({
         mutationFn: () => lockOfficialEntry(schoolUuid as string, uuid),
         onSuccess: apply,
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zamknąć karty zajęć. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const busy =

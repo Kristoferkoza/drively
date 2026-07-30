@@ -4,13 +4,13 @@ import { Alert, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Card, Field, Input, Text } from '@/components/ui';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 
 import {
     completeSchoolLesson,
     markSchoolLessonNoShow,
     type SchoolLesson,
 } from './api';
-import { closeErrorMessage } from './closeErrors';
 
 const NOTE_MAX_LENGTH = 1200;
 
@@ -55,7 +55,14 @@ export function LessonCloseCard({
                 queryKey: ['school-calendar', schoolUuid],
             });
         },
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback: 'Nie udało się zamknąć jazdy. Spróbuj ponownie.',
+                    forbidden:
+                        'Nie możesz zamknąć tej jazdy. Poproś szkołę o rozliczenie jej z panelu.',
+                }),
+            ),
     });
 
     if (!lesson.canComplete && !lesson.canMarkNoShow) return null;

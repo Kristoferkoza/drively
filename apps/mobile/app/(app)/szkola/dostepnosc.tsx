@@ -30,8 +30,8 @@ import {
     validateDraft,
     type ExceptionDraft,
 } from '@/features/availability/exceptionForm';
-import { closeErrorMessage } from '@/features/lessons/closeErrors';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { toISODate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -86,14 +86,26 @@ export default function MyAvailabilityScreen() {
             setDraft(EMPTY_DRAFT);
             refresh();
         },
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zapisać zmiany w dostępności. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const remove = useMutation({
         mutationFn: (uuid: string) =>
             deleteAvailabilityException(schoolUuid as string, uuid),
         onSuccess: refresh,
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się usunąć wpisu z dostępności. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const submit = () => {

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
-import { closeErrorMessage } from '@/features/lessons/closeErrors';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 
 import { ACCESS_LEVEL_LABELS, describeAccess } from './access';
 import { setStaffPreset, type StaffDetail } from './api';
@@ -74,7 +74,12 @@ export function StaffAccessPanel({
         },
         onError: (cause) => {
             setApplied(null);
-            setError(closeErrorMessage(cause));
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zmienić dostępu pracownika. Spróbuj ponownie.',
+                }),
+            );
         },
     });
 

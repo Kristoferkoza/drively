@@ -11,7 +11,7 @@ import {
     Input,
     Text,
 } from '@/components/ui';
-import { closeErrorMessage } from '@/features/lessons/closeErrors';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 
 import { createStateExam, updateStateExam, type CourseExam } from './api';
 import {
@@ -76,7 +76,13 @@ export function StateExamForm({
             });
             onDone?.();
         },
-        onError: (cause) => setError(closeErrorMessage(cause)),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zapisać egzaminu. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const submit = () => {
