@@ -96,3 +96,27 @@ Steruje **widocznoscia szkoly** w serwisie. Przelacznik aktywnosci decyduje, czy
 szkola jest aktywna i widoczna w wyszukiwarce oraz innych publicznych miejscach,
 w ktorych kursanci znajduja szkoly. Po wylaczeniu szkola znika z publicznego
 wyszukiwania.
+
+## Ustawienia szkoły w aplikacji mobilnej
+
+Na telefonie edytowalne jest to, co właściciel realnie poprawia w biegu:
+**telefon, e-mail, strona, godziny otwarcia i opis**.
+
+**Nazwa, miasto i adres są tylko do odczytu.** Zasilają wizytówkę publiczną,
+slug i pozycję na mapie, więc ich zmiana to decyzja podejmowana z widokiem na
+konsekwencje, a nie poprawka wpisana przy krawężniku. Ekran mówi to wprost,
+zamiast po prostu nie pokazywać pól.
+
+Formularz startuje **od tego, co jest zapisane**, a nie od pustych pól. Puste
+pole, które da się zapisać, wyczyściłoby numer telefonu, którego nikt nie
+zamierzał ruszać.
+
+**Odczyt ustawień i ich zmiana to dwa różne uprawnienia.** Ekran pyta o drugie
+osobno, więc pracownik, który może tylko patrzeć, nie widzi przycisku, który
+backend by mu odrzucił.
+
+Blok organizacyjny (numer w rejestrze, organ, potwierdzenie wpisu) jest
+nieedytowalny, bo **nie należy do szkoły** — to fakty o niej, nie jej
+preferencje. Zasada odwołania jazdy też zostaje do odczytu: dotyczy wszystkich
+już umówionych jazd, więc zmiana jednym suwakiem z telefonu jest złym
+miejscem na tę decyzję.
