@@ -20,6 +20,21 @@ they are fixed. Run the target for the current list instead of quoting a count
 from documentation. The reasoning is in `apps/mobile/eslint.config.js`; do not
 silence the rules to make the target green.
 
+**`expo start` reports `eslint-config-expo@57.0.0 - expected version: ~10.0.0`,
+and that is deliberate. Do not run `expo install --fix`**, which would "resolve"
+it by going back to the `10.x` line. Expo renumbered this package from `10.x` to
+`57.x`; the `57` line pulls `eslint-plugin-react-hooks@^7`, which is where
+`react-hooks/set-state-in-effect` and `react-hooks/refs` come from. Those two
+rules do not exist in `10.x`. Downgrading would turn the lint green and leave
+every one of the findings in place, unseen: silencing the rules by the back door.
+
+Expo never flags a *higher* patch of the `expo` package itself, only a lower one
+(`validateDependenciesVersions.ts` special-cases it with `semver.ltr` and the
+comment "we never want to go backwards with the expo patch version"). Expo Go
+compatibility is decided by the SDK version alone, not by the patch: Expo Go
+checks `sdkVersion == Constants.SDK_VERSION`, so any `54.0.x` runs on any Expo Go
+build for SDK 54.
+
 `knip` mirrors the web target and is likewise outside `check` while its backlog
 of dead exports is open (`L26-HYG-09`). Two entries in `knip.json` need their
 reason recorded here, because JSON cannot hold a comment:
