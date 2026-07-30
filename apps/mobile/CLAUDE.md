@@ -13,10 +13,11 @@ pnpm nx test mobile
 pnpm nx lint mobile
 ```
 
-`lint` is not part of `check` or CI yet: it reports four real React findings in
-exam and school-switching logic that need device verification before they are
-fixed. The reasoning is in `apps/mobile/eslint.config.js`; do not silence the
-rules to make the target green.
+`lint` is not part of `check` yet: it reports real React findings in exam,
+payment, slot and school-switching logic that need device verification before
+they are fixed. Run the target for the current list instead of quoting a count
+from documentation. The reasoning is in `apps/mobile/eslint.config.js`; do not
+silence the rules to make the target green.
 
 Use the Expo plugin and versioned SDK 54 documentation for native/config APIs. Do not use the Expo `expo-tailwind-setup` skill: it targets the NativeWind 5/Tailwind 4 path, while this app intentionally uses NativeWind 4/Tailwind 3.
 

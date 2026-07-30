@@ -36,7 +36,7 @@ export function checkPort(port, host = "127.0.0.1", timeoutMs = 1500, connectOpt
   });
 }
 
-export async function checkHttp(url, timeoutMs = 5000) {
+async function checkHttp(url, timeoutMs = 5000) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "manual" });
     return { reachable: true, status: response.status, ok: response.status < 500 };
@@ -69,7 +69,7 @@ function composePs(root) {
   return { available: true, containers: parse(running), allContainers: all.status === 0 ? parse(all) : [] };
 }
 
-export async function probeAll(root = process.cwd()) {
+async function probeAll(root = process.cwd()) {
   const [webPort, backendPort, dbPort] = await Promise.all([checkPort(WEB_PORT), checkPort(BACKEND_PORT), checkPort(DB_PORT)]);
   const [webHttp, backendHttp] = await Promise.all([
     webPort ? checkHttp(WEB_URL) : { reachable: false, ok: false },

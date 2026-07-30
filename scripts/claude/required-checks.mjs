@@ -24,6 +24,9 @@ const GATES = {
     "node scripts/claude/dev-env.test.mjs",
     "node scripts/claude/validate-policy-parity.test.mjs",
     "node scripts/claude/validate-token-parity.test.mjs",
+    "node scripts/claude/preflight.test.mjs",
+    "node scripts/claude/sanitize-secrets.test.mjs",
+    "node .claude/hooks/checkpoint-work.test.mjs",
     "node scripts/claude/validate-skills.mjs",
     "node scripts/claude/validate-subagents.mjs",
     "node scripts/claude/validate-backlog.mjs",
@@ -41,6 +44,14 @@ const GATES = {
   security: ["Agent(drively-security-reviewer) przed publikacją PR-a"],
 };
 
+// A prompt file under a NESTED `.claude/` belongs to the agent toolchain, not to
+// the app whose folder it happens to sit in. Matching only the root `.claude/`
+// meant `apps/web/.claude/skills/*.md` and `apps/mobile/.claude/skills/*.md` got
+// no `automation` gate at all, even though `validate-skills.mjs` is the only
+// thing that reads them (its SKILL_ROOTS lists exactly those two paths). The
+// `apps/web/` branch below matched them instead and asked for browser QA, which
+// a markdown prompt cannot need, so the iteration stops here for these files.
+const AUTOMATION_PATH = /^(scripts\/claude\/|(apps\/[^/]+\/)?\.claude\/|\.mcp\.json$|playwright\.config\.ts$)/;
 const SENSITIVE_BACKEND = /apps\/backend\/.*(auth|permission|payment|webhook|upload|token|password|membership)/i;
 const MIGRATION_PATH = /apps\/backend\/.*(\/migrations\/|models[/.])/i;
 const SEED_PATH = /apps\/backend\/apps\/common\/(demo_seed|management\/commands\/seed_demo_data)/i;
@@ -55,9 +66,10 @@ export function requiredChecksForFiles(files) {
   const capabilities = new Set(["git", "github"]);
 
   for (const file of normalized) {
-    if (/^(scripts\/claude\/|\.claude\/|\.mcp\.json$|playwright\.config\.ts$)/.test(file)) {
+    if (AUTOMATION_PATH.test(file)) {
       areas.add("automation");
       add("automation");
+      continue;
     }
     if (/^apps\/backend\//.test(file)) {
       areas.add("backend");

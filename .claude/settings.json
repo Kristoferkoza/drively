@@ -137,8 +137,6 @@
       "PowerShell(& scripts/claude/backend-worktree-check.ps1)",
       "PowerShell(& .\\scripts\\claude\\backend-worktree-check.ps1 *)",
       "PowerShell(& .\\scripts\\claude\\backend-worktree-check.ps1)",
-      "Bash(node scripts/claude/check-pr-budget.mjs *)",
-      "PowerShell(node scripts/claude/check-pr-budget.mjs *)",
       "Bash(node scripts/claude/check-pr-content.mjs *)",
       "PowerShell(node scripts/claude/check-pr-content.mjs *)",
       "Bash(pnpm nx makemigrations backend*)",
@@ -281,7 +279,6 @@
       "Bash(pnpm --dir * add *)",
       "Bash(pnpm --dir * remove *)",
       "Bash(pnpm dlx *)",
-      "Bash(npx *)",
       "PowerShell(pnpm install*)",
       "PowerShell(pnpm add *)",
       "PowerShell(pnpm remove *)",
@@ -309,7 +306,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/checkpoint-work.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/checkpoint-work.mjs"
+            ],
             "timeout": 15
           }
         ]

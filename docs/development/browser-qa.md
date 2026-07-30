@@ -34,6 +34,21 @@ decision (Playwright Test vs CLI vs MCP) is documented in
 The script never resets data, never reads `.env` contents (it only checks that
 `apps/backend/.env` exists), and never kills processes it did not start.
 
+### Which server to point Playwright at
+
+`dev-env start` brings up `next dev` on 3001. On the reference Windows machine
+that server renders but **does not hydrate**, so anything driven by client state
+(a form submit, a dialog, a filter) looks dead while the code is fine. Do not
+read that as a product bug.
+
+| Path | When |
+|---|---|
+| `node scripts/claude/web-e2e.mjs [spec] [--skip-build]` | Default for any real browser check. Builds the app, serves the production bundle on a free port and runs Playwright with `DRIVELY_WEB_URL` pointed at it. `--skip-build` reuses the previous build. |
+| `dev-env start` + `pnpm exec playwright test` | Only when the check does not depend on hydration, or on a machine where `next dev` hydrates. |
+
+`next start` is not a third option: it refuses the `output: standalone` bundle
+this project produces, which is exactly why `web-e2e.mjs` exists.
+
 Known Windows quirk: an exited `drively-backend-backend-1` container can leave a
 stale podman-machine port forward on 8000 (TCP connects, HTTP hangs).
 `dev-env start` reclaims it via `compose up`; a port held by anything outside

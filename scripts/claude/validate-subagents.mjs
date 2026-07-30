@@ -15,10 +15,6 @@ const EFFORTS = new Set(["low", "medium", "high"]);
 const PERMISSION_MODES = new Set(["plan", "default", "acceptEdits", "dontAsk"]);
 // Every subagent is read-only by policy; the main agent owns all edits and Git.
 const EDITING_AGENTS = new Set();
-// An explicit tools list is an allowlist, so it also hides the internal
-// StructuredOutput tool. Any agent driven with --json-schema must list it, or
-// the CLI silently returns prose instead of structured_output.
-const STRUCTURED_OUTPUT_AGENTS = new Set();
 const MAX_DESCRIPTION_LENGTH = 1024;
 
 function toolKind(tool) {
@@ -90,9 +86,6 @@ export function validateSubagents({ root }) {
     const editable = tools.some((tool) => ["Edit", "Write"].includes(tool));
     if (editable && !EDITING_AGENTS.has(name)) {
       report("has Edit/Write tools but is not an approved editing role");
-    }
-    if (STRUCTURED_OUTPUT_AGENTS.has(name) && !tools.includes("StructuredOutput")) {
-      report("must list StructuredOutput; the night runner drives it with --json-schema and cannot read a prose result");
     }
     for (const tool of tools) {
       const parsed = toolKind(tool);

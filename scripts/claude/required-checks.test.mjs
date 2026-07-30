@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { capabilitiesForTaskRow, findTaskRow, requiredChecksForFiles } from "./required-checks.mjs";
 
 let failed = 0;
@@ -97,6 +101,27 @@ check("findTaskRow locates the row", findTaskRow(rows, "L26-DOC-03")?.includes("
 check("findTaskRow returns null for missing task", findTaskRow(rows, "L26-NOPE-01") === null);
 // `--task "L26-.*"` used to reach RegExp unescaped and match the first row.
 check("findTaskRow does not treat the task id as a pattern", findTaskRow(rows, "L26-.*") === null, String(findTaskRow(rows, "L26-.*")));
+
+// The automation gate is a hand-maintained list, so a new toolchain test used to
+// fall out of it in silence: three of them (preflight, sanitize-secrets and the
+// checkpoint-work hook) were never run by anything despite passing. Reading the
+// directories makes the omission fail here instead of going unnoticed.
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const testFilesOnDisk = [["scripts/claude"], [".claude/hooks"]].flatMap(([dir]) =>
+  fs.readdirSync(path.join(repoRoot, dir))
+    .filter((name) => name.endsWith(".test.mjs"))
+    .map((name) => `${dir}/${name}`),
+);
+const automationGate = requiredChecksForFiles(["scripts/claude/preflight.mjs"]).gates.automation;
+const missing = testFilesOnDisk.filter((file) => !automationGate.some((command) => command.includes(file)));
+check("every toolchain test file is listed in the automation gate", missing.length === 0, missing.join(", "));
+
+// A nested `.claude/` is the agent toolchain, not the app it sits in.
+for (const file of ["apps/web/.claude/skills/x/SKILL.md", "apps/mobile/.claude/skills/y/SKILL.md"]) {
+  const nested = requiredChecksForFiles([file]);
+  check(`${file} runs the automation gate`, "automation" in nested.gates, JSON.stringify(nested.areas));
+  check(`${file} does not ask for app gates`, nested.areas.join() === "automation", JSON.stringify(nested.areas));
+}
 
 if (failed) {
   console.error(`${failed} required-checks test(s) failed`);
