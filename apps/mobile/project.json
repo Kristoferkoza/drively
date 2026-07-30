@@ -73,6 +73,13 @@
         "command": "pnpm test",
         "cwd": "apps/mobile"
       }
+    },
+    "knip": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm knip",
+        "cwd": "apps/mobile"
+      }
     }
   },
   "tags": [

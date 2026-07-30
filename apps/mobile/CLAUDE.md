@@ -11,6 +11,7 @@ pnpm nx serve mobile
 pnpm nx check mobile
 pnpm nx test mobile
 pnpm nx lint mobile
+pnpm nx knip mobile
 ```
 
 `lint` is not part of `check` yet: it reports real React findings in exam,
@@ -18,6 +19,21 @@ payment, slot and school-switching logic that need device verification before
 they are fixed. Run the target for the current list instead of quoting a count
 from documentation. The reasoning is in `apps/mobile/eslint.config.js`; do not
 silence the rules to make the target green.
+
+`knip` mirrors the web target and is likewise outside `check` while its backlog
+of dead exports is open (`L26-HYG-09`). Two entries in `knip.json` need their
+reason recorded here, because JSON cannot hold a comment:
+
+- **`expo-font`** looks unused because nothing imports it directly. It is
+  load-bearing: `@expo-google-fonts/*` re-exports `useFonts`, which imports
+  `loadAsync` from `expo-font`, and those packages declare no dependencies at
+  all. Removing it breaks font loading at runtime.
+- **`expo-updates`** is assumed by knip's Expo plugin, not by this app. The
+  product baseline is the Expo Go workflow, and EAS Update is out of an agent's
+  reach by policy.
+
+Route files under `app/` are knip entries: Expo Router resolves them from the
+filesystem, so without that they would all read as unreferenced.
 
 Use the Expo plugin and versioned SDK 54 documentation for native/config APIs. Do not use the Expo `expo-tailwind-setup` skill: it targets the NativeWind 5/Tailwind 4 path, while this app intentionally uses NativeWind 4/Tailwind 3.
 
