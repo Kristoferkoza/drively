@@ -22,10 +22,11 @@ All project documentation lives in [`docs/`](docs/README.md); the app directorie
 ```powershell
 pnpm install
 
-pnpm nx serve web        # frontend dev server (port 3001)
+pnpm nx serve web        # frontend dev server (port 3001, fixed)
 pnpm nx check web        # typecheck + lint + prettier
 pnpm nx test web
 pnpm nx build web
+pnpm nx knip web         # unused files, exports, types and dependencies
 
 pnpm nx serve backend    # podman compose up (API on port 8000)
 pnpm nx check backend    # ruff + black + fast tests (SQLite, no db service)
@@ -35,9 +36,31 @@ pnpm nx serve mobile     # expo start
 pnpm nx check mobile     # typecheck + prettier
 pnpm nx test mobile      # Jest
 pnpm nx lint mobile      # ESLint; not part of check yet, see apps/mobile/eslint.config.js
+pnpm nx knip mobile      # same as web; see apps/mobile/CLAUDE.md for the two silenced entries
 
 pnpm nx affected -t check   # only projects affected by your changes
 ```
+
+## Local environment
+
+`node scripts/claude/dev-env.mjs diagnose` before blaming the config. It reports
+port conflicts, tells you whether the thing answering on a port is actually this
+project, and never touches a process it did not start. Full guide:
+[browser QA](docs/development/browser-qa.md).
+
+**Ports 3001 (web) and 8000 (backend) are fixed, not negotiable per run.** If
+`serve web` dies with `EADDRINUSE: :::3001`, something else already holds the
+port; another project's `next dev` is the usual answer, and `diagnose` will say
+so rather than reporting the port as healthy. Find the owner with:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "ProcessId = (Get-NetTCPConnection -LocalPort 3001 -State Listen).OwningProcess" | Select-Object ProcessId,CommandLine
+```
+
+Stop that server in its own terminal. Do not free the port by killing the PID
+blind: on this machine the two ports are also used by container port forwards,
+and `docs/development/browser-qa.md` documents a Windows quirk on 8000 that a
+kill does not fix.
 
 There is no GitHub CI. Local gates are authoritative: run `pnpm nx check` /
 `pnpm nx test` for the affected apps and the `scripts/claude/*` validators before

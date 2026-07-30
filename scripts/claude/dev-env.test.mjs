@@ -39,6 +39,23 @@ check("occupied web port without app is a blocker", plan.blockers.some((b) => b.
 plan = planStart({ webPort: false, backendPort: false, dbPort: false, webHttp: httpDown, backendHttp: httpDown, compose: { available: false, containers: [] } });
 check("missing podman blocks backend but not web", plan.blockers.some((b) => b.includes("podman")) && plan.startWeb);
 
+// A foreign Next.js dev server on 3001 answers with a redirect, which is a
+// status below 500, so liveness alone called the port healthy and start skipped
+// the web server without a word. Identity decides now.
+plan = planStart({ webPort: true, backendPort: true, dbPort: true, webHttp: { reachable: true, status: 307, ok: true }, webIsDrively: false, backendHttp: httpOk, compose: composeUp });
+check(
+  "foreign app answering on 3001 is a blocker, not a healthy web server",
+  !plan.startWeb && plan.blockers.some((b) => b.includes("obcy serwer")),
+  JSON.stringify(plan),
+);
+
+plan = planStart({ webPort: true, backendPort: true, dbPort: true, webHttp: httpOk, webIsDrively: true, backendHttp: httpOk, compose: composeUp });
+check("our own web server on 3001 is not reported as foreign", !plan.startWeb && !plan.blockers.length, JSON.stringify(plan));
+
+// A closed port has no identity to check, so it must never read as foreign.
+plan = planStart({ webPort: false, backendPort: false, dbPort: false, webHttp: httpDown, webIsDrively: null, backendHttp: httpDown, compose: composeEmpty });
+check("closed web port still plans a start", plan.startWeb && !plan.blockers.some((b) => b.includes("obcy serwer")));
+
 // state round-trip with atomic write
 const root = mkdtempSync(path.join(tmpdir(), "drively-dev-env-"));
 try {

@@ -15,6 +15,12 @@ const WEB_PORT = 3001;
 const BACKEND_PORT = 8000;
 const DB_PORT = 5432;
 const WEB_URL = `http://127.0.0.1:${WEB_PORT}/`;
+// "Something answers on 3001" is not the same claim as "our app is on 3001".
+// Any other Next.js dev server on the machine answers too, and its redirect is
+// an HTTP status below 500, so the plain reachability probe called it healthy.
+// The web manifest is the cheapest response only this app produces.
+const WEB_IDENTITY_URL = `http://127.0.0.1:${WEB_PORT}/manifest.json`;
+const WEB_IDENTITY_NAME = "Drively";
 const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}/api/schema/`;
 const COMPOSE_ARGS = ["compose", "--project-directory", "apps/backend", "-f", "apps/backend/docker-compose.yml"];
 const RUNTIME_DIR = path.join(".claude", "runtime", "dev-env");
@@ -69,14 +75,27 @@ function composePs(root) {
   return { available: true, containers: parse(running), allContainers: all.status === 0 ? parse(all) : [] };
 }
 
+async function checkWebIdentity() {
+  try {
+    const response = await fetch(WEB_IDENTITY_URL, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return false;
+    const manifest = await response.json();
+    return manifest?.name === WEB_IDENTITY_NAME;
+  } catch {
+    return false;
+  }
+}
+
 async function probeAll(root = process.cwd()) {
   const [webPort, backendPort, dbPort] = await Promise.all([checkPort(WEB_PORT), checkPort(BACKEND_PORT), checkPort(DB_PORT)]);
   const [webHttp, backendHttp] = await Promise.all([
     webPort ? checkHttp(WEB_URL) : { reachable: false, ok: false },
     backendPort ? checkHttp(BACKEND_URL) : { reachable: false, ok: false },
   ]);
+  // `null` when nothing answers, so a closed port is never reported as foreign.
+  const webIsDrively = webPort ? await checkWebIdentity() : null;
   const compose = composePs(root);
-  return { webPort, backendPort, dbPort, webHttp, backendHttp, compose };
+  return { webPort, backendPort, dbPort, webHttp, webIsDrively, backendHttp, compose };
 }
 
 // Pure decision: what still needs to be started and which risks exist.
@@ -93,8 +112,13 @@ export function planStart(probe) {
   } else {
     plan.startBackend = true;
   }
-  if (!probe.webHttp.ok) {
-    if (probe.webPort) plan.blockers.push(`port ${WEB_PORT} jest zajęty przez proces, który nie serwuje aplikacji web — konflikt portu.`);
+  // A foreign Next.js dev server answers with a redirect, which is a status
+  // below 500, so the reachability probe alone reported the port as healthy and
+  // start silently skipped the web server. Identity has to decide, not liveness.
+  if (probe.webIsDrively === false) {
+    plan.blockers.push(`port ${WEB_PORT} odpowiada, ale ${WEB_IDENTITY_URL} nie zwraca aplikacji "${WEB_IDENTITY_NAME}": port trzyma obcy serwer. Nie przejmuję go i nie zatrzymam.`);
+  } else if (!probe.webHttp.ok) {
+    if (probe.webPort) plan.blockers.push(`port ${WEB_PORT} jest zajęty przez proces, który nie odpowiada po HTTP: konflikt portu.`);
     else plan.startWeb = true;
   }
   return plan;
@@ -201,7 +225,7 @@ export function cleanupOldLogs(root = process.cwd(), now = Date.now()) {
 
 function formatStatus(probe, state) {
   return [
-    `web:      port ${WEB_PORT} ${probe.webPort ? "OPEN" : "closed"}; HTTP ${probe.webHttp.status ?? "-"} ${probe.webHttp.ok ? "OK" : "not ready"}${state.ownedWebPid ? ` (własny PID ${state.ownedWebPid})` : ""}`,
+    `web:      port ${WEB_PORT} ${probe.webPort ? "OPEN" : "closed"}; HTTP ${probe.webHttp.status ?? "-"} ${probe.webHttp.ok ? "OK" : "not ready"}${probe.webIsDrively === false ? " (OBCA APLIKACJA, nie Drively)" : ""}${state.ownedWebPid ? ` (własny PID ${state.ownedWebPid})` : ""}`,
     `backend:  port ${BACKEND_PORT} ${probe.backendPort ? "OPEN" : "closed"}; HTTP ${probe.backendHttp.status ?? "-"} ${probe.backendHttp.ok ? "OK" : "not ready"}`,
     `postgres: port ${DB_PORT} ${probe.dbPort ? "OPEN" : "closed"}`,
     `compose:  ${probe.compose.available ? `${probe.compose.containers.length} kontener(y)` : "podman niedostępny"}`,
@@ -216,6 +240,9 @@ async function diagnose(root, log) {
   for (const blocker of plan.blockers) log(`BLOCKER: ${blocker}`);
   if (probe.backendPort && !probe.compose.containers.length) {
     log("HINT: sprawdź obcy proces na porcie 8000: PowerShell → Get-NetTCPConnection -LocalPort 8000 | Select-Object OwningProcess; podman ps --all (stare kontenery sprzed monorepo).");
+  }
+  if (probe.webIsDrively === false) {
+    log(`HINT: ustal, co trzyma port ${WEB_PORT}: PowerShell → Get-CimInstance Win32_Process -Filter "ProcessId = (Get-NetTCPConnection -LocalPort ${WEB_PORT} -State Listen).OwningProcess" | Select-Object ProcessId,CommandLine. Zwykle to serwer dev innego projektu; zatrzymaj go w jego własnym terminalu.`);
   }
   if (!fs.existsSync(path.join(root, "node_modules"))) log("BLOCKER: brak node_modules — uruchom pnpm install (wymaga zgody człowieka).");
   if (!fs.existsSync(path.join(root, "apps", "backend", ".env"))) log("WARN: brak apps/backend/.env — backend nie wystartuje; utwórz go z .env.example (skrypt nie czyta zawartości).");
