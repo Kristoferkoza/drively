@@ -26,6 +26,7 @@ const GATES = {
     "node scripts/claude/validate-token-parity.test.mjs",
     "node scripts/claude/preflight.test.mjs",
     "node scripts/claude/sanitize-secrets.test.mjs",
+    "node scripts/claude/lan-proxy.test.mjs",
     "node .claude/hooks/checkpoint-work.test.mjs",
     "node scripts/claude/validate-skills.mjs",
     "node scripts/claude/validate-subagents.mjs",
