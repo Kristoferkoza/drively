@@ -61,6 +61,15 @@ SECRET_KEY = env("DJANGO_SECRET_KEY", default="unsafe-dev-key-change-me")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 
+# A phone testing against this machine sends whatever LAN address it reached it
+# on, and that address changes with the network. Pinning each one in
+# DJANGO_ALLOWED_HOSTS made a new Wi-Fi mean a config edit and a 400 until
+# someone worked out why. Under DEBUG the Host check earns nothing: the same
+# server is already handing out tracebacks. It stays exact everywhere else, and
+# a production run with DEBUG on is refused below over the secret key anyway.
+if DEBUG:
+    ALLOWED_HOSTS = ["*"]
+
 _INSECURE_KEY = "unsafe-dev-key-change-me"
 if not DEBUG and SECRET_KEY == _INSECURE_KEY:
     raise ImproperlyConfigured(

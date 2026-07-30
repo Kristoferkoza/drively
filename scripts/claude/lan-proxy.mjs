@@ -9,9 +9,19 @@
 // a daemon.json setting changes it. Metro reaches the phone from the same
 // machine because Node binds `::` by default, which is exactly what this does.
 //
+// It takes the SAME port on every interface, which Windows allows alongside the
+// existing loopback binding: the more specific 127.0.0.1 socket keeps serving
+// loopback, so nothing that worked before changes, and the wildcard catches the
+// LAN traffic that previously reached nobody. Connecting on to 127.0.0.1
+// therefore lands on the runtime's own socket rather than looping back here.
+//
+// `nx serve backend` starts it. On a machine where the runtime already publishes
+// on all interfaces the bind fails with EADDRINUSE and it exits 0, because that
+// is the state it wanted in the first place.
+//
 // Usage:
-//   node scripts/claude/lan-proxy.mjs                 # 8010 -> 127.0.0.1:8000
-//   node scripts/claude/lan-proxy.mjs 9000 3001       # 9000 -> 127.0.0.1:3001
+//   node scripts/claude/lan-proxy.mjs                 # *:8000 -> 127.0.0.1:8000
+//   node scripts/claude/lan-proxy.mjs 9000 3001       # *:9000 -> 127.0.0.1:3001
 //
 // Stop it with Ctrl+C. It holds no state, forwards bytes unchanged and never
 // reads or rewrites the traffic, so it is not a place secrets can leak into.
@@ -40,7 +50,7 @@ export function createProxy(targetPort, targetHost = TARGET_HOST) {
 }
 
 function main() {
-  const listenPort = Number(process.argv[2] ?? 8010);
+  const listenPort = Number(process.argv[2] ?? 8000);
   const targetPort = Number(process.argv[3] ?? 8000);
 
   if (!Number.isInteger(listenPort) || !Number.isInteger(targetPort)) {
@@ -50,6 +60,15 @@ function main() {
 
   const server = createProxy(targetPort);
   server.on("error", (error) => {
+    // Someone already serves this port on every interface, which is the state
+    // this bridge exists to produce. On a machine whose container runtime
+    // publishes correctly that is the runtime itself, so there is nothing to do
+    // and nothing to complain about: exiting non-zero here would fail a serve
+    // target that is otherwise perfectly healthy.
+    if (error.code === "EADDRINUSE") {
+      console.log(`lan-proxy: ${listenPort} already reachable on all interfaces, nothing to bridge`);
+      process.exit(0);
+    }
     console.error(`ERROR: cannot listen on ${listenPort}: ${error.message}`);
     process.exit(1);
   });

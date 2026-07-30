@@ -28,7 +28,7 @@ pnpm nx test web
 pnpm nx build web
 pnpm nx knip web         # unused files, exports, types and dependencies
 
-pnpm nx serve backend    # podman compose up (API on port 8000)
+pnpm nx serve backend    # podman compose up (API on port 8000) + the LAN bridge
 pnpm nx check backend    # ruff + black + fast tests (SQLite, no db service)
 pnpm nx test backend     # full pytest suite (PostgreSQL); see backend-django rule for the targeted lane
 
@@ -76,29 +76,27 @@ there is no launch target to switch. If the phone cannot reach the server after
 scanning, the next thing to check is the Windows firewall on port 8081, not the
 Expo config.
 
-### Reaching the backend from a physical phone
+### Reaching the backend from a phone
 
-Metro is reachable from a phone because Node binds `::`. The backend often is
-not: Docker Desktop's `wslrelay` publishes port 8000 on `127.0.0.1` only, and
-neither `0.0.0.0:8000:8000` in compose nor a `daemon.json` setting changes that,
-so every LAN address answers nothing. Verified on the reference machine with
-`Get-NetTCPConnection -LocalPort 8000`, which reports `LocalAddress 127.0.0.1`.
+Nothing to configure, and nothing to redo when you change network. The app takes
+the API host from the address it downloaded its bundle from, so a new Wi-Fi means
+a new Metro host and the API follows it. `DJANGO_ALLOWED_HOSTS` is `*` while
+`DEBUG` is on, so a new address needs no entry either.
 
-Bridge it with the same kind of listener Metro uses:
+Two things make that work, and both start on their own:
 
-```powershell
-node scripts/claude/lan-proxy.mjs        # binds *:8010, forwards to 127.0.0.1:8000
-```
+- `pnpm nx serve backend` also runs `scripts/claude/lan-proxy.mjs`. Docker
+  Desktop's `wslrelay` publishes port 8000 on `127.0.0.1` only, and neither
+  `0.0.0.0:8000:8000` in compose nor `daemon.json` changes it, so the bridge
+  takes the same port on every interface. Windows serves loopback from the more
+  specific socket, so nothing that already worked changes. Where the runtime
+  publishes correctly the bind fails with `EADDRINUSE` and the bridge exits 0.
+- `pnpm --dir apps/mobile start` gives the phone a QR code (see above).
 
-Then point the device at `http://<LAN-IP>:8010` (`EXPO_PUBLIC_API_URL` in
-`apps/mobile/.env.local`) and add that same address to `DJANGO_ALLOWED_HOSTS` in
-`apps/backend/.env`. Without the second step Django answers `400 DisallowedHost`
-and the app reports that it could not connect, which is true but points at the
-wrong layer.
-
-An Android emulator needs none of this: it reaches the host through the
-`10.0.2.2` alias, so `http://10.0.2.2:8000` works with only the
-`DJANGO_ALLOWED_HOSTS` entry.
+Pin an address by hand only for a case the derivation cannot see: a tunnel, a
+staging host, or the Android emulator, which reaches this machine through
+`10.0.2.2` rather than a LAN address. `EXPO_PUBLIC_API_URL` and
+`EXPO_PUBLIC_WEB_URL` still win when set.
 
 There is no GitHub CI. Local gates are authoritative: run `pnpm nx check` /
 `pnpm nx test` for the affected apps and the `scripts/claude/*` validators before

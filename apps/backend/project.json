@@ -23,8 +23,12 @@
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "podman compose up",
-        "cwd": "apps/backend"
+        "commands": [
+          "podman compose up",
+          "node ../../scripts/claude/lan-proxy.mjs"
+        ],
+        "cwd": "apps/backend",
+        "parallel": true
       }
     },
     "test": {
