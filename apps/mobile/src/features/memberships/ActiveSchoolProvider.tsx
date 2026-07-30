@@ -119,7 +119,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
             predicate: (query) => query.queryKey.includes(previous.uuid),
         });
         setRevokedSchool({ uuid: previous.uuid, name: previous.schoolName });
-        router.replace('/szkola');
+        router.replace('/praca');
     }, [activeSchool, memberships, queryClient]);
 
     // Keep the persisted value in step with the resolved school (covers both the

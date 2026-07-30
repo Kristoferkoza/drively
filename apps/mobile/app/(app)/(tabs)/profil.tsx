@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import {
     Bell,
-    Briefcase,
     PackageOpen,
     Receipt,
     ShieldCheck,
@@ -22,7 +21,6 @@ import {
     Text,
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
-import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { useSession } from '@/lib/auth/session';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemePreference } from '@/theme/ThemeProvider';
@@ -117,8 +115,6 @@ export default function ProfileScreen() {
                 />
             </Card>
 
-            <SchoolWorkEntry />
-
             <Card className="gap-3">
                 <Text weight="bold">Wygląd</Text>
                 <ThemeSegmentedControl />
@@ -132,25 +128,6 @@ export default function ProfileScreen() {
                 Wyloguj się
             </Button>
         </Screen>
-    );
-}
-
-// Entry into the school-work panel, shown only for users who are active staff
-// at a school. Learner-only users resolve to no-school and never see it.
-function SchoolWorkEntry() {
-    const { status, activeSchool } = useActiveSchool();
-
-    if (status !== 'ready' || !activeSchool) return null;
-
-    return (
-        <Card className="gap-0 p-0">
-            <NavRow
-                icon={Briefcase}
-                label="Praca w szkole"
-                description={activeSchool.schoolName}
-                onPress={() => router.push('/szkola')}
-            />
-        </Card>
     );
 }
 

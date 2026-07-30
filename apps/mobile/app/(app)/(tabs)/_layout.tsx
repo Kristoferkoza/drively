@@ -1,21 +1,44 @@
 import { Tabs } from 'expo-router';
 
-import {
-    Bell,
-    BookOpen,
-    GraduationCap,
-    House,
-    User,
-    type LucideIcon,
-} from 'lucide-react-native';
+import { useQuery } from '@tanstack/react-query';
+import { Ellipsis, type LucideIcon } from 'lucide-react-native';
 
+import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import {
+    ALL_TABS,
+    getPrimaryTabs,
+    type MobileNavState,
+} from '@/features/navigation/tabs';
+import { fetchNotifications } from '@/features/notifications/api';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// Bottom tab shell for the authenticated area. Colors/typography come from the
-// design tokens; each screen renders its own header via <Screen>, so the tab
-// header stays hidden.
+// Bottom tab shell for the authenticated area. Which tabs the bar carries is
+// decided by src/features/navigation/tabs.ts, mirroring the web BottomNav: the
+// screens are always registered (every route stays reachable), and the ones the
+// bar has no room for are hidden with `href: null` and reached through "Więcej".
+//
+// Screens are declared in tabPriority order because the navigator draws them in
+// declaration order — hiding a tab removes it from the bar without disturbing
+// the rest, so the visible order matches getPrimaryTabs() without a second sort.
 export default function TabsLayout() {
     const colors = useThemeColors();
+    const { status, activeSchool } = useActiveSchool();
+
+    // Same query key as the notifications screen's default filter, so the badge
+    // shares that cache instead of firing a request of its own, and refreshes
+    // when marking one read invalidates it.
+    const notifications = useQuery({
+        queryKey: ['notifications', 'all'],
+        queryFn: () => fetchNotifications('all'),
+    });
+
+    const nav: MobileNavState = {
+        isStaff: status === 'ready' && !!activeSchool,
+        unreadNotifications: notifications.data?.unreadCount ?? 0,
+    };
+
+    const primaryKeys = new Set(getPrimaryTabs(nav).map((item) => item.key));
+
     return (
         <Tabs
             screenOptions={{
@@ -32,32 +55,36 @@ export default function TabsLayout() {
                 },
             }}
         >
+            {ALL_TABS.map((item) => (
+                <Tabs.Screen
+                    key={item.key}
+                    name={item.name}
+                    options={{
+                        title: item.shortLabel ?? item.label,
+                        tabBarAccessibilityLabel: item.label,
+                        tabBarIcon: icon(item.icon),
+                        tabBarBadge: badgeText(item.badge?.(nav) ?? null),
+                        // null keeps the screen registered and drops it from the
+                        // bar; "Więcej" is where it is reached from.
+                        href: primaryKeys.has(item.key) ? undefined : null,
+                    }}
+                />
+            ))}
+
             <Tabs.Screen
-                name="index"
-                options={{ title: 'Start', tabBarIcon: icon(House) }}
-            />
-            <Tabs.Screen
-                name="kursy"
-                options={{ title: 'Kursy', tabBarIcon: icon(BookOpen) }}
-            />
-            <Tabs.Screen
-                name="teoria"
-                options={{ title: 'Teoria', tabBarIcon: icon(GraduationCap) }}
-            />
-            <Tabs.Screen
-                name="powiadomienia"
+                name="wiecej"
                 options={{
-                    title: 'Powiadomienia',
-                    tabBarIcon: icon(Bell),
+                    title: 'Więcej',
+                    tabBarIcon: icon(Ellipsis),
                 }}
-            />
-            <Tabs.Screen
-                name="profil"
-                options={{ title: 'Profil', tabBarIcon: icon(User) }}
             />
         </Tabs>
     );
 }
+
+// A badge past three digits stops being a count and starts being a smudge.
+const badgeText = (count: number | null) =>
+    count === null ? undefined : count > 99 ? '99+' : String(count);
 
 // Tab icons take a raw color/size from the navigator, not classNames.
 function icon(Icon: LucideIcon) {

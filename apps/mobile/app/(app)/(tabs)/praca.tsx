@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, ShieldOff } from 'lucide-react-native';
@@ -8,6 +8,7 @@ import {
     Button,
     Card,
     EmptyState,
+    Heading,
     QueryState,
     Screen,
     Text,
@@ -63,11 +64,10 @@ export default function SchoolWorkHubScreen() {
         : [];
 
     return (
-        // The native stack header owns the top inset, so only guard the bottom.
-        <Screen scroll edges={['bottom']} className="gap-6 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Praca w szkole' }}
-            />
+        // A tab screen owns both insets: the bar hides the navigator header, so
+        // the title below is the only one there is.
+        <Screen scroll className="gap-6 p-6">
+            <Heading>Praca w szkole</Heading>
 
             <RevokedSchoolNotice />
 

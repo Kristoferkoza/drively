@@ -173,7 +173,7 @@ describe('ActiveSchoolProvider', () => {
         expect(screen.getByText('count:1')).toBeTruthy();
         // Pushed out of the revoked school's screens, still inside the app.
         await waitFor(() =>
-            expect(router.replace).toHaveBeenCalledWith('/szkola'),
+            expect(router.replace).toHaveBeenCalledWith('/praca'),
         );
     });
 
