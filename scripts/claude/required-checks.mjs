@@ -117,7 +117,9 @@ const PREFIX_CAPABILITIES = [
   // does not match `L26-MOBP-01`, which is why MOBP is spelled out.
   [/^L26-(MOB|MOBP)-/i, ["mobile-toolchain"]],
   // Web-facing: a change here reaches a route, so browser QA is mandatory.
-  [/^L26-(UX|DS|DOC|FRM|DISC|AN|OPS|FIN|FUNNEL|MKT|KUR|KAD|EGZ|HAR|FLO|UST|SHELL|TEO|KOM|SUPPLY|LEX|SUPPORT)-/i, ["playwright", "podman"]],
+  // `HYG` (code hygiene sweep) defaults here because most of its rows touch web
+  // primitives; the backend-only and mobile-only rows carry an explicit cap tag.
+  [/^L26-(UX|DS|DOC|FRM|DISC|AN|OPS|FIN|FUNNEL|MKT|KUR|KAD|EGZ|HAR|FLO|UST|SHELL|TEO|KOM|SUPPLY|LEX|SUPPORT|HYG)-/i, ["playwright", "podman"]],
   // Backend, infrastructure and decision-only work.
   [/^L26-(DATA|SEED|PAY|SEC|THEORY|FND|DZ|PREM|STD|LIFE|IDENT|ABAC|ONB|RT|OBS|REL|UAT)-/i, ["podman"]],
   // Human-only gates (owner audits): no agent capabilities required.

@@ -66,7 +66,7 @@ check("MOBP task maps to mobile toolchain, not podman", JSON.stringify(capabilit
 for (const id of ["L26-STD-02", "L26-LIFE-01", "L26-IDENT-01", "L26-ABAC-01", "L26-ONB-01"]) {
   check(`${id} resolves to podman by prefix, not fallback`, JSON.stringify(capabilitiesForTaskRow(id, "")) === JSON.stringify(["podman"]));
 }
-for (const id of ["L26-UST-01", "L26-SHELL-01", "L26-DS-01", "L26-FRM-01", "L26-KOM-01", "L26-LEX-04"]) {
+for (const id of ["L26-UST-01", "L26-SHELL-01", "L26-DS-01", "L26-FRM-01", "L26-KOM-01", "L26-LEX-04", "L26-HYG-04"]) {
   check(`${id} requires browser QA`, capabilitiesForTaskRow(id, "").includes("playwright"), JSON.stringify(capabilitiesForTaskRow(id, "")));
 }
 
