@@ -199,3 +199,27 @@ jest dobrą wiadomością.
 Wiersz prowadzi tam, gdzie sprawę da się załatwić, **jeśli ten build ma taki
 ekran**. Reszta zostaje nieklikalna: wiersz, który nigdzie nie prowadzi, jest
 lepszy niż wiersz prowadzący na pusty ekran.
+
+### Kolejki i szybkie akcje
+
+Kubełki odpowiadają na pytanie „jak bardzo się spóźniło". **Kolejki**
+odpowiadają na „jaki to rodzaj pracy": przypisania, dokumenty, jazdy. Jedno nie
+zastępuje drugiego — pracownik porządkujący papiery nie chce mieszać w to
+przypisań, choćby były najbardziej przeterminowane.
+
+Filtr, którego aplikacja nie zna, pokazuje **wszystko**, nie nic. Filtr, który
+po cichu opróżnia listę, czyta się jak „brak roboty", a tego ten ekran nie może
+powiedzieć nieprawdziwie.
+
+**Jedna szybka akcja: wycofanie wiszącej propozycji instruktora.** Kwalifikuje
+się, bo wiersz niesie całą decyzję (czyja propozycja, jak długo wisi), a
+wycofanie jest odwracalne — szkoła proponuje ponownie.
+
+Świadomie **nie ma** akceptacji dokumentu ani przypisania instruktora jednym
+dotknięciem. Pierwsze byłoby oceną pliku, którego z tego ekranu nikt nie
+otworzył; drugie wymaga wyboru osoby z listy. Oba zostają tam, gdzie jest
+kontekst — wiersz do nich prowadzi.
+
+Akcja jest oferowana tylko wtedy, gdy pozycja ma `enrollmentUuid`. Każdy zapis
+w tej domenie adresuje się przez zapis na kurs, więc bez niego przycisk
+kończyłby się 404 — a przycisk, który nie działa, jest gorszy od jego braku.

@@ -130,3 +130,27 @@ Daty i godziny wpisuje się z klawiatury, bez natywnego pickera: picker to
 nowa zależność, a jej instalacja jest decyzją człowieka. Format sprawdzany
 jest lokalnie tymi samymi regułami, których pilnuje backend, więc literówka
 nie kosztuje podróży do serwera.
+
+## Wystawianie wolnych terminów z telefonu
+
+To **nie jest** przepływ z panelu. Tam instruktor składa siatkę: podgląd,
+edycja pozycji, kopiowanie na kolejny dzień, usuwanie wierszy. To praca zza
+biurka na dużym ekranie, a przeniesienie jej na telefon jeden do jednego
+byłoby dokładnie tym kopiowaniem desktopu, którego zabrania
+`drively-mobile-parity`.
+
+Na telefonie kolejność jest odwrócona. Backend proponuje to, co mieści się w
+dostępności instruktora, **wszystko przychodzi już zaznaczone**, a instruktor
+odznacza te terminy, których nie chce. Ktoś stojący między jazdami ma czas na
+„nie ten", nie na budowanie tygodnia.
+
+Domyślny zakres to **tydzień**, choć endpoint przyjmuje 31 dni: przeglądanie
+miesiąca chipów na małym ekranie to znowu ta sama praca zza biurka.
+
+**Podmiana istniejących wolnych terminów jest wyłączona.** Przepływ z telefonu
+nie może po cichu usunąć terminu, który ktoś właśnie rezerwuje.
+
+Nowy podgląd to nowa propozycja, więc zaznaczenia są resetowane — zostawienie
+starych ptaszków opublikowałoby terminy, których instruktor nie widział. Dzień,
+w którym nic nie powstało, pokazuje **powód od backendu** (brak dostępności,
+dzień zablokowany, dzień miniony, resztka za krótka), a nie znika z listy.

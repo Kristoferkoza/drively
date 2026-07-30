@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarX } from 'lucide-react-native';
@@ -222,6 +222,16 @@ export default function MyAvailabilityScreen() {
 
                             <Button loading={create.isPending} onPress={submit}>
                                 Zapisz wpis
+                            </Button>
+
+                            {/* Availability says when the instructor can work;
+                                slots are the concrete openings a learner can
+                                book. Different questions, adjacent screens. */}
+                            <Button
+                                variant="outline"
+                                onPress={() => router.push(`/szkola/sloty`)}
+                            >
+                                Wystaw wolne terminy
                             </Button>
                         </Card>
 

@@ -21,6 +21,10 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     title = serializers.CharField()
     subjectType = serializers.CharField()
     subjectUuid = serializers.UUIDField()
+    # Present only where the item hangs off an enrolment. Every write in this
+    # domain is addressed through the enrolment, so a client offering a one-tap
+    # action needs this to know whether the action is even reachable.
+    enrollmentUuid = serializers.UUIDField(allow_null=True)
     student = OperationsInboxPersonSerializer(allow_null=True)
     instructor = OperationsInboxPersonSerializer(allow_null=True)
     owner = OperationsInboxOwnerSerializer(allow_null=True)

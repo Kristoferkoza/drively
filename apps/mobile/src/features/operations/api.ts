@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { fetchValidated } from '@/lib/api/client';
+import { apiFetch, fetchValidated } from '@/lib/api/client';
 
 /**
  * One thing the school still owes somebody.
@@ -19,6 +19,10 @@ const inboxItemSchema = z.object({
     title: z.string(),
     subjectType: z.string(),
     subjectUuid: z.string(),
+    // Null on items that hang off no enrolment; every write in this domain is
+    // addressed through one, so its absence means the row can be read but not
+    // acted on.
+    enrollmentUuid: z.string().nullable().default(null),
     student: z
         .object({ uuid: z.string().nullish(), name: z.string().default('') })
         .nullish(),
@@ -48,5 +52,27 @@ export function fetchOperationsInbox(
     return fetchValidated(
         inboxSchema,
         `/api/v1/schools/memberships/${schoolUuid}/operations/inbox/?${query.toString()}`,
+    );
+}
+
+/**
+ * Withdraws a pending instructor proposal.
+ *
+ * The one quick action the inbox offers, and the only one that qualifies: the
+ * row already says everything the decision needs (whose proposal, how long it
+ * has sat there), and withdrawing is reversible - the school proposes again.
+ *
+ * Accepting a document or assigning an instructor are deliberately NOT here.
+ * The first is a judgement about a file nobody looked at from this screen; the
+ * second needs a picker. Both belong where the context is.
+ */
+export function cancelInstructorProposal(
+    schoolUuid: string,
+    enrollmentUuid: string,
+    proposalUuid: string,
+): Promise<unknown> {
+    return apiFetch(
+        `/api/v1/schools/memberships/${schoolUuid}/students/${enrollmentUuid}/instructor-proposals/${proposalUuid}/cancel/`,
+        { method: 'PATCH', body: {} },
     );
 }

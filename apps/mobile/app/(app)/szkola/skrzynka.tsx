@@ -1,11 +1,13 @@
-import { Pressable, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, ChevronRight } from 'lucide-react-native';
 
 import {
     Badge,
+    Button,
     Card,
     EmptyState,
     Heading,
@@ -15,12 +17,16 @@ import {
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import {
+    cancelInstructorProposal,
     fetchOperationsInbox,
     type InboxItem,
 } from '@/features/operations/api';
 import {
+    QUEUES,
     describeParties,
+    filterByQueue,
     getItemHref,
+    getQuickAction,
     groupByBucket,
 } from '@/features/operations/buckets';
 import { formatDateTime } from '@/lib/date';
@@ -41,6 +47,9 @@ import { useThemeColors } from '@/theme/useThemeColors';
 export default function SchoolInboxScreen() {
     const access = useSchoolAccess('students:view');
     const schoolUuid = access.schoolUuid;
+    const queryClient = useQueryClient();
+    const [queue, setQueue] = useState('all');
+    const [error, setError] = useState<string | null>(null);
 
     const inbox = useQuery({
         queryKey: ['operations-inbox', schoolUuid],
@@ -49,7 +58,26 @@ export default function SchoolInboxScreen() {
     });
     useAuthErrorSignOut(inbox.error);
 
-    const groups = inbox.data ? groupByBucket(inbox.data.items) : [];
+    const cancelProposal = useMutation({
+        mutationFn: (item: InboxItem) =>
+            cancelInstructorProposal(
+                schoolUuid as string,
+                item.enrollmentUuid as string,
+                item.subjectUuid,
+            ),
+        onSuccess: () => {
+            setError(null);
+            void queryClient.invalidateQueries({
+                queryKey: ['operations-inbox'],
+            });
+        },
+        onError: () =>
+            setError('Nie udało się wycofać propozycji. Spróbuj ponownie.'),
+    });
+
+    const groups = inbox.data
+        ? groupByBucket(filterByQueue(inbox.data.items, queue))
+        : [];
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
@@ -61,6 +89,49 @@ export default function SchoolInboxScreen() {
                 access={access}
                 deniedDescription="Nie masz uprawnień do skrzynki operacyjnej szkoły."
             >
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerClassName="gap-2 pb-4 pr-6"
+                >
+                    {QUEUES.map((option) => (
+                        <Pressable
+                            key={option.key}
+                            accessibilityRole="button"
+                            accessibilityState={{
+                                selected: option.key === queue,
+                            }}
+                            accessibilityLabel={option.label}
+                            onPress={() => setQueue(option.key)}
+                            className={
+                                option.key === queue
+                                    ? 'min-h-[40px] justify-center rounded-full border border-primary bg-primary px-4'
+                                    : 'min-h-[40px] justify-center rounded-full border border-border bg-surface px-4 active:bg-muted'
+                            }
+                        >
+                            <Text
+                                weight="bold"
+                                className={
+                                    option.key === queue
+                                        ? 'text-sm text-primary-foreground'
+                                        : 'text-sm text-foreground'
+                                }
+                            >
+                                {option.label}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </ScrollView>
+
+                {error ? (
+                    <Text
+                        className="text-sm text-destructive"
+                        accessibilityRole="alert"
+                    >
+                        {error}
+                    </Text>
+                ) : null}
+
                 <QueryState
                     isLoading={inbox.isLoading}
                     isError={!!inbox.error}
@@ -81,7 +152,20 @@ export default function SchoolInboxScreen() {
                                         {`${group.label} (${group.items.length})`}
                                     </Heading>
                                     {group.items.map((item) => (
-                                        <InboxRow key={item.id} item={item} />
+                                        <InboxRow
+                                            key={item.id}
+                                            item={item}
+                                            busy={cancelProposal.isPending}
+                                            onCancelProposal={() =>
+                                                confirmCancelProposal(
+                                                    item,
+                                                    () =>
+                                                        cancelProposal.mutate(
+                                                            item,
+                                                        ),
+                                                )
+                                            }
+                                        />
                                     ))}
                                 </View>
                             ))}
@@ -93,10 +177,32 @@ export default function SchoolInboxScreen() {
     );
 }
 
-function InboxRow({ item }: { item: InboxItem }) {
+function confirmCancelProposal(item: InboxItem, onConfirm: () => void) {
+    Alert.alert(
+        'Wycofać propozycję?',
+        `Propozycja dla ${
+            item.student?.name || 'kursanta'
+        } przestanie obowiązywać. Możesz zaproponować instruktora ponownie.`,
+        [
+            { text: 'Wróć', style: 'cancel' },
+            { text: 'Wycofuję', style: 'destructive', onPress: onConfirm },
+        ],
+    );
+}
+
+function InboxRow({
+    item,
+    busy,
+    onCancelProposal,
+}: {
+    item: InboxItem;
+    busy: boolean;
+    onCancelProposal: () => void;
+}) {
     const colors = useThemeColors();
     const href = getItemHref(item);
     const parties = describeParties(item);
+    const quickAction = getQuickAction(item);
 
     const card = (
         <Card className="flex-row items-center gap-3">
@@ -114,6 +220,18 @@ function InboxRow({ item }: { item: InboxItem }) {
                 ) : null}
                 {item.urgent ? (
                     <Badge variant="destructive">Pilne</Badge>
+                ) : null}
+                {/* The only one-tap action the queue offers: the row already
+                    carries the whole decision and withdrawing is reversible. */}
+                {quickAction === 'cancel-proposal' ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onPress={onCancelProposal}
+                    >
+                        Wycofaj propozycję
+                    </Button>
                 ) : null}
             </View>
             {href ? (

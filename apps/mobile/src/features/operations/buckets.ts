@@ -60,3 +60,75 @@ export function describeParties(item: InboxItem): string {
         .filter((name): name is string => Boolean(name))
         .join(' · ');
 }
+
+/**
+ * The named queues the school actually thinks in.
+ *
+ * Buckets answer "how late is this"; queues answer "what kind of work is this".
+ * Both matter and neither replaces the other - a secretary clearing paperwork
+ * does not want assignment items mixed in, however overdue they are.
+ *
+ * Event types are grouped rather than listed one by one: a queue the office
+ * recognises is "dokumenty", not five enum members.
+ */
+export const QUEUES: { key: string; label: string; eventTypes: string[] }[] = [
+    { key: 'all', label: 'Wszystko', eventTypes: [] },
+    {
+        key: 'assignment',
+        label: 'Przypisania',
+        eventTypes: [
+            'STUDENT_WAITING_FOR_INSTRUCTOR',
+            'STUDENT_WITHOUT_FIRST_LESSON',
+            'INSTRUCTOR_PROPOSAL_PENDING',
+        ],
+    },
+    {
+        key: 'documents',
+        label: 'Dokumenty',
+        eventTypes: [
+            'DOCUMENT_MISSING',
+            'DOCUMENT_REVIEW_PENDING',
+            'LESSON_DOCUMENTATION_MISSING',
+            'LESSON_SIGNATURE_MISSING',
+        ],
+    },
+    {
+        key: 'lessons',
+        label: 'Jazdy',
+        eventTypes: [
+            'LESSON_REQUIRES_SETTLEMENT',
+            'LESSON_CHANGE_REQUESTED',
+            'INSTRUCTOR_ABSENCE_AFFECTS_LESSONS',
+        ],
+    },
+];
+
+export function filterByQueue(
+    items: readonly InboxItem[],
+    queueKey: string,
+): InboxItem[] {
+    const queue = QUEUES.find((entry) => entry.key === queueKey);
+    // An unknown key shows everything rather than nothing: a filter that
+    // silently empties the list reads as "no work", which is the one thing this
+    // screen must not say falsely.
+    if (!queue || queue.eventTypes.length === 0) return [...items];
+    return items.filter((item) => queue.eventTypes.includes(item.eventType));
+}
+
+/**
+ * Whether the inbox can act on this row in one tap.
+ *
+ * Only the stale instructor proposal qualifies: the row carries the whole
+ * decision and withdrawing is reversible. Accepting a document would be a
+ * judgement about a file nobody opened from here, and assigning an instructor
+ * needs a picker - both belong where the context is.
+ */
+export function getQuickAction(item: InboxItem): 'cancel-proposal' | null {
+    if (
+        item.eventType === 'INSTRUCTOR_PROPOSAL_PENDING' &&
+        item.enrollmentUuid
+    ) {
+        return 'cancel-proposal';
+    }
+    return null;
+}

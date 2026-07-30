@@ -114,6 +114,7 @@ def _build_item(
     student,
     instructor,
     owner,
+    enrollment_uuid=None,
 ):
     return {
         "id": f"{event_type}:{subject_uuid}",
@@ -125,6 +126,11 @@ def _build_item(
         "title": title,
         "subjectType": subject_type,
         "subjectUuid": subject_uuid,
+        # The enrolment the item hangs off, when it has one. Every write in this
+        # domain is addressed through the enrolment, so an item without it can be
+        # read and opened but never acted on - which is why a client offering a
+        # one-tap action has to be able to tell the difference.
+        "enrollmentUuid": enrollment_uuid,
         "student": student,
         "instructor": instructor,
         "owner": owner,
@@ -218,6 +224,7 @@ def _instructor_proposal_item(proposal, *, now):
         due_at=proposal.expires_at,
         state_since=proposal.created_at,
         title="Propozycja instruktora bez odpowiedzi",
+        enrollment_uuid=proposal.enrollment.uuid,
         subject_type="instructor_assignment_proposal",
         subject_uuid=proposal.uuid,
         student=_person(proposal.enrollment.user),
