@@ -23,9 +23,6 @@ type PathParams<TPath extends string> =
         ? Record<string, never>
         : { [K in ExtractPathParams<TPath>]: string };
 
-/**
- * Regular expression used to find `{param}` placeholders in a path template.
- */
 const TOKEN_REGEX = /\{([^}]+)\}/g;
 
 /**
@@ -49,25 +46,9 @@ export class Path<
     constructor(private readonly template: TPath) {}
 
     /**
-     * Formats the path by substituting `{param}` placeholders with provided values.
-     *
-     * If the path does not contain any parameters, it must be called without arguments:
-     * ```ts
-     * const MY_PROFILE_PATH = new Path('/api/v1/me/profile');
-     * MY_PROFILE_PATH.format(); // ✅
-     * ```
-     *
-     * If the path contains parameters, TypeScript enforces that the correct
-     * parameter object is passed:
-     * ```ts
-     * const STUDENT_UNENROLLMENT_PATH = new Path('/api/v1/courses/{courseUuid}/unenroll');
-     * STUDENT_UNENROLLMENT_PATH.format({ courseUuid: '123' }); // ✅
-     * STUDENT_UNENROLLMENT_PATH.format(); // ❌ compile-time error
-     * ```
-     *
-     * @param params Object with values for each placeholder in the template.
-     * @returns The formatted path with all placeholders replaced and URL-encoded.
-     * @throws If any required parameter is missing or null/undefined at runtime.
+     * Values are URL-encoded. The arity is enforced at compile time by the
+     * variadic tuple below, so the runtime throw only fires when a param is
+     * present in the object but empty, null or undefined.
      */
     format(
         ...[params]: ExtractPathParams<TPath> extends never
@@ -89,17 +70,9 @@ export class Path<
 }
 
 /**
- * Helper for creating a `Path` instance with better type inference
- * than using `new Path(...)` directly.
- *
- * Example:
- * ```ts
- * const MONTH_JOURNAL_SUMMARY_PATH = path('/api/v1/month-journals/{UUID}/summary');
- * const url = MONTH_JOURNAL_SUMMARY_PATH.format({ UUID: monthJournalUuid });
- * ```
- *
- * @param template Path template literal with optional `{param}` placeholders.
- * @returns A `Path` instance bound to the given template.
+ * Preferred over `new Path(...)`: the function call infers `TPath` as the
+ * literal type, while the constructor widens it to `string` and loses every
+ * param name.
  */
 export const path = <TPath extends string>(template: TPath): Path<TPath> =>
     new Path(template);

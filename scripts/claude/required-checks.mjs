@@ -44,13 +44,9 @@ const GATES = {
   security: ["Agent(drively-security-reviewer) przed publikacją PR-a"],
 };
 
-// A prompt file under a NESTED `.claude/` belongs to the agent toolchain, not to
-// the app whose folder it happens to sit in. Matching only the root `.claude/`
-// meant `apps/web/.claude/skills/*.md` and `apps/mobile/.claude/skills/*.md` got
-// no `automation` gate at all, even though `validate-skills.mjs` is the only
-// thing that reads them (its SKILL_ROOTS lists exactly those two paths). The
-// `apps/web/` branch below matched them instead and asked for browser QA, which
-// a markdown prompt cannot need, so the iteration stops here for these files.
+// A nested `.claude/` belongs to the agent toolchain, not to the app whose
+// folder it sits in, which is why the app segment is optional here and why the
+// loop stops on a match: a markdown prompt must not pull in browser QA.
 const AUTOMATION_PATH = /^(scripts\/claude\/|(apps\/[^/]+\/)?\.claude\/|\.mcp\.json$|playwright\.config\.ts$)/;
 const SENSITIVE_BACKEND = /apps\/backend\/.*(auth|permission|payment|webhook|upload|token|password|membership)/i;
 const MIGRATION_PATH = /apps\/backend\/.*(\/migrations\/|models[/.])/i;

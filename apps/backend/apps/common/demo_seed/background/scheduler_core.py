@@ -9,7 +9,6 @@ from .constants import (
     STUDENT_WEEKLY_PROB_RANGE,
 )
 
-# Status weights.
 _PAST_STATUS_WEIGHTS = (
     (DrivingLessonStatus.COMPLETED, 0.72),
     (DrivingLessonStatus.CANCELLED, 0.16),
