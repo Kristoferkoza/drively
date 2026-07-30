@@ -51,6 +51,16 @@ const getCourseOfferVariantsInput = (
         ),
     }));
 
+const getCourseOfferScopeInput = (
+    formData: FormData,
+): CourseOfferFormInput['scopeItems'] =>
+    getFormArrayIndexes(formData, 'scopeItems').map((index) => ({
+        item: getStringValue(formData, `scopeItems.${index}.item`),
+        answered: getStringValue(formData, `scopeItems.${index}.answered`),
+        isIncluded: getStringValue(formData, `scopeItems.${index}.isIncluded`),
+        note: getStringValue(formData, `scopeItems.${index}.note`),
+    }));
+
 const getCourseOfferFormInput = (
     formData: FormData,
 ): ValidationResult<CourseOfferFormData> => {
@@ -69,6 +79,9 @@ const getCourseOfferFormInput = (
         isActive: getStringValue(formData, 'isActive'),
         acceptsEnrollments: getStringValue(formData, 'acceptsEnrollments'),
         variants: getCourseOfferVariantsInput(formData),
+        priceSource: getStringValue(formData, 'priceSource'),
+        nextCourseStart: getStringValue(formData, 'nextCourseStart'),
+        scopeItems: getCourseOfferScopeInput(formData),
     });
 
     if (!validatedFields.success) {

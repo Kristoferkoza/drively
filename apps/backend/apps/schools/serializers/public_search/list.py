@@ -1,5 +1,6 @@
-from ...models import polish_slugify
+from ...models import CourseOfferPriceSource, polish_slugify
 from ...selectors.pass_rate import get_school_practical_exam_pass_rate
+from ...services.offer_verification import is_offer_comparable
 from ..common import (
     DrivingSchool,
     SchoolCourseOffer,
@@ -61,6 +62,17 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     requirements = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     theoryOptions = serializers.SerializerMethodField()
+    # L26-SUPPLY-03. An unverified offer is still shown - hiding a real school
+    # over missing metadata is worse than showing it plainly - but the comparison
+    # is only allowed to line up offers where this is true. `isComparable` is the
+    # single answer that question has, so no consumer re-derives it from parts.
+    isVerified = serializers.BooleanField(source="is_verified")
+    verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
+    priceSource = serializers.CharField(source="price_source", allow_blank=True)
+    priceSourceLabel = serializers.SerializerMethodField()
+    nextCourseStart = serializers.DateField(source="next_course_start", allow_null=True)
+    scope = serializers.SerializerMethodField()
+    isComparable = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -74,7 +86,36 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             "variants",
             "theoryOptions",
             "requirements",
+            "isVerified",
+            "verifiedAt",
+            "priceSource",
+            "priceSourceLabel",
+            "nextCourseStart",
+            "scope",
+            "isComparable",
         )
+
+    def get_priceSourceLabel(self, offer):
+        if not offer.price_source:
+            return ""
+        return CourseOfferPriceSource(offer.price_source).label
+
+    def get_scope(self, offer):
+        # Only answered questions. An item nobody answered is absent, never
+        # false: the discovery spec forbids treating "nobody said" as "not
+        # included", and an empty list is the honest way to say it.
+        return [
+            {
+                "item": scope.item,
+                "itemLabel": scope.get_item_display(),
+                "isIncluded": scope.is_included,
+                "note": scope.note,
+            }
+            for scope in offer.scope_items.all()
+        ]
+
+    def get_isComparable(self, offer):
+        return is_offer_comparable(offer)
 
     def get_requirements(self, offer):
         return build_public_offer_requirements(self, offer)

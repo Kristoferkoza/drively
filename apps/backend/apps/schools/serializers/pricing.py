@@ -1,3 +1,14 @@
+from ..models import (
+    CourseOfferPriceSource,
+    CourseOfferScopeItem,
+    SchoolCourseOfferScope,
+)
+from ..presenters.users import get_user_display_name
+from ..services.offer_verification import (
+    clear_offer_verification,
+    collect_verification_reset_fields,
+    sync_offer_scope,
+)
 from .common import (
     CourseOfferVariantType,
     LicenseCategory,
@@ -5,6 +16,29 @@ from .common import (
     SchoolCourseVariant,
     serializers,
 )
+
+
+class SchoolCourseOfferScopeSerializer(serializers.ModelSerializer):
+    itemLabel = serializers.CharField(source="get_item_display")
+    isIncluded = serializers.BooleanField(source="is_included")
+
+    class Meta:
+        model = SchoolCourseOfferScope
+        fields = ("uuid", "item", "itemLabel", "isIncluded", "note")
+
+
+class SchoolCourseOfferScopeWriteSerializer(serializers.Serializer):
+    item = serializers.ChoiceField(choices=CourseOfferScopeItem.choices)
+    isIncluded = serializers.BooleanField()
+    note = serializers.CharField(required=False, allow_blank=True, max_length=255)
+
+    def to_internal_value(self, data):
+        value = super().to_internal_value(data)
+        return {
+            "item": value["item"],
+            "is_included": value["isIncluded"],
+            "note": value.get("note", ""),
+        }
 
 
 class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
@@ -68,6 +102,13 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
     variants = SchoolCourseVariantManagementSerializer(many=True)
+    priceSource = serializers.CharField(source="price_source", allow_blank=True)
+    priceSourceLabel = serializers.SerializerMethodField()
+    nextCourseStart = serializers.DateField(source="next_course_start", allow_null=True)
+    verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
+    verifiedByName = serializers.SerializerMethodField()
+    isVerified = serializers.BooleanField(source="is_verified")
+    scopeItems = SchoolCourseOfferScopeSerializer(source="scope_items", many=True)
 
     class Meta:
         model = SchoolCourseOffer
@@ -83,9 +124,26 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
             "isActive",
             "acceptsEnrollments",
             "variants",
+            "priceSource",
+            "priceSourceLabel",
+            "nextCourseStart",
+            "verifiedAt",
+            "verifiedByName",
+            "isVerified",
+            "scopeItems",
             "createdAt",
             "updatedAt",
         )
+
+    def get_priceSourceLabel(self, offer):
+        if not offer.price_source:
+            return ""
+        return CourseOfferPriceSource(offer.price_source).label
+
+    def get_verifiedByName(self, offer):
+        if offer.verified_by_id is None:
+            return ""
+        return get_user_display_name(offer.verified_by)
 
 
 class SchoolCourseOfferWriteSerializer(serializers.Serializer):
@@ -108,6 +166,13 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
     isActive = serializers.BooleanField(required=False, default=True)
     acceptsEnrollments = serializers.BooleanField(required=False, default=True)
     variants = SchoolCourseVariantManagementSerializer(many=True, required=False)
+    priceSource = serializers.ChoiceField(
+        choices=CourseOfferPriceSource.choices,
+        required=False,
+        allow_blank=True,
+    )
+    nextCourseStart = serializers.DateField(required=False, allow_null=True)
+    scopeItems = SchoolCourseOfferScopeWriteSerializer(many=True, required=False)
 
     def validate_category(self, value):
         category_code = value.strip().upper()
@@ -171,6 +236,7 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         variants_data = validated_data.pop("variants", None)
+        scope_items_data = validated_data.pop("scopeItems", None)
         school = self.context["school"]
         offer = SchoolCourseOffer.objects.create(
             school=school,
@@ -182,12 +248,18 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
             installments_available=validated_data.get("installmentsAvailable", True),
             is_active=validated_data.get("isActive", True),
             accepts_enrollments=validated_data.get("acceptsEnrollments", True),
+            price_source=validated_data.get("priceSource", ""),
+            next_course_start=validated_data.get("nextCourseStart"),
         )
         self._sync_variants(offer, variants_data)
+        # A brand new offer is unverified by construction - the model defaults
+        # say so, and nothing here may pretend otherwise.
+        sync_offer_scope(offer, scope_items_data)
         return offer
 
     def update(self, instance, validated_data):
         variants_data = validated_data.pop("variants", None)
+        scope_items_data = validated_data.pop("scopeItems", None)
         category = validated_data.pop("category", None)
         if category is not None:
             instance.category = category
@@ -200,11 +272,28 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
             "installmentsAvailable": "installments_available",
             "isActive": "is_active",
             "acceptsEnrollments": "accepts_enrollments",
+            "priceSource": "price_source",
+            "nextCourseStart": "next_course_start",
         }
-        for input_key, model_field in field_map.items():
-            if input_key in validated_data:
-                setattr(instance, model_field, validated_data[input_key])
+        incoming = {
+            model_field: validated_data[input_key]
+            for input_key, model_field in field_map.items()
+            if input_key in validated_data
+        }
+        # Compared BEFORE assignment: afterwards the old value is gone and the
+        # edit looks like no change at all.
+        changed_verified_fields = collect_verification_reset_fields(instance, incoming)
+        for model_field, value in incoming.items():
+            setattr(instance, model_field, value)
+
+        # Answering a scope question is an edit to a compared field too, even
+        # though it lives in another table.
+        if scope_items_data is not None:
+            changed_verified_fields.append("scope_items")
+        if changed_verified_fields:
+            clear_offer_verification(instance)
 
         instance.save()
         self._sync_variants(instance, variants_data)
+        sync_offer_scope(instance, scope_items_data)
         return instance

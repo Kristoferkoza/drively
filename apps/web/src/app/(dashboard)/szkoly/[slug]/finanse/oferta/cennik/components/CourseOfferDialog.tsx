@@ -28,6 +28,7 @@ import { courseOfferFormSchema, type CourseOffer } from '../lib/schemas';
 import { CourseOfferBaseFields } from './CourseOfferBaseFields';
 import { CourseOfferFlagsFields } from './CourseOfferFlagsFields';
 import { CourseOfferVariantsFields } from './CourseOfferVariantsFields';
+import { CourseOfferVerificationFields } from './CourseOfferVerificationFields';
 import { getCourseOfferDefaultFormValues } from './course-offer-defaults';
 
 interface CourseOfferDialogProps {
@@ -103,6 +104,7 @@ export const CourseOfferDialog = ({
                             isEditing={Boolean(offer)}
                         />
                         <CourseOfferFlagsFields form={form} />
+                        <CourseOfferVerificationFields form={form} />
                         <CourseOfferVariantsFields form={form} />
 
                         <DialogFooter>

@@ -2,12 +2,17 @@
 
 from django.urls import path
 
-from ..api.admin import LeakageReportView
+from ..api.admin import CourseOfferVerificationView, LeakageReportView
 
 urlpatterns = [
     path(
         "admin/leakage-report/",
         LeakageReportView.as_view(),
         name="school-admin-leakage-report",
+    ),
+    path(
+        "admin/course-offers/<uuid:offer_uuid>/verification/",
+        CourseOfferVerificationView.as_view(),
+        name="school-admin-course-offer-verification",
     ),
 ]

@@ -77,6 +77,26 @@ def course_variant(
     }
 
 
+def scope(item: str, is_included: bool, note: str = "") -> dict[str, Any]:
+    """One answered question about what the price covers (L26-SUPPLY-03)."""
+    return {"item": item, "is_included": is_included, "note": note}
+
+
+def standard_scope() -> list[dict[str, Any]]:
+    """A typical Polish OSK answer set, for the offers the seed marks verified.
+
+    The state exam fee is excluded and the internal one included, because that is
+    the common shape - a seed that answered everything "yes" would make the scope
+    look like decoration rather than a differentiator.
+    """
+    return [
+        scope("INTERNAL_EXAM", True),
+        scope("LEARNING_MATERIALS", True),
+        scope("MEDICAL_EXAM", False, "Do wykonania u lekarza uprawnionego."),
+        scope("STATE_EXAM_FEE", False),
+    ]
+
+
 def offer(
     category: str,
     name: str,
@@ -88,6 +108,12 @@ def offer(
     variants: list[dict[str, Any]] | None = None,
     theory_options: list[dict[str, Any]] | None = None,
     supports_online_theory: bool = False,
+    # L26-SUPPLY-03. Left off by default on purpose: an offer nobody described is
+    # the normal state of a new listing, and the demo has to contain it.
+    verified: bool = False,
+    price_source: str = "",
+    next_course_start: str | None = None,
+    scope_items: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if theory_options is None and supports_online_theory:
         theory_options = standard_theory_options()
@@ -101,4 +127,8 @@ def offer(
         "installments_available": installments_available,
         "variants": variants,
         "theory_options": theory_options,
+        "verified": verified,
+        "price_source": price_source,
+        "next_course_start": next_course_start,
+        "scope": scope_items or [],
     }

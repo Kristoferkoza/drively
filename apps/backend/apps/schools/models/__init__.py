@@ -24,6 +24,8 @@ from .choices import (
     CourseExamStatus,
     CourseExamType,
     CourseInstructorAssignmentHistoryAction,
+    CourseOfferPriceSource,
+    CourseOfferScopeItem,
     CourseOfferVariantType,
     CoursePaymentProvider,
     CoursePaymentStatus,
@@ -82,7 +84,12 @@ from .lesson_documentation import (
 )
 from .lessons import DrivingLesson
 from .message_templates import SchoolMessageTemplate
-from .offers import SchoolCourseOffer, SchoolCourseTheoryOption, SchoolCourseVariant
+from .offers import (
+    SchoolCourseOffer,
+    SchoolCourseOfferScope,
+    SchoolCourseTheoryOption,
+    SchoolCourseVariant,
+)
 from .office_tasks import OfficeTask
 from .payments import CoursePayment
 from .reviews import SchoolReview
@@ -122,6 +129,8 @@ __all__ = [
     "CourseExamKind",
     "CourseExamStatus",
     "CourseExamType",
+    "CourseOfferPriceSource",
+    "CourseOfferScopeItem",
     "CourseOfferVariantType",
     "CourseTheoryMode",
     "CoursePayment",
@@ -156,6 +165,7 @@ __all__ = [
     "SchoolAnnouncement",
     "SchoolAnnouncementVisibility",
     "SchoolCourseOffer",
+    "SchoolCourseOfferScope",
     "SchoolCourseTheoryOption",
     "SchoolCourseVariant",
     "SchoolLead",

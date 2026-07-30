@@ -99,3 +99,55 @@ wyjaśnieniem.
 Pakiety **wykorzystane i wygasłe zostają widoczne** niżej. „Gdzie się podział
 mój pakiet" to realne pytanie, a pusty ekran nie jest na nie odpowiedzią.
 Wykorzystany i wygasły czytają się przy tym różnie — to dwie różne skargi.
+
+## Weryfikacja oferty kursu
+
+Oferta niesie pięć rzeczy, które razem decydują, czy wolno ją z czymkolwiek
+porównać: **kto ją sprawdził**, **kiedy**, **skąd pochodzi cena**, **co jest
+w cenie** i **kiedy startuje najbliższy kurs**.
+
+### Weryfikuje Drively, nie szkoła
+
+Odznaka jest oświadczeniem Drively. Gdyby szkoła mogła ją sobie przyznać,
+znaczyłaby tylko „ktoś kliknął" — a to nie jest informacja, na której kursant
+może się oprzeć. Panel szkoły w ogóle nie ma takiego pola; ustawia je osobny
+endpoint dostępny wyłącznie dla zespołu Drively.
+
+**Edycja pola porównywanego zdejmuje weryfikację.** Zmiana ceny, godzin, rat,
+źródła ceny, daty startu albo zakresu cofa ofertę do stanu niesprawdzonej.
+Bez tego „zweryfikowana" po cichu znaczyłoby „kiedyś było prawdą", co jest
+gorsze od braku odznaki, bo ktoś na tym oprze decyzję.
+
+Zmiana **nazwy** oferty ani wstrzymanie zapisów weryfikacji nie zdejmują:
+przemianowanie kursu nie czyni sprawdzonej ceny nieprawdziwą, a karanie za
+porządkowanie własnych opisów uczyłoby szkoły ich nie tykać.
+
+Weryfikację da się też **wycofać ręcznie**, bo sprawdzenie może okazać się
+błędne — inaczej jedyną drogą powrotu byłoby sztuczne edytowanie oferty, żeby
+zadziałało automatyczne zerowanie.
+
+### Zakres: zamknięta lista, bez pola tekstowego
+
+Szkoła odpowiada na konkretne pytania: egzamin wewnętrzny, materiały do nauki,
+badanie lekarskie, opłata za egzamin państwowy, jazdy po trasach
+egzaminacyjnych, podstawianie auta. Wolny tekst byłby wygodniejszy do
+wpisania i **niemożliwy do porównania**.
+
+**Brak odpowiedzi to nie „nie".** Pozycja, o której szkoła nic nie
+powiedziała, po prostu nie istnieje w danych — nie jest zapisana jako
+wykluczona. Specyfikacja discovery zabrania traktować pustego pola jak
+równoważnego z wypełnionym, a jedyny sposób, żeby tego dopilnować, to nie
+mieć wiersza. W panelu odpowiada temu osobny przełącznik „Odpowiadam",
+oddzielny od „W cenie".
+
+### Co widzi kursant
+
+Oferta niezweryfikowana **jest widoczna** w wyszukiwaniu i na profilu szkoły.
+Ukrywanie prawdziwej szkoły z powodu brakujących metadanych byłoby gorsze niż
+pokazanie jej zwyczajnie.
+
+Nie wchodzi natomiast do **porównywarki**. Do tego trzeba trzech rzeczy razem:
+weryfikacji, podanego źródła ceny i choć jednej odpowiedzi o zakres.
+Zweryfikowana cena, której nikt nie opisał, to liczba bez kontekstu — a
+postawiona obok opisanej sugeruje, że różnica wynika z wartości, nie z braku
+danych.

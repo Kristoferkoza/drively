@@ -21,6 +21,15 @@ const toPayload = (input: CourseOfferFormData) => ({
     isActive: input.isActive,
     acceptsEnrollments: input.acceptsEnrollments,
     variants: input.variants,
+    priceSource: input.priceSource,
+    // An empty date field means "not stated", which is null on the wire - an
+    // empty string would be a validation error on a DateField.
+    nextCourseStart: input.nextCourseStart || null,
+    // Unanswered questions are not sent at all: the backend keeps no row for
+    // them, which is the only way "nobody said" stays distinct from "no".
+    scopeItems: input.scopeItems
+        .filter((scope) => scope.answered)
+        .map(({ item, isIncluded, note }) => ({ item, isIncluded, note })),
 });
 
 export const getSchoolCourseOffers = async (

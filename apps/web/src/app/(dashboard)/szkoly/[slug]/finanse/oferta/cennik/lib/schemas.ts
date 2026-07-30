@@ -24,6 +24,30 @@ const courseOfferVariantSchema = z.object({
     acceptsEnrollments: z.boolean(),
 });
 
+export const COURSE_OFFER_SCOPE_ITEMS = [
+    'INTERNAL_EXAM',
+    'LEARNING_MATERIALS',
+    'MEDICAL_EXAM',
+    'STATE_EXAM_FEE',
+    'WORD_ROUTES',
+    'CAR_PICKUP',
+] as const;
+
+export const COURSE_OFFER_PRICE_SOURCES = [
+    'SCHOOL_PANEL',
+    'PRICE_LIST',
+    'PHONE_CONFIRMED',
+    'IMPORTED',
+] as const;
+
+const courseOfferScopeSchema = z.object({
+    uuid: z.uuid(),
+    item: z.string(),
+    itemLabel: z.string(),
+    isIncluded: z.boolean(),
+    note: z.string().optional().default(''),
+});
+
 export const courseOfferSchema = z.object({
     uuid: z.uuid(),
     name: z.string().optional().default(''),
@@ -36,6 +60,14 @@ export const courseOfferSchema = z.object({
     isActive: z.boolean(),
     acceptsEnrollments: z.boolean(),
     variants: z.array(courseOfferVariantSchema).optional().default([]),
+    // L26-SUPPLY-03. The badge is Drively's, so the panel only reads it.
+    priceSource: z.string().optional().default(''),
+    priceSourceLabel: z.string().optional().default(''),
+    nextCourseStart: z.string().nullable().optional().default(null),
+    verifiedAt: z.string().nullable().optional().default(null),
+    verifiedByName: z.string().optional().default(''),
+    isVerified: z.boolean().optional().default(false),
+    scopeItems: z.array(courseOfferScopeSchema).optional().default([]),
     createdAt: z.string(),
     updatedAt: z.string(),
 });
@@ -56,6 +88,15 @@ const courseOfferFormVariantSchema = z.object({
     acceptsEnrollments: booleanFormValueSchema.default(true),
 });
 
+const courseOfferScopeFormSchema = z.object({
+    item: z.string().pipe(z.enum(COURSE_OFFER_SCOPE_ITEMS)),
+    // Form-only: whether the school answered this question at all. Silence has
+    // to be expressible, because an unanswered item is not a declined one.
+    answered: booleanFormValueSchema.default(false),
+    isIncluded: booleanFormValueSchema.default(false),
+    note: z.string().trim().max(255).default(''),
+});
+
 export const courseOfferFormSchema = z
     .object({
         schoolSlug: schoolSlugSchema,
@@ -69,6 +110,20 @@ export const courseOfferFormSchema = z
         isActive: booleanFormValueSchema,
         acceptsEnrollments: booleanFormValueSchema,
         variants: z.array(courseOfferFormVariantSchema).default([]),
+        priceSource: z
+            .string()
+            .trim()
+            .refine(
+                (value) =>
+                    value === '' ||
+                    (COURSE_OFFER_PRICE_SOURCES as readonly string[]).includes(
+                        value,
+                    ),
+                { message: 'Wybierz źródło ceny z listy.' },
+            )
+            .default(''),
+        nextCourseStart: z.string().trim().default(''),
+        scopeItems: z.array(courseOfferScopeFormSchema).default([]),
     })
     .superRefine((data, ctx) => {
         const defaultVariantsCount = data.variants.filter(
@@ -84,6 +139,8 @@ export const courseOfferFormSchema = z
         });
     });
 
+export type CourseOfferScope = z.infer<typeof courseOfferScopeSchema>;
+export type CourseOfferScopeItem = (typeof COURSE_OFFER_SCOPE_ITEMS)[number];
 export type CourseOfferVariant = z.infer<typeof courseOfferVariantSchema>;
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
 export type CourseOfferFormVariant = z.output<

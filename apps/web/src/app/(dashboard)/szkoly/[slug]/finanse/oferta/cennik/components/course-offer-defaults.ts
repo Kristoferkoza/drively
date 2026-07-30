@@ -1,8 +1,25 @@
-import type {
-    CourseOffer,
-    CourseOfferFormInput,
-    CourseOfferFormVariant,
+import {
+    COURSE_OFFER_SCOPE_ITEMS,
+    type CourseOffer,
+    type CourseOfferFormInput,
+    type CourseOfferFormVariant,
 } from '../lib/schemas';
+
+// One row per item in the closed set, so the form can show every question and
+// the school can answer any of them. A row the school never answered is dropped
+// on the way out, not stored as a "no".
+const toCourseOfferScopeFormItems = (
+    offer?: CourseOffer,
+): CourseOfferFormInput['scopeItems'] =>
+    COURSE_OFFER_SCOPE_ITEMS.map((item) => {
+        const answered = offer?.scopeItems.find((scope) => scope.item === item);
+        return {
+            item,
+            answered: Boolean(answered),
+            isIncluded: answered?.isIncluded ?? false,
+            note: answered?.note ?? '',
+        };
+    });
 
 export const toCourseOfferFormVariant = (
     variant?: CourseOffer['variants'][number],
@@ -34,6 +51,9 @@ export const getCourseOfferDefaultFormValues = (
     installmentsAvailable: offer?.installmentsAvailable ?? true,
     acceptsEnrollments: offer?.acceptsEnrollments ?? true,
     isActive: offer?.isActive ?? true,
+    priceSource: offer?.priceSource ?? '',
+    nextCourseStart: offer?.nextCourseStart ?? '',
+    scopeItems: toCourseOfferScopeFormItems(offer),
     variants: offer?.variants.length
         ? offer.variants.map(toCourseOfferFormVariant)
         : [

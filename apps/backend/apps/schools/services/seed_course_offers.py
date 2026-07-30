@@ -18,6 +18,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingSchool,
     SchoolCourseOffer,
+    SchoolCourseOfferScope,
     SchoolServiceOrder,
     SchoolStaffMembership,
     SchoolVehicle,
@@ -255,9 +256,12 @@ def upsert_school_assets(
                 "installments_available": offer_data.get("installments_available", True),
                 "is_active": offer_data.get("is_active", True),
                 "accepts_enrollments": offer_data.get("accepts_enrollments", True),
+                "price_source": offer_data.get("price_source", ""),
+                "next_course_start": offer_data.get("next_course_start"),
             },
         )
         offers_count += 1
+        upsert_offer_verification(offer_object, offer_data)
         normalized_variants = upsert_course_variants(offer_object, offer_data)
         upsert_course_theory_options(
             offer_object,
@@ -279,6 +283,41 @@ def upsert_school_assets(
     if school_data.get("seed_inactive_variants", True):
         upsert_inactive_school_variants(school, categories)
     return offers_count
+
+
+def upsert_offer_verification(
+    offer: SchoolCourseOffer,
+    offer_data: dict[str, Any],
+) -> None:
+    """Seeds the offer's declared scope and, for some offers, a verification.
+
+    The dataset deliberately contains **both** states. A demo where every
+    offer is verified proves nothing about the badge, and one where none is
+    leaves the comparison permanently empty - so the seed has to show the
+    difference for anyone to judge whether it reads correctly.
+
+    Verification is stamped without a reviewer: seeded data was checked by
+    nobody, and inventing a person here would put a fake name in a field whose
+    whole job is naming a real one.
+    """
+    scope_specs = offer_data.get("scope", [])
+    seen_items = []
+    for scope_spec in scope_specs:
+        SchoolCourseOfferScope.objects.update_or_create(
+            course_offer=offer,
+            item=scope_spec["item"],
+            defaults={
+                "is_included": scope_spec["is_included"],
+                "note": scope_spec.get("note", ""),
+            },
+        )
+        seen_items.append(scope_spec["item"])
+    offer.scope_items.exclude(item__in=seen_items).delete()
+
+    verified = offer_data.get("verified", False)
+    offer.verified_at = timezone.now() if verified else None
+    offer.verified_by = None
+    offer.save(update_fields=["verified_at", "verified_by", "updated_at"])
 
 
 def upsert_vehicles(

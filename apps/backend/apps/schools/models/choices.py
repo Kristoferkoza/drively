@@ -472,6 +472,39 @@ class SchoolLeadDeclineReason(models.TextChoices):
     OTHER = "OTHER", "Inny powód"
 
 
+class CourseOfferPriceSource(models.TextChoices):
+    """Where the offer's price came from (L26-SUPPLY-03).
+
+    The comparison view is only allowed to call a price comparable when it knows
+    this. "The school typed it in the panel" and "we confirmed it on the phone"
+    are different amounts of evidence, and flattening them into one number is
+    how a comparison stops being one.
+    """
+
+    SCHOOL_PANEL = "SCHOOL_PANEL", "Szkoła podała w panelu"
+    PRICE_LIST = "PRICE_LIST", "Z cennika szkoły"
+    PHONE_CONFIRMED = "PHONE_CONFIRMED", "Potwierdzone telefonicznie"
+    IMPORTED = "IMPORTED", "Z importu danych"
+
+
+class CourseOfferScopeItem(models.TextChoices):
+    """What a course price may or may not cover (L26-SUPPLY-03).
+
+    A closed set on purpose: free text cannot be compared, and the discovery
+    spec forbids comparing fields as equivalent when they are not. Each item is
+    something a Polish OSK genuinely differs on - the mandatory parts of the
+    curriculum are not here, because "included" is not a differentiator when the
+    law requires it.
+    """
+
+    INTERNAL_EXAM = "INTERNAL_EXAM", "Egzamin wewnętrzny"
+    LEARNING_MATERIALS = "LEARNING_MATERIALS", "Materiały do nauki"
+    MEDICAL_EXAM = "MEDICAL_EXAM", "Badanie lekarskie"
+    STATE_EXAM_FEE = "STATE_EXAM_FEE", "Opłata za egzamin państwowy"
+    WORD_ROUTES = "WORD_ROUTES", "Jazdy po trasach egzaminacyjnych"
+    CAR_PICKUP = "CAR_PICKUP", "Podstawianie auta pod wskazany adres"
+
+
 class OperationsInboxBucket(models.TextChoices):
     """Time/priority buckets for the operational inbox (OPS-002).
 
