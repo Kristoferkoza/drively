@@ -41,8 +41,10 @@ export type AmendmentGroups = {
 export function groupAmendments(
     amendments: readonly LessonAmendment[],
 ): AmendmentGroups {
+    // Lowercase only: LessonEntryAmendmentSerializer.get_status lowercases the
+    // TextChoices value, so 'PENDING' never reaches the client.
     const isPending = (amendment: LessonAmendment) =>
-        amendment.status === 'pending' || amendment.status === 'PENDING';
+        amendment.status === 'pending';
 
     return {
         pending: amendments.filter(isPending),

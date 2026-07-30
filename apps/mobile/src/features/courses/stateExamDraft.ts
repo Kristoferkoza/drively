@@ -5,6 +5,8 @@
  * assessment, and the practical WORD result is set from the register, never by
  * the person who took it (the backend refuses both, so this never sends them).
  */
+import { toClockTime, toISODate } from '@/lib/date';
+
 export type StateExamDraft = {
     examType: 'THEORY' | 'PRACTICAL';
     date: string;
@@ -57,11 +59,7 @@ export function fromScheduledAt(iso: string | null): {
     const at = new Date(iso);
     if (Number.isNaN(at.getTime())) return { date: '', time: '' };
 
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return {
-        date: `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`,
-        time: `${pad(at.getHours())}:${pad(at.getMinutes())}`,
-    };
+    return { date: toISODate(at), time: toClockTime(at) };
 }
 
 export type DraftError = { field: 'date' | 'time'; message: string };

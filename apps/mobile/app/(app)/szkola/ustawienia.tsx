@@ -8,6 +8,7 @@ import {
     Badge,
     Button,
     Card,
+    DetailRow,
     Field,
     Heading,
     Input,
@@ -222,28 +223,28 @@ export default function SchoolSettingsScreen() {
                                         Szkoła w liczbach
                                     </Heading>
                                     <Card className="gap-2">
-                                        <Row
+                                        <DetailRow
                                             label="Kursanci aktywni"
                                             value={String(
                                                 settings.data.organization
                                                     .activeStudentsCount,
                                             )}
                                         />
-                                        <Row
+                                        <DetailRow
                                             label="Kadra"
                                             value={String(
                                                 settings.data.organization
                                                     .activeStaffCount,
                                             )}
                                         />
-                                        <Row
+                                        <DetailRow
                                             label="Pojazdy"
                                             value={String(
                                                 settings.data.organization
                                                     .activeVehiclesCount,
                                             )}
                                         />
-                                        <Row
+                                        <DetailRow
                                             label="Aktywne oferty"
                                             value={String(
                                                 settings.data.organization
@@ -271,21 +272,21 @@ export default function SchoolSettingsScreen() {
                                                 ? 'Wpis w rejestrze potwierdzony'
                                                 : 'Wpis w rejestrze niepotwierdzony'}
                                         </Badge>
-                                        <Row
+                                        <DetailRow
                                             label="Numer w rejestrze"
                                             value={
                                                 settings.data.organization
                                                     .registryNumber || 'Brak'
                                             }
                                         />
-                                        <Row
+                                        <DetailRow
                                             label="Organ rejestrowy"
                                             value={
                                                 settings.data.organization
                                                     .registryAuthority || 'Brak'
                                             }
                                         />
-                                        <Row
+                                        <DetailRow
                                             label="Odwołanie jazdy"
                                             value={`${settings.data.preferences.cancellationPolicyHours} h przed`}
                                         />
@@ -302,14 +303,5 @@ export default function SchoolSettingsScreen() {
                 </SchoolGate>
             </Screen>
         </KeyboardAvoidingView>
-    );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="flex-row justify-between gap-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text className="flex-1 text-right text-sm">{value}</Text>
-        </View>
     );
 }

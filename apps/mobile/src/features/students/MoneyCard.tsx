@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Badge, Card, Text } from '@/components/ui';
+import { Badge, Card, DetailRow, Text } from '@/components/ui';
 import { formatAmount } from '@/features/payments/presentation';
 import { formatDate } from '@/lib/date';
 
@@ -40,12 +40,12 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                         </Text>
                     ) : (
                         <>
-                            <Row
+                            <DetailRow
                                 label="Kwota"
                                 value={formatAmount(payment.amount ?? 0, 'PLN')}
                             />
                             {payment.refundedAmount ? (
-                                <Row
+                                <DetailRow
                                     label="Zwrócone"
                                     value={formatAmount(
                                         payment.refundedAmount,
@@ -56,7 +56,7 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                         </>
                     )}
                     {payment.paidAt ? (
-                        <Row
+                        <DetailRow
                             label="Opłacone"
                             value={formatDate(payment.paidAt)}
                         />
@@ -66,19 +66,19 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
 
             {balance ? (
                 <View className="gap-2">
-                    <Row
+                    <DetailRow
                         label="Godziny odbyte"
                         value={`${formatUnits(balance.completedUnits)} / ${formatUnits(
                             balance.requiredUnits,
                         )}`}
                     />
                     {balance.scheduledUnits > 0 ? (
-                        <Row
+                        <DetailRow
                             label="Umówione"
                             value={formatUnits(balance.scheduledUnits)}
                         />
                     ) : null}
-                    <Row
+                    <DetailRow
                         label="Do przejechania"
                         value={formatUnits(balance.remainingUnits)}
                     />
@@ -87,7 +87,7 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                         not what is left to drive. */}
                     {balance.remainingAfterScheduledUnits !==
                     balance.remainingUnits ? (
-                        <Row
+                        <DetailRow
                             label="Do umówienia"
                             value={formatUnits(
                                 balance.remainingAfterScheduledUnits,
@@ -97,14 +97,5 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                 </View>
             ) : null}
         </Card>
-    );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="flex-row justify-between gap-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text className="flex-1 text-right text-sm">{value}</Text>
-        </View>
     );
 }

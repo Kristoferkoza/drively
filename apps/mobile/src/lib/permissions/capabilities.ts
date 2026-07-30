@@ -57,12 +57,6 @@ export interface SchoolPolicy {
 
 // SHELL-01: the backend sends only the modules this membership reaches, so
 // presence is the whole question — the client never re-decides it.
-export function hasSchoolModule(
-    modules: readonly SchoolModule[],
-    key: string,
-): boolean {
-    return modules.some((module) => module.key === key);
-}
 
 export function hasCapability(
     capabilities: Capabilities,

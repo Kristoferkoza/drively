@@ -1,16 +1,10 @@
-import { formatDate } from '@/lib/date';
+import { formatDate, toISODate } from '@/lib/date';
 
 import { type CalendarEvent } from './calendarApi';
 
 // Pure week math + agenda grouping for the instructor calendar. Weeks are
 // Monday-based (Polish convention). Dates are handled as local 'YYYY-MM-DD'
 // strings to avoid timezone drift across the day boundary.
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-export function toISODate(date: Date): string {
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
 
 export function addDays(date: Date, days: number): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);

@@ -41,7 +41,6 @@ const officialEntrySchema = z.object({
 });
 
 const permissionsSchema = z.object({
-    canEditOfficialEntry: z.boolean(),
     canSignOfficialEntry: z.boolean(),
     canLockOfficialEntry: z.boolean(),
     canCorrectOfficialEntry: z.boolean().default(false),
@@ -64,23 +63,6 @@ export function fetchLessonDocumentation(
     lessonUuid: string,
 ): Promise<LessonDocumentation> {
     return fetchValidated(documentationSchema, base(schoolUuid, lessonUuid));
-}
-
-export type OfficialEntryEdit = {
-    officialTopic?: string;
-    startLocation?: string;
-    kilometers?: string;
-};
-
-export function updateOfficialEntry(
-    schoolUuid: string,
-    lessonUuid: string,
-    officialEntry: OfficialEntryEdit,
-): Promise<LessonDocumentation> {
-    return fetchValidated(documentationSchema, base(schoolUuid, lessonUuid), {
-        method: 'PATCH',
-        body: { officialEntry },
-    });
 }
 
 /**

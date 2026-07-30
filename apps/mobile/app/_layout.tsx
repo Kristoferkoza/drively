@@ -3,10 +3,7 @@ import '../global.css';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import {
-    Archivo_400Regular,
-    Archivo_700Bold,
-} from '@expo-google-fonts/archivo';
+import { Archivo_700Bold } from '@expo-google-fonts/archivo';
 import {
     Manrope_400Regular,
     Manrope_700Bold,
@@ -30,7 +27,6 @@ export default function RootLayout() {
     const [fontsLoaded, fontError] = useFonts({
         Manrope_400Regular,
         Manrope_700Bold,
-        Archivo_400Regular,
         Archivo_700Bold,
     });
 

@@ -1,9 +1,10 @@
+import { toISODate } from '@/lib/date';
+
 import {
     addDays,
     formatWeekRange,
     groupEventsByDay,
     startOfWeek,
-    toISODate,
 } from './calendarAgenda';
 import { type CalendarEvent } from './calendarApi';
 

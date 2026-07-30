@@ -7,6 +7,7 @@ import { ChevronRight } from 'lucide-react-native';
 import {
     Badge,
     Card,
+    DetailRow,
     Heading,
     QueryState,
     Screen,
@@ -78,14 +79,14 @@ export default function SchoolFinancesScreen() {
                                             )}
                                         </Text>
                                     </View>
-                                    <Row
+                                    <DetailRow
                                         label="Dla szkoły"
                                         value={formatAmount(
                                             summary.monthlySellerAmount,
                                             'PLN',
                                         )}
                                     />
-                                    <Row
+                                    <DetailRow
                                         label="Prowizja Drively"
                                         value={formatAmount(
                                             summary.monthlyPlatformFeeAmount,
@@ -100,14 +101,14 @@ export default function SchoolFinancesScreen() {
                                     Do zapłaty
                                 </Heading>
                                 <Card className="gap-2">
-                                    <Row
+                                    <DetailRow
                                         label="Nierozliczone"
                                         value={formatAmount(
                                             summary.outstandingAmount,
                                             'PLN',
                                         )}
                                     />
-                                    <Row
+                                    <DetailRow
                                         label="Opłacone płatności"
                                         value={String(summary.paidCount)}
                                     />
@@ -131,14 +132,14 @@ export default function SchoolFinancesScreen() {
                                     Od początku
                                 </Heading>
                                 <Card className="gap-2">
-                                    <Row
+                                    <DetailRow
                                         label="Wpłaty kursantów"
                                         value={formatAmount(
                                             summary.totalRevenue,
                                             'PLN',
                                         )}
                                     />
-                                    <Row
+                                    <DetailRow
                                         label="Dla szkoły"
                                         value={formatAmount(
                                             summary.totalSellerAmount,
@@ -178,14 +179,5 @@ export default function SchoolFinancesScreen() {
                 </QueryState>
             </SchoolGate>
         </Screen>
-    );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="flex-row justify-between gap-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text className="flex-1 text-right text-sm">{value}</Text>
-        </View>
     );
 }

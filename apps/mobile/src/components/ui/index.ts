@@ -2,6 +2,7 @@ export { Badge } from './Badge';
 export { Button } from './Button';
 export { Card } from './Card';
 export { DateTimeField } from './DateTimeField';
+export { DetailRow } from './DetailRow';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { Input } from './Input';

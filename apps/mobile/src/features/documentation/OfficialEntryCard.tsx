@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Badge, Card, Text } from '@/components/ui';
+import { Badge, Card, DetailRow, Text } from '@/components/ui';
 import { formatDate } from '@/lib/date';
 
 import { type LessonOfficialEntry } from './api';
@@ -23,39 +23,48 @@ export function OfficialEntryCard({ entry }: { entry: LessonOfficialEntry }) {
                 </Badge>
             </View>
 
-            <Row label="Kursant" value={entry.studentNameSnapshot} />
-            <Row label="Kategoria" value={entry.categorySnapshot} />
-            <Row label="Instruktor" value={entry.instructorNameSnapshot} />
-            <Row
+            <DetailRow
+                fallback="Brak danych"
+                label="Kursant"
+                value={entry.studentNameSnapshot}
+            />
+            <DetailRow
+                fallback="Brak danych"
+                label="Kategoria"
+                value={entry.categorySnapshot}
+            />
+            <DetailRow
+                fallback="Brak danych"
+                label="Instruktor"
+                value={entry.instructorNameSnapshot}
+            />
+            <DetailRow
+                fallback="Brak danych"
                 label="Nr ewidencyjny"
                 value={entry.instructorRecordNumberSnapshot}
             />
-            <Row label="Pojazd" value={entry.vehicleRegistrationSnapshot} />
-            <Row
+            <DetailRow
+                fallback="Brak danych"
+                label="Pojazd"
+                value={entry.vehicleRegistrationSnapshot}
+            />
+            <DetailRow
+                fallback="Brak danych"
                 label="Data zajęć"
                 value={entry.lessonDate ? formatDate(entry.lessonDate) : ''}
             />
-            <Row
+            <DetailRow
+                fallback="Brak danych"
                 label="Czas trwania"
                 value={
                     entry.durationMinutes ? `${entry.durationMinutes} min` : ''
                 }
             />
-            <Row
+            <DetailRow
+                fallback="Brak danych"
                 label="Godziny praktyki"
                 value={entry.practiceUnits ? String(entry.practiceUnits) : ''}
             />
         </Card>
-    );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="flex-row justify-between gap-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text className="flex-1 text-right text-sm">
-                {value || 'Brak danych'}
-            </Text>
-        </View>
     );
 }

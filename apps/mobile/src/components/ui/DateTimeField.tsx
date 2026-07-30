@@ -3,7 +3,7 @@ import { Platform, Pressable } from 'react-native';
 
 import DateTimePicker from '@react-native-community/datetimepicker';
 
-import { toISODate } from '@/lib/date';
+import { toClockTime, toISODate } from '@/lib/date';
 
 import { Field } from './Field';
 import { Text } from './Text';
@@ -72,7 +72,7 @@ export function DateTimeField({
                         onChange(
                             mode === 'date'
                                 ? toISODate(picked)
-                                : formatTime(picked),
+                                : toClockTime(picked),
                         );
                     }}
                 />
@@ -97,9 +97,4 @@ function parse(value: string, mode: Mode): Date {
     if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return now;
     now.setHours(hours, minutes, 0, 0);
     return now;
-}
-
-function formatTime(date: Date): string {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

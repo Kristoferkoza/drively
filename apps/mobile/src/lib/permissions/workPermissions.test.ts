@@ -1,9 +1,6 @@
 import {
     EMPTY_WORK_PERMISSIONS,
     WORK_PERMISSION_KEYS,
-    hasAllPermissions,
-    hasAnyPermission,
-    hasPermission,
     workPermissionsSchema,
 } from './workPermissions';
 
@@ -26,29 +23,5 @@ describe('workPermissionsSchema', () => {
         expect(workPermissionsSchema.parse(null)).toEqual(
             EMPTY_WORK_PERMISSIONS,
         );
-    });
-});
-
-describe('permission helpers', () => {
-    const perms = workPermissionsSchema.parse({
-        canViewStudents: true,
-        canViewVehicles: true,
-    });
-
-    it('hasPermission checks a single key', () => {
-        expect(hasPermission(perms, 'canViewStudents')).toBe(true);
-        expect(hasPermission(perms, 'canManageStudents')).toBe(false);
-    });
-
-    it('hasAnyPermission / hasAllPermissions check groups', () => {
-        expect(
-            hasAnyPermission(perms, ['canManageStudents', 'canViewVehicles']),
-        ).toBe(true);
-        expect(
-            hasAllPermissions(perms, ['canViewStudents', 'canViewVehicles']),
-        ).toBe(true);
-        expect(
-            hasAllPermissions(perms, ['canViewStudents', 'canManageStudents']),
-        ).toBe(false);
     });
 });

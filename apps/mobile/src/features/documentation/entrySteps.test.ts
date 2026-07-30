@@ -44,7 +44,6 @@ const documentation = (
     },
     officialEntry,
     permissions: {
-        canEditOfficialEntry: true,
         canSignOfficialEntry: true,
         canLockOfficialEntry: true,
         canCorrectOfficialEntry: false,

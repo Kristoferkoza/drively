@@ -19,13 +19,12 @@ import {
     formatWeekRange,
     groupEventsByDay,
     startOfWeek,
-    toISODate,
 } from '@/features/schoolWork/calendarAgenda';
 import {
     fetchSchoolCalendarRange,
     type CalendarEvent,
 } from '@/features/schoolWork/calendarApi';
-import { formatDayHeader } from '@/lib/date';
+import { formatDayHeader, toISODate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 

@@ -89,7 +89,7 @@ export const capabilitiesSchema = z.object({
 // SHELL-01: the panel's module registry, resolved and ordered by the backend
 // (apps/schools/modules.py). Only the modules this membership reaches arrive,
 // so mobile never re-decides who sees a section — it decides how to draw one.
-export const schoolModuleSchema = z.object({
+const schoolModuleSchema = z.object({
     key: z.string(),
     label: z.string(),
     description: z.string(),
@@ -101,26 +101,4 @@ export const schoolModulesSchema = z.array(schoolModuleSchema);
 
 export type SchoolModule = z.infer<typeof schoolModuleSchema>;
 
-export type RoleAttributes = z.infer<typeof roleAttributesSchema>;
 export type Capabilities = z.infer<typeof capabilitiesSchema>;
-
-export function hasPermission(
-    permissions: WorkPermissions,
-    key: WorkPermissionKey,
-): boolean {
-    return permissions[key] === true;
-}
-
-export function hasAnyPermission(
-    permissions: WorkPermissions,
-    keys: readonly WorkPermissionKey[],
-): boolean {
-    return keys.some((key) => permissions[key] === true);
-}
-
-export function hasAllPermissions(
-    permissions: WorkPermissions,
-    keys: readonly WorkPermissionKey[],
-): boolean {
-    return keys.every((key) => permissions[key] === true);
-}
