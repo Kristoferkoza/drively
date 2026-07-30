@@ -12,7 +12,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
     SchoolStaffMembership,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import create_school, create_user
 
@@ -330,3 +330,108 @@ def test_student_cannot_add_exam_to_inactive_own_enrollment():
 
     assert response.status_code == 404
     assert CourseExam.objects.filter(enrollment=inactive_enrollment).count() == 0
+
+
+def test_an_instructor_lists_exams_only_for_their_own_students():
+    """L26-EGZ-01: `exams:view` sits in the instructor preset.
+
+    The scope itself is shared with the roster (L26-KUR-01), but nothing pinned it
+    on this route, and an exam row names the student and their category. Without
+    this test the school-wide list comes back the moment the shared selector is
+    bypassed by a caller building its own queryset.
+    """
+    school = create_school("OSK Zakres egzaminów")
+    instructor = SchoolStaffMembership.objects.create(
+        user=create_user("exam-scope-instructor@example.com"),
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    mine = CourseEnrollment.objects.create(
+        user=create_user("exam-scope-mine@example.com", first_name="Moja", last_name="Kursantka"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        assigned_instructor=instructor,
+    )
+    theirs = CourseEnrollment.objects.create(
+        user=create_user("exam-scope-theirs@example.com", first_name="Obcy", last_name="Kursant"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    for enrollment in (mine, theirs):
+        CourseExam.objects.create(
+            enrollment=enrollment,
+            school=school,
+            kind=CourseExamKind.INTERNAL,
+            type=CourseExamType.THEORY,
+            status=CourseExamStatus.SCHEDULED,
+        )
+
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/exams/")
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert [item["studentName"] for item in response.data["items"]] == ["Moja Kursantka"]
+    # The counters are built from the same queryset, so a scoped list with
+    # school-wide badges would be a leak that looks like a rounding error.
+    assert response.data["scheduledCount"] == 1
+
+
+def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
+    """The published number and the named rows are different data.
+
+    Zdawalność is what the starosta publishes and this product already shows it in
+    public search, so narrowing it per reader would make the school's own panel
+    disagree with its listing. Each attempt row names a student, so those follow
+    the roster scope.
+    """
+    school = create_school("OSK Zdawalność")
+    instructor = SchoolStaffMembership.objects.create(
+        user=create_user("rate-scope-instructor@example.com"),
+        school=school,
+        # The instructor preset alone cannot open this route: reading the pass
+        # rate is the quality module's key, not the exam module's.
+        permissions={**INSTRUCTOR_WORK_PERMISSIONS, "canViewReviews": True},
+    )
+    mine = CourseEnrollment.objects.create(
+        user=create_user("rate-mine@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        assigned_instructor=instructor,
+    )
+    theirs = CourseEnrollment.objects.create(
+        user=create_user("rate-theirs@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    for enrollment in (mine, theirs):
+        CourseExam.objects.create(
+            enrollment=enrollment,
+            school=school,
+            kind=CourseExamKind.STATE,
+            type=CourseExamType.PRACTICAL,
+            status=CourseExamStatus.PASSED,
+            practice_passed=True,
+        )
+
+    client = APIClient()
+    client.force_authenticate(user=instructor.user)
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/practical-exam-attempts/")
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["summary"]["totalAttempts"] == 2
+    assert response.data["summary"]["passRate"] == 100

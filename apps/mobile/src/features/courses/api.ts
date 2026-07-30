@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { ApiError, apiFetch, fetchValidated } from '@/lib/api/client';
 
+import { type StateExamPayload } from './stateExamDraft';
+
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
 
@@ -132,10 +134,11 @@ export const examStatusSchema = z.enum([
 ]);
 export type CourseExamStatus = z.infer<typeof examStatusSchema>;
 
-// Read-only subset of GET /api/v1/schools/my-courses/{uuid}/exams/. The
-// response wraps items in { items, ...counts }; we keep only the fields the
-// exam list renders. ponytail: read-only now; add the write shape if the app
-// ever lets students log a state-exam result.
+// Subset of GET /api/v1/schools/my-courses/{uuid}/exams/, which answers with a
+// bare array - the school panel's list is the one that wraps items in
+// { items, ...counts }. Reading it as the wrapped shape put this screen in a
+// permanent error state, which no test caught because the schema was only ever
+// fed the panel's payload.
 const courseExamSchema = z.object({
     uuid: z.string(),
     examKind: z.enum(['INTERNAL', 'STATE']),
@@ -147,16 +150,42 @@ const courseExamSchema = z.object({
     practicePassed: z.boolean().nullable(),
     resultNote: z.string(),
 });
-const courseExamsResponseSchema = z.object({
-    items: z.array(courseExamSchema),
-});
+const courseExamsResponseSchema = z.array(courseExamSchema);
 
 export type CourseExam = z.infer<typeof courseExamSchema>;
 
+const examsUrl = (courseUuid: string) =>
+    `/api/v1/schools/my-courses/${courseUuid}/exams/`;
+
 export function fetchCourseExams(uuid: string): Promise<CourseExam[]> {
-    return apiFetch(`/api/v1/schools/my-courses/${uuid}/exams/`).then(
-        (data) => courseExamsResponseSchema.parse(data).items,
+    return apiFetch(examsUrl(uuid)).then((data) =>
+        courseExamsResponseSchema.parse(data),
     );
+}
+
+/**
+ * Books the learner's own WORD date (L26-EGZ-01).
+ *
+ * Only the state exam and only the date: an internal exam is the school's
+ * assessment, and the practical WORD result comes from the register. The backend
+ * refuses both, so the payload builder never offers them.
+ */
+export function createStateExam(
+    courseUuid: string,
+    payload: StateExamPayload,
+): Promise<unknown> {
+    return apiFetch(examsUrl(courseUuid), { method: 'POST', body: payload });
+}
+
+export function updateStateExam(
+    courseUuid: string,
+    examUuid: string,
+    payload: StateExamPayload,
+): Promise<unknown> {
+    return apiFetch(`${examsUrl(courseUuid)}${examUuid}/`, {
+        method: 'PATCH',
+        body: payload,
+    });
 }
 
 // The backend already picks a semantic tone per calendar event, so we validate

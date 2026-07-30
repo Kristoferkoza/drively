@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Badge, Card, Text } from '@/components/ui';
+import { Badge, Button, Card, Text } from '@/components/ui';
 import { formatDateTime } from '@/lib/date';
 
 import { type CourseExam, type CourseExamStatus } from './api';
@@ -18,9 +18,20 @@ const STATUS: Record<
 const KIND = { INTERNAL: 'Wewnętrzny', STATE: 'Państwowy' } as const;
 const TYPE = { THEORY: 'Teoria', PRACTICAL: 'Praktyka' } as const;
 
-export function CourseExamCard({ exam }: { exam: CourseExam }) {
+export function CourseExamCard({
+    exam,
+    onEdit,
+}: {
+    exam: CourseExam;
+    onEdit?: () => void;
+}) {
     const status = STATUS[exam.status];
     const result = resultLine(exam);
+    // Only a scheduled state exam is the learner's to move. An internal exam is
+    // the school's assessment, and a finished one has a result attached to the
+    // date it happened on.
+    const canEdit =
+        !!onEdit && exam.examKind === 'STATE' && exam.status === 'SCHEDULED';
 
     return (
         <Card className="gap-2">
@@ -51,6 +62,12 @@ export function CourseExamCard({ exam }: { exam: CourseExam }) {
                 <Text className="text-sm text-muted-foreground">
                     {exam.resultNote}
                 </Text>
+            ) : null}
+
+            {canEdit ? (
+                <Button variant="outline" size="sm" onPress={onEdit}>
+                    Zmień termin
+                </Button>
             ) : null}
         </Card>
     );

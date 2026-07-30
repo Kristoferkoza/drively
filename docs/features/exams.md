@@ -90,3 +90,46 @@ Kolejnosc podpisow nie jest przypadkowa:
 
 Arkusz dotyczy wylacznie egzaminow wewnetrznych; egzamin panstwowy dokumentuje
 WORD. Strone mozna wydrukowac lub zapisac jako PDF - w wydruku znikaja przyciski.
+
+## Egzaminy w aplikacji mobilnej
+
+### Kursant sam podaje termin WORD
+
+Termin egzaminu państwowego wydaje ośrodek, a szkoła musi go tylko znać. Do tej
+pory kursant na telefonie mógł go wyłącznie przeczytać, więc przekazanie nowej
+daty oznaczało telefon do biura.
+
+Na telefonie kursant **dodaje i zmienia własny termin WORD**: typ (teoria albo
+praktyka), datę, godzinę i opcjonalną notatkę, na przykład który to ośrodek.
+
+Godzina jest wymagana razem z datą, a nie domyślana na północ. Slot w WORD ma
+zawsze godzinę, a ciche 00:00 ustawiłoby przypomnienie w środku nocy przed
+egzaminem w południe.
+
+**Wyniku egzaminu państwowego kursant nie wpisuje.** Praktyczny wynik WORD
+uzupełnia się tylko po stronie administratora, a egzamin wewnętrzny to ocena
+szkoły. Formularz mówi to wprost i nigdy nie wysyła tych pól.
+
+**Zmienić można tylko termin zaplanowany.** Egzamin zakończony ma wynik
+przypisany do daty, w której się odbył, a wewnętrznego kursant nie rusza, więc
+przy tych kartach przycisku nie ma.
+
+Edycja używa tego samego formularza co dodanie. „Przenieśli mnie na 20." to to
+samo zdanie co „mam termin", więc drugi formularz byłby pierwszym z innymi
+etykietami.
+
+### Zakres instruktora
+
+Uprawnienie do podglądu egzaminów jest w presecie instruktora, a wiersz egzaminu
+niesie nazwisko kursanta i kategorię. Lista egzaminów idzie więc za tym samym
+zakresem co lista kursantów: **instruktor widzi egzaminy wyłącznie swoich
+kursantów**. Liczniki nad listą liczą się z tego samego zapytania, bo lista
+zawężona z ogólnoszkolnymi licznikami byłaby wyciekiem wyglądającym jak błąd
+zaokrąglenia.
+
+**Zdawalność zostaje ogólnoszkolna.** Ten wskaźnik publikuje starosta i produkt
+pokazuje go w wyszukiwarce publicznej, więc zawężanie go per czytelnik
+sprawiłoby, że panel szkoły kłóci się z jej własną wizytówką. Pojedyncze
+podejścia, każde z nazwiskiem, idą za zakresem. Wpis i edycja terminów oraz
+statusów WORD, a także pełny widok szkoły, wymagają uprawnienia do zarządzania
+egzaminami (`EGZ-01`, decyzja 2026-07-16).
