@@ -3,16 +3,18 @@ from rest_framework import serializers
 from apps.driver_zone.models import DriverZonePost
 
 from ..common import DriverZoneTagSerializer
-from .access import DriverZonePostAccessMixin
-from .authors import DriverZonePostAuthorMixin
-from .labels import DriverZonePostLabelMixin
+from ..post_mixins import (
+    DriverZonePaidContentMixin,
+    DriverZonePostAuthorMixinBase,
+    DriverZonePostLabelMixinBase,
+)
 from .user_state import DriverZonePostUserStateMixin
 
 
 class DriverZonePostSerializer(
-    DriverZonePostAccessMixin,
-    DriverZonePostAuthorMixin,
-    DriverZonePostLabelMixin,
+    DriverZonePaidContentMixin,
+    DriverZonePostAuthorMixinBase,
+    DriverZonePostLabelMixinBase,
     DriverZonePostUserStateMixin,
     serializers.ModelSerializer,
 ):

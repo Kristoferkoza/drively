@@ -2,18 +2,20 @@ from rest_framework import serializers
 
 from apps.driver_zone.models import DriverZonePost
 
-from .access import DriverZoneModerationSubmissionAccessMixin
-from .authors import DriverZoneModerationSubmissionAuthorMixin
-from .labels import DriverZoneModerationSubmissionLabelMixin
+from ..post_mixins import (
+    DriverZonePaidContentMixin,
+    DriverZonePostAuthorMixinBase,
+    DriverZonePostLabelMixinBase,
+    DriverZonePostTagListMixin,
+)
 from .status_history import DriverZonePostStatusHistorySerializer
-from .tags import DriverZoneModerationSubmissionTagMixin
 
 
 class DriverZoneModerationSubmissionSerializer(
-    DriverZoneModerationSubmissionAccessMixin,
-    DriverZoneModerationSubmissionAuthorMixin,
-    DriverZoneModerationSubmissionLabelMixin,
-    DriverZoneModerationSubmissionTagMixin,
+    DriverZonePaidContentMixin,
+    DriverZonePostAuthorMixinBase,
+    DriverZonePostLabelMixinBase,
+    DriverZonePostTagListMixin,
     serializers.ModelSerializer,
 ):
     kindLabel = serializers.CharField(source="get_kind_display")

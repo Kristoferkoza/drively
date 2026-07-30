@@ -7,7 +7,6 @@ from apps.theory.media_conversion import (
     DEFAULT_TARGET_EXTENSION,
     VideoConversionOptions,
     convert_theory_question_videos,
-    normalize_extension,
     normalize_extensions,
     resolve_media_directory,
 )
@@ -39,11 +38,6 @@ class Command(BaseCommand):
                 "Source video extension to convert, for example .wmv. "
                 "Can be passed multiple times. Defaults to common non-web formats."
             ),
-        )
-        parser.add_argument(
-            "--target-extension",
-            default=DEFAULT_TARGET_EXTENSION,
-            help="Target video extension. Defaults to .mp4.",
         )
         parser.add_argument(
             "--ffmpeg-binary",
@@ -83,12 +77,8 @@ class Command(BaseCommand):
             source_extensions = normalize_extensions(
                 options["source_extensions"] or DEFAULT_SOURCE_EXTENSIONS
             )
-            target_extension = normalize_extension(options["target_extension"])
         except ValueError as exc:
             raise CommandError(str(exc)) from exc
-
-        if target_extension != DEFAULT_TARGET_EXTENSION:
-            raise CommandError("Only .mp4 target videos are supported for now.")
 
         if not media_directory.exists() or not media_directory.is_dir():
             raise CommandError(f"Media directory does not exist: {media_directory}")
@@ -98,7 +88,7 @@ class Command(BaseCommand):
             summary = convert_theory_question_videos(
                 media_directory=media_directory,
                 source_extensions=source_extensions,
-                target_extension=target_extension,
+                target_extension=DEFAULT_TARGET_EXTENSION,
                 options=VideoConversionOptions(
                     ffmpeg_binary=options["ffmpeg_binary"],
                     crf=options["crf"],

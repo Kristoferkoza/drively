@@ -12,12 +12,12 @@ from .common import (
 class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
     """Server-resolved session authorization (ABAC-01 slice 6, expand phase).
 
-    Emits the derived authorization the clients currently recompute from the raw
-    ``permissions`` dict: the role attributes (``is_*``), the single role label
-    (parity with web ``getMembershipAccessLabel``), and the resolved capability
-    set (``resolve_capabilities``). Additive and non-enforcing — clients keep
-    their local derivation until the contract slice switches them over. Applied
-    only to the member's OWN session serializers, not the staff roster.
+    Emits the derived authorization so that no client recomputes it from the raw
+    ``permissions`` dict: the role attributes (``is_*``), the single role label,
+    and the resolved capability set (``resolve_capabilities``). The web
+    heuristic this once ran in parallel with is gone, so this is the only
+    derivation left. Applied only to the member's OWN session serializers, not
+    the staff roster.
 
     The three ``SerializerMethodField`` declarations live on each concrete
     serializer (DRF only collects declared fields from the serializer's own

@@ -53,10 +53,6 @@ class SocialProfile:
     last_name: str = ""
     avatar_url: str = ""
 
-    @property
-    def display_name(self) -> str:
-        return " ".join(part for part in (self.first_name, self.last_name) if part).strip()
-
 
 @dataclass(frozen=True)
 class SocialProviderConfig:

@@ -23,8 +23,14 @@ Use helpers instead of reading `membership.permissions` directly.
 ```py
 has_school_permission(membership, "canViewVehicles")
 has_any_school_permission(membership, ["canViewVehicles", "canManageVehicles"])
-require_school_permission(membership, "canManageVehicles")
-require_any_school_permission(membership, ["canViewVehicles", "canManageVehicles"])
+```
+
+These two answer a question; they do not enforce. Enforcement is a separate
+layer that raises `PermissionDenied` and speaks capabilities, not raw keys
+(`apps/schools/capabilities.py`):
+
+```py
+require_any_capability(membership, ["vehicles:manage"], "Brak uprawnień")
 ```
 
 ## Frontend helpers

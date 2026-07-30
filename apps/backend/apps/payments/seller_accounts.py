@@ -35,24 +35,6 @@ def _ensure(*, source_type: str, source_id: str, display_name: str, defaults: di
     return seller_account
 
 
-def ensure_platform_seller_account() -> PaymentSellerAccount:
-    return _ensure(
-        source_type="platform",
-        source_id="drively",
-        display_name="Drively",
-        defaults={
-            "account_type": PaymentSellerAccountType.PLATFORM,
-            "status": PaymentSellerAccountStatus.ACTIVE,
-            "provider": PaymentProvider.DEMO,
-            "provider_account_id": "demo_platform_drively",
-            "onboarding_status": PaymentSellerOnboardingStatus.ACTIVE,
-            "settlement_model": PaymentSettlementModel.PLATFORM_DIRECT,
-            "payouts_managed_by_provider": False,
-            "currency": "PLN",
-        },
-    )
-
-
 def ensure_school_seller_account(school) -> PaymentSellerAccount:
     return _ensure(
         source_type="school",

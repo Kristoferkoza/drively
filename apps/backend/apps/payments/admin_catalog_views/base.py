@@ -17,10 +17,6 @@ class PaymentAdminListCreateAPIView(generics.ListCreateAPIView):
     def get_limit(self) -> int:
         return get_payment_admin_list_limit(self.request)
 
-    def list(self, request, *args, **kwargs):
-        self.queryset_limit = self.get_limit()
-        return super().list(request, *args, **kwargs)
-
     def get_serializer_class(self):
         if self.request.method == "POST":
             return self.write_serializer_class

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
 
 from django.db import transaction
 from django.utils import timezone
@@ -15,13 +14,6 @@ from apps.users.models import (
     UserNotificationStatus,
     UserNotificationType,
 )
-
-
-@dataclass(frozen=True)
-class NotificationDeliveryPlan:
-    """Describes how a logical notification should be delivered."""
-
-    channels: tuple[str, ...] = (UserNotificationDeliveryChannel.PLATFORM,)
 
 
 def normalize_delivery_channels(channels: Iterable[str] | None) -> tuple[str, ...]:

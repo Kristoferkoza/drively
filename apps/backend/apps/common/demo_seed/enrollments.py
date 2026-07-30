@@ -9,16 +9,6 @@ from apps.schools.models import (
 from .offers import get_active_service_addon_selections
 from .time_helpers import demo_datetime_at
 
-DEMO_COURSE_SCENARIOS = (
-    "student_b",
-    "student_a",
-    "enrolled_b",
-    "paperwork_b",
-    "exam_ready_b",
-    "failed_exam_b",
-    "passed_b",
-)
-
 
 def get_default_variant(offer):
     return (

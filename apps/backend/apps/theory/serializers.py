@@ -52,12 +52,6 @@ class QuestionListSerializer(serializers.ModelSerializer):
         }
 
 
-class LicenseCategorySerializer(serializers.Serializer):
-    code = serializers.CharField()
-    name = serializers.CharField()
-    order = serializers.IntegerField()
-
-
 class SubmitAnswerSerializer(serializers.Serializer):
     questionId = serializers.UUIDField()
     selectedAnswer = serializers.ChoiceField(

@@ -7,8 +7,6 @@ default permission sets, and access checks used by school APIs.
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from rest_framework.exceptions import PermissionDenied
-
 WORK_PERMISSION_LABELS = {
     "canTeachLessons": "Prowadzenie zajęć",
     "canViewLessons": "Podgląd zajęć",
@@ -270,12 +268,10 @@ def normalize_work_permissions(
     return {key: bool(source.get(key)) for key in WORK_PERMISSION_KEYS}
 
 
-# ABAC-01 layer 2: role attributes (is_*) derived from the permission map.
-# The tiers mirror the web role heuristic
-# (`apps/web/src/lib/work-permissions/utils.ts` — getMembershipAccessLabel), so
-# the backfill reproduces today's role labels and never grants new access.
-ROLE_ATTRIBUTE_KEYS = ("is_owner", "is_manager", "is_office", "is_instructor")
-
+# ABAC-01 layer 2: role attributes (is_*) derived from the permission map. The
+# tiers reproduce the role labels that were in use when ABAC-01 landed and never
+# grant new access. The web heuristic they were once mirrored from is gone: the
+# backend now emits `roleLabel` and the panel only renders it.
 _OWNER_PERMISSION_KEYS = (
     "canManageStaff",
     "canManageStaffPermissions",
@@ -309,9 +305,9 @@ def resolve_role_label(permissions: Mapping[str, Any] | None) -> str:
     """Resolve the single Polish role label for a work-permission map.
 
     Single-label precedence (owner > manager > office > instructor > custom),
-    computed from the same role attributes as ``resolve_role_attributes``. Exact
-    parity with the web heuristic ``getMembershipAccessLabel``
-    (``work-permissions/utils.ts``); the two are pinned by test."""
+    computed from the same role attributes as ``resolve_role_attributes``. This
+    is the only place the label is decided: the web heuristic it once mirrored
+    was removed, and the panel renders the ``roleLabel`` emitted here."""
     attributes = resolve_role_attributes(permissions)
     if attributes["is_owner"]:
         return "Pełny dostęp"
@@ -367,23 +363,3 @@ def has_school_permission(membership: Any, permission_key: str) -> bool:
 def has_any_school_permission(membership: Any, permission_keys: Iterable[str]) -> bool:
     """Check whether a school staff membership has any permission from a group."""
     return has_any_work_permission(getattr(membership, "permissions", None), permission_keys)
-
-
-def require_school_permission(
-    membership: Any,
-    permission_key: str,
-    error_message: str,
-) -> None:
-    """Raise PermissionDenied unless a membership has a single permission."""
-    if not has_school_permission(membership, permission_key):
-        raise PermissionDenied(error_message)
-
-
-def require_any_school_permission(
-    membership: Any,
-    permission_keys: Iterable[str],
-    error_message: str,
-) -> None:
-    """Raise PermissionDenied unless a membership has at least one permission."""
-    if not has_any_school_permission(membership, permission_keys):
-        raise PermissionDenied(error_message)

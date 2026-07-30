@@ -26,10 +26,6 @@ class ImageUploadSpec:
     max_file_size: int
     max_source_pixels: int
 
-    @property
-    def size_label(self) -> str:
-        return f"{self.width}x{self.height} px"
-
 
 PROFILE_AVATAR_UPLOAD = ImageUploadSpec(
     folder="profile-avatars",
