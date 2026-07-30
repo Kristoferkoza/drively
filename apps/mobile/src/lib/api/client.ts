@@ -26,6 +26,32 @@ export class AuthError extends ApiError {
     }
 }
 
+/**
+ * Raised when the request never reached the server: wrong API address, backend
+ * down, device off the network. `fetch` rejects with a TypeError there, which is
+ * not an ApiError, so every screen collapsed it into its generic fallback and
+ * the one fact worth knowing was lost. Status 0 means "no HTTP response at all"
+ * and deliberately matches none of the code checks callers make.
+ */
+export class NetworkError extends ApiError {
+    constructor() {
+        super(
+            0,
+            'Nie udało się połączyć z serwerem. Sprawdź połączenie z siecią i spróbuj ponownie.',
+        );
+        this.name = 'NetworkError';
+    }
+}
+
+/** `fetch` that reports an unreachable server as an ApiError like any other. */
+async function request(url: string, init: RequestInit): Promise<Response> {
+    try {
+        return await fetch(url, init);
+    } catch {
+        throw new NetworkError();
+    }
+}
+
 function messageFromBody(data: unknown, fallback: string): string {
     if (data && typeof data === 'object' && 'detail' in data) {
         const detail = (data as { detail?: unknown }).detail;
@@ -44,7 +70,7 @@ async function refreshAccessToken(): Promise<string> {
             const { refresh } = await getTokens();
             if (!refresh) throw new AuthError();
 
-            const res = await fetch(`${API_URL}/api/v1/auth/token/refresh/`, {
+            const res = await request(`${API_URL}/api/v1/auth/token/refresh/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -88,7 +114,7 @@ export async function apiFetch<T = unknown>(
     const { method = 'GET', body, headers, auth = true } = options;
 
     const send = (accessToken: string | null) =>
-        fetch(`${API_URL}${path}`, {
+        request(`${API_URL}${path}`, {
             method,
             headers: {
                 Accept: 'application/json',
@@ -144,7 +170,7 @@ export async function apiUpload<T = unknown>(
     form: FormData,
 ): Promise<T> {
     const send = (accessToken: string | null) =>
-        fetch(`${API_URL}${path}`, {
+        request(`${API_URL}${path}`, {
             method: 'POST',
             headers: {
                 Accept: 'application/json',
@@ -194,7 +220,7 @@ type TokenPair = { access: string; refresh: string };
 
 /** Email/password login. Stores the returned token pair on success. */
 export async function login(email: string, password: string): Promise<void> {
-    const res = await fetch(`${API_URL}/api/v1/auth/token/`, {
+    const res = await request(`${API_URL}/api/v1/auth/token/`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

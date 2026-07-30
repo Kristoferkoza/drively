@@ -3,9 +3,38 @@ import { z } from 'zod';
 import { getTokens, saveTokens } from '@/lib/auth/storage';
 import { fakeResponse, mockFetch, mockFetchJson } from '@/test';
 
-import { ApiError, AuthError, apiFetch, fetchValidated } from './client';
+import {
+    ApiError,
+    AuthError,
+    NetworkError,
+    apiFetch,
+    fetchValidated,
+} from './client';
 
 describe('apiFetch', () => {
+    // An unreachable server made `fetch` reject with a TypeError, which is not
+    // an ApiError, so every screen fell back to its generic message and the one
+    // fact worth showing (the server was never reached) was thrown away.
+    it('reports an unreachable server as a NetworkError, not a raw TypeError', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        globalThis.fetch = jest
+            .fn()
+            .mockRejectedValue(
+                new TypeError('Network request failed'),
+            ) as unknown as typeof fetch;
+
+        await expect(apiFetch('/api/v1/courses/')).rejects.toBeInstanceOf(
+            NetworkError,
+        );
+        await expect(apiFetch('/api/v1/courses/')).rejects.toBeInstanceOf(
+            ApiError,
+        );
+        await expect(apiFetch('/api/v1/courses/')).rejects.toMatchObject({
+            name: 'NetworkError',
+            status: 0,
+        });
+    });
+
     it('returns parsed JSON and attaches the Bearer token', async () => {
         await saveTokens('access-1', 'refresh-1');
         const fetchMock = mockFetchJson({ id: 7, name: 'Kurs' });
