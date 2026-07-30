@@ -1,4 +1,4 @@
-from ...permissions import normalize_work_permissions
+from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions
 from ...presenters.availability import build_date_exceptions, build_weekly_availability
 from ...presenters.users import get_user_display_name
 from ..common import (
@@ -207,7 +207,29 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
     exactly the keys the backend knows.
     """
 
-    permissions = serializers.DictField(child=serializers.BooleanField())
+    permissions = serializers.DictField(child=serializers.BooleanField(), required=False)
+    # A named preset instead of the map. Resolved here rather than by the client,
+    # because a client carrying its own copy of the preset is a second statement
+    # of the same policy - and a drifted copy grants the wrong thing silently
+    # instead of failing loudly. Screens too small for a 35-checkbox grid (the
+    # phone) send this; the panel still sends the full map.
+    preset = serializers.ChoiceField(
+        choices=sorted(WORK_PERMISSION_PRESETS.keys()),
+        required=False,
+    )
 
     def validate_permissions(self, value):
         return normalize_work_permissions(value)
+
+    def validate(self, attrs):
+        if "preset" in attrs and "permissions" in attrs:
+            raise serializers.ValidationError(
+                "Podaj albo zestaw uprawnień, albo preset roli, nie oba."
+            )
+        if "preset" in attrs:
+            attrs["permissions"] = normalize_work_permissions(
+                WORK_PERMISSION_PRESETS[attrs["preset"]],
+            )
+        elif "permissions" not in attrs:
+            raise serializers.ValidationError("Podaj zestaw uprawnień albo preset roli.")
+        return attrs

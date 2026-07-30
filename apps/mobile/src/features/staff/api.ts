@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { fetchValidated } from '@/lib/api/client';
+import { apiFetch, fetchValidated } from '@/lib/api/client';
 import { workPermissionsSchema } from '@/lib/permissions/workPermissions';
 
 // One staff member row of a school, mirroring the backend
@@ -40,5 +40,50 @@ export function fetchSchoolStaff(
     return fetchValidated(
         staffListResponseSchema,
         `/api/v1/schools/memberships/${schoolUuid}/staff/`,
+    );
+}
+
+// One staff member's profile. The backend detail payload also carries this
+// person's students, lessons and availability; those have their own screens, so
+// only what identifies the member and bounds their work is read here.
+const staffDetailSchema = staffMemberSchema.extend({
+    phoneNumber: z.string().default(''),
+    categories: z.array(z.string()).default([]),
+    // L26-KAD-01: the dates an instructor stops being allowed to teach on.
+    medicalExamValidUntil: z.string().nullable(),
+    psychologicalExamValidUntil: z.string().nullable(),
+    instructorLicenceValidUntil: z.string().nullable(),
+    allBranches: z.boolean(),
+    branchUuids: z.array(z.string()).default([]),
+});
+
+export type StaffDetail = z.infer<typeof staffDetailSchema>;
+
+export function fetchStaffMember(
+    schoolUuid: string,
+    staffUuid: string,
+): Promise<StaffDetail> {
+    return fetchValidated(
+        staffDetailSchema,
+        `/api/v1/schools/memberships/${schoolUuid}/staff/${staffUuid}/`,
+    );
+}
+
+/**
+ * Puts a member on a named role.
+ *
+ * The preset name goes over the wire, not a permission map. The backend resolves
+ * it from its own registry, so the phone never carries a copy of the policy - and
+ * a copy is exactly what would grant the wrong thing the first time the two
+ * drifted apart.
+ */
+export function setStaffPreset(
+    schoolUuid: string,
+    staffUuid: string,
+    preset: string,
+): Promise<unknown> {
+    return apiFetch(
+        `/api/v1/schools/memberships/${schoolUuid}/staff/${staffUuid}/permissions/`,
+        { method: 'PATCH', body: { preset } },
     );
 }

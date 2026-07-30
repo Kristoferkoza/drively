@@ -19,6 +19,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    normalize_work_permissions,
 )
 from tests.helpers.schools import create_school, create_user
 
@@ -182,3 +183,80 @@ def test_a_membership_from_another_school_is_not_reachable():
     assert response.status_code == 404
     outsider.refresh_from_db()
     assert outsider.permissions == INSTRUCTOR_WORK_PERMISSIONS
+
+
+def test_a_named_preset_resolves_to_the_full_map_server_side():
+    """L26-MOB-S03: a screen too small for a 35-checkbox grid sends the role name.
+
+    Resolving it here keeps one statement of the policy. A client carrying its own
+    copy of the preset grants the wrong thing silently the first time the two
+    drift, instead of failing loudly.
+    """
+    client, school, _, target = _setup()
+
+    response = client.patch(
+        _url(school, target),
+        {"preset": "OFFICE"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    target.refresh_from_db()
+    assert target.permissions == normalize_work_permissions(OFFICE_WORK_PERMISSIONS)
+
+
+def test_a_preset_revokes_just_like_an_explicit_map():
+    # The preset is the whole map, so switching a manager down to an instructor
+    # has to take the manager's keys away rather than leave them standing.
+    client, school, _, target = _setup()
+    target.permissions = MANAGER_WORK_PERMISSIONS
+    target.save(update_fields=["permissions"])
+
+    response = client.patch(
+        _url(school, target),
+        {"preset": "INSTRUCTOR"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    target.refresh_from_db()
+    assert target.permissions == normalize_work_permissions(INSTRUCTOR_WORK_PERMISSIONS)
+    assert target.permissions["canManageStaffPermissions"] is False
+
+
+def test_a_preset_cannot_escalate_beyond_the_actor():
+    # Same ceiling as the explicit map: the preset is a shorthand for a payload,
+    # not a way around reject_permission_escalation.
+    client, school, _, target = _setup(admin_permissions=OFFICE_WORK_PERMISSIONS)
+
+    response = client.patch(
+        _url(school, target),
+        {"preset": "OWNER"},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    target.refresh_from_db()
+    assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
+
+
+def test_a_preset_and_an_explicit_map_together_are_rejected():
+    # Two sources for one decision; honouring either silently would make the
+    # other look applied when it was not.
+    client, school, _, target = _setup()
+
+    response = client.patch(
+        _url(school, target),
+        {"preset": "INSTRUCTOR", "permissions": OFFICE_WORK_PERMISSIONS},
+        format="json",
+    )
+
+    assert response.status_code == 400
+
+
+def test_a_request_carrying_neither_is_rejected():
+    client, school, _, target = _setup()
+
+    response = client.patch(_url(school, target), {}, format="json")
+
+    assert response.status_code == 400

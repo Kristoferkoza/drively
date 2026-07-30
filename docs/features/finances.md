@@ -85,3 +85,38 @@ jest zupelnie inna informacja.
 **Kwoty widzi tylko osoba z dostepem do finansow.** Kierownik sprawdzajacy, kto
 ile jezdzil, widzi godziny; zarobki kolegi to nie jest informacja, ktora
 potrzebuje do tej pracy.
+
+## Finanse w aplikacji mobilnej
+
+Na telefonie finanse odpowiadają na dwa pytania: **czy ten miesiąc się spiął**
+i **czy ktoś zalega**. Ekran prowadzi więc od bieżącego miesiąca (wpłaty
+kursantów, część dla szkoły, prowizja Drively), przez kwotę nierozliczoną i
+liczbę płatności po terminie, do sumy od początku działalności.
+
+**Wykresu przychodu, zestawienia po kategoriach, listy pojedynczych płatności i
+rozliczenia z Drively na telefonie nie ma.** To materiał do pracy przy biurku,
+gdzie widać całą tabelę naraz. Ekran mówi to wprost, zamiast pozostawiać
+wrażenie, że to wszystko, co system wie.
+
+Z finansów prowadzi jedno przejście: do **oferty**, i tylko wtedy, gdy dana
+osoba ma dostęp do cennika. Podglądanie wpływów i zmienianie tego, co szkoła
+sprzedaje, to dwa różne uprawnienia.
+
+### Oferta na telefonie
+
+Oferta na telefonie jest **tylko do odczytu**. Zmiana ceny, godzin, wariantu albo
+zakresu zdejmuje weryfikację Drively (`L26-SUPPLY-03`), więc to decyzja
+podejmowana z całą tabelą przed oczami, a nie liczba przepisana między jazdami.
+
+To, do czego telefon jest dobry, to **zauważenie luki**: która oferta nie trafia
+do porównania w wyszukiwarce i czego jej brakuje. Ekran wypisuje braki w
+kolejności, w jakiej się je uzupełnia: **skąd pochodzi cena** i **co obejmuje
+cena** dostarcza szkoła, **weryfikację** dokłada Drively na końcu.
+
+O tym, czy oferta jest porównywalna, decyduje backend i wysyła gotową odpowiedź.
+Warunki są trzy naraz, a klient, który liczyłby je po swojemu, rozjechałby się z
+wyszukiwarką po cichu — plakietka dalej wyglądałaby wiarygodnie, przestając być
+prawdziwa.
+
+Oferta niezweryfikowana **jest widoczna** na wizytówce; nie trafia tylko do
+zestawienia z konkurencją. Ukrycie jej karałoby szkołę za kolejkę Drively.

@@ -1,0 +1,77 @@
+import { View } from 'react-native';
+
+import { Badge, Card, Text } from '@/components/ui';
+import { formatAmount } from '@/features/payments/presentation';
+import { formatDate } from '@/lib/date';
+
+import { type SchoolOffer } from './api';
+import { missingForComparison, offerAvailability } from './comparability';
+
+/**
+ * One course offer as its own school reads it.
+ *
+ * The price and the hours are the identity of the offer; the comparability line
+ * is the part worth a phone screen, because it is the difference between being
+ * listed and being lined up next to the competition.
+ */
+export function OfferCard({ offer }: { offer: SchoolOffer }) {
+    const availability = offerAvailability(offer);
+    const missing = missingForComparison(offer);
+
+    return (
+        <Card className="gap-3">
+            <View className="flex-row items-start justify-between gap-3">
+                <View className="flex-1 gap-1">
+                    <Text weight="bold">
+                        {offer.name || offer.categoryName}
+                    </Text>
+                    <Text className="text-sm text-muted-foreground">
+                        {`${offer.categoryName} · ${offer.theoryHours} h teorii · ${offer.practiceHours} h jazd`}
+                    </Text>
+                </View>
+                <Badge variant={availability.variant}>
+                    {availability.label}
+                </Badge>
+            </View>
+
+            <View className="gap-1">
+                <Text weight="bold" className="text-lg">
+                    {formatAmount(offer.basePrice, 'PLN')}
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                    {[
+                        offer.priceSourceLabel || 'Źródło ceny nieokreślone',
+                        offer.installmentsAvailable ? 'raty' : null,
+                        offer.nextCourseStart
+                            ? `start ${formatDate(offer.nextCourseStart)}`
+                            : null,
+                    ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </Text>
+            </View>
+
+            {offer.isComparable ? (
+                <View className="gap-1">
+                    <Badge variant="success">Porównywalna</Badge>
+                    {offer.verifiedAt ? (
+                        <Text className="text-xs text-muted-foreground">
+                            {`Zweryfikowana ${formatDate(offer.verifiedAt)}${
+                                offer.verifiedByName
+                                    ? ` przez ${offer.verifiedByName}`
+                                    : ''
+                            }`}
+                        </Text>
+                    ) : null}
+                </View>
+            ) : (
+                <View className="gap-1 border-l-4 border-warning pl-3">
+                    <Text className="text-sm">Nie trafia do porównania</Text>
+                    <Text className="text-xs text-muted-foreground">
+                        {`Brakuje: ${missing.join(', ')}.`}
+                    </Text>
+                </View>
+            )}
+        </Card>
+    );
+}

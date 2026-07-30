@@ -19,8 +19,8 @@ class SchoolCourseOfferListCreateView(APIView):
     def get_queryset(self, school):
         return (
             SchoolCourseOffer.objects.filter(school=school)
-            .select_related("category")
-            .prefetch_related("variants")
+            .select_related("category", "verified_by")
+            .prefetch_related("variants", "scope_items")
             .order_by("category__display_order", "category__code", "base_price")
         )
 

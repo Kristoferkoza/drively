@@ -7,6 +7,7 @@ from ..presenters.users import get_user_display_name
 from ..services.offer_verification import (
     clear_offer_verification,
     collect_verification_reset_fields,
+    is_offer_comparable,
     sync_offer_scope,
 )
 from .common import (
@@ -108,6 +109,11 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
     verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
     verifiedByName = serializers.SerializerMethodField()
     isVerified = serializers.BooleanField(source="is_verified")
+    # Whether the offer may be put side by side with another one (SUPPLY-03).
+    # Sent rather than recomputed by each client: verification, a price source and
+    # a declared scope are three conditions, and a client re-deriving them drifts
+    # from the search that actually decides comparability.
+    isComparable = serializers.SerializerMethodField()
     scopeItems = SchoolCourseOfferScopeSerializer(source="scope_items", many=True)
 
     class Meta:
@@ -130,6 +136,7 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
             "verifiedAt",
             "verifiedByName",
             "isVerified",
+            "isComparable",
             "scopeItems",
             "createdAt",
             "updatedAt",
@@ -139,6 +146,9 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
         if not offer.price_source:
             return ""
         return CourseOfferPriceSource(offer.price_source).label
+
+    def get_isComparable(self, offer):
+        return is_offer_comparable(offer)
 
     def get_verifiedByName(self, offer):
         if offer.verified_by_id is None:

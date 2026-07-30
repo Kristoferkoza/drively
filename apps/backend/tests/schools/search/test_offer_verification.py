@@ -30,9 +30,12 @@ SEARCH_URL = "/api/v1/schools/search/"
 
 
 def _offer(school, **overrides):
+    # One offer per school and category, so a test needing two of them has to say
+    # which category the second one is for.
+    code = overrides.pop("category_code", "B")
     return SchoolCourseOffer.objects.create(
         school=school,
-        category=LicenseCategory.objects.get(code="B"),
+        category=LicenseCategory.objects.get(code=code),
         base_price=overrides.pop("base_price", 3900),
         **overrides,
     )
@@ -187,9 +190,7 @@ def test_a_school_member_cannot_reach_the_verification_endpoint():
     offer = _offer(school)
     client = _manager_client(school, "offer-outsider-manager@example.com")
 
-    response = client.post(
-        f"/api/v1/schools/admin/course-offers/{offer.uuid}/verification/"
-    )
+    response = client.post(f"/api/v1/schools/admin/course-offers/{offer.uuid}/verification/")
 
     assert response.status_code == 403
 
@@ -229,3 +230,29 @@ def test_comparability_needs_verification_a_price_source_and_a_described_scope()
     _scope(offer)
     offer.refresh_from_db()
     assert is_offer_comparable(offer) is True
+
+
+def test_the_panel_list_tells_the_school_which_offers_are_comparable():
+    """L26-MOB-S03: the answer is sent, not re-derived by each client.
+
+    Comparability is three conditions at once. A phone or a panel recomputing them
+    from the fields drifts from the search that actually decides, and the drift is
+    silent - the badge keeps looking authoritative while it stops being true.
+    """
+    school = create_school("OSK Lista")
+    described = _offer(school, price_source=CourseOfferPriceSource.PRICE_LIST)
+    _scope(described)
+    verify_offer(offer=described, verified_by=create_user("lista-staff@example.com"))
+    bare = _offer(school, category_code="A", base_price=4200)
+
+    client = _manager_client(school, "lista-manager@example.com")
+    response = client.get(_offer_url(school))
+
+    assert response.status_code == 200
+    by_uuid = {item["uuid"]: item for item in response.data}
+    assert by_uuid[str(described.uuid)]["isComparable"] is True
+    assert by_uuid[str(described.uuid)]["isVerified"] is True
+    assert by_uuid[str(bare.uuid)]["isComparable"] is False
+    # The unverified one still appears: invisible and incomparable are different
+    # answers, and hiding it would punish the school for Drively's queue.
+    assert by_uuid[str(bare.uuid)]["isVerified"] is False

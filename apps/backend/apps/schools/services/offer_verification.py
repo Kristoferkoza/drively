@@ -39,7 +39,10 @@ def is_offer_comparable(offer):
         return False
     if not offer.price_source:
         return False
-    return offer.scope_items.exists()
+    # `all()` rather than `exists()` on purpose: a list serializer asks this once
+    # per offer, and `all()` reads the prefetch cache the caller already filled
+    # while `exists()` would go back to the database for every row.
+    return bool(offer.scope_items.all())
 
 
 def collect_verification_reset_fields(offer, incoming):

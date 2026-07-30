@@ -137,3 +137,32 @@ przyznawane osobno dla poszczegolnych obszarow - inaczej dla kadry, inaczej dla
 cennika, finansow czy pozostalych modulow - i osobno decyduja o tym, czy ktos
 dany obszar tylko widzi, czy takze moze go edytowac. Na profilu pracownika widac
 aktualnie przyznane dostepy, dzieki czemu szkola wie, kto czym moze zarzadzac.
+
+## Kadra w aplikacji mobilnej
+
+Lista kadry prowadzi do profilu pracownika. Profil pokazuje trzy rzeczy w
+kolejności, w jakiej bywają powodem jego otwarcia: kto to jest i jak się z nim
+skontaktować, **czy jego dokumenty wciąż pozwalają uczyć** (badanie lekarskie,
+badanie psychologiczne, legitymacja instruktora — data po terminie jest
+wyróżniona), oraz co ta osoba może robić w szkole.
+
+Dostęp jest przedstawiony **obszarami, nie kluczami**. Mapa uprawnień ma 35
+pozycji i telefon, który wypisuje 35 wierszy, nie odpowiada na żadne pytanie.
+Właściciel pyta grubiej: których części szkoły ta osoba dotyka i czy może tam
+zmieniać, czy tylko patrzeć.
+
+Zmiana dostępu na telefonie to **nadanie całej roli**, nie odhaczanie
+pojedynczych uprawnień. Panel na komputerze zostaje miejscem na wyjątki.
+Telefon wysyła **nazwę roli**, a nie mapę uprawnień: rozwiązuje ją backend ze
+swojego rejestru, więc aplikacja nie nosi drugiej kopii polityki. Rola
+**zastępuje cały dotychczasowy dostęp** danej osoby, także ten nadany
+pojedynczo, i ekran mówi to przed kliknięciem.
+
+Dwie odmowy należą do backendu i ekran ich nie udaje: **nikt nie zmienia
+własnych uprawnień** (przy własnym profilu akcji nie ma, z wyjaśnieniem
+dlaczego) i **nikt nie nadaje więcej, niż sam ma**. Druga jest nadal
+egzekwowana po stronie serwera, bo ukryty przycisk nie jest zabezpieczeniem.
+
+Rola nie jest zapisywana jako rola. Prawdą są uprawnienia (ABAC-05), więc
+profil nie twierdzi, że ktoś "jest instruktorem" — pokazuje, co ta osoba
+faktycznie może.
