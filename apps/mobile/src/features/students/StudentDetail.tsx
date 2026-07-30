@@ -3,6 +3,8 @@ import { Linking, View } from 'react-native';
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { formatDate } from '@/lib/date';
 
+import { FormalitiesCard } from './FormalitiesCard';
+import { MoneyCard } from './MoneyCard';
 import { STUDENT_STATUS } from './StudentCard';
 import { type StudentDetail as Student } from './api';
 import { formatProgressPart, getRiskTone, progressRatio } from './risks';
@@ -58,6 +60,12 @@ export function StudentDetail({ student }: { student: Student }) {
             ) : null}
 
             <ContactCard student={student} />
+
+            {/* Paperwork before money: a missing PKK stops the course outright,
+                while an unpaid instalment is something the office chases. */}
+            <FormalitiesCard student={student} />
+
+            <MoneyCard student={student} />
 
             <Card className="gap-3">
                 <Text weight="bold">Postęp</Text>

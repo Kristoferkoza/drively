@@ -59,6 +59,36 @@ const progressPartSchema = z.object({
     required: z.coerce.number(),
 });
 
+// One required or supplied formality (L26-KUR-02). `required` is the backend's
+// answer for this course, not a fixed list: a category needs what it needs.
+const studentDocumentSchema = z.object({
+    uuid: z.string(),
+    type: z.string(),
+    typeLabel: z.string(),
+    status: z.string(),
+    required: z.boolean(),
+    note: z.string().default(''),
+    verifiedAt: z.string().nullable(),
+    verifiedByName: z.string().default(''),
+});
+
+/**
+ * What the course costs and whether it has been settled.
+ *
+ * `amount` and `refundedAmount` are null for a reader without the finance
+ * capability, while the status stays: whether a course is paid for is
+ * operational and the office schedules around it, but how much it costs is
+ * financial (ABAC-03). Nullable rather than absent, so a screen cannot mistake
+ * withheld for zero.
+ */
+const studentPaymentSchema = z.object({
+    status: z.string(),
+    amount: z.number().nullable(),
+    refundedAmount: z.number().nullable(),
+    paidAt: z.string().nullable(),
+    refundedAt: z.string().nullable(),
+});
+
 const studentDetailSchema = z.object({
     uuid: z.string(),
     fullName: z.string(),
@@ -83,6 +113,26 @@ const studentDetailSchema = z.object({
     }),
     // Ranked by the backend; the client neither re-scores nor re-orders them.
     risks: z.array(studentRiskSchema).default([]),
+    documents: z.array(studentDocumentSchema).default([]),
+    // The `payments` ledger from the same payload is deliberately not read: the
+    // backend withholds it whole from a reader without the finance capability, so
+    // an empty array means either "withheld" or "never paid". This object answers
+    // both questions without that ambiguity, because the status survives
+    // classification even when the amount does not.
+    payment: studentPaymentSchema.nullish(),
+    // Hours, as the balance the school settles against. The full payload also
+    // carries cancelled, no-show and late-cancellation units; those explain a
+    // number the phone only needs to read.
+    practiceBalance: z
+        .object({
+            requiredUnits: z.coerce.number(),
+            completedUnits: z.coerce.number(),
+            scheduledUnits: z.coerce.number(),
+            remainingUnits: z.coerce.number(),
+            remainingAfterScheduledUnits: z.coerce.number(),
+            completionPercent: z.coerce.number(),
+        })
+        .nullish(),
 });
 
 export type StudentRisk = z.infer<typeof studentRiskSchema>;

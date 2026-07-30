@@ -299,3 +299,41 @@ jest bez odpowiedzi, ale przy tej świeżej ktoś siedzi z telefonem w ręku.
 Otwarcie rozmowy **oznacza ją jako przeczytaną**. Licznik mówi o tym, co ten
 pracownik obejrzał, więc zerowanie go w chwili nadejścia wiadomości gasiłoby
 plakietkę, której nikt nie zobaczył.
+
+## Karta kursanta na telefonie: formalności i pieniądze
+
+Pracownik w terenie otwiera kartę kursanta z jednym z trzech pytań: co jest z
+nim nie tak, czy ma papiery i czy zapłacił. Ryzyka i postęp były już na
+telefonie; teraz są też **formalności** i **płatność z saldem godzin**.
+
+**Formalności są ułożone tym, co trzeba zrobić, nie typem dokumentu.** Wymagany
+dokument brakujący albo odrzucony blokuje kurs, więc jest pierwszy. Dostarczony,
+na który nikt jeszcze nie spojrzał, jest drugi, bo to czyjeś zadanie.
+Załatwione spada na dół, bo nie wymaga decyzji. W obrębie jednej grupy
+zachowana jest kolejność z backendu, żeby ta sama lista nie przetasowywała się
+między dwoma czytelnikami.
+
+Licznik w nagłówku liczy **tylko dokumenty wymagane**. Opcjonalny, którego nikt
+nie dostarczył, nie jest problemem, a doliczanie go sprawiłoby, że komplet
+wygląda na brak.
+
+**Skanów i akceptacji dokumentów na telefonie nie ma.** Akceptacja to ocena
+pliku, którego z tego ekranu nikt nie otworzył. Karta mówi to wprost.
+
+**Pieniądze respektują klasyfikację danych.** Status płatności zostaje dla
+każdego, kto widzi kursanta, bo to informacja operacyjna i biuro układa wokół
+niej harmonogram. Kwoty są finansowe, więc czytelnik bez dostępu do finansów
+dostaje je jako `null`. Karta mówi wtedy, że kwoty widzi osoba z dostępem do
+finansów, zamiast pokazać puste miejsce, które czyta się jak zepsuty ekran, albo
+„0 zł", które byłoby nieprawdą o księgach szkoły.
+
+Rejestr płatności z tej samej odpowiedzi jest świadomie **nieczytany**: backend
+zatrzymuje go w całości, więc pusty oznacza albo „zatrzymany", albo „nigdy nie
+zapłacono". Pojedynczy obiekt płatności odpowiada na oba pytania bez tej
+dwuznaczności, bo status przechodzi przez klasyfikację, a kwota nie.
+
+**Saldo godzin rozdziela dwie różne reszty.** „Do przejechania" i „do umówienia"
+rozjeżdżają się w chwili, gdy coś jest zaplanowane, i właśnie ta różnica jest
+odpowiedzią na pytanie „czy mam z nim jeszcze jeździć". Godziny są liczone w
+jednostkach po pół godziny, więc „12,5" musi przeżyć, ale „12,0" dla liczby
+całkowitej to szum na telefonie.
