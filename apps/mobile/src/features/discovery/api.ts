@@ -78,6 +78,22 @@ const searchResponseSchema = z.object({
 
 export type SearchResponse = z.infer<typeof searchResponseSchema>;
 
+// The categories a learner searches by, in the order they matter for a driving
+// school. Static rather than fetched: the list is a legal classification, it
+// changes with regulation and not with data, and one request fewer on the first
+// screen of the app is worth more than the flexibility nobody needs.
+export const SEARCH_CATEGORIES = [
+    'B',
+    'A',
+    'A1',
+    'A2',
+    'C',
+    'C+E',
+    'D',
+] as const;
+
+export type SearchCategory = (typeof SEARCH_CATEGORIES)[number];
+
 export type SearchFilters = {
     category: string;
     city?: string;

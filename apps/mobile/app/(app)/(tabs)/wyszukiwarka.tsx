@@ -14,12 +14,17 @@ import {
     Screen,
     Text,
 } from '@/components/ui';
-import { fetchSchoolSearch, type SearchResult } from '@/features/discovery/api';
+import {
+    SEARCH_CATEGORIES,
+    fetchSchoolSearch,
+    type SearchCategory,
+    type SearchResult,
+} from '@/features/discovery/api';
 import { trackFunnelEvent } from '@/features/discovery/funnel';
 import { describeResult } from '@/features/discovery/resultSummary';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-const DEFAULT_CATEGORY = 'B';
+const DEFAULT_CATEGORY: SearchCategory = 'B';
 
 /**
  * Finding a driving school from a phone (L26-DISC-04).
@@ -31,6 +36,7 @@ const DEFAULT_CATEGORY = 'B';
  * asking on a phone - what it costs and whether they can take me.
  */
 export default function SearchScreen() {
+    const [category, setCategory] = useState<SearchCategory>(DEFAULT_CATEGORY);
     const [city, setCity] = useState('');
     const [debouncedCity, setDebouncedCity] = useState('');
 
@@ -41,10 +47,10 @@ export default function SearchScreen() {
     }, [city]);
 
     const search = useQuery({
-        queryKey: ['school-search', DEFAULT_CATEGORY, debouncedCity],
+        queryKey: ['school-search', category, debouncedCity],
         queryFn: () =>
             fetchSchoolSearch({
-                category: DEFAULT_CATEGORY,
+                category,
                 city: debouncedCity || undefined,
             }),
     });
@@ -58,13 +64,24 @@ export default function SearchScreen() {
         if (!search.data) return;
         trackFunnelEvent(
             items.length === 0 ? 'SEARCH_NO_RESULTS' : 'SEARCH_RESULTS',
-            { category: DEFAULT_CATEGORY },
+            { category },
         );
-    }, [search.data, items.length]);
+    }, [search.data, items.length, category]);
 
     return (
         <Screen edges={['top']} className="gap-4 p-6">
             <Heading>Znajdź szkołę</Heading>
+
+            <View className="flex-row flex-wrap gap-2">
+                {SEARCH_CATEGORIES.map((code) => (
+                    <CategoryChip
+                        key={code}
+                        code={code}
+                        isActive={code === category}
+                        onPress={() => setCategory(code)}
+                    />
+                ))}
+            </View>
 
             <Input
                 value={city}
@@ -93,7 +110,7 @@ export default function SearchScreen() {
                 ) : (
                     <>
                         <Text className="text-sm text-muted-foreground">
-                            {`Szkoły z kategorią ${DEFAULT_CATEGORY}: ${totalCount}`}
+                            {`Szkoły z kategorią ${category}: ${totalCount}`}
                         </Text>
                         <FlatList
                             data={items}
@@ -109,6 +126,38 @@ export default function SearchScreen() {
                 )}
             </QueryState>
         </Screen>
+    );
+}
+
+function CategoryChip({
+    code,
+    isActive,
+    onPress,
+}: {
+    code: SearchCategory;
+    isActive: boolean;
+    onPress: () => void;
+}) {
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={`Kategoria ${code}`}
+            onPress={onPress}
+            className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                isActive
+                    ? 'border-primary bg-primary'
+                    : 'border-border bg-muted'
+            }`}
+        >
+            <Text
+                className={`text-sm ${
+                    isActive ? 'text-primary-foreground' : 'text-foreground'
+                }`}
+            >
+                {code}
+            </Text>
+        </Pressable>
     );
 }
 

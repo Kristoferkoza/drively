@@ -160,8 +160,19 @@ export default function PublicSchoolScreen() {
 
                         {data.reviews.length > 0 ? (
                             <View className="gap-3">
-                                <Text weight="bold">Opinie</Text>
-                                {data.reviews.slice(0, 5).map((review) => (
+                                <Text weight="bold">
+                                    {`Opinie (${data.reviewCount})`}
+                                </Text>
+                                {/* The profile carries a page of reviews, not
+                                    all of them. Saying how many there are keeps
+                                    the list from reading as the whole picture
+                                    when the school has ninety. */}
+                                {data.reviewCount > data.reviews.length ? (
+                                    <Text className="text-sm text-muted-foreground">
+                                        {`Pokazujemy ${data.reviews.length} najnowszych. Pozostałe zobaczysz w przeglądarce.`}
+                                    </Text>
+                                ) : null}
+                                {data.reviews.map((review) => (
                                     <Card key={review.uuid} className="gap-1">
                                         <View className="flex-row items-center gap-1">
                                             <Star
