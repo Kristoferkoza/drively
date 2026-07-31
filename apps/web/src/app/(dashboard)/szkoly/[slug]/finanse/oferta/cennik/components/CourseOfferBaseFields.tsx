@@ -19,12 +19,15 @@ interface CourseOfferBaseFieldsProps {
     form: CourseOfferForm;
     categories: LicenseCategory[];
     isEditing: boolean;
+    /** Seats already held by courses that have not ended (L26-MKT-04). */
+    takenSeats?: number;
 }
 
 export const CourseOfferBaseFields = ({
     form,
     categories,
     isEditing,
+    takenSeats,
 }: CourseOfferBaseFieldsProps) => (
     <>
         <input type="hidden" {...form.register('schoolSlug')} />
@@ -76,6 +79,21 @@ export const CourseOfferBaseFields = ({
                     step={1}
                 />
             </div>
+
+            <InputFormField
+                control={form.control}
+                name="seatCapacity"
+                label="Liczba miejsc"
+                type="number"
+                min={1}
+                step={1}
+                placeholder="Bez limitu"
+                description={
+                    isEditing && takenSeats !== undefined
+                        ? `Zostaw puste, jeśli nie ograniczasz zapisów. Zajęte teraz: ${takenSeats}.`
+                        : 'Zostaw puste, jeśli nie ograniczasz zapisów.'
+                }
+            />
         </div>
     </>
 );

@@ -81,6 +81,7 @@ const getCourseOfferFormInput = (
         variants: getCourseOfferVariantsInput(formData),
         priceSource: getStringValue(formData, 'priceSource'),
         nextCourseStart: getStringValue(formData, 'nextCourseStart'),
+        seatCapacity: getStringValue(formData, 'seatCapacity'),
         scopeItems: getCourseOfferScopeInput(formData),
     });
 

@@ -113,6 +113,9 @@ def offer(
     verified: bool = False,
     price_source: str = "",
     next_course_start: str | None = None,
+    # L26-MKT-04. None by default, and that is the honest default: most schools
+    # never state a seat limit, and the demo has to contain that state too.
+    seat_capacity: int | None = None,
     scope_items: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if theory_options is None and supports_online_theory:
@@ -130,5 +133,6 @@ def offer(
         "verified": verified,
         "price_source": price_source,
         "next_course_start": next_course_start,
+        "seat_capacity": seat_capacity,
         "scope": scope_items or [],
     }

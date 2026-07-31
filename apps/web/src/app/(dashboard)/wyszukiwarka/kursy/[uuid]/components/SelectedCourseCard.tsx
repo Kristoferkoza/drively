@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { describeSeatsLeft } from '@/lib/course-seats';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -13,6 +14,7 @@ export const SelectedCourseCard = ({
     theoryHours,
     practiceHours,
     price,
+    seatsLeft,
 }: {
     name: string;
     category: LicenseCategoryCode;
@@ -20,6 +22,7 @@ export const SelectedCourseCard = ({
     theoryHours: number;
     practiceHours: number;
     price: number;
+    seatsLeft: number | null;
 }) => (
     <Card>
         <CardHeader>
@@ -45,6 +48,17 @@ export const SelectedCourseCard = ({
                     <p className="text-muted-foreground text-sm">
                         {theoryHours}h teorii + {practiceHours}h praktyki
                     </p>
+                    {describeSeatsLeft(seatsLeft) && (
+                        <p
+                            className={
+                                seatsLeft === 0
+                                    ? 'text-warning-text text-sm font-bold'
+                                    : 'text-muted-foreground text-sm'
+                            }
+                        >
+                            {describeSeatsLeft(seatsLeft)}
+                        </p>
+                    )}
                 </div>
                 <p className="text-xl font-bold">{formatMoney(price)}</p>
             </div>

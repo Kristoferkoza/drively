@@ -27,6 +27,27 @@ szkoly warianty widac w cenniku kursu, razem z cena i liczba godzin. Wariant
 kursu jest tez jednym z podstawowych filtrow wyszukiwarki - obok kategorii i
 sortowania.
 
+## Liczba miejsc w ofercie
+
+Szkola moze podac, ile osob przyjmuje na dana oferte. To pole jest
+**opcjonalne**, a jego brak znaczy „szkola nic o tym nie powiedziala" - nie
+„bez limitu". Oferta bez podanej liczby miejsc nie pokazuje o nich zdania,
+zamiast pokazywac kreske albo zmyslona liczbe.
+
+Miejsce zajmuje kurs, ktory sie nie zakonczyl - takze kurs **zawieszony**,
+bo kursant ma do czego wrocic. Kurs zakonczony zwalnia miejsce.
+
+Kiedy miejsc zabraknie, wyszukiwarka i profil pisza „Brak wolnych miejsc", a
+przycisk zapisu znika: wyslanie kogos do zalozenia konta na kurs, ktorego nie da
+sie kupic, to slepy zaulek. Checkout odmawia jeszcze raz po swojej stronie, w
+tej samej transakcji co platnosc i za blokada na wierszu oferty - dlatego dwie
+osoby kupujace ostatnie miejsce w tej samej chwili ustawiaja sie w kolejce, a
+druga dostaje odmowe **przed** obciazeniem, nie zwrot po nim. Miejsca nie sa
+rezerwowane bez pieniedzy, wiec nie ma czegos takiego jak wygasajaca rezerwacja.
+
+Szkola moze obnizyc liczbe miejsc ponizej liczby juz zapisanych - tak sie
+zamyka sprzedaz - i nikt przez to nie wypada z kursu.
+
 ## Sposob realizacji teorii
 
 Teorie kursant wybiera osobno od wariantu, w trzech opcjach:

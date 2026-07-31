@@ -258,6 +258,7 @@ def upsert_school_assets(
                 "accepts_enrollments": offer_data.get("accepts_enrollments", True),
                 "price_source": offer_data.get("price_source", ""),
                 "next_course_start": offer_data.get("next_course_start"),
+                "seat_capacity": offer_data.get("seat_capacity"),
             },
         )
         offers_count += 1

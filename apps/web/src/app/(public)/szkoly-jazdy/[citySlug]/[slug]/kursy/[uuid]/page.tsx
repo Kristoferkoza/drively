@@ -7,6 +7,7 @@ import { ArrowRightIcon } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { Button } from '@/components/ui/button';
 
+import { describeSeatsLeft } from '@/lib/course-seats';
 import { formatMoney } from '@/lib/formatters/money';
 import { publicRoutes, searchRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
@@ -118,27 +119,44 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
 
             <PublicOfferPriceSummary offer={offer} />
 
-            <div className="border-border bg-muted/40 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-6">
-                <div>
-                    <p className="font-bold">Chcesz zapisać się na ten kurs?</p>
+            {/* A full offer says so here and drops the sign-up button
+                (L26-MKT-04). Sending somebody to create an account for a course
+                they cannot buy is the dead end the demo gate forbids. */}
+            {offer.seatsLeft === 0 ? (
+                <div className="border-border bg-muted/40 space-y-1 rounded-lg border p-6">
+                    <p className="text-warning-text font-bold">
+                        Brak wolnych miejsc
+                    </p>
                     <p className="text-muted-foreground text-sm">
-                        Załóż konto lub zaloguj się, aby przejść do zapisu
-                        online.
+                        Ten kurs jest w komplecie. Zapytaj szkołę o najbliższy
+                        termin - formularz zapytania jest na jej profilu.
                     </p>
                 </div>
-                <Button asChild>
-                    <Link
-                        href={`/logowanie?next=${encodeURIComponent(loginNextTarget)}`}
-                        rel="nofollow"
-                    >
-                        Zaloguj się, aby się zapisać
-                        <ArrowRightIcon
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    </Link>
-                </Button>
-            </div>
+            ) : (
+                <div className="border-border bg-muted/40 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-6">
+                    <div>
+                        <p className="font-bold">
+                            Chcesz zapisać się na ten kurs?
+                        </p>
+                        <p className="text-muted-foreground text-sm">
+                            {describeSeatsLeft(offer.seatsLeft) ??
+                                'Załóż konto lub zaloguj się, aby przejść do zapisu online.'}
+                        </p>
+                    </div>
+                    <Button asChild>
+                        <Link
+                            href={`/logowanie?next=${encodeURIComponent(loginNextTarget)}`}
+                            rel="nofollow"
+                        >
+                            Zaloguj się, aby się zapisać
+                            <ArrowRightIcon
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
+                </div>
+            )}
         </div>
     );
 };

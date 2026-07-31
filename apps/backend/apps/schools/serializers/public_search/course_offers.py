@@ -1,3 +1,4 @@
+from ...selectors.course_offers import get_seats_left
 from ..common import (
     SchoolCourseOffer,
     SchoolServicePurchaseContext,
@@ -23,6 +24,9 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     theoryOptions = serializers.SerializerMethodField()
     instructors = serializers.SerializerMethodField()
     requirements = serializers.SerializerMethodField()
+    # L26-MKT-04. `null` means the school never stated a capacity; the checkout
+    # says nothing rather than inventing a number.
+    seatsLeft = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -39,7 +43,11 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "serviceAddons",
             "instructors",
             "requirements",
+            "seatsLeft",
         )
+
+    def get_seatsLeft(self, offer):
+        return get_seats_left(offer)
 
     def get_serviceAddons(self, offer):
         services = getattr(

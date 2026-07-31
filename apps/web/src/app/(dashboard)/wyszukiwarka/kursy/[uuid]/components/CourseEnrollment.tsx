@@ -247,9 +247,15 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
         courseUuid: course.uuid,
     });
 
-    const unavailableReason = course.requirements.canStartCourse
-        ? null
-        : getLicenseEligibilityUnavailableReason(course.requirements);
+    // A full offer stops the checkout here rather than at the payment step
+    // (L26-MKT-04): the backend refuses it anyway, and finding that out after
+    // filling in the whole configuration is a worse way to learn it.
+    const unavailableReason =
+        course.seatsLeft === 0
+            ? 'Brak wolnych miejsc w tej ofercie. Zapytaj szkołę o najbliższy termin.'
+            : course.requirements.canStartCourse
+              ? null
+              : getLicenseEligibilityUnavailableReason(course.requirements);
 
     return (
         <div className="mx-auto w-full space-y-6 px-4">
@@ -265,6 +271,7 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
                 theoryHours={selectedTheoryHours}
                 practiceHours={selectedPracticeHours}
                 price={selectedBasePrice}
+                seatsLeft={course.seatsLeft}
             />
 
             <CourseRequirementsCard requirements={course.requirements} />

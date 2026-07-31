@@ -68,6 +68,10 @@ export const courseOfferSchema = z.object({
     verifiedByName: z.string().optional().default(''),
     isVerified: z.boolean().optional().default(false),
     scopeItems: z.array(courseOfferScopeSchema).optional().default([]),
+    // L26-MKT-04. null is "no limit stated"; takenSeats is read from the
+    // enrollments, so the panel never shows a figure the checkout disagrees with.
+    seatCapacity: z.number().int().nullable().optional().default(null),
+    takenSeats: z.number().int().optional().default(0),
     createdAt: z.string(),
     updatedAt: z.string(),
 });
@@ -123,6 +127,8 @@ export const courseOfferFormSchema = z
             )
             .default(''),
         nextCourseStart: z.string().trim().default(''),
+        // Empty means "no limit", which is the state every existing offer is in.
+        seatCapacity: z.string().trim().default(''),
         scopeItems: z.array(courseOfferScopeFormSchema).default([]),
     })
     .superRefine((data, ctx) => {

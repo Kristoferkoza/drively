@@ -43,6 +43,9 @@ const courseSchema = z.object({
     nextCourseStart: z.string().nullable().optional().default(null),
     scope: z.array(courseScopeSchema).optional().default([]),
     isComparable: z.boolean().optional().default(false),
+    // L26-MKT-04. null is "the school never stated a capacity" and stays null
+    // all the way to the view, which then says nothing instead of a number.
+    seatsLeft: z.coerce.number().int().nullable().optional().default(null),
 });
 
 const schoolLocationSchema = z.object({

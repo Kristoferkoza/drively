@@ -29,6 +29,7 @@ const course = (overrides: Partial<Course> = {}): Course => ({
         { item: 'STATE_EXAM_FEE', isIncluded: false, note: '' },
     ],
     isComparable: true,
+    seatsLeft: null,
     ...overrides,
 });
 

@@ -25,6 +25,9 @@ const toPayload = (input: CourseOfferFormData) => ({
     // An empty date field means "not stated", which is null on the wire - an
     // empty string would be a validation error on a DateField.
     nextCourseStart: input.nextCourseStart || null,
+    // Same rule for the seat limit: an empty field means the school states no
+    // capacity, which is null - never a zero, which would close the offer.
+    seatCapacity: input.seatCapacity ? Number(input.seatCapacity) : null,
     // Unanswered questions are not sent at all: the backend keeps no row for
     // them, which is the only way "nobody said" stays distinct from "no".
     scopeItems: input.scopeItems

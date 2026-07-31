@@ -37,6 +37,9 @@ const courseSchema = z.object({
     installmentsAvailable: z.boolean(),
     requirements: licenseEligibilitySchema,
     variants: z.array(courseVariantSchema).optional().default([]),
+    // L26-MKT-04. null is "the school never stated a capacity"; the profile
+    // then says nothing about seats rather than inventing a number.
+    seatsLeft: z.coerce.number().int().nullable().optional().default(null),
 });
 
 const publicSchoolServiceSchema = z.object({

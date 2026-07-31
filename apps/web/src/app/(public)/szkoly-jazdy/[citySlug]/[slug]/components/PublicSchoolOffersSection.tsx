@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { describeSeatsLeft } from '@/lib/course-seats';
 import { formatMoney } from '@/lib/formatters/money';
 import { publicRoutes } from '@/lib/routes';
 
@@ -46,6 +47,17 @@ export const PublicSchoolOffersSection = ({
                             {course.theoryHours} h teorii ·{' '}
                             {course.practiceHours} h praktyki
                         </p>
+                        {describeSeatsLeft(course.seatsLeft) && (
+                            <p
+                                className={
+                                    course.seatsLeft === 0
+                                        ? 'text-warning-text text-sm'
+                                        : 'text-muted-foreground text-sm'
+                                }
+                            >
+                                {describeSeatsLeft(course.seatsLeft)}
+                            </p>
+                        )}
                     </div>
                     <div className="flex items-center gap-4">
                         <div className="text-right">

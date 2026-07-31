@@ -102,6 +102,7 @@ export const CourseOfferDialog = ({
                             form={form}
                             categories={categories}
                             isEditing={Boolean(offer)}
+                            takenSeats={offer?.takenSeats}
                         />
                         <CourseOfferFlagsFields form={form} />
                         <CourseOfferVerificationFields form={form} />

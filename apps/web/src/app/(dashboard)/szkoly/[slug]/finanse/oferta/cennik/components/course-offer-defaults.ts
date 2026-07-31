@@ -53,6 +53,7 @@ export const getCourseOfferDefaultFormValues = (
     isActive: offer?.isActive ?? true,
     priceSource: offer?.priceSource ?? '',
     nextCourseStart: offer?.nextCourseStart ?? '',
+    seatCapacity: offer?.seatCapacity == null ? '' : String(offer.seatCapacity),
     scopeItems: toCourseOfferScopeFormItems(offer),
     variants: offer?.variants.length
         ? offer.variants.map(toCourseOfferFormVariant)

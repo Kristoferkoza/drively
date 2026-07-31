@@ -7,8 +7,9 @@ from apps.payments.checkouts import (
 )
 from apps.payments.choices import PaymentScenario
 
-from ...models import CoursePayment, SchoolStaffMembershipStatus
+from ...models import CoursePayment, SchoolCourseOffer, SchoolStaffMembershipStatus
 from ...presenters.users import get_user_display_name
+from ...selectors.course_offers import count_taken_seats
 from ...services.readiness import sync_required_course_documents
 from ..common import (
     CourseEnrollment,
@@ -74,6 +75,10 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         "invalid_service_addons": "Wybrane usługi dodatkowe nie są dostępne dla tego kursu.",
         "invalid_service_addon_quantity": "Wybrana ilość usługi dodatkowej nie mieści się w dozwolonym zakresie.",
         "payment_failed": "Płatność została odrzucona.",
+        "no_seats_left": (
+            "W tej ofercie nie ma już wolnych miejsc. "
+            "Zapytaj szkołę o najbliższy termin - nie pobraliśmy żadnej opłaty."
+        ),
     }
 
     def validate(self, attrs):
@@ -324,6 +329,19 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         # the opposite case — its record is committed for audit and we raise
         # outside the transaction so the rollback does not erase it.
         with transaction.atomic():
+            # The seat is claimed inside the same transaction as the charge and
+            # behind a lock on the offer row (L26-MKT-04). Two people buying the
+            # last seat at the same moment therefore serialise here: the second
+            # one is refused before the payment provider is called, not
+            # refunded afterwards. This is why the offer does not need a hold
+            # with a TTL - the seat is never reserved without money.
+            locked_offer = SchoolCourseOffer.objects.select_for_update().filter(pk=offer.pk).first()
+            if locked_offer is not None and locked_offer.seat_capacity is not None:
+                if count_taken_seats(locked_offer) >= locked_offer.seat_capacity:
+                    raise serializers.ValidationError(
+                        {"detail": self.error_messages["no_seats_left"]}
+                    )
+
             checkout = create_course_enrollment_checkout(
                 user=request.user,
                 course_offer=offer,

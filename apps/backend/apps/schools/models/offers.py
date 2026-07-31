@@ -53,6 +53,13 @@ class SchoolCourseOffer(models.Model):
     # nearest free lesson slot is a different question and belongs to L26-DISC-02.
     next_course_start = models.DateField(null=True, blank=True)
 
+    # L26-MKT-04. How many learners this offer takes. NULL is "the school never
+    # said", not "unlimited": a default number would invent a limit nobody set,
+    # and a zero would close every offer that exists today. A seat is held by a
+    # course that has not ended - the checkout charges before it enrolls, so a
+    # seat is always paid for, which is the whole of "no money, no reservation".
+    seat_capacity = models.PositiveSmallIntegerField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -4,6 +4,7 @@ from ..models import (
     SchoolCourseOfferScope,
 )
 from ..presenters.users import get_user_display_name
+from ..selectors.course_offers import count_taken_seats
 from ..services.offer_verification import (
     clear_offer_verification,
     collect_verification_reset_fields,
@@ -115,6 +116,10 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
     # from the search that actually decides comparability.
     isComparable = serializers.SerializerMethodField()
     scopeItems = SchoolCourseOfferScopeSerializer(source="scope_items", many=True)
+    # L26-MKT-04. The school sets the capacity; the taken count is read from the
+    # enrollments, so the panel cannot show a figure the checkout disagrees with.
+    seatCapacity = serializers.IntegerField(source="seat_capacity", allow_null=True)
+    takenSeats = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -138,9 +143,15 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
             "isVerified",
             "isComparable",
             "scopeItems",
+            "seatCapacity",
+            "takenSeats",
             "createdAt",
             "updatedAt",
         )
+
+    def get_takenSeats(self, offer):
+        taken = getattr(offer, "taken_seats", None)
+        return taken if taken is not None else count_taken_seats(offer)
 
     def get_priceSourceLabel(self, offer):
         if not offer.price_source:
@@ -182,6 +193,12 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         allow_blank=True,
     )
     nextCourseStart = serializers.DateField(required=False, allow_null=True)
+    seatCapacity = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+        max_value=500,
+    )
     scopeItems = SchoolCourseOfferScopeWriteSerializer(many=True, required=False)
 
     def validate_category(self, value):
@@ -260,6 +277,7 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
             accepts_enrollments=validated_data.get("acceptsEnrollments", True),
             price_source=validated_data.get("priceSource", ""),
             next_course_start=validated_data.get("nextCourseStart"),
+            seat_capacity=validated_data.get("seatCapacity"),
         )
         self._sync_variants(offer, variants_data)
         # A brand new offer is unverified by construction - the model defaults
@@ -284,6 +302,10 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
             "acceptsEnrollments": "accepts_enrollments",
             "priceSource": "price_source",
             "nextCourseStart": "next_course_start",
+            # Deliberately outside the verification reset (SUPPLY-03): a seat
+            # count moves with every sale, so tying the badge to it would clear
+            # the verification of an offer whose facts nobody touched.
+            "seatCapacity": "seat_capacity",
         }
         incoming = {
             model_field: validated_data[input_key]

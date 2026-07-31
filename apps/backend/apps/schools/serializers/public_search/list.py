@@ -1,4 +1,5 @@
 from ...models import CourseOfferPriceSource, polish_slugify
+from ...selectors.course_offers import get_seats_left
 from ...selectors.pass_rate import (
     get_school_practical_exam_pass_rate,
     get_school_practical_exam_sample_size,
@@ -76,6 +77,9 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     nextCourseStart = serializers.DateField(source="next_course_start", allow_null=True)
     scope = serializers.SerializerMethodField()
     isComparable = serializers.SerializerMethodField()
+    # L26-MKT-04. `null` means the school never stated a capacity and must be
+    # rendered as silence, not as a number and not as "unlimited".
+    seatsLeft = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -96,7 +100,11 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             "nextCourseStart",
             "scope",
             "isComparable",
+            "seatsLeft",
         )
+
+    def get_seatsLeft(self, offer):
+        return get_seats_left(offer)
 
     def get_priceSourceLabel(self, offer):
         if not offer.price_source:

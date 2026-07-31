@@ -83,6 +83,9 @@ const schoolCourseSchema = z.object({
     serviceAddons: z.array(courseServiceAddonSchema),
     instructors: z.array(instructorSchema),
     requirements: licenseEligibilitySchema,
+    // L26-MKT-04. null is "the school never stated a capacity"; the checkout
+    // says nothing rather than inventing a number.
+    seatsLeft: z.coerce.number().int().nullable().optional().default(null),
 });
 
 export const rawSchoolCourseSchema = createRawSchema(schoolCourseSchema);
