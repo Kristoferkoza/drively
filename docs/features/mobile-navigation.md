@@ -25,7 +25,8 @@ Start, Praca, Kursy, Powiadomienia. W „Więcej" zostaje reszta.
 ## Czego jeszcze nie ma na telefonie
 
 Menu wymienia **wszystkie** możliwości produktu, także te, których wersja
-mobilna jeszcze nie powstała: Mój kalendarz, Strefa kierowcy i Wyszukiwarka.
+mobilna jeszcze nie powstała: Mój kalendarz i Strefa kierowcy. Wyszukiwarka
+przestała być zapowiedzią i działa od `L26-DISC-04`.
 Pozycje te są opisane w „Więcej" jako **w przygotowaniu** i otwierają ekran,
 który mówi, że dana część działa już w panelu na komputerze.
 

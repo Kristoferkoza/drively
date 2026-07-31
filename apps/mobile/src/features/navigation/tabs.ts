@@ -116,7 +116,7 @@ const NAV_ITEMS: MobileNavItem[] = [
     {
         key: 'search',
         name: 'wyszukiwarka',
-        state: 'planned',
+        state: 'built',
         label: 'Wyszukiwarka',
         shortLabel: 'Szukaj',
         icon: Search,
