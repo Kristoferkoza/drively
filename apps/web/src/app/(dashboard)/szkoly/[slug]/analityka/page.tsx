@@ -11,9 +11,11 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
 import { SchoolFunnelSection } from './SchoolFunnelSection';
+import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
     rawSchoolAnalyticsSchema,
     rawSchoolFunnelSchema,
+    rawTrainingFunnelSchema,
 } from './analytics-schemas';
 
 export const metadata = privatePageMetadata(
@@ -61,6 +63,13 @@ const SchoolAnalyticsPage = async ({
         { nullableStatuses: [401, 404] },
     );
 
+    // L26-AN-07: the operational half, from an inquiry to the state exam.
+    const training = await queryOrForbidden(
+        schoolsApiPaths.membershipTrainingFunnel.format({ schoolSlug: slug }),
+        rawTrainingFunnelSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -82,6 +91,9 @@ const SchoolAnalyticsPage = async ({
                 <>
                     {funnel && !isForbidden(funnel) && (
                         <SchoolFunnelSection funnel={funnel} />
+                    )}
+                    {training && !isForbidden(training) && (
+                        <TrainingFunnelSection funnel={training} />
                     )}
                     <SchoolAnalyticsCharts analytics={analytics} />
                 </>

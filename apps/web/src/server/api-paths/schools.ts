@@ -202,6 +202,9 @@ export const schoolsApiPaths = {
     membershipAnalyticsFunnel: path(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/funnel/',
     ),
+    membershipTrainingFunnel: path(
+        '/api/v1/schools/memberships/{schoolSlug}/analytics/training-funnel/',
+    ),
     membershipOfficeTasks: path(
         '/api/v1/schools/memberships/{schoolSlug}/office-tasks/',
     ),

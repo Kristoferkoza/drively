@@ -48,3 +48,29 @@ const schoolFunnelSchema = z.object({
 export const rawSchoolFunnelSchema = createRawSchema(schoolFunnelSchema);
 
 export type SchoolFunnel = z.infer<typeof schoolFunnelSchema>;
+
+// L26-AN-07: the operational funnel, from an inquiry to the state exam, plus
+// churn. `isCohort` says whether a step follows the same people as the one
+// below it — the inquiry step does not, and the panel has to be able to say so.
+const trainingFunnelSchema = z.object({
+    windowDays: z.number(),
+    steps: z.array(
+        z.object({
+            step: z.string(),
+            label: z.string(),
+            people: z.number(),
+            isCohort: z.boolean(),
+            conversionFromPrevious: z.number().nullable(),
+        }),
+    ),
+    churn: z.object({
+        interrupted: z.number(),
+        interruptedBeforeFirstLesson: z.number(),
+        rate: z.number().nullable(),
+    }),
+    isMeasured: z.boolean(),
+});
+
+export const rawTrainingFunnelSchema = createRawSchema(trainingFunnelSchema);
+
+export type TrainingFunnel = z.infer<typeof trainingFunnelSchema>;

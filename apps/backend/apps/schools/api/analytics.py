@@ -4,8 +4,13 @@ from rest_framework.views import APIView
 
 from ..selectors.analytics import build_school_analytics
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
+from ..selectors.training_funnel import (
+    build_training_funnel,
+    resolve_window_days as resolve_training_window_days,
+)
 from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
+from ..serializers.training_funnel import TrainingFunnelSerializer
 from .memberships import get_school_student_membership
 
 
@@ -40,3 +45,20 @@ class SchoolFunnelView(APIView):
         window_days = resolve_window_days(request.query_params.get("dni"))
         payload = build_school_funnel(membership.school, window_days=window_days)
         return Response(SchoolFunnelSerializer(payload).data)
+
+
+class SchoolTrainingFunnelView(APIView):
+    """Inquiry, enrolment, first lesson, state exam - and churn (L26-AN-07).
+
+    The discovery funnel ends where the money arrives; this one starts there and
+    follows the school's own students. Same gate as the rest of the analytics
+    module, and school-scoped like everything else in it.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        window_days = resolve_training_window_days(request.query_params.get("dni"))
+        payload = build_training_funnel(membership.school, window_days=window_days)
+        return Response(TrainingFunnelSerializer(payload).data)

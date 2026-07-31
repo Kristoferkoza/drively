@@ -210,6 +210,30 @@ Gdy w oknie nie ma zadnego zapisanego kroku, sekcja mowi **„nie mamy jeszcze
 pomiaru"**, a nie pokazuje czterech zer - brak odpowiedzi to nie to samo, co
 odpowiedz „nikt nie przyszedl".
 
+### Od zapytania do egzaminu
+
+Drugi lejek zaczyna sie tam, gdzie tamten sie konczy, i sledzi **wlasnych
+kursantow szkoly**: zapytanie, zapis, pierwsza jazda, egzamin panstwowy. Domyslne
+okno to rok, bo tyle mniej wiecej trwa droga, ktora mierzy - trzydziestodniowe
+okno pokazywaloby zapasc na egzaminie, ktora bylaby kalendarzem, a nie szkola.
+
+Kroki od zapisu w dol to **ta sama grupa osob**, liczona coraz dalej. Zapytanie
+stoi osobno i jest tak podpisane: lead nie ma konta, wiec nie da sie go
+przesledzic do zapisu, a narysowanie jednego ciaglego lejka twierdziloby, ze
+zmierzylismy konwersje, ktorej nikt nie zmierzyl.
+
+Co liczy sie jako krok:
+
+- **pierwsza jazda** - jazda ze statusem „zakonczona"; odwolana sie nie liczy,
+- **egzamin panstwowy** - egzamin WORD **zdany albo niezdany**, czyli taki,
+  ktory ktos naprawde zdawal. Termin w kalendarzu to plan, nie egzamin.
+  Egzamin wewnetrzny to inny etap i tu sie nie liczy.
+
+**Przerwane kursy** (churn) to zamkniecia z powodem „szkolenie przerwane" z
+`KUR-03` - ukonczenie kursu nie jest rezygnacja. Osobno pokazujemy, ile z nich
+przerwano **przed pierwsza jazda**: ktos, kto zaplacil i nigdy nie usiadl za
+kierownica, to inny problem niz ktos, kto odpuscil w polowie.
+
 ## Skrzynka operacyjna w aplikacji mobilnej
 
 Pracownik otwiera **Do zrobienia w szkole** z ekranu startowego szkoły.
