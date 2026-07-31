@@ -66,6 +66,31 @@ Zakładka wymaga uprawnienia **Kursanci: zarządzanie**, tak samo jak zadania
 biura. Zapytania nigdy nie przekraczają granicy szkoły: szkoła widzi wyłącznie
 te zaadresowane do niej.
 
+## Jak długo trzymamy zapytanie
+
+**24 miesiące od wpłynięcia, potem kasujemy** (rozstrzygnięcie właściciela z
+31.07.2026). W przeciwieństwie do logu lejka ta tabela **potrafi nazwać
+człowieka**: trzyma imię i kanał kontaktu osoby, która zwykle nigdy nie została
+kursantem. Trzymanie tego bez końca znaczyłoby, że szkole przybywa danych
+kontaktowych obcych ludzi bez żadnego powodu.
+
+Dwa lata to ten sam okres, którego używa już dokumentacja kursu, więc produkt ma
+jedną odpowiedź na pytanie „jak długo trzymamy coś o człowieku", a nie inną
+liczbę przy każdej tabeli.
+
+**Kasujemy, nie anonimizujemy.** Zapytanie pozbawione kanału kontaktu to wiersz,
+na który nie da się odpowiedzieć i którego nie da się policzyć jako człowieka —
+zostałby po nim tylko śmieć wyglądający jak dane.
+
+**Zegar liczy się od wpłynięcia, nie od obsłużenia.** Zapytanie, którego nikt
+nigdy nie tknął, jest dokładnie tym, które nie ma powodu przetrwać; liczenie od
+zamknięcia dawałoby najdłuższe życie najgorszym wierszom.
+
+Czyszczenie robi codziennie `purge_expired_student_leads` w schedulerze.
+Konsekwencja jest jawna: licznik zapytań w lejku operacyjnym (`AN-07`) czyta te
+wiersze na żywo, więc skasowany miesiąc przestaje być liczony. Nie da się
+jednocześnie skasować danych i dalej o nich raportować.
+
 ## Pomiar
 
 Wysłane zapytanie to krok lejka `LEAD_SUBMITTED` - jedyna konwersja, jaką profil

@@ -58,6 +58,9 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     # The funnel log has no privacy clock - it cannot name anybody - but it grew
     # with every search and nothing deleted it (L26-AN-04).
     ScheduledTask("purge_expired_funnel_events", 24 * 60 * 60),
+    # Learner inquiries do have one: a name and a phone number of somebody who
+    # asked a school a question and usually never enrolled (L26-MKT-01).
+    ScheduledTask("purge_expired_student_leads", 24 * 60 * 60),
 )
 
 

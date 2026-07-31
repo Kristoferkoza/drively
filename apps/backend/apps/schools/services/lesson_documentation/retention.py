@@ -21,6 +21,7 @@ from django.db import transaction
 from django.db.models import F, Max, Sum
 from django.utils import timezone
 
+from apps.common.retention import months_before
 from apps.schools.models import CourseEnrollment, DrivingLesson, LessonOfficialEntry
 from apps.schools.models.choices import LessonDocumentationAuditAction
 
@@ -32,14 +33,10 @@ CARD_RETENTION_MONTHS = 24
 def get_card_retention_cutoff(now):
     """Return the moment 24 months before `now`.
 
-    Calendar months, not 730 days: a fixed day count drifts across leap years,
-    and the deadline is a legal one. 29 February has no counterpart two years
-    back and clamps to 28 February.
+    Calendar months, not 730 days: here the deadline is a legal one (§ 18 of
+    Dz.U. 2018 poz. 1885), so it has to move with the calendar.
     """
-    try:
-        return now.replace(year=now.year - CARD_RETENTION_MONTHS // 12)
-    except ValueError:
-        return now.replace(year=now.year - CARD_RETENTION_MONTHS // 12, day=28)
+    return months_before(now, CARD_RETENTION_MONTHS)
 
 
 def get_enrollments_with_expired_cards(cutoff):

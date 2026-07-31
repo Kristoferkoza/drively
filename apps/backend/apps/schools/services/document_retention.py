@@ -26,6 +26,7 @@ legal review tracked in ``docs/backlog/prawo`` may move it.
 from django.utils import timezone
 
 from apps.common.db_scope import global_scope
+from apps.common.retention import months_before
 from apps.schools.models import CourseDocumentAttachment
 from apps.schools.models.choices import CourseEnrollmentStatus
 
@@ -33,17 +34,8 @@ ATTACHMENT_RETENTION_MONTHS = 24
 
 
 def get_attachment_retention_cutoff(now):
-    """Return the moment ``ATTACHMENT_RETENTION_MONTHS`` before `now`.
-
-    Calendar months rather than a fixed day count, for the same reason the
-    lesson card uses them: a day count drifts across leap years. 29 February
-    has no counterpart two years back and clamps to 28 February.
-    """
-    years = ATTACHMENT_RETENTION_MONTHS // 12
-    try:
-        return now.replace(year=now.year - years)
-    except ValueError:
-        return now.replace(year=now.year - years, day=28)
+    """Return the moment ``ATTACHMENT_RETENTION_MONTHS`` before `now`."""
+    return months_before(now, ATTACHMENT_RETENTION_MONTHS)
 
 
 def get_expired_attachments(cutoff):
