@@ -66,7 +66,7 @@ export default function TheoryHubScreen() {
     const mistakesCount = summaryQuery.data?.mistakesCount ?? 0;
 
     return (
-        <Screen scroll className="gap-6 p-6">
+        <Screen scroll edges={['top']} className="gap-6 p-6">
             <Heading>Teoria</Heading>
 
             <LicenseCategoryPicker

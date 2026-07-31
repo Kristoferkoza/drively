@@ -75,7 +75,7 @@ export default function HomeScreen() {
     );
 
     return (
-        <Screen scroll className="gap-6 p-6">
+        <Screen scroll edges={['top']} className="gap-6 p-6">
             <View className="gap-1">
                 <Heading>Cześć, {welcomeName(meQuery.data)}</Heading>
                 {course ? (

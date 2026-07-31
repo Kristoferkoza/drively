@@ -7,6 +7,8 @@ import { Card, Heading, NavRow, Screen, Text } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import {
     getOverflowTabs,
+    tabHref,
+    type MobileNavItem,
     type MobileNavState,
 } from '@/features/navigation/tabs';
 import { fetchNotifications } from '@/features/notifications/api';
@@ -19,6 +21,14 @@ import { fetchNotifications } from '@/features/notifications/api';
  * registry's answer, so a destination can never appear in both places or in
  * neither.
  */
+// One line under the label: what is waiting, or that the screen is not here yet.
+// A planned entry says so on the row rather than only after the tap, so nobody
+// walks into a placeholder expecting a calendar.
+function describeEntry(item: MobileNavItem, count: number | null) {
+    if (item.state === 'planned') return 'W przygotowaniu';
+    return count ? `Nieprzeczytane: ${count}` : undefined;
+}
+
 export default function MoreScreen() {
     const { status, activeSchool } = useActiveSchool();
     const notifications = useQuery({
@@ -34,7 +44,7 @@ export default function MoreScreen() {
     const items = getOverflowTabs(nav);
 
     return (
-        <Screen scroll className="gap-6 p-6">
+        <Screen scroll edges={['top']} className="gap-6 p-6">
             <Heading>Więcej</Heading>
 
             <Card className="gap-0 p-0">
@@ -48,18 +58,8 @@ export default function MoreScreen() {
                             <NavRow
                                 icon={item.icon}
                                 label={item.label}
-                                description={
-                                    count
-                                        ? `Nieprzeczytane: ${count}`
-                                        : undefined
-                                }
-                                onPress={() =>
-                                    router.push(
-                                        item.name === 'index'
-                                            ? '/'
-                                            : `/${item.name}`,
-                                    )
-                                }
+                                description={describeEntry(item, count)}
+                                onPress={() => router.push(tabHref(item))}
                             />
                         </View>
                     );
@@ -67,7 +67,8 @@ export default function MoreScreen() {
             </Card>
 
             <Text className="text-sm text-muted-foreground">
-                Pozostałe sekcje są na pasku na dole ekranu.
+                Pozostałe sekcje są na pasku na dole ekranu. Pozycje oznaczone
+                jako „w przygotowaniu" działają już w panelu na komputerze.
             </Text>
         </Screen>
     );

@@ -20,7 +20,22 @@ Dla **kursanta** daje to: Start, Kursy, Teoria, Powiadomienia. W „Więcej"
 zostaje Profil.
 
 Dla **pracownika szkoły** (aktywne zatrudnienie w co najmniej jednej szkole):
-Start, Praca, Kursy, Powiadomienia. W „Więcej" zostają Teoria i Profil.
+Start, Praca, Kursy, Powiadomienia. W „Więcej" zostaje reszta.
+
+## Czego jeszcze nie ma na telefonie
+
+Menu wymienia **wszystkie** możliwości produktu, także te, których wersja
+mobilna jeszcze nie powstała: Mój kalendarz, Strefa kierowcy i Wyszukiwarka.
+Pozycje te są opisane w „Więcej" jako **w przygotowaniu** i otwierają ekran,
+który mówi, że dana część działa już w panelu na komputerze.
+
+Powód jest taki, że pominięcie ich w menu czyta się jak „ten produkt nie ma
+kalendarza", a nie „kalendarza jeszcze tu nie przenieśliśmy". Panel web zaprzecza
+pierwszemu odczytaniu, więc menu nie może go sugerować.
+
+Zapowiedziana pozycja nigdy nie zajmuje miejsca na pasku: cztery sloty na dole
+ekranu są najrzadszą przestrzenią w aplikacji i nie dostaje ich ekran, który ma
+do powiedzenia tylko „wkrótce".
 
 ## Praca
 
@@ -49,3 +64,9 @@ Ekran **Więcej** to lista pozycji, których pasek nie pomieścił. Panel web po
 je w wysuwanej szufladzie; na telefonie jest to zwykły ekran, bo taki jest
 natywny kształt tej samej czynności. Pozycja jest zawsze w dokładnie jednym
 miejscu: albo na pasku, albo tutaj.
+
+## Wysokość ekranu
+
+Ekran wewnątrz zakładki nie dokłada własnego marginesu na dole. Pasek zakładek
+rezerwuje ten obszar sam, więc drugi taki margines pojawiał się jako pusty pas w
+kolorze tła nad paskiem i zabierał wysokość treści.

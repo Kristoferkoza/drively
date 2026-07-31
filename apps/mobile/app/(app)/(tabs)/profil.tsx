@@ -50,7 +50,7 @@ export default function ProfileScreen() {
         : '';
 
     return (
-        <Screen scroll className="gap-6 p-6">
+        <Screen scroll edges={['top']} className="gap-6 p-6">
             <Heading>Twoje konto</Heading>
 
             <QueryState

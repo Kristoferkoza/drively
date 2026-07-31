@@ -77,7 +77,7 @@ export default function NotificationsScreen() {
         FILTERS.find((filter) => filter.key === status)?.empty ?? '';
 
     return (
-        <Screen className="gap-4 p-6">
+        <Screen edges={['top']} className="gap-4 p-6">
             <View className="flex-row items-center gap-3">
                 <Heading className="flex-1">Powiadomienia</Heading>
                 {unreadCount > 0 ? (

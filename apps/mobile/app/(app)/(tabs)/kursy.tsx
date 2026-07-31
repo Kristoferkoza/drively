@@ -19,7 +19,7 @@ export default function CoursesScreen() {
     useAuthErrorSignOut(error);
 
     return (
-        <Screen className="gap-4 p-6">
+        <Screen edges={['top']} className="gap-4 p-6">
             <Heading>Moje kursy</Heading>
 
             <QueryState

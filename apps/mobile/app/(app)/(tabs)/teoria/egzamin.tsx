@@ -41,7 +41,7 @@ export default function ExamScreen() {
     );
 
     return (
-        <Screen scroll edges={['bottom']} className="gap-4 p-6">
+        <Screen scroll edges={[]} className="gap-4 p-6">
             <Stack.Screen
                 options={{ headerShown: true, title: 'Egzamin próbny' }}
             />

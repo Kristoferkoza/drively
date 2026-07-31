@@ -1,4 +1,11 @@
-import { getOverflowTabs, getPrimaryTabs, type MobileNavState } from './tabs';
+import {
+    ALL_TABS,
+    findPlannedTab,
+    getOverflowTabs,
+    getPrimaryTabs,
+    tabHref,
+    type MobileNavState,
+} from './tabs';
 
 const nav = (overrides: Partial<MobileNavState> = {}): MobileNavState => ({
     isStaff: false,
@@ -50,12 +57,56 @@ describe('getOverflowTabs', () => {
         const primary = keys(getPrimaryTabs(state));
         const overflow = keys(getOverflowTabs(state));
 
-        expect(overflow).toEqual(['theory', 'profile']);
+        expect(overflow).toEqual([
+            'calendar',
+            'theory',
+            'driverZone',
+            'search',
+            'profile',
+        ]);
         expect(overflow.some((key) => primary.includes(key))).toBe(false);
     });
 
-    it('leaves the learner only the profile', () => {
-        expect(keys(getOverflowTabs(nav()))).toEqual(['profile']);
+    it('lists the destinations mobile has not built yet', () => {
+        // Leaving them out would read as "this product has no calendar" rather
+        // than "not on the phone yet", which is what the web panel contradicts.
+        expect(keys(getOverflowTabs(nav()))).toEqual([
+            'calendar',
+            'driverZone',
+            'search',
+            'profile',
+        ]);
+    });
+});
+
+describe('planned destinations', () => {
+    it('never take a slot on the bar', () => {
+        for (const state of [nav(), nav({ isStaff: true })]) {
+            const planned = getPrimaryTabs(state).filter(
+                (item) => item.state === 'planned',
+            );
+            expect(planned).toEqual([]);
+        }
+    });
+
+    it('are not registered as tab screens, having no route file', () => {
+        expect(ALL_TABS.every((item) => item.state === 'built')).toBe(true);
+    });
+
+    it('route to the shared placeholder, built ones to their own screen', () => {
+        const calendar = findPlannedTab('kalendarz');
+        expect(calendar && tabHref(calendar)).toBe('/wkrotce/kalendarz');
+
+        const profile = ALL_TABS.find((item) => item.key === 'profile');
+        expect(profile && tabHref(profile)).toBe('/profil');
+
+        const home = ALL_TABS.find((item) => item.key === 'home');
+        expect(home && tabHref(home)).toBe('/');
+    });
+
+    it('answers nothing for a segment that is not a planned destination', () => {
+        expect(findPlannedTab('profil')).toBeUndefined();
+        expect(findPlannedTab('nie-ma-takiej')).toBeUndefined();
     });
 });
 

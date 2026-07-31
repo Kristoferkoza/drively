@@ -21,7 +21,7 @@ export default function ExamHistoryScreen() {
     });
 
     return (
-        <Screen edges={['bottom']}>
+        <Screen edges={[]}>
             <Stack.Screen
                 options={{ headerShown: true, title: 'Historia egzaminów' }}
             />

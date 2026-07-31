@@ -66,7 +66,7 @@ export default function SchoolWorkHubScreen() {
     return (
         // A tab screen owns both insets: the bar hides the navigator header, so
         // the title below is the only one there is.
-        <Screen scroll className="gap-6 p-6">
+        <Screen scroll edges={['top']} className="gap-6 p-6">
             <Heading>Praca w szkole</Heading>
 
             <RevokedSchoolNotice />

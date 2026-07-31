@@ -2,8 +2,11 @@ import {
     Bell,
     BookOpen,
     Briefcase,
+    CalendarDays,
+    Compass,
     GraduationCap,
     House,
+    Search,
     User,
     type LucideIcon,
 } from 'lucide-react-native';
@@ -16,9 +19,10 @@ import {
 // here — a school employee gets a "Praca" tab instead of reaching the panel
 // through a row buried in the profile screen.
 //
-// What differs from web is the destination list, not the rule: mobile has no
-// calendar, driver-zone or search screen, so those keys simply do not exist
-// here rather than being hidden.
+// The destination list is the same as web's. Three of them (calendar, driver
+// zone, search) have no mobile screen yet and are marked `planned`: they stay in
+// the menu and open a "w przygotowaniu" screen, so the menu describes the
+// product rather than this build.
 
 export type MobileNavState = {
     /** Active staff at at least one school (ActiveSchoolProvider says so). */
@@ -28,8 +32,19 @@ export type MobileNavState = {
 
 export type MobileNavItem = {
     key: string;
-    /** Route file under app/(app)/(tabs)/, which is also the <Tabs.Screen> name. */
+    /**
+     * For a built destination: the route file under app/(app)/(tabs)/, which is
+     * also the <Tabs.Screen> name. For a planned one: the segment under
+     * /wkrotce/.
+     */
     name: string;
+    /**
+     * Whether the screen exists yet. A planned destination is listed in "Więcej"
+     * and opens the shared "w przygotowaniu" screen, because a capability the
+     * web panel has and mobile does not is worth naming: leaving it out of the
+     * menu reads as "this product has no calendar" rather than "not here yet".
+     */
+    state: 'built' | 'planned';
     /** Full name, always the accessible name. */
     label: string;
     /** Compact label for the bar, where the full one would truncate. */
@@ -45,6 +60,7 @@ const NAV_ITEMS: MobileNavItem[] = [
     {
         key: 'home',
         name: 'index',
+        state: 'built',
         label: 'Start',
         icon: House,
         show: () => true,
@@ -53,6 +69,7 @@ const NAV_ITEMS: MobileNavItem[] = [
     {
         key: 'work',
         name: 'praca',
+        state: 'built',
         label: 'Praca',
         icon: Briefcase,
         show: (nav) => nav.isStaff,
@@ -61,6 +78,7 @@ const NAV_ITEMS: MobileNavItem[] = [
     {
         key: 'courses',
         name: 'kursy',
+        state: 'built',
         label: 'Kursy',
         icon: BookOpen,
         show: () => true,
@@ -69,14 +87,46 @@ const NAV_ITEMS: MobileNavItem[] = [
     {
         key: 'theory',
         name: 'teoria',
+        state: 'built',
         label: 'Teoria',
         icon: GraduationCap,
         show: () => true,
         tabPriority: 20,
     },
     {
+        key: 'calendar',
+        name: 'kalendarz',
+        state: 'planned',
+        label: 'Mój kalendarz',
+        shortLabel: 'Kalendarz',
+        icon: CalendarDays,
+        show: () => true,
+        tabPriority: 18,
+    },
+    {
+        key: 'driverZone',
+        name: 'strefa-kierowcy',
+        state: 'planned',
+        label: 'Strefa kierowcy',
+        shortLabel: 'Strefa',
+        icon: Compass,
+        show: () => true,
+        tabPriority: 30,
+    },
+    {
+        key: 'search',
+        name: 'wyszukiwarka',
+        state: 'planned',
+        label: 'Wyszukiwarka',
+        shortLabel: 'Szukaj',
+        icon: Search,
+        show: () => true,
+        tabPriority: 40,
+    },
+    {
         key: 'notifications',
         name: 'powiadomienia',
+        state: 'built',
         label: 'Powiadomienia',
         shortLabel: 'Alerty',
         icon: Bell,
@@ -88,6 +138,7 @@ const NAV_ITEMS: MobileNavItem[] = [
     {
         key: 'profile',
         name: 'profil',
+        state: 'built',
         label: 'Profil',
         icon: User,
         show: () => true,
@@ -104,8 +155,25 @@ const byPriority = (a: MobileNavItem, b: MobileNavItem) =>
 
 // Every tab that can ever appear, in bar order. The layout declares all of them
 // as screens (registering a screen is not the same as showing a tab) and lets
-// getPrimaryTabs decide which ones the bar draws.
-export const ALL_TABS: MobileNavItem[] = [...NAV_ITEMS].sort(byPriority);
+// getPrimaryTabs decide which ones the bar draws. Planned destinations are not
+// here: they have no route file under (tabs), so declaring them would register a
+// screen that does not exist.
+export const ALL_TABS: MobileNavItem[] = NAV_ITEMS.filter(
+    (item) => item.state === 'built',
+).sort(byPriority);
+
+/** Where a menu entry goes. Planned ones land on the shared placeholder. */
+export function tabHref(item: MobileNavItem): string {
+    if (item.state === 'planned') return `/wkrotce/${item.name}`;
+    return item.name === 'index' ? '/' : `/${item.name}`;
+}
+
+/** Looks up a planned destination by its /wkrotce/ segment. */
+export function findPlannedTab(name: string): MobileNavItem | undefined {
+    return NAV_ITEMS.find(
+        (item) => item.state === 'planned' && item.name === name,
+    );
+}
 
 // The one destination that must be reachable in a single tap for each kind of
 // user: home, the thing they came to do, and what is waiting for them. Everyone
@@ -120,7 +188,9 @@ const visibleItems = (nav: MobileNavState) =>
     NAV_ITEMS.filter((item) => item.show(nav));
 
 export function getPrimaryTabs(nav: MobileNavState): MobileNavItem[] {
-    const visible = visibleItems(nav);
+    // A thumb-sized slot on the bar is the scarcest space in the app; a screen
+    // that only says "w przygotowaniu" does not get one.
+    const visible = visibleItems(nav).filter((item) => item.state === 'built');
     const preferred = preferredKeys(nav)
         .map((key) => visible.find((item) => item.key === key))
         .filter((item): item is MobileNavItem => item !== undefined);

@@ -32,7 +32,7 @@ export default function CategoriesScreen() {
     });
 
     return (
-        <Screen edges={['bottom']}>
+        <Screen edges={[]}>
             <Stack.Screen options={{ headerShown: true, title: 'Kategorie' }} />
             {renderContent()}
         </Screen>
