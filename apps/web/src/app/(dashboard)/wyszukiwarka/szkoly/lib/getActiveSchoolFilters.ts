@@ -1,7 +1,8 @@
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
+import { formatDate } from '@/lib/formatters/date';
 import { formatPercent } from '@/lib/formatters/number';
 
-import { formatPriceFilter } from './filterOptions';
+import { formatPriceFilter, getTheoryModeLabel } from './filterOptions';
 import type {
     ActiveFilterChip,
     SchoolSearchActions,
@@ -77,6 +78,30 @@ export const getActiveSchoolFilters = ({
             key: 'raty',
             label: 'Raty dostępne',
             onRemove: () => actions.setInstallments(false),
+        });
+    }
+
+    if (flags.hasTheoryModeFilter) {
+        activeFilters.push({
+            key: 'trybTeorii',
+            label: `Teoria: ${getTheoryModeLabel(filters.trybTeorii)}`,
+            onRemove: () => actions.setTheoryMode(null),
+        });
+    }
+
+    if (filters.startDo) {
+        activeFilters.push({
+            key: 'startDo',
+            label: `Start do ${formatDate(filters.startDo)}`,
+            onRemove: () => actions.setCourseStartBy(null),
+        });
+    }
+
+    if (flags.hasWeekendFilter) {
+        activeFilters.push({
+            key: 'weekend',
+            label: 'Terminy weekendowe',
+            onRemove: () => actions.setWeekend(false),
         });
     }
 

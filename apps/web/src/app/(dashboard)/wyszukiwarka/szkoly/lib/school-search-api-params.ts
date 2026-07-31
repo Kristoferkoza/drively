@@ -31,5 +31,8 @@ export const toSchoolSearchApiParams = (
     minPracticeHours: filters.minGodzinPraktyki,
     verifiedOnly: filters.tylkoZweryfikowane,
     availableNow: filters.dostepneTeraz,
+    trybTeorii: filters.trybTeorii,
+    startDo: filters.startDo,
+    weekend: filters.weekend,
     sort: filters.sortowanie,
 });

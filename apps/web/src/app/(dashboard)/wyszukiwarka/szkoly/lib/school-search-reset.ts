@@ -35,6 +35,9 @@ export const getSheetFiltersResetPatch = (
     minGodzinPraktyki: null,
     tylkoZweryfikowane: null,
     dostepneTeraz: null,
+    trybTeorii: null,
+    startDo: null,
+    weekend: null,
     sortowanie: getSortAfterLocationReset(sortowanie),
     strona: 0,
 });
@@ -56,5 +59,8 @@ export const getAllSchoolFiltersResetPatch = (): SchoolSearchQueryPatch => ({
     minGodzinPraktyki: null,
     tylkoZweryfikowane: null,
     dostepneTeraz: null,
+    trybTeorii: null,
+    startDo: null,
+    weekend: null,
     strona: 0,
 });

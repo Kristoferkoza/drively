@@ -25,6 +25,9 @@ const filters: SchoolSearchFilters = {
     minGodzinPraktyki: 'from-minGodzinPraktyki',
     tylkoZweryfikowane: 'from-tylkoZweryfikowane',
     dostepneTeraz: 'from-dostepneTeraz',
+    trybTeorii: 'from-trybTeorii',
+    startDo: 'from-startDo',
+    weekend: 'from-weekend',
 };
 
 describe('toSchoolSearchApiParams', () => {
@@ -43,6 +46,9 @@ describe('toSchoolSearchApiParams', () => {
             minRating: 'from-minOcena',
             minPassRate: 'from-minZdawalnosc',
             minPracticeHours: 'from-minGodzinPraktyki',
+            trybTeorii: 'from-trybTeorii',
+            startDo: 'from-startDo',
+            weekend: 'from-weekend',
             verifiedOnly: 'from-tylkoZweryfikowane',
             availableNow: 'from-dostepneTeraz',
             sort: 'from-sortowanie',

@@ -31,5 +31,16 @@ export const BooleanFilters = ({ actions, flags }: BooleanFiltersProps) => (
             label="Pokazuj tylko kursy, które możesz rozpocząć teraz"
             onCheckedChange={actions.setAvailableNow}
         />
+
+        {/* Opublikowane terminy, nie deklaracja: filtr trafia w szkoły, które
+            faktycznie wystawiły sobotnie lub niedzielne godziny do rezerwacji.
+            Etykieta mówi to wprost, bo szkoła ucząca w weekendy bez grafiku w
+            Drively tu nie wejdzie i nie chcemy, żeby to wyglądało na jej brak. */}
+        <CheckboxFilterOption
+            id="weekend-filter"
+            checked={flags.hasWeekendFilter}
+            label="Pokazuj tylko szkoły z wolnymi terminami w weekend"
+            onCheckedChange={actions.setWeekend}
+        />
     </div>
 );

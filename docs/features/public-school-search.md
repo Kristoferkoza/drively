@@ -58,6 +58,28 @@ Przy wyszukiwaniu z lokalizacja karta pokazuje odleglosc i link do Map Google.
 Publicznie pokazujemy tylko procent zdawalnosci, nigdy listy pojedynczych podejsc
 do egzaminu.
 
+### Filtry lokalne
+
+Poza cena, ocena i zdawalnoscia lista filtruje sie po czterech rzeczach, ktore
+kursant realnie wybiera:
+
+- **raty** - deklaracja szkoly na ofercie;
+- **tryb teorii** (zdalna, stacjonarna, bez teorii) - szkola deklaruje tryby jako
+  osobne pozycje oferty, wiec filtr czyta fakt, a nie opis;
+- **kurs startuje do** wskazanej daty - oferta bez podanej daty startu **nie
+  jest** dopasowaniem, bo pytania „czy zdazy przed wrzesniem" nie da sie dla niej
+  odpowiedziec, a potraktowanie pustej daty jak „dowolna" stawialoby najslabiej
+  opisane oferty na poczatku;
+- **terminy weekendowe** - liczone z **opublikowanych** slotow w sobote lub
+  niedziele, nie z deklaracji. Szkola uczaca w weekendy, ktora nie prowadzi
+  grafiku w Drively, w tym filtrze sie nie pojawi, i etykieta filtra mowi to
+  wprost.
+
+**Filtr obslugiwanego WORD-u nie istnieje.** Zaden model nie przechowuje, ktory
+osrodek egzaminacyjny obsluguje szkola, a checkbox dopasowujacy po cichu
+wszystko albo nic jest gorszy niz jego brak. Do wprowadzenia razem z polem na
+ofercie lub profilu szkoly, nie wczesniej.
+
 ### Najblizszy wolny termin
 
 Cena mowi, ile kurs kosztuje; nie mowi, czy szkola przyjmie kursanta w tym

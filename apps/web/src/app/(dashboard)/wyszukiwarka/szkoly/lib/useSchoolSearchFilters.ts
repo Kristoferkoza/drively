@@ -57,6 +57,8 @@ export const useSchoolSearchFilters = ({
         raty,
         sortowanie,
         tylkoZweryfikowane,
+        trybTeorii,
+        weekend,
     } = filters;
 
     const { clearLocationError, isLocating, locationError, requestLocation } =
@@ -67,6 +69,8 @@ export const useSchoolSearchFilters = ({
         hasInstallmentsFilter: raty === 'true',
         hasLocationFilter: Boolean(szerokosc && dlugosc),
         hasVerifiedFilter: tylkoZweryfikowane === 'true',
+        hasTheoryModeFilter: Boolean(trybTeorii),
+        hasWeekendFilter: weekend === 'true',
         isLocating,
         locationError,
     };
@@ -101,6 +105,9 @@ export const useSchoolSearchFilters = ({
         setCourseMode: createStringFilterSetter(setFilters, 'trybKursu'),
         setCity: createStringFilterSetter(setFilters, 'miasto'),
         setInstallments: createBooleanFilterSetter(setFilters, 'raty'),
+        setTheoryMode: createStringFilterSetter(setFilters, 'trybTeorii'),
+        setCourseStartBy: createStringFilterSetter(setFilters, 'startDo'),
+        setWeekend: createBooleanFilterSetter(setFilters, 'weekend'),
         setMinPassRate: createStringFilterSetter(setFilters, 'minZdawalnosc'),
         setMinPracticeHours: createStringFilterSetter(
             setFilters,

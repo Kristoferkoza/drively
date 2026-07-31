@@ -22,6 +22,9 @@ export const schoolSearchQueryParsers = {
     minGodzinPraktyki: parseAsString.withDefault(''),
     tylkoZweryfikowane: parseAsString.withDefault(''),
     dostepneTeraz: parseAsString.withDefault(''),
+    trybTeorii: parseAsString.withDefault(''),
+    startDo: parseAsString.withDefault(''),
+    weekend: parseAsString.withDefault(''),
     strona: parseAsIndex.withDefault(0),
 } satisfies Record<keyof SchoolSearchFilters | 'strona', unknown>;
 
@@ -35,7 +38,7 @@ export type SchoolSearchQueryPatch = Partial<{
 
 type SchoolSearchFilterKey = keyof SchoolSearchFilters;
 type SchoolSearchBooleanFilterKey =
-    'dostepneTeraz' | 'raty' | 'tylkoZweryfikowane';
+    'dostepneTeraz' | 'raty' | 'tylkoZweryfikowane' | 'weekend';
 
 export const getSchoolSearchFilters = (
     queryState: SchoolSearchQueryState,
@@ -56,6 +59,9 @@ export const getSchoolSearchFilters = (
     minGodzinPraktyki: queryState.minGodzinPraktyki,
     tylkoZweryfikowane: queryState.tylkoZweryfikowane,
     dostepneTeraz: queryState.dostepneTeraz,
+    trybTeorii: queryState.trybTeorii,
+    startDo: queryState.startDo,
+    weekend: queryState.weekend,
 });
 
 export const updateSchoolSearchFilters = (

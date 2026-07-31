@@ -23,11 +23,16 @@ export interface SchoolSearchFilters {
     minGodzinPraktyki: string;
     tylkoZweryfikowane: string;
     dostepneTeraz: string;
+    trybTeorii: string;
+    startDo: string;
+    weekend: string;
 }
 
 export interface SchoolSearchFlags {
     hasAvailableNowFilter: boolean;
     hasInstallmentsFilter: boolean;
+    hasTheoryModeFilter: boolean;
+    hasWeekendFilter: boolean;
     hasLocationFilter: boolean;
     hasVerifiedFilter: boolean;
     isLocating: boolean;
@@ -44,6 +49,9 @@ export interface SchoolSearchActions {
     setCourseMode: (value: string | null) => void;
     setCity: (value: string | null) => void;
     setInstallments: (checked: boolean) => void;
+    setTheoryMode: (value: string | null) => void;
+    setCourseStartBy: (value: string | null) => void;
+    setWeekend: (checked: boolean) => void;
     setMinPassRate: (value: string | null) => void;
     setMinPracticeHours: (value: string | null) => void;
     setMinRating: (value: string | null) => void;

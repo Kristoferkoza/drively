@@ -1,3 +1,4 @@
+import { DatePicker } from '@/components/date-picker';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect } from '@/components/select';
 import { Label } from '@/components/ui/label';
@@ -8,6 +9,7 @@ import {
     MIN_PASS_RATE_OPTIONS,
     MIN_PRACTICE_HOURS_OPTIONS,
     MIN_RATING_OPTIONS,
+    THEORY_MODE_OPTIONS,
 } from '../lib/filterOptions';
 import type {
     SchoolSearchActions,
@@ -84,6 +86,23 @@ export const SchoolAdvancedFilters = ({
             value={filters.minGodzinPraktyki}
             onValueChange={actions.setMinPracticeHours}
         />
+
+        <SingleSelect
+            label="Tryb teorii"
+            placeholder="Dowolny tryb"
+            options={THEORY_MODE_OPTIONS}
+            value={filters.trybTeorii}
+            onValueChange={actions.setTheoryMode}
+        />
+
+        <div className="space-y-1.5">
+            <Label htmlFor="course-start-by">Kurs startuje do</Label>
+            <DatePicker
+                id="course-start-by"
+                value={filters.startDo}
+                onValueChange={actions.setCourseStartBy}
+            />
+        </div>
 
         <BooleanFilters actions={actions} flags={flags} />
 

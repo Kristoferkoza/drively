@@ -43,6 +43,19 @@ export const getSortByOptions = (hasLocationFilter: boolean) => [
     ...(hasLocationFilter ? [{ label: 'Odległość', value: 'distance' }] : []),
 ];
 
+// Mirrors CourseTheoryMode on the backend. The learner picks how theory is run,
+// which the school declares as structured rows on its offer, so this filter reads
+// a stated fact rather than guessing from a description (L26-DISC-01).
+export const THEORY_MODE_OPTIONS: SelectOption[] = [
+    { label: 'Teoria zdalna', value: 'ONLINE' },
+    { label: 'Teoria stacjonarna', value: 'ON_SITE' },
+    { label: 'Bez teorii', value: 'NONE' },
+];
+
+export const getTheoryModeLabel = (value: string) =>
+    THEORY_MODE_OPTIONS.find((option) => option.value === value)?.label ??
+    value;
+
 export const formatPriceFilter = (value: string) => {
     const price = Number(value);
 
