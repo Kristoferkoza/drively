@@ -8,6 +8,15 @@ import { normalizeWebsiteHref } from '@/utils/href';
 import type { DrivingSchoolDetails } from '../lib/schemas';
 import { SchoolContactHours } from './SchoolContactHours';
 
+/**
+ * One contact card for both halves of the funnel (L26-MKT-03).
+ *
+ * The public profile used to render its own copy, and the copy had drifted: no
+ * click-to-call, opening hours as raw text instead of parsed rows, and a second
+ * home-grown URL sanitiser that dropped every website a school had typed
+ * without `https://`. One component means the SEO surface - the one strangers
+ * actually land on - stops being the weaker of the two.
+ */
 export const SchoolContactCard = ({
     school,
 }: {
@@ -16,12 +25,18 @@ export const SchoolContactCard = ({
     const websiteHref = normalizeWebsiteHref(school.website);
 
     return (
-        <Card>
+        <Card className="h-fit">
             <CardHeader>
                 <CardTitle>Kontakt</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-3">
+                {/* The postal address only the public copy used to show. */}
+                <IconText icon={MapPin} iconClassName="size-4" childrenAsText>
+                    {school.address ? `${school.address}, ` : ''}
+                    {school.city}
+                </IconText>
+
                 <IconText icon={Phone} iconClassName="size-4">
                     <a
                         href={`tel:${school.phone.replace(/\s/g, '')}`}
