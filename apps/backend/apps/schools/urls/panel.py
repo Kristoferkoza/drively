@@ -86,6 +86,10 @@ from ..api.staff import (
     SchoolStaffWorkloadView,
 )
 from ..api.student_contract import SchoolStudentContractView
+from ..api.student_leads import (
+    SchoolStudentLeadDetailView,
+    SchoolStudentLeadListView,
+)
 from ..api.students import (
     SchoolPreferredInstructorQueueView,
     SchoolStudentDetailView,
@@ -410,6 +414,16 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/office-tasks/<uuid:task_uuid>/",
         SchoolOfficeTaskDetailView.as_view(),
         name="school-office-task-detail",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/student-leads/",
+        SchoolStudentLeadListView.as_view(),
+        name="school-student-lead-list",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/student-leads/<uuid:lead_uuid>/",
+        SchoolStudentLeadDetailView.as_view(),
+        name="school-student-lead-detail",
     ),
     path(
         "memberships/<slug:school_uuid>/instructor-settlements/",

@@ -13,6 +13,7 @@ import {
 } from '../../lib/seo';
 import { PublicSchoolContactCard } from './components/PublicSchoolContactCard';
 import { PublicSchoolHeader } from './components/PublicSchoolHeader';
+import { PublicSchoolInquiryCard } from './components/PublicSchoolInquiryCard';
 import { PublicSchoolOffersSection } from './components/PublicSchoolOffersSection';
 import { PublicSchoolReviewsSection } from './components/PublicSchoolReviewsSection';
 
@@ -82,7 +83,16 @@ const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
                     <PublicSchoolOffersSection school={school} />
                     <PublicSchoolReviewsSection school={school} />
                 </div>
-                <PublicSchoolContactCard school={school} />
+                <div className="space-y-6">
+                    <PublicSchoolContactCard school={school} />
+                    {school.categories.length > 0 && (
+                        <PublicSchoolInquiryCard
+                            schoolUuid={school.uuid}
+                            schoolName={school.name}
+                            categories={school.categories}
+                        />
+                    )}
+                </div>
             </div>
         </div>
     );

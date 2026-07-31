@@ -43,6 +43,12 @@ Dluga lista jest stronicowana. Gdy filtry nic nie zwracaja, skrzynka mowi wprost
 ze to wynik filtrow, i proponuje ich zmiane - inaczej niz przy naprawde pustej
 skrzynce, ktora oznacza, ze nic nie wymaga reakcji.
 
+## Zapytania kursantow
+
+Zakladka **Operacje > Zapytania** to kolejka pytan wyslanych z publicznego
+profilu szkoly przez osoby, ktore nie sa jeszcze zapisane. Pelny opis:
+[`student-leads.md`](student-leads.md).
+
 ## Zadania biura
 
 Zakladka **Operacje > Zadania biura** trzyma sprawy, ktorych skrzynka nie

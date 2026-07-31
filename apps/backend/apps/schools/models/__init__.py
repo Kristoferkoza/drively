@@ -13,7 +13,6 @@ from .certificates import (
 )
 from .chat import CourseChatMessage, CourseChatReadState
 from .choices import (
-    FunnelEventType,
     COURSE_PAYMENT_PAID_STATUSES,
     AvailabilityWeekday,
     CourseClosureReason,
@@ -35,6 +34,7 @@ from .choices import (
     DrivingHourBalanceStatus,
     DrivingLessonStatus,
     DrivingLessonTopic,
+    FunnelEventType,
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
     LessonDocumentationAuditAction,
@@ -62,6 +62,7 @@ from .choices import (
     SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
     SchoolVehicleStatus,
+    StudentLeadStatus,
     TheoryAttendanceStatus,
     VehicleTransmission,
 )
@@ -102,6 +103,7 @@ from .staff import (
     SchoolStaffMembership,
     SchoolStaffMembershipAudit,
 )
+from .student_leads import StudentLead
 from .theory import TheoryAttendance, TheorySession
 from .utils import (
     SCHOOL_JOIN_CODE_LENGTH,
@@ -196,6 +198,8 @@ __all__ = [
     "SchoolStaffMembershipStatus",
     "SchoolVehicle",
     "SchoolVehicleStatus",
+    "StudentLead",
+    "StudentLeadStatus",
     "TheoryAttendance",
     "TheoryAttendanceStatus",
     "TheorySession",

@@ -1,0 +1,102 @@
+"""Learner inquiry to a school: public intake, panel handling (L26-MKT-01).
+
+Two audiences, two permission stories. The intake is ``AllowAny`` because the
+whole point is a learner who has no account yet; the panel side is scoped to the
+membership's school, so an inquiry can only ever be read by the school it was
+addressed to.
+"""
+
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+
+from ..models import DrivingSchool, StudentLead
+from ..serializers.student_leads import (
+    StudentLeadCreateSerializer,
+    StudentLeadListSerializer,
+    StudentLeadUpdateSerializer,
+)
+from ..services.student_leads import (
+    build_student_lead_list,
+    create_student_lead,
+    set_student_lead_status,
+)
+from .memberships import get_school_student_management_membership
+
+# A field no human sees and no browser fills. Bots fill everything.
+HONEYPOT_FIELD = "website"
+
+
+class PublicStudentLeadCreateView(APIView):
+    """One inquiry, from a learner who may not have an account.
+
+    Write-only, like the B2B form: nothing about the stored lead comes back, so
+    the endpoint cannot be turned into a way of reading who else asked.
+    """
+
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "student_lead_create"
+
+    def post(self, request, school_uuid):
+        if str(request.data.get(HONEYPOT_FIELD) or "").strip():
+            # Answer as if it worked. A bot told it failed simply retries
+            # without the trap field; a bot told it succeeded stops.
+            return Response(status=status.HTTP_201_CREATED)
+
+        # Same visibility rule as the public profile: a school nobody can find
+        # is a school nobody can write to either.
+        school = get_object_or_404(DrivingSchool, uuid=school_uuid, is_active=True)
+
+        serializer = StudentLeadCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        create_student_lead(
+            school,
+            name=data["name"],
+            category_code=data["category"],
+            phone=data.get("phone", ""),
+            email=data.get("email", ""),
+            message=data.get("message", ""),
+        )
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class SchoolStudentLeadListView(APIView):
+    """The inquiry queue in the school panel.
+
+    Gated on managing students, the same gate as the office task list: these
+    rows name people the front desk is about to call.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        include_closed = request.query_params.get("zamkniete") == "1"
+        payload = build_student_lead_list(membership, include_closed=include_closed)
+        return Response(StudentLeadListSerializer(payload).data)
+
+
+class SchoolStudentLeadDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def patch(self, request, school_uuid, lead_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        lead = get_object_or_404(
+            StudentLead.objects.filter(school=membership.school), uuid=lead_uuid
+        )
+        serializer = StudentLeadUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        set_student_lead_status(
+            lead,
+            status=serializer.validated_data["status"],
+            actor=request.user,
+        )
+
+        include_closed = request.query_params.get("zamkniete") == "1"
+        payload = build_student_lead_list(membership, include_closed=include_closed)
+        return Response(StudentLeadListSerializer(payload).data)

@@ -205,6 +205,12 @@ export const schoolsApiPaths = {
     membershipOfficeTask: path(
         '/api/v1/schools/memberships/{schoolSlug}/office-tasks/{taskUuid}/',
     ),
+    membershipStudentLeads: path(
+        '/api/v1/schools/memberships/{schoolSlug}/student-leads/',
+    ),
+    membershipStudentLead: path(
+        '/api/v1/schools/memberships/{schoolSlug}/student-leads/{leadUuid}/',
+    ),
     membershipInstructorSettlements: path(
         '/api/v1/schools/memberships/{schoolSlug}/instructor-settlements/',
     ),
@@ -305,6 +311,7 @@ export const schoolsApiPaths = {
     publicSchoolBySlug: path('/api/v1/schools/public/by-slug/{schoolSlug}/'),
     publicCities: path('/api/v1/schools/public/cities/'),
     publicSchoolLeads: path('/api/v1/schools/public/school-leads/'),
+    publicStudentLeads: path('/api/v1/schools/public/{schoolUuid}/leads/'),
     publicSitemap: path('/api/v1/schools/public/sitemap/'),
     courseOffer: path('/api/v1/schools/course-offers/{courseUuid}/'),
     courseOfferEnrollment: path(

@@ -486,6 +486,18 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
         canAccess: canAccessOperationsHub,
     },
     {
+        key: 'studentLeads',
+        value: 'zapytania',
+        label: 'Zapytania',
+        icon: MessageSquareText,
+        href: (schoolSlug) =>
+            schoolRoutes.operationsTab.format({
+                schoolSlug,
+                tab: 'zapytania',
+            }),
+        canAccess: canAccessStudentOperations,
+    },
+    {
         key: 'officeTasks',
         value: 'zadania',
         label: 'Zadania biura',

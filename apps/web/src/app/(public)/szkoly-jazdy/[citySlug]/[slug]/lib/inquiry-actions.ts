@@ -1,0 +1,76 @@
+'use server';
+
+import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+import { getInternalApiUrl } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
+import type { FormState } from '@/types/formState';
+
+import { studentInquirySchema } from './inquiry-schemas';
+
+const TOO_MANY_REQUESTS = 429;
+
+/** Send one learner inquiry to one school (L26-MKT-01). */
+export const submitStudentInquiry = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const parsed = studentInquirySchema.safeParse({
+        schoolUuid: formData.get('schoolUuid') ?? '',
+        name: formData.get('name') ?? '',
+        category: formData.get('category') ?? '',
+        phone: formData.get('phone') ?? '',
+        email: formData.get('email') ?? '',
+        message: formData.get('message') ?? '',
+    });
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: parsed.error.issues[0]?.message ?? INVALID_DATA_MESSAGE,
+        };
+    }
+
+    // Bot honeypot: a field hidden from humans. We answer success because a bot
+    // told about a failure would simply retry without this field.
+    if (String(formData.get('website') ?? '').trim()) {
+        return { success: true };
+    }
+
+    try {
+        const response = await fetch(
+            new URL(
+                schoolsApiPaths.publicStudentLeads.format({
+                    schoolUuid: parsed.data.schoolUuid,
+                }),
+                getInternalApiUrl(),
+            ).toString(),
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: parsed.data.name,
+                    category: parsed.data.category,
+                    phone: parsed.data.phone,
+                    email: parsed.data.email,
+                    message: parsed.data.message,
+                }),
+                cache: 'no-store',
+            },
+        );
+
+        if (response.status === TOO_MANY_REQUESTS) {
+            return {
+                success: false,
+                message: 'Za dużo zapytań z tego adresu. Spróbuj później.',
+            };
+        }
+
+        if (!response.ok) {
+            return { success: false, message: UNEXPECTED_SERVER_ERROR };
+        }
+
+        return { success: true };
+    } catch {
+        return { success: false, message: UNEXPECTED_SERVER_ERROR };
+    }
+};

@@ -1,0 +1,67 @@
+"""Learner inquiry to one school: intake and panel views (L26-MKT-01).
+
+The intake serializer is the place where "minimum data" stops being an
+intention. It accepts four things and refuses everything else, so a client that
+starts sending a surname gets a 400 rather than a column nobody asked for.
+"""
+
+import re
+
+from rest_framework import serializers
+
+_DIGITS = re.compile(r"\d")
+
+# Same loose rule as the B2B form: nine digits is the Polish national number,
+# and a form that rejects anything else fails at its one job.
+_MINIMUM_PHONE_DIGITS = 9
+
+
+class StudentLeadCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=100, trim_whitespace=True)
+    category = serializers.CharField(max_length=8, trim_whitespace=True)
+    phone = serializers.CharField(
+        max_length=32, required=False, allow_blank=True, trim_whitespace=True
+    )
+    email = serializers.EmailField(required=False, allow_blank=True)
+    message = serializers.CharField(
+        max_length=1000, required=False, allow_blank=True, trim_whitespace=True
+    )
+
+    def validate_phone(self, value):
+        if value and len(_DIGITS.findall(value)) < _MINIMUM_PHONE_DIGITS:
+            raise serializers.ValidationError("Podaj numer, na który szkoła może oddzwonić.")
+        return value
+
+    def validate(self, attrs):
+        # One channel is enough, none is not. The learner chooses which; the
+        # school gets exactly one way to answer and nothing beyond it.
+        if not attrs.get("phone") and not attrs.get("email"):
+            raise serializers.ValidationError(
+                {"phone": "Zostaw telefon albo e-mail, inaczej szkoła nie odpowie."}
+            )
+        return attrs
+
+
+class StudentLeadSerializer(serializers.Serializer):
+    """One inquiry as the front desk reads it."""
+
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    phone = serializers.CharField(allow_blank=True)
+    email = serializers.CharField(allow_blank=True)
+    category = serializers.CharField()
+    message = serializers.CharField(allow_blank=True)
+    status = serializers.CharField()
+    statusLabel = serializers.CharField()
+    createdAt = serializers.DateTimeField()
+    handledAt = serializers.DateTimeField(allow_null=True)
+    handledByName = serializers.CharField(allow_blank=True)
+
+
+class StudentLeadListSerializer(serializers.Serializer):
+    leads = StudentLeadSerializer(many=True)
+    newCount = serializers.IntegerField()
+
+
+class StudentLeadUpdateSerializer(serializers.Serializer):
+    status = serializers.CharField(max_length=16)

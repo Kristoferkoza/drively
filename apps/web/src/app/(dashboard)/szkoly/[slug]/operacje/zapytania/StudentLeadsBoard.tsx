@@ -1,0 +1,249 @@
+'use client';
+
+import { useActionState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+import { Mail, MessageSquare, Phone } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
+import { DateTime } from '@/components/time/DateTime';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { schoolRoutes } from '@/lib/routes';
+import type { FormState } from '@/types/formState';
+
+import { setStudentLeadStatus } from './actions';
+import type { StudentLeadList } from './student-lead-schemas';
+
+const INITIAL_STATE: FormState = { success: false };
+
+/**
+ * Inquiries from learners who have not enrolled (L26-MKT-01).
+ *
+ * A row is a person waiting for a phone call, so the only actions are the ones
+ * the front desk actually performs: call them, then say so.
+ */
+export const StudentLeadsBoard = ({
+    leads,
+    schoolSlug,
+    showClosed,
+}: {
+    leads: StudentLeadList;
+    schoolSlug: string;
+    showClosed: boolean;
+}) => {
+    const router = useRouter();
+    const [state, statusAction, pending] = useActionState(
+        setStudentLeadStatus,
+        INITIAL_STATE,
+    );
+    useFormStateToast(state, { onSuccess: () => router.refresh() });
+
+    const basePath = schoolRoutes.operationsTab.format({
+        schoolSlug,
+        tab: 'zapytania',
+    });
+
+    return (
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1">
+                    <h2 className="font-heading text-lg font-bold">
+                        Zapytania kursantów
+                    </h2>
+                    <p className="text-muted-foreground text-sm">
+                        Pytania z profilu szkoły od osób, które jeszcze się nie
+                        zapisały. Każde z nich czeka na telefon albo e-mail.
+                    </p>
+                </div>
+                {leads.newCount > 0 && (
+                    <Badge variant="default">Nowe: {leads.newCount}</Badge>
+                )}
+            </div>
+
+            {/* Closed inquiries stay reachable: the board offers "Przywróć",
+                and without this switch there was no way to see the rows it
+                applies to. */}
+            <nav aria-label="Widok zapytań" className="flex flex-wrap gap-2">
+                <Button
+                    asChild
+                    size="sm"
+                    variant={showClosed ? 'outline' : 'default'}
+                >
+                    <Link
+                        href={basePath}
+                        aria-current={showClosed ? undefined : 'page'}
+                    >
+                        Do obsługi
+                    </Link>
+                </Button>
+                <Button
+                    asChild
+                    size="sm"
+                    variant={showClosed ? 'default' : 'outline'}
+                >
+                    <Link
+                        href={`${basePath}?zamkniete=1`}
+                        aria-current={showClosed ? 'page' : undefined}
+                    >
+                        Razem z zamkniętymi
+                    </Link>
+                </Button>
+            </nav>
+
+            {leads.leads.length === 0 ? (
+                <EmptyState
+                    icon={MessageSquare}
+                    title="Brak zapytań"
+                    description="Tu trafiają pytania wysłane z publicznego profilu szkoły. Na razie nikt nie zapytał."
+                    variant="inline"
+                />
+            ) : (
+                <ul className="space-y-2">
+                    {leads.leads.map((lead) => (
+                        <li
+                            key={lead.uuid}
+                            className="bg-card space-y-3 rounded-lg border p-3 text-sm"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="font-bold">
+                                    {lead.name}
+                                    <span className="text-muted-foreground font-normal">
+                                        {' · kategoria '}
+                                        {lead.category}
+                                    </span>
+                                </p>
+                                <Badge
+                                    variant={
+                                        lead.status === 'NEW'
+                                            ? 'default'
+                                            : 'secondary'
+                                    }
+                                >
+                                    {lead.statusLabel}
+                                </Badge>
+                            </div>
+
+                            <div className="flex flex-wrap gap-x-4 gap-y-1">
+                                {lead.phone && (
+                                    <a
+                                        href={`tel:${lead.phone}`}
+                                        className="text-primary-text inline-flex items-center gap-1 hover:underline"
+                                    >
+                                        <Phone
+                                            className="size-3"
+                                            aria-hidden="true"
+                                        />
+                                        {lead.phone}
+                                    </a>
+                                )}
+                                {lead.email && (
+                                    <a
+                                        href={`mailto:${lead.email}`}
+                                        className="text-primary-text inline-flex items-center gap-1 hover:underline"
+                                    >
+                                        <Mail
+                                            className="size-3"
+                                            aria-hidden="true"
+                                        />
+                                        {lead.email}
+                                    </a>
+                                )}
+                            </div>
+
+                            {lead.message && (
+                                <p className="text-muted-foreground">
+                                    {lead.message}
+                                </p>
+                            )}
+
+                            <p className="text-muted-foreground text-xs">
+                                Wpłynęło:{' '}
+                                <DateTime
+                                    date={lead.createdAt}
+                                    format="datetime"
+                                />
+                                {lead.handledAt ? (
+                                    <>
+                                        {' · obsłużone: '}
+                                        <DateTime
+                                            date={lead.handledAt}
+                                            format="datetime"
+                                        />
+                                        {lead.handledByName
+                                            ? ` przez ${lead.handledByName}`
+                                            : ''}
+                                    </>
+                                ) : null}
+                            </p>
+
+                            <div className="flex flex-wrap gap-2">
+                                {lead.status !== 'CONTACTED' && (
+                                    <form action={statusAction}>
+                                        <input
+                                            type="hidden"
+                                            name="schoolSlug"
+                                            value={schoolSlug}
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="leadUuid"
+                                            value={lead.uuid}
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="status"
+                                            value="CONTACTED"
+                                        />
+                                        <Button
+                                            type="submit"
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={pending}
+                                        >
+                                            Skontaktowano się
+                                        </Button>
+                                    </form>
+                                )}
+                                <form action={statusAction}>
+                                    <input
+                                        type="hidden"
+                                        name="schoolSlug"
+                                        value={schoolSlug}
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="leadUuid"
+                                        value={lead.uuid}
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="status"
+                                        value={
+                                            lead.status === 'CLOSED'
+                                                ? 'NEW'
+                                                : 'CLOSED'
+                                        }
+                                    />
+                                    <Button
+                                        type="submit"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={pending}
+                                    >
+                                        {lead.status === 'CLOSED'
+                                            ? 'Przywróć'
+                                            : 'Zamknij'}
+                                    </Button>
+                                </form>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+};

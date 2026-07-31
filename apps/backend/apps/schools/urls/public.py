@@ -14,6 +14,7 @@ from ..api.public_search import (
     PublicDrivingSchoolSearchView,
     PublicSitemapView,
 )
+from ..api.student_leads import PublicStudentLeadCreateView
 
 urlpatterns = [
     path(
@@ -50,6 +51,11 @@ urlpatterns = [
         "public/<uuid:school_uuid>/",
         PublicDrivingSchoolDetailView.as_view(),
         name="public-school-detail",
+    ),
+    path(
+        "public/<uuid:school_uuid>/leads/",
+        PublicStudentLeadCreateView.as_view(),
+        name="public-student-lead-create",
     ),
     path(
         "public/<uuid:school_uuid>/reviews/",

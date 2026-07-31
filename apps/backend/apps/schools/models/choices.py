@@ -457,6 +457,20 @@ class SchoolLeadStatus(models.TextChoices):
     UNRESPONSIVE = "UNRESPONSIVE", "Brak odpowiedzi"
 
 
+class StudentLeadStatus(models.TextChoices):
+    """What the front desk did with an inquiry (MKT-01).
+
+    Three states, because a fourth would be a report nobody reads: the school
+    either has not called yet, has called, or is done with the row. Whether the
+    learner later enrolled is answered by the enrollment, not by a status
+    somebody would have to remember to set.
+    """
+
+    NEW = "NEW", "Nowe zapytanie"
+    CONTACTED = "CONTACTED", "Skontaktowano się"
+    CLOSED = "CLOSED", "Zamknięte"
+
+
 class SchoolLeadDeclineReason(models.TextChoices):
     """Why a school said no.
 
@@ -532,6 +546,7 @@ class FunnelEventType(models.TextChoices):
     SEARCH_NO_RESULTS = "SEARCH_NO_RESULTS", "Wyszukiwanie bez wyników"
     SCHOOL_OPENED = "SCHOOL_OPENED", "Otwarcie profilu szkoły"
     OFFER_OPENED = "OFFER_OPENED", "Otwarcie oferty"
+    LEAD_SUBMITTED = "LEAD_SUBMITTED", "Wysłanie zapytania do szkoły"
     CHECKOUT_STARTED = "CHECKOUT_STARTED", "Rozpoczęcie zapisu"
     ACCOUNT_CREATED = "ACCOUNT_CREATED", "Utworzenie konta"
     PAYMENT_STARTED = "PAYMENT_STARTED", "Rozpoczęcie płatności"

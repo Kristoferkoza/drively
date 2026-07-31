@@ -316,6 +316,10 @@ REST_FRAMEWORK = {
         # retrying after a typo never hits it, tight enough that the funnel
         # cannot be flooded from one address.
         "school_lead_create": "10/hour",
+        # MKT-01: anonymous learner inquiry. Higher than the B2B form because
+        # one person legitimately writes to several schools in one sitting -
+        # that is the comparison the marketplace exists for.
+        "student_lead_create": "20/hour",
         "guest_exam_create": "5/day",
         "guest_exam_answer": "160/hour",
         "guest_exam_read": "240/hour",

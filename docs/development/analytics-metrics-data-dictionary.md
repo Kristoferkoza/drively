@@ -123,6 +123,7 @@ Steps in the order a learner walks them. The catalogue lives in
 | `SEARCH_NO_RESULTS` | filters produced an empty list | none |
 | `SCHOOL_OPENED` | a school profile is opened | school |
 | `OFFER_OPENED` | an offer is opened | school |
+| `LEAD_SUBMITTED` | an inquiry is sent from a school profile | school |
 | `CHECKOUT_STARTED` | enrollment begins | school |
 | `ACCOUNT_CREATED` | an account is created during the journey | none |
 | `PAYMENT_STARTED` | payment is initiated | school |
