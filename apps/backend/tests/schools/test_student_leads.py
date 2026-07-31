@@ -5,11 +5,21 @@ with no account, and the queue is readable only by the school the question was
 addressed to.
 """
 
+from datetime import date
+
 import pytest
 from django.core.cache import cache
 from rest_framework.test import APIClient
 
-from apps.schools.models import SchoolStaffMembership, StudentLead, StudentLeadStatus
+from apps.licensing.models import LicenseCategory
+from apps.schools.models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    SchoolCourseOffer,
+    SchoolStaffMembership,
+    StudentLead,
+    StudentLeadStatus,
+)
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -253,3 +263,164 @@ class TestPanel:
         with_closed = client.get(PANEL_URL.format(uuid=school.uuid), {"zamkniete": "1"})
 
         assert len(with_closed.data["leads"]) == 1
+
+
+class TestSeatQueue:
+    """L26-MKT-04 slice 2 - a full offer collects a queue instead of losing it."""
+
+    def _full_offer(self, school, *, seat_capacity=1):
+        offer = SchoolCourseOffer.objects.create(
+            school=school,
+            category=LicenseCategory.objects.get(code="B"),
+            base_price=4000,
+            seat_capacity=seat_capacity,
+        )
+        for index in range(seat_capacity):
+            CourseEnrollment.objects.create(
+                user=create_user(f"zajete-{index}-{school.pk}@example.com"),
+                school=school,
+                course_offer=offer,
+                category=offer.category.code,
+                course_label="Standardowy",
+                status=CourseEnrollmentStatus.ACTIVE,
+                started_at=date(2026, 1, 10),
+            )
+        return offer
+
+    def test_a_learner_can_queue_for_a_full_offer(self):
+        school = create_school("OSK Kolejka Pelna")
+        offer = self._full_offer(school)
+
+        response = APIClient().post(
+            PUBLIC_URL.format(uuid=school.uuid),
+            {
+                "name": "Ola",
+                "phone": "+48 601 202 303",
+                "courseOfferUuid": str(offer.uuid),
+            },
+            format="json",
+        )
+
+        assert response.status_code == 201
+        lead = StudentLead.objects.get()
+        assert lead.course_offer == offer
+        # The category comes from the offer, so the two cannot disagree.
+        assert lead.category == offer.category
+
+    def test_an_offer_with_room_takes_no_queue(self):
+        # Waiting for a place that is already there would be a worse checkout.
+        school = create_school("OSK Kolejka Wolne")
+        offer = self._full_offer(school, seat_capacity=1)
+        offer.seat_capacity = 5
+        offer.save(update_fields=["seat_capacity"])
+
+        response = APIClient().post(
+            PUBLIC_URL.format(uuid=school.uuid),
+            {
+                "name": "Ola",
+                "phone": "+48 601 202 303",
+                "courseOfferUuid": str(offer.uuid),
+            },
+            format="json",
+        )
+
+        assert response.status_code == 400
+        assert StudentLead.objects.count() == 0
+
+    def test_an_offer_that_states_no_capacity_takes_no_queue(self):
+        school = create_school("OSK Kolejka Bez Limitu")
+        offer = SchoolCourseOffer.objects.create(
+            school=school,
+            category=LicenseCategory.objects.get(code="B"),
+            base_price=4000,
+        )
+
+        response = APIClient().post(
+            PUBLIC_URL.format(uuid=school.uuid),
+            {
+                "name": "Ola",
+                "phone": "+48 601 202 303",
+                "courseOfferUuid": str(offer.uuid),
+            },
+            format="json",
+        )
+
+        assert response.status_code == 400
+
+    def test_a_foreign_offer_cannot_be_queued_for(self):
+        school = create_school("OSK Kolejka Nasza")
+        other = create_school("OSK Kolejka Cudza")
+        foreign_offer = self._full_offer(other)
+
+        response = APIClient().post(
+            PUBLIC_URL.format(uuid=school.uuid),
+            {
+                "name": "Ola",
+                "phone": "+48 601 202 303",
+                "courseOfferUuid": str(foreign_offer.uuid),
+            },
+            format="json",
+        )
+
+        assert response.status_code == 404
+
+    def test_a_plain_question_still_needs_a_category(self):
+        school = create_school("OSK Kolejka Kategoria")
+
+        response = APIClient().post(
+            PUBLIC_URL.format(uuid=school.uuid),
+            {"name": "Ola", "phone": "+48 601 202 303"},
+            format="json",
+        )
+
+        assert response.status_code == 400
+
+    def test_the_queue_is_worked_oldest_first_and_before_questions(self):
+        # A queue that answers the newest arrival is not a queue; a question
+        # asked today is still the warm one.
+        school = create_school("OSK Kolejka Porzadek")
+        offer = self._full_offer(school)
+        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+
+        for name in ("Pierwsza", "Druga"):
+            APIClient().post(
+                PUBLIC_URL.format(uuid=school.uuid),
+                {
+                    "name": name,
+                    "phone": "+48 601 202 303",
+                    "courseOfferUuid": str(offer.uuid),
+                },
+                format="json",
+            )
+        APIClient().post(
+            PUBLIC_URL.format(uuid=school.uuid), _inquiry(name="Pytajaca"), format="json"
+        )
+
+        response = client.get(PANEL_URL.format(uuid=school.uuid))
+
+        assert [row["name"] for row in response.data["leads"]] == [
+            "Pierwsza",
+            "Druga",
+            "Pytajaca",
+        ]
+        assert response.data["waitingCount"] == 2
+
+    def test_the_panel_names_the_offer_somebody_waits_for(self):
+        school = create_school("OSK Kolejka Nazwa")
+        offer = self._full_offer(school)
+        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        APIClient().post(
+            PUBLIC_URL.format(uuid=school.uuid),
+            {
+                "name": "Ola",
+                "phone": "+48 601 202 303",
+                "courseOfferUuid": str(offer.uuid),
+            },
+            format="json",
+        )
+
+        response = client.get(PANEL_URL.format(uuid=school.uuid))
+        row = response.data["leads"][0]
+
+        assert row["isWaitingForSeat"] is True
+        assert row["offerName"] == offer.display_name

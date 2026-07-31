@@ -29,12 +29,34 @@ ograniczony limitem zgłoszeń z jednego adresu. Limit jest wyższy niż przy
 formularzu dla szkół, bo jedna osoba zgodnie z przeznaczeniem pyta kilka szkół
 za jednym posiedzeniem - po to jest porównywarka.
 
+## Lista oczekujących na miejsce
+
+Kiedy kurs jest w komplecie, ta sama karta stoi przy ofercie i nazywa się
+**„Zapisz się na listę oczekujących"**. To ten sam akt (ktoś zostawia sposób,
+żeby do niego oddzwonić) i ten sam wiersz w bazie, a rozróżnia je wskazana
+oferta.
+
+Formularz nie pyta wtedy o kategorię: wynika ona z oferty, a pytanie drugi raz
+tworzyłoby tylko sposób, żeby obie odpowiedzi się rozjechały. Potwierdzenie mówi
+wprost, że **nie rezerwujemy miejsca i nie pobraliśmy opłaty** - miejsce
+rezerwuje dopiero zapis, czyli pieniądze.
+
+Do kolejki nie da się dopisać przy ofercie, w której **są jeszcze miejsca**:
+czekanie na coś, co jest dostępne od ręki, byłoby gorszą wersją zapisu. Backend
+odrzuca takie zgłoszenie niezależnie od tego, co pokazał formularz.
+
 ## Co widzi szkoła
 
-Zakładka **Operacje → Zapytania** pokazuje kolejkę: imię, kategorię, klikalny
-telefon lub e-mail i treść pytania. Sekretariat oznacza wiersz jako
-**Skontaktowano się** albo **Zamknięte**; zamknięte zostają dostępne pod
+Zakładka **Operacje → Zapytania** pokazuje kolejkę: imię, kategorię albo nazwę
+oferty, klikalny telefon lub e-mail i treść pytania. Sekretariat oznacza wiersz
+jako **Skontaktowano się** albo **Zamknięte**; zamknięte zostają dostępne pod
 przełącznikiem „Razem z zamkniętymi", a przycisk **Przywróć** cofa je do kolejki.
+
+**Osoby czekające na miejsce stoją na początku listy i od najstarszej** -
+kolejka, która obsługuje ostatniego przybysza, nie jest kolejką. Zwykłe pytania
+zostają w porządku od najnowszego, bo tam świeże jest to, które ktoś zadał
+przed chwilą. Wiersz oczekującego niesie odznakę „Czeka na miejsce" i nazwę
+kursu, więc nie da się go pomylić z pytaniem.
 
 Data i osoba, która wiersz obsłużyła, są zapisywane, żeby „nikt nie oddzwonił"
 było stwierdzeniem sprawdzalnym. Cofnięcie do stanu nowego kasuje ten podpis -

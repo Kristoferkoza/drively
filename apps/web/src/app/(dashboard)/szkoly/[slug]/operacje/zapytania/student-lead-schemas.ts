@@ -17,9 +17,14 @@ const studentLeadListSchema = z.object({
             createdAt: dateTimeSchema,
             handledAt: dateTimeSchema.nullable(),
             handledByName: z.string(),
+            // L26-MKT-04: a place in the queue for a full offer, rather than a
+            // question. Defaults keep an older response parsing.
+            offerName: z.string().optional().default(''),
+            isWaitingForSeat: z.boolean().optional().default(false),
         }),
     ),
     newCount: z.number(),
+    waitingCount: z.number().optional().default(0),
 });
 
 export const rawStudentLeadListSchema = createRawSchema(studentLeadListSchema);

@@ -18,7 +18,12 @@ _MINIMUM_PHONE_DIGITS = 9
 
 class StudentLeadCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, trim_whitespace=True)
-    category = serializers.CharField(max_length=8, trim_whitespace=True)
+    # Not required when the learner is queueing for a named offer: the category
+    # is that offer's, and asking twice would let the two disagree (L26-MKT-04).
+    category = serializers.CharField(
+        max_length=8, required=False, allow_blank=True, trim_whitespace=True
+    )
+    courseOfferUuid = serializers.UUIDField(required=False, allow_null=True)
     phone = serializers.CharField(
         max_length=32, required=False, allow_blank=True, trim_whitespace=True
     )
@@ -39,6 +44,8 @@ class StudentLeadCreateSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"phone": "Zostaw telefon albo e-mail, inaczej szkoła nie odpowie."}
             )
+        if not attrs.get("category") and not attrs.get("courseOfferUuid"):
+            raise serializers.ValidationError({"category": "Wybierz kategorię prawa jazdy."})
         return attrs
 
 
@@ -56,11 +63,16 @@ class StudentLeadSerializer(serializers.Serializer):
     createdAt = serializers.DateTimeField()
     handledAt = serializers.DateTimeField(allow_null=True)
     handledByName = serializers.CharField(allow_blank=True)
+    # L26-MKT-04: which offer the person is queueing for, empty for a plain
+    # question. The panel needs the difference to be visible, not inferred.
+    offerName = serializers.CharField(allow_blank=True)
+    isWaitingForSeat = serializers.BooleanField()
 
 
 class StudentLeadListSerializer(serializers.Serializer):
     leads = StudentLeadSerializer(many=True)
     newCount = serializers.IntegerField()
+    waitingCount = serializers.IntegerField()
 
 
 class StudentLeadUpdateSerializer(serializers.Serializer):

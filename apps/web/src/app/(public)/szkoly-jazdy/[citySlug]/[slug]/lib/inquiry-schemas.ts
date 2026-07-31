@@ -17,7 +17,10 @@ export const studentInquirySchema = z
     .object({
         schoolUuid: z.string().min(1),
         name: z.string().trim().min(2, 'Podaj imię.').max(100),
-        category: z.string().min(1, 'Wybierz kategorię.').max(8),
+        // L26-MKT-04: empty when the learner is queueing for a named offer, and
+        // the category is then that offer's. Asking twice would let them differ.
+        category: z.string().max(8).default(''),
+        courseOfferUuid: z.string().default(''),
         phone: z.string().trim().max(32),
         email: z.union([
             z.email('Podaj poprawny adres e-mail.'),
@@ -33,6 +36,10 @@ export const studentInquirySchema = z
             path: ['phone'],
             message: 'Zostaw telefon albo e-mail, inaczej szkoła nie odpowie.',
         },
-    );
+    )
+    .refine((data) => data.category !== '' || data.courseOfferUuid !== '', {
+        path: ['category'],
+        message: 'Wybierz kategorię.',
+    });
 
 export type StudentInquiryFormValues = z.infer<typeof studentInquirySchema>;

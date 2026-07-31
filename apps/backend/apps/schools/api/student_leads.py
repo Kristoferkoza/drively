@@ -13,13 +13,14 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from ..models import DrivingSchool, StudentLead
+from ..models import DrivingSchool, SchoolCourseOffer, StudentLead
 from ..serializers.student_leads import (
     StudentLeadCreateSerializer,
     StudentLeadListSerializer,
     StudentLeadUpdateSerializer,
 )
 from ..services.student_leads import (
+    assert_offer_has_no_seats,
     build_student_lead_list,
     create_student_lead,
     set_student_lead_status,
@@ -54,13 +55,27 @@ class PublicStudentLeadCreateView(APIView):
         serializer = StudentLeadCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
+
+        # A queue entry names an offer of this school and only makes sense when
+        # that offer is full (L26-MKT-04).
+        course_offer = None
+        offer_uuid = data.get("courseOfferUuid")
+        if offer_uuid:
+            course_offer = get_object_or_404(
+                SchoolCourseOffer.objects.select_related("category"),
+                uuid=offer_uuid,
+                school=school,
+            )
+            assert_offer_has_no_seats(course_offer)
+
         create_student_lead(
             school,
             name=data["name"],
-            category_code=data["category"],
+            category_code=data.get("category", ""),
             phone=data.get("phone", ""),
             email=data.get("email", ""),
             message=data.get("message", ""),
+            course_offer=course_offer,
         )
         return Response(status=status.HTTP_201_CREATED)
 

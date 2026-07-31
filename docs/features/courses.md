@@ -48,6 +48,10 @@ rezerwowane bez pieniedzy, wiec nie ma czegos takiego jak wygasajaca rezerwacja.
 Szkola moze obnizyc liczbe miejsc ponizej liczby juz zapisanych - tak sie
 zamyka sprzedaz - i nikt przez to nie wypada z kursu.
 
+Zainteresowanie kursem w komplecie nie przepada: przy pelnej ofercie stoi
+formularz **listy oczekujacych**, opisany w
+[`student-leads.md`](student-leads.md).
+
 ## Sposob realizacji teorii
 
 Teorie kursant wybiera osobno od wariantu, w trzech opcjach:

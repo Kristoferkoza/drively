@@ -1,4 +1,4 @@
-"""Learner inquiries to a school (L26-MKT-01)."""
+"""Learner inquiries to a school (L26-MKT-01) and seat queues (L26-MKT-04)."""
 
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -7,22 +7,37 @@ from apps.licensing.models import LicenseCategory
 
 from ..models import StudentLead, StudentLeadStatus
 from ..presenters.users import get_user_display_name
+from ..selectors.course_offers import get_seats_left
 
 
-def create_student_lead(school, *, name, category_code, phone="", email="", message=""):
-    """Store one inquiry for ``school``.
+def create_student_lead(
+    school,
+    *,
+    name,
+    category_code="",
+    phone="",
+    email="",
+    message="",
+    course_offer=None,
+):
+    """Store one inquiry, or one place in the queue for a full offer.
 
     The category is resolved from its code rather than trusted as text: the
     panel groups inquiries by it and a free-form "kat b" would quietly become
-    its own group.
+    its own group. When the learner is queueing for an offer the category is
+    read from that offer instead - asking again would let the two disagree.
     """
-    category = LicenseCategory.objects.filter(code__iexact=category_code).first()
-    if category is None:
-        raise DRFValidationError({"category": "Nie znamy takiej kategorii prawa jazdy."})
+    if course_offer is not None:
+        category = course_offer.category
+    else:
+        category = LicenseCategory.objects.filter(code__iexact=category_code).first()
+        if category is None:
+            raise DRFValidationError({"category": "Nie znamy takiej kategorii prawa jazdy."})
 
     return StudentLead.objects.create(
         school=school,
         category=category,
+        course_offer=course_offer,
         name=name,
         phone=phone or "",
         email=email or "",
@@ -32,7 +47,7 @@ def create_student_lead(school, *, name, category_code, phone="", email="", mess
 
 def build_student_lead_list(membership, *, include_closed=False) -> dict:
     leads = StudentLead.objects.filter(school=membership.school).select_related(
-        "category", "handled_by"
+        "category", "handled_by", "course_offer", "course_offer__category"
     )
     if not include_closed:
         leads = leads.exclude(status=StudentLeadStatus.CLOSED)
@@ -50,14 +65,43 @@ def build_student_lead_list(membership, *, include_closed=False) -> dict:
             "createdAt": lead.created_at,
             "handledAt": lead.handled_at,
             "handledByName": (get_user_display_name(lead.handled_by) if lead.handled_by else ""),
+            "offerName": (lead.course_offer.display_name if lead.course_offer else ""),
+            "isWaitingForSeat": lead.is_waiting_for_seat,
         }
         for lead in leads
     ]
 
+    # People waiting for a seat come first and oldest first: a queue that
+    # answers the newest arrival is not a queue. Ordinary questions keep the
+    # newest-first order, because there the latest one is the one still warm.
+    waiting = sorted(
+        (row for row in rows if row["isWaitingForSeat"]),
+        key=lambda row: row["createdAt"],
+    )
+    asking = [row for row in rows if not row["isWaitingForSeat"]]
+
     return {
-        "leads": rows,
+        "leads": waiting + asking,
         "newCount": sum(1 for row in rows if row["status"] == StudentLeadStatus.NEW),
+        "waitingCount": sum(1 for row in waiting if row["status"] != StudentLeadStatus.CLOSED),
     }
+
+
+def assert_offer_has_no_seats(offer):
+    """Refuse a queue entry for an offer somebody can simply buy.
+
+    A waiting list on an offer with room would be a worse version of the
+    checkout: the learner waits for a place that is already there.
+    """
+    seats_left = get_seats_left(offer)
+    if seats_left is None or seats_left > 0:
+        raise DRFValidationError(
+            {
+                "courseOfferUuid": (
+                    "W tej ofercie są jeszcze wolne miejsca - możesz zapisać się od razu."
+                )
+            }
+        )
 
 
 def set_student_lead_status(lead, *, status, actor):

@@ -18,6 +18,7 @@ export const submitStudentInquiry = async (
         schoolUuid: formData.get('schoolUuid') ?? '',
         name: formData.get('name') ?? '',
         category: formData.get('category') ?? '',
+        courseOfferUuid: formData.get('courseOfferUuid') ?? '',
         phone: formData.get('phone') ?? '',
         email: formData.get('email') ?? '',
         message: formData.get('message') ?? '',
@@ -50,6 +51,11 @@ export const submitStudentInquiry = async (
                 body: JSON.stringify({
                     name: parsed.data.name,
                     category: parsed.data.category,
+                    // Sent only when it exists: null would be a claim, an
+                    // absent key is the honest "this is a plain question".
+                    ...(parsed.data.courseOfferUuid
+                        ? { courseOfferUuid: parsed.data.courseOfferUuid }
+                        : {}),
                     phone: parsed.data.phone,
                     email: parsed.data.email,
                     message: parsed.data.message,

@@ -14,6 +14,7 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { getPublicCourseOffer, getSchoolBySlug } from '../../../../lib/api';
 import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '../../../../lib/seo';
+import { PublicSchoolInquiryCard } from '../../components/PublicSchoolInquiryCard';
 import { PublicOfferDetails } from './components/PublicOfferDetails';
 import { PublicOfferPriceSummary } from './components/PublicOfferPriceSummary';
 
@@ -123,14 +124,22 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
                 (L26-MKT-04). Sending somebody to create an account for a course
                 they cannot buy is the dead end the demo gate forbids. */}
             {offer.seatsLeft === 0 ? (
-                <div className="border-border bg-muted/40 space-y-1 rounded-lg border p-6">
-                    <p className="text-warning-text font-bold">
-                        Brak wolnych miejsc
-                    </p>
-                    <p className="text-muted-foreground text-sm">
-                        Ten kurs jest w komplecie. Zapytaj szkołę o najbliższy
-                        termin - formularz zapytania jest na jej profilu.
-                    </p>
+                <div className="space-y-4">
+                    <div className="border-border bg-muted/40 space-y-1 rounded-lg border p-6">
+                        <p className="text-warning-text font-bold">
+                            Brak wolnych miejsc
+                        </p>
+                        <p className="text-muted-foreground text-sm">
+                            Ten kurs jest w komplecie. Zostaw kontakt, a szkoła
+                            odezwie się, gdy miejsce się zwolni.
+                        </p>
+                    </div>
+                    <PublicSchoolInquiryCard
+                        schoolUuid={school.uuid}
+                        schoolName={school.name}
+                        categories={school.categories}
+                        courseOffer={{ uuid: offer.uuid, name: offer.name }}
+                    />
                 </div>
             ) : (
                 <div className="border-border bg-muted/40 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-6">

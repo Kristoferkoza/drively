@@ -55,13 +55,21 @@ export const StudentLeadsBoard = ({
                         Zapytania kursantów
                     </h2>
                     <p className="text-muted-foreground text-sm">
-                        Pytania z profilu szkoły od osób, które jeszcze się nie
-                        zapisały. Każde z nich czeka na telefon albo e-mail.
+                        Pytania z profilu szkoły i osoby czekające na miejsce w
+                        pełnym kursie. Każda z nich czeka na telefon albo
+                        e-mail.
                     </p>
                 </div>
-                {leads.newCount > 0 && (
-                    <Badge variant="default">Nowe: {leads.newCount}</Badge>
-                )}
+                <div className="flex flex-wrap gap-2">
+                    {leads.waitingCount > 0 && (
+                        <Badge variant="secondary">
+                            Czeka na miejsce: {leads.waitingCount}
+                        </Badge>
+                    )}
+                    {leads.newCount > 0 && (
+                        <Badge variant="default">Nowe: {leads.newCount}</Badge>
+                    )}
+                </div>
             </div>
 
             {/* Closed inquiries stay reachable: the board offers "Przywróć",
@@ -98,7 +106,7 @@ export const StudentLeadsBoard = ({
                 <EmptyState
                     icon={MessageSquare}
                     title="Brak zapytań"
-                    description="Tu trafiają pytania wysłane z publicznego profilu szkoły. Na razie nikt nie zapytał."
+                    description="Tu trafiają pytania z publicznego profilu i zgłoszenia na listę oczekujących. Na razie nikt nie zapytał."
                     variant="inline"
                 />
             ) : (
@@ -112,19 +120,30 @@ export const StudentLeadsBoard = ({
                                 <p className="font-bold">
                                     {lead.name}
                                     <span className="text-muted-foreground font-normal">
-                                        {' · kategoria '}
-                                        {lead.category}
+                                        {lead.isWaitingForSeat
+                                            ? ` · ${lead.offerName}`
+                                            : ` · kategoria ${lead.category}`}
                                     </span>
                                 </p>
-                                <Badge
-                                    variant={
-                                        lead.status === 'NEW'
-                                            ? 'default'
-                                            : 'secondary'
-                                    }
-                                >
-                                    {lead.statusLabel}
-                                </Badge>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {lead.isWaitingForSeat && (
+                                        <Badge
+                                            variant="secondary"
+                                            showIcon={false}
+                                        >
+                                            Czeka na miejsce
+                                        </Badge>
+                                    )}
+                                    <Badge
+                                        variant={
+                                            lead.status === 'NEW'
+                                                ? 'default'
+                                                : 'secondary'
+                                        }
+                                    >
+                                        {lead.statusLabel}
+                                    </Badge>
+                                </div>
                             </div>
 
                             <div className="flex flex-wrap gap-x-4 gap-y-1">
