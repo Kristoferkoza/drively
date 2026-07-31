@@ -519,3 +519,21 @@ class OperationsInboxBucket(models.TextChoices):
     TODAY = "TODAY", "Dziś"
     THIS_WEEK = "THIS_WEEK", "W tym tygodniu"
     LATER = "LATER", "Później"
+
+
+class FunnelEventType(models.TextChoices):
+    """Steps of the discovery funnel, in the order a learner walks them.
+
+    The two terminal steps are both worth counting: a funnel that only records
+    success cannot tell a step nobody reaches from a step everybody abandons.
+    """
+
+    SEARCH_RESULTS = "SEARCH_RESULTS", "Wyniki wyszukiwania"
+    SEARCH_NO_RESULTS = "SEARCH_NO_RESULTS", "Wyszukiwanie bez wyników"
+    SCHOOL_OPENED = "SCHOOL_OPENED", "Otwarcie profilu szkoły"
+    OFFER_OPENED = "OFFER_OPENED", "Otwarcie oferty"
+    CHECKOUT_STARTED = "CHECKOUT_STARTED", "Rozpoczęcie zapisu"
+    ACCOUNT_CREATED = "ACCOUNT_CREATED", "Utworzenie konta"
+    PAYMENT_STARTED = "PAYMENT_STARTED", "Rozpoczęcie płatności"
+    PAYMENT_SUCCEEDED = "PAYMENT_SUCCEEDED", "Płatność zakończona"
+    PAYMENT_ABANDONED = "PAYMENT_ABANDONED", "Płatność porzucona"

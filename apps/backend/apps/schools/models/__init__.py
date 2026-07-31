@@ -13,6 +13,7 @@ from .certificates import (
 )
 from .chat import CourseChatMessage, CourseChatReadState
 from .choices import (
+    FunnelEventType,
     COURSE_PAYMENT_PAID_STATUSES,
     AvailabilityWeekday,
     CourseClosureReason,
@@ -73,6 +74,7 @@ from .enrollments import (
     InstructorAssignmentProposal,
 )
 from .exams import CourseExam
+from .funnel import FunnelEvent
 from .installments import CourseInstallment
 from .leads import SchoolLead
 from .lesson_documentation import (
@@ -111,6 +113,8 @@ from .utils import (
 from .vehicles import SchoolVehicle
 
 __all__ = [
+    "FunnelEvent",
+    "FunnelEventType",
     "AvailabilityWeekday",
     "Branch",
     "CourseChatMessage",

@@ -1,0 +1,56 @@
+from rest_framework import serializers, status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
+from rest_framework.views import APIView
+
+from ..models import FunnelEventType
+from ..services.funnel_events import record_funnel_event
+
+
+class FunnelEventSerializer(serializers.Serializer):
+    """What the client may say about a funnel step.
+
+    Deliberately narrow. There is no free-text field and no identifier of a
+    person, so an accidental leak of personal data into the log is not a matter
+    of client discipline: the shape does not accept one (L26-FUNNEL-01).
+    """
+
+    eventType = serializers.ChoiceField(choices=FunnelEventType.choices)
+    sessionKey = serializers.CharField(max_length=64, min_length=8)
+    schoolUuid = serializers.UUIDField(required=False, allow_null=True)
+    category = serializers.CharField(max_length=8, required=False, allow_blank=True)
+
+
+class FunnelEventView(APIView):
+    """Records one step of the discovery funnel.
+
+    Open to anonymous traffic, because the first half of the funnel happens
+    before anyone signs in and a measurement that starts at login cannot answer
+    where people leave. `is_authenticated` is taken from the request, never from
+    the payload, so a client cannot claim to be signed in.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [AnonRateThrottle]
+
+    def post(self, request):
+        serializer = FunnelEventSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        _, created = record_funnel_event(
+            event_type=data["eventType"],
+            session_key=data["sessionKey"],
+            is_authenticated=request.user.is_authenticated,
+            school_uuid=data.get("schoolUuid"),
+            category=data.get("category", ""),
+        )
+
+        # 201 for a new step, 200 for one already counted. The client never has
+        # to care, but the difference makes the deduplication observable in
+        # tests and in the browser's network tab.
+        return Response(
+            {"recorded": created},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )

@@ -104,3 +104,64 @@ pass?
 - **School scoping:** queryset filtered by `school=membership.school`; the list endpoint requires `REVIEW_VIEW_PERMISSION_KEYS` via `get_school_quality_membership` (the same permission group as reviews - there is no separate "exams view" permission for this endpoint today), 403 if missing. The dashboard variant follows the review card's own zeroing behavior (see rating distribution section above): if the membership lacks `REVIEW_VIEW_PERMISSION_KEYS`, `get_school_dashboard_reviews` returns `passRate: 0` instead of an error.
 - **Zero vs no data:** `calculate_pass_rate` returns `0` when `total_count <= 0`, so a school with zero completed practical state exams and a school with a genuine 0% pass rate are indistinguishable from this field alone. Per AN-013 (still pending), a confidence indicator for small sample sizes is not implemented yet - check `countedAttempts` on the list-page summary before treating `passRate` as meaningful.
 - **Reference test:** `apps/backend/tests/schools/test_exams.py:test_practical_exam_attempts_summary_uses_state_practical_results_only`
+
+## Discovery funnel events (L26-FUNNEL-01)
+
+Self-hosted event log, decided on 2026-07-16 over an external tool so no
+third-party secrets enter the repository. Model: `apps.schools.models.FunnelEvent`.
+Write path: `POST /api/v1/schools/public/funnel-events/`, open to anonymous
+traffic because the first half of the funnel happens before anyone signs in.
+
+### Event catalogue
+
+Steps in the order a learner walks them. The catalogue lives in
+`FunnelEventType` and this table is its only prose definition.
+
+| Event | Recorded when | Subject |
+|---|---|---|
+| `SEARCH_RESULTS` | a result list is shown | none |
+| `SEARCH_NO_RESULTS` | filters produced an empty list | none |
+| `SCHOOL_OPENED` | a school profile is opened | school |
+| `OFFER_OPENED` | an offer is opened | school |
+| `CHECKOUT_STARTED` | enrollment begins | school |
+| `ACCOUNT_CREATED` | an account is created during the journey | none |
+| `PAYMENT_STARTED` | payment is initiated | school |
+| `PAYMENT_SUCCEEDED` | payment is confirmed | school |
+| `PAYMENT_ABANDONED` | payment ends without confirmation | school |
+
+Both terminal steps are recorded on purpose: a funnel that only counts success
+cannot tell a step nobody reaches from a step everybody abandons.
+
+### Fields
+
+| Column | Meaning |
+|---|---|
+| `event_type` | one of the catalogue above |
+| `occurred_at` | when the step happened, Warsaw local time like every other metric here |
+| `is_authenticated` | public vs signed-in traffic, taken from the request and never from the payload |
+| `session_key` | opaque per-visit token from the client; groups one journey and identifies nobody |
+| `school` | subject of the step, null where the step has none |
+| `category` | licence category code, when the step had one |
+| `dedupe_key` | see below |
+
+### No personal data, by shape
+
+There is no user, e-mail or IP column and none may be added. The moment a funnel
+row identifies a person, every question asked of this table becomes a question
+about that person, and the table is queried for aggregates by definition. The
+request serializer has no free-text field either, so a client cannot leak an
+address into the log even by accident.
+
+`session_key` is deliberately useless outside the funnel: the client generates
+it per visit and it maps to nothing.
+
+### Deduplication
+
+One row per `session_key` + `event_type` + subject + **minute**, hashed into the
+unique `dedupe_key`. A page that re-renders, a client that retries and a learner
+who reloads all produce the same step twice within seconds; counting each would
+inflate every rate computed from this table. A minute is coarse enough to absorb
+that and fine enough to keep a genuine second visit.
+
+The endpoint answers `201` for a newly recorded step and `200` for one already
+counted, so the deduplication is observable rather than silent.

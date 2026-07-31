@@ -3,6 +3,7 @@
 from django.urls import path
 
 from ..api.courses import CourseOfferEnrollmentCreateView
+from ..api.funnel import FunnelEventView
 from ..api.leads import PublicSchoolLeadCreateView
 from ..api.public_search import (
     PublicCityListView,
@@ -19,6 +20,11 @@ urlpatterns = [
         "search/",
         PublicDrivingSchoolSearchView.as_view(),
         name="public-school-search",
+    ),
+    path(
+        "public/funnel-events/",
+        FunnelEventView.as_view(),
+        name="public-funnel-event",
     ),
     path(
         "public/school-leads/",
