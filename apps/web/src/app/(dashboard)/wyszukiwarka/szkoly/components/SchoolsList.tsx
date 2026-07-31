@@ -9,6 +9,7 @@ import { Pagination } from '@/components/pagination';
 
 import type { PublicCity } from '@/app/(public)/szkoly-jazdy/lib/schemas';
 import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
+import { useFunnelStep } from '@/lib/funnel/useFunnelStep';
 import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
@@ -55,6 +56,14 @@ export const SchoolsList = ({
     const [radiusKm] = useQueryState(
         'promienKm',
         parseAsString.withOptions({ shallow: false, startTransition }),
+    );
+
+    // One step per distinct result set: the category, the count and whether it
+    // was empty. Scrolling or re-rendering the same list is not a new step.
+    useFunnelStep(
+        schools.length === 0 ? 'SEARCH_NO_RESULTS' : 'SEARCH_RESULTS',
+        categoryName ? `${categoryName}:${totalCount}` : null,
+        { category: categoryName ?? undefined },
     );
 
     const [isComparisonOpen, setIsComparisonOpen] = useState(false);

@@ -1,4 +1,5 @@
 import type { LicenseCategoryCode } from '@/lib/category';
+import { FunnelStep } from '@/lib/funnel/FunnelStep';
 
 import type { DrivingSchoolDetails } from '../lib/schemas';
 import { CoursePricingSection } from './CoursePricingSection';
@@ -22,6 +23,13 @@ export const SchoolDetails = ({
     selectedCourseMode,
 }: SchoolDetailsProps) => (
     <>
+        <FunnelStep
+            event="SCHOOL_OPENED"
+            stepKey={school.uuid}
+            schoolUuid={school.uuid}
+            category={selectedCategory ?? undefined}
+        />
+
         {/* NOTE: "Full-bleed" wrapper - offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
         <div className="-mx-4 -my-6 md:-mx-10 md:-my-10 lg:-mx-16">
             <SchoolImage schoolName={school.name} imageUrl={school.imageUrl} />

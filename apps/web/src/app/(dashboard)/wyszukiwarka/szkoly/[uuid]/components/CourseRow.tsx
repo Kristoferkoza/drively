@@ -14,6 +14,7 @@ import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import { cn } from '@/lib/cn';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
+import { trackFunnelEvent } from '@/lib/funnel/track';
 
 import type { Course } from '../lib/schemas';
 
@@ -39,6 +40,10 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
             aria-disabled={disabled}
             onClick={() => {
                 if (disabled) return;
+                // Selecting an offer is the step where the learner stops
+                // browsing and starts buying, which is the drop-off the funnel
+                // is built to find.
+                trackFunnelEvent('OFFER_OPENED', { category: course.category });
                 onSelect();
             }}
             className={cn(
