@@ -27,3 +27,24 @@ const schoolAnalyticsSchema = z.object({
 export const rawSchoolAnalyticsSchema = createRawSchema(schoolAnalyticsSchema);
 
 export type SchoolAnalytics = z.infer<typeof schoolAnalyticsSchema>;
+
+// L26-AN-04: the school's own discovery funnel. There is no benchmark field
+// here and there is not meant to be one — the owner's ruling of 2026-07-31 is
+// that a school sees its own numbers, because with a dozen schools in a city an
+// average is reversible to a single competitor.
+const schoolFunnelSchema = z.object({
+    windowDays: z.number(),
+    steps: z.array(
+        z.object({
+            step: z.string(),
+            label: z.string(),
+            people: z.number(),
+            conversionFromPrevious: z.number().nullable(),
+        }),
+    ),
+    isMeasured: z.boolean(),
+});
+
+export const rawSchoolFunnelSchema = createRawSchema(schoolFunnelSchema);
+
+export type SchoolFunnel = z.infer<typeof schoolFunnelSchema>;

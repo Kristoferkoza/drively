@@ -11,8 +11,10 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import SchoolCourseOffer
+from ..models import DrivingSchool, SchoolCourseOffer
+from ..selectors.funnel_report import build_school_funnel, resolve_window_days
 from ..selectors.leakage import build_leakage_report
+from ..serializers.funnel_report import SchoolFunnelSerializer
 from ..serializers.pricing import SchoolCourseOfferManagementSerializer
 from ..services.offer_verification import clear_offer_verification, verify_offer
 
@@ -30,6 +32,24 @@ class LeakageReportView(APIView):
 
     def get(self, request):
         return Response(build_leakage_report(timezone.now()))
+
+
+class SchoolFunnelReportView(APIView):
+    """One school's discovery funnel, read by the Drively team (L26-AN-04).
+
+    The same report the school sees in its own panel, reachable per school for
+    whoever is helping it. It is deliberately not a cross-school ranking: the
+    owner's ruling is that a school sees its own funnel and nothing else, and a
+    league table here would be the same comparison built one door further in.
+    """
+
+    permission_classes = (IsAdminUser,)
+
+    def get(self, request, school_uuid):
+        school = get_object_or_404(DrivingSchool, uuid=school_uuid)
+        window_days = resolve_window_days(request.query_params.get("dni"))
+        payload = build_school_funnel(school, window_days=window_days)
+        return Response(SchoolFunnelSerializer(payload).data)
 
 
 class CourseOfferVerificationView(APIView):

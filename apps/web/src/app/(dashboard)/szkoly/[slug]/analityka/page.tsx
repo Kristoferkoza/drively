@@ -10,7 +10,11 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
-import { rawSchoolAnalyticsSchema } from './analytics-schemas';
+import { SchoolFunnelSection } from './SchoolFunnelSection';
+import {
+    rawSchoolAnalyticsSchema,
+    rawSchoolFunnelSchema,
+} from './analytics-schemas';
 
 export const metadata = privatePageMetadata(
     'Analityka i raporty',
@@ -49,6 +53,14 @@ const SchoolAnalyticsPage = async ({
     );
     if (!analytics) notFound();
 
+    // Same gate as the analytics payload, so a member who is forbidden one is
+    // forbidden the other and the page shows a single honest answer.
+    const funnel = await queryOrForbidden(
+        schoolsApiPaths.membershipAnalyticsFunnel.format({ schoolSlug: slug }),
+        rawSchoolFunnelSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -67,7 +79,12 @@ const SchoolAnalyticsPage = async ({
                     titleAs="h2"
                 />
             ) : (
-                <SchoolAnalyticsCharts analytics={analytics} />
+                <>
+                    {funnel && !isForbidden(funnel) && (
+                        <SchoolFunnelSection funnel={funnel} />
+                    )}
+                    <SchoolAnalyticsCharts analytics={analytics} />
+                </>
             )}
         </div>
     );

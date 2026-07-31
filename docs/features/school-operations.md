@@ -188,6 +188,28 @@ odczytywania ksztaltu slupka.
 Kurs zamkniety nie pojawia sie w podziale wedlug postepu: kurs, ktory sie
 skonczyl, nie stoi w miejscu.
 
+### Skad biora sie kursanci
+
+Nad wykresami stoi lejek pozyskania: ile osob **zobaczylo szkole w wynikach**,
+ile **otworzylo jej profil**, ile **otworzylo oferte** i ile **oplacilo zapis**.
+Przy kazdym kroku procent liczony jest od kroku **powyzej**, bo „polowa osob,
+ktore otworzyly oferte, zaplacila" to zdanie, na ktore da sie zareagowac, a ten
+sam wynik odniesiony do szczytu lejka ukrywa, ktory krok przecieka.
+
+**Szkola widzi wylacznie swoje liczby.** Nie ma zadnego porownania z rynkiem ani
+sredniej dla miasta - przy kilkunastu szkolach w miescie srednia bywa odwracalna
+do pojedynczego konkurenta (rozstrzygniecie wlasciciela z 31.07.2026).
+
+Liczymy **osoby, nie odslony**: ta sama osoba odswiezajaca profil to jedno
+otwarcie. Ostatni krok pochodzi z **oplaconych zapisow**, nie z pomiaru w
+przegladarce - platnosc jest w ksiegach, a licznik w przegladarce da sie
+zablokowac. Kursant, ktorego szkola dopisala sama, nie jest liczony: nie
+przeszedl tej drogi.
+
+Gdy w oknie nie ma zadnego zapisanego kroku, sekcja mowi **„nie mamy jeszcze
+pomiaru"**, a nie pokazuje czterech zer - brak odpowiedzi to nie to samo, co
+odpowiedz „nikt nie przyszedl".
+
 ## Skrzynka operacyjna w aplikacji mobilnej
 
 Pracownik otwiera **Do zrobienia w szkole** z ekranu startowego szkoły.

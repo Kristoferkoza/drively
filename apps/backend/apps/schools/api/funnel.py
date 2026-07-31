@@ -19,6 +19,15 @@ class FunnelEventSerializer(serializers.Serializer):
     eventType = serializers.ChoiceField(choices=FunnelEventType.choices)
     sessionKey = serializers.CharField(max_length=64, min_length=8)
     schoolUuid = serializers.UUIDField(required=False, allow_null=True)
+    # A result list is one page with many schools on it (L26-AN-04). Sending it
+    # as one request keeps a search from costing twenty beacons; the cap is what
+    # a page can actually show, so a longer list is a client that lost its way.
+    schoolUuids = serializers.ListField(
+        child=serializers.UUIDField(),
+        required=False,
+        allow_empty=True,
+        max_length=60,
+    )
     category = serializers.CharField(max_length=8, required=False, allow_blank=True)
 
 
@@ -39,13 +48,32 @@ class FunnelEventView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        _, created = record_funnel_event(
-            event_type=data["eventType"],
-            session_key=data["sessionKey"],
-            is_authenticated=request.user.is_authenticated,
-            school_uuid=data.get("schoolUuid"),
-            category=data.get("category", ""),
-        )
+        school_uuids = data.get("schoolUuids")
+        if school_uuids:
+            # Recorded first, summarised second. `any()` over a generator would
+            # stop at the first new row and silently drop every school after it.
+            results = [
+                record_funnel_event(
+                    event_type=data["eventType"],
+                    session_key=data["sessionKey"],
+                    is_authenticated=request.user.is_authenticated,
+                    school_uuid=school_uuid,
+                    category=data.get("category", ""),
+                )[1]
+                for school_uuid in school_uuids
+            ]
+            # A batch answers "was anything new recorded", not "how many": the
+            # client fires and forgets either way, and the per-school detail
+            # belongs in the table, not in a reply nobody reads.
+            created = any(results)
+        else:
+            _, created = record_funnel_event(
+                event_type=data["eventType"],
+                session_key=data["sessionKey"],
+                is_authenticated=request.user.is_authenticated,
+                school_uuid=data.get("schoolUuid"),
+                category=data.get("category", ""),
+            )
 
         # 201 for a new step, 200 for one already counted. The client never has
         # to care, but the difference makes the deduplication observable in

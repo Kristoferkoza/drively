@@ -28,3 +28,30 @@ export function useFunnelStep(
         trackFunnelEvent(eventType, { schoolUuid, category });
     }, [eventType, key, schoolUuid, category]);
 }
+
+/**
+ * Records one step for every school on a result page (L26-AN-04).
+ *
+ * A separate hook rather than a loop over the one above, because the whole
+ * point is that a page of twenty schools costs one request: twenty beacons on
+ * the screen the learner is waiting for would be a measurement that slows down
+ * what it measures. `key` identifies the result set, not a school.
+ */
+export function useFunnelImpressions(
+    eventType: FunnelEventType,
+    key: string | null,
+    schoolUuids: string[],
+    category?: string,
+): void {
+    const lastSent = useRef<string | null>(null);
+    const joined = schoolUuids.join(',');
+
+    useEffect(() => {
+        if (key === null || !joined || lastSent.current === key) return;
+        lastSent.current = key;
+        trackFunnelEvent(eventType, {
+            schoolUuids: joined.split(','),
+            category,
+        });
+    }, [eventType, key, joined, category]);
+}

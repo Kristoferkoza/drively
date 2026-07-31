@@ -38,7 +38,13 @@ const serverEnv = {
     ...process.env,
     INTERNAL_API_URL: API_URL,
     PUBLIC_API_URL: API_URL,
-    NEXT_PUBLIC_API_URL: API_URL,
+    // NEXT_PUBLIC_API_URL is deliberately NOT set. With it, media resolves to an
+    // absolute http://127.0.0.1:8000/... URL and Next 16 refuses to optimize
+    // images fetched from a private IP, so every school cover answered HTTP 400
+    // and every browser check reported a wall of failed requests that had
+    // nothing to do with the change under test. Left unset, media stays
+    // same-origin through the /media/* rewrite, which is what next.config.ts
+    // says the local setup is meant to do.
 };
 
 const args = process.argv.slice(2);

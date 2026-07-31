@@ -544,6 +544,10 @@ class FunnelEventType(models.TextChoices):
 
     SEARCH_RESULTS = "SEARCH_RESULTS", "Wyniki wyszukiwania"
     SEARCH_NO_RESULTS = "SEARCH_NO_RESULTS", "Wyszukiwanie bez wyników"
+    # L26-AN-04. One row per school shown in a result list, which is the only
+    # way a school can be told how many people saw it at all. Recorded in one
+    # batched request per search, not one request per school.
+    SCHOOL_LISTED = "SCHOOL_LISTED", "Szkoła pokazana w wynikach"
     SCHOOL_OPENED = "SCHOOL_OPENED", "Otwarcie profilu szkoły"
     OFFER_OPENED = "OFFER_OPENED", "Otwarcie oferty"
     LEAD_SUBMITTED = "LEAD_SUBMITTED", "Wysłanie zapytania do szkoły"

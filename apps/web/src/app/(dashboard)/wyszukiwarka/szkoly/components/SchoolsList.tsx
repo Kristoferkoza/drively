@@ -9,7 +9,10 @@ import { Pagination } from '@/components/pagination';
 
 import type { PublicCity } from '@/app/(public)/szkoly-jazdy/lib/schemas';
 import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
-import { useFunnelStep } from '@/lib/funnel/useFunnelStep';
+import {
+    useFunnelImpressions,
+    useFunnelStep,
+} from '@/lib/funnel/useFunnelStep';
 import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
@@ -64,6 +67,18 @@ export const SchoolsList = ({
         schools.length === 0 ? 'SEARCH_NO_RESULTS' : 'SEARCH_RESULTS',
         categoryName ? `${categoryName}:${totalCount}` : null,
         { category: categoryName ?? undefined },
+    );
+
+    // One row per school on the page, in one request (L26-AN-04). Without it a
+    // school can be told how many people opened it but never how many saw it,
+    // which is the step where most of them are actually lost.
+    useFunnelImpressions(
+        'SCHOOL_LISTED',
+        categoryName
+            ? `${categoryName}:${schools.map((s) => s.uuid).join(',')}`
+            : null,
+        schools.map((school) => school.uuid),
+        categoryName ?? undefined,
     );
 
     const [isComparisonOpen, setIsComparisonOpen] = useState(false);

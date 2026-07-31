@@ -121,6 +121,7 @@ Steps in the order a learner walks them. The catalogue lives in
 |---|---|---|
 | `SEARCH_RESULTS` | a result list is shown | none |
 | `SEARCH_NO_RESULTS` | filters produced an empty list | none |
+| `SCHOOL_LISTED` | a school is shown in a result list | school |
 | `SCHOOL_OPENED` | a school profile is opened | school |
 | `OFFER_OPENED` | an offer is opened | school |
 | `LEAD_SUBMITTED` | an inquiry is sent from a school profile | school |
@@ -132,6 +133,36 @@ Steps in the order a learner walks them. The catalogue lives in
 
 Both terminal steps are recorded on purpose: a funnel that only counts success
 cannot tell a step nobody reaches from a step everybody abandons.
+
+`SCHOOL_LISTED` is the only per-school step that happens before any click, so
+it is the only way a school can be told how many people saw it at all. One
+result page produces one request carrying every school on it
+(`schoolUuids`), because twenty beacons on a page the learner is waiting for
+would be a measurement that slows down what it measures.
+
+### Retention (L26-AN-04)
+
+Rows are deleted **396 days (13 months)** after they occurred, by
+`purge_expired_funnel_events`, which the scheduler runs daily. The table holds
+no personal data - that is a property of its schema, not a promise - so the
+window is not a privacy clock but an answer to unbounded growth. Thirteen
+months rather than twelve because demand for driving courses is seasonal: a
+twelve-month window stops being able to compare this April with last April
+partway through April.
+
+### The school-facing funnel (L26-AN-04)
+
+`GET /api/v1/schools/memberships/{school}/analytics/funnel/` returns four
+steps for **that school and no other**: shown in results, profile opened, offer
+opened, paid enrolment. Owner's ruling of 2026-07-31: no market benchmark, because
+with a dozen schools in a city an average is reversible to a single competitor.
+
+Counts are **distinct sessions**, not rows. The last step is counted from
+`CourseEnrollment` with `source=MARKETPLACE` rather than from an event: a
+payment is in the ledger and a beacon is not, and a blocked script must never
+cost the bottom of the funnel a sale that really happened. `isMeasured` is
+false when nothing was recorded in the window, so "no answer yet" never renders
+as "nobody came".
 
 ### Fields
 
