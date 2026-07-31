@@ -32,6 +32,19 @@ const schoolLocationSchema = z.object({
     googleMapsUrl: z.url(),
 });
 
+// The nearest free lesson slot, when the school publishes a schedule at all.
+// Null is the normal answer: a school imported from the register has no Drively
+// account, so the card offers contact instead of a date (L26-DISC-02).
+const nearestAvailabilitySchema = z.object({
+    date: z.string(),
+    startsAt: z.string(),
+    // The day the school last moved its schedule, which is what makes the date
+    // above worth trusting. Null when no slot carries a timestamp.
+    scheduleUpdatedAt: z.string().nullable(),
+});
+
+export type NearestAvailability = z.infer<typeof nearestAvailabilitySchema>;
+
 export const schoolSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
@@ -46,6 +59,10 @@ export const schoolSchema = z.object({
     location: schoolLocationSchema.nullable(),
     distanceKm: z.number().nullable().optional().default(null),
     isRegistryVerified: z.boolean().optional().default(false),
+    nearestAvailability: nearestAvailabilitySchema
+        .nullable()
+        .optional()
+        .default(null),
 });
 
 const schoolsSchema = z.object({

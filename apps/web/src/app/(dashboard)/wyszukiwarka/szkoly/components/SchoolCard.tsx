@@ -1,7 +1,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { CheckCircle, ExternalLink, MapPin, Star } from 'lucide-react';
+import {
+    CalendarClock,
+    CheckCircle,
+    ExternalLink,
+    MapPin,
+    MessageCircle,
+    Star,
+} from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { SchoolLogo } from '@/components/SchoolLogo';
@@ -16,6 +23,7 @@ import { formatPercent, formatRating } from '@/lib/formatters/number';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { searchRoutes } from '@/lib/routes';
 
+import { describeAvailability } from '../lib/availability';
 import type { DrivingSchool } from '../lib/schemas';
 import {
     getCourseLowestPrice,
@@ -38,6 +46,7 @@ export const SchoolCard = ({
     const course = pickCourse(school.courses, selectedCategory);
     const defaultVariant = course ? getDefaultCourseVariant(course) : null;
     const previewVariants = course?.variants.slice(0, 3) ?? [];
+    const availability = describeAvailability(school.nearestAvailability);
     const hasDistance = school.distanceKm !== null;
 
     const imageSrc = resolveMediaUrl(school.imageUrl);
@@ -170,6 +179,29 @@ export const SchoolCard = ({
                         ))}
                     </div>
                 )}
+
+                <div className="border-border border-t pt-3">
+                    <IconText
+                        icon={
+                            availability.kind === 'slot'
+                                ? CalendarClock
+                                : MessageCircle
+                        }
+                        size="sm"
+                        iconTone={
+                            availability.kind === 'slot' ? 'success' : 'muted'
+                        }
+                        className="text-muted-foreground"
+                        childrenAsText
+                    >
+                        {availability.text}
+                    </IconText>
+                    {availability.kind === 'slot' && availability.freshness && (
+                        <p className="text-muted-foreground mt-1 pl-6 text-xs">
+                            {availability.freshness}
+                        </p>
+                    )}
+                </div>
 
                 <div className="border-border flex items-center justify-between border-t pt-3">
                     <IconText
