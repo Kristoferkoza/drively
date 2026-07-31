@@ -16,6 +16,15 @@ const courseVariantSchema = z.object({
     acceptsEnrollments: z.boolean().optional().default(true),
 });
 
+// One answered question about what the price covers (L26-SUPPLY-03). An item the
+// school did not answer has no row at all, which is why this list can be short:
+// silence is not "nie", and the comparison must not render it as one.
+const courseScopeSchema = z.object({
+    item: z.string(),
+    isIncluded: z.boolean(),
+    note: z.string().optional().default(''),
+});
+
 const courseSchema = z.object({
     uuid: z.uuid(),
     category: licenseCategoryCodeSchema,
@@ -24,6 +33,16 @@ const courseSchema = z.object({
     practiceHours: z.coerce.number().int().optional(),
     installmentsAvailable: z.boolean().optional(),
     variants: z.array(courseVariantSchema).optional().default([]),
+    // Comparability, decided by the backend and only read here (L26-DISC-03).
+    // Defaults keep an older response parsing, and they default to the cautious
+    // answer: an offer we know nothing about is not comparable.
+    isVerified: z.boolean().optional().default(false),
+    verifiedAt: z.string().nullable().optional().default(null),
+    priceSource: z.string().optional().default(''),
+    priceSourceLabel: z.string().optional().default(''),
+    nextCourseStart: z.string().nullable().optional().default(null),
+    scope: z.array(courseScopeSchema).optional().default([]),
+    isComparable: z.boolean().optional().default(false),
 });
 
 const schoolLocationSchema = z.object({
@@ -59,6 +78,10 @@ export const schoolSchema = z.object({
     location: schoolLocationSchema.nullable(),
     distanceKm: z.number().nullable().optional().default(null),
     isRegistryVerified: z.boolean().optional().default(false),
+    reviewCount: z.coerce.number().int().optional().default(0),
+    // The sample the pass rate is computed from. Without it the percentage is
+    // not comparable, so the comparison hides the number below a threshold.
+    passRateSampleSize: z.coerce.number().int().optional().default(0),
     nearestAvailability: nearestAvailabilitySchema
         .nullable()
         .optional()

@@ -15,6 +15,7 @@ import { SchoolLogo } from '@/components/SchoolLogo';
 import { SchoolCoverFallback } from '@/components/brand/SchoolCoverFallback';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
@@ -36,12 +37,19 @@ interface SchoolCardProps {
     school: DrivingSchool;
     selectedCategory: LicenseCategoryCode | null;
     selectedCourseMode: string | null;
+    isCompared: boolean;
+    /** False once the comparison is full, so the limit is visible, not silent. */
+    canCompare: boolean;
+    onCompareChange: () => void;
 }
 
 export const SchoolCard = ({
     school,
     selectedCategory,
     selectedCourseMode,
+    isCompared,
+    canCompare,
+    onCompareChange,
 }: SchoolCardProps) => {
     const course = pickCourse(school.courses, selectedCategory);
     const defaultVariant = course ? getDefaultCourseVariant(course) : null;
@@ -202,6 +210,21 @@ export const SchoolCard = ({
                         </p>
                     )}
                 </div>
+
+                {/* relative z-10, because the school name above stretches its
+                    link over the whole card; without it the checkbox would open
+                    the profile instead of ticking. */}
+                <label className="text-muted-foreground relative z-10 flex w-fit items-center gap-2 text-sm">
+                    <Checkbox
+                        checked={isCompared}
+                        disabled={!canCompare}
+                        onCheckedChange={onCompareChange}
+                        aria-label={`Porównaj szkołę ${school.name}`}
+                    />
+                    {canCompare || isCompared
+                        ? 'Porównaj'
+                        : 'Porównanie jest pełne'}
+                </label>
 
                 <div className="border-border flex items-center justify-between border-t pt-3">
                     <IconText

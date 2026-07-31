@@ -52,6 +52,25 @@ def calculate_pass_rate(*, passed_count: int, total_count: int) -> int:
     return round((passed_count / total_count) * 100)
 
 
+def get_school_practical_exam_sample_size(school) -> int:
+    """How many exam attempts the pass rate is computed from.
+
+    A percentage without it is not comparable: 100% from two attempts and 78%
+    from ninety are not the same claim, and a comparison that shows only the
+    percentage invites the wrong conclusion (L26-DISC-03).
+    """
+    total_count = getattr(school, PASS_RATE_TOTAL_ATTR, None)
+    if total_count is not None:
+        return total_count
+
+    return CourseExam.objects.filter(
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status__in=PRACTICAL_STATE_EXAM_RESULT_STATUSES,
+    ).count()
+
+
 def get_school_practical_exam_pass_rate(school) -> int:
     total_count = getattr(school, PASS_RATE_TOTAL_ATTR, None)
     passed_count = getattr(school, PASS_RATE_PASSED_ATTR, None)

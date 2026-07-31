@@ -1,5 +1,8 @@
 from ...models import CourseOfferPriceSource, polish_slugify
-from ...selectors.pass_rate import get_school_practical_exam_pass_rate
+from ...selectors.pass_rate import (
+    get_school_practical_exam_pass_rate,
+    get_school_practical_exam_sample_size,
+)
 from ...services.offer_verification import is_offer_comparable
 from ..common import (
     DrivingSchool,
@@ -142,6 +145,8 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
     citySlug = serializers.SerializerMethodField()
     nearestAvailability = serializers.SerializerMethodField()
+    reviewCount = serializers.IntegerField(source="review_count")
+    passRateSampleSize = serializers.SerializerMethodField()
 
     class Meta:
         model = DrivingSchool
@@ -162,6 +167,8 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             "distanceKm",
             "isRegistryVerified",
             "nearestAvailability",
+            "reviewCount",
+            "passRateSampleSize",
         )
 
     def _active_offers(self, school):
@@ -173,6 +180,9 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             accepts_enrollments=True,
             category__is_active=True,
         ).select_related("category")
+
+    def get_passRateSampleSize(self, school):
+        return get_school_practical_exam_sample_size(school)
 
     def get_passRate(self, school):
         return get_school_practical_exam_pass_rate(school)

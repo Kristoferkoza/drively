@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 
@@ -12,7 +12,10 @@ import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
 import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
+import { useSchoolComparison } from '../lib/useSchoolComparison';
 import { SchoolCard } from './SchoolCard';
+import { SchoolComparisonBar } from './SchoolComparisonBar';
+import { SchoolComparisonSheet } from './SchoolComparisonSheet';
 import { SchoolListFilters } from './SchoolsListFilters';
 
 interface SchoolListProps {
@@ -53,6 +56,9 @@ export const SchoolsList = ({
         'promienKm',
         parseAsString.withOptions({ shallow: false, startTransition }),
     );
+
+    const [isComparisonOpen, setIsComparisonOpen] = useState(false);
+    const comparison = useSchoolComparison(categoryName);
 
     return (
         <>
@@ -107,6 +113,12 @@ export const SchoolsList = ({
                             school={school}
                             selectedCategory={categoryName}
                             selectedCourseMode={courseMode}
+                            isCompared={comparison.isSelected(school.uuid)}
+                            canCompare={
+                                !comparison.isFull ||
+                                comparison.isSelected(school.uuid)
+                            }
+                            onCompareChange={() => comparison.toggle(school)}
                         />
                     ))}
                 </div>
@@ -119,6 +131,25 @@ export const SchoolsList = ({
                     startTransition={startTransition}
                 />
             )}
+
+            {/* The selection survives filtering and pagination, so a narrowed
+                radius cannot quietly drop a school out of the comparison the
+                learner assembled (L26-DISC-03). */}
+            <SchoolComparisonBar
+                selected={comparison.selected}
+                onOpen={() => setIsComparisonOpen(true)}
+                onClear={comparison.clear}
+            />
+
+            <SchoolComparisonSheet
+                entries={comparison.entries}
+                open={isComparisonOpen}
+                onOpenChange={setIsComparisonOpen}
+                onClear={() => {
+                    comparison.clear();
+                    setIsComparisonOpen(false);
+                }}
+            />
         </>
     );
 };

@@ -102,6 +102,32 @@ Okno 30 dni jest celowe. Pierwsza wolna godzina za siedem tygodni nie jest
 argumentem przy wyborze szkoly, a kontakt sluzy kursantowi lepiej niz odlegla
 data.
 
+## Porownanie szkol
+
+Kursant zaznacza na karcie **Porownaj** i zestawia do trzech szkol obok siebie.
+Zestawienie pokazuje cene, godziny teorii i praktyki, raty, zakres ceny,
+zdawalnosc, ocene, najblizszy termin, odleglosc i stan weryfikacji oferty.
+
+Zasada, ktora rzadzi tym widokiem: **brak danych nigdy nie wyglada jak dana**.
+Zamiast kreski pojawia sie zdanie mowiace, czego brakuje:
+
+- cena bez podanego zrodla nie jest pokazywana jako cena porownywalna;
+- zakres nieopisany przez szkole to brak opisu, a nie „nic nie w cenie" -
+  pozycja, na ktora szkola nie odpowiedziala, w ogole nie ma wiersza;
+- zdawalnosc policzona z mniej niz pieciu podejsc jest ukryta razem z powodem,
+  bo 100 procent z dwoch podejsc i 78 z dziewiecdziesieciu to nie jest to samo
+  twierdzenie. Procent zawsze idzie z liczba podejsc;
+- ocena bez ani jednej opinii nie jest pokazywana.
+
+Gdy zadna z wybranych ofert nie jest zweryfikowana i opisana, widok mowi to
+wprost, zamiast pokazywac dziesiec wierszy „brak danych" - takie zestawienie
+sugerowaloby, ze szkoly sa podobne, podczas gdy prawda jest, ze nie wiemy nic o
+zadnej z nich.
+
+**Zawezenie wynikow nie zaweza porownania.** Wybor trzyma dane szkoly, a nie sam
+identyfikator, wiec zmiana promienia, miasta czy filtrow nie usuwa po cichu
+szkoly z zestawienia, ktore kursant sam zlozyl.
+
 ## Szczegoly szkoly
 
 Profil szkoly pokazuje oferty kursow, opinie i uslugi do samodzielnego zakupu.
