@@ -141,6 +141,7 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     distanceKm = serializers.SerializerMethodField()
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
     citySlug = serializers.SerializerMethodField()
+    nearestAvailability = serializers.SerializerMethodField()
 
     class Meta:
         model = DrivingSchool
@@ -160,6 +161,7 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             "location",
             "distanceKm",
             "isRegistryVerified",
+            "nearestAvailability",
         )
 
     def _active_offers(self, school):
@@ -196,6 +198,24 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
 
     def get_citySlug(self, school):
         return polish_slugify(school.city)
+
+    def get_nearestAvailability(self, school):
+        """Nearest free lesson slot, or null when the school publishes none.
+
+        Null is the normal answer, not an error: a school imported from the
+        register has no Drively account and no calendar, and the client turns
+        that into a contact route rather than a blank.
+        """
+        nearest = getattr(school, "nearest_availability", None)
+        if not nearest:
+            return None
+
+        schedule_updated_at = nearest.get("schedule_updated_at")
+        return {
+            "date": nearest["date"].isoformat(),
+            "startsAt": nearest["starts_at"].strftime("%H:%M"),
+            "scheduleUpdatedAt": (schedule_updated_at.isoformat() if schedule_updated_at else None),
+        }
 
 
 class DrivingSchoolSearchResponseSerializer(serializers.Serializer):

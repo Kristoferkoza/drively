@@ -58,6 +58,28 @@ Przy wyszukiwaniu z lokalizacja karta pokazuje odleglosc i link do Map Google.
 Publicznie pokazujemy tylko procent zdawalnosci, nigdy listy pojedynczych podejsc
 do egzaminu.
 
+### Najblizszy wolny termin
+
+Cena mowi, ile kurs kosztuje; nie mowi, czy szkola przyjmie kursanta w tym
+miesiacu. Karta odpowiada na to drugie pytanie polem `nearestAvailability`:
+najblizszy wolny termin jazdy w oknie **30 dni** wraz z data ostatniej zmiany
+grafiku przez szkole.
+
+Trzy zasady wynikaja z danych, nie z UI:
+
+- **Zarezerwowana godzina nie jest wolna.** Rezerwacja nie wygasza slotu, tylko
+  tworzy nachodzaca na niego lekcje, wiec sam `is_active` reklamowalby zajete
+  godziny.
+- **Brak terminu to normalna odpowiedz, nie blad.** Szkola z importu rejestrowego
+  nie ma konta w Drively i nie prowadzi grafiku, wiec `nearestAvailability` jest
+  `null`, a karta proponuje kontakt zamiast zmyslonej daty.
+- **Data zmiany grafiku jest miara wiarygodnosci** terminu obok niej: grafik
+  sprzed miesiaca to zgadywanie, nie informacja.
+
+Okno 30 dni jest celowe. Pierwsza wolna godzina za siedem tygodni nie jest
+argumentem przy wyborze szkoly, a kontakt sluzy kursantowi lepiej niz odlegla
+data.
+
 ## Szczegoly szkoly
 
 Profil szkoly pokazuje oferty kursow, opinie i uslugi do samodzielnego zakupu.

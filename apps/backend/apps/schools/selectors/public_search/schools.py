@@ -11,6 +11,7 @@ from ..pass_rate import (
     annotate_practical_exam_pass_rate,
     get_school_practical_exam_pass_rate,
 )
+from .availability import get_nearest_availability_by_school
 from .filters import (
     PUBLIC_SCHOOL_SORT_VALUES,
     apply_course_offer_filters,
@@ -181,9 +182,16 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
         filters.school.min_pass_rate,
     )
     sorted_items = sort_public_school_items(items, filters.sort)
+    page_items = sorted_items[offset : offset + limit]
+
+    # Attached after slicing: availability costs two queries for whichever
+    # schools this page shows, not for every school the filters matched.
+    nearest = get_nearest_availability_by_school(page_items)
+    for school in page_items:
+        school.nearest_availability = nearest.get(school.id)
 
     return PublicSchoolSearchPage(
-        items=sorted_items[offset : offset + limit],
+        items=page_items,
         total_count=len(sorted_items),
         # Only honest if something survived the later filters: a radius widened
         # into a list that a pass-rate filter then emptied is an empty list
