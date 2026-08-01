@@ -1,22 +1,29 @@
-"""E-mail delivery for notifications (L26-KOM-02).
+"""The one road out of the product for e-mail (L26-KOM-02, L26-KOM-06).
 
-Until now every `UserNotificationDelivery` on the e-mail channel stayed
-``pending`` forever. A queue nobody drains is worse than no queue: the panel
-shows a promise the product never keeps.
+Notifications and account mail (address verification, password reset) used to
+leave by two unrelated roads: this module for the first, ``django.core.mail``
+for the second. Only the first one had a provider, so registration could report
+success while the message it promised was never sent anywhere.
 
-Three decisions worth stating, because each one had a tempting alternative:
+Everything now goes through one ``EmailAdapter``, and which adapter that is
+comes from ``EMAIL_PROVIDER``. Four decisions worth stating, because each one
+had a tempting alternative:
 
-* **The provider sits behind an adapter.** Resend was the owner's choice
-  (2026-07-26, question 11), but the module knows only "something that takes a
-  message and returns an id or an error". Swapping providers is one class.
+* **SMTP is the default road.** Every provider on the shortlist offers an SMTP
+  relay, so ``SmtpEmailAdapter`` over ``django.core.mail`` makes the choice of
+  provider five environment variables rather than a diff. The comparison behind
+  that is in ``docs/backlog/komunikacja/kom-06-wybor-dostawcy-poczty.md``.
+* **The provider still sits behind an adapter.** Resend was the owner's choice
+  for the notification queue (2026-07-26, question 11) and keeps its REST
+  adapter, because the seam is what keeps the decision reversible.
 * **No new dependency.** Resend is a plain REST endpoint, so this uses
   ``urllib`` from the standard library. An SDK would install third-party code
   for what is one POST, and would tie the module to one vendor more tightly
   than the adapter it lives behind.
-* **Without a key, delivery is skipped, not failed.** A school that has not
-  configured e-mail has nothing broken — the row records *why* it was skipped,
-  so "we never sent it" always has an answer. Failing would fill the queue with
-  red rows describing a decision nobody made yet.
+* **Not configured means skipped for a notification and failed for account
+  mail.** A school with no provider has nothing broken, and the row records
+  *why* it was skipped. A registration in the same state is broken, so
+  ``EmailDeliveryError`` reaches the caller and the user hears about it.
 
 The key never reaches the code, the logs or a test: it is read from the
 environment at send time and only its absence is ever reported.
@@ -35,8 +42,11 @@ import logging
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from smtplib import SMTPException
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
 from ..models.notifications import (
@@ -49,6 +59,11 @@ logger = logging.getLogger(__name__)
 
 RESEND_ENDPOINT = "https://api.resend.com/emails"
 REQUEST_TIMEOUT_SECONDS = 10
+# Settings validates `EMAIL_PROVIDER` against the same pair at boot. It cannot
+# import this module (an app importing settings that imports the app), so the
+# two values are spelled out in both places on purpose.
+EMAIL_PROVIDER_SMTP = "smtp"
+EMAIL_PROVIDER_RESEND = "resend"
 # One pass processes a bounded slice so a backlog cannot turn a single run into
 # an unbounded job. What is left waits for the next run, which is the correct
 # behaviour for a queue.
@@ -57,6 +72,10 @@ DELIVERY_BATCH_SIZE = 50
 # deployment may seed something else, but never empty by default: the cost of
 # forgetting is measured in sender reputation, not in a failed test.
 DEFAULT_BLOCKED_DOMAINS = ("drively.com",)
+
+
+class EmailDeliveryError(Exception):
+    """Account mail did not leave the building, and the caller must not pretend it did."""
 
 
 @dataclass(frozen=True)
@@ -72,7 +91,7 @@ class DeliveryOutcome:
 class EmailAdapter:
     """Anything that can take one message and report what happened to it."""
 
-    def send(self, *, to: str, subject: str, body: str) -> DeliveryOutcome:
+    def send(self, *, to: str, subject: str, body: str, html: str = "") -> DeliveryOutcome:
         raise NotImplementedError
 
 
@@ -82,8 +101,47 @@ class DisabledEmailAdapter(EmailAdapter):
     def __init__(self, reason: str):
         self.reason = reason
 
-    def send(self, *, to: str, subject: str, body: str) -> DeliveryOutcome:
+    def send(self, *, to: str, subject: str, body: str, html: str = "") -> DeliveryOutcome:
         return DeliveryOutcome(delivered=False, skipped=True, error=self.reason)
+
+
+class SmtpEmailAdapter(EmailAdapter):
+    """Django's own mail path, so the provider is configuration rather than code.
+
+    Which server this reaches is ``EMAIL_BACKEND``: a real relay in production,
+    the console in development, ``locmem`` under tests. The provider id of a
+    message is not available here, which is the price of not owning a client
+    per vendor.
+    """
+
+    def __init__(self, sender: str):
+        self._sender = sender
+
+    def send(self, *, to: str, subject: str, body: str, html: str = "") -> DeliveryOutcome:
+        message = EmailMultiAlternatives(
+            subject=subject,
+            body=body,
+            from_email=self._sender,
+            to=[to],
+        )
+        if html:
+            message.attach_alternative(html, "text/html")
+
+        try:
+            accepted = message.send(fail_silently=False)
+        except (SMTPException, OSError) as error:
+            logger.warning("SMTP delivery failed: %s", type(error).__name__)
+            return DeliveryOutcome(
+                delivered=False,
+                error="Nie udało się połączyć z serwerem poczty.",
+            )
+
+        if not accepted:
+            return DeliveryOutcome(
+                delivered=False,
+                error="Serwer poczty nie przyjął wiadomości.",
+            )
+        return DeliveryOutcome(delivered=True)
 
 
 class ResendEmailAdapter(EmailAdapter):
@@ -93,15 +151,16 @@ class ResendEmailAdapter(EmailAdapter):
         self._api_key = api_key
         self._sender = sender
 
-    def send(self, *, to: str, subject: str, body: str) -> DeliveryOutcome:
-        payload = json.dumps(
-            {
-                "from": self._sender,
-                "to": [to],
-                "subject": subject,
-                "text": body,
-            }
-        ).encode("utf-8")
+    def send(self, *, to: str, subject: str, body: str, html: str = "") -> DeliveryOutcome:
+        message = {
+            "from": self._sender,
+            "to": [to],
+            "subject": subject,
+            "text": body,
+        }
+        if html:
+            message["html"] = html
+        payload = json.dumps(message).encode("utf-8")
         request = urllib.request.Request(
             RESEND_ENDPOINT,
             data=payload,
@@ -163,20 +222,52 @@ def _describe_http_error(error) -> str:
     return f"Dostawca odrzucił wiadomość (HTTP {error.code})."
 
 
-def get_email_adapter() -> EmailAdapter:
-    """Pick the adapter from configuration, never from the caller."""
-    api_key = getattr(settings, "RESEND_API_KEY", "")
-    sender = getattr(settings, "NOTIFICATION_EMAIL_FROM", "") or getattr(
-        settings, "DEFAULT_FROM_EMAIL", ""
-    )
+def get_email_adapter(*, sender: str = "") -> EmailAdapter:
+    """Pick the adapter from configuration, never from the caller.
 
-    if not api_key:
-        return DisabledEmailAdapter(
-            "Wysyłka e-mail nie jest skonfigurowana (brak klucza dostawcy)."
-        )
+    ``sender`` lets account mail keep its own From address (``no-reply@``)
+    while notifications keep theirs; both have to live on the same verified
+    domain, or the provider rejects them.
+    """
+    sender = (
+        sender
+        or getattr(settings, "NOTIFICATION_EMAIL_FROM", "")
+        or getattr(settings, "DEFAULT_FROM_EMAIL", "")
+    )
     if not sender:
         return DisabledEmailAdapter("Wysyłka e-mail nie jest skonfigurowana (brak adresu nadawcy).")
-    return ResendEmailAdapter(api_key, sender)
+
+    provider = getattr(settings, "EMAIL_PROVIDER", EMAIL_PROVIDER_SMTP)
+    if provider == EMAIL_PROVIDER_SMTP:
+        return SmtpEmailAdapter(sender)
+    if provider == EMAIL_PROVIDER_RESEND:
+        api_key = getattr(settings, "RESEND_API_KEY", "")
+        if not api_key:
+            return DisabledEmailAdapter(
+                "Wysyłka e-mail nie jest skonfigurowana (brak klucza dostawcy)."
+            )
+        return ResendEmailAdapter(api_key, sender)
+    # Settings rejects an unknown value at boot. Reaching this means someone
+    # assigned it at runtime, and falling back would hide exactly the mistake
+    # this row exists to stop.
+    raise ImproperlyConfigured(f"Unknown EMAIL_PROVIDER: {provider!r}")
+
+
+def send_account_email(*, to: str, subject: str, body: str, html: str = "") -> None:
+    """Send one message the account depends on, or raise.
+
+    The notification queue can afford ``skipped``: nobody is blocked by a
+    reminder that was not sent. An address verification link is the account, so
+    every non-delivery here is an error the caller has to answer for.
+    """
+    outcome = get_email_adapter(sender=getattr(settings, "DEFAULT_FROM_EMAIL", "")).send(
+        to=to,
+        subject=subject,
+        body=body,
+        html=html,
+    )
+    if not outcome.delivered:
+        raise EmailDeliveryError(outcome.error or "Nie udało się wysłać wiadomości.")
 
 
 def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> dict:

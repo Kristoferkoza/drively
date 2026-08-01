@@ -2,12 +2,19 @@ from html import escape
 
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import EmailMultiAlternatives
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
+from apps.users.services.email_delivery import send_account_email
+
 BRAND_NAME = "Drively"
 SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
+# What the API says when the mail channel is down. The alternative was a
+# success response for a message that never left, which is the failure mode
+# L26-KOM-06 exists to remove.
+EMAIL_UNAVAILABLE_DETAIL = (
+    "Nie udało się wysłać wiadomości na podany adres. Spróbuj ponownie za kilka minut."
+)
 
 
 def build_email_verification_url(user):
@@ -82,14 +89,12 @@ def send_transactional_email(
         footer_note=footer_note,
     )
 
-    email = EmailMultiAlternatives(
+    send_account_email(
+        to=recipient_email,
         subject=subject,
         body=text_body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[recipient_email],
+        html=html_body,
     )
-    email.attach_alternative(html_body, "text/html")
-    email.send(fail_silently=False)
 
 
 def build_text_email(*, title: str, intro: str, button_url: str, footer_note: str):

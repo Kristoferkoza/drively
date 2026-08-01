@@ -6,6 +6,7 @@ an unconfigured school is *skipped with a reason* rather than failed.
 """
 
 import pytest
+from django.core.exceptions import ImproperlyConfigured
 
 from apps.users.models.notifications import (
     UserNotification,
@@ -17,6 +18,9 @@ from apps.users.services.email_delivery import (
     DeliveryOutcome,
     DisabledEmailAdapter,
     EmailAdapter,
+    ResendEmailAdapter,
+    SmtpEmailAdapter,
+    get_email_adapter,
     process_pending_email_deliveries,
 )
 from tests.helpers.schools import create_user
@@ -29,8 +33,8 @@ class _RecordingAdapter(EmailAdapter):
         self.outcome = outcome
         self.sent = []
 
-    def send(self, *, to, subject, body):
-        self.sent.append({"to": to, "subject": subject, "body": body})
+    def send(self, *, to, subject, body, html=""):
+        self.sent.append({"to": to, "subject": subject, "body": body, "html": html})
         return self.outcome
 
 
@@ -144,3 +148,25 @@ def test_a_rejected_message_explains_what_to_check():
 
     assert "403" in message
     assert "zweryfikowanej domeny" in message
+
+
+def test_the_configured_provider_decides_which_adapter_sends(settings):
+    """L26-KOM-06: the road out is picked in configuration, not per call site."""
+    settings.DEFAULT_FROM_EMAIL = "no-reply@drively.pl"
+
+    settings.EMAIL_PROVIDER = "smtp"
+    assert isinstance(get_email_adapter(), SmtpEmailAdapter)
+
+    settings.EMAIL_PROVIDER = "resend"
+    settings.RESEND_API_KEY = "re_test_key"
+    assert isinstance(get_email_adapter(), ResendEmailAdapter)
+
+    settings.RESEND_API_KEY = ""
+    assert isinstance(get_email_adapter(), DisabledEmailAdapter)
+
+
+def test_an_unknown_provider_is_refused_rather_than_defaulted(settings):
+    settings.EMAIL_PROVIDER = "smpt"
+
+    with pytest.raises(ImproperlyConfigured):
+        get_email_adapter()

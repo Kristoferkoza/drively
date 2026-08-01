@@ -1,14 +1,55 @@
-# Notification e-mail delivery (L26-KOM-02)
+# E-mail delivery (L26-KOM-02, L26-KOM-06)
 
-Notifications are written to `UserNotificationDelivery` with one row per channel.
-The platform channel is read straight from the dashboard inbox; the **e-mail**
-channel is drained by a scheduled command described here.
+Everything the product sends leaves through one channel, configured by
+`EMAIL_PROVIDER`, and there are two kinds of traffic on it:
 
-Until a provider key is configured the product **sends nothing and says so**:
-every pending e-mail delivery is marked `skipped` with the reason. Nothing is
-broken and nothing is silently lost — "we never sent it" always has an answer.
+- **Notifications.** Written to `UserNotificationDelivery`, one row per channel,
+  and drained by the scheduled command below. Without a provider they are
+  marked `skipped` with the reason: nothing is broken, nothing is silently lost,
+  and "we never sent it" always has an answer.
+- **Account mail.** Address verification and password reset. These *are* the
+  account, so a message that does not leave raises `EmailDeliveryError` and the
+  API answers `503` with a Polish message instead of reporting success. A
+  registration whose verification mail fails also rolls the account back, so the
+  address stays free for the next attempt.
 
-## Setup, step by step
+## Choosing the road out
+
+| `EMAIL_PROVIDER` | What it uses | When to pick it |
+|---|---|---|
+| `smtp` (default) | `django.core.mail`, that is `EMAIL_BACKEND` and the `EMAIL_HOST` family | Any provider with an SMTP relay, which is all of them. Console backend in development. |
+| `resend` | the REST adapter in `apps/users/services/email_delivery.py` | Resend specifically, when the per-message provider id is worth a vendor client. |
+
+**The process refuses to start when the channel cannot send.** Outside `DEBUG`,
+`config/settings.py` raises `ImproperlyConfigured` for a console/dummy/locmem
+backend, for `EMAIL_PROVIDER=smtp` with an empty `EMAIL_HOST`, for
+`EMAIL_PROVIDER=resend` without a key, and for a provider name that is neither.
+Every one of those used to look like a working deployment that sent nothing.
+
+The provider comparison behind the default, including deliverability to Polish
+mailboxes and GDPR residency, is in
+[`docs/backlog/komunikacja/kom-06-wybor-dostawcy-poczty.md`](../backlog/komunikacja/kom-06-wybor-dostawcy-poczty.md).
+
+## SMTP setup (`EMAIL_PROVIDER=smtp`)
+
+Take the host, port and credentials from the provider's SMTP page and put them
+in the root `.env`, never in the repository:
+
+```bash
+EMAIL_PROVIDER=smtp
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=...
+EMAIL_HOST_PASSWORD=...
+EMAIL_USE_TLS=True
+DEFAULT_FROM_EMAIL=Drively <no-reply@twoja-domena.pl>
+```
+
+The sending domain still needs SPF, DKIM and DMARC records (step 2 below);
+that part is the same whichever road the message takes.
+
+## Resend setup (`EMAIL_PROVIDER=resend`), step by step
 
 1. **Create a Resend account** at <https://resend.com>. The free tier covers
    3 000 e-mails per month, which is well above what a single school sends.
@@ -24,9 +65,14 @@ broken and nothing is silently lost — "we never sent it" always has an answer.
 
    ```bash
    # root .env — this file is git-ignored and must stay that way
+   EMAIL_PROVIDER=resend
    RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
    NOTIFICATION_EMAIL_FROM=Drively <powiadomienia@twoja-domena.pl>
    ```
+
+   `NOTIFICATION_EMAIL_FROM` applies to notifications only; account mail keeps
+   `DEFAULT_FROM_EMAIL` as its sender. Both must sit on the same verified
+   domain.
 
    `NOTIFICATION_EMAIL_FROM` must use the domain verified in step 2, otherwise
    the provider rejects the message.
@@ -79,10 +125,16 @@ the status code alone does not tell anyone what to change.
 ## Changing provider
 
 `apps/users/services/email_delivery.py` talks to an `EmailAdapter`: something
-that takes a message and returns an outcome. `ResendEmailAdapter` is one
-implementation over a plain REST call — no SDK, no extra dependency. Another
-provider means another adapter class and one line in `get_email_adapter()`; the
-queue, the statuses and the command stay unchanged.
+that takes a message and returns an outcome. `SmtpEmailAdapter` goes through
+`django.core.mail`, `ResendEmailAdapter` over a plain REST call — no SDK, no
+extra dependency.
+
+With `EMAIL_PROVIDER=smtp`, changing provider is **five environment variables
+and no diff**, because every provider on the shortlist offers an SMTP relay.
+That is the point of the default: the choice of vendor stays reversible while
+the queue, the statuses and the command stay unchanged. A vendor whose REST API
+buys something the relay does not (a per-message id, a webhook keyed to it) gets
+its own adapter class and one branch in `get_email_adapter()`.
 
 ## Deliberately out of scope
 

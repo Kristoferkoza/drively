@@ -17,6 +17,12 @@ Po zalozeniu konta uzytkownik trafia na ekran z prosba o sprawdzenie skrzynki -
 na podany adres wysylamy wiadomosc weryfikacyjna. Gdy e-mail jest juz zajety albo
 dane sa niepoprawne, formularz pokazuje czytelny komunikat.
 
+Gdy wiadomości weryfikacyjnej nie da się wysłać (poczta chwilowo niedostępna),
+rejestracja **nie kończy się sukcesem**: formularz prosi o ponowną próbę za
+kilka minut, a konto nie powstaje, więc ten sam adres można zarejestrować
+później. Wcześniej powstawało konto, którego właściciel nigdy nie dostał linku,
+a adresu nie dało się już użyć.
+
 ## Logowanie
 
 Uzytkownik loguje sie adresem e-mail i haslem. Po poprawnym zalogowaniu trafia na
@@ -51,6 +57,9 @@ bezpieczenstwa komunikat jest zawsze neutralny - nie zdradza, czy konto o tym
 adresie istnieje - i kieruje uzytkownika do skrzynki. Z otrzymanej wiadomosci
 uzytkownik przechodzi do formularza, w ktorym ustawia nowe haslo i potwierdza je.
 Nieprawidlowy lub przeterminowany link konczy sie komunikatem.
+
+Jeśli poczta jest chwilowo niedostępna, ekran mówi o tym wprost i prosi o
+ponowną próbę, zamiast odsyłać do skrzynki po wiadomość, która nie wyszła.
 
 ## Wylogowanie
 

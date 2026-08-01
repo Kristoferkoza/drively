@@ -7,7 +7,11 @@ import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import { registerSchema, type RegisterApiPayload } from './schemas';
-import { RegisterConflictError, registerService } from './service';
+import {
+    RegisterConflictError,
+    RegisterUnavailableError,
+    registerService,
+} from './service';
 
 export const register = async (
     _prev: FormState,
@@ -55,6 +59,10 @@ export const register = async (
                 success: false,
                 message: error.message || INVALID_DATA_MESSAGE,
             };
+        }
+
+        if (error instanceof RegisterUnavailableError) {
+            return { success: false, message: error.message };
         }
 
         return { success: false, message: UNEXPECTED_SERVER_ERROR };

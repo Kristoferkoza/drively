@@ -1,6 +1,7 @@
 import pytest
 from rest_framework.test import APIClient
 
+from tests.helpers.email import FAILING_EMAIL_BACKEND
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -126,6 +127,23 @@ def test_password_reset_request_returns_generic_message_for_existing_user(settin
     assert len(mailoutbox) == 1
     assert "driver@example.com" in mailoutbox[0].to
     assert response.data["debugResetUrl"] in mailoutbox[0].body
+
+
+def test_password_reset_request_reports_a_dead_mail_channel(settings):
+    """L26-KOM-06: better an honest 503 than a link we never sent."""
+    settings.EMAIL_PROVIDER = "smtp"
+    settings.EMAIL_BACKEND = FAILING_EMAIL_BACKEND
+    create_user(email="driver@example.com", password="StrongPass123!")
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/password/reset/request/",
+        {"email": "driver@example.com"},
+        format="json",
+    )
+
+    assert response.status_code == 503
+    assert "detail" in response.data
 
 
 def test_password_reset_request_does_not_reveal_missing_email(settings, mailoutbox):

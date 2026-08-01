@@ -18,6 +18,7 @@ env = environ.Env(
     NOTIFICATION_EMAIL_FROM=(str, ""),
     NOTIFICATION_EMAIL_BLOCKED_DOMAINS=(list, ["drively.com"]),
     EMAIL_DEBUG_LINKS=(bool, False),
+    EMAIL_PROVIDER=(str, "smtp"),
     EMAIL_HOST=(str, ""),
     EMAIL_PORT=(int, 587),
     EMAIL_HOST_USER=(str, ""),
@@ -216,6 +217,11 @@ NOTIFICATION_EMAIL_FROM = env("NOTIFICATION_EMAIL_FROM")
 # Demo accounts live on a domain nobody reads; sending there would burn the
 # sending reputation on bounces before the first real message goes out.
 NOTIFICATION_EMAIL_BLOCKED_DOMAINS = env.list("NOTIFICATION_EMAIL_BLOCKED_DOMAINS")
+# L26-KOM-06: one road out for every message, chosen here and nowhere else.
+# `smtp` reaches whatever EMAIL_BACKEND points at, which is how every provider
+# on the shortlist is reachable without a line of code; `resend` uses the REST
+# adapter. Values mirror apps/users/services/email_delivery.py.
+EMAIL_PROVIDER = env("EMAIL_PROVIDER")
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     default="django.core.mail.backends.console.EmailBackend",
@@ -229,12 +235,48 @@ EMAIL_USE_SSL = env("EMAIL_USE_SSL")
 EMAIL_TIMEOUT = env("EMAIL_TIMEOUT")
 EMAIL_DEBUG_LINKS = env("EMAIL_DEBUG_LINKS")
 
-if not DEBUG and EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+_KNOWN_EMAIL_PROVIDERS = ("smtp", "resend")
+# Backends that accept every message and deliver none of them. Useful in
+# development, indistinguishable from a working channel in production.
+_SILENT_EMAIL_BACKENDS = (
+    "django.core.mail.backends.console.EmailBackend",
+    "django.core.mail.backends.dummy.EmailBackend",
+    "django.core.mail.backends.locmem.EmailBackend",
+    "django.core.mail.backends.filebased.EmailBackend",
+)
+
+if EMAIL_PROVIDER not in _KNOWN_EMAIL_PROVIDERS:
+    # A typo used to fall through to a default, which is how a deployment ends
+    # up sending nothing while every log line says it is fine.
     raise ImproperlyConfigured(
-        "EMAIL_BACKEND is set to ConsoleEmailBackend in a non-DEBUG environment. "
-        "Emails will be silently lost. Set EMAIL_BACKEND to a real mail backend or "
-        "set DJANGO_DEBUG=true for local development."
+        f"EMAIL_PROVIDER is {EMAIL_PROVIDER!r}; expected one of {', '.join(_KNOWN_EMAIL_PROVIDERS)}."
     )
+
+if not DEBUG:
+    # Account mail (verification, password reset) and notifications share this
+    # channel, so a channel that cannot send is a product that cannot register
+    # anyone. Refuse to start rather than find out from a user.
+    if EMAIL_PROVIDER == "smtp" and EMAIL_BACKEND in _SILENT_EMAIL_BACKENDS:
+        raise ImproperlyConfigured(
+            f"EMAIL_BACKEND is set to {EMAIL_BACKEND} in a non-DEBUG environment. "
+            "Emails will be silently lost. Set EMAIL_BACKEND to a real mail backend, "
+            "switch EMAIL_PROVIDER to a provider adapter, or set DJANGO_DEBUG=true "
+            "for local development."
+        )
+    if (
+        EMAIL_PROVIDER == "smtp"
+        and EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+        and not EMAIL_HOST
+    ):
+        raise ImproperlyConfigured(
+            "EMAIL_HOST is empty while EMAIL_PROVIDER=smtp. The configuration looks "
+            "complete and sends nothing. Set EMAIL_HOST or pick another provider."
+        )
+    if EMAIL_PROVIDER == "resend" and not RESEND_API_KEY:
+        raise ImproperlyConfigured(
+            "RESEND_API_KEY is empty while EMAIL_PROVIDER=resend. Every message would "
+            "be recorded as skipped and no account could be verified."
+        )
 
 if EMAIL_DEBUG_LINKS and not DEBUG:
     raise ImproperlyConfigured(

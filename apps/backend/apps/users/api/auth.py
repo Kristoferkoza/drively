@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db import transaction
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -7,7 +8,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.users.emails import send_email_verification_message
+from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_email_verification_message
 from apps.users.serializers.auth import (
     EmailTokenObtainPairSerializer,
     EmailVerifiedTokenRefreshSerializer,
@@ -15,6 +16,7 @@ from apps.users.serializers.auth import (
     RegisterSerializer,
 )
 from apps.users.serializers.profile import UserSerializer
+from apps.users.services.email_delivery import EmailDeliveryError
 from apps.users.throttling import LoginEmailRateThrottle
 
 
@@ -27,8 +29,21 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        verification_url = send_email_verification_message(user)
+
+        try:
+            # The account and the message that unlocks it stand or fall
+            # together. Keeping an account whose owner never got the link, on
+            # an address that can no longer be registered, is a worse state
+            # than no account at all.
+            with transaction.atomic():
+                user = serializer.save()
+                verification_url = send_email_verification_message(user)
+        except EmailDeliveryError:
+            return Response(
+                {"detail": EMAIL_UNAVAILABLE_DETAIL},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         data = UserSerializer(user).data
         if settings.EMAIL_DEBUG_LINKS:
             data["debugEmailVerificationUrl"] = verification_url

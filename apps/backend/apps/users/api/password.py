@@ -6,12 +6,13 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from apps.users.emails import send_password_reset_message
+from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_password_reset_message
 from apps.users.serializers.auth import (
     PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
 )
+from apps.users.services.email_delivery import EmailDeliveryError
 from apps.users.services.sessions import revoke_user_refresh_tokens
 from apps.users.throttling import (
     PasswordResetConfirmUidRateThrottle,
@@ -31,7 +32,19 @@ class PasswordResetRequestView(APIView):
         reset_url = None
         user = serializer.get_user()
         if user:
-            reset_url = send_password_reset_message(user)
+            try:
+                reset_url = send_password_reset_message(user)
+            except EmailDeliveryError:
+                # The neutral 200 below is what keeps this endpoint from
+                # confirming which addresses have accounts, and answering 503
+                # here gives that away for the duration of an outage. It still
+                # wins: while the channel is down nobody can reset a password
+                # anyway, and the alternative is telling every user we sent a
+                # link we did not send.
+                return Response(
+                    {"detail": EMAIL_UNAVAILABLE_DETAIL},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
 
         data = {
             "detail": (

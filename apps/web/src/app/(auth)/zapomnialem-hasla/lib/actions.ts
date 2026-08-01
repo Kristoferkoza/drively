@@ -3,6 +3,7 @@
 import { z } from 'zod';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
@@ -34,7 +35,12 @@ export const requestPasswordReset = async (
                 cache: 'no-store',
             }),
         isSuccess: responseSucceeded,
-        failure: () => ({ success: false, message: INVALID_DATA_MESSAGE }),
+        // The backend answers 503 when the mail channel is down, and "podane
+        // dane są nieprawidłowe" would blame the user for it.
+        failure: async (response) => ({
+            success: false,
+            message: await parseApiErrorMessage(response, INVALID_DATA_MESSAGE),
+        }),
         success: async (response) => {
             const parsed = passwordResetResponseSchema.safeParse(
                 await response.json(),

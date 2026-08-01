@@ -5,11 +5,12 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from apps.users.emails import send_email_verification_message
+from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_email_verification_message
 from apps.users.serializers.auth import (
     EmailVerificationConfirmSerializer,
     EmailVerificationRequestSerializer,
 )
+from apps.users.services.email_delivery import EmailDeliveryError
 
 
 class EmailVerificationRequestView(APIView):
@@ -41,7 +42,14 @@ class EmailVerificationRequestView(APIView):
                 status=status.HTTP_200_OK,
             )
 
-        verification_url = send_email_verification_message(user)
+        try:
+            verification_url = send_email_verification_message(user)
+        except EmailDeliveryError:
+            return Response(
+                {"detail": EMAIL_UNAVAILABLE_DETAIL},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         if settings.EMAIL_DEBUG_LINKS:
             data["debugEmailVerificationUrl"] = verification_url
         return Response(data, status=status.HTTP_200_OK)

@@ -22,7 +22,18 @@ class RegisterUnexpectedError extends Error {
     }
 }
 
+/** The account was not created because its verification e-mail could not be sent. */
+export class RegisterUnavailableError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'RegisterUnavailableError';
+        Object.setPrototypeOf(this, RegisterUnavailableError.prototype);
+    }
+}
+
 const REGISTER_CONFLICT_MESSAGE = 'Nieprawidłowe dane lub konto już istnieje';
+const REGISTER_UNAVAILABLE_MESSAGE =
+    'Nie udało się wysłać wiadomości na podany adres. Spróbuj ponownie za kilka minut.';
 
 export const registerService = async (
     payload: RegisterApiPayload,
@@ -44,6 +55,14 @@ export const registerService = async (
         if (nextPath) searchParams.set('next', nextPath);
 
         redirect(`/sprawdz-email?${searchParams.toString()}`);
+    }
+
+    // No account was created, so this is a "try again", not a "you did
+    // something wrong" and not a generic server error either.
+    if (response.status === 503) {
+        throw new RegisterUnavailableError(
+            await parseApiErrorMessage(response, REGISTER_UNAVAILABLE_MESSAGE),
+        );
     }
 
     if (response.status === 409 || response.status === 400) {
