@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
@@ -20,9 +21,17 @@ from apps.driver_zone.services.content_reports import (
     resolve_driver_zone_post_reports,
 )
 
+from ..serializers import (
+    DriverZoneModerationQueueResponseSerializer,
+    DriverZonePostSerializer,
+)
 from .helpers import serialize_driver_zone_moderation_queue
 
 
+@extend_schema(
+    request=DriverZoneContentReportSerializer,
+    responses={201: DriverZoneContentReportResponseSerializer},
+)
 class DriverZoneContentReportView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -49,6 +58,7 @@ class DriverZoneContentReportView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses=DriverZoneModerationQueueResponseSerializer)
 class DriverZoneModerationReportQueueView(APIView):
     permission_classes = (IsAdminUser,)
 
@@ -65,6 +75,10 @@ class DriverZoneModerationReportQueueView(APIView):
         )
 
 
+@extend_schema(
+    request=DriverZoneModerationResolveSerializer,
+    responses=DriverZonePostSerializer,
+)
 class DriverZoneModerationResolveReportsView(APIView):
     permission_classes = (IsAdminUser,)
 

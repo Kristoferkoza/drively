@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
@@ -13,12 +14,17 @@ from apps.driver_zone.services.submissions import (
     create_job_offer_submission,
 )
 
+from ..serializers import DriverZonePostSerializer, DriverZoneUserSubmissionQueueResponseSerializer
 from .helpers import (
     serialize_driver_zone_post,
     serialize_driver_zone_user_submission_queue,
 )
 
 
+@extend_schema(
+    request=DriverZoneEducationalMaterialSubmissionSerializer,
+    responses={201: DriverZonePostSerializer},
+)
 class DriverZoneEducationalMaterialSubmissionView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -37,6 +43,10 @@ class DriverZoneEducationalMaterialSubmissionView(APIView):
         )
 
 
+@extend_schema(
+    request=DriverZoneJobOfferSubmissionSerializer,
+    responses={201: DriverZonePostSerializer},
+)
 class DriverZoneJobOfferSubmissionView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -55,6 +65,7 @@ class DriverZoneJobOfferSubmissionView(APIView):
         )
 
 
+@extend_schema(responses=DriverZoneUserSubmissionQueueResponseSerializer)
 class DriverZoneMySubmissionListView(APIView):
     permission_classes = (IsAuthenticated,)
 

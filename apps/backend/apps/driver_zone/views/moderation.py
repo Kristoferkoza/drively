@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
@@ -15,12 +16,17 @@ from apps.driver_zone.serializers import (
 )
 from apps.driver_zone.services.submissions import moderate_driver_zone_submission
 
+from ..serializers import (
+    DriverZoneModerationSubmissionQueueResponseSerializer,
+    DriverZoneSubmissionModerationResponseSerializer,
+)
 from .helpers import (
     serialize_driver_zone_submission_moderation_queue,
     serialize_submission_moderation_result,
 )
 
 
+@extend_schema(responses=DriverZoneModerationStatsSerializer)
 class DriverZoneModerationStatsView(APIView):
     permission_classes = (IsAdminUser,)
 
@@ -29,6 +35,7 @@ class DriverZoneModerationStatsView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=DriverZoneModerationSubmissionQueueResponseSerializer)
 class DriverZoneModerationSubmissionQueueView(APIView):
     permission_classes = (IsAdminUser,)
 
@@ -45,6 +52,10 @@ class DriverZoneModerationSubmissionQueueView(APIView):
         )
 
 
+@extend_schema(
+    request=DriverZoneSubmissionModerationSerializer,
+    responses=DriverZoneSubmissionModerationResponseSerializer,
+)
 class DriverZoneModerationResolveSubmissionView(APIView):
     permission_classes = (IsAdminUser,)
 

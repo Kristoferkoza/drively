@@ -1,6 +1,7 @@
 from urllib.parse import urlparse
 
 from django.shortcuts import redirect
+from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
@@ -16,6 +17,7 @@ from apps.driver_zone.services.analytics import (
     increment_driver_zone_post_view,
 )
 
+from ..serializers import DriverZonePostListResponseSerializer, DriverZonePostSerializer
 from .helpers import (
     get_driver_zone_post_cta_url,
     serialize_driver_zone_post,
@@ -23,6 +25,7 @@ from .helpers import (
 )
 
 
+@extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZonePostListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -93,6 +96,7 @@ class DriverZonePostListView(APIView):
         )
 
 
+@extend_schema(responses=DriverZonePostSerializer)
 class DriverZonePostDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -107,6 +111,7 @@ class DriverZonePostDetailView(APIView):
         return serialize_driver_zone_post(request=request, post=post)
 
 
+@extend_schema(responses={302: None})
 class DriverZonePostCtaRedirectView(APIView):
     permission_classes = (IsAuthenticated,)
 

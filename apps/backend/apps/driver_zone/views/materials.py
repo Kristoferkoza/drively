@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -22,6 +23,7 @@ from apps.driver_zone.services.saved_materials import (
     save_educational_material_for_user,
 )
 
+from ..serializers import DriverZonePostListResponseSerializer, DriverZonePostSerializer
 from .helpers import (
     get_published_educational_material_or_404,
     serialize_driver_zone_post,
@@ -29,6 +31,7 @@ from .helpers import (
 )
 
 
+@extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZoneSavedEducationalMaterialListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -47,6 +50,7 @@ class DriverZoneSavedEducationalMaterialListView(APIView):
         )
 
 
+@extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
 class DriverZoneSavedEducationalMaterialView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -61,6 +65,7 @@ class DriverZoneSavedEducationalMaterialView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZoneCompletedEducationalMaterialListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -79,6 +84,7 @@ class DriverZoneCompletedEducationalMaterialListView(APIView):
         )
 
 
+@extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
 class DriverZoneCompletedEducationalMaterialView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -93,6 +99,10 @@ class DriverZoneCompletedEducationalMaterialView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(
+    request=DriverZoneEducationalMaterialRatingSerializer,
+    responses={200: DriverZonePostSerializer, 204: None},
+)
 class DriverZoneEducationalMaterialRatingView(APIView):
     permission_classes = (IsAuthenticated,)
 

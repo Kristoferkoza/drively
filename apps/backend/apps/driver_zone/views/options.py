@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -22,6 +23,7 @@ from apps.driver_zone.serializers import (
 from apps.driver_zone.services.publication import get_submission_limit_statuses
 
 
+@extend_schema(responses=DriverZoneCareerGoalListSerializer)
 class DriverZoneCareerGoalListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -32,6 +34,7 @@ class DriverZoneCareerGoalListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=DriverZoneExamMistakeListSerializer)
 class DriverZoneExamMistakeListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -42,6 +45,7 @@ class DriverZoneExamMistakeListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=DriverZoneGlossaryTermListSerializer)
 class DriverZoneGlossaryTermListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -52,6 +56,7 @@ class DriverZoneGlossaryTermListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=DriverZonePostKindListSerializer)
 class DriverZonePostKindListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -60,6 +65,7 @@ class DriverZonePostKindListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=DriverZonePostFilterOptionsSerializer)
 class DriverZonePostFilterOptionsView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -70,6 +76,7 @@ class DriverZonePostFilterOptionsView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=DriverZoneSubmissionLimitStatusListSerializer)
 class DriverZoneSubmissionLimitStatusView(APIView):
     permission_classes = (IsAuthenticated,)
 

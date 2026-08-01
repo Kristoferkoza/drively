@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -14,6 +15,7 @@ from apps.driver_zone.services.saved_job_offers import (
     save_job_offer_for_user,
 )
 
+from ..serializers import DriverZonePostListResponseSerializer, DriverZonePostSerializer
 from .helpers import (
     get_published_job_offer_or_404,
     serialize_driver_zone_post,
@@ -21,6 +23,7 @@ from .helpers import (
 )
 
 
+@extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZoneSavedJobOfferListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -39,6 +42,7 @@ class DriverZoneSavedJobOfferListView(APIView):
         )
 
 
+@extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
 class DriverZoneSavedJobOfferView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -53,6 +57,7 @@ class DriverZoneSavedJobOfferView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(request=None, responses={204: None})
 class DriverZoneRenewJobOfferView(APIView):
     permission_classes = (IsAuthenticated,)
 
