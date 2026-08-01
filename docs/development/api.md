@@ -92,6 +92,27 @@ environment variables (`docs/development/environment.md`):
   multiplies each limit by the number of workers, so the default is a file
   cache shared by the workers of a host; more than one host needs Redis.
 
+### Provider webhooks
+
+A payment webhook is the only trustworthy word that money moved — a redirect
+back from a gateway is not — so the endpoint has to prove three things about
+every delivery, and `apps/payments/demo_provider.py` is the shape to copy when
+a real provider is added:
+
+1. **The signature covers the body.** `X-Drively-Demo-Signature` is
+   `t=<unix>,v1=<hex hmac-sha256>` over `"<t>.<raw body>"`. A header that only
+   proves knowledge of a shared secret is a bearer token wearing the word
+   signature: it says nothing about what arrived with it.
+2. **The timestamp is fresh** (300 s), so a captured request stops working.
+3. **The signature is single use** inside that window, so it cannot be replayed
+   while still fresh. A genuine provider retry re-signs with a new timestamp and
+   is handled idempotently by `eventId`, which is a different property.
+
+Read `request.body` before `request.data`: a signature over a re-serialised
+payload signs our own formatting, and Django refuses the body once the stream
+has been parsed. Every failure returns the same 403 — naming which check
+refused only helps whoever is probing.
+
 ### Adding an endpoint
 
 - Keep views thin: they orchestrate HTTP, serializers, selectors, services.

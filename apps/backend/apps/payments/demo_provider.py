@@ -1,6 +1,9 @@
+import hashlib
 import hmac
+import time
 
 from django.conf import settings
+from django.core.cache import cache
 from django.utils import timezone
 
 from .choices import (
@@ -9,6 +12,7 @@ from .choices import (
     PaymentScenario,
     PaymentTransactionStatus,
 )
+from .constants import DEMO_WEBHOOK_TOLERANCE_SECONDS
 from .events import build_provider_event_id, record_provider_event
 from .exceptions import PaymentCheckoutError
 from .models import PaymentCheckoutSession, PaymentTransaction
@@ -19,11 +23,73 @@ def get_demo_webhook_secret() -> str:
     return str(configured_secret) if configured_secret else ""
 
 
-def verify_demo_webhook_signature(signature: str) -> bool:
+def build_demo_webhook_signature(*, body: bytes, timestamp: int) -> str:
+    """The header a sender puts on a webhook: `t=<unix>,v1=<hex hmac>`.
+
+    The signed string is the timestamp, a dot and the raw body, so the timestamp
+    cannot be moved to a different body and a body cannot be moved to a
+    different timestamp.
+    """
+
+    secret = get_demo_webhook_secret()
+    signed_payload = f"{timestamp}.".encode() + body
+    digest = hmac.new(secret.encode(), signed_payload, hashlib.sha256).hexdigest()
+    return f"t={timestamp},v1={digest}"
+
+
+def _parse_signature_header(header: str) -> tuple[int, str] | None:
+    timestamp = ""
+    digest = ""
+    for part in str(header).split(","):
+        key, _, value = part.strip().partition("=")
+        if key == "t":
+            timestamp = value
+        elif key == "v1":
+            digest = value
+    if not timestamp.isdigit() or not digest:
+        return None
+    return int(timestamp), digest
+
+
+def verify_demo_webhook_signature(header: str, body: bytes) -> bool:
+    """Whether this exact body, at this time, was signed by the shared secret.
+
+    The header used to be the secret itself, which is a bearer token wearing the
+    word "signature": it says nothing about the body, so anyone who ever saw one
+    request could resend any amount they liked with the same header (L26-SEC-11).
+
+    Three things have to hold, and failing any of them looks identical from the
+    outside on purpose:
+
+    1. the digest matches an HMAC over `<timestamp>.<raw body>`, so changing one
+       field of the body invalidates it;
+    2. the timestamp is within the tolerance window, so a captured request stops
+       working within minutes rather than never;
+    3. the signature has not been seen before inside that window, so the capture
+       cannot be replayed even while it is still fresh.
+    """
+
     secret = get_demo_webhook_secret()
     if not secret:
         return False
-    return hmac.compare_digest(signature, secret)
+
+    parsed = _parse_signature_header(header)
+    if parsed is None:
+        return False
+    timestamp, digest = parsed
+
+    if abs(int(time.time()) - timestamp) > DEMO_WEBHOOK_TOLERANCE_SECONDS:
+        return False
+
+    expected = build_demo_webhook_signature(body=body, timestamp=timestamp)
+    if not hmac.compare_digest(f"t={timestamp},v1={digest}", expected):
+        return False
+
+    # `add` writes only when the key is absent, so the check and the claim are
+    # one operation. It expires with the tolerance window because outside it the
+    # timestamp check already refuses, and keeping the key longer would only
+    # grow a cache nobody reads.
+    return cache.add(f"payments:demo-webhook:{digest}", True, DEMO_WEBHOOK_TOLERANCE_SECONDS)
 
 
 def get_demo_webhook_status_for_event_type(event_type: str) -> dict:

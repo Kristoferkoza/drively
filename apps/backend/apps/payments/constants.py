@@ -6,6 +6,11 @@ DRIVER_ZONE_MATERIAL_COMMISSION_RATE = Decimal("10.00")
 PLATFORM_COMMISSION_RATE = Decimal("0.00")
 PROVIDER_FEE_RATE = Decimal("1.20")
 
+# How far a webhook's own timestamp may be from ours before the event is refused
+# (L26-SEC-11). Wide enough for a slow provider and a clock that drifts, short
+# enough that a captured request is worthless by the time it is used.
+DEMO_WEBHOOK_TOLERANCE_SECONDS = 300
+
 THEORY_ACCESS_ENTITLEMENT = "theory.full_access"
 PREMIUM_ACCESS_ENTITLEMENT = "premium.full_access"
 COURSE_ENROLLMENT_PRODUCT_CODE = "course-enrollment"
