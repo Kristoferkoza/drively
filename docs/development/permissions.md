@@ -226,6 +226,27 @@ attacker who can already run arbitrary SQL. The backend contains no `raw()`,
 `cursor()` or `.extra()` at all, so that vector does not currently exist; if one
 is ever added, connect as a dedicated login role instead of entering it.
 
+### A new table cannot skip the floor (SEC-09)
+
+Migration `0074` grants the application role every *future* table through
+`ALTER DEFAULT PRIVILEGES`. That is deliberate — a table nobody granted would
+fail loudly with a permission error instead of quietly returning nothing — but
+it also means a table created later is readable by default and leaves the
+protection by simply existing. `schools_studentlead` (name, phone, e-mail,
+message) and `schools_funnelevent` were born that way, and nothing said a word.
+
+`tests/schools/test_tenant_floor_coverage.py` is that word. A model with a
+direct foreign key to `DrivingSchool` must either use `TenantScopedManager` or
+carry a row level security policy; anything else has to be on the list of tables
+that predate the gate, and that list is only allowed to get shorter. A table
+that gains a floor and stays on the list fails the same file, so the number of
+entries keeps meaning what it says.
+
+The rule follows a *direct* foreign key. A table that reaches a school through
+an enrollment (the shape the three covered tables have) is outside it, on
+purpose: a graph walk would trade a rule anyone can check for one people argue
+about.
+
 ### Working with it
 
 - Route every school-scoped view through `resolve_active_membership` (directly
