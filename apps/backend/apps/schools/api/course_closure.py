@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -37,6 +38,12 @@ def _closure_state(enrollment):
     }
 
 
+@extend_schema_view(
+    get=extend_schema(responses=CourseClosureStateSerializer),
+    post=extend_schema(
+        request=CourseClosureWriteSerializer, responses=CourseClosureStateSerializer
+    ),
+)
 class SchoolStudentCourseClosureView(APIView):
     """Close a course as completed or interrupted (L26-KUR-03).
 

@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,6 +10,7 @@ from ..services.document_snapshots import build_document_history
 from .memberships import get_school_student_membership
 
 
+@extend_schema(responses=DocumentHistorySerializer)
 class SchoolStudentDocumentHistoryView(APIView):
     """Which versions of which documents were generated for one course (DOC-04)."""
 

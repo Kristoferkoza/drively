@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -116,6 +117,7 @@ def apply_review_sorting(queryset, request):
     return queryset.order_by("-date", "-id")
 
 
+@extend_schema(responses=SchoolReviewListResponseSerializer)
 class SchoolReviewListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -139,6 +141,7 @@ class SchoolReviewListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(request=CourseReviewCreateSerializer, responses={201: SchoolReviewSerializer})
 class MyCourseReviewCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 

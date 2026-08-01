@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,6 +18,13 @@ from ..services.installments import (
 from .memberships import get_school_student_management_membership
 
 
+@extend_schema_view(
+    get=extend_schema(responses=CourseInstallmentSummarySerializer),
+    post=extend_schema(
+        request=CourseInstallmentCreateSerializer,
+        responses={201: CourseInstallmentSummarySerializer},
+    ),
+)
 class SchoolStudentInstallmentsView(APIView):
     """The instalment schedule for one course (L26-FIN-02).
 
@@ -64,6 +72,7 @@ class SchoolStudentInstallmentsView(APIView):
         return Response(CourseInstallmentSummarySerializer(payload).data, status=201)
 
 
+@extend_schema(request=None, responses=CourseInstallmentSummarySerializer)
 class SchoolStudentInstallmentPaymentView(APIView):
     """Record that an agreed instalment was actually paid (L26-FIN-02)."""
 

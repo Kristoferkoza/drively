@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
@@ -32,6 +33,7 @@ from .memberships import (
 )
 
 
+@extend_schema(responses=SchoolCourseDocumentListResponseSerializer)
 class SchoolCourseDocumentListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -65,6 +67,7 @@ class SchoolCourseDocumentListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(request=CourseDocumentUpdateSerializer, responses=SchoolCourseDocumentSerializer)
 class SchoolCourseDocumentDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -96,6 +99,10 @@ class SchoolCourseDocumentDetailView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(
+    request={"multipart/form-data": CourseDocumentUploadSerializer},
+    responses=SchoolCourseDocumentSerializer,
+)
 class SchoolCourseDocumentUploadView(APIView):
     permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser, FormParser)
@@ -130,6 +137,10 @@ class SchoolCourseDocumentUploadView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request={"multipart/form-data": CourseDocumentUploadSerializer},
+    responses=SchoolCourseDocumentSerializer,
+)
 class MyCourseDocumentUploadView(APIView):
     permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser, FormParser)

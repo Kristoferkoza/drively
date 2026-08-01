@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,6 +10,7 @@ from ..services.completion_package import build_completion_package
 from .memberships import get_school_student_membership
 
 
+@extend_schema(responses=CompletionPackageSerializer)
 class SchoolStudentCompletionPackageView(APIView):
     """What the school hands over when a course ends (L26-DOC-06).
 

@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -10,6 +11,7 @@ from ..services.student_contract import build_student_contract
 from .memberships import get_school_student_management_membership
 
 
+@extend_schema(responses=StudentContractSerializer)
 class SchoolStudentContractView(APIView):
     """The training contract for one course (L26-LEX-02).
 

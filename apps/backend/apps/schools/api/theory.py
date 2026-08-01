@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -37,6 +38,12 @@ def _may_manage(membership, session=None) -> bool:
     return session is not None and session.instructor_id == membership.pk
 
 
+@extend_schema_view(
+    get=extend_schema(responses=TheorySessionListResponseSerializer),
+    post=extend_schema(
+        request=TheorySessionWriteSerializer, responses={201: TheorySessionSerializer}
+    ),
+)
 class SchoolTheorySessionListView(APIView):
     """Theory classes of the school (L26-TEO-01)."""
 
@@ -93,6 +100,13 @@ class SchoolTheorySessionListView(APIView):
         return Response(TheorySessionSerializer(created).data, status=201)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=TheorySessionDetailSerializer),
+    put=extend_schema(
+        request=TheoryAttendanceWriteSerializer,
+        responses=TheorySessionDetailSerializer,
+    ),
+)
 class SchoolTheorySessionDetailView(APIView):
     """One theory class with its attendance sheet (L26-TEO-01)."""
 

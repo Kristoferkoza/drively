@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -53,6 +54,7 @@ from ..services.student_instructors import (
 from .memberships import get_school_student_management_membership, get_school_student_membership
 
 
+@extend_schema(responses=SchoolStudentListResponseSerializer)
 class SchoolStudentListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -77,6 +79,7 @@ class SchoolStudentListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=SchoolStudentWaitingInstructorResponseSerializer)
 class SchoolStudentWaitingInstructorListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -97,6 +100,7 @@ class SchoolStudentWaitingInstructorListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=SchoolPreferredInstructorQueueResponseSerializer)
 class SchoolPreferredInstructorQueueView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -127,6 +131,7 @@ class SchoolPreferredInstructorQueueView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=SchoolStudentDetailSerializer)
 class SchoolStudentDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -199,6 +204,13 @@ class SchoolStudentDetailView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolStudentInstructorOptionsResponseSerializer),
+    patch=extend_schema(
+        request=SchoolStudentInstructorAssignmentSerializer,
+        responses=SchoolStudentDetailSerializer,
+    ),
+)
 class SchoolStudentInstructorAssignmentView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -258,6 +270,9 @@ class SchoolStudentInstructorAssignmentView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(
+    request=SchoolStudentInstructorProposalSerializer, responses=SchoolStudentDetailSerializer
+)
 class SchoolStudentInstructorProposalView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -293,6 +308,10 @@ class SchoolStudentInstructorProposalView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(
+    request=SchoolStudentInstructorProposalCancelSerializer,
+    responses=SchoolStudentDetailSerializer,
+)
 class SchoolStudentInstructorProposalCancelView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -332,6 +351,13 @@ class SchoolStudentInstructorProposalCancelView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=CourseReadinessSerializer),
+    patch=extend_schema(
+        request=CourseReadinessUpdateSerializer,
+        responses=CourseReadinessSerializer,
+    ),
+)
 class SchoolStudentReadinessView(APIView):
     permission_classes = (IsAuthenticated,)
 

@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import F
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -46,6 +47,7 @@ def get_school_quality_membership(user, school_uuid):
     )
 
 
+@extend_schema(responses=PracticalExamAttemptListResponseSerializer)
 class SchoolPracticalExamAttemptListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -76,6 +78,10 @@ class SchoolPracticalExamAttemptListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=CourseExamListResponseSerializer),
+    post=extend_schema(request=CourseExamWriteSerializer, responses={201: CourseExamSerializer}),
+)
 class SchoolCourseExamListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -120,6 +126,7 @@ class SchoolCourseExamListCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(request=CourseExamUpdateSerializer, responses=CourseExamSerializer)
 class SchoolCourseExamDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -149,6 +156,10 @@ class SchoolCourseExamDetailView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=CourseExamSerializer(many=True)),
+    post=extend_schema(request=CourseExamWriteSerializer, responses={201: CourseExamSerializer}),
+)
 class MyCourseExamListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -192,6 +203,7 @@ class MyCourseExamListCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(request=CourseExamUpdateSerializer, responses=CourseExamSerializer)
 class MyCourseExamDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 

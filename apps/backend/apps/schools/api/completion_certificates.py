@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -52,6 +53,13 @@ def _build_state(enrollment, membership):
     }
 
 
+@extend_schema_view(
+    get=extend_schema(responses=TrainingCompletionCertificateStateSerializer),
+    post=extend_schema(
+        request=None,
+        responses={201: TrainingCompletionCertificateStateSerializer},
+    ),
+)
 class SchoolStudentCompletionCertificateView(APIView):
     """Statutory state of the completion certificate for one enrollment (DOC-07).
 
@@ -94,6 +102,7 @@ class SchoolStudentCompletionCertificateView(APIView):
         return Response(serializer.data, status=201)
 
 
+@extend_schema(responses=CompletionCertificateDocumentSerializer)
 class SchoolStudentCompletionCertificateDocumentView(APIView):
     """The printable certificate for one enrollment (L26-DOC-07 slice 2/2).
 
