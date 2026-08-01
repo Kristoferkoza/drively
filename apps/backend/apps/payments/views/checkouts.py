@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -10,6 +11,13 @@ from ..serializers import (
 )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=PaymentCheckoutSessionSerializer(many=True)),
+    post=extend_schema(
+        request=PaymentCheckoutSessionCreateSerializer,
+        responses={201: PaymentCheckoutSessionSerializer},
+    ),
+)
 class PaymentCheckoutSessionListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 

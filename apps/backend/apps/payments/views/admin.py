@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
@@ -191,6 +192,10 @@ class PaymentAdminProviderEventListView(generics.ListAPIView):
         return queryset[: get_payment_admin_list_limit(self.request)]
 
 
+@extend_schema(
+    request=PaymentAdminCheckoutResolveSerializer,
+    responses=PaymentCheckoutSessionSerializer,
+)
 class PaymentAdminCheckoutResolveView(APIView):
     permission_classes = (IsAdminUser,)
 
@@ -209,6 +214,10 @@ class PaymentAdminCheckoutResolveView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(
+    request=PaymentAdminRefundCreateSerializer,
+    responses={201: PaymentRefundSerializer},
+)
 class PaymentAdminCheckoutRefundCreateView(APIView):
     permission_classes = (IsAdminUser,)
 
@@ -227,6 +236,7 @@ class PaymentAdminCheckoutRefundCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses=PaymentOperationsSummarySerializer)
 class PaymentOperationsSummaryView(APIView):
     permission_classes = (IsAdminUser,)
 

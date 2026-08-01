@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -28,6 +29,10 @@ class PaymentPromotionRedemptionListView(generics.ListAPIView):
         )
 
 
+@extend_schema(
+    request=PaymentPromotionCodeRedeemSerializer,
+    responses={201: PaymentPromotionRedemptionSerializer},
+)
 class PaymentPromotionCodeRedeemView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -42,6 +47,10 @@ class PaymentPromotionCodeRedeemView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=PaymentPromotionCodePreviewSerializer,
+    responses=PaymentPromotionCodePreviewResponseSerializer,
+)
 class PaymentPromotionCodePreviewView(APIView):
     permission_classes = (IsAuthenticated,)
 

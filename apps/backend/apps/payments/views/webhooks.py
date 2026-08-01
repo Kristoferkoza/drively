@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -7,6 +8,10 @@ from ..demo_provider import verify_demo_webhook_signature
 from ..serializers import PaymentDemoWebhookSerializer, PaymentProviderEventSerializer
 
 
+@extend_schema(
+    request=PaymentDemoWebhookSerializer,
+    responses=PaymentProviderEventSerializer,
+)
 class PaymentDemoWebhookView(APIView):
     permission_classes = (AllowAny,)
 
