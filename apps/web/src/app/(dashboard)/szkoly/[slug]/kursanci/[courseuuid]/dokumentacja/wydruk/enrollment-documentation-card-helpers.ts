@@ -1,4 +1,4 @@
-import { formatNumber } from '@/lib/formatters/number';
+import { formatNumber, formatPracticeHours } from '@/lib/formatters/number';
 import type {
     EnrollmentDocumentationCompletenessIssue,
     EnrollmentDocumentationCompletenessStatus,
@@ -63,11 +63,4 @@ export const formatTotalDuration = (totalMinutes: number): string => {
     return `${hours} godz. ${minutes} min`;
 };
 
-export const formatTotalPracticeUnits = (value: number): string => {
-    const formatted = new Intl.NumberFormat('pl-PL', {
-        minimumFractionDigits: value % 1 === 0 ? 0 : 2,
-        maximumFractionDigits: 2,
-    }).format(value);
-
-    return `${formatted} godz.`;
-};
+export const formatTotalPracticeUnits = formatPracticeHours;

@@ -1,5 +1,7 @@
 import { SegmentedProgressLegend } from '@/components/SegmentedProgress';
 
+import { formatPracticeHours } from '@/lib/formatters/number';
+
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { ProgressSummary } from './ProgressSummary';
 
@@ -8,9 +10,6 @@ interface StudentCourseProgressCardProps {
     balance: SchoolStudentDetail['practiceBalance'];
 }
 
-const formatUnits = (units: number) =>
-    `${units.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} godz.`;
-
 const getFootnotes = (
     balance: StudentCourseProgressCardProps['balance'],
 ): string[] => {
@@ -18,17 +17,17 @@ const getFootnotes = (
 
     if (balance.additionalPurchasedUnits > 0) {
         notes.push(
-            `Jazdy dodatkowe: ${formatUnits(balance.additionalAvailableUnits)} dostępne z ${formatUnits(balance.additionalPurchasedUnits)} kupionych`,
+            `Jazdy dodatkowe: ${formatPracticeHours(balance.additionalAvailableUnits)} dostępne z ${formatPracticeHours(balance.additionalPurchasedUnits)} kupionych`,
         );
     }
 
     if (balance.noShowUnits > 0) {
-        notes.push(`Nieobecności: ${formatUnits(balance.noShowUnits)}`);
+        notes.push(`Nieobecności: ${formatPracticeHours(balance.noShowUnits)}`);
     }
 
     if (balance.lateCancellationLostUnits > 0) {
         notes.push(
-            `Utracone późnym odwołaniem: ${formatUnits(balance.lateCancellationLostUnits)}`,
+            `Utracone późnym odwołaniem: ${formatPracticeHours(balance.lateCancellationLostUnits)}`,
         );
     }
 

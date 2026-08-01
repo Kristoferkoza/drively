@@ -24,7 +24,11 @@ export const schoolDetails = z.object({
     street: z.string(),
     postalCode: z.string(),
     phone: z.string(),
-    email: z.email(),
+    // The backend keeps this blank-able (EmailField(blank=True)) and the settings
+    // form saves an empty value, so z.email() rejected a legal payload. That threw
+    // in the access gate of every school subpage at once, which meant the change
+    // could not be undone from the panel that made it (L26-KON-01).
+    email: z.union([z.email(), z.literal('')]),
     website: z.string().nullable(),
     imageUrl: z.string(),
     logoUrl: z.string(),

@@ -4,13 +4,13 @@ import { MetricTile, MetricTileGrid } from '@/components/metrics';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
+import { formatPracticeHours } from '@/lib/formatters/number';
+
 import type { StudentPracticeBalance } from '../lib/schemas';
 
 interface StudentPracticeBalanceCardProps {
     balance: StudentPracticeBalance;
 }
-
-const formatUnits = (units: number) => `${units} godz.`;
 
 export const StudentPracticeBalanceCard = ({
     balance,
@@ -26,13 +26,13 @@ export const StudentPracticeBalanceCard = ({
                         Realizacja praktyki z kursu
                     </span>
                     <span className="font-bold">
-                        {formatUnits(balance.completedUnits)} /{' '}
-                        {formatUnits(balance.requiredUnits)}
+                        {formatPracticeHours(balance.completedUnits)} /{' '}
+                        {formatPracticeHours(balance.requiredUnits)}
                     </span>
                 </div>
                 <Progress
                     value={balance.completionPercent}
-                    aria-label={`Realizacja praktyki z kursu: ${formatUnits(balance.completedUnits)} / ${formatUnits(balance.requiredUnits)}`}
+                    aria-label={`Realizacja praktyki z kursu: ${formatPracticeHours(balance.completedUnits)} / ${formatPracticeHours(balance.requiredUnits)}`}
                 />
             </div>
 
@@ -41,31 +41,35 @@ export const StudentPracticeBalanceCard = ({
                     variant="bordered"
                     icon={Clock3}
                     label="Zaplanowane"
-                    value={formatUnits(balance.scheduledUnits)}
+                    value={formatPracticeHours(balance.scheduledUnits)}
                 />
                 <MetricTile
                     variant="bordered"
                     icon={Gauge}
                     label="Pozostało po planie"
-                    value={formatUnits(balance.remainingAfterScheduledUnits)}
+                    value={formatPracticeHours(
+                        balance.remainingAfterScheduledUnits,
+                    )}
                 />
                 <MetricTile
                     variant="bordered"
                     icon={TimerReset}
                     label="Odwołane"
-                    value={formatUnits(balance.cancelledUnits)}
+                    value={formatPracticeHours(balance.cancelledUnits)}
                 />
                 <MetricTile
                     variant="bordered"
                     icon={UserX}
                     label="Nieobecności"
-                    value={formatUnits(balance.noShowUnits)}
+                    value={formatPracticeHours(balance.noShowUnits)}
                 />
                 <MetricTile
                     variant="bordered"
                     icon={TimerReset}
                     label="Utracone późnym odwołaniem"
-                    value={formatUnits(balance.lateCancellationLostUnits)}
+                    value={formatPracticeHours(
+                        balance.lateCancellationLostUnits,
+                    )}
                 />
             </MetricTileGrid>
 
@@ -75,15 +79,18 @@ export const StudentPracticeBalanceCard = ({
                         <span className="font-bold">Jazdy dodatkowe</span>
                         <span className="text-muted-foreground">
                             Dostępne:{' '}
-                            {formatUnits(balance.additionalAvailableUnits)}
+                            {formatPracticeHours(
+                                balance.additionalAvailableUnits,
+                            )}
                         </span>
                     </div>
                     <div className="text-muted-foreground text-xs">
-                        Kupione: {formatUnits(balance.additionalPurchasedUnits)}{' '}
+                        Kupione:{' '}
+                        {formatPracticeHours(balance.additionalPurchasedUnits)}{' '}
                         · wykorzystane:{' '}
-                        {formatUnits(balance.additionalUsedUnits)} ·
+                        {formatPracticeHours(balance.additionalUsedUnits)} ·
                         zaplanowane:{' '}
-                        {formatUnits(balance.additionalScheduledUnits)}
+                        {formatPracticeHours(balance.additionalScheduledUnits)}
                     </div>
                     <div className="space-y-2">
                         {balance.additionalBalances.map((item) => (

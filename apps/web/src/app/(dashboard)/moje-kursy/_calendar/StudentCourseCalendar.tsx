@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/card';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { formatPracticeHours } from '@/lib/formatters/number';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -38,9 +39,6 @@ import type { StudentCalendarRange } from './student-calendar-schemas';
 const MINUTES_PER_PRACTICE_UNIT = 60;
 
 const initialLessonActionState: FormState = { success: false };
-
-const formatPracticeUnits = (units: number) =>
-    `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(units)} h`;
 
 interface StudentCourseCalendarProps {
     courseUuid: string;
@@ -194,7 +192,7 @@ export const StudentCourseCalendar = ({
                     </div>
                     <Badge variant="secondary" showIcon={false}>
                         Pozostało{' '}
-                        {formatPracticeUnits(calendar.bookablePracticeUnits)}{' '}
+                        {formatPracticeHours(calendar.bookablePracticeUnits)}{' '}
                         jazd
                     </Badge>
                 </div>

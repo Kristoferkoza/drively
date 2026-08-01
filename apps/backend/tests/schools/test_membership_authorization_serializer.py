@@ -17,7 +17,10 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
     resolve_role_label,
 )
-from apps.schools.serializers.membership import SchoolMembershipSerializer
+from apps.schools.serializers.membership import (
+    SchoolMembershipDetailSerializer,
+    SchoolMembershipSerializer,
+)
 from tests.helpers.schools import create_school, create_user
 
 # permission map -> expected Polish role label. Mirrors the web heuristic
@@ -111,3 +114,26 @@ def _membership(permissions, email="session-authz@example.com"):
         school=create_school("OSK Authz"),
         permissions=permissions,
     )
+
+
+@pytest.mark.django_db
+def test_a_school_without_an_e_mail_still_serialises(settings):
+    """L26-KON-01: the model allows a blank address, so the panel must too.
+
+    `DrivingSchool.email` is `blank=True` and the settings form saves an empty
+    value, but the school centre schema required a valid address. Clearing the
+    field in settings therefore threw in the access gate of every school
+    subpage at once, and the panel that made the change could not undo it. This
+    is the serializer half of that contract; the schema half is in
+    `apps/web/tests/schools/school-details-contract.test.ts`.
+    """
+
+    membership = _membership(MANAGER_WORK_PERMISSIONS, email="blank-school@example.com")
+    membership.school.email = ""
+    membership.school.save(update_fields=["email"])
+
+    data = SchoolMembershipDetailSerializer(membership).data
+
+    # Empty string, not null and not an omitted key: the web union accepts
+    # exactly `z.email()` or `''`, and any third shape breaks it again.
+    assert data["email"] == ""
