@@ -11,9 +11,24 @@ loop is `/loop`, and it turns again only because this skill returned.
 Everything that survives a turn lives in `docs/backlog/launch-2026.md`, never in
 the conversation. Assume the next turn remembers nothing.
 
+## 0. Ending a turn is not ending the loop
+
+Read this before anything else, because getting it backwards costs a whole
+session. A finished slice ends **the turn**. The loop keeps turning, and it is
+supposed to: an unattended session is many turns, not one.
+
+**End the loop only on a condition in §1 or on exit code 1 or 3 in §2.** Those
+are the complete list. A successful turn is not on it. Neither is "the slice is
+done", "there is a natural stopping point", or "the instruction said to finish
+and stop" — that instruction is about the turn.
+
+When a turn succeeds, report and return. Do not call the loop's stop control, do
+not announce that the session is over, and do not treat your own report as a
+handover.
+
 ## 1. Stop before starting
 
-Stop, report, and do not select anything if any of these holds:
+Stop, **end the loop**, report, and select nothing if any of these holds:
 
 - `.claude/runtime/stop-loop` exists — the human asked for a clean end. Say which
   row was finished last and that the queue was left untouched.
@@ -22,7 +37,7 @@ Stop, report, and do not select anything if any of these holds:
   to the human instead of building on it.
 - `gh pr list --state open --head 'claude/*'` is not empty. An open PR is a turn
   that did not land; a second turn on top of it stacks on a base that never
-  merged. Report the number and end the session.
+  merged. Report the number and stop.
 
 ## 2. Select
 
@@ -35,8 +50,8 @@ Read the exit code, not the prose:
 | Code | Meaning | Action |
 |---|---|---|
 | 0 | one row, printed as JSON | proceed |
-| 3 | nothing selectable | **end the session** and report that the queue is dry |
-| 1 | the queue is structurally broken | **end the session**, print the errors |
+| 3 | nothing selectable | **end the loop** and report that the queue is dry |
+| 1 | the queue is structurally broken | **end the loop**, print the errors |
 
 Never override the answer. If it looks wrong, the fix is the ordering data in
 `EXECUTION_ORDER` or the row's columns, in its own PR, not a different pick this
@@ -61,7 +76,7 @@ kind of change the row implies.
 
 `cap:` names what the row needs: `podman` a running backend, `playwright` a
 browser, `mobile-toolchain` an Expo lane. A capability you cannot start is a
-blocker: leave the row untouched, report it, and end the session.
+blocker: leave the row untouched, report it, and end the loop.
 
 ## 4. Deliver
 
@@ -80,10 +95,13 @@ root `CLAUDE.md`.
 Finish the slice you started. A turn is never abandoned midway to save time; the
 loop is stopped between turns, never inside one.
 
+Leave nothing behind: `main` checked out and clean, the working branch gone both
+locally and on the origin, no open PR of your own.
+
 Report, in at most five lines: the ID, what shipped, the PR number, the row's new
-state, and any warning from step 2. Then return. Do not select the next row, do
-not summarize the session so far, and do not carry findings forward — write them
-into the queue or into a PR, or let them go.
+state, and any warning from step 2. Then return, **with the loop still running**
+(§0). Do not select the next row, do not summarize the session so far, and do not
+carry findings forward — write them into the queue or into a PR, or let them go.
 
 ## Guardrails
 
