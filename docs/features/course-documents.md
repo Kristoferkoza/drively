@@ -16,6 +16,18 @@ Dla kazdego aktywnego zapisu na kurs system tworzy liste wymaganych dokumentow:
 Lista dokumentow zalezy od kategorii prawa jazdy i wieku kursanta - osoby niepelnoletnie
 dostaja zgode opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne.
 
+## Obieg profilu PKK
+
+Profil kandydata fizycznie wedruje: biuro pobiera go ze starostwa przed szkoleniem
+i oddaje po jego zakonczeniu. To nie jest dokument, ktory produkt drukuje, tylko
+rzecz, ktora ktos przenosi, wiec formularz formalnosci ma dwa osobne pola:
+**Profil PKK pobrany ze starostwa** i **Profil PKK zwrocony do starostwa**.
+
+Biuro zaznacza pole, a date zapisuje serwer i pokazuje ja pod polem. Ponowne
+zaznaczenie nie przesuwa daty (profil wrocil wtedy, kiedy wrocil), a odznaczenie
+kasuje zapis, bo pomylke trzeba dac sie cofnac. Pozycja **Zwrot profilu PKK do
+starostwa** w pakiecie ukonczenia odhacza sie dokladnie tym polem.
+
 ## Wgrywanie dokumentow
 
 Kursant wgrywa plik dla kazdego wymaganego dokumentu z poziomu szczegolow kursu.

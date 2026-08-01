@@ -18,6 +18,11 @@ class CourseReadinessItemSerializer(serializers.Serializer):
 class CourseReadinessManualSerializer(serializers.ModelSerializer):
     pkkNumber = serializers.CharField(source="pkk_number", allow_blank=True)
     pkkCompleted = serializers.BooleanField(source="pkk_completed")
+    # Read as timestamps, written as ticks (see CourseReadinessUpdateSerializer):
+    # the office needs to see *when* the profile went back, and the front desk
+    # asks "where is this PKK now" (L26-FRM-03).
+    pkkDownloadedAt = serializers.DateTimeField(source="pkk_downloaded_at", allow_null=True)
+    pkkReturnedAt = serializers.DateTimeField(source="pkk_returned_at", allow_null=True)
     medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
     guardianConsentCompleted = serializers.BooleanField(source="guardian_consent_completed")
     psychologicalCertificateCompleted = serializers.BooleanField(
@@ -35,6 +40,8 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
         fields = (
             "pkkNumber",
             "pkkCompleted",
+            "pkkDownloadedAt",
+            "pkkReturnedAt",
             "medicalCertificateCompleted",
             "guardianConsentCompleted",
             "psychologicalCertificateCompleted",
@@ -65,6 +72,11 @@ class CourseReadinessSerializer(serializers.Serializer):
 class CourseReadinessUpdateSerializer(serializers.Serializer):
     pkkNumber = serializers.CharField(required=False, allow_blank=True, max_length=32)
     pkkCompleted = serializers.BooleanField(required=False)
+    # Ticks, not timestamps. The client must not decide when something happened -
+    # a clock that is off, or a form reopened tomorrow, would backdate the record
+    # the starostwo cares about. Same shape as document verification above.
+    pkkDownloaded = serializers.BooleanField(required=False)
+    pkkReturned = serializers.BooleanField(required=False)
     medicalCertificateCompleted = serializers.BooleanField(required=False)
     guardianConsentCompleted = serializers.BooleanField(required=False)
     psychologicalCertificateCompleted = serializers.BooleanField(required=False)

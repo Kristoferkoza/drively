@@ -147,3 +147,81 @@ def test_staff_readiness_update_requires_student_management_permission():
 
     assert get_response.status_code == 200
     assert patch_response.status_code == 403
+
+
+def _managed_enrollment(prefix: str):
+    manager = create_user(f"{prefix}-manager@example.com")
+    student = create_user(f"{prefix}-student@example.com", birth_date=date(1998, 1, 1))
+    school = create_school(f"OSK {prefix}")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    url = f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/"
+    return client, url, enrollment
+
+
+def test_the_office_can_record_that_the_pkk_travelled():
+    """L26-FRM-03: the completion package asked a question nothing could answer.
+
+    `pkk_downloaded_at` and `pkk_returned_at` existed on the model and nothing
+    wrote to them, so "Zwrot profilu PKK do starostwa" was a package item no
+    school could ever tick. Both are recorded from the same form the office
+    already uses.
+    """
+
+    client, url, enrollment = _managed_enrollment("pkk-travel")
+
+    response = client.patch(url, {"pkkDownloaded": True, "pkkReturned": True}, format="json")
+
+    assert response.status_code == 200
+    requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
+    assert requirement_status.pkk_downloaded_at is not None
+    assert requirement_status.pkk_returned_at is not None
+    assert response.data["manual"]["pkkReturnedAt"] is not None
+
+
+def test_the_date_the_profile_came_back_is_not_rewritten():
+    """Reopening the form must not backdate or postdate what already happened."""
+
+    client, url, enrollment = _managed_enrollment("pkk-stable")
+    client.patch(url, {"pkkReturned": True}, format="json")
+    recorded = CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at
+
+    client.patch(url, {"pkkReturned": True, "pkkCompleted": True}, format="json")
+
+    assert CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at == recorded
+
+
+def test_unticking_the_box_says_the_profile_is_not_back():
+    """A mistake has to be correctable, or the office stops using the field."""
+
+    client, url, enrollment = _managed_enrollment("pkk-undo")
+    client.patch(url, {"pkkReturned": True}, format="json")
+
+    client.patch(url, {"pkkReturned": False}, format="json")
+
+    assert CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at is None
+
+
+def test_a_form_that_says_nothing_about_the_profile_leaves_it_alone():
+    """The form is patched field by field; silence is not "no"."""
+
+    client, url, enrollment = _managed_enrollment("pkk-silent")
+    client.patch(url, {"pkkReturned": True}, format="json")
+    recorded = CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at
+
+    client.patch(url, {"notes": "Nic o profilu."}, format="json")
+
+    assert CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at == recorded

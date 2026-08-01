@@ -45,6 +45,8 @@ const getReadinessInput = (
         pkkNumber: getField('pkkNumber') ?? '',
         notes: getField('notes') ?? '',
         pkkCompleted: getBooleanValue(formData, 'pkkCompleted'),
+        pkkDownloaded: getBooleanValue(formData, 'pkkDownloaded'),
+        pkkReturned: getBooleanValue(formData, 'pkkReturned'),
         medicalCertificateCompleted: getBooleanValue(
             formData,
             'medicalCertificateCompleted',

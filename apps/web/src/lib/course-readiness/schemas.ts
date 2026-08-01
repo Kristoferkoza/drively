@@ -81,6 +81,10 @@ export const courseDocumentSchema = z.object({
 const courseReadinessManualSchema = z.object({
     pkkNumber: z.string(),
     pkkCompleted: z.boolean(),
+    // Read as dates, sent as ticks: the office needs to see when the profile went
+    // back, and the server decides the moment (L26-FRM-03).
+    pkkDownloadedAt: dateTimeSchema.nullable(),
+    pkkReturnedAt: dateTimeSchema.nullable(),
     medicalCertificateCompleted: z.boolean(),
     guardianConsentCompleted: z.boolean(),
     psychologicalCertificateCompleted: z.boolean(),
@@ -92,19 +96,26 @@ const courseReadinessManualSchema = z.object({
     internalPracticalExamPassed: z.boolean(),
 });
 
-export const courseReadinessUpdateSchema = courseReadinessManualSchema.extend({
-    // Empty stays valid: the profile number often arrives after the student is
-    // already enrolled, and refusing the whole form until then would stop the
-    // office recording everything else it knows. A half-typed number would not
-    // find anything in the register, so it is refused.
-    pkkNumber: z
-        .string()
-        .trim()
-        .refine(isPkkNumberComplete, {
-            message: `Numer PKK ma ${PKK_DIGITS} cyfr. Zostaw pole puste, jeśli kursant jeszcze go nie ma.`,
-        }),
-    notes: z.string().trim(),
-});
+export const courseReadinessUpdateSchema = courseReadinessManualSchema
+    // The form ticks a box; the server writes the date. A client that sent the
+    // timestamp could backdate the record the starostwo cares about, so the two
+    // read-only dates leave the payload and two ticks take their place.
+    .omit({ pkkDownloadedAt: true, pkkReturnedAt: true })
+    .extend({
+        pkkDownloaded: z.boolean(),
+        pkkReturned: z.boolean(),
+        // Empty stays valid: the profile number often arrives after the student is
+        // already enrolled, and refusing the whole form until then would stop the
+        // office recording everything else it knows. A half-typed number would not
+        // find anything in the register, so it is refused.
+        pkkNumber: z
+            .string()
+            .trim()
+            .refine(isPkkNumberComplete, {
+                message: `Numer PKK ma ${PKK_DIGITS} cyfr. Zostaw pole puste, jeśli kursant jeszcze go nie ma.`,
+            }),
+        notes: z.string().trim(),
+    });
 
 const courseReadinessSchema = z.object({
     status: courseReadinessStatusSchema,

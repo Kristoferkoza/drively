@@ -34,12 +34,18 @@ import {
     courseReadinessUpdateSchema,
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
+import { formatDate } from '@/lib/formatters/date';
 import type { FormState } from '@/types/formState';
 
 interface CourseReadinessFormProps {
     readiness: CourseReadiness;
     action: (_prev: FormState, formData: FormData) => Promise<FormState>;
 }
+
+// The date is the answer to "where is this student's profile now", so it is
+// shown next to the tick rather than hidden behind it (L26-FRM-03).
+const formatPkkDate = (value: Date | null): string =>
+    value ? `Odnotowano ${formatDate(value)}.` : '';
 
 export const CourseReadinessForm = ({
     readiness,
@@ -56,6 +62,8 @@ export const CourseReadinessForm = ({
                 // character per box and overflow the field.
                 pkkNumber: toPkkDigits(readiness.manual.pkkNumber),
                 pkkCompleted: readiness.manual.pkkCompleted,
+                pkkDownloaded: readiness.manual.pkkDownloadedAt !== null,
+                pkkReturned: readiness.manual.pkkReturnedAt !== null,
                 medicalCertificateCompleted:
                     readiness.manual.medicalCertificateCompleted,
                 guardianConsentCompleted:
@@ -140,6 +148,23 @@ export const CourseReadinessForm = ({
                         control={form.control}
                         name="pkkCompleted"
                         label="PKK uzupełnione"
+                    />
+                    <CheckboxFormField
+                        control={form.control}
+                        name="pkkDownloaded"
+                        label="Profil PKK pobrany ze starostwa"
+                        description={formatPkkDate(
+                            readiness.manual.pkkDownloadedAt,
+                        )}
+                    />
+                    <CheckboxFormField
+                        control={form.control}
+                        name="pkkReturned"
+                        label="Profil PKK zwrócony do starostwa"
+                        description={
+                            formatPkkDate(readiness.manual.pkkReturnedAt) ||
+                            'Pakiet ukończenia czeka na tę pozycję.'
+                        }
                     />
                     <CheckboxFormField
                         control={form.control}
