@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { collectEvidence, references, splitArchive, verifyEvidence } from "./verify-evidence.mjs";
+import { collectEvidence, verifyEvidence } from "./verify-evidence.mjs";
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -46,11 +46,6 @@ check("a row without an archive entry is still collected", both[1].archived === 
 
 const open = collectEvidence(queue(row("L26-ONE-01", "🟡", "Slice 1/2 (#10)")), "");
 check("rows that are not closed are out of scope", open.length === 0);
-
-check("markdown anchors are not pull request numbers", references("[archiwum](file.md#l26-one-01)").length === 0);
-check("numbers are collected once and sorted", references("#11 i #10, znowu #11").join() === "10,11");
-check("five digits are not a pull request number", references("#12345").length === 0);
-check("an archive entry runs to the next heading", splitArchive(archive(entry("L26-ONE-01", "#10"), entry("L26-TWO-01", "#11"))).get("L26-ONE-01").includes("#10"));
 
 const verdict = (proof) => verifyEvidence(collectEvidence(queue(row("L26-ONE-01", "✅", proof)), ""), graph());
 

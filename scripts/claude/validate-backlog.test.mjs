@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { selectNext, validateQueue } from "./validate-backlog.mjs";
+import { references, selectNext, splitArchive, validateQueue } from "./validate-backlog.mjs";
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -66,6 +66,16 @@ check("rejects a closed task with slices left", hasError(result, "musi mieć 3/3
 result = run(queue(row({ stan: "🟡", slice: "1/3" })));
 check("accepts work in progress at 1/3", result.errors.length === 0, JSON.stringify(result.errors));
 
+// `🟡` means started and unfinished, so both ends of the range contradict it and
+// each lies in its own direction: `3/3` hides a finished row inside the queue,
+// `0/3` calls an untouched row started.
+result = run(queue(row({ stan: "🟡", slice: "3/3" })));
+check("rejects work in progress with every slice merged", hasError(result, "every slice is merged"), JSON.stringify(result.errors));
+result = run(queue(row({ stan: "🟡", slice: "0/3" })));
+check("rejects work in progress with no slice merged", hasError(result, "no slice is merged"), JSON.stringify(result.errors));
+result = run(queue(row({ stan: "🟡", slice: "2/3" })));
+check("accepts work in progress between its ends", result.errors.length === 0, JSON.stringify(result.errors));
+
 result = run(queue(row({ n3: "" })));
 check("rejects a missing N3 gate", hasError(result, "N3"));
 
@@ -90,6 +100,35 @@ result = run(queue(
   row({ id: "L26-LIFE-02", depends: "L26-LIFE-01" }),
 ));
 check("accepts a resolvable dependency", result.errors.length === 0, JSON.stringify(result.errors));
+
+// L26-AUD-02 carried `Depends-on: L26-AUD-01` as provenance rather than as a
+// precondition, and was the only closed row in the file standing on an open one.
+const closed = (id, proof, depends = "none") => row({ id, stan: "✅", slice: "3/3", proof, depends });
+result = run(queue(row({ id: "L26-LIFE-01" }), closed("L26-LIFE-02", "Slice 3/3 (#42)", "L26-LIFE-01")));
+check("rejects a closed row depending on an open one", hasError(result, "cannot stand on an unclosed one"), JSON.stringify(result.errors));
+result = run(queue(closed("L26-LIFE-01", "Slice 3/3 (#41)"), closed("L26-LIFE-02", "Slice 3/3 (#42)", "L26-LIFE-01")));
+check("accepts a closed row depending on a closed one", result.errors.length === 0, JSON.stringify(result.errors));
+
+// Proof that is prose is a claim; the number is what makes it checkable. The row
+// keeps its number in the queue until it is archived, so both hops count.
+const archived = (id, proof) => [`## ${id}`, "", `**Dowód:** ${proof}`, ""].join("\n");
+const withArchive = (text) => ({ ...allSpecs, archiveText: text });
+const linkRow = closed("L26-LIFE-01", "Zrealizowane — [archiwum](zrealizowane-2026.md#l26-life-01)");
+
+result = run(queue(closed("L26-LIFE-01", "Zrealizowane")));
+check("rejects a closed row citing no pull request", hasError(result, "no pull request number"), JSON.stringify(result.errors));
+result = run(queue(closed("L26-LIFE-01", "Slice 3/3 (#42)")));
+check("accepts a closed row citing its pull request inline", result.errors.length === 0, JSON.stringify(result.errors));
+result = run(queue(linkRow), withArchive(archived("L26-LIFE-01", "Dostarczone w #42.")));
+check("accepts a closed row whose number lives in the archive", result.errors.length === 0, JSON.stringify(result.errors));
+result = run(queue(linkRow), withArchive(archived("L26-LIFE-01", "Dostarczone `d838e91f`.")));
+check("rejects an archive entry carrying only a sha", hasError(result, "no pull request number"), JSON.stringify(result.errors));
+
+check("markdown anchors are not pull request numbers", references("[archiwum](file.md#l26-one-01)").length === 0);
+check("numbers are collected once and sorted", references("#11 i #10, znowu #11").join() === "10,11");
+check("five digits are not a pull request number", references("#12345").length === 0);
+check("an archive entry runs to the next heading",
+  splitArchive([archived("L26-ONE-01", "#10"), archived("L26-TWO-01", "#11")].join("\n")).get("L26-ONE-01").includes("#10"));
 
 result = run(queue(row({ id: "L26-LIFE-01" }), row({ id: "L26-LIFE-01" })));
 check("rejects a duplicate id", hasError(result, "zduplikowane"));

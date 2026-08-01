@@ -15,42 +15,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { parseQueue } from "./validate-backlog.mjs";
+import { parseQueue, references, splitArchive } from "./validate-backlog.mjs";
 
 const CLOSED = "✅";
 const ID_INDEX = 0;
 const STATUS_INDEX = 2;
 const PROOF_INDEX = 9;
-// A four-digit ceiling keeps years, amounts and section numbers out of the
-// match; the repository is nowhere near five-digit pull request numbers.
-const PR_REFERENCE = /#(\d{1,4})\b/g;
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const QUEUE = path.join(repoRoot, "docs", "backlog", "launch-2026.md");
 const ARCHIVE = path.join(repoRoot, "docs", "backlog", "zrealizowane-2026.md");
-
-// The archive is one `## <ID>` section per closed task, so the heading is the
-// only reliable boundary: entries run to the next heading, prose included.
-export function splitArchive(text) {
-  const entries = new Map();
-  let current = null;
-  for (const line of String(text).split(/\r?\n/)) {
-    const heading = line.match(/^##\s+(L26-[A-Z0-9-]+)\s*$/);
-    if (heading) {
-      current = heading[1];
-      entries.set(current, []);
-      continue;
-    }
-    if (current) entries.get(current).push(line);
-  }
-  return new Map([...entries].map(([id, lines]) => [id, lines.join("\n")]));
-}
-
-export function references(text) {
-  const found = new Set();
-  for (const match of String(text).matchAll(PR_REFERENCE)) found.add(Number(match[1]));
-  return [...found].sort((a, b) => a - b);
-}
 
 // The chain is two hops: the queue row points at the archive entry and the entry
 // carries the numbers. Reading only the archive would miss rows that keep their

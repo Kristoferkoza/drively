@@ -94,9 +94,37 @@ export function parseQueue(text) {
   return rows;
 }
 
-export function validateQueue(text, { specExists }) {
+// The archive is one `## <ID>` section per closed task, so the heading is the
+// only reliable boundary: an entry runs to the next heading, prose included.
+export function splitArchive(text) {
+  const entries = new Map();
+  let current = null;
+  for (const line of String(text).split(/\r?\n/)) {
+    const heading = line.match(/^##\s+(L26-[A-Z0-9-]+)\s*$/);
+    if (heading) {
+      current = heading[1];
+      entries.set(current, []);
+      continue;
+    }
+    if (current) entries.get(current).push(line);
+  }
+  return new Map([...entries].map(([id, lines]) => [id, lines.join("\n")]));
+}
+
+// A four-digit ceiling keeps years, amounts and section numbers out of the
+// match; the repository is nowhere near five-digit pull request numbers.
+const PR_REFERENCE = /#(\d{1,4})\b/g;
+
+export function references(text) {
+  const found = new Set();
+  for (const match of String(text).matchAll(PR_REFERENCE)) found.add(Number(match[1]));
+  return [...found].sort((a, b) => a - b);
+}
+
+export function validateQueue(text, { specExists, archiveText = "" }) {
   const errors = [];
   const rows = parseQueue(text);
+  const archive = splitArchive(archiveText);
   const add = (line, message) => errors.push(`launch-2026.md:${line}: ${message}`);
 
   // A header that drifts from the column order turns every downstream index
@@ -113,7 +141,7 @@ export function validateQueue(text, { specExists }) {
 
   const ids = new Set();
   for (const { line, cells } of rows) {
-    const [id, priority, status, slice, n3, outcome, dependsOn, spec, cap] = cells;
+    const [id, priority, status, slice, n3, outcome, dependsOn, spec, cap, proof] = cells;
 
     if (cells.length !== COLUMNS.length) {
       add(line, `wiersz ma ${cells.length} kolumn, oczekiwano ${COLUMNS.length}`);
@@ -146,6 +174,14 @@ export function validateQueue(text, { specExists }) {
           add(line, `Stan ⬜ ze Slice "${slice}": n liczy slice'y zmergowane na main, więc dla niezaczętego zadania musi być 0/${total}`);
         } else if (status === "✅" && merged !== total) {
           add(line, `Stan ✅ ze Slice "${slice}": zadanie zamknięte musi mieć ${total}/${total}`);
+        // `🟡` means started and unfinished, so both ends of the range contradict
+        // it and each lies in its own direction: `n=N` hides a finished row inside
+        // the queue, where the selector would hand it out forever; `n=0` calls an
+        // untouched row started.
+        } else if (status === "🟡" && merged === total) {
+          add(line, `Stan 🟡 with Slice "${slice}": every slice is merged, so the row is closed — set Stan to ✅`);
+        } else if (status === "🟡" && merged === 0) {
+          add(line, `Stan 🟡 with Slice "${slice}": no slice is merged, so the row is untouched — set Stan to ⬜ or Slice to n/${total}`);
         }
       }
     }
@@ -175,6 +211,15 @@ export function validateQueue(text, { specExists }) {
         }
       }
     }
+
+    // The proof is read in two hops because that is how it is written: a freshly
+    // closed row keeps its number in the queue, an archived one hands it to its
+    // heading in `zrealizowane-2026.md`. Without a number, "closed" is a claim
+    // rather than a fact. Whether the number actually reached `main` is
+    // `verify-evidence.mjs`, which needs the network and cannot be a gate.
+    if (status === "✅" && references(`${proof}\n${archive.get(id) ?? ""}`).length === 0) {
+      add(line, "Stan ✅ with no pull request number: neither Dowód nor the zrealizowane-2026.md entry cites #<number>");
+    }
   }
 
   // Reported once per section rather than once per row: an unranked section
@@ -189,14 +234,20 @@ export function validateQueue(text, { specExists }) {
   // Dependencies are resolved after every ID is known, so order in the file
   // does not decide validity.
   const graph = new Map();
+  const statusOf = new Map(rows.filter(({ cells }) => cells.length === COLUMNS.length).map(({ cells }) => [cells[0], cells[2]]));
   for (const { line, cells } of rows) {
     if (cells.length !== COLUMNS.length) continue;
-    const [id, , , , , , dependsOn] = cells;
+    const [id, , status, , , , dependsOn] = cells;
     const dependencies = dependsOn === "none" ? [] : dependsOn.split(",").map((item) => item.trim()).filter(Boolean);
     graph.set(id, dependencies);
     for (const dependency of dependencies) {
       if (ID_PATTERN.test(dependency) && !ids.has(dependency)) {
         add(line, `Depends-on "${dependency}" nie ma własnego wiersza w kolejce`);
+      // A closed row standing on an unclosed one describes an order that never
+      // happened. It is usually provenance written into the wrong column, and the
+      // selector reads that column literally.
+      } else if (status === "✅" && statusOf.get(dependency) !== "✅") {
+        add(line, `Stan ✅ depending on "${dependency}" in state ${statusOf.get(dependency)}: a closed row cannot stand on an unclosed one — move provenance to Dowód`);
       }
     }
   }
@@ -287,8 +338,10 @@ function main() {
   const file = fileIndex >= 0 ? args[fileIndex + 1] : "docs/backlog/launch-2026.md";
   const root = path.dirname(path.resolve(file));
   const text = fs.readFileSync(file, "utf8");
+  const archive = path.resolve(root, "zrealizowane-2026.md");
   const result = validateQueue(text, {
     specExists: (spec) => fs.existsSync(path.resolve(root, spec)),
+    archiveText: fs.existsSync(archive) ? fs.readFileSync(archive, "utf8") : "",
   });
 
   // Selection reads the same columns validation checks, so a structurally
