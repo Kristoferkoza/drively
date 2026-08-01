@@ -5,8 +5,11 @@ the product never kept. These tests pin the three outcomes and, above all, that
 an unconfigured school is *skipped with a reason* rather than failed.
 """
 
+from datetime import timedelta
+
 import pytest
 from django.core.exceptions import ImproperlyConfigured
+from django.utils import timezone
 
 from apps.users.models.notifications import (
     UserNotification,
@@ -15,12 +18,15 @@ from apps.users.models.notifications import (
     UserNotificationDeliveryStatus,
 )
 from apps.users.services.email_delivery import (
+    MAX_DELIVERY_ATTEMPTS,
     DeliveryOutcome,
     DisabledEmailAdapter,
     EmailAdapter,
     ResendEmailAdapter,
     SmtpEmailAdapter,
+    delivery_attempts,
     get_email_adapter,
+    is_retryable_status,
     process_pending_email_deliveries,
 )
 from tests.helpers.schools import create_user
@@ -170,3 +176,138 @@ def test_an_unknown_provider_is_refused_rather_than_defaulted(settings):
 
     with pytest.raises(ImproperlyConfigured):
         get_email_adapter()
+
+
+class _ScriptedAdapter(EmailAdapter):
+    """Answers with each outcome in turn, then repeats the last one."""
+
+    def __init__(self, *outcomes):
+        self.outcomes = list(outcomes)
+        self.calls = 0
+
+    def send(self, *, to, subject, body, html=""):
+        outcome = self.outcomes[min(self.calls, len(self.outcomes) - 1)]
+        self.calls += 1
+        return outcome
+
+
+def _rate_limited():
+    return DeliveryOutcome(
+        delivered=False,
+        error="Dostawca odrzucił wiadomość (HTTP 429).",
+        retryable=True,
+    )
+
+
+def _server_error():
+    return DeliveryOutcome(
+        delivered=False,
+        error="Dostawca odrzucił wiadomość (HTTP 500).",
+        retryable=True,
+    )
+
+
+def _due_now(delivery):
+    """What the ticker sees once the wait has passed."""
+    UserNotificationDelivery.objects.filter(pk=delivery.pk).update(
+        scheduled_at=timezone.now() - timedelta(seconds=1)
+    )
+
+
+@pytest.mark.parametrize(
+    ("status_code", "retryable"),
+    [(429, True), (500, True), (503, True), (422, False), (403, False), (401, False)],
+)
+def test_only_a_busy_provider_is_worth_asking_again(status_code, retryable):
+    """L26-KOM-05: "not now" and "not ever" are different answers.
+
+    A rejected sender or an invalid address does not improve by waiting, and
+    retrying it is spam with extra steps. A 429 or a 5xx is the provider asking
+    for a moment.
+    """
+
+    assert is_retryable_status(status_code) is retryable
+
+
+def test_a_rate_limited_message_waits_instead_of_failing():
+    delivery = _pending_delivery("busy@example.com")
+    adapter = _ScriptedAdapter(_rate_limited())
+
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert counts == {"delivered": 0, "failed": 0, "skipped": 0, "retrying": 1}
+    assert delivery.status == UserNotificationDeliveryStatus.PENDING
+    assert delivery_attempts(delivery) == 1
+    assert delivery.scheduled_at > timezone.now()
+    # The team can see what happened without waiting for the final failure.
+    assert "429" in delivery.error_message
+    assert "Próba 1 z 4" in delivery.error_message
+
+
+def test_a_waiting_message_is_left_alone_until_its_time():
+    """The backoff is the point; a queue that ignores it is a retry storm."""
+
+    _pending_delivery("waiting@example.com")
+    adapter = _ScriptedAdapter(_rate_limited())
+    process_pending_email_deliveries(adapter=adapter)
+
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    assert adapter.calls == 1
+    assert counts == {"delivered": 0, "failed": 0, "skipped": 0, "retrying": 0}
+
+
+def test_the_message_goes_out_on_the_next_pass_after_the_wait():
+    """The criterion of the row: a transient rejection costs a delay, not a message."""
+
+    delivery = _pending_delivery("later@example.com")
+    adapter = _ScriptedAdapter(_server_error(), DeliveryOutcome(delivered=True, message_id="msg-2"))
+
+    process_pending_email_deliveries(adapter=adapter)
+    _due_now(delivery)
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert counts["delivered"] == 1
+    assert delivery.status == UserNotificationDeliveryStatus.DELIVERED
+    assert delivery.provider_message_id == "msg-2"
+    assert delivery.delivered_at is not None
+    # A delivered row must not look scheduled, or the admin list lies about it.
+    assert delivery.scheduled_at is None
+
+
+def test_a_lasting_outage_ends_in_a_final_state_with_the_reason():
+    delivery = _pending_delivery("down@example.com")
+    adapter = _ScriptedAdapter(_server_error())
+
+    for _ in range(MAX_DELIVERY_ATTEMPTS):
+        _due_now(delivery)
+        counts = process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert adapter.calls == MAX_DELIVERY_ATTEMPTS
+    assert counts == {"delivered": 0, "failed": 1, "skipped": 0, "retrying": 0}
+    assert delivery.status == UserNotificationDeliveryStatus.FAILED
+    assert delivery_attempts(delivery) == MAX_DELIVERY_ATTEMPTS
+    assert f"po {MAX_DELIVERY_ATTEMPTS} próbach" in delivery.error_message
+    assert "500" in delivery.error_message
+    assert delivery.scheduled_at is None
+
+
+def test_a_rejected_message_is_not_asked_again():
+    delivery = _pending_delivery("rejected@example.com")
+    adapter = _ScriptedAdapter(
+        DeliveryOutcome(delivered=False, error="Dostawca odrzucił wiadomość (HTTP 422).")
+    )
+
+    process_pending_email_deliveries(adapter=adapter)
+    _due_now(delivery)
+    process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert adapter.calls == 1
+    assert delivery.status == UserNotificationDeliveryStatus.FAILED
+    assert delivery_attempts(delivery) == 1
+    # The message says what to fix, not how many times we tried.
+    assert "próbach" not in delivery.error_message

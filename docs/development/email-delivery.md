@@ -106,10 +106,31 @@ means real messages go to addresses nobody reads.
 
 | Status | Meaning |
 |---|---|
-| `pending` | Waiting for the next run of the command. |
+| `pending` | Waiting for the next run of the command. If `scheduled_at` is in the future it is waiting out a retry, and `error_message` says which attempt failed and why. |
 | `delivered` | The provider accepted the message; its id is in `provider_message_id`. |
 | `skipped` | Nothing was attempted, and `error_message` says why (no key, no sender, recipient without an address). Not an error. |
-| `failed` | The provider rejected the message or was unreachable. Safe to investigate and re-queue. |
+| `failed` | Final. Either the provider rejected the message outright, or four attempts over about an hour all found it unreachable. `error_message` says which. |
+
+## Retrying a transient failure (L26-KOM-05)
+
+"Not now" and "not ever" are different answers, and only the first is worth
+asking again:
+
+- **429 and 5xx** are the provider asking for a moment. The row stays `pending`,
+  the attempt counter in `metadata.deliveryAttempts` goes up, and `scheduled_at`
+  moves 5, then 15, then 45 minutes out. The fourth failure is final.
+- **Any other 4xx** is about this message: a sender outside the verified domain,
+  an invalid address. Waiting does not fix it, so the row fails on the first
+  attempt and says what to change.
+
+A message between attempts stays `pending` on purpose. The queue answers "what
+still has to go out", and a message waiting five minutes has not failed, it has
+not finished. Both the count and the last provider error are on the row
+throughout, so a message stuck in retries is never a message that vanished.
+
+The ticker drains this queue every five minutes (`run_scheduled_tasks`), which
+is why the first wait is not shorter: a delay the ticker cannot observe is not
+a delay.
 
 ## Common rejections
 

@@ -42,11 +42,13 @@ import logging
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from datetime import timedelta
 from smtplib import SMTPException
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMultiAlternatives
+from django.db.models import Q
 from django.utils import timezone
 
 from ..models.notifications import (
@@ -68,6 +70,18 @@ EMAIL_PROVIDER_RESEND = "resend"
 # an unbounded job. What is left waits for the next run, which is the correct
 # behaviour for a queue.
 DELIVERY_BATCH_SIZE = 50
+# A provider that answers 429 or 500 is saying "not now", and treating that as
+# "never" throws away a message nobody asked us to drop (L26-KOM-05). Each entry
+# is how long to wait before the next attempt, so a message gets four tries
+# spread over roughly an hour and then stops. The ticker drains this queue every
+# five minutes, which is why the first wait is not shorter than that: a delay the
+# ticker cannot observe is not a delay.
+RETRY_DELAYS_MINUTES = (5, 15, 45)
+MAX_DELIVERY_ATTEMPTS = len(RETRY_DELAYS_MINUTES) + 1
+# ponytail: the attempt counter lives in `metadata`, not in a column of its own.
+# Nothing queries by it - the queue filters on status and `scheduled_at` - and a
+# column would cost a migration for a number only its own row reads.
+ATTEMPTS_KEY = "deliveryAttempts"
 # Addresses that exist only in seeded demo data. Configurable because a
 # deployment may seed something else, but never empty by default: the cost of
 # forgetting is measured in sender reputation, not in a failed test.
@@ -80,12 +94,19 @@ class EmailDeliveryError(Exception):
 
 @dataclass(frozen=True)
 class DeliveryOutcome:
-    """What happened to one message. ``skipped`` is not a failure."""
+    """What happened to one message. ``skipped`` is not a failure.
+
+    ``retryable`` separates "the provider is busy" from "the provider will never
+    accept this". Retrying a rejected address forever is spam with extra steps;
+    dropping a message because the provider was rate limited loses a reminder
+    the learner was promised.
+    """
 
     delivered: bool
     skipped: bool = False
     message_id: str = ""
     error: str = ""
+    retryable: bool = False
 
 
 class EmailAdapter:
@@ -131,9 +152,11 @@ class SmtpEmailAdapter(EmailAdapter):
             accepted = message.send(fail_silently=False)
         except (SMTPException, OSError) as error:
             logger.warning("SMTP delivery failed: %s", type(error).__name__)
+            # A relay that cannot be reached is the transient case by definition.
             return DeliveryOutcome(
                 delivered=False,
                 error="Nie udało się połączyć z serwerem poczty.",
+                retryable=True,
             )
 
         if not accepted:
@@ -180,13 +203,30 @@ class ResendEmailAdapter(EmailAdapter):
             # debugging session. The provider's error *name* does say it
             # (validation_error, not_authorized...) and, unlike the message
             # body, cannot echo the recipient's address.
-            return DeliveryOutcome(delivered=False, error=_describe_http_error(error))
+            return DeliveryOutcome(
+                delivered=False,
+                error=_describe_http_error(error),
+                retryable=is_retryable_status(error.code),
+            )
         except (urllib.error.URLError, TimeoutError, ValueError) as error:
             logger.warning("Resend delivery failed: %s", type(error).__name__)
             return DeliveryOutcome(
                 delivered=False,
                 error="Nie udało się połączyć z dostawcą poczty.",
+                retryable=True,
             )
+
+
+def is_retryable_status(status_code: int) -> bool:
+    """Whether a provider status means "not now" rather than "not ever".
+
+    429 is the provider asking us to slow down and 5xx is the provider being
+    broken; both become a delivered message on the next pass. Everything else in
+    the 4xx range is about this message - a rejected sender, an invalid address -
+    and no amount of waiting fixes it.
+    """
+
+    return status_code == 429 or status_code >= 500
 
 
 def blocked_domains() -> tuple[str, ...]:
@@ -273,8 +313,10 @@ def send_account_email(*, to: str, subject: str, body: str, html: str = "") -> N
 def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> dict:
     """Drain the e-mail queue once and report what happened."""
     adapter = adapter or get_email_adapter()
+    now = timezone.now()
     pending = list(
         UserNotificationDelivery.objects.filter(
+            Q(scheduled_at__isnull=True) | Q(scheduled_at__lte=now),
             channel=UserNotificationDeliveryChannel.EMAIL,
             status=UserNotificationDeliveryStatus.PENDING,
         )
@@ -282,7 +324,7 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
         .order_by("created_at", "id")[:DELIVERY_BATCH_SIZE]
     )
 
-    counts = {"delivered": 0, "failed": 0, "skipped": 0}
+    counts = {"delivered": 0, "failed": 0, "skipped": 0, "retrying": 0}
     for delivery in pending:
         notification = delivery.notification
         recipient = notification.user.email
@@ -323,22 +365,73 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
                 error=outcome.error,
             )
             counts["skipped"] += 1
+        elif _reschedule_if_transient(delivery, outcome):
+            counts["retrying"] += 1
         else:
-            _record(
-                delivery,
-                UserNotificationDeliveryStatus.FAILED,
-                error=outcome.error,
-            )
             counts["failed"] += 1
 
     return counts
 
 
-def _record(delivery, status, *, message_id: str = "", error: str = "") -> None:
+def delivery_attempts(delivery) -> int:
+    return int((delivery.metadata or {}).get(ATTEMPTS_KEY, 0))
+
+
+def _reschedule_if_transient(delivery, outcome) -> bool:
+    """Put a transient failure back in the queue, or end it with the reason why.
+
+    Returns whether the message will be tried again. The row stays ``PENDING``
+    between attempts on purpose: the queue is "what still has to go out", and a
+    message waiting five minutes has not failed - it has not finished. The team
+    sees the count and the last error either way, so a message stuck in retries
+    is not a message that disappeared.
+    """
+
+    attempts = delivery_attempts(delivery) + 1
+    metadata = dict(delivery.metadata or {})
+    metadata[ATTEMPTS_KEY] = attempts
+
+    if not outcome.retryable or attempts >= MAX_DELIVERY_ATTEMPTS:
+        error = outcome.error
+        if outcome.retryable:
+            error = f"Nie udało się dostarczyć po {attempts} próbach. Ostatni błąd: {error}"
+        _record(
+            delivery,
+            UserNotificationDeliveryStatus.FAILED,
+            error=error,
+            metadata=metadata,
+        )
+        return False
+
+    wait = RETRY_DELAYS_MINUTES[attempts - 1]
+    _record(
+        delivery,
+        UserNotificationDeliveryStatus.PENDING,
+        error=f"Próba {attempts} z {MAX_DELIVERY_ATTEMPTS} nieudana, ponowienie za {wait} min. {outcome.error}",
+        metadata=metadata,
+        scheduled_at=timezone.now() + timedelta(minutes=wait),
+    )
+    return True
+
+
+def _record(
+    delivery,
+    status,
+    *,
+    message_id: str = "",
+    error: str = "",
+    metadata: dict | None = None,
+    scheduled_at=None,
+) -> None:
     delivery.status = status
     delivery.error_message = error
     if message_id:
         delivery.provider_message_id = message_id
+    if metadata is not None:
+        delivery.metadata = metadata
+    # Cleared on every terminal outcome: a "not before" left behind from a retry
+    # would make a delivered row look scheduled.
+    delivery.scheduled_at = scheduled_at
     if status == UserNotificationDeliveryStatus.DELIVERED:
         delivery.delivered_at = timezone.now()
     delivery.save(
@@ -346,6 +439,8 @@ def _record(delivery, status, *, message_id: str = "", error: str = "") -> None:
             "status",
             "error_message",
             "provider_message_id",
+            "metadata",
+            "scheduled_at",
             "delivered_at",
             "updated_at",
         ]
