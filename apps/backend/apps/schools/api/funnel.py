@@ -1,7 +1,7 @@
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from ..models import FunnelEventType
@@ -41,7 +41,11 @@ class FunnelEventView(APIView):
     """
 
     permission_classes = [AllowAny]
-    throttle_classes = [AnonRateThrottle]
+    # A beacon fires per step, so it is the chattiest anonymous endpoint there
+    # is. On the shared `anon` bucket it spent the budget the catalogue needed to
+    # answer, and measuring the funnel is not worth closing the shop (SEC-10).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "funnel_beacon"
 
     def post(self, request):
         serializer = FunnelEventSerializer(data=request.data)

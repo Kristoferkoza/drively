@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
@@ -22,7 +23,22 @@ from ..serializers.public_search.list import DrivingSchoolSearchResponseSerializ
 from ..serializers.public_search.reviews import PublicReviewListResponseSerializer
 
 
-class PublicDrivingSchoolSearchView(APIView):
+class PublicDiscoveryThrottleMixin:
+    """Reading the catalogue is its own budget, separate from every other
+    anonymous action (SEC-10).
+
+    Sharing the `anon` bucket meant that one visitor browsing schools spent the
+    quota that the sign-up form, the guest exam and the inquiry form also drew
+    from, and that a scraper closed the shop for real people. Scoping it here
+    also replaces the default anon/user pair on these views on purpose: a signed
+    in visitor reads the same catalogue and belongs in the same budget.
+    """
+
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "public_discovery"
+
+
+class PublicDrivingSchoolSearchView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):
@@ -45,7 +61,7 @@ class PublicDrivingSchoolSearchView(APIView):
         return Response(serializer.data)
 
 
-class PublicDrivingSchoolDetailView(generics.RetrieveAPIView):
+class PublicDrivingSchoolDetailView(PublicDiscoveryThrottleMixin, generics.RetrieveAPIView):
     permission_classes = (AllowAny,)
     serializer_class = PublicDrivingSchoolDetailSerializer
     lookup_field = "uuid"
@@ -55,7 +71,7 @@ class PublicDrivingSchoolDetailView(generics.RetrieveAPIView):
         return get_public_driving_school_detail_queryset()
 
 
-class PublicDrivingSchoolBySlugView(generics.RetrieveAPIView):
+class PublicDrivingSchoolBySlugView(PublicDiscoveryThrottleMixin, generics.RetrieveAPIView):
     permission_classes = (AllowAny,)
     serializer_class = PublicDrivingSchoolDetailSerializer
     lookup_field = "slug"
@@ -65,7 +81,7 @@ class PublicDrivingSchoolBySlugView(generics.RetrieveAPIView):
         return get_public_driving_school_detail_queryset()
 
 
-class PublicDrivingSchoolReviewListView(APIView):
+class PublicDrivingSchoolReviewListView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request, school_uuid):
@@ -89,7 +105,7 @@ class PublicDrivingSchoolReviewListView(APIView):
         return Response(serializer.data)
 
 
-class PublicCourseOfferDetailView(generics.RetrieveAPIView):
+class PublicCourseOfferDetailView(PublicDiscoveryThrottleMixin, generics.RetrieveAPIView):
     permission_classes = (AllowAny,)
     serializer_class = PublicCourseOfferDetailSerializer
     lookup_field = "uuid"
@@ -115,14 +131,14 @@ class PublicCourseOfferDetailView(generics.RetrieveAPIView):
         return context
 
 
-class PublicCityListView(APIView):
+class PublicCityListView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):
         return Response(get_public_city_index())
 
 
-class PublicSitemapView(APIView):
+class PublicSitemapView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):

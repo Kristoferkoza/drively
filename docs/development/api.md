@@ -68,6 +68,22 @@ a user-facing `detail`, a `Retry-After` header, and a structured
 `mediaLimit` object with `available`, `retryAfterSeconds` and `availableAt`
 so the frontend can render a precise message.
 
+Rates live in one place, `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]`. An
+endpoint that can be abused, or that would otherwise starve unrelated
+traffic, takes its own scope rather than the shared `anon` bucket:
+
+| Scope | Covers | Why it is separate |
+|---|---|---|
+| `anon` | anonymous endpoints with no scope of their own | the fallback, not a budget anything relies on |
+| `public_discovery` | every read in `api/public_search.py` | one visit costs several reads, and the catalogue must stay readable while other anonymous actions are being used up |
+| `funnel_beacon` | `POST /schools/public/funnel-events/` | a beacon fires per step, so it is the chattiest anonymous endpoint; measuring the funnel must not close the catalogue |
+
+The rate is counted per source address (per user id when signed in), so
+under server-side rendering every visitor shares the web server's address
+and the number has to fit a whole site's reading rather than one person's.
+Trusting a forwarded client address is a separate change (`L26-SEC-10`
+slice 2/2) and needs `NUM_PROXIES` plus a cache shared between workers.
+
 ### Adding an endpoint
 
 - Keep views thin: they orchestrate HTTP, serializers, selectors, services.

@@ -332,6 +332,16 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
         "user": "1000/day",
+        # SEC-10: public catalogue reads carry their own budget. Under the shared
+        # `anon` bucket, 100 requests a day covered roughly two visits and then
+        # answered 429 to everyone for the rest of the day - a public site the
+        # public could not read. The rate is aggregate per source address, and
+        # server-side rendering makes every visitor share the web server's
+        # address, so it has to fit a whole site's reading, not one person's.
+        "public_discovery": "1200/hour",
+        # Funnel beacons write, reads do not, and a beacon storm must not be able
+        # to close the catalogue - which is exactly what one shared bucket did.
+        "funnel_beacon": "600/hour",
         # SEC-02: per-user document upload cap (abuse / storage-exhaustion guard).
         "document_upload": "60/hour",
         # Auth endpoints use dedicated scopes so one of them cannot exhaust the
