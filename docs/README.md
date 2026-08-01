@@ -98,6 +98,10 @@ Kolejne zaplanowane ADR-y: `L26-PAY-01` (baza prowizji, sprzedawca, PSP) i
   podaje dokladna sciezke.
 - Spojnosc kolejki pilnuje `node scripts/claude/validate-backlog.mjs`, wpiety w
   preflight jako bramka globalna.
+- Czy klasa `✅` jest prawdziwa, sprawdza `node scripts/claude/verify-evidence.mjs`:
+  dla każdego zamkniętego wiersza numer PR-a z łańcucha dowodowego musi być
+  zmergowany i musi leżeć na `main` (wprost albo przez stos). Potrzebuje `gh`
+  i sieci, więc nie jest bramką preflightu, tylko audytem na żądanie.
 - Profile realnych szkol (dane zrodlowe seeda) zyja w [`backlog/seed-data/`](backlog/seed-data/) - material do demo i testow, nie opis dzialajacej funkcji.
 - Archiwum backlogu **nie istnieje jako katalog**; sladem po usunietym pliku jest
   historia gita (`git show <sha>:<sciezka>`, SHA podane w `backlog/README.md`).

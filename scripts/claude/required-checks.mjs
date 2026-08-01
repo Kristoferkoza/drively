@@ -19,6 +19,7 @@ const GATES = {
     "node scripts/claude/validate-skills.test.mjs",
     "node scripts/claude/validate-subagents.test.mjs",
     "node scripts/claude/validate-backlog.test.mjs",
+    "node scripts/claude/verify-evidence.test.mjs",
     "node scripts/claude/required-checks.test.mjs",
     "node scripts/claude/diagnose-playwright-mcp.test.mjs",
     "node scripts/claude/dev-env.test.mjs",
