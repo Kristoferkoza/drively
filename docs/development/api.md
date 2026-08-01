@@ -81,8 +81,16 @@ traffic, takes its own scope rather than the shared `anon` bucket:
 The rate is counted per source address (per user id when signed in), so
 under server-side rendering every visitor shares the web server's address
 and the number has to fit a whole site's reading rather than one person's.
-Trusting a forwarded client address is a separate change (`L26-SEC-10`
-slice 2/2) and needs `NUM_PROXIES` plus a cache shared between workers.
+Two settings decide whether any of this is a limit at all, and both are
+environment variables (`docs/development/environment.md`):
+
+- `DJANGO_NUM_PROXIES` is how many proxies append a trusted address to
+  `X-Forwarded-For`. The default `0` ignores the header. Leaving it unset
+  made DRF identify a client by the header the client writes, so rotating
+  it reset every anonymous counter.
+- `DJANGO_CACHE_URL` decides where counters live. A per-process cache
+  multiplies each limit by the number of workers, so the default is a file
+  cache shared by the workers of a host; more than one host needs Redis.
 
 ### Adding an endpoint
 

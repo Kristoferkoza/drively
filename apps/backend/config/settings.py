@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
     DJANGO_DEBUG=(bool, False),
+    DJANGO_NUM_PROXIES=(int, 0),
     DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     DJANGO_CORS_ALLOWED_ORIGINS=(list, ["http://localhost:3001"]),
     ACCESS_TOKEN_LIFETIME_MINUTES=(int, 15),
@@ -150,6 +151,25 @@ DATABASES = {
         "PORT": POSTGRES_PORT,
     }
 }
+
+# SEC-10: rate limits are counted in the cache, so a per-process cache makes them
+# per-process too - with four workers a "10 per minute" login limit is forty, and
+# which worker answers decides whether an attempt counts. Django's default is
+# exactly that per-process cache, so the limit has to name a shared backend.
+#
+# The default is a file cache because it is shared between the workers of a host
+# without adding a service to run: choosing Redis is a hosting decision that has
+# not been made yet (decision C3, 2026-08-01), and this way making it is a change
+# of DJANGO_CACHE_URL rather than a change of code.
+# ponytail: one host, no atomic counters. A multi-host deployment needs
+# DJANGO_CACHE_URL=redis://... before the second host is added, not after.
+CACHES = {
+    "default": env.cache_url("DJANGO_CACHE_URL", default="filecache:///var/tmp/drively-cache")
+}
+# A throttle key per address per scope adds up fast, and the default ceiling of
+# 300 entries culls a third of them at random - which silently forgives whoever
+# happens to be culled.
+CACHES["default"].setdefault("OPTIONS", {}).setdefault("MAX_ENTRIES", 20_000)
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -329,6 +349,14 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
+    # SEC-10: with NUM_PROXIES unset, DRF identifies a client by the whole
+    # X-Forwarded-For header, which the client writes. Rotating it turned every
+    # anonymous limit into no limit at all - the audit of 2026-08-01 sent three
+    # requests with three invented addresses and got three 200s past a bucket
+    # that was already empty. The count is the number of proxies that append a
+    # trusted address; 0 means "trust nothing but the socket", which is the only
+    # safe default for a deployment target nobody has chosen yet.
+    "NUM_PROXIES": env("DJANGO_NUM_PROXIES"),
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
         "user": "1000/day",

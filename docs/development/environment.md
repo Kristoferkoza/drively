@@ -18,6 +18,8 @@ The `.env` file is ignored by Git and must contain only local or deployment-spec
 | `DJANGO_DEBUG` | `False` | Enables Django debug mode. Use `True` only locally. |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host list accepted by Django. |
 | `DJANGO_CORS_ALLOWED_ORIGINS` | `http://localhost:3001` | Comma-separated frontend origins allowed by CORS. |
+| `DJANGO_NUM_PROXIES` | `0` | How many proxies in front append a trusted address to `X-Forwarded-For`. `0` counts rate limits per socket address and ignores the header, which is the only safe default: with the header trusted by accident, rotating it makes every anonymous limit unreachable. Raise it to the real number of trusted hops, never higher. |
+| `DJANGO_CACHE_URL` | `filecache:///var/tmp/drively-cache` | Any django-environ cache URL. Rate-limit counters live here, so a per-process cache would multiply every limit by the number of workers. The default is shared by the workers of one host; more than one host needs `redis://…`. |
 
 ## Database
 
