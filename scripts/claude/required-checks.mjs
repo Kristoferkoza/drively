@@ -20,6 +20,7 @@ const GATES = {
     "node scripts/claude/validate-subagents.test.mjs",
     "node scripts/claude/validate-backlog.test.mjs",
     "node scripts/claude/verify-evidence.test.mjs",
+    "node scripts/claude/validate-commission-rate.test.mjs",
     "node scripts/claude/required-checks.test.mjs",
     "node scripts/claude/diagnose-playwright-mcp.test.mjs",
     "node scripts/claude/dev-env.test.mjs",
@@ -34,6 +35,7 @@ const GATES = {
     "node scripts/claude/validate-backlog.mjs",
     "node scripts/claude/validate-policy-parity.mjs",
     "node scripts/claude/validate-token-parity.mjs",
+    "node scripts/claude/validate-commission-rate.mjs",
   ],
   backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <dotknięte testy>", "scripts/claude/backend-worktree-check.ps1 check"],
   backendFull: ["pnpm nx test backend (pełna linia PostgreSQL)"],
@@ -43,6 +45,7 @@ const GATES = {
   browserQa: ["node scripts/claude/dev-env.mjs start", "pnpm exec playwright test", "browser QA zmienionych tras (skill drively-browser-qa)"],
   browserSmokeWide: ["browser QA na dodatkowych viewportach (360/768/1920) dla współdzielonego UI"],
   mobile: ["pnpm nx check mobile", "pnpm --dir apps/mobile test"],
+  commission: ["node scripts/claude/validate-commission-rate.mjs"],
   security: ["Agent(drively-security-reviewer) przed publikacją PR-a"],
 };
 
@@ -53,6 +56,10 @@ const AUTOMATION_PATH = /^(scripts\/claude\/|(apps\/[^/]+\/)?\.claude\/|\.mcp\.j
 const SENSITIVE_BACKEND = /apps\/backend\/.*(auth|permission|payment|webhook|upload|token|password|membership)/i;
 const MIGRATION_PATH = /apps\/backend\/.*(\/migrations\/|models[/.])/i;
 const SEED_PATH = /apps\/backend\/apps\/common\/(demo_seed|management\/commands\/seed_demo_data)/i;
+// PRODUCT.md is the only source of the commission rate, the ADR is the decision
+// behind it, and the constant is what the code charges (L26-PAY-10).
+const COMMISSION_SOURCE =
+  /^(PRODUCT\.md|apps\/backend\/apps\/payments\/constants\.py|docs\/backlog\/finanse\/adr-2026-07-21-model-prowizji\.md)$/;
 const SHARED_WEB_UI = /apps\/web\/src\/(components|ui|design-system)\//i;
 const WEB_SENSITIVE = /apps\/web\/.*(auth|logowanie|platnosci|payment)/i;
 
@@ -64,6 +71,10 @@ export function requiredChecksForFiles(files) {
   const capabilities = new Set(["git", "github"]);
 
   for (const file of normalized) {
+    // The commission rate is one fact spread over a product document, an ADR and
+    // a Python constant, and the backend container cannot see two of the three.
+    // Touching any of them has to run the check that compares them.
+    if (COMMISSION_SOURCE.test(file)) add("commission");
     if (AUTOMATION_PATH.test(file)) {
       areas.add("automation");
       add("automation");
@@ -104,7 +115,12 @@ export function requiredChecksForFiles(files) {
   if (areas.has("mobile")) {
     notes.push("Playwright nie weryfikuje natywnego UI mobile; dowodem są Jest i przegląd w Expo.");
   }
-  if (!areas.size) notes.push("Zmiany wyłącznie w dokumentacji/innych plikach — brak obowiązkowych bramek poza spójnością PR-a.");
+  // A document can carry a gate without carrying an area: the commission rate is
+  // stated in PRODUCT.md and charged in code, so editing the prose alone still
+  // has something to check.
+  if (!areas.size && !gates.size) {
+    notes.push("Zmiany wyłącznie w dokumentacji/innych plikach — brak obowiązkowych bramek poza spójnością PR-a.");
+  }
 
   return {
     areas: [...areas].sort(),

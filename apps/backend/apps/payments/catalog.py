@@ -15,7 +15,7 @@ DEFAULT_COMMISSION_POLICIES = [
         "rate": COURSE_ENROLLMENT_COMMISSION_RATE,
         "priority": 100,
         "metadata": {
-            "description": "Standardowa prowizja 1,5% od zapisów na kursy.",
+            "description": "Standardowa prowizja 5% od zapisów na kursy.",
         },
     },
     {
@@ -25,7 +25,7 @@ DEFAULT_COMMISSION_POLICIES = [
         "rate": SCHOOL_SERVICE_COMMISSION_RATE,
         "priority": 100,
         "metadata": {
-            "description": "Standardowa prowizja 1,5% od usług dodatkowych szkoły.",
+            "description": "Standardowa prowizja 5% od usług dodatkowych szkoły.",
         },
     },
     {

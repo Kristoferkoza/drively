@@ -1,7 +1,11 @@
 from decimal import Decimal
 
-COURSE_ENROLLMENT_COMMISSION_RATE = Decimal("1.50")
-SCHOOL_SERVICE_COMMISSION_RATE = Decimal("1.50")
+# The rate PRODUCT.md §2 promises, not a number chosen here. The code carried
+# 1.50 while the product document and the ADR said 5, which is the kind of drift
+# that is only ever found by adding up a real payout. A test pins both to the
+# document so the two cannot part again (L26-PAY-10).
+COURSE_ENROLLMENT_COMMISSION_RATE = Decimal("5.00")
+SCHOOL_SERVICE_COMMISSION_RATE = Decimal("5.00")
 DRIVER_ZONE_MATERIAL_COMMISSION_RATE = Decimal("10.00")
 PLATFORM_COMMISSION_RATE = Decimal("0.00")
 PROVIDER_FEE_RATE = Decimal("1.20")
