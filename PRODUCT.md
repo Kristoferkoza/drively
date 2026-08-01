@@ -166,6 +166,18 @@ Do czasu potwierdzenia głównego marketplace'u nie rozwijamy:
 Kod może pozostać za flagą. Nie należy wykonywać ryzykownego usuwania modeli i
 migracji tylko po to, aby uprościć nawigację.
 
+**Korekta 2026-08-01 (decyzja właściciela, [`docs/backlog/decyzje-2026-08-01-po-audycie.md`](docs/backlog/decyzje-2026-08-01-po-audycie.md)).**
+Strefa Kierowcy **wychodzi z tej listy** i jest rozwijana jako przewaga nad
+konkurencją, w ustalonej kolejności: instrukcje krok po kroku dla każdego etapu
+drogi do prawa jazdy, potem aktualności prawne, a oferty pracy i płatne materiały
+dopiero, jeśli starczy czasu. Odroczone pozostają wyłącznie te dwa ostatnie
+elementy oraz profile autorów i crowdsourcing tras.
+
+**Non-goal (2026-08-01):** Drively nie jest i nie będzie sprzedawane jako
+instalacja u klienta. Model prowizyjny i marketplace nie mają sensu w wariancie
+on-premise, więc nie jest to kwestia kosztu, tylko sprzeczność z tezą produktu.
+Zapisane, bo temat wracał, a nigdzie nie było odpowiedzi.
+
 ## 10. Miary sukcesu
 
 **North Star:** liczba opłaconych kursów miesięcznie.
