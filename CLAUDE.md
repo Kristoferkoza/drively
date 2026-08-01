@@ -184,6 +184,24 @@ followed by a push. Approval covers the PR it was given for and does not carry
 over to the next one. `main` has no branch protection on this repository, so this
 instruction is the only gate that exists.
 
+**Unattended sessions are the one standing exception** (owner's decision,
+2026-08-01). Inside `drively-next-slice`, and only there, a PR may be self-merged
+without a fresh instruction, because a session with nobody present cannot get
+one, and every slice after the first would otherwise build on a base that never
+landed. Four conditions, all of them:
+
+1. the ID came from `validate-backlog.mjs --next --n3`, not from a human's or the
+   agent's own reading of the queue;
+2. the local gates required for the touched apps are green, and
+   `validate-backlog.mjs` reports zero errors;
+3. the PR closes exactly the slice it was opened for, and updates that row;
+4. `gh pr merge <N> --squash`, still never a local merge into `main`.
+
+A PR failing any of them stays open for the human. The exception covers the merge
+only: nothing else on the "may never" list is relaxed by running unattended, and
+a decision the row needs is a stop, not a judgment call the session may make for
+the owner.
+
 There is no GitHub CI — the Actions workflow was removed on the owner's
 instruction because billing left it permanently red without ever gating a merge.
 Local gates are authoritative: the relevant `pnpm nx check` / `pnpm nx test`
