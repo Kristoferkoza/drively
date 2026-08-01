@@ -6,6 +6,7 @@ from django.core import signing
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.crypto import get_random_string
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -13,6 +14,10 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.users.models import SocialAccount, SocialAuthTokenKind
+from apps.users.serializers.api_responses import (
+    AuthSessionResponseSerializer,
+    SocialOnboardingPreviewSerializer,
+)
 from apps.users.serializers.social_auth import (
     SocialAuthOnboardingCompleteSerializer,
     SocialAuthOnboardingPreviewSerializer,
@@ -56,6 +61,7 @@ class SocialOAuthMixin:
         return redirect(self.get_frontend_url("/logowanie", {"socialAuthError": code}))
 
 
+@extend_schema(responses={302: None})
 class SocialOAuthStartView(SocialOAuthMixin, APIView):
     def get(self, request, provider: str):
         try:
@@ -86,6 +92,7 @@ class SocialOAuthStartView(SocialOAuthMixin, APIView):
         return response
 
 
+@extend_schema(responses={302: None})
 class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
     def get(self, request, provider: str):
         try:
@@ -177,6 +184,10 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
         )
 
 
+@extend_schema(
+    request=SocialAuthSessionSerializer,
+    responses=AuthSessionResponseSerializer,
+)
 class SocialAuthSessionView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
@@ -189,6 +200,10 @@ class SocialAuthSessionView(APIView):
         return Response(serializer.save(), status=status.HTTP_200_OK)
 
 
+@extend_schema(
+    request=SocialAuthOnboardingPreviewSerializer,
+    responses=SocialOnboardingPreviewSerializer,
+)
 class SocialAuthOnboardingPreviewView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
@@ -201,6 +216,10 @@ class SocialAuthOnboardingPreviewView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema(
+    request=SocialAuthOnboardingCompleteSerializer,
+    responses=AuthSessionResponseSerializer,
+)
 class SocialAuthOnboardingCompleteView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)

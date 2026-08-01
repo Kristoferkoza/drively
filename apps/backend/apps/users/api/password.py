@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -7,6 +8,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_password_reset_message
+from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
     PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
@@ -20,6 +22,10 @@ from apps.users.throttling import (
 )
 
 
+@extend_schema(
+    request=PasswordResetRequestSerializer,
+    responses={200: DetailResponseSerializer, 503: DetailResponseSerializer},
+)
 class PasswordResetRequestView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle, PasswordResetEmailRateThrottle)
@@ -58,6 +64,7 @@ class PasswordResetRequestView(APIView):
         return Response(data, status=status.HTTP_200_OK)
 
 
+@extend_schema(request=PasswordResetConfirmSerializer, responses={204: None})
 class PasswordResetConfirmView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle, PasswordResetConfirmUidRateThrottle)
@@ -70,6 +77,7 @@ class PasswordResetConfirmView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(request=PasswordChangeSerializer, responses={204: None})
 class PasswordChangeView(APIView):
     permission_classes = (IsAuthenticated,)
 

@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
@@ -13,6 +14,10 @@ from apps.common.image_uploads import (
 )
 from apps.common.throttling import MediaUploadThrottled, UserScopedRateThrottle
 from apps.users.models import UserLoginEvent
+from apps.users.serializers.api_responses import (
+    AvatarUploadSerializer,
+    ProfileSecurityResponseSerializer,
+)
 from apps.users.serializers.profile import (
     AccountDeactivationSerializer,
     AccountOverviewSerializer,
@@ -29,6 +34,10 @@ class MeView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
 
+@extend_schema(
+    request={"multipart/form-data": AvatarUploadSerializer},
+    responses=UserSerializer,
+)
 class ProfileAvatarView(APIView):
     permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser,)
@@ -110,6 +119,7 @@ class AccountOverviewView(generics.RetrieveAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(responses=ProfileSecurityResponseSerializer)
 class ProfileSecurityView(APIView):
     permission_classes = (IsAuthenticated,)
 

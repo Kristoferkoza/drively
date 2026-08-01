@@ -1,4 +1,4 @@
-"""L26-KON-02 slice 1/2: an undescribed contract stops shipping unnoticed.
+"""L26-KON-02: an undescribed contract stops shipping unnoticed.
 
 Web and mobile both validate every response with Zod, and `/api/schema/` is what
 tells them the shape to expect. It described almost nothing: of 352 operations,
@@ -7,10 +7,10 @@ body. `POST /schools/public/funnel-events/` said "No response body" and answered
 201 with one. Nothing compared the document with the code, so a changed response
 reached a client as a parse error rather than as a review comment.
 
-This file is the comparison. The lists in `api_schema_baseline.py` hold what was
-undescribed when the gate arrived, and they may only get shorter: an operation
-that gains a schema has to leave the list, and one that ships without a schema is
-refused here rather than discovered in a client's error state.
+This file is the comparison. The lists in `api_schema_baseline.py` hold what is
+still undescribed, and they may only get shorter: an operation that gains a
+schema has to leave the list, and one that ships without a schema is refused here
+rather than discovered in a client's error state.
 
 **Where this runs.** The row asks for a validator in preflight, and preflight is
 a host-side Node script. Generating this schema needs Django, and the backend
@@ -46,14 +46,26 @@ def operations():
 
 
 def describes_a_response(definition) -> bool:
-    """A 2xx that carries a media type. "No response body" is not a description."""
+    """A 2xx that carries a media type, or a 204 that correctly carries none.
 
-    successful = [
-        response
+    204 means "no content" and saying so *is* the description - demanding a body
+    schema there would ask twenty delete endpoints to document something they are
+    forbidden to send. Everything else answering without a declared media type is
+    a promise the client cannot check.
+    """
+
+    successful = {
+        str(status_code): response
         for status_code, response in definition.get("responses", {}).items()
         if str(status_code).startswith("2")
-    ]
-    return any(response.get("content") for response in successful)
+    }
+    if any(response.get("content") for response in successful.values()):
+        return True
+    if set(successful) == {"204"}:
+        return True
+    # No 2xx at all is an operation that does not answer with a success body:
+    # the OAuth entry points redirect, and a 302 is the whole answer.
+    return not successful
 
 
 def undescribed_responses(operations):
@@ -126,6 +138,7 @@ def test_the_rule_reads_the_way_it_is_stated():
     """The rule on an example, so it can be checked without running the suite."""
 
     silent = ("POST /api/v1/invented/", {"responses": {"201": {"description": ""}}})
+    no_content = ("DELETE /api/v1/invented/", {"responses": {"204": {"description": ""}}})
     described = (
         "POST /api/v1/described/",
         {
@@ -134,7 +147,7 @@ def test_the_rule_reads_the_way_it_is_stated():
         },
     )
 
-    assert undescribed_responses([silent, described]) == {"POST /api/v1/invented/"}
+    assert undescribed_responses([silent, described, no_content]) == {"POST /api/v1/invented/"}
     assert undescribed_requests([silent, described]) == {"POST /api/v1/invented/"}
     # A read never carries a request body, so it is never counted as missing one.
     assert undescribed_requests([("GET /api/v1/invented/", {})]) == set()

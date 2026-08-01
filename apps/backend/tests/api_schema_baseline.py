@@ -1,44 +1,24 @@
-"""L26-KON-02 slice 1/2: the operations that had no schema when the gate arrived.
+"""L26-KON-02: the operations that still do not describe themselves.
 
-Generated once, on 2026-08-02, from the schema the backend actually produces.
-This file is allowed to get shorter and nothing else: an entry removed is an
-operation that gained a schema, and an entry added is a contract that shipped
-undescribed. Slice 2/2 empties both lists.
+Generated from the schema the backend actually produces, and allowed to get
+shorter and nothing else. An entry removed is an operation that gained a schema;
+an entry added is a contract that shipped undescribed.
 
-The audit of 2026-08-01 measured the same numbers by hand: 352 operations, 273
-without a response schema, and 129 of 158 write operations without a request
-body. `POST /schools/public/funnel-events/` declared "No response body" and
-returned 201 with one; `GET /dashboard/nav/` declared the same and returned four
-fields. Nothing reported either, which is the point of this file.
+Where it started (2026-08-01 audit, reproduced exactly): 352 operations, 273
+without a response schema, 129 of 158 writes without a request body.
+`POST /schools/public/funnel-events/` declared "No response body" and returned
+201 with one; `GET /dashboard/nav/` declared the same and returned four fields.
+
+**The two lists are not the same promise.** The response list is meant to reach
+zero: an operation that answers with a body and does not say so is a contract no
+client can check. The request list is a ratchet only. A write that genuinely
+takes no body (marking one notification as read) produces exactly the same
+schema as one nobody annotated, so those entries stay here on purpose and the
+list is not expected to empty.
 """
 
 OPERATIONS_WITHOUT_RESPONSE_SCHEMA = frozenset(
     {
-        "DELETE /api/v1/auth/account/",
-        "DELETE /api/v1/auth/me/avatar/",
-        "DELETE /api/v1/driver-zone/job-alerts/{alert_uuid}/",
-        "DELETE /api/v1/driver-zone/legal-update-subscriptions/{subscription_uuid}/",
-        "DELETE /api/v1/driver-zone/posts/{post_uuid}/completed-material/",
-        "DELETE /api/v1/driver-zone/posts/{post_uuid}/material-rating/",
-        "DELETE /api/v1/driver-zone/posts/{post_uuid}/saved-job-offer/",
-        "DELETE /api/v1/driver-zone/posts/{post_uuid}/saved-material/",
-        "DELETE /api/v1/driver-zone/reminders/{reminder_uuid}/",
-        "DELETE /api/v1/schools/admin/course-offers/{offer_uuid}/verification/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/announcements/{announcement_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/availability/date-exceptions/{exception_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/availability/instructors/{instructor_uuid}/date-exceptions/{exception_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/availability/me/date-exceptions/{exception_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/branches/{branch_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/calendar/bookable-slots/{slot_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/course-offers/{offer_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/services/{service_uuid}/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/settings/cover-image/",
-        "DELETE /api/v1/schools/memberships/{school_uuid}/settings/logo/",
-        "GET /api/v1/auth/notifications/",
-        "GET /api/v1/auth/oauth/{provider}/callback/",
-        "GET /api/v1/auth/oauth/{provider}/login/",
-        "GET /api/v1/auth/profile/security/",
-        "GET /api/v1/dashboard/nav/",
         "GET /api/v1/driver-zone/career-goals/",
         "GET /api/v1/driver-zone/completed-materials/",
         "GET /api/v1/driver-zone/exam-mistakes/",
@@ -56,8 +36,6 @@ OPERATIONS_WITHOUT_RESPONSE_SCHEMA = frozenset(
         "GET /api/v1/driver-zone/saved-job-offers/",
         "GET /api/v1/driver-zone/saved-materials/",
         "GET /api/v1/driver-zone/submission-limits/",
-        "GET /api/v1/licensing/categories/",
-        "GET /api/v1/licensing/categories/{code}/eligibility/",
         "GET /api/v1/payments/access/",
         "GET /api/v1/payments/admin/operations/",
         "GET /api/v1/payments/checkout-sessions/",
@@ -184,18 +162,6 @@ OPERATIONS_WITHOUT_RESPONSE_SCHEMA = frozenset(
         "PATCH /api/v1/schools/my-courses/{course_uuid}/exams/{exam_uuid}/",
         "PATCH /api/v1/schools/my-courses/{course_uuid}/instructor-proposals/{proposal_uuid}/response/",
         "PATCH /api/v1/schools/my-courses/{course_uuid}/lessons/{lesson_uuid}/response/",
-        "POST /api/v1/auth/email/verification/confirm/",
-        "POST /api/v1/auth/email/verification/request/",
-        "POST /api/v1/auth/logout/",
-        "POST /api/v1/auth/me/avatar/",
-        "POST /api/v1/auth/notifications/read-all/",
-        "POST /api/v1/auth/notifications/{notification_uuid}/read/",
-        "POST /api/v1/auth/oauth/onboarding/complete/",
-        "POST /api/v1/auth/oauth/onboarding/preview/",
-        "POST /api/v1/auth/oauth/session/",
-        "POST /api/v1/auth/password/change/",
-        "POST /api/v1/auth/password/reset/confirm/",
-        "POST /api/v1/auth/password/reset/request/",
         "POST /api/v1/driver-zone/educational-material-submissions/",
         "POST /api/v1/driver-zone/job-offer-submissions/",
         "POST /api/v1/driver-zone/moderation/posts/{post_uuid}/resolve-reports/",
@@ -318,18 +284,8 @@ OPERATIONS_WITHOUT_REQUEST_BODY = frozenset(
         "PATCH /api/v1/schools/my-courses/{course_uuid}/exams/{exam_uuid}/",
         "PATCH /api/v1/schools/my-courses/{course_uuid}/instructor-proposals/{proposal_uuid}/response/",
         "PATCH /api/v1/schools/my-courses/{course_uuid}/lessons/{lesson_uuid}/response/",
-        "POST /api/v1/auth/email/verification/confirm/",
-        "POST /api/v1/auth/email/verification/request/",
-        "POST /api/v1/auth/logout/",
-        "POST /api/v1/auth/me/avatar/",
         "POST /api/v1/auth/notifications/read-all/",
         "POST /api/v1/auth/notifications/{notification_uuid}/read/",
-        "POST /api/v1/auth/oauth/onboarding/complete/",
-        "POST /api/v1/auth/oauth/onboarding/preview/",
-        "POST /api/v1/auth/oauth/session/",
-        "POST /api/v1/auth/password/change/",
-        "POST /api/v1/auth/password/reset/confirm/",
-        "POST /api/v1/auth/password/reset/request/",
         "POST /api/v1/driver-zone/educational-material-submissions/",
         "POST /api/v1/driver-zone/job-offer-submissions/",
         "POST /api/v1/driver-zone/moderation/posts/{post_uuid}/resolve-reports/",

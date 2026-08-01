@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -10,6 +11,10 @@ from apps.users.models import (
     UserNotification,
     UserNotificationDeliveryChannel,
     UserNotificationPreferences,
+)
+from apps.users.serializers.api_responses import (
+    NotificationReadAllResponseSerializer,
+    NotificationReadResponseSerializer,
 )
 from apps.users.serializers.notifications import (
     NotificationPreferencesSerializer,
@@ -26,6 +31,7 @@ def get_notification_queryset(user):
     return UserNotification.objects.filter(user=user).prefetch_related("deliveries")
 
 
+@extend_schema(responses=UserNotificationListResponseSerializer)
 class NotificationInboxView(APIView):
     """List platform notifications for the authenticated user.
 
@@ -75,6 +81,7 @@ class NotificationInboxView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(request=None, responses=NotificationReadResponseSerializer)
 class NotificationReadView(APIView):
     """Mark one notification as read in the platform inbox."""
 
@@ -102,6 +109,7 @@ class NotificationReadView(APIView):
         )
 
 
+@extend_schema(request=None, responses=NotificationReadAllResponseSerializer)
 class NotificationReadAllView(APIView):
     """Mark all platform inbox notifications as read for the current user."""
 

@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -18,6 +19,7 @@ from ..services.lessons import build_lesson_serializer_context
 from .memberships import resolve_active_membership
 
 
+@extend_schema(responses=DashboardNavStateSerializer)
 class DashboardNavStateView(APIView):
     def get(self, request):
         schools = list(get_active_staff_memberships(request.user))

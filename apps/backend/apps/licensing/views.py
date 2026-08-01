@@ -1,11 +1,16 @@
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import LicenseCategory
-from .serializers import LicenseCategorySerializer, LicenseEligibilityQuerySerializer
+from .serializers import (
+    LicenseCategorySerializer,
+    LicenseEligibilityQuerySerializer,
+    LicenseEligibilitySerializer,
+)
 from .services import build_eligibility
 
 
@@ -13,6 +18,7 @@ def active_categories():
     return LicenseCategory.objects.filter(is_active=True).order_by("display_order", "code")
 
 
+@extend_schema(responses=LicenseCategorySerializer(many=True))
 class LicenseCategoryListView(APIView):
     permission_classes = (AllowAny,)
 
@@ -35,6 +41,7 @@ class LicenseCategoryListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=LicenseEligibilitySerializer)
 class LicenseCategoryEligibilityView(APIView):
     permission_classes = (AllowAny,)
 

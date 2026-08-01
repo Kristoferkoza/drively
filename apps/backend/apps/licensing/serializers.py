@@ -85,3 +85,25 @@ class LicenseEligibilityQuerySerializer(serializers.Serializer):
         if not category and not issued_at:
             return None
         return ExistingLicenseInfo(category=category, issued_at=issued_at)
+
+
+class LicenseEligibilitySerializer(serializers.Serializer):
+    """Whether this person may start this category, and what it will take.
+
+    The view answers with a dictionary built in `build_eligibility`, so the
+    shape lived only in that function and in the Zod schema on the other side
+    (L26-KON-02). Declared here, the two can be compared.
+    """
+
+    status = serializers.CharField()
+    minAgeYears = serializers.IntegerField()
+    eligibleFrom = serializers.DateField(allow_null=True)
+    licenseAgeDate = serializers.DateField(allow_null=True)
+    canStartCourse = serializers.BooleanField()
+    canObtainLicense = serializers.BooleanField()
+    requiresGuardianConsent = serializers.BooleanField()
+    requiresMedicalCertificate = serializers.BooleanField()
+    requiresPsychologicalCertificate = serializers.BooleanField()
+    requiresExistingLicenseCategory = serializers.CharField(allow_null=True)
+    requiredDocuments = serializers.ListField(child=serializers.CharField())
+    legalNotes = serializers.ListField(child=serializers.CharField())
