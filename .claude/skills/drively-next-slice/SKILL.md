@@ -22,9 +22,18 @@ are the complete list. A successful turn is not on it. Neither is "the slice is
 done", "there is a natural stopping point", or "the instruction said to finish
 and stop" — that instruction is about the turn.
 
-When a turn succeeds, report and return. Do not call the loop's stop control, do
-not announce that the session is over, and do not treat your own report as a
-handover.
+When a turn succeeds, report and hand control back. Do not call the loop's stop
+control, do not announce that the session is over, and do not treat your own
+report as a handover.
+
+**Handing control back is an action, not the absence of one — in one of the two
+modes.** `/loop <interval> …` re-fires on a timer and needs nothing from you.
+`/loop …` with no interval is self-paced: the next turn happens **only** if this
+one schedules it with `ScheduleWakeup`, passing the same `/loop` prompt back
+verbatim. Returning quietly there does not keep the loop alive, it ends it by
+omission, which is how two sessions have already died after a single slice. If
+you cannot tell which mode you are in, schedule the wakeup anyway: a redundant
+one is harmless, a missing one costs the rest of the day.
 
 ## 1. Stop before starting
 
@@ -99,9 +108,13 @@ Leave nothing behind: `main` checked out and clean, the working branch gone both
 locally and on the origin, no open PR of your own.
 
 Report, in at most five lines: the ID, what shipped, the PR number, the row's new
-state, and any warning from step 2. Then return, **with the loop still running**
-(§0). Do not select the next row, do not summarize the session so far, and do not
-carry findings forward — write them into the queue or into a PR, or let them go.
+state, and any warning from step 2. Do not select the next row, do not summarize
+the session so far, and do not carry findings forward — write them into the queue
+or into a PR, or let them go.
+
+Last, keep the loop alive per §0: on a self-paced `/loop`, schedule the next turn
+before you return. That call is part of finishing the turn, not an optional
+extra.
 
 ## Guardrails
 
