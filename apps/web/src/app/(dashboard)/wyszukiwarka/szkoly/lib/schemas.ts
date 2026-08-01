@@ -73,7 +73,9 @@ export const schoolSchema = z.object({
     imageUrl: z.string(),
     logoUrl: z.string(),
     rating: z.coerce.number(),
-    passRate: z.coerce.number().int(),
+    // Null below the k-anonymity threshold: the backend refuses to publish a
+    // rate computed from so few attempts that it describes a person (SEC-12).
+    passRate: z.coerce.number().int().nullable().optional().default(null),
     address: z.string(),
     city: z.string(),
     categories: z.array(licenseCategoryCodeSchema),
@@ -83,8 +85,14 @@ export const schoolSchema = z.object({
     isRegistryVerified: z.boolean().optional().default(false),
     reviewCount: z.coerce.number().int().optional().default(0),
     // The sample the pass rate is computed from. Without it the percentage is
-    // not comparable, so the comparison hides the number below a threshold.
-    passRateSampleSize: z.coerce.number().int().optional().default(0),
+    // not comparable. Null means the backend withheld both, so there is no
+    // number to show and none to reason about.
+    passRateSampleSize: z.coerce
+        .number()
+        .int()
+        .nullable()
+        .optional()
+        .default(null),
     nearestAvailability: nearestAvailabilitySchema
         .nullable()
         .optional()

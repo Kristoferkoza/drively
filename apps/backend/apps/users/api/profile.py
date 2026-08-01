@@ -120,10 +120,14 @@ class ProfileSecurityView(APIView):
                 "-id",
             )[:10]
         )
-        current_login_event_id = events[0].pk if events else None
+        # The token carries the login it was issued for, so "current" means the
+        # session making this request rather than the most recent row.
+        token = request.auth
         serializer = UserLoginEventSerializer(
             events,
             many=True,
-            context={"current_login_event_id": current_login_event_id},
+            context={
+                "current_login_event_uuid": token.get("login_event") if token else None,
+            },
         )
         return Response({"loginHistory": serializer.data})

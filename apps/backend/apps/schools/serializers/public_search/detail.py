@@ -1,5 +1,5 @@
 from ...models import polish_slugify
-from ...selectors.pass_rate import get_school_practical_exam_pass_rate
+from ...selectors.pass_rate import get_public_pass_rate
 from ...selectors.services import user_has_school_course
 from ..common import (
     DrivingSchool,
@@ -84,7 +84,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         ).select_related("category")
 
     def get_passRate(self, school):
-        return get_school_practical_exam_pass_rate(school)
+        return get_public_pass_rate(school)
 
     def get_address(self, school):
         return school.address or school.street

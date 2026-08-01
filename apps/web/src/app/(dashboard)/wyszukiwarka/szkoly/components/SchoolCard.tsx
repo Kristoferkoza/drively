@@ -20,7 +20,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
-import { formatPercent, formatRating } from '@/lib/formatters/number';
+import { formatPassRate, formatRating } from '@/lib/formatters/number';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { searchRoutes } from '@/lib/routes';
 
@@ -234,7 +234,7 @@ export const SchoolCard = ({
                         className="text-muted-foreground"
                         childrenAsText
                     >
-                        Zdawalność {formatPercent(school.passRate)}
+                        Zdawalność {formatPassRate(school.passRate)}
                     </IconText>
                     {course && (
                         <div className="text-right">

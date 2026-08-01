@@ -1,8 +1,8 @@
 from ...models import CourseOfferPriceSource, polish_slugify
 from ...selectors.course_offers import get_seats_left
 from ...selectors.pass_rate import (
-    get_school_practical_exam_pass_rate,
-    get_school_practical_exam_sample_size,
+    get_public_pass_rate,
+    get_public_pass_rate_sample_size,
 )
 from ...services.offer_verification import is_offer_comparable
 from ..common import (
@@ -190,10 +190,10 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
         ).select_related("category")
 
     def get_passRateSampleSize(self, school):
-        return get_school_practical_exam_sample_size(school)
+        return get_public_pass_rate_sample_size(school)
 
     def get_passRate(self, school):
-        return get_school_practical_exam_pass_rate(school)
+        return get_public_pass_rate(school)
 
     def get_address(self, school):
         return school.address or school.street

@@ -1,6 +1,7 @@
 import ipaddress
 
 from django.contrib.auth import get_user_model
+from rest_framework.throttling import BaseThrottle
 
 from apps.users.models import UserLoginEvent
 
@@ -8,16 +9,20 @@ User = get_user_model()
 
 
 def get_client_ip(request) -> str | None:
-    """Return a validated client IP address from proxy-aware request headers."""
+    """Return the client address this deployment is allowed to believe.
 
-    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    candidate = (
-        forwarded_for.split(",", 1)[0].strip()
-        or request.META.get(
-            "REMOTE_ADDR",
-            "",
-        ).strip()
-    )
+    It used to read the first entry of ``X-Forwarded-For``, a header the client
+    writes. The one screen whose whole job is to show a stranger's sign-in would
+    then show the address that stranger chose, and an attacker naming the
+    victim's address made the security log corroborate them (L26-SEC-12).
+
+    ``BaseThrottle.get_ident`` is the project's single answer to "which address
+    may we trust", and it follows ``NUM_PROXIES`` (L26-SEC-10). Reusing it keeps
+    the login history and the rate limits from ever disagreeing about who is
+    calling.
+    """
+
+    candidate = (BaseThrottle().get_ident(request) or "").strip()
     if not candidate:
         return None
 
@@ -75,12 +80,17 @@ def get_location_label(ip_address: str | None) -> str:
     return f"Adres IP {ip_address}"
 
 
-def record_login_event(user, request) -> None:
-    """Persist a lightweight login history entry for a successful sign-in."""
+def record_login_event(user, request) -> UserLoginEvent:
+    """Persist a lightweight login history entry for a successful sign-in.
+
+    Returns the entry so the caller can name it in the token it hands out: that
+    is what lets the security screen mark the session actually asking, rather
+    than guessing at the newest row (L26-SEC-12).
+    """
 
     ip_address = get_client_ip(request)
     user_agent = request.META.get("HTTP_USER_AGENT", "")[:1000]
-    UserLoginEvent.objects.create(
+    return UserLoginEvent.objects.create(
         user=user,
         ip_address=ip_address,
         user_agent=user_agent,

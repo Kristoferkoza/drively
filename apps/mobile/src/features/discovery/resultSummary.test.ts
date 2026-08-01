@@ -72,8 +72,12 @@ describe('describeResult', () => {
     });
 
     it('hides a pass rate computed from too few attempts', () => {
+        // The threshold moved to the backend (L26-SEC-12): below it neither the
+        // rate nor the sample is published, so what arrives here is null rather
+        // than a small number this screen agrees not to print.
         expect(
-            describeResult(result({ passRateSampleSize: 2 })).passRate,
+            describeResult(result({ passRate: null, passRateSampleSize: null }))
+                .passRate,
         ).toBeNull();
         expect(describeResult(result()).passRate).toContain('72%');
     });

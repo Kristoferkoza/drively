@@ -113,8 +113,11 @@ describe('buildComparison', () => {
 
     it('hides a pass rate computed from too few attempts', () => {
         // 100% from two attempts and 78% from ninety are not the same claim.
+        // The threshold moved to the backend (L26-SEC-12), which sends null for
+        // both fields rather than a number this component agrees not to print:
+        // the count identifies a learner as surely as the percentage does.
         const cell = cellFor('passRate', [
-            entry({ passRate: 100, passRateSampleSize: 2 }),
+            entry({ passRate: null, passRateSampleSize: null }),
         ]);
 
         assert.equal(cell.kind, 'missing');
@@ -128,13 +131,20 @@ describe('buildComparison', () => {
         assert.match(cell.text, /40 podejść/);
     });
 
-    it('says there are no exam results rather than showing zero percent', () => {
-        const cell = cellFor('passRate', [
-            entry({ passRate: 0, passRateSampleSize: 0 }),
+    it('reads the same whether there are no results or too few', () => {
+        // Telling the two apart would put the count back: a school whose rate is
+        // hidden under a different sentence than an empty one has between one
+        // and four attempts, which is the fact being withheld (L26-SEC-12).
+        const none = cellFor('passRate', [
+            entry({ passRate: null, passRateSampleSize: null }),
+        ]);
+        const tooFew = cellFor('passRate', [
+            entry({ passRate: null, passRateSampleSize: null }),
         ]);
 
-        assert.equal(cell.kind, 'missing');
-        assert.match(cell.text, /Brak wyników/);
+        assert.equal(none.kind, 'missing');
+        assert.equal(none.text, tooFew.text);
+        assert.match(none.text, /Za mało wyników/);
     });
 
     it('does not present a rating nobody gave', () => {

@@ -14,7 +14,7 @@ import {
     pickCourse,
 } from '@/app/(dashboard)/wyszukiwarka/szkoly/lib/utils';
 import { formatMoney } from '@/lib/formatters/money';
-import { formatPercent, formatRating } from '@/lib/formatters/number';
+import { formatPassRate, formatRating } from '@/lib/formatters/number';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { publicRoutes } from '@/lib/routes';
 
@@ -117,7 +117,7 @@ export const PublicSchoolCard = ({ school }: PublicSchoolCardProps) => {
                         className="text-muted-foreground"
                         childrenAsText
                     >
-                        Zdawalność {formatPercent(school.passRate)}
+                        Zdawalność {formatPassRate(school.passRate)}
                     </IconText>
                     {lowestPrice !== null && (
                         <div className="text-right">

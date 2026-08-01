@@ -142,7 +142,17 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
             )
 
         data["user"] = UserSerializer(self.user).data
-        record_login_event(self.user, self.context["request"])
+
+        # The pair is reissued rather than patched: the parent already stringified
+        # its tokens, and the claim has to be inside the signature. Recording the
+        # login stays after the verification check, so a refused sign-in still
+        # writes no history. The refresh token carries the claim and SimpleJWT
+        # copies it into every access token minted from it, so it survives a
+        # refresh without a second lookup.
+        refresh = self.get_token(self.user)
+        refresh["login_event"] = str(record_login_event(self.user, self.context["request"]).uuid)
+        data["refresh"] = str(refresh)
+        data["access"] = str(refresh.access_token)
         return data
 
 

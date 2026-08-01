@@ -73,7 +73,13 @@ class UserLoginEventSerializer(serializers.ModelSerializer):
         )
 
     def get_current(self, event):
-        return event.pk == self.context.get("current_login_event_id")
+        # Matched against the session that is asking, which the token names. An
+        # old token still says false for every row, and false is the honest
+        # answer there: this screen exists to make a foreign login stand out,
+        # and calling the newest one "yours" hid exactly the login it was
+        # built to show (L26-SEC-12).
+        current = self.context.get("current_login_event_uuid")
+        return bool(current) and str(event.uuid) == str(current)
 
 
 class AccountOverviewSerializer(serializers.Serializer):

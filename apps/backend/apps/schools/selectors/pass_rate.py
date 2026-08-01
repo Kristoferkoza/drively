@@ -46,6 +46,14 @@ def annotate_practical_exam_pass_rate(queryset):
     )
 
 
+# Below this many attempts a published pass rate stops being a statistic about a
+# school and becomes one about a person: at one attempt, "0%" says that the one
+# learner who took the state exam failed it, and the school's own page says who
+# was on the course. The number of attempts leaks the same thing, so neither is
+# published below the threshold (L26-SEC-12).
+PUBLIC_PASS_RATE_MIN_SAMPLE = 5
+
+
 def calculate_pass_rate(*, passed_count: int, total_count: int) -> int:
     if total_count <= 0:
         return 0
@@ -95,6 +103,23 @@ def get_school_practical_exam_pass_rate(school) -> int:
         passed_count=passed_count,
         total_count=total_count,
     )
+
+
+def get_public_pass_rate_sample_size(school) -> int | None:
+    """The sample a stranger may see, or nothing at all.
+
+    The school's own panel keeps the exact figure: it is their result and their
+    learners. What is withheld here is publication (L26-SEC-12).
+    """
+
+    sample_size = get_school_practical_exam_sample_size(school)
+    return sample_size if sample_size >= PUBLIC_PASS_RATE_MIN_SAMPLE else None
+
+
+def get_public_pass_rate(school) -> int | None:
+    if get_school_practical_exam_sample_size(school) < PUBLIC_PASS_RATE_MIN_SAMPLE:
+        return None
+    return get_school_practical_exam_pass_rate(school)
 
 
 def get_practical_exam_attempt_queryset(school):

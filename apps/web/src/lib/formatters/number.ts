@@ -20,6 +20,15 @@ export const formatNumber = (value: number): string =>
 export const formatPercent = (value: number): string =>
     `${formatNumber(clampPercent(value))}%`;
 
+// A withheld pass rate is not zero and not a secret: below the k-anonymity
+// threshold the number would describe one learner's exam rather than a school,
+// so the backend sends nothing and every surface says the same thing about it
+// (L26-SEC-12).
+export const EMPTY_PASS_RATE_LABEL = 'za mało wyników';
+
+export const formatPassRate = (value: number | null): string =>
+    value === null ? EMPTY_PASS_RATE_LABEL : formatPercent(value);
+
 export const EMPTY_RATING_LABEL = '-';
 
 export interface FormatRatingOptions {

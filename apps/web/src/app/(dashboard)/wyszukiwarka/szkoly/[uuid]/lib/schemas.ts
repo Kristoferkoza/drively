@@ -135,7 +135,14 @@ export const drivingSchoolDetailsSchema = z.object({
     logoUrl: z.string(),
     rating: z.number().min(0).max(5),
     reviewCount: z.number().int(),
-    passRate: z.number().int().min(0).max(100),
+    passRate: z
+        .number()
+        .int()
+        .min(0)
+        .max(100)
+        .nullable()
+        .optional()
+        .default(null),
     address: z.string(),
     city: z.string(),
     categories: z.array(licenseCategoryCodeSchema),

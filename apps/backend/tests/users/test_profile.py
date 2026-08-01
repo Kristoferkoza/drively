@@ -258,9 +258,98 @@ def test_authenticated_user_can_read_profile_security_overview():
         latest.id,
         older.id,
     ]
-    assert response.data["loginHistory"][0]["current"] is True
-    assert response.data["loginHistory"][1]["current"] is False
     assert response.data["loginHistory"][0]["device"] == "Chrome na Windows"
+    # No token, so no session claims to be the current one. This used to say the
+    # newest row was current, which is what L26-SEC-12 removes: unknown is the
+    # honest answer, and "the latest login is you" was a wrong one.
+    assert all(item["current"] is False for item in response.data["loginHistory"])
+
+
+def sign_in(email, password="StrongPass123!"):
+    return APIClient().post(
+        "/api/v1/auth/token/",
+        {"email": email, "password": password},
+        format="json",
+    )
+
+
+def test_the_current_session_is_the_one_asking_not_the_newest_login():
+    """L26-SEC-12, the reproduction from the audit of 2026-08-01.
+
+    Two sign-ins, then the security screen read with the token from the *first*
+    one. The screen exists to make a foreign login stand out, and marking the
+    newest row as "current" described exactly that foreign login as the
+    reader's own.
+    """
+
+    user = create_user(email="driver@example.com", password="StrongPass123!")
+    user.email_verified_at = timezone.now()
+    user.save(update_fields=["email_verified_at"])
+
+    first = sign_in(user.email)
+    second = sign_in(user.email)
+    assert first.status_code == 200
+    assert second.status_code == 200
+
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {first.data['access']}")
+    response = client.get("/api/v1/auth/profile/security/")
+
+    history = response.data["loginHistory"]
+    assert response.status_code == 200
+    assert len(history) == 2
+    # Newest first, so the reader's own session is the second row.
+    assert history[0]["current"] is False
+    assert history[1]["current"] is True
+
+
+def test_the_recorded_address_comes_from_the_socket_not_the_client(settings):
+    """L26-SEC-12: an attacker must not get to write the security log.
+
+    The address used to be read from X-Forwarded-For, which the caller writes.
+    Someone signing in from anywhere could name the victim's address, and the one
+    screen built to expose a foreign login would have corroborated them.
+    """
+
+    user = create_user(email="driver@example.com", password="StrongPass123!")
+    user.email_verified_at = timezone.now()
+    user.save(update_fields=["email_verified_at"])
+
+    APIClient().post(
+        "/api/v1/auth/token/",
+        {"email": user.email, "password": "StrongPass123!"},
+        format="json",
+        HTTP_X_FORWARDED_FOR="203.0.113.9",
+        REMOTE_ADDR="198.51.100.4",
+    )
+
+    event = UserLoginEvent.objects.get(user=user)
+    assert event.ip_address == "198.51.100.4"
+
+
+def test_a_refreshed_access_token_still_knows_its_session():
+    """The claim rides the refresh token, so it survives a rotation.
+
+    Without this the flag would be right for fifteen minutes and then quietly
+    become false for everyone, which is the same silent wrongness in a slower form.
+    """
+
+    user = create_user(email="driver@example.com", password="StrongPass123!")
+    user.email_verified_at = timezone.now()
+    user.save(update_fields=["email_verified_at"])
+    signed_in = sign_in(user.email)
+
+    refreshed = APIClient().post(
+        "/api/v1/auth/token/refresh/",
+        {"refresh": signed_in.data["refresh"]},
+        format="json",
+    )
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {refreshed.data['access']}")
+    response = client.get("/api/v1/auth/profile/security/")
+
+    assert refreshed.status_code == 200
+    assert [item["current"] for item in response.data["loginHistory"]] == [True]
 
 
 def create_uploaded_image(name="avatar.png", size=(700, 700), content_type="image/png"):

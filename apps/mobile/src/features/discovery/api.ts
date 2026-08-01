@@ -53,8 +53,16 @@ export const searchResultSchema = z.object({
     logoUrl: z.string().default(''),
     rating: z.coerce.number(),
     reviewCount: z.coerce.number().int().optional().default(0),
-    passRate: z.coerce.number().int(),
-    passRateSampleSize: z.coerce.number().int().optional().default(0),
+    // Null below the k-anonymity threshold: the backend withholds a rate that
+    // would describe one learner rather than a school (L26-SEC-12). Without
+    // .nullable() the coercion turns that null into a confident 0%.
+    passRate: z.coerce.number().int().nullable().optional().default(null),
+    passRateSampleSize: z.coerce
+        .number()
+        .int()
+        .nullable()
+        .optional()
+        .default(null),
     categories: z.array(z.string()).default([]),
     courses: z.array(courseSchema).default([]),
     location: locationSchema.nullable().default(null),
@@ -151,7 +159,10 @@ export const schoolDetailSchema = z.object({
     logoUrl: z.string().default(''),
     rating: z.coerce.number(),
     reviewCount: z.coerce.number().int().default(0),
-    passRate: z.coerce.number().int(),
+    // Null below the k-anonymity threshold: the backend withholds a rate that
+    // would describe one learner rather than a school (L26-SEC-12). Without
+    // .nullable() the coercion turns that null into a confident 0%.
+    passRate: z.coerce.number().int().nullable().optional().default(null),
     categories: z.array(z.string()).default([]),
     courses: z.array(courseSchema).default([]),
     reviews: z.array(detailReviewSchema).default([]),

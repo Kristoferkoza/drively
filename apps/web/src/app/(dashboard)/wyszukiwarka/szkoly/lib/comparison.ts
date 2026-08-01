@@ -35,10 +35,6 @@ export type ComparedSchool = {
 const value = (text: string): CellBody => ({ kind: 'value', text });
 const missing = (text: string): CellBody => ({ kind: 'missing', text });
 
-// A percentage computed from a handful of attempts is noise dressed as a fact.
-// Below this the comparison says so rather than printing the number.
-const MIN_PASS_RATE_SAMPLE = 5;
-
 function priceCell(course: Course | null): CellBody {
     if (!course) return missing('Brak oferty w tej kategorii');
     if (!course.priceSource) return missing('Cena bez podanego źródła');
@@ -69,12 +65,12 @@ function scopeCell(course: Course | null): CellBody {
 }
 
 function passRateCell(school: DrivingSchool): CellBody {
-    if (school.passRateSampleSize < MIN_PASS_RATE_SAMPLE) {
-        return missing(
-            school.passRateSampleSize === 0
-                ? 'Brak wyników egzaminów'
-                : `Za mało wyników (${school.passRateSampleSize})`,
-        );
+    // The threshold lives on the backend now, which sends null for both fields
+    // below it (L26-SEC-12). Hiding the number here while the API published it
+    // was never protection, and the count of attempts identifies a person as
+    // surely as the percentage does, so neither reaches this component any more.
+    if (school.passRate === null || school.passRateSampleSize === null) {
+        return missing('Za mało wyników egzaminów');
     }
     return value(
         `${formatPercent(school.passRate)} z ${school.passRateSampleSize} podejść`,

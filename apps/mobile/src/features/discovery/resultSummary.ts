@@ -14,7 +14,6 @@ import type { SearchResult } from './api';
 
 // Below this a percentage computed from a handful of attempts is noise, so the
 // card says nothing rather than something misleading. Same threshold as web.
-const MIN_PASS_RATE_SAMPLE = 5;
 
 export type ResultSummary = {
     location: string;
@@ -58,7 +57,9 @@ function describeRating(school: SearchResult): string | null {
 }
 
 function describePassRate(school: SearchResult): string | null {
-    if (school.passRateSampleSize < MIN_PASS_RATE_SAMPLE) return null;
+    // The threshold lives on the backend now and it sends nothing at all below
+    // it, so there is no number here to withhold (L26-SEC-12).
+    if (school.passRate === null) return null;
     return `${school.passRate}% zdawalności`;
 }
 

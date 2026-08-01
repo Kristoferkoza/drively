@@ -4,7 +4,7 @@ import { IconText } from '@/components/IconText';
 import { SchoolLogo } from '@/components/SchoolLogo';
 import { Badge } from '@/components/ui/badge';
 
-import { formatPercent, formatRating } from '@/lib/formatters/number';
+import { formatPassRate, formatRating } from '@/lib/formatters/number';
 
 import type { PublicSchoolDetails } from '../../../lib/schemas';
 
@@ -57,7 +57,7 @@ export const PublicSchoolHeader = ({ school }: PublicSchoolHeaderProps) => (
                     className="size-3 shrink-0 text-green-600"
                     aria-hidden="true"
                 />
-                Zdawalność {formatPercent(school.passRate)}
+                Zdawalność {formatPassRate(school.passRate)}
             </Badge>
             {school.isRegistryVerified && (
                 <Badge variant="success">Zweryfikowany OSK</Badge>
