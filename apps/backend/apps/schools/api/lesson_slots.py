@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -22,6 +23,7 @@ from ..services.lesson_slots import build_instructor_lesson_slot_days
 from .memberships import get_school_lesson_membership
 
 
+@extend_schema(responses=InstructorLessonSlotResponseSerializer)
 class SchoolDrivingLessonAvailableSlotListView(APIView):
     permission_classes = (IsAuthenticated,)
 

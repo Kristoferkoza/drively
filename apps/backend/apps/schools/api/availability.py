@@ -1,4 +1,5 @@
 from django.db import transaction
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,6 +15,7 @@ from ..serializers.availability import (
     MyInstructorAvailabilitySerializer,
     SchoolAvailabilitySerializer,
 )
+from ..serializers.schedule_responses import AvailabilityChangePreviewSerializer
 from ..services.availability import (
     build_availability_change_preview,
     create_availability_date_exception,
@@ -52,6 +54,7 @@ def _build_instructor_availability_response(instructor):
     return Response(serializer.data)
 
 
+@extend_schema(request=None, responses={201: SchoolAvailabilitySerializer})
 class SchoolAvailabilityDateExceptionListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -69,6 +72,7 @@ class SchoolAvailabilityDateExceptionListView(APIView):
         return _build_school_availability_response(membership.school)
 
 
+@extend_schema(responses={204: None})
 class SchoolAvailabilityDateExceptionDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -82,6 +86,7 @@ class SchoolAvailabilityDateExceptionDetailView(APIView):
         return _build_school_availability_response(membership.school)
 
 
+@extend_schema(request=None, responses={201: MyInstructorAvailabilitySerializer})
 class MyInstructorAvailabilityDateExceptionListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -99,6 +104,7 @@ class MyInstructorAvailabilityDateExceptionListView(APIView):
         return _build_my_instructor_availability_response(membership)
 
 
+@extend_schema(responses={204: None})
 class MyInstructorAvailabilityDateExceptionDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -116,6 +122,7 @@ class MyInstructorAvailabilityDateExceptionDetailView(APIView):
         return _build_my_instructor_availability_response(membership)
 
 
+@extend_schema(request=None, responses={201: InstructorAvailabilityProfileSerializer})
 class InstructorAvailabilityDateExceptionListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -137,6 +144,7 @@ class InstructorAvailabilityDateExceptionListView(APIView):
         return _build_instructor_availability_response(instructor)
 
 
+@extend_schema(responses={204: None})
 class InstructorAvailabilityDateExceptionDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -158,6 +166,12 @@ class InstructorAvailabilityDateExceptionDetailView(APIView):
         return _build_instructor_availability_response(instructor)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolAvailabilitySerializer),
+    patch=extend_schema(
+        request=AvailabilityWriteSerializer, responses=SchoolAvailabilitySerializer
+    ),
+)
 class SchoolAvailabilityView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -183,6 +197,7 @@ class SchoolAvailabilityView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=AvailabilityWriteSerializer, responses=AvailabilityChangePreviewSerializer)
 class SchoolAvailabilityPreviewView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -202,6 +217,13 @@ class SchoolAvailabilityPreviewView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=MyInstructorAvailabilitySerializer),
+    patch=extend_schema(
+        request=AvailabilityWriteSerializer,
+        responses=MyInstructorAvailabilitySerializer,
+    ),
+)
 class MyInstructorAvailabilityView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -234,6 +256,7 @@ class MyInstructorAvailabilityView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=AvailabilityWriteSerializer, responses=AvailabilityChangePreviewSerializer)
 class MyInstructorAvailabilityPreviewView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -253,6 +276,13 @@ class MyInstructorAvailabilityPreviewView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=InstructorAvailabilityProfileSerializer),
+    patch=extend_schema(
+        request=AvailabilityWriteSerializer,
+        responses=InstructorAvailabilityProfileSerializer,
+    ),
+)
 class InstructorAvailabilityDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -290,6 +320,7 @@ class InstructorAvailabilityDetailView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=AvailabilityWriteSerializer, responses=AvailabilityChangePreviewSerializer)
 class InstructorAvailabilityPreviewView(APIView):
     permission_classes = (IsAuthenticated,)
 

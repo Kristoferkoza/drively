@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -120,6 +121,7 @@ def resolve_calendar_instructor_preferences_target(
     raise ValidationError({"instructorUuid": "Wybierz instruktora do ustawienia preferencji."})
 
 
+@extend_schema(responses=SchoolCalendarRangeResponseSerializer)
 class SchoolCalendarRangeView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -179,6 +181,10 @@ class SchoolCalendarRangeView(APIView):
         raise PermissionDenied("Wybierz instruktora, którego kalendarz chcesz wyświetlić.")
 
 
+@extend_schema(
+    request=SchoolCalendarBookableSlotCreateSerializer,
+    responses={201: SchoolCalendarBookableSlotCreateResponseSerializer},
+)
 class SchoolCalendarBookableSlotListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -201,6 +207,10 @@ class SchoolCalendarBookableSlotListCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=SchoolCalendarBookableSlotGenerationPreviewRequestSerializer,
+    responses=SchoolCalendarBookableSlotGenerationPreviewResponseSerializer,
+)
 class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -232,6 +242,10 @@ class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(
+    request=SchoolCalendarBookableSlotGenerationCommitRequestSerializer,
+    responses=SchoolCalendarBookableSlotGenerationCommitResponseSerializer,
+)
 class SchoolCalendarBookableSlotGenerationCommitView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -257,6 +271,13 @@ class SchoolCalendarBookableSlotGenerationCommitView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolCalendarInstructorPreferencesResponseSerializer),
+    patch=extend_schema(
+        request=SchoolCalendarInstructorPreferencesRequestSerializer,
+        responses=SchoolCalendarInstructorPreferencesResponseSerializer,
+    ),
+)
 class SchoolCalendarInstructorPreferencesView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -296,6 +317,13 @@ class SchoolCalendarInstructorPreferencesView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema_view(
+    patch=extend_schema(
+        request=SchoolCalendarBookableSlotRescheduleSerializer,
+        responses=SchoolCalendarBookableSlotSerializer,
+    ),
+    delete=extend_schema(responses={204: None}),
+)
 class SchoolCalendarBookableSlotDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 

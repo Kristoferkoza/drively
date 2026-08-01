@@ -1,6 +1,7 @@
 import uuid
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -50,6 +51,7 @@ from ..serializers.lessons import (
     MyCourseLessonSlotResponseSerializer,
     SchoolDrivingLessonListResponseSerializer,
 )
+from ..serializers.schedule_responses import SchoolLessonOptionsSerializer
 from ..services.lesson_documentation import (
     apply_outstanding_documentation_scope,
     approve_lesson_entry_amendment,
@@ -102,6 +104,7 @@ def _get_request_user_agent(request):
     return request.META.get("HTTP_USER_AGENT", "")[:512]
 
 
+@extend_schema(responses=LessonDocumentationOutstandingSerializer(many=True))
 class SchoolLessonDocumentationOutstandingListView(APIView):
     """Read-only list of outstanding (unsigned) lesson documentation entries for a school.
 
@@ -184,6 +187,7 @@ class SchoolStudentDocumentationCardView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=DrivingLessonSerializer(many=True))
 class MyUpcomingDrivingLessonListView(generics.ListAPIView):
     permission_classes = (IsAuthenticated,)
     serializer_class = DrivingLessonSerializer
@@ -195,6 +199,7 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
         )
 
 
+@extend_schema(responses=MyCourseLessonSlotResponseSerializer)
 class MyCourseLessonAvailableSlotListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -211,6 +216,7 @@ class MyCourseLessonAvailableSlotListView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(responses=MyCourseCalendarRangeResponseSerializer)
 class MyCourseCalendarRangeView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -227,6 +233,9 @@ class MyCourseCalendarRangeView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(
+    request=MyCourseLessonReservationSerializer, responses={201: DrivingLessonSerializer}
+)
 class MyCourseLessonReservationView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -246,6 +255,7 @@ class MyCourseLessonReservationView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(request=MyCourseLessonProposalResponseSerializer, responses=DrivingLessonSerializer)
 class MyCourseLessonProposalResponseView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -267,6 +277,7 @@ class MyCourseLessonProposalResponseView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=MyCourseLessonCancelSerializer, responses=DrivingLessonSerializer)
 class MyCourseLessonCancelView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -287,6 +298,7 @@ class MyCourseLessonCancelView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=MyCourseLessonRescheduleSerializer, responses=DrivingLessonSerializer)
 class MyCourseLessonRescheduleView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -307,6 +319,7 @@ class MyCourseLessonRescheduleView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses=SchoolLessonOptionsSerializer)
 class SchoolDrivingLessonOptionsView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -321,6 +334,12 @@ class SchoolDrivingLessonOptionsView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolDrivingLessonListResponseSerializer),
+    post=extend_schema(
+        request=DrivingLessonWriteSerializer, responses={201: DrivingLessonSerializer}
+    ),
+)
 class SchoolDrivingLessonListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -366,6 +385,10 @@ class SchoolDrivingLessonListView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=DrivingLessonSerializer),
+    patch=extend_schema(request=DrivingLessonWriteSerializer, responses=DrivingLessonSerializer),
+)
 class SchoolDrivingLessonDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -405,6 +428,13 @@ class SchoolDrivingLessonDetailView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=LessonDocumentationResponseSerializer),
+    patch=extend_schema(
+        request=LessonDocumentationUpdateSerializer,
+        responses=LessonDocumentationResponseSerializer,
+    ),
+)
 class SchoolDrivingLessonDocumentationView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -465,6 +495,13 @@ class SchoolDrivingLessonDocumentationView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=LessonEntryAmendmentListSerializer),
+    post=extend_schema(
+        request=LessonEntryAmendmentCreateSerializer,
+        responses={201: LessonEntryAmendmentSerializer},
+    ),
+)
 class SchoolDrivingLessonDocumentationAmendmentView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -516,6 +553,10 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=LessonEntryAmendmentResolutionSerializer,
+    responses=LessonEntryAmendmentSerializer,
+)
 class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -537,6 +578,10 @@ class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema(
+    request=LessonEntryAmendmentResolutionSerializer,
+    responses=LessonEntryAmendmentSerializer,
+)
 class SchoolDrivingLessonDocumentationAmendmentRejectView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -558,6 +603,7 @@ class SchoolDrivingLessonDocumentationAmendmentRejectView(APIView):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema(responses=LessonDocumentationAuditLogListSerializer)
 class SchoolDrivingLessonDocumentationAuditLogView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -581,6 +627,7 @@ class SchoolDrivingLessonDocumentationAuditLogView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=LessonDocumentationExportPayloadSerializer)
 class SchoolDrivingLessonDocumentationExportView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -615,6 +662,10 @@ class SchoolDrivingLessonDocumentationExportView(APIView):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema(
+    request=LessonOfficialEntrySignatureSerializer,
+    responses=LessonDocumentationResponseSerializer,
+)
 class SchoolDrivingLessonInstructorSignatureView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -636,6 +687,10 @@ class SchoolDrivingLessonInstructorSignatureView(APIView):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema(
+    request=LessonOfficialEntrySignatureSerializer,
+    responses=LessonDocumentationResponseSerializer,
+)
 class SchoolDrivingLessonStudentSignatureView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -657,6 +712,7 @@ class SchoolDrivingLessonStudentSignatureView(APIView):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema(request=None, responses=LessonDocumentationResponseSerializer)
 class SchoolDrivingLessonDocumentationLockView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -674,6 +730,7 @@ class SchoolDrivingLessonDocumentationLockView(APIView):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema(request=DrivingLessonCancelSerializer, responses=DrivingLessonSerializer)
 class SchoolDrivingLessonCancelView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -695,6 +752,7 @@ class SchoolDrivingLessonCancelView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=DrivingLessonCompleteSerializer, responses=DrivingLessonSerializer)
 class SchoolDrivingLessonCompleteView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -722,6 +780,7 @@ class SchoolDrivingLessonCompleteView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=DrivingLessonNoShowSerializer, responses=DrivingLessonSerializer)
 class SchoolDrivingLessonNoShowView(APIView):
     permission_classes = (IsAuthenticated,)
 

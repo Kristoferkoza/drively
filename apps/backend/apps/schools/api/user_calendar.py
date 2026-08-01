@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,6 +10,7 @@ from ..serializers.user_calendar import (
 from ..services.user_calendar import build_user_calendar_range
 
 
+@extend_schema(responses=UserCalendarRangeResponseSerializer)
 class UserCalendarRangeView(APIView):
     permission_classes = (IsAuthenticated,)
 
