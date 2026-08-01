@@ -4,6 +4,7 @@ import secrets
 from django.conf import settings
 from django.http import Http404
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -19,6 +20,16 @@ from .constants import (
     THEORY_CATEGORY_IDS,
 )
 from .models import ExamSession, Question, TranslationLanguage
+from .response_serializers import (
+    ExamAttemptSummarySerializer,
+    ExamSessionSerializer,
+    GuestExamClaimResultSerializer,
+    TheoryCategorySerializer,
+    TheoryLicenseCategorySerializer,
+    TheoryPracticeAnswerResultSerializer,
+    TheoryPracticeQuestionSerializer,
+    TheorySummarySerializer,
+)
 from .serializers import (
     CreateExamSessionSerializer,
     QuestionListSerializer,
@@ -124,6 +135,7 @@ def require_guest_exam_hash(request) -> str:
     return hash_guest_exam_token(token)
 
 
+@extend_schema(responses=TheoryLicenseCategorySerializer(many=True))
 class TheoryLicenseCategoryListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -131,6 +143,7 @@ class TheoryLicenseCategoryListView(APIView):
         return Response(get_license_categories())
 
 
+@extend_schema(responses=TheoryCategorySerializer(many=True))
 class TheoryCategoryListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -168,6 +181,10 @@ class TheoryCategoryQuestionListView(generics.ListAPIView):
         )
 
 
+@extend_schema(
+    request=SubmitMistakeAnswerSerializer,
+    responses={201: TheoryPracticeAnswerResultSerializer},
+)
 class TheoryCategoryQuestionAnswerView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -198,6 +215,7 @@ class TheoryCategoryQuestionAnswerView(APIView):
         return Response(result, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses=TheoryPracticeQuestionSerializer(many=True))
 class TheoryQuickReviewListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -212,6 +230,10 @@ class TheoryQuickReviewListView(APIView):
         )
 
 
+@extend_schema(
+    request=SubmitMistakeAnswerSerializer,
+    responses={201: TheoryPracticeAnswerResultSerializer},
+)
 class TheoryQuickReviewAnswerView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -238,6 +260,7 @@ class TheoryQuickReviewAnswerView(APIView):
         return Response(result, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses=TheorySummarySerializer)
 class TheorySummaryView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -250,6 +273,7 @@ class TheorySummaryView(APIView):
         )
 
 
+@extend_schema(responses=TheoryPracticeQuestionSerializer(many=True))
 class TheoryMistakeListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -264,6 +288,10 @@ class TheoryMistakeListView(APIView):
         )
 
 
+@extend_schema(
+    request=SubmitMistakeAnswerSerializer,
+    responses={201: TheoryPracticeAnswerResultSerializer},
+)
 class TheoryMistakeAnswerView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -314,6 +342,10 @@ class QuestionListView(generics.ListAPIView):
         )
 
 
+@extend_schema(
+    request=CreateExamSessionSerializer,
+    responses={201: ExamSessionSerializer},
+)
 class ExamSessionCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -342,6 +374,7 @@ class ExamSessionCreateView(APIView):
         return Response(serialize_session_payload(session), status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses=ExamSessionSerializer)
 class ExamSessionDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -355,6 +388,7 @@ class ExamSessionDetailView(APIView):
         return Response(serialize_session_payload(session))
 
 
+@extend_schema(request=SubmitAnswerSerializer, responses=ExamSessionSerializer)
 class ExamSessionAnswerView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -386,6 +420,7 @@ class ExamSessionAnswerView(APIView):
         return Response(serialize_session_payload(session))
 
 
+@extend_schema(request=None, responses=ExamSessionSerializer)
 class ExamSessionFinishView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -399,6 +434,7 @@ class ExamSessionFinishView(APIView):
         return Response(serialize_session_payload(session))
 
 
+@extend_schema(responses=ExamAttemptSummarySerializer(many=True))
 class ExamAttemptListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -415,6 +451,10 @@ class ExamAttemptListView(APIView):
         return Response([serialize_exam_attempt_summary(session) for session in sessions])
 
 
+@extend_schema(
+    request=CreateExamSessionSerializer,
+    responses={201: ExamSessionSerializer},
+)
 class GuestExamSessionCreateView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
@@ -451,6 +491,7 @@ class GuestExamSessionCreateView(APIView):
         return response
 
 
+@extend_schema(request=None, responses=GuestExamClaimResultSerializer)
 class GuestExamSessionClaimView(APIView):
     permission_classes = (IsAuthenticated,)
     throttle_classes = (ScopedRateThrottle,)
@@ -469,6 +510,7 @@ class GuestExamSessionClaimView(APIView):
         return Response({"claimedCount": claimed_count}, status=status.HTTP_200_OK)
 
 
+@extend_schema(responses=ExamSessionSerializer)
 class GuestExamSessionDetailView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
@@ -487,6 +529,7 @@ class GuestExamSessionDetailView(APIView):
         return Response(serialize_session_payload(session))
 
 
+@extend_schema(request=SubmitAnswerSerializer, responses=ExamSessionSerializer)
 class GuestExamSessionAnswerView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
@@ -521,6 +564,7 @@ class GuestExamSessionAnswerView(APIView):
         return Response(serialize_session_payload(session))
 
 
+@extend_schema(request=None, responses=ExamSessionSerializer)
 class GuestExamSessionFinishView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)

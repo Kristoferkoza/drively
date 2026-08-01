@@ -1,0 +1,161 @@
+"""Response shapes of the theory API (L26-KON-02).
+
+Every one of these endpoints answers with a dictionary assembled in a service,
+so the shape lived in that function and in a Zod schema on the other side of the
+wire, and `/api/schema/` said "No response body" about all of them. These classes
+are declaration only: they mirror what the services already return and are never
+used to build a response, which is why they carry no `create`/`update`.
+
+Written from the services, field by field, rather than guessed from names:
+`exam_sessions.serialize_session_payload`, `serialize_answer`,
+`serialize_question`, `calculate_result`, `serialize_exam_attempt_summary`,
+`question_selection.serialize_question_from_model`, `build_options_snapshot`,
+`build_media_snapshot`, `progress.get_theory_categories`, `get_theory_summary`.
+"""
+
+from rest_framework import serializers
+
+
+class TheoryLicenseCategorySerializer(serializers.Serializer):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    order = serializers.IntegerField()
+
+
+class TheoryQuestionOptionSerializer(serializers.Serializer):
+    key = serializers.CharField()
+    label = serializers.CharField()
+
+
+class TheoryQuestionMediaSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    url = serializers.CharField()
+    mimeType = serializers.CharField(allow_blank=True)
+    title = serializers.CharField(allow_blank=True)
+    alt = serializers.CharField(allow_blank=True)
+
+
+class TheoryPracticeQuestionSerializer(serializers.Serializer):
+    """A question as practice and quick review see it, before it is answered."""
+
+    id = serializers.IntegerField()
+    sourceQuestionId = serializers.CharField()
+    scope = serializers.CharField()
+    points = serializers.IntegerField()
+    category = serializers.CharField()
+    topic = serializers.CharField(allow_blank=True)
+    text = serializers.CharField()
+    options = TheoryQuestionOptionSerializer(many=True)
+    media = TheoryQuestionMediaSerializer(allow_null=True)
+    # Only the mistakes list carries it: it is what makes the list an order.
+    lastAnsweredAt = serializers.DateTimeField(required=False)
+
+
+class TheoryCategorySerializer(serializers.Serializer):
+    id = serializers.CharField()
+    slug = serializers.CharField()
+    category = serializers.CharField()
+    order = serializers.IntegerField()
+    name = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
+    completedQuestions = serializers.IntegerField()
+    totalQuestions = serializers.IntegerField()
+
+
+class TheorySummarySerializer(serializers.Serializer):
+    totalQuestions = serializers.IntegerField()
+    answeredQuestions = serializers.IntegerField()
+    accuracy = serializers.FloatField()
+    mistakesCount = serializers.IntegerField()
+    examAttemptsCount = serializers.IntegerField()
+    bestExamScore = serializers.IntegerField(allow_null=True)
+    lastExamScore = serializers.IntegerField(allow_null=True)
+
+
+class TheoryPracticeAnswerResultSerializer(serializers.Serializer):
+    """What comes back after answering one practice question.
+
+    `resolved` repeats `isCorrect` on purpose: the mistakes list uses it to
+    decide whether the question leaves the list, and the two could drift apart
+    later without the client having to change.
+    """
+
+    sourceQuestionId = serializers.CharField()
+    selectedAnswer = serializers.CharField()
+    isCorrect = serializers.BooleanField()
+    correctAnswer = serializers.CharField()
+    explanation = serializers.CharField(allow_null=True)
+    answeredAt = serializers.DateTimeField()
+    resolved = serializers.BooleanField()
+
+
+class ExamSessionQuestionSerializer(serializers.Serializer):
+    """The snapshot taken when the session started, not the live question.
+
+    An exam has to stay the exam it was: editing a question afterwards must not
+    change what someone was asked, which is why these fields come from the
+    snapshot columns.
+    """
+
+    id = serializers.CharField()
+    sourceQuestionId = serializers.CharField()
+    scope = serializers.CharField()
+    points = serializers.IntegerField()
+    text = serializers.CharField()
+    options = TheoryQuestionOptionSerializer(many=True)
+    media = TheoryQuestionMediaSerializer(allow_null=True)
+    correctAnswer = serializers.CharField(required=False)
+    startedAt = serializers.DateTimeField(required=False, allow_null=True)
+    deadlineAt = serializers.DateTimeField(required=False, allow_null=True)
+
+
+class ExamSessionAnswerSerializer(serializers.Serializer):
+    questionId = serializers.CharField()
+    selectedAnswer = serializers.CharField(allow_null=True)
+    timedOut = serializers.BooleanField()
+    # Both appear only once the session is finished: telling someone mid-exam
+    # whether they were right would be a different product.
+    isCorrect = serializers.BooleanField(required=False)
+    awardedPoints = serializers.IntegerField(required=False)
+
+
+class ExamResultSerializer(serializers.Serializer):
+    score = serializers.IntegerField()
+    maxScore = serializers.IntegerField()
+    passScore = serializers.IntegerField()
+    passed = serializers.BooleanField()
+    correctAnswers = serializers.IntegerField()
+    totalAnswers = serializers.IntegerField()
+
+
+class ExamSessionSerializer(serializers.Serializer):
+    sessionId = serializers.CharField()
+    licenseCategory = serializers.CharField()
+    status = serializers.CharField()
+    currentIndex = serializers.IntegerField()
+    totalQuestions = serializers.IntegerField()
+    startedAt = serializers.DateTimeField()
+    serverNow = serializers.DateTimeField()
+    globalDeadlineAt = serializers.DateTimeField()
+    currentQuestion = ExamSessionQuestionSerializer(allow_null=True)
+    answers = ExamSessionAnswerSerializer(many=True)
+    reviewQuestions = ExamSessionQuestionSerializer(many=True, allow_null=True)
+    result = ExamResultSerializer(allow_null=True)
+
+
+class ExamAttemptSummarySerializer(serializers.Serializer):
+    sessionId = serializers.CharField()
+    licenseCategory = serializers.CharField()
+    status = serializers.CharField()
+    startedAt = serializers.DateTimeField()
+    finishedAt = serializers.DateTimeField(allow_null=True)
+    durationSeconds = serializers.IntegerField(allow_null=True)
+    score = serializers.IntegerField()
+    maxScore = serializers.IntegerField()
+    passScore = serializers.IntegerField()
+
+
+class GuestExamClaimResultSerializer(serializers.Serializer):
+    """How many guest sessions were attached to the account that just signed in."""
+
+    claimedCount = serializers.IntegerField()
