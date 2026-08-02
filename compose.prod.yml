@@ -1,0 +1,136 @@
+# The production stack (L26-RUN-01): backend, its scheduler, the web server and
+# a database nobody outside this network can reach.
+#
+#   podman compose -f compose.prod.yml build
+#   podman compose -f compose.prod.yml up -d
+#
+# What makes this file the production one is what it does NOT do. No host
+# directory is mounted over the code, so what runs is what was built. Postgres
+# publishes no port, so the only way in is through a service on this network.
+# Neither service overrides the image command, so the backend runs gunicorn and
+# the web runs the traced standalone server.
+#
+# It names no hosting provider (owner's decision C3, 2026-08-01): plain images,
+# plain environment variables, no provider CLI and no provider volume driver.
+#
+# The development stack stays where it was, in apps/backend/docker-compose.yml.
+# The two do not share a project name, so they can run side by side.
+name: drively
+
+services:
+    backend:
+        build:
+            context: ./apps/backend
+        # No command: the image already defaults to gunicorn.
+        environment:
+            # Marked required rather than defaulted. A stack that boots with a
+            # publicly known signing key is worse than one that refuses to boot,
+            # and Compose says which variable is missing.
+            DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set a signing key before starting the stack}
+            DJANGO_DEBUG: "false"
+            DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?list the hostnames this backend answers on}
+            DJANGO_CORS_ALLOWED_ORIGINS: ${DJANGO_CORS_ALLOWED_ORIGINS:?list the origins the browser calls from}
+            # Off by default because this file does not know what sits in front.
+            # Behind a TLS-terminating proxy set it to true together with
+            # DJANGO_NUM_PROXIES, or every request redirects to itself.
+            DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-false}
+            DJANGO_NUM_PROXIES: ${DJANGO_NUM_PROXIES:-0}
+            FRONTEND_APP_URL: ${FRONTEND_APP_URL:?the address in account e-mails}
+            # Account mail is a product feature, not an extra: the settings
+            # refuse a silent backend outside DEBUG, so this has to be real.
+            EMAIL_PROVIDER: ${EMAIL_PROVIDER:-resend}
+            RESEND_API_KEY: ${RESEND_API_KEY:-}
+            DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-no-reply@drively.pl}
+            POSTGRES_DB: ${POSTGRES_DB:-drively}
+            POSTGRES_USER: ${POSTGRES_USER:-drively}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a database password}
+            POSTGRES_HOST: db
+            POSTGRES_PORT: "5432"
+        ports:
+            - "${BACKEND_PUBLISH_PORT:-8000}:8000"
+        depends_on:
+            db:
+                condition: service_healthy
+        # Liveness only: is gunicorn listening. Deliberately not a request
+        # against a route, because the backend has no health endpoint and
+        # inventing one is an API change, not a Compose file's business. netcat
+        # is already in the image for exactly this kind of wait.
+        healthcheck:
+            test: ["CMD-SHELL", "nc -z localhost 8000"]
+            interval: 5s
+            timeout: 3s
+            retries: 12
+            start_period: 10s
+        restart: unless-stopped
+
+    # The clock behind expiry and retention (RT-01). Same image, different
+    # command: a second image would be a second thing to keep in step.
+    scheduler:
+        build:
+            context: ./apps/backend
+        command: python manage.py run_scheduled_tasks
+        environment:
+            DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set a signing key before starting the stack}
+            DJANGO_DEBUG: "false"
+            DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?list the hostnames this backend answers on}
+            DJANGO_CORS_ALLOWED_ORIGINS: ${DJANGO_CORS_ALLOWED_ORIGINS:?list the origins the browser calls from}
+            FRONTEND_APP_URL: ${FRONTEND_APP_URL:?the address in account e-mails}
+            EMAIL_PROVIDER: ${EMAIL_PROVIDER:-resend}
+            RESEND_API_KEY: ${RESEND_API_KEY:-}
+            DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-no-reply@drively.pl}
+            POSTGRES_DB: ${POSTGRES_DB:-drively}
+            POSTGRES_USER: ${POSTGRES_USER:-drively}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a database password}
+            POSTGRES_HOST: db
+            POSTGRES_PORT: "5432"
+        depends_on:
+            db:
+                condition: service_healthy
+        restart: unless-stopped
+
+    web:
+        build:
+            context: .
+            dockerfile: apps/web/Dockerfile
+            args:
+                # Compiled into the browser bundle, so they are build inputs and
+                # a change to them needs a rebuild, not a restart.
+                NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:?the backend address a browser can reach}
+                NEXT_PUBLIC_PUBLIC_API_URL: ${PUBLIC_API_URL:?the backend address a browser can reach}
+        environment:
+            # Server-side calls go over this network and never leave the host.
+            INTERNAL_API_URL: http://backend:8000
+            PUBLIC_API_URL: ${PUBLIC_API_URL:?the backend address a browser can reach}
+            PORT: "3000"
+            HOSTNAME: "0.0.0.0"
+        ports:
+            - "${WEB_PUBLISH_PORT:-3000}:3000"
+        depends_on:
+            backend:
+                condition: service_healthy
+        restart: unless-stopped
+
+    db:
+        image: postgres:16-alpine
+        environment:
+            POSTGRES_DB: ${POSTGRES_DB:-drively}
+            POSTGRES_USER: ${POSTGRES_USER:-drively}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a database password}
+        # No ports. The database is reachable from this network and nowhere
+        # else, which is the single largest difference from the development
+        # stack and the reason that one must never be used to serve anybody.
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "pg_isready -U ${POSTGRES_USER:-drively} -d ${POSTGRES_DB:-drively}",
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+volumes:
+    postgres_data:

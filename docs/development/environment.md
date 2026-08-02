@@ -265,13 +265,72 @@ with somebody's staging host baked in is wrong and invisible.
 
 Public pages with `export const revalidate` are rendered during the build, and a
 build with no API renders them **with no API data**. `/szkoly-jazdy` is the one
-that shows: a freshly built image serves its empty state, and keeps serving it
-for the whole revalidation window (an hour) before the first background refresh
-replaces it. Verified on 2026-08-02: the container answers 200 with
-`x-nextjs-cache: HIT` and no school names, while the same container reaches the
-backend and gets 24 of them.
+that hurts: it is the city picker, it server-renders `getPublicCities()`, and
+with an empty list it renders the words **"Brak szkół w bazie"**. Verified on
+2026-08-02: the container answers 200 with `x-nextjs-cache: HIT` and that
+sentence, while the same container asks the backend and gets two cities. It
+keeps saying it until the first background revalidation, an hour later.
 
-That is a deployment decision, not an image defect: whoever runs the image can
-warm those paths after start, point the build at a reachable backend, or accept
-one stale hour. The production Compose file settles it (`L26-RUN-01`, slice
-3/3).
+That is a deployment decision rather than an image defect, but it is not a small
+one: the marketplace's public entry point tells its first visitors after every
+deploy that there are no driving schools. Whoever runs the image can request
+that path once after start, which replaces the page on the next request.
+
+## Production stack
+
+`compose.prod.yml` at the repository root runs the backend, its scheduler, the
+web server and a database (`L26-RUN-01`):
+
+```bash
+podman compose -f compose.prod.yml build
+podman compose -f compose.prod.yml up -d
+```
+
+What makes it the production stack is what it does not do. No host directory is
+mounted over the code, so what runs is what was built. Postgres publishes no
+port, so the only way in is a service on the same network. Neither application
+service overrides its image command, so the backend runs gunicorn and the web
+runs the traced standalone server. It names no hosting provider (decision C3).
+
+The development stack stays at `apps/backend/docker-compose.yml`. The two use
+different project names and can run side by side.
+
+### Variables it refuses to start without
+
+Compose marks these required rather than defaulting them, and says which one is
+missing: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`,
+`DJANGO_CORS_ALLOWED_ORIGINS`, `FRONTEND_APP_URL`, `POSTGRES_PASSWORD` and
+`PUBLIC_API_URL`. A stack that boots with a publicly known signing key is worse
+than one that refuses to boot.
+
+`PUBLIC_API_URL` is also a **build** argument for the web image, because
+`NEXT_PUBLIC_*` values are compiled into the browser bundle. Changing it needs a
+rebuild, not a restart.
+
+### Two things this file deliberately does not solve
+
+**Django admin styling.** The backend image collects static files but serves
+none: with `DEBUG` off Django refuses to, so `/static/...` answers 404. Serving
+`/app/staticfiles` belongs to whatever proxy the hosting choice brings, and that
+choice is still open (decision C3). Nothing in the product depends on it — the
+JSON API, the admin's HTML and every user-facing page work without it.
+
+**The first hour after a fresh build.** Public pages with `revalidate`
+prerender during the build, and the image is built without an API, so
+`/szkoly-jazdy` starts out saying "Brak szkół w bazie" and keeps saying it for
+the whole window.
+
+Requesting the path does **not** shorten that, which was worth measuring rather
+than assuming: eight requests over sixteen seconds all answered
+`x-nextjs-cache: HIT` with the same empty page, because `stale-while-revalidate`
+only refreshes once `revalidate` has expired. Fixing it needs one of three
+things, and all three are decisions this file cannot make: build with a
+reachable backend, shorten `revalidate` on that page, or add a route that calls
+`revalidatePath` after a deploy.
+
+### Startup order
+
+The backend carries a liveness healthcheck (`nc -z localhost 8000`) and the web
+service waits for it. It checks that gunicorn is listening, not that a route
+answers: the backend has no health endpoint, and adding one is an API change
+rather than a Compose file's business.
