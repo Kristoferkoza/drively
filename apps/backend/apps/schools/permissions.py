@@ -363,3 +363,14 @@ def has_school_permission(membership: Any, permission_key: str) -> bool:
 def has_any_school_permission(membership: Any, permission_keys: Iterable[str]) -> bool:
     """Check whether a school staff membership has any permission from a group."""
     return has_any_work_permission(getattr(membership, "permissions", None), permission_keys)
+
+
+def is_school_manager(membership: Any) -> bool:
+    """Whether this membership speaks for the school rather than for a room.
+
+    The owner and the manager are one gate everywhere it appears: signing a
+    completion certificate, closing a course. It was spelled out twice inline
+    (L26-HYG-02), and a gate written twice is a gate that gets widened once.
+    """
+    attributes = get_role_attributes(membership)
+    return bool(attributes["is_owner"] or attributes["is_manager"])

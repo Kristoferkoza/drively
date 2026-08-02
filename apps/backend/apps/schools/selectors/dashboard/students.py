@@ -3,7 +3,12 @@
 from django.db.models import F
 from django.utils import timezone
 
-from ...capabilities import has_any_capability, has_capability, permissions_have_capability
+from ...capabilities import (
+    can_manage_student_assignments,
+    has_any_capability,
+    has_capability,
+    permissions_have_capability,
+)
 from ...models import CourseEnrollment, CourseEnrollmentStatus
 from ...permissions import has_work_permission
 from ..students import get_school_waiting_instructor_enrollments
@@ -42,10 +47,7 @@ DASHBOARD_PREVIEW_LIMIT = 6
 
 
 def _waiting_for_instructor_base(membership):
-    if not (
-        has_capability(membership, "students:view")
-        and has_capability(membership, "students:manage")
-    ):
+    if not can_manage_student_assignments(membership):
         return CourseEnrollment.objects.none()
 
     return get_school_waiting_instructor_enrollments(membership)

@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import CourseClosureReason
-from ..permissions import get_role_attributes
+from ..permissions import is_school_manager
 from ..presenters.users import get_user_display_name
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.course_closure import (
@@ -64,8 +64,7 @@ class SchoolStudentCourseClosureView(APIView):
 
     def post(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        attributes = get_role_attributes(membership)
-        if not (attributes["is_owner"] or attributes["is_manager"]):
+        if not is_school_manager(membership):
             return Response(
                 {"detail": "Kurs zamyka kierownik szkoły."},
                 status=403,

@@ -3,9 +3,7 @@ from datetime import timedelta
 from rest_framework import serializers
 
 from ..services.bookable_slot_generation import SLOT_GENERATION_BLOCK_SOURCE_CHOICES
-
-SLOT_DURATION_CHOICES = (60, 90, 120)
-SLOT_GENERATION_MAX_RANGE_DAYS = 31
+from ..slot_rules import SLOT_DURATION_CHOICES, SLOT_GENERATION_MAX_RANGE_DAYS
 
 
 def validate_slot_duration_choice(value, message):
@@ -26,8 +24,10 @@ class SchoolCalendarRangeQuerySerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 "Data końcowa nie może być wcześniejsza niż data początkowa."
             )
-        if date_to - date_from > timedelta(days=31):
-            raise serializers.ValidationError("Wybierz zakres nie dłuższy niż 31 dni.")
+        if date_to - date_from > timedelta(days=SLOT_GENERATION_MAX_RANGE_DAYS):
+            raise serializers.ValidationError(
+                f"Wybierz zakres nie dłuższy niż {SLOT_GENERATION_MAX_RANGE_DAYS} dni."
+            )
         return attrs
 
 

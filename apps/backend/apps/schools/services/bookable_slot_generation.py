@@ -10,6 +10,10 @@ from ..models import (
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
 )
+from ..slot_rules import (  # re-exported: this module is the public door to slot generation
+    SLOT_DURATION_CHOICES as SLOT_GENERATION_DURATIONS,
+    SLOT_GENERATION_MAX_RANGE_DAYS,
+)
 from .lesson_slots import (
     _availability_ranges_for_date,
     _lesson_ranges_for_date,
@@ -22,9 +26,6 @@ from .time_ranges import (
     subtract_ranges,
     time_to_minutes,
 )
-
-SLOT_GENERATION_DURATIONS = (60, 90, 120)
-SLOT_GENERATION_MAX_RANGE_DAYS = 31
 
 SLOT_GENERATION_WARNING_NO_AVAILABILITY = "no_availability"
 SLOT_GENERATION_WARNING_FULLY_BLOCKED = "fully_blocked"

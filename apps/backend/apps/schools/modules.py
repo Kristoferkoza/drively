@@ -26,7 +26,10 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .capabilities import permissions_have_capability as _has
+from .capabilities import (
+    permissions_can_manage_student_assignments,
+    permissions_have_capability as _has,
+)
 
 WEB = "web"
 MOBILE = "mobile"
@@ -47,7 +50,7 @@ class SchoolModule:
 
 
 def _can_reach_student_operations(permissions):
-    return _has(permissions, "students:view") and _has(permissions, "students:manage")
+    return permissions_can_manage_student_assignments(permissions)
 
 
 def _can_reach_first_lesson_planning(permissions):

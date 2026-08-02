@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import TrainingCompletionCertificate
-from ..permissions import get_role_attributes
+from ..permissions import is_school_manager
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.completion_certificates import (
     CompletionCertificateDocumentSerializer,
@@ -30,8 +30,7 @@ def _may_issue(membership) -> bool:
     Answered here rather than by the client: the panel names the policy, it does
     not hold a second copy of it.
     """
-    attributes = get_role_attributes(membership)
-    return bool(attributes["is_owner"] or attributes["is_manager"])
+    return is_school_manager(membership)
 
 
 def _build_state(enrollment, membership):

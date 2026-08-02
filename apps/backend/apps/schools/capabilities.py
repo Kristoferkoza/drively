@@ -132,3 +132,24 @@ def require_any_capability(membership, capabilities, error_message) -> None:
     capabilities. Enforcement layer for the panel gates (ABAC-01 migrate)."""
     if not has_any_capability(membership, capabilities):
         raise PermissionDenied(error_message)
+
+
+# The rule behind every instructor-assignment surface: seeing the roster is not
+# enough to move somebody on it (L26-HYG-02). It was written out four times, in
+# four modules, in two shapes, and a rule spelled four times is a rule that gets
+# changed three times.
+STUDENT_ASSIGNMENT_CAPABILITIES = ("students:view", "students:manage")
+
+
+def can_manage_student_assignments(membership) -> bool:
+    return all(
+        has_capability(membership, capability) for capability in STUDENT_ASSIGNMENT_CAPABILITIES
+    )
+
+
+def permissions_can_manage_student_assignments(permissions) -> bool:
+    """Dict-level counterpart, for callers holding a permissions mapping."""
+    return all(
+        permissions_have_capability(permissions, capability)
+        for capability in STUDENT_ASSIGNMENT_CAPABILITIES
+    )

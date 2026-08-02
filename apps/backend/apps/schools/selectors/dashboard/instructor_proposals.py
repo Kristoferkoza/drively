@@ -2,15 +2,12 @@
 
 from django.utils import timezone
 
-from ...capabilities import has_capability
+from ...capabilities import can_manage_student_assignments
 from ...models import InstructorAssignmentProposal, InstructorAssignmentProposalStatus
 
 
 def get_pending_instructor_assignment_proposals(membership):
-    if not (
-        has_capability(membership, "students:view")
-        and has_capability(membership, "students:manage")
-    ):
+    if not can_manage_student_assignments(membership):
         return InstructorAssignmentProposal.objects.none()
 
     return (

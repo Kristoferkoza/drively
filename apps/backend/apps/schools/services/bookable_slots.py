@@ -13,6 +13,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
+from ..slot_rules import SLOT_DURATION_CHOICES
 from .lesson_slots import _availability_ranges_for_date, _lesson_ranges_for_date
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
@@ -21,8 +22,6 @@ from .time_ranges import (
     range_overlaps,
     time_to_minutes,
 )
-
-SLOT_DURATION_CHOICES = (60, 90, 120)
 
 
 def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):

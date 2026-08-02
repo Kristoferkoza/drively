@@ -42,7 +42,7 @@ from datetime import UTC, datetime, time, timedelta
 
 from django.utils import timezone
 
-from ..capabilities import has_capability
+from ..capabilities import can_manage_student_assignments, has_capability
 from ..models import (
     CourseExam,
     CourseExamStatus,
@@ -210,9 +210,7 @@ def _lesson_signature_missing_items(membership, *, now):
 
 
 def _has_instructor_proposal_permission(membership):
-    return has_capability(membership, "students:view") and has_capability(
-        membership, "students:manage"
-    )
+    return can_manage_student_assignments(membership)
 
 
 def _instructor_proposal_item(proposal, *, now):
