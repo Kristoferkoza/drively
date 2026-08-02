@@ -4,7 +4,12 @@ import { Stack } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Star } from 'lucide-react-native';
 
-import { EmptyState, QueryState, Screen } from '@/components/ui';
+import {
+    EmptyState,
+    ListTruncationNotice,
+    QueryState,
+    Screen,
+} from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { ReviewCard } from '@/features/reviews/ReviewCard';
 import { ReviewsSummary } from '@/features/reviews/ReviewsSummary';
@@ -57,6 +62,17 @@ export default function SchoolReviewsScreen() {
                                     summary={reviews.data.summary}
                                 />
                             ) : null
+                        }
+                        ListFooterComponent={
+                            <ListTruncationNotice
+                                shown={reviews.data?.items.length ?? 0}
+                                total={reviews.data?.totalCount ?? 0}
+                                nouns={{
+                                    one: 'opinii',
+                                    few: 'opinii',
+                                    many: 'opinii',
+                                }}
+                            />
                         }
                         ListEmptyComponent={
                             <EmptyState

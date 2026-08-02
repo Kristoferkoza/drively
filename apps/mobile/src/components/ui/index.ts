@@ -6,6 +6,7 @@ export { DetailRow } from './DetailRow';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { Input } from './Input';
+export { ListTruncationNotice } from './ListTruncationNotice';
 export { MetricTile } from './MetricTile';
 export { NavRow } from './NavRow';
 export { QueryState } from './QueryState';

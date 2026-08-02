@@ -4,7 +4,14 @@ import { Stack, router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { UserCog } from 'lucide-react-native';
 
-import { Card, EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import {
+    Card,
+    EmptyState,
+    ListTruncationNotice,
+    QueryState,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffCard } from '@/features/staff/StaffCard';
 import { fetchSchoolStaff } from '@/features/staff/api';
@@ -67,6 +74,17 @@ export default function SchoolStaffScreen() {
                                     </Text>
                                 </Card>
                             ) : null
+                        }
+                        ListFooterComponent={
+                            <ListTruncationNotice
+                                shown={staff.data?.items.length ?? 0}
+                                total={staff.data?.totalCount ?? 0}
+                                nouns={{
+                                    one: 'osoby',
+                                    few: 'osób',
+                                    many: 'osób',
+                                }}
+                            />
                         }
                         ListEmptyComponent={
                             <EmptyState

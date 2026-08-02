@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
+import { withListLimit } from '@/lib/listPage';
 import { workPermissionsSchema } from '@/lib/permissions/workPermissions';
 
 // One staff member row of a school, mirroring the backend
@@ -39,7 +40,7 @@ export function fetchSchoolStaff(
 ): Promise<StaffListResponse> {
     return fetchValidated(
         staffListResponseSchema,
-        `/api/v1/schools/memberships/${schoolUuid}/staff/`,
+        withListLimit(`/api/v1/schools/memberships/${schoolUuid}/staff/`),
     );
 }
 

@@ -4,7 +4,12 @@ import { Stack, router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Users } from 'lucide-react-native';
 
-import { EmptyState, QueryState, Screen } from '@/components/ui';
+import {
+    EmptyState,
+    ListTruncationNotice,
+    QueryState,
+    Screen,
+} from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StudentCard } from '@/features/students/StudentCard';
 import { fetchSchoolStudents } from '@/features/students/api';
@@ -54,6 +59,17 @@ export default function SchoolStudentsScreen() {
                         showsVerticalScrollIndicator={false}
                         onRefresh={students.refetch}
                         refreshing={students.isRefetching}
+                        ListFooterComponent={
+                            <ListTruncationNotice
+                                shown={students.data?.items.length ?? 0}
+                                total={students.data?.totalCount ?? 0}
+                                nouns={{
+                                    one: 'kursanta',
+                                    few: 'kursantów',
+                                    many: 'kursantów',
+                                }}
+                            />
+                        }
                         ListEmptyComponent={
                             <EmptyState
                                 icon={Users}

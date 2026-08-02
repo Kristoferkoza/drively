@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
+import { withListLimit } from '@/lib/listPage';
 
 // One school review, mirroring the backend SchoolReviewSerializer.
 // authorAvatarUrl is nullable ('' is coerced to null server-side); comment is a
@@ -58,6 +59,6 @@ export function fetchSchoolReviews(
 ): Promise<ReviewsResponse> {
     return fetchValidated(
         reviewsResponseSchema,
-        `/api/v1/schools/memberships/${schoolUuid}/reviews/`,
+        withListLimit(`/api/v1/schools/memberships/${schoolUuid}/reviews/`),
     );
 }

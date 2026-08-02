@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
+import { withListLimit } from '@/lib/listPage';
 
 // One learner (course enrollment) of a school. The backend
 // SchoolStudentListItemSerializer is large (instructor payload, payment,
@@ -38,7 +39,7 @@ export function fetchSchoolStudents(
 ): Promise<StudentsResponse> {
     return fetchValidated(
         studentsResponseSchema,
-        `/api/v1/schools/memberships/${schoolUuid}/students/`,
+        withListLimit(`/api/v1/schools/memberships/${schoolUuid}/students/`),
     );
 }
 
