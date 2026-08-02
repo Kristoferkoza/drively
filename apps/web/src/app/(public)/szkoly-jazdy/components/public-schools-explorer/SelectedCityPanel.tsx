@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { publicRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import { schoolCountLabel } from '../../lib/pluralize';
 import type { PublicCity } from '../../lib/schemas';
@@ -17,22 +18,8 @@ interface SelectedCityPanelProps {
     markerCitiesCount: number;
 }
 
-const cityCountLabel = (count: number) => {
-    if (count === 1) return '1 miasto';
-
-    const lastDigit = count % 10;
-    const lastTwoDigits = count % 100;
-
-    if (
-        lastDigit >= 2 &&
-        lastDigit <= 4 &&
-        !(lastTwoDigits >= 12 && lastTwoDigits <= 14)
-    ) {
-        return `${count} miasta`;
-    }
-
-    return `${count} miast`;
-};
+const cityCountLabel = (count: number) =>
+    formatCountPl(count, { one: 'miasto', few: 'miasta', many: 'miast' });
 
 const EmptyCityPanel = ({
     markerCitiesCount,

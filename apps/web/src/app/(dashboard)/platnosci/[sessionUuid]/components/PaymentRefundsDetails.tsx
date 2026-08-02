@@ -2,7 +2,7 @@ import { RotateCcw } from 'lucide-react';
 
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
-import { getPaymentRefundStatusLabel } from '@/lib/payments/labels';
+import { paymentRefundStatusLabels } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
 import { PaymentResultInfoItem } from './PaymentResultInfoItem';
@@ -30,7 +30,7 @@ export const PaymentRefundsDetails = ({
                 >
                     <PaymentResultInfoItem
                         label="Status"
-                        value={getPaymentRefundStatusLabel(refund.status)}
+                        value={paymentRefundStatusLabels[refund.status]}
                     />
                     <PaymentResultInfoItem
                         label="Kwota"

@@ -9,9 +9,9 @@ import {
 
 import { formatDateTime } from '@/lib/formatters/date';
 import {
-    getPaymentComplaintStatusLabel,
-    getPaymentComplaintStatusVariant,
-    getPaymentComplaintTypeLabel,
+    paymentComplaintStatusLabels,
+    paymentComplaintStatusVariants,
+    paymentComplaintTypeLabels,
 } from '@/lib/payments/labels';
 import type { PaymentComplaint } from '@/lib/payments/schemas';
 
@@ -33,14 +33,14 @@ export const PaymentComplaintAdminCard = ({
                 <div className="space-y-1">
                     <CardTitle>{complaint.subject}</CardTitle>
                     <CardDescription>
-                        {getPaymentComplaintTypeLabel(complaint.complaintType)}{' '}
-                        · {formatDateTime(complaint.createdAt)}
+                        {paymentComplaintTypeLabels[complaint.complaintType]} ·{' '}
+                        {formatDateTime(complaint.createdAt)}
                     </CardDescription>
                 </div>
                 <Badge
-                    variant={getPaymentComplaintStatusVariant(complaint.status)}
+                    variant={paymentComplaintStatusVariants[complaint.status]}
                 >
-                    {getPaymentComplaintStatusLabel(complaint.status)}
+                    {paymentComplaintStatusLabels[complaint.status]}
                 </Badge>
             </div>
         </CardHeader>

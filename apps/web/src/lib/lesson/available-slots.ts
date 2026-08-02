@@ -1,4 +1,5 @@
 import { formatDate, formatDay } from '@/lib/formatters/date';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { LessonAvailableSlotDay } from './schemas';
 
@@ -68,12 +69,12 @@ export const countLessonAvailableSlots = (
     days: LessonAvailableSlotDay[],
 ): number => days.reduce((total, day) => total + day.slots.length, 0);
 
-export const formatLessonSlotsCount = (count: number): string => {
-    if (count === 1) return '1 wolny termin';
-    if (count >= 2 && count <= 4) return `${count} wolne terminy`;
-
-    return `${count} wolnych terminów`;
-};
+export const formatLessonSlotsCount = (count: number): string =>
+    formatCountPl(count, {
+        one: 'wolny termin',
+        few: 'wolne terminy',
+        many: 'wolnych terminów',
+    });
 
 export const formatLessonSlotDayLabel = (date: string): string =>
     `${formatDay(date)}, ${formatDate(date)}`;

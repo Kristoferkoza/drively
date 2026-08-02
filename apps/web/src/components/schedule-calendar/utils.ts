@@ -1,3 +1,5 @@
+import { formatCountPl } from '@/utils/pluralizePl';
+
 import { formatScheduleCalendarDateParam } from './date';
 import type {
     ScheduleCalendarEvent,
@@ -36,53 +38,27 @@ export const getScheduleCalendarEventsForDate = <
     date: Date,
 ): TEvent[] => groupedEvents.get(formatScheduleCalendarDateParam(date)) ?? [];
 
-const getPolishCountLabel = (
-    count: number,
-    singular: string,
-    few: string,
-    many: string,
-): string => {
-    const absoluteCount = Math.abs(count);
-    const lastDigit = absoluteCount % 10;
-    const lastTwoDigits = absoluteCount % 100;
-    if (count === 1) {
-        return `${count} ${singular}`;
-    }
-
-    if (
-        lastDigit >= 2 &&
-        lastDigit <= 4 &&
-        (lastTwoDigits < 12 || lastTwoDigits > 14)
-    ) {
-        return `${count} ${few}`;
-    }
-
-    return `${count} ${many}`;
-};
-
 /** Formats visible event counts for screen-reader friendly calendar summaries. */
 export const formatScheduleCalendarVisibleEventCount = (
     count: number,
 ): string =>
-    getPolishCountLabel(
-        count,
-        'widoczny wpis',
-        'widoczne wpisy',
-        'widocznych wpisów',
-    );
+    formatCountPl(count, {
+        one: 'widoczny wpis',
+        few: 'widoczne wpisy',
+        many: 'widocznych wpisów',
+    });
 
 /** Formats the hidden event count shown next to active legend filters. */
 export const formatScheduleCalendarHiddenEventBadge = (count: number): string =>
-    `Ukryto ${getPolishCountLabel(count, 'wpis', 'wpisy', 'wpisów')}`;
+    `Ukryto ${formatCountPl(count, { one: 'wpis', few: 'wpisy', many: 'wpisów' })}`;
 
 /** Formats hidden event counts for screen-reader friendly calendar summaries. */
 export const formatScheduleCalendarHiddenEventCount = (count: number): string =>
-    getPolishCountLabel(
-        count,
-        'wpis ukryty filtrami legendy',
-        'wpisy ukryte filtrami legendy',
-        'wpisów ukrytych filtrami legendy',
-    );
+    formatCountPl(count, {
+        one: 'wpis ukryty filtrami legendy',
+        few: 'wpisy ukryte filtrami legendy',
+        many: 'wpisów ukrytych filtrami legendy',
+    });
 
 interface ScheduleCalendarDayA11yLabelInput {
     dayLabel: string;

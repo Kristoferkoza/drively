@@ -4,7 +4,7 @@ import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect, type SelectOption } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
-import { COURSE_VARIANT_OPTIONS } from '../lib/filterOptions';
+import { COURSE_VARIANT_TYPE_OPTIONS } from '@/lib/course-variants';
 
 interface SchoolTopFiltersProps {
     advancedFilters: ReactNode;
@@ -66,7 +66,7 @@ export const SchoolTopFilters = ({
                     kategoria ? 'Dowolny wariant' : 'Najpierw kategoria'
                 }
                 showLabel={false}
-                options={COURSE_VARIANT_OPTIONS}
+                options={COURSE_VARIANT_TYPE_OPTIONS}
                 value={trybKursu}
                 onValueChange={onCourseModeChange}
                 disabled={!kategoria}

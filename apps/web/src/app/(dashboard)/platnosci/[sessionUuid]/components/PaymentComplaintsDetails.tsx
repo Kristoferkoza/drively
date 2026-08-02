@@ -3,9 +3,9 @@ import { MessageSquare } from 'lucide-react';
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
-    getPaymentComplaintStatusLabel,
-    getPaymentComplaintTypeLabel,
-    getPaymentRefundStatusLabel,
+    paymentComplaintStatusLabels,
+    paymentComplaintTypeLabels,
+    paymentRefundStatusLabels,
 } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
@@ -39,13 +39,17 @@ export const PaymentComplaintsDetails = ({
                                     {complaint.subject}
                                 </p>
                                 <p className="text-muted-foreground">
-                                    {getPaymentComplaintTypeLabel(
-                                        complaint.complaintType,
-                                    )}{' '}
+                                    {
+                                        paymentComplaintTypeLabels[
+                                            complaint.complaintType
+                                        ]
+                                    }{' '}
                                     ·{' '}
-                                    {getPaymentComplaintStatusLabel(
-                                        complaint.status,
-                                    )}
+                                    {
+                                        paymentComplaintStatusLabels[
+                                            complaint.status
+                                        ]
+                                    }
                                 </p>
                             </div>
                             <p className="text-muted-foreground shrink-0 text-xs">
@@ -77,9 +81,11 @@ export const PaymentComplaintsDetails = ({
                                     })}
                                 </span>
                                 {' · '}
-                                {getPaymentRefundStatusLabel(
-                                    complaint.refund.status,
-                                )}
+                                {
+                                    paymentRefundStatusLabels[
+                                        complaint.refund.status
+                                    ]
+                                }
                             </p>
                         )}
 

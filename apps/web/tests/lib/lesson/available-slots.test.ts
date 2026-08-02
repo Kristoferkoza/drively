@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     addDaysToIsoDate,
     countLessonAvailableSlots,
+    formatLessonSlotsCount,
     getIsoDateRange,
     getLessonAvailableSlotsMessage,
     getLessonSlotsDateTo,
@@ -26,6 +27,14 @@ const createDay = (
 });
 
 describe('lesson available slots helpers', () => {
+    it('picks the paucal form past twenty, not only for 2-4', () => {
+        assert.equal(formatLessonSlotsCount(1), '1 wolny termin');
+        assert.equal(formatLessonSlotsCount(3), '3 wolne terminy');
+        assert.equal(formatLessonSlotsCount(22), '22 wolne terminy');
+        assert.equal(formatLessonSlotsCount(13), '13 wolnych terminów');
+        assert.equal(formatLessonSlotsCount(25), '25 wolnych terminów');
+    });
+
     it('builds inclusive ISO date ranges without timezone drift', () => {
         assert.equal(addDaysToIsoDate('2026-06-23', 6), '2026-06-29');
         assert.equal(getLessonSlotsDateTo('2026-06-23'), '2026-06-29');

@@ -49,33 +49,14 @@ export const paymentTransactionStatusLabels = {
     string
 >;
 
+/**
+ * The only status label that is not a plain map read: a session may carry no
+ * order at all, and "no order yet" is a different statement than any status.
+ */
 export const getPaymentOrderStatusLabel = (
     status: PaymentCheckoutSession['orderStatus'],
-) => {
-    if (!status) {
-        return 'Brak zamówienia';
-    }
-
-    switch (status) {
-        case 'DRAFT':
-            return paymentOrderStatusLabels.DRAFT;
-        case 'PENDING_PAYMENT':
-            return paymentOrderStatusLabels.PENDING_PAYMENT;
-        case 'PAID':
-            return paymentOrderStatusLabels.PAID;
-        case 'FAILED':
-            return paymentOrderStatusLabels.FAILED;
-        case 'CANCELLED':
-            return paymentOrderStatusLabels.CANCELLED;
-        case 'EXPIRED':
-            return paymentOrderStatusLabels.EXPIRED;
-        case 'REFUNDED':
-            return paymentOrderStatusLabels.REFUNDED;
-        case 'PARTIALLY_REFUNDED':
-            return paymentOrderStatusLabels.PARTIALLY_REFUNDED;
-        default: {
-            const exhaustiveStatus: never = status;
-            return exhaustiveStatus;
-        }
-    }
-};
+) =>
+    status
+        ? // eslint-disable-next-line security/detect-object-injection -- status is the closed order-status union, so the key always exists in the map above.
+          paymentOrderStatusLabels[status]
+        : 'Brak zamówienia';

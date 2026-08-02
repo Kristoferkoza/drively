@@ -4,7 +4,7 @@ import { IconText } from '@/components/IconText';
 
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
-import { getPaymentRefundStatusLabel } from '@/lib/payments/labels';
+import { paymentRefundStatusLabels } from '@/lib/payments/labels';
 import type { PaymentComplaint } from '@/lib/payments/schemas';
 
 interface PaymentComplaintRefundNoticeProps {
@@ -27,7 +27,7 @@ export const PaymentComplaintRefundNotice = ({
                 {formatMoney(refund.amount, { currency: refund.currency })}
             </p>
             <p className="text-muted-foreground">
-                {getPaymentRefundStatusLabel(refund.status)} ·{' '}
+                {paymentRefundStatusLabels[refund.status]} ·{' '}
                 {refund.processedAt
                     ? formatDateTime(refund.processedAt)
                     : 'oczekuje na realizację'}
