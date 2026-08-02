@@ -18,8 +18,6 @@ const schoolFixture = {
     citySlug: 'lodz',
     city: 'Łódź',
     address: 'ul. Piotrkowska 1, 90-001',
-    phone: '+48 123 123 123',
-    email: 'kontakt@example.com',
     description: 'Opis szkoły',
     imageUrl: '',
     rating: 4.8,
@@ -72,6 +70,26 @@ describe('buildSchoolLocalBusinessJsonLd', () => {
             ratingValue: 4.8,
             reviewCount: 12,
         });
+    });
+
+    it('publishes no telephone and no e-mail address', () => {
+        // L26-MKT-05. Structured data is the loudest publication there is: a
+        // number here reaches the search result page, with a call button next
+        // to it, before anyone opens the profile.
+        // Deliberately handed the fields anyway, because the guard has to hold
+        // against the caller, not against a fixture that already tidied up.
+        const withContact = {
+            ...schoolFixture,
+            phone: '+48 123 123 123',
+            email: 'kontakt@example.com',
+        };
+        const jsonLd = JSON.stringify(
+            buildSchoolLocalBusinessJsonLd(withContact),
+        );
+
+        assert.equal(jsonLd.includes('telephone'), false);
+        assert.equal(jsonLd.includes('123 123 123'), false);
+        assert.equal(jsonLd.includes('kontakt@example.com'), false);
     });
 
     it('omits AggregateRating when there are no reviews', () => {

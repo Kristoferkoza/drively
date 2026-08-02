@@ -1,9 +1,14 @@
 # Zapytanie kursanta do szkoły
 
-Na publicznym profilu szkoły (`/szkoly-jazdy/{miasto}/{szkola}`) obok karty
-kontaktowej stoi karta **„Zapytaj o kurs"**. Odpowiada na sytuację, której cała
-reszta wyszukiwarki nie obsługuje: ktoś jest zainteresowany, ale nie jest gotowy
-się zapisać ani nawet założyć konta.
+Na profilu szkoły, publicznym (`/szkoly-jazdy/{miasto}/{szkola}`) i tym w
+wyszukiwarce po zalogowaniu, obok karty „Adres i godziny" stoi karta **„Zapytaj
+o kurs"**. Odpowiada na sytuację, której cała reszta wyszukiwarki nie obsługuje:
+ktoś jest zainteresowany, ale nie jest gotowy się zapisać ani nawet założyć
+konta.
+
+Od 01.08.2026 jest to **jedyna** ścieżka kontaktu przed transakcją: telefon i
+e-mail szkoły zniknęły z profilu i z odpowiedzi API
+(`docs/features/public-school-search.md`).
 
 Nie mylić z leadem **szkoły** do Drively (`/dla-szkol-jazdy`) - to odwrotny
 kierunek i inny odbiorca.

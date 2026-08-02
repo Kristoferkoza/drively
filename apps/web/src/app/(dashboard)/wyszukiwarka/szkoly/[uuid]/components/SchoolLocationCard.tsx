@@ -1,4 +1,4 @@
-import { Globe, Mail, MapPin, Phone } from 'lucide-react';
+import { Globe, MapPin } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,15 +9,21 @@ import type { DrivingSchoolDetails } from '../lib/schemas';
 import { SchoolContactHours } from './SchoolContactHours';
 
 /**
- * One contact card for both halves of the funnel (L26-MKT-03).
+ * One card for both halves of the funnel (L26-MKT-03): where the school is,
+ * when it is open, and where its own site lives.
  *
  * The public profile used to render its own copy, and the copy had drifted: no
  * click-to-call, opening hours as raw text instead of parsed rows, and a second
  * home-grown URL sanitiser that dropped every website a school had typed
  * without `https://`. One component means the SEO surface - the one strangers
  * actually land on - stops being the weaker of the two.
+ *
+ * The phone number and the e-mail address are deliberately not here any more
+ * (L26-MKT-05): the endpoint behind this card stopped sending them, and before
+ * a purchase the inquiry form is the contact path. Hence the title: a card
+ * headed "Kontakt" with no way to make contact reads as a bug.
  */
-export const SchoolContactCard = ({
+export const SchoolLocationCard = ({
     school,
 }: {
     school: DrivingSchoolDetails;
@@ -27,7 +33,7 @@ export const SchoolContactCard = ({
     return (
         <Card className="h-fit">
             <CardHeader>
-                <CardTitle>Kontakt</CardTitle>
+                <CardTitle>Adres i godziny</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-3">
@@ -35,24 +41,6 @@ export const SchoolContactCard = ({
                 <IconText icon={MapPin} iconClassName="size-4" childrenAsText>
                     {school.address ? `${school.address}, ` : ''}
                     {school.city}
-                </IconText>
-
-                <IconText icon={Phone} iconClassName="size-4">
-                    <a
-                        href={`tel:${school.phone.replace(/\s/g, '')}`}
-                        className="text-primary-text text-sm"
-                    >
-                        {school.phone}
-                    </a>
-                </IconText>
-
-                <IconText icon={Mail} iconClassName="size-4">
-                    <a
-                        href={`mailto:${school.email}`}
-                        className="text-primary-text text-sm"
-                    >
-                        {school.email}
-                    </a>
                 </IconText>
 
                 {websiteHref && (

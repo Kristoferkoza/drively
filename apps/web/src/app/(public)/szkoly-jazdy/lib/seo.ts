@@ -45,8 +45,6 @@ interface LocalBusinessSchool {
     citySlug: string;
     city: string;
     address: string;
-    phone: string;
-    email: string;
     description: string;
     imageUrl: string;
     rating: number;
@@ -67,8 +65,10 @@ export const buildSchoolLocalBusinessJsonLd = (
     ),
     description: school.description || undefined,
     image: school.imageUrl || undefined,
-    telephone: school.phone || undefined,
-    email: school.email || undefined,
+    // No `telephone` and no `email` (L26-MKT-05). Structured data is the loudest
+    // publication there is: a number here reaches a search result page, where a
+    // call button sits next to it and the platform is out of the conversation
+    // before the profile is even opened.
     address: {
         '@type': 'PostalAddress' as const,
         addressLocality: school.city,

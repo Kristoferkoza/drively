@@ -91,19 +91,6 @@ export default function PublicSchoolScreen() {
                             )}
                         </Card>
 
-                        {data.phone ? (
-                            <Button
-                                variant="outline"
-                                onPress={() =>
-                                    void Linking.openURL(
-                                        `tel:${data.phone.replace(/\s/g, '')}`,
-                                    )
-                                }
-                            >
-                                Zadzwoń do szkoły
-                            </Button>
-                        ) : null}
-
                         <View className="gap-3">
                             <Text weight="bold">Oferta</Text>
                             {data.courses.length === 0 ? (

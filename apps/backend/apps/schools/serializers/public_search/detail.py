@@ -60,8 +60,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             "city",
             "categories",
             "description",
-            "phone",
-            "email",
             "website",
             "openingHours",
             "location",

@@ -153,8 +153,9 @@ export const schoolDetailSchema = z.object({
     city: z.string(),
     address: z.string().default(''),
     description: z.string().default(''),
-    phone: z.string().default(''),
-    email: z.string().default(''),
+    // No `phone` and no `email` (L26-MKT-05). The public endpoint stopped
+    // sending them, so the profile has no call button any more; on the phone
+    // that button was the shortest route out of the platform there was.
     imageUrl: z.string().default(''),
     logoUrl: z.string().default(''),
     rating: z.coerce.number(),

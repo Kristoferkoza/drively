@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
 
-import { SchoolContactCard } from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/components/SchoolContactCard';
+import { SchoolLocationCard } from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/components/SchoolLocationCard';
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
@@ -87,7 +87,7 @@ const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
                     <PublicSchoolReviewsSection school={school} />
                 </div>
                 <div className="space-y-6">
-                    <SchoolContactCard school={school} />
+                    <SchoolLocationCard school={school} />
                     {school.categories.length > 0 && (
                         <PublicSchoolInquiryCard
                             schoolUuid={school.uuid}

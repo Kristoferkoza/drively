@@ -1,12 +1,13 @@
+import { PublicSchoolInquiryCard } from '@/app/(public)/szkoly-jazdy/[citySlug]/[slug]/components/PublicSchoolInquiryCard';
 import type { LicenseCategoryCode } from '@/lib/category';
 import { FunnelStep } from '@/lib/funnel/FunnelStep';
 
 import type { DrivingSchoolDetails } from '../lib/schemas';
 import { CoursePricingSection } from './CoursePricingSection';
-import { SchoolContactCard } from './SchoolContactCard';
 import { SchoolHeaderCard } from './SchoolHeaderCard';
 import { SchoolImage } from './SchoolImage';
 import { SchoolInstructorsCard } from './SchoolInstructorsCard';
+import { SchoolLocationCard } from './SchoolLocationCard';
 import { SchoolReviewsCard } from './SchoolReviewsCard';
 import { SchoolStandaloneServicesCard } from './SchoolStandaloneServicesCard';
 import { SchoolVehiclesCard } from './SchoolVehiclesCard';
@@ -41,7 +42,21 @@ export const SchoolDetails = ({
                 selectedCategory={selectedCategory}
             />
 
-            <SchoolContactCard school={school} />
+            <SchoolLocationCard school={school} />
+
+            {/*
+             * The logged-in half of the funnel gets the same inquiry form as the
+             * public profile (L26-MKT-05). Without it this route would be the one
+             * place a learner can read everything about a school and have no way
+             * to ask it anything: the contact details left with the phone number.
+             */}
+            {school.categories.length > 0 && (
+                <PublicSchoolInquiryCard
+                    schoolUuid={school.uuid}
+                    schoolName={school.name}
+                    categories={school.categories}
+                />
+            )}
 
             <SchoolInstructorsCard instructors={school.instructors} />
 

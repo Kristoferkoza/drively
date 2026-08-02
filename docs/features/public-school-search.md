@@ -132,6 +132,25 @@ szkoly z zestawienia, ktore kursant sam zlozyl.
 
 Profil szkoly pokazuje oferty kursow, opinie i uslugi do samodzielnego zakupu.
 
+### Telefon i e-mail szkoły nie są publiczne
+
+Karta obok profilu nazywa się **„Adres i godziny"** i mówi, gdzie szkoła jest,
+kiedy jest otwarta i gdzie ma własną stronę. Nie ma w niej numeru telefonu ani
+adresu e-mail, i nie ma ich też w odpowiedzi API ani w danych strukturalnych
+dla wyszukiwarek (rozstrzygnięcie właściciela z 01.08.2026).
+
+Powód jest wprost handlowy. Drively bierze prowizję od zaliczki, a numer na
+publicznym profilu jest zaproszeniem do ominięcia platformy przez obie strony
+naraz. To ta sama konstrukcja, którą KPPJ zapisało w regulaminie współpracy.
+
+**Ścieżka kontaktu przed transakcją to formularz „Zapytaj o kurs"**, ten sam na
+profilu publicznym i w wyszukiwarce po zalogowaniu. Szkoła odpowiada kanałem,
+który kursant sam zostawił, więc kontakt nie znika, tylko przestaje być
+jednostronną publikacją.
+
+**Po zakupie kursant widzi telefon i e-mail szkoły** na karcie swojego kursu
+(„Moje kursy"). Wtedy strony mają już relację i nie ma czego chronić.
+
 - **Dostepnosc ofert** - kursy niedostepne dla danego uzytkownika zostaja widoczne, ale wyszarzone, z wyjasnieniem dlaczego (np. za wczesnie, brak daty urodzenia, wymagana inna kategoria). Ta sama zasada obowiazuje przy przejsciu do platnosci - zapisu na niedostepny kurs nie da sie obejsc.
 - **Wariant i teoria** - przy kursie uzytkownik wybiera wariant (zakres i tempo) oraz osobno sposob realizacji teorii: online, stacjonarnie albo bez teorii. Teoria moze miec doplate lub rabat.
 - **Dodatki** - do kursu mozna dokupic uslugi (np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin) z iloscia i progami rabatowymi. Darmowe dodatki sa oznaczone jako "darmowe".
