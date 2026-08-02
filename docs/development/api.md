@@ -50,6 +50,18 @@ Three properties are deliberate and each one is a test:
 Comparison uses `constant_time_compare`. The key never appears in code, tests,
 fixtures or logs; tests use `override_settings` with a value of their own.
 
+A moderator can correct a filed draft in place before publishing it:
+
+```text
+PATCH /api/v1/driver-zone/moderation/submissions/{uuid}/revise/   (IsAdminUser)
+```
+
+It edits the same fields the agent may file, refuses an empty correction, works
+only while the entry is `PENDING` or `CHANGES_REQUESTED`, and records the change
+in the status history with the moderator and the list of fields. The queue
+payload carries `isEditorialDraft` so a panel can tell an automated draft from a
+person's submission.
+
 ### Payload casing
 
 Payloads are camelCase at the API boundary in both directions. Serializers

@@ -21,6 +21,7 @@ from .materials import (
 )
 from .moderation import (
     DriverZoneModerationResolveSubmissionView,
+    DriverZoneModerationReviseSubmissionView,
     DriverZoneModerationStatsView,
     DriverZoneModerationSubmissionQueueView,
 )
@@ -56,6 +57,7 @@ from .submissions import (
 
 __all__ = [
     "DriverZoneEditorialDraftView",
+    "DriverZoneModerationReviseSubmissionView",
     "DriverZoneCareerGoalListView",
     "DriverZoneCompletedEducationalMaterialListView",
     "DriverZoneCompletedEducationalMaterialView",

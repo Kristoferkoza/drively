@@ -11,8 +11,14 @@ from apps.driver_zone.selectors.posts import (
 )
 from apps.driver_zone.selectors.stats import get_driver_zone_moderation_stats
 from apps.driver_zone.serializers import (
+    DriverZoneDraftRevisionSerializer,
     DriverZoneModerationStatsSerializer,
+    DriverZoneModerationSubmissionSerializer,
     DriverZoneSubmissionModerationSerializer,
+)
+from apps.driver_zone.services.editorial_revisions import (
+    EDITABLE_STATUSES,
+    revise_driver_zone_draft,
 )
 from apps.driver_zone.services.submissions import moderate_driver_zone_submission
 
@@ -74,3 +80,37 @@ class DriverZoneModerationResolveSubmissionView(APIView):
             note=serializer.validated_data.get("note", ""),
         )
         return serialize_submission_moderation_result(result)
+
+
+@extend_schema(
+    request=DriverZoneDraftRevisionSerializer,
+    responses=DriverZoneModerationSubmissionSerializer,
+)
+class DriverZoneModerationReviseSubmissionView(APIView):
+    """Correcting a draft in place before it is published (L26-DZ-06).
+
+    The third verb of the ruling. "Request changes" hands the entry back to its
+    author, which works for a person and is a dead end for the source watcher:
+    that author has no account and never reads anything. Without this, a draft
+    that needed one comma had to be rejected.
+    """
+
+    permission_classes = (IsAdminUser,)
+
+    def patch(self, request, post_uuid):
+        post = get_pending_driver_zone_submission_for_moderation_by_uuid(post_uuid)
+        if not post or post.status not in EDITABLE_STATUSES:
+            raise NotFound()
+
+        serializer = DriverZoneDraftRevisionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        note = data.pop("note", "")
+
+        revised = revise_driver_zone_draft(
+            moderator=request.user,
+            post=post,
+            data=data,
+            note=note,
+        )
+        return Response(DriverZoneModerationSubmissionSerializer(revised).data)

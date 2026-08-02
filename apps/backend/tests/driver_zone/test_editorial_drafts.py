@@ -26,7 +26,7 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 from apps.driver_zone.permissions import EDITORIAL_INGEST_HEADER
 
-from .helpers import create_user
+from .helpers import create_post, create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -204,3 +204,133 @@ def test_an_unconfigured_key_closes_the_door_instead_of_opening_it():
     assert file_draft(key="").status_code == 403
     assert file_draft(key="cokolwiek").status_code == 403
     assert DriverZonePost.objects.count() == 0
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_moderator_corrects_a_draft_before_publishing_it():
+    # The third verb of the ruling. "Request changes" hands the entry back to
+    # its author, and this author has no account, so without an in-place
+    # correction a draft that needed one comma had to be rejected.
+    filed = file_draft()
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor4@example.com", is_staff=True))
+    revision = staff.patch(
+        f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
+        {
+            "title": "Okres próbny: co zmienia się od września",
+            "note": "Doprecyzowany tytuł.",
+        },
+        format="json",
+    )
+
+    assert revision.status_code == 200
+    assert revision.data["title"] == "Okres próbny: co zmienia się od września"
+
+    post = DriverZonePost.objects.get(uuid=filed.data["uuid"])
+    assert post.title == "Okres próbny: co zmienia się od września"
+    # Still a draft: correcting is not accepting.
+    assert post.status == DriverZonePostStatus.PENDING
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_correction_is_recorded_and_not_applied_silently():
+    filed = file_draft()
+
+    staff = APIClient()
+    moderator = create_user("redaktor5@example.com", is_staff=True)
+    staff.force_authenticate(user=moderator)
+    staff.patch(
+        f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
+        {"content": "Treść po redakcji."},
+        format="json",
+    )
+
+    post = DriverZonePost.objects.get(uuid=filed.data["uuid"])
+    entry = post.status_history.order_by("-created_at").first()
+
+    assert entry.actor == moderator
+    assert "content" in entry.note
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_correction_that_changes_nothing_writes_no_history():
+    filed = file_draft()
+    post = DriverZonePost.objects.get(uuid=filed.data["uuid"])
+    entries_before = post.status_history.count()
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor6@example.com", is_staff=True))
+    response = staff.patch(
+        f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
+        {"title": DRAFT["title"]},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert post.status_history.count() == entries_before
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_an_empty_correction_is_refused():
+    filed = file_draft()
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor7@example.com", is_staff=True))
+    response = staff.patch(
+        f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
+        {"note": "Bez zmian."},
+        format="json",
+    )
+
+    assert response.status_code == 400
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_only_a_moderator_may_correct_a_draft():
+    filed = file_draft()
+    url = f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/"
+
+    anonymous = APIClient().patch(url, {"title": "Przejęte"}, format="json")
+
+    reader = APIClient()
+    reader.force_authenticate(user=create_user("kursant@example.com"))
+    signed_in = reader.patch(url, {"title": "Przejęte"}, format="json")
+
+    assert anonymous.status_code == 401
+    assert signed_in.status_code == 403
+    assert DriverZonePost.objects.get(uuid=filed.data["uuid"]).title == DRAFT["title"]
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_the_queue_says_which_entries_the_agent_filed():
+    filed = file_draft()
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor8@example.com", is_staff=True))
+    item = next(
+        entry
+        for entry in staff.get(MODERATION_QUEUE_URL).data["items"]
+        if entry["uuid"] == str(filed.data["uuid"])
+    )
+
+    assert item["isEditorialDraft"] is True
+
+
+def test_a_human_submission_is_not_marked_as_an_editorial_draft():
+    author = create_user("autor@example.com")
+    post = create_post(
+        author=author,
+        author_name="Adam Instruktor",
+        status=DriverZonePostStatus.PENDING,
+    )
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor9@example.com", is_staff=True))
+    item = next(
+        entry
+        for entry in staff.get(MODERATION_QUEUE_URL).data["items"]
+        if entry["uuid"] == str(post.uuid)
+    )
+
+    assert item["isEditorialDraft"] is False

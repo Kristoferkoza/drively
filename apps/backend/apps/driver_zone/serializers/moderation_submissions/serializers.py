@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.services.editorial_drafts import EDITORIAL_AGENT_AUTHOR_NAME
 
 from ..post_mixins import (
     DriverZonePaidContentMixin,
@@ -18,6 +19,7 @@ class DriverZoneModerationSubmissionSerializer(
     DriverZonePostTagListMixin,
     serializers.ModelSerializer,
 ):
+    isEditorialDraft = serializers.SerializerMethodField()
     kindLabel = serializers.CharField(source="get_kind_display")
     statusLabel = serializers.CharField(source="get_status_display")
     authorName = serializers.SerializerMethodField()
@@ -206,6 +208,7 @@ class DriverZoneModerationSubmissionSerializer(
             "uuid",
             "kind",
             "kindLabel",
+            "isEditorialDraft",
             "status",
             "statusLabel",
             "title",
@@ -304,6 +307,16 @@ class DriverZoneModerationSubmissionSerializer(
             "createdAt",
             "updatedAt",
         )
+
+    def get_isEditorialDraft(self, obj) -> bool:
+        """Whether the source watcher filed this, rather than a person.
+
+        Derived rather than stored, because a column would need a migration and
+        the two facts together already say it: an entry with no account behind
+        it and the agent byline on it. If the intake ever grows a second
+        automation, this is the line that becomes a field (L26-DZ-06).
+        """
+        return obj.author_id is None and obj.author_name == EDITORIAL_AGENT_AUTHOR_NAME
 
     def get_statusHistory(self, obj):
         status_history = sorted(

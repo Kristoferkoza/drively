@@ -11,6 +11,7 @@ from .editorial_drafts import (
     DriverZoneEditorialDraftResponseSerializer,
     DriverZoneEditorialDraftSerializer,
 )
+from .editorial_revisions import DriverZoneDraftRevisionSerializer
 from .exam_mistakes import (
     DriverZoneExamMistakeListSerializer,
     DriverZoneExamMistakeSerializer,
@@ -89,6 +90,7 @@ __all__ = [
     "DriverZoneModerationResolveSerializer",
     "DriverZoneModerationStatsBreakdownItemSerializer",
     "DriverZoneModerationStatsMostReportedPostSerializer",
+    "DriverZoneDraftRevisionSerializer",
     "DriverZoneEditorialDraftResponseSerializer",
     "DriverZoneEditorialDraftSerializer",
     "DriverZoneModerationStatsSerializer",
