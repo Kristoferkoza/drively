@@ -3,11 +3,12 @@ import { FlatList, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { Users } from 'lucide-react-native';
+import { UserCheck, Users } from 'lucide-react-native';
 
 import {
     EmptyState,
     ListTruncationNotice,
+    NavRow,
     QueryState,
     Screen,
 } from '@/components/ui';
@@ -24,6 +25,8 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 // the 'kursanci' slug. Deep link guarded on the students section.
 export default function SchoolStudentsScreen() {
     const access = useSchoolAccess('students:view');
+    const manageAccess = useSchoolAccess('students:manage');
+    const canManage = manageAccess.allowed;
     const schoolUuid = access.schoolUuid;
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -59,6 +62,22 @@ export default function SchoolStudentsScreen() {
                 access={access}
                 deniedDescription="Nie masz uprawnień do listy kursantów."
             >
+                {/*
+                 * Only for somebody who can act on the queue. Showing the way
+                 * in to a screen that answers "nie masz uprawnień" is worse
+                 * than not showing it (L26-MOB-C01).
+                 */}
+                {canManage && (
+                    <NavRow
+                        icon={UserCheck}
+                        label="Kolejka do instruktora"
+                        description="Kursanci bez przypisanego instruktora"
+                        onPress={() =>
+                            router.push('/szkola/kursanci-oczekujacy')
+                        }
+                    />
+                )}
+
                 <StudentListFilters
                     search={search}
                     status={status}

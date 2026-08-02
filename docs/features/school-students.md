@@ -66,6 +66,27 @@ identycznie jak poprawna odpowiedź.
 Pusta lista rozróżnia **brak kursantów** od **braku wyników**: tylko to drugie
 naprawia się zmianą frazy albo powrotem do „Wszyscy".
 
+### Kolejka do instruktora w aplikacji mobilnej
+
+Nad listą stoi wejście do **kolejki do instruktora**, widoczne tylko dla kogoś,
+kto może na nią zadziałać (`students:manage`). Pokazywanie drogi do ekranu,
+który odpowie „nie masz uprawnień", jest gorsze niż jej brak.
+
+Karta kolejki niesie cztery fakty: kto czeka, **od ilu dni**, na co czeka i co
+z tym zrobić. Liczba dni jest odznaką, a nie drobnym drukiem, bo ktoś
+przeglądający kolejkę na stacji benzynowej wybiera, którą sprawę załatwić dziś,
+a odpowiedzią prawie zawsze jest ta czekająca najdłużej. Powyżej dwóch tygodni
+odznaka zmienia kolor: to moment, w którym oczekiwanie przestaje być kolejką, a
+zaczyna być traconym kursantem.
+
+Zdanie „co zrobić" pochodzi z backendu, który już wie, czy wisi propozycja, czy
+wskazano preferowanego instruktora, czy żadne z tych. Odtwarzanie tego na
+telefonie oznaczałoby dwie kopie jednej reguły, rozjeżdżające się przy pierwszej
+zmianie po którejkolwiek stronie.
+
+**Samo przypisanie instruktora zostaje w panelu na komputerze** i ekran mówi to
+wprost, zamiast udawać, że da się je zrobić w ruchu.
+
 ## Kolejka do instruktora
 
 Kolejka pokazuje aktywne kursy, ktore nie maja jeszcze faktycznie przypisanego

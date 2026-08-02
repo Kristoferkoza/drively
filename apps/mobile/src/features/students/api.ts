@@ -32,8 +32,46 @@ const studentsResponseSchema = z.object({
 
 export type StudentsResponse = z.infer<typeof studentsResponseSchema>;
 
-// First page of the school's learners. Search / status / sort filters,
-// load-more, and the learner detail card are later slices (E02+).
+/**
+ * A learner who is active but has nobody to drive with (L26-MOB-C01).
+ *
+ * The desk payload carries formalities, a wait estimate, an active proposal and
+ * the assignment history. The phone keeps the four facts that decide whether
+ * this is today's problem: who is waiting, since when, what they are waiting
+ * for, and what the office should do about it.
+ */
+export const waitingStudentSchema = studentSchema.extend({
+    waitingSince: z.string(),
+    waitingDays: z.coerce.number().int(),
+    waitingForLabel: z.string(),
+    // The backend already knows which of the three situations this is, so the
+    // phone reads its sentence rather than reconstructing it from parts and
+    // drifting away from the panel the moment either side changes.
+    actionHint: z.string(),
+});
+
+export type WaitingStudent = z.infer<typeof waitingStudentSchema>;
+
+const waitingStudentsResponseSchema = z.object({
+    items: z.array(waitingStudentSchema),
+    totalCount: z.number().int(),
+});
+
+export type WaitingStudentsResponse = z.infer<
+    typeof waitingStudentsResponseSchema
+>;
+
+export function fetchSchoolStudentsWaitingInstructor(
+    schoolUuid: string,
+): Promise<WaitingStudentsResponse> {
+    return fetchValidated(
+        waitingStudentsResponseSchema,
+        withListLimit(
+            `/api/v1/schools/memberships/${schoolUuid}/students/waiting-instructor/`,
+        ),
+    );
+}
+
 /** What the roster may be narrowed by on a phone (L26-MOB-C01). */
 export type StudentListFilters = {
     /** Name, e-mail or phone; the backend decides which of them matched. */
