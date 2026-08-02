@@ -160,13 +160,22 @@ decision — do not enable it in an autonomous session.
 
 ### Production build requirements
 
-`pnpm nx build web` does **not** require a running backend: verified
-2026-07-15 (Next 16.2.10) with the backend stopped — the build compiles and
-prerenders all static pages successfully, because almost every route is
-dynamic (`ƒ`) and the few static ones do not fetch from the API at build
-time. CI/deployment therefore does not need to start the backend before the
-web build. An earlier build failure with a stopped backend did not reproduce
-and was classified as environmental.
+`pnpm nx build web` does **not** require a running backend, but the reason has
+changed since it was first written here.
+
+The original note (2026-07-15, Next 16.2.10) said the build never touches the
+API because almost every route is dynamic (`ƒ`) and the static ones fetch
+nothing. That stopped being true when the public driver-zone guides landed:
+`/strefa-kierowcy/formalnosci` and its siblings prerender with `revalidate`
+and do call the API. Building the container image on 2026-08-02 with
+`INTERNAL_API_URL` pointing at a stopped backend failed the whole build on
+`TypeError: fetch failed`.
+
+What holds today is narrower and deliberate: with **no** `INTERNAL_API_URL`
+configured, `publicQuery` answers "no data" and those pages prerender the copy
+they own. A configured URL that does not answer still fails the build, because
+then somebody did point the build at a backend and it was not there. The
+container image sets nothing, so it builds without one.
 
 ## Frontend feature flags
 
@@ -216,3 +225,53 @@ purpose, so that path answers 404 until something in front of it serves
 `/app/staticfiles`. The JSON API and the admin's HTML work without it; the
 admin's stylesheet does not. Serving that directory belongs to the production
 Compose file (`L26-RUN-01`, slice 3/3).
+
+## Web container image
+
+`apps/web/Dockerfile` builds the Next.js server from `output: standalone`
+(`L26-RUN-01`). It is built **from the repository root**, not from `apps/web`:
+
+```bash
+podman build -f apps/web/Dockerfile -t drively-web .
+```
+
+The context has to be the root because a pnpm workspace resolves its lockfile
+there, and a build that cannot see `pnpm-lock.yaml` installs whatever is newest
+rather than what was tested. The root `.dockerignore` keeps `.env` files,
+`node_modules` and build output out of that context.
+
+Three stages. Manifests are installed before sources are copied, so a code
+change reuses the install layer. The runtime stage carries neither pnpm nor the
+workspace: `output: standalone` traces the files the server actually touches,
+and the image ships a server plus its dependencies. It runs as the unprivileged
+`nextjs` user.
+
+`outputFileTracingRoot` is set to the workspace root in `next.config.ts`. Left
+to guess, Next traces from `apps/web` and the standalone bundle comes out
+without the hoisted `node_modules`, which fails at the first request instead of
+at build time.
+
+| Variable | When it is read |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PUBLIC_API_URL` | Build time, as `--build-arg`: they are compiled into the browser bundle |
+| `INTERNAL_API_URL`, `PUBLIC_API_URL` | Run time, as environment variables |
+| `PORT`, `HOSTNAME` | Run time; the image defaults to `3000` on `0.0.0.0` |
+
+The build arguments default to empty on purpose. An image built without them
+serves media from relative paths, which is wrong but visible; an image built
+with somebody's staging host baked in is wrong and invisible.
+
+### What an image built without a backend prerenders
+
+Public pages with `export const revalidate` are rendered during the build, and a
+build with no API renders them **with no API data**. `/szkoly-jazdy` is the one
+that shows: a freshly built image serves its empty state, and keeps serving it
+for the whole revalidation window (an hour) before the first background refresh
+replaces it. Verified on 2026-08-02: the container answers 200 with
+`x-nextjs-cache: HIT` and no school names, while the same container reaches the
+backend and gets 24 of them.
+
+That is a deployment decision, not an image defect: whoever runs the image can
+warm those paths after start, point the build at a reachable backend, or accept
+one stale hour. The production Compose file settles it (`L26-RUN-01`, slice
+3/3).

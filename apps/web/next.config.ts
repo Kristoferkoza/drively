@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 type RemotePattern = NonNullable<
@@ -60,6 +61,12 @@ const getMediaRewrites = async () => {
 
 const nextConfig: NextConfig = {
     output: 'standalone',
+    // The workspace root, not this directory (L26-RUN-01). In a pnpm monorepo
+    // Next guesses the tracing root from the nearest lockfile and warns when it
+    // has to; left to guess inside the image it traces from apps/web and the
+    // standalone bundle comes out missing the hoisted node_modules, which fails
+    // at the first request rather than at build time.
+    outputFileTracingRoot: path.join(__dirname, '..', '..'),
     poweredByHeader: false,
     rewrites: getMediaRewrites,
     experimental: {

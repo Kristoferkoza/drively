@@ -1,0 +1,53 @@
+# Build context for the web image, whose context is the repository root: it
+# needs the lockfile and the workspace manifest, which live here and nowhere
+# else (L26-RUN-01).
+#
+# The first two entries are the ones that matter. Without them the context
+# carries every `.env` on the machine into the build, and the image would ship
+# somebody's local secrets; without the second, an already-installed
+# node_modules tree is copied in and then overwritten by the install, which
+# costs minutes and can smuggle host-built native binaries into a Linux image.
+
+# Secrets. Configuration reaches a container as environment variables.
+#
+# The `**/` matters and was not there in the first draft: without it the pattern
+# only covers the repository root, `apps/web/.env.local` travels into the build,
+# and Next reads it. The first build of this image did exactly that and pointed
+# at a developer's 127.0.0.1 backend.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
+
+# Installed and built output. The image installs and builds its own.
+node_modules
+**/node_modules
+.next
+**/.next
+**/dist
+**/staticfiles
+**/media
+
+# Repository and tool state that a build never reads.
+.git
+.gitignore
+.nx
+.claude
+.expo
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+coverage
+**/coverage
+test-results
+playwright-report
+**/.tmp
+
+# Documentation is never read by a build.
+docs
+
+# The other apps keep their manifests in the context on purpose: pnpm resolves
+# the lockfile against every workspace member, so dropping apps/mobile or
+# apps/backend here would make `--frozen-lockfile` fail on a lockfile that is
+# perfectly correct. Their sources are simply never copied into the image.
