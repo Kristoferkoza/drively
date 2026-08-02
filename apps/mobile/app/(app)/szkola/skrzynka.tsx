@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ChevronRight } from 'lucide-react-native';
+import { CheckCircle2, ChevronRight, ClipboardList } from 'lucide-react-native';
 
 import {
     Badge,
@@ -11,6 +11,7 @@ import {
     Card,
     EmptyState,
     Heading,
+    NavRow,
     QueryState,
     Screen,
     Text,
@@ -46,6 +47,9 @@ import { useThemeColors } from '@/theme/useThemeColors';
  */
 export default function SchoolInboxScreen() {
     const access = useSchoolAccess('students:view');
+    // The task list is gated on managing students, not viewing them: it is what
+    // the front desk works from and its rows name learners.
+    const canManageStudents = useSchoolAccess('students:manage').allowed;
     const schoolUuid = access.schoolUuid;
     const queryClient = useQueryClient();
     const [queue, setQueue] = useState('all');
@@ -89,6 +93,20 @@ export default function SchoolInboxScreen() {
                 access={access}
                 deniedDescription="Nie masz uprawnień do skrzynki operacyjnej szkoły."
             >
+                {/*
+                 * The inbox lists what the system noticed; office tasks are
+                 * what somebody wrote down. Neither generates the other, so
+                 * the second needs its own way in (L26-MOB-C02).
+                 */}
+                {canManageStudents && (
+                    <NavRow
+                        icon={ClipboardList}
+                        label="Zadania biura"
+                        description="Lista spisana ręcznie, poza kubełkami"
+                        onPress={() => router.push('/szkola/zadania')}
+                    />
+                )}
+
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}

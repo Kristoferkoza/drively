@@ -275,3 +275,21 @@ kontekst — wiersz do nich prowadzi.
 Akcja jest oferowana tylko wtedy, gdy pozycja ma `enrollmentUuid`. Każdy zapis
 w tej domenie adresuje się przez zapis na kurs, więc bez niego przycisk
 kończyłby się 404 — a przycisk, który nie działa, jest gorszy od jego braku.
+
+### Zadania biura na telefonie
+
+Skrzynka mówi, **co produkt widzi** w danych; zadania mówią, **na co się
+umówiliśmy**. Żadne nie generuje drugiego, więc zadania mają na telefonie
+własne wejście — ze skrzynki, i tylko dla kogoś, kto może zarządzać kursantami
+(to lista, z której pracuje biuro, a jej wiersze nazywają kursantów).
+
+Ekran pokazuje dwa liczniki z backendu (otwarte, po terminie), listę zadań i
+przełącznik **Zrobione**. Odhaczenie i przywrócenie to ta sama akcja z innym
+argumentem, więc pomyłka kosztuje jedno dotknięcie.
+
+**Odhaczenie nie skreśla wiersza lokalnie.** Backend odsyła całą listę razem z
+licznikami, a ekran przerysowuje się z jego odpowiedzi: dwie osoby czyszczące tę
+samą kolejkę na dwóch telefonach widzą jedną prawdę, a nie dwie optymistyczne.
+
+Termin dostaje własną linię tylko wtedy, gdy istnieje. Zadanie bez terminu nie
+jest spóźnione i nie może tak wyglądać.
