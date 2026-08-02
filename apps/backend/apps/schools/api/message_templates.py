@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -10,6 +11,12 @@ from ..services.message_templates import build_template_list, upsert_template
 from .memberships import get_school_announcement_management_membership
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolMessageTemplateListSerializer),
+    put=extend_schema(
+        request=SchoolMessageTemplateUpsertSerializer, responses=SchoolMessageTemplateListSerializer
+    ),
+)
 class SchoolMessageTemplateView(APIView):
     """Wording of the messages a school sends (L26-KOM-03).
 

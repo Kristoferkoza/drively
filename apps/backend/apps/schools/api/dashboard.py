@@ -63,6 +63,7 @@ class SchoolMembershipDetailView(generics.RetrieveAPIView):
         )
 
 
+@extend_schema(responses=SchoolDashboardSerializer)
 class SchoolDashboardView(APIView):
     permission_classes = (IsAuthenticated,)
 

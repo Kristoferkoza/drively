@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -16,6 +17,12 @@ from .memberships import (
 )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolAnnouncementSerializer(many=True)),
+    post=extend_schema(
+        request=SchoolAnnouncementWriteSerializer, responses={201: SchoolAnnouncementSerializer}
+    ),
+)
 class SchoolAnnouncementListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -52,6 +59,7 @@ class SchoolAnnouncementListCreateView(APIView):
         )
 
 
+@extend_schema(request=SchoolAnnouncementWriteSerializer, responses=SchoolAnnouncementSerializer)
 class SchoolAnnouncementDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 

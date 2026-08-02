@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -36,6 +37,7 @@ def _parse_urgent(request):
     raise DRFValidationError({"urgent": "Nieprawidłowa wartość filtra pilności."})
 
 
+@extend_schema(responses=OperationsInboxResponseSerializer)
 class SchoolOperationsInboxView(APIView):
     """Unified operational inbox read model (OPS-001, OPS-002).
 

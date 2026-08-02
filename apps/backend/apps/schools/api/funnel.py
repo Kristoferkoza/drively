@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -31,6 +32,13 @@ class FunnelEventSerializer(serializers.Serializer):
     category = serializers.CharField(max_length=8, required=False, allow_blank=True)
 
 
+class FunnelEventResponseSerializer(serializers.Serializer):
+    """201 for a step counted now, 200 for one already counted."""
+
+    recorded = serializers.BooleanField()
+
+
+@extend_schema(request=FunnelEventSerializer, responses=FunnelEventResponseSerializer)
 class FunnelEventView(APIView):
     """Records one step of the discovery funnel.
 

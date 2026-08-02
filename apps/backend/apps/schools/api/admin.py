@@ -7,6 +7,7 @@ leakage report is platform-wide and the school it measures must never see it.
 
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,11 +15,13 @@ from rest_framework.views import APIView
 from ..models import DrivingSchool, SchoolCourseOffer
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
 from ..selectors.leakage import build_leakage_report
+from ..serializers.admin import LeakageReportSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
 from ..serializers.pricing import SchoolCourseOfferManagementSerializer
 from ..services.offer_verification import clear_offer_verification, verify_offer
 
 
+@extend_schema(responses=LeakageReportSerializer)
 class LeakageReportView(APIView):
     """Internal leakage report (AN-08 slice 2), Drively team only.
 
@@ -34,6 +37,7 @@ class LeakageReportView(APIView):
         return Response(build_leakage_report(timezone.now()))
 
 
+@extend_schema(responses=SchoolFunnelSerializer)
 class SchoolFunnelReportView(APIView):
     """One school's discovery funnel, read by the Drively team (L26-AN-04).
 
@@ -52,6 +56,7 @@ class SchoolFunnelReportView(APIView):
         return Response(SchoolFunnelSerializer(payload).data)
 
 
+@extend_schema(request=None, responses={200: SchoolCourseOfferManagementSerializer, 204: None})
 class CourseOfferVerificationView(APIView):
     """Marks a course offer as checked by Drively, or withdraws that (SUPPLY-03).
 

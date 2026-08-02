@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -29,6 +30,10 @@ from ..services.membership import (
 from .memberships import get_staff_join_request_management_membership
 
 
+@extend_schema(
+    request=SchoolStaffJoinRequestCreateSerializer,
+    responses={201: SchoolStaffJoinRequestSerializer},
+)
 class SchoolStaffJoinRequestCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -50,6 +55,7 @@ class SchoolStaffJoinRequestCreateView(APIView):
         )
 
 
+@extend_schema(responses=SchoolStaffJoinRequestSerializer(many=True))
 class SchoolStaffJoinRequestListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -70,6 +76,9 @@ class SchoolStaffJoinRequestListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(
+    request=SchoolStaffJoinRequestApproveSerializer, responses=SchoolStaffJoinRequestSerializer
+)
 class SchoolStaffJoinRequestApproveView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -130,6 +139,7 @@ class SchoolStaffJoinRequestApproveView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(request=None, responses=SchoolStaffJoinRequestSerializer)
 class SchoolStaffJoinRequestRejectView(APIView):
     permission_classes = (IsAuthenticated,)
 

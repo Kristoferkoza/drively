@@ -7,6 +7,7 @@ addressed to.
 """
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -31,6 +32,7 @@ from .memberships import get_school_student_management_membership
 HONEYPOT_FIELD = "website"
 
 
+@extend_schema(request=StudentLeadCreateSerializer, responses={201: StudentLeadCreateSerializer})
 class PublicStudentLeadCreateView(APIView):
     """One inquiry, from a learner who may not have an account.
 
@@ -80,6 +82,7 @@ class PublicStudentLeadCreateView(APIView):
         return Response(status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses=StudentLeadListSerializer)
 class SchoolStudentLeadListView(APIView):
     """The inquiry queue in the school panel.
 
@@ -96,6 +99,7 @@ class SchoolStudentLeadListView(APIView):
         return Response(StudentLeadListSerializer(payload).data)
 
 
+@extend_schema(request=StudentLeadUpdateSerializer, responses=StudentLeadListSerializer)
 class SchoolStudentLeadDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 

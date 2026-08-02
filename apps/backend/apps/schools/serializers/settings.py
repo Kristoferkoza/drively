@@ -239,3 +239,15 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         raise NotImplementedError("School settings can only update an existing school.")
+
+
+class SchoolJoinCodeSerializer(serializers.Serializer):
+    """The one field the rotate endpoint answers with (L26-KON-02)."""
+
+    joinCode = serializers.CharField()
+
+
+class SchoolMediaUploadRequestSerializer(serializers.Serializer):
+    """One image field, named the way the view reads it from request.FILES."""
+
+    image = serializers.ImageField()

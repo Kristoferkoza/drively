@@ -11,6 +11,7 @@ uuid supplied by the client.
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -23,6 +24,7 @@ from ..serializers.branches import (
     SchoolBranchWriteSerializer,
     SchoolMembershipBranchesWriteSerializer,
 )
+from ..serializers.staff.members import SchoolStaffDetailSerializer
 from ..services.branches import ensure_default_branch
 from .memberships import (
     get_school_settings_membership_for_branches,
@@ -34,6 +36,12 @@ def _branch_queryset(school):
     return Branch.objects.filter(school=school).order_by("-is_default", "name")
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolBranchSerializer(many=True)),
+    post=extend_schema(
+        request=SchoolBranchWriteSerializer, responses={201: SchoolBranchSerializer}
+    ),
+)
 class SchoolBranchListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -76,6 +84,11 @@ class SchoolBranchListCreateView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolBranchSerializer),
+    patch=extend_schema(request=SchoolBranchWriteSerializer, responses=SchoolBranchSerializer),
+    delete=extend_schema(responses={204: None}),
+)
 class SchoolBranchDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -148,6 +161,9 @@ class SchoolBranchDetailView(APIView):
         return Response(SchoolBranchSerializer(branch).data)
 
 
+@extend_schema(
+    request=SchoolMembershipBranchesWriteSerializer, responses=SchoolStaffDetailSerializer
+)
 class SchoolStaffBranchesView(APIView):
     """Which branches one membership reaches (UST-02).
 

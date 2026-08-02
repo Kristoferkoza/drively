@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -15,7 +16,12 @@ from apps.common.image_uploads import (
 from apps.common.throttling import MediaUploadThrottled
 
 from ..models import DrivingSchool
-from ..serializers.settings import SchoolSettingsSerializer, SchoolSettingsUpdateSerializer
+from ..serializers.settings import (
+    SchoolJoinCodeSerializer,
+    SchoolMediaUploadRequestSerializer,
+    SchoolSettingsSerializer,
+    SchoolSettingsUpdateSerializer,
+)
 from ..services.join_code import rotate_school_join_code
 from ..throttling import SchoolUserScopedRateThrottle
 from .memberships import get_staff_membership_with_capabilities
@@ -39,6 +45,10 @@ def get_school_settings_management_membership(user, school_uuid):
     )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolSettingsSerializer),
+    patch=extend_schema(request=SchoolSettingsUpdateSerializer, responses=SchoolSettingsSerializer),
+)
 class SchoolSettingsView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -73,6 +83,7 @@ class SchoolSettingsView(APIView):
         )
 
 
+@extend_schema(request=None, responses=SchoolJoinCodeSerializer)
 class SchoolJoinCodeRotateView(APIView):
     """Rotate the school join code (ONB-03).
 
@@ -94,6 +105,10 @@ class SchoolJoinCodeRotateView(APIView):
         return Response({"joinCode": rotate_school_join_code(school)})
 
 
+@extend_schema(
+    request={"multipart/form-data": SchoolMediaUploadRequestSerializer},
+    responses={200: SchoolSettingsSerializer, 204: None},
+)
 class SchoolMediaUploadView(APIView):
     permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser,)

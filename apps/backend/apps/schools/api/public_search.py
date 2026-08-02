@@ -1,5 +1,6 @@
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -19,7 +20,11 @@ from ..selectors.public_search.cities import get_public_city_index
 from ..selectors.public_search.sitemap import get_public_sitemap_index
 from ..serializers.public_search.course_offers import PublicCourseOfferDetailSerializer
 from ..serializers.public_search.detail import PublicDrivingSchoolDetailSerializer
-from ..serializers.public_search.list import DrivingSchoolSearchResponseSerializer
+from ..serializers.public_search.list import (
+    DrivingSchoolSearchResponseSerializer,
+    PublicCitySerializer,
+    PublicSitemapSerializer,
+)
 from ..serializers.public_search.reviews import PublicReviewListResponseSerializer
 
 
@@ -38,6 +43,7 @@ class PublicDiscoveryThrottleMixin:
     throttle_scope = "public_discovery"
 
 
+@extend_schema(responses=DrivingSchoolSearchResponseSerializer)
 class PublicDrivingSchoolSearchView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
@@ -81,6 +87,7 @@ class PublicDrivingSchoolBySlugView(PublicDiscoveryThrottleMixin, generics.Retri
         return get_public_driving_school_detail_queryset()
 
 
+@extend_schema(responses=PublicReviewListResponseSerializer)
 class PublicDrivingSchoolReviewListView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
@@ -131,6 +138,7 @@ class PublicCourseOfferDetailView(PublicDiscoveryThrottleMixin, generics.Retriev
         return context
 
 
+@extend_schema(responses=PublicCitySerializer(many=True))
 class PublicCityListView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
@@ -138,6 +146,7 @@ class PublicCityListView(PublicDiscoveryThrottleMixin, APIView):
         return Response(get_public_city_index())
 
 
+@extend_schema(responses=PublicSitemapSerializer)
 class PublicSitemapView(PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 

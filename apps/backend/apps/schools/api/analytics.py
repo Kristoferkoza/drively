@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,6 +15,7 @@ from ..serializers.training_funnel import TrainingFunnelSerializer
 from .memberships import get_school_student_membership
 
 
+@extend_schema(responses=SchoolAnalyticsSerializer)
 class SchoolAnalyticsView(APIView):
     """A dozen numbers the owner actually asks about (L26-AN-05).
 
@@ -29,6 +31,7 @@ class SchoolAnalyticsView(APIView):
         return Response(SchoolAnalyticsSerializer(payload).data)
 
 
+@extend_schema(responses=SchoolFunnelSerializer)
 class SchoolFunnelView(APIView):
     """How many people saw this school, opened it, and bought (L26-AN-04).
 
@@ -47,6 +50,7 @@ class SchoolFunnelView(APIView):
         return Response(SchoolFunnelSerializer(payload).data)
 
 
+@extend_schema(responses=TrainingFunnelSerializer)
 class SchoolTrainingFunnelView(APIView):
     """Inquiry, enrolment, first lesson, state exam - and churn (L26-AN-07).
 

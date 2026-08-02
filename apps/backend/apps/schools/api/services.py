@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -13,6 +14,12 @@ from ..serializers.services import (
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolServiceManagementSerializer(many=True)),
+    post=extend_schema(
+        request=SchoolServiceWriteSerializer, responses={201: SchoolServiceManagementSerializer}
+    ),
+)
 class SchoolServiceListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -46,6 +53,13 @@ class SchoolServiceListCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolServiceManagementSerializer),
+    patch=extend_schema(
+        request=SchoolServiceWriteSerializer, responses=SchoolServiceManagementSerializer
+    ),
+    delete=extend_schema(responses={204: None}),
+)
 class SchoolServiceDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -89,6 +103,7 @@ class SchoolServiceDetailView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(request=None, responses=SchoolServiceManagementSerializer)
 class SchoolServiceDeactivateView(APIView):
     permission_classes = (IsAuthenticated,)
 

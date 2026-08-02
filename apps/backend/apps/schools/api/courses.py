@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -49,6 +50,10 @@ class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
         return get_user_course_enrollments(self.request.user)
 
 
+@extend_schema(
+    request=InstructorAssignmentProposalResponseSerializer,
+    responses=CourseEnrollmentSerializer,
+)
 class MyCourseInstructorProposalResponseView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -87,6 +92,7 @@ class MyCourseInstructorProposalResponseView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(responses=CourseReadinessSerializer)
 class MyCourseReadinessView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -101,6 +107,9 @@ class MyCourseReadinessView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(
+    request=CourseEnrollmentCreateSerializer, responses={201: CourseEnrollmentSerializer}
+)
 class CourseOfferEnrollmentCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 

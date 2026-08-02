@@ -252,3 +252,47 @@ __all__ = [
     "PublicCourseVariantPreviewSerializer",
     "PublicDrivingSchoolSearchSerializer",
 ]
+
+
+class PublicCityFeaturedSchoolSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    slug = serializers.CharField()
+    rating = serializers.FloatField()
+    reviewCount = serializers.IntegerField()
+    isRegistryVerified = serializers.BooleanField()
+
+
+class PublicCitySerializer(serializers.Serializer):
+    """One row of the city index the public landing pages are built from."""
+
+    city = serializers.CharField()
+    citySlug = serializers.CharField()
+    schoolCount = serializers.IntegerField()
+    lat = serializers.FloatField(allow_null=True)
+    lng = serializers.FloatField(allow_null=True)
+    featuredSchools = PublicCityFeaturedSchoolSerializer(many=True)
+
+
+class PublicSitemapSchoolSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    citySlug = serializers.CharField()
+    updatedAt = serializers.DateTimeField()
+
+
+class PublicSitemapCourseOfferSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    schoolSlug = serializers.CharField()
+    citySlug = serializers.CharField()
+    updatedAt = serializers.DateTimeField()
+
+
+class PublicSitemapCitySerializer(serializers.Serializer):
+    citySlug = serializers.CharField()
+
+
+class PublicSitemapSerializer(serializers.Serializer):
+    """Everything the public sitemap has to list, with its last change date."""
+
+    schools = PublicSitemapSchoolSerializer(many=True)
+    courseOffers = PublicSitemapCourseOfferSerializer(many=True)
+    cities = PublicSitemapCitySerializer(many=True)

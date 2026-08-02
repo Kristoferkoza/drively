@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -14,6 +15,12 @@ from ..services.vehicles import deactivate_school_vehicle
 from .memberships import get_school_vehicle_management_membership, get_school_vehicle_membership
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolVehicleSerializer(many=True)),
+    post=extend_schema(
+        request=SchoolVehicleWriteSerializer, responses={201: SchoolVehicleSerializer}
+    ),
+)
 class SchoolVehicleListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -50,6 +57,10 @@ class SchoolVehicleListCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolVehicleSerializer),
+    patch=extend_schema(request=SchoolVehicleWriteSerializer, responses=SchoolVehicleSerializer),
+)
 class SchoolVehicleDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -91,6 +102,7 @@ class SchoolVehicleDetailView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(request=None, responses=SchoolVehicleSerializer)
 class SchoolVehicleDeactivateView(APIView):
     permission_classes = (IsAuthenticated,)
 

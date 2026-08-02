@@ -1,4 +1,5 @@
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -24,6 +25,7 @@ from .memberships import get_school_student_management_membership
 # `students:manage`, the same way the training register does.
 
 
+@extend_schema(responses=AuthorityParticipantsReportSerializer)
 class SchoolAuthorityParticipantsReportView(APIView):
     """Art. 27 ust. 1 pkt 1 report: participants and the first class (L26-LEX-04)."""
 
@@ -35,6 +37,7 @@ class SchoolAuthorityParticipantsReportView(APIView):
         return Response(AuthorityParticipantsReportSerializer(payload).data)
 
 
+@extend_schema(responses=AuthorityInternalExamReportSerializer)
 class SchoolAuthorityInternalExamReportView(APIView):
     """Art. 27 ust. 1 pkt 3 report: upcoming internal exams (L26-LEX-04)."""
 
@@ -46,6 +49,7 @@ class SchoolAuthorityInternalExamReportView(APIView):
         return Response(AuthorityInternalExamReportSerializer(payload).data)
 
 
+@extend_schema(responses=AuthorityCompletedParticipantsReportSerializer)
 class SchoolAuthorityCompletedParticipantsReportView(APIView):
     """Art. 27 ust. 1 pkt 4 report: participants of courses that ended (L26-LEX-04)."""
 
@@ -57,6 +61,7 @@ class SchoolAuthorityCompletedParticipantsReportView(APIView):
         return Response(AuthorityCompletedParticipantsReportSerializer(payload).data)
 
 
+@extend_schema(responses=AuthorityAnnualReportSerializer)
 class SchoolAuthorityAnnualReportView(APIView):
     """Art. 27 ust. 1 pkt 6 report: the courses run in one year (L26-LEX-03)."""
 

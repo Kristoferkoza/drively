@@ -5,6 +5,7 @@ competition, so no school may read them and no list endpoint exists outside the
 Django admin (§ 7) — the absence of a GET is the feature.
 """
 
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -17,6 +18,7 @@ from ..serializers.leads import SchoolLeadCreateSerializer
 HONEYPOT_FIELD = "website"
 
 
+@extend_schema(request=SchoolLeadCreateSerializer, responses={201: SchoolLeadCreateSerializer})
 class PublicSchoolLeadCreateView(APIView):
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)

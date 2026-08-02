@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -19,6 +20,7 @@ from .memberships import (
 )
 
 
+@extend_schema(responses=DrivingHourBalanceSerializer(many=True))
 class MyDrivingHourBalanceListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -35,6 +37,7 @@ class MyDrivingHourBalanceListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=MySchoolServiceOrderSerializer(many=True))
 class MySchoolServiceOrderListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -86,6 +89,7 @@ class MySchoolServiceOrderListView(APIView):
         )
 
 
+@extend_schema(responses=MySchoolServiceOrderSerializer)
 class MySchoolServiceOrderDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -101,6 +105,7 @@ class MySchoolServiceOrderDetailView(APIView):
         return Response(MySchoolServiceOrderSerializer(order).data)
 
 
+@extend_schema(responses=SchoolServiceOrderManagementSerializer(many=True))
 class SchoolServiceOrderListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -155,6 +160,13 @@ class SchoolServiceOrderListView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolServiceOrderManagementSerializer),
+    patch=extend_schema(
+        request=SchoolServiceOrderFulfillmentUpdateSerializer,
+        responses=SchoolServiceOrderManagementSerializer,
+    ),
+)
 class SchoolServiceOrderDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 

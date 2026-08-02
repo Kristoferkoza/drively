@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -8,6 +9,7 @@ from ..services.training_register import build_training_register
 from .memberships import get_school_student_management_membership
 
 
+@extend_schema(responses=TrainingRegisterSerializer)
 class SchoolTrainingRegisterView(APIView):
     """The training register — książka ewidencji osób szkolonych (L26-DOC-08).
 

@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,6 +18,12 @@ from ..services.office_tasks import (
 from .memberships import get_school_student_management_membership
 
 
+@extend_schema_view(
+    get=extend_schema(responses=OfficeTaskListSerializer),
+    post=extend_schema(
+        request=OfficeTaskCreateSerializer, responses={201: OfficeTaskListSerializer}
+    ),
+)
 class SchoolOfficeTaskListView(APIView):
     """Manual office work (L26-OPS-04).
 
@@ -48,6 +55,7 @@ class SchoolOfficeTaskListView(APIView):
         return Response(OfficeTaskListSerializer(payload).data, status=201)
 
 
+@extend_schema(request=OfficeTaskUpdateSerializer, responses=OfficeTaskListSerializer)
 class SchoolOfficeTaskDetailView(APIView):
     """Close or reopen one task (L26-OPS-04)."""
 

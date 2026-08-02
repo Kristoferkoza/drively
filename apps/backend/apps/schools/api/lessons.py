@@ -164,6 +164,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
         return Response({"count": total_count, "results": serializer.data})
 
 
+@extend_schema(responses=EnrollmentDocumentationCardResponseSerializer)
 class SchoolStudentDocumentationCardView(APIView):
     """Read-only aggregated lesson documentation card for one enrollment.
 

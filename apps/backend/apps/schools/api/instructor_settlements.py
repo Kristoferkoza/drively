@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -25,6 +26,12 @@ def _parse_date(raw, fallback):
         return fallback
 
 
+@extend_schema_view(
+    get=extend_schema(responses=InstructorSettlementsSerializer),
+    post=extend_schema(
+        request=InstructorHourlyRateSerializer, responses=InstructorSettlementsSerializer
+    ),
+)
 class SchoolInstructorSettlementsView(APIView):
     """Hours and, for finance roles, amounts owed per instructor (L26-FIN-03).
 

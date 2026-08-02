@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -13,6 +14,13 @@ from ..serializers.pricing import (
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolCourseOfferManagementSerializer(many=True)),
+    post=extend_schema(
+        request=SchoolCourseOfferWriteSerializer,
+        responses={201: SchoolCourseOfferManagementSerializer},
+    ),
+)
 class SchoolCourseOfferListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -49,6 +57,13 @@ class SchoolCourseOfferListCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(responses=SchoolCourseOfferManagementSerializer),
+    patch=extend_schema(
+        request=SchoolCourseOfferWriteSerializer, responses=SchoolCourseOfferManagementSerializer
+    ),
+    delete=extend_schema(responses={204: None}),
+)
 class SchoolCourseOfferDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -97,6 +112,7 @@ class SchoolCourseOfferDetailView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(request=None, responses=SchoolCourseOfferManagementSerializer)
 class SchoolCourseOfferDeactivateView(APIView):
     permission_classes = (IsAuthenticated,)
 

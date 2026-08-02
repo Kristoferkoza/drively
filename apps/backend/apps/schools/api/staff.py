@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -52,6 +53,7 @@ from .memberships import (
 )
 
 
+@extend_schema(responses=SchoolStaffListResponseSerializer)
 class SchoolStaffListView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -160,6 +162,7 @@ class SchoolStaffListView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(responses=SchoolStaffDetailSerializer)
 class SchoolStaffDetailView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -204,6 +207,9 @@ class SchoolStaffDetailView(APIView):
         return Response(serializer.data)
 
 
+@extend_schema(
+    request=SchoolStaffPermissionsUpdateSerializer, responses=SchoolStaffDetailSerializer
+)
 class SchoolStaffPermissionsView(APIView):
     """Edit an existing membership's permissions (UST-01).
 
@@ -244,6 +250,7 @@ class SchoolStaffPermissionsView(APIView):
         return Response({"permissions": normalize_work_permissions(target.permissions)})
 
 
+@extend_schema(responses=SchoolStaffWorkloadResponseSerializer)
 class SchoolStaffWorkloadView(APIView):
     """Weekly instructor workload: free hours, queue and categories.
 
