@@ -1,3 +1,4 @@
+from .editorial_drafts import DriverZoneEditorialDraftView
 from .job_alerts import (
     DriverZoneJobAlertDetailView,
     DriverZoneJobAlertListCreateView,
@@ -54,6 +55,7 @@ from .submissions import (
 )
 
 __all__ = [
+    "DriverZoneEditorialDraftView",
     "DriverZoneCareerGoalListView",
     "DriverZoneCompletedEducationalMaterialListView",
     "DriverZoneCompletedEducationalMaterialView",

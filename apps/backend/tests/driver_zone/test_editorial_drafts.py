@@ -1,0 +1,206 @@
+"""L26-DZ-06: nothing publishes without a human.
+
+Owner's ruling of 2026-08-01 (decisions E1 and E2). An agent watches the legal
+sources and writes the draft; a person corrects, accepts or rejects it. The
+product gains a door for the draft and not one line of dependence on a language
+model: the agent lives outside the application and knocks with a shared key.
+
+The whole file is one claim examined from several sides. A draft arrives as a
+draft, an accepted key does not shorten the road to publication, a missing key
+closes the door, and an unconfigured key closes it too, which is the failure
+mode worth designing against: a blank secret matching a blank header would open
+the intake on every deployment that forgot to set the variable.
+"""
+
+import pytest
+from django.core.cache import cache
+from django.test import override_settings
+from rest_framework.test import APIClient
+
+from apps.driver_zone.choices import (
+    DriverZonePostKind,
+    DriverZonePostStatus,
+    DriverZoneSubmissionModerationAction,
+    DriverZoneSubmissionRejectionReason,
+)
+from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.permissions import EDITORIAL_INGEST_HEADER
+
+from .helpers import create_user
+
+pytestmark = pytest.mark.django_db
+
+INGEST_URL = "/api/v1/driver-zone/editorial/legal-updates/"
+MODERATION_QUEUE_URL = "/api/v1/driver-zone/moderation/submissions/"
+POSTS_URL = "/api/v1/driver-zone/posts/"
+
+# A value that exists only inside this file. It is not a credential of any
+# environment and nothing outside the test knows it.
+TEST_KEY = "klucz-tylko-do-testu-1234567890"
+
+DRAFT = {
+    "title": "Zmiana zasad okresu próbnego",
+    "excerpt": "Od września zmieniają się zasady dla świeżych kierowców.",
+    "content": "Pełna treść szkicu przygotowanego przez monitoring źródeł.",
+    "sourceLabel": "Dziennik Ustaw",
+    "sourceUrl": "https://isap.sejm.gov.pl/example",
+    "legalScope": "NATIONAL",
+    "legalImpactLevel": "IMPORTANT_FOR_LEARNERS",
+}
+
+
+@pytest.fixture(autouse=True)
+def _empty_throttle_bucket():
+    cache.clear()
+    yield
+    cache.clear()
+
+
+def file_draft(key=TEST_KEY, payload=None):
+    headers = {EDITORIAL_INGEST_HEADER: key} if key is not None else {}
+    return APIClient().post(
+        INGEST_URL,
+        payload if payload is not None else DRAFT,
+        format="json",
+        headers=headers,
+    )
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_filed_draft_lands_as_a_draft():
+    response = file_draft()
+
+    assert response.status_code == 201
+    assert response.data["status"] == DriverZonePostStatus.PENDING
+
+    post = DriverZonePost.objects.get(uuid=response.data["uuid"])
+    assert post.kind == DriverZonePostKind.LEGAL_UPDATE
+    assert post.status == DriverZonePostStatus.PENDING
+    assert post.published_at is None
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_the_caller_cannot_ask_to_be_published():
+    # The shape has no `status`, so a caller that sends one is not obeyed and is
+    # not refused either: the field is simply not part of what may be said.
+    response = file_draft(payload={**DRAFT, "status": DriverZonePostStatus.PUBLISHED})
+
+    assert response.status_code == 201
+    assert DriverZonePost.objects.get(uuid=response.data["uuid"]).status == (
+        DriverZonePostStatus.PENDING
+    )
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_the_draft_is_invisible_until_a_human_accepts_it():
+    file_draft()
+
+    titles = [item["title"] for item in APIClient().get(POSTS_URL).data["items"]]
+
+    assert DRAFT["title"] not in titles
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_the_draft_waits_in_the_moderation_queue():
+    filed = file_draft()
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redakcja@example.com", is_staff=True))
+    queue = staff.get(MODERATION_QUEUE_URL)
+
+    assert queue.status_code == 200
+    assert str(filed.data["uuid"]) in [item["uuid"] for item in queue.data["items"]]
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_human_publishes_it_and_only_then_is_it_readable():
+    filed = file_draft()
+    post_uuid = filed.data["uuid"]
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor@example.com", is_staff=True))
+    decision = staff.post(
+        f"/api/v1/driver-zone/moderation/submissions/{post_uuid}/resolve/",
+        {"action": DriverZoneSubmissionModerationAction.PUBLISH},
+        format="json",
+    )
+
+    assert decision.status_code == 200
+
+    titles = [item["title"] for item in APIClient().get(POSTS_URL).data["items"]]
+    assert DRAFT["title"] in titles
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_rejected_draft_keeps_the_reason_it_was_rejected():
+    filed = file_draft()
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor2@example.com", is_staff=True))
+    decision = staff.post(
+        f"/api/v1/driver-zone/moderation/submissions/{filed.data['uuid']}/resolve/",
+        {
+            "action": DriverZoneSubmissionModerationAction.REJECT,
+            "rejectionReason": DriverZoneSubmissionRejectionReason.LOW_QUALITY,
+            "note": "Źródło opisuje projekt, a nie obowiązujący przepis.",
+        },
+        format="json",
+    )
+
+    assert decision.status_code == 200
+
+    post = DriverZonePost.objects.get(uuid=filed.data["uuid"])
+    assert post.status == DriverZonePostStatus.REJECTED
+    # Both halves survive: the machine-readable reason and the sentence that
+    # says what was actually wrong with this draft.
+    assert post.rejection_reason == DriverZoneSubmissionRejectionReason.LOW_QUALITY
+    assert post.moderation_note == ("Źródło opisuje projekt, a nie obowiązujący przepis.")
+    assert post.status_history.filter(
+        new_status=DriverZonePostStatus.REJECTED,
+        rejection_reason=DriverZoneSubmissionRejectionReason.LOW_QUALITY,
+    ).exists()
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_rejection_without_a_reason_is_refused():
+    filed = file_draft()
+
+    staff = APIClient()
+    staff.force_authenticate(user=create_user("redaktor3@example.com", is_staff=True))
+    decision = staff.post(
+        f"/api/v1/driver-zone/moderation/submissions/{filed.data['uuid']}/resolve/",
+        {"action": DriverZoneSubmissionModerationAction.REJECT},
+        format="json",
+    )
+
+    assert decision.status_code == 400
+    assert DriverZonePost.objects.get(uuid=filed.data["uuid"]).status == (
+        DriverZonePostStatus.PENDING
+    )
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_wrong_key_files_nothing():
+    response = file_draft(key="nie-ten-klucz")
+
+    assert response.status_code == 403
+    assert DriverZonePost.objects.count() == 0
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_no_key_at_all_files_nothing():
+    response = file_draft(key=None)
+
+    assert response.status_code == 403
+    assert DriverZonePost.objects.count() == 0
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY="")
+def test_an_unconfigured_key_closes_the_door_instead_of_opening_it():
+    # The one that matters. A blank expected value compared against a blank
+    # header would be a match, and every deployment that forgot the variable
+    # would accept drafts from anybody.
+    assert file_draft(key=None).status_code == 403
+    assert file_draft(key="").status_code == 403
+    assert file_draft(key="cokolwiek").status_code == 403
+    assert DriverZonePost.objects.count() == 0

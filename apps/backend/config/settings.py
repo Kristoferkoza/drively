@@ -48,6 +48,10 @@ env = environ.Env(
     AWS_S3_ENDPOINT_URL=(str, ""),
     AWS_S3_CUSTOM_DOMAIN=(str, ""),
     AWS_QUERYSTRING_AUTH=(bool, False),
+    # L26-DZ-06: the key the editorial agent presents when it files a draft.
+    # Empty by default, and empty means the intake is closed rather than open to
+    # everyone - a blank shared secret must never be a valid one.
+    DRIVER_ZONE_EDITORIAL_INGEST_KEY=(str, ""),
 )
 
 env_file = BASE_DIR / ".env"
@@ -194,6 +198,12 @@ THEORY_MEDIA_BASE_URL = env("THEORY_MEDIA_BASE_URL")
 THEORY_MEDIA_STORAGE_PREFIX = env("THEORY_MEDIA_STORAGE_PREFIX").strip("/")
 THEORY_GUEST_EXAM_COOKIE_NAME = env("THEORY_GUEST_EXAM_COOKIE_NAME")
 THEORY_GUEST_EXAM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 90
+
+# L26-DZ-06. The agent that watches the legal sources lives outside the product
+# (owner's ruling E2, 2026-08-01), so it authenticates with a shared key rather
+# than as a user: it has no account, and giving it one would put a publishing
+# account in an automation's hands.
+DRIVER_ZONE_EDITORIAL_INGEST_KEY = env("DRIVER_ZONE_EDITORIAL_INGEST_KEY")
 
 STORAGES = {
     "default": {
@@ -370,6 +380,10 @@ REST_FRAMEWORK = {
         # Funnel beacons write, reads do not, and a beacon storm must not be able
         # to close the catalogue - which is exactly what one shared bucket did.
         "funnel_beacon": "600/hour",
+        # L26-DZ-06: drafts filed by the source watcher. Generous for an agent
+        # that reports a handful of legal changes a day, tight enough that a
+        # loop cannot fill the moderation queue faster than a human empties it.
+        "editorial_ingest": "60/hour",
         # SEC-02: per-user document upload cap (abuse / storage-exhaustion guard).
         "document_upload": "60/hour",
         # Auth endpoints use dedicated scopes so one of them cannot exhaust the

@@ -26,6 +26,30 @@ OAuth (Google, Facebook) uses a signed state cookie; the provider callback
 mints a one-time frontend exchange token, and `POST oauth/session/` (or
 `oauth/onboarding/complete/`) swaps it for Drively JWTs.
 
+### The editorial intake key (L26-DZ-06)
+
+One endpoint authenticates with a shared key instead of a session, because its
+caller is an automation with no account:
+
+```text
+POST /api/v1/driver-zone/editorial/legal-updates/
+     header X-Drively-Editorial-Key: <DRIVER_ZONE_EDITORIAL_INGEST_KEY>
+```
+
+Three properties are deliberate and each one is a test:
+
+- **The key opens one door.** Filing a draft. It cannot read, edit or publish.
+- **The shape has no `status`.** The endpoint always creates a `PENDING` entry,
+  so neither a bug in the agent nor a stolen key can put text in front of a
+  reader. The only path to `PUBLISHED` stays the moderation queue, which needs
+  a signed-in moderator.
+- **An unconfigured key closes the intake.** An empty expected value never
+  matches, because a blank shared secret comparing equal to a blank header
+  would open the door on every deployment that forgot the variable.
+
+Comparison uses `constant_time_compare`. The key never appears in code, tests,
+fixtures or logs; tests use `override_settings` with a value of their own.
+
 ### Payload casing
 
 Payloads are camelCase at the API boundary in both directions. Serializers
@@ -77,6 +101,7 @@ traffic, takes its own scope rather than the shared `anon` bucket:
 | `anon` | anonymous endpoints with no scope of their own | the fallback, not a budget anything relies on |
 | `public_discovery` | every read in `api/public_search.py` | one visit costs several reads, and the catalogue must stay readable while other anonymous actions are being used up |
 | `funnel_beacon` | `POST /schools/public/funnel-events/` | a beacon fires per step, so it is the chattiest anonymous endpoint; measuring the funnel must not close the catalogue |
+| `editorial_ingest` | `POST /driver-zone/editorial/legal-updates/` | an automation files these, and a loop must not fill the moderation queue faster than a human empties it |
 
 The rate is counted per source address (per user id when signed in), so
 under server-side rendering every visitor shares the web server's address

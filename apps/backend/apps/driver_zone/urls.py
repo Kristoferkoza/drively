@@ -5,6 +5,7 @@ from apps.driver_zone.views import (
     DriverZoneCompletedEducationalMaterialListView,
     DriverZoneCompletedEducationalMaterialView,
     DriverZoneContentReportView,
+    DriverZoneEditorialDraftView,
     DriverZoneEducationalMaterialRatingView,
     DriverZoneEducationalMaterialSubmissionView,
     DriverZoneExamMistakeListView,
@@ -39,6 +40,11 @@ from apps.driver_zone.views import (
 
 urlpatterns = [
     path("posts/", DriverZonePostListView.as_view(), name="driver-zone-post-list"),
+    path(
+        "editorial/legal-updates/",
+        DriverZoneEditorialDraftView.as_view(),
+        name="driver-zone-editorial-draft",
+    ),
     path(
         "preferences/",
         DriverZoneUserPreferenceView.as_view(),

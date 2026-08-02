@@ -7,6 +7,10 @@ from .common import (
     DriverZoneTagSerializer,
     get_material_duration_range_label,
 )
+from .editorial_drafts import (
+    DriverZoneEditorialDraftResponseSerializer,
+    DriverZoneEditorialDraftSerializer,
+)
 from .exam_mistakes import (
     DriverZoneExamMistakeListSerializer,
     DriverZoneExamMistakeSerializer,
@@ -85,6 +89,8 @@ __all__ = [
     "DriverZoneModerationResolveSerializer",
     "DriverZoneModerationStatsBreakdownItemSerializer",
     "DriverZoneModerationStatsMostReportedPostSerializer",
+    "DriverZoneEditorialDraftResponseSerializer",
+    "DriverZoneEditorialDraftSerializer",
     "DriverZoneModerationStatsSerializer",
     "DriverZoneModerationSubmissionQueueResponseSerializer",
     "DriverZoneModerationSubmissionSerializer",
