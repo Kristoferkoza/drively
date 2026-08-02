@@ -40,3 +40,22 @@ export async function requestEmailVerification(email: string): Promise<void> {
         auth: false,
     });
 }
+
+/**
+ * Confirm the address from the link in the message (L26-MOB-A01).
+ *
+ * The backend answers 204 and no tokens, so confirming unlocks the account and
+ * does not sign anybody in. That is the right shape: the link travels through a
+ * mailbox, and a mailbox is not proof that the person holding the phone is the
+ * one who owns the account.
+ */
+export async function confirmEmailVerification(
+    uid: string,
+    token: string,
+): Promise<void> {
+    await apiFetch('/api/v1/auth/email/verification/confirm/', {
+        method: 'POST',
+        body: { uid, token },
+        auth: false,
+    });
+}

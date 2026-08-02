@@ -43,9 +43,9 @@ describe('registerSchema', () => {
     });
 
     it('asks for the date in the format the field shows', () => {
-        expect(errorFor('birthDate', { ...VALID, birthDate: '17.05.2000' })).toBe(
-            'Użyj formatu RRRR-MM-DD',
-        );
+        expect(
+            errorFor('birthDate', { ...VALID, birthDate: '17.05.2000' }),
+        ).toBe('Użyj formatu RRRR-MM-DD');
     });
 
     it('refuses a birth date from the future', () => {

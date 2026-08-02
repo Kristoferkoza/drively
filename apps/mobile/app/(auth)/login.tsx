@@ -16,12 +16,18 @@ import {
     Text,
 } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
+import { requestEmailVerification } from '@/lib/auth/api';
 import { loginSchema, type LoginValues } from '@/lib/auth/schemas';
 import { useSession } from '@/lib/auth/session';
 
 export default function LoginScreen() {
     const { signIn } = useSession();
     const [formError, setFormError] = useState<string | null>(null);
+    // Set when the account exists but its address was never confirmed. Without
+    // it the only way to a fresh link was to register again, which the taken
+    // address refuses (L26-MOB-A01).
+    const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+    const [resent, setResent] = useState(false);
     const {
         control,
         handleSubmit,
@@ -33,10 +39,15 @@ export default function LoginScreen() {
 
     const onSubmit = async ({ email, password }: LoginValues) => {
         setFormError(null);
+        setUnverifiedEmail(null);
+        setResent(false);
         try {
             await signIn(email.trim(), password);
             // The (auth) layout redirects to "/" once the session flips to authenticated.
         } catch (error) {
+            if (isEmailNotVerified(error)) {
+                setUnverifiedEmail(email.trim().toLowerCase());
+            }
             setFormError(
                 error instanceof ApiError
                     ? error.message
@@ -113,6 +124,26 @@ export default function LoginScreen() {
                             </Text>
                         ) : null}
 
+                        {unverifiedEmail && !resent ? (
+                            <Button
+                                variant="outline"
+                                onPress={() => {
+                                    void requestEmailVerification(
+                                        unverifiedEmail,
+                                    ).finally(() => setResent(true));
+                                }}
+                            >
+                                Wyślij link potwierdzający jeszcze raz
+                            </Button>
+                        ) : null}
+
+                        {resent ? (
+                            <Text className="text-sm text-muted-foreground">
+                                Jeśli ten adres wymaga potwierdzenia, wiadomość
+                                jest już w drodze.
+                            </Text>
+                        ) : null}
+
                         <Button
                             onPress={handleSubmit(onSubmit)}
                             loading={isSubmitting}
@@ -131,4 +162,12 @@ export default function LoginScreen() {
             </KeyboardAvoidingView>
         </Screen>
     );
+}
+
+/** The backend marks an unconfirmed account with its own code, not a status. */
+function isEmailNotVerified(error: unknown): boolean {
+    if (!(error instanceof ApiError)) return false;
+    const data = error.data;
+    if (!data || typeof data !== 'object') return false;
+    return (data as { code?: string }).code === 'email_not_verified';
 }

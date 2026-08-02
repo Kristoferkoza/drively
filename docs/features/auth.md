@@ -45,6 +45,20 @@ przycisk ponownego wysłania linku. Odpowiedź backendu jest w obie strony taka
 sama niezależnie od tego, czy konto istnieje, więc ekran mówi dokładnie tyle,
 ile ona niesie.
 
+**Potwierdzenie adresu w aplikacji.** Link `drively://potwierdz-email/{uid}/{token}`
+otwiera ekran, który potwierdza adres i odblokowuje konto. Potwierdzenie **nie
+loguje**: link przeszedł przez skrzynkę pocztową, a skrzynka nie dowodzi, że
+telefon trzyma właściciel konta, więc ekran kończy się przyciskiem logowania.
+
+Gdy logowanie odbije się od niepotwierdzonego adresu, ekran logowania oferuje
+wysłanie nowego linku na wpisany adres. Bez tego jedynym wyjściem była ponowna
+rejestracja, której zajęty adres i tak odmawia.
+
+Wiadomość weryfikacyjna niesie dziś adres webowy, więc na telefonie otwiera
+przeglądarkę. Domknięcie ścieżki bez przeglądarki wymaga konfiguracji App Links
+i Universal Links (pliki weryfikacyjne na domenie oraz build sklepowy), co jest
+krokiem właściciela, nie kodu.
+
 ## Logowanie
 
 Uzytkownik loguje sie adresem e-mail i haslem. Po poprawnym zalogowaniu trafia na
