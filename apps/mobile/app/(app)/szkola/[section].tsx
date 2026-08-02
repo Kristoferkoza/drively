@@ -1,10 +1,10 @@
-import { ActivityIndicator, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { Hammer, ShieldOff } from 'lucide-react-native';
+import { Hammer } from 'lucide-react-native';
 
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { EmptyState, Screen } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { SchoolGate } from '@/features/memberships/SchoolGate';
 import { getAccessibleSchoolWorkSections } from '@/features/schoolWork/sections';
 
 // Shared "coming soon" screen for school-work areas whose real screens have not
@@ -13,9 +13,7 @@ import { getAccessibleSchoolWorkSections } from '@/features/schoolWork/sections'
 //
 // It also guards access: even though the hub hides inaccessible sections, a deep
 // link must not reveal one the user's permissions don't cover (nav hiding is not
-// authorization). We branch on the membership status first so a cold-start deep
-// link doesn't flash "Brak dostępu" before memberships resolve, and so a genuine
-// fetch error is not disguised as a permission denial.
+// authorization).
 export default function SchoolWorkSectionPlaceholder() {
     const { section: slug } = useLocalSearchParams<{ section: string }>();
     const { status, activeSchool, refetch } = useActiveSchool();
@@ -28,7 +26,20 @@ export default function SchoolWorkSectionPlaceholder() {
               (s) => s.slug === slug,
           )
         : undefined;
-    const allowed = !!section;
+
+    // Built by hand rather than through useSchoolAccess, because what decides
+    // here is whether the slug is among this membership's sections, not a
+    // single named capability. SchoolGate then renders the same four states as
+    // every other school screen, which is the point (L26-HYG-09): this screen
+    // used to spell them out again, and a second copy is a second thing to
+    // forget when the wording changes.
+    const access = {
+        activeSchool,
+        schoolUuid: section ? activeSchool?.uuid : undefined,
+        allowed: !!section,
+        status,
+        refetch,
+    };
 
     return (
         <Screen edges={['bottom']} className="p-6">
@@ -39,32 +50,16 @@ export default function SchoolWorkSectionPlaceholder() {
                 }}
             />
 
-            {status === 'loading' ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : status === 'error' ? (
-                <View className="gap-3">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać danych szkoły.
-                    </Text>
-                    <Button variant="outline" size="sm" onPress={refetch}>
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            ) : allowed ? (
+            <SchoolGate
+                access={access}
+                deniedDescription="Nie masz uprawnień do tej sekcji lub nie jest ona dostępna."
+            >
                 <EmptyState
                     icon={Hammer}
                     title="W przygotowaniu"
                     description="Ta sekcja panelu szkoły pojawi się wkrótce w aplikacji mobilnej."
                 />
-            ) : (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak dostępu"
-                    description="Nie masz uprawnień do tej sekcji lub nie jest ona dostępna."
-                />
-            )}
+            </SchoolGate>
         </Screen>
     );
 }

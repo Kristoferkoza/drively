@@ -107,35 +107,26 @@ type ApiOptions = {
     auth?: boolean;
 };
 
-export async function apiFetch<T = unknown>(
-    path: string,
-    options: ApiOptions = {},
+/**
+ * Everything a request to this API does apart from building itself: attach the
+ * token, refresh once on 401, map a failure to an error the screens understand,
+ * decode the body.
+ *
+ * `apiFetch` and `apiUpload` used to carry a copy of this each (L26-HYG-09).
+ * The copies were identical except for the fallback error message, which meant
+ * a change to the refresh rule had two homes and only ever got one.
+ */
+async function sendWithAuth<T>(
+    build: (accessToken: string | null) => Promise<Response>,
+    { auth, errorMessage }: { auth: boolean; errorMessage: string },
 ): Promise<T> {
-    const { method = 'GET', body, headers, auth = true } = options;
-
-    const send = (accessToken: string | null) =>
-        request(`${API_URL}${path}`, {
-            method,
-            headers: {
-                Accept: 'application/json',
-                ...(body !== undefined
-                    ? { 'Content-Type': 'application/json' }
-                    : {}),
-                ...(accessToken
-                    ? { Authorization: `Bearer ${accessToken}` }
-                    : {}),
-                ...headers,
-            },
-            body: body !== undefined ? JSON.stringify(body) : undefined,
-        });
-
     const accessToken = auth ? (await getTokens()).access : null;
-    let res = await send(accessToken);
+    let res = await build(accessToken);
 
     // Access tokens live ~15 min. On expiry, refresh once and retry.
     if (res.status === 401 && auth) {
         const newAccess = await refreshAccessToken(); // throws AuthError if unrecoverable
-        res = await send(newAccess);
+        res = await build(newAccess);
     }
 
     if (!res.ok) {
@@ -143,13 +134,39 @@ export async function apiFetch<T = unknown>(
         const data = await res.json().catch(() => null);
         throw new ApiError(
             res.status,
-            messageFromBody(data, res.statusText || 'Błąd żądania.'),
+            messageFromBody(data, res.statusText || errorMessage),
             data,
         );
     }
 
     if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
+}
+
+export async function apiFetch<T = unknown>(
+    path: string,
+    options: ApiOptions = {},
+): Promise<T> {
+    const { method = 'GET', body, headers, auth = true } = options;
+
+    return sendWithAuth<T>(
+        (accessToken) =>
+            request(`${API_URL}${path}`, {
+                method,
+                headers: {
+                    Accept: 'application/json',
+                    ...(body !== undefined
+                        ? { 'Content-Type': 'application/json' }
+                        : {}),
+                    ...(accessToken
+                        ? { Authorization: `Bearer ${accessToken}` }
+                        : {}),
+                    ...headers,
+                },
+                body: body !== undefined ? JSON.stringify(body) : undefined,
+            }),
+        { auth, errorMessage: 'Błąd żądania.' },
+    );
 }
 
 /**
@@ -159,49 +176,31 @@ export async function apiFetch<T = unknown>(
  * `Content-Type: application/json`. Here the header is deliberately left unset
  * so React Native fills in `multipart/form-data` together with the boundary it
  * generated - naming the type by hand drops the boundary and the server sees an
- * empty form.
+ * empty form. Building the request is the whole difference; everything after it
+ * is `sendWithAuth`.
  *
- * The 401-refresh-retry is the same as `apiFetch`, but the FormData is sent
- * twice at most; a retried upload is a new request to the server, which is safe
- * here because attaching a document is additive and the screen sends one file.
+ * The FormData is sent twice at most. A retried upload is a new request to the
+ * server, which is safe here because attaching a document is additive and the
+ * screen sends one file.
  */
 export async function apiUpload<T = unknown>(
     path: string,
     form: FormData,
 ): Promise<T> {
-    const send = (accessToken: string | null) =>
-        request(`${API_URL}${path}`, {
-            method: 'POST',
-            headers: {
-                Accept: 'application/json',
-                ...(accessToken
-                    ? { Authorization: `Bearer ${accessToken}` }
-                    : {}),
-            },
-            body: form,
-        });
-
-    let res = await send((await getTokens()).access);
-
-    if (res.status === 401) {
-        res = await send(await refreshAccessToken());
-    }
-
-    if (!res.ok) {
-        if (res.status === 401) throw new AuthError();
-        const data = await res.json().catch(() => null);
-        throw new ApiError(
-            res.status,
-            messageFromBody(
-                data,
-                res.statusText || 'Nie udało się wysłać pliku.',
-            ),
-            data,
-        );
-    }
-
-    if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+    return sendWithAuth<T>(
+        (accessToken) =>
+            request(`${API_URL}${path}`, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    ...(accessToken
+                        ? { Authorization: `Bearer ${accessToken}` }
+                        : {}),
+                },
+                body: form,
+            }),
+        { auth: true, errorMessage: 'Nie udało się wysłać pliku.' },
+    );
 }
 
 // apiFetch + Zod validation at the feature boundary. Replaces the

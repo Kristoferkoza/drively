@@ -8,6 +8,7 @@ import {
     AuthError,
     NetworkError,
     apiFetch,
+    apiUpload,
     fetchValidated,
 } from './client';
 
@@ -141,5 +142,62 @@ describe('fetchValidated', () => {
                 expect.stringContaining('name:'),
             ]),
         );
+    });
+});
+
+describe('apiUpload', () => {
+    // It carried its own copy of the refresh cycle until L26-HYG-09. The copy
+    // is gone, so this is the test that the shared one reaches uploads too: an
+    // expired token used to mean a failed document attachment, not a retry.
+    it('refreshes once on 401 and retries the upload', async () => {
+        await saveTokens('stale-access', 'refresh-1');
+        let uploadCalls = 0;
+        const fetchMock = mockFetch((url) => {
+            if (url.includes('/auth/token/refresh/')) {
+                return fakeResponse(
+                    { access: 'fresh-access', refresh: 'refresh-2' },
+                    200,
+                );
+            }
+            uploadCalls += 1;
+            return uploadCalls === 1
+                ? fakeResponse({ detail: 'expired' }, 401)
+                : fakeResponse({ uuid: 'doc-1' }, 200);
+        });
+
+        const result = await apiUpload<{ uuid: string }>(
+            '/api/v1/courses/1/documents/',
+            new FormData(),
+        );
+
+        expect(result).toEqual({ uuid: 'doc-1' });
+        expect(uploadCalls).toBe(2);
+        const retryHeaders = fetchMock.mock.calls.at(-1)?.[1]
+            ?.headers as Record<string, string>;
+        expect(retryHeaders.Authorization).toBe('Bearer fresh-access');
+    });
+
+    it('leaves Content-Type unset so the runtime keeps its multipart boundary', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({ uuid: 'doc-1' });
+
+        await apiUpload('/api/v1/courses/1/documents/', new FormData());
+
+        const headers = fetchMock.mock.calls[0][1]?.headers as Record<
+            string,
+            string
+        >;
+        // Naming the type by hand drops the boundary and the server sees an
+        // empty form, which is why this cannot go through apiFetch.
+        expect(headers['Content-Type']).toBeUndefined();
+    });
+
+    it('reports a failed upload with the backend message', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        mockFetchJson({ detail: 'Plik jest za duży.' }, 413);
+
+        await expect(
+            apiUpload('/api/v1/courses/1/documents/', new FormData()),
+        ).rejects.toMatchObject({ status: 413, message: 'Plik jest za duży.' });
     });
 });
