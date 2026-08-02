@@ -186,3 +186,33 @@ mechanism. Every flag defaults to enabled when unset.
 - Do not commit `.env` or deployment-specific files such as `.env.production`.
 - Keep local values close to Docker Compose defaults so first run stays predictable.
 - Keep production secrets in the deployment platform secret manager, not in Git.
+
+## Backend container image
+
+One `Dockerfile` serves both lanes, because two would drift (`L26-RUN-01`).
+
+Its default command is the production one: `gunicorn config.wsgi:application`
+on port 8000 with three workers. Development does not get a second image, it
+overrides `command:` in `docker-compose.yml`, which is what Compose is for.
+
+| Concern | Where it is decided |
+| --- | --- |
+| Worker count, timeouts, access logging | `GUNICORN_CMD_ARGS` in the environment, no rebuild |
+| Secret key, hosts, database, mail | Environment variables at run time |
+| Static files | Collected into `/app/staticfiles` during the build |
+| Hosting provider | Nowhere: the image names none (decision C3, 2026-08-01) |
+
+`collectstatic` runs in the build with `DJANGO_DEBUG=true` set for that single
+command. The settings module refuses to import in a non-DEBUG environment until
+a real secret key and a real mail backend are configured, and those guards are
+worth keeping: they stop a deployment that would silently drop password-reset
+messages. A build has no deployment configuration, and feeding it placeholder
+secrets to satisfy each guard would be a lie that grows by a line every time a
+guard is added. Collecting static files reads neither the key nor the mail
+backend.
+
+**The image does not serve `/static/`.** With `DEBUG` off Django refuses to, on
+purpose, so that path answers 404 until something in front of it serves
+`/app/staticfiles`. The JSON API and the admin's HTML work without it; the
+admin's stylesheet does not. Serving that directory belongs to the production
+Compose file (`L26-RUN-01`, slice 3/3).
