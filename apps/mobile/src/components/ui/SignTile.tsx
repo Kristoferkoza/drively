@@ -1,16 +1,18 @@
 import { View } from 'react-native';
 
 import { type LucideIcon } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
 
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // Parity with web components/brand/SignTile: a square tile referencing the
 // "L" plate, a brand carrier next to the screen name, steps and course
-// progress. The solid variant glows in dark mode (the plate is lit at
-// night, not dimmed): a static boxShadow from the `marker` token, no
-// animation.
+// progress.
+//
+// It does not glow, in either theme. The plate is a flat blue sign, not a lamp
+// (DESIGN.md §5, owner 2026-07-27): a dark background needs more brightness,
+// not a halo. Web dropped its glow then; this one kept it behind a colour-scheme
+// check and so came back through the side door (L26-HYG-05).
 const TILE = {
     sm: { box: 'h-10 w-10 rounded-lg', icon: 20 },
     md: { box: 'h-12 w-12 rounded-md', icon: 24 },
@@ -29,13 +31,6 @@ export function SignTile({
     className?: string;
 }) {
     const colors = useThemeColors();
-    const { colorScheme } = useColorScheme();
-    const glow =
-        variant === 'solid' && colorScheme === 'dark'
-            ? // 0x73 ≈ 45%, the same glow as web --accent-glow
-              { boxShadow: `0 0 16px 2px ${colors.marker}73` }
-            : undefined;
-
     return (
         <View
             testID="sign-tile"
@@ -45,7 +40,6 @@ export function SignTile({
                 variant === 'solid' ? 'bg-primary' : 'bg-primary/10',
                 className,
             )}
-            style={glow}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
         >

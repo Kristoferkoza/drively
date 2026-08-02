@@ -23,7 +23,7 @@ export function RevokedSchoolNotice() {
                     accessibilityElementsHidden
                 />
                 <View className="flex-1 gap-1">
-                    <Text className="font-bold">
+                    <Text weight="bold">
                         Nie masz już dostępu do szkoły {revokedSchool.name}
                     </Text>
                     <Text className="text-sm text-muted-foreground">
