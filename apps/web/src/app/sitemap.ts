@@ -28,10 +28,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // written pages, and a sitemap that guesses which of them exist would
         // start advertising a 404 the moment one is renamed.
         ...[
+            driverZoneRoutes.learnerJourney,
             driverZoneRoutes.formalities,
             driverZoneRoutes.exam,
             driverZoneRoutes.afterPassing,
             driverZoneRoutes.legalUpdates,
+            driverZoneRoutes.educationalMaterials,
         ].map((route) => ({
             url: absoluteUrl(route.format()),
             changeFrequency: 'weekly' as const,
@@ -44,25 +46,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
     ];
 
-    // Every published legal update, by uuid (L26-DZ-04 slice 2/3). These are
-    // the pages worth finding through a search engine: somebody typing a change
-    // in the rules lands on the article about it rather than on a listing they
-    // then have to filter. Same degrade-to-static rule as below.
-    const legalUpdates = await getPublicDriverZonePosts({
-        kind: 'LEGAL_UPDATE',
-        sort: 'NEWEST',
-        limit: SITEMAP_ARTICLE_LIMIT,
-        offset: 0,
-    }).catch(() => null);
+    // Every published article, by uuid (L26-DZ-04). These are the pages worth
+    // finding through a search engine: somebody typing a change in the rules
+    // lands on the article about it rather than on a listing they then have to
+    // filter. Same degrade-to-static rule as below.
+    const [legalUpdates, materials] = await Promise.all([
+        getPublicDriverZonePosts({
+            kind: 'LEGAL_UPDATE',
+            sort: 'NEWEST',
+            limit: SITEMAP_ARTICLE_LIMIT,
+            offset: 0,
+        }).catch(() => null),
+        getPublicDriverZonePosts({
+            kind: 'EDUCATIONAL_MATERIAL',
+            sort: 'NEWEST',
+            limit: SITEMAP_ARTICLE_LIMIT,
+            offset: 0,
+        }).catch(() => null),
+    ]);
 
-    const articleEntries: MetadataRoute.Sitemap = (
-        legalUpdates?.items ?? []
-    ).map((post) => ({
-        url: absoluteUrl(
-            driverZoneRoutes.legalUpdateDetails.format({
+    const articleEntries: MetadataRoute.Sitemap = [
+        ...(legalUpdates?.items ?? []).map((post) => ({
+            post,
+            url: driverZoneRoutes.legalUpdateDetails.format({
                 postUuid: post.uuid,
             }),
-        ),
+        })),
+        ...(materials?.items ?? []).map((post) => ({
+            post,
+            url: driverZoneRoutes.educationalMaterialDetails.format({
+                postUuid: post.uuid,
+            }),
+        })),
+    ].map(({ post, url }) => ({
+        url: absoluteUrl(url),
         lastModified: post.publishedAt ?? undefined,
         changeFrequency: 'monthly' as const,
         priority: 0.6,

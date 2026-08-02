@@ -15,24 +15,30 @@ widziała jej żadna wyszukiwarka.
 
 Przewodniki otwarte dla każdego, bez zakładania konta i bez zmiany adresu:
 
+- **Droga do prawa jazdy** (`/strefa-kierowcy/droga-do-prawa-jazdy`),
 - **Formalności** (`/strefa-kierowcy/formalnosci`),
 - **Egzamin** (`/strefa-kierowcy/egzamin`),
 - **Po zdaniu** (`/strefa-kierowcy/po-zdaniu`),
-- **Aktualności prawne** (`/strefa-kierowcy/aktualnosci`) razem z każdym
-  pojedynczym artykułem, z filtrami, stronicowaniem i linkiem do źródła.
+- **Aktualności prawne** (`/strefa-kierowcy/aktualnosci`),
+- **Materiały do nauki** (`/strefa-kierowcy/materialy`),
 
-Każdy artykuł ma własny tytuł i lead w metadanych oraz wpis w mapie witryny,
-więc ktoś szukający konkretnej zmiany w przepisach trafia na tekst o niej, a nie
-na listę do przefiltrowania.
+a razem z dwiema ostatnimi każdy pojedynczy artykuł, z filtrami, stronicowaniem
+i linkiem do źródła. Każdy artykuł ma własny tytuł i lead w metadanych oraz wpis
+w mapie witryny, więc ktoś szukający konkretnej zmiany w przepisach trafia na
+tekst o niej, a nie na listę do przefiltrowania.
+
+**„Droga do prawa jazdy" pokazuje obie warstwy naraz.** Plan jest ten sam dla
+każdego, a miejsce na nim już nie: gość widzi całą trasę, a zalogowany dodatkowo
+swój aktywny krok, status i checklistę. Nikt nic nie traci, a strona nie ma dwóch
+kopii tego samego planu.
 
 Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
 jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
 
-Za logowaniem zostają „Dla mnie", preferencje, zapisane, moje zgłoszenia,
-moderacja, przypomnienia okresu próbnego oraz powiadomienia o aktualnościach
-(subskrypcja zapisuje się na koncie, więc bez konta nie ma czego zapisać).
-Materiały do czytania przechodzą do części publicznej w ostatnim kroku
-`L26-DZ-04`.
+Za logowaniem zostają „Dla mnie", preferencje, zapisane, przerobione, moje
+zgłoszenia, dodawanie własnych treści, moderacja, przypomnienia okresu próbnego
+oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na koncie, więc bez
+konta nie ma czego zapisać).
 
 Strona glowna to punkt startowy. Pokazuje spersonalizowany podglad Twojej drogi
 do prawa jazdy, kafle prowadzace do poszczegolnych obszarow, wazne alerty prawne

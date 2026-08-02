@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { trackPageTelemetry } from "./helpers";
+import { demoStudent, trackPageTelemetry } from "./helpers";
 
 // L26-DZ-04 slice 1/3: the driver zone guides are readable without an account.
 // Owner's ruling of 2026-08-01 (decision A3). Every one of these used to sit
@@ -10,6 +10,7 @@ import { trackPageTelemetry } from "./helpers";
 // The URLs did not change: the route groups are invisible in the address, so a
 // page that moved from `(dashboard)` to `(public)` keeps its link.
 const GUIDES = [
+  { path: "/strefa-kierowcy/droga-do-prawa-jazdy", heading: "Droga do prawa jazdy" },
   { path: "/strefa-kierowcy/formalnosci", heading: "Formalności" },
   { path: "/strefa-kierowcy/egzamin", heading: "Egzamin" },
   { path: "/strefa-kierowcy/po-zdaniu", heading: "Po zdaniu" },
@@ -38,32 +39,42 @@ for (const guide of GUIDES) {
   });
 }
 
-// L26-DZ-04 slice 2/3: the legal update archive, listing and article.
-test("a guest reads the legal update listing and one article in full", async ({ page }) => {
-  const telemetry = trackPageTelemetry(page);
+// L26-DZ-04 slices 2/3 and 3/3: the two archives, listing and article.
+const ARCHIVES = [
+  { path: "/strefa-kierowcy/aktualnosci", label: "aktualności" },
+  { path: "/strefa-kierowcy/materialy", label: "materiały" },
+];
 
-  const listing = await page.goto("/strefa-kierowcy/aktualnosci");
+for (const archive of ARCHIVES) {
+  test(`a guest reads the ${archive.label} listing and one article in full`, async ({
+    page,
+  }) => {
+    const telemetry = trackPageTelemetry(page);
 
-  expect(listing?.status()).toBe(200);
-  expect(page.url()).toContain("/strefa-kierowcy/aktualnosci");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const listing = await page.goto(archive.path);
 
-  // "Powiadomienia" subscribes an account to a topic, so it has no business
-  // on a page nobody is signed in to.
-  await expect(page.getByRole("link", { name: "Powiadomienia" })).toHaveCount(0);
+    expect(listing?.status()).toBe(200);
+    expect(page.url()).toContain(archive.path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  await page.getByRole("link", { name: "Czytaj więcej" }).first().click();
-  await page.waitForURL(/\/strefa-kierowcy\/aktualnosci\/[0-9a-f-]+/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // Reporting content belongs to somebody who can be written back to.
-  await expect(page.getByRole("button", { name: /Zgłoś/ })).toHaveCount(0);
+    // Subscribing, submitting and saving all attach to an account, so none of
+    // them has any business on a page nobody is signed in to.
+    await expect(page.getByRole("link", { name: "Powiadomienia" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Zapisz$|^Zapisano$/ })).toHaveCount(0);
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-});
+    await page.getByRole("link", { name: "Czytaj więcej" }).first().click();
+    await page.waitForURL(new RegExp(`${archive.path}/[0-9a-f-]+`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Reporting content belongs to somebody who can be written back to.
+    await expect(page.getByRole("button", { name: /Zgłoś/ })).toHaveCount(0);
+
+    const realFailures = telemetry.failedRequests.filter(
+      (entry) => !entry.includes("ERR_ABORTED"),
+    );
+    expect(realFailures, realFailures.join("\n")).toEqual([]);
+    expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  });
+}
 
 test("the personalised half of the driver zone still asks for a login", async ({ page }) => {
   for (const path of [
@@ -71,8 +82,25 @@ test("the personalised half of the driver zone still asks for a login", async ({
     "/strefa-kierowcy/preferencje",
     "/strefa-kierowcy/moje-zgloszenia",
     "/strefa-kierowcy/aktualnosci/powiadomienia",
+    "/strefa-kierowcy/materialy/zapisane",
+    "/strefa-kierowcy/materialy/przerobione",
+    "/strefa-kierowcy/moderacja/oczekujace",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/logowanie/);
   }
+});
+
+// The other half of the cut: the plan is public, the position in it is not, and
+// a signed-in reader must not lose it (L26-DZ-04 slice 3/3).
+test("a signed-in reader still sees their own position in the plan", async ({ page }) => {
+  await page.goto("/logowanie");
+  await page.locator("input[type=email]").fill(demoStudent.email);
+  await page.locator("input[type=password]").fill(demoStudent.password);
+  await page.locator("button[type=submit]").click();
+  await page.waitForURL("**/strona-glowna");
+
+  await page.goto("/strefa-kierowcy/droga-do-prawa-jazdy");
+
+  await expect(page.getByRole("heading", { name: "Co zrobić teraz?" })).toBeVisible();
 });

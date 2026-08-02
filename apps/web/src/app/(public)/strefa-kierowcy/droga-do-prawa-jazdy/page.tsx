@@ -3,17 +3,13 @@ import Link from 'next/link';
 
 import { ArrowRight } from 'lucide-react';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import { isModuleEnabled } from '@/lib/feature-flags';
-import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
-
-import { LearnerJourneyChecklistPanel } from '../components/learner-journey/LearnerJourneyChecklistPanel';
-import { LearnerJourneyMetricGrid } from '../components/learner-journey/LearnerJourneyMetricGrid';
-import { LearnerJourneyStatusPanel } from '../components/learner-journey/LearnerJourneyStatusPanel';
-import { LearnerJourneyStepCard } from '../components/learner-journey/LearnerJourneyStepCard';
+import { LearnerJourneyChecklistPanel } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyChecklistPanel';
+import { LearnerJourneyMetricGrid } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyMetricGrid';
+import { LearnerJourneyStatusPanel } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStatusPanel';
+import { LearnerJourneyStepCard } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStepCard';
 import {
     getLearnerJourneyChecklist,
     getLearnerJourneyChecklistSummary,
@@ -22,65 +18,67 @@ import {
     learnerJourneyMetrics,
     learnerJourneyPrimaryActions,
     learnerJourneySteps,
-} from '../components/learner-journey/learnerJourneyData';
-import { getDriverZoneUserPreferences } from '../lib/api';
+} from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyData';
+import { getDriverZoneUserPreferences } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
+import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
+import { publicPageMetadata } from '@/lib/seo/metadata';
+import { getCurrentUserOptional } from '@/server/auth/user';
 
-export const metadata: Metadata = {
-    title: 'Droga do prawa jazdy - Strefa kierowcy',
+import { PublicGuideHeader } from '../components/PublicGuideHeader';
+
+export const metadata: Metadata = publicPageMetadata({
+    title: 'Droga do prawa jazdy - plan krok po kroku',
     description:
-        'Uporządkowany plan zdobycia prawa jazdy: preferencje, PKK, wybór szkoły, teoria, praktyka, egzamin i pierwsze kroki po zdaniu.',
-};
+        'Uporządkowany plan zdobycia prawa jazdy: PKK, wybór szkoły, teoria, praktyka, egzamin i pierwsze kroki po zdaniu. Czytasz bez zakładania konta.',
+    canonical: driverZoneRoutes.learnerJourney.format(),
+});
 
 const LearnerJourneyPage = async () => {
-    const preferences = await getDriverZoneUserPreferences();
-    const learnerJourneyProfile = getLearnerJourneyProfile(preferences);
-    const learnerJourneyChecklist = getLearnerJourneyChecklist(
-        preferences,
-        learnerJourneyProfile.activeStepId,
-    );
-    const learnerJourneyChecklistSummary = getLearnerJourneyChecklistSummary(
-        learnerJourneyChecklist,
-    );
-    const driverZoneEnabled = isModuleEnabled('driverZone');
+    /*
+     * The plan is content and the position in it is personal, so the page
+     * renders both halves and only one of them needs a person (L26-DZ-04).
+     * A guest gets the whole route to a licence; somebody signed in also gets
+     * where they are on it. Reading the session makes this page dynamic rather
+     * than ISR, which is the price of not having two copies of the same plan.
+     */
+    const viewer = await getCurrentUserOptional();
+    const preferences = viewer ? await getDriverZoneUserPreferences() : null;
+    const learnerJourneyProfile = preferences
+        ? getLearnerJourneyProfile(preferences)
+        : null;
+    const learnerJourneyChecklist = preferences
+        ? getLearnerJourneyChecklist(
+              preferences,
+              learnerJourneyProfile!.activeStepId,
+          )
+        : null;
+    const learnerJourneyChecklistSummary = learnerJourneyChecklist
+        ? getLearnerJourneyChecklistSummary(learnerJourneyChecklist)
+        : null;
 
     return (
         <div className="space-y-6">
-            <DashboardHeader
+            <PublicGuideHeader
                 title="Droga do prawa jazdy"
                 description="Plan dla osoby, która chce przejść cały proces od decyzji o kursie do pierwszych samodzielnych jazd po egzaminie."
-                backLinkHref={
-                    driverZoneEnabled
-                        ? driverZoneRoutes.hub.format()
-                        : '/strona-glowna'
-                }
-                backLinkText={
-                    driverZoneEnabled
-                        ? 'Wróć do Strefy kierowcy'
-                        : 'Wróć do panelu'
-                }
-            >
-                <div className="flex flex-wrap gap-2">
-                    <Button asChild size="sm" variant="outline">
-                        <Link href={searchRoutes.schools.format()}>
-                            Szukaj szkół
-                        </Link>
-                    </Button>
-                    <Button asChild size="sm">
-                        <Link href={driverZoneRoutes.tools.format()}>
-                            Narzędzia kursanta
-                        </Link>
-                    </Button>
-                </div>
-            </DashboardHeader>
+                action={{
+                    href: searchRoutes.schools.format(),
+                    label: 'Szukaj szkół',
+                }}
+            />
 
             <LearnerJourneyMetricGrid metrics={learnerJourneyMetrics} />
 
-            <LearnerJourneyStatusPanel profile={learnerJourneyProfile} />
+            {learnerJourneyProfile && (
+                <LearnerJourneyStatusPanel profile={learnerJourneyProfile} />
+            )}
 
-            <LearnerJourneyChecklistPanel
-                items={learnerJourneyChecklist}
-                summary={learnerJourneyChecklistSummary}
-            />
+            {learnerJourneyChecklist && learnerJourneyChecklistSummary && (
+                <LearnerJourneyChecklistPanel
+                    items={learnerJourneyChecklist}
+                    summary={learnerJourneyChecklistSummary}
+                />
+            )}
 
             <Card variant="summary">
                 <CardHeader className="space-y-2">
@@ -137,7 +135,7 @@ const LearnerJourneyPage = async () => {
                             step={step}
                             status={getLearnerJourneyStepStatus(
                                 step.id,
-                                learnerJourneyProfile.activeStepId,
+                                learnerJourneyProfile?.activeStepId ?? null,
                             )}
                         />
                     ))}

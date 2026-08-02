@@ -173,7 +173,12 @@ export const getLearnerJourneyProfile = (
 
 export const getLearnerJourneyStepStatus = (
     stepId: string,
-    activeStepId: string,
+    /**
+     * Null when nobody is signed in (L26-DZ-04): the plan is the same for
+     * everyone, the position in it is not. A guest sees every step as upcoming,
+     * which is what an unwalked route looks like.
+     */
+    activeStepId: string | null,
 ): LearnerJourneyStepStatus => {
     const activeStepIndex = learnerJourneySteps.findIndex(
         (step) => step.id === activeStepId,
