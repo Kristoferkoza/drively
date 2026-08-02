@@ -225,6 +225,9 @@ export const schoolsApiPaths = {
     membershipTrainingRegister: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/training-register/',
     ),
+    membershipDocumentBulkExport: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/documents/bulk-export/',
+    ),
     membershipTheorySessions: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/',
     ),

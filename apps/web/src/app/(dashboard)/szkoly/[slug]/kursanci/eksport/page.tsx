@@ -1,0 +1,55 @@
+import type { SearchParams } from 'nuqs/server';
+
+import { privatePageMetadata } from '@/lib/seo/metadata';
+
+import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { StudentsAreaShell } from '../components/StudentsAreaShell';
+import { getSchoolDocumentBulkExport } from '../lib/api';
+import { DocumentExportSection } from './components/DocumentExportSection';
+import { loadDocumentExportSearchParams } from './lib/searchParams';
+
+export const metadata = privatePageMetadata(
+    'Eksport dokumentów',
+    'Zbierz dokumenty końcowe wielu kursów naraz i sprawdź, czego brakuje.',
+);
+
+const DocumentExportPage = async ({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<SearchParams>;
+}) => {
+    const { slug } = await params;
+    const {
+        od,
+        do: doDate,
+        tylkoGotowe,
+        pelny,
+    } = await loadDocumentExportSearchParams(searchParams);
+
+    const access = await getSchoolAccessOrNotFound(slug, {
+        requireCapabilitiesAny: ['students:view'],
+    });
+
+    // The full list is opt-in: the office sees the count first and asks for the
+    // documents second, which is the whole point of the preview.
+    const isFullExport = pelny === '1';
+    const exportData = await getSchoolDocumentBulkExport(slug, {
+        closedFrom: od || undefined,
+        closedTo: doDate || undefined,
+        readyOnly: tylkoGotowe === '1',
+        preview: !isFullExport,
+    });
+
+    return (
+        <StudentsAreaShell schoolDetails={access.schoolDetails}>
+            <DocumentExportSection
+                exportData={exportData}
+                isFullExport={isFullExport}
+            />
+        </StudentsAreaShell>
+    );
+};
+
+export default DocumentExportPage;

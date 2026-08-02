@@ -64,6 +64,7 @@ export const schoolRoutes = {
     vehicles: routePath('/szkoly/{schoolSlug}/pojazdy'),
     vehiclesTab: routePath('/szkoly/{schoolSlug}/pojazdy/{tab}'),
     documents: routePath('/szkoly/{schoolSlug}/kursanci/dokumenty'),
+    documentExport: routePath('/szkoly/{schoolSlug}/kursanci/eksport'),
     finances: routePath('/szkoly/{schoolSlug}/finanse'),
     financesTab: routePath('/szkoly/{schoolSlug}/finanse/{tab}'),
     financesExport: routePath('/szkoly/{schoolSlug}/finanse/export'),

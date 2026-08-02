@@ -1,0 +1,154 @@
+import { FileStack } from 'lucide-react';
+
+import { DashboardHeader } from '@/components/DashboardHeader';
+import { EmptyState } from '@/components/EmptyState';
+import { ForbiddenState } from '@/components/ForbiddenState';
+import { Card, CardContent } from '@/components/ui/card';
+
+import { formatDate } from '@/lib/formatters/date';
+import { isForbidden, type Forbidden } from '@/server';
+import { formatCountPl } from '@/utils/pluralizePl';
+
+import type { DocumentBulkExport } from '../../lib/documentBulkExportSchemas';
+import { DocumentExportFilters } from './DocumentExportFilters';
+
+interface DocumentExportSectionProps {
+    exportData: DocumentBulkExport | Forbidden | null;
+    isFullExport: boolean;
+}
+
+const formatCourses = (count: number) =>
+    formatCountPl(count, { one: 'kurs', few: 'kursy', many: 'kursów' });
+
+// "w 2 kursach", not "w 2 kursy": after the preposition the noun takes the
+// locative, and the nominative forms above read as a grammar mistake there.
+const formatCoursesLocative = (count: number) =>
+    formatCountPl(count, {
+        one: 'kursie',
+        few: 'kursach',
+        many: 'kursach',
+    });
+
+const formatDocuments = (count: number) =>
+    formatCountPl(count, {
+        one: 'dokument',
+        few: 'dokumenty',
+        many: 'dokumentów',
+    });
+
+export const DocumentExportSection = ({
+    exportData,
+    isFullExport,
+}: DocumentExportSectionProps) => {
+    // A missing permission is a real answer, not an empty result (DS-04).
+    if (isForbidden(exportData)) {
+        return (
+            <ForbiddenState description="Eksport dokumentów obejmuje dane kursantów, a Twoja rola w tej szkole ich nie obejmuje. Poproś biuro o dostęp do kursantów." />
+        );
+    }
+
+    return (
+        <>
+            <DashboardHeader
+                title="Eksport dokumentów"
+                description="Zbierz dokumenty końcowe wielu kursów naraz. Najpierw zobacz, ile ich będzie i czego brakuje, dopiero potem pobierz komplet."
+            />
+
+            <DocumentExportFilters />
+
+            {!exportData ? (
+                <EmptyState
+                    icon={FileStack}
+                    title="Nie udało się przygotować zestawienia"
+                    description="Spróbuj zawęzić zakres dat albo odśwież stronę."
+                />
+            ) : (
+                <>
+                    <Card>
+                        <CardContent className="space-y-2 p-6">
+                            <p className="text-foreground text-lg font-bold">
+                                {formatDocuments(exportData.documentCount)} w{' '}
+                                {formatCoursesLocative(exportData.courseCount)}
+                            </p>
+                            <p className="text-muted-foreground text-sm">
+                                Jeden eksport obejmuje najwyżej{' '}
+                                {formatCourses(exportData.maxCourses)}. Nazwa
+                                pliku: {exportData.fileName}
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    {exportData.skippedCount > 0 && (
+                        <Card>
+                            <CardContent className="space-y-3 p-6">
+                                <h2 className="text-foreground font-bold">
+                                    Pominięte:{' '}
+                                    {formatCourses(exportData.skippedCount)}
+                                </h2>
+                                <ul className="space-y-2 text-sm">
+                                    {exportData.skipped.map((item) => (
+                                        <li
+                                            key={item.enrollmentUuid}
+                                            className="border-border border-b pb-2 last:border-0 last:pb-0"
+                                        >
+                                            <span className="text-foreground font-bold">
+                                                {item.studentName}
+                                            </span>
+                                            <span className="text-muted-foreground">
+                                                {' '}
+                                                {item.reason}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {exportData.courseCount === 0 ? (
+                        <EmptyState
+                            icon={FileStack}
+                            title="Nic do wyeksportowania w tym zakresie"
+                            description="Zmień zakres dat albo wyłącz filtr gotowych kursów."
+                        />
+                    ) : (
+                        <Card>
+                            <CardContent className="space-y-4 p-6">
+                                {exportData.courses.map((course) => (
+                                    <div
+                                        key={course.enrollmentUuid}
+                                        className="border-border border-b pb-3 last:border-0 last:pb-0"
+                                    >
+                                        <p className="text-foreground font-bold">
+                                            {course.studentName}
+                                        </p>
+                                        <p className="text-muted-foreground text-xs">
+                                            {course.closedAt
+                                                ? `Zamknięty ${formatDate(course.closedAt)}`
+                                                : 'Kurs w toku'}{' '}
+                                            ·{' '}
+                                            {formatDocuments(
+                                                course.documentCount,
+                                            )}
+                                        </p>
+                                        {isFullExport && course.documents && (
+                                            <ul className="text-muted-foreground mt-2 space-y-1 text-sm">
+                                                {course.documents.map(
+                                                    (document) => (
+                                                        <li key={document.key}>
+                                                            {document.title}
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        )}
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
+                </>
+            )}
+        </>
+    );
+};

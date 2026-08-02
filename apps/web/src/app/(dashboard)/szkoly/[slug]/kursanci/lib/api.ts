@@ -6,7 +6,14 @@ import {
     type CourseReadiness,
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
-import { api, query, queryRequired, type QueryParams } from '@/server';
+import {
+    api,
+    query,
+    queryOrForbidden,
+    queryRequired,
+    type Forbidden,
+    type QueryParams,
+} from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -21,6 +28,10 @@ import {
     rawCourseClosureStateSchema,
     type CourseClosureState,
 } from './courseClosureSchemas';
+import {
+    rawDocumentBulkExportSchema,
+    type DocumentBulkExport,
+} from './documentBulkExportSchemas';
 import {
     rawCourseInstallmentSummarySchema,
     type CourseInstallmentSummary,
@@ -217,6 +228,42 @@ export const getSchoolStudentCompletionPackage = async (
         }),
         rawCompletionPackageSchema,
         { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export interface SchoolDocumentBulkExportParams {
+    closedFrom?: string;
+    closedTo?: string;
+    readyOnly?: boolean;
+    preview?: boolean;
+}
+
+/**
+ * L26-DOC-09. A 400 is the ceiling answering with the number of courses found,
+ * so it carries a message the office can act on and must not be swallowed into
+ * an empty state.
+ */
+export const getSchoolDocumentBulkExport = async (
+    schoolSlug: string,
+    {
+        closedFrom,
+        closedTo,
+        readyOnly,
+        preview,
+    }: SchoolDocumentBulkExportParams,
+): Promise<DocumentBulkExport | Forbidden | null> => {
+    return queryOrForbidden(
+        schoolsApiPaths.membershipDocumentBulkExport.format({ schoolSlug }),
+        rawDocumentBulkExportSchema,
+        {
+            params: {
+                closedFrom,
+                closedTo,
+                readyOnly: readyOnly ? 'true' : undefined,
+                preview: preview ? 'true' : undefined,
+            },
+            nullableStatuses: [401, 404],
+        },
     );
 };
 

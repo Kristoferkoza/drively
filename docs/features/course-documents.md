@@ -154,3 +154,32 @@ szkoła. Jeśli aplikacja nie dostanie dostępu do aparatu albo do zdjęć, mów
 tym wprost i odsyła do ustawień telefonu.
 
 Plików PDF nie wyślesz jeszcze z aplikacji — tę drogę obsługuje panel.
+
+## Masowy eksport dokumentów końcowych
+
+Biuro rzadko potrzebuje jednego kursu. Potrzebuje wszystkiego, co zamknęło się
+w zeszłym miesiącu, albo wszystkiego, co jest gotowe do archiwizacji. Zakładka
+**Kursanci → Eksport** zbiera pakiety końcowe wielu kursów naraz.
+
+Kolejność jest odwrotna niż w większości eksportów: **najpierw liczba, potem
+dokumenty**. Strona pokazuje, ile dokumentów w ilu kursach obejmuje wybrany
+zakres, a pełną listę widać dopiero po kliknięciu. Podgląd i eksport liczą tak
+samo, więc liczba przed startem jest liczbą na końcu, a nie szacunkiem.
+
+Wybór zawężają dwa filtry: zakres dat zamknięcia kursu oraz przełącznik **Tylko
+z wydanym zaświadczeniem**. Ten drugi odpowiada na pytanie „kto jest gotowy do
+archiwizacji" i jest wyłączony domyślnie, bo to biuro decyduje, czy kurs bez
+zaświadczenia ma trafić do zestawienia.
+
+Każdy kurs, który wpadł w zakres, ale nie trafił do eksportu, jest **wymieniony
+z powodem**, tym samym zdaniem, które pakiet kursanta pokazuje na jego karcie.
+Kurs nie znika po cichu.
+
+Eksport nie omija uprawnień. Każdy kurs przechodzi przez ten sam pakiet co
+pojedynczy widok, więc instruktor eksportuje wyłącznie swoje kursy, a osoba bez
+dostępu do finansów nie dostanie rozliczenia przez zestawienie zbiorcze.
+
+Jedno zapytanie obejmuje najwyżej 200 kursów. Powyżej tej liczby eksport nie
+tnie wyniku po cichu, tylko oddaje liczbę znalezionych kursów i prosi o
+zawężenie zakresu. Nazwa pliku powstaje ze slugu szkoły i zakresu dat; nie ma w
+niej żadnego nazwiska.

@@ -10,6 +10,7 @@ import {
     ClipboardList,
     Clock,
     CreditCard,
+    FileStack,
     FileText,
     FileWarning,
     Gauge,
@@ -302,6 +303,15 @@ export const schoolStudentTabDefinitions: SchoolStudentTabDefinition[] = [
         icon: ClipboardCheck,
         href: (schoolSlug) => schoolRoutes.exams.format({ schoolSlug }),
         canAccess: canAccessStudentExams,
+    },
+    {
+        key: 'export',
+        value: 'eksport',
+        label: 'Eksport',
+        icon: FileStack,
+        href: (schoolSlug) =>
+            schoolRoutes.documentExport.format({ schoolSlug }),
+        canAccess: canAccessStudentList,
     },
 ];
 

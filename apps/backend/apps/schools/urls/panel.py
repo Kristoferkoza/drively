@@ -41,6 +41,7 @@ from ..api.dashboard import (
     SchoolMembershipDetailView,
     SchoolMembershipListView,
 )
+from ..api.document_bulk_export import SchoolDocumentBulkExportView
 from ..api.document_snapshots import SchoolStudentDocumentHistoryView
 from ..api.finances import (
     SchoolFinanceExportView,
@@ -387,6 +388,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-package/",
         SchoolStudentCompletionPackageView.as_view(),
         name="school-student-completion-package",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/documents/bulk-export/",
+        SchoolDocumentBulkExportView.as_view(),
+        name="school-document-bulk-export",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/installments/",
