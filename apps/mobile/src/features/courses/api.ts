@@ -45,6 +45,10 @@ const myCourseSchema = z.object({
         .nullish(),
     nextLessonAt: z.string().nullable(),
     nextLesson: nextLessonSchema.nullish(),
+    // L26-MOB-C03: how many messages from the school this learner has not read.
+    // Without it the only way to learn about a message was to open the thread,
+    // so a question from the office waited until somebody got curious.
+    chatUnreadCount: z.coerce.number().int().default(0),
     payment: z
         .object({
             status: z.string(),
@@ -82,6 +86,7 @@ const progressPartSchema = z.object({
 // 1:1 shape to dedup yet.
 const myCourseDetailSchema = z.object({
     uuid: z.string(),
+    chatUnreadCount: z.coerce.number().int().default(0),
     category: z.string().min(1),
     courseLabel: z.string().optional(),
     status: courseStatusSchema,
@@ -275,9 +280,10 @@ export async function fetchCourseLessons(
     }
 }
 
-// Read subset of GET /api/v1/schools/my-courses/{uuid}/chat/. The payload also
-// carries unreadCount + school/course labels; the screen only needs messages
-// and whether the learner may reply.
+// Read subset of GET /api/v1/schools/my-courses/{uuid}/chat/. School and course
+// labels stay stripped - the screen already knows which course it opened from -
+// but the unread count is kept: it is what the badge elsewhere is counting
+// down, and reading it from the same payload keeps the two in step.
 const chatMessageSchema = z.object({
     uuid: z.string(),
     body: z.string(),
@@ -289,6 +295,7 @@ const chatMessageSchema = z.object({
 const chatPayloadSchema = z.object({
     messages: z.array(chatMessageSchema),
     canSend: z.boolean(),
+    unreadCount: z.coerce.number().int().default(0),
 });
 
 export type ChatMessage = z.infer<typeof chatMessageSchema>;

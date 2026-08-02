@@ -335,6 +335,22 @@ Otwarcie rozmowy **oznacza ją jako przeczytaną**. Licznik mówi o tym, co ten
 pracownik obejrzał, więc zerowanie go w chwili nadejścia wiadomości gasiłoby
 plakietkę, której nikt nie zobaczył.
 
+### Strona kursanta: licznik nieprzeczytanych
+
+Do `L26-MOB-C03` kursant miał na telefonie rozmowę, ale **nie miał licznika**:
+o wiadomości od szkoły dowiadywał się wyłącznie wtedy, gdy sam otworzył wątek.
+Backend nosił tę liczbę od początku (`chatUnreadCount` na zapisie i
+`unreadCount` w samym wątku), a aplikacja ją odrzucała.
+
+Odznaka jest teraz w dwóch miejscach: na karcie kursu (pod statusem, bo oba są
+prawdziwe naraz) i na wierszu „Wiadomości" w karcie kursu. Brak liczby czyta się
+jako zero, a nie jako zepsuty kurs — starsze odpowiedzi i cache mają tę samą
+ścieżkę, a karta kursu nie może zniknąć przez jedną brakującą liczbę.
+
+Otwarcie wątku odświeża listę kursów i sam kurs. **Licznik, który przeżywa
+przeczytanie wiadomości, jest gorszy niż jego brak**, bo uczy ignorowania
+odznaki.
+
 ## Karta kursanta na telefonie: formalności i pieniądze
 
 Pracownik w terenie otwiera kartę kursanta z jednym z trzech pytań: co jest z

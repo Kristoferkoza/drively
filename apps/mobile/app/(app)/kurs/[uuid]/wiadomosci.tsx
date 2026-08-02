@@ -37,10 +37,19 @@ export default function CourseChatScreen() {
         enabled: Boolean(uuid),
     });
 
-    // Opening the thread clears its unread badge (best-effort).
+    // Opening the thread clears its unread badge (best-effort). The badge is
+    // drawn from the course list and the course card, so both are stale the
+    // moment the server accepts this: a counter that survives reading the
+    // message is worse than no counter at all (L26-MOB-C03).
     useEffect(() => {
-        if (uuid) void markCourseChatRead(uuid);
-    }, [uuid]);
+        if (!uuid) return;
+        void markCourseChatRead(uuid).then(() => {
+            void queryClient.invalidateQueries({ queryKey: ['my-courses'] });
+            void queryClient.invalidateQueries({
+                queryKey: ['my-course', uuid],
+            });
+        });
+    }, [queryClient, uuid]);
 
     useAuthErrorSignOut(error);
 

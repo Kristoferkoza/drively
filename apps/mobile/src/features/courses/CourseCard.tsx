@@ -30,7 +30,11 @@ export function CourseCard({ course }: { course: MyCourse }) {
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Otwórz kurs ${title}`}
+            accessibilityLabel={
+                course.chatUnreadCount > 0
+                    ? `Otwórz kurs ${title}, nieprzeczytane wiadomości: ${course.chatUnreadCount}`
+                    : `Otwórz kurs ${title}`
+            }
             onPress={() => router.push(`/kurs/${course.uuid}`)}
             className="active:opacity-80"
         >
@@ -42,7 +46,20 @@ export function CourseCard({ course }: { course: MyCourse }) {
                             {course.school.name}, {course.school.city}
                         </Text>
                     </View>
-                    <Badge variant={status.variant}>{status.label}</Badge>
+                    <View className="items-end gap-1">
+                        <Badge variant={status.variant}>{status.label}</Badge>
+                        {/*
+                         * A message from the school is news; the course status
+                         * usually is not. It sits under the status rather than
+                         * replacing it, because both are true at once
+                         * (L26-MOB-C03).
+                         */}
+                        {course.chatUnreadCount > 0 ? (
+                            <Badge variant="warning">
+                                {`${course.chatUnreadCount} nowe`}
+                            </Badge>
+                        ) : null}
+                    </View>
                 </View>
 
                 <View className="gap-1.5">

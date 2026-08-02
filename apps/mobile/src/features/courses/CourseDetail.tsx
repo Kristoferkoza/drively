@@ -93,7 +93,11 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
 
             <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Wiadomości"
+                accessibilityLabel={
+                    course.chatUnreadCount > 0
+                        ? `Wiadomości, nieprzeczytane: ${course.chatUnreadCount}`
+                        : 'Wiadomości'
+                }
                 onPress={() => router.push(`/kurs/${course.uuid}/wiadomosci`)}
                 className="active:opacity-80"
             >
@@ -102,6 +106,17 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     <Text weight="bold" className="flex-1">
                         Wiadomości
                     </Text>
+                    {/*
+                     * The count the school already keeps (L26-MOB-C03). Without
+                     * it the only way to learn about a message was to open the
+                     * thread, so a question from the office waited until
+                     * somebody got curious.
+                     */}
+                    {course.chatUnreadCount > 0 ? (
+                        <Badge variant="warning">
+                            {String(course.chatUnreadCount)}
+                        </Badge>
+                    ) : null}
                     <ChevronRight
                         size={20}
                         color={colors['muted-foreground']}
