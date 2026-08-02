@@ -22,6 +22,8 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 | Dokumentacja dla programistow (architektura, wzorce, testy) | [`docs/development/`](development/) |
 | Decyzje architektoniczne (ADR) | [`docs/decisions/`](decisions/) |
 | Backlogi i dane seed | [`docs/backlog/`](backlog/README.md) |
+| QA eksploracyjne: metoda, pokrycie, znaleziska | [`docs/qa/`](qa/README.md) |
+| Audyty: datowane migawki stanu, ktorych sie nie zmienia | [`docs/audits/`](audits/) |
 | Przekrojowe plany techniczne | ten katalog (`docs/`) |
 
 ## Funkcje

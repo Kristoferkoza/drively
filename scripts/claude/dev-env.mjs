@@ -3,7 +3,7 @@
 // starts only what is missing, waits for readiness, records the PIDs it owns
 // and stops only those. Never resets data, never reads .env contents.
 //
-// Commands: start | status | health | stop | cleanup | diagnose
+// Commands: start [--backend-only] | status | health | stop | cleanup | diagnose
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -11,7 +11,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { sanitizeText } from "./sanitize-secrets.mjs";
 
-const WEB_PORT = 3001;
+export const WEB_PORT = 3001;
 const BACKEND_PORT = 8000;
 const DB_PORT = 5432;
 const WEB_URL = `http://127.0.0.1:${WEB_PORT}/`;
@@ -23,7 +23,7 @@ const WEB_IDENTITY_URL = `http://127.0.0.1:${WEB_PORT}/manifest.json`;
 const WEB_IDENTITY_NAME = "Drively";
 const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}/api/schema/`;
 const COMPOSE_ARGS = ["compose", "--project-directory", "apps/backend", "-f", "apps/backend/docker-compose.yml"];
-const RUNTIME_DIR = path.join(".claude", "runtime", "dev-env");
+export const RUNTIME_DIR = path.join(".claude", "runtime", "dev-env");
 const STATE_FILE = path.join(RUNTIME_DIR, "state.json");
 const WEB_READY_TIMEOUT_MS = 180000;
 const BACKEND_READY_TIMEOUT_MS = 120000;
@@ -99,7 +99,13 @@ async function probeAll(root = process.cwd()) {
 }
 
 // Pure decision: what still needs to be started and which risks exist.
-export function planStart(probe) {
+//
+// `backendOnly` is for the exploratory QA session, which serves the production
+// bundle on 3001 itself (`web-e2e.mjs --serve-only`) because the dev server on
+// the reference machine renders without hydrating. The web branch is skipped
+// whole: a busy 3001 must not block the backend from starting, since whatever
+// holds that port is the next command's problem, not this one's.
+export function planStart(probe, { backendOnly = false } = {}) {
   const plan = { startBackend: false, startWeb: false, blockers: [], warnings: [] };
   if (probe.backendHttp.ok) {
     if (!probe.compose.containers.length) {
@@ -115,6 +121,7 @@ export function planStart(probe) {
   // A foreign Next.js dev server answers with a redirect, which is a status
   // below 500, so the reachability probe alone reported the port as healthy and
   // start silently skipped the web server. Identity has to decide, not liveness.
+  if (backendOnly) return plan;
   if (probe.webIsDrively === false) {
     plan.blockers.push(`port ${WEB_PORT} odpowiada, ale ${WEB_IDENTITY_URL} nie zwraca aplikacji "${WEB_IDENTITY_NAME}": port trzyma obcy serwer. Nie przejmuję go i nie zatrzymam.`);
   } else if (!probe.webHttp.ok) {
@@ -274,9 +281,10 @@ async function main() {
     }
     case "start": {
       let ok = true;
+      const backendOnly = process.argv.includes("--backend-only");
       try {
         const probe = await probeAll(root);
-        const plan = planStart(probe);
+        const plan = planStart(probe, { backendOnly });
         for (const warning of plan.warnings) log(`WARN: ${warning}`);
         if (plan.blockers.length) {
           for (const blocker of plan.blockers) log(`BLOCKER: ${blocker}`);
@@ -288,7 +296,8 @@ async function main() {
           writeState({ ...state, ownedBackendCompose: true }, root);
           ok = (await startBackend(root, log)) && ok;
         } else log("Backend już działa — pomijam start.");
-        if (plan.startWeb) ok = (await startWeb(root, log)) && ok;
+        if (backendOnly) log(`Pomijam web (--backend-only): port ${WEB_PORT} zostaje wolny dla web-e2e.mjs --serve-only.`);
+        else if (plan.startWeb) ok = (await startWeb(root, log)) && ok;
         else log("Web już działa — pomijam start.");
       } finally {
         const probe = await probeAll(root);
@@ -315,7 +324,7 @@ async function main() {
       return;
     }
     default:
-      console.log("Usage: node scripts/claude/dev-env.mjs <start|status|health|stop|cleanup|diagnose>");
+      console.log("Usage: node scripts/claude/dev-env.mjs <start [--backend-only]|status|health|stop|cleanup|diagnose>");
       process.exitCode = command ? 1 : 0;
   }
 }

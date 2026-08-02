@@ -8,16 +8,29 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-browser-reviewe
 ## Środowisko
 
 1. `node scripts/claude/dev-env.mjs diagnose` — wykryj konflikty portów i braki.
-2. `node scripts/claude/dev-env.mjs start` — uruchamia tylko brakujące usługi
-   (backend przez compose, web dev na 3001), czeka na gotowość, zapisuje PID-y.
-3. Po zakończeniu QA: `node scripts/claude/dev-env.mjs stop` — zatrzymuje
-   wyłącznie procesy uruchomione przez dev-env.
+2. `node scripts/claude/dev-env.mjs start --backend-only` — backend przez
+   compose; port 3001 zostaje wolny dla builda produkcyjnego.
+3. `node scripts/claude/web-e2e.mjs --serve-only --port 3001` — build
+   produkcyjny na porcie, który zna `.mcp.json` i domyślny `baseURL`
+   Playwrighta. Serwer zostaje w tle, PID trafia do stanu `dev-env`.
+4. `node scripts/claude/dev-env.mjs health` — oczekiwane `HEALTH: OK`.
+5. Po zakończeniu QA: `node scripts/claude/dev-env.mjs stop` — zatrzymuje
+   wyłącznie procesy uruchomione przez dev-env, w tym ten serwer.
+
+**Dev server na maszynie referencyjnej renderuje, ale nie hydratuje**: strona
+się pokazuje, a kliknięcie nic nie robi. To nie jest błąd produktu, tylko powód,
+dla którego QA idzie przez build produkcyjny
+(`docs/development/browser-qa.md`). `dev-env start` bez `--backend-only` podnosi
+`next dev` i nadaje się wyłącznie do kontroli niezależnych od hydratacji.
 
 ## Wybór narzędzia
 
-- **Playwright Test** (`pnpm exec playwright test`): deterministyczna regresja —
-  specy w `e2e/` (smoke publiczny, flow zalogowanego kursanta demo). Uruchamiaj
-  zawsze przy zmianach web.
+- **Playwright Test** (`node scripts/claude/web-e2e.mjs [spec…]`):
+  deterministyczna regresja — specy w `e2e/` (smoke publiczny, flow
+  zalogowanego kursanta demo). Uruchamiaj zawsze przy zmianach web. Bez
+  `--serve-only` skrypt buduje, serwuje na losowym porcie, odpala Playwrighta
+  i sprząta po sobie; `pnpm exec playwright test` wprost ma sens tylko wtedy,
+  gdy serwer już stoi na 3001.
 - **Playwright MCP** (serwer `playwright` z `.mcp.json`): eksploracja zmienionych
   tras z utrzymywanym stanem — snapshot accessibility, konsola, requesty,
   zmiana viewportu, diagnoza interakcji. Deleguj do `drively-browser-reviewer`.

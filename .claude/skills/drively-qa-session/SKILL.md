@@ -1,0 +1,135 @@
+---
+name: drively-qa-session
+description: Poprowadź jedną sesję eksploracyjną przeciwko działającemu lokalnie produktowi, obszar po obszarze, gdzie jedynym wynikiem jest zapis w rejestrze pokrycia i ledgerze znalezisk, nigdy naprawa i nigdy pull request z kodem. Użyj, kiedy zadanie brzmi „poszukaj usterek, o których nikt nie zgłosił", „przejdź kolejny obszar z kolejki eksploracji" albo „sprawdź, czy produkt zachowuje się sensownie w nietypowej sytuacji".
+allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Agent(drively-scout), Agent(drively-browser-reviewer), mcp__playwright
+---
+# Drively: sesja QA eksploracyjnego
+
+Metoda mieszka w [`docs/qa/README.md`](../../../docs/qa/README.md) i jest
+obowiązkowa: dziesięć praw, filtr trzech zdań, drabina stanów, sześć bramek
+falsyfikacji. Ten plik opisuje wyłącznie mechanikę jednej sesji.
+
+## 0. Czego ta sesja nie robi
+
+Nie naprawia kodu. Nie dopisuje wierszy do `docs/backlog/launch-2026.md`. Nie
+zmienia testów. Znalezisko z naprawą w tym samym przebiegu jest bezwartościowe,
+bo system pod testem przestaje być tym, który dał poprzednie obserwacje.
+
+Nie używa `mcp__claude-in-chrome`. Ten serwer steruje prawdziwą przeglądarką
+człowieka, z jego ciasteczkami i zalogowanymi kontami. Sesja QA używa wyłącznie
+`mcp__playwright`, który chodzi w trybie `--isolated --headless`.
+
+## 1. Warunki wstępne
+
+Sesja nie startuje, dopóki wszystkie nie są spełnione:
+
+- pętla wdrożeniowa stoi (`.claude/runtime/stop-loop` istnieje albo `gh pr list
+  --state open --head 'claude/*'` jest puste i `main` jest czysty). Kod pod
+  testem nie może się zmieniać w trakcie;
+- jesteś na własnej gałęzi `claude/qa-<data>-<obszar>`. Hook checkpointu
+  commituje po każdej edycji, więc sesja przerwana w połowie nie traci zapisu;
+- `docs/qa/pokrycie.md` istnieje i ma choć jeden wiersz `[ ]`.
+
+## 2. Wybór obszaru
+
+Bierz **pierwszy wiersz `[ ]`** z `docs/qa/pokrycie.md`, idąc od góry. Kolejność
+w tym pliku jest rozstrzygnięta i nie wybiera się jej samodzielnie. Wiersz `[~]`
+ma pierwszeństwo przed `[ ]`, jeśli poprzednia sesja skończyła się na budżecie.
+
+## 3. Start środowiska
+
+```bash
+node scripts/claude/dev-env.mjs diagnose            # BLOCKER kończy sesję
+node scripts/claude/dev-env.mjs start --backend-only
+pnpm nx migrate backend
+podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml \
+  run --rm backend python manage.py seed_demo_data --with-synthetic-school-data
+node scripts/claude/web-e2e.mjs --serve-only --port 3001
+node scripts/claude/dev-env.mjs health              # oczekiwane HEALTH: OK
+git rev-parse --short HEAD
+```
+
+**Zapisz `T0`**, czyli datę i godzinę seeda, do dziennika sesji. Cały seed jest
+względem tej chwili, więc każda data w każdym przepisie i znalezisku jest
+wyrażona jako `T0 + n dni`.
+
+Dowód, że środowisko naprawdę wstało, a nie tylko odpowiada port:
+
+```bash
+node scripts/claude/web-e2e.mjs --skip-build e2e/logged-in-smoke.spec.ts
+```
+
+Ten spec przechodzi przez `/logowanie` do `/strona-glowna`, więc jednocześnie
+dowodzi hydratacji, żywego backendu, zaaplikowanych migracji i zaseedowanych
+kont. Czerwony smoke to problem środowiska, nie produktu: sesja się nie zaczyna,
+tylko raportuje blokadę.
+
+## 4. Praca
+
+Kolejność jest wiążąca (`docs/qa/README.md` §1):
+
+1. **Wygeneruj 25 do 30 narracji** dla obszaru z pięciu źródeł, zanim przeczytasz
+   kod albo dokumentację tego obszaru. Każda przechodzi filtr trzech zdań.
+   Zapisz je do dziennika od razu.
+2. **Testuj po jednej.** Stan buduj najtańszym poziomem drabiny, który wystarcza.
+   Każdy zapis z poziomu 3 idzie najpierw do `.claude/runtime/qa/<sesja>/db-writes.log`,
+   potem do bazy, a stan potwierdzasz przez produkt (reguła R3).
+3. **Kandydat na znalezisko** dostaje tag prawa z O1 do O10 i przechodzi sześć
+   bramek falsyfikacji. Falsyfikację zlecasz subagentowi, dając mu **wyłącznie
+   kartę: przepis, obserwację i oczekiwanie**. Narracja i hipoteza zostają u
+   Ciebie, inaczej próba obalenia jest skażona.
+4. **Zapisuj natychmiast** po falsyfikacji, w trybie dopisywania. Utrata kontekstu
+   nie może kosztować znaleziska.
+
+Delegacja: `drively-scout` zwraca `plik:linia`, nigdy całe pliki.
+`drively-browser-reviewer` odtwarza kroki i zwraca **czystą obserwację bez ocen**,
+partiami po najwyżej osiem tras (ma limit tur). Zrzuty ekranu zostają w
+`.claude/runtime/playwright/` i nie wracają do kontekstu głównego: w karcie jest
+ścieżka, a dowód i tak musi być tekstowy.
+
+## 5. Zapis
+
+Trzy pliki, każdy o innej roli, nic w dwóch miejscach:
+
+- `docs/qa/znaleziska.md`: pełne karty, dopisywane na końcu, numeracja ciągła;
+- `docs/qa/pokrycie.md`: sam status obszaru, głębokość wg kryteriów z §8 metody,
+  oraz nagłówek z licznikiem i następnym obszarem;
+- `docs/qa/sesje/<data>-<obszar>.md`: cienki raport, czyli co objęte, jakim
+  kontem, na jakim commicie, `T0`, `zgłoszone / potwierdzone` oraz **czego nie
+  zdążyłem**.
+
+Nowa świadoma nieobecność, odkryta w trakcie, idzie do `docs/qa/poza-zakresem.md`
+razem ze źródłem decyzji. Bez źródła nie wchodzi.
+
+## 6. Koniec
+
+```bash
+mcp__playwright: browser_close
+git diff --name-only main...HEAD     # MUSI zwrócić wyłącznie docs/qa/**
+node scripts/claude/required-checks.mjs --base main
+git add docs/qa && git commit -m "docs(qa): exploratory session on <area>"
+git push -u origin claude/qa-<data>-<obszar>
+node scripts/claude/check-pr-content.mjs --base main --body-file <plik>
+gh pr create --base main --head claude/qa-<data>-<obszar> --body-file <plik>
+node scripts/claude/dev-env.mjs stop
+node scripts/claude/dev-env.mjs status               # dowód: 3001 closed
+```
+
+`git diff --name-only` to jedyny twardy dowód, że sesja niczego nie naprawiła.
+Hook checkpointu robi `git add -A`, więc przypadkowe dotknięcie kodu weszłoby do
+commita po cichu. Body PR-a po polsku, bez metadanych slice'a: sesja nie realizuje
+wiersza kolejki, więc `check-pr-content.mjs` klasyfikuje ją jako PR infrastruktury.
+
+## Guardrails
+
+- Nigdy nie kasuj bazy. Reset wyłącznie przez `--reset-demo-school-data`.
+  `seed_demo_data` wymaga zaimportowanego katalogu pytań, którego nie ma w repo.
+- Nigdy nie drukuj z `manage.py shell` zawartości `os.environ`, `settings` ani
+  niczego, co pochodzi z `.env`. Grant na `shell -c` omija `deny Read(**/.env)`,
+  więc to jest reguła jawna, a nie założenie.
+- Pisz wyłącznie w obrębie szkół demo. Wyjście poza nie zatruwa dane, na których
+  stoi cały katalog `e2e/`.
+- Przy wątpliwości klasa to `PYTANIE`, nie `BŁĄD`. Właściciel odpowiada po
+  powrocie i dopiero wtedy część pytań staje się znaleziskami.
+- Sesja kończy się na budżecie narracji, nie na wyczerpaniu obszaru. Falsyfikacji
+  nie skraca się nigdy.

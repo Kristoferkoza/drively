@@ -54,8 +54,15 @@ intentionally blocks:
 ### Manual checks
 
 Not automated, but expected before merging larger refactors: review changed UI
-at mobile and tablet widths, and when a change depends on seeded backend data,
-update the matching scenario in `docs/demo-scenarios.md` in the same patch.
+at mobile and tablet widths. Browser QA of a change is `drively-browser-qa` and
+`docs/development/browser-qa.md`.
+
+Exploratory QA is a separate activity with its own home: `docs/qa/` holds the
+method, the coverage register per product area and the findings ledger. It looks
+for behaviour that is wrong rather than broken, so it runs against a product
+nobody is changing at the time, and it never edits code.
+
+(This paragraph used to point at `docs/demo-scenarios.md`, which never existed.)
 
 ## Backend
 

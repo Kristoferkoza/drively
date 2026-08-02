@@ -12,6 +12,15 @@
  *   node scripts/claude/web-e2e.mjs                      # all specs
  *   node scripts/claude/web-e2e.mjs e2e/foo.spec.ts      # one spec
  *   node scripts/claude/web-e2e.mjs --skip-build e2e/... # reuse last build
+ *   node scripts/claude/web-e2e.mjs --serve-only         # serve on 3001, leave it up
+ *   node scripts/claude/web-e2e.mjs --serve-only --port 3005
+ *
+ * `--serve-only` exists for the exploratory QA session, which drives the app
+ * through Playwright MCP over many turns. The default random port cannot be
+ * reached that way: `.mcp.json` allows 3001 and 8000 only, and Playwright's own
+ * default baseURL is 3001 as well. So this mode pins the port, detaches the
+ * server so it survives this process, and records its PID the same way
+ * `dev-env.mjs` records the one it owns — `dev-env stop` then takes both down.
  *
  * The backend is expected to be up already (see .claude/rules/backend-django.md
  * on 8000); this script never starts or migrates it.
@@ -19,9 +28,11 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
-import { cpSync, existsSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, openSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+import { RUNTIME_DIR, WEB_PORT, readState, writeState } from './dev-env.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..');
 const webRoot = path.join(repoRoot, 'apps', 'web');
@@ -47,9 +58,35 @@ const serverEnv = {
     // says the local setup is meant to do.
 };
 
-const args = process.argv.slice(2);
-const skipBuild = args.includes('--skip-build');
-const specs = args.filter((arg) => !arg.startsWith('--'));
+export function parseArgs(argv) {
+    const portIndex = argv.indexOf('--port');
+    const rawPort = portIndex >= 0 ? argv[portIndex + 1] : undefined;
+
+    let port;
+    if (rawPort !== undefined) {
+        port = Number(rawPort);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+            throw new Error(`--port "${rawPort}" nie jest numerem portu`);
+        }
+    }
+
+    return {
+        skipBuild: argv.includes('--skip-build'),
+        serveOnly: argv.includes('--serve-only'),
+        port,
+        // The port value is a bare argument sitting right after its flag, so
+        // without excluding it by index Playwright would receive "3001" as a
+        // spec path and fail with an unreadable "no tests found". Comparing on
+        // index rather than value matters twice: `--port` absent puts the guard
+        // at -1 (never matching argv[0]), and a spec that happens to be named
+        // like the port stays in the list.
+        specs: argv.filter(
+            (arg, index) =>
+                !arg.startsWith('--') &&
+                !(portIndex >= 0 && index === portIndex + 1),
+        ),
+    };
+}
 
 function run(command, commandArgs, options = {}) {
     const result = spawnSync(command, commandArgs, {
@@ -112,7 +149,66 @@ function prepareStandalone() {
     }
 }
 
+// Detached, so the session that started it can move on to the next command and
+// the server outlives this process. The PID goes into the same state file
+// `dev-env.mjs` writes, so `dev-env stop` is still the one way to take the
+// environment down and there is no second mechanism to remember.
+export async function serve(
+    baseUrl,
+    port,
+    {
+        cwd = standaloneRoot,
+        root = repoRoot,
+        readyPath = '/logowanie',
+        timeoutMs = 120_000,
+    } = {},
+) {
+    const logDir = path.join(root, RUNTIME_DIR, 'logs');
+    mkdirSync(logDir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const logFile = path.join(logDir, `web-standalone-${stamp}.log`);
+    const out = openSync(logFile, 'a');
+
+    const server = spawn(process.execPath, ['server.js'], {
+        cwd,
+        env: { ...serverEnv, PORT: String(port), HOSTNAME: '127.0.0.1' },
+        detached: true,
+        stdio: ['ignore', out, out],
+    });
+    server.unref();
+
+    const state = readState(root);
+    writeState(
+        {
+            ...state,
+            ownedWebPid: server.pid,
+            ownedWebLog: logFile,
+            startedAt: new Date().toISOString(),
+        },
+        root,
+    );
+
+    try {
+        await waitForServer(`${baseUrl}${readyPath}`, timeoutMs);
+    } catch (error) {
+        // A server that never answered must not stay registered: dev-env stop
+        // would report killing something that is not serving, and the next run
+        // would find 3001 held by a process nobody owns up to.
+        server.kill();
+        writeState({ ...readState(root), ownedWebPid: null, ownedWebLog: null }, root);
+        throw error;
+    }
+
+    console.log(`[web-e2e] PID ${server.pid}, log ${logFile}`);
+    console.log('[web-e2e] serwer zostaje w tle, zatrzymuje go dev-env.mjs stop');
+    return server.pid;
+}
+
 async function main() {
+    const { skipBuild, serveOnly, port: portOverride, specs } = parseArgs(
+        process.argv.slice(2),
+    );
+
     if (!skipBuild) buildWeb();
     if (!existsSync(path.join(standaloneRoot, 'server.js'))) {
         throw new Error(
@@ -121,9 +217,15 @@ async function main() {
     }
     prepareStandalone();
 
-    const port = await findFreePort();
+    const port =
+        portOverride ?? (serveOnly ? WEB_PORT : await findFreePort());
     const baseUrl = `http://127.0.0.1:${port}`;
     console.log(`[web-e2e] serving ${baseUrl}`);
+
+    if (serveOnly) {
+        await serve(baseUrl, port);
+        process.exit(0);
+    }
 
     const server = spawn(process.execPath, ['server.js'], {
         cwd: standaloneRoot,
@@ -153,7 +255,9 @@ async function main() {
     process.exit(exitCode);
 }
 
-main().catch((error) => {
-    console.error(`[web-e2e] ${error.message}`);
-    process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    main().catch((error) => {
+        console.error(`[web-e2e] ${error.message}`);
+        process.exit(1);
+    });
+}

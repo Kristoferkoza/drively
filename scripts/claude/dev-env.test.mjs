@@ -56,6 +56,20 @@ check("our own web server on 3001 is not reported as foreign", !plan.startWeb &&
 plan = planStart({ webPort: false, backendPort: false, dbPort: false, webHttp: httpDown, webIsDrively: null, backendHttp: httpDown, compose: composeEmpty });
 check("closed web port still plans a start", plan.startWeb && !plan.blockers.some((b) => b.includes("obcy serwer")));
 
+// --backend-only: the QA session serves the production bundle on 3001 itself,
+// so the web branch is skipped whole rather than merely not started.
+plan = planStart({ webPort: false, backendPort: false, dbPort: false, webHttp: httpDown, webIsDrively: null, backendHttp: httpDown, compose: composeEmpty }, { backendOnly: true });
+check("backend-only starts the backend and never the web server", plan.startBackend && !plan.startWeb, JSON.stringify(plan));
+
+// Whatever holds 3001 is the next command's problem; blocking here would stop
+// the backend from starting for a reason that has nothing to do with it.
+plan = planStart({ webPort: true, backendPort: false, dbPort: false, webHttp: { reachable: true, status: 307, ok: true }, webIsDrively: false, backendHttp: httpDown, compose: composeEmpty }, { backendOnly: true });
+check("backend-only ignores a foreign app on 3001", plan.startBackend && !plan.blockers.length, JSON.stringify(plan));
+
+// A real backend conflict must still stop the start, flag or no flag.
+plan = planStart({ webPort: false, backendPort: true, dbPort: false, webHttp: httpDown, webIsDrively: null, backendHttp: httpDown, compose: composeEmpty }, { backendOnly: true });
+check("backend-only still reports a backend port conflict", plan.blockers.some((b) => b.includes("8000")), JSON.stringify(plan));
+
 // state round-trip with atomic write
 const root = mkdtempSync(path.join(tmpdir(), "drively-dev-env-"));
 try {

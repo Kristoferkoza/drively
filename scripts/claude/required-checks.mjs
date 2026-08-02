@@ -24,6 +24,7 @@ const GATES = {
     "node scripts/claude/required-checks.test.mjs",
     "node scripts/claude/diagnose-playwright-mcp.test.mjs",
     "node scripts/claude/dev-env.test.mjs",
+    "node scripts/claude/web-e2e.test.mjs",
     "node scripts/claude/validate-policy-parity.test.mjs",
     "node scripts/claude/validate-token-parity.test.mjs",
     "node scripts/claude/validate-notification-parity.test.mjs",
