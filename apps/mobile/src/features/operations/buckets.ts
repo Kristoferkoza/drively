@@ -101,7 +101,29 @@ export const QUEUES: { key: string; label: string; eventTypes: string[] }[] = [
             'INSTRUCTOR_ABSENCE_AFFECTS_LESSONS',
         ],
     },
+    { key: 'exams', label: 'Egzaminy', eventTypes: ['EXAM_UPCOMING'] },
+    {
+        // A vehicle's papers and an instructor's certificate expire the same
+        // way: a date runs out on a document and the school stops being allowed
+        // to teach with it. Different objects, one kind of work.
+        key: 'expiring',
+        label: 'Terminy',
+        eventTypes: ['VEHICLE_DOCUMENT_EXPIRING', 'STAFF_CERTIFICATE_EXPIRING'],
+    },
+    { key: 'other', label: 'Inne', eventTypes: [] },
 ];
+
+/**
+ * Everything a named queue claims, flattened (L26-MOB-C02 slice 3/3).
+ *
+ * "Inne" is defined as the complement of this set rather than by listing types,
+ * so an event type the backend adds tomorrow appears under a kind filter
+ * instead of only under "Wszystko". A row nobody's filter shows is a row that
+ * does not exist as far as the person clearing the queue is concerned.
+ */
+const CLAIMED_EVENT_TYPES = new Set(
+    QUEUES.flatMap((queue) => queue.eventTypes),
+);
 
 export function filterByQueue(
     items: readonly InboxItem[],
@@ -111,7 +133,13 @@ export function filterByQueue(
     // An unknown key shows everything rather than nothing: a filter that
     // silently empties the list reads as "no work", which is the one thing this
     // screen must not say falsely.
-    if (!queue || queue.eventTypes.length === 0) return [...items];
+    if (!queue) return [...items];
+
+    if (queue.key === 'other') {
+        return items.filter((item) => !CLAIMED_EVENT_TYPES.has(item.eventType));
+    }
+
+    if (queue.eventTypes.length === 0) return [...items];
     return items.filter((item) => queue.eventTypes.includes(item.eventType));
 }
 

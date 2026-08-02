@@ -311,3 +311,22 @@ bo tylko jedno z nich kończy się oddzwonieniem.
 
 Nagłówek pokazuje dwa liczniki z backendu, a każda zmiana statusu odsyła całą
 listę razem z nimi — ekran nigdy nie trzyma liczby, której serwer nie ma.
+
+### Kubełki, kolejki i „Inne"
+
+Kolejek jest sześć plus „Wszystko": przypisania, dokumenty, jazdy, egzaminy,
+terminy (wygasające dokumenty pojazdu i uprawnienia instruktora) oraz **Inne**.
+
+„Terminy" łączą dwa różne obiekty, bo to jeden rodzaj pracy: data kończy się na
+dokumencie i szkoła przestaje móc nim uczyć.
+
+**„Inne" jest dopełnieniem, nie listą.** Pokazuje wszystko, czego nie zabrała
+żadna nazwana kolejka, więc typ zdarzenia dodany jutro po stronie backendu
+pojawia się pod filtrem rodzaju pracy, a nie wyłącznie pod „Wszystko". Wiersz,
+którego nie pokazuje żaden filtr, dla osoby czyszczącej kolejkę po prostu nie
+istnieje.
+
+Pokrycia pilnuje test: każdy typ zdarzenia, dla którego backend ma provider,
+należy do dokładnie jednej nazwanej kolejki. Przed tą zmianą trzy z nich
+(nadchodzący egzamin, wygasający dokument pojazdu, wygasające uprawnienie
+instruktora) docierały na telefon wyłącznie przez „Wszystko".

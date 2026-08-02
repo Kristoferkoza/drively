@@ -1,5 +1,6 @@
 import { type InboxItem } from './api';
 import {
+    QUEUES,
     describeParties,
     filterByQueue,
     getItemHref,
@@ -155,5 +156,68 @@ describe('getQuickAction', () => {
                 }),
             ),
         ).toBeNull();
+    });
+});
+
+describe('queue coverage (L26-MOB-C02 slice 3/3)', () => {
+    // The nine event types the backend actually has a provider for
+    // (selectors/operations_inbox.py PROVIDERS). Three of them - the exam and
+    // the two expiries - reached the phone only under "Wszystko", so somebody
+    // filtering by kind of work never saw an instructor's certificate running
+    // out.
+    const IMPLEMENTED_EVENT_TYPES = [
+        'LESSON_DOCUMENTATION_MISSING',
+        'LESSON_SIGNATURE_MISSING',
+        'STUDENT_WAITING_FOR_INSTRUCTOR',
+        'STUDENT_WITHOUT_FIRST_LESSON',
+        'INSTRUCTOR_PROPOSAL_PENDING',
+        'LESSON_REQUIRES_SETTLEMENT',
+        'EXAM_UPCOMING',
+        'VEHICLE_DOCUMENT_EXPIRING',
+        'STAFF_CERTIFICATE_EXPIRING',
+    ];
+
+    const namedQueues = QUEUES.filter(
+        (queue) => queue.key !== 'all' && queue.key !== 'other',
+    );
+
+    it('puts every implemented event type in exactly one named queue', () => {
+        for (const eventType of IMPLEMENTED_EVENT_TYPES) {
+            const claiming = namedQueues.filter((queue) =>
+                queue.eventTypes.includes(eventType),
+            );
+
+            expect(claiming.map((queue) => queue.key)).toHaveLength(1);
+        }
+    });
+
+    it('never claims one type in two queues', () => {
+        const claimed = namedQueues.flatMap((queue) => queue.eventTypes);
+
+        expect(new Set(claimed).size).toBe(claimed.length);
+    });
+
+    it('catches an unknown type under "Inne" rather than hiding it', () => {
+        // A row no kind filter shows does not exist as far as the person
+        // clearing the queue is concerned.
+        const items = [
+            item({ id: 'known', eventType: 'EXAM_UPCOMING' }),
+            item({ id: 'new', eventType: 'SOMETHING_THE_BACKEND_ADDED' }),
+        ];
+
+        expect(filterByQueue(items, 'other').map((i) => i.id)).toEqual(['new']);
+        expect(filterByQueue(items, 'exams').map((i) => i.id)).toEqual([
+            'known',
+        ]);
+        expect(filterByQueue(items, 'all')).toHaveLength(2);
+    });
+
+    it('leaves "Inne" empty when every row has a home', () => {
+        const items = [
+            item({ eventType: 'EXAM_UPCOMING' }),
+            item({ eventType: 'VEHICLE_DOCUMENT_EXPIRING' }),
+        ];
+
+        expect(filterByQueue(items, 'other')).toEqual([]);
     });
 });
