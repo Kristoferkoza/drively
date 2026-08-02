@@ -84,6 +84,38 @@ const cases = [
     expect: (result) => result.errors.length === 0,
   },
   {
+    name: "infix form of a target Nx also owns fails",
+    files: {
+      ".claude/skills/drively-example/SKILL.md": skillMd({ body: "Run pnpm nx migrate backend first." }),
+      "apps/backend/project.json": JSON.stringify({ targets: { migrate: {} } }),
+    },
+    expect: (result) => result.errors.some((error) => error.includes("pnpm nx run backend:migrate")),
+  },
+  {
+    name: "explicit run form of the same target passes",
+    files: {
+      ".claude/skills/drively-example/SKILL.md": skillMd({ body: "Run pnpm nx run backend:migrate first." }),
+      "apps/backend/project.json": JSON.stringify({ targets: { migrate: {} } }),
+    },
+    expect: (result) => result.errors.length === 0,
+  },
+  {
+    name: "a target Nx does not own keeps the short form",
+    files: {
+      ".claude/skills/drively-example/SKILL.md": skillMd({ body: "Run pnpm nx check web to verify." }),
+      "apps/web/project.json": JSON.stringify({ targets: { check: {} } }),
+    },
+    expect: (result) => result.errors.length === 0,
+  },
+  {
+    name: "the explicit run form still catches a target that does not exist",
+    files: {
+      ".claude/skills/drively-example/SKILL.md": skillMd({ body: "Run pnpm nx run web:nonsense to verify." }),
+      "apps/web/project.json": JSON.stringify({ targets: { check: {} } }),
+    },
+    expect: (result) => result.errors.some((error) => error.includes("unknown Nx target")),
+  },
+  {
     name: "oversized SKILL.md fails",
     files: { ".claude/skills/drively-example/SKILL.md": skillMd({ body: Array(220).fill("line").join("\n") }) },
     expect: (result) => result.errors.some((error) => error.includes("lines; keep it under")),

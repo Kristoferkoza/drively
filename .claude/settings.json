@@ -140,9 +140,9 @@
       "Bash(node scripts/claude/check-pr-content.mjs *)",
       "PowerShell(node scripts/claude/check-pr-content.mjs *)",
       "Bash(pnpm nx makemigrations backend*)",
-      "Bash(pnpm nx migrate backend*)",
+      "Bash(pnpm nx run backend:migrate)",
       "PowerShell(pnpm nx makemigrations backend*)",
-      "PowerShell(pnpm nx migrate backend*)",
+      "PowerShell(pnpm nx run backend:migrate)",
       "Bash(podman compose * seed_demo_data*)",
       "PowerShell(podman compose * seed_demo_data*)",
       "Bash(podman compose up *)",
@@ -266,9 +266,11 @@
       "PowerShell(docker compose down *-v*)",
       "Bash(* manage.py flush*)",
       "Bash(* manage.py migrate * zero*)",
+      "Bash(pnpm nx run backend:migrate * zero*)",
       "Bash(dropdb *)",
       "PowerShell(* manage.py flush*)",
       "PowerShell(* manage.py migrate * zero*)",
+      "PowerShell(pnpm nx run backend:migrate * zero*)",
       "PowerShell(dropdb *)"
     ],
     "ask": [

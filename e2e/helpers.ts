@@ -13,7 +13,14 @@ export function trackPageTelemetry(page: Page): PageTelemetry {
     if (message.type() === "error") telemetry.consoleErrors.push(message.text());
   });
   page.on("requestfailed", (request: Request) => {
-    telemetry.failedRequests.push(`${request.method()} ${request.url()} -> ${request.failure()?.errorText ?? "failed"}`);
+    const errorText = request.failure()?.errorText ?? "failed";
+    // ERR_ABORTED means the browser cancelled a request nobody was waiting for
+    // any more, which on an App Router page is the normal end of a route
+    // prefetch superseded by the navigation that followed it. Counting it makes
+    // every spec that clicks through a link flaky. Almost every spec used to
+    // filter this out for itself; the guard belongs here, once.
+    if (errorText.includes("ERR_ABORTED")) return;
+    telemetry.failedRequests.push(`${request.method()} ${request.url()} -> ${errorText}`);
   });
   page.on("response", (response) => {
     if (response.status() >= 400) {

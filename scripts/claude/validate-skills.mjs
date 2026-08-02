@@ -61,9 +61,32 @@ function listScriptReferences(markdown) {
     .map((match) => match[1].replace(/^\.[\\/]/, "").replace(/\\/g, "/"));
 }
 
+// Names Nx resolves to a built-in command before it ever looks at the project
+// (`nx --help`, Nx 23). The infix form `nx <target> <project>` is a fallback, so
+// when a project defines a target with one of these names the shorthand silently
+// runs Nx's own command instead: `pnpm nx migrate backend` runs the
+// dependency-upgrade tool, prints "No updates were applied" and applies exactly
+// zero Django migrations. Only `nx run <project>:<target>` reaches the target.
+const NX_BUILTIN_COMMANDS = new Set([
+  "add", "affected", "apply-locally", "clear-cache", "complete-ci-run",
+  "completion", "configure-ai-agents", "connect", "connect-to-nx-cloud",
+  "daemon", "dep-graph", "download-cloud-client", "exec", "fix-ci", "format",
+  "format:check", "format:write", "g", "generate", "graph", "import", "init",
+  "list", "login", "logout", "mcp", "migrate", "record", "release", "repair",
+  "report", "reset", "run", "run-many", "show", "start-agent", "start-ci-run",
+  "stop-all-agents", "sync", "sync:check", "view-logs", "watch",
+]);
+
 function listNxCommands(markdown) {
-  return [...String(markdown).matchAll(/pnpm nx ([a-z][a-z0-9:_-]*) (web|backend|mobile)\b/g)]
-    .map((match) => ({ target: match[1], project: match[2] }));
+  const text = String(markdown);
+  const infix = [...text.matchAll(/pnpm nx ([a-z][a-z0-9:_-]*) (web|backend|mobile)\b/g)]
+    .map((match) => ({ target: match[1], project: match[2], infix: true }))
+    // `pnpm nx run backend:migrate` also matches the infix shape as
+    // target "run", project "backend"; the explicit pass below reads it right.
+    .filter((command) => command.target !== "run");
+  const explicit = [...text.matchAll(/pnpm nx run (web|backend|mobile):([a-z][a-z0-9:_-]*)/g)]
+    .map((match) => ({ target: match[2], project: match[1], infix: false }));
+  return [...infix, ...explicit];
 }
 
 export function validateSkill({ root, skillDir, nxTargets }) {
@@ -145,9 +168,14 @@ export function validateSkill({ root, skillDir, nxTargets }) {
   for (const script of new Set(listScriptReferences(allContent))) {
     if (!fs.existsSync(path.join(root, script))) report(`references missing script '${script}'`);
   }
-  for (const { target, project } of listNxCommands(allContent)) {
+  for (const { target, project, infix } of listNxCommands(allContent)) {
     const known = nxTargets.get(project);
     if (known && !known.has(target)) report(`command 'pnpm nx ${target} ${project}' names an unknown Nx target`);
+    if (infix && known?.has(target) && NX_BUILTIN_COMMANDS.has(target)) {
+      report(
+        `command 'pnpm nx ${target} ${project}' runs Nx's own '${target}' command, not the project target; write 'pnpm nx run ${project}:${target}'`,
+      );
+    }
   }
 
   return { errors, frontmatter: data };
