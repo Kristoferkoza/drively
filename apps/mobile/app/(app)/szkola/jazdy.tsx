@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { CalendarCheck } from 'lucide-react-native';
+import { CalendarCheck, FileCheck2 } from 'lucide-react-native';
 
-import { EmptyState, QueryState, Screen, Text } from '@/components/ui';
+import { EmptyState, NavRow, QueryState, Screen, Text } from '@/components/ui';
 import { LessonFilterChips } from '@/features/lessons/LessonFilterChips';
 import { LessonListRow } from '@/features/lessons/LessonListRow';
 import {
@@ -48,6 +48,20 @@ export default function SchoolLessonListScreen() {
                 deniedDescription="Nie masz uprawnień do listy jazd."
             >
                 <>
+                    {/*
+                     * Closing a lesson and signing its paperwork are two halves
+                     * of the same evening, and until now the second half had no
+                     * way in from the phone (L26-MOB-C01).
+                     */}
+                    <NavRow
+                        icon={FileCheck2}
+                        label="Do uzupełnienia"
+                        description="Dokumentacja jazd czekająca na podpis"
+                        onPress={() =>
+                            router.push('/szkola/dokumentacja-zalegla')
+                        }
+                    />
+
                     <LessonFilterChips
                         active={filterKey}
                         onChange={setFilterKey}

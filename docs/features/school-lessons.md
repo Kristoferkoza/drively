@@ -195,6 +195,22 @@ uczy, czyta swoje jazdy, a jazda kolegi kończy się dla niego brakiem wyniku �
 nie komunikatem o braku uprawnień. Ładunek niesie dane kontaktowe kursanta, więc
 potwierdzenie, że taka jazda w ogóle istnieje, samo w sobie byłoby wyciekiem.
 
+### Do uzupełnienia: dokumentacja czekająca na podpis
+
+Nad listą jazd stoi wejście do **kolejki dokumentacji**. Zamknięcie jazdy i
+podpisanie jej karty to dwie połowy tego samego wieczoru, a druga połowa nie
+miała dotąd z telefonu żadnego wejścia: instruktor zamykał jazdy jedną po
+drugiej i nie wiedział, ile kart zostało.
+
+Ekran filtruje po poziomie zaległości: **wszystkie**, **po terminie** (minął
+próg przypomnienia szkoły) i **eskalacja** (minął próg powiadomienia
+kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął —
+oznaczanie wpisu sprzed godziny nauczyłoby ignorowania koloru w tydzień.
+
+Wiersz otwiera dokumentację tej jazdy, czyli miejsce, w którym podpisuje się
+kartę. **Sama kolejka niczego nie zmienia** i jest to celowe: to lista drzwi, a
+nie miejsce do podpisywania hurtem.
+
 ### Karta zajęć i podpisy na telefonie
 
 To scenariusz, dla którego ten moduł w ogóle powstał: instruktor zamyka jazdę

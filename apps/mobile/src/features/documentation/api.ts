@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
+import { withListLimit } from '@/lib/listPage';
 
 const lessonSchema = z.object({
     uuid: z.string(),
@@ -54,6 +55,65 @@ const documentationSchema = z.object({
 
 export type LessonDocumentation = z.infer<typeof documentationSchema>;
 export type LessonOfficialEntry = z.infer<typeof officialEntrySchema>;
+
+/**
+ * Documentation that is still open (L26-MOB-C01 slice 3/3).
+ *
+ * The one contract in this app answering in **snake_case** and wrapping itself
+ * in `{count, results}` rather than `{items, totalCount}`. Mirrored here rather
+ * than renamed, because a schema that quietly translates is a schema that stops
+ * matching the day somebody reads the endpoint and the screen side by side.
+ *
+ * `due_level` is null until the school's reminder threshold passes, then names
+ * which threshold: the instructor's, or the manager's escalation.
+ */
+export const outstandingDocumentationSchema = z.object({
+    lesson_uuid: z.string(),
+    student_name: z.string(),
+    instructor_name: z.string(),
+    lesson_date: z.string(),
+    ended_at: z.string(),
+    status: z.string(),
+    due_level: z
+        .enum(['INSTRUCTOR_OVERDUE', 'MANAGER_ESCALATION'])
+        .nullable()
+        .default(null),
+});
+
+export type OutstandingDocumentation = z.infer<
+    typeof outstandingDocumentationSchema
+>;
+
+const outstandingDocumentationResponseSchema = z.object({
+    count: z.number().int(),
+    results: z.array(outstandingDocumentationSchema),
+});
+
+export type OutstandingDocumentationResponse = z.infer<
+    typeof outstandingDocumentationResponseSchema
+>;
+
+export type OutstandingDueLevel = OutstandingDocumentation['due_level'];
+
+export function buildOutstandingDocumentationPath(
+    schoolUuid: string,
+    dueLevel?: OutstandingDueLevel,
+): string {
+    const path = withListLimit(
+        `/api/v1/schools/memberships/${schoolUuid}/lessons/documentation/outstanding/`,
+    );
+    return dueLevel ? `${path}&due_level=${dueLevel}` : path;
+}
+
+export function fetchOutstandingDocumentation(
+    schoolUuid: string,
+    dueLevel?: OutstandingDueLevel,
+): Promise<OutstandingDocumentationResponse> {
+    return fetchValidated(
+        outstandingDocumentationResponseSchema,
+        buildOutstandingDocumentationPath(schoolUuid, dueLevel),
+    );
+}
 
 const base = (schoolUuid: string, lessonUuid: string) =>
     `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/documentation/`;
