@@ -11,6 +11,7 @@
 // covers it). Unscoped prefixes like `react-native` also cover `react-native-*`.
 module.exports = {
     preset: 'jest-expo',
+    globalSetup: '<rootDir>/jest.globalSetup.js',
     setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',
