@@ -70,10 +70,14 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         null,
     );
     useEffect(() => {
-        getActiveSchoolUuid().then((uuid) => {
-            setSelectedUuid(uuid);
-            setStorageLoaded(true);
-        });
+        // A refused read means "no school remembered", never "wait forever": the
+        // same missing catch as the session provider held the whole app on a
+        // blank screen when the keystore failed (L26-MOB-B03). Falling back to
+        // the first membership is what happens on a fresh install anyway.
+        getActiveSchoolUuid()
+            .then(setSelectedUuid)
+            .catch(() => setSelectedUuid(null))
+            .finally(() => setStorageLoaded(true));
     }, []);
 
     const memberships = membershipsQuery.data ?? [];

@@ -11,5 +11,6 @@ export { MetricTile } from './MetricTile';
 export { NavRow } from './NavRow';
 export { QueryState } from './QueryState';
 export { Screen } from './Screen';
+export { SessionLoading, SessionStorageNotice } from './SessionStatus';
 export { SignTile } from './SignTile';
 export { Heading, Label, Text } from './Text';
