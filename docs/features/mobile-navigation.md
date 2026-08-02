@@ -27,21 +27,25 @@ nie przestawieniem paska przy okazji.
 Dla **pracownika szkoły** (aktywne zatrudnienie w co najmniej jednej szkole):
 Start, Praca, Kursy, Powiadomienia. W „Więcej" zostaje reszta.
 
-## Czego jeszcze nie ma na telefonie
+## Każda pozycja menu ma swój ekran
 
-Menu wymienia **wszystkie** możliwości produktu, także te, których wersja
-mobilna jeszcze nie powstała: dziś jest to Strefa kierowcy. Wyszukiwarka
-przestała być zapowiedzią w `L26-DISC-04`, a Mój kalendarz w `L26-MOB-D01`.
-Pozycje te są opisane w „Więcej" jako **w przygotowaniu** i otwierają ekran,
-który mówi, że dana część działa już w panelu na komputerze.
+Menu wymienia **wszystkie** możliwości produktu i od `L26-MOB-E01` każda z nich
+prowadzi do działającego ekranu. Wcześniej pozycje bez wersji mobilnej były
+opisane w „Więcej" jako **w przygotowaniu** i otwierały wspólny ekran mówiący, że
+dana część działa już w panelu na komputerze. Wyszukiwarka wyszła z tej grupy w
+`L26-DISC-04`, Mój kalendarz w `L26-MOB-D01`, a Strefa kierowcy była ostatnia,
+więc razem z nią zniknął sam mechanizm zapowiedzi.
 
-Powód jest taki, że pominięcie ich w menu czyta się jak „ten produkt nie ma
-Strefy kierowcy", a nie „jeszcze jej tu nie przenieśliśmy". Panel web zaprzecza
-pierwszemu odczytaniu, więc menu nie może go sugerować.
+Powodem, dla którego zapowiedziane pozycje w ogóle były w menu, jest to, że
+pominięcie ich czyta się jak „ten produkt nie ma Strefy kierowcy", a nie
+„jeszcze jej tu nie przenieśliśmy". Gdyby kolejna możliwość produktu wyprzedziła
+swój ekran mobilny, ta sama zasada obowiązuje ponownie: pozycja jest w menu i
+mówi wprost, gdzie działa.
 
-Zapowiedziana pozycja nigdy nie zajmuje miejsca na pasku: cztery sloty na dole
-ekranu są najrzadszą przestrzenią w aplikacji i nie dostaje ich ekran, który ma
-do powiedzenia tylko „wkrótce".
+Test `every destination has a screen` pilnuje tego, co wcześniej trzymała flaga
+`planned`: każda pozycja rejestru nawigacji musi mieć plik trasy pod
+`app/(app)/(tabs)/`. Wpis bez ekranu psuje bramkę, zamiast po cichu rejestrować
+zakładkę prowadzącą donikąd.
 
 ## Praca
 
@@ -101,3 +105,25 @@ miejsca, w których można pomylić treść potwierdzenia.
 
 Wiersz bez kursu (cudzy grafik, wolny termin) **nie wygląda na klikalny**, bo
 nie prowadzi donikąd.
+
+## Strefa kierowcy
+
+Zakładka prowadzi do dwóch list: **Materiały** i **Aktualności prawne**. To
+świadomie mniej niż w panelu web, gdzie Strefa kierowcy ma 29 tras. Na telefon
+przeniesione zostało to, co się czyta; moderacja, zgłaszanie treści i narzędzia
+autorskie zostają na komputerze, bo żadna z tych czynności nie jest robiona na
+przystanku (`L26-MOB-E01`).
+
+Wiersz listy odpowiada na inne pytanie w zależności od rodzaju wpisu. Przy
+materiale liczy się, ile czasu zajmie: typ, liczba minut i kategoria. Przy
+aktualności prawnej liczy się, od kiedy obowiązuje i kto ją opisał. Jedna wspólna
+linia „autor, data" nie odpowiadałaby na żadne z tych dwóch pytań.
+
+Wyszukiwanie pyta backend, a nie wczytaną stronę: lista jest ograniczona do stu
+pozycji, więc filtrowanie na telefonie przeszukiwałoby pierwszą setkę i po cichu
+pomijało resztę.
+
+Płatny materiał, do którego czytelnik nie ma dostępu, przychodzi z backendu z
+treścią podmienioną na zapowiedź. Ekran mówi to wprost i kieruje do panelu, bo
+zakupu materiału nie da się dokończyć w aplikacji. Bez tego zdania czytelnik
+widzi dwa zdania i żadnego powodu, dla którego materiał jest tak krótki.

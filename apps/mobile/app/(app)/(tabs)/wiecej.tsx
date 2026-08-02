@@ -22,14 +22,6 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * registry's answer, so a destination can never appear in both places or in
  * neither.
  */
-// One line under the label: what is waiting, or that the screen is not here yet.
-// A planned entry says so on the row rather than only after the tap, so nobody
-// walks into a placeholder expecting a calendar.
-function describeEntry(item: MobileNavItem, count: number | null) {
-    if (item.state === 'planned') return 'W przygotowaniu';
-    return count ? `Nieprzeczytane: ${count}` : undefined;
-}
-
 export default function MoreScreen() {
     const { status, activeSchool } = useActiveSchool();
     const notifications = useQuery({
@@ -60,7 +52,11 @@ export default function MoreScreen() {
                             <NavRow
                                 icon={item.icon}
                                 label={item.label}
-                                description={describeEntry(item, count)}
+                                description={
+                                    count
+                                        ? `Nieprzeczytane: ${count}`
+                                        : undefined
+                                }
                                 onPress={() => router.push(tabHref(item))}
                             />
                         </View>
@@ -69,8 +65,7 @@ export default function MoreScreen() {
             </Card>
 
             <Text className="text-sm text-muted-foreground">
-                Pozostałe sekcje są na pasku na dole ekranu. Pozycje oznaczone
-                jako „w przygotowaniu" działają już w panelu na komputerze.
+                Pozostałe sekcje są na pasku na dole ekranu.
             </Text>
         </Screen>
     );

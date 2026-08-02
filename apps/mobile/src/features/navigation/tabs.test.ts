@@ -1,6 +1,8 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import {
     ALL_TABS,
-    findPlannedTab,
     getOverflowTabs,
     getPrimaryTabs,
     tabHref,
@@ -71,10 +73,7 @@ describe('getOverflowTabs', () => {
         expect(overflow.some((key) => primary.includes(key))).toBe(false);
     });
 
-    it('lists the destinations mobile has not built yet', () => {
-        // Leaving them out would read as "this product has no driver zone"
-        // rather than "not on the phone yet", which is what the web panel
-        // contradicts. The calendar left this group in L26-MOB-D01.
+    it('holds the destinations the bar could not fit for a learner', () => {
         expect(keys(getOverflowTabs(nav()))).toEqual([
             'theory',
             'driverZone',
@@ -84,40 +83,34 @@ describe('getOverflowTabs', () => {
     });
 });
 
-describe('planned destinations', () => {
-    it('never take a slot on the bar', () => {
-        for (const state of [nav(), nav({ isStaff: true })]) {
-            const planned = getPrimaryTabs(state).filter(
-                (item) => item.state === 'planned',
-            );
-            expect(planned).toEqual([]);
-        }
-    });
+describe('every destination has a screen', () => {
+    // What the `planned` flag used to buy, without the bookkeeping. Until
+    // L26-MOB-E01 an entry with no screen was marked planned and routed to a
+    // placeholder; the driver zone was the last one, so the flag went away and
+    // this took over the job it was really doing: catching a menu entry that
+    // leads nowhere. The registry declares every one of these as a <Tabs.Screen>,
+    // and a name with no route file registers a screen that does not exist.
+    const tabsDir = join(__dirname, '..', '..', '..', 'app', '(app)', '(tabs)');
 
-    it('are not registered as tab screens, having no route file', () => {
-        expect(ALL_TABS.every((item) => item.state === 'built')).toBe(true);
-    });
+    it.each(ALL_TABS.map((item) => [item.key, item.name]))(
+        '%s has a route file under app/(app)/(tabs)/',
+        (_key, name) => {
+            const asFile = existsSync(join(tabsDir, `${name}.tsx`));
+            const asDirectory = existsSync(join(tabsDir, name, 'index.tsx'));
+            expect(asFile || asDirectory).toBe(true);
+        },
+    );
 
-    it('route to the shared placeholder, built ones to their own screen', () => {
-        const driverZone = findPlannedTab('strefa-kierowcy');
-        expect(driverZone && tabHref(driverZone)).toBe(
-            '/wkrotce/strefa-kierowcy',
-        );
-
-        // The calendar is no longer one of them, and that is the point of
-        // L26-MOB-D01: it has its own screen now.
-        expect(findPlannedTab('kalendarz')).toBeUndefined();
-
+    it('addresses a destination by its route file name', () => {
         const profile = ALL_TABS.find((item) => item.key === 'profile');
         expect(profile && tabHref(profile)).toBe('/profil');
 
+        const driverZone = ALL_TABS.find((item) => item.key === 'driverZone');
+        expect(driverZone && tabHref(driverZone)).toBe('/strefa-kierowcy');
+
+        // The one exception: the index route is addressed as the root.
         const home = ALL_TABS.find((item) => item.key === 'home');
         expect(home && tabHref(home)).toBe('/');
-    });
-
-    it('answers nothing for a segment that is not a planned destination', () => {
-        expect(findPlannedTab('profil')).toBeUndefined();
-        expect(findPlannedTab('nie-ma-takiej')).toBeUndefined();
     });
 });
 
