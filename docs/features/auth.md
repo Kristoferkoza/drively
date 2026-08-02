@@ -130,3 +130,27 @@ powinien odkrywać innej liczby przy odzyskiwaniu.
 ## Wylogowanie
 
 Uzytkownik moze w kazdej chwili sie wylogowac, co konczy jego sesje.
+
+## Wersja zaakceptowanego regulaminu i polityki
+
+Backend zapisuje **którą wersję** dokumentu konto zaakceptowało, a nie tylko
+kiedy (`L26-OPER-03`). Numery wersji żyją w jednym miejscu po stronie serwera
+(`apps/users/legal.py`) i to ich podniesienie uruchamia całą resztę: nie ma
+osobnego przełącznika do pamiętania.
+
+Konto, które zaakceptowało starszą wersję, dostaje ją z powrotem do akceptacji.
+Odpowiedź `/api/v1/auth/me/` niesie `pendingLegalDocuments` z listą dokumentów,
+które konto jest winne (`terms`, `privacy`), i to jest sygnał, po którym klient
+kieruje na ekran ponownej akceptacji.
+
+**Puste pole wersji znaczy „zaakceptowano nieznaną wersję" i też wymaga
+ponownej akceptacji.** Konta założone, zanim wersje były zapisywane, nie zostały
+uzupełnione numerem „1.0": wpisanie go stworzyłoby dokładnie ten dowód, którego
+brak wykazał audyt. Rozliczalność zgody (art. 7 ust. 1 RODO) polega na tym, że
+da się pokazać, na co ktoś się zgodził, a nie tylko że kliknął.
+
+Akceptacja idzie na `POST /api/v1/auth/legal/accept/` i **niesie wersje, które
+klient wyświetlił**. Serwer odrzuca je, gdy nie zgadzają się z aktualnymi: klient
+ze starszym pakietem pokazywałby jedną treść, a zapisywał zgodę na inną.
+Akceptować można jeden dokument albo oba, więc podniesienie samego regulaminu
+nie każe nikomu potwierdzać polityki prywatności.

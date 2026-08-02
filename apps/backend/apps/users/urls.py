@@ -10,6 +10,7 @@ from apps.users.api.email_verification import (
     EmailVerificationConfirmView,
     EmailVerificationRequestView,
 )
+from apps.users.api.legal import LegalAcceptanceView
 from apps.users.api.notifications import (
     NotificationInboxView,
     NotificationPreferencesView,
@@ -106,6 +107,11 @@ urlpatterns = [
         "notifications/<uuid:notification_uuid>/read/",
         NotificationReadView.as_view(),
         name="auth-notification-read",
+    ),
+    path(
+        "legal/accept/",
+        LegalAcceptanceView.as_view(),
+        name="auth-legal-accept",
     ),
     path(
         "password/change/",

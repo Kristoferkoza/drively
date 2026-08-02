@@ -58,6 +58,11 @@ class User(AbstractUser):
     data_confirmed_at = models.DateTimeField(null=True, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
+    # Which text was agreed to, not only when (L26-OPER-03). Empty means an
+    # account that accepted before versions were recorded, and that reads as
+    # "owes an acceptance" rather than as a guess about what it agreed to.
+    terms_accepted_version = models.CharField(max_length=16, blank=True, default="")
+    privacy_accepted_version = models.CharField(max_length=16, blank=True, default="")
     avatar_url = models.URLField(blank=True)
     last_password_change_at = models.DateTimeField(null=True, blank=True)
     email_verified_at = models.DateTimeField(null=True, blank=True)

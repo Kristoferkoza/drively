@@ -4,6 +4,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthTokenKind
 from apps.users.services.social_auth import (
     SocialOAuthError,
@@ -198,6 +199,8 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
                 data_confirmed_at=now,
                 terms_accepted_at=now,
                 privacy_accepted_at=now,
+                terms_accepted_version=CURRENT_TERMS_VERSION,
+                privacy_accepted_version=CURRENT_PRIVACY_VERSION,
                 email_verified_at=now,
             )
         except IntegrityError as exc:

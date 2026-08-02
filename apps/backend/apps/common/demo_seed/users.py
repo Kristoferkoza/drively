@@ -3,6 +3,7 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthProvider
 
 from .constants import (
@@ -208,6 +209,8 @@ def create_demo_user(
         data_confirmed_at=now,
         terms_accepted_at=now,
         privacy_accepted_at=now,
+        terms_accepted_version=CURRENT_TERMS_VERSION,
+        privacy_accepted_version=CURRENT_PRIVACY_VERSION,
         email_verified_at=now,
         is_staff=is_staff,
     )
@@ -262,6 +265,8 @@ def create_demo_admin_user(*, now):
         data_confirmed_at=now,
         terms_accepted_at=now,
         privacy_accepted_at=now,
+        terms_accepted_version=CURRENT_TERMS_VERSION,
+        privacy_accepted_version=CURRENT_PRIVACY_VERSION,
         email_verified_at=now,
     )
     user.avatar_url = save_demo_avatar(

@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.common.throttling import get_throttle_status
+from apps.users.legal import get_pending_legal_documents
 from apps.users.models import UserLoginEvent
 
 from .birth_date import validate_birth_date
@@ -16,6 +17,11 @@ class UserSerializer(serializers.ModelSerializer):
     dataConfirmedAt = serializers.DateTimeField(source="data_confirmed_at", read_only=True)
     termsAcceptedAt = serializers.DateTimeField(source="terms_accepted_at", read_only=True)
     privacyAcceptedAt = serializers.DateTimeField(source="privacy_accepted_at", read_only=True)
+    termsAcceptedVersion = serializers.CharField(source="terms_accepted_version", read_only=True)
+    privacyAcceptedVersion = serializers.CharField(
+        source="privacy_accepted_version", read_only=True
+    )
+    pendingLegalDocuments = serializers.SerializerMethodField()
     emailVerifiedAt = serializers.DateTimeField(source="email_verified_at", read_only=True)
     mediaLimits = serializers.SerializerMethodField()
 
@@ -33,6 +39,9 @@ class UserSerializer(serializers.ModelSerializer):
             "dataConfirmedAt",
             "termsAcceptedAt",
             "privacyAcceptedAt",
+            "termsAcceptedVersion",
+            "privacyAcceptedVersion",
+            "pendingLegalDocuments",
             "emailVerifiedAt",
             "mediaLimits",
             "date_joined",
@@ -44,10 +53,16 @@ class UserSerializer(serializers.ModelSerializer):
             "dataConfirmedAt",
             "termsAcceptedAt",
             "privacyAcceptedAt",
+            "termsAcceptedVersion",
+            "privacyAcceptedVersion",
+            "pendingLegalDocuments",
             "emailVerifiedAt",
             "mediaLimits",
             "date_joined",
         )
+
+    def get_pendingLegalDocuments(self, user):
+        return get_pending_legal_documents(user)
 
     def get_mediaLimits(self, user):
         return {

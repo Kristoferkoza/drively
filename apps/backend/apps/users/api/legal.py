@@ -1,0 +1,49 @@
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.users.legal import (
+    CURRENT_PRIVACY_VERSION,
+    CURRENT_TERMS_VERSION,
+    PRIVACY_DOCUMENT,
+    TERMS_DOCUMENT,
+)
+from apps.users.serializers.legal import LegalAcceptanceSerializer
+from apps.users.serializers.profile import UserSerializer
+
+
+@extend_schema(request=LegalAcceptanceSerializer, responses=UserSerializer)
+class LegalAcceptanceView(APIView):
+    """Accept the current terms and privacy policy (L26-OPER-03).
+
+    Takes the versions the client displayed rather than accepting whatever is
+    current on the server. A client that renders version 1.0 while the server
+    has moved to 1.1 would otherwise record an acceptance of a text the person
+    never saw, which is the failure this whole row exists to prevent.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = LegalAcceptanceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        now = timezone.now()
+        user = request.user
+        fields = []
+
+        if TERMS_DOCUMENT in serializer.validated_data["documents"]:
+            user.terms_accepted_at = now
+            user.terms_accepted_version = CURRENT_TERMS_VERSION
+            fields += ["terms_accepted_at", "terms_accepted_version"]
+
+        if PRIVACY_DOCUMENT in serializer.validated_data["documents"]:
+            user.privacy_accepted_at = now
+            user.privacy_accepted_version = CURRENT_PRIVACY_VERSION
+            fields += ["privacy_accepted_at", "privacy_accepted_version"]
+
+        user.save(update_fields=fields)
+
+        return Response(UserSerializer(user).data)

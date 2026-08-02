@@ -12,6 +12,7 @@ from apps.schools.models import (
     SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 
 from ..registry import register
 from .constants import (
@@ -73,6 +74,8 @@ def _create_background_user(*, email: str, index: int):
             "data_confirmed_at": now,
             "terms_accepted_at": now,
             "privacy_accepted_at": now,
+            "terms_accepted_version": CURRENT_TERMS_VERSION,
+            "privacy_accepted_version": CURRENT_PRIVACY_VERSION,
             "email_verified_at": now,
             "is_active": True,
         },

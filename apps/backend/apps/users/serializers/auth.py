@@ -11,6 +11,7 @@ from rest_framework_simplejwt.serializers import (
 )
 from rest_framework_simplejwt.settings import api_settings
 
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.services.sessions import revoke_user_refresh_tokens
 
 from .birth_date import validate_birth_date
@@ -86,6 +87,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         validated_data["data_confirmed_at"] = now
         validated_data["terms_accepted_at"] = now
         validated_data["privacy_accepted_at"] = now
+        # The version is recorded next to the timestamp, always together: a
+        # registration that stored one without the other is the state this row
+        # exists to remove (L26-OPER-03).
+        validated_data["terms_accepted_version"] = CURRENT_TERMS_VERSION
+        validated_data["privacy_accepted_version"] = CURRENT_PRIVACY_VERSION
 
         return User.objects.create_user(password=password, **validated_data)
 
