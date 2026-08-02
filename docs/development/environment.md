@@ -334,3 +334,23 @@ The backend carries a liveness healthcheck (`nc -z localhost 8000`) and the web
 service waits for it. It checks that gunicorn is listening, not that a route
 answers: the backend has no health endpoint, and adding one is an API change
 rather than a Compose file's business.
+
+## Kiedy lokalne środowisko przestaje odpowiadać po merge'u
+
+Backend deweloperski serwuje kod z katalogu roboczego przez wolumen, więc
+zmergowana migracja działa na nim dopiero po jej uruchomieniu. Do tego czasu
+**każde** żądanie dotykające zmienionej tabeli kończy się 500, także publiczne:
+wyszukiwarka szkół i lista wpisów Strefy kierowcy dołączają tabelę użytkownika,
+więc padają razem z logowaniem.
+
+Objaw myli, bo wygląda jak awaria aplikacji, a jest brakiem jednej komendy.
+Diagnoza zajmuje sekundę:
+
+```bash
+podman exec drively-backend-backend-1 python manage.py showmigrations users
+```
+
+Migracja z `[ ]` zamiast `[X]` jest odpowiedzią. Uruchomienie jej wymaga zgody
+człowieka i jest niedostępne w sesji bez niego, więc sesja autonomiczna po takim
+merge'u **nie zrobi już żadnego QA w przeglądarce** — ani na trasach za
+logowaniem, ani na publicznych.
