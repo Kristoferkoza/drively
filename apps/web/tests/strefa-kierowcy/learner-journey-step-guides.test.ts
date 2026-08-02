@@ -13,11 +13,24 @@ import {
  *
  * The row's criterion is "no dead step", and a dead step is not only a missing
  * page: a guide with an empty "what do I need" section is a page that opens and
- * says nothing. These assertions are about the shape; the coverage of every one
- * of the seven steps is finished in slice 2/2.
+ * says nothing. Both halves are asserted here, and the first one is the reason
+ * the file exists: a step added to the journey without a guide fails this suite
+ * rather than shipping as a card that leads nowhere.
  */
 
 describe('learner journey step guides', () => {
+    it('has a guide for every step of the journey', () => {
+        const missing = learnerJourneySteps
+            .filter((step) => !getLearnerJourneyStepGuideByStepId(step.id))
+            .map((step) => `${step.order} ${step.title}`);
+
+        assert.deepEqual(
+            missing,
+            [],
+            `these steps have no instructions: ${missing.join(', ')}`,
+        );
+    });
+
     it('points every guide at a real step of the journey', () => {
         const stepIds = new Set(learnerJourneySteps.map((step) => step.id));
 

@@ -112,6 +112,9 @@ const STEP_GUIDES = [
   { slug: "pkk-i-badania", heading: "PKK i badanie lekarskie" },
   { slug: "wybor-szkoly", heading: "Wybór szkoły jazdy" },
   { slug: "teoria", heading: "Teoria i egzamin teoretyczny" },
+  { slug: "jazdy", heading: "Jazdy z instruktorem" },
+  { slug: "egzamin-panstwowy", heading: "Egzamin państwowy w WORD" },
+  { slug: "odbior-i-okres-probny", heading: "Odbiór dokumentu i okres próbny" },
 ];
 
 for (const guide of STEP_GUIDES) {
@@ -141,4 +144,27 @@ test("the plan links to the instructions for a step", async ({ page }) => {
 
   await page.waitForURL(/\/strefa-kierowcy\/droga-do-prawa-jazdy\/[a-z-]+/);
   await expect(page.getByRole("heading", { name: "Co teraz" })).toBeVisible();
+});
+
+// The row's criterion in one walk: from the first step to the last, every card
+// on the plan offers instructions and none of them dead-ends (L26-DZ-05).
+test("walking the whole plan finds instructions on every step", async ({ page }) => {
+  await page.goto("/strefa-kierowcy/droga-do-prawa-jazdy");
+
+  const guideLinks = page.getByRole("link", { name: "Instrukcja krok po kroku" });
+  const linkCount = await guideLinks.count();
+  expect(linkCount).toBe(7);
+
+  const targets = await guideLinks.evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") ?? ""),
+  );
+  expect(new Set(targets).size).toBe(7);
+
+  for (const target of targets) {
+    const response = await page.goto(target);
+    expect(response?.status(), `${target} nie odpowiada 200`).toBe(200);
+    await expect(page.getByRole("heading", { name: "Co teraz" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Czego potrzebujesz" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Co dalej" })).toBeVisible();
+  }
 });

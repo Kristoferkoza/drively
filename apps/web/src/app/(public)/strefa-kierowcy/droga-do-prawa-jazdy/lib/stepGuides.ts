@@ -174,6 +174,119 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
             'Wynik teorii jest ważny bezterminowo, ale badanie lekarskie i PKK mają swoje terminy. Nie odkładaj praktyki na później bez sprawdzenia dat.',
         ],
     },
+    {
+        stepId: 'practice',
+        slug: 'jazdy',
+        title: 'Jazdy z instruktorem',
+        lead: 'Ustawowe minimum godzin nie jest miarą gotowości, tylko warunkiem dopuszczenia. Ta część kursu decyduje o tym, ile razy podejdziesz do egzaminu praktycznego.',
+        now: {
+            title: 'Co teraz',
+            items: [
+                'Ustal z instruktorem cel każdej lekcji zamiast „pojeździmy". Godzina z jednym tematem uczy więcej niż trzy bez tematu.',
+                'Poproś o jazdy po trasach egzaminacyjnych z Twojego WORD-u, gdy opanujesz już podstawy ruchu.',
+                'Ćwicz manewry, które lubisz najmniej. To one wracają na egzaminie, a nie te, które wychodzą.',
+                'Zapisuj po każdej jeździe, co poszło źle. Lista z trzech lekcji pokazuje wzorzec, którego po jednej nie widać.',
+                'Przed rezerwacją egzaminu poproś o jazdę kontrolną w warunkach egzaminacyjnych, bez podpowiedzi instruktora.',
+            ],
+        },
+        needs: {
+            title: 'Czego potrzebujesz',
+            items: [
+                'Zaliczonej części teoretycznej kursu w szkole (egzamin państwowy z teorii możesz zdać równolegle).',
+                'Realnego zapasu czasu: jazdy odwołane przez pogodę albo chorobę instruktora potrafią przesunąć koniec kursu o dwa tygodnie.',
+                'Budżetu na jazdy dodatkowe. Ustawowe minimum wystarcza mniejszości kursantów i to jest normalne, a nie porażka.',
+                'Zaliczonego egzaminu wewnętrznego w szkole, bo bez niego szkoła nie zamknie kursu w profilu PKK.',
+            ],
+        },
+        next: {
+            title: 'Co dalej',
+            items: [
+                'Po egzaminie wewnętrznym szkoła aktualizuje Twój profil PKK i dopiero wtedy WORD przyjmie zapis na egzamin praktyczny.',
+                'Kolejny krok to ostatni tydzień przed egzaminem: powtórka najczęstszych błędów i sprawdzenie, co zabrać.',
+            ],
+        },
+        tips: [
+            'Umów jazdy o tej porze dnia, o której planujesz egzamin. Ten sam skrzyżowanie o 8 rano i o 14 to dwie różne sytuacje drogowe.',
+            'Jeśli instruktor Ci nie odpowiada, poproś o zmianę zamiast kończyć kurs w milczeniu. Szkoły robią to rutynowo i nie jest to skarga.',
+            'Jazda dodatkowa kupiona przed egzaminem jest tańsza niż drugie podejście do egzaminu razem z tygodniami czekania na termin.',
+        ],
+    },
+    {
+        stepId: 'exam',
+        slug: 'egzamin-panstwowy',
+        title: 'Egzamin państwowy w WORD',
+        lead: 'Egzamin praktyczny sprawdza dwie rzeczy naraz: czy umiesz prowadzić i czy potrafisz pokazać, że obserwujesz drogę. Druga z nich odpada częściej niż pierwsza.',
+        now: {
+            title: 'Co teraz',
+            items: [
+                'Sprawdź w profilu PKK, czy szkoła zamknęła kurs. Bez tego zapis na egzamin praktyczny jest niemożliwy.',
+                'Zapisz się na termin w WORD i wnieś opłatę egzaminacyjną. Terminy w dużych miastach potrafią być odległe, więc rezerwuj z zapasem.',
+                'Powtórz zadania z placu manewrowego: przygotowanie pojazdu, sprawdzenie stanu technicznego i pierwszy manewr.',
+                'Przećwiczyć obserwację na głos z instruktorem. Egzaminator ocenia to, co widzi, a nie to, co pomyślałeś.',
+                'Zaplanuj dojazd tak, żeby być w WORD-zie kwadrans wcześniej, bez pośpiechu i bez szukania parkingu.',
+            ],
+        },
+        needs: {
+            title: 'Czego potrzebujesz',
+            items: [
+                'Dokumentu tożsamości ze zdjęciem, bez niego nie zostaniesz dopuszczony.',
+                'Okularów albo soczewek, jeśli masz wpisaną korekcję wzroku.',
+                'Opłaty za egzamin praktyczny, wniesionej przed terminem.',
+                'Spokojnej głowy: egzamin trwa około czterdziestu minut, a większość błędów krytycznych zdarza się w pierwszych pięciu.',
+            ],
+        },
+        next: {
+            title: 'Co dalej',
+            items: [
+                'Wynik pozytywny trafia do systemu i uruchamia wydanie prawa jazdy, o które wnioskujesz w urzędzie.',
+                'Wynik negatywny nie kasuje niczego poza tym podejściem: PKK zostaje, teoria zostaje, umawiasz kolejny termin.',
+                'Ostatni krok to odbiór dokumentu i okres próbny świeżego kierowcy.',
+            ],
+        },
+        tips: [
+            'Egzaminator nie może Cię zaskoczyć trasą, ale może polecić manewr w miejscu, którego nie ćwiczyłeś. Pytaj instruktora o zadania z placu, a nie tylko o miasto.',
+            'Poprawka po niezdanym egzaminie kosztuje tyle co pierwsze podejście. Warto wrócić na jedną jazdę pomiędzy, zamiast umawiać termin od razu.',
+            'Zabierz ze sobą wodę i coś do jedzenia. Poślizg w harmonogramie WORD-u o godzinę nie jest niczym niezwykłym.',
+        ],
+    },
+    {
+        stepId: 'after-passing',
+        slug: 'odbior-i-okres-probny',
+        title: 'Odbiór dokumentu i okres próbny',
+        lead: 'Zdany egzamin to nie koniec formalności. Prawo jazdy trzeba jeszcze odebrać, a pierwsze dwa lata za kierownicą mają własne zasady, których złamanie kosztuje więcej niż zwykle.',
+        now: {
+            title: 'Co teraz',
+            items: [
+                'Złóż wniosek o wydanie prawa jazdy w tym samym wydziale komunikacji, który wydał Ci PKK, i wnieś opłatę za dokument.',
+                'Sprawdź status wniosku, zanim pojedziesz po odbiór. Urzędy udostępniają to online i oszczędza to jednej wizyty.',
+                'Odbierz dokument osobiście, z dowodem tożsamości.',
+                'Sprawdź, czy dane i ewentualne kody ograniczeń (na przykład obowiązek jazdy w okularach) są na nim poprawne. Poprawka po latach jest dużo trudniejsza.',
+                'Zaplanuj pierwsze samodzielne trasy na znanych drogach i o spokojnej porze, zanim wjedziesz w godziny szczytu.',
+            ],
+        },
+        needs: {
+            title: 'Czego potrzebujesz',
+            items: [
+                'Pozytywnego wyniku egzaminu państwowego w systemie.',
+                'Wniosku o wydanie dokumentu i opłaty za jego wydanie.',
+                'Dokumentu tożsamości przy odbiorze.',
+                'Ubezpieczenia OC pojazdu, którym zaczniesz jeździć, oraz świadomości, że jako świeży kierowca zapłacisz za nie więcej.',
+            ],
+        },
+        next: {
+            title: 'Co dalej',
+            items: [
+                'Pierwsze prawo jazdy kat. B otwiera okres próbny: przez pierwsze dwa lata obowiązują ostrzejsze zasady, w tym zakaz prowadzenia po jakiejkolwiek ilości alkoholu.',
+                'W tym czasie warto ustawić sobie przypomnienia o terminach, które łatwo przegapić.',
+                'Kalkulator okresu próbnego w Strefie kierowcy policzy Twoje daty na podstawie dnia wydania dokumentu.',
+            ],
+        },
+        tips: [
+            'Prawo jazdy jest wydawane bezterminowo tylko w części kategorii; dla wielu z nich ma datę ważności powiązaną z badaniami. Sprawdź swoją datę od razu przy odbiorze.',
+            'Naklejka „młody kierowca" i ograniczenia okresu próbnego to dwie różne rzeczy. Nie zakładaj, że brak naklejki oznacza brak obowiązków.',
+            'Pierwszy mandat w okresie próbnym waży więcej niż później: przy poważniejszych naruszeniach okres się wydłuża albo uprawnienia są cofane.',
+        ],
+    },
 ];
 
 export const getLearnerJourneyStepGuide = (

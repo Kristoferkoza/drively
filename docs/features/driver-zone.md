@@ -45,8 +45,11 @@ sekcja „Z doświadczenia" z rzeczami, których nie ma w cenniku (badanie robi 
 przed wnioskiem o PKK, a nie po; PKK jest przypisany do człowieka, nie do
 szkoły).
 
-Gotowe etapy: wybór kategorii, PKK i badania, wybór szkoły, teoria. Praktyka,
-egzamin i okres próbny domykają wiersz `L26-DZ-05`.
+Instrukcję ma **każdy** z siedmiu etapów: wybór kategorii, PKK i badania, wybór
+szkoły, teoria, jazdy, egzamin państwowy oraz odbiór dokumentu i okres próbny.
+Nie jest to obietnica na przyszłość, tylko warunek pilnowany testem: krok dodany
+do planu bez instrukcji wywala bramkę zamiast wejść jako karta prowadząca
+donikąd.
 
 Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
 jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
