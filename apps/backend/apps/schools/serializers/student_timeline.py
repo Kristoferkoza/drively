@@ -1,7 +1,7 @@
 """Serializers and builders for the school student operational timeline."""
 
 from ..models import CourseInstructorAssignmentHistoryAction
-from ..presenters.users import get_user_display_name
+from ..presenters.users import get_membership_display_name, get_user_display_name
 from ..services.readiness import get_course_document_meta, get_exam_display_label
 from .common import (
     CourseDocumentStatus,
@@ -11,7 +11,6 @@ from .common import (
     serializers,
     timezone,
 )
-from .instructor_proposals import get_membership_display_name
 
 MAX_STUDENT_TIMELINE_ITEMS = 20
 

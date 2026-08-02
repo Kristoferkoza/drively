@@ -1,9 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
-from ..billing_documents import issue_demo_billing_document_for_session
 from ..choices import (
-    CheckoutSessionStatus,
     PaymentProvider,
     PaymentProviderEventStatus,
 )
@@ -11,13 +9,12 @@ from ..demo_provider import (
     get_demo_webhook_status_for_event_type,
     update_latest_transaction_for_webhook,
 )
-from ..entitlements import grant_entitlements_for_session
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentCheckoutSession, PaymentProviderEvent
 from ..notifications import notify_checkout_terminal_status
 from ..orders import ensure_order_for_session
-from ..promotions import cancel_promotion_redemptions_for_session
 from ..statuses import is_terminal_checkout_status
+from .finalization import apply_terminal_checkout_effects
 
 
 @transaction.atomic
@@ -107,14 +104,10 @@ def process_demo_checkout_webhook_event(
     )
     ensure_order_for_session(session)
 
-    if session.status == CheckoutSessionStatus.SUCCEEDED:
-        grant_entitlements_for_session(session)
-        issue_demo_billing_document_for_session(session=session)
-    elif is_terminal_checkout_status(session.status):
-        cancel_promotion_redemptions_for_session(
-            session=session,
-            reason=session.failure_reason or session.status,
-        )
+    apply_terminal_checkout_effects(
+        session,
+        cancellation_reason=session.failure_reason or session.status,
+    )
     notify_checkout_terminal_status(session)
 
     event.transaction = payment_transaction

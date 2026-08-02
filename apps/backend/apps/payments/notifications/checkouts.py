@@ -1,5 +1,6 @@
 from apps.payments.choices import CheckoutSessionStatus
 from apps.payments.models import PaymentCheckoutSession
+from apps.payments.statuses import is_terminal_checkout_status
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
@@ -12,13 +13,6 @@ from .base import (
     get_payment_status_notification_key,
     has_metadata_notification,
     mark_metadata_notification_sent,
-)
-
-TERMINAL_CHECKOUT_STATUSES = (
-    CheckoutSessionStatus.SUCCEEDED,
-    CheckoutSessionStatus.FAILED,
-    CheckoutSessionStatus.CANCELLED,
-    CheckoutSessionStatus.EXPIRED,
 )
 
 
@@ -58,7 +52,7 @@ def get_checkout_status_notification_payload(session: PaymentCheckoutSession) ->
 
 
 def notify_checkout_terminal_status(session: PaymentCheckoutSession) -> None:
-    if session.status not in TERMINAL_CHECKOUT_STATUSES:
+    if not is_terminal_checkout_status(session.status):
         return
 
     notification_key = get_payment_status_notification_key(session.status)

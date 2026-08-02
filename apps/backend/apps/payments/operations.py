@@ -4,11 +4,11 @@ from django.utils import timezone
 
 from .choices import (
     CheckoutSessionStatus,
-    PaymentComplaintStatus,
     PaymentProviderEventStatus,
     PaymentRefundStatus,
     PaymentSubscriptionStatus,
 )
+from .complaints import PAYMENT_COMPLAINT_OPEN_STATUSES
 from .models import (
     PaymentCheckoutSession,
     PaymentComplaint,
@@ -19,11 +19,6 @@ from .models import (
 
 PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES = 30
 PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS = 7
-
-PAYMENT_COMPLAINT_OPEN_STATUSES = {
-    PaymentComplaintStatus.NEW,
-    PaymentComplaintStatus.IN_REVIEW,
-}
 
 
 def get_payment_operations_summary(*, now=None) -> dict:

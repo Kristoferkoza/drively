@@ -3,14 +3,8 @@
 from django.utils import timezone
 
 from ..models import InstructorAssignmentProposalStatus
-from ..presenters.users import get_user_display_name
+from ..presenters.users import get_membership_display_name, get_user_display_name
 from .common import InstructorAssignmentProposal, serializers
-
-
-def get_membership_display_name(membership):
-    if membership is None:
-        return ""
-    return get_user_display_name(membership.user)
 
 
 class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
