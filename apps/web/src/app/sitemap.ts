@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { learnerJourneyStepGuides } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
 import { getPublicDriverZonePosts } from '@/app/(public)/strefa-kierowcy/lib/api';
 import { getPublicSitemapData } from '@/app/(public)/szkoly-jazdy/lib/api';
 import { driverZoneRoutes, publicRoutes } from '@/lib/routes';
@@ -27,6 +28,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // (L26-DZ-04). Listed one by one rather than generated: these are hand
         // written pages, and a sitemap that guesses which of them exist would
         // start advertising a 404 the moment one is renamed.
+        // One step of the journey, one address (L26-DZ-05): "jak wyrobić PKK"
+        // is a question somebody types into a search engine, and it deserves a
+        // page rather than an anchor halfway down a plan.
+        ...learnerJourneyStepGuides.map((guide) => ({
+            url: absoluteUrl(
+                driverZoneRoutes.learnerJourneyStep.format({
+                    stepSlug: guide.slug,
+                }),
+            ),
+            changeFrequency: 'monthly' as const,
+            priority: 0.7,
+        })),
         ...[
             driverZoneRoutes.learnerJourney,
             driverZoneRoutes.formalities,

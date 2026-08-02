@@ -13,7 +13,9 @@ import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
+import { getLearnerJourneyStepGuideByStepId } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
 import { cn } from '@/lib/cn';
+import { driverZoneRoutes } from '@/lib/routes';
 
 import type {
     LearnerJourneyStep,
@@ -62,6 +64,10 @@ export const LearnerJourneyStepCard = ({
 }: LearnerJourneyStepCardProps) => {
     const Icon = step.icon;
     const statusMeta = getStepStatusMeta(status);
+    // The step-by-step instructions for this stage, when they exist
+    // (L26-DZ-05). The card says what the stage is; the guide says how to take
+    // it, which is the part somebody who has never done this actually needs.
+    const guide = getLearnerJourneyStepGuideByStepId(step.id);
     const StatusIcon = statusMeta.icon;
 
     return (
@@ -120,6 +126,17 @@ export const LearnerJourneyStepCard = ({
                             />
                         </Link>
                     </Button>
+                    {guide && (
+                        <Button asChild size="sm" variant="outline">
+                            <Link
+                                href={driverZoneRoutes.learnerJourneyStep.format(
+                                    { stepSlug: guide.slug },
+                                )}
+                            >
+                                Instrukcja krok po kroku
+                            </Link>
+                        </Button>
+                    )}
                     {step.secondaryAction && (
                         <Button asChild size="sm" variant="outline">
                             <Link href={step.secondaryAction.href}>

@@ -8,6 +8,10 @@ export const driverZoneRoutes = {
     preferences: routePath('/strefa-kierowcy/preferencje'),
     forMe: routePath('/strefa-kierowcy/dla-mnie'),
     learnerJourney: routePath('/strefa-kierowcy/droga-do-prawa-jazdy'),
+    /** Instructions for one step of the road to a licence (L26-DZ-05). */
+    learnerJourneyStep: routePath(
+        '/strefa-kierowcy/droga-do-prawa-jazdy/{stepSlug}',
+    ),
     exam: routePath('/strefa-kierowcy/egzamin'),
     careerGuide: routePath('/strefa-kierowcy/kariera-kierowcy'),
     careerRequirementCalculator: routePath(

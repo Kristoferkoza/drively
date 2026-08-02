@@ -32,6 +32,22 @@ każdego, a miejsce na nim już nie: gość widzi całą trasę, a zalogowany do
 swój aktywny krok, status i checklistę. Nikt nic nie traci, a strona nie ma dwóch
 kopii tego samego planu.
 
+### Instrukcja krok po kroku dla etapu
+
+Każdy etap planu ma własną stronę pod
+`/strefa-kierowcy/droga-do-prawa-jazdy/{etap}`, bo „jak wyrobić PKK" to pytanie,
+które ktoś wpisuje w wyszukiwarkę, i zasługuje na adres, a nie na kotwicę w
+połowie długiej listy.
+
+Każda instrukcja odpowiada na te same trzy pytania, zawsze w tej samej
+kolejności: **co teraz**, **czego potrzebujesz**, **co dalej**. Do tego dochodzi
+sekcja „Z doświadczenia" z rzeczami, których nie ma w cenniku (badanie robi się
+przed wnioskiem o PKK, a nie po; PKK jest przypisany do człowieka, nie do
+szkoły).
+
+Gotowe etapy: wybór kategorii, PKK i badania, wybór szkoły, teoria. Praktyka,
+egzamin i okres próbny domykają wiersz `L26-DZ-05`.
+
 Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
 jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
 

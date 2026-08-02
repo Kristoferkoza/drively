@@ -104,3 +104,41 @@ test("a signed-in reader still sees their own position in the plan", async ({ pa
 
   await expect(page.getByRole("heading", { name: "Co zrobić teraz?" })).toBeVisible();
 });
+
+// L26-DZ-05 slice 1/2: every step of the journey that has instructions answers
+// the same three questions, and a guest reads them without an account.
+const STEP_GUIDES = [
+  { slug: "wybor-kategorii", heading: "Wybór kategorii i celu kursu" },
+  { slug: "pkk-i-badania", heading: "PKK i badanie lekarskie" },
+  { slug: "wybor-szkoly", heading: "Wybór szkoły jazdy" },
+  { slug: "teoria", heading: "Teoria i egzamin teoretyczny" },
+];
+
+for (const guide of STEP_GUIDES) {
+  test(`a guest reads the instructions for ${guide.slug}`, async ({ page }) => {
+    const telemetry = trackPageTelemetry(page);
+
+    const response = await page.goto(`/strefa-kierowcy/droga-do-prawa-jazdy/${guide.slug}`);
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: guide.heading })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Co teraz" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Czego potrzebujesz" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Co dalej" })).toBeVisible();
+
+    const realFailures = telemetry.failedRequests.filter(
+      (entry) => !entry.includes("ERR_ABORTED"),
+    );
+    expect(realFailures, realFailures.join("\n")).toEqual([]);
+    expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  });
+}
+
+test("the plan links to the instructions for a step", async ({ page }) => {
+  await page.goto("/strefa-kierowcy/droga-do-prawa-jazdy");
+
+  await page.getByRole("link", { name: "Instrukcja krok po kroku" }).first().click();
+
+  await page.waitForURL(/\/strefa-kierowcy\/droga-do-prawa-jazdy\/[a-z-]+/);
+  await expect(page.getByRole("heading", { name: "Co teraz" })).toBeVisible();
+});
