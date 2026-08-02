@@ -116,15 +116,6 @@ export const getScheduleCalendarEventPlacementClassName = (
 };
 
 /**
- * Keeps event kind chips only where cards have enough width.
- *
- * Mobile renders one day at a time, so the chip can help users distinguish
- * event types. Tablet and regular desktop week views split the calendar into
- * seven narrow columns, so the chip is hidden there and comes back only on
- * very wide screens. Plain list rendering keeps the chip visible because it is
- * not constrained by the timeline column width.
- */
-/**
  * The event-kind label stays visible at every width. Previously
  * `md:hidden 2xl:inline-flex` hid it between 768 and 1536 px (a typical office
  * laptop width), and in that range the event kind was carried by color alone

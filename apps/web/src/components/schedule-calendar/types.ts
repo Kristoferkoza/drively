@@ -60,7 +60,6 @@ export interface ScheduleCalendarEventSummary {
     endTime: string;
     title: string;
     subtitle?: string;
-    /** Short event-kind label shown in compact cards and detail drawers. */
     kindLabel?: string;
     status?: string;
     statusLabel?: string;
@@ -73,11 +72,8 @@ export interface ScheduleCalendarEventSummary {
     roleLabel?: string;
     /** Human label of the event's source context (course or school grafik). */
     sourceLabel?: string;
-    /** Whether the viewer can manage this event in its source context. */
     manageable?: boolean;
-    /** Whether this event reserves time in the timeline grid. */
     isBlocking?: boolean;
-    /** How this event should be layered in the visual timeline. */
     visualRole?: ScheduleCalendarEventVisualRole;
 }
 
@@ -98,7 +94,6 @@ export interface ScheduleCalendarEvent {
     endTime: string;
     title: string;
     subtitle?: string;
-    /** Short event-kind label shown in compact cards and detail drawers. */
     kindLabel?: string;
     status?: string;
     statusLabel?: string;
@@ -111,7 +106,6 @@ export interface ScheduleCalendarEvent {
     roleLabel?: string;
     /** Human label of the event's source context (course or school grafik). */
     sourceLabel?: string;
-    /** Whether the viewer can manage this event in its source context. */
     manageable?: boolean;
     /**
      * Marks events that should reserve time on the grid.
@@ -158,7 +152,6 @@ export interface ScheduleCalendarEmptySlot {
     day: Date;
     startTime: string;
     endTime: string;
-    /** Whether a blocking event already occupies this exact visual segment. */
     isOccupied?: boolean;
 }
 

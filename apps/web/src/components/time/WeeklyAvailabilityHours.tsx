@@ -36,7 +36,6 @@ interface WeeklyAvailabilityHoursProps {
      */
     closedLabel?: string;
 
-    /** Optional additional classes applied to the container. */
     className?: string;
 
     /**

@@ -21,9 +21,6 @@ interface BaseOptions<TFallback = never> {
      * silently rendered as empty data. Opt in to nullable 403/404 explicitly.
      */
     nullableStatuses?: readonly number[];
-    /**
-     * HTTP statuses that should resolve to the provided fallback value.
-     */
     fallbackStatuses?: readonly number[];
     /**
      * Explicit value used for expected empty states, for example `[]` or an

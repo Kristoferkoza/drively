@@ -7,7 +7,6 @@ interface DayAvailabilityHoursProps {
     /** Day of week to display (e.g. monday, tuesday). */
     day: DayOfWeek;
 
-    /** Availability configuration for the given day. */
     dayAvailability: DayAvailability;
 
     /**
@@ -26,18 +25,13 @@ interface DayAvailabilityHoursProps {
      */
     closedLabel?: string;
 
-    /** Optional additional classes applied to the row container. */
     className?: string;
 
-    /** Highlights the row if it represents the current day. */
     isToday?: boolean;
 }
 
 /**
  * Renders a single row with a day label (left) and formatted availability hours (right).
- *
- * The availability text is generated via `formatDayAvailability`, and the label via `getDayLabel`.
- * Useful as a building block for weekly availability lists.
  */
 export const DayAvailabilityHours = ({
     day,
