@@ -23,12 +23,12 @@ const VALID = {
     marketingConsent: false,
 };
 
-describe('formularz zainteresowania szkoły (L26-SUPPLY-01)', () => {
-    it('przyjmuje kompletne zgłoszenie', () => {
+describe('school interest form (L26-SUPPLY-01)', () => {
+    it('accepts a complete submission', () => {
         assert.equal(schoolLeadSchema.safeParse(VALID).success, true);
     });
 
-    it('bez zgody na kontakt nie przechodzi', () => {
+    it('does not pass without the contact consent', () => {
         const result = schoolLeadSchema.safeParse({
             ...VALID,
             contactConsent: false,
@@ -37,14 +37,14 @@ describe('formularz zainteresowania szkoły (L26-SUPPLY-01)', () => {
         assert.equal(result.success, false);
     });
 
-    it('miasto „inne" wymaga nazwy miasta', () => {
+    it('the "other" city requires a city name', () => {
         const result = schoolLeadSchema.safeParse({ ...VALID, city: 'OTHER' });
 
         assert.equal(result.success, false);
         assert.equal(result.error?.issues[0]?.path[0], 'cityOther');
     });
 
-    it('miasto „inne" z nazwą przechodzi', () => {
+    it('the "other" city passes once it carries a name', () => {
         const result = schoolLeadSchema.safeParse({
             ...VALID,
             city: 'OTHER',
@@ -54,7 +54,7 @@ describe('formularz zainteresowania szkoły (L26-SUPPLY-01)', () => {
         assert.equal(result.success, true);
     });
 
-    it('odrzuca telefon bez wystarczającej liczby cyfr', () => {
+    it('rejects a phone number with too few digits', () => {
         const result = schoolLeadSchema.safeParse({
             ...VALID,
             phone: 'zadzwonimy',
@@ -63,20 +63,20 @@ describe('formularz zainteresowania szkoły (L26-SUPPLY-01)', () => {
         assert.equal(result.success, false);
     });
 
-    it('nieznane źródło degraduje do organicznego', () => {
+    it('an unknown source degrades to organic', () => {
         assert.equal(normalizeLeadSource('losowe'), 'ORGANIC');
         assert.equal(normalizeLeadSource(undefined), 'ORGANIC');
         assert.equal(normalizeLeadSource('referral'), 'REFERRAL');
     });
 
-    it('zbiera zaznaczone zainteresowania w kolejności formularza', () => {
+    it('collects the ticked interests in form order', () => {
         assert.deepEqual(collectLeadInterests(VALID), [
             'MORE_STUDENTS',
             'ONLINE_PAYMENTS',
         ]);
     });
 
-    it('brak zaznaczeń daje pustą listę', () => {
+    it('no ticks gives an empty list', () => {
         assert.deepEqual(
             collectLeadInterests({
                 interestMoreStudents: false,

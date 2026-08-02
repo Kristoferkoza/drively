@@ -11,48 +11,48 @@ const forbiddenStateSource = readFileSync(
     'utf8',
 );
 
-describe('EmptyState w gramatyce „Tablicy"', () => {
-    it('kafel ikony to SignTile (motyw DS-03), nie szary kwadrat', () => {
+describe('EmptyState in the theme grammar', () => {
+    it('the icon tile is a SignTile (DS-03 theme), not a grey square', () => {
         assert.match(emptyStateSource, /SignTile/);
         assert.doesNotMatch(emptyStateSource, /bg-muted text-muted-foreground/);
     });
 
-    it('powierzchnie mają promień sekcji i zero cienia', () => {
+    it('surfaces use the section radius and no shadow', () => {
         assert.match(emptyStateSource, /rounded-lg/);
         assert.doesNotMatch(emptyStateSource, /rounded-2xl|rounded-xl/);
         assert.doesNotMatch(emptyStateSource, /shadow-sm/);
     });
 
-    it('tytuł mówi krojem heading i ma slot akcji', () => {
+    it('the title speaks in the heading role and has an action slot', () => {
         assert.match(emptyStateSource, /font-heading/);
         assert.match(emptyStateSource, /action/);
     });
 });
 
-describe('ForbiddenState — osobny wzorzec braku uprawnienia', () => {
-    it('istnieje jako odrębny prymityw z własnym data-slot', () => {
+describe('ForbiddenState: a pattern of its own for a missing permission', () => {
+    it('exists as a separate primitive with its own data-slot', () => {
         assert.match(forbiddenStateSource, /data-slot="forbidden-state"/);
     });
 
-    it('kafel w tonie warning z kłódką — odróżnialny od pustego stanu', () => {
+    it('a warning-toned tile with a padlock, distinguishable from an empty state', () => {
         assert.match(forbiddenStateSource, /Lock/);
         assert.match(forbiddenStateSource, /warning-text/);
         assert.doesNotMatch(forbiddenStateSource, /SignTile/);
     });
 
-    it('domyślna treść wyjaśnia rolę i wskazuje następny krok', () => {
+    it('the default copy explains the role and points at the next step', () => {
         assert.match(forbiddenStateSource, /Brak dostępu do tej sekcji/);
         assert.match(forbiddenStateSource, /poproś właściciela/);
     });
 
-    it('mówi tą samą gramatyką powierzchni co reszta systemu', () => {
+    it('speaks the same surface grammar as the rest of the system', () => {
         assert.match(forbiddenStateSource, /rounded-lg/);
         assert.match(forbiddenStateSource, /font-heading/);
         assert.doesNotMatch(forbiddenStateSource, /shadow-sm/);
     });
 });
 
-describe('skrzynka operacyjna nie kłamie przy 403', () => {
+describe('the operations inbox does not lie on a 403', () => {
     const inboxCardSource = readFileSync(
         'src/app/(dashboard)/szkoly/[slug]/operacje/components/OperationsInboxCard.tsx',
         'utf8',
@@ -62,20 +62,20 @@ describe('skrzynka operacyjna nie kłamie przy 403', () => {
         'utf8',
     );
 
-    it('skrzynka pobiera dane przez queryOrForbidden', () => {
+    it('the inbox fetches through queryOrForbidden', () => {
         assert.match(
             schoolApiSource,
             /getSchoolOperationsInbox[\s\S]{0,200}queryOrForbidden/,
         );
     });
 
-    it('karta skrzynki renderuje ForbiddenState przy braku uprawnień', () => {
+    it('the inbox card renders ForbiddenState when the permission is missing', () => {
         assert.match(inboxCardSource, /forbidden \?/);
         assert.match(inboxCardSource, /ForbiddenState/);
     });
 });
 
-describe('strony wydruku rozdzielają brak dostępu od braku zapisu (s2)', () => {
+describe('the print pages separate no access from no enrolment (s2)', () => {
     const enrollmentPrintSource = readFileSync(
         'src/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/dokumentacja/wydruk/page.tsx',
         'utf8',
@@ -89,7 +89,7 @@ describe('strony wydruku rozdzielają brak dostępu od braku zapisu (s2)', () =>
         'utf8',
     );
 
-    it('oba fetch-e wydruku używają queryOrForbidden', () => {
+    it('both print fetches use queryOrForbidden', () => {
         assert.match(
             schoolApiSource,
             /getSchoolEnrollmentDocumentationCard[\s\S]{0,260}queryOrForbidden/,
@@ -100,7 +100,7 @@ describe('strony wydruku rozdzielają brak dostępu od braku zapisu (s2)', () =>
         );
     });
 
-    it('obie strony mają gałąź ForbiddenState i osobny komunikat 404', () => {
+    it('both pages have a ForbiddenState branch and a separate 404 message', () => {
         for (const source of [enrollmentPrintSource, lessonPrintSource]) {
             assert.match(source, /isForbidden\(/);
             assert.match(source, /ForbiddenState/);

@@ -35,14 +35,14 @@ const SOURCES = {
 // passes forever, so every extractor is required to find something.
 function requireMatches(values, what, file) {
   if (!values.length) {
-    throw new Error(`nie znaleziono ${what} w ${file} — wzorzec ekstrakcji przestał pasować, popraw walidator`);
+    throw new Error(`found no ${what} in ${file}: the extraction pattern stopped matching, fix the validator`);
   }
   return values;
 }
 
 function block(text, header, file, what) {
   const start = text.indexOf(header);
-  if (start === -1) throw new Error(`nie znaleziono „${header}" w ${file} — ${what}`);
+  if (start === -1) throw new Error(`found no "${header}" in ${file}: ${what}`);
   const end = text.indexOf("\n}", start);
   return text.slice(start, end === -1 ? undefined : end);
 }
@@ -69,18 +69,18 @@ export function backendModules(text, file = SOURCES.modules) {
       platforms: [...platforms.matchAll(/\b(WEB|MOBILE)\b/g)].map((match) => match[1].toLowerCase()),
     }),
   );
-  return requireMatches(entries, "wpisów SchoolModule", file);
+  return requireMatches(entries, "SchoolModule entries", file);
 }
 
 // `| 'lessons'` members of a TypeScript union.
 export function unionMembers(text, typeName, file) {
   const start = text.indexOf(`export type ${typeName} =`);
-  if (start === -1) throw new Error(`nie znaleziono typu ${typeName} w ${file}`);
+  if (start === -1) throw new Error(`found no type ${typeName} in ${file}`);
   const end = text.indexOf(";", start);
   const body = text.slice(start, end === -1 ? undefined : end);
   return requireMatches(
     [...body.matchAll(/'([a-z_]+)'/g)].map((match) => match[1]),
-    `członków ${typeName}`,
+    `${typeName} members`,
     file,
   );
 }
@@ -88,10 +88,10 @@ export function unionMembers(text, typeName, file) {
 // `key: { icon: Something, ... }` / `key: { slug: '…', icon: Something }`.
 export function presentationIcons(text, mapName, file) {
   const start = text.indexOf(mapName);
-  if (start === -1) throw new Error(`nie znaleziono mapy ${mapName} w ${file}`);
+  if (start === -1) throw new Error(`found no map ${mapName} in ${file}`);
   const body = text.slice(start);
   const entries = [...body.matchAll(/^\s{4}([a-z]+):\s*\{[^{}]*?icon:\s*([A-Za-z0-9]+)/gm)].map(([, key, icon]) => ({ key, icon }));
-  return requireMatches(entries, `wpisów prezentacji w ${mapName}`, file);
+  return requireMatches(entries, `presentation entries in ${mapName}`, file);
 }
 
 const missing = (expected, actual) => expected.filter((item) => !actual.includes(item));
@@ -111,16 +111,16 @@ export function validatePolicyParity({ root = process.cwd(), read } = {}) {
     const clientActions = unionMembers(source, "CapabilityAction", file);
 
     for (const name of missing(backend.modules, clientModules)) {
-      errors.push(`${client}: moduł capability "${name}" jest emitowany przez backend, ale nie ma go w CapabilityModule (${file})`);
+      errors.push(`${client}: the backend emits capability module "${name}", but CapabilityModule does not name it (${file})`);
     }
     for (const name of missing(clientModules, backend.modules)) {
-      errors.push(`${client}: CapabilityModule nazywa "${name}", którego backend nie emituje — sprawdzenie zawsze odmawia (${file})`);
+      errors.push(`${client}: CapabilityModule names "${name}", which the backend never emits, so the check always denies (${file})`);
     }
     for (const name of missing(backend.actions, clientActions)) {
-      errors.push(`${client}: akcja "${name}" jest emitowana przez backend, ale nie ma jej w CapabilityAction (${file})`);
+      errors.push(`${client}: the backend emits action "${name}", but CapabilityAction does not name it (${file})`);
     }
     for (const name of missing(clientActions, backend.actions)) {
-      errors.push(`${client}: CapabilityAction nazywa "${name}", którego backend nie emituje — sprawdzenie zawsze odmawia (${file})`);
+      errors.push(`${client}: CapabilityAction names "${name}", which the backend never emits, so the check always denies (${file})`);
     }
   }
 
@@ -141,19 +141,19 @@ export function validatePolicyParity({ root = process.cwd(), read } = {}) {
       const drawn = byKey.has(module.key);
 
       if (placed && !drawn) {
-        errors.push(`${platform}: rejestr umieszcza moduł "${module.key}" na tej platformie, ale nie ma dla niego prezentacji (${file})`);
+        errors.push(`${platform}: the registry places module "${module.key}" on this platform, but nothing draws it (${file})`);
       }
       if (!placed && drawn) {
-        errors.push(`${platform}: prezentacja modułu "${module.key}" istnieje, choć rejestr go tu nie umieszcza (${file})`);
+        errors.push(`${platform}: module "${module.key}" is drawable here, although the registry does not place it on this platform (${file})`);
       }
       if (drawn && byKey.get(module.key) !== module.icon) {
-        errors.push(`${platform}: moduł "${module.key}" rysuje ikonę ${byKey.get(module.key)}, a rejestr wskazuje ${module.icon} (${file})`);
+        errors.push(`${platform}: module "${module.key}" draws icon ${byKey.get(module.key)}, while the registry picked ${module.icon} (${file})`);
       }
     }
 
     for (const key of byKey.keys()) {
       if (!registry.some((module) => module.key === key)) {
-        errors.push(`${platform}: prezentacja dla "${key}", którego nie ma w rejestrze modułów (${file})`);
+        errors.push(`${platform}: a presentation entry for "${key}", which the module registry does not contain (${file})`);
       }
     }
   }

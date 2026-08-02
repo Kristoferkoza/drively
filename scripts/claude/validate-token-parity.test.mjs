@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Testy walidatora parytetu tokenów. Zwykły skrypt Node, niezerowy kod przy porażce.
+// Tests for the token parity validator. A plain Node script, non-zero exit on failure.
 import assert from "node:assert/strict";
 
 import {
@@ -21,8 +21,8 @@ function test(name, fn) {
   }
 }
 
-// Bez tego testu konwersja może cicho dryfować, a wtedy każdy „rozjazd" jest
-// artefaktem matematyki, nie realną różnicą tokenów.
+// Without this test the conversion could drift quietly, and then every
+// reported "drift" would be an artefact of the maths, not a real token gap.
 test("oklchToHex converts brand blue-600 to #0E6CCA", () => {
   assert.equal(oklchToHex(0.5351, 0.1661, 254.4), "#0E6CCA");
 });
@@ -62,8 +62,8 @@ test("parseWebTokens resolves var() chains and dark overrides", () => {
   assert.equal(web.dark("card"), web.dark("surface"));
 });
 
-// Bramka musi FAILOWAĆ, gdy ktoś zmieni brand blue po jednej stronie — inaczej
-// jest tautologią. Symulujemy rozjazd, podmieniając mobile primary.
+// The gate must FAIL when somebody changes brand blue on one side, otherwise
+// it is a tautology. Simulate the drift by swapping the mobile primary.
 test("checkParity fails and names the token when brand blue drifts", () => {
   const { css, mobile } = loadSources();
   const drifted = {
@@ -71,14 +71,14 @@ test("checkParity fails and names the token when brand blue drifts", () => {
     colors: { ...mobile.colors, primary: "#1177DD" },
   };
   const result = checkParity({ css, mobile: drifted });
-  assert.ok(result.errors.length >= 1, "spodziewano się błędu rozjazdu");
+  assert.ok(result.errors.length >= 1, "expected a drift error");
   assert.ok(
     result.errors.some((e) => e.includes("primary") && e.includes("#1177DD")),
-    `błąd powinien wskazać token i wartość, dostałem: ${JSON.stringify(result.errors)}`,
+    `the error should name the token and the value, got: ${JSON.stringify(result.errors)}`,
   );
 });
 
-// Nowy token po stronie mobile bez wpisu w mapie musi wymusić decyzję.
+// A new mobile token with no entry in the map must force a decision.
 test("checkParity fails on an unmapped mobile token", () => {
   const { css, mobile } = loadSources();
   const extended = {
@@ -88,20 +88,20 @@ test("checkParity fails on an unmapped mobile token", () => {
   const result = checkParity({ css, mobile: extended });
   assert.ok(
     result.errors.some((e) => e.includes("brand-new")),
-    `nieznany token powinien failować: ${JSON.stringify(result.errors)}`,
+    `an unknown token should fail: ${JSON.stringify(result.errors)}`,
   );
 });
 
-// Aktualne źródła muszą przechodzić: brand core zgodny, reszta udokumentowana.
+// The current sources must pass: brand core aligned, everything else documented.
 test("checkParity passes on the current sources", () => {
   const result = checkParity(loadSources());
-  assert.equal(result.errors.length, 0, `nieoczekiwane błędy: ${JSON.stringify(result.errors)}`);
-  assert.ok(result.matched >= 15, `spodziewano się min. 15 dopasowań, było ${result.matched}`);
-  assert.ok(result.divergences.every((d) => d.reason && d.reason.length > 10), "każdy wyjątek musi mieć powód");
+  assert.equal(result.errors.length, 0, `unexpected errors: ${JSON.stringify(result.errors)}`);
+  assert.ok(result.matched >= 15, `expected at least 15 matches, got ${result.matched}`);
+  assert.ok(result.divergences.every((d) => d.reason && d.reason.length > 10), "every exception must carry a reason");
 });
 
 if (failures) {
-  console.error(`\n${failures} test(ów) nie przeszło`);
+  console.error(`\n${failures} test(s) failed`);
   process.exit(1);
 }
 console.log("\nAll token-parity tests passed");

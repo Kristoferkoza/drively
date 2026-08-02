@@ -78,27 +78,27 @@ const cases = [
   {
     name: "a capability the client never names is reported",
     overrides: { webCapabilities: "export type CapabilityModule = | 'lessons';\nexport type CapabilityAction = | 'sign_lesson_documentation';\n" },
-    expect: (result) => result.errors.some((error) => error.includes('web: moduł capability "chat"')),
+    expect: (result) => result.errors.some((error) => error.includes('web: the backend emits capability module "chat"')),
   },
   {
     name: "a capability the backend does not emit is reported as always-denied",
     overrides: { mobileCapabilities: "export type CapabilityModule = | 'lessons' | 'chat' | 'teoria';\nexport type CapabilityAction = | 'sign_lesson_documentation';\n" },
-    expect: (result) => result.errors.some((error) => error.includes('mobile: CapabilityModule nazywa "teoria"')),
+    expect: (result) => result.errors.some((error) => error.includes('mobile: CapabilityModule names "teoria"')),
   },
   {
     name: "an action drift is reported for the right client",
     overrides: { webCapabilities: "export type CapabilityModule = | 'lessons' | 'chat';\nexport type CapabilityAction = | 'sign_lesson_documentacja';\n" },
     expect: (result) =>
-      result.errors.some((error) => error.includes('web: akcja "sign_lesson_documentation"')) &&
-      result.errors.some((error) => error.includes('web: CapabilityAction nazywa "sign_lesson_documentacja"')) &&
+      result.errors.some((error) => error.includes('web: the backend emits action "sign_lesson_documentation"')) &&
+      result.errors.some((error) => error.includes('web: CapabilityAction names "sign_lesson_documentacja"')) &&
       !result.errors.some((error) => error.startsWith("mobile:")),
   },
   {
     name: "a module placed on mobile with no section is reported",
     overrides: { mobileModules: "const SCHOOL_WORK_PRESENTATION: Record<string, SchoolWorkPresentation> = {\n    chat: { slug: 'czat', icon: MessageCircle },\n};\n" },
     expect: (result) =>
-      result.errors.some((error) => error.includes('mobile: rejestr umieszcza moduł "lessons"')) &&
-      result.errors.some((error) => error.includes('mobile: prezentacja dla "chat"')),
+      result.errors.some((error) => error.includes('mobile: the registry places module "lessons"')) &&
+      result.errors.some((error) => error.includes('mobile: a presentation entry for "chat"')),
   },
   {
     name: "a web-only module drawn on mobile is reported",
@@ -106,12 +106,12 @@ const cases = [
       mobileModules:
         "const SCHOOL_WORK_PRESENTATION: Record<string, SchoolWorkPresentation> = {\n    lessons: { slug: 'zajecia', icon: CalendarDays },\n    operations: { slug: 'operacje', icon: ClipboardList },\n};\n",
     },
-    expect: (result) => result.errors.some((error) => error.includes('mobile: prezentacja modułu "operations" istnieje')),
+    expect: (result) => result.errors.some((error) => error.includes('mobile: module "operations" is drawable here')),
   },
   {
     name: "two platforms picking different icons for one module is reported",
     overrides: { mobileModules: "const SCHOOL_WORK_PRESENTATION: Record<string, SchoolWorkPresentation> = {\n    lessons: { slug: 'zajecia', icon: Calendar },\n};\n" },
-    expect: (result) => result.errors.some((error) => error.includes("rysuje ikonę Calendar, a rejestr wskazuje CalendarDays")),
+    expect: (result) => result.errors.some((error) => error.includes("draws icon Calendar, while the registry picked CalendarDays")),
   },
 ];
 

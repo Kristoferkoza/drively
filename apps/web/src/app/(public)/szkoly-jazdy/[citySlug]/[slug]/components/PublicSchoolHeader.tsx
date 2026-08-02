@@ -47,7 +47,7 @@ export const PublicSchoolHeader = ({ school }: PublicSchoolHeaderProps) => (
                     opinii)
                 </Badge>
             ) : (
-                // Brak opinii to nie ocena 0,0 — pokazujemy stan, nie zero.
+                // No reviews is not a rating of 0,0: show the state, not the number.
                 <Badge showIcon={false} className="text-muted-foreground">
                     Brak opinii
                 </Badge>

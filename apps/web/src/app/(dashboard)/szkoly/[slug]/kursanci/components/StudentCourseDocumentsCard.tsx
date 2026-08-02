@@ -7,7 +7,7 @@ import type { SchoolStudentDetail } from '../lib/schemas';
 
 interface StudentCourseDocumentsCardProps {
     documents: SchoolStudentDetail['documents'];
-    /** Link do zakładki Formalności — pusty stan prowadzi do akcji (DS-04). */
+    /** Link to the formalities tab: the empty state leads to an action (DS-04). */
     formalitiesHref?: string;
 }
 

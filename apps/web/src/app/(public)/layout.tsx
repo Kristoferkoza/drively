@@ -1,4 +1,4 @@
-﻿import {
+import {
     PublicSiteFooter,
     PublicSiteNavbar,
     publicNavItems,

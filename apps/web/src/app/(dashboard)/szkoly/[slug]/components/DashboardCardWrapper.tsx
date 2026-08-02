@@ -77,7 +77,7 @@ interface DashboardCardProps {
     description?: React.ReactNode;
     children: React.ReactNode;
     variant?: DashboardCardVariant;
-    /** Marker sekcji „Tablica" — karta nazywająca obiekt ekranu, jedna na widok. */
+    /** Section marker: the one card per view that names the screen's subject. */
     marker?: boolean;
 
     className?: string;

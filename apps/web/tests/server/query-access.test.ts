@@ -6,17 +6,17 @@ import { FORBIDDEN, isForbidden } from '@/server/query-access';
 
 // L26-DS-04: brak uprawnienia nie jest pustym stanem. Sentinel musi być
 // rozpoznawalny po kształcie, bo na granicy RSC traci tożsamość referencji.
-describe('sentinel FORBIDDEN', () => {
-    it('strażnik rozpoznaje sentinel po kształcie', () => {
+describe('the FORBIDDEN sentinel', () => {
+    it('the guard recognises the sentinel by its shape', () => {
         assert.equal(isForbidden(FORBIDDEN), true);
     });
 
-    it('przeżywa serializację na granicy RSC', () => {
+    it('survives serialisation across the RSC boundary', () => {
         const serialized: unknown = JSON.parse(JSON.stringify(FORBIDDEN));
         assert.equal(isForbidden(serialized), true);
     });
 
-    it('nie łapie zwykłych wartości', () => {
+    it('does not catch ordinary values', () => {
         for (const value of [
             null,
             undefined,
@@ -31,19 +31,19 @@ describe('sentinel FORBIDDEN', () => {
         }
     });
 
-    it('jest zamrożony — nie da się go po cichu zmutować', () => {
+    it('is frozen, so it cannot be mutated quietly', () => {
         assert.ok(Object.isFrozen(FORBIDDEN));
     });
 });
 
-describe('kontrakt query (strażnik źródła)', () => {
+describe('the query contract (a guard on the source)', () => {
     const querySource = readFileSync('src/server/query.ts', 'utf8');
 
-    it('queryOrForbidden mapuje wyłącznie 403 na sentinel', () => {
+    it('queryOrForbidden maps only a 403 onto the sentinel', () => {
         assert.match(querySource, /forbiddenStatuses:\s*\[403\]/);
     });
 
-    it('forbidden ma pierwszeństwo przed fallbackiem i null', () => {
+    it('forbidden takes precedence over the fallback and over null', () => {
         const forbiddenCheck = querySource.indexOf(
             'forbiddenStatuses, response.status',
         );

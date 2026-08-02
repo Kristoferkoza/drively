@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { Mail, RefreshCcw } from 'lucide-react';
 

@@ -5,7 +5,7 @@ import { formatDate, toISODate } from '@/lib/date';
 
 import { type Vehicle } from './api';
 
-// Parytet z web lib/status/vehicles.ts (L26-DS-07).
+// Parity with web lib/status/vehicles.ts (L26-DS-07).
 const STATUS: Record<
     Vehicle['status'],
     { label: string; variant: 'success' | 'warning' | 'destructive' }

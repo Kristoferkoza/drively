@@ -1,4 +1,4 @@
-﻿import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
+import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
 
 import type { DriverZoneUserPreferences } from '../../lib/schemas';
 import { getRecommendedActions } from './learnerJourneyRecommendations';

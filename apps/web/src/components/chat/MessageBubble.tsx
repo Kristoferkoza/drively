@@ -10,9 +10,9 @@ interface MessageBubbleProps {
 }
 
 /**
- * Pojedynczy dymek wiadomosci w watku czatu kursu. Wlasne wiadomosci
- * (`isOwn`) sa wyrownane do prawej i podswietlone kolorem primary; cudze
- * pokazuja imie i nazwisko nadawcy w naglowku dymka.
+ * One message bubble in a course chat thread. Own messages (`isOwn`) are
+ * right-aligned and tinted with the primary colour; everyone else's carry the
+ * sender's full name in the bubble header.
  */
 export const MessageBubble = ({
     body,

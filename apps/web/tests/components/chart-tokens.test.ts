@@ -11,8 +11,8 @@ const financesChartSource = readFileSync(
     'utf8',
 );
 
-describe('paleta wykresów', () => {
-    it('ma jawny wariant ciemny dla wszystkich pięciu serii', () => {
+describe('chart palette', () => {
+    it('declares an explicit dark variant for all five series', () => {
         const darkBlock = globalsCss.slice(globalsCss.indexOf('.dark {'));
         for (const index of [1, 2, 3, 4, 5]) {
             assert.ok(
@@ -26,19 +26,19 @@ describe('paleta wykresów', () => {
     });
 });
 
-describe('wykres finansów', () => {
-    it('ma tekstowe podsumowanie i tabelaryczny dostęp do danych', () => {
+describe('finance chart', () => {
+    it('has a text summary and tabular access to the data', () => {
         assert.match(financesChartSource, /Łącznie:/);
         assert.match(financesChartSource, /Dane wykresu \(tabela\)/);
         assert.match(financesChartSource, /<Table>/);
     });
 
-    it('odróżnia zmierzone zero od braku danych (przyszłe miesiące poza)', () => {
+    it('tells a measured zero from missing data (future months excluded)', () => {
         assert.match(financesChartSource, /getMonth\(\) \+ 1/);
         assert.match(financesChartSource, /Zmierzone miesiące/);
     });
 
-    it('zapisuje regułę serii bez koloru dla przyszłych wykresów', () => {
+    it('records the colourless-series rule for future charts', () => {
         assert.match(financesChartSource, /WCAG 1\.4\.1/);
     });
 });

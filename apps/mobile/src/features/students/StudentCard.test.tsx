@@ -30,7 +30,7 @@ describe('StudentCard', () => {
             <StudentCard student={makeStudent({ status: 'SUSPENDED' })} />,
         );
 
-        // Parytet etykiet z web lib/status/students.ts (L26-DS-07).
+        // Label parity with web lib/status/students.ts (L26-DS-07).
         expect(screen.getByText('Wstrzymany')).toBeTruthy();
     });
 });

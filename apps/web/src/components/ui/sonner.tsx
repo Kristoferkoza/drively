@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { CheckCircle2, Info, TriangleAlert, X, XCircle } from 'lucide-react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';

@@ -417,7 +417,8 @@ export async function getLessonDocumentationExportPayloadAction(
             parsed.data.lessonUuid,
         );
 
-        // Rozdzielone komunikaty: brak uprawnienia ≠ brak wpisu (L26-DS-04).
+        // Separate messages: a missing permission is not a missing record
+        // (L26-DS-04).
         if (isForbidden(exportPayload)) {
             return {
                 success: false,

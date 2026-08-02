@@ -1,4 +1,4 @@
-﻿import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
+import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
 import { reportDriverZoneContentService } from '../api';

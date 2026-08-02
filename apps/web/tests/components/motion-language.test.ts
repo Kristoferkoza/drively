@@ -8,8 +8,8 @@ import { describe, it } from 'node:test';
 // cwd runnera (`apps/web`).
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');
 
-describe('reduced motion = pełne wyłączenie', () => {
-    it('globalna reguła zeruje animacje i przejścia', () => {
+describe('reduced motion switches motion off entirely', () => {
+    it('the global rule zeroes animations and transitions', () => {
         const reduceBlock = globalsCss.slice(
             globalsCss.indexOf('@media (prefers-reduced-motion: reduce)'),
         );
@@ -19,7 +19,7 @@ describe('reduced motion = pełne wyłączenie', () => {
         assert.match(reduceBlock, /animation-iteration-count:\s*1 !important/);
     });
 
-    it('wejścia landingu żyją tylko przy no-preference', () => {
+    it('landing entrances only run under no-preference', () => {
         const noPreference = globalsCss.indexOf(
             '@media (prefers-reduced-motion: no-preference)',
         );
@@ -27,7 +27,7 @@ describe('reduced motion = pełne wyłączenie', () => {
         assert.ok(noPreference > -1 && landingIn > noPreference);
     });
 
-    it('role ruchu są zapisane przy regule', () => {
+    it('the motion roles are documented next to the rule', () => {
         assert.match(globalsCss, /Język ruchu \(L26-DS-05\)/);
         assert.match(globalsCss, /wejście/);
         assert.match(globalsCss, /potwierdzenie/);

@@ -120,9 +120,9 @@ export const BottomNavOverflowDrawer = ({
                         </ul>
                     </nav>
 
-                    {/* Na telefonie ta szuflada jest jedynym miejscem, z
-                        którego da się dosięgnąć motywu i dokumentów prawnych:
-                        sidebar ze stopką znika poniżej 768 px. */}
+                    {/* On a phone this drawer is the only place the theme and the
+                        legal documents can be reached from: the sidebar that
+                        carries the footer disappears below 768 px. */}
                     <div className="border-border mt-4 space-y-2 border-t pt-4">
                         <ThemeToggle />
                         <nav

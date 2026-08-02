@@ -10,13 +10,13 @@ const pageSource = readFileSync(
     'utf8',
 );
 
-describe('powrót z płatności', () => {
-    it('czyta prawdziwy stan kursu zamiast zakładać sukces', () => {
+describe('return from a payment', () => {
+    it('reads the real course state instead of assuming success', () => {
         assert.match(pageSource, /getMyCourse/);
         assert.match(pageSource, /payment\?\.status/);
     });
 
-    it('rozróżnia cztery stany', () => {
+    it('tells the four states apart', () => {
         for (const state of [
             "'succeeded'",
             "'processing'",
@@ -29,7 +29,7 @@ describe('powrót z płatności', () => {
         assert.match(pageSource, /Płatność nie powiodła się/);
     });
 
-    it('gratulacje pojawiają się wyłącznie przy potwierdzonej płatności', () => {
+    it('congratulations appear only for a confirmed payment', () => {
         assert.doesNotMatch(
             pageSource,
             /const CoursePaymentSuccessPage = \(\) =>/,
@@ -37,7 +37,7 @@ describe('powrót z płatności', () => {
         assert.match(pageSource, /succeeded:\s*'Płatność potwierdzona/);
     });
 
-    it('stan w przetwarzaniu nazywa webhook i daje odświeżenie', () => {
+    it('the processing state names the webhook and offers a refresh', () => {
         assert.match(pageSource, /Odśwież status/);
         assert.match(pageSource, /Nie musisz płacić ponownie/);
     });

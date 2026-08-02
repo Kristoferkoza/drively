@@ -9,7 +9,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type CourseStatus, type MyCourse } from './api';
 
-// Parytet z web lib/status/courses.ts (L26-DS-07): te same etykiety i tony.
+// Parity with web lib/status/courses.ts (L26-DS-07): same labels, same tones.
 export const COURSE_STATUS: Record<
     CourseStatus,
     { label: string; variant: 'success' | 'warning' | 'default' }

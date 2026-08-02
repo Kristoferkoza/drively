@@ -1,5 +1,6 @@
-// Kanoniczny origin publicznych stron (canonical, sitemap, JSON-LD).
-// Na dev to localhost z .env.local; realna weryfikacja SEO dopiero na prodzie.
+// Canonical origin of the public pages (canonical tags, sitemap, JSON-LD).
+// On dev this is localhost from .env.local; SEO can only really be verified in
+// production.
 const FALLBACK_ORIGIN = 'https://drively.pl';
 
 export const getSiteOrigin = (): string =>

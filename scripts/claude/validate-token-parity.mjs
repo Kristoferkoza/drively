@@ -1,20 +1,19 @@
 #!/usr/bin/env node
-// L26-DS-08: parytet tokenów kolorystycznych między web i mobile.
+// L26-DS-08: colour token parity between web and mobile.
 //
-// Web (`globals.css`, Tailwind v4, OKLCH) i mobile (`tokens.json`, NativeWind,
-// hex) trzymają dziś ten sam brand blue #0E6CCA wyłącznie dzięki dyscyplinie —
-// nic tego nie pilnuje. Web renderuje OKLCH, mobile hex; różne przestrzenie i
-// różne narzędzia, więc rozjazd jest kwestią czasu, nie prawdopodobieństwa.
-// Żaden type-check, pytest ani nx test tego nie widzi, bo każdy patrzy na jedno
-// źródło.
+// Web (`globals.css`, Tailwind v4, OKLCH) and mobile (`tokens.json`,
+// NativeWind, hex) hold the same brand blue #0E6CCA today by discipline alone,
+// with nothing watching. Web renders OKLCH and mobile hex: two colour spaces
+// and two toolchains, so drift is a matter of when, not whether. No type-check,
+// pytest run or nx test sees it, because each of them looks at one source.
 //
-// Ten walidator jest jedynym miejscem, które widzi oba. Konwertuje web OKLCH do
-// sRGB hex (bez zależności) i porównuje z mobile hex według jawnej mapy nazw.
-// Każda para (token, motyw) musi być w dokładnie jednej z list:
-//   MUST_MATCH        — musi się zgadzać z dokładnością do zaokrąglenia OKLCH→8bit
-//   KNOWN_DIVERGENCE  — wartości różne, ale świadomie, z zapisanym powodem
-// Para z mobile spoza obu list = błąd „nieznany token": nowy token wymusza
-// decyzję zamiast po cichu wypaść z bramki.
+// This validator is the only place that sees both. It converts the web OKLCH to
+// sRGB hex (no dependencies) and compares it with the mobile hex through an
+// explicit name map. Every (token, theme) pair must sit in exactly one bucket:
+//   a match      - equal down to the OKLCH-to-8-bit rounding
+//   a divergence - different on purpose, with the reason written down
+// A mobile pair in neither bucket is an "unknown token" error: a new token
+// forces a decision instead of quietly falling out of the gate.
 //
 // Usage:
 //   node scripts/claude/validate-token-parity.mjs [--json]
@@ -28,12 +27,12 @@ const SOURCES = {
   mobile: "apps/mobile/src/theme/tokens.json",
 };
 
-// Tolerancja per-kanał sRGB. OKLCH→sRGB i ręczny hex to dwa niezależne procesy
-// zaokrąglania do 8 bitów, więc identyczna intencja potrafi różnić się o 1-2.
+// Per-channel sRGB tolerance. OKLCH-to-sRGB and a hand-written hex are two
+// independent roundings to 8 bits, so identical intent can differ by 1-2.
 const CHANNEL_TOLERANCE = 6;
 
-// OKLCH -> OKLab -> linear sRGB -> gamma sRGB -> hex. Standardowa macierz Björna
-// Ottossona; self-test poniżej pilnuje, że blue-600 daje #0E6CCA.
+// OKLCH -> OKLab -> linear sRGB -> gamma sRGB -> hex, on Björn Ottosson's
+// standard matrix. The self-test below holds blue-600 to #0E6CCA.
 export function oklchToHex(L, C, hDeg) {
   const h = (hDeg * Math.PI) / 180;
   const a = C * Math.cos(h);
@@ -63,10 +62,10 @@ export function channelDelta(a, b) {
   return Math.max(Math.abs(r1 - r2), Math.abs(g1 - g2), Math.abs(b1 - b2));
 }
 
-// Wyodrębnij zawartość bloku `:root { … }` lub `.dark { … }` z parowaniem klamr.
+// Extract the body of a `:root { … }` or `.dark { … }` block, matching braces.
 function cssBlock(css, selector) {
   const start = css.search(selector === "root" ? /:root\s*\{/ : /\.dark\s*\{/);
-  if (start === -1) throw new Error(`nie znaleziono bloku ${selector} w ${SOURCES.web} — parser CSS przestał pasować`);
+  if (start === -1) throw new Error(`found no ${selector} block in ${SOURCES.web}: the CSS parser stopped matching`);
   const from = css.indexOf("{", start);
   let depth = 0;
   let i = from;
@@ -77,10 +76,11 @@ function cssBlock(css, selector) {
   return css.slice(from, i);
 }
 
-// Rozwiąż token semantyczny do hex: OKLCH bezpośredni albo łańcuch var(--x).
-// Override w bieżącym bloku (dark redefiniuje np. surface) wygrywa z primitywem.
+// Resolve a semantic token to hex: either a direct OKLCH or a var(--x) chain.
+// An override in the current block (dark redefining surface, say) wins over the
+// primitive.
 function resolveToken(token, block, rootBlock, primitives, seen = new Set()) {
-  if (seen.has(token)) throw new Error(`cykl referencji na tokenie --${token} w ${SOURCES.web}`);
+  if (seen.has(token)) throw new Error(`reference cycle on token --${token} in ${SOURCES.web}`);
   seen.add(token);
   const match = block.match(new RegExp(`--${token}:\\s*([^;]+);`));
   if (!match) return null;
@@ -113,10 +113,10 @@ export function parseWebTokens(css) {
     if (!Number.isNaN(L)) primitives[name] = oklchToHex(L, C, h || 0);
   }
   if (!Object.keys(primitives).length) {
-    throw new Error(`nie znaleziono primitywów OKLCH w ${SOURCES.web} — parser przestał pasować`);
+    throw new Error(`found no OKLCH primitives in ${SOURCES.web}: the parser stopped matching`);
   }
-  // Dark dziedziczy z :root każdy token, którego nie redefiniuje (np. --primary,
-  // --ring), więc brak w .dark → wartość z :root, nie null.
+  // Dark inherits from :root every token it does not redefine (--primary and
+  // --ring, for instance), so absent from .dark means the :root value, not null.
   const readDark = (token) =>
     resolveToken(token, darkBlock, rootBlock, primitives) ??
     resolveToken(token, rootBlock, rootBlock, primitives);
@@ -126,59 +126,61 @@ export function parseWebTokens(css) {
   };
 }
 
-// Mapa web↔mobile per motyw. `match` = musi się zgadzać; `reason` = świadoma
-// rozbieżność. Każdy token mobile musi wystąpić w obu motywach dokładnie raz.
+// The web-to-mobile map, per theme. `match` means the values must agree; any
+// other value is the reason they deliberately do not. Every mobile token must
+// appear in both themes exactly once.
 const PARITY = [
-  // brand core — oznakowanie branży, ten sam #0E6CCA po obu stronach i w obu motywach
+  // Brand core: the same #0E6CCA on both sides and in both themes.
   { web: "primary", mobile: "primary", light: "match", dark: "match" },
   { web: "primary-foreground", mobile: "primary-foreground", light: "match", dark: "match" },
   { web: "ring", mobile: "ring", light: "match",
-    dark: "web podnosi pierścień fokusu w ciemnym do referencyjnego #549AEF, bo brand blue ginął na ciemnej powierzchni (redesign Fazy 6); mobile zostaje przy brand blue do zestrojenia w Fazie 8" },
-  // motyw „Tablica" (DS-03): marker sekcji / poświata — light = brand blue,
-  // dark = referencyjny odcień ADR (#549AEF); obie strony muszą się zgadzać
+    dark: "web lifts the dark focus ring to the reference #549AEF, because brand blue disappeared against a dark surface (phase 6 redesign); mobile stays on brand blue until phase 8 aligns it" },
+  // Section marker (DS-03): brand blue in light, the reference ADR shade
+  // (#549AEF) in dark. Both sides must agree.
   { web: "marker", mobile: "marker", light: "match", dark: "match" },
 
-  // neutrale i statusy — zestrojone w light, rozjechane w dark (patrz reason)
+  // Neutrals and statuses: aligned in light, apart in dark (see each reason).
   { web: "primary-hover", mobile: "primary-hover", light: "match",
-    dark: "web pochodzi od primary-600, mobile ma osobny jaśniejszy hover w dark; do ujednolicenia" },
+    dark: "web derives it from primary-600, mobile has its own lighter dark hover; to be unified" },
   { web: "background", mobile: "background", light: "match",
-    dark: "web dark background wyraźnie ciemniejszy (#03 vs #0B); dark strojony niezależnie" },
+    dark: "the web dark background is clearly darker (#03 vs #0B); dark was tuned independently" },
   { web: "foreground", mobile: "foreground", light: "match",
-    dark: "oba chłodne białe, ale mobile ma więcej niebieskiego (Δ≈12); drobny rozjazd do zestrojenia" },
+    dark: "both are cool whites, but mobile carries more blue (delta about 12); a small drift to align" },
   { web: "surface", mobile: "surface", light: "match",
-    dark: "web dark surface ciemniejszy od mobile o ~33/255; dark strojony niezależnie" },
+    dark: "the web dark surface is about 33/255 darker than mobile; dark was tuned independently" },
   { web: "card", mobile: "card", light: "match",
-    dark: "web dark card = surface (ciemniejszy), mobile osobny; dark strojony niezależnie" },
+    dark: "the web dark card equals surface (darker), mobile keeps its own; dark was tuned independently" },
   { web: "muted", mobile: "muted", light: "match",
-    dark: "web dark muted ciemniejszy od mobile o ~40/255; dark strojony niezależnie" },
+    dark: "the web dark muted is about 40/255 darker than mobile; dark was tuned independently" },
   { web: "muted-foreground", mobile: "muted-foreground", light: "match",
-    dark: "web dark muted-fg chłodniejszy/ciemniejszy; dark strojony niezależnie" },
+    dark: "the web dark muted foreground is cooler and darker; dark was tuned independently" },
   { web: "border", mobile: "border", light: "match",
-    dark: "web dark border ciemniejszy od mobile o ~29/255; dark strojony niezależnie" },
+    dark: "the web dark border is about 29/255 darker than mobile; dark was tuned independently" },
   { web: "input", mobile: "input", light: "match",
-    dark: "web dark input = border (ciemniejszy); dark strojony niezależnie" },
+    dark: "the web dark input equals border (darker); dark was tuned independently" },
   { web: "destructive", mobile: "destructive", light: "match",
-    dark: "web trzyma pełny red-600 w dark, mobile rozjaśnia do #F87171 (WCAG na ciemnym); różnica świadoma" },
+    dark: "web keeps the full red-600 in dark, mobile lightens to #F87171 for WCAG on dark; the difference is deliberate" },
 
-  // statusy: web rozdziela rolę tekstu (`-text`, korygowaną pod WCAG na washu) od
-  // wypełnienia; mobile ma płaską nazwę. Fill↔fill zgodne, text↔fill to inne role.
+  // Statuses: web separates the text role (`-text`, corrected for WCAG on a
+  // wash) from the fill; mobile has one flat name. Fill against fill agrees,
+  // text against fill is a different role on each side.
   { web: "success-text", mobile: "success", light: "match",
-    dark: "web success-text (tekst na ciemnym) vs mobile success (fill); różne role, oba pochodne green" },
+    dark: "web success-text (text on dark) against mobile success (a fill); different roles, both derived from green" },
   { web: "warning", mobile: "warning-bg", light: "match",
-    dark: "web dark warning bg vs mobile warning-bg — obie ciemne ambry, ale strojone niezależnie" },
+    dark: "the web dark warning background against mobile warning-bg: both dark ambers, tuned independently" },
   { web: "warning-text", mobile: "warning", light:
-      "web warning-text to ciemny amber DO TEKSTU (WCAG na washu), mobile warning to jasny fill #E39228 — inne role",
+      "web warning-text is a dark amber FOR TEXT (WCAG on a wash), mobile warning is the light fill #E39228; different roles",
     dark: "match" },
   { web: "info", mobile: "info-bg", light: "match",
-    dark: "web dark info bg = muted (ciemny), mobile osobny info-bg; dark strojony niezależnie" },
+    dark: "the web dark info background equals muted (dark), mobile keeps its own info-bg; dark was tuned independently" },
   { web: "info-text", mobile: "info", light:
-      "web info-text to przyciemniony niebieski DO TEKSTU, mobile info to brand-blue fill #0E6CCA — inne role",
-    dark: "web info-text (jaśniejszy pod WCAG) vs mobile info fill; różne role" },
+      "web info-text is a darkened blue FOR TEXT, mobile info is the brand-blue fill #0E6CCA; different roles",
+    dark: "web info-text (lightened for WCAG) against the mobile info fill; different roles" },
 
-  // secondary: web navy-700 nieco ciemniejszy niż mobile secondary już w light
+  // Secondary: the web navy-700 is already slightly darker than mobile in light.
   { web: "secondary", mobile: "secondary",
-    light: "web secondary = navy-700 ciemniejszy od mobile o ~10/255 (komentarz w globals ma ~#23497F); drobny rozjazd do zestrojenia",
-    dark: "web trzyma navy-700 w dark, mobile rozjaśnia do #3A6BB0; różnica świadoma" },
+    light: "web secondary is navy-700, about 10/255 darker than mobile (the comment in globals says roughly #23497F); a small drift to align",
+    dark: "web keeps navy-700 in dark, mobile lightens to #3A6BB0; the difference is deliberate" },
 ];
 
 export function loadSources(root = ROOT) {
@@ -204,20 +206,20 @@ export function checkParity({ css, mobile }) {
       covered[mode].add(entry.mobile);
 
       if (!mobileHex) {
-        errors.push(`${mode}: token mobile „${entry.mobile}" nie istnieje w tokens.json`);
+        errors.push(`${mode}: mobile token "${entry.mobile}" does not exist in tokens.json`);
         continue;
       }
       if (rule === "match") {
         const webHex = web[mode](entry.web);
         if (!webHex) {
-          errors.push(`${mode}: token web „--${entry.web}" nie rozwiązuje się do koloru w globals.css`);
+          errors.push(`${mode}: web token "--${entry.web}" does not resolve to a colour in globals.css`);
           continue;
         }
         const delta = channelDelta(webHex, mobileHex);
         if (delta > CHANNEL_TOLERANCE) {
           errors.push(
-            `${mode}: rozjazd „${entry.web}"↔„${entry.mobile}" web ${webHex} vs mobile ${mobileHex} (Δ=${delta} > ${CHANNEL_TOLERANCE}). ` +
-              `Zestrój wartości albo, jeśli różnica jest zamierzona, dopisz powód do PARITY.`,
+            `${mode}: drift "${entry.web}" against "${entry.mobile}", web ${webHex} vs mobile ${mobileHex} (delta=${delta} > ${CHANNEL_TOLERANCE}). ` +
+              `Align the values, or write the reason into PARITY if the difference is intended.`,
           );
         } else {
           matched++;
@@ -228,11 +230,11 @@ export function checkParity({ css, mobile }) {
     }
   }
 
-  // token w mobile, którego nie pokrywa żaden wpis PARITY — wymusza decyzję
+  // A mobile token no PARITY entry covers: this forces a decision.
   for (const mode of ["light", "dark"]) {
     for (const token of Object.keys(mobileByMode[mode])) {
       if (!covered[mode].has(token)) {
-        errors.push(`${mode}: token mobile „${token}" nie ma wpisu w PARITY — dodaj mapowanie albo wyjątek z powodem`);
+        errors.push(`${mode}: mobile token "${token}" has no PARITY entry: add a mapping, or an exception with a reason`);
       }
     }
   }
@@ -246,14 +248,14 @@ function main() {
   try {
     result = checkParity(loadSources());
   } catch (err) {
-    console.error(`TOKEN_PARITY błąd parsera: ${err.message}`);
+    console.error(`TOKEN_PARITY parser error: ${err.message}`);
     process.exit(1);
   }
   if (json) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     for (const d of result.divergences) {
-      console.log(`  wyjątek ${d.mode}: ${d.web}↔${d.mobile} — ${d.reason}`);
+      console.log(`  exception ${d.mode}: ${d.web} against ${d.mobile}: ${d.reason}`);
     }
     for (const e of result.errors) console.error(`TOKEN_PARITY ${e}`);
     console.log(

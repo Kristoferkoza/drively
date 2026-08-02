@@ -19,35 +19,35 @@ const mobileTokens = JSON.parse(
     fontFamily: Record<string, string[]>;
 };
 
-describe('rola text-label (etykieta wersalikami)', () => {
-    it('jest zapisana jako token w globals.css z pełną definicją', () => {
+describe('the text-label role (an all-caps label)', () => {
+    it('is declared as a token in globals.css with a full definition', () => {
         assert.match(globalsCss, /--text-label:\s*0\.625rem/);
         assert.match(globalsCss, /--text-label--line-height:\s*1\.5/);
         assert.match(globalsCss, /--text-label--letter-spacing:\s*0\.11em/);
         assert.match(globalsCss, /--text-label--font-weight:\s*700/);
     });
 
-    it('ma parytet rozmiaru w mobile tokens.json', () => {
+    it('has size parity in the mobile tokens.json', () => {
         // 0.625rem × 16 = 10px
         assert.equal(mobileTokens.fontSize.label[0], '10px');
         assert.equal(mobileTokens.fontSize.label[1].lineHeight, '15px');
     });
 });
 
-describe('role krojów (parytet nazw z mobile)', () => {
-    it('web definiuje font-heading i font-body jako aliasy ról', () => {
+describe('font roles (name parity with mobile)', () => {
+    it('web defines font-heading and font-body as role aliases', () => {
         assert.match(globalsCss, /--font-heading:\s*var\(--font-archivo\)/);
         assert.match(globalsCss, /--font-body:\s*var\(--font-manrope\)/);
     });
 
-    it('mobile ma te same role w tokens.json', () => {
+    it('mobile carries the same roles in tokens.json', () => {
         assert.ok(mobileTokens.fontFamily.heading[0].startsWith('Archivo'));
         assert.ok(mobileTokens.fontFamily.body[0].startsWith('Manrope'));
     });
 });
 
-describe('MetricTile adoptuje role', () => {
-    it('etykieta każdego wariantu mówi rolą text-label', () => {
+describe('MetricTile adopts the roles', () => {
+    it('each variant label speaks in the text-label role', () => {
         for (const variant of [
             'card',
             'summary',
@@ -63,7 +63,7 @@ describe('MetricTile adoptuje role', () => {
         }
     });
 
-    it('wartość każdego wariantu ma cyfry tabelaryczne', () => {
+    it('each variant value uses tabular figures', () => {
         for (const variant of [
             'card',
             'summary',

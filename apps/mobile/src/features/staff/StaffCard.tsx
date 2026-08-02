@@ -26,7 +26,7 @@ export function StaffCard({
                 <Text weight="bold" className="flex-1">
                     {displayName}
                 </Text>
-                {/* Parytet z web lib/status/staff.ts: Nieaktywny = ton secondary. */}
+                {/* Parity with web lib/status/staff.ts: inactive reads as the secondary tone. */}
                 <Badge variant={isActive ? 'success' : 'secondary'}>
                     {isActive ? 'Aktywny' : 'Nieaktywny'}
                 </Badge>

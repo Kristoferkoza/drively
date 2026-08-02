@@ -11,7 +11,7 @@ import {
 
 // L26-FIN-01: statusy zwrotów są pełnoprawną częścią domeny płatności kursowej.
 describe('course payment refund statuses', () => {
-    it('zwroty mają etykiety i wariant ostrzegawczy', () => {
+    it('refunds have labels and a warning variant', () => {
         assert.equal(getPaymentStatusLabel('REFUNDED'), 'Zwrócona');
         assert.equal(
             getPaymentStatusLabel('PARTIALLY_REFUNDED'),
@@ -21,7 +21,7 @@ describe('course payment refund statuses', () => {
         assert.equal(getPaymentStatusVariant('PARTIALLY_REFUNDED'), 'warning');
     });
 
-    it('lista wartości filtra pokrywa wyłącznie domenę CoursePayment', () => {
+    it('the filter value list covers the CoursePayment domain and nothing else', () => {
         assert.deepEqual(
             [...paymentStatusValues],
             [
@@ -37,7 +37,7 @@ describe('course payment refund statuses', () => {
         }
     });
 
-    it('wiersz finansów wymaga pól zwrotu i przyjmuje status REFUNDED', () => {
+    it('a finance row requires the refund fields and accepts the REFUNDED status', () => {
         const row = financePaymentSchema.parse({
             uuid: '7d9a4f24-1a5b-4f7e-9a44-3e1c2b8d9e10',
             enrollmentUuid: '7d9a4f24-1a5b-4f7e-9a44-3e1c2b8d9e10',

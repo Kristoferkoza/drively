@@ -25,7 +25,7 @@ export const formatModerationReviewTime = (value: number | null): string => {
     if (value === null) return 'Brak danych';
     if (value < 1) return 'poniżej 1 h';
 
-    // Powyzej dwoch dob godziny przestaja byc czytelne ("586,1 h") - pokazuj dni.
+    // Past two days an hour count stops being readable ("586,1 h") - show days.
     if (value >= 48) {
         return formatCountPl(Math.round(value / 24), {
             one: 'dzień',

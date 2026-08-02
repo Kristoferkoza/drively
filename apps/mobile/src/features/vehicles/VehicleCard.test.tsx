@@ -65,7 +65,7 @@ describe('VehicleCard', () => {
             <VehicleCard vehicle={makeVehicle({ status: 'SERVICE' })} />,
         );
 
-        // Parytet etykiet z web lib/status/vehicles.ts (L26-DS-07).
+        // Label parity with web lib/status/vehicles.ts (L26-DS-07).
         expect(screen.getByText('Serwis')).toBeTruthy();
     });
 

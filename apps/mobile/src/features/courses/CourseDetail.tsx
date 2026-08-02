@@ -19,7 +19,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 import { COURSE_STATUS } from './CourseCard';
 import { type MyCourseDetail } from './api';
 
-// Parytet z web lib/status/payments.ts, kontekst kursu (L26-DS-07).
+// Parity with web lib/status/payments.ts, course context (L26-DS-07).
 const PAYMENT: Record<
     'SUCCEEDED' | 'PARTIALLY_REFUNDED' | 'REFUNDED' | 'FAILED' | 'MISSING',
     {
