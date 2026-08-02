@@ -22,7 +22,9 @@ from ..selectors.students import (
     apply_student_scope,
     get_school_preferred_instructor_queue_enrollments,
     get_school_student_enrollments,
+    get_school_student_summary_counts,
     get_school_waiting_instructor_enrollments,
+    get_school_waiting_queue_summary_counts,
     order_school_student_enrollments,
 )
 from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
@@ -73,7 +75,11 @@ class SchoolStudentListView(APIView):
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolStudentListResponseSerializer(
-            {"items": items, "totalCount": total_count},
+            {
+                "items": items,
+                "totalCount": total_count,
+                **get_school_student_summary_counts(queryset),
+            },
             context={"membership": membership},
         )
         return Response(serializer.data)
@@ -94,7 +100,11 @@ class SchoolStudentWaitingInstructorListView(APIView):
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolStudentWaitingInstructorResponseSerializer(
-            {"items": items, "totalCount": total_count},
+            {
+                "items": items,
+                "totalCount": total_count,
+                **get_school_waiting_queue_summary_counts(queryset),
+            },
             context={"membership": membership},
         )
         return Response(serializer.data)
@@ -125,7 +135,12 @@ class SchoolPreferredInstructorQueueView(APIView):
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolPreferredInstructorQueueResponseSerializer(
-            {"instructor": instructor, "items": items, "totalCount": total_count},
+            {
+                "instructor": instructor,
+                "items": items,
+                "totalCount": total_count,
+                **get_school_waiting_queue_summary_counts(queryset),
+            },
             context={"membership": membership},
         )
         return Response(serializer.data)

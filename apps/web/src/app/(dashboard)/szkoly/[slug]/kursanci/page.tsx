@@ -56,8 +56,10 @@ const StudentsPage = async ({
     return (
         <StudentsAreaShell schoolDetails={schoolDetails}>
             <StudentsSummaryCards
-                students={students.items}
                 totalCount={students.totalCount}
+                activeCount={students.activeCount}
+                withoutInstructorCount={students.withoutInstructorCount}
+                unpaidCount={students.unpaidCount}
             />
 
             <StudentsList

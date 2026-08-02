@@ -199,6 +199,10 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
 class SchoolStudentListResponseSerializer(serializers.Serializer):
     items = SchoolStudentListItemSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
+    # Counted over the filter, not over the page on screen (L26-HYG-16).
+    activeCount = serializers.IntegerField(min_value=0)
+    withoutInstructorCount = serializers.IntegerField(min_value=0)
+    unpaidCount = serializers.IntegerField(min_value=0)
 
 
 class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializer):
@@ -323,6 +327,9 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
 class SchoolStudentWaitingInstructorResponseSerializer(serializers.Serializer):
     items = SchoolStudentWaitingInstructorItemSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
+    withPreferenceCount = serializers.IntegerField(min_value=0)
+    withActiveProposalCount = serializers.IntegerField(min_value=0)
+    longWaitCount = serializers.IntegerField(min_value=0)
 
 
 class SchoolPreferredInstructorQueueInstructorSerializer(serializers.Serializer):
@@ -342,6 +349,9 @@ class SchoolPreferredInstructorQueueResponseSerializer(serializers.Serializer):
     instructor = SchoolPreferredInstructorQueueInstructorSerializer()
     items = SchoolStudentWaitingInstructorItemSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
+    withPreferenceCount = serializers.IntegerField(min_value=0)
+    withActiveProposalCount = serializers.IntegerField(min_value=0)
+    longWaitCount = serializers.IntegerField(min_value=0)
 
 
 class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):

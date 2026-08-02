@@ -45,6 +45,9 @@ const WaitingInstructorStudentsPage = async ({
                 schoolSlug={slug}
                 students={queue.items}
                 totalCount={queue.totalCount}
+                withPreferenceCount={queue.withPreferenceCount}
+                withActiveProposalCount={queue.withActiveProposalCount}
+                longWaitCount={queue.longWaitCount}
             />
         </StudentsAreaShell>
     );

@@ -1,31 +1,31 @@
 import { MetricTile, MetricTileGrid } from '@/components/metrics';
 
-import type { SchoolStudent } from '../lib/schemas';
-
 interface StudentsSummaryCardsProps {
-    students: SchoolStudent[];
     totalCount: number;
+    activeCount: number;
+    withoutInstructorCount: number;
+    unpaidCount: number;
 }
 
+/**
+ * The roster tiles, counted by the backend over the filter (L26-HYG-16).
+ *
+ * They used to be counted here from the page's own `students` array: with the
+ * default limit of ten, "Bez instruktora: 3" meant three among the ten rows on
+ * screen, out of ninety. Only one tile admitted it, by saying "na stronie" in
+ * its label, which made the other three read as school-wide facts.
+ */
 export const StudentsSummaryCards = ({
-    students,
     totalCount,
+    activeCount,
+    withoutInstructorCount,
+    unpaidCount,
 }: StudentsSummaryCardsProps) => {
-    const visibleActive = students.filter(
-        (student) => student.status === 'ACTIVE',
-    ).length;
-    const visibleUnassigned = students.filter(
-        (student) => !student.instructor.assigned,
-    ).length;
-    const visibleMissingPayments = students.filter(
-        (student) => student.payment.status !== 'SUCCEEDED',
-    ).length;
-
     const cards = [
         { label: 'Kursanci łącznie', value: totalCount },
-        { label: 'Aktywni na stronie', value: visibleActive },
-        { label: 'Bez instruktora', value: visibleUnassigned },
-        { label: 'Do sprawdzenia płatność', value: visibleMissingPayments },
+        { label: 'Aktywni', value: activeCount },
+        { label: 'Bez instruktora', value: withoutInstructorCount },
+        { label: 'Do sprawdzenia płatność', value: unpaidCount },
     ];
 
     return (

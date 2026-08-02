@@ -266,6 +266,12 @@ const schoolStudentSchema = z.object({
 const schoolStudentsResponseSchema = z.object({
     items: z.array(schoolStudentSchema),
     totalCount: z.number().int().min(0),
+    // Counted by the backend over the whole filtered set. They used to be
+    // counted here from the page on screen, so a roster of ninety read the
+    // ten rows it happened to show (L26-HYG-16).
+    activeCount: z.number().int().min(0),
+    withoutInstructorCount: z.number().int().min(0),
+    unpaidCount: z.number().int().min(0),
 });
 
 const studentWaitEstimateLevelSchema = z.enum([
@@ -325,12 +331,18 @@ const schoolPreferredInstructorQueueInstructorSchema = z.object({
 const schoolWaitingInstructorStudentsResponseSchema = z.object({
     items: z.array(schoolWaitingInstructorStudentSchema),
     totalCount: z.number().int().min(0),
+    withPreferenceCount: z.number().int().min(0),
+    withActiveProposalCount: z.number().int().min(0),
+    longWaitCount: z.number().int().min(0),
 });
 
 const schoolPreferredInstructorQueueResponseSchema = z.object({
     instructor: schoolPreferredInstructorQueueInstructorSchema,
     items: z.array(schoolWaitingInstructorStudentSchema),
     totalCount: z.number().int().min(0),
+    withPreferenceCount: z.number().int().min(0),
+    withActiveProposalCount: z.number().int().min(0),
+    longWaitCount: z.number().int().min(0),
 });
 
 const schoolStudentDetailSchema = schoolStudentSchema.extend({

@@ -22,6 +22,11 @@ interface WaitingInstructorQueueProps {
     schoolSlug: string;
     students: SchoolWaitingInstructorStudent[];
     totalCount: number;
+    // Counted by the backend over the whole queue. Counting them from
+    // `students` counted the page (L26-HYG-16).
+    withPreferenceCount: number;
+    withActiveProposalCount: number;
+    longWaitCount: number;
     title?: string;
     description?: string;
     backLinkHref?: string;
@@ -185,21 +190,14 @@ export const WaitingInstructorQueue = ({
     schoolSlug,
     students,
     totalCount,
+    withPreferenceCount,
+    withActiveProposalCount,
+    longWaitCount,
     title = 'Kolejka do instruktora',
     description = 'Najstarsi oczekujący są na górze listy.',
     backLinkHref = schoolRoutes.students.format({ schoolSlug }),
     backLinkLabel = 'Wszyscy kursanci',
 }: WaitingInstructorQueueProps) => {
-    const withPreference = students.filter(
-        (student) => student.preferredInstructorName,
-    ).length;
-    const withActiveProposal = students.filter(
-        (student) => student.activeProposal,
-    ).length;
-    const withLongWaitEstimate = students.filter((student) =>
-        ['LONG', 'VERY_LONG'].includes(student.waitEstimate.level),
-    ).length;
-
     if (students.length === 0) {
         return (
             <Card>
@@ -227,19 +225,19 @@ export const WaitingInstructorQueue = ({
                 <MetricTile
                     variant="summary"
                     label="Z preferencją"
-                    value={withPreference}
+                    value={withPreferenceCount}
                     helper="Czekają na konkretnego instruktora"
                 />
                 <MetricTile
                     variant="summary"
                     label="Propozycje w toku"
-                    value={withActiveProposal}
+                    value={withActiveProposalCount}
                     helper="Wysłane do decyzji kursanta"
                 />
                 <MetricTile
                     variant="summary"
                     label="Długie oczekiwanie"
-                    value={withLongWaitEstimate}
+                    value={longWaitCount}
                     helper="Warto rozważyć alternatywnego instruktora"
                 />
             </MetricTileGrid>

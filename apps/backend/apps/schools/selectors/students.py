@@ -12,8 +12,14 @@ from ..models import (
     DrivingLessonStatus,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
+    SchoolStaffMembership,
 )
 from ..permissions import get_role_attributes
+from ..serializers.student_wait_estimates import (
+    LONG_WAIT_LEVELS,
+    classify_wait_estimate_level,
+    get_instructor_active_students_count,
+)
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
 from .object_scope import visible_to
@@ -298,3 +304,90 @@ def order_school_student_enrollments(queryset, sort_by):
     if sort_by == "practice-desc":
         return queryset.order_by("-practice_done", "user__last_name", "user__first_name")
     return queryset.order_by("user__last_name", "user__first_name", "user__email")
+
+
+def get_school_student_summary_counts(queryset) -> dict[str, int]:
+    """The roster tiles, counted over the filter rather than over one page.
+
+    The tiles used to mix one number from the whole set with three counted from
+    the ten rows on screen, and only one of them admitted it in its label
+    (L26-HYG-16). A school with ninety learners read "3 bez instruktora" and it
+    meant "3 among the ten you can see", which is the kind of number somebody
+    plans a week around.
+
+    Counted here, on the same filtered queryset the page is built from, so the
+    tiles answer the question the filter asked.
+    """
+    return queryset.aggregate(
+        activeCount=Count("id", filter=Q(status=CourseEnrollmentStatus.ACTIVE)),
+        withoutInstructorCount=Count(
+            "id",
+            filter=Q(assigned_instructor__isnull=True, instructor_name=""),
+        ),
+        unpaidCount=Count("id", filter=~Q(payment__status=CoursePaymentStatus.SUCCEEDED)),
+    )
+
+
+def get_school_waiting_queue_summary_counts(queryset) -> dict[str, int]:
+    """The queue tiles, counted over the whole queue.
+
+    `withPreferenceCount` and `withActiveProposalCount` are plain set questions.
+    `longWaitCount` is not: the level comes from a per-enrollment estimate whose
+    inputs are per-instructor aggregates, so it is computed here from those
+    aggregates and classified by `classify_wait_estimate_level` — the same
+    function the per-row estimate uses. Re-deriving the thresholds would put the
+    tile and the row it summarises on two different rulebooks.
+    """
+    rows = list(
+        queryset.values(
+            "id",
+            "started_at",
+            "created_at",
+            "preferred_instructor_id",
+            "school_id",
+        )
+    )
+
+    with_preference = sum(1 for row in rows if row["preferred_instructor_id"])
+    with_active_proposal = (
+        queryset.filter(
+            instructor_assignment_proposals__status=InstructorAssignmentProposalStatus.PENDING,
+        )
+        .distinct()
+        .count()
+    )
+
+    today = timezone.localdate()
+    by_instructor: dict[int, list[dict]] = {}
+    for row in rows:
+        if row["preferred_instructor_id"]:
+            by_instructor.setdefault(row["preferred_instructor_id"], []).append(row)
+
+    long_wait = 0
+    for instructor_id, queue in by_instructor.items():
+        instructor = (
+            SchoolStaffMembership.objects.filter(id=instructor_id).select_related("user").first()
+        )
+        if instructor is None:
+            continue
+
+        active_students = get_instructor_active_students_count(instructor.school, instructor)
+        # One ordering for the whole queue, so a position is read once instead of
+        # asked per row.
+        queue.sort(key=lambda entry: (entry["started_at"], entry["created_at"], entry["id"]))
+
+        for position, entry in enumerate(queue, start=1):
+            waiting_days = max((today - entry["started_at"]).days, 0) if entry["started_at"] else 0
+            level = classify_wait_estimate_level(
+                waiting_days=waiting_days,
+                queue_position=position,
+                instructor_active_students_count=active_students,
+            )
+            if level in LONG_WAIT_LEVELS:
+                long_wait += 1
+
+    return {
+        "withPreferenceCount": with_preference,
+        "withActiveProposalCount": with_active_proposal,
+        "longWaitCount": long_wait,
+    }

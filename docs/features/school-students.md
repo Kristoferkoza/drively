@@ -37,8 +37,21 @@ otwiera sie - strona pokazuje "nie znaleziono", a nie pusta karte.
 
 Lista pokazuje kursy kursantow wraz z najwazniejszymi danymi: kursant i jego
 kontakt, kategoria, kurs, status, instruktor, postep, cena, status platnosci oraz
-daty ostatniej i najblizszej jazdy. Nad lista widac liczniki podsumowujace biezaca
-strone.
+daty ostatniej i najblizszej jazdy.
+
+Nad listą widać liczniki: ilu kursantów łącznie, ilu aktywnych, ilu bez
+instruktora i przy ilu płatność wymaga sprawdzenia. **Liczą cały zbiór po
+zastosowaniu filtrów, a nie stronę na ekranie** (`L26-HYG-16`). Wcześniej trzy
+z nich liczyły widoczną stronę, domyślnie dziesięć wierszy, i tylko jeden z nich
+przyznawał się do tego w etykiecie: przy dziewięćdziesięciu kursantach „bez
+instruktora: 3" znaczyło „trzech wśród dziesięciu, których widzisz". Liczniki
+idą teraz z odpowiedzi backendu, tak jak na sąsiednich ekranach dokumentów
+i egzaminów.
+
+Ta sama zasada obowiązuje w kolejce do instruktora: „z preferencją",
+„propozycje w toku" i „długie oczekiwanie" liczą całą kolejkę. Poziom „długiego
+oczekiwania" rozstrzyga ta sama funkcja progów, co ocena przy pojedynczym
+wierszu, więc kafelek i wiersz, który podsumowuje, nie mogą się rozjechać.
 
 Liste mozna filtrowac i sortowac:
 
