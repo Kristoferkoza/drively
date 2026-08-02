@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { fetchValidated } from '@/lib/api/client';
+import { apiFetch, fetchValidated } from '@/lib/api/client';
 import { withListLimit } from '@/lib/listPage';
 
 /**
@@ -11,11 +11,11 @@ import { withListLimit } from '@/lib/listPage';
  * Almost none of it is a phone's business. What is kept below is what somebody
  * reading on a bus needs, and Zod drops the rest.
  *
- * The endpoints are public since L26-DZ-04, but the app sits behind the auth
- * gate, so the token travels anyway and the per-user fields are answered for the
- * real reader. `isSaved` and `isCompleted` are among them and are deliberately
- * not read here: saving belongs to slice 2 of this row, and a schema that parses
- * a field nothing renders is a promise the screen does not keep.
+ * The reading endpoints are public since L26-DZ-04, but the app sits behind the
+ * auth gate, so the token travels anyway and the per-user fields are answered
+ * for the real reader. `isSaved` is one of them and is read since slice 2/3.
+ * `isCompleted` still is not: marking a material as done has no screen here, and
+ * a schema that parses a field nothing renders is a promise it does not keep.
  */
 const driverZonePostKindSchema = z.enum([
     'EDUCATIONAL_MATERIAL',
@@ -42,6 +42,7 @@ export const driverZonePostSchema = z.object({
     // choosing between two of them wants to know.
     estimatedLearningMinutes: z.number().int().nullable().default(null),
     materialTypeLabel: z.string().default(''),
+    isSaved: z.boolean().default(false),
 });
 
 export type DriverZonePost = z.infer<typeof driverZonePostSchema>;
@@ -103,3 +104,33 @@ export function fetchDriverZonePost(
         `/api/v1/driver-zone/posts/${postUuid}/`,
     );
 }
+
+/**
+ * The reading list somebody built themselves.
+ *
+ * Its own endpoint rather than a `saved=1` filter on the post list, because the
+ * backend has no such filter: saved entries are only reachable through this
+ * route (`driver_zone/urls.py`, `driver-zone-saved-material-list`).
+ */
+export function fetchSavedMaterials(): Promise<DriverZonePostsResponse> {
+    return fetchValidated(
+        driverZonePostsResponseSchema,
+        withListLimit('/api/v1/driver-zone/saved-materials/'),
+    );
+}
+
+/**
+ * Only a material can be saved. The endpoint is scoped to educational materials
+ * and answers 404 for a legal update, verified against the running backend, so
+ * the button that calls this belongs on one kind of article and not on both.
+ */
+export function saveMaterial(postUuid: string): Promise<void> {
+    return apiFetch(savedMaterialPath(postUuid), { method: 'POST', body: {} });
+}
+
+export function unsaveMaterial(postUuid: string): Promise<void> {
+    return apiFetch(savedMaterialPath(postUuid), { method: 'DELETE' });
+}
+
+const savedMaterialPath = (postUuid: string) =>
+    `/api/v1/driver-zone/posts/${postUuid}/saved-material/`;

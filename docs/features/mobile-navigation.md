@@ -108,11 +108,11 @@ nie prowadzi donikąd.
 
 ## Strefa kierowcy
 
-Zakładka prowadzi do dwóch list: **Materiały** i **Aktualności prawne**. To
-świadomie mniej niż w panelu web, gdzie Strefa kierowcy ma 29 tras. Na telefon
-przeniesione zostało to, co się czyta; moderacja, zgłaszanie treści i narzędzia
-autorskie zostają na komputerze, bo żadna z tych czynności nie jest robiona na
-przystanku (`L26-MOB-E01`).
+Zakładka prowadzi do trzech list: **Materiały**, **Aktualności prawne** i
+**Zapisane**. To świadomie mniej niż w panelu web, gdzie Strefa kierowcy ma 29
+tras. Na telefon przeniesione zostało to, co się czyta; moderacja, zgłaszanie
+treści i narzędzia autorskie zostają na komputerze, bo żadna z tych czynności
+nie jest robiona na przystanku (`L26-MOB-E01`).
 
 Wiersz listy odpowiada na inne pytanie w zależności od rodzaju wpisu. Przy
 materiale liczy się, ile czasu zajmie: typ, liczba minut i kategoria. Przy
@@ -127,3 +127,13 @@ Płatny materiał, do którego czytelnik nie ma dostępu, przychodzi z backendu 
 treścią podmienioną na zapowiedź. Ekran mówi to wprost i kieruje do panelu, bo
 zakupu materiału nie da się dokończyć w aplikacji. Bez tego zdania czytelnik
 widzi dwa zdania i żadnego powodu, dla którego materiał jest tak krótki.
+
+**Zapisać można wyłącznie materiał.** Backend zawęża trasę zapisu do materiałów
+edukacyjnych i na aktualność prawną odpowiada 404, więc przycisk jest tylko przy
+materiale. To nie jest kwestia gustu: przycisk przy aktualności byłby akcją,
+która nie może się udać.
+
+Przycisk idzie za odpowiedzią serwera, nie za dotknięciem: `isSaved` przychodzi
+z ponownie pobranego wpisu, więc nieudane żądanie zostawia czytelnika przy
+prawdzie zamiast przy zakładce, której nie ma. Lista **Zapisane** ma własny
+endpoint, bo backend nie zna filtra `saved=1` na liście wpisów.

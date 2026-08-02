@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
 
-import { BookOpen, Scale } from 'lucide-react-native';
+import { BookOpen, Bookmark, Scale } from 'lucide-react-native';
 
 import { Heading, NavRow, Screen, Text } from '@/components/ui';
 
@@ -36,6 +36,12 @@ export default function DriverZoneHubScreen() {
                     label="Aktualności prawne"
                     description="Co się zmienia i od kiedy obowiązuje"
                     onPress={() => router.push('/strefa-kierowcy/aktualnosci')}
+                />
+                <NavRow
+                    icon={Bookmark}
+                    label="Zapisane"
+                    description="Materiały odłożone na później"
+                    onPress={() => router.push('/strefa-kierowcy/zapisane')}
                 />
             </View>
         </Screen>

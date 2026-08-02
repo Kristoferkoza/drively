@@ -44,3 +44,15 @@ export function isLockedMaterial(post: {
 }): boolean {
     return post.requiresPayment && !post.hasAccess;
 }
+
+/**
+ * Whether this entry can go on the reader's own list.
+ *
+ * The backend scopes `posts/<uuid>/saved-material/` to educational materials and
+ * answers **404** for a legal update, verified against the running backend. So
+ * this is not a taste question about which article deserves a button: offering
+ * it on an aktualność prawna would offer an action that cannot succeed.
+ */
+export function isSavable(post: { kind: DriverZonePost['kind'] }): boolean {
+    return post.kind === 'EDUCATIONAL_MATERIAL';
+}

@@ -13,8 +13,9 @@ import {
     Screen,
     Text,
 } from '@/components/ui';
+import { SaveMaterialButton } from '@/features/driverZone/SaveMaterialButton';
 import { fetchDriverZonePost } from '@/features/driverZone/api';
-import { isLockedMaterial } from '@/features/driverZone/postMeta';
+import { isLockedMaterial, isSavable } from '@/features/driverZone/postMeta';
 import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
@@ -151,6 +152,13 @@ export default function DriverZonePostScreen() {
                             >
                                 Otwórz materiał
                             </Button>
+                        ) : null}
+
+                        {isSavable(data) ? (
+                            <SaveMaterialButton
+                                postUuid={data.uuid}
+                                isSaved={data.isSaved}
+                            />
                         ) : null}
 
                         {/*

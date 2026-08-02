@@ -12,9 +12,15 @@ import { describePostMeta } from './postMeta';
 export function PostCard({
     post,
     onPress,
+    showSaved = true,
 }: {
     post: DriverZonePost;
     onPress: () => void;
+    /**
+     * Off on the saved list, where every row is saved and the badge would say
+     * the same thing as the screen title, once per card.
+     */
+    showSaved?: boolean;
 }) {
     const colors = useThemeColors();
     const meta = describePostMeta(post);
@@ -42,12 +48,26 @@ export function PostCard({
                         </Text>
                     ) : null}
 
+                    {/*
+                     * One badge slot, and the two kinds fill it with the fact
+                     * each of them has. On a material that is whether it is
+                     * already on the reader's own list, so browsing does not
+                     * mean re-opening entries they saved last week.
+                     */}
                     {post.kind === 'LEGAL_UPDATE' &&
                     post.legalImpactLevelLabel ? (
                         <View className="flex-row">
                             <Badge variant="secondary">
                                 {post.legalImpactLevelLabel}
                             </Badge>
+                        </View>
+                    ) : null}
+
+                    {showSaved &&
+                    post.kind === 'EDUCATIONAL_MATERIAL' &&
+                    post.isSaved ? (
+                        <View className="flex-row">
+                            <Badge variant="secondary">Zapisane</Badge>
                         </View>
                     ) : null}
                 </View>
