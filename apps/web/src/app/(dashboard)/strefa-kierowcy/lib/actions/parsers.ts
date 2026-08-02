@@ -7,6 +7,7 @@ import {
 
 import {
     contentReportFormSchema,
+    draftRevisionFormSchema,
     educationalMaterialSubmissionFormSchema,
     jobAlertFormSchema,
     jobOfferSubmissionFormSchema,
@@ -16,6 +17,7 @@ import {
     reportModerationFormSchema,
     submissionModerationFormSchema,
     type ContentReportFormData,
+    type DraftRevisionFormData,
     type EducationalMaterialSubmissionFormData,
     type JobAlertFormData,
     type JobOfferSubmissionFormData,
@@ -161,6 +163,22 @@ export const getJobOfferSubmissionInput = (
         isRemoteRecruitment: getBooleanValue(formData, 'isRemoteRecruitment'),
         jobExperienceLevel: getStringValue(formData, 'jobExperienceLevel'),
         tags: getStringArrayValue(formData, 'tags'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getDraftRevisionInput = (
+    formData: FormData,
+): ValidationResult<DraftRevisionFormData> => {
+    const parsed = draftRevisionFormSchema.safeParse({
+        title: getStringValue(formData, 'title'),
+        excerpt: getStringValue(formData, 'excerpt'),
+        content: getStringValue(formData, 'content'),
+        summaryForLearners: getStringValue(formData, 'summaryForLearners'),
+        note: getStringValue(formData, 'note'),
     });
 
     if (!parsed.success) return { success: false };

@@ -3,9 +3,14 @@ import { createMutationAction } from '@/lib/actions';
 import {
     resolveDriverZoneReportsService,
     resolveDriverZoneSubmissionService,
+    reviseDriverZoneDraftService,
 } from '../api';
 import type {
+    DraftRevisionFormData,
+    DraftRevisionFormField,
+    DraftRevisionFormState,
     DriverZoneModerationResolveResponse,
+    DriverZoneModerationSubmission,
     DriverZoneSubmissionModerationResponse,
     ReportModerationFormData,
     ReportModerationFormField,
@@ -16,6 +21,7 @@ import type {
 } from '../schemas';
 import { getDriverZoneErrorFormState } from './errorState';
 import {
+    getDraftRevisionInput,
     getReportModerationInput,
     getSubmissionModerationInput,
 } from './parsers';
@@ -135,4 +141,68 @@ export const resolveDriverZoneReports = async (
     formData: FormData,
 ): Promise<ReportModerationFormState> => {
     return await getResolveReportsMutation(postUuid)(previousState, formData);
+};
+
+const DRAFT_REVISION_FIELD_MAP: Partial<
+    Record<string, DraftRevisionFormField>
+> = {
+    title: 'title',
+    excerpt: 'excerpt',
+    content: 'content',
+    summaryForLearners: 'summaryForLearners',
+    note: 'note',
+};
+
+const UNEXPECTED_DRAFT_REVISION_ERROR_MESSAGE =
+    'Nie udało się zapisać poprawki szkicu.';
+
+// Only the fields the moderator actually changed travel to the backend. Sending
+// the whole entry back would overwrite text nobody touched with a stale copy of
+// itself if two people had the queue open (L26-DZ-07).
+const getChangedFields = ({
+    title,
+    excerpt,
+    content,
+    summaryForLearners,
+}: DraftRevisionFormData) => ({
+    ...(title ? { title } : {}),
+    ...(excerpt ? { excerpt } : {}),
+    ...(content ? { content } : {}),
+    ...(summaryForLearners ? { summaryForLearners } : {}),
+});
+
+const getReviseDraftMutation = (postUuid: string) =>
+    createMutationAction<
+        DraftRevisionFormData,
+        DriverZoneModerationSubmission,
+        DraftRevisionFormState
+    >({
+        parse: getDraftRevisionInput,
+        mutate: (input) =>
+            reviseDriverZoneDraftService(postUuid, {
+                ...getChangedFields(input),
+                ...(input.note ? { note: input.note } : {}),
+            }),
+        revalidate: () => getSubmissionModerationRevalidationPaths(),
+        success: () => ({
+            success: true,
+            message: 'Poprawka zapisana. Szkic dalej czeka na decyzję.',
+        }),
+        catchError: ({ error }) =>
+            getDriverZoneErrorFormState(
+                error,
+                UNEXPECTED_DRAFT_REVISION_ERROR_MESSAGE,
+                DRAFT_REVISION_FIELD_MAP,
+            ),
+        invalidMessage: INVALID_MODERATION_DATA_MESSAGE,
+        errorMessage: UNEXPECTED_DRAFT_REVISION_ERROR_MESSAGE,
+        logLabel: 'reviseDriverZoneDraft',
+    });
+
+export const reviseDriverZoneDraft = async (
+    postUuid: string,
+    previousState: DraftRevisionFormState,
+    formData: FormData,
+): Promise<DraftRevisionFormState> => {
+    return await getReviseDraftMutation(postUuid)(previousState, formData);
 };

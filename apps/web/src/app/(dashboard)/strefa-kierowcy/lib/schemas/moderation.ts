@@ -14,6 +14,7 @@ export {
 } from './moderation/stats';
 export {
     driverZoneModerationSubmissionQueueResponseSchema,
+    driverZoneModerationSubmissionSchema,
     driverZoneMySubmissionQueueResponseSchema,
     driverZoneSubmissionModerationResponseSchema,
     type DriverZoneModerationSubmission,

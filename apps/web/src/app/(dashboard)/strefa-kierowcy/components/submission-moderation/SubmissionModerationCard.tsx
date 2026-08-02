@@ -4,6 +4,7 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 import { DriverZoneSubmissionStatusHistory } from '../DriverZoneSubmissionStatusHistory';
+import { SubmissionDraftRevisionForm } from './SubmissionDraftRevisionForm';
 import { SubmissionModerationActions } from './SubmissionModerationActions';
 import { SubmissionModerationBadges } from './SubmissionModerationBadges';
 import { SubmissionModerationContentPreview } from './SubmissionModerationContentPreview';
@@ -76,6 +77,10 @@ export const SubmissionModerationCard = ({
                             content={post.jobResponsibilities}
                         />
                     </div>
+                )}
+
+                {post.isEditorialDraft && (
+                    <SubmissionDraftRevisionForm post={post} />
                 )}
 
                 <SubmissionModerationActions postUuid={post.uuid} />

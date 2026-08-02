@@ -27,6 +27,7 @@ import {
 import {
     resolveDriverZoneReports as resolveDriverZoneReportsAction,
     resolveDriverZoneSubmission as resolveDriverZoneSubmissionAction,
+    reviseDriverZoneDraft as reviseDriverZoneDraftAction,
 } from './actions/moderation';
 import { updateDriverZoneUserPreferences as updateDriverZoneUserPreferencesAction } from './actions/preferences';
 import {
@@ -42,6 +43,7 @@ import {
     submitJobOffer as submitJobOfferAction,
 } from './actions/submissions';
 import type {
+    DraftRevisionFormState,
     DriverZonePostKind,
     JobAlertFormState,
     LegalUpdateSubscriptionFormState,
@@ -247,4 +249,12 @@ export const submitJobOffer = async (
     formData: FormData,
 ): Promise<FormState> => {
     return await submitJobOfferAction(previousState, formData);
+};
+
+export const reviseDriverZoneDraft = async (
+    postUuid: string,
+    previousState: DraftRevisionFormState,
+    formData: FormData,
+): Promise<DraftRevisionFormState> => {
+    return await reviseDriverZoneDraftAction(postUuid, previousState, formData);
 };

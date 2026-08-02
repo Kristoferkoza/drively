@@ -55,6 +55,7 @@ export {
     getDriverZoneMySubmissions,
     resolveDriverZoneReportsService,
     resolveDriverZoneSubmissionService,
+    reviseDriverZoneDraftService,
 } from './api/moderation';
 export {
     renewJobOfferService,

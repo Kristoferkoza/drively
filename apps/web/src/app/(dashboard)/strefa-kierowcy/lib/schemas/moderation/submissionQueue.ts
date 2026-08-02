@@ -18,10 +18,12 @@ const driverZoneSubmissionStatusHistorySchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-const driverZoneModerationSubmissionSchema = z.object({
+export const driverZoneModerationSubmissionSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,
     kindLabel: z.string(),
+    // L26-DZ-06: filed by the source watcher rather than typed by a person.
+    isEditorialDraft: z.boolean().optional().default(false),
     status: driverZoneModerationStatusSchema,
     statusLabel: z.string(),
     title: z.string(),

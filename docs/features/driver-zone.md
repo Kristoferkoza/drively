@@ -216,6 +216,23 @@ i historie zmian statusu. Przy statusie "Wymaga poprawek" notatka moderatora
 mowi, co poprawic. Opublikowana wlasna oferte pracy mozesz odswiezyc, zeby
 przedluzyc jej waznosc.
 
+## Redakcja aktualności prawnych
+
+Wpisy z monitoringu źródeł prawnych trafiają do tej samej kolejki moderacji co
+zgłoszenia od ludzi, ale są w niej **oznaczone jako szkic automatyczny**.
+Różnica jest praktyczna, nie kosmetyczna: przy zgłoszeniu człowieka właściwą
+akcją jest „poproś o poprawki", bo jest komu je nanieść, a szkic automatyczny
+nie ma autora, który cokolwiek przeczyta.
+
+Dlatego karta takiego szkicu ma formularz **„Popraw szkic"**: tytuł, zapowiedź,
+treść i podsumowanie dla kursantów, wypełnione tym, co jest w kolejce. Redaktor
+zmienia zdanie i zapisuje, a potem publikuje albo odrzuca. Poprawka trafia do
+historii statusów razem z nazwiskiem i listą zmienionych pól, więc widać, czy
+wpis wyszedł taki, jaki przyszedł.
+
+Poprawienie nie jest akceptacją: szkic dalej czeka na decyzję. Nic nie
+publikuje się bez człowieka.
+
 ## Zglaszanie tresci
 
 Kazda opublikowana tresc ma akcje **Zglos tresc**. Podajesz powod (spam,

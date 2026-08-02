@@ -10,12 +10,14 @@ import {
     driverZoneModerationResolveResponseSchema,
     driverZoneModerationStatsSchema,
     driverZoneModerationSubmissionQueueResponseSchema,
+    driverZoneModerationSubmissionSchema,
     driverZoneMySubmissionQueueResponseSchema,
     driverZoneSubmissionModerationResponseSchema,
     type DriverZoneModerationAction,
     type DriverZoneModerationQueueResponse,
     type DriverZoneModerationResolveResponse,
     type DriverZoneModerationStats,
+    type DriverZoneModerationSubmission,
     type DriverZoneModerationSubmissionQueueResponse,
     type DriverZoneMySubmissionQueueResponse,
     type DriverZoneSubmissionModerationAction,
@@ -94,6 +96,23 @@ export const resolveDriverZoneSubmissionService = async (
     return driverZoneSubmissionModerationResponseSchema.parse(
         await response.json(),
     );
+};
+
+export const reviseDriverZoneDraftService = async (
+    postUuid: string,
+    input: Record<string, string>,
+): Promise<DriverZoneModerationSubmission> => {
+    const response = await api.patch(
+        driverZoneApiPaths.moderationReviseSubmission.format({ postUuid }),
+        input,
+    );
+
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać poprawki szkicu.',
+    );
+
+    return driverZoneModerationSubmissionSchema.parse(await response.json());
 };
 
 export const getDriverZoneModerationReports = async (

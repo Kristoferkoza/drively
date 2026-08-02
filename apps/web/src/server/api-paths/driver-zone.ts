@@ -24,6 +24,9 @@ export const driverZoneApiPaths = {
     contentReport: path('/api/v1/driver-zone/posts/{postUuid}/report/'),
     moderationStats: path('/api/v1/driver-zone/moderation/stats/'),
     moderationSubmissions: path('/api/v1/driver-zone/moderation/submissions/'),
+    moderationReviseSubmission: path(
+        '/api/v1/driver-zone/moderation/submissions/{postUuid}/revise/',
+    ),
     moderationResolveSubmission: path(
         '/api/v1/driver-zone/moderation/submissions/{postUuid}/resolve/',
     ),
