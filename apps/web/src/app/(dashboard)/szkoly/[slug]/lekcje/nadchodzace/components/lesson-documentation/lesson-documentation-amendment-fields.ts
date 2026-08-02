@@ -68,6 +68,12 @@ export const amendmentFields: readonly {
     },
 ];
 
+// Format hints for the fields this panel knows how to explain. The set of
+// correctable fields itself comes from the backend (L26-HYG-07), so a field
+// added there and not described here renders without a hint rather than
+// disappearing - a missing sentence is a smaller problem than a missing field.
+const FALLBACK_DESCRIPTION = { helper: '', placeholder: '' };
+
 export const getAmendmentFieldDescription = (
     fieldName: LessonEntryAmendmentFieldName,
 ): { helper: string; placeholder: string } => {
@@ -117,6 +123,8 @@ export const getAmendmentFieldDescription = (
                 helper: 'Numer ewidencyjny prowadzącego zajęcia.',
                 placeholder: 'INS/1234/WA',
             };
+        default:
+            return FALLBACK_DESCRIPTION;
     }
 };
 

@@ -20,9 +20,12 @@ export const instructorDashboardStudentSchema = z.object({
     courseLabel: z.string(),
     startedAt: dateSchema,
     nextLessonAt: dateTimeSchema.nullable(),
+    // DecimalField(decimal_places=2) on both sides, which DRF renders as a
+    // string ("12.00"). z.int() rejected every payload with half an hour in it,
+    // and it rejected the string outright (L26-HYG-07); mobile already coerces.
     practice: z.object({
-        done: z.int().nonnegative(),
-        required: z.int().positive(),
+        done: z.coerce.number().nonnegative(),
+        required: z.coerce.number().positive(),
     }),
 });
 

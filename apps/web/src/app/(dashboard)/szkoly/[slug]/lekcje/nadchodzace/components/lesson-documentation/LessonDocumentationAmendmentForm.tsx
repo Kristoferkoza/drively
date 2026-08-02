@@ -79,12 +79,7 @@ const LessonDocumentationAmendmentFormFields = ({
                 <Label id={fieldLabelId} className="text-sm">
                     Pole do korekty
                 </Label>
-                <Select
-                    value={fieldName}
-                    onValueChange={(value) =>
-                        setFieldName(value as LessonEntryAmendmentFieldName)
-                    }
-                >
+                <Select value={fieldName} onValueChange={setFieldName}>
                     <SelectTrigger
                         className="w-full"
                         aria-labelledby={fieldLabelId}

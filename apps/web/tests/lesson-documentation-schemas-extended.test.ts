@@ -113,11 +113,17 @@ describe('lessonEntryAmendmentFieldNameSchema', () => {
         assert.equal(parsed, 'durationMinutes');
     });
 
-    it('rejects an unsupported amendment field name', () => {
+    // This used to assert the opposite, and the change is deliberate
+    // (L26-HYG-07). The backend sends the correctable fields with the list and
+    // validates the name on POST, precisely so the client keeps no second copy.
+    // A closed enum here meant a field added on the server made the whole
+    // amendment list fail to parse, and the reader lost the corrections they
+    // already had over one they had never asked for.
+    it('accepts a field name the panel does not know, because the server owns the list', () => {
         const parsed =
             lessonEntryAmendmentFieldNameSchema.safeParse('studentName');
 
-        assert.equal(parsed.success, false);
+        assert.equal(parsed.success, true);
     });
 });
 

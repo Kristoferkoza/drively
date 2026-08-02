@@ -217,17 +217,13 @@ export const lessonEntryAmendmentStatusSchema = z.preprocess(
     z.enum(['pending', 'approved', 'rejected']),
 );
 
-export const lessonEntryAmendmentFieldNameSchema = z.enum([
-    'lessonDate',
-    'startedAt',
-    'endedAt',
-    'durationMinutes',
-    'practiceUnits',
-    'kilometers',
-    'officialTopic',
-    'vehicleRegistrationSnapshot',
-    'instructorRecordNumberSnapshot',
-]);
+// Not a closed list on this side (L26-HYG-07). The backend sends the correctable
+// fields with the amendment list, as {fieldName: label}, precisely so the client
+// keeps no second copy - and it validates the name on POST anyway. A local enum
+// meant that a field added on the server made the whole list fail to parse, so
+// the reader lost the corrections they already had over a field they had never
+// asked for.
+export const lessonEntryAmendmentFieldNameSchema = z.string().min(1);
 
 const lessonEntryAmendmentSchema = z.object({
     uuid: z.uuid(),

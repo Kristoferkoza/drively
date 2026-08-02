@@ -41,14 +41,23 @@ const amountColumns = [
     }),
     createColumn<SettlementRow>({
         header: 'Do wypłaty',
-        cell: (row) =>
-            row.amount !== null ? (
-                formatMoney(row.amount)
-            ) : (
-                <span className="text-muted-foreground text-xs">
-                    Brak ustalonej stawki
-                </span>
-            ),
+        // The backend says which of the two reasons an amount is absent, and
+        // they are not the same sentence (L26-HYG-07). `rateMissing` is
+        // `show_amounts and not rate`, so a reader who may not see money gets a
+        // null amount with `rateMissing: false` - their school may have agreed a
+        // rate perfectly well. Deriving this from `amount === null` told them
+        // the rate was missing, which is a claim about the school rather than
+        // about what this reader is allowed to see.
+        cell: (row) => {
+            if (row.rateMissing) {
+                return (
+                    <span className="text-muted-foreground text-xs">
+                        Brak ustalonej stawki
+                    </span>
+                );
+            }
+            return row.amount !== null ? formatMoney(row.amount) : '—';
+        },
         cellClassName: 'tabular-nums',
     }),
 ];

@@ -266,14 +266,19 @@ describe('lessonEntryAmendmentCreatePayloadSchema', () => {
         assert.equal(parsed.reason, 'Literówka w oficjalnym temacie.');
     });
 
-    it('rejects unsupported amendment field names', () => {
+    // The reversal is deliberate (L26-HYG-07). The list of correctable fields
+    // lives on the server, which sends it with the amendment list and checks
+    // the name again on POST. A second copy on this side is the thing that
+    // drifts: it either refuses a field the server accepts, or offers one the
+    // server rejects after the form is filled in.
+    it('sends a field name the server will judge, rather than judging it here', () => {
         const parsed = lessonEntryAmendmentCreatePayloadSchema.safeParse({
-            fieldName: 'privateNote',
-            newValue: 'Nie powinno przejść.',
-            reason: 'Prywatna notatka nie jest polem wpisu oficjalnego.',
+            fieldName: 'someFieldAddedLater',
+            newValue: 'Wartość do korekty.',
+            reason: 'Powód korekty wpisu oficjalnego.',
         });
 
-        assert.equal(parsed.success, false);
+        assert.equal(parsed.success, true);
     });
 });
 

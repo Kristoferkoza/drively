@@ -47,6 +47,7 @@
         "src/app/(dashboard)/moje-kursy/lib/schemas.ts",
         "src/app/(dashboard)/moje-kursy/lib/utils.ts",
         "src/app/(dashboard)/moje-kursy/lib/constants.ts",
+        "src/app/(dashboard)/szkoly/[slug]/(students)/lib/schemas.ts",
         "src/lib/status/courses.ts",
         "src/utils/pluralizePl.ts",
         "src/lib/lesson/schemas.ts",
