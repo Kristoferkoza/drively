@@ -1,12 +1,13 @@
-import { DriverZoneSection } from '../../components/DriverZoneSection';
-import type { DriverZonePost } from '../../lib/schemas';
-import type { DriverZoneSectionDefinition } from '../../lib/utils';
+import { DriverZoneSection } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneSection';
+import type { DriverZonePost } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
+import type { DriverZoneSectionDefinition } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 
 interface ExamMaterialsSectionsProps {
     materialSection: DriverZoneSectionDefinition;
     checklistMaterials: DriverZonePost[];
     theoryMaterials: DriverZonePost[];
     practicalMaterials: DriverZonePost[];
+    showPersonalActions?: boolean;
 }
 
 export const ExamMaterialsSections = ({
@@ -14,9 +15,11 @@ export const ExamMaterialsSections = ({
     checklistMaterials,
     theoryMaterials,
     practicalMaterials,
+    showPersonalActions,
 }: ExamMaterialsSectionsProps) => (
     <>
         <DriverZoneSection
+            showPersonalActions={showPersonalActions}
             section={materialSection}
             posts={checklistMaterials}
             showHeader={false}
@@ -26,6 +29,7 @@ export const ExamMaterialsSections = ({
 
         <section className="grid gap-6 xl:grid-cols-2">
             <DriverZoneSection
+                showPersonalActions={showPersonalActions}
                 section={materialSection}
                 posts={theoryMaterials}
                 showHeader={false}
@@ -33,6 +37,7 @@ export const ExamMaterialsSections = ({
                 emptyDescription="Materiały z kategorią egzaminu teoretycznego pojawią się tutaj po publikacji."
             />
             <DriverZoneSection
+                showPersonalActions={showPersonalActions}
                 section={materialSection}
                 posts={practicalMaterials}
                 showHeader={false}

@@ -6,6 +6,26 @@ w szkole jazdy, ale pomaga przejsc cala droge do prawa jazdy i pierwsze
 miesiace za kierownica. Znajdziesz ja w panelu po zalogowaniu, w menu jako
 **Strefa kierowcy**.
 
+## Co czytasz bez konta, a co wymaga logowania
+
+Rozstrzygnięcie właściciela z 01.08.2026 (decyzja A3): **treść jest publiczna,
+personalizacja zostaje za logowaniem**. Treść, która ma pozyskiwać nowych
+użytkowników, była widoczna wyłącznie dla tych, którzy już przyszli, i nie
+widziała jej żadna wyszukiwarka.
+
+Przewodniki otwarte dla każdego, bez zakładania konta i bez zmiany adresu:
+
+- **Formalności** (`/strefa-kierowcy/formalnosci`),
+- **Egzamin** (`/strefa-kierowcy/egzamin`),
+- **Po zdaniu** (`/strefa-kierowcy/po-zdaniu`).
+
+Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
+jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
+
+Za logowaniem zostają „Dla mnie", preferencje, zapisane, moje zgłoszenia,
+moderacja i przypomnienia okresu próbnego. Aktualności i materiały do czytania
+przechodzą do części publicznej w kolejnych krokach `L26-DZ-04`.
+
 Strona glowna to punkt startowy. Pokazuje spersonalizowany podglad Twojej drogi
 do prawa jazdy, kafle prowadzace do poszczegolnych obszarow, wazne alerty prawne
 i sekcje **Wyroznione przez Drively**. Sama strona glowna sluzy do wyboru

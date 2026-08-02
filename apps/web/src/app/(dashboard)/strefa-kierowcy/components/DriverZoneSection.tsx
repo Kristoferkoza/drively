@@ -11,6 +11,7 @@ interface DriverZoneSectionProps {
     showHeader?: boolean;
     emptyTitle?: string;
     emptyDescription?: string;
+    showPersonalActions?: boolean;
 }
 
 export const DriverZoneSection = ({
@@ -19,6 +20,7 @@ export const DriverZoneSection = ({
     showHeader = true,
     emptyTitle = section.emptyTitle,
     emptyDescription = section.emptyDescription,
+    showPersonalActions,
 }: DriverZoneSectionProps) => (
     <section className="space-y-4">
         {showHeader && (
@@ -36,7 +38,11 @@ export const DriverZoneSection = ({
         {posts.length > 0 ? (
             <div className="grid gap-4 lg:grid-cols-2">
                 {posts.map((post) => (
-                    <DriverZonePostCard key={post.uuid} post={post} />
+                    <DriverZonePostCard
+                        key={post.uuid}
+                        post={post}
+                        showPersonalActions={showPersonalActions}
+                    />
                 ))}
             </div>
         ) : (

@@ -1,6 +1,6 @@
-import { DriverZoneSection } from '../../components/DriverZoneSection';
-import type { DriverZonePost } from '../../lib/schemas';
-import type { DriverZoneSectionDefinition } from '../../lib/utils';
+import { DriverZoneSection } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneSection';
+import type { DriverZonePost } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
+import type { DriverZoneSectionDefinition } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 
 interface FormalityContentSectionsProps {
     materialSection: DriverZoneSectionDefinition;
@@ -8,6 +8,7 @@ interface FormalityContentSectionsProps {
     formalChecklists: DriverZonePost[];
     pkkUpdates: DriverZonePost[];
     resultUpdates: DriverZonePost[];
+    showPersonalActions?: boolean;
 }
 
 export const FormalityContentSections = ({
@@ -16,9 +17,11 @@ export const FormalityContentSections = ({
     formalChecklists,
     pkkUpdates,
     resultUpdates,
+    showPersonalActions,
 }: FormalityContentSectionsProps) => (
     <>
         <DriverZoneSection
+            showPersonalActions={showPersonalActions}
             section={materialSection}
             posts={formalChecklists}
             showHeader={false}
@@ -28,6 +31,7 @@ export const FormalityContentSections = ({
 
         <section className="grid gap-6 xl:grid-cols-2">
             <DriverZoneSection
+                showPersonalActions={showPersonalActions}
                 section={legalSection}
                 posts={pkkUpdates}
                 showHeader={false}
@@ -35,6 +39,7 @@ export const FormalityContentSections = ({
                 emptyDescription="Wpisy oznaczone tagiem PKK pomogą kursantom zacząć kurs bez chaosu dokumentowego."
             />
             <DriverZoneSection
+                showPersonalActions={showPersonalActions}
                 section={legalSection}
                 posts={resultUpdates}
                 showHeader={false}

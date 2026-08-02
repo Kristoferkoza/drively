@@ -6,7 +6,7 @@ import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import { DriverZoneMetricCard } from '../../components/DriverZoneMetricCard';
+import { DriverZoneMetricCard } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneMetricCard';
 
 interface ExamSummarySectionProps {
     allExamMaterialsCount: number;

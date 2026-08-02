@@ -6,7 +6,7 @@ import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import type { DriverZoneGlossaryTerm } from '../../lib/schemas';
+import type { DriverZoneGlossaryTerm } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
 
 interface FormalityGlossaryCardProps {
     item: DriverZoneGlossaryTerm;

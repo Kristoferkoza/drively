@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-import { Button } from '@/components/ui/button';
-
+import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
+import { dedupeDriverZonePostsAcrossSections } from '@/app/(dashboard)/strefa-kierowcy/lib/utils/dedupePosts';
 import { driverZoneRoutes } from '@/lib/routes';
+import { publicPageMetadata } from '@/lib/seo/metadata';
 
-import { getDriverZoneExamMistakes, getDriverZonePosts } from '../lib/api';
-import { getDriverZoneSectionByKind } from '../lib/utils';
-import { dedupeDriverZonePostsAcrossSections } from '../lib/utils/dedupePosts';
+import { PublicGuideHeader } from '../components/PublicGuideHeader';
+import {
+    getPublicDriverZoneExamMistakes,
+    getPublicDriverZonePosts,
+} from '../lib/api';
 import { ExamLegalUpdatesSection } from './components/ExamLegalUpdatesSection';
 import { ExamMaterialsSections } from './components/ExamMaterialsSections';
 import { ExamMistakesSection } from './components/ExamMistakesSection';
@@ -21,11 +22,14 @@ import {
     lastWeekPreparationHref,
 } from './components/examGuideData';
 
-export const metadata: Metadata = {
-    title: 'Egzamin - Strefa kierowcy',
+export const revalidate = 3600;
+
+export const metadata: Metadata = publicPageMetadata({
+    title: 'Egzamin na prawo jazdy - checklisty, typowe błędy, przygotowanie',
     description:
-        'Checklisty, plan ostatniego tygodnia, typowe błędy i materiały pomagające przygotować się do egzaminu na prawo jazdy.',
-};
+        'Checklisty, plan ostatniego tygodnia, typowe błędy na egzaminie i materiały do przygotowania. Przewodnik bez zakładania konta.',
+    canonical: driverZoneRoutes.exam.format(),
+});
 
 const DriverZoneExamPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
@@ -37,27 +41,27 @@ const DriverZoneExamPage = async () => {
         latestLegalUpdates,
         examMistakes,
     ] = await Promise.all([
-        getDriverZonePosts({
+        getPublicDriverZonePosts({
             kind: 'EDUCATIONAL_MATERIAL',
             courseStage: 'BEFORE_STATE_EXAM',
             limit: 1,
             offset: 0,
         }),
-        getDriverZonePosts({
+        getPublicDriverZonePosts({
             kind: 'EDUCATIONAL_MATERIAL',
             learningCategory: 'THEORY_EXAM',
             sort: 'FEATURED',
             limit: 6,
             offset: 0,
         }),
-        getDriverZonePosts({
+        getPublicDriverZonePosts({
             kind: 'EDUCATIONAL_MATERIAL',
             learningCategory: 'PRACTICAL_EXAM',
             sort: 'FEATURED',
             limit: 6,
             offset: 0,
         }),
-        getDriverZonePosts({
+        getPublicDriverZonePosts({
             kind: 'EDUCATIONAL_MATERIAL',
             materialType: 'CHECKLIST',
             courseStage: 'BEFORE_STATE_EXAM',
@@ -65,14 +69,14 @@ const DriverZoneExamPage = async () => {
             limit: 6,
             offset: 0,
         }),
-        getDriverZonePosts({
+        getPublicDriverZonePosts({
             kind: 'LEGAL_UPDATE',
             legalImpactLevel: 'IMPORTANT_FOR_LEARNERS',
             sort: 'NEWEST',
             limit: 2,
             offset: 0,
         }),
-        getDriverZoneExamMistakes(),
+        getPublicDriverZoneExamMistakes(),
     ]);
 
     const [
@@ -90,18 +94,14 @@ const DriverZoneExamPage = async () => {
 
     return (
         <div className="space-y-6">
-            <DashboardHeader
+            <PublicGuideHeader
                 title="Egzamin"
                 description="Przygotowanie do egzaminu teoretycznego i praktycznego: checklisty, typowe błędy, ostatni tydzień nauki i aktualności, które mogą dotyczyć terminu w WORD."
-                backLinkHref={driverZoneRoutes.hub.format()}
-                backLinkText="Wróć do Strefy kierowcy"
-            >
-                <Button asChild size="sm" variant="outline">
-                    <Link href={driverZoneRoutes.educationalMaterials.format()}>
-                        Wszystkie materiały
-                    </Link>
-                </Button>
-            </DashboardHeader>
+                action={{
+                    href: driverZoneRoutes.educationalMaterials.format(),
+                    label: 'Wszystkie materiały',
+                }}
+            />
 
             <ExamSummarySection
                 allExamMaterialsCount={allExamMaterials.totalCount}
@@ -114,6 +114,7 @@ const DriverZoneExamPage = async () => {
             <ExamMistakesSection mistakes={examMistakes} />
 
             <ExamMaterialsSections
+                showPersonalActions={false}
                 materialSection={materialSection}
                 checklistMaterials={checklistMaterialsDeduped}
                 theoryMaterials={theoryMaterialsDeduped}
@@ -121,6 +122,7 @@ const DriverZoneExamPage = async () => {
             />
 
             <ExamLegalUpdatesSection
+                showPersonalActions={false}
                 legalUpdates={latestLegalUpdates.items}
                 legalUpdatesHref={examLegalUpdatesHref}
             />

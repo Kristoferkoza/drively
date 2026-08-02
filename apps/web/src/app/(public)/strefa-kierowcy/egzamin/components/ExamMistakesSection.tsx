@@ -5,7 +5,8 @@ import { AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader } from '@/components/ui/card';
 
-import type { DriverZoneExamMistake } from '../../lib/schemas';
+import type { DriverZoneExamMistake } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
+
 import { createExamMaterialHref } from './examGuideData';
 
 interface ExamMistakeCardProps {

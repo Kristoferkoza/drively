@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { AlarmClock, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import { driverZoneRoutes } from '@/lib/routes';
+import { publicPageMetadata } from '@/lib/seo/metadata';
 
-import { getDriverZonePosts } from '../lib/api';
+import { PublicGuideHeader } from '../components/PublicGuideHeader';
+import { getPublicDriverZonePosts } from '../lib/api';
 import { AfterPassingLegalUpdatesSection } from './components/AfterPassingLegalUpdatesSection';
 import { AfterPassingMaterialsSections } from './components/AfterPassingMaterialsSections';
 import { FreshDriverGlossarySection } from './components/FreshDriverGlossarySection';
@@ -18,14 +19,17 @@ import {
     postExamLegalUpdatesHref,
 } from './components/afterPassingGuideData';
 
-export const metadata: Metadata = {
-    title: 'Po zdaniu - Strefa kierowcy',
+export const revalidate = 3600;
+
+export const metadata: Metadata = publicPageMetadata({
+    title: 'Po zdaniu egzaminu - odbiór dokumentu, pierwsze kroki kierowcy',
     description:
-        'Pierwsze kroki po zdanym egzaminie, odbiór dokumentu, pierwszy samochód, eksploatacja auta i bezpieczna jazda po kursie.',
-};
+        'Pierwsze kroki po zdanym egzaminie: odbiór prawa jazdy, pierwszy samochód, eksploatacja auta i bezpieczna jazda. Przewodnik bez zakładania konta.',
+    canonical: driverZoneRoutes.afterPassing.format(),
+});
 
 const DriverZoneAfterPassingPage = async () => {
-    const legalUpdates = await getDriverZonePosts({
+    const legalUpdates = await getPublicDriverZonePosts({
         kind: 'LEGAL_UPDATE',
         tag: 'po-egzaminie',
         sort: 'NEWEST',
@@ -35,24 +39,17 @@ const DriverZoneAfterPassingPage = async () => {
 
     return (
         <div className="space-y-6">
-            <DashboardHeader
+            <PublicGuideHeader
                 title="Po zdaniu"
-                description="Przewodnik dla świeżego kierowcy: dokument, pierwsze samodzielne jazdy, zakup auta, podstawy eksploatacji i bezpieczne nawyki po kursie."
-                backLinkHref={driverZoneRoutes.hub.format()}
-                backLinkText="Wróć do Strefy kierowcy"
-            >
-                <Button asChild size="sm" variant="outline">
-                    <Link href={driverZoneRoutes.driverReminders.format()}>
-                        <AlarmClock
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Przypomnienia
-                    </Link>
-                </Button>
-            </DashboardHeader>
+                description="Pierwsze kroki po zdanym egzaminie: odbiór dokumentu, pierwszy samochód, eksploatacja auta i bezpieczna jazda po kursie."
+                action={{
+                    href: driverZoneRoutes.legalUpdates.format(),
+                    label: 'Wszystkie aktualności',
+                }}
+            />
 
             <AfterPassingLegalUpdatesSection
+                showPersonalActions={false}
                 legalUpdates={legalUpdates.items}
                 legalUpdatesHref={postExamLegalUpdatesHref}
             />

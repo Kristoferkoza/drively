@@ -1,8 +1,10 @@
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.driver_zone.constants import PUBLIC_CONTENT_THROTTLE_SCOPE
 from apps.driver_zone.selectors.career_goals import (
     get_active_driver_zone_career_goals,
 )
@@ -36,7 +38,11 @@ class DriverZoneCareerGoalListView(APIView):
 
 @extend_schema(responses=DriverZoneExamMistakeListSerializer)
 class DriverZoneExamMistakeListView(APIView):
-    permission_classes = (IsAuthenticated,)
+    # Public since L26-DZ-04: these are the mistakes examiners record most often,
+    # editorial content rather than anything about the reader.
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
         serializer = DriverZoneExamMistakeListSerializer(
@@ -47,7 +53,10 @@ class DriverZoneExamMistakeListView(APIView):
 
 @extend_schema(responses=DriverZoneGlossaryTermListSerializer)
 class DriverZoneGlossaryTermListView(APIView):
-    permission_classes = (IsAuthenticated,)
+    # Public since L26-DZ-04: a definition reads the same for everyone.
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
         serializer = DriverZoneGlossaryTermListSerializer(

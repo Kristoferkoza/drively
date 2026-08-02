@@ -3,10 +3,12 @@ from urllib.parse import urlparse
 from django.shortcuts import redirect
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.driver_zone.constants import PUBLIC_CONTENT_THROTTLE_SCOPE
 from apps.driver_zone.selectors.posts import (
     DriverZonePostFilters,
     get_driver_zone_post_page,
@@ -27,7 +29,18 @@ from .helpers import (
 
 @extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZonePostListView(APIView):
-    permission_classes = (IsAuthenticated,)
+    # Open to anonymous readers since L26-DZ-04 (owner's ruling A3, 2026-08-01):
+    # the content of the driver zone is what brings people in, so it is public
+    # and indexable, while the personalisation on top of it stays behind the
+    # login. The response degrades on its own - every per-user selector answers
+    # an empty set for a visitor with no account - so a guest gets the articles
+    # and none of the state.
+    permission_classes = (AllowAny,)
+    # `public_discovery` rather than the shared `anon` bucket: that budget was
+    # sized for a whole site's reading through one server-rendering address
+    # (SEC-10), which is exactly the traffic a public guide page produces.
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
         offset = get_offset_query_param(request)
@@ -98,7 +111,9 @@ class DriverZonePostListView(APIView):
 
 @extend_schema(responses=DriverZonePostSerializer)
 class DriverZonePostDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request, post_uuid):
         post = get_published_driver_zone_post_by_uuid(post_uuid)

@@ -12,9 +12,13 @@ import { DriverZonePostCardMetaList } from './post-card/DriverZonePostCardMetaLi
 
 interface DriverZonePostCardProps {
     post: DriverZonePost;
+    showPersonalActions?: boolean;
 }
 
-export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
+export const DriverZonePostCard = ({
+    post,
+    showPersonalActions,
+}: DriverZonePostCardProps) => {
     const Icon = getDriverZoneKindIcon(post.kind);
     const detailsHref = getDriverZonePostDetailsHref(post);
 
@@ -41,6 +45,7 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                 <DriverZonePostCardActions
                     post={post}
                     detailsHref={detailsHref}
+                    showPersonalActions={showPersonalActions}
                 />
             </CardContent>
         </Card>

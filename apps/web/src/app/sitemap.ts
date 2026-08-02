@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { getPublicSitemapData } from '@/app/(public)/szkoly-jazdy/lib/api';
-import { publicRoutes } from '@/lib/routes';
+import { driverZoneRoutes, publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -17,6 +17,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: 'daily',
             priority: 0.9,
         },
+        // The driver zone guides that left the panel for the public tree
+        // (L26-DZ-04). Listed one by one rather than generated: these are hand
+        // written pages, and a sitemap that guesses which of them exist would
+        // start advertising a 404 the moment one is renamed.
+        ...[
+            driverZoneRoutes.formalities,
+            driverZoneRoutes.exam,
+            driverZoneRoutes.afterPassing,
+        ].map((route) => ({
+            url: absoluteUrl(route.format()),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+        })),
         { url: absoluteUrl('/regulamin'), changeFrequency: 'monthly' },
         {
             url: absoluteUrl('/polityka-prywatnosci'),

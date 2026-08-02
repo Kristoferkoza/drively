@@ -12,11 +12,20 @@ import { SavedMaterialButton } from '../SavedMaterialButton';
 interface DriverZonePostCardActionsProps {
     post: DriverZonePost;
     detailsHref: string;
+    /**
+     * Whether saving and marking as done belong on this card (L26-DZ-04).
+     *
+     * False on the public tree, where nobody is signed in: a button whose only
+     * possible answer is "sign in first" is not an action, it is a wall with a
+     * label on it. Reading the article is what a guest came for and it stays.
+     */
+    showPersonalActions?: boolean;
 }
 
 export const DriverZonePostCardActions = ({
     post,
     detailsHref,
+    showPersonalActions = true,
 }: DriverZonePostCardActionsProps) => (
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap [&_form]:w-full sm:[&_form]:w-auto">
         <Button
@@ -31,7 +40,7 @@ export const DriverZonePostCardActions = ({
             </Link>
         </Button>
 
-        {post.kind === 'EDUCATIONAL_MATERIAL' && (
+        {showPersonalActions && post.kind === 'EDUCATIONAL_MATERIAL' && (
             <>
                 <SavedMaterialButton
                     postUuid={post.uuid}
@@ -46,7 +55,7 @@ export const DriverZonePostCardActions = ({
             </>
         )}
 
-        {post.kind === 'JOB_OFFER' && (
+        {showPersonalActions && post.kind === 'JOB_OFFER' && (
             <SavedJobOfferButton
                 postUuid={post.uuid}
                 isSaved={post.isSaved}

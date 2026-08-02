@@ -13,6 +13,13 @@ def active_entitlement_filter(now):
 
 
 def get_active_entitlement_codes(user) -> set[str]:
+    # Nobody signed in owns nothing, which is an answer rather than an error.
+    # Since L26-DZ-04 the driver zone content endpoints serve anonymous readers,
+    # and they build the same serializer context as the signed-in ones; filtering
+    # on an AnonymousUser raises instead of returning empty.
+    if user is None or not user.is_authenticated:
+        return set()
+
     now = timezone.now()
     return set(
         PaymentEntitlement.objects.filter(

@@ -1,4 +1,4 @@
-import { DriverZoneMetricCard } from '../../components/DriverZoneMetricCard';
+import { DriverZoneMetricCard } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneMetricCard';
 
 interface FormalitySummarySectionProps {
     formalLegalUpdatesCount: number;

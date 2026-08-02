@@ -2,18 +2,20 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 
-import { DriverZoneSection } from '../../components/DriverZoneSection';
-import type { DriverZonePost } from '../../lib/schemas';
-import { getDriverZoneSectionByKind } from '../../lib/utils';
+import { DriverZoneSection } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneSection';
+import type { DriverZonePost } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
+import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 
 interface ExamLegalUpdatesSectionProps {
     legalUpdates: DriverZonePost[];
     legalUpdatesHref: string;
+    showPersonalActions?: boolean;
 }
 
 export const ExamLegalUpdatesSection = ({
     legalUpdates,
     legalUpdatesHref,
+    showPersonalActions,
 }: ExamLegalUpdatesSectionProps) => {
     if (legalUpdates.length === 0) {
         return null;
@@ -41,6 +43,7 @@ export const ExamLegalUpdatesSection = ({
                 </Button>
             </div>
             <DriverZoneSection
+                showPersonalActions={showPersonalActions}
                 section={getDriverZoneSectionByKind('LEGAL_UPDATE')}
                 posts={legalUpdates}
                 showHeader={false}

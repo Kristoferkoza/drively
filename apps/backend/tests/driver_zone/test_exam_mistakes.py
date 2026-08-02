@@ -59,10 +59,13 @@ def test_driver_zone_exam_mistakes_returns_only_active_items_ordered():
     }
 
 
-def test_driver_zone_exam_mistakes_require_authentication():
+def test_driver_zone_exam_mistakes_are_readable_without_an_account():
+    # Reversed by the owner's ruling of 2026-08-01 (decision A3, L26-DZ-04):
+    # this used to assert 401. These are the mistakes examiners record most
+    # often, not the reader's own, and the exam guide is now a public page.
     client = authenticated_client()
     client.force_authenticate(user=None)
 
     response = client.get("/api/v1/driver-zone/exam-mistakes/")
 
-    assert response.status_code == 401
+    assert response.status_code == 200
