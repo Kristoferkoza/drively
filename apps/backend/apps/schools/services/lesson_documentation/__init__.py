@@ -32,9 +32,7 @@ from .access import (
 )
 from .amendments import (
     LESSON_ENTRY_AMENDMENT_FIELDS,
-    _get_lesson_entry_amendment_for_resolution,
     _hash_old_value,
-    _mark_amendment_resolved,
     _normalize_value_for_hash,
     _parse_amendment_value,
     approve_lesson_entry_amendment,
@@ -45,36 +43,20 @@ from .amendments import (
 )
 from .audit import (
     get_lesson_documentation_audit_log_queryset,
-    is_lesson_documentation_destroyed,
     record_lesson_documentation_audit_event,
 )
 from .card import build_enrollment_documentation_card_payload
 from .completeness import (
-    CompletenessIssue,
-    CompletenessResult,
     CompletenessStatus,
-    IssueSeverity,
     evaluate_enrollment_documentation_completeness,
 )
 from .completion import ensure_lesson_completion_documentation
 from .entry_state import (
     _build_signature_readiness_errors,
     _is_official_entry_frozen,
-    _require_official_entry_editable,
-    _require_official_entry_not_locked,
-    _require_official_entry_ready_to_sign,
-    _set_if_present,
-    _update_entry_status_after_signature,
-    _update_official_entry,
-    _update_teaching_note,
 )
 from .extractors import (
-    _get_duration_minutes,
     _get_duration_minutes_from_times,
-    _get_instructor_name,
-    _get_instructor_record_number,
-    _get_student_snapshot,
-    _get_vehicle_registration,
 )
 from .mutations import (
     confirm_lesson_official_entry_student_signature,
@@ -83,39 +65,20 @@ from .mutations import (
     update_lesson_documentation,
 )
 from .payload import (
-    _refresh_lesson_documentation_payload,
     build_lesson_documentation_export_payload,
     build_lesson_documentation_payload,
 )
 from .purge import purge_lesson_documentation
 
 __all__ = [
-    "CompletenessIssue",
-    "CompletenessResult",
     "CompletenessStatus",
-    "IssueSeverity",
     "LESSON_ENTRY_AMENDMENT_FIELDS",
     "_build_signature_readiness_errors",
-    "_get_duration_minutes",
     "_get_duration_minutes_from_times",
-    "_get_instructor_name",
-    "_get_instructor_record_number",
-    "_get_lesson_entry_amendment_for_resolution",
-    "_get_student_snapshot",
-    "_get_vehicle_registration",
     "_hash_old_value",
     "_is_official_entry_frozen",
-    "_mark_amendment_resolved",
     "_normalize_value_for_hash",
     "_parse_amendment_value",
-    "_refresh_lesson_documentation_payload",
-    "_require_official_entry_editable",
-    "_require_official_entry_not_locked",
-    "_require_official_entry_ready_to_sign",
-    "_set_if_present",
-    "_update_entry_status_after_signature",
-    "_update_official_entry",
-    "_update_teaching_note",
     "apply_outstanding_documentation_scope",
     "approve_lesson_entry_amendment",
     "build_enrollment_documentation_card_payload",
@@ -136,7 +99,6 @@ __all__ = [
     "get_lesson_documentation_audit_log_queryset",
     "get_lesson_entry_amendment_fields",
     "get_lesson_entry_amendments_queryset",
-    "is_lesson_documentation_destroyed",
     "lock_lesson_official_entry",
     "purge_lesson_documentation",
     "record_lesson_documentation_audit_event",
