@@ -17,6 +17,7 @@ import { CourseList } from './CourseList';
 
 interface CoursePricingSectionProps {
     courses: Course[];
+    schoolUuid: string;
     categories: LicenseCategoryCode[];
     selectedCategory: LicenseCategoryCode | null;
     selectedCourseMode: string | null;
@@ -44,6 +45,7 @@ export const CoursePricingSection = (props: CoursePricingSectionProps) => (
 
 const CoursePricingSectionContent = ({
     courses,
+    schoolUuid,
     categories,
     selectedCategory: selectedCategoryFromUrl,
     selectedCourseMode,
@@ -144,6 +146,7 @@ const CoursePricingSectionContent = ({
                     groupId={coursesGroupId}
                     headerLabel={headerLabel}
                     courses={filteredCourses}
+                    schoolUuid={schoolUuid}
                     selectedCourseUuid={selectedCourseUuid}
                     onSelectCourse={setSelectedCourseUuid}
                 />

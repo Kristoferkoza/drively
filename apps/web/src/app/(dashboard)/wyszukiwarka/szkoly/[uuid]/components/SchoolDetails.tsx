@@ -71,6 +71,7 @@ export const SchoolDetails = ({
 
             <CoursePricingSection
                 courses={school.courses}
+                schoolUuid={school.uuid}
                 categories={school.categories}
                 selectedCategory={selectedCategory}
                 selectedCourseMode={selectedCourseMode}

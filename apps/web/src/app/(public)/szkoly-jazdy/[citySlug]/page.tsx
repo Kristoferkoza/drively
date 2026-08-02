@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { EmptyState } from '@/components/EmptyState';
 import { JsonLd } from '@/components/JsonLd';
 
+import { FunnelImpressions } from '@/lib/funnel/FunnelImpressions';
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
@@ -42,6 +43,18 @@ const CityPage = async ({ params }: CityPageProps) => {
 
     return (
         <div className="space-y-8">
+            {/*
+             * The city page is where a stranger first sees a list of schools,
+             * and until now nothing counted it: every funnel step lived behind
+             * the login redirect, so a school could learn how many signed-in
+             * users saw it and nothing at all about the rest (L26-FUNNEL-02).
+             */}
+            <FunnelImpressions
+                event="SCHOOL_LISTED"
+                stepKey={citySlug}
+                schoolUuids={schools.map((school) => school.uuid)}
+            />
+
             <JsonLd
                 data={buildBreadcrumbJsonLd([
                     { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },

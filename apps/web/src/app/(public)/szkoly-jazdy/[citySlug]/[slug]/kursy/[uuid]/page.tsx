@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 
 import { describeSeatsLeft } from '@/lib/course-seats';
 import { formatMoney } from '@/lib/formatters/money';
+import { FunnelStep } from '@/lib/funnel/FunnelStep';
 import { publicRoutes, searchRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
@@ -77,6 +78,19 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
 
     return (
         <div className="space-y-8">
+            {/*
+             * Opening one offer is the step where browsing turns into buying,
+             * and on the public tree nothing recorded it (L26-FUNNEL-02). The
+             * school travels with the step: without it the row lands with no
+             * subject and no school can see it in its own funnel.
+             */}
+            <FunnelStep
+                event="OFFER_OPENED"
+                stepKey={uuid}
+                schoolUuid={school.uuid}
+                category={offer.category}
+            />
+
             <JsonLd
                 data={buildBreadcrumbJsonLd([
                     { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },

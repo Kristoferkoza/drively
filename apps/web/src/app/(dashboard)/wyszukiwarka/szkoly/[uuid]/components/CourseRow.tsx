@@ -20,11 +20,22 @@ import type { Course } from '../lib/schemas';
 
 interface CourseRowProps {
     course: Course;
+    /**
+     * Whose offer this is. Required, not optional: the step used to be sent
+     * without it, so every `OFFER_OPENED` row landed with `school=None` and no
+     * school could see the step in its own funnel (L26-FUNNEL-02).
+     */
+    schoolUuid: string;
     isSelected: boolean;
     onSelect: () => void;
 }
 
-export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
+export const CourseRow = ({
+    course,
+    schoolUuid,
+    isSelected,
+    onSelect,
+}: CourseRowProps) => {
     const metaId = `course-meta-${course.uuid}`;
     const priceLabel = formatMoney(course.basePrice);
     const disabled = !course.requirements.canStartCourse;
@@ -43,7 +54,10 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                 // Selecting an offer is the step where the learner stops
                 // browsing and starts buying, which is the drop-off the funnel
                 // is built to find.
-                trackFunnelEvent('OFFER_OPENED', { category: course.category });
+                trackFunnelEvent('OFFER_OPENED', {
+                    schoolUuid,
+                    category: course.category,
+                });
                 onSelect();
             }}
             className={cn(

@@ -140,6 +140,29 @@ result page produces one request carrying every school on it
 (`schoolUuids`), because twenty beacons on a page the learner is waiting for
 would be a measurement that slows down what it measures.
 
+### Where the first three steps are emitted (L26-FUNNEL-02)
+
+The write path has always accepted anonymous traffic, but until this row every
+emitter lived under `app/(dashboard)`, behind `redirect('/logowanie')`. A
+school's funnel therefore described people who already had an account and
+called itself the funnel.
+
+| Step | Public tree | Signed-in tree |
+|---|---|---|
+| `SCHOOL_LISTED` | `(public)/szkoly-jazdy/[citySlug]` | `(dashboard)/wyszukiwarka/szkoly` |
+| `SCHOOL_OPENED` | `(public)/szkoly-jazdy/[citySlug]/[slug]` | `(dashboard)/wyszukiwarka/szkoly/[uuid]` |
+| `OFFER_OPENED` | `(public)/.../kursy/[uuid]` (page view) | `(dashboard)/.../CourseRow` (row selected) |
+
+`OFFER_OPENED` always carries the school. It used to be sent with a category
+and nothing else, so every row landed with `school=None` and no school could
+see the step in its own report. `CourseRow` now takes `schoolUuid` as a
+required prop rather than an optional one, because a prop that may be omitted
+is a prop that will be.
+
+Server-rendered pages are measured by `FunnelStep` and `FunnelImpressions`,
+which render nothing. The page stays a server component and only the
+measurement ships to the browser.
+
 ### Retention (L26-AN-04)
 
 Rows are deleted **396 days (13 months)** after they occurred, by

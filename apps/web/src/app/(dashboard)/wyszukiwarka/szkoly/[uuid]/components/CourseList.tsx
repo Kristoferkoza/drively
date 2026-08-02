@@ -11,6 +11,7 @@ interface CourseListProps {
     groupId: string;
     headerLabel: string;
     courses: Course[];
+    schoolUuid: string;
     selectedCourseUuid: string | null;
     onSelectCourse: (uuid: string) => void;
 }
@@ -19,6 +20,7 @@ export const CourseList = ({
     groupId,
     headerLabel,
     courses,
+    schoolUuid,
     selectedCourseUuid,
     onSelectCourse,
 }: CourseListProps) => (
@@ -40,6 +42,7 @@ export const CourseList = ({
                     <CourseRow
                         key={course.uuid}
                         course={course}
+                        schoolUuid={schoolUuid}
                         isSelected={selectedCourseUuid === course.uuid}
                         onSelect={() => onSelectCourse(course.uuid)}
                     />
