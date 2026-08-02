@@ -293,3 +293,21 @@ samą kolejkę na dwóch telefonach widzą jedną prawdę, a nie dwie optymistyc
 
 Termin dostaje własną linię tylko wtedy, gdy istnieje. Zadanie bez terminu nie
 jest spóźnione i nie może tak wyglądać.
+
+### Zapytania na telefonie
+
+Zapytania to jedyna kolejka szkoły dotycząca kogoś, kogo szkoła **jeszcze nie
+ma**. Czekanie kosztuje tu klienta, a nie reklamację: osoba, która wysłała
+pytanie, zadaje je równolegle trzem innym szkołom.
+
+Dlatego telefon dostaje to, czego biurko nie potrzebuje: **telefon i e-mail jako
+przyciski**, obok statusu przesuwanego jednym dotknięciem. Kursant zostawił
+dokładnie jeden kanał, więc jest on jedno dotknięcie od wiersza.
+
+Statusy są trzy, tak jak na webie: nowe, skontaktowano się, zamknięte.
+Zamknięcie i ponowne otwarcie to ta sama akcja z innym argumentem. Zapytanie
+czekające na miejsce w konkretnej ofercie jest odróżnione od zwykłego pytania,
+bo tylko jedno z nich kończy się oddzwonieniem.
+
+Nagłówek pokazuje dwa liczniki z backendu, a każda zmiana statusu odsyła całą
+listę razem z nimi — ekran nigdy nie trzyma liczby, której serwer nie ma.

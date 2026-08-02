@@ -3,7 +3,12 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ChevronRight, ClipboardList } from 'lucide-react-native';
+import {
+    CheckCircle2,
+    ChevronRight,
+    ClipboardList,
+    MessageSquare,
+} from 'lucide-react-native';
 
 import {
     Badge,
@@ -99,12 +104,26 @@ export default function SchoolInboxScreen() {
                  * the second needs its own way in (L26-MOB-C02).
                  */}
                 {canManageStudents && (
-                    <NavRow
-                        icon={ClipboardList}
-                        label="Zadania biura"
-                        description="Lista spisana ręcznie, poza kubełkami"
-                        onPress={() => router.push('/szkola/zadania')}
-                    />
+                    <>
+                        <NavRow
+                            icon={ClipboardList}
+                            label="Zadania biura"
+                            description="Lista spisana ręcznie, poza kubełkami"
+                            onPress={() => router.push('/szkola/zadania')}
+                        />
+
+                        {/*
+                         * The only queue about somebody the school does not
+                         * have yet, which is why waiting costs a customer
+                         * rather than a complaint (L26-MOB-C02).
+                         */}
+                        <NavRow
+                            icon={MessageSquare}
+                            label="Zapytania"
+                            description="Osoby, które pytały o kurs"
+                            onPress={() => router.push('/szkola/zapytania')}
+                        />
+                    </>
                 )}
 
                 <ScrollView
