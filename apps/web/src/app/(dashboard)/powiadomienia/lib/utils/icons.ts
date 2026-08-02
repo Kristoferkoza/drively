@@ -13,6 +13,7 @@ import {
     GraduationCap,
     LifeBuoy,
     Megaphone,
+    MessageSquare,
     Receipt,
     Scale,
     Settings,
@@ -52,6 +53,12 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
         case 'instructor_assigned':
             return UserCheck;
 
+        case 'instructor_proposal':
+            return UserPlus;
+
+        case 'instructor_proposal_response':
+            return UserCheck;
+
         case 'requirement_missing':
             return FileWarning;
 
@@ -81,6 +88,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
 
         case 'payment_complaint':
             return LifeBuoy;
+
+        case 'chat_message':
+            return MessageSquare;
 
         case 'driver_zone_submission':
             return FileText;
