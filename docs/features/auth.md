@@ -154,3 +154,21 @@ klient wyświetlił**. Serwer odrzuca je, gdy nie zgadzają się z aktualnymi: k
 ze starszym pakietem pokazywałby jedną treść, a zapisywał zgodę na inną.
 Akceptować można jeden dokument albo oba, więc podniesienie samego regulaminu
 nie każe nikomu potwierdzać polityki prywatności.
+
+### Raport zgód
+
+`GET /api/v1/auth/legal/report/` odpowiada, ilu użytkowników zaakceptowało którą
+wersję każdego z dokumentów, razem z liczbą kont winnych ponownej akceptacji.
+
+Konta bez zapisanej wersji są w raporcie **osobnym wierszem** („nieznana"), a nie
+doliczane do wersji aktualnej: to dokładnie te konta, których audyt nie potrafił
+rozliczyć, więc schowanie ich w innej liczbie odbierałoby raportowi jedyny sens.
+
+Raport jest dla obsługi platformy (`IsAdminUser`) i świadomie nie jest zawężony
+do szkoły. Odpowiada na pytanie, które operator ma obowiązek umieć zadać
+o całości (art. 5 ust. 2 RODO), a właściciel szkoły nie ma powodu liczyć
+kursantów cudzych szkół.
+
+Liczenie odbywa się w bazie, nie w Pythonie: raport ma odpowiadać za wszystkie
+konta, a wciąganie ich do pamięci po to, żeby je zliczyć w pętli, to inna
+i gorsza odpowiedź, która na bazie demo wygląda tak samo.

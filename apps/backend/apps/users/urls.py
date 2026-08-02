@@ -10,7 +10,7 @@ from apps.users.api.email_verification import (
     EmailVerificationConfirmView,
     EmailVerificationRequestView,
 )
-from apps.users.api.legal import LegalAcceptanceView
+from apps.users.api.legal import LegalAcceptanceView, LegalConsentReportView
 from apps.users.api.notifications import (
     NotificationInboxView,
     NotificationPreferencesView,
@@ -112,6 +112,11 @@ urlpatterns = [
         "legal/accept/",
         LegalAcceptanceView.as_view(),
         name="auth-legal-accept",
+    ),
+    path(
+        "legal/report/",
+        LegalConsentReportView.as_view(),
+        name="auth-legal-report",
     ),
     path(
         "password/change/",

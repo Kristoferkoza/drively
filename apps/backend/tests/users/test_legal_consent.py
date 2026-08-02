@@ -151,3 +151,40 @@ def test_accepting_requires_an_account():
     )
 
     assert response.status_code == 401
+
+
+def test_the_report_counts_accounts_by_the_version_they_accepted():
+    create_accepted_user(email="current-1@example.com")
+    create_accepted_user(email="current-2@example.com")
+    create_accepted_user(
+        email="legacy@example.com",
+        terms_accepted_version="",
+        privacy_accepted_version="",
+    )
+    staff = create_accepted_user(email="staff@example.com", is_staff=True)
+
+    response = authenticated_client(staff).get("/api/v1/auth/legal/report/")
+
+    assert response.status_code == 200
+    terms = next(entry for entry in response.data["documents"] if entry["document"] == "terms")
+    assert terms["currentVersion"] == legal.CURRENT_TERMS_VERSION
+    counts = {row["version"]: row["count"] for row in terms["versions"]}
+    # Three on the current version (two learners plus the staff account) and the
+    # one that predates versions, reported separately rather than folded in.
+    assert counts[legal.CURRENT_TERMS_VERSION] == 3
+    assert counts["nieznana"] == 1
+    assert terms["pendingCount"] == 1
+
+
+def test_the_report_is_not_a_learner_surface():
+    # A count across every account on the platform answers a question the
+    # operator owes a regulator, not one a learner or a school owner may ask.
+    user = create_accepted_user()
+
+    response = authenticated_client(user).get("/api/v1/auth/legal/report/")
+
+    assert response.status_code == 403
+
+
+def test_the_report_refuses_an_anonymous_caller():
+    assert APIClient().get("/api/v1/auth/legal/report/").status_code == 401

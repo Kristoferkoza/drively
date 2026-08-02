@@ -1,6 +1,6 @@
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -10,7 +10,11 @@ from apps.users.legal import (
     PRIVACY_DOCUMENT,
     TERMS_DOCUMENT,
 )
-from apps.users.serializers.legal import LegalAcceptanceSerializer
+from apps.users.selectors.legal import get_legal_consent_report
+from apps.users.serializers.legal import (
+    LegalAcceptanceSerializer,
+    LegalConsentReportSerializer,
+)
 from apps.users.serializers.profile import UserSerializer
 
 
@@ -47,3 +51,19 @@ class LegalAcceptanceView(APIView):
         user.save(update_fields=fields)
 
         return Response(UserSerializer(user).data)
+
+
+@extend_schema(responses=LegalConsentReportSerializer)
+class LegalConsentReportView(APIView):
+    """Who accepted which version (L26-OPER-03).
+
+    Staff only, and deliberately not school-scoped: this answers a question the
+    operator has to be able to answer about the whole platform under article
+    5(2) GDPR, and a school owner has no business counting other schools'
+    learners.
+    """
+
+    permission_classes = (IsAdminUser,)
+
+    def get(self, request):
+        return Response(LegalConsentReportSerializer(get_legal_consent_report()).data)

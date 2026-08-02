@@ -34,3 +34,20 @@ class LegalAcceptanceSerializer(serializers.Serializer):
                 }
             )
         return attrs
+
+
+class LegalConsentVersionSerializer(serializers.Serializer):
+    version = serializers.CharField()
+    count = serializers.IntegerField()
+    isCurrent = serializers.BooleanField()
+
+
+class LegalConsentDocumentSerializer(serializers.Serializer):
+    document = serializers.CharField()
+    currentVersion = serializers.CharField()
+    versions = LegalConsentVersionSerializer(many=True)
+    pendingCount = serializers.IntegerField()
+
+
+class LegalConsentReportSerializer(serializers.Serializer):
+    documents = LegalConsentDocumentSerializer(many=True)
