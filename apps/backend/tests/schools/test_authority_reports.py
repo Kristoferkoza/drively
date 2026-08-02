@@ -199,7 +199,7 @@ def test_the_completed_report_ignores_open_courses_and_old_closures():
 
 
 def test_the_annual_report_counts_what_the_school_ran_in_one_year():
-    """Art. 27 ust. 1 pkt 6, składany do 31 stycznia."""
+    """Art. 27 sec. 1 pt 6: the report filed by 31 January."""
     school, client = _school_with_manager("OSK Raport Roczny")
     finished = _enrollment(school, "annual-done", "Ukonczony")
     finished.closed_at = timezone.now().replace(year=2026, month=6, day=1)

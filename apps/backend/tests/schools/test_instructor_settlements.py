@@ -45,7 +45,7 @@ def _client(membership):
     return client
 
 
-def _completed_lesson(school, instructor, *, hours=2, slug="a"):
+def _completed_lesson(school, instructor, *, hours=2, slug="a", days_ago=1):
     student = create_user(f"settle-student-{slug}-{school.pk}@example.com")
     enrollment = CourseEnrollment.objects.create(
         user=student,
@@ -62,7 +62,7 @@ def _completed_lesson(school, instructor, *, hours=2, slug="a"):
         model="Yaris",
         year=2025,
     )
-    starts_at = timezone.now() - timedelta(days=1)
+    starts_at = timezone.now() - timedelta(days=days_ago)
     return DrivingLesson.objects.create(
         school=school,
         category=get_category("B"),
@@ -77,7 +77,37 @@ def _completed_lesson(school, instructor, *, hours=2, slug="a"):
 
 def _period():
     today = timezone.localdate()
-    return {"od": (today - timedelta(days=7)).isoformat(), "do": today.isoformat()}
+    return {
+        "dateFrom": (today - timedelta(days=7)).isoformat(),
+        "dateTo": today.isoformat(),
+    }
+
+
+def test_the_requested_period_is_read_and_not_silently_replaced_by_the_default():
+    """A query param nobody reads fails silently: the filter is skipped and the
+    caller gets the default period back, which looks like an answer.
+
+    So the period asked for here is deliberately wider than the default (which
+    starts on the first of the current month) and holds a lesson the default
+    would drop. If the param name on either side ever stops matching, this row
+    disappears and the test says so.
+    """
+    school = create_school("OSK Rozliczenia Okres")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(
+        school, "instructor", INSTRUCTOR_WORK_PERMISSIONS, first_name="Ewa", last_name="Stara"
+    )
+    _completed_lesson(school, instructor, hours=2, days_ago=60)
+
+    today = timezone.localdate()
+    response = _client(manager).get(
+        SETTLEMENTS_URL.format(uuid=school.uuid),
+        {"dateFrom": (today - timedelta(days=90)).isoformat(), "dateTo": today.isoformat()},
+    )
+
+    assert response.status_code == 200
+    assert len(response.data["rows"]) == 1
+    assert Decimal(response.data["rows"][0]["hours"]) == Decimal("2.00")
 
 
 def test_hours_and_amount_are_reported_for_a_finance_role():

@@ -46,8 +46,8 @@ class SchoolInstructorSettlementsView(APIView):
         membership = get_school_lesson_membership(request.user, school_uuid)
         today = timezone.localdate()
         default_from = today.replace(day=1)
-        date_from = _parse_date(request.query_params.get("od"), default_from)
-        date_to = _parse_date(request.query_params.get("do"), today)
+        date_from = _parse_date(request.query_params.get("dateFrom"), default_from)
+        date_to = _parse_date(request.query_params.get("dateTo"), today)
         if date_to < date_from:
             date_to = date_from
 

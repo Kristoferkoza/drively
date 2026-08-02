@@ -1,62 +1,63 @@
-# Klasyfikacja wrażliwości danych (`data_sensitivity`)
+# Data sensitivity classification (`data_sensitivity`)
 
-Warstwa obronna **dodatkowa** do izolacji tenanta i bramek modułów, nigdy
-zamiast nich. Kolejność sprawdzeń jest stała:
+An **additional** line of defence on top of tenant isolation and module gates,
+never a replacement for either. The order of the checks is fixed:
 
-1. **Scope tenanta** decyduje, które wiersze w ogóle istnieją dla podmiotu.
-2. **Bramka `view` modułu** decyduje, czy sekcja panelu się otwiera.
-3. **Klasyfikacja** decyduje, czy wrażliwe kolumny *już widocznego* wiersza są
-   czytelne.
+1. **The tenant scope** decides which rows exist for this subject at all.
+2. **The module's `view` gate** decides whether the panel section opens.
+3. **The classification** decides whether the sensitive columns of an
+   *already visible* row are readable.
 
-Klasyfikacja nie zastąpi żadnego z dwóch pierwszych kroków. Jeśli zapytanie nie
-filtruje po szkole, żaden tag tego nie naprawi.
+The classification cannot stand in for either of the first two steps. If a query
+does not filter by school, no tag will fix that.
 
-## Tag to nie sprawdzenie
+## A tag is not a check
 
-To jest cała idea rozdzielenia (`L26-ABAC-03`):
+This separation is the whole idea (`L26-ABAC-03`):
 
-- **Tag** mówi, *czym* jest dana. Siedzi na encji albo na polu.
-- **Polityka** mówi, *kto* może to przeczytać. Jest jedna:
-  `can_read_sensitivity(membership, sensitivity, module=...)` w
+- **The tag** says *what* a piece of data is. It sits on an entity or on a field.
+- **The policy** says *who* may read it. There is exactly one:
+  `can_read_sensitivity(membership, sensitivity, module=...)` in
   `apps/backend/apps/schools/sensitivity.py`.
 
-Dzięki temu dodanie nowego wrażliwego pola to **otagowanie go**, a nie edycja
-kilkunastu bramek uprawnień z nadzieją, że żadnej się nie przeoczyło.
+Because of that, adding a new sensitive field means **tagging it**, not editing a
+dozen permission gates and hoping none was missed.
 
-## Cztery poziomy
+## Four levels
 
-| Poziom | Co obejmuje | Kto czyta |
+| Level | What it covers | Who reads it |
 |---|---|---|
-| `PUBLIC` | profil publiczny szkoły, oceny | każdy, kogo wpuściła bramka modułu |
-| `OPERATIONAL` | postęp kursu, jazdy, kalendarz | każdy, kogo wpuściła bramka modułu |
-| `PERSONAL` | PKK, orzeczenia lekarskie, numery dokumentów | `is_office`, `is_owner` **albo** `view` modułu, do którego dana należy |
-| `FINANCIAL` | kwoty, rozliczenia, wynagrodzenia | wyłącznie `finances:view` |
+| `PUBLIC` | the school's public profile, ratings | anyone the module gate let in |
+| `OPERATIONAL` | course progress, lessons, calendar | anyone the module gate let in |
+| `PERSONAL` | PKK, medical certificates, document numbers | `is_office`, `is_owner` **or** the `view` gate of the module the data belongs to |
+| `FINANCIAL` | amounts, settlements, pay | `finances:view` and nothing else |
 
-`OPERATIONAL` i `PUBLIC` nie dokładają drugiej bramki — i to właśnie czyni dwa
-pozostałe poziomy znaczącymi. Gdyby wszystko było wrażliwe, nic by nie było.
+`OPERATIONAL` and `PUBLIC` add no second gate, and that is exactly what makes the
+other two levels mean something. If everything were sensitive, nothing would be.
 
-**Nie ma osobnego atrybutu `can_view_personal`.** Jedna flaga więcej, której
-nikt nie ustawia poprawnie, jest gorsza niż użycie tych, które już działają.
+**There is no separate `can_view_personal` attribute.** One more flag that nobody
+sets correctly is worse than using the ones that already work.
 
-## Gdzie mieszka tag
+## Where the tag lives
 
-**Cała encja** — atrybut klasy na modelu:
+**A whole entity**: a class attribute on the model.
 
 ```python
 class CoursePayment(models.Model):
     data_sensitivity = DataSensitivity.FINANCIAL
 ```
 
-Świadomie **nie kolumna w bazie**. Wartość jest własnością *typu*, identyczną w
-każdym wierszu — kolumna przechowywałaby tę samą stałą milion razy i zapraszała
-do edytowania jej per wiersz, a to dokładnie ten sposób, w jaki klasyfikacja
-przestaje cokolwiek znaczyć.
+Deliberately **not a database column**. The value is a property of the *type*,
+identical in every row: a column would store the same constant a million times
+and invite editing it per row, which is precisely how a classification stops
+meaning anything.
 
-Otagowane dziś: `CoursePayment` (`FINANCIAL`), `CourseDocument` i
+Tagged today: `CoursePayment` (`FINANCIAL`), `CourseDocument` and
 `CourseDocumentAttachment` (`PERSONAL`).
 
-**Encja mieszana** (np. kursant, gdzie postęp jest operacyjny, a numer dokumentu
-osobowy) — mapa `{pole: poziom}` i `readable_fields()` w presenterze:
+**A mixed entity** (a student, say, where progress is operational but a document
+number is personal): a `{field: level}` map and `readable_fields()` in the
+presenter.
 
 ```python
 visible = readable_fields(membership, {
@@ -65,27 +66,28 @@ visible = readable_fields(membership, {
 }, module="students")
 ```
 
-## Domyślnie nieszkodliwie, ale fail-closed przy błędzie
+## Harmless by default, fail-closed on an error
 
-Encja bez tagu czyta się jako `OPERATIONAL` — inaczej każdy nowy model byłby
-wyciekiem albo blokadą. Natomiast **nieznany poziom i brak membershipu czytają
-się jako brak dostępu**: literówka w klasyfikacji nie może cicho otworzyć danych.
+An entity with no tag reads as `OPERATIONAL`, because otherwise every new model
+would be either a leak or a lockout. An **unknown level and a missing membership
+both read as no access**, however: a typo in the classification must not open
+data quietly.
 
-## Pułap eksportu
+## The export ceiling
 
-`can_export_data(membership, sensitivity, module=...)` odpowiada na pytanie
-„wolno wyeksportować dane tego poziomu?" — i **rozstrzyga się dokładnie tak samo
-jak odczyt**. Eksport nie jest słabszym prawem niż ekran, tylko mocniejszym:
-dane opuszczają system i przestają być odwoływalne. Zasada brzmi więc: **nigdy
-nie eksportuj pola, którego podmiot nie mógłby przeczytać na ekranie.**
+`can_export_data(membership, sensitivity, module=...)` answers the question "may
+this level of data be exported?", and it **resolves exactly like a read**. Export
+is not a weaker right than the screen but a stronger one: the data leaves the
+system and stops being revocable. So the rule reads: **never export a field the
+subject could not read on screen.**
 
-Osobna nazwa istnieje po to, żeby miejsca eksportu mówiły wprost, o co pytają —
-i żeby w dniu, w którym te dwie reguły się rozjadą, rozjechały się w jednym
-miejscu, a nie w kilkunastu generatorach CSV.
+The separate name exists so that export sites say plainly what they are asking,
+and so that on the day the two rules diverge, they diverge in one place rather
+than in a dozen CSV generators.
 
-Pierwszy konsument: **eksport finansów**. Endpoint jest bramkowany finansowo,
-ale plik nie jest czysto finansowy — dwie pierwsze kolumny to imię i e-mail
-kursanta. Kto dostał księgi, nie dostał przez to książki adresowej, więc te
-kolumny są **wygaszane** (nie usuwane) dla podmiotu bez dostępu do danych
-osobowych. Wygaszane, bo CSV o zmiennej liczbie kolumn zepsułby każdy arkusz,
-który go czyta.
+The first consumer is the **finance export**. The endpoint is finance-gated, but
+the file is not purely financial: its first two columns are the student's name
+and e-mail. Whoever got the books did not thereby get the address book, so those
+columns are **blanked** (not removed) for a subject without access to personal
+data. Blanked, because a CSV with a varying number of columns would break every
+spreadsheet that reads it.

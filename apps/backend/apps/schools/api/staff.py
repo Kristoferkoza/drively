@@ -261,9 +261,7 @@ class SchoolStaffWorkloadView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_staff_list_membership(request.user, school_uuid)
-        week_start = resolve_week_start(
-            request.query_params.get("weekStart") or request.query_params.get("tydzien")
-        )
+        week_start = resolve_week_start(request.query_params.get("weekStart"))
         rows = build_instructor_workload_rows(membership=membership, week_start=week_start)
         serializer = SchoolStaffWorkloadResponseSerializer(
             {
