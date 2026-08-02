@@ -38,7 +38,16 @@ class FunnelEventResponseSerializer(serializers.Serializer):
     recorded = serializers.BooleanField()
 
 
-@extend_schema(request=FunnelEventSerializer, responses=FunnelEventResponseSerializer)
+# 201 for a step counted now, 200 for one already counted: both are the same
+# body, and collapsing them into one code would make the schema wrong about the
+# status a client actually receives.
+@extend_schema(
+    request=FunnelEventSerializer,
+    responses={
+        200: FunnelEventResponseSerializer,
+        201: FunnelEventResponseSerializer,
+    },
+)
 class FunnelEventView(APIView):
     """Records one step of the discovery funnel.
 

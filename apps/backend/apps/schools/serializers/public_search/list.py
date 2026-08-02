@@ -1,3 +1,8 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
+
+from apps.licensing.serializers import LicenseEligibilitySerializer
+
 from ...models import CourseOfferPriceSource, polish_slugify
 from ...selectors.course_offers import get_seats_left
 from ...selectors.pass_rate import (
@@ -17,6 +22,20 @@ from .common import (
     build_public_school_distance,
     build_public_school_location,
 )
+
+
+class NearestAvailabilitySerializer(serializers.Serializer):
+    """The nearest free slot a school publishes, or nothing at all."""
+
+    date = serializers.DateField()
+    startsAt = serializers.CharField()
+    scheduleUpdatedAt = serializers.DateTimeField(allow_null=True)
+
+
+class PublicSchoolLocationSerializer(serializers.Serializer):
+    latitude = serializers.FloatField()
+    longitude = serializers.FloatField()
+    googleMapsUrl = serializers.CharField()
 
 
 class PublicCourseTheoryOptionSerializer(serializers.ModelSerializer):
@@ -103,14 +122,19 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             "seatsLeft",
         )
 
+    # Null means the school never stated a capacity (L26-MKT-04), so the schema
+    # has to allow it or every silent offer breaks the client.
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_seatsLeft(self, offer):
         return get_seats_left(offer)
 
+    @extend_schema_field(OpenApiTypes.STR)
     def get_priceSourceLabel(self, offer):
         if not offer.price_source:
             return ""
         return CourseOfferPriceSource(offer.price_source).label
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_scope(self, offer):
         # Only answered questions. An item nobody answered is absent, never
         # false: the discovery spec forbids treating "nobody said" as "not
@@ -125,16 +149,20 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             for scope in offer.scope_items.all()
         ]
 
+    @extend_schema_field(OpenApiTypes.BOOL)
     def get_isComparable(self, offer):
         return is_offer_comparable(offer)
 
+    @extend_schema_field(LicenseEligibilitySerializer)
     def get_requirements(self, offer):
         return build_public_offer_requirements(self, offer)
 
+    @extend_schema_field(PublicCourseVariantPreviewSerializer(many=True))
     def get_variants(self, offer):
         variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
         return PublicCourseVariantPreviewSerializer(variants, many=True).data
 
+    @extend_schema_field(PublicCourseTheoryOptionSerializer(many=True))
     def get_theoryOptions(self, offer):
         options = offer.theory_options.filter(is_active=True)
         return PublicCourseTheoryOptionSerializer(options, many=True).data
@@ -189,18 +217,24 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             category__is_active=True,
         ).select_related("category")
 
+    # Null below the k-anonymity threshold (L26-SEC-12).
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_passRateSampleSize(self, school):
         return get_public_pass_rate_sample_size(school)
 
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_passRate(self, school):
         return get_public_pass_rate(school)
 
+    @extend_schema_field(OpenApiTypes.STR)
     def get_address(self, school):
         return school.address or school.street
 
+    @extend_schema_field(serializers.ListField(child=serializers.CharField()))
     def get_categories(self, school):
         return [offer.category.code for offer in self._active_offers(school)]
 
+    @extend_schema_field(PublicCourseOfferPreviewSerializer(many=True))
     def get_courses(self, school):
         return PublicCourseOfferPreviewSerializer(
             self._active_offers(school),
@@ -208,15 +242,20 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             context=self.context,
         ).data
 
+    @extend_schema_field(PublicSchoolLocationSerializer(allow_null=True))
     def get_location(self, school):
         return build_public_school_location(school)
 
+    # Null when the search had no reference point to measure from.
+    @extend_schema_field(serializers.FloatField(allow_null=True))
     def get_distanceKm(self, school):
         return build_public_school_distance(school)
 
+    @extend_schema_field(OpenApiTypes.STR)
     def get_citySlug(self, school):
         return polish_slugify(school.city)
 
+    @extend_schema_field(NearestAvailabilitySerializer(allow_null=True))
     def get_nearestAvailability(self, school):
         """Nearest free lesson slot, or null when the school publishes none.
 
