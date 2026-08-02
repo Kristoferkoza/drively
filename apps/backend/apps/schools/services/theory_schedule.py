@@ -18,10 +18,11 @@ from decimal import Decimal
 
 from ..models import TheoryAttendanceStatus
 from ..presenters.users import get_user_display_name
-
-TEMPLATE_VERSION = (
-    "harmonogram zajęć teoretycznych · układ roboczy v1 (2026-07) — "
-    "oczekuje na potwierdzenie praktyków OSK"
+from .document_templates import (
+    THEORY_SCHEDULE,
+    assert_required_fields,
+    describe_template,
+    get_template,
 )
 
 
@@ -55,13 +56,15 @@ def build_theory_schedule(enrollment, *, attendance) -> dict:
     )
 
     student = enrollment.user
-    return {
+    template = get_template(THEORY_SCHEDULE)
+    payload = {
         "studentName": get_user_display_name(student),
         "category": enrollment.category,
         "courseLabel": enrollment.course_label,
         "schoolName": enrollment.school.name,
         "startedAt": enrollment.started_at,
-        "templateVersion": TEMPLATE_VERSION,
+        "template": describe_template(template),
+        "templateVersion": template.version_label,
         "entries": entries,
         "summary": {
             "totalCount": total_count,
@@ -70,3 +73,6 @@ def build_theory_schedule(enrollment, *, attendance) -> dict:
             "totalMinutes": total_minutes,
         },
     }
+
+    assert_required_fields(template, payload)
+    return payload

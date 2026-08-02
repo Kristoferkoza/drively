@@ -1,4 +1,5 @@
 from .common import serializers
+from .document_templates import DocumentTemplateSerializer
 
 
 class ContractSchoolSerializer(serializers.Serializer):
@@ -33,6 +34,7 @@ class ContractInstallmentSerializer(serializers.Serializer):
 
 
 class StudentContractSerializer(serializers.Serializer):
+    template = DocumentTemplateSerializer()
     templateVersion = serializers.CharField()
     privacyNoticeVersion = serializers.CharField()
     privacyNoticePoints = serializers.ListField(child=serializers.CharField())

@@ -1,4 +1,5 @@
 from .common import serializers
+from .document_templates import DocumentTemplateSerializer
 
 
 class TheoryScheduleEntrySerializer(serializers.Serializer):
@@ -24,6 +25,7 @@ class TheoryScheduleSerializer(serializers.Serializer):
     courseLabel = serializers.CharField(allow_blank=True)
     schoolName = serializers.CharField()
     startedAt = serializers.DateField(allow_null=True)
+    template = DocumentTemplateSerializer()
     templateVersion = serializers.CharField()
     entries = TheoryScheduleEntrySerializer(many=True)
     summary = TheoryScheduleSummarySerializer()

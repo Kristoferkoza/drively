@@ -183,3 +183,24 @@ Jedno zapytanie obejmuje najwyżej 200 kursów. Powyżej tej liczby eksport nie
 tnie wyniku po cichu, tylko oddaje liczbę znalezionych kursów i prosi o
 zawężenie zakresu. Nazwa pliku powstaje ze slugu szkoły i zakresu dat; nie ma w
 niej żadnego nazwiska.
+
+## Wersja wzoru dokumentu
+
+Każdy drukowany dokument mówi, z którego wzoru powstał: linia na dole niesie
+nazwę układu i **numer wersji szablonu**. Dzięki temu dwa zaświadczenia wydane w
+odstępie kilku miesięcy da się odróżnić bez porównywania treści.
+
+Wzór nie jest napisem, który ktoś poprawia. To zamknięty zestaw: wymagane pola,
+kolejność sekcji i treść linii wersji. **Zmiana czegokolwiek z tej trójki oznacza
+nową wersję**, a nie podmianę w istniejącej. Stare dokumenty zostają przy swojej
+wersji, bo tak wygląda dokument, który ktoś dostał do ręki.
+
+Wymagane pola nie są opisem, tylko warunkiem. Dokument, w którym zabrakłoby pola
+wymaganego przez wzór (numeru zaświadczenia, nazwy ośrodka, imienia i nazwiska
+kursanta), **nie wydrukuje się z pustym miejscem** — szkoła dostaje jasny błąd z
+nazwą brakującego pola. Puste miejsce w takim dokumencie wygląda na skończony
+dokument i to jest gorsze niż odmowa.
+
+Wzory żyją w kodzie i jest ich dziś kilka: zaświadczenie o ukończeniu szkolenia,
+umowa o szkolenie i harmonogram zajęć teoretycznych. Edytora wzorów nie ma
+świadomie.

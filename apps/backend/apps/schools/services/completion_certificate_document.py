@@ -21,10 +21,11 @@ from rest_framework.exceptions import NotFound
 
 from ..models import TrainingCompletionCertificate
 from ..presenters.users import get_user_display_name
-
-TEMPLATE_VERSION = (
-    "zaświadczenie o ukończeniu szkolenia · układ roboczy v1 (2026-07) — "
-    "oczekuje na potwierdzenie praktyków OSK"
+from .document_templates import (
+    COMPLETION_CERTIFICATE,
+    assert_required_fields,
+    describe_template,
+    get_template,
 )
 
 LEGAL_BASIS = (
@@ -43,11 +44,13 @@ def build_completion_certificate_document(enrollment) -> dict:
     issuer = certificate.issued_by
     snapshot = certificate.requirements_snapshot or {}
 
-    return {
+    template = get_template(COMPLETION_CERTIFICATE)
+    payload = {
         "number": certificate.number,
         "issuedAt": certificate.issued_at,
         "issuedByName": (get_user_display_name(issuer) if issuer else ""),
-        "templateVersion": TEMPLATE_VERSION,
+        "template": describe_template(template),
+        "templateVersion": template.version_label,
         "legalBasis": LEGAL_BASIS,
         "school": {
             "name": school.name,
@@ -72,3 +75,6 @@ def build_completion_certificate_document(enrollment) -> dict:
             "theoryAttendancePercent": snapshot.get("theoryAttendancePercent", 0),
         },
     }
+
+    assert_required_fields(template, payload)
+    return payload

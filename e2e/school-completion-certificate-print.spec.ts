@@ -31,7 +31,10 @@ test("an issued certificate opens as a printable document", async ({ page }) => 
     page.getByRole("heading", { level: 2, name: "Zaświadczenie o ukończeniu szkolenia" }),
   ).toBeVisible();
   await expect(page.getByText("art. 27 ust. 4-5")).toBeVisible();
+  // L26-DOC-09: the sheet names the template version it came from, so two
+  // certificates printed months apart can be told apart without comparing prose.
   await expect(page.getByText(/układ roboczy/)).toBeVisible();
+  await expect(page.getByText(/wersja szablonu \d+/)).toBeVisible();
   await expect(
     page.getByText("Podpis kierownika ośrodka szkolenia kierowców"),
   ).toBeVisible();

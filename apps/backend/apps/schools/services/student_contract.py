@@ -29,6 +29,12 @@ consent it would then have to honour and could not.
 
 from ..models import CourseInstallment
 from ..presenters.users import get_user_display_name
+from .document_templates import (
+    STUDENT_CONTRACT,
+    assert_required_fields,
+    describe_template,
+    get_template,
+)
 
 PRIVACY_NOTICE_VERSION = (
     "informacja o przetwarzaniu danych · wersja robocza v1 (2026-07) — "
@@ -52,19 +58,16 @@ PRIVACY_NOTICE_POINTS = (
     "obowiązek przechowywać (art. 17 ust. 3 lit. b RODO).",
 )
 
-TEMPLATE_VERSION = (
-    "umowa o szkolenie · wzór roboczy v1 (2026-07) — "
-    "projekt do weryfikacji prawnej, nieoznaczony jako zgodny"
-)
-
 
 def build_student_contract(enrollment) -> dict:
     student = enrollment.user
     school = enrollment.school
     installments = list(CourseInstallment.objects.filter(enrollment=enrollment))
+    template = get_template(STUDENT_CONTRACT)
 
-    return {
-        "templateVersion": TEMPLATE_VERSION,
+    payload = {
+        "template": describe_template(template),
+        "templateVersion": template.version_label,
         "privacyNoticeVersion": PRIVACY_NOTICE_VERSION,
         "privacyNoticePoints": list(PRIVACY_NOTICE_POINTS),
         "school": {
@@ -101,3 +104,6 @@ def build_student_contract(enrollment) -> dict:
             for item in installments
         ],
     }
+
+    assert_required_fields(template, payload)
+    return payload

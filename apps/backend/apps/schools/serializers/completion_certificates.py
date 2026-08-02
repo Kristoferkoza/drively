@@ -1,5 +1,6 @@
 from ..presenters.users import get_user_display_name
 from .common import serializers
+from .document_templates import DocumentTemplateSerializer
 
 
 class TrainingCompletionCertificateSerializer(serializers.Serializer):
@@ -68,6 +69,7 @@ class CompletionCertificateDocumentSerializer(serializers.Serializer):
     number = serializers.CharField()
     issuedAt = serializers.DateTimeField()
     issuedByName = serializers.CharField(allow_blank=True)
+    template = DocumentTemplateSerializer()
     templateVersion = serializers.CharField()
     legalBasis = serializers.CharField()
     school = CompletionCertificateDocumentSchoolSerializer()
