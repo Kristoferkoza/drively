@@ -10,6 +10,7 @@ import {
     DEFAULT_LICENSE_CATEGORY,
     fetchExamAttempts,
 } from '@/features/theory/api';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function ExamHistoryScreen() {
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
@@ -19,6 +20,7 @@ export default function ExamHistoryScreen() {
         queryKey: ['theory', 'attempts', code],
         queryFn: () => fetchExamAttempts(code),
     });
+    useAuthErrorSignOut(error);
 
     return (
         <Screen edges={[]}>

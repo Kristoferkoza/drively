@@ -11,6 +11,7 @@ import {
     fetchTheoryAccess,
     fetchTheoryCategories,
 } from '@/features/theory/api';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Topic grid. Subscription-gated like the practice modes, so we resolve access
 // before fetching the categories.
@@ -30,6 +31,7 @@ export default function CategoriesScreen() {
         queryFn: () => fetchTheoryCategories(code),
         enabled: accessQuery.isSuccess && hasAccess,
     });
+    useAuthErrorSignOut(accessQuery.error ?? categoriesQuery.error);
 
     return (
         <Screen edges={[]}>

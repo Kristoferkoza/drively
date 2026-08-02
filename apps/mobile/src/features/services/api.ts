@@ -50,9 +50,20 @@ const serviceOrderSchema = z.object({
 
 export type ServiceOrder = z.infer<typeof serviceOrderSchema>;
 
-export function fetchServiceOrders(): Promise<ServiceOrder[]> {
+// The endpoint paginates and answers with an envelope, not a bare array. Read
+// as an array the parse always failed, the throw reached a screen with no error
+// branch, and the section rendered nothing at all - for every learner, always
+// (L26-MOB-B04).
+const serviceOrdersResponseSchema = z.object({
+    orders: z.array(serviceOrderSchema),
+    ordersTotalCount: z.number().int(),
+});
+
+export type ServiceOrdersResponse = z.infer<typeof serviceOrdersResponseSchema>;
+
+export function fetchServiceOrders(): Promise<ServiceOrdersResponse> {
     return fetchValidated(
-        z.array(serviceOrderSchema),
+        serviceOrdersResponseSchema,
         '/api/v1/schools/my-service-orders/',
     );
 }

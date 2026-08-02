@@ -206,3 +206,15 @@ class SchoolServiceOrderFulfillmentUpdateSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         raise NotImplementedError
+
+
+class MySchoolServiceOrderListResponseSerializer(serializers.Serializer):
+    """The envelope this list actually answers with (L26-MOB-B04).
+
+    The view paginates and reports the count alongside the page, and the schema
+    said "a bare array" - so did the mobile client, which then silently rendered
+    nothing at all. Declared here so the two cannot disagree again in silence.
+    """
+
+    orders = MySchoolServiceOrderSerializer(many=True)
+    ordersTotalCount = serializers.IntegerField()

@@ -11,7 +11,7 @@ import {
     Zap,
 } from 'lucide-react-native';
 
-import { Heading, Screen, Text } from '@/components/ui';
+import { Heading, QueryState, Screen, Text } from '@/components/ui';
 import { ExamAttemptCard } from '@/features/theory/ExamAttemptCard';
 import { LicenseCategoryPicker } from '@/features/theory/LicenseCategoryPicker';
 import { TheoryAccessCard } from '@/features/theory/TheoryAccessCard';
@@ -25,6 +25,7 @@ import {
     fetchTheorySummary,
     resolveLicenseCategory,
 } from '@/features/theory/api';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const HISTORY_PREVIEW = 3;
@@ -61,7 +62,18 @@ export default function TheoryHubScreen() {
         enabled: categoriesQuery.isSuccess,
     });
 
+    useAuthErrorSignOut(
+        categoriesQuery.error ??
+            summaryQuery.error ??
+            accessQuery.error ??
+            attemptsQuery.error,
+    );
+
     const attempts = attemptsQuery.data ?? [];
+    // Defaulting to false was the bug: an access call that failed looked exactly
+    // like an account that had not paid, so a dead session was rendered as a
+    // paywall and the learner had no reason to sign in again (L26-MOB-B04).
+    const accessFailed = !!accessQuery.error;
     const hasAccess = accessQuery.data?.hasTheoryAccess ?? false;
     const mistakesCount = summaryQuery.data?.mistakesCount ?? 0;
 
@@ -75,11 +87,16 @@ export default function TheoryHubScreen() {
                 onChange={setSelected}
             />
 
-            {categoriesQuery.isLoading ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
-            ) : (
+            <QueryState
+                isLoading={categoriesQuery.isLoading}
+                isError={!!categoriesQuery.error || accessFailed}
+                onRetry={() => {
+                    categoriesQuery.refetch();
+                    accessQuery.refetch();
+                    summaryQuery.refetch();
+                }}
+                errorText="Nie udało się wczytać teorii. Sprawdź połączenie i spróbuj ponownie."
+            >
                 <>
                     {summaryQuery.data ? (
                         <TheoryProgressCard summary={summaryQuery.data} />
@@ -192,7 +209,7 @@ export default function TheoryHubScreen() {
                         )}
                     </View>
                 </>
-            )}
+            </QueryState>
         </Screen>
     );
 }

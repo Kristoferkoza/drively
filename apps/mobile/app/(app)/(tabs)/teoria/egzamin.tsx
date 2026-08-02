@@ -12,6 +12,7 @@ import {
     fetchTheoryAccess,
 } from '@/features/theory/api';
 import { useExamSession } from '@/features/theory/useExamSession';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function ExamScreen() {
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
@@ -22,6 +23,7 @@ export default function ExamScreen() {
         queryKey: ['theory', 'access'],
         queryFn: fetchTheoryAccess,
     });
+    useAuthErrorSignOut(accessQuery.error);
     const canStart = accessQuery.data?.canCreateExamSession ?? false;
     const remainingToday =
         accessQuery.data?.freeExamAttemptsRemainingToday ?? 0;

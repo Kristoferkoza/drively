@@ -115,9 +115,31 @@ describe('fetchValidated', () => {
     it('throws when the response drifts from the schema', async () => {
         await saveTokens('access-1', 'refresh-1');
         mockFetchJson({ id: 'not-a-number' });
+        jest.spyOn(console, 'error').mockImplementation(() => {});
 
         await expect(
             fetchValidated(schema, '/api/v1/courses/1/'),
         ).rejects.toBeInstanceOf(z.ZodError);
+    });
+
+    it('logs the path and the drifted fields', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        mockFetchJson({ id: 'not-a-number' });
+        const logged = jest
+            .spyOn(console, 'error')
+            .mockImplementation(() => {});
+
+        await expect(
+            fetchValidated(schema, '/api/v1/courses/1/'),
+        ).rejects.toBeInstanceOf(z.ZodError);
+
+        const [message, issues] = logged.mock.calls[0];
+        expect(message).toContain('/api/v1/courses/1/');
+        expect(issues).toEqual(
+            expect.arrayContaining([
+                expect.stringContaining('id:'),
+                expect.stringContaining('name:'),
+            ]),
+        );
     });
 });

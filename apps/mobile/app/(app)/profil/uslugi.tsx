@@ -52,8 +52,8 @@ export default function ServicesScreen() {
     const groups = balances.data
         ? splitBalances(balances.data)
         : { active: [], closed: [] };
-    const nothingAtAll =
-        balances.data?.length === 0 && orders.data?.length === 0;
+    const orderList = orders.data?.orders ?? [];
+    const nothingAtAll = balances.data?.length === 0 && orderList.length === 0;
 
     return (
         <Screen scroll edges={['bottom']} className="gap-6 p-6">
@@ -61,11 +61,17 @@ export default function ServicesScreen() {
                 options={{ headerShown: true, title: 'Usługi i godziny' }}
             />
 
+            {/* Both queries feed one section, so both belong in one state: an
+                orders failure used to leave the page looking merely empty
+                (L26-MOB-B04). */}
             <QueryState
-                isLoading={balances.isLoading}
-                isError={!!balances.error}
-                onRetry={balances.refetch}
-                errorText="Nie udało się wczytać salda godzin."
+                isLoading={balances.isLoading || orders.isLoading}
+                isError={!!balances.error || !!orders.error}
+                onRetry={() => {
+                    balances.refetch();
+                    orders.refetch();
+                }}
+                errorText="Nie udało się wczytać usług i salda godzin."
             >
                 {nothingAtAll ? (
                     <EmptyState
@@ -86,9 +92,9 @@ export default function ServicesScreen() {
                             </Section>
                         ) : null}
 
-                        {orders.data && orders.data.length > 0 ? (
+                        {orderList.length > 0 ? (
                             <Section title="Zamówione usługi">
-                                {orders.data.map((order) => (
+                                {orderList.map((order) => (
                                     <OrderCard key={order.uuid} order={order} />
                                 ))}
                             </Section>

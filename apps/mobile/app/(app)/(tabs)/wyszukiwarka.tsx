@@ -22,6 +22,7 @@ import {
 } from '@/features/discovery/api';
 import { trackFunnelEvent } from '@/features/discovery/funnel';
 import { describeResult } from '@/features/discovery/resultSummary';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const DEFAULT_CATEGORY: SearchCategory = 'B';
@@ -54,6 +55,7 @@ export default function SearchScreen() {
                 city: debouncedCity || undefined,
             }),
     });
+    useAuthErrorSignOut(search.error);
 
     const items = search.data?.items ?? [];
     const totalCount = search.data?.totalCount ?? 0;

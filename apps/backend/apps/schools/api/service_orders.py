@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from ..models import DrivingHourBalance, SchoolServiceOrder
 from ..serializers.service_orders import (
     DrivingHourBalanceSerializer,
+    MySchoolServiceOrderListResponseSerializer,
     MySchoolServiceOrderSerializer,
     SchoolServiceOrderFulfillmentUpdateSerializer,
     SchoolServiceOrderManagementSerializer,
@@ -37,7 +38,7 @@ class MyDrivingHourBalanceListView(APIView):
         return Response(serializer.data)
 
 
-@extend_schema(responses=MySchoolServiceOrderSerializer(many=True))
+@extend_schema(responses=MySchoolServiceOrderListResponseSerializer)
 class MySchoolServiceOrderListView(APIView):
     permission_classes = (IsAuthenticated,)
 

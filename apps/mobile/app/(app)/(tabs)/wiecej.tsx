@@ -12,6 +12,7 @@ import {
     type MobileNavState,
 } from '@/features/navigation/tabs';
 import { fetchNotifications } from '@/features/notifications/api';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
  * Everything the bottom bar had no room for.
@@ -35,6 +36,7 @@ export default function MoreScreen() {
         queryKey: ['notifications', 'all'],
         queryFn: () => fetchNotifications('all'),
     });
+    useAuthErrorSignOut(notifications.error);
 
     const nav: MobileNavState = {
         isStaff: status === 'ready' && !!activeSchool,

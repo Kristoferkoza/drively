@@ -213,7 +213,22 @@ export async function fetchValidated<T>(
     path: string,
     options?: ApiOptions,
 ): Promise<T> {
-    return schema.parse(await apiFetch(path, options));
+    const payload = await apiFetch(path, options);
+    const result = schema.safeParse(payload);
+    if (result.success) return result.data;
+
+    // A contract that drifted used to surface as a section that renders nothing:
+    // the throw reached React Query, the screen had no error branch, and the
+    // learner saw an empty box (L26-MOB-B04). The screens grew their error
+    // branches; this line is so the developer learns *which* field moved
+    // without attaching a debugger. The path and the issues carry no user data.
+    console.error(
+        `[api] response did not match the schema: ${path}`,
+        result.error.issues.map(
+            (issue) => `${issue.path.join('.') || '(root)'}: ${issue.code}`,
+        ),
+    );
+    throw result.error;
 }
 
 type TokenPair = { access: string; refresh: string };

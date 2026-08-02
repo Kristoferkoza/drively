@@ -18,6 +18,7 @@ import { fetchSchoolDetail } from '@/features/discovery/api';
 import { trackFunnelEvent } from '@/features/discovery/funnel';
 import { formatAmount } from '@/features/payments/presentation';
 import { WEB_URL } from '@/lib/env';
+import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 /**
@@ -37,6 +38,7 @@ export default function PublicSchoolScreen() {
         queryFn: () => fetchSchoolDetail(uuid),
         enabled: !!uuid,
     });
+    useAuthErrorSignOut(school.error);
 
     const data = school.data;
 
