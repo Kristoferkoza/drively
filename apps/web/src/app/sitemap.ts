@@ -1,8 +1,14 @@
 import type { MetadataRoute } from 'next';
 
+import { getPublicDriverZonePosts } from '@/app/(public)/strefa-kierowcy/lib/api';
 import { getPublicSitemapData } from '@/app/(public)/szkoly-jazdy/lib/api';
 import { driverZoneRoutes, publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
+
+// The backend caps a page at 100, and a sitemap that silently stops at the
+// hundredth article would look complete while hiding the rest. When the archive
+// grows past this, paging the feed is the fix, not a bigger number.
+const SITEMAP_ARTICLE_LIMIT = 100;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticEntries: MetadataRoute.Sitemap = [
@@ -25,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             driverZoneRoutes.formalities,
             driverZoneRoutes.exam,
             driverZoneRoutes.afterPassing,
+            driverZoneRoutes.legalUpdates,
         ].map((route) => ({
             url: absoluteUrl(route.format()),
             changeFrequency: 'weekly' as const,
@@ -37,11 +44,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
     ];
 
+    // Every published legal update, by uuid (L26-DZ-04 slice 2/3). These are
+    // the pages worth finding through a search engine: somebody typing a change
+    // in the rules lands on the article about it rather than on a listing they
+    // then have to filter. Same degrade-to-static rule as below.
+    const legalUpdates = await getPublicDriverZonePosts({
+        kind: 'LEGAL_UPDATE',
+        sort: 'NEWEST',
+        limit: SITEMAP_ARTICLE_LIMIT,
+        offset: 0,
+    }).catch(() => null);
+
+    const articleEntries: MetadataRoute.Sitemap = (
+        legalUpdates?.items ?? []
+    ).map((post) => ({
+        url: absoluteUrl(
+            driverZoneRoutes.legalUpdateDetails.format({
+                postUuid: post.uuid,
+            }),
+        ),
+        lastModified: post.publishedAt ?? undefined,
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+    }));
+
     // A BE outage must not break the sitemap - degrade to static entries.
     const data = await getPublicSitemapData().catch(() => null);
-    if (!data) return staticEntries;
+    if (!data) return [...staticEntries, ...articleEntries];
 
     return [
+        ...articleEntries,
         ...staticEntries,
         ...data.cities.map((city) => ({
             url: absoluteUrl(

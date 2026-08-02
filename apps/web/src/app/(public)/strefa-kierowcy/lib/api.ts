@@ -7,9 +7,14 @@ import {
 import {
     driverZoneExamMistakesResponseSchema,
     driverZoneGlossaryTermsResponseSchema,
+    driverZonePostFilterOptionsSchema,
+    driverZonePostSchema,
     driverZonePostsResponseSchema,
     type DriverZoneExamMistake,
     type DriverZoneGlossaryTerm,
+    type DriverZonePost,
+    type DriverZonePostFilterOptions,
+    type DriverZonePostKind,
     type DriverZonePostsResponse,
 } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
@@ -58,4 +63,23 @@ export const getPublicDriverZoneExamMistakes = async (): Promise<
         driverZoneExamMistakesResponseSchema,
     );
     return response?.items ?? [];
+};
+
+export const getPublicDriverZonePost = async (
+    postUuid: string,
+): Promise<DriverZonePost | null> => {
+    return publicQuery(
+        driverZoneApiPaths.postDetail.format({ postUuid }),
+        driverZonePostSchema,
+    );
+};
+
+export const getPublicDriverZonePostFilterOptions = async (
+    kind: DriverZonePostKind,
+): Promise<DriverZonePostFilterOptions | null> => {
+    return publicQuery(
+        driverZoneApiPaths.postFilters.format(),
+        driverZonePostFilterOptionsSchema,
+        { params: { kind } },
+    );
 };

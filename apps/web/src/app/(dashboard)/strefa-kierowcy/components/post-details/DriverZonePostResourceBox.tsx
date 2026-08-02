@@ -4,10 +4,12 @@ import { DriverZonePostResourceSummary } from './DriverZonePostResourceSummary';
 
 interface DriverZonePostResourceBoxProps {
     post: DriverZonePost;
+    showPersonalActions?: boolean;
 }
 
 export const DriverZonePostResourceBox = ({
     post,
+    showPersonalActions,
 }: DriverZonePostResourceBoxProps) => {
     const hasResourceBox = Boolean(
         post.kind === 'EDUCATIONAL_MATERIAL' ||
@@ -26,7 +28,10 @@ export const DriverZonePostResourceBox = ({
     return (
         <div className="bg-muted/40 min-w-0 space-y-4 rounded-lg border p-4">
             <DriverZonePostResourceSummary post={post} />
-            <DriverZonePostResourceActions post={post} />
+            <DriverZonePostResourceActions
+                post={post}
+                showPersonalActions={showPersonalActions}
+            />
         </div>
     );
 };

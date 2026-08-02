@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 from django.shortcuts import redirect
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
@@ -128,7 +128,12 @@ class DriverZonePostDetailView(APIView):
 
 @extend_schema(responses={302: None})
 class DriverZonePostCtaRedirectView(APIView):
-    permission_classes = (IsAuthenticated,)
+    # Public since L26-DZ-04 slice 2/3. The target is a public address the post
+    # already names, and the click is counted the same way for everyone: a
+    # source link that answers 401 turns a readable article into a dead end.
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request, post_uuid):
         post = get_published_driver_zone_post_by_uuid(post_uuid)

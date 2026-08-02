@@ -14,9 +14,13 @@ import { getTextParagraphs } from './post-details/helpers';
 
 interface DriverZonePostDetailsProps {
     post: DriverZonePost;
+    showPersonalActions?: boolean;
 }
 
-export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
+export const DriverZonePostDetails = ({
+    post,
+    showPersonalActions = true,
+}: DriverZonePostDetailsProps) => {
     const paragraphs = getTextParagraphs(post.content);
 
     return (
@@ -48,14 +52,18 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
 
                 <LegalUpdateStructuredDetails post={post} />
 
-                {post.kind === 'EDUCATIONAL_MATERIAL' && (
-                    <MaterialRatingControl
-                        postUuid={post.uuid}
-                        myRating={post.myRating}
-                    />
-                )}
+                {showPersonalActions &&
+                    post.kind === 'EDUCATIONAL_MATERIAL' && (
+                        <MaterialRatingControl
+                            postUuid={post.uuid}
+                            myRating={post.myRating}
+                        />
+                    )}
 
-                <DriverZonePostResourceBox post={post} />
+                <DriverZonePostResourceBox
+                    post={post}
+                    showPersonalActions={showPersonalActions}
+                />
             </CardContent>
         </Card>
     );

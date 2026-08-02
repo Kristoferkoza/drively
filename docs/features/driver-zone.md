@@ -17,14 +17,22 @@ Przewodniki otwarte dla każdego, bez zakładania konta i bez zmiany adresu:
 
 - **Formalności** (`/strefa-kierowcy/formalnosci`),
 - **Egzamin** (`/strefa-kierowcy/egzamin`),
-- **Po zdaniu** (`/strefa-kierowcy/po-zdaniu`).
+- **Po zdaniu** (`/strefa-kierowcy/po-zdaniu`),
+- **Aktualności prawne** (`/strefa-kierowcy/aktualnosci`) razem z każdym
+  pojedynczym artykułem, z filtrami, stronicowaniem i linkiem do źródła.
+
+Każdy artykuł ma własny tytuł i lead w metadanych oraz wpis w mapie witryny,
+więc ktoś szukający konkretnej zmiany w przepisach trafia na tekst o niej, a nie
+na listę do przefiltrowania.
 
 Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
 jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
 
 Za logowaniem zostają „Dla mnie", preferencje, zapisane, moje zgłoszenia,
-moderacja i przypomnienia okresu próbnego. Aktualności i materiały do czytania
-przechodzą do części publicznej w kolejnych krokach `L26-DZ-04`.
+moderacja, przypomnienia okresu próbnego oraz powiadomienia o aktualnościach
+(subskrypcja zapisuje się na koncie, więc bez konta nie ma czego zapisać).
+Materiały do czytania przechodzą do części publicznej w ostatnim kroku
+`L26-DZ-04`.
 
 Strona glowna to punkt startowy. Pokazuje spersonalizowany podglad Twojej drogi
 do prawa jazdy, kafle prowadzace do poszczegolnych obszarow, wazne alerty prawne

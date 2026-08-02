@@ -12,16 +12,19 @@ import { getDriverZoneCtaRedirectHref } from './helpers';
 
 interface DriverZonePostResourceActionsProps {
     post: DriverZonePost;
+    /** See DriverZonePostCardActions: false on the public tree (L26-DZ-04). */
+    showPersonalActions?: boolean;
 }
 
 export const DriverZonePostResourceActions = ({
     post,
+    showPersonalActions = true,
 }: DriverZonePostResourceActionsProps) => {
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
 
     return (
         <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {post.kind === 'EDUCATIONAL_MATERIAL' && (
+            {showPersonalActions && post.kind === 'EDUCATIONAL_MATERIAL' && (
                 <>
                     <SavedMaterialButton
                         postUuid={post.uuid}
@@ -36,7 +39,7 @@ export const DriverZonePostResourceActions = ({
                 </>
             )}
 
-            {post.kind === 'JOB_OFFER' && (
+            {showPersonalActions && post.kind === 'JOB_OFFER' && (
                 <SavedJobOfferButton
                     postUuid={post.uuid}
                     isSaved={post.isSaved}
@@ -54,7 +57,7 @@ export const DriverZonePostResourceActions = ({
                 />
             )}
 
-            {post.requiresPayment && (
+            {showPersonalActions && post.requiresPayment && (
                 <DriverZoneMaterialCheckoutButton
                     postUuid={post.uuid}
                     hasAccess={post.hasAccess}
@@ -87,12 +90,14 @@ export const DriverZonePostResourceActions = ({
                 />
             )}
 
-            <DriverZoneContentReportDialog
-                postUuid={post.uuid}
-                kind={post.kind}
-                isReportedByMe={post.isReportedByMe}
-                className="w-full sm:w-auto"
-            />
+            {showPersonalActions && (
+                <DriverZoneContentReportDialog
+                    postUuid={post.uuid}
+                    kind={post.kind}
+                    isReportedByMe={post.isReportedByMe}
+                    className="w-full sm:w-auto"
+                />
+            )}
 
             {post.sourceUrl && (
                 <DriverZoneResourceActionLink

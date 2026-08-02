@@ -20,6 +20,7 @@ pytestmark = pytest.mark.django_db
 POSTS_URL = "/api/v1/driver-zone/posts/"
 GLOSSARY_URL = "/api/v1/driver-zone/glossary/"
 EXAM_MISTAKES_URL = "/api/v1/driver-zone/exam-mistakes/"
+FILTER_OPTIONS_URL = "/api/v1/driver-zone/post-filters/"
 PREFERENCES_URL = "/api/v1/driver-zone/preferences/"
 
 
@@ -59,6 +60,30 @@ def test_a_guest_reads_the_glossary_and_the_exam_mistakes():
 
     assert client.get(GLOSSARY_URL).status_code == 200
     assert client.get(EXAM_MISTAKES_URL).status_code == 200
+
+
+def test_a_guest_gets_the_filters_that_stand_above_the_listing():
+    # L26-DZ-04 slice 2/3. Filters behind a login on a public listing would be
+    # controls that cannot be applied.
+    response = APIClient().get(f"{FILTER_OPTIONS_URL}?kind=LEGAL_UPDATE")
+
+    assert response.status_code == 200
+
+
+def test_a_guest_can_follow_an_article_to_its_source():
+    # L26-DZ-04 slice 2/3. An article whose source link answers 401 is a
+    # published article that dead-ends, which is worse than not linking at all.
+    article = create_post(
+        kind="LEGAL_UPDATE",
+        source_url="https://isap.sejm.gov.pl/example",
+    )
+
+    response = APIClient().get(
+        f"{POSTS_URL}{article.uuid}/cta-redirect/?target=source",
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "https://isap.sejm.gov.pl/example"
 
 
 def test_a_guest_gets_the_content_and_none_of_the_state(article):

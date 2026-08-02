@@ -76,7 +76,12 @@ class DriverZonePostKindListView(APIView):
 
 @extend_schema(responses=DriverZonePostFilterOptionsSerializer)
 class DriverZonePostFilterOptionsView(APIView):
-    permission_classes = (IsAuthenticated,)
+    # Public since L26-DZ-04 slice 2/3: the filters above a public listing are
+    # part of the listing. Behind a login they would render as controls that
+    # cannot be applied.
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
         serializer = DriverZonePostFilterOptionsSerializer(
