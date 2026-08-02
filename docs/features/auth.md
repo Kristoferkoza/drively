@@ -64,9 +64,10 @@ Linia z aplikacją znika, gdy `MOBILE_APP_SCHEME` jest puste: wdrożenie bez
 opublikowanej aplikacji wysyła sam link webowy, bo martwy link do aplikacji jest
 dla czytelnika gorszy niż jego brak.
 
-Wiadomość o resecie hasła zostaje wyłącznie webowa: reset kończy się formularzem,
-który istnieje tylko na webie, więc wskazywanie na nieistniejącą trasę w
-aplikacji byłoby obietnicą bez pokrycia.
+Od `L26-MOB-A02` **wiadomość o resecie hasła działa tak samo**: aplikacja ma
+własny ekran ustawiania nowego hasła, więc link `drively://reset-hasla/...`
+prowadzi do czegoś, co istnieje. Wcześniej ta wiadomość zostawała wyłącznie
+webowa właśnie dlatego, że taki ekran nie istniał.
 
 Otwieranie **adresu https** prosto w aplikacji (App Links i Universal Links)
 wymaga plików weryfikacyjnych na domenie oraz buildu sklepowego. To krok
@@ -110,6 +111,21 @@ Nieprawidlowy lub przeterminowany link konczy sie komunikatem.
 
 Jeśli poczta jest chwilowo niedostępna, ekran mówi o tym wprost i prosi o
 ponowną próbę, zamiast odsyłać do skrzynki po wiadomość, która nie wyszła.
+
+### Reset hasła w aplikacji mobilnej
+
+Od `L26-MOB-A02` cała ścieżka mieści się w telefonie, tym samym mechanizmem
+deep linku co potwierdzenie adresu. Z logowania prowadzi „Nie pamiętam hasła",
+ekran prosi o adres, a link `drively://reset-hasla/{uid}/{token}` otwiera
+formularz nowego hasła bez przeglądarki.
+
+**Wygasły link nie jest ślepym zaułkiem.** Mówi, co się stało, i daje jedyną
+akcję, która pomaga: poproszenie o nowy. Osoba, która tu trafiła, właśnie
+zapomniała hasła, więc odesłanie jej do logowania byłoby odesłaniem donikąd.
+
+Długość nowego hasła jest ta sama co przy rejestracji. To ta sama reguła o tym
+samym koncie, a ktoś, kto czytał „minimum 10 znaków" przy zakładaniu konta, nie
+powinien odkrywać innej liczby przy odzyskiwaniu.
 
 ## Wylogowanie
 

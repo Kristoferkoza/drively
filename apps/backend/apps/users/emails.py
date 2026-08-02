@@ -102,7 +102,12 @@ def send_email_verification_message(user):
 
 
 def send_password_reset_message(user):
-    reset_url = build_password_reset_url(user)
+    # Since L26-MOB-A02 the app has a form to set the new password in, so this
+    # message may point at it. Until then it stayed web-only, because a link to
+    # a screen that does not exist is a promise with nothing behind it.
+    uid, token = build_credentials(user)
+    reset_url = f"{settings.FRONTEND_APP_URL}/reset-hasla/{uid}/{token}"
+    app_url = build_mobile_app_url(f"reset-hasla/{uid}/{token}")
     send_transactional_email(
         subject="Reset hasła w Drively",
         recipient_email=user.email,
@@ -114,6 +119,7 @@ def send_password_reset_message(user):
         button_label="Ustaw nowe hasło",
         button_url=reset_url,
         footer_note=SUPPORT_NOTE,
+        app_url=app_url,
     )
     return reset_url
 

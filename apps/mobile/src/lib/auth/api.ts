@@ -59,3 +59,37 @@ export async function confirmEmailVerification(
         auth: false,
     });
 }
+
+/**
+ * Ask for a password reset link (L26-MOB-A02).
+ *
+ * Answers the same way whether or not the address has an account, so it cannot
+ * be used to find out who is registered here.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+    await apiFetch('/api/v1/auth/password/reset/request/', {
+        method: 'POST',
+        body: { email: email.trim().toLowerCase() },
+        auth: false,
+    });
+}
+
+/**
+ * Set the new password using the pair from the link.
+ *
+ * Both passwords go up, because the backend compares them itself and the error
+ * it returns is the one the screen shows. Checking only on the phone would put
+ * two versions of the same rule in two places.
+ */
+export async function confirmPasswordReset(input: {
+    uid: string;
+    token: string;
+    newPassword: string;
+    confirmPassword: string;
+}): Promise<void> {
+    await apiFetch('/api/v1/auth/password/reset/confirm/', {
+        method: 'POST',
+        body: input,
+        auth: false,
+    });
+}

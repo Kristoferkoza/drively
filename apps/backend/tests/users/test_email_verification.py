@@ -118,9 +118,10 @@ def test_no_app_link_when_no_scheme_is_configured(settings, mailoutbox):
     assert "http://localhost:3000/potwierdz-email/" in mailoutbox[0].body
 
 
-def test_the_password_reset_message_stays_web_only(settings, mailoutbox):
-    # Resetting a password ends in a form, and that form lives on the web only.
-    # Pointing it at an app route that does not exist would be a broken promise.
+def test_the_password_reset_message_also_offers_the_app(settings, mailoutbox):
+    # Reversed by L26-MOB-A02: this used to assert the reset message stays
+    # web-only, because the app had no form to set a new password in. It has
+    # one now, so the same second line applies here.
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.FRONTEND_APP_URL = "http://localhost:3000"
     settings.MOBILE_APP_SCHEME = "drively"
@@ -132,5 +133,6 @@ def test_the_password_reset_message_stays_web_only(settings, mailoutbox):
         format="json",
     )
 
-    assert mailoutbox
-    assert "drively://" not in mailoutbox[0].body
+    body = mailoutbox[0].body
+    web_path = body.split("http://localhost:3000/reset-hasla/")[1].split()[0]
+    assert f"drively://reset-hasla/{web_path}" in body

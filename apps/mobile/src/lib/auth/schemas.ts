@@ -104,3 +104,38 @@ export const registerSchema = z
     });
 
 export type RegisterValues = z.infer<typeof registerSchema>;
+
+/** Asking for a reset link: one field, and it is the one the link goes to. */
+export const passwordResetRequestSchema = z.object({
+    email: z
+        .string()
+        .min(1, 'Podaj adres e-mail')
+        .email('Nieprawidłowy adres e-mail'),
+});
+
+export type PasswordResetRequestValues = z.infer<
+    typeof passwordResetRequestSchema
+>;
+
+/**
+ * Setting the new password from a link (L26-MOB-A02).
+ *
+ * The length rule is repeated from the register form on purpose: it is the same
+ * rule about the same account, and a person who reads "minimum 10 znaków" while
+ * signing up should not discover a different number while recovering.
+ */
+export const passwordResetConfirmSchema = z
+    .object({
+        newPassword: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
+        confirmPassword: z
+            .string()
+            .min(10, 'Hasło musi mieć minimum 10 znaków'),
+    })
+    .refine((values) => values.newPassword === values.confirmPassword, {
+        path: ['confirmPassword'],
+        message: 'Hasła nie są zgodne',
+    });
+
+export type PasswordResetConfirmValues = z.infer<
+    typeof passwordResetConfirmSchema
+>;

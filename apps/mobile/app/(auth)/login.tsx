@@ -157,6 +157,10 @@ export default function LoginScreen() {
                         <Link href="/rejestracja" asChild>
                             <Button variant="ghost">Załóż konto</Button>
                         </Link>
+
+                        <Link href="/reset-hasla" asChild>
+                            <Button variant="ghost">Nie pamiętam hasła</Button>
+                        </Link>
                     </View>
                 </View>
             </KeyboardAvoidingView>
