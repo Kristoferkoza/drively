@@ -17,7 +17,6 @@ export type {
 export {
     getDriverZoneKindBadgeVariant,
     getDriverZoneKindIcon,
-    getDriverZoneKindLabel,
 } from './utils/kinds';
 
 export {

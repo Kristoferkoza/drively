@@ -1,20 +1,14 @@
 import 'server-only';
 
-export type {
-    DriverZonePaginationParams,
-    DriverZonePostsParams,
-} from './api/params';
+export type { DriverZonePostsParams } from './api/params';
 export {
     getCompletedDriverZoneMaterials,
     getDriverZoneCareerGoals,
-    getDriverZoneExamMistakes,
-    getDriverZoneGlossaryTerms,
     getDriverZoneJobAlerts,
     getDriverZoneLegalUpdateSubscriptions,
     getDriverZonePost,
     getDriverZoneRecommendations,
     getDriverZonePostFilterOptions,
-    getDriverZonePostKinds,
     getDriverZoneReminders,
     getDriverZonePosts,
     getDriverZoneSubmissionLimits,
@@ -42,14 +36,10 @@ export {
     updateLegalUpdateSubscriptionService,
     updateReminderService,
     updateDriverZoneUserPreferencesService,
-    type DriverZoneJobAlertInput,
-    type DriverZoneLegalUpdateSubscriptionInput,
-    type DriverZoneReminderInput,
     type DriverZoneUserPreferencesInput,
 } from './api/interactions';
 export {
     getDriverZoneModerationReports,
-    getDriverZoneModerationStats,
     getDriverZoneModerationStatsOrNotFound,
     getDriverZoneModerationSubmissions,
     getDriverZoneMySubmissions,
