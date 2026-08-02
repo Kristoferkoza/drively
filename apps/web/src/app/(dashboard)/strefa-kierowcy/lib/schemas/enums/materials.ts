@@ -47,44 +47,8 @@ export const driverZoneMaterialDifficultyLevelSchema = z.enum([
     'ADVANCED',
 ]);
 
-export const driverZoneMaterialDurationRangeSchema = z.enum([
-    'UP_TO_15',
-    'FROM_15_TO_30',
-    'FROM_30_TO_60',
-    'FROM_60',
-]);
-
 export const driverZoneCommercialLabelSchema = z.enum([
     'PARTNER_MATERIAL',
     'EXTERNAL_OFFER',
     'PROMOTED',
 ]);
-
-export const driverZoneAuthorVerificationStatusSchema = z.enum([
-    'VERIFIED_INSTRUCTOR',
-    'VERIFIED_SCHOOL',
-    'DRIVELY_PARTNER',
-]);
-
-export type DriverZoneMaterialType = z.infer<
-    typeof driverZoneMaterialTypeSchema
->;
-export type DriverZoneLearningCategory = z.infer<
-    typeof driverZoneLearningCategorySchema
->;
-export type DriverZoneCourseStage = z.infer<typeof driverZoneCourseStageSchema>;
-export type DriverZoneMaterialPriceType = z.infer<
-    typeof driverZoneMaterialPriceTypeSchema
->;
-export type DriverZoneMaterialDifficultyLevel = z.infer<
-    typeof driverZoneMaterialDifficultyLevelSchema
->;
-export type DriverZoneMaterialDurationRange = z.infer<
-    typeof driverZoneMaterialDurationRangeSchema
->;
-export type DriverZoneCommercialLabel = z.infer<
-    typeof driverZoneCommercialLabelSchema
->;
-export type DriverZoneAuthorVerificationStatus = z.infer<
-    typeof driverZoneAuthorVerificationStatusSchema
->;

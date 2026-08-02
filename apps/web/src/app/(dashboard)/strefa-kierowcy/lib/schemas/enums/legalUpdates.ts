@@ -9,10 +9,3 @@ export const driverZoneLegalImpactLevelSchema = z.enum([
     'IMPORTANT_FOR_INSTRUCTORS',
     'IMPORTANT_FOR_PROFESSIONAL_DRIVERS',
 ]);
-
-export type DriverZoneLegalUpdateScope = z.infer<
-    typeof driverZoneLegalUpdateScopeSchema
->;
-export type DriverZoneLegalImpactLevel = z.infer<
-    typeof driverZoneLegalImpactLevelSchema
->;
