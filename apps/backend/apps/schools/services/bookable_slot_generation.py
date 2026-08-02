@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.day_bounds import get_local_day_bounds
+
 from ..models import (
     DrivingLesson,
     InstructorAvailabilitySlot,
@@ -11,7 +13,6 @@ from ..models import (
 from .lesson_slots import (
     _availability_ranges_for_date,
     _lesson_ranges_for_date,
-    _local_day_bounds,
 )
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
@@ -52,8 +53,8 @@ def _iter_dates(date_from, date_to):
 
 
 def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
-    period_start, _ = _local_day_bounds(date_from)
-    _, period_end = _local_day_bounds(date_to)
+    period_start, _ = get_local_day_bounds(date_from)
+    _, period_end = get_local_day_bounds(date_to)
     return list(
         DrivingLesson.objects.filter(
             school=school,

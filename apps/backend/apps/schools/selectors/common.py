@@ -1,7 +1,5 @@
-from datetime import date, datetime, time, timedelta
+from datetime import date
 from uuid import UUID
-
-from django.utils import timezone
 
 from apps.users.models import UserNotificationPreferences
 
@@ -57,13 +55,6 @@ def get_active_staff_memberships(user):
         .select_related("school")
         .order_by("school__name", "school__city")
     )
-
-
-def get_local_day_bounds(day):
-    timezone_obj = timezone.get_current_timezone()
-    start = timezone.make_aware(datetime.combine(day, time.min), timezone_obj)
-    end = start + timedelta(days=1)
-    return start, end
 
 
 def parse_date_query_param(request, name):

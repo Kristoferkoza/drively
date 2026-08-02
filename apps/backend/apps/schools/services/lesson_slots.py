@@ -1,8 +1,10 @@
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 from django.db.models import Q
 from django.utils import timezone
+
+from apps.common.day_bounds import get_local_day_bounds
 
 from ..models import (
     DrivingLesson,
@@ -46,15 +48,9 @@ def _availability_ranges_for_date(slots, date_value):
     return subtract_ranges(merge_ranges(available_ranges), blocked_ranges)
 
 
-def _local_day_bounds(date_value):
-    day_start = timezone.make_aware(datetime.combine(date_value, time.min))
-    day_end = timezone.make_aware(datetime.combine(date_value, time.max))
-    return day_start, day_end
-
-
 def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
-    period_start, _ = _local_day_bounds(date_from)
-    _, period_end = _local_day_bounds(date_to)
+    period_start, _ = get_local_day_bounds(date_from)
+    _, period_end = get_local_day_bounds(date_to)
     return list(
         DrivingLesson.objects.filter(
             school=school,
@@ -70,8 +66,8 @@ def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
     if student_user is None:
         return []
 
-    period_start, _ = _local_day_bounds(date_from)
-    _, period_end = _local_day_bounds(date_to)
+    period_start, _ = get_local_day_bounds(date_from)
+    _, period_end = get_local_day_bounds(date_to)
     return list(
         DrivingLesson.objects.filter(
             Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user),
@@ -100,8 +96,8 @@ def _get_scheduled_lessons_for_vehicles(school, vehicles, date_from, date_to):
     if not vehicles:
         return []
 
-    period_start, _ = _local_day_bounds(date_from)
-    _, period_end = _local_day_bounds(date_to)
+    period_start, _ = get_local_day_bounds(date_from)
+    _, period_end = get_local_day_bounds(date_to)
     return list(
         DrivingLesson.objects.filter(
             school=school,
@@ -160,8 +156,8 @@ def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
     if vehicle is None:
         return []
 
-    period_start, _ = _local_day_bounds(date_from)
-    _, period_end = _local_day_bounds(date_to)
+    period_start, _ = get_local_day_bounds(date_from)
+    _, period_end = get_local_day_bounds(date_to)
     return list(
         DrivingLesson.objects.filter(
             school=school,

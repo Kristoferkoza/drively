@@ -3,13 +3,14 @@ from datetime import timedelta
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.common.day_bounds import get_local_day_bounds
+
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..permissions import (
     LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS,
     has_any_school_permission,
 )
 from .branch_scope import get_requested_branch_uuid
-from .common import get_local_day_bounds
 
 
 def apply_instructor_lesson_scope(queryset, membership):
