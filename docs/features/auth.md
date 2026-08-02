@@ -54,10 +54,24 @@ Gdy logowanie odbije się od niepotwierdzonego adresu, ekran logowania oferuje
 wysłanie nowego linku na wpisany adres. Bez tego jedynym wyjściem była ponowna
 rejestracja, której zajęty adres i tak odmawia.
 
-Wiadomość weryfikacyjna niesie dziś adres webowy, więc na telefonie otwiera
-przeglądarkę. Domknięcie ścieżki bez przeglądarki wymaga konfiguracji App Links
-i Universal Links (pliki weryfikacyjne na domenie oraz build sklepowy), co jest
-krokiem właściciela, nie kodu.
+**Wiadomość weryfikacyjna niesie dwa linki.** Pierwszy, w przycisku, jest
+webowy i działa u każdego. Pod nim stoi cicha linia „Masz aplikację Drively?
+Otwórz ten link w telefonie" z adresem `drively://potwierdz-email/...`, który
+otwiera aplikację **bez przeglądarki**. Oba niosą tę samą parę `uid` i `token`,
+nie dwie różne.
+
+Linia z aplikacją znika, gdy `MOBILE_APP_SCHEME` jest puste: wdrożenie bez
+opublikowanej aplikacji wysyła sam link webowy, bo martwy link do aplikacji jest
+dla czytelnika gorszy niż jego brak.
+
+Wiadomość o resecie hasła zostaje wyłącznie webowa: reset kończy się formularzem,
+który istnieje tylko na webie, więc wskazywanie na nieistniejącą trasę w
+aplikacji byłoby obietnicą bez pokrycia.
+
+Otwieranie **adresu https** prosto w aplikacji (App Links i Universal Links)
+wymaga plików weryfikacyjnych na domenie oraz buildu sklepowego. To krok
+właściciela i osobna sprawa od powyższego: schemat `drively://` usuwa
+przeglądarkę już teraz.
 
 ## Logowanie
 

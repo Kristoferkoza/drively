@@ -17,20 +17,72 @@ EMAIL_UNAVAILABLE_DETAIL = (
 )
 
 
+APP_LINK_LABEL = "Masz aplikację Drively? Otwórz ten link w telefonie:"
+
+
+def build_app_link_block(app_url: str) -> str:
+    """The second link, offered only when there is an app to open (L26-MOB-A01).
+
+    Deliberately a quiet line rather than a second button. It is useful to one
+    reader and noise to another, and the one it is useless to must not be given
+    two equally loud choices where only one of them can work for them.
+    """
+    if not app_url:
+        return ""
+
+    safe_app_url = escape(app_url, quote=True)
+    return f"""            <tr>
+              <td style="padding:16px 32px 0 32px;">
+                <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;">{escape(APP_LINK_LABEL)}</p>
+                <p style="margin:8px 0 0 0;font-size:13px;line-height:1.6;word-break:break-all;"><a href="{safe_app_url}" style="color:#2563eb;">{safe_app_url}</a></p>
+              </td>
+            </tr>
+"""
+
+
+def build_credentials(user):
+    return (
+        urlsafe_base64_encode(force_bytes(user.pk)),
+        default_token_generator.make_token(user),
+    )
+
+
 def build_email_verification_url(user):
-    uid = urlsafe_base64_encode(force_bytes(user.pk))
-    token = default_token_generator.make_token(user)
+    uid, token = build_credentials(user)
     return f"{settings.FRONTEND_APP_URL}/potwierdz-email/{uid}/{token}"
 
 
 def build_password_reset_url(user):
-    uid = urlsafe_base64_encode(force_bytes(user.pk))
-    token = default_token_generator.make_token(user)
+    uid, token = build_credentials(user)
     return f"{settings.FRONTEND_APP_URL}/reset-hasla/{uid}/{token}"
 
 
+def build_mobile_app_url(path: str) -> str:
+    """The same destination reached without a browser (L26-MOB-A01).
+
+    A custom scheme rather than a https link: opening the app from an https
+    address needs App Links and Universal Links, which need verification files
+    on the domain and a store-signed build. Those are the owner's steps, and
+    until they are taken this is what actually removes the browser from the
+    journey for somebody who already has the app.
+
+    Empty when no scheme is configured, and the caller then sends the web link
+    alone. A dead app link in a message read by somebody without the app is
+    worse than no line at all.
+    """
+    scheme = getattr(settings, "MOBILE_APP_SCHEME", "")
+    if not scheme:
+        return ""
+    return f"{scheme}://{path.lstrip('/')}"
+
+
 def send_email_verification_message(user):
-    verification_url = build_email_verification_url(user)
+    # One pair for both links. `make_token` embeds a day counter, so two calls
+    # would usually agree and would disagree exactly at midnight - a bug that
+    # happens to nobody until it happens to somebody at 00:00.
+    uid, token = build_credentials(user)
+    verification_url = f"{settings.FRONTEND_APP_URL}/potwierdz-email/{uid}/{token}"
+    app_url = build_mobile_app_url(f"potwierdz-email/{uid}/{token}")
     send_transactional_email(
         subject="Potwierdź adres e-mail w Drively",
         recipient_email=user.email,
@@ -44,6 +96,7 @@ def send_email_verification_message(user):
         footer_note=(
             "Dopóki nie potwierdzisz adresu e-mail, logowanie do aplikacji będzie zablokowane."
         ),
+        app_url=app_url,
     )
     return verification_url
 
@@ -74,12 +127,14 @@ def send_transactional_email(
     button_label: str,
     button_url: str,
     footer_note: str,
+    app_url: str = "",
 ):
     text_body = build_text_email(
         title=title,
         intro=intro,
         button_url=button_url,
         footer_note=footer_note,
+        app_url=app_url,
     )
     html_body = build_html_email(
         title=title,
@@ -87,6 +142,7 @@ def send_transactional_email(
         button_label=button_label,
         button_url=button_url,
         footer_note=footer_note,
+        app_url=app_url,
     )
 
     send_account_email(
@@ -97,16 +153,19 @@ def send_transactional_email(
     )
 
 
-def build_text_email(*, title: str, intro: str, button_url: str, footer_note: str):
-    return "\n\n".join(
-        [
-            BRAND_NAME,
-            title,
-            intro,
-            button_url,
-            footer_note,
-        ]
-    )
+def build_text_email(
+    *,
+    title: str,
+    intro: str,
+    button_url: str,
+    footer_note: str,
+    app_url: str = "",
+):
+    lines = [BRAND_NAME, title, intro, button_url]
+    if app_url:
+        lines.append(f"{APP_LINK_LABEL}\n{app_url}")
+    lines.append(footer_note)
+    return "\n\n".join(lines)
 
 
 def build_html_email(
@@ -116,12 +175,14 @@ def build_html_email(
     button_label: str,
     button_url: str,
     footer_note: str,
+    app_url: str = "",
 ):
     safe_title = escape(title)
     safe_intro = escape(intro)
     safe_button_label = escape(button_label)
     safe_button_url = escape(button_url, quote=True)
     safe_footer_note = escape(footer_note)
+    app_link_block = build_app_link_block(app_url)
 
     return f"""\
 <!doctype html>
@@ -158,7 +219,7 @@ def build_html_email(
                 <p style="margin:8px 0 0 0;font-size:13px;line-height:1.6;word-break:break-all;color:#2563eb;">{safe_button_url}</p>
               </td>
             </tr>
-            <tr>
+{app_link_block}            <tr>
               <td style="padding:24px 32px 32px 32px;">
                 <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;">{safe_footer_note}</p>
               </td>

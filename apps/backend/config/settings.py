@@ -52,6 +52,8 @@ env = environ.Env(
     # Empty by default, and empty means the intake is closed rather than open to
     # everyone - a blank shared secret must never be a valid one.
     DRIVER_ZONE_EDITORIAL_INGEST_KEY=(str, ""),
+    # L26-MOB-A01: the app scheme the verification message can point at.
+    MOBILE_APP_SCHEME=(str, "drively"),
 )
 
 env_file = BASE_DIR / ".env"
@@ -204,6 +206,11 @@ THEORY_GUEST_EXAM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 90
 # than as a user: it has no account, and giving it one would put a publishing
 # account in an automation's hands.
 DRIVER_ZONE_EDITORIAL_INGEST_KEY = env("DRIVER_ZONE_EDITORIAL_INGEST_KEY")
+
+# L26-MOB-A01. The custom scheme registered by the Expo app (apps/mobile/app.json).
+# Set it empty to send the web link alone, which is what a deployment without a
+# published app wants: a dead app link is worse than no line at all.
+MOBILE_APP_SCHEME = env("MOBILE_APP_SCHEME")
 
 STORAGES = {
     "default": {

@@ -72,3 +72,65 @@ def test_user_can_confirm_email_with_token(settings):
     assert confirm_response.status_code == 204
     user.refresh_from_db()
     assert user.email_verified_at is not None
+
+
+def test_verification_message_offers_the_app_link_next_to_the_web_one(
+    settings,
+    mailoutbox,
+):
+    """L26-MOB-A01 slice 3/3: the journey without a browser.
+
+    The web link stays first, because it works for everybody. The app link is
+    the quiet second line that removes the browser for somebody who already has
+    the app, and it carries the same uid and token, not a second pair.
+    """
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    settings.MOBILE_APP_SCHEME = "drively"
+    create_user(email="driver@example.com", password="StrongPass123!")
+
+    APIClient().post(
+        "/api/v1/auth/email/verification/request/",
+        {"email": "driver@example.com"},
+        format="json",
+    )
+
+    body = mailoutbox[0].body
+    web_path = body.split("http://localhost:3000/potwierdz-email/")[1].split()[0]
+    assert f"drively://potwierdz-email/{web_path}" in body
+
+
+def test_no_app_link_when_no_scheme_is_configured(settings, mailoutbox):
+    # A deployment with no published app sends the web link alone: a dead
+    # `drively://` line is worse for its reader than no line at all.
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    settings.MOBILE_APP_SCHEME = ""
+    create_user(email="driver@example.com", password="StrongPass123!")
+
+    APIClient().post(
+        "/api/v1/auth/email/verification/request/",
+        {"email": "driver@example.com"},
+        format="json",
+    )
+
+    assert "drively://" not in mailoutbox[0].body
+    assert "http://localhost:3000/potwierdz-email/" in mailoutbox[0].body
+
+
+def test_the_password_reset_message_stays_web_only(settings, mailoutbox):
+    # Resetting a password ends in a form, and that form lives on the web only.
+    # Pointing it at an app route that does not exist would be a broken promise.
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    settings.MOBILE_APP_SCHEME = "drively"
+    create_user(email="driver@example.com", password="StrongPass123!")
+
+    APIClient().post(
+        "/api/v1/auth/password/reset/request/",
+        {"email": "driver@example.com"},
+        format="json",
+    )
+
+    assert mailoutbox
+    assert "drively://" not in mailoutbox[0].body
