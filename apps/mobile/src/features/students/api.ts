@@ -34,12 +34,36 @@ export type StudentsResponse = z.infer<typeof studentsResponseSchema>;
 
 // First page of the school's learners. Search / status / sort filters,
 // load-more, and the learner detail card are later slices (E02+).
+/** What the roster may be narrowed by on a phone (L26-MOB-C01). */
+export type StudentListFilters = {
+    /** Name, e-mail or phone; the backend decides which of them matched. */
+    search?: string;
+    status?: 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
+};
+
+export function buildStudentListPath(
+    schoolUuid: string,
+    filters: StudentListFilters = {},
+): string {
+    const query = new URLSearchParams();
+    const search = filters.search?.trim();
+    if (search) query.set('search', search);
+    if (filters.status) query.set('status', filters.status);
+
+    const base = withListLimit(
+        `/api/v1/schools/memberships/${schoolUuid}/students/`,
+    );
+    const params = query.toString();
+    return params ? `${base}&${params}` : base;
+}
+
 export function fetchSchoolStudents(
     schoolUuid: string,
+    filters: StudentListFilters = {},
 ): Promise<StudentsResponse> {
     return fetchValidated(
         studentsResponseSchema,
-        withListLimit(`/api/v1/schools/memberships/${schoolUuid}/students/`),
+        buildStudentListPath(schoolUuid, filters),
     );
 }
 

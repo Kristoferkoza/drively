@@ -52,6 +52,20 @@ Liste mozna filtrowac i sortowac:
 
 Filtry sa zapamietane w adresie strony, a dluga lista jest stronicowana.
 
+### Lista kursantów w aplikacji mobilnej
+
+Telefon dostaje dwa z tych filtrów, wybrane pod czynność wykonywaną w ruchu:
+**wyszukiwanie** (imię, nazwisko, e-mail albo telefon) oraz **status kursanta**
+jako cztery przełączniki: wszyscy, aktywni, zawieszeni, nieaktywni.
+
+Oba pytają backend, a nie przeglądają wczytanej strony. Lista jest cięta na stu
+wierszach, więc filtrowanie lokalne przeszukałoby pierwszą setkę i po cichu
+pominęło resztę, co przy szkole z dziewięćdziesięcioma kursantami wygląda
+identycznie jak poprawna odpowiedź.
+
+Pusta lista rozróżnia **brak kursantów** od **braku wyników**: tylko to drugie
+naprawia się zmianą frazy albo powrotem do „Wszyscy".
+
 ## Kolejka do instruktora
 
 Kolejka pokazuje aktywne kursy, ktore nie maja jeszcze faktycznie przypisanego

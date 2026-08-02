@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
@@ -12,22 +13,43 @@ import {
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StudentCard } from '@/features/students/StudentCard';
-import { fetchSchoolStudents } from '@/features/students/api';
+import { StudentListFilters } from '@/features/students/StudentListFilters';
+import {
+    fetchSchoolStudents,
+    type StudentListFilters as Filters,
+} from '@/features/students/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School learner roster. Concrete route overriding the [section] placeholder for
-// the 'kursanci' slug. Deep link guarded on the students section. Search /
-// status / sort filters and the learner detail card are later PRs (E02+).
+// the 'kursanci' slug. Deep link guarded on the students section.
 export default function SchoolStudentsScreen() {
     const access = useSchoolAccess('students:view');
     const schoolUuid = access.schoolUuid;
+    const [search, setSearch] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [status, setStatus] = useState<Filters['status']>(undefined);
+
+    // Typing a name sends one request per pause, not per keystroke.
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(search.trim()), 400);
+        return () => clearTimeout(timer);
+    }, [search]);
 
     const students = useQuery({
-        queryKey: ['school-students', schoolUuid],
-        queryFn: () => fetchSchoolStudents(schoolUuid as string),
+        queryKey: ['school-students', schoolUuid, debouncedSearch, status],
+        queryFn: () =>
+            fetchSchoolStudents(schoolUuid as string, {
+                search: debouncedSearch,
+                status,
+            }),
         enabled: !!schoolUuid,
+        // The loaded page stays on screen while a narrower one arrives, so the
+        // list does not blink to a spinner at every pause in typing.
+        placeholderData: (previous) => previous,
     });
     useAuthErrorSignOut(students.error);
+
+    const hasFilters = !!debouncedSearch || !!status;
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
@@ -37,6 +59,13 @@ export default function SchoolStudentsScreen() {
                 access={access}
                 deniedDescription="Nie masz uprawnień do listy kursantów."
             >
+                <StudentListFilters
+                    search={search}
+                    status={status}
+                    onSearchChange={setSearch}
+                    onStatusChange={setStatus}
+                />
+
                 <QueryState
                     isLoading={students.isLoading}
                     isError={!!students.error}
@@ -71,10 +100,21 @@ export default function SchoolStudentsScreen() {
                             />
                         }
                         ListEmptyComponent={
+                            // An empty roster and an empty result are two
+                            // different facts, and only one of them is fixed by
+                            // clearing a filter.
                             <EmptyState
                                 icon={Users}
-                                title="Brak kursantów"
-                                description="Ta szkoła nie ma jeszcze żadnych kursantów."
+                                title={
+                                    hasFilters
+                                        ? 'Brak wyników'
+                                        : 'Brak kursantów'
+                                }
+                                description={
+                                    hasFilters
+                                        ? 'Żaden kursant nie pasuje do wyszukiwania. Zmień frazę albo wybierz „Wszyscy".'
+                                        : 'Ta szkoła nie ma jeszcze żadnych kursantów.'
+                                }
                             />
                         }
                     />
