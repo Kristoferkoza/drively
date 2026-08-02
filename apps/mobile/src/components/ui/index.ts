@@ -1,6 +1,7 @@
 export { Badge } from './Badge';
 export { Button } from './Button';
 export { Card } from './Card';
+export { Checkbox } from './Checkbox';
 export { DateTimeField } from './DateTimeField';
 export { DetailRow } from './DetailRow';
 export { EmptyState } from './EmptyState';

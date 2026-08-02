@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { Link } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Car } from 'lucide-react-native';
@@ -118,6 +119,13 @@ export default function LoginScreen() {
                         >
                             Zaloguj się
                         </Button>
+
+                        {/* Without this the app from the store is a dead end
+                            for anybody who does not already have an account
+                            (L26-MOB-A01). */}
+                        <Link href="/rejestracja" asChild>
+                            <Button variant="ghost">Załóż konto</Button>
+                        </Link>
                     </View>
                 </View>
             </KeyboardAvoidingView>

@@ -23,6 +23,28 @@ kilka minut, a konto nie powstaje, więc ten sam adres można zarejestrować
 później. Wcześniej powstawało konto, którego właściciel nigdy nie dostał linku,
 a adresu nie dało się już użyć.
 
+### Rejestracja w aplikacji mobilnej
+
+Od `L26-MOB-A01` konto zakłada się także z telefonu, tym samym zestawem pól i
+tymi samymi regułami, bo opisują jedno konto i backend sprawdza je raz. Ekran
+„Załóż konto" jest podlinkowany z logowania, więc aplikacja ze sklepu przestała
+być ślepą uliczką dla kogoś, kto przyszedł z reklamy.
+
+Dwie rzeczy wyglądają na telefonie inaczej i są to decyzje:
+
+- **datę urodzenia wpisuje się ręcznie** w formacie `RRRR-MM-DD`, bo natywny
+  wybór daty to osobne rozstrzygnięcie, a pole mówi wprost, jakiego formatu
+  oczekuje;
+- **zajęty adres podświetla swoje pole**, a nie ogólny komunikat pod
+  formularzem, bo to jedyna awaria rejestracji, która ma konkretne pole i
+  konkretne wyjście.
+
+Po udanej rejestracji ekran zmienia się w stan **„konto założone, adres
+niepotwierdzony"**: powtarza adres (żeby literówka była widoczna od razu) i daje
+przycisk ponownego wysłania linku. Odpowiedź backendu jest w obie strony taka
+sama niezależnie od tego, czy konto istnieje, więc ekran mówi dokładnie tyle,
+ile ona niesie.
+
 ## Logowanie
 
 Uzytkownik loguje sie adresem e-mail i haslem. Po poprawnym zalogowaniu trafia na
