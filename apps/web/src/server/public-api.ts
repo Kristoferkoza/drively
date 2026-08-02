@@ -4,11 +4,8 @@ import type { z } from 'zod';
 
 import { HttpError } from '@/lib/errors';
 
-import type { QueryParamValue, QueryParams } from './api';
-
-// Fetcher for public ISR pages: no cookies and no tokens. Reads env on its own
-// so these pages stay cacheable (ISR) and independent of getInternalApiUrl.
-const getPublicApiBaseUrl = (): string => process.env.INTERNAL_API_URL || '';
+import { getInternalApiUrl } from './env';
+import { buildBackendUrl, type QueryParams } from './url';
 
 const DEFAULT_REVALIDATE_SECONDS = 3600;
 
@@ -17,29 +14,6 @@ interface PublicQueryOptions {
     revalidate?: number;
     nullableStatuses?: readonly number[];
 }
-
-const appendParam = (url: URL, key: string, value: QueryParamValue) => {
-    if (value == null) return;
-    if (typeof value === 'string' && !value.trim()) return;
-    if (typeof value === 'number' && !Number.isFinite(value)) return;
-
-    url.searchParams.append(key, String(value));
-};
-
-const buildPublicUrl = (path: string, params?: QueryParams): string => {
-    const url = new URL(path, getPublicApiBaseUrl());
-    if (!params) return url.toString();
-
-    Object.entries(params).forEach(([key, value]) => {
-        if (Array.isArray(value)) {
-            value.forEach((v) => appendParam(url, key, v));
-        } else {
-            appendParam(url, key, value);
-        }
-    });
-
-    return url.toString();
-};
 
 export const publicQuery = async <S extends z.ZodTypeAny>(
     path: string,
@@ -50,6 +24,10 @@ export const publicQuery = async <S extends z.ZodTypeAny>(
         nullableStatuses = [404],
     }: PublicQueryOptions = {},
 ): Promise<z.output<S> | null> => {
+    // Read per call, not once at module load: these pages prerender, so the
+    // module may be evaluated before the environment is the one that serves.
+    const baseUrl = getInternalApiUrl();
+
     // No backend configured is not the same as a backend that answered badly,
     // and the difference decides whether a build can finish. The public guides
     // prerender at build time, and a container image is built without an API to
@@ -58,14 +36,14 @@ export const publicQuery = async <S extends z.ZodTypeAny>(
     // (L26-RUN-01). Answering "no data" here lets the page render what it owns.
     // A configured URL that fails to answer still throws, because then somebody
     // did point the build at a backend and it was not there.
-    if (!getPublicApiBaseUrl()) {
+    if (!baseUrl) {
         console.warn(
             `[publicQuery] INTERNAL_API_URL is not set; serving ${path} without API data.`,
         );
         return null;
     }
 
-    const response = await fetch(buildPublicUrl(path, params), {
+    const response = await fetch(buildBackendUrl(baseUrl, path, params), {
         next: { revalidate },
     });
 

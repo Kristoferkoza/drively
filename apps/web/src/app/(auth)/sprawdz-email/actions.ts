@@ -3,7 +3,7 @@
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import { getInternalApiUrl } from '@/server';
+import { backendUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { emailVerificationRequestSchema } from './schemas';
@@ -12,10 +12,6 @@ interface EmailVerificationRequestResult {
     success: boolean;
     message?: string;
 }
-
-const getAuthUrl = (path: string): string => {
-    return new URL(path, getInternalApiUrl()).toString();
-};
 
 export async function requestPublicEmailVerificationAction(
     email: string,
@@ -27,7 +23,7 @@ export async function requestPublicEmailVerificationAction(
 
     return runMutationAction<Response, EmailVerificationRequestResult>({
         mutate: () =>
-            fetch(getAuthUrl(authApiPaths.emailVerificationRequest.format()), {
+            fetch(backendUrl(authApiPaths.emailVerificationRequest.format()), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(validated.data),

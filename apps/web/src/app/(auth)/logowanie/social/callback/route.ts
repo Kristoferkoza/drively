@@ -9,7 +9,7 @@ import {
     REFRESH_TOKEN_MAX_AGE_SECONDS,
     authCookieOptions,
 } from '@/lib/auth/cookies';
-import { getInternalApiUrl } from '@/server';
+import { backendUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 
@@ -33,10 +33,7 @@ export async function GET(request: NextRequest) {
     let response: Response;
     try {
         response = await fetch(
-            new URL(
-                authApiPaths.socialSession.format(),
-                getInternalApiUrl(),
-            ).toString(),
+            backendUrl(authApiPaths.socialSession.format()),
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

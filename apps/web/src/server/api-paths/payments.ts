@@ -1,28 +1,32 @@
-import { path } from '@/server/path';
+import { routePath } from '@/lib/routes/path';
 
 export const paymentsApiPaths = {
-    products: path('/api/v1/payments/products/'),
-    billingDocuments: path('/api/v1/payments/billing-documents/'),
-    checkoutSessions: path('/api/v1/payments/checkout-sessions/'),
-    checkoutSession: path('/api/v1/payments/checkout-sessions/{sessionUuid}/'),
-    checkoutSessionComplaints: path(
+    products: routePath('/api/v1/payments/products/'),
+    billingDocuments: routePath('/api/v1/payments/billing-documents/'),
+    checkoutSessions: routePath('/api/v1/payments/checkout-sessions/'),
+    checkoutSession: routePath(
+        '/api/v1/payments/checkout-sessions/{sessionUuid}/',
+    ),
+    checkoutSessionComplaints: routePath(
         '/api/v1/payments/checkout-sessions/{sessionUuid}/complaints/',
     ),
-    checkoutSessionComplaintCancel: path(
+    checkoutSessionComplaintCancel: routePath(
         '/api/v1/payments/checkout-sessions/{sessionUuid}/complaints/{complaintUuid}/cancel/',
     ),
-    paymentComplaintAdminList: path('/api/v1/payments/admin/complaints/'),
-    paymentComplaintAdminResolve: path(
+    paymentComplaintAdminList: routePath('/api/v1/payments/admin/complaints/'),
+    paymentComplaintAdminResolve: routePath(
         '/api/v1/payments/admin/complaints/{complaintUuid}/resolve/',
     ),
-    paymentOperationsSummary: path('/api/v1/payments/admin/operations/'),
-    entitlements: path('/api/v1/payments/entitlements/'),
-    promotionCodePreview: path('/api/v1/payments/promotion-codes/preview/'),
-    promotionCodeRedeem: path('/api/v1/payments/promotion-codes/redeem/'),
-    promotionRedemptions: path('/api/v1/payments/promotion-redemptions/'),
-    subscriptions: path('/api/v1/payments/subscriptions/'),
-    subscriptionCancel: path(
+    paymentOperationsSummary: routePath('/api/v1/payments/admin/operations/'),
+    entitlements: routePath('/api/v1/payments/entitlements/'),
+    promotionCodePreview: routePath(
+        '/api/v1/payments/promotion-codes/preview/',
+    ),
+    promotionCodeRedeem: routePath('/api/v1/payments/promotion-codes/redeem/'),
+    promotionRedemptions: routePath('/api/v1/payments/promotion-redemptions/'),
+    subscriptions: routePath('/api/v1/payments/subscriptions/'),
+    subscriptionCancel: routePath(
         '/api/v1/payments/subscriptions/{subscriptionUuid}/cancel/',
     ),
-    access: path('/api/v1/payments/access/'),
+    access: routePath('/api/v1/payments/access/'),
 } as const;

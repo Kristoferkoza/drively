@@ -1,35 +1,43 @@
-import { path } from '@/server/path';
+import { routePath } from '@/lib/routes/path';
 
 export const theoryApiPaths = {
-    summary: path('/api/v1/theory/summary/'),
-    licenseCategories: path('/api/v1/theory/license-categories/'),
-    categories: path('/api/v1/theory/categories/'),
-    categoryQuestions: path(
+    summary: routePath('/api/v1/theory/summary/'),
+    licenseCategories: routePath('/api/v1/theory/license-categories/'),
+    categories: routePath('/api/v1/theory/categories/'),
+    categoryQuestions: routePath(
         '/api/v1/theory/categories/{categoryId}/questions/',
     ),
-    categoryQuestionAnswer: path(
+    categoryQuestionAnswer: routePath(
         '/api/v1/theory/categories/{categoryId}/questions/{sourceQuestionId}/answer/',
     ),
-    quickReview: path('/api/v1/theory/quick-review/'),
-    quickReviewAnswer: path(
+    quickReview: routePath('/api/v1/theory/quick-review/'),
+    quickReviewAnswer: routePath(
         '/api/v1/theory/quick-review/{sourceQuestionId}/answer/',
     ),
-    mistakes: path('/api/v1/theory/mistakes/'),
-    mistakeAnswer: path('/api/v1/theory/mistakes/{sourceQuestionId}/answer/'),
-    examAttempts: path('/api/v1/theory/exam-attempts/'),
-    examSessions: path('/api/v1/theory/exam-sessions/'),
-    publicExamSessions: path('/api/v1/theory/public/exam-sessions/'),
-    publicExamSession: path('/api/v1/theory/public/exam-sessions/{sessionId}/'),
-    publicExamSessionAnswers: path(
+    mistakes: routePath('/api/v1/theory/mistakes/'),
+    mistakeAnswer: routePath(
+        '/api/v1/theory/mistakes/{sourceQuestionId}/answer/',
+    ),
+    examAttempts: routePath('/api/v1/theory/exam-attempts/'),
+    examSessions: routePath('/api/v1/theory/exam-sessions/'),
+    publicExamSessions: routePath('/api/v1/theory/public/exam-sessions/'),
+    publicExamSession: routePath(
+        '/api/v1/theory/public/exam-sessions/{sessionId}/',
+    ),
+    publicExamSessionAnswers: routePath(
         '/api/v1/theory/public/exam-sessions/{sessionId}/answers/',
     ),
-    publicExamSessionFinish: path(
+    publicExamSessionFinish: routePath(
         '/api/v1/theory/public/exam-sessions/{sessionId}/finish/',
     ),
-    publicExamSessionClaim: path('/api/v1/theory/public/exam-sessions/claim/'),
-    examSession: path('/api/v1/theory/exam-sessions/{sessionId}/'),
-    examSessionAnswers: path(
+    publicExamSessionClaim: routePath(
+        '/api/v1/theory/public/exam-sessions/claim/',
+    ),
+    examSession: routePath('/api/v1/theory/exam-sessions/{sessionId}/'),
+    examSessionAnswers: routePath(
         '/api/v1/theory/exam-sessions/{sessionId}/answers/',
     ),
-    examSessionFinish: path('/api/v1/theory/exam-sessions/{sessionId}/finish/'),
+    examSessionFinish: routePath(
+        '/api/v1/theory/exam-sessions/{sessionId}/finish/',
+    ),
 } as const;

@@ -3,6 +3,7 @@ import 'server-only';
 import { refreshAuthTokens } from './auth/client';
 import { getInternalApiUrl } from './env';
 import { createRequestHeaders, getRequestHeaders } from './headers';
+import { buildBackendUrl, type QueryParams } from './url';
 
 const API_URL = getInternalApiUrl();
 
@@ -10,37 +11,11 @@ type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 type JsonBody = object;
 type RequestBody = JsonBody | FormData;
 
-export type QueryParamValue = string | number | boolean | undefined | null;
-export type QueryParams = Record<string, QueryParamValue | QueryParamValue[]>;
-
 interface FetchApiOptions {
     body?: RequestBody;
     params?: QueryParams;
     next?: NextFetchRequestConfig;
 }
-
-const buildUrl = (path: string, params?: QueryParams): string => {
-    const url = new URL(path, API_URL);
-    if (!params) return url.toString();
-
-    const appendParam = (key: string, value: QueryParamValue) => {
-        if (value == null) return;
-        if (typeof value === 'string' && !value.trim()) return;
-        if (typeof value === 'number' && !Number.isFinite(value)) return;
-
-        url.searchParams.append(key, String(value));
-    };
-
-    Object.entries(params).forEach(([key, value]) => {
-        if (Array.isArray(value)) {
-            value.forEach((v) => appendParam(key, v));
-        } else {
-            appendParam(key, value);
-        }
-    });
-
-    return url.toString();
-};
 
 const fetchApi = async (
     method: HttpMethod,
@@ -52,7 +27,7 @@ const fetchApi = async (
     const headers = await getRequestHeaders({ json });
     if (!headers) return new Response('Unauthorized', { status: 401 });
 
-    const url = buildUrl(path, params);
+    const url = buildBackendUrl(API_URL, path, params);
     const request: RequestInit & { next?: NextFetchRequestConfig } = {
         method,
         headers,

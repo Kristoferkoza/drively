@@ -1,10 +1,6 @@
 import type { NextResponse } from 'next/server';
 
-import { getInternalApiUrl } from '@/server';
-
-const getPublicTheoryApiUrl = (path: string): string => {
-    return new URL(path, getInternalApiUrl()).toString();
-};
+import { backendUrl } from '@/server';
 
 const copyGuestExamCookie = (source: Response, target: NextResponse): void => {
     const setCookie = source.headers.get('set-cookie');
@@ -26,7 +22,7 @@ export const fetchPublicTheoryApi = (
     path: string,
     init: RequestInit,
 ): Promise<Response> => {
-    return fetch(getPublicTheoryApiUrl(path), {
+    return fetch(backendUrl(path), {
         ...init,
         cache: 'no-store',
     });

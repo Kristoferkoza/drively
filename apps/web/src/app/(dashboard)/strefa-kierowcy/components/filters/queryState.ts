@@ -1,30 +1,13 @@
-import { parseAsIndex, parseAsString } from 'nuqs';
+import { parseAsIndex } from 'nuqs';
 
-export const driverZoneFilterParsers = {
-    szukaj: parseAsString.withDefault(''),
-    kategoria: parseAsString.withDefault(''),
-    aktualnoscTresci: parseAsString.withDefault(''),
-    tag: parseAsString.withDefault(''),
-    miasto: parseAsString.withDefault(''),
-    typMaterialu: parseAsString.withDefault(''),
-    tematNauki: parseAsString.withDefault(''),
-    etapKursu: parseAsString.withDefault(''),
-    typCeny: parseAsString.withDefault(''),
-    poziomMaterialu: parseAsString.withDefault(''),
-    czasMaterialu: parseAsString.withDefault(''),
-    statusAutora: parseAsString.withDefault(''),
-    dataPublikacji: parseAsString.withDefault(''),
-    dataObowiazywania: parseAsString.withDefault(''),
-    dataWeryfikacji: parseAsString.withDefault(''),
-    zakres: parseAsString.withDefault(''),
-    poziomWplywu: parseAsString.withDefault(''),
-    alerty: parseAsString.withDefault(''),
-    statusFirmy: parseAsString.withDefault(''),
-    typPracy: parseAsString.withDefault(''),
-    typUmowy: parseAsString.withDefault(''),
-    trybPracy: parseAsString.withDefault(''),
-    doswiadczenie: parseAsString.withDefault(''),
-    wynagrodzenie: parseAsString.withDefault(''),
-    sortowanie: parseAsString.withDefault('NEWEST'),
+import { driverZoneFilterParsers } from '../../lib/searchParams';
+
+/**
+ * The filter parsers plus the page index the client owns. The server reads the
+ * page through the shared pagination loader, so it is the only key that is not
+ * part of the filter contract itself.
+ */
+export const driverZoneQueryParsers = {
+    ...driverZoneFilterParsers,
     strona: parseAsIndex.withDefault(0),
 };

@@ -1,19 +1,12 @@
 'use server';
 
 import {
+    backendUrl,
     clearAuthCookies,
     getAccessToken,
-    getInternalApiUrl,
     getRefreshToken,
 } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
-
-const getLogoutUrl = (): string => {
-    return new URL(
-        authApiPaths.logout.format(),
-        getInternalApiUrl(),
-    ).toString();
-};
 
 const backendLogout = async () => {
     const access = await getAccessToken();
@@ -21,7 +14,7 @@ const backendLogout = async () => {
 
     if (!access || !refresh) return;
 
-    await fetch(getLogoutUrl(), {
+    await fetch(backendUrl(authApiPaths.logout.format()), {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${access}`,

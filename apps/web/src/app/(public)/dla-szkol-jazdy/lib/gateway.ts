@@ -1,4 +1,4 @@
-import { getInternalApiUrl } from '@/server';
+import { backendUrl } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 export interface SchoolLeadApiPayload {
@@ -18,16 +18,10 @@ export interface SchoolLeadApiPayload {
 export const schoolLeadGateway = (
     payload: SchoolLeadApiPayload,
 ): Promise<Response> => {
-    return fetch(
-        new URL(
-            schoolsApiPaths.publicSchoolLeads.format(),
-            getInternalApiUrl(),
-        ).toString(),
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            cache: 'no-store',
-        },
-    );
+    return fetch(backendUrl(schoolsApiPaths.publicSchoolLeads.format()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+    });
 };

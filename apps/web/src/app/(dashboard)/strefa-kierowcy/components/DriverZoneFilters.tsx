@@ -21,7 +21,7 @@ import {
     getDriverZoneFilterVisibility,
     getDriverZoneSortOptions,
 } from './filters/options';
-import { driverZoneFilterParsers } from './filters/queryState';
+import { driverZoneQueryParsers } from './filters/queryState';
 import type {
     DriverZoneFilterActions,
     DriverZoneFilterValues,
@@ -37,7 +37,7 @@ export const DriverZoneFilters = ({
     filterOptions,
 }: DriverZoneFiltersProps) => {
     const [pending, startTransition] = useTransition();
-    const [queryValues, setFilters] = useQueryStates(driverZoneFilterParsers, {
+    const [queryValues, setFilters] = useQueryStates(driverZoneQueryParsers, {
         shallow: false,
         startTransition,
         limitUrlUpdates: debounce(300),

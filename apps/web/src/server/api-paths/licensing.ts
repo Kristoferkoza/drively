@@ -1,5 +1,5 @@
-import { path } from '@/server/path';
+import { routePath } from '@/lib/routes/path';
 
 export const licensingApiPaths = {
-    categories: path('/api/v1/licensing/categories/'),
+    categories: routePath('/api/v1/licensing/categories/'),
 } as const;

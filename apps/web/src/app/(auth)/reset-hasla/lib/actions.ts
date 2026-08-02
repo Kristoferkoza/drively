@@ -3,14 +3,10 @@
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import { getInternalApiUrl } from '@/server';
+import { backendUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { resetPasswordSchema, type ResetPasswordPayload } from './schemas';
-
-const getAuthUrl = (path: string): string => {
-    return new URL(path, getInternalApiUrl()).toString();
-};
 
 export const resetPassword = async (
     payload: ResetPasswordPayload,
@@ -22,7 +18,7 @@ export const resetPassword = async (
 
     return runMutationAction<Response, { success: boolean; message?: string }>({
         mutate: () =>
-            fetch(getAuthUrl(authApiPaths.passwordResetConfirm.format()), {
+            fetch(backendUrl(authApiPaths.passwordResetConfirm.format()), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(validated.data),

@@ -1,13 +1,10 @@
-import { getInternalApiUrl } from '@/server';
+import { backendUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import type { RegisterApiPayload } from './schemas';
 
 const getRegisterUrl = (): string => {
-    return new URL(
-        authApiPaths.register.format(),
-        getInternalApiUrl(),
-    ).toString();
+    return backendUrl(authApiPaths.register.format());
 };
 
 export const registerGateway = (

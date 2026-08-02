@@ -1,5 +1,5 @@
-import { path } from '@/server/path';
+import { routePath } from '@/lib/routes/path';
 
 export const userCalendarApiPaths = {
-    range: path('/api/v1/schools/calendar/range/'),
+    range: routePath('/api/v1/schools/calendar/range/'),
 } as const;

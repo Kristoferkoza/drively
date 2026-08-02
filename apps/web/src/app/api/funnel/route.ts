@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { FUNNEL_EVENTS } from '@/lib/funnel/track';
-import { getInternalApiUrl } from '@/server/env';
+import { backendUrl } from '@/server';
 import { getRequestHeaders } from '@/server/headers';
 
 /**
@@ -44,10 +44,7 @@ export async function POST(request: Request) {
 
     const headers = await getRequestHeaders({ json: true });
     const response = await fetch(
-        new URL(
-            '/api/v1/schools/public/funnel-events/',
-            getInternalApiUrl(),
-        ).toString(),
+        backendUrl('/api/v1/schools/public/funnel-events/'),
         {
             method: 'POST',
             headers: headers ?? {

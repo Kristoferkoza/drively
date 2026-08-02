@@ -1,11 +1,20 @@
-import { parseAsIndex, parseAsString, type SetValues, type Values } from 'nuqs';
+import type { SetValues, Values } from 'nuqs';
+import { parseAsIndex, parseAsString } from 'nuqs/server';
 
 import type { SchoolSearchFilters } from './filterTypes';
 
 export const DEFAULT_SCHOOL_SEARCH_SORTING = 'rating';
 export const DISTANCE_SCHOOL_SEARCH_SORTING = 'distance';
 
-export const schoolSearchQueryParsers = {
+/**
+ * What the search URL carries, defined once.
+ *
+ * The server loader used to repeat this map with `'rating'` spelled out instead
+ * of the constant, so the two copies agreed only by coincidence. Parsers come
+ * from `nuqs/server` so the loader can read this module without pulling a client
+ * entry point into a server component.
+ */
+export const schoolSearchFilterParsers = {
     nazwa: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),
     trybKursu: parseAsString.withDefault(''),
@@ -25,8 +34,17 @@ export const schoolSearchQueryParsers = {
     trybTeorii: parseAsString.withDefault(''),
     startDo: parseAsString.withDefault(''),
     weekend: parseAsString.withDefault(''),
+} satisfies Record<keyof SchoolSearchFilters, unknown>;
+
+/**
+ * The filter parsers plus the page index the client owns. The server reads the
+ * page through the shared pagination loader, so it is the only key that is not
+ * part of the filter contract itself.
+ */
+export const schoolSearchQueryParsers = {
+    ...schoolSearchFilterParsers,
     strona: parseAsIndex.withDefault(0),
-} satisfies Record<keyof SchoolSearchFilters | 'strona', unknown>;
+};
 
 export type SchoolSearchQueryState = Values<typeof schoolSearchQueryParsers>;
 export type SetSchoolSearchQueryState = SetValues<

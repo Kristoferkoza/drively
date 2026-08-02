@@ -1,5 +1,5 @@
-import { path } from '@/server/path';
+import { routePath } from '@/lib/routes/path';
 
 export const dashboardApiPaths = {
-    nav: path('/api/v1/dashboard/nav/'),
+    nav: routePath('/api/v1/dashboard/nav/'),
 } as const;

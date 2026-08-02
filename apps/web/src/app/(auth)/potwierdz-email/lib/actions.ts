@@ -5,17 +5,13 @@ import { z } from 'zod';
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import { getInternalApiUrl } from '@/server';
+import { backendUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 const confirmEmailSchema = z.object({
     uid: z.string().min(1),
     token: z.string().min(1),
 });
-
-const getAuthUrl = (path: string): string => {
-    return new URL(path, getInternalApiUrl()).toString();
-};
 
 export const confirmEmail = async (payload: {
     uid: string;
@@ -28,7 +24,7 @@ export const confirmEmail = async (payload: {
 
     return runMutationAction<Response, { success: boolean; message?: string }>({
         mutate: () =>
-            fetch(getAuthUrl(authApiPaths.emailVerificationConfirm.format()), {
+            fetch(backendUrl(authApiPaths.emailVerificationConfirm.format()), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(validated.data),

@@ -2,8 +2,9 @@ import { z } from 'zod';
 
 import { HttpError } from '@/lib/errors';
 
-import { api, type QueryParams } from './api';
+import { api } from './api';
 import { FORBIDDEN, type Forbidden } from './query-access';
+import type { QueryParams } from './url';
 
 const UNAUTHORIZED_STATUS = 401;
 

@@ -2,7 +2,16 @@ import { createLoader, parseAsString } from 'nuqs/server';
 
 import { createPaginationLoader } from '@/lib/pagination';
 
-export const loadDriverZoneSearchParams = createPaginationLoader({
+/**
+ * What the driver-zone URL carries, defined once.
+ *
+ * The server loader and the client `useQueryStates` used to hold two copies of
+ * this map. A default that drifted between them would produce no error and no
+ * warning: the page would simply render one filter state and the widget would
+ * claim another. Parsers come from `nuqs/server` so this module stays importable
+ * from both sides.
+ */
+export const driverZoneFilterParsers = {
     szukaj: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),
     aktualnoscTresci: parseAsString.withDefault(''),
@@ -28,7 +37,11 @@ export const loadDriverZoneSearchParams = createPaginationLoader({
     doswiadczenie: parseAsString.withDefault(''),
     wynagrodzenie: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault('NEWEST'),
-});
+};
+
+export const loadDriverZoneSearchParams = createPaginationLoader(
+    driverZoneFilterParsers,
+);
 
 export const loadCareerCalculatorSearchParams = createLoader({
     cel: parseAsString.withDefault(''),
