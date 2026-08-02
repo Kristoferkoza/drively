@@ -19,10 +19,10 @@ import {
 // here — a school employee gets a "Praca" tab instead of reaching the panel
 // through a row buried in the profile screen.
 //
-// The destination list is the same as web's. Three of them (calendar, driver
-// zone, search) have no mobile screen yet and are marked `planned`: they stay in
-// the menu and open a "w przygotowaniu" screen, so the menu describes the
-// product rather than this build.
+// The destination list is the same as web's. The ones with no mobile screen yet
+// are marked `planned`: they stay in the menu and open a "w przygotowaniu"
+// screen, so the menu describes the product rather than this build. The
+// calendar left that group in L26-MOB-D01.
 
 export type MobileNavState = {
     /** Active staff at at least one school (ActiveSchoolProvider says so). */
@@ -96,7 +96,7 @@ const NAV_ITEMS: MobileNavItem[] = [
     {
         key: 'calendar',
         name: 'kalendarz',
-        state: 'planned',
+        state: 'built',
         label: 'Mój kalendarz',
         shortLabel: 'Kalendarz',
         icon: CalendarDays,

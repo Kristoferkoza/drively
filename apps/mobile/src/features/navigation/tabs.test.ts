@@ -16,11 +16,15 @@ const nav = (overrides: Partial<MobileNavState> = {}): MobileNavState => ({
 const keys = (items: { key: string }[]) => items.map((item) => item.key);
 
 describe('getPrimaryTabs', () => {
-    it('gives a learner home, courses, theory and notifications', () => {
+    it('gives a learner home, courses, calendar and notifications', () => {
+        // Teoria moved to "Więcej" when the calendar was built (L26-MOB-D01).
+        // Its priority (18) was chosen while it was still planned and put it
+        // deliberately between courses and theory, so building it is what that
+        // decision was waiting for rather than a reordering done in passing.
         expect(keys(getPrimaryTabs(nav()))).toEqual([
             'home',
             'courses',
-            'theory',
+            'calendar',
             'notifications',
         ]);
     });
@@ -68,10 +72,11 @@ describe('getOverflowTabs', () => {
     });
 
     it('lists the destinations mobile has not built yet', () => {
-        // Leaving them out would read as "this product has no calendar" rather
-        // than "not on the phone yet", which is what the web panel contradicts.
+        // Leaving them out would read as "this product has no driver zone"
+        // rather than "not on the phone yet", which is what the web panel
+        // contradicts. The calendar left this group in L26-MOB-D01.
         expect(keys(getOverflowTabs(nav()))).toEqual([
-            'calendar',
+            'theory',
             'driverZone',
             'search',
             'profile',
@@ -94,8 +99,14 @@ describe('planned destinations', () => {
     });
 
     it('route to the shared placeholder, built ones to their own screen', () => {
-        const calendar = findPlannedTab('kalendarz');
-        expect(calendar && tabHref(calendar)).toBe('/wkrotce/kalendarz');
+        const driverZone = findPlannedTab('strefa-kierowcy');
+        expect(driverZone && tabHref(driverZone)).toBe(
+            '/wkrotce/strefa-kierowcy',
+        );
+
+        // The calendar is no longer one of them, and that is the point of
+        // L26-MOB-D01: it has its own screen now.
+        expect(findPlannedTab('kalendarz')).toBeUndefined();
 
         const profile = ALL_TABS.find((item) => item.key === 'profile');
         expect(profile && tabHref(profile)).toBe('/profil');

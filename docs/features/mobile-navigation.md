@@ -16,8 +16,13 @@ O tym, które cztery, decydują dwie reguły:
    Powiadomienia.
 2. **Wolne miejsce** wypełnia kolejna pozycja według stałej kolejności paska.
 
-Dla **kursanta** daje to: Start, Kursy, Teoria, Powiadomienia. W „Więcej"
-zostaje Profil.
+Dla **kursanta** daje to: Start, Kursy, Kalendarz, Powiadomienia. W „Więcej"
+zostaje Teoria i Profil.
+
+Kalendarz wszedł na pasek w `L26-MOB-D01` i wypchnął z niego Teorię. Jego
+miejsce w kolejności (między Kursami a Teorią) zostało ustalone wtedy, gdy był
+jeszcze zapowiedzią, więc zbudowanie go jest tym, na co ta decyzja czekała, a
+nie przestawieniem paska przy okazji.
 
 Dla **pracownika szkoły** (aktywne zatrudnienie w co najmniej jednej szkole):
 Start, Praca, Kursy, Powiadomienia. W „Więcej" zostaje reszta.
@@ -25,13 +30,13 @@ Start, Praca, Kursy, Powiadomienia. W „Więcej" zostaje reszta.
 ## Czego jeszcze nie ma na telefonie
 
 Menu wymienia **wszystkie** możliwości produktu, także te, których wersja
-mobilna jeszcze nie powstała: Mój kalendarz i Strefa kierowcy. Wyszukiwarka
-przestała być zapowiedzią i działa od `L26-DISC-04`.
+mobilna jeszcze nie powstała: dziś jest to Strefa kierowcy. Wyszukiwarka
+przestała być zapowiedzią w `L26-DISC-04`, a Mój kalendarz w `L26-MOB-D01`.
 Pozycje te są opisane w „Więcej" jako **w przygotowaniu** i otwierają ekran,
 który mówi, że dana część działa już w panelu na komputerze.
 
 Powód jest taki, że pominięcie ich w menu czyta się jak „ten produkt nie ma
-kalendarza", a nie „kalendarza jeszcze tu nie przenieśliśmy". Panel web zaprzecza
+Strefy kierowcy", a nie „jeszcze jej tu nie przenieśliśmy". Panel web zaprzecza
 pierwszemu odczytaniu, więc menu nie może go sugerować.
 
 Zapowiedziana pozycja nigdy nie zajmuje miejsca na pasku: cztery sloty na dole
@@ -71,3 +76,28 @@ miejscu: albo na pasku, albo tutaj.
 Ekran wewnątrz zakładki nie dokłada własnego marginesu na dole. Pasek zakładek
 rezerwuje ten obszar sam, więc drugi taki margines pojawiał się jako pusty pas w
 kolorze tła nad paskiem i zabierał wysokość treści.
+
+## Mój kalendarz
+
+Jeden widok na wszystko, co czeka tę osobę, **we wszystkich szkołach naraz**:
+jazdy kursanta, wolne terminy do rezerwacji, a gdy ta sama osoba również uczy —
+jej grafik instruktora. Łączy je backend, bo tylko on zna wszystkie
+przynależności; telefon pytałby każdą szkołę osobno i i tak nie wiedziałby, kiedy
+przestać.
+
+Okno to **dwa tygodnie do przodu**. Backend odmawia zakresu dłuższego niż 31 dni,
+a telefon jest listą, nie kalendarzem ściennym: pytanie brzmi „co dalej", a
+miesiąc do przewijania jest inną i gorszą odpowiedzią.
+
+Warstwy oznaczone przez backend jako tło (wolne terminy, dostępność szkoły, jej
+godziny niedostępne) są **domyślnie schowane**, a przełącznik mówi, ile pozycji
+trzyma. Puste dwa tygodnie i czterdzieści schowanych wolnych godzin nie mogą
+wyglądać tak samo.
+
+Wiersz jazdy własnego kursu prowadzi do tego kursu, gdzie **odwołanie i
+odpowiedź na propozycję już mieszkają**. Kalendarz świadomie nie dorabia sobie
+własnych kopii tych przycisków: dwa miejsca do odwołania jednej jazdy to dwa
+miejsca, w których można pomylić treść potwierdzenia.
+
+Wiersz bez kursu (cudzy grafik, wolny termin) **nie wygląda na klikalny**, bo
+nie prowadzi donikąd.
