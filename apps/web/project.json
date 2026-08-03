@@ -81,6 +81,13 @@
                 "command": "pnpm knip",
                 "cwd": "apps/web"
             }
+        },
+        "a11y": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node scripts/claude/web-e2e.mjs e2e/a11y-critical-routes.spec.ts",
+                "cwd": "{workspaceRoot}"
+            }
         }
     },
     "tags": ["scope:web", "type:app"]
