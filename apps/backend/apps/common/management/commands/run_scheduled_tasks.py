@@ -63,6 +63,44 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     # Learner inquiries do have one: a name and a phone number of somebody who
     # asked a school a question and usually never enrolled (L26-MKT-01).
     ScheduledTask("purge_expired_student_leads", 24 * 60 * 60),
+    # Notifications the product promises in its own UI and never delivered,
+    # because seven `notify_*` commands existed and not one of them was on this
+    # list (L26-RUN-03). Every one of them is day-granular by its own
+    # vocabulary - "za 7 dni", a seven-day expiry warning, a days-left counter -
+    # so a daily pass is what makes the promise true and anything faster is
+    # noise. All are idempotent by a `last_notified_at` watermark, a uniqueness
+    # constraint or a period guard, so a repeated pass costs a query, not a
+    # duplicate notification.
+    ScheduledTask("notify_driver_zone_reminders", 24 * 60 * 60),
+    ScheduledTask("notify_lesson_documentation_reminders", 24 * 60 * 60),
+    ScheduledTask("notify_payment_subscriptions", 24 * 60 * 60),
+    ScheduledTask("notify_expiring_driver_zone_job_offers", 24 * 60 * 60),
+    ScheduledTask("notify_driver_zone_job_alerts", 24 * 60 * 60),
+    ScheduledTask("notify_driver_zone_legal_updates", 24 * 60 * 60),
+    # Its own period guard keeps it weekly; running it daily only means it goes
+    # out on the first day of a period instead of up to six days into one.
+    ScheduledTask("notify_driver_zone_weekly_digest", 24 * 60 * 60),
+)
+
+
+# Commands that are deliberately not on a clock, each for a reason that has to
+# survive being read aloud. The test in tests/test_scheduled_commands.py refuses
+# any command that is on neither list, so a new command cannot quietly become a
+# promise nobody keeps - which is precisely how the seven above happened.
+MANUAL_COMMANDS: frozenset[str] = frozenset(
+    {
+        # The ticker itself.
+        "run_scheduled_tasks",
+        # Demo data. Destructive, and run against a database somebody has just
+        # confirmed they meant.
+        "seed_demo_data",
+        "seed_school_course_offers",
+        # The official theory catalog and its media. Driven by a file that
+        # arrives a few times a year, from a human who has it.
+        "import_theory_questions",
+        "sync_theory_question_media",
+        "convert_theory_question_videos",
+    }
 )
 
 

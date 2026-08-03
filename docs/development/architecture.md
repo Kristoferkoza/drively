@@ -103,6 +103,23 @@ broker, no result backend and no extra dependency.
 Adding recurring work is an entry in that tuple plus its interval. A failing
 task is logged and skipped, so it cannot stop the clock for the others.
 
+**Every command belongs to exactly one of two lists** (`L26-RUN-03`):
+`SCHEDULED_TASKS`, or `MANUAL_COMMANDS` for the ones deliberately driven by a
+human — the ticker itself, the demo seeds, and the theory catalog import and its
+media. `tests/test_scheduled_commands.py` compares both lists against the
+commands that actually exist and fails on anything in neither.
+
+That test exists because seven `notify_*` commands once sat outside both:
+deadline reminders, job alerts, legal updates, a weekly digest, expiring
+offers, lesson documentation and subscriptions ending. Each was a promise the
+interface makes to a user, and none of them ever ran. They are day-granular by
+their own vocabulary — "za 7 dni", a seven-day expiry warning, a days-left
+counter — so they are on a daily pass, and each is idempotent through a
+`last_notified_at` watermark, a uniqueness constraint or a period guard.
+
+The scheduler also leaves a heartbeat after each completed pass; see
+`environment.md` for the healthcheck that reads it.
+
 The ceiling is deliberate and worth knowing before leaning on it: one process,
 no per-task retry, no distributed lock, and a slow task delays the ones behind
 it. Work that needs any of those — a delivery worker with retries and backoff is
