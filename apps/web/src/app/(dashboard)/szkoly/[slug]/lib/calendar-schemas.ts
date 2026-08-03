@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
+import {
+    scheduleCalendarEventBaseShape,
+    scheduleCalendarLegendItemShape,
+} from '@/lib/calendar/event-schema';
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { dateTimeSchema } from '@/lib/schemas/transforms';
 
 const calendarEventTypeSchema = z.enum([
     'lesson',
@@ -10,16 +13,6 @@ const calendarEventTypeSchema = z.enum([
     'instructor_availability',
     'school_unavailable',
     'instructor_unavailable',
-]);
-
-const calendarEventToneSchema = z.enum([
-    'primary',
-    'secondary',
-    'success',
-    'warning',
-    'destructive',
-    'muted',
-    'info',
 ]);
 
 const preferredLessonDurationMinutesSchema = z.union([
@@ -38,23 +31,8 @@ const rawSchoolCalendarInstructorSchema = z.object({
 });
 
 const rawSchoolCalendarEventSchema = z.object({
+    ...scheduleCalendarEventBaseShape,
     type: calendarEventTypeSchema,
-    uuid: z.string(),
-    date: z.iso.date(),
-    startsAt: dateTimeSchema,
-    endsAt: dateTimeSchema,
-    startTime: z.string(),
-    endTime: z.string(),
-    title: z.string(),
-    subtitle: z.string(),
-    status: z.string(),
-    statusLabel: z.string(),
-    tone: calendarEventToneSchema,
-    note: z.string(),
-    isBlocking: z.boolean(),
-    source: z.string(),
-    instructorUuid: z.uuid().nullable(),
-    instructorName: z.string(),
     studentName: z.string().optional(),
     vehicleName: z.string().optional(),
     category: licenseCategoryCodeSchema.optional(),
@@ -62,10 +40,9 @@ const rawSchoolCalendarEventSchema = z.object({
     drivingHourBalanceUuid: z.uuid().nullable().optional(),
 });
 
-const rawSchoolCalendarLegendItemSchema = z.object({
-    type: z.string(),
-    label: z.string(),
-});
+const rawSchoolCalendarLegendItemSchema = z.object(
+    scheduleCalendarLegendItemShape,
+);
 
 export const rawSchoolCalendarInstructorPreferencesSchema = z.object({
     instructorUuid: z.uuid(),
@@ -92,4 +69,3 @@ export type SchoolCalendarInstructorPreferences = z.infer<
 export type SchoolCalendarEvent = z.infer<typeof rawSchoolCalendarEventSchema>;
 export type SchoolCalendarRange = z.infer<typeof rawSchoolCalendarRangeSchema>;
 export type SchoolCalendarEventType = z.infer<typeof calendarEventTypeSchema>;
-export type SchoolCalendarEventTone = z.infer<typeof calendarEventToneSchema>;

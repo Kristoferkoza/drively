@@ -5,9 +5,9 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { SchoolOperationsTabs } from '../_shared/components/SchoolAreaTabs';
-import { canAccessOperationsHub } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { SchoolOperationsTabs } from '../shared/components/SchoolAreaTabs';
+import { canAccessOperationsHub } from '../shared/lib/schoolAreaNavigation';
 
 const SchoolOperationsLayout = async ({
     children,

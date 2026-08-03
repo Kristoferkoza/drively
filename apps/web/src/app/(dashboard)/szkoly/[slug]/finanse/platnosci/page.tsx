@@ -6,8 +6,8 @@ import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { canAccessFinanceTab } from '../../shared/lib/schoolAreaNavigationAccess';
 import { FinancePaymentsPanel } from '../components/FinancePaymentsPanel';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { getSchoolFinances } from '../lib/api';

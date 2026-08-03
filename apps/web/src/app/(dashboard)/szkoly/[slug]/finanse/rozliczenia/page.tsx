@@ -11,8 +11,8 @@ import {
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { canAccessFinanceTab } from '../../shared/lib/schoolAreaNavigationAccess';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { SettlementPayoutsList } from '../components/settlements/SettlementPayoutsList';
 import { SettlementSummaryCards } from '../components/settlements/SettlementSummaryCards';

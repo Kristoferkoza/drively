@@ -4,8 +4,8 @@ import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { canAccessVehicleTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { canAccessVehicleTab } from '../../shared/lib/schoolAreaNavigation';
 import { VehicleAvailabilityPanel } from '../components/VehicleAvailabilityPanel';
 import { VehiclesAreaShell } from '../components/VehiclesAreaShell';
 import { getSchoolVehicles } from '../lib/api';

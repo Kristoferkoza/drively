@@ -4,12 +4,13 @@ import { useMemo } from 'react';
 
 import { ScheduleCalendar } from '@/components/schedule-calendar';
 
+import { toLessonCalendarLegend } from '@/lib/calendar/event-adapter';
+
 import { GlobalCalendarEventLink } from './GlobalCalendarEventLink';
 import {
     getGlobalCalendarDefaultHiddenTypes,
     getGlobalCalendarEventHref,
     getGlobalScheduleCalendarEventDetails,
-    getGlobalScheduleCalendarLegend,
     toGlobalScheduleCalendarEvents,
     type GlobalScheduleCalendarEvent,
 } from './global-calendar-adapter';
@@ -33,7 +34,7 @@ export const GlobalUserCalendar = ({
         [calendar],
     );
     const legend = useMemo(
-        () => getGlobalScheduleCalendarLegend(calendar.legend),
+        () => toLessonCalendarLegend(calendar.legend),
         [calendar],
     );
     const defaultHiddenTypes = useMemo(

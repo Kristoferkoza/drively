@@ -14,9 +14,9 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import { SchoolAreaForbidden } from '../../_shared/components/SchoolAreaForbidden';
-import { canAccessStudentOperations } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from '../zgloszenia/authority-report-print-styles';
 import type { TrainingRegister } from './training-register-schemas';

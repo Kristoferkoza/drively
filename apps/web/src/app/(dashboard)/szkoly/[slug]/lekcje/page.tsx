@@ -1,8 +1,8 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { canAccessLessonSettlements } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolLessons } from '../lib/api';
+import { canAccessLessonSettlements } from '../shared/lib/schoolAreaNavigation';
 import { LessonsOverview } from './components/LessonsOverview';
 
 export const metadata = privatePageMetadata(

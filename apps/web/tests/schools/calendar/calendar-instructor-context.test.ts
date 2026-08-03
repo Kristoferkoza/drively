@@ -6,7 +6,7 @@ import {
     getCalendarInstructorPreferredLessonDuration,
     getLessonSchedulingOptionsForCalendarInstructor,
     hasCalendarLessonProposalOptions,
-} from '@/app/(dashboard)/szkoly/[slug]/_calendar/components/calendar-instructor-context';
+} from '@/app/(dashboard)/szkoly/[slug]/calendar/components/calendar-instructor-context';
 import type { SchoolCalendarInstructor } from '@/app/(dashboard)/szkoly/[slug]/lib/calendar-schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 

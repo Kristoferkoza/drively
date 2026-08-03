@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/card';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { toLessonCalendarLegend } from '@/lib/calendar/event-adapter';
 import { formatPracticeHours } from '@/lib/formatters/number';
 import type { FormState } from '@/types/formState';
 
@@ -30,7 +31,6 @@ import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';
 import {
     getStudentScheduleCalendarEventDetails,
-    getStudentScheduleCalendarLegend,
     toStudentScheduleCalendarEvents,
     type StudentScheduleCalendarEvent,
 } from './student-calendar-adapter';
@@ -110,7 +110,7 @@ export const StudentCourseCalendar = ({
     // a lesson 1:1 (the backend does the same inside its transaction).
     const rescheduledUnits =
         (rescheduleTarget?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
-    const legend = getStudentScheduleCalendarLegend(calendar.legend);
+    const legend = toLessonCalendarLegend(calendar.legend);
     const bookableSlotCount = events.filter(
         (event) => event.type === 'bookable_slot',
     ).length;

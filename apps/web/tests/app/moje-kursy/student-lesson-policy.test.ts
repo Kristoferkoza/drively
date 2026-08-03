@@ -5,7 +5,7 @@ import {
     canStudentCancelLesson,
     canStudentModifyLesson,
     formatStudentLessonPolicyLine,
-} from '@/app/(dashboard)/moje-kursy/_calendar/student-lesson-policy';
+} from '@/app/(dashboard)/moje-kursy/calendar/student-lesson-policy';
 
 describe('canStudentModifyLesson', () => {
     const now = new Date('2026-07-03T12:00:00+02:00');

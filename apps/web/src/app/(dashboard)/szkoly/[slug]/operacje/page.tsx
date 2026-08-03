@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
-import { canAccessOperationsHub } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolDashboard, getSchoolOperationsInbox } from '../lib/api';
+import { canAccessOperationsHub } from '../shared/lib/schoolAreaNavigation';
 import { OperationsOverview } from './components/OperationsOverview';
 
 export const metadata = privatePageMetadata(

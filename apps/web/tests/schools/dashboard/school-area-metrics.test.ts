@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { SchoolDashboardData } from '@/app/(dashboard)/szkoly/[slug]/lib/dashboard-schemas';
 import {
     getAreaMetrics,
     getCurrentMonthRevenue,
-} from '@/app/(dashboard)/szkoly/[slug]/_shared/lib/schoolAreaMetrics';
-import type { SchoolDashboardData } from '@/app/(dashboard)/szkoly/[slug]/lib/dashboard-schemas';
+} from '@/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaMetrics';
 
 // A 12-month finances array (Jan..Dec) whose revenue equals the month number,
 // so the picked index is unambiguous.

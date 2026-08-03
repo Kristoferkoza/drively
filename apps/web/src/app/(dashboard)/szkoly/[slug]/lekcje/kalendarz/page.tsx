@@ -11,8 +11,8 @@ import { lessonCalendarPatternLegend } from '@/lib/lesson/calendar-pattern';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl } from '@/utils/pluralizePl';
 
-import { InstructorCalendarToolbar } from '../../_calendar/components/InstructorCalendarToolbar';
-import { InstructorScheduleCalendar } from '../../_calendar/components/InstructorScheduleCalendar';
+import { InstructorCalendarToolbar } from '../../calendar/components/InstructorCalendarToolbar';
+import { InstructorScheduleCalendar } from '../../calendar/components/InstructorScheduleCalendar';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
     getMyInstructorAvailability,

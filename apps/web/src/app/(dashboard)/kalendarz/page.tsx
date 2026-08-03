@@ -7,7 +7,7 @@ import {
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { GlobalUserCalendar } from './_calendar/GlobalUserCalendar';
+import { GlobalUserCalendar } from './calendar/GlobalUserCalendar';
 import { getUserCalendarRange } from './lib/api';
 
 export const metadata = privatePageMetadata(

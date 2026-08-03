@@ -1,9 +1,9 @@
+import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
+import type { SchoolDetails } from '../../lib/schemas';
 import {
     canAccessFirstLessonPlanning,
     canAccessOperationTab,
-} from '../../_shared/lib/schoolAreaNavigation';
-import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
-import type { SchoolDetails } from '../../lib/schemas';
+} from '../../shared/lib/schoolAreaNavigation';
 import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
 import { FirstLessonPlanningCard } from './FirstLessonPlanningCard';
 import { OperationsInboxCard } from './OperationsInboxCard';

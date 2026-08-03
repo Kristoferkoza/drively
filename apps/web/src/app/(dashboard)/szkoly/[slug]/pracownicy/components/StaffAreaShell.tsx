@@ -5,8 +5,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { SchoolStaffTabs } from '../../_shared/components/SchoolAreaTabs';
 import type { SchoolDetails } from '../../lib/schemas';
+import { SchoolStaffTabs } from '../../shared/components/SchoolAreaTabs';
 
 interface StaffAreaShellProps {
     schoolDetails: SchoolDetails;

@@ -28,7 +28,7 @@ import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 import {
     rawStudentCalendarRangeSchema,
     type StudentCalendarRange,
-} from '../_calendar/student-calendar-schemas';
+} from '../calendar/student-calendar-schemas';
 import {
     rawCourseReviewSchema,
     rawMyCourseChatMessageSchema,

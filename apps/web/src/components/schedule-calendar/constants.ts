@@ -14,6 +14,23 @@ export const SCHEDULE_CALENDAR_VIEW_PARAM_VALUES = [
     'tydzien',
 ] as const;
 
+/**
+ * Semantic tones the calendar knows how to draw.
+ *
+ * Every Drively calendar endpoint picks the tone server-side, so all three read
+ * models validate against this one list instead of repeating the enum. Adding a
+ * tone here is the only edit needed for the schema, the type and the styles.
+ */
+export const SCHEDULE_CALENDAR_EVENT_TONES = [
+    'primary',
+    'secondary',
+    'success',
+    'warning',
+    'destructive',
+    'muted',
+    'info',
+] as const;
+
 export const SCHEDULE_CALENDAR_DAY_START_HOUR = 0;
 
 export const SCHEDULE_CALENDAR_DAY_END_HOUR = 24;

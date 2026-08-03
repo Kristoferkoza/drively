@@ -10,8 +10,6 @@ import type {
     SchoolCalendarEventType,
 } from './calendar-schemas';
 
-const backgroundCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([]);
-
 const backgroundOverlayCalendarEventTypes = new Set<
     SchoolCalendarEvent['type']
 >(['instructor_availability']);
@@ -38,11 +36,9 @@ const schoolScheduleCalendarKindLabels: Record<
 export const getSchoolScheduleCalendarVisualRole = (
     event: Pick<SchoolCalendarEvent, 'type'>,
 ): ScheduleCalendarEventVisualRole =>
-    backgroundCalendarEventTypes.has(event.type)
-        ? 'background'
-        : backgroundOverlayCalendarEventTypes.has(event.type)
-          ? 'background-overlay'
-          : 'event';
+    backgroundOverlayCalendarEventTypes.has(event.type)
+        ? 'background-overlay'
+        : 'event';
 
 /** Returns a short text label that helps distinguish calendar event kinds. */
 export const getSchoolScheduleCalendarKindLabel = (

@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import {
     getStudentScheduleCalendarEventDetails,
     toStudentScheduleCalendarEvents,
-} from '@/app/(dashboard)/moje-kursy/_calendar/student-calendar-adapter';
-import type { StudentCalendarEvent } from '@/app/(dashboard)/moje-kursy/_calendar/student-calendar-schemas';
+} from '@/app/(dashboard)/moje-kursy/calendar/student-calendar-adapter';
+import type { StudentCalendarEvent } from '@/app/(dashboard)/moje-kursy/calendar/student-calendar-schemas';
 
 const makeSlotEvent = (
     overrides: Partial<StudentCalendarEvent> = {},

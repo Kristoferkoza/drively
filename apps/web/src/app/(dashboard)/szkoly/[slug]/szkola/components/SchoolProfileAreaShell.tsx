@@ -5,7 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 
-import { SchoolProfileTabs } from '../../_shared/components/SchoolAreaTabs';
+import { SchoolProfileTabs } from '../../shared/components/SchoolAreaTabs';
 
 interface SchoolProfileAreaShellProps {
     schoolSlug: string;

@@ -9,7 +9,7 @@ import {
     buildWeeklyAvailabilityFormData,
     isOwnDateExceptionEditable,
     isOwnWeeklyScheduleEditable,
-} from '@/app/(dashboard)/szkoly/[slug]/_calendar/lib/schedule-drag';
+} from '@/app/(dashboard)/szkoly/[slug]/calendar/lib/schedule-drag';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 

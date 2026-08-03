@@ -5,8 +5,8 @@ import type { SearchParams } from 'nuqs/server';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { canAccessQualityTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { canAccessQualityTab } from '../../shared/lib/schoolAreaNavigation';
 import { PendingReviewsPanel } from '../components/PendingReviewsPanel';
 import { ReviewsAreaShell } from '../components/ReviewsAreaShell';
 import { ReviewsSummaryCards } from '../components/ReviewsSummaryCards';

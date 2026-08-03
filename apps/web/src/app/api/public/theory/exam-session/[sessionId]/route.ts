@@ -1,11 +1,11 @@
-import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/_lib/django-exam-session';
+import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/lib/django-exam-session';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import {
     fetchPublicTheoryApi,
     getForwardedCookieHeader,
     withGuestExamCookie,
-} from '../_lib/public-exam-session';
+} from '../lib/public-exam-session';
 
 export const dynamic = 'force-dynamic';
 

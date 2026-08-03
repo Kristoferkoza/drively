@@ -2,13 +2,12 @@ import {
     formatScheduleCalendarDateParam,
     type ScheduleCalendarEvent,
     type ScheduleCalendarEventDetail,
-    type ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
 
 import {
-    getLessonCalendarEventPattern,
-    lessonCalendarPatternLegend,
-} from '@/lib/lesson/calendar-pattern';
+    buildScheduleCalendarEventDetails,
+    toScheduleCalendarEventBase,
+} from '@/lib/calendar/event-adapter';
 import { appendQueryString, myCourseRoutes, schoolRoutes } from '@/lib/routes';
 
 import type {
@@ -31,22 +30,8 @@ export const toGlobalScheduleCalendarEvents = (
     events: readonly UserCalendarEvent[],
 ): GlobalScheduleCalendarEvent[] =>
     events.map((event) => ({
-        uuid: event.uuid,
-        type: event.type,
-        date: event.date,
-        startsAt: event.startsAt,
-        startTime: event.startTime,
-        endTime: event.endTime,
-        title: event.title,
-        subtitle: event.subtitle || undefined,
-        status: event.status,
-        statusLabel: event.statusLabel || undefined,
-        tone: event.tone,
-        note: event.note || undefined,
-        instructorName: event.instructorName,
-        isBlocking: event.isBlocking,
+        ...toScheduleCalendarEventBase(event),
         visualRole: BACKGROUND_TYPES.has(event.type) ? 'background' : 'event',
-        pattern: getLessonCalendarEventPattern(event),
         schoolName: event.schoolName,
         roleLabel: event.roleLabel,
         sourceLabel: event.sourceLabel,
@@ -61,36 +46,16 @@ export const getGlobalCalendarDefaultHiddenTypes = (
 ): string[] =>
     legend.filter((item) => item.defaultHidden).map((item) => item.type);
 
-/**
- * Strips the backend-only `defaultHidden` flag for the shared legend contract
- * and appends the read-only key for the two lesson-status textures.
- */
-export const getGlobalScheduleCalendarLegend = (
-    legend: UserCalendarRange['legend'],
-): ScheduleCalendarLegendItem[] => [
-    ...legend.map((item) => ({ type: item.type, label: item.label })),
-    ...lessonCalendarPatternLegend,
-];
-
 /** Drawer detail rows: school, role and who runs the lesson. */
 export const getGlobalScheduleCalendarEventDetails = (
     event: GlobalScheduleCalendarEvent,
-): ScheduleCalendarEventDetail[] => {
-    const details: ScheduleCalendarEventDetail[] = [];
-    if (event.schoolName) {
-        details.push({ label: 'Szkoła', value: event.schoolName });
-    }
-    if (event.roleLabel) {
-        details.push({ label: 'Rola', value: event.roleLabel });
-    }
-    if (event.sourceLabel) {
-        details.push({ label: 'Źródło', value: event.sourceLabel });
-    }
-    if (event.instructorName) {
-        details.push({ label: 'Instruktor', value: event.instructorName });
-    }
-    return details;
-};
+): ScheduleCalendarEventDetail[] =>
+    buildScheduleCalendarEventDetails([
+        { label: 'Szkoła', value: event.schoolName },
+        { label: 'Rola', value: event.roleLabel },
+        { label: 'Źródło', value: event.sourceLabel },
+        { label: 'Instruktor', value: event.instructorName },
+    ]);
 
 /** Builds the deep-link back to the event's source context, focused on its day. */
 export const getGlobalCalendarEventHref = (

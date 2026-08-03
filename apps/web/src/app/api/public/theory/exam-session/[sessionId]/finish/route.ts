@@ -6,7 +6,7 @@ import {
     fetchPublicTheoryApi,
     getForwardedCookieHeader,
     withGuestExamCookie,
-} from '../../_lib/public-exam-session';
+} from '../../lib/public-exam-session';
 
 export const dynamic = 'force-dynamic';
 

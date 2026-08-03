@@ -2,8 +2,8 @@ import { redirect } from 'next/navigation';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getDefaultSchoolProfileAreaHref } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getDefaultSchoolProfileAreaHref } from '../shared/lib/schoolAreaNavigation';
 
 export const metadata = privatePageMetadata(
     'Ustawienia szkoły',

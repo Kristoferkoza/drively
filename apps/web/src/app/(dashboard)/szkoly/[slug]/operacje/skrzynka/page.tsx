@@ -6,9 +6,9 @@ import { resolvePageSize } from '@/lib/pagination';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
-import { canAccessOperationsHub } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolOperationsInbox } from '../../lib/api';
+import { canAccessOperationsHub } from '../../shared/lib/schoolAreaNavigation';
 import { OperationsInboxList } from '../components/OperationsInboxList';
 import {
     parseOperationsInboxBucketFilter,

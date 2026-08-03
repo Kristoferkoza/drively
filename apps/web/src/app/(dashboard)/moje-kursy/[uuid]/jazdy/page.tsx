@@ -12,7 +12,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { StudentCourseCalendar } from '../../_calendar/StudentCourseCalendar';
+import { StudentCourseCalendar } from '../../calendar/StudentCourseCalendar';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
 import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api';
 

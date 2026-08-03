@@ -1,43 +1,15 @@
 import { z } from 'zod';
 
-import { dateTimeSchema } from '@/lib/schemas/transforms';
-
-/**
- * Student calendar event tones.
- *
- * The backend already chooses a semantic tone per event, so the frontend only
- * validates the allowed set instead of re-deriving colors from event types.
- */
-const studentCalendarEventToneSchema = z.enum([
-    'primary',
-    'secondary',
-    'success',
-    'warning',
-    'destructive',
-    'muted',
-    'info',
-]);
+import {
+    scheduleCalendarEventBaseShape,
+    scheduleCalendarLegendItemShape,
+} from '@/lib/calendar/event-schema';
 
 const studentCalendarEventTypeSchema = z.enum(['lesson', 'bookable_slot']);
 
 const rawStudentCalendarEventSchema = z.object({
+    ...scheduleCalendarEventBaseShape,
     type: studentCalendarEventTypeSchema,
-    uuid: z.string(),
-    date: z.iso.date(),
-    startsAt: dateTimeSchema,
-    endsAt: dateTimeSchema,
-    startTime: z.string(),
-    endTime: z.string(),
-    title: z.string(),
-    subtitle: z.string(),
-    status: z.string(),
-    statusLabel: z.string(),
-    tone: studentCalendarEventToneSchema,
-    note: z.string(),
-    isBlocking: z.boolean(),
-    source: z.string(),
-    instructorUuid: z.uuid().nullable(),
-    instructorName: z.string(),
     vehicleName: z.string().optional(),
     category: z.string().optional(),
     // Lesson-only metadata.
@@ -50,10 +22,9 @@ const rawStudentCalendarEventSchema = z.object({
     canReserve: z.boolean().optional(),
 });
 
-const rawStudentCalendarLegendItemSchema = z.object({
-    type: z.string(),
-    label: z.string(),
-});
+const rawStudentCalendarLegendItemSchema = z.object(
+    scheduleCalendarLegendItemShape,
+);
 
 export const rawStudentCalendarRangeSchema = z.object({
     courseUuid: z.uuid(),

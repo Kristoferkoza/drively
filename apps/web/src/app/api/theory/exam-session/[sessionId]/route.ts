@@ -1,7 +1,7 @@
 import { api } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
-import { proxyExamSessionResponse } from '../_lib/django-exam-session';
+import { proxyExamSessionResponse } from '../lib/django-exam-session';
 
 export const dynamic = 'force-dynamic';
 

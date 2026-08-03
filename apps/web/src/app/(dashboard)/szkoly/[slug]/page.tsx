@@ -4,9 +4,9 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { SchoolAreaGrid } from './_shared/components/SchoolAreaGrid';
 import { getSchoolAccessOrNotFound } from './lib/access';
 import { getSchoolDashboard } from './lib/api';
+import { SchoolAreaGrid } from './shared/components/SchoolAreaGrid';
 
 export const metadata = privatePageMetadata(
     'Centrum szkoły',

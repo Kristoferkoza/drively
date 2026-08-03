@@ -4,12 +4,12 @@ import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { canAccessLessonTab } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
 } from '../../lib/api';
+import { canAccessLessonTab } from '../../shared/lib/schoolAreaNavigation';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from '../nadchodzace/components/UpcomingLessons';
 import { groupPastLessonsByDay } from '../nadchodzace/lib/utils';

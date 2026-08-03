@@ -6,7 +6,7 @@ import {
     getAccessibleLessonTabs,
     getAccessibleSchoolAreas,
     getAccessibleSchoolProfileTabs,
-} from '@/app/(dashboard)/szkoly/[slug]/_shared/lib/schoolAreaNavigation';
+} from '@/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaNavigation';
 import { schoolRoutes } from '@/lib/routes';
 
 import { buildSchoolPolicy } from '../../helpers/schoolPolicy';

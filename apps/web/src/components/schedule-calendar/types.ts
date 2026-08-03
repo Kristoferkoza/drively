@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
-import type { SCHEDULE_CALENDAR_VIEW_PARAM_VALUES } from './constants';
+import type {
+    SCHEDULE_CALENDAR_EVENT_TONES,
+    SCHEDULE_CALENDAR_VIEW_PARAM_VALUES,
+} from './constants';
 
 /** View the user selected in the URL: a single day or the whole week. */
 export type ScheduleCalendarViewParam =
@@ -14,13 +17,7 @@ export type ScheduleCalendarViewParam =
  * event means, while the shared component decides how that meaning should look.
  */
 export type ScheduleCalendarEventTone =
-    | 'primary'
-    | 'secondary'
-    | 'success'
-    | 'warning'
-    | 'destructive'
-    | 'muted'
-    | 'info';
+    (typeof SCHEDULE_CALENDAR_EVENT_TONES)[number];
 
 /**
  * Layout role used by the visual timeline.

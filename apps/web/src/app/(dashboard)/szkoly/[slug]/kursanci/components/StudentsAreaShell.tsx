@@ -3,8 +3,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { SchoolStudentsTabs } from '../../_shared/components/SchoolAreaTabs';
 import type { SchoolDetails } from '../../lib/schemas';
+import { SchoolStudentsTabs } from '../../shared/components/SchoolAreaTabs';
 
 export const StudentsAreaShell = ({
     schoolDetails,

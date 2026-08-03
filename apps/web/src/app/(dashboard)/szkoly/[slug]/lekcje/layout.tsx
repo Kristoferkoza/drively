@@ -3,9 +3,9 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { SchoolLessonsTabs } from '../_shared/components/SchoolAreaTabs';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../lib/api';
+import { SchoolLessonsTabs } from '../shared/components/SchoolAreaTabs';
 import { LessonScheduleDialog } from './nadchodzace/components/LessonScheduleDialog';
 
 const LessonsLayout = async ({

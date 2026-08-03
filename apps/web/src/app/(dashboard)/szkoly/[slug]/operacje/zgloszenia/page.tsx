@@ -10,8 +10,8 @@ import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { formatDaysPl } from '@/utils/pluralizePl';
 
-import { canAccessOperationsHub } from '../../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { canAccessOperationsHub } from '../../shared/lib/schoolAreaNavigation';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from './authority-report-print-styles';
 import {

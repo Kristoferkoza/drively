@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { canAccessFinanceTab } from '../../shared/lib/schoolAreaNavigationAccess';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { InstructorSettlementsCard } from '../components/settlements/InstructorSettlementsCard';
 import { getSchoolInstructorSettlements } from '../lib/api';

@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation';
 
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { canAccessFinanceTab } from '../../_shared/lib/schoolAreaNavigationAccess';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { canAccessFinanceTab } from '../../shared/lib/schoolAreaNavigationAccess';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { FinanceOfferTabs } from './components/FinanceOfferTabs';
 

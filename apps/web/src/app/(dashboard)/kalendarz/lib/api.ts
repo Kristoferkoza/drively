@@ -6,7 +6,7 @@ import { userCalendarApiPaths } from '@/server/api-paths/user-calendar';
 import {
     rawUserCalendarRangeSchema,
     type UserCalendarRange,
-} from '../_calendar/global-calendar-schemas';
+} from '../calendar/global-calendar-schemas';
 
 interface UserCalendarRangeParams {
     dateFrom: string;

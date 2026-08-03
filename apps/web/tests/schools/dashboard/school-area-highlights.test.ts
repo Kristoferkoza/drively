@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getAreaHighlight } from '@/app/(dashboard)/szkoly/[slug]/_shared/lib/schoolAreaHighlights';
 import type { SchoolDashboardData } from '@/app/(dashboard)/szkoly/[slug]/lib/dashboard-schemas';
+import { getAreaHighlight } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaHighlights';
 
 const buildDashboard = (
     overrides: Partial<SchoolDashboardData> = {},

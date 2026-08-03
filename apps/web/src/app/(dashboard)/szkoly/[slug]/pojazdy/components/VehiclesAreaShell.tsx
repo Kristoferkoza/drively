@@ -6,7 +6,7 @@ import type { LicenseCategory } from '@/lib/category';
 import { schoolRoutes } from '@/lib/routes';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 
-import { SchoolVehiclesTabs } from '../../_shared/components/SchoolAreaTabs';
+import { SchoolVehiclesTabs } from '../../shared/components/SchoolAreaTabs';
 import { VehicleDialog } from './VehicleDialog';
 
 interface VehiclesAreaShellProps {

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import { mapDragRescheduleResponse } from '../../src/app/(dashboard)/szkoly/[slug]/_calendar/lib/drag-reschedule-result';
+import { mapDragRescheduleResponse } from '../../src/app/(dashboard)/szkoly/[slug]/calendar/lib/drag-reschedule-result';
 
 test('success maps to success', () => {
     assert.deepEqual(mapDragRescheduleResponse(true, {}), {

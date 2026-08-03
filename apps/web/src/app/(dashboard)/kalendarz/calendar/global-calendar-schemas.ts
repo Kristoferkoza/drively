@@ -1,35 +1,15 @@
 import { z } from 'zod';
 
-import { dateTimeSchema } from '@/lib/schemas/transforms';
-
-const userCalendarEventToneSchema = z.enum([
-    'primary',
-    'secondary',
-    'success',
-    'warning',
-    'destructive',
-    'muted',
-    'info',
-]);
+import {
+    scheduleCalendarEventBaseShape,
+    scheduleCalendarLegendItemShape,
+} from '@/lib/calendar/event-schema';
 
 const rawUserCalendarEventSchema = z.object({
+    ...scheduleCalendarEventBaseShape,
+    // The aggregate calendar spans every school the user belongs to, so its
+    // event types are the union of all of them and stay an open string.
     type: z.string(),
-    uuid: z.string(),
-    date: z.iso.date(),
-    startsAt: dateTimeSchema,
-    endsAt: dateTimeSchema,
-    startTime: z.string(),
-    endTime: z.string(),
-    title: z.string(),
-    subtitle: z.string(),
-    status: z.string(),
-    statusLabel: z.string(),
-    tone: userCalendarEventToneSchema,
-    note: z.string(),
-    isBlocking: z.boolean(),
-    source: z.string(),
-    instructorUuid: z.uuid().nullable(),
-    instructorName: z.string(),
     schoolUuid: z.string(),
     schoolName: z.string(),
     roleLabel: z.string(),
@@ -40,8 +20,7 @@ const rawUserCalendarEventSchema = z.object({
 });
 
 const rawUserCalendarLegendItemSchema = z.object({
-    type: z.string(),
-    label: z.string(),
+    ...scheduleCalendarLegendItemShape,
     defaultHidden: z.boolean(),
 });
 
