@@ -27,6 +27,8 @@ env = environ.Env(
     EMAIL_USE_TLS=(bool, True),
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
+    PAYMENTS_PROVIDER=(str, "DEMO"),
+    PAYMENTS_DEMO_WEBHOOK_SECRET=(str, ""),
     OAUTH_HTTP_TIMEOUT_SECONDS=(int, 8),
     OAUTH_STATE_MAX_AGE_SECONDS=(int, 300),
     SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES=(int, 10),
@@ -320,6 +322,12 @@ if EMAIL_DEBUG_LINKS and not DEBUG:
         "EMAIL_DEBUG_LINKS must not be enabled outside DEBUG mode — "
         "it exposes one-time account tokens (password reset, email verification) in API responses."
     )
+
+# Which operator takes the money. An unregistered code is refused at checkout
+# rather than silently falling back to the demo, because a stack that quietly
+# demo-charges real orders looks healthy and collects nothing.
+PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER")
+PAYMENTS_DEMO_WEBHOOK_SECRET = env("PAYMENTS_DEMO_WEBHOOK_SECRET")
 
 OAUTH_HTTP_TIMEOUT_SECONDS = env("OAUTH_HTTP_TIMEOUT_SECONDS")
 OAUTH_STATE_COOKIE_NAME = "drively_oauth_state"

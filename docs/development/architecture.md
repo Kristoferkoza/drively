@@ -19,7 +19,10 @@ per-layer packages after it grew past single files.
 - `apps/payments` - the central payment MVP: catalog, checkout sessions,
   entitlement grants, seller accounts and platform-fee/payout snapshots,
   used by course enrollment, theory and paid Driver Zone materials. Put
-  new payment-provider work here, not in feature serializers.
+  new payment-provider work here, not in feature serializers. An operator
+  is an adapter in `payments/providers`, selected by `PAYMENTS_PROVIDER`;
+  the checkout asks the registry rather than importing one by name, and
+  fees stay ours to compute rather than the operator's to dictate.
 - `apps/theory` - the theory question bank plus practice/exam sessions,
   the official XLSX question import and theory media conversion.
 - `apps/driver_zone` - the moderated driver-zone content model and API.

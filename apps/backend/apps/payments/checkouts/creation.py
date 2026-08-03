@@ -8,7 +8,6 @@ from ..billing_documents import issue_demo_billing_document_for_session
 from ..catalog_sync import get_price_or_raise, get_product_or_raise
 from ..choices import (
     CheckoutSessionStatus,
-    PaymentProvider,
     PaymentProviderEventType,
     PaymentScenario,
 )
@@ -17,10 +16,7 @@ from ..consents import (
     record_checkout_consents,
     validate_checkout_consents,
 )
-from ..demo_provider import (
-    create_transaction_for_session,
-    get_demo_provider_status_for_scenario,
-)
+from ..demo_provider import create_transaction_for_session
 from ..entitlements import grant_entitlements_for_session
 from ..events import build_provider_event_id, record_provider_event
 from ..fees import calculate_commission, calculate_provider_fee
@@ -37,6 +33,7 @@ from ..promotions import (
     cancel_promotion_redemptions_for_session,
     create_promotion_redemption_for_session,
 )
+from ..providers import CheckoutIntent, get_active_provider_adapter
 from ..statuses import is_terminal_checkout_status
 from .references import build_provider_reference
 from .types import CheckoutResult
@@ -206,21 +203,35 @@ def create_checkout_session(
         source_type=source_type,
         source_id=source_id,
     )
+    provider = get_active_provider_adapter()
     provider_fee = calculate_provider_fee(
         amount=amount,
         product=product,
-        provider=PaymentProvider.DEMO,
+        provider=provider.code,
         source_type=source_type,
         source_id=source_id,
     )
-    provider_status = get_demo_provider_status_for_scenario(scenario)
+    # The reference is ours and is minted before the operator is asked, because a
+    # real one has to be told what to call this payment when it reports back.
+    provider_reference = build_provider_reference()
+    provider_status = provider.register_checkout(
+        CheckoutIntent(
+            provider_reference=provider_reference,
+            amount=amount,
+            currency=currency,
+            source_type=source_type,
+            source_id=source_id,
+            source_label=source_label,
+            scenario=scenario,
+        )
+    )
 
     session = PaymentCheckoutSession.objects.create(
         user=user,
         product=product,
         price=price,
-        provider=PaymentProvider.DEMO,
-        provider_reference=build_provider_reference(),
+        provider=provider.code,
+        provider_reference=provider_reference,
         idempotency_key=idempotency_key,
         scenario=scenario,
         status=provider_status["checkout_status"],

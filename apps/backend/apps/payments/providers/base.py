@@ -1,0 +1,74 @@
+"""What a payment operator is, expressed as the two things we ask one to do.
+
+The checkout code used to call the demo module by name, so "which operator" was
+not a question anybody could answer at runtime - it was three literals spread
+across two files. This module is the question made askable: an adapter says what
+it is called, registers a checkout, and tells us whether a webhook really came
+from it.
+
+Deliberately not here: fees, commission and settlement. Those are ours to
+compute, not the operator's to dictate, and `fees.py` already takes the provider
+code as an argument.
+"""
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Protocol, TypedDict
+
+
+class CheckoutRegistration(TypedDict):
+    """The operator's answer to "I want to charge this".
+
+    The same shape the demo provider has always returned, named so a second
+    adapter has something to conform to rather than something to guess. A real
+    operator fills these in from its API response; the demo decides them locally
+    from the requested scenario.
+    """
+
+    checkout_status: str
+    transaction_status: str
+    failure_reason: str
+    completed_at: datetime | None
+    processed_at: datetime | None
+
+
+@dataclass(frozen=True)
+class CheckoutIntent:
+    """Everything an operator needs to be told before it can answer.
+
+    `scenario` is the odd one out: it means nothing to a real operator and
+    everything to the demo, which has no remote side to ask. It stays in the
+    intent rather than in a demo-only side channel, because the alternative is a
+    second path through the checkout that only the demo takes - and a path only
+    one adapter uses is a path nobody tests for the others.
+    """
+
+    provider_reference: str
+    amount: int
+    currency: str
+    source_type: str
+    source_id: str
+    source_label: str
+    scenario: str
+
+
+class PaymentProviderAdapter(Protocol):
+    """The seam a real operator plugs into.
+
+    Two methods, because a payment operator is exactly two conversations: we ask
+    it to take money, and it tells us later what happened. Everything else about
+    a provider (its HTTP client, its credentials, its error mapping) is that
+    adapter's own business and never leaks past this protocol.
+    """
+
+    code: str
+
+    def register_checkout(self, intent: CheckoutIntent) -> CheckoutRegistration:
+        """Open a payment on the operator's side and report its initial state."""
+
+    def verify_webhook_signature(self, *, header: str, body: bytes) -> bool:
+        """Whether this exact body, right now, was signed by this operator.
+
+        Takes the raw body on purpose: a signature checked against a re-encoded
+        payload verifies our own formatting instead of what was sent.
+        """
