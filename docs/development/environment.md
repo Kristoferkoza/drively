@@ -316,6 +316,20 @@ one: the marketplace's public entry point tells its first visitors after every
 deploy that there are no driving schools. Whoever runs the image can request
 that path once after start, which replaces the page on the next request.
 
+**`INTERNAL_API_URL` is a build argument for the cases where an empty page is
+not acceptable.** It defaults to empty, so a release build is unchanged. Point it
+at a reachable backend and the public pages prerender with content:
+
+```bash
+podman build -f apps/web/Dockerfile \
+  --build-arg INTERNAL_API_URL=http://host.containers.internal:8010 \
+  -t drively-web .
+```
+
+The accessibility gate (`pnpm nx a11y web`, `L26-DOST-01`) needs exactly this: a
+scan cannot check a table that has no rows, and an empty state passes for reasons
+that say nothing about the populated page.
+
 ## Production stack
 
 `compose.prod.yml` at the repository root runs the backend, its scheduler, the
@@ -391,7 +405,8 @@ than assuming: eight requests over sixteen seconds all answered
 `x-nextjs-cache: HIT` with the same empty page, because `stale-while-revalidate`
 only refreshes once `revalidate` has expired. Fixing it needs one of three
 things, and all three are decisions this file cannot make: build with a
-reachable backend, shorten `revalidate` on that page, or add a route that calls
+reachable backend (`INTERNAL_API_URL` is a build argument for exactly that,
+see above), shorten `revalidate` on that page, or add a route that calls
 `revalidatePath` after a deploy.
 
 ### Startup order

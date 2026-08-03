@@ -48,9 +48,18 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_PUBLIC_API_URL=$NEXT_PUBLIC_PUBLIC_API_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# The build reaches no backend: verified 2026-07-15 and recorded in
-# docs/development/environment.md. Almost every route is dynamic, and the static
-# ones do not fetch at build time.
+# Public routes with `revalidate` DO prerender at build time, and that was
+# measured rather than assumed (L26-RUN-01, L26-DOST-01): built without a
+# backend, `/szkoly-jazdy` bakes in "Brak szkół" and serves it for the whole
+# revalidation window, and requesting the path does not shorten that.
+#
+# So the address is an input. Empty is still the default and still the right
+# answer for a release build, where no backend is reachable from the builder and
+# a prerendered empty page is honest. Point it at a running backend when the
+# build has to produce pages with content in them - an accessibility scan cannot
+# check a table that has no rows.
+ARG INTERNAL_API_URL=""
+ENV INTERNAL_API_URL=$INTERNAL_API_URL
 RUN cd apps/web && pnpm exec next build
 
 # --- runtime ----------------------------------------------------------------

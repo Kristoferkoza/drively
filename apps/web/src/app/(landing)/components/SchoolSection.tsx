@@ -72,7 +72,7 @@ export const SchoolSection = () => (
                 >
                     <a href={`mailto:${BRAND_EMAIL}`}>Skontaktuj się z nami</a>
                 </Button>
-                <p className="mt-3 text-sm text-white/40">
+                <p className="mt-3 text-sm text-white/70">
                     Wdrożenie dostosowane do potrzeb Twojej szkoły
                 </p>
             </div>

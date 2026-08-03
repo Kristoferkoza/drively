@@ -42,7 +42,11 @@ export const PublicSiteFooter = () => (
             </div>
 
             <div className="mt-6 flex flex-col gap-4 text-sm md:flex-row md:items-center md:justify-between">
-                <small className="text-white/40">
+                {/* 40% white is quiet enough to fail AA, and axe only caught it
+                    on some page heights because the alpha makes the computed
+                    background depend on which ancestor it lands over. 70% reads
+                    just as secondary and stops depending on the layout. */}
+                <small className="text-white/70">
                     © {new Date().getFullYear()} {BRAND_NAME}. Wszelkie prawa
                     zastrzeżone.
                 </small>
