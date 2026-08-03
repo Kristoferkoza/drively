@@ -38,8 +38,12 @@ services:
             FRONTEND_APP_URL: ${FRONTEND_APP_URL:?the address in account e-mails}
             # Account mail is a product feature, not an extra: the settings
             # refuse a silent backend outside DEBUG, so this has to be real.
+            # The key is required rather than defaulted to empty, because the
+            # defaulted version made this file unable to start at all - the
+            # settings reject `resend` with no key, which the acceptance run of
+            # slice 4/4 found the only way such a contradiction is ever found.
             EMAIL_PROVIDER: ${EMAIL_PROVIDER:-resend}
-            RESEND_API_KEY: ${RESEND_API_KEY:-}
+            RESEND_API_KEY: ${RESEND_API_KEY:?the mail key, because the settings refuse to boot without it}
             DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-no-reply@drively.pl}
             POSTGRES_DB: ${POSTGRES_DB:-drively}
             POSTGRES_USER: ${POSTGRES_USER:-drively}
@@ -76,7 +80,7 @@ services:
             DJANGO_CORS_ALLOWED_ORIGINS: ${DJANGO_CORS_ALLOWED_ORIGINS:?list the origins the browser calls from}
             FRONTEND_APP_URL: ${FRONTEND_APP_URL:?the address in account e-mails}
             EMAIL_PROVIDER: ${EMAIL_PROVIDER:-resend}
-            RESEND_API_KEY: ${RESEND_API_KEY:-}
+            RESEND_API_KEY: ${RESEND_API_KEY:?the mail key, because the settings refuse to boot without it}
             DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-no-reply@drively.pl}
             POSTGRES_DB: ${POSTGRES_DB:-drively}
             POSTGRES_USER: ${POSTGRES_USER:-drively}

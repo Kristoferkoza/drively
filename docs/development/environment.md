@@ -339,13 +339,35 @@ different project names and can run side by side.
 
 Compose marks these required rather than defaulting them, and says which one is
 missing: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`,
-`DJANGO_CORS_ALLOWED_ORIGINS`, `FRONTEND_APP_URL`, `POSTGRES_PASSWORD` and
-`PUBLIC_API_URL`. A stack that boots with a publicly known signing key is worse
-than one that refuses to boot.
+`DJANGO_CORS_ALLOWED_ORIGINS`, `FRONTEND_APP_URL`, `POSTGRES_PASSWORD`,
+`RESEND_API_KEY` and `PUBLIC_API_URL`. A stack that boots with a publicly known
+signing key is worse than one that refuses to boot.
+
+`RESEND_API_KEY` is on that list because the settings reject `EMAIL_PROVIDER=resend`
+with no key: account verification and password reset share that channel, so a
+channel that cannot send is a product that cannot register anyone. It used to be
+defaulted to empty here, which made this file unable to start at all.
 
 `PUBLIC_API_URL` is also a **build** argument for the web image, because
 `NEXT_PUBLIC_*` values are compiled into the browser bundle. Changing it needs a
 rebuild, not a restart.
+
+### First run against an empty database
+
+```bash
+podman compose -f compose.prod.yml exec backend python manage.py migrate
+podman compose -f compose.prod.yml exec backend python manage.py seed_demo_data
+```
+
+`migrate` completes on an empty database. **`seed_demo_data` does not**, unless
+the official theory question catalog has been imported first
+(`docs/development/theory-question-import.md`). It aborts with
+`Not enough basic questions worth 3 points` and does so before creating any
+user, so the database is left with schools and offers but nothing to log in as.
+The XLSX is not in the repository and cannot be: it is official content.
+
+`L26-RUN-06` tracks the decision about whether the demo should be able to come
+up without theory at all.
 
 ### Two things this file deliberately does not solve
 
