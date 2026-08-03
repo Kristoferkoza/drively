@@ -75,9 +75,12 @@ const SheetContent = ({
                 {...props}
             >
                 {children}
-                <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-md opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+                {/* 44px of touch target, not 24px of icon: the glyph keeps its
+                    size and the button grows around it, so the thing a thumb
+                    has to hit is the size WCAG 2.5.8 asks for. */}
+                <SheetPrimitive.Close className="focus-visible:focus-ring data-[state=open]:bg-secondary absolute top-2 right-2 flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 disabled:pointer-events-none">
                     <XIcon className="size-6 shrink-0" />
-                    <span className="sr-only">Close</span>
+                    <span className="sr-only">Zamknij</span>
                 </SheetPrimitive.Close>
             </SheetPrimitive.Content>
         </SheetPortal>

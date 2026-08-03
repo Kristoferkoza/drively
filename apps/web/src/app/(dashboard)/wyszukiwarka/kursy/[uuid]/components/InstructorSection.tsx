@@ -33,7 +33,7 @@ export const InstructorSection = ({
                     <TooltipTrigger asChild>
                         <button
                             type="button"
-                            className="focus-ring hover:bg-muted inline-flex size-8 items-center justify-center rounded-full"
+                            className="focus-visible:focus-ring hover:bg-muted inline-flex size-8 items-center justify-center rounded-full"
                             aria-label="Informacje o wyborze instruktora"
                         >
                             <Info

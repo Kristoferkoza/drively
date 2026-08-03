@@ -28,7 +28,7 @@ export const QuickActions = ({ actions }: QuickActionsProps) => {
                             'group w-full text-left',
                             'bg-card flex items-center gap-3 rounded-md p-4',
                             'border-border border',
-                            'focus-ring transition-all duration-200 hover:border-blue-600',
+                            'focus-visible:focus-ring transition-all duration-200 hover:border-blue-600',
                         )}
                     >
                         <div className="rounded-md bg-blue-600/10 p-2 transition-all duration-200 group-hover:scale-105 group-hover:bg-blue-600">

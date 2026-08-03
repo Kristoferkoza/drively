@@ -79,7 +79,7 @@ export const BottomNavOverflowDrawer = ({
                                             <Link
                                                 href={href}
                                                 className={cn(
-                                                    'focus-ring flex items-center gap-3 rounded-md px-4 py-3 transition-colors',
+                                                    'focus-visible:focus-ring flex items-center gap-3 rounded-md px-4 py-3 transition-colors',
                                                     itemActive
                                                         ? 'text-info-text bg-blue-600/10 font-bold'
                                                         : 'hover:bg-muted text-foreground font-normal',
@@ -132,7 +132,7 @@ export const BottomNavOverflowDrawer = ({
                             <DrawerClose asChild>
                                 <Link
                                     href="/regulamin"
-                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-md text-sm"
+                                    className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
                                 >
                                     Regulamin
                                 </Link>
@@ -140,7 +140,7 @@ export const BottomNavOverflowDrawer = ({
                             <DrawerClose asChild>
                                 <Link
                                     href="/polityka-prywatnosci"
-                                    className="text-muted-foreground hover:text-foreground focus-ring rounded-md text-sm"
+                                    className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
                                 >
                                     Polityka prywatności
                                 </Link>

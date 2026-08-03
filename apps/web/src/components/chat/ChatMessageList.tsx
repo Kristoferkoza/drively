@@ -52,9 +52,16 @@ export const ChatMessageList = ({
     const groups = groupChatMessagesByDay(messages);
 
     return (
+        // A region that scrolls has to be reachable by keyboard, or the
+        // conversation above the fold is readable only with a mouse. `tabIndex`
+        // puts it in the tab order and the role plus the name say what the stop
+        // is for, so it does not read as an unexplained empty landing spot.
         <div
             ref={scrollContainerRef}
-            className="max-h-[55vh] space-y-4 overflow-y-auto"
+            tabIndex={0}
+            role="log"
+            aria-label="Historia wiadomości"
+            className="focus-visible:focus-ring max-h-[55vh] space-y-4 overflow-y-auto"
         >
             {groups.map((group) => (
                 <div key={group.dayLabel} className="space-y-3">

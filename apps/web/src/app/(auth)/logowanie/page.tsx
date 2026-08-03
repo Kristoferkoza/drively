@@ -61,7 +61,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
                 <LogoLink />
                 <Link
                     href="/"
-                    className="focus-ring text-muted-foreground hover:text-foreground rounded-md text-sm transition-colors"
+                    className="focus-visible:focus-ring text-muted-foreground hover:text-foreground rounded-md text-sm transition-colors"
                 >
                     Strona główna
                 </Link>

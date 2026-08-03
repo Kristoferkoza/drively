@@ -158,7 +158,7 @@ export const ScheduleCalendarEventDisclosure = ({
                 <button
                     type="button"
                     className={cn(
-                        'group focus-visible:ring-ring text-left transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
+                        'group focus-visible:focus-ring text-left transition',
                         className,
                     )}
                     style={style}

@@ -4,6 +4,8 @@ import { cn } from '@/lib/cn';
 
 interface SectionHeaderProps {
     title: string;
+    /** Set when a section points at this heading with aria-labelledby. */
+    titleId?: string;
     description: string;
     eyebrow?: string;
     align?: 'center' | 'left';
@@ -13,6 +15,7 @@ interface SectionHeaderProps {
 
 export const SectionHeader = ({
     title,
+    titleId,
     description,
     eyebrow,
     align = 'center',
@@ -36,6 +39,7 @@ export const SectionHeader = ({
             </div>
         )}
         <h2
+            id={titleId}
             className={cn(
                 'font-heading mb-4 text-3xl font-bold tracking-tight text-balance md:text-4xl',
                 onInk ? 'text-white' : 'text-foreground',

@@ -261,7 +261,7 @@ export const PlanCheckoutSelector = ({
                             className={cn(
                                 'group relative flex cursor-pointer flex-col gap-4 rounded-md border p-4 text-left transition',
                                 'hover:border-primary/70 hover:bg-primary/5',
-                                'focus-visible:ring-primary/30 focus-visible:ring-2 focus-visible:outline-none',
+                                'focus-visible:focus-ring',
                                 isSelected &&
                                     'border-primary bg-primary/5 ring-primary/15 ring-2',
                             )}

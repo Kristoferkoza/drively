@@ -39,7 +39,7 @@ const SidebarCollapseButton = ({
             aria-label={label}
             title={label}
             className={cn(
-                'text-muted-foreground hover:text-foreground hover:bg-muted focus-ring inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors',
+                'text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:focus-ring inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors',
                 className,
             )}
         >
@@ -95,7 +95,7 @@ export const Sidebar = ({
                     <span className="relative size-[34px]">
                         <Link
                             href="/strona-glowna"
-                            className="focus-ring absolute inset-0 rounded-md transition-opacity group-focus-within:opacity-0 group-hover:opacity-0"
+                            className="focus-visible:focus-ring absolute inset-0 rounded-md transition-opacity group-focus-within:opacity-0 group-hover:opacity-0"
                             aria-label={`${BRAND_NAME}, strona główna`}
                         >
                             <DrivelyLogo size={34} />

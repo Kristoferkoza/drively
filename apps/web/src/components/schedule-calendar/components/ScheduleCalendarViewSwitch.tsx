@@ -44,7 +44,7 @@ export const ScheduleCalendarViewSwitch = ({
                     aria-pressed={isActive}
                     onClick={() => onSelectView(option.value)}
                     className={cn(
-                        'focus-visible:ring-ring px-3 py-1.5 text-sm transition focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset',
+                        'focus-visible:focus-ring px-3 py-1.5 text-sm transition focus-visible:ring-inset',
                         'border-border not-first:border-l',
                         isActive
                             ? 'text-primary-text bg-blue-600/8 font-bold'

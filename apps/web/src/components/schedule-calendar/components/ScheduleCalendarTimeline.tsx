@@ -113,7 +113,7 @@ export const ScheduleCalendarTimeline = ({
                 data-schedule-calendar-shortcut-start-minutes={
                     scheduleCalendarShortcutStartMinutes
                 }
-                className="focus-visible:ring-ring bg-card overflow-auto focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+                className="focus-visible:focus-ring bg-card overflow-auto"
                 style={{
                     maxHeight: `${getScheduleCalendarTimelineViewportHeight()}px`,
                 }}

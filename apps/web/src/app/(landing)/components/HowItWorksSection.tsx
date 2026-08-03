@@ -37,6 +37,7 @@ export const HowItWorksSection = () => (
         aria-labelledby="how-it-works-title"
     >
         <SectionHeader
+            titleId="how-it-works-title"
             eyebrow="Jak to działa?"
             title="Trzy kroki do prawa jazdy"
             description="Zacznij w kilka sekund - bez karty kredytowej, bez zobowiązań."

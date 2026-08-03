@@ -29,7 +29,7 @@ export const TimeSegmentButton = ({
             onClick={onClick}
             className={cn(
                 'flex items-center justify-center rounded-md px-3 transition-colors outline-none',
-                'text-muted-foreground hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-2',
+                'text-muted-foreground hover:bg-muted focus-visible:focus-ring',
                 'disabled:pointer-events-none disabled:opacity-50',
                 placement === 'top' ? 'pt-2 pb-1' : 'pt-1 pb-2',
             )}

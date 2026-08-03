@@ -56,7 +56,7 @@ export const CourseTheoryOptionsSection = ({
                             aria-pressed={isSelected}
                             aria-disabled={!option.isAvailable}
                             className={cn(
-                                'focus-ring w-full rounded-lg p-4 text-left transition',
+                                'focus-visible:focus-ring w-full rounded-lg p-4 text-left transition',
                                 option.isAvailable
                                     ? 'bg-muted/30 hover:bg-muted/60'
                                     : 'bg-muted/25 text-muted-foreground opacity-80',

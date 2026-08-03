@@ -145,7 +145,14 @@ export const StudentCourseClosureCard = ({
                         <legend className="text-xs font-bold">
                             Powód zakończenia
                         </legend>
-                        <div className="flex flex-wrap gap-2">
+                        {/* radio without radiogroup is a radio nobody can
+                            arrow through: the group is what makes the set one
+                            control instead of several buttons. */}
+                        <div
+                            role="radiogroup"
+                            aria-label="Powód zakończenia"
+                            className="flex flex-wrap gap-2"
+                        >
                             {state.reasons.map((option) => (
                                 <Button
                                     key={option.value}

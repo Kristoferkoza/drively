@@ -37,7 +37,7 @@ export const ExamAnswerOption = ({
                 hideIndicator
                 value={answerKey}
                 disabled={disabled}
-                className="focus-ring absolute inset-0 z-10 size-full cursor-pointer rounded-lg border-0 bg-transparent p-0 shadow-none disabled:cursor-not-allowed"
+                className="focus-visible:focus-ring absolute inset-0 z-10 size-full cursor-pointer rounded-lg border-0 bg-transparent p-0 shadow-none disabled:cursor-not-allowed"
                 aria-labelledby={binaryAnswer ? titleId : descriptionId}
             />
 

@@ -10,7 +10,7 @@ export const ActiveFilterBadge = ({
         <span className="truncate">{label}</span>
         <button
             type="button"
-            className="hover:bg-primary/15 focus-visible:ring-ring shrink-0 rounded-full p-0.5 text-current/70 transition-colors hover:text-current focus-visible:ring-2 focus-visible:outline-none"
+            className="hover:bg-primary/15 focus-visible:focus-ring shrink-0 rounded-full p-0.5 text-current/70 transition-colors hover:text-current"
             onClick={onRemove}
             aria-label={`Usuń filtr: ${label}`}
         >

@@ -61,7 +61,7 @@ const InputOTPSlot = ({
                 'border-input relative flex h-12 w-9 items-center justify-center border-y border-r bg-white text-base font-normal uppercase transition-all outline-none',
                 'first:rounded-l-md first:border-l last:rounded-r-md',
                 'dark:bg-input/30',
-                'data-[active=true]:border-ring data-[active=true]:ring-ring/50 data-[active=true]:z-10 data-[active=true]:ring-[3px]',
+                'data-[active=true]:border-ring data-[active=true]:focus-ring data-[active=true]:z-10',
                 'aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 data-[active=true]:aria-invalid:border-destructive',
                 className,
             )}

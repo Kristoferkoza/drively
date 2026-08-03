@@ -37,7 +37,7 @@ export const Toaster = ({ ...props }: ToasterProps) => (
                 closeButton: cn(
                     'absolute end-3 top-3 rounded-md p-1',
                     'text-current/70 hover:text-current',
-                    'focus-ring',
+                    'focus-visible:focus-ring',
                 ),
 
                 info: 'bg-info text-info-foreground border-border',

@@ -89,7 +89,7 @@ export const NotificationItem = ({
                     type="button"
                     onClick={markAsRead}
                     aria-label={`Oznacz jako przeczytane: ${notification.title}`}
-                    className="focus-visible:ring-ring absolute inset-0 z-0 cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none"
+                    className="focus-visible:focus-ring absolute inset-0 z-0 cursor-pointer rounded-md"
                 />
             )}
 

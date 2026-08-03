@@ -30,6 +30,7 @@ const hoverStyles = `
 `;
 
 const focusStyles = `
+    focus-visible:focus-ring
     focus:after:opacity-[12%] active:after:opacity-[12%]
 `;
 

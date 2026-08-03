@@ -63,7 +63,7 @@ export const CoursePracticeProgressRow = ({
                             <button
                                 type="button"
                                 aria-label="Co oznaczają te liczby godzin praktyki?"
-                                className="focus-ring text-muted-foreground hover:text-foreground rounded-full transition-colors"
+                                className="focus-visible:focus-ring text-muted-foreground hover:text-foreground rounded-full transition-colors"
                             >
                                 <Info className="size-3.5" aria-hidden="true" />
                             </button>

@@ -98,7 +98,7 @@ export const DateFieldFormField = <
                                 className={cn(
                                     'border-input flex h-12 w-full items-center rounded-md border bg-white px-4 text-base transition-[color,box-shadow]',
                                     'dark:bg-input/30',
-                                    'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]',
+                                    'focus-within:border-ring focus-within:focus-ring',
                                     'data-[invalid=true]:border-destructive data-[invalid=true]:ring-destructive/20 dark:data-[invalid=true]:ring-destructive/40',
                                     'has-data-[disabled=true]:pointer-events-none has-data-[disabled=true]:opacity-50',
                                     inputClassName,

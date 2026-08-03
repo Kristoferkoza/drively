@@ -177,7 +177,10 @@ export const SchoolAreaCard = ({
 }: SchoolAreaCardProps) => (
     <Link
         href={href}
-        className={cn('group focus-ring block h-full rounded-lg', className)}
+        className={cn(
+            'group focus-visible:focus-ring block h-full rounded-lg',
+            className,
+        )}
     >
         {/* No marker in the hub: the "Wymaga uwagi" band already says which
             cards are waiting, and the rule allows one marker per view. */}

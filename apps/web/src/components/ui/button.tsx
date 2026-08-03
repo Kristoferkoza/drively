@@ -12,8 +12,7 @@ const baseButton = cn(
     'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-muted-foreground',
     // One focus recipe for the whole product: opaque, brand-coloured, offset
     // from the box so focusing never resizes the button.
-    'focus-visible:outline-none focus-visible:ring-ring focus-visible:ring-2',
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'focus-visible:focus-ring',
     // A slot-rendered anchor cannot be `disabled`, so blocking is expressed
     // through aria as well and pointer events are cut for both.
     'aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed',

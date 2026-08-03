@@ -64,7 +64,7 @@ export const ThemeToggle = ({
                 type="button"
                 onClick={toggle}
                 className={cn(
-                    'text-muted-foreground hover:text-foreground hover:bg-muted focus-ring inline-flex size-11 items-center justify-center rounded-md transition-colors',
+                    'text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:focus-ring inline-flex size-11 items-center justify-center rounded-md transition-colors',
                     className,
                 )}
                 aria-label={actionLabel}
@@ -80,7 +80,7 @@ export const ThemeToggle = ({
             type="button"
             onClick={toggle}
             className={cn(
-                'text-foreground hover:bg-muted focus-ring flex w-full items-center gap-3 rounded-md px-4 py-3 font-normal transition-colors',
+                'text-foreground hover:bg-muted focus-visible:focus-ring flex w-full items-center gap-3 rounded-md px-4 py-3 font-normal transition-colors',
                 className,
             )}
             aria-label={actionLabel}

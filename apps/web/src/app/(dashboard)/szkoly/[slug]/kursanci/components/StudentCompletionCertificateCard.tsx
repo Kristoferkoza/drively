@@ -172,7 +172,7 @@ export const StudentCompletionCertificateCard = ({
                     schoolSlug,
                     courseUuid,
                 })}
-                className="focus-ring text-primary-text inline-block rounded-md text-xs font-bold"
+                className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-xs font-bold"
             >
                 Harmonogram zajęć teoretycznych kursu
             </Link>

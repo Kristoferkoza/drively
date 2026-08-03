@@ -6,7 +6,7 @@ import { PublicSiteLink } from './PublicSiteLink';
 import { footerLegalLinks, footerMainLinks } from './navigation';
 
 const footerLinkClass =
-    'focus-ring rounded-md text-white/60 transition-colors hover:text-white';
+    'focus-visible:focus-ring rounded-md text-white/60 transition-colors hover:text-white';
 
 export const PublicSiteFooter = () => (
     <footer className="bg-ink px-10 py-12 lg:px-16">

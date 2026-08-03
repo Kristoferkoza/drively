@@ -74,7 +74,7 @@ export const LogoLink = ({
     <Link
         href={href}
         className={cn(
-            'focus-ring flex items-center gap-2.5 rounded-md sm:gap-3',
+            'focus-visible:focus-ring flex items-center gap-2.5 rounded-md sm:gap-3',
             className,
         )}
     >

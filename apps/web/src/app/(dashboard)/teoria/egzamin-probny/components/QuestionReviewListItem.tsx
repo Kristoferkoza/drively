@@ -22,7 +22,7 @@ export const QuestionReviewListItem = ({
             type="button"
             onClick={onSelect}
             className={cn(
-                'focus-ring hover:border-primary flex min-w-36 items-center gap-3 rounded-lg border p-3 text-left text-sm transition-colors lg:mx-1',
+                'focus-visible:focus-ring hover:border-primary flex min-w-36 items-center gap-3 rounded-lg border p-3 text-left text-sm transition-colors lg:mx-1',
                 statusMeta.buttonClassName,
                 isSelected && 'ring-primary/40 ring-2',
             )}

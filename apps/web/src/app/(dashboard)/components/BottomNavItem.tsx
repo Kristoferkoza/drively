@@ -22,13 +22,12 @@ export const BottomNavItem = ({
     <Link
         href={href}
         className={cn(
-            'focus-ring flex min-w-0 flex-col items-center gap-1 rounded-md p-2 transition-colors',
+            'focus-visible:focus-ring flex min-w-0 flex-col items-center gap-1 rounded-md p-2 transition-colors',
             isActive
                 ? 'text-info-text'
                 : 'text-muted-foreground hover:text-foreground',
         )}
         aria-current={isActive ? 'page' : undefined}
-        aria-label={label}
         title={label}
     >
         <div className="relative">
@@ -40,6 +39,7 @@ export const BottomNavItem = ({
                     className="absolute -top-2 -right-2 min-w-4 px-1 text-center tabular-nums"
                 >
                     {badge > 99 ? '99+' : badge}
+                    <span className="sr-only"> nieprzeczytanych</span>
                 </Badge>
             )}
         </div>

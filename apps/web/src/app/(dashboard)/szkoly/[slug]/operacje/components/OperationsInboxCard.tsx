@@ -76,7 +76,7 @@ export const OperationsInboxCard = ({
 
                     <Link
                         href={inboxHref}
-                        className="focus-ring text-primary-text mt-1 block rounded-md text-center text-sm font-bold"
+                        className="focus-visible:focus-ring text-primary-text mt-1 block rounded-md text-center text-sm font-bold"
                     >
                         {moreCount > 0
                             ? `+${moreCount} więcej spraw — otwórz skrzynkę`

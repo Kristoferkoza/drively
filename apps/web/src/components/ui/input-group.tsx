@@ -26,7 +26,7 @@ const InputGroup = ({ className, ...props }: React.ComponentProps<'div'>) => {
                 'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-end]]:[&>textarea]:pt-3',
 
                 // Focus state.
-                'has-[[data-slot=input-group-control]:focus-visible]:focus-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]',
+                'has-[[data-slot=input-group-control]:focus-visible]:focus-ring',
 
                 // Error state.
                 'has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:border-destructive',

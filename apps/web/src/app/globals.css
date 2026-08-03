@@ -510,13 +510,21 @@
     background-color: rgba(107, 114, 128, 0.6);
 }
 
-@layer utilities {
-    /* Focus is opaque, not translucent: ring/30 disappeared on cards and in
-       dark. A ring in the brand colour plus an offset in the background
-       colour gives a visible outline on every surface. */
-    .focus-ring {
-        @apply focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
-    }
+/* Focus is opaque, not translucent: ring/30 disappeared on cards and in dark. A
+   ring in the brand colour plus an offset in the background colour gives a
+   visible outline on every surface.
+
+   Declared with `@utility`, not as a plain class in `@layer utilities`, because
+   Tailwind 4 only composes variants onto utilities it knows about. Written by
+   hand it was unreachable through a variant, which is how
+   `has-[…]:focus-ring` in `InputGroup` ended up generating no CSS at all and
+   that primitive ended up with no focus indicator.
+
+   It carries the appearance and not the state, so the call site says when: the
+   common case is `focus-visible:focus-ring`, and a wrapper that has to react to
+   a descendant says `has-[…]:focus-ring`. One recipe, two ways to trigger it. */
+@utility focus-ring {
+    @apply ring-ring ring-offset-background ring-2 ring-offset-2 outline-none;
 }
 
 /* ======= Język ruchu (L26-DS-05) =======

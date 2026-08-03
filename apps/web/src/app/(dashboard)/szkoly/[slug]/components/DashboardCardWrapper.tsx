@@ -208,7 +208,7 @@ export const DashboardCardWrapper = ({
     return (
         <Link
             href={href}
-            className="group focus-ring block rounded-md"
+            className="group focus-visible:focus-ring block rounded-md"
             aria-label={`${title} - przejdź do szczegółów`}
         >
             {inner}

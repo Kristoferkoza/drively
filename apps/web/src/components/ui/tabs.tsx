@@ -65,7 +65,7 @@ const TabsList = ({
 const tabsTriggerVariants = cva(
     cn(
         'group inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg px-3 py-2.5',
-        'text-sm transition-colors focus-ring',
+        'text-sm transition-colors focus-visible:focus-ring',
         'whitespace-nowrap',
         'disabled:pointer-events-none disabled:opacity-50',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4",

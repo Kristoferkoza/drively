@@ -35,7 +35,7 @@ export const TheoryAnswerOptionCard = ({
         <button
             type="button"
             className={cn(
-                'group focus-visible:ring-ring w-full rounded-lg border p-0 text-left text-sm transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed',
+                'group focus-visible:focus-ring w-full rounded-lg border p-0 text-left text-sm transition-all disabled:cursor-not-allowed',
                 'border-border bg-card',
                 !disabled &&
                     !isSelected &&

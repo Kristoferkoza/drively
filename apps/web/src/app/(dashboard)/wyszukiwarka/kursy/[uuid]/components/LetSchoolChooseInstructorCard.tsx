@@ -16,7 +16,7 @@ export const LetSchoolChooseInstructorCard = ({
         onClick={onSelect}
         aria-pressed={isSelected}
         className={cn(
-            'focus-ring bg-card w-full rounded-lg border p-4 text-left transition',
+            'focus-visible:focus-ring bg-card w-full rounded-lg border p-4 text-left transition',
             isSelected
                 ? 'border-primary bg-primary/5'
                 : 'border-border hover:border-primary/50 hover:bg-muted/30',

@@ -69,7 +69,7 @@ export const TimeSegmentControl = ({
                 onBlur={handleBlur}
                 className={cn(
                     'my-0.5 h-8 w-10 rounded-md bg-transparent px-0 text-center tabular-nums outline-none',
-                    'focus-visible:ring-ring/50 focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50',
+                    'focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50',
                 )}
             />
 

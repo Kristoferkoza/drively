@@ -47,11 +47,9 @@ export const SidebarItem = ({
                     label, and dropping it would hide the one thing that asks
                     for attention. It rides the icon instead. */}
                 {collapsed && badge ? (
-                    <span
-                        className="bg-primary text-primary-foreground absolute -top-1.5 -right-2 rounded-full px-1 text-[10px] leading-4 font-bold tabular-nums"
-                        aria-hidden="true"
-                    >
+                    <span className="bg-primary text-primary-foreground absolute -top-1.5 -right-2 rounded-full px-1 text-[10px] leading-4 font-bold tabular-nums">
                         {badge > 9 ? '9+' : badge}
+                        <span className="sr-only"> nieprzeczytanych</span>
                     </span>
                 ) : null}
             </span>

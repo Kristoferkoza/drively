@@ -59,6 +59,7 @@ export const FeaturesSection = () => (
         aria-labelledby="features-title"
     >
         <SectionHeader
+            titleId="features-title"
             eyebrow="Funkcje"
             title="Wszystko, czego potrzebujesz"
             description="Od teorii, przez wybór szkoły i kursu, po jazdy i postęp - w jednej aplikacji."

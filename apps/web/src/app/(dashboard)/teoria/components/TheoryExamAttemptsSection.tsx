@@ -159,7 +159,7 @@ export const TheoryExamAttemptsSection = ({
             {hasAttempts && showFullHistoryLink ? (
                 <Link
                     href={historyHref}
-                    className="focus-ring block rounded-md"
+                    className="focus-visible:focus-ring block rounded-md"
                 >
                     {card}
                 </Link>

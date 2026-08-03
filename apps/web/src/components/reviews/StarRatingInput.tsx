@@ -117,7 +117,7 @@ export const StarRatingInput = ({
                         hideIndicator
                         aria-label={getRatingLabel(rating, isSelected)}
                         className={cn(
-                            'focus-visible:ring-ring/30 size-auto rounded-md border-0 bg-transparent p-1 shadow-none transition-colors focus-visible:ring-2 focus-visible:outline-none data-[state=checked]:bg-transparent',
+                            'focus-visible:focus-ring size-auto rounded-md border-0 bg-transparent p-1 shadow-none transition-colors data-[state=checked]:bg-transparent',
                             disabled
                                 ? 'cursor-not-allowed opacity-60'
                                 : 'cursor-pointer',

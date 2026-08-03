@@ -135,7 +135,7 @@ const TabNavLink = ({
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                     'group flex items-center gap-2 border-b-2 px-3 py-2.5 whitespace-nowrap',
-                    'focus-ring rounded-t-md text-sm transition-colors',
+                    'focus-visible:focus-ring rounded-t-md text-sm transition-colors',
                     active
                         ? 'border-primary-text text-foreground font-bold'
                         : 'hover:border-border text-muted-foreground hover:text-foreground border-transparent',
