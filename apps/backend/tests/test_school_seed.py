@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 from django.core.management import call_command
@@ -25,6 +25,7 @@ from apps.schools.models import (
     SchoolServicePurchaseContext,
     SchoolServiceType,
     SchoolVehicle,
+    TheorySession,
 )
 from apps.schools.services.seed_course_offers import (
     SCHOOLS as SEEDED_SCHOOLS,
@@ -37,10 +38,15 @@ pytestmark = pytest.mark.django_db
 
 def test_delete_seed_schools_tears_down_branch_scoped_resources():
     # Regression (IDENT-02): a seed reset must delete branch-scoped resources
-    # (vehicles, enrollments, lessons) and the branches themselves before the
-    # school delete, or the PROTECT ``branch`` FKs block the cascading delete
-    # with ProtectedError. Reproduces the seed_demo_data
+    # (vehicles, enrollments, lessons, theory sessions) and the branches
+    # themselves before the school delete, or the PROTECT ``branch`` FKs block
+    # the cascading delete with ProtectedError. Reproduces the seed_demo_data
     # --with-synthetic-school-data failure with the smallest branch + referrers.
+    #
+    # The theory session is the one this test used to miss. It never broke on
+    # seeded data - the scenario registry removes what the seed itself made -
+    # so it only surfaced on rows created through the product, where a single
+    # e2e run scheduling a class left the demo database unseedable.
     school = DrivingSchool.objects.create(
         name="Seed z oddziałem",
         city="Warszawa",
@@ -66,6 +72,14 @@ def test_delete_seed_schools_tears_down_branch_scoped_resources():
         practice_done=0,
         practice_required=30,
     )
+    TheorySession.objects.create(
+        school=school,
+        branch=branch,
+        topic="Pierwsza pomoc",
+        location="Sala 1",
+        starts_at=datetime(2026, 9, 15, 15, 0, tzinfo=UTC),
+        ends_at=datetime(2026, 9, 15, 17, 0, tzinfo=UTC),
+    )
 
     deleted = delete_seed_schools()
 
@@ -74,6 +88,7 @@ def test_delete_seed_schools_tears_down_branch_scoped_resources():
     assert not Branch.objects.filter(pk=branch.pk).exists()
     assert not SchoolVehicle.objects.filter(school=school).exists()
     assert not CourseEnrollment.objects.filter(school=school).exists()
+    assert not TheorySession.objects.filter(school=school).exists()
 
 
 def expected_seed_schools():

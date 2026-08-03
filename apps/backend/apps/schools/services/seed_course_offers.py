@@ -23,6 +23,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
+    TheorySession,
 )
 from apps.schools.services.lesson_documentation import purge_lesson_documentation
 from apps.schools.services.seed_school_catalog import (
@@ -71,10 +72,18 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     Training documentation, staff memberships and branch resources are
     ``PROTECT``-guarded, so a seed reset has to destroy them explicitly and in
     dependency order: documentation, then lessons, then memberships, then the
-    branch-referencing resources (vehicles, enrollments) and finally the
-    branches themselves. Anything left behind would block the school delete that
-    follows — a school delete cascades to ``Branch``, which ``vehicles``,
-    ``course_enrollments`` and ``driving_lessons`` protect (IDENT-02).
+    branch-referencing resources (vehicles, enrollments, theory sessions) and
+    finally the branches themselves. Anything left behind would block the school
+    delete that follows — a school delete cascades to ``Branch``, which
+    ``vehicles``, ``course_enrollments``, ``driving_lessons`` and
+    ``theory_sessions`` protect.
+
+    Keep this list in step with every ``PROTECT`` pointing at ``Branch``: the
+    one that was missing (``TheorySession``) did not fail on seeded data,
+    because the scenario registry removes what the seed itself created. It
+    failed on rows made through the product — an e2e run scheduling a theory
+    class was enough to leave the demo database unseedable until someone
+    deleted them by hand.
     """
     deleted_count = 0
 
@@ -97,6 +106,9 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     deleted_count += deleted
 
     deleted, _ = CourseEnrollment.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    deleted, _ = TheorySession.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
     deleted, _ = Branch.objects.filter(school__in=seed_schools).delete()
